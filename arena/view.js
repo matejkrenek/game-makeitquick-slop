@@ -2,16 +2,15 @@
 import { createStage3d } from 'engine';
 import { Vector3 } from 'three';
 import { KEYS, createShooter } from '../range/shooter.js';
-import { createStageView } from '../range/view.js';
 import { carried } from '../range/weapons.js';
 import { aimAtHip } from '../ui/crosshair.js';
 import { feedLasts } from '../ui/hud.js';
 import { behind, controlsScreen, overScreen, pauseScreen, screen, settingsScreen } from '../ui/menu.js';
+import { bestScore, keepBest } from './best.js';
 import { buildArena } from './build.js';
 import { createEnemies } from './enemies.js';
 import { PLAYER, REST, waveOf } from './waves.js';
 
-const KEY = 'arena-best';
 export const screens = () => [
   screen('arena', 'Arena', [
     ['text', { name: 'Speed', a: 'lt', x: 10, y: 6, w: 60, h: 12, text: '{fps} fps', font: 'small', color: '#9aa097', edge: 'none' }],
@@ -32,10 +31,10 @@ export const screens = () => [
   overScreen('arena-over', 'Arena, over', 'They got you', [['Wave', 'wave'], ['Dummies down', 'kills'], ['Score', 'score'], ['Best score', 'best']])
 ];
 
-export function createArenaStage(host) {
+// menu() = back to the main menu, see game/view.js
+export function createArenaStage(host, { menu }) {
   const shooter = createShooter({ room: 'arena' }), from = new Vector3(), hurts = [];
-  let arena = null, enemies = null, wave = null, waiting = 2.5, gap = 0, calm = 0, over = false, mark = 0, killed = false, best = 0;
-  try { best = +localStorage.getItem(KEY) || 0; } catch {}
+  let arena = null, enemies = null, wave = null, waiting = 2.5, gap = 0, calm = 0, over = false, mark = 0, killed = false, best = bestScore();
   const say = (id, values, at) => {
     const p = from.set(at.x ?? at[0], at.y ?? at[1], at.z ?? at[2]).applyMatrix4(stage.person.camera.matrixWorldInverse), distance = p.length();
     shooter.sfx.play(id, { ...values, distance }, { pan: distance ? 0.8 * p.x / distance : 0 });
@@ -57,7 +56,7 @@ export function createArenaStage(host) {
     if (data.hp > 0) return;
     over = true;
     const record = data.score > best;
-    if (record) { best = data.score; try { localStorage.setItem(KEY, best); } catch {} }
+    if (record) { best = data.score; keepBest(best); }
     data.best = record ? `${best}, a new one` : best;
     shooter.letGo();
     stage.show('arena-over');
@@ -140,11 +139,15 @@ export function createArenaStage(host) {
       if (id === 'continue') s.enter('arena');
       else if (id === 'again') { reset(); s.enter('arena'); }
       else if (id === 'settings' || id === 'controls') s.show('arena-' + id);
+      else if (id === 'menu') menu();
       else if (id === 'back') s.show(over ? 'arena-over' : 'arena-away');
       else shooter.use(id);
       return false;
     }
   });
-  return Object.assign(stage, { sound: shooter.sound });
+  return Object.assign(stage, {
+    sound: shooter.sound,
+    // From the main menu, right after a click: a new game, or the menu of one that was left in the middle
+    play() { if (over) reset(); else if (stage.data.begun) return; stage.enter('arena'); }
+  });
 }
-export const createArenaView = root => createStageView(root, createArenaStage, 'The arena');
