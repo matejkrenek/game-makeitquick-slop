@@ -200,7 +200,7 @@ export function createRangeStage(host) {
       gun.hands.finger = idle() && (busy > 0 || s.person.aim > 0.3);   // otherwise straight along the frame
       play(gun.weapon);
       // A firmer hold now and then, when nothing else goes on
-      const { person } = s, needed = !idle() || busy > 0 || wanted || person.aim > 0.02 || person.carry > 0.1;
+      const { person } = s, needed = !idle() || busy > 0 || wanted || person.aim > 0.02 || person.carry > 0.1 || person.airborne;
       idles[now].update(dt, person.speed < 0.3, needed);
       range.update(dt);
       for (const g of range.guns) g.update(dt);
