@@ -2,7 +2,7 @@
 export const shooting = {
   // sight = over the flat top of the receiver to the bead, wrist = the shoulder, it turns around it. The butt is in the shoulder also at the hip, the elbows hang down. For work it is raised and rolled, so that the port for shells below is seen
   pose: {
-    sight: [0, 0.0188, 0], relief: 0.42, length: 0.44, hip: [0.145, -0.125, -0.5], turn: [0.02, 0.085, -0.04], wrist: [0, -0.04, 0.4],
+    sight: [0, 0.0188, 0], relief: 0.42, length: 0.44, hip: [0.15, -0.125, -0.45], turn: [0.02, 0.09, -0.04], wrist: [0, -0.04, 0.4],
     run: { at: [-0.1, 0, 0.04], turn: [-0.16, 0.57, 0.37] }, work: { at: [-0.05, 0.1, 0.03], turn: [0.3, 0.2, -1] }
   },
   muzzle: 'socket_muzzle', port: 'socket_eject',
