@@ -39,8 +39,13 @@ export const grips = [
   },
   {
     id: 'round', name: 'Round in the fingers', hand: 'right', part: 'round_chamber', way: [0.03, 0.04, 0.02], show: ['round_chamber'],
-    at: [0.074, 0.0517, 0.065], turn: [4.1, 20.3, -16.7],
-    fingers: { thumb: [23, 5, 8, -9, 1], index: [26, 46, 17, -4, 0], middle: [42, 38, 27, 9, 0], ring: [45, 50, 25, 0, 0], little: [45, 50, 25, 0, 0] }
+    at: [0.0409, 0.0781, 0.1002], turn: [-16.3, 6.5, -6.4],
+    fingers: { thumb: [24, -2, -5, -31, -1], index: [-18, 60, 34, -3, 0], middle: [1, 43, 41, 9, 0], ring: [25, 49, 25, -7, 0], little: [31, 50, 23, -9, 0] }
+  },
+  {
+    id: 'round-press', name: 'Thumb on the round', hand: 'right', part: 'round_chamber', way: [0.01, 0.02, 0.02], show: ['round_chamber'],
+    at: [0.0497, -0.0532, 0.096], turn: [4.6, 2.2, -94.1],
+    fingers: { thumb: [1, 20, -1, -18, -13], index: [-18, 80, 46, -18, 0], middle: [0, 89, 51, 7, 0], ring: [2, 87, 51, 7, 0], little: [6, 79, 45, 4, 0] }
   },
   {
     id: 'barrel', name: 'Barrel', hand: 'right', part: 'barrel', way: [0.03, 0.05, 0.02], show: ['barrel'],
@@ -59,6 +64,12 @@ export const grips = [
   }
 ];
 
-const model = new URL('../../models/arm.gltf.json', import.meta.url).href;
+const address = name => new URL(`../../models/${name}.gltf.json`, import.meta.url).href, model = address('arm');
+// Gloves to choose from, made by tools/blender/skins.py. They fit the same grips
+export const skins = [
+  { id: 'tactical', name: 'Tactical' },
+  { id: 'rubber', name: 'Rubber', model: address('arm-rubber') },
+  { id: 'christmas', name: 'Christmas', model: address('arm-christmas') }
+];
 // Both hands at the start on the range, and for the Objects view the place of the eyes over the sights
-export const hands = { model, grips, right: 'pistol', left: 'support', eyes: [0, 0.0153, 0.4663] };
+export const hands = { model, skins, grips, right: 'pistol', left: 'support', eyes: [0, 0.0153, 0.4663] };

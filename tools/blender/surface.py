@@ -52,6 +52,24 @@ class Nodes:
         return n.outputs['Normal']
 
 
+def attr(n, name):
+    return n.node('ShaderNodeAttribute', 'Fac', settings={'attribute_name': name})
+
+
+def weave(n, period, vector=None):
+    """Threads crossing each other, 0 to 1, from the position on the surface: three flat patterns mixed by where it looks."""
+    x, y, z = (n.node('ShaderNodeSeparateXYZ', i, Vector=n.at) for i in range(3))
+    k = 6.2832 / period
+    s = lambda v: n.math('SINE', n.math('MULTIPLY', v, k))
+    normal = n.node('ShaderNodeNewGeometry', 'Normal')
+    nx, ny, nz = (n.math('POWER', n.math('ABSOLUTE', n.node('ShaderNodeSeparateXYZ', i, Vector=normal)), 4.0) for i in range(3))
+    total = n.math('ADD', n.math('ADD', nx, ny), nz)
+    mix = 0.0
+    for a, b, share in ((y, z, nx), (x, z, ny), (x, y, nz)):
+        mix = n.math('ADD', mix, n.math('MULTIPLY', n.math('MULTIPLY', s(a), s(b)), n.math('DIVIDE', share, total)))
+    return n.math('ADD', n.math('MULTIPLY', mix, 0.5), 0.5)
+
+
 def surface(name, base, worn=None, rough=0.5, metal=0.0, wear=0.5, edge=0.35, grain=(0.0, 1.0), smudge=0.06, worn_rough=None, extra=None):
     """base and worn: colours, edge: radius of the rounded edges in mm, grain: (height in mm, points per mm)."""
     m = bpy.data.materials.new(name)

@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { grips, hands } from '../../weapons/glock-19/grips.js';
+import { grips, hands, skins } from '../../weapons/glock-19/grips.js';
 import { reloading } from '../../range/moves.js';
 
 const model = name => JSON.parse(readFileSync(new URL(`../../models/${name}.gltf.json`, import.meta.url))), nodes = file => new Set(file.nodes.map(n => n.name));
@@ -27,6 +27,15 @@ test('grips hold parts of the model', () => {
 test('the arm has all bones', () => {
   const bones = nodes(model('arm'));
   for (const b of ['upper', 'fore', 'twist', 'hand', ...FINGERS.flatMap(f => [1, 2, 3].map(k => f + k))]) assert.ok(bones.has(b), b);
+});
+test('every skin of the hands is a glove on the same bones', () => {
+  const place = file => Object.fromEntries(file.nodes.filter(n => !('mesh' in n)).map(n => [n.name, [...n.translation ?? [0, 0, 0], ...n.rotation ?? [0, 0, 0, 1]]])), own = place(model('arm'));
+  for (const s of skins.filter(s => s.model)) {
+    const file = model(s.model.match(/([^/]+)\.gltf\.json$/)[1]), bones = place(file);
+    assert.deepEqual(file.nodes.filter(n => 'mesh' in n).map(n => n.name), ['glove'], s.id);
+    assert.deepEqual(Object.keys(bones).sort(), Object.keys(own).sort(), s.id);
+    for (const b in own) own[b].forEach((v, i) => assert.ok(Math.abs(v - bones[b][i]) < 1e-4, `${s.id}: ${b}`));
+  }
 });
 test('hands on the range use grips that exist', () => {
   for (const id of [hands.right, hands.left]) assert.ok(ids.includes(id));
