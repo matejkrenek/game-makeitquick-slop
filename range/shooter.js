@@ -202,7 +202,10 @@ export function createShooter({ room = 'range', table = false, from = null } = {
       });
       idles = shooter.idles = guns.map((g, i) => createIdle(carried[i].idle ?? [], { person: s.person, hands: g.hands, onGrip: force => sfx.play('glove-grip', { force }) }));
       guns.forEach((g, i) => {
-        openGrips(carried[i].id, carried[i].data.hands.grips, list => list.forEach(g.hands.add));   // as they were changed in the Objects view
+        // As they were changed in the Objects view. One like another weapon takes the changes of that one first
+        const { id, like, data: { hands: { grips } } } = carried[i], stores = [], fresh = () => grips.forEach((grip, n) => { const store = stores.find(s => s.changed(grip)); g.hands.add(store ? store.list()[n] : grip); });
+        for (const of of [id, like]) if (of) stores.push(openGrips(of, grips, () => fresh()));
+        fresh();
         g.weapon.on(e => {
           if (e.name !== 'magazine-out') return;
           if (!e.byHand) return drop(g, e);
