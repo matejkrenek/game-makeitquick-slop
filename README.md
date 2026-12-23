@@ -72,15 +72,17 @@ The weapon plays by itself: the id of a sound in `sound/cues.js` is the name of 
 const sfx = createSampler({ room: 'range' }), voice = createWeaponSound(weapon, sfx);
 weapon.update(dt); voice.update(dt);      // every frame
 ```
-The weapon knows nothing about these, whoever makes them happen plays them, `force` is 0 to 1:
+The weapon does not make these. Whoever does plays them by `sfx.play` or sends them as events by `weapon.bus`, where `pan` from -1 to 1 says from which side. `force` is 0 to 1:
 | Sound | Values |
 | --- | --- |
-| `case-land`, `round-land` | `force`, `surface`: `concrete`, `metal` or `mat` |
+| `case-hit` | `force`, `distance` in m, `surface`: `concrete`, `metal`, `wood`, `rubber`, `foam` or `mat` |
+| `case-rest` | `distance`, `surface` |
+| `round-land` | `force`, `surface`: `concrete`, `metal` or `mat` |
 | `magazine-land` | `force`, `load`, `surface`: `concrete` or `mat` |
 | `part-land` | `force`, `part` |
 | `step`, `glove-grip` | `force` |
 | `sleeve-move`, lasting: `sfx.loop` | `speed` 0 to 1 |
-| `paper-hit` | `far` |
+| `bullet-hit` | `distance`, `surface`: also `paper` |
 
 Levels were set by measuring, `npm test` checks that every event has a sound and that force changes it.
 
