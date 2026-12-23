@@ -1,0 +1,45 @@
+// What the HUD and the menu draw with: fonts, silhouettes of weapons, soft shadows. Measures are in game pixels, the screen is 360 high
+import { drawText } from 'engine';
+
+// The HUD is in Saira, menus in Barlow. Both are loaded by index.html. The engine draws its own texts in the first five
+const saira = (name, size, weight = 500) => ({ name, family: 'Saira Semi Condensed', weight, size, cap: size * 0.7, line: size * 1.25 });
+const barlow = (name, size, weight = 500) => ({ name, family: 'Barlow Condensed', weight, size, cap: size * 0.7, line: size * 1.25 });
+export const fonts = {
+  small: saira('Small', 8), text: saira('Text', 9.5), big: saira('Large', 15, 600), digits: saira('Digits', 8, 600), num: saira('Numbers', 20, 600),
+  menu: barlow('Menu', 11.5), 'menu-item': barlow('Menu item', 15), 'menu-on': barlow('Menu item, chosen', 15, 600), 'menu-title': barlow('Menu title', 26, 600)
+};
+export const PALE = '#e9efe6', LIME = '#c9ff5e', WARM = '#ffb26b', RED = '#ff5a3d';
+
+// Text with a soft shadow, so that it can be read over a white wall too. x is its left end, middle or right end by align
+export function write(g, text, x, y, { font = 'small', color = PALE, align = 0, shadow = true } = {}) {
+  if (shadow) lift(g);
+  drawText(g, text, x - 300 * align, y - 10, 300, 20, { font, color, align, edge: 'none' });
+  if (shadow) flat(g);
+}
+export function lift(g) { g.shadowColor = 'rgba(0,0,0,.75)'; g.shadowBlur = 2.4 * g.getTransform().a; g.shadowOffsetY = 0.4 * g.getTransform().a; }
+export function flat(g) { g.shadowColor = 'transparent'; g.shadowBlur = g.shadowOffsetY = 0; }
+
+// Side pictures made by tools/ui/silhouettes.mjs. A weapon without one is written by its name
+const pictures = new Map();
+function pictureOf(id) {
+  let img = pictures.get(id);
+  if (!img) { img = new Image(); img.src = new URL(`./pictures/${id}.png`, import.meta.url).href; pictures.set(id, img); }
+  return img.complete && img.naturalWidth ? img : null;
+}
+// `w` wide, but no more than `h` high, from its right end or its middle by align. Returns how wide it is
+export function silhouette(g, id, x, y, w, h, align = 1) {
+  const img = pictureOf(id);
+  if (!img) return 0;
+  const k = Math.min(w / img.naturalWidth, h / img.naturalHeight), iw = img.naturalWidth * k, ih = img.naturalHeight * k;
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(img, x - iw * align, y - ih / 2, iw, ih);
+  return iw;
+}
+// A key as it looks on the keyboard, returns how wide it is
+export function keycap(g, key, x, y) {
+  const w = Math.max(11, 6 + key.length * 4.6);
+  g.fillStyle = 'rgba(12,15,13,.8)'; g.strokeStyle = 'rgba(233,239,230,.75)'; g.lineWidth = 0.6;
+  g.beginPath(); g.roundRect(x, y - 5.5, w, 11, 1.6); g.fill(); g.stroke();
+  write(g, key, x + w / 2, y, { font: 'digits', align: 0.5, shadow: false });
+  return w;
+}

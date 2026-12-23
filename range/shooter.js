@@ -8,14 +8,20 @@ import { createSwap } from './swap.js';
 import { carried } from './weapons.js';
 import { createDrops } from './drops.js';
 import { landing, stepForce } from './moves.js';
+import { skins } from '../weapons/glock-19/grips.js';
 
 const SLOW = [5, 10, 25, 50, 100, 200];   // how many times slower
-export const CONTROLS = ['WASD to walk, Shift to hurry', 'Q and E to lean, C to crouch, Space to jump', ...carried.length > 1 ? [carried.map((c, i) => `${i + 1} for ${c.name}`).join(', ')] : [], 'Right button to aim, left to shoot', ...carried.some(c => c.modes) ? ['B for single shots or automatic fire'] : []];
+export const KEYS = [   // two columns for the screen of controls
+  [[['W', 'A', 'S', 'D'], 'Walk'], [['Shift'], 'Hurry'], [['Space'], 'Jump'], [['C'], 'Crouch'], [['Q', 'E'], 'Lean'], [['Left button'], 'Shoot'], [['Right button'], 'Aim']],
+  [...(carried.length > 1 ? [[carried.map((c, i) => String(i + 1)), 'Weapons']] : []), [['R'], 'Load'], [['X'], 'Unload'], ...(carried.some(c => c.modes) ? [[['B'], 'Single or automatic']] : []), [['V'], 'Next sight'], [['H'], 'Next gloves'], [['I'], 'Look at the pistol'], [['T'], 'Slow motion, wheel changes it']]
+];
+const EFFECTS = ['full', 'mild', 'off'], PICTURES = ['auto', 'high', 'medium', 'low'], NAMES = { full: 'Full', mild: 'Mild', off: 'Off', auto: 'Automatic', high: 'High', medium: 'Medium', low: 'Low' };
+const turned = (list, now, by) => list[(list.indexOf(now) + by + list.length) % list.length];
 
 // room = place from sound/cues.js where it sounds. table = there is a table to work at: magazines are filled there, see bench.js, or the weapon is taken apart, see workbench.js
 export function createShooter({ room = 'range', table = false } = {}) {
   const sfx = createSampler({ room }), before = {}, nothing = { on: false, near: false, take: () => null, update() {}, toggle() {} };
-  let stage = null, guns = [], voice = null, now = 0, gun = null, kind = carried[0], swap = null, slow = 0, last = 2, script = null, looking = false, carry = null, laid = null, wrist = null, busy = 0, late = 0, drops = null, bench = nothing, filling = nothing, works = [], stripping = false, idles = [];
+  let stage = null, guns = [], voice = null, now = 0, gun = null, kind = carried[0], swap = null, slow = 0, last = 2, script = null, looking = false, carry = null, laid = null, wrist = null, busy = 0, late = 0, drops = null, bench = nothing, filling = nothing, works = [], stripping = false, idles = [], picked = null;
   // Read every frame, not in the fixed steps, those are rare in slow motion
   const pressed = (s, action) => { const now = s.input.down(action), was = before[action]; before[action] = now; return now && !was; };
   function begin(moves) {
@@ -46,8 +52,8 @@ export function createShooter({ room = 'range', table = false } = {}) {
   }
   // Sights of every weapon one after another, the first one is its own. They are loaded when they are first wanted
   const optics = carried.map(() => ({ at: 0, built: new Map() }));
-  async function nextSight() {
-    const o = optics[now], { sights } = kind, target = gun, at = o.at = (o.at + 1) % (sights.length + 1), option = sights[at - 1];
+  async function nextSight(by = 1, i = now) {
+    const o = optics[i], { sights } = carried[i], target = guns[i], at = o.at = (o.at + by + sights.length + 1) % (sights.length + 1), option = sights[at - 1];
     if (option && !o.built.has(option)) o.built.set(option, option.build());
     const object = option ? await o.built.get(option) : null;
     if (o.at === at) target.attach('sight', option ?? null, object);
@@ -123,8 +129,19 @@ export function createShooter({ room = 'range', table = false } = {}) {
     get guns() { return guns; }, get gun() { return gun; }, get kind() { return kind; }, get bench() { return bench; }, get busy() { return !idle(); }, get clearing() { return stripping; }, get slow() { return slow; },
     // Rounds in the weapon, the one in the chamber too
     get rounds() { const { chamber, magazine } = gun.weapon.state; return (chamber?.kind === 'live' ? 1 : 0) + (magazine?.mag.count ?? 0); },
-    // Name of the weapon and how it shoots, for the screen
-    get label() { return kind.name + (kind.modes ? gun.weapon.state.auto ? ', automatic' : ', single shots' : ''); },
+    // For the screens, see ui/: all weapons, the number of the one in the hand or picked in the menu, how it shoots, what is in it
+    list: carried,
+    get shown() { return picked ?? now; },
+    get mode() { return kind.modes && shooter.shown === now ? gun.weapon.state.auto ? 'Automatic' : 'Single shots' : ''; },
+    get load() { const { chamber, magazine } = gun.weapon.state; return { count: magazine?.mag.count ?? 0, chamber: chamber?.kind === 'live' ? 1 : 0, magazine: !!magazine, full: kind.full }; },
+    get empty() { return !shooter.rounds && idle(); },
+    // What is chosen in the menu, by the names of its rows
+    choices: {
+      get sight() { const i = shooter.shown, { sights } = carried[i]; return sights.length ? sights[optics[i].at - 1]?.name ?? 'Iron sights' : 'Only its own'; },
+      get gloves() { return gun.skin.now.name; },
+      get effects() { return NAMES[stage.senses.level]; },
+      get quality() { return NAMES[stage.quality]; }
+    },
     // Puts loaded weapons into the hands. surround(gun, i) says what its bullets and cases hit
     async arm(s, surround) {
       stage = s;
@@ -163,6 +180,7 @@ export function createShooter({ room = 'range', table = false } = {}) {
     update(dt, s) {
       if (looking && (s.input.down('fire') || s.input.down('aim'))) stopLooking();
       carried.forEach((c, i) => { if (pressed(s, 'weapon' + i) && i !== now) { if (looking) stopLooking(); if (idle()) swap.to(i); } });
+      if (picked !== null && idle()) { if (picked !== now) swap.to(picked); picked = null; }
       if (pressed(s, 'next') && carried.length > 1 && idle()) swap.to((now + 1) % carried.length);
       swap.update(dt);
       if (pressed(s, 'mode') && kind.modes && idle()) { gun.weapon.state.auto = !gun.weapon.state.auto; sfx.play('selector', {}); }
@@ -204,12 +222,14 @@ export function createShooter({ room = 'range', table = false } = {}) {
       s.loop.speed = slow ? 1 / slow : 1;
     },
     letGo() { gun?.trigger(false); sfx.calm(); },
-    // A button of the screen: gloves-<id>, effects-<level> or quality-<level>. true = it was one of them
+    // What the menu asks for: weapon-<number>, or a row of `choices` with -next or -back. true = it was one of them
     use(id) {
-      const at = id.indexOf('-'), what = id.slice(0, at), value = id.slice(at + 1);
-      if (what === 'gloves') gun?.skin.pick(value);
-      else if (what === 'effects') stage?.senses.setLevel(value);
-      else if (what === 'quality') stage?.setQuality(value);
+      const at = id.indexOf('-'), what = id.slice(0, at), value = id.slice(at + 1), by = value === 'back' ? -1 : 1;
+      if (what === 'weapon') picked = +value;   // it comes up when the game goes on
+      else if (what === 'sight') nextSight(by, shooter.shown).catch(console.error);
+      else if (what === 'gloves') gun.skin.pick(turned(skins, gun.skin.now, by).id);
+      else if (what === 'effects') stage.senses.setLevel(turned(EFFECTS, stage.senses.level, by));
+      else if (what === 'quality') stage.setQuality(turned(PICTURES, stage.quality, by));
       else return false;
       return true;
     },

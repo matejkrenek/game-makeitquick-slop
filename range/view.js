@@ -1,28 +1,21 @@
 // Range view: the player stands at the table, walks, leans, aims and shoots weapons from weapons.js into the paper
-import { createElement as E, createStage3d, VERSION } from 'engine';
+import { createStage3d } from 'engine';
 import { buildRange } from './build.js';
-import { skins } from '../weapons/glock-19/grips.js';
-import { CONTROLS, createShooter } from './shooter.js';
+import { KEYS, createShooter } from './shooter.js';
+import { carried } from './weapons.js';
+import { behind, controlsScreen, pauseScreen, screen } from '../ui/menu.js';
 
-export const screen = (id, name, els) => ({ id, name, under: '', pan: 0, music: '', v: VERSION, els: els.map(([type, el], i) => ({ id: `${id}-${i}`, ...E(type, el) })) });
-// How much shots shake the screen and make the ears ring, and quality of the picture. For the paused screen of every place
-export const choices = () => [
-  ...['off', 'mild', 'full'].map((e, i) => ['button', { name: 'Effects ' + e, a: 'ct', x: -94 + i * 94, y: 24, w: 88, h: 20, text: 'Shake: ' + e, font: 'small', look: 'panel', align: 0.5, action: 'do:effects-' + e }]),
-  ...['auto', 'high', 'medium', 'low'].map((q, i) => ['button', { name: 'Quality ' + q, a: 'cb', x: -114 + i * 76, y: -24, w: 70, h: 20, text: q[0].toUpperCase() + q.slice(1), font: 'small', look: 'panel', align: 0.5, action: 'do:quality-' + q }])
-];
 export const screens = () => [
-  screen('range', 'Range', [['text', { name: 'Speed', a: 'rt', x: -8, y: 6, w: 160, h: 14, text: '{fps} fps', font: 'small', align: 1, edge: 'outline' }],
-    ['text', { name: 'Holes', a: 'lt', x: 8, y: 6, w: 200, h: 14, text: 'Holes: {holes}', font: 'small', align: 0, edge: 'outline' }],
-    ['text', { name: 'Weapon', a: 'rb', x: -8, y: -10, w: 240, h: 14, text: '{gun}', font: 'small', align: 1, edge: 'outline' }],
-    ['text', { name: 'Slow motion', a: 'cb', x: 0, y: -10, w: 300, h: 14, text: '{slow}', font: 'small', align: 0.5, edge: 'outline' }],
-    ['text', { name: 'Table', a: 'cb', x: 0, y: -28, w: 600, h: 14, text: '{table}', font: 'small', align: 0.5, edge: 'outline' }]]),
-  screen('range-away', 'Range, paused', [
-    ['text', { name: 'Start', a: 'cc', x: 0, y: -58, w: 320, h: 24, text: 'Click to walk', font: 'big', align: 0.5, edge: 'outline' }],
-    ...[...CONTROLS, 'R to load, X to unload, G for new paper, I to look the weapon over', 'F at the table to fill a magazine', 'T for slow motion, wheel changes it', 'V for another sight, H for other gloves', 'Esc to stop']
-      .map((text, i) => ['text', { name: 'Controls ' + (i + 1), a: 'cc', x: 0, y: -34 + i * 15, w: 420, h: 14, text, font: 'small', align: 0.5, edge: 'outline' }]),
-    ...skins.map((s, i) => ['button', { name: 'Gloves ' + s.id, a: 'cb', x: -94 + i * 94, y: -50, w: 88, h: 20, text: s.name, font: 'small', look: 'panel', align: 0.5, action: 'do:gloves-' + s.id }]),
-    ...choices()
-  ])
+  screen('range', 'Range', [
+    ['text', { name: 'Speed', a: 'lt', x: 10, y: 6, w: 60, h: 12, text: '{fps} fps', font: 'small', color: '#9aa097', edge: 'none' }],
+    ['hud-plate', { a: 'ct', x: 0, y: 7, w: 66, h: 40, over: 'Paper', value: 'holes', under: 'holes' }],
+    ['hud-rounds', { a: 'cb', x: 0, y: -10, w: 92, h: 30 }],
+    ['hud-weapons', { a: 'rb', x: -11, y: -8, w: 130, h: 100 }],
+    ['text', { name: 'Slow motion', a: 'lb', x: 11, y: -10, w: 200, h: 14, text: '{slow}', font: 'small' }],
+    ['hud-hints', { a: 'cb', x: 0, y: -52, w: 400, h: 14 }]
+  ]),
+  pauseScreen('range-away', 'Range', [['New paper', 'do:paper']], carried),
+  controlsScreen('range-controls', 'Range, controls', [[...KEYS[0], [['G'], 'New paper']], [...KEYS[1], [['F'], 'Work at the table']]])
 ];
 
 // Speed of the picture on the player's computer, for README: after 5 s of walking at one quality it is saved to the database as `trial/range-<quality>`
@@ -42,14 +35,14 @@ function createMeter() {
 }
 
 // What the mouse does at the table, by what the left hand is doing
-const TAKE = 'Hold left to take a round, Space does it for you, F to stop';
-const HINTS = { free: TAKE, reach: TAKE, carry: 'Bring it over the magazine', offer: 'Down to press, then right to slide it in' };
+const TAKE = [['Left button', 'Hold to take a round'], ['Space', 'Do it for me'], ['F', 'Stop']];
+const HINTS = { free: TAKE, reach: TAKE, carry: [['', 'Bring it over the magazine']], offer: [['', 'Down to press, then right to slide it in']] };
 
 export function createRangeStage(host) {
   const meter = createMeter(), shooter = createShooter({ room: 'range', table: true });
   let range = null;
   const stage = createStage3d(host, {
-    live: ['range'], away: 'range-away', light: [0, 1.5, 0.1], data: { fps: 0, holes: 0, slow: '', table: '', gun: '' }, person: { x: 0, z: 0.05 },
+    live: ['range'], away: 'range-away', light: [0, 1.5, 0.1], data: { fps: 0, holes: 0, slow: '', hints: [], begun: false, shooter }, person: { x: 0, z: 0.05 },
     actions: { ...shooter.actions, paper: ['KeyG', 'Pad3'] },
     async build(s) {
       range = stage.range = await buildRange(s, shooter);
@@ -64,14 +57,21 @@ export function createRangeStage(host) {
       const { bench, kind, slow } = shooter;
       s.data.holes = range.holes().length;
       s.data.slow = slow ? `Time runs ${slow} times slower` : '';
-      s.data.table = shooter.clearing ? 'It must be empty first' : bench.on ? bench.text ?? `${bench.count} of ${kind.full}.  ${HINTS[bench.phase] ?? ''}` : bench.near && !shooter.busy ? kind.fills ? 'F to fill a magazine' : kind.stripping ? 'F to take it apart' : '' : '';
-      s.data.gun = shooter.label;
+      // Work at the table: how it goes and what the mouse does now, or that there is something to do
+      s.data.hints = shooter.clearing ? [['', 'It must be empty first']] : bench.on ? bench.text ? [['', bench.text]] : [['', `${bench.count} of ${kind.full}`], ...HINTS[bench.phase] ?? []]
+        : bench.near && !shooter.busy && (kind.fills || kind.stripping) ? [['F', kind.fills ? 'Fill a magazine' : 'Take it apart']] : [];
       s.data.fps = s.loop.fps;
     },
-    onScreen(id) { if (id !== 'range') shooter.letGo(); },
+    onScreen(id, s) { behind(s, id !== 'range'); if (id === 'range') s.data.begun = true; else shooter.letGo(); },
     onUse(el, kind, id, s) {
       if (kind !== 'do') return;
-      if (shooter.use(id)) return false;
+      s.uiSounds.use(el);
+      if (id === 'continue') s.enter('range');
+      else if (id === 'controls') s.show('range-controls');
+      else if (id === 'back') s.show('range-away');
+      else if (id === 'paper') { range.newPaper(); s.enter('range'); }
+      else shooter.use(id);
+      return false;
     }
   });
   return Object.assign(stage, { sound: shooter.sound });
