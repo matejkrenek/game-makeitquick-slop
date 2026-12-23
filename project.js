@@ -10,7 +10,11 @@ import { ak47, ak47Magazine, firedCase762, round762 } from './weapons/ak-47/part
 import { hands } from './weapons/glock-19/grips.js';
 import { mechanics } from './weapons/glock-19/mechanics.js';
 import { shooting } from './weapons/glock-19/shooting.js';
-import { akSights, glockSights, sightObjects } from './weapons/sights/sights.js';
+import { akSights, deagleSights, glockSights, sightObjects } from './weapons/sights/sights.js';
+import { mechanics as deagleMechanics } from './weapons/desert-eagle/mechanics.js';
+import { shooting as deagleShooting } from './weapons/desert-eagle/shooting.js';
+import { hands as deagleHands } from './weapons/desert-eagle/grips.js';
+import { deagle, deagleMagazine, firedCase50, round50 } from './weapons/desert-eagle/parts.js';
 import { adaptive, rooms, soundFolders } from './sound/cues.js';
 import { takes } from './sound/takes.js';
 
@@ -22,7 +26,7 @@ extend({
     { id: 'handling', name: 'Handling', icon: 'sound', root: 'handling', load: () => import('./handling/view.js').then(m => m.createHandlingView) },
     { id: 'trial', name: 'Trial', icon: 'cube', root: 'trial', load: () => import('./trial/view.js').then(m => m.createTrialView) }
   ],
-  weapons: [{ ...glock19, mechanics, shooting, hands, attachments: [{ id: 'sight', name: 'Sight', options: glockSights }] }, magazine, round, firedCase, { ...ak47, mechanics: akMechanics, shooting: akShooting, hands: akHands, attachments: [{ id: 'sight', name: 'Sight', options: akSights }] }, ak47Magazine, round762, firedCase762, ...sightObjects, { id: 'target', name: 'Paper target', side: 'Back', build: createTarget }],   // the Objects view
+  weapons: [{ ...glock19, mechanics, shooting, hands, attachments: [{ id: 'sight', name: 'Sight', options: glockSights }] }, magazine, round, firedCase, { ...ak47, mechanics: akMechanics, shooting: akShooting, hands: akHands, attachments: [{ id: 'sight', name: 'Sight', options: akSights }] }, ak47Magazine, round762, firedCase762, { ...deagle, mechanics: deagleMechanics, shooting: deagleShooting, hands: deagleHands, attachments: [{ id: 'sight', name: 'Sight', options: deagleSights }] }, deagleMagazine, round50, firedCase50, ...sightObjects, { id: 'target', name: 'Paper target', side: 'Back', build: createTarget }],   // the Objects view
   screens
 });
 start({ first: 'range' });

@@ -1,0 +1,25 @@
+// How the Desert Eagle feels when it shoots (format in engine/3d/firearm.js). Metres, seconds, radians.
+// Two kilograms of steel and a very strong round: it climbs about twice as high as the Glock, pushes the arms back and comes home slowly. Tuned by eye
+export const shooting = {
+  // sight = the top of the rear notch
+  pose: { sight: [0, 0.0196, 0.068], relief: 0.42, length: 0.21, hip: [0.085, -0.1, -0.43], turn: [0.03, 0.07, 0], wrist: [0, -0.06, 0.11] },
+  muzzle: 'socket_muzzle', port: 'socket_eject',
+  zero: 10, spread: 0.0006, drag: 0.0024,
+  finger: { slack: 380, press: 150 },
+  fire: 1.9,
+  case: { radius: 0.007, length: 0.0326, mass: 0.011, away: [2.2, 3.1, 1.3], spin: [22, -30, 8], vary: 0.26 },
+  recoil: {
+    vary: 0.13,
+    wrist: { hard: 520, damp: 54 }, arms: { hard: 210, damp: 22 }, head: { hard: 300, damp: 24 },
+    kicks: {
+      fire: { wrist: [15.5, -0.6, -1.4], arms: [0, 0.22, 1.35], head: [0.42, 0, 0], loose: { wrist: [1.4, 1.5, 1.8], arms: [0.08, 0.06, 0.14], head: [0.06, 0.12, 0.18] } },
+      'slide-rear': { wrist: [3.8, 0, -0.6], arms: [0, 0.12, 0.5], head: [0.2, 0, 0.04], loose: { wrist: [0.6, 0.8, 1], arms: [0.04, 0.03, 0.06] } },
+      'slide-front': { wrist: [-3.4, 0, 0.3], arms: [0, -0.06, -0.26], loose: { wrist: [0.4, 0.3, 0.5] } },
+      'slide-catch': { wrist: [-1.1, 0, 0.3], arms: [0, 0, -0.08] },
+      'magazine-release': { wrist: [0.5, 0.4, 1.3], arms: [0, 0.05, 0], loose: { wrist: [0.2, 0.2, 0.3] } },
+      'magazine-start': { wrist: [0.9, -0.5, -0.8], arms: [0, 0.04, 0], loose: { wrist: [0.3, 0.3, 0.4] } },
+      'slide-grab': { wrist: [-0.6, 0.3, 0.5], arms: [0, -0.04, 0.03], loose: { wrist: [0.2, 0.2, 0.2] } },
+      'magazine-seat': { wrist: [2.2, 0, 0.5], arms: [0, 0.2, 0], loose: { wrist: [0.2, 0.4, 0.4] } }
+    }
+  }
+};

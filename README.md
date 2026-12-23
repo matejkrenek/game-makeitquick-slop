@@ -29,7 +29,7 @@ Artifact: https://claude.ai/artifact/BZoMEXYp75W8p7UamRmfK6
 `project.js` plugs everything into the engine with one `extend({ ... })`. Views of the engine the game does not need yet are hidden there.
 - `trial/` the technical trial: a model, a locked mouse and a sound in the published page. Its results are on the screen and in the database as `trial/last`
 - `tools/blender/` Python scripts that make the models, never published. `models/` what they make, committed
-- `weapons/` weapons as data: the description of the Glock, its rules and tests, and the parts of the AK-47. What any weapon needs goes to the engine
+- `weapons/` weapons as data: the description of the Glock, its rules and tests, the AK-47 and the Desert Eagle. What any weapon needs goes to the engine
 - `range/` the shooting range, the view the game opens with. `build.js` the room and its lamps, `surfaces.js` materials computed in code, `target.js` the paper target at 10 m, `view.js` controls and the loop, `moves.js` reloading and steps of the player as numbers, `drops.js` empty magazines that fall and stay on the ground, `bench.js` filling a magazine at the table, `filling.js` its rules for the mouse
 - `sound/` how the pistol sounds: `cues.js` the sounds and places, `takes.js` sets of recordings, `takes/` the files, `sources.md` where every one is from
 - `handling/` the pistol by sound only: sliders and buttons work the whole weapon, below are its demos at any speed
@@ -58,6 +58,12 @@ python tools/blender/trial_block.py
 - Names and origins of the parts are in `weapons/ak-47/parts.js`. `socket_sight` on the dust cover is the place for other sights
 - The writing is made up and is a separate part `markings_receiver`
 
+### The Desert Eagle and its round
+`python tools/blender/deagle.py` makes `desert-eagle` and `round-50ae` in about 5 minutes, `deagle.py 512` a draft in half a minute. It needs the same packages as the Glock. `weapons/desert-eagle/` says how it moves, kicks and is held, `Magnum` in `sound/cues.js` how it sounds
+- `deagle_parts.py` the shapes. The side view was measured on a photo, [Desert-Eagle-p1030134.jpg](https://commons.wikimedia.org/wiki/File:Desert-Eagle-p1030134.jpg) by Rama, CC BY-SA 2.0 FR, the outside sizes are those the maker publishes. The inside is made up and simplified
+- Names and origins of the parts are in `weapons/desert-eagle/parts.js`. The rail is a part of the barrel, all sights fit it (`deagleSights`)
+- The writing is made up and is on separate parts `markings_slide`, `markings_frame` and `markings_grips`
+
 ### The sights
 `python tools/blender/sights.py` makes `sight-*`: a rail, three iron sights (`peep`, `notch`, `drum`) and three holographic ones (`window`, `wide`, `micro`), about 80 s each on 4 cores. `sights.py 256 window` is a draft of one in a few seconds.
 - They are our own designs without names of makers. Shapes are in `sights_parts.py`, zero is the middle of the top of the rail
@@ -68,7 +74,7 @@ python tools/blender/trial_block.py
 - The hand under the glove is cut from the base of [MakeHuman](http://www.makehumancommunity.org), whose graphic assets are CC0. `hand_base.py` takes it from the packages of MakeHuman into `hand_base.json`, needed only to change the base
 - `sleeve.py` pushes a cloth tube along the arm by simulation, so the folds are real. Colours are in one place in `arms.py`
 - **Other gloves**: `python tools/blender/arms.py rubber` and `arms.py christmas` make `arm-rubber` and `arm-christmas`, about 1.5 minutes each. They are described in `skins.py`: shape, details and material on the same hand and skeleton, so all grips and moves fit. A new one = an entry in `SKINS` there and in `skins` in `weapons/glock-19/grips.js`. All of them end under the sleeve. In Range H changes them, or the buttons while paused
-- Grips are in `weapons/glock-19/grips.js` and `weapons/ak-47/grips.js`. Change them in the Objects view, Hands, where they are saved at once for the range too. Copy gives one for the file
+- Grips are in `grips.js` of every weapon. Change them in the Objects view, Hands, where they are saved at once for the range too. Copy gives one for the file
 
 ## What the published page allows
 | What | Result |

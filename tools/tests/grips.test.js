@@ -4,11 +4,12 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { hands as glock, skins } from '../../weapons/glock-19/grips.js';
 import { hands as ak } from '../../weapons/ak-47/grips.js';
-import { reloading, reloadingRifle, unloading, unloadingRifle } from '../../range/moves.js';
+import { hands as eagle } from '../../weapons/desert-eagle/grips.js';
+import { reloading, reloadingBig, reloadingRifle, unloading, unloadingBig, unloadingRifle } from '../../range/moves.js';
 
 const model = name => JSON.parse(readFileSync(new URL(`../../models/${name}.gltf.json`, import.meta.url))), nodes = file => new Set(file.nodes.map(n => n.name));
 const FINGERS = ['thumb', 'index', 'middle', 'ring', 'little'], idsOf = ({ grips }) => grips.map(g => g.id);
-const WEAPONS = [['glock-19', glock, [reloading, unloading]], ['ak-47', ak, [reloadingRifle, unloadingRifle]]];
+const WEAPONS = [['glock-19', glock, [reloading, unloading]], ['ak-47', ak, [reloadingRifle, unloadingRifle]], ['desert-eagle', eagle, [reloadingBig, unloadingBig]]];
 
 for (const [name, hands] of WEAPONS) test(`${name}: every grip has a place, a turn and five fingers`, () => {
   const { grips } = hands, ids = idsOf(hands);
