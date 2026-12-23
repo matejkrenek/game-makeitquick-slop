@@ -41,6 +41,14 @@ const SHOT_AT = [FAR, by('distance', 'lp', [0, 14000], [10, 9000], [25, 3500])];
 const cue = (id, name, test, ...layers) => ({ id, name, test, layers });
 const lasting = (id, name, test, ...layers) => ({ ...cue(id, name, test, ...layers), loop: true });
 
+// A shot through a suppressor. pitch = how much higher the weapon sounds than the Glock, stays = what the slide sounds like when it stays open. `first` = the air in it was fresh, `crack` = the bullet is quicker than sound, only in the cold
+const quiet = (id, name, pitch, stays, ...more) => ({ ...cue(id, name, { last: false, first: false, crack: false },
+  take('quiet', 0.3, { name: 'Clap', pitch, room: 0.45, vary: 0.4, loud: 1 }),
+  take('shot-body', 0.1, { name: 'Weight', lp: 700, pitch: pitch - 4, room: 0.3, vary: 0.4, loud: 1 }),
+  take('shot-body', 0.24, { name: 'First shot burns inside', lp: 2600, pitch: pitch + 1, room: 0.5, vary: 0.4, loud: 1, when: { first: true } }),
+  take('shot', 0.2, { name: 'Bullet quicker than sound', hp: 1500, pitch: 3, at: 0.006, room: 1, vary: 0.4, loud: 1, when: { crack: true } }),
+  take(stays, 0.4, { name: 'Slide stays open', pitch, at: 0.03, room: 0.4, when: { last: true } }), ...more
+), bus: 'shot', duck: { to: 0.7, hold: 0.02, back: 0.2 } });
 export const adaptive = {
   'Shot': [
     { ...cue('fire', 'Shot', { last: false },
@@ -55,19 +63,19 @@ export const adaptive = {
       take('striker', 0.5, { name: 'Striker on a case', pitch: -3, lp: 5000, when: { on: 'case' } }),
       take('mag-knock', 0.2, { name: 'Slide', pitch: -3, lp: 2600 }), take('polymer', 0.12, { name: 'Frame', pitch: 3 }))
   ],
-  // Through the suppressor, for any 9 mm. A dull clap: now the slide is heard as loudly as the shot. `first` = the air in it was fresh, `crack` = the bullet is quicker than sound, only in the cold
-  'Suppressor': [
-    { ...cue('quiet-fire', 'Shot through the suppressor', { last: false, first: false, crack: false },
-      take('quiet', 0.3, { name: 'Clap', room: 0.45, vary: 0.4, loud: 1 }),
-      take('shot-body', 0.1, { name: 'Weight', lp: 700, pitch: -4, room: 0.3, vary: 0.4, loud: 1 }),
-      take('shot-body', 0.24, { name: 'First shot burns inside', lp: 2600, pitch: 1, room: 0.5, vary: 0.4, loud: 1, when: { first: true } }),
-      take('shot', 0.2, { name: 'Bullet quicker than sound', hp: 1500, pitch: 3, at: 0.006, room: 1, vary: 0.4, loud: 1, when: { crack: true } }),
-      take('slide-catch', 0.4, { name: 'Slide stays open', at: 0.03, room: 0.4, when: { last: true } })
-    ), bus: 'shot', duck: { to: 0.7, hold: 0.02, back: 0.2 } },
-    cue('suppressor-start', 'Suppressor meets the barrel', {}, take('steel', 0.16, { name: 'Edges', pitch: 3 }), take('click', 0.16, { name: 'First thread', pitch: -5 })),
-    cue('suppressor-turn', 'One turn of the suppressor', { force: 0.5 }, take('slide-rear', 0.1, { name: 'Thread', pitch: 5, lp: 7000, vary: 1.5, by: [by('force', 'pitch', [0, 3], [1, -2])] }), take('glove', 0.12, { name: 'Glove', vary: 1.5 })),
-    cue('suppressor-seat', 'Suppressor is tight', {}, take('mag-release', 0.24, { name: 'Steel', pitch: -4 }), take('click', 0.26, { name: 'Stop', pitch: -6 })),
-    cue('suppressor-loose', 'Suppressor loosens', {}, take('click', 0.24, { name: 'Stop', pitch: -3 }), take('steel', 0.08, { name: 'Tube', pitch: -2 }))
+  // Things on the muzzle. Through the suppressor it is a dull clap: now the slide is heard as loudly as the shot. The CZ claps higher and shorter, the Walther lower with more weight.
+  // The compensator and the brake are heard together with the shot of the weapon
+  'Muzzle': [
+    quiet('quiet-fire', 'Shot through the suppressor', 0, 'slide-catch'),
+    quiet('cz-quiet-fire', 'CZ through the suppressor', 3, 'crisp-close', take('crisp-close', 0.12, { name: 'Light steel', pitch: 4, room: 0.3 })),
+    quiet('pdp-quiet-fire', 'Walther through the suppressor', -4, 'slide-catch', take('shot-low', 0.12, { name: 'Weight of the slide', lp: 380, pitch: -6, room: 0.3, loud: 1 })),
+    { ...cue('compensator-fire', 'Gas up through the compensator', {}, take('crisp', 0.24, { name: 'Gas', hp: 2400, pitch: 2, at: 0.003, room: 0.6, vary: 0.4, loud: 1 })), bus: 'shot' },
+    { ...cue('brake-fire', 'Gas to the sides out of the brake', {},
+      take('magnum', 0.5, { name: 'Blast', hp: 700, pitch: 3, at: 0.002, room: 1, vary: 0.4, loud: 1 }), take('shot-low', 0.45, { name: 'Pressure', lp: 420, pitch: -3, room: 0.8, vary: 0.4, loud: 1 })), bus: 'shot' },
+    cue('muzzle-start', 'Thread meets the barrel', {}, take('steel', 0.16, { name: 'Edges', pitch: 3 }), take('click', 0.16, { name: 'First thread', pitch: -5 })),
+    cue('muzzle-turn', 'One turn on the thread', { force: 0.5 }, take('slide-rear', 0.1, { name: 'Thread', pitch: 5, lp: 7000, vary: 1.5, by: [by('force', 'pitch', [0, 3], [1, -2])] }), take('glove', 0.12, { name: 'Glove', vary: 1.5 })),
+    cue('muzzle-seat', 'Tight on the barrel', {}, take('mag-release', 0.24, { name: 'Steel', pitch: -4 }), take('click', 0.26, { name: 'Stop', pitch: -6 })),
+    cue('muzzle-loose', 'Loosens on the barrel', {}, take('click', 0.24, { name: 'Stop', pitch: -3 }), take('steel', 0.08, { name: 'Tube', pitch: -2 }))
   ],
   // The CZ P-10 C, used by weapons/cz-p10c/feel.js: a short sharp crack and light quick steel
   'CZ': [
@@ -153,6 +161,70 @@ export const adaptive = {
       take('shot-open', 0.5, { name: 'Echo of the land', at: 0.05, pitch: -3, room: 0, vary: 0.5, loud: 1, by: [by('open', 'vol', [0, 0.2], [1, 1])] }),
       take('slide-catch', 0.4, { name: 'Slide stays open', at: 0.04, pitch: -2, room: 0.4, when: { last: true } })
     ), bus: 'shot', duck: { to: 0.15, hold: 0.08, back: 0.5 } }
+  ],
+  // The pump shotgun, used by weapons/pump-shotgun: the widest and lowest boom of all, then the two strokes of the pump. Its forend is the slide of the engine
+  'Shotgun': [
+    { ...cue('shotgun-fire', 'Shotgun shot', { last: false },
+      take('shotgun', 1, { name: 'Blast', pitch: -2, room: 0.8, vary: 0.35, loud: 0.6 }),
+      take('magnum-body', 0.9, { name: 'Boom', lp: 1300, pitch: -7, room: 0.7, vary: 0.4, loud: 0.8 }),
+      take('shot-low', 1, { name: 'Weight', lp: 380, pitch: -8, room: 0.7, vary: 0.4, loud: 0.8 }),
+      take('shotgun-open', 0.85, { name: 'Roll after the shot', at: 0.03, lp: 5000, pitch: -3, room: 0.25, vary: 0.5, loud: 0.8, by: [by('open', 'vol', [0, 0.5], [1, 1])] })
+    ), bus: 'shot', duck: { to: 0.15, hold: 0.07, back: 0.3 } },   // the pump comes 0.2 s after the shot and has to be heard
+    cue('shotgun-dry-fire', 'Shotgun hammer without a shot', { force: 0.7, on: ['empty', 'case'] },
+      take('hammer', 0.74, { name: 'Hammer', pitch: -3, by: SOFT }), take('mag-knock', 0.26, { name: 'Weight', pitch: -7, lp: 2200, by: SOFT }),
+      take('steel', 0.16, { name: 'Empty chamber rings', pitch: 1, by: SOFT, when: { on: 'empty' } })),
+    cue('shotgun-sear-break', 'Shotgun trigger breaks', { force: 0.3 }, take('click', 0.17, { pitch: -5, lp: 7000, by: SOFT })),
+    cue('shotgun-trigger-dead', 'Shotgun trigger before pumping', { on: ['open', 'uncocked'] }, take('hammer', 0.34, { name: 'Trigger', pitch: 3, lp: 7000 }), take('polymer', 0.16, { name: 'Guard', pitch: 2 })),
+    cue('shotgun-pump-grab', 'Hand on the pump', {}, take('glove', 0.15, { name: 'Glove' }), take('polymer', 0.12, { name: 'Loose forend', pitch: -4 })),
+    cue('shotgun-pump-unlock', 'Bolt unlocks', { force: 0.6 }, take('pump-way', 0.3, { name: 'Pump goes back', by: HIT }), take('click', 0.2, { name: 'Bolt drops', pitch: -6, by: SOFT })),
+    cue('shotgun-extract', 'Hull pulled out', { force: 0.6 }, take('hull', 0.07, { name: 'Hull', pitch: 3, by: SOFT }), take('brass', 0.06, { name: 'Its brass', pitch: -5, by: SOFT })),
+    cue('shotgun-pump-rear', 'Pump at the back', { force: 0.8 },
+      take('pump-rear', 0.82, { name: 'Steel', pitch: -1, by: HIT }), take('mag-knock', 0.3, { name: 'Weight', pitch: -7, lp: 2200, by: SOFT }), take('steel', 0.1, { name: 'Receiver rings', pitch: -3, by: SOFT })),
+    cue('shotgun-eject', 'Hull thrown out', { force: 0.8, live: false },
+      take('hull', 0.12, { name: 'Empty hull', pitch: 4, by: SOFT, when: { live: false } }),
+      take('hull', 0.16, { name: 'Full shell', pitch: -3, lp: 5000, by: SOFT, when: { live: true } })),
+    cue('shotgun-lifter', 'Shell on the lifter', { force: 0.6, load: 0.5 }, take('pump-way', 0.26, { name: 'Pump goes forward', pitch: 1, by: HIT }), take('shell-in', 0.2, { name: 'Shell out of the tube', pitch: -2, by: SOFT })),
+    cue('shotgun-round-chamber', 'Shell in the chamber', { force: 0.8 }, take('round-seat', 0.16, { pitch: -5, lp: 8000, by: SOFT })),
+    cue('shotgun-pump-front', 'Pump at the front', { force: 0.8, fed: true },
+      take('pump-front', 0.88, { name: 'Steel', pitch: -1, vary: 0.9, by: HIT }), take('heavy-close', 0.24, { name: 'Bolt', pitch: -3, by: HIT }), take('mag-knock', 0.3, { name: 'Weight', pitch: -6, lp: 2400, by: SOFT }),
+      take('steel', 0.14, { name: 'Empty chamber rings', pitch: 2, hp: 900, by: SOFT, when: { fed: false } })),
+    cue('shotgun-barrel-lock', 'Bolt locks', { force: 0.8 }, take('click', 0.2, { pitch: -5, at: 0.012, by: SOFT })),
+    lasting('shotgun-pump-move', 'Pump moving', { speed: 0.5, tension: 0 },
+      take('rub-steel', 0.17, { name: 'Action bars', by: [by('speed', 'vol', [0, 0], [0.02, 0.12], [0.3, 0.6], [1, 1]), by('speed', 'pitch', [0, -7], [0.3, -4], [1, -1]), by('speed', 'lp', [0, 800], [0.3, 5000], [1, 11000])] }),
+      take('rub-mag', 0.1, { name: 'Forend on the tube', lp: 2400, pitch: -4, by: [by('speed', 'vol', [0, 0], [0.05, 0.6], [0.5, 1])] })),
+    // The tube fills up: less hollow, the spring tighter
+    cue('shotgun-shell-offer', 'Shell at the loading port', { load: 0.5 },
+      take('round-seat', 0.24, { name: 'Brass on steel', pitch: -4, lp: 9000 }), take('hull', 0.07, { name: 'Plastic', pitch: -2, lp: 5000 }), take('glove', 0.08, { name: 'Glove' })),
+    cue('shotgun-shell-press', 'Shell pushed into the tube', { force: 0.5, load: 0.5 },
+      take('shell-way', 0.3, { name: 'Along the tube', pitch: -1, by: [by('force', 'vol', [0, 0.5], [1, 1.2])] }),
+      made('gun-mag-spring', 0.06, { name: 'Spring', pitch: -5, by: [by('load', 'vol', [0, 0.4], [1, 1.3]), by('load', 'pitch', [0, 0], [1, 5])] })),
+    cue('shotgun-shell-in', 'Shell caught in the tube', { load: 0.5, full: false },
+      take('shell-in', 0.62, { name: 'Click', pitch: -1, by: [by('load', 'pitch', [0, 1], [1, -1.5])] }),
+      take('mag-knock', 0.2, { name: 'Weight of shells', pitch: -6, lp: 2400, by: [by('load', 'vol', [0, 0.4], [1, 1.3])] }),
+      made('gun-hollow', 0.05, { name: 'Tube', pitch: -5, by: [by('load', 'vol', [0, 1], [0.8, 0])] }),
+      take('mag-click', 0.18, { name: 'Nothing more fits', at: 0.03, pitch: -4, when: { full: true } })),
+    cue('shotgun-case-hit', 'Hull hits something', { force: 0.6, distance: 1, surface: ['concrete', 'clay', 'metal', 'wood', 'rubber', 'foam', 'mat', 'sand', 'snow', 'cloth'] },
+      take('hull', 0.55, { name: 'Plastic', pitch: 3, by: FALL, vary: 1.5, when: { surface: ['concrete', 'clay', 'metal', 'wood'] } }),
+      take('case-concrete', 0.09, { name: 'Its brass', pitch: -7, lp: 8000, by: FALL, vary: 1.5, when: { surface: ['concrete', 'clay'] } }),
+      take('case-metal', 0.12, { name: 'Its brass on metal', pitch: -7, lp: 8000, by: FALL, vary: 1.5, when: { surface: 'metal' } }),
+      take('polymer', 0.14, { name: 'Board', pitch: 1, by: FALL, when: { surface: 'wood' } }),
+      take('hull', 0.28, { name: 'Plastic on something soft', pitch: 1, lp: 3500, by: FALL, vary: 1.5, when: { surface: ['rubber', 'mat', 'foam'] } }),
+      take('mat', 0.13, { name: 'Soft knock', pitch: 5, by: FALL, when: { surface: ['rubber', 'mat', 'foam', 'sand', 'snow', 'cloth'] } })),
+    cue('shotgun-case-rest', 'Hull stops rolling', { distance: 1, surface: ['concrete', 'clay', 'metal', 'wood'] },
+      take('hull', 0.1, { name: 'Last tick', pitch: 6, by: [FAR], when: { surface: ['concrete', 'clay', 'metal', 'wood'] } })),
+    // One event for all pellets on one surface. More of them = more knocks close together, never all at once
+    { ...cue('shotgun-pellets-hit', 'Pellets hit', { pellets: 9, distance: 10, surface: ['paper', 'cloth', 'rubber', 'concrete', 'clay', 'sand', 'snow', 'wood', 'metal', 'foam', 'plastic'] },
+      ...[['First', 0, 1, 1], ['Second', 0.004, 2, 0.8], ['Third', 0.009, 4, 0.7], ['Last', 0.017, 7, 0.55]].flatMap(([name, at, from, much]) => {
+        const many = [...SHOT_AT, ...(from > 1 ? [by('pellets', 'vol', [from - 1, 0], [from, 1])] : [])], more = { at, by: many, vary: 2.5, loud: 2.5 };
+        return [
+          made('gun-paper', 0.17 * much, { ...more, name: name + ', paper', when: { surface: ['paper', 'cloth'] } }),
+          take('mat', 0.32 * much, { ...more, name: name + ', thud', pitch: -3, when: { surface: ['rubber', 'foam', 'concrete', 'clay', 'sand', 'snow', 'wood'] } }),
+          take('polymer', 0.32 * much, { ...more, name: name + ', splinters', pitch: 3, when: { surface: ['wood', 'concrete', 'clay', 'plastic'] } }),
+          take('steel', 0.36 * much, { ...more, name: name + ', steel', pitch: 2, when: { surface: 'metal' } })
+        ];
+      }),
+      take('case-concrete', 0.12, { name: 'Chips', pitch: -7, at: 0.03, by: SHOT_AT, when: { surface: 'concrete' } }),
+      take('mat', 0.4, { name: 'Weight behind the shell', pitch: -3, by: SHOT_AT, when: { surface: 'plastic' } })), bus: 'range', gap: 0 }
   ],
   'Trigger': [
     cue('trigger-touch', 'Finger on the trigger', {}, take('polymer', 0.09, { name: 'Trigger', pitch: 12, hp: 600 }), take('glove', 0.07, { name: 'Glove', lp: 4000 })),

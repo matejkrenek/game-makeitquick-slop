@@ -171,5 +171,5 @@ test('the CZ is quicker and the Walther slower than the Glock, each has its own 
   assert.ok(shot(cz) < shot(mechanics) * 0.96 && shot(pdp) > shot(mechanics) * 1.08);
   assert.ok(czShooting.recoil.wrist.hard > 2 * pdpShooting.recoil.wrist.hard);
   const cues = readFileSync(new URL('../../sound/cues.js', import.meta.url), 'utf8'), ids = [cz, pdp].flatMap(s => Object.values(s.sounds));
-  assert.ok(ids.every(id => cues.includes(`cue('${id}'`)) && new Set(ids).size === ids.length);
+  assert.ok(ids.every(id => (cues.includes(`cue('${id}'`) || cues.includes(`quiet('${id}'`))) && new Set(ids).size === ids.length);
 });

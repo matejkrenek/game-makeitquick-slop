@@ -23,7 +23,7 @@ git add engine && git commit -m "Update engine"
 ## Publish
 Artifact: https://claude.ai/artifact/BZoMEXYp75W8p7UamRmfK6
 
-`npm run files` prints the files of the page, engine included, as `[{ as, path }]`. A page may have 512 files at most, so all takes of a sound are in one file. The page uses the artifact capabilities `db` and `downloads`.
+`npm run files` joins the engine into `engine/engine.js` and prints the files of the page as `[{ as, path }]`. After a change of the engine publish these joined files, never single ones from `engine/`. A page may have 512 files at most, so all takes of a sound are in one file. The page uses the artifact capabilities `db` and `downloads`.
 
 ### GitHub Pages
 https://matejkrenek.github.io/game-makeitquick-slop/ is the game for players: no editors, saves stay in the browser. `.github/workflows/pages.yml` publishes it after every change of `main`, by hand it is started in Actions, Pages, Run workflow. The editors open there by Ctrl + Alt + D or `?dev` (Developer mode in `engine/README.md`). Edits made in the artifact's editors are only in its database, the page does not have them until they are in the code.
@@ -36,7 +36,7 @@ https://matejkrenek.github.io/game-makeitquick-slop/ is the game for players: no
 - `range/` the shooting range. `build.js` the room and its lamps, `surfaces.js` materials computed in code, `target.js` the paper target at 10 m, `view.js` controls and the loop, `moves.js` what hands do and steps of the player as numbers, `reloads.js` ways to reload the Glock, `workbench.js` a weapon taken apart and put together by hand at the table, with its rules, time and mistakes in `stripping.js`, `drops.js` empty magazines that fall and stay on the ground, `bench.js` filling a magazine at the table, `filling.js` its rules for the mouse
 - `range/shooter.js` the player with the weapons, the same on the range and in the arena: keys, loading, changing weapons, sights, slow motion
 - `arena/` waves of dummies: `waves.js` all numbers (kinds, health, harm, waves), `enemies.js` what they do, `build.js` the hall, `kit.js` what places to fight in are built with, `view.js` the game around it and its screens
-- `duel/` one against one: `opponent.js` the opponent with the body, hands and weapon of the player, `brain.js` what he wants, `match.js` rounds, `ground.js` what a map means for him, `maps/` the maps, `exhibit.js` the fighter with all his moves in the Objects view, `view.js` the game around it and its screens
+- `duel/` one against one: `opponent.js` the opponent with the body, hands and weapon of the player, `brain.js` what he wants, `match.js` rounds, `ground.js` what a map means for him, `maps/` the maps, `veil.js` the picture of a map over the stage until it is ready, `exhibit.js` the fighter with all his moves in the Objects view, `view.js` the game around it and its screens
 - `game/` the view the game opens with: `view.js` the main menu and going between it, the range and the arena, `table.js` the picture behind the menu
 - `ui/` what is over the picture: `hud.js` health, rounds, weapons and who fell, `menu.js` the menu, controls and the end of a game, the same in every place, `settings.js` volume, mouse and crosshair, remembered in the browser, `crosshair.js` how it is drawn, `draw.js` fonts, colours and pictures. `pictures/` side pictures of the weapons, made by `tools/ui/silhouettes.mjs`: a new weapon in `range/weapons.js` needs one, then it is in the HUD and in the menu by itself
 - `sound/` how the pistol sounds: `cues.js` the sounds and places, `takes.js` sets of recordings, `takes/` the files, one for each set, `cuts.js` where each take is in them, `sources.md` where every one is from
@@ -86,12 +86,13 @@ python tools/blender/trial_block.py
 - `colt1911_parts.py` the shapes, drawn over the proportions of a side view of an M1911A1 (M1911A1.png on Wikimedia Commons, CC BY-SA 3.0, the picture itself is not used). The inside is made up and simplified, the writing on it too. `colt1911.py` materials, baking and the tree of nodes
 - Its grips started from those of the Glock and were settled by `fitHand`. It loads and unloads by the moves of the Glock, `COLT` in `range/moves.js` says how long they are
 
-### The suppressor
-`python tools/blender/suppressor.py` makes `suppressor` in about 100 s, `suppressor.py 512` is a draft. Our own design with a made up name, the inside is only there to look good when cut open.
-- `weapons/suppressor/suppressor.js` has its mass, length and what it does with gas. The engine works out the rest (`3d/suppressor.js`), `body` in `weapons/glock-19/shooting.js` is the weapon it is worked out with
-- K or Muzzle in the menu puts it on. `range/fitting.js` is the way of the hand and the turns, the grip `suppressor` is in `weapons/glock-19/grips.js`. A weapon has it when it has `muzzles` in `range/weapons.js`
-- In a duel the opponent hears it only from near and not exactly where. `air` of a map = degrees outside: in the cold the bullet is quicker than sound and cracks
-- Its sounds are the group `Suppressor` in `sound/cues.js`
+### Things on the muzzle
+The suppressor, compensator, muzzle brake and match weight are one system for all three pistols. K or Muzzle in the menu goes through them, the hand screws the old one off and the new one on.
+- `weapons/muzzle/devices.js` says what each weighs and does with gas, the engine works out the rest (`3d/muzzle-device.js`): `quiet` = a suppressor, `up` = a compensator, `keeps` = a brake, `spread` and `steady` = bullets closer together
+- `weapons/muzzle/muzzles.js` lists them: name, sound, the grip that holds it and by how many turns it goes on. A new one is one entry in both files and a group in the model, then the key, the menu, the Objects view, recoil, fire and the opponent in a duel follow. Another weapon needs `muzzles` in `range/weapons.js`, `body` in its `shooting.js` and `at`, the end of its barrel
+- `python tools/blender/muzzle.py` makes all of them as `muzzle` with one set of textures in about 3 minutes, `muzzle.py 512` is a draft. Our own designs with made up names, the inside is only there to look good when cut open
+- `range/fitting.js` is the way of the hand and the turns, grips are `suppressor` and `muzzle-short`. Sounds are the group `Muzzle` in `sound/cues.js`. The CZ and the Walther have their own shot through the suppressor
+- In a duel the opponent hears the suppressor only from near and not exactly where. `air` of a map = degrees outside: in the cold the bullet is quicker than sound and cracks
 
 ### The sights
 `python tools/blender/sights.py` makes `sight-*`: a rail, three iron sights (`peep`, `notch`, `drum`) and three holographic ones (`window`, `wide`, `micro`), about 80 s each on 4 cores. `sights.py 256 window` is a draft of one in a few seconds.
@@ -136,7 +137,7 @@ Work at the table, filling magazines (F) and taking apart (N), is hidden from th
 Taking apart (N at the table, hidden now): the weapon is unloaded first, then the right hand holds it and the mouse is the left one. Hold the left button on a thing and move. The Glock in the real order: pull the trigger (right button), the slide lock down, the slide to the left, the spring up out of it, the barrel up, and the same back in the opposite order. At the end pull the slide and the trigger. Space does it alone, but that is no record. A wrong thing is refused and counts as a mistake. Another weapon needs `stripping` in `range/weapons.js`, the grips `strip-*`, `strip` and `takedown` in `mechanics.js`: with `takedown.frees` the lock is a lever that frees that unit (Desert Eagle, its barrel), without it a catch of the slide (Glock)
 
 - The Glock, the CZ P-10 C and the Walther PDP are played now, keys 1 to 3. The AK-47, the Desert Eagle and the Colt 1911 wait in `range/weapons.js`: an id in `IN_GAME` there brings one back with everything it can do
-- Weapons of the range are listed in `range/weapons.js`, keys from 1 change them (`range/swap.js`), B changes single shots and automatic fire of the AK-47, V its sights, K the suppressor. A new weapon is one more entry there: mechanics, shooting with `pose`, grips and moves for loading
+- Weapons of the range are listed in `range/weapons.js`, keys from 1 change them (`range/swap.js`), B changes single shots and automatic fire of the AK-47, V its sights, K what is on the muzzle. A new weapon is one more entry there: mechanics, shooting with `pose`, grips and moves for loading
 - Reloading the Glock is put together by chance from three parts in `range/reloads.js`: how the empty magazine goes out (`OUT`: falls, is flicked away, falls while the hand is already at the belt, is kept), how the full one goes in (`INTO`: the palm drives it home, along the index finger in one push, a second tap, it catches on the edge first) and how the slide closes (`CLOSE`: pulled by thumb and index finger, or the left thumb presses the slide stop). Slow ways come only 4 s after the last shot. A new way = an entry there, `npm test` tries all combinations
 - C in a hurry is a slide: about 0.9 s and 3 to 4 m, quicker than the run at first. Shooting, aiming and loading work in it, C or a jump ends it. The left hand keeps balance over the ground (grip `balance`, `balance()` in `range/shooter.js`) and comes back to the weapon at once when it is needed. A weapon without that grip is held in both hands
 - `loosely` in the same file makes no two times alike: the weapon is held up to 6 cm higher or lower and drifts, the left hand takes things elsewhere, comes from another side and pushes harder or softer. Unloading and looking the Glock over go through it too. For trying one way out add `style: { out, into, close }` to what `reloading` gets
@@ -167,7 +168,8 @@ export default {
   ground: 'sand',                             // optional, what is under the feet: the value `ground` for the sounds step, step-low and jump-land in sound/cues.js
   look: { exposure: 1.1 },                    // optional, values of the picture, see 3d/picture.js of the engine
   spawns: [[-9, 4], [9, -4]], apart: 13,      // optional, places where a round begins and how far apart, m. Without them any free place will do
-  build(stage, kit) { ...; return { update(dt, stage) {} }; }   // may be async, fills stage.scene, the return is optional
+  surfaces: createMaterials,                  // optional, a function that makes the materials of the map by makeSurface. They are computed in small pieces and come to build() as the third argument
+  async build({ scene, person }, kit, surfaces) { ...; return { update(dt, stage) {} }; }   // fills the scene, the return is optional
 };
 ```
 - `kit` (`arena/kit.js`): `add(geometry, material, x, y, z, { solid, hit, cast, turn, parent })` puts a thing there, `m` are the materials of `range/surfaces.js` (shared by all places, clone before a change), `known(material, 'wood')` says what bullets find in a material of the map, `solid({ min, max })` stops without a thing, `hide({ min, max })` only hides, such as branches
@@ -175,6 +177,8 @@ export default {
 - The ground is flat at y 0. Dunes and snowdrifts are either a picture a few centimetres high or a `solid`. Things lower than 25 cm are walked over, higher than 1.8 m under
 - The map must be closed by `solid` things all around, nothing else keeps the player in. At least one tall thing in the middle, so that two places `apart` do not see each other
 - `garage.js` is a map with many small things: what stands still is drawn as one mesh per material and only its own unseen meshes are hit by bullets, `twice` puts everything there once more turned half around the middle. Its cars (`cars.js`: `sedan`, `hatch`, `van`, or under a cloth) are computed in code, numbers in `KINDS`
+- The map can be changed in the menu without a hitch and that has to stay so. Never call `makeSurface` in `build`, only in `surfaces`. A long `build` stops for a breath: `const rest = pace();` and `await rest();` between its parts. It is called once, the map is then kept
+- Until a map is ready the menu shows its picture `duel/maps/pictures/<id>.jpg`. `node tools/ui/maps.mjs <id>` takes it, again after every change of how the map or its `show` looks
 - `stage.ground.problems()` says in words what is wrong, `[]` is right
 - `build` makes only the map. Weapons, both fighters and the rules are added after it. Sky, fog and lamps are its own: `scene.background`, `scene.fog`, lights with `userData.detail` as their share of the largest shadow map
 - `christmas.js` is a map with its own kit and folder: everything of one material is merged into one mesh, bullets and people meet plain boxes instead (`christmas/kit.js`). `four` and `two` repeat a thing on all or on opposite sides. Its props and surfaces are functions that other maps may use
@@ -231,16 +235,17 @@ The weapon does not make these. Whoever does plays them by `sfx.play` or sends t
 | `step`, `step-low` (in a crouch), `jump-land`, `glove-grip` | `force` |
 | `jump`, `body-slide` | |
 | `bullet-hit` | `distance`, `surface`: also `paper` |
+| `shotgun-pellets-hit` | `pellets` 1 to 9 that hit one surface, `distance`, `surface` as `bullet-hit` |
 
 Levels were set by measuring, `npm test` checks that every event has a sound and that force changes it.
 
 ### Recordings
 | File | Source | Licence |
 | --- | --- | --- |
-| Shots, slide, magazine, clicks, brass | [The Free Firearm Sound Library](https://opengameart.org/content/the-free-firearm-sound-library) by Ben Jaszczak | CC0 1.0 |
+| Shots, slide, magazine, pump and shells of the shotgun, clicks, brass | [The Free Firearm Sound Library](https://opengameart.org/content/the-free-firearm-sound-library) by Ben Jaszczak | CC0 1.0 |
 | Knocks, cloth, gloves, steps, steel parts | [Kenney](https://kenney.nl) and rubberduck, file by file in `sound/sources.md` | CC0 1.0 |
 | Knees in a slide `knee` | gobbe57, JonasTisell, KoimeMatsuchiya and trinitrotoluenedev on freesound, links in `sound/sources.md` | CC0 1.0 |
-| Falling cases `case-*`, clothes `cloth` and `cloth-rub`, steps `step-floor` | **Oculus Audio Pack 1 by Oculus VR**, cut | CC BY, the credit must stay |
+| Falling cases `case-*` and plastic hulls `hull`, clothes `cloth` and `cloth-rub`, steps `step-floor` | **Oculus Audio Pack 1 by Oculus VR**, cut | CC BY, the credit must stay |
 | `trial-lock.mp3` | `mechanical-lock-heavy` from [SFX Kit by Wyzowl](https://github.com/wyzowl/sfx-kit), npm package `@fastmotion/sfx` 0.7.0, louder by 6 dB | CC0 1.0 |
 
 - Taken from the npm packages `@adatechnology/game-audio` 0.16.10 and `game-sound-effects` 0.2.1, authors and licences are as they state them, the originals were not compared

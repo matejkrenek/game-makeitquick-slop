@@ -62,8 +62,8 @@ export const grips = [
     fingers: { thumb: [12, 25, 43, -34, 5], index: [58, 32, 4, -14, 0], middle: [42, 34, 61, 0, 0], ring: [33, 69, 44, -13, 0], little: [84, 34, 7, -16, 0] }
   },
   {
-    // open: 0 = holds the suppressor, 1 = lets it go to turn back for the next turn, see range/fitting.js
-    id: 'suppressor', name: 'Suppressor', hand: 'left', part: 'suppressor_hand', way: [-0.05, -0.05, -0.02], show: [],
+    // open: 0 = holds what is screwed on the muzzle, 1 = lets it go to turn back for the next turn, see range/fitting.js
+    id: 'suppressor', name: 'Suppressor', hand: 'left', part: 'muzzle_hand', way: [-0.05, -0.05, -0.02], show: [],
     at: [-0.0392, -0.0625, 0.0168], turn: [19.4, -54.4, -171.7],
     fingers: {
       thumb: { by: 'open', poses: [[0, [10.9, 47, 9.4, 4.9, -2.3]], [1, [-3.1, 33, 3.4, 4.9, -2.3]]] },
@@ -71,6 +71,18 @@ export const grips = [
       middle: { by: 'open', poses: [[0, [54.5, 37.5, 19.8, 1.1, 0]], [1, [38.5, 23.5, 13.8, 1.1, 0]]] },
       ring: { by: 'open', poses: [[0, [61.8, 34.7, 18.8, -5.6, 0]], [1, [45.8, 20.7, 12.8, -5.6, 0]]] },
       little: { by: 'open', poses: [[0, [60.7, 34.5, 18.9, -2.1, 0]], [1, [44.7, 20.5, 12.9, -2.1, 0]]] }
+    }
+  },
+  {
+    // For short things: the thumb and two fingers turn it, the others stay under the slide
+    id: 'muzzle-short', name: 'Short thing on the muzzle', hand: 'left', part: 'muzzle_hand', way: [-0.05, -0.05, -0.02], show: [],
+    at: [-0.0371, -0.068, 0.0376], turn: [13.7, -54.3, 178.2],
+    fingers: {
+      thumb: { by: 'open', poses: [[0, [-1.1, 35.6, 3.1, 6.2, 0.5]], [1, [-15.1, 21.6, -2.9, 6.2, 0.5]]] },
+      index: { by: 'open', poses: [[0, [30.3, 72.9, 46.2, -1.3, 0]], [1, [10.3, 52.9, 36.2, -1.3, 0]]] },
+      middle: { by: 'open', poses: [[0, [58.9, 39.3, 18, 4.7, 0]], [1, [40.9, 25.3, 12, 4.7, 0]]] },
+      ring: [68.9, 65.8, 40.5, -6.4, 0],
+      little: [70.5, 71.1, 38.6, -4.9, 0]
     }
   },
   {

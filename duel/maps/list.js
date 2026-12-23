@@ -6,4 +6,6 @@ export const MAPS = {
   christmas: { name: 'Christmas square', load: () => import('./christmas.js') },
   garage: { name: 'Garage', load: () => import('./garage.js') }
 };
+// What the menu shows before the map is ready, taken by tools/ui/maps.mjs from where the eyes of `show` are, without the fighter
+export const pictureOf = id => new URL(`./pictures/${id}.jpg`, import.meta.url).href;
 export const loadMap = async id => ({ id, ...(await MAPS[id].load()).default });

@@ -37,7 +37,7 @@ for (const name of LIKE_GLOCK) test(`${name}: parts are named and turn at the sa
   }
 });
 for (const [name, { grips }] of WEAPONS) test(`${name}: grips hold parts of the model`, () => {
-  const parts = nodes(model(name)).add('round_chamber').add('hand').add('suppressor_hand');   // rounds are added by the engine, the place of an empty hand by range/workbench.js, the hand on the suppressor by weapons/suppressor
+  const parts = nodes(model(name)).add('round_chamber').add('hand').add('muzzle_hand');   // rounds are added by the engine, the place of an empty hand by range/workbench.js, the hand on things on the muzzle by weapons/muzzle
   for (const g of grips) for (const p of [g.part, ...g.show ?? []]) assert.ok(!p || parts.has(p), `${g.id}: ${p}`);
 });
 test('the arm has all bones', () => {
