@@ -1,7 +1,7 @@
 // Range view: the player stands at the table, walks, leans, aims and shoots the Glock into the paper
 import { createElement as E, createSampler, createStage3d, createWeaponSound, openGrips, VERSION } from 'engine';
 import { buildRange } from './build.js';
-import { grips } from '../weapons/glock-19/grips.js';
+import { grips, skins } from '../weapons/glock-19/grips.js';
 import { landing, reloading, stepForce } from './moves.js';
 
 const QUALITY = ['auto', 'high', 'medium', 'low'];
@@ -11,9 +11,10 @@ export const screens = () => [
     ['text', { name: 'Holes', a: 'lt', x: 8, y: 6, w: 200, h: 14, text: 'Holes: {holes}', font: 'small', align: 0, edge: 'outline' }],
     ['text', { name: 'Slow motion', a: 'cb', x: 0, y: -10, w: 300, h: 14, text: '{slow}', font: 'small', align: 0.5, edge: 'outline' }]]),
   screen('range-away', 'Range, paused', [
-    ['text', { name: 'Start', a: 'cc', x: 0, y: -22, w: 320, h: 24, text: 'Click to walk', font: 'big', align: 0.5, edge: 'outline' }],
-    ...['WASD to walk, Shift to hurry', 'Q and E to lean', 'Right button to aim, left to shoot', 'R to load, G for new paper', 'T for slow motion, wheel changes it', 'Esc to stop']
-      .map((text, i) => ['text', { name: 'Controls ' + (i + 1), a: 'cc', x: 0, y: 4 + i * 18, w: 420, h: 14, text, font: 'small', align: 0.5, edge: 'outline' }]),
+    ['text', { name: 'Start', a: 'cc', x: 0, y: -46, w: 320, h: 24, text: 'Click to walk', font: 'big', align: 0.5, edge: 'outline' }],
+    ...['WASD to walk, Shift to hurry', 'Q and E to lean', 'Right button to aim, left to shoot', 'R to load, G for new paper', 'T for slow motion, wheel changes it', 'H for other gloves', 'Esc to stop']
+      .map((text, i) => ['text', { name: 'Controls ' + (i + 1), a: 'cc', x: 0, y: -20 + i * 18, w: 420, h: 14, text, font: 'small', align: 0.5, edge: 'outline' }]),
+    ...skins.map((s, i) => ['button', { name: 'Gloves ' + s.id, a: 'cb', x: -84 + i * 84, y: -50, w: 78, h: 20, text: s.name, font: 'small', look: 'panel', align: 0.5, action: 'do:gloves-' + s.id }]),
     ...QUALITY.map((q, i) => ['button', { name: 'Quality ' + q, a: 'cb', x: -114 + i * 76, y: -24, w: 70, h: 20, text: q[0].toUpperCase() + q.slice(1), font: 'small', look: 'panel', align: 0.5, action: 'do:quality-' + q }])
   ])
 ];
@@ -78,7 +79,7 @@ export function createRangeStage(host) {
   }
   const stage = createStage3d(host, {
     live: ['range'], away: 'range-away', light: [0, 1.5, 0.1], data: { fps: 0, holes: 0, slow: '' }, person: { x: 0, z: 0.05 },
-    actions: { fire: ['Mouse0', 'Pad7'], load: ['KeyR', 'Pad2'], paper: ['KeyG', 'Pad3'], slow: ['KeyT', 'Pad1'] },
+    actions: { fire: ['Mouse0', 'Pad7'], load: ['KeyR', 'Pad2'], paper: ['KeyG', 'Pad3'], slow: ['KeyT', 'Pad1'], gloves: ['KeyH', 'Pad8'] },
     async build(s) {
       range = stage.range = await buildRange(s);
       sfx.prepare();
@@ -91,6 +92,7 @@ export function createRangeStage(host) {
       meter(real, s);
       if (pressed(s, 'load')) load();
       if (pressed(s, 'paper')) range.newPaper();
+      if (pressed(s, 'gloves')) gun.skin.next();
       if (pressed(s, 'slow')) slow = slow ? 0 : SLOW[last];
       if (s.input.wheel && slow) { last = Math.max(0, Math.min(SLOW.length - 1, last - Math.sign(s.input.wheel))); slow = SLOW[last]; }
       s.input.wheel = 0;
@@ -113,7 +115,11 @@ export function createRangeStage(host) {
       s.data.fps = s.loop.fps;
     },
     onScreen(id) { if (id !== 'range') range?.gun.trigger(false); },
-    onUse(el, kind, id, s) { if (kind === 'do' && id.startsWith('quality-')) { s.setQuality(id.slice(8)); return false; } }
+    onUse(el, kind, id, s) {
+      if (kind !== 'do') return;
+      if (id.startsWith('quality-')) { s.setQuality(id.slice(8)); return false; }
+      if (id.startsWith('gloves-')) { range?.gun.skin.pick(id.slice(7)); return false; }
+    }
   });
   return Object.assign(stage, {
     sound(on) {
