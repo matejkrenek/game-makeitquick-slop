@@ -2,14 +2,14 @@
 const { min, max, sqrt } = Math, G = 9.81;
 
 // Reloading: [time in s, what, value, needs]. `grip` = the sound of a glove taking hold, `hand` = [where the left hand goes, how long it takes, free = it lets the part go],
-// `work` = the weapon is raised in front of the eyes, `tilt` = how the right hand turns it (person.tilt), `carry` = a full magazine comes from the belt to the grip in that time, the rest are actions of the weapon, `needs` = only then.
+// `work` = the weapon is raised in front of the eyes, `tilt` = how the right hand turns it (person.tilt), `ease` = [number that fingers follow, where it goes, how long] (gun.ease), `carry` = a full magazine comes from the belt to the grip in that time, the rest are actions of the weapon, `needs` = only then.
 // About 2.3 s from the magazine catch to the slide, as a calm shooter does it
 const RELOAD = [
   [0, 'work', true],
-  [0.08, 'tilt', [0.06, -0.14, 0.3], 'had'], [0.44, 'tilt', [0, 0.04, -0.06]],   // a flick that helps the empty one out
-  [0.1, 'catch', true, 'had'], [0.34, 'catch', false, 'had'],
-  [0.3, 'hand', ['pouch', 0.36]],
-  [0.58, 'hand', ['magazine', 0]], [0.59, 'carry', 0.6],
+  [0.14, 'tilt', [0.06, -0.14, 0.3], 'had'], [0.44, 'tilt', [0, 0.04, -0.06]],   // a flick that helps the empty one out
+  [0, 'ease', ['latch', 1, 0.24], 'had'], [0.2, 'catch', true, 'had'], [0.36, 'catch', false, 'had'], [0.34, 'ease', ['latch', 0, 0.34], 'had'],   // the thumb gets there first
+  [0.3, 'hand', ['pouch', 0.29]],
+  [0.6, 'carry', 0.6], [0.6, 'hand', ['magazine', 0.12, true]],
   [0.64, 'grip', 0.5],                          // a full magazine out of the pouch
   [0.84, 'tilt', [-0.1, 0.16, -0.16]], [1.16, 'tilt', [0.05, 0.02, 0.02]],   // the mouth of the grip turns to the magazine and meets it
   [1.2, 'insert', 15], [1.23, 'push', [9, 420]], // up into the grip
@@ -33,7 +33,7 @@ function timed(moves, { had, open }, random = Math.random) {
 
 // Unloading: the magazine falls out, the slide throws the round out of the chamber
 const UNLOAD = [
-  [0, 'work', true], [0.2, 'tilt', [0.06, -0.14, 0.3], 'had'], [0.24, 'catch', true, 'had'], [0.48, 'catch', false, 'had'], [0.5, 'work', false], [0.54, 'tilt', [0.05, 0.1, -0.22]],
+  [0, 'work', true], [0.2, 'tilt', [0.06, -0.14, 0.3], 'had'], [0.06, 'ease', ['latch', 1, 0.24], 'had'], [0.26, 'catch', true, 'had'], [0.48, 'catch', false, 'had'], [0.44, 'ease', ['latch', 0, 0.34], 'had'], [0.5, 'work', false], [0.54, 'tilt', [0.05, 0.1, -0.22]],
   [0.56, 'hand', ['slide', 0.36]], [0.92, 'grip', 0.25], [0.93, 'grab'], [0.99, 'drag', 42], [1.16, 'let'], [1.18, 'tilt', [0, 0, 0]],
   [1.16, 'hand', ['support', 0.36, true]]
 ];

@@ -66,6 +66,7 @@ export function createRangeStage(host) {
     while (script?.length && weapon.state.t >= script[0][0]) {
       const [, what, value] = script.shift();
       if (what === 'work') stage.person.working = value;
+      else if (what === 'ease') range.gun.ease(...value);
       else if (what === 'tilt') stage.person.tilt = value;
       else if (what === 'grip') sfx.play('glove-grip', { force: value });
       else if (what === 'hand') { const [grip, time, free] = value; range.gun.hands.hold('left', grip, { time, free }); }
