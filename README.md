@@ -52,6 +52,11 @@ python tools/blender/trial_block.py
 | Mouse lock | Works after a click. Catch a refusal, the browser also refuses a new lock right after Esc |
 | Sound from MP3 | Works after a click. Use MP3, WAV or OGG, not M4A |
 
+## How the Glock moves
+`weapons/glock-19/mechanics.js` describes it for the machine in the engine (`engine/README.md`, Weapons): places on the way of the slide, springs, speeds, which part follows which number and the demos to play. Values are tuned for the look and feel of the game, they are not measures of the real parts.
+- `npm test` checks the rules in Node, such as 16 shots from a full pistol, a slide let go slowly, a trigger without a reset or the wrong order of taking apart. It imports `engine/weapon/index.js` directly, because the whole engine needs a browser
+- `/tools/rough/` after `npm start` plays the whole mechanics on plain boxes, cut open, without the model
+
 ## Sounds
 | File | Source | Licence |
 | --- | --- | --- |
