@@ -31,7 +31,7 @@ extend({
   takes, adaptive, rooms, soundFolders,
   views: [
     { id: 'range', name: 'Range', icon: 'hit', root: 'range', load: () => import('./range/view.js').then(m => m.createRangeView) },
-    { id: 'arena', name: 'Arena', icon: 'skull', root: 'arena', load: () => import('./arena/view.js').then(m => m.createArenaView) },
+    { id: 'arena', name: 'Arena', icon: 'face', root: 'arena', load: () => import('./arena/view.js').then(m => m.createArenaView) },
     { id: 'handling', name: 'Handling', icon: 'sound', root: 'handling', load: () => import('./handling/view.js').then(m => m.createHandlingView) },
     { id: 'trial', name: 'Trial', icon: 'cube', root: 'trial', load: () => import('./trial/view.js').then(m => m.createTrialView) }
   ],

@@ -15,7 +15,7 @@ export const screens = () => [
     ['hud-hints', { a: 'cb', x: 0, y: -52, w: 400, h: 14 }]
   ]),
   pauseScreen('range-away', 'Range', [['New paper', 'do:paper']], carried),
-  controlsScreen('range-controls', 'Range, controls', [[...KEYS[0], [['G'], 'New paper']], [...KEYS[1], [['F'], 'Fill a magazine at the table']]])
+  controlsScreen('range-controls', 'Range, controls', [[...KEYS[0], [['G'], 'New paper']], [...KEYS[1], [['F'], 'Work at the table']]])
 ];
 
 // Speed of the picture on the player's computer, for README: after 5 s of walking at one quality it is saved to the database as `trial/range-<quality>`
@@ -46,7 +46,7 @@ export function createRangeStage(host) {
     actions: { ...shooter.actions, paper: ['KeyG', 'Pad3'] },
     async build(s) {
       range = stage.range = await buildRange(s, shooter);
-      stage.bench = shooter.bench;
+      stage.shooter = shooter;
     },
     frame(dt, s) {
       meter(dt / s.loop.speed, s);
@@ -57,7 +57,9 @@ export function createRangeStage(host) {
       const { bench, kind, slow } = shooter;
       s.data.holes = range.holes().length;
       s.data.slow = slow ? `Time runs ${slow} times slower` : '';
-      s.data.hints = bench.on ? [['', `${bench.count} of ${kind.full}`], ...HINTS[bench.phase] ?? []] : bench.near && kind.fills && !shooter.busy ? [['F', 'Fill a magazine']] : [];
+      // Work at the table: how it goes and what the mouse does now, or that there is something to do
+      s.data.hints = shooter.clearing ? [['', 'It must be empty first']] : bench.on ? bench.text ? [['', bench.text]] : [['', `${bench.count} of ${kind.full}`], ...HINTS[bench.phase] ?? []]
+        : bench.near && !shooter.busy && (kind.fills || kind.stripping) ? [['F', kind.fills ? 'Fill a magazine' : 'Take it apart']] : [];
       s.data.fps = s.loop.fps;
     },
     onScreen(id, s) { behind(s, id !== 'range'); if (id === 'range') s.data.begun = true; else shooter.letGo(); },

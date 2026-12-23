@@ -41,7 +41,7 @@ test('every event of the weapon has its sound', () => {
 });
 for (const [name, own] of [['the rifle', rifle], ['the Desert Eagle', eagle], ['the Colt', colt]]) test(name + ' has its own sounds and every event is heard', () => {
   for (const [event, id] of Object.entries(own.sounds)) { assert.ok(EVENTS[event], event); assert.ok(cue(id), id); }
-  for (const d of own.demos) for (const e of record(own, d).events) if (!['bullet-exit', 'barrel-lock'].includes(e.name)) assert.ok(plan(cue(soundName(own, e.name)), { ...ROOMS.range, ...soundValues(e, own) }).length, `${d.id}: ${e.name}`);
+  for (const d of own.demos) for (const e of record(own, d).events) if (!['bullet-exit', 'barrel-lock', 'function-check'].includes(e.name)) assert.ok(plan(cue(soundName(own, e.name)), { ...ROOMS.range, ...soundValues(e, own) }).length, `${d.id}: ${e.name}`);
 });
 test('every take is a piece of the file of its set', () => {
   for (const [id, span] of Object.values(TAKES).flatMap(t => t.files.map(f => f.split('#t=')))) {
