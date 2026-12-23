@@ -2,12 +2,12 @@
 // Two kilograms of steel and a very strong round: it climbs about twice as high as the Glock, pushes the arms back and comes home slowly. Tuned by eye
 export const shooting = {
   // sight = the top of the rear notch
-  pose: { sight: [0, 0.0196, 0.068], relief: 0.42, length: 0.21, hip: [0.085, -0.1, -0.43], turn: [0.03, 0.07, 0], wrist: [0, -0.06, 0.11] },
+  pose: { sight: [0, 0.0167, 0.0578], relief: 0.42, length: 0.18, hip: [0.085, -0.1, -0.43], turn: [0.03, 0.07, 0], wrist: [0, -0.052, 0.1] },
   muzzle: 'socket_muzzle', port: 'socket_eject',
   zero: 10, spread: 0.0006, drag: 0.0024,
   finger: { slack: 380, press: 150 },
   fire: 1.9,
-  case: { radius: 0.007, length: 0.0326, mass: 0.011, away: [2.2, 3.1, 1.3], spin: [22, -30, 8], vary: 0.26 },
+  case: { radius: 0.006, length: 0.0277, mass: 0.011, away: [2.2, 3.1, 1.3], spin: [22, -30, 8], vary: 0.26 },
   // On the whole screen: one heavy blow, the slide is felt as well
   felt: {
     fire: { shake: [0.5, 1, 0.6], punch: 1.1, daze: 0.9, strain: 0.34 },

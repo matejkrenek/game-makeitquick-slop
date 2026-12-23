@@ -62,7 +62,7 @@ python tools/blender/trial_block.py
 
 ### The Desert Eagle and its round
 `python tools/blender/deagle.py` makes `desert-eagle` and `round-50ae` in about 5 minutes, `deagle.py 512` a draft in half a minute. It needs the same packages as the Glock. `weapons/desert-eagle/` says how it moves, kicks and is held, `Magnum` in `sound/cues.js` how it sounds
-- `deagle_parts.py` the shapes. The side view was measured on a photo, [Desert-Eagle-p1030134.jpg](https://commons.wikimedia.org/wiki/File:Desert-Eagle-p1030134.jpg) by Rama, CC BY-SA 2.0 FR, the outside sizes are those the maker publishes. The inside is made up and simplified
+- `deagle_parts.py` the shapes. The side view was measured on a photo, [Desert-Eagle-p1030134.jpg](https://commons.wikimedia.org/wiki/File:Desert-Eagle-p1030134.jpg) by Rama, CC BY-SA 2.0 FR, the outside sizes are those the maker publishes. The inside is made up and simplified. The finished model is 85 % of the real size, in the hands of the game the real one looked far too big
 - Names and origins of the parts are in `weapons/desert-eagle/parts.js`. The rail is a part of the barrel, all sights fit it (`deagleSights`)
 - The writing is made up and is on separate parts `markings_slide`, `markings_frame` and `markings_grips`
 

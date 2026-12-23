@@ -12,7 +12,7 @@ const part = (id, group, name, note, away, more) => ({ id, group, name, note, aw
 export const deagle = {
   id: 'desert-eagle', name: 'Desert Eagle',
   model: base + 'desert-eagle.gltf.json', round: base + 'round-50ae.gltf.json',
-  width: 0.0185,
+  width: 0.0157,
   groups: { slide: 'Slide and bolt', barrel: 'Barrel and springs', frame: 'Frame', trigger: 'Trigger and hammer', magazine: 'Magazine' },
   parts: [
     part('slide', 'slide', 'Slide', 'Heavy steel, two arms of it reach along the barrel to the gas piston.', [0, 0.05, 0.05]),
@@ -48,7 +48,7 @@ export const deagle = {
 
 // The same things on their own
 export const deagleMagazine = {
-  id: 'desert-eagle-magazine', name: 'Desert Eagle magazine', model: deagle.model, round: deagle.round, only: 'magazine', width: 0.0155, side: 'Right',
+  id: 'desert-eagle-magazine', name: 'Desert Eagle magazine', model: deagle.model, round: deagle.round, only: 'magazine', width: 0.0132, side: 'Right',
   groups: { magazine: 'Parts' }, parts: deagle.parts.filter(p => p.group === 'magazine' && p.id !== 'magazine'),
   fill: {
     name: 'Rounds', max: 7, start: 7,
@@ -56,7 +56,7 @@ export const deagleMagazine = {
   }
 };
 export const round50 = {
-  id: 'round-50ae', name: '.50 AE round', model: deagle.round, without: ['case_fired'], width: 0.007, side: 'Right',
+  id: 'round-50ae', name: '.50 AE round', model: deagle.round, without: ['case_fired'], width: 0.006, side: 'Right',
   groups: { round: 'Parts' },
   parts: [
     part('case', 'round', 'Case', 'Brass. Its rim is narrower than the case, so that it fits a smaller bolt.', [0, 0, 0]),
@@ -64,4 +64,4 @@ export const round50 = {
     part('bullet', 'round', 'Bullet', 'Half an inch wide, hollow at the tip. The only part that flies out of the barrel.', [0, 0, -0.024])
   ]
 };
-export const firedCase50 = { id: 'case-50ae', name: '.50 AE fired case', model: deagle.round, only: 'case_fired', width: 0.007, side: 'Right' };
+export const firedCase50 = { id: 'case-50ae', name: '.50 AE fired case', model: deagle.round, only: 'case_fired', width: 0.006, side: 'Right' };
