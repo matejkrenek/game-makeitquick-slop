@@ -22,10 +22,11 @@ const EFFECTS = ['full', 'mild', 'off'], PICTURES = ['auto', 'high', 'medium', '
 const turned = (list, now, by) => list[(list.indexOf(now) + by + list.length) % list.length];
 
 // room = place from sound/cues.js where it sounds. table = there is a table to work at: magazines are filled there, see bench.js, or the weapon is taken apart, see workbench.js
+// steps = the sound of his steps from sound/cues.js, with -low behind it in a crouch
 // from = for somebody else than the player: where his sounds are heard from, see createSampler of the engine. He gets a stage by createDouble
-export function createShooter({ room = 'range', table = false, from = null } = {}) {
+export function createShooter({ room = 'range', table = false, from = null, steps = 'step' } = {}) {
   const sfx = createSampler({ room, from }), before = {}, nothing = { on: false, near: false, take: () => null, update() {}, toggle() {} };
-  let stage = null, guns = [], voice = null, now = 0, gun = null, kind = carried[0], swap = null, slow = 0, last = 2, script = null, looking = false, carry = null, laid = null, wrist = null, busy = 0, late = 0, drops = null, filling = nothing, works = [], stripping = false, idles = [], picked = null, quiet = 0, fling = 0, balancing = false, sway = 0;
+  let stage = null, guns = [], voice = null, now = 0, gun = null, kind = carried[0], swap = null, slow = 0, last = 2, script = null, looking = false, carry = null, laid = null, wrist = null, busy = 0, late = 0, drops = null, filling = nothing, works = [], stripping = false, idles = [], picked = null, quiet = 0, fling = 0, balancing = false, sway = 0, forget = () => {};
   // Read every frame, not in the fixed steps, those are rare in slow motion
   const pressed = (s, action) => { const now = s.input.down(action), was = before[action]; before[action] = now; return now && !was; };
   function begin(moves) {
@@ -177,7 +178,8 @@ export function createShooter({ room = 'range', table = false, from = null } = {
       get shape() { return settings.say('shape'); },
       get colour() { return settings.say('colour'); },
       get hood() { return settings.say('hood'); },
-      get level() { return settings.say('level'); }
+      get level() { return settings.say('level'); },
+      get map() { return settings.say('map'); }
     },
     // Puts loaded weapons into the hands. surround(gun, i) says what its bullets and cases hit
     async arm(s, surround) {
@@ -195,7 +197,7 @@ export function createShooter({ room = 'range', table = false, from = null } = {
       }
       sfx.prepare();
       const { sense } = s.person;
-      settings.on(now => {
+      forget = settings.on(now => {
         const loud = now.volume ** 2;   // half of the slider is heard as about half
         for (const one of [sfx, s.sfx, s.uiSounds]) one.volume(loud);
         s.person.sense = sense * now.sense;
@@ -209,7 +211,7 @@ export function createShooter({ room = 'range', table = false, from = null } = {
           g.carried = carry = { magazine: e.magazine, at: [0, 0, 0] };   // the hand has it now
         });
       });
-      s.person.onStep = (foot, speed) => sfx.play(s.person.crouch > 0.5 ? 'step-low' : 'step', { force: stepForce(speed) }, { pan: foot ? 0.15 : -0.15 });
+      s.person.onStep = (foot, speed) => sfx.play(s.person.crouch > 0.5 ? steps + '-low' : steps, { force: stepForce(speed) }, { pan: foot ? 0.15 : -0.15 });
       s.person.onSlide = () => sfx.play('body-slide', {});
       s.person.onSlideEnd = () => sfx.fade('body-slide', 0.2);
       s.person.onJump = () => sfx.play('jump', {});
@@ -309,7 +311,9 @@ export function createShooter({ room = 'range', table = false, from = null } = {
     sound(on) {
       voice?.stop(); voice = null;
       if (on) voice = createWeaponSound(gun.weapon, sfx); else sfx.stop();
-    }
+    },
+    // The place is gone for good
+    dispose() { shooter.sound(false); forget(); sfx.dispose(); }
   };
   return shooter;
 }

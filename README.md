@@ -32,8 +32,8 @@ Artifact: https://claude.ai/artifact/BZoMEXYp75W8p7UamRmfK6
 - `weapons/` weapons as data: the description of the Glock, its rules and tests, the AK-47, the Desert Eagle and the Colt 1911. What any weapon needs goes to the engine
 - `range/` the shooting range. `build.js` the room and its lamps, `surfaces.js` materials computed in code, `target.js` the paper target at 10 m, `view.js` controls and the loop, `moves.js` what hands do and steps of the player as numbers, `reloads.js` ways to reload the Glock, `workbench.js` a weapon taken apart and put together by hand at the table, with its rules, time and mistakes in `stripping.js`, `drops.js` empty magazines that fall and stay on the ground, `bench.js` filling a magazine at the table, `filling.js` its rules for the mouse
 - `range/shooter.js` the player with the weapons, the same on the range and in the arena: keys, loading, changing weapons, sights, slow motion
-- `arena/` waves of dummies: `waves.js` all numbers (kinds, health, harm, waves), `enemies.js` what they do, `build.js` the hall, `view.js` the game around it and its screens
-- `duel/` one against one: `opponent.js` the opponent with the body, hands and weapon of the player, `brain.js` what he wants, `match.js` rounds, `view.js` the game around it and its screens
+- `arena/` waves of dummies: `waves.js` all numbers (kinds, health, harm, waves), `enemies.js` what they do, `build.js` the hall, `kit.js` what places to fight in are built with, `view.js` the game around it and its screens
+- `duel/` one against one: `opponent.js` the opponent with the body, hands and weapon of the player, `brain.js` what he wants, `match.js` rounds, `ground.js` what a map means for him, `maps/` the maps, `view.js` the game around it and its screens
 - `game/` the view the game opens with: `view.js` the main menu and going between it, the range and the arena, `table.js` the picture behind the menu
 - `ui/` what is over the picture: `hud.js` health, rounds, weapons and who fell, `menu.js` the menu, controls and the end of a game, the same in every place, `settings.js` volume, mouse and crosshair, remembered in the browser, `crosshair.js` how it is drawn, `draw.js` fonts, colours and pictures. `pictures/` side pictures of the weapons, made by `tools/ui/silhouettes.mjs`: a new weapon in `range/weapons.js` needs one, then it is in the HUD and in the menu by itself
 - `sound/` how the pistol sounds: `cues.js` the sounds and places, `takes.js` sets of recordings, `takes/` the files, one for each set, `cuts.js` where each take is in them, `sources.md` where every one is from
@@ -131,7 +131,30 @@ The opponent is the player once more: the same `createShooter`, only on a stage 
 - `duel/brain.js` gets only what he could see and hear and answers what he presses. `LEVELS` has the three opponents: time to react, error of the first aim, how the hands sway. It runs in Node
 - `duel/match.js`: `FIRST_TO` rounds, pauses around them. Harm of bullets is the one of the arena, `arena/waves.js`
 - The colour of the hood is `LISTS.hood` in `ui/settings.js`. Its mesh is light grey and the colour multiplies it
+- `duel/maps/` has one file for each map, see below. The menu makes the stage again for another map while the old one stays on the screen
 - For music and tests the stage has `match.phase` (`ready`, `fight`, `fallen`, `done`), `data.hp`, `foe.person.position`, `foe.brain.sees`, `foe.brain.known`; shots are `gun.weapon.on(e => e.name === 'fire')` of `shooter.guns` and `foe.shooter.guns`
+
+### Maps of the duel
+A map is one file in `duel/maps/` and one line in `duel/maps/list.js`, `id: { name, load: () => import('./file.js') }`. The menu then offers it. `hall.js` is the shortest example.
+```js
+export default {
+  area: { min: [-13, -13], max: [13, 13] },   // [x, z] where the opponent goes, inside of the outer walls
+  start: [0, 8],                              // a free place in it, everything one cannot walk to from there is left out
+  light: [0, 1.6, 0],                         // the eyes from which the light of the surroundings is taken, not inside of a thing
+  show: { at: [3.3, 1.5], yaw: 0.42, eye: [2.28, 1.35, 4.6], look: [2.35, 1, 1.5], fov: 38 },   // the menu: the fighter [x, z] and the eyes that look at him. He belongs to the right, the menu is on the left
+  room: 'field',                              // echo, from `rooms` in sound/cues.js
+  steps: 'step-sand',                         // optional, sound of steps from sound/cues.js, there must be 'step-sand-low' for a crouch too
+  look: { exposure: 1.1 },                    // optional, values of the picture, see 3d/picture.js of the engine
+  spawns: [[-9, 4], [9, -4]], apart: 13,      // optional, places where a round begins and how far apart, m. Without them any free place will do
+  build(stage, kit) { ...; return { update(dt, stage) {} }; }   // may be async, fills stage.scene, the return is optional
+};
+```
+- `kit` (`arena/kit.js`): `add(geometry, material, x, y, z, { solid, hit, cast, turn, parent })` puts a thing there, `m` are the materials of `range/surfaces.js` (shared by all places, clone before a change), `known(material, 'wood')` says what bullets find in a material of the map, `solid({ min, max })` stops without a thing, `hide({ min, max })` only hides, such as branches
+- The opponent needs nothing else. Ways, cover, places of rounds and who sees whom come from `solid` and `hide`. They are boxes along the axes, so turned things take more room than they show
+- The ground is flat at y 0. Dunes and snowdrifts are either a picture a few centimetres high or a `solid`. Things lower than 25 cm are walked over, higher than 1.8 m under
+- The map must be closed by `solid` things all around, nothing else keeps the player in. At least one tall thing in the middle, so that two places `apart` do not see each other
+- `stage.ground.problems()` says in words what is wrong, `[]` is right
+- `build` makes only the map. Weapons, both fighters and the rules are added after it. Sky, fog and lamps are its own: `scene.background`, `scene.fog`, lights with `userData.detail` as their share of the largest shadow map
 
 ## Arena
 A hall with four gates. Dummies come in waves, run around the cover to the player and strike. Health comes back after 4 s without a hit, after falling it starts from the first wave. The best score stays in the browser.
