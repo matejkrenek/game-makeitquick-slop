@@ -52,10 +52,10 @@ export const adaptive = {
   // Sounds of the AK-47, for the same events: `sounds` in weapons/ak-47/mechanics.js says which one takes the place of which
   'Rifle': [
     { ...cue('rifle-fire', 'Rifle shot', { last: false },
-      take('rifle', 1, { name: 'Crack', room: 1.1, vary: 0.3, loud: 0.6 }),
-      take('shot-low', 0.75, { name: 'Weight', lp: 600, pitch: -5, room: 0.9, vary: 0.5, loud: 1 }),
-      take('rifle-open', 0.5, { name: 'Echo of the land', at: 0.05, room: 0, vary: 0.5, loud: 1, by: [by('open', 'vol', [0, 0.12], [1, 1])] })
-    ), bus: 'shot', duck: { to: 0.14, hold: 0.06, back: 0.45 } },
+      take('rifle', 0.8, { name: 'Crack', pitch: -3, room: 0.35, vary: 0.3, loud: 0.6 }),
+      take('rifle-body', 1.1, { name: 'Boom', lp: 1800, pitch: -4, room: 0.35, vary: 0.4, loud: 1 }),
+      take('rifle-open', 0.8, { name: 'Roll after the shot', at: 0.03, lp: 5000, pitch: -2, room: 0.2, vary: 0.5, loud: 1, by: [by('open', 'vol', [0, 0.6], [1, 1])] })
+    ), bus: 'shot', duck: { to: 0.4, hold: 0.03, back: 0.2 } },
     cue('hammer-fall', 'Hammer without a shot', { force: 0.7, on: ['empty', 'case'] },
       take('slide-catch', 0.42, { name: 'Hammer', pitch: -1, by: SOFT }), take('steel', 0.14, { name: 'Receiver rings', pitch: 4, by: SOFT })),
     cue('carrier-rear', 'Bolt carrier at the back', { force: 0.8 },
