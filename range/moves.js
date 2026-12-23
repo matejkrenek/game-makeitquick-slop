@@ -38,6 +38,8 @@ const bigger = (moves, { rounds, length, travel, open }) => {
     return [t, what, value, needs];
   });
 };
+export const reloadingColt = (now, random) => timed(COLT_RELOAD, now, random);
+export const unloadingColt = (now, random) => timed(COLT_UNLOAD, now, random);
 export const reloadingRifle = (now, random) => timed(RIFLE_RELOAD, now, random);
 export const unloadingRifle = (now, random) => timed(RIFLE_UNLOAD, now, random);
 export const reloadingBig = (now, random) => timed(BIG_RELOAD, now, random);
@@ -67,6 +69,7 @@ const UNLOAD = [
   [5.15, 'hand', ['support', 0.36, true]], [5.17, 'tilt', [0, 0, 0]], [5.17, 'work', false]
 ];
 const EAGLE = { rounds: 7, length: 118, travel: 67, open: 65.1 }, BIG_RELOAD = bigger(RELOAD, EAGLE), BIG_UNLOAD = bigger(UNLOAD, EAGLE);
+const COLT = { rounds: 7, length: 118, travel: 50, open: 49 }, COLT_RELOAD = bigger(RELOAD, COLT), COLT_UNLOAD = bigger(UNLOAD, COLT);
 // Looking the weapon over: its left side, the right one, then the slide a little back to see the round in the chamber. A weapon that is open only shows itself
 const INSPECT = [
   [0, 'work', true], [0, 'wrist', [42, 34]], [0, 'hand', ['pouch', 0.5]], [0.04, 'tilt', [-0.2, 0.7, 0.6]],

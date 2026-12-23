@@ -61,6 +61,11 @@ Made by `tools/sound/takes.py`, do not edit. `arms` is the npm package `@adatech
 | magnum-open-2 | arms:armas/revolver_38_357_far_02.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (V_20) |
 | magnum-open-3 | arms:armas/revolver_38_357_far_03.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (V_22) |
 | magnum-open-4 | arms:armas/revolver_38_357_far_04.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (V_22) |
+| colt-1 | arms:armas/pistol_45_close_01.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (A_41) |
+| colt-2 | arms:armas/pistol_45_close_02.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (A_41) |
+| colt-3 | arms:armas/pistol_45_close_03.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (A_41) |
+| colt-4 | arms:armas/pistol_45_close_04.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (A_42) |
+| colt-5 | arms:armas/pistol_45_close_05.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (A_42) |
 | slide-rear-1 | arms:armas/charging_handle_pull_light_01.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (X_8) |
 | slide-rear-2 | arms:armas/charging_handle_pull_light_02.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (A_8) |
 | slide-rear-3 | arms:armas/charging_handle_pull_light_04.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (R_9) |
