@@ -110,7 +110,8 @@ for group, (size, parts) in GROUPS.items():
 bpy.data.objects.remove(detailed)
 white = plain('white', (0.85, 0.86, 0.84), 0.55)
 paint = plain('markings', (0.13, 0.13, 0.132), 0.7)
-for n, m in (('front_sight_dot', white), ('rear_sight_outline', white), ('markings_slide', paint), ('markings_barrel', paint), ('markings_frame', paint)):
+numbers = plain('numbers', (0.42, 0.42, 0.41), 0.6)
+for n, m in (('front_sight_dot', white), ('rear_sight_outline', white), ('markings_slide', paint), ('markings_barrel', paint), ('markings_frame', paint), ('mag_numbers', numbers)):
     D[n].data.materials.append(m)
 
 # --- Tree of nodes
@@ -131,7 +132,7 @@ TREE = {
     'slide': 'front_sight rear_sight extractor back_plate striker striker_spring striker_safety markings_slide',
     'frame': 'trigger trigger_bar connector ejector trigger_housing locking_block rails slide_lock slide_stop mag_catch pins serial_plate markings_frame',
     'trigger': 'trigger_safety', 'front_sight': 'front_sight_dot', 'rear_sight': 'rear_sight_outline', 'barrel': 'markings_barrel',
-    'magazine': 'mag_body mag_floor mag_follower mag_spring', 'glock19': 'frame slide barrel recoil_rod recoil_sleeve recoil_spring magazine',
+    'magazine': 'mag_body mag_floor mag_follower mag_spring mag_numbers', 'glock19': 'frame slide barrel recoil_rod recoil_sleeve recoil_spring magazine',
 }
 empty('socket_muzzle', (0, 101.7, 0)).parent = D['barrel']
 empty('socket_chamber', (0, 0, 0)).parent = D['barrel']
