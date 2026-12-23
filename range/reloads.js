@@ -87,7 +87,7 @@ export function timed(moves, { had, open }, random = Math.random) {
 }
 
 // By chance, the last one comes again only rarely
-function pick(from, last, random, fits = () => true) {
+export function pick(from, last, random, fits = () => true) {
   const list = Object.keys(from).filter(id => from[id].often && fits(from[id])).map(id => [id, from[id].often * (id === last ? 0.25 : 1)]);
   let left = random() * list.reduce((n, [, often]) => n + often, 0);
   return (list.find(([, often]) => (left -= often) < 0) ?? list.at(-1))[0];
@@ -106,6 +106,7 @@ const LOOSE = {
   pouch: { at: [0.03, 0.03, 0.04], turn: [10, 10, 10], curl: 8 },
   magazine: { at: [0.001, 0.006, 0.001], turn: [2, 3, 2] }, 'magazine-point': { at: [0.001, 0.006, 0.001], turn: [2, 3, 2] },
   'magazine-push': { at: [0.004, 0, 0.004], turn: [0, 9, 0], curl: 6 },
+  'slide-under': { at: [0, 0, 0.003], turn: [1, 2, 1] },
   'slide-pinch': { at: [0, 0.001, 0.004], turn: [2, 1, 2] }, 'slide-pinch-around': { at: [0, 0.001, 0.004], turn: [2, 1, 2] }
 };
 const FINGERS = ['thumb', 'index', 'middle', 'ring', 'little'], NONE = [0, 0, 0];
@@ -121,10 +122,14 @@ export function loosely(moves, random = Math.random, strength = 1) {
   const place = { at: PLACE.at.map((k, i) => i === 1 ? aside(k) * 0.75 : off(k)), turn: some(PLACE.turn) };
   const add = (t, what, value) => out.push([t, what, value]);
   let drifted = false;
+  const posed = moves.some(m => m[1] === 'pose');   // these moves say themselves where the weapon goes
   const start = moves[0]?.[0] ?? 0;
-  add(start + 0.05, 'shift', { ...place, time: 0.5 });   // a moment later, what the hands did while standing ends first
+  if (!posed) add(start + 0.05, 'shift', { ...place, time: 0.5 });   // a moment later, what the hands did while standing ends first
   for (const [t, what, value] of moves) {
-    if (what === 'tilt') add(t, what, value.map(x => x && x * (1 + off(0.2)) + off(0.02)));
+    if (what === 'pose') {
+      const [turn, at, time] = value, home = [...turn, ...at].every(x => !x);
+      add(t, 'shift', home ? { at, turn, time } : { at: at.map((x, i) => x + place.at[i] + off(0.006)), turn: turn.map((x, i) => x * (1 + off(0.12)) + place.turn[i]), time });
+    } else if (what === 'tilt') add(t, what, value.map(x => x && x * (1 + off(0.2)) + off(0.02)));
     else if (what === 'hand') {
       const [grip, time, free, side = 'left'] = value, loose = LOOSE[grip];
       add(t, what, [grip, time * (1 - 0.1 * strength * random()), free, side]);   // never later, the next move counts on it
@@ -136,7 +141,7 @@ export function loosely(moves, random = Math.random, strength = 1) {
     } else if (what === 'push' && value[0] === 0) add(t, what, [0, value[1] * (1 + off(0.18))]);
     else if (what === 'fling') add(t, what, value * (1 + off(0.35)));
     else add(t, what, value);
-    if (what === 'work' && !value) add(t, 'shift', null);
+    if (what === 'work' && !value && !posed) add(t, 'shift', null);
   }
   return out.sort((a, b) => a[0] - b[0]);
 }

@@ -4,7 +4,7 @@ import { LEANT, TUGGED, compose, loosely, reloading, timed } from './reloads.js'
 const { min, max, sqrt } = Math, G = 9.81;
 
 // Reloading: [time in s, what, value, needs]. `grip` = the sound of a glove taking hold, `hand` = [where a hand goes, how long it takes, free = it lets the part go, which hand, the left one if it is not said],
-// `work` = the weapon is raised in front of the eyes, `tilt` = how the right hand turns it (person.tilt), `ease` = [number that fingers follow, where it goes, how long] (gun.ease), `carry` = a full magazine comes from the belt to the weapon in that time, `stow` = the one in the hand goes there, `gone` = and stays, `fling` = how fast the next one that falls out flies to the right, m/s, `shift` and `settle` = person.shift() and hands.shift(), the rest are actions of the weapon, `needs` = only then.
+// `work` = the weapon is raised in front of the eyes, `tilt` = how the right hand turns it (person.tilt), `ease` = [number that fingers follow, where it goes, how long] (gun.ease), `carry` = a full magazine comes from the belt to the weapon in that time, `stow` = the one in the hand goes there, `gone` = and stays, `fling` = how fast the next one that falls out flies to the right, m/s, `shift` and `settle` = person.shift() and hands.shift(), `pose` = a shift said as [turn, at, time], `show` = the magazine in the hand goes to { at, turn, time } from its place under the weapon, the rest are actions of the weapon, `needs` = only then.
 // Ways to reload and how they differ every time are in reloads.js. The other pistols know one: about 2.3 s from the magazine catch to the slide, as a calm shooter does it
 const RELOAD = compose({ out: 'drop', into: 'slap', close: 'pull' });
 // had = a magazine is in the weapon, none = there is not, open = the slide is held open or the chamber is empty, so the hand has to pull it
@@ -48,15 +48,6 @@ const UNLOAD = [
 ];
 const EAGLE = { rounds: 7, length: 118, travel: 67, open: 65.1 }, BIG_RELOAD = bigger(RELOAD, EAGLE), BIG_UNLOAD = bigger(UNLOAD, EAGLE);
 const COLT = { rounds: 7, length: 118, travel: 50, open: 49 }, COLT_RELOAD = bigger(RELOAD, COLT), COLT_UNLOAD = bigger(UNLOAD, COLT);
-// Looking the weapon over: its left side, the right one, then the slide a little back to see the round in the chamber. A weapon that is open only shows itself
-const INSPECT = [
-  [0, 'work', true], [0, 'wrist', [42, 34]], [0, 'hand', ['pouch', 0.5]], [0.04, 'tilt', [-0.2, 0.7, 0.6]],
-  [0.75, 'tilt', [-0.12, 0.84, 0.44]], [1.35, 'tilt', [0.12, -1.25, 0.72]], [2, 'tilt', [0.2, -1.12, 0.5]],
-  [2.6, 'tilt', [0.05, 0.3, 1.2]], [2.75, 'tilt', PORT], [2.72, 'hand', ['slide-pinch', 0.5], 'closed'], [3.24, 'grip', 0.25, 'closed'], [3.25, 'grab', undefined, 'closed'], [3.3, 'drag', [15, 110], 'closed'],
-  [3.5, 'tilt', [0.18, 0.68, 2.2]], [4.15, 'drag', [0, 160], 'closed'], [4.28, 'let', undefined, 'closed'],
-  [4.32, 'hand', ['support', 0.46]], [4.36, 'tilt', [0.03, 0.2, 0.9]], [4.36, 'wrist', null], [4.42, 'work', false], [4.52, 'tilt', [0, 0, 0]]
-];
-export const inspecting = (now, random) => loosely(timed(INSPECT, now, random), random, 0.7);
 // The rifle: the left hand rocks the empty magazine out and lets it fall, hooks the front of a full one and pulls its back up. The right hand leaves the grip only to pull the handle, about 3 s with it
 const RIFLE_RELOAD = [
   [0, 'work', true],

@@ -1,12 +1,13 @@
 // The player with weapons from weapons.js in the hands: shooting, loading, changing weapons, sights and gloves, slow motion, and all their sounds. Used by every place where one shoots.
 //   const shooter = createShooter({ room: 'range' }); createStage3d(host, { actions: { ...shooter.actions }, build: s => shooter.arm(s), frame(dt, s) { shooter.update(dt, s); ... shooter.after(dt, s); } })
-import { createFirearm, createIdle, createSampler, createWeaponSound, openGrips } from 'engine';
+import { glide, createFirearm, createIdle, createSampler, createWeaponSound, openGrips } from 'engine';
 import { Euler, Quaternion, Vector3 } from 'three';
 import { createBench } from './bench.js';
 import { createWorkbench } from './workbench.js';
 import { createSwap } from './swap.js';
 import { carried } from './weapons.js';
 import { createDrops } from './drops.js';
+import { putBack } from './inspects.js';
 import { landing, stepForce } from './moves.js';
 import { skins } from '../weapons/glock-19/grips.js';
 import { settings } from '../ui/settings.js';
@@ -37,9 +38,12 @@ export function createShooter({ room = 'range', table = false } = {}) {
   function stopLooking() {
     const { weapon, hands } = gun;
     script = null; looking = false;
-    weapon.let(); bend(null);
-    stage.person.tilt = [0, 0, 0]; stage.person.working = false;
-    stage.person.shift(null); hands.shift('left', null);
+    weapon.let(); bend(null); weapon.catch(false); gun.ease('latch', 0, 0.2);
+    stage.person.tilt = [0, 0, 0];
+    stage.person.shift(null); hands.shift('left', null); hands.shift('right', null);
+    // Never without its magazine: first it goes back in
+    if (carry || weapon.state.magazine && !weapon.state.magazine.seated) { script = putBack(!weapon.state.magazine).map(([t, ...rest]) => [weapon.state.t + t, ...rest]); return; }
+    stage.person.working = false;
     hands.hold('left', 'support', { time: 0.3 });
   }
   function bend(to) { const arm = gun.hands.arms.right; wrist ??= arm.wrist; arm.wrist = to ?? wrist; }
@@ -67,7 +71,7 @@ export function createShooter({ room = 'range', table = false } = {}) {
     gun.take();
     if (voice) { voice.stop(); voice = createWeaponSound(gun.weapon, sfx); }
   }
-  function play(weapon) {
+  function play(weapon, dt) {
     while (script?.length && weapon.state.t >= script[0][0]) {
       const [, what, value] = script.shift();
       if (what === 'work') stage.person.working = value;
@@ -82,7 +86,11 @@ export function createShooter({ room = 'range', table = false } = {}) {
         const [time, off = [0, 0, 0], lean = 1] = [value].flat();
         gun.carried = carry = { magazine: kind.fills && filling.take() || weapon.magazine(kind.full), at: kind.from, from: weapon.state.t, time, off, lean };
       } else if (what === 'stow') Object.assign(carry, { from: weapon.state.t, time: value, off: [0, 0, 0], lean: 1, away: true });
-      else if (what === 'gone') gun.carried = carry = null;
+      else if (what === 'show') {
+        carry.shown ??= { at: carry.at.map(x => { const g = glide(1); g.set(x); return g; }), turn: (carry.turn ?? [0, 0, 0]).map(x => { const g = glide(1); g.set(x); return g; }) };
+        carry.to = value;
+        for (const g of [...carry.shown.at, ...carry.shown.turn]) g.time = value.time;
+      } else if (what === 'gone') gun.carried = carry = null;
       else if (what === 'insert') weapon.insert(carry.magazine);
       else if (what === 'push') weapon.push(...value);
       else if (what === 'wrist') bend(value);
@@ -102,6 +110,9 @@ export function createShooter({ room = 'range', table = false } = {}) {
       carry.at = [to.x, to.y, to.z].map((x, i) => k * k * x + 2 * k * (1 - k) * kind.under[i]);
       const e = new Euler().setFromQuaternion(new Quaternion().slerp(turn, k), 'YXZ');
       carry.turn = [e.x, e.y, e.z];
+    } else if (carry?.shown) {
+      for (const of of ['at', 'turn']) carry[of] = carry.shown[of].map((g, i) => g.step(carry.to[of][i], dt));
+      if (weapon.state.magazine?.seated) gun.carried = carry = null;
     } else if (carry?.time) {
       const { off, away } = carry, t = Math.min(1, (weapon.state.t - carry.from) / carry.time), there = t * t * (3 - 2 * t), k = away ? 1 - there : there;
       carry.at = kind.from.map((x, i) => (1 - k) ** 2 * (x + off[i]) + 2 * k * (1 - k) * (kind.under[i] + 0.4 * off[i]));   // the end of the way is straight up into the weapon
@@ -230,7 +241,7 @@ export function createShooter({ room = 'range', table = false } = {}) {
       busy = fire ? 0.6 : busy - dt;
       quiet = fire ? 0 : quiet + dt;
       gun.hands.finger = idle() ? busy > 0 || s.person.aim > 0.3 : !!other().trigger;   // otherwise straight along the frame
-      play(gun.weapon);
+      play(gun.weapon, dt);
       // A firmer hold now and then, when nothing else goes on
       const { person } = s, needed = !idle() || busy > 0 || wanted || person.aim > 0.02 || person.carry > 0.1 || person.airborne;
       idles[now].update(dt, person.speed < 0.3, needed);
