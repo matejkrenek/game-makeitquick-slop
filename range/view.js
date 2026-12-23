@@ -1,7 +1,7 @@
 // Range view: the player stands at the table, walks, aims and shoots the Glock into the paper
 import { createElement as E, createSampler, createStage3d, createWeaponSound, VERSION } from 'engine';
 import { buildRange } from './build.js';
-import { createSleeve, landing, reloading, stepForce } from './moves.js';
+import { landing, reloading, stepForce } from './moves.js';
 
 const QUALITY = ['auto', 'high', 'medium', 'low'];
 const screen = (id, name, els) => ({ id, name, under: '', pan: 0, music: '', v: VERSION, els: els.map(([type, el], i) => ({ id: `${id}-${i}`, ...E(type, el) })) });
@@ -38,8 +38,7 @@ const SLOW = [5, 10, 25, 50, 100, 200];   // how many times slower
 
 export function createRangeStage(host) {
   const meter = createMeter(), sfx = createSampler({ room: 'range' }), before = {};
-  let range = null, voice = null, sleeve = null, slow = 0, last = 2, script = null, falling = [];
-  const rubbing = createSleeve();
+  let range = null, voice = null, slow = 0, last = 2, script = null, falling = [];
   // Read every frame, not in the fixed steps, those are rare in slow motion
   const pressed = (s, action) => { const now = s.input.down(action), was = before[action]; before[action] = now; return now && !was; };
   function load() {
@@ -91,8 +90,6 @@ export function createRangeStage(host) {
       gun.update(dt);
       fall(dt, s.person);
       voice?.update(real);
-      const rub = rubbing(real, s.person.yaw, s.person.pitch, ...gun.recoil.turn);   // walking is heard in the steps
-      sleeve?.set({ speed: rub });
       s.loop.speed = slow ? 1 / slow : 1;
       s.data.holes = range.holes().length;
       s.data.slow = slow ? `Time runs ${slow} times slower` : '';
@@ -103,8 +100,8 @@ export function createRangeStage(host) {
   });
   return Object.assign(stage, {
     sound(on) {
-      voice?.stop(); sleeve?.stop(); voice = sleeve = null;
-      if (on) { voice = createWeaponSound(range.gun.weapon, sfx); sleeve = sfx.loop('sleeve-move'); } else sfx.stop();
+      voice?.stop(); voice = null;
+      if (on) voice = createWeaponSound(range.gun.weapon, sfx); else sfx.stop();
     }
   });
 }

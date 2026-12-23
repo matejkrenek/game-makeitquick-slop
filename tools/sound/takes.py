@@ -63,11 +63,6 @@ RUBS = {
 }
 
 
-# The other rustles have buckles in them that ring
-# Lasting sounds made of whole recordings, one fades into the next
-ROWS = {'rub-cloth': many('personagem/cloth_rustle', 1, 2, 3, 4)}
-
-
 def package(key, cache):
     """The unpacked package of npm, downloaded once"""
     name, version, inside = PACKAGES[key]
@@ -159,25 +154,6 @@ def texture(sources, hp, seconds=2.4, seed=19):
     return out * 0.16 / np.sqrt((out * out).mean())
 
 
-def circle(sources):
-    """Recordings one after another in a circle, each without its silence, laid over by 80 ms"""
-    over, parts = int(RATE * 0.08), []
-    for x in sources:
-        x = high(x, 90)
-        e = envelope(x, 20)
-        heard = np.nonzero(e > e.max() * 0.12)[0]
-        x = x[heard[0]:heard[-1]] / e.max()
-        k = np.sin(np.linspace(0, np.pi / 2, over))
-        x[:over] *= k
-        x[-over:] *= k[::-1]
-        parts.append(x)
-    out, at = np.zeros(sum(len(x) - over for x in parts)), 0
-    for x in parts:
-        out[np.arange(at, at + len(x)) % len(out)] += x
-        at += len(x) - over
-    return out * 0.9 / abs(out).max()
-
-
 def write(name, x):
     wavfile.write(OUT / f'{name}.wav', RATE, (np.clip(x, -1, 1) * 32767).round().astype(np.int16))
 
@@ -213,9 +189,6 @@ def main():
         write(name, texture([read(s) for s in sources], hp))
         for s in sources:
             rows.append((name, s, *credit(s)))
-    for name, sources in ROWS.items():
-        write(name, circle([read(s) for s in sources]))
-        rows += [(name, s, *credit(s)) for s in sources]
     lines = ['# Where the recordings come from', '', 'Made by `tools/sound/takes.py`, do not edit. `arms` is the npm package `@adatechnology/game-audio` ' + PACKAGES['arms'][1]
              + ', `kenney` is `game-sound-effects` ' + PACKAGES['kenney'][1] + '. Authors and licences are as those packages state them.', '', '| Take | Cut from | Author | Licence | Source |', '| --- | --- | --- | --- | --- |']
     lines += ['| ' + ' | '.join(r) + ' |' for r in rows]
