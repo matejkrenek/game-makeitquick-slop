@@ -8,11 +8,11 @@ const index = {
   poses: [[0, [26.2, -2.3, -2.7, -15.1, 0]], [9, [23.7, 4.3, -2.2, -14.7, 0]]]
 };
 
-// The left hand pulls the slide by the thumb and index finger
+// The left hand pulls the slide from behind, in a fist with the palm down: the straight thumb on the right side, the side of the bent index finger on the left one, the hammer between them
 const pinch = {
   hand: 'left', part: 'slide', touch: ['pistol'],
-  at: [-0.0507, 0.1164, 0.0726], turn: [-26.7, -70, -55.2],
-  fingers: { thumb: [6, 7.4, 0.9, 2.8, -6.1], index: [16.1, 27.1, 14.6, 17, 0], middle: [50.9, 45.7, 25, -2.9, 0], ring: [53.5, 49.1, 27.1, -6.4, 0], little: [54, 50.6, 27.9, -4.7, 0] }
+  at: [-0.0397, 0.0668, 0.1244], turn: [-12.9, 4.6, -8.4],
+  fingers: { thumb: [-12.8, -1.4, 21.6, -18.9, -6.6], index: [46.4, 66.5, 36.3, -6.5, 0], middle: [43.5, 70.5, 39.9, -3.5, 0], ring: [35, 66.3, 35.1, -6.9, 0], little: [42.4, 69.9, 39, -7.4, 0] }
 };
 
 // `latch` of the thumb: 0 = lies along the frame, 1 = presses the magazine catch
@@ -33,11 +33,11 @@ export const grips = [
     fingers: { thumb: [-14.6, 50.7, -5.2, 18, -26.2], index: [48.5, 34.4, 18.7, 19.1, 0], middle: [34.5, 51.2, 29.9, -4.6, 0], ring: [26.8, 42.9, 24.4, -4.9, 0], little: [19.1, 38.5, 20.2, 8.8, 0] }
   },
   { id: 'slide-pinch', name: 'Slide by thumb and index', way: [-0.05, 0.04, 0.03], ...pinch },
-  { id: 'slide-pinch-around', name: 'Slide by thumb and index, from under the grip', way: [-0.18, 0.03, 0.04], ...pinch },   // the same, only the hand comes a longer way around the weapon
+  { id: 'slide-pinch-around', name: 'Slide by thumb and index, from under the grip', way: [-0.12, 0.03, 0.1], ...pinch },   // the same, only the hand comes a longer way around the weapon
   {
-    id: 'slide-ready', name: 'Fingers open behind the slide', hand: 'left', part: 'slide', way: [-0.02, 0.02, 0.02], touch: ['pistol'],   // between two pulls
-    at: [-0.0627, 0.1364, 0.1126], turn: [-26.7, -70, -55.2],
-    fingers: { thumb: [-12, -2, -4, 5.8, -4.8], index: [6, 20, 10, 14, 0], middle: [40, 36, 20, -3.6, 0], ring: [44, 40, 22, -6.6, 0], little: [47, 45, 26, -5.1, 0] }
+    id: 'slide-ready', name: 'Fist open behind the slide', hand: 'left', part: 'slide', way: [-0.02, 0.01, 0.02], touch: ['pistol'],   // between two pulls
+    at: [-0.0517, 0.0778, 0.1524], turn: [-12.9, 4.6, -8.4],
+    fingers: { thumb: [-20.8, -1.4, 21.6, -6.9, -6.6], index: [34.4, 54.5, 36.3, -6.5, 0], middle: [43.5, 70.5, 39.9, -3.5, 0], ring: [35, 66.3, 35.1, -6.9, 0], little: [42.4, 69.9, 39, -7.4, 0] }
   },
   {
     id: 'magazine', name: 'Magazine', hand: 'left', part: 'magazine', way: [-0.03, -0.04, 0], show: ['magazine'],
@@ -45,7 +45,7 @@ export const grips = [
     fingers: { thumb: [-2.9, 4.2, 36.5, -26.5, 10.6], index: [24.3, 58.8, 31.8, 16.9, 0], middle: [61, 37.7, 21.5, -3.2, 0], ring: [54.6, 31.2, 16, -7.1, 0], little: [60.8, 31, 16.7, -6, 0] }
   },
   {
-    id: 'magazine-push', name: 'Palm under the magazine', hand: 'left', part: 'magazine', way: [-0.02, -0.03, 0], show: ['frame', 'grips', 'magazine'], touch: ['pistol'],
+    id: 'magazine-push', name: 'Palm under the magazine', hand: 'left', part: 'magazine', way: [-0.05, -0.06, 0.01], show: ['frame', 'grips', 'magazine'], touch: ['pistol'],
     at: [-0.0208, -0.1556, 0.0544], turn: [20.3, -25.9, 177],
     fingers: { thumb: [-4.8, 5.1, 4.9, -9.9, -0.2], index: [10.2, 17.9, 9.9, 3, 0], middle: [16.3, 22, 12, 0, 0], ring: [17.1, 23.4, 12.9, 0.1, 0], little: [17.8, 24.3, 13.3, -3.2, 0] }
   },
