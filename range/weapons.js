@@ -1,6 +1,7 @@
 // Weapons of the player on the range and in the arena, in the order of the keys 1, 2, ... Only those in IN_GAME are played, the others are finished and wait: they stay in the Objects view and one more id brings them back
 //   data = what createFirearm of the engine takes, full = rounds in a magazine, reload and unload = moves from moves.js, inspect = from inspects.js, sights = what V puts on it, muzzles = what K screws on its barrel, idle = small moves of the hands from idle.js while the player only stands
 //   from, under = where a new magazine comes from and what it goes through, metres from the place where it goes in. fills = its magazines can be filled at the table, modes = it has a selector for automatic fire,
+//   pump = what the left hand does after every shot, finish = how loading ends, also when the trigger breaks it off between two shells, see pump.js
 //   like = its hands are those of another weapon, so changes of grips saved for that one hold for it too. How they move is in ways.js
 //   stripping = where its units are taken and how they lie on the mat, for taking it apart at the table, see workbench.js
 import { glock19 } from '../weapons/glock-19/parts.js';
@@ -21,14 +22,19 @@ import { hands as coltHands } from '../weapons/colt-1911/grips.js';
 import { mechanics as coltMechanics } from '../weapons/colt-1911/mechanics.js';
 import { colt1911 } from '../weapons/colt-1911/parts.js';
 import { shooting as coltShooting } from '../weapons/colt-1911/shooting.js';
+import { pumpShotgun } from '../weapons/pump-shotgun/parts.js';
+import { hands as pumpHands } from '../weapons/pump-shotgun/grips.js';
+import { mechanics as pumpMechanics } from '../weapons/pump-shotgun/mechanics.js';
+import { shooting as pumpShooting } from '../weapons/pump-shotgun/shooting.js';
 import { akSights, deagleSights, glockSights } from '../weapons/sights/sights.js';
 import { pistolMuzzles } from '../weapons/muzzle/muzzles.js';
 import { idlePistol, idleRifle } from './idle.js';
 import { inspecting } from './inspects.js';
 import { quick, steady } from './ways.js';
+import { finishing, inspectingPump, pumping, reloadingShells, unloadingShells } from './pump.js';
 import { reloading, reloadingBig, reloadingColt, reloadingRifle, unloading, unloadingBig, unloadingColt, unloadingRifle } from './moves.js';
 
-const IN_GAME = ['glock-19', 'cz-p10c', 'walther-pdp'];
+const IN_GAME = ['glock-19', 'cz-p10c', 'walther-pdp', 'pump-shotgun'];
 export const arsenal = [
   {
     id: 'glock-19', name: 'Glock 19', data: { ...glock19, mechanics: glockMechanics, shooting: glockShooting, hands: glockHands },
@@ -47,6 +53,10 @@ export const arsenal = [
   {
     id: 'walther-pdp', name: 'Walther PDP', data: waltherPdp, like: 'glock-19', ...steady,
     full: 15, sights: glockSights, muzzles: pistolMuzzles, from: [-0.16, -0.34, 0.14], under: [0, -0.14, 0.05]
+  },
+  {
+    id: 'pump-shotgun', name: 'Remington 870', data: { ...pumpShotgun, mechanics: pumpMechanics, shooting: pumpShooting, hands: pumpHands },
+    full: 6, reload: reloadingShells, unload: unloadingShells, inspect: inspectingPump, pump: pumping, finish: finishing, sights: [], idle: idleRifle
   },
   {
     id: 'ak-47', name: 'AK-47', data: { ...ak47, mechanics: akMechanics, shooting: akShooting, hands: akHands },
