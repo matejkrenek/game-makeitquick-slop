@@ -224,13 +224,12 @@ export const adaptive = {
       take('step', 0.24, { name: 'First foot', pitch: -2, room: 0.7, vary: 1, loud: 2, by: SOFT }),
       take('step', 0.18, { name: 'Second foot', at: 0.035, pitch: -1, room: 0.7, vary: 1, loud: 2, by: SOFT }),
       take('gear', 0.1, { name: 'Trousers and gear', at: 0.03, vary: 1.5, loud: 2, by: SOFT })), bus: 'body' },
-    // A slide over the ground after a run: the body drops on the hip, then soles and trousers rub on the concrete for as long as it moves (speed in m/s)
-    { ...cue('body-slide-start', 'Slide begins', {},
-      take('step', 0.2, { name: 'Heel', pitch: -2, room: 0.7, vary: 1, loud: 2 }), take('step-floor', 0.22, { name: 'Weight', pitch: -3, at: 0.05, room: 0.7, vary: 0.8, loud: 1.5 }),
-      take('gear', 0.16, { name: 'Trousers and gear', at: 0.03, vary: 1.5, loud: 2 })), bus: 'body' },
-    { ...lasting('body-slide', 'Sliding over the ground', { speed: 5 },
-      take('rub-ground', 0.3, { name: 'Soles on concrete', room: 0.4, by: [by('speed', 'vol', [0, 0], [1, 0.25], [6, 1]), by('speed', 'lp', [0, 1200], [6, 6500]), by('speed', 'pitch', [0, -4], [6, 1])] }),
-      take('rub-cloth', 0.24, { name: 'Trousers', room: 0.3, by: [by('speed', 'vol', [0, 0], [1, 0.4], [6, 1]), by('speed', 'pitch', [0, -3], [6, 2])] })), bus: 'body' },
+    // A slide over the ground after a run: the body drops on the hip, then trousers and soles rub on the concrete. One whole recording that dies out by itself,
+    // because a texture in a loop with a pitch that falls with the speed sounded like a flying saucer. sfx.fade() ends it when the slide is broken off
+    { ...cue('body-slide', 'Slide over the ground', {},
+      take('step-floor', 0.22, { name: 'Weight', pitch: -3, room: 0.7, vary: 0.8, loud: 1.5 }), take('gear', 0.2, { name: 'Trousers and gear', at: 0.02, vary: 1, loud: 2 }),
+      take('drag', 0.2, { name: 'Sliding on concrete', at: 0.04, lp: 4200, room: 0.35, vary: 0.8, loud: 1.5 }),
+      take('cloth', 0.16, { name: 'Jacket', at: 0.1, vary: 1, loud: 2 }), take('gear', 0.1, { name: 'Trousers at the end', at: 0.55, vary: 1.5, loud: 3 })), bus: 'body' },
     { ...cue('glove-grip', 'Hand takes something', { force: 0.4 }, take('glove', 0.24, { name: 'Glove', by: SOFT }), take('gear', 0.12, { name: 'Sleeve', by: SOFT })), bus: 'body' }
   ],
   'Target': [

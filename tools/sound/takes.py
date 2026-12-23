@@ -63,6 +63,7 @@ HITS = {
     'gear': (600, many('personagem/cloth_rustle', 9, 10, 11, 12), {'whole': True, 'hp': 60}),
     'step': (300, many('personagem/footstep_generic_alt', 1, 2, 3, 4, 5, 6, 7, 8, 9, 10), {'first': True}),
     'step-floor': (460, many('personagem/footstep_concrete_walk', 1, 2, 3, 4, 5), {'whole': True}),
+    'drag': (1000, many('impactos/concrete_block_drag_close', 1, 2, 3, 4), {'whole': True, 'skip': 130, 'hp': 300}),
     'case-concrete': (170, [(s, k) for s in many('armas/casing_drop_concreto', 1, 2, 3) for k in (0, 1)], {'hp': 700}),
     'case-metal': (220, [(s, k) for s in many('armas/casing_drop_metal', 1, 2, 3) for k in (0, 1)], {'hp': 700}),
 }
@@ -70,8 +71,6 @@ HITS = {
 RUBS = {
     'rub-steel': (many('armas/bolt_pull_medium', 1, 2, 3, 4, 5, 6) + many('armas/bolt_push_medium', 1, 2, 5, 6), 700),
     'rub-mag': (many('armas/mag_out_light', 3, 4) + many('armas/mag_out_medium', 1) + many('armas/mag_seat_medium', 1), 400),
-    'rub-ground': (many('impactos/concrete_block_drag_close', 1, 2, 3, 4), 350),
-    'rub-cloth': (many('personagem/cloth_rustle', 1, 2, 3, 4, 9, 10, 11, 12), 200),
 }
 
 

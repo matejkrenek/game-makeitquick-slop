@@ -150,8 +150,7 @@ The weapon does not make these. Whoever does plays them by `sfx.play` or sends t
 | `magazine-land` | `force`, `load`, `surface`: `concrete`, `wood`, `mat` or `rubber`, `distance` |
 | `part-land` | `force`, `part` |
 | `step`, `step-low` (in a crouch), `jump-land`, `glove-grip` | `force` |
-| `jump`, `body-slide-start` | |
-| `body-slide` (lasts while the player slides) | `speed` in m/s |
+| `jump`, `body-slide` | |
 | `bullet-hit` | `distance`, `surface`: also `paper` |
 
 Levels were set by measuring, `npm test` checks that every event has a sound and that force changes it.
