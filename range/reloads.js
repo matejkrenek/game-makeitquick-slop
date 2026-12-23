@@ -2,8 +2,9 @@
 // One reload = one way out of the empty magazine, one way in for the full one and one way to close the slide, picked by chance. The format of the moves is described in moves.js.
 // The three parts have their own times: `out` from the start, `into` from the moment the hand leaves the belt, `close` from the moment the magazine is in
 export const LEANT = [0.3, -0.33, 1.38], TUGGED = [0.23, -0.4, 1.46];   // the weapon rolled to the left hand, and pushed against its pull
+const RAISED = [0.46, -0.2, 0.92], HAULED = [0.36, -0.3, 1.02];   // the same with the muzzle up
 
-// often = how often it comes compared to others, calm = only when nobody has been shooting for a while, next = when the left hand is at the belt and may leave with a full magazine
+// often = how often it comes compared to others with the Glock, 0 = never or only as said elsewhere, other pistols have their own numbers in ways.js, calm = only when nobody has been shooting for a while, next = when the left hand is at the belt and may leave with a full magazine
 export const OUT = {
   // The thumb gets to the catch first, a flick helps the empty one out
   drop: { name: 'Falls out', often: 3, next: 0.6, moves: [
@@ -70,6 +71,16 @@ export const CLOSE = {
     ...back, [0.05, 'hand', ['support-stop', 0.32], 'open'], [0.1, 'tilt', [0.03, -0.05, -0.1], 'open'],
     [0.26, 'ease', ['drop', 1, 0.1], 'open'], [0.4, 'tilt', [-0.04, 0, 0.03], 'open'], [0.43, 'thumb', -1, 'open'], [0.48, 'thumb', 0, 'open'],
     [0.46, 'work', false, 'open'], [0.5, 'tilt', [0, 0, 0], 'open'], [0.52, 'ease', ['drop', 0, 0.2], 'open'], [0.52, 'hand', ['support-near', 0.24], 'open']
+  ] },
+  // The magazine is driven in so hard that the slide goes home by itself, the hand only comes back
+  slam: { name: 'Slammed shut', often: 0, held: true, moves: [
+    ...back, [0.03, 'thumb', -1, 'open'], [0.08, 'thumb', 0, 'open'], [0.05, 'tilt', [0.05, 0, 0.03], 'open'], [0.14, 'hand', ['support', 0.32], 'open'], [0.17, 'tilt', [0, 0, 0], 'open'], [0.15, 'work', false, 'open']
+  ] },
+  // A heavy slide: the muzzle goes up and the whole arm hauls it back
+  haul: { name: 'Slide hauled, muzzle up', often: 0, moves: [
+    ...back, [0.05, 'hand', ['slide-pinch-around', 0.42], 'open'], [0.16, 'tilt', RAISED, 'open'],
+    [0.47, 'grip', 0.45, 'open'], [0.49, 'grab', undefined, 'open'], [0.53, 'tilt', HAULED, 'open'], [0.54, 'drag', [42, 520], 'open'], [0.71, 'let', undefined, 'open'],
+    [0.71, 'hand', ['support', 0.42, true], 'open'], [0.75, 'tilt', [-0.06, 0, 0.1], 'open'], [0.93, 'tilt', [0, 0, 0], 'open'], [0.8, 'work', false, 'open']
   ] }
 };
 
@@ -80,24 +91,24 @@ export function compose({ out, into, close }) {
 }
 
 // The same moves when they are needed. now = { had: a magazine is in the weapon, open: the slide is held open or the chamber is empty }. The pauses are never quite the same
-export function timed(moves, { had, open }, random = Math.random) {
+export function timed(moves, { had, open }, random = Math.random, tempo = 1) {
   const has = { had, none: !had, open, closed: !open }, list = moves.filter(([, , , needs]) => !needs || has[needs]).sort((a, b) => a[0] - b[0]);
   let t = 0, before = list[0][0];
-  return list.map(([at, what, value]) => { t += (at - before) * (0.92 + 0.16 * random()); before = at; return [t, what, value]; });
+  return list.map(([at, what, value]) => { t += (at - before) * tempo * (0.92 + 0.16 * random()); before = at; return [t, what, value]; });
 }
 
-// By chance, the last one comes again only rarely
-export function pick(from, last, random, fits = () => true) {
-  const list = Object.keys(from).filter(id => from[id].often && fits(from[id])).map(id => [id, from[id].often * (id === last ? 0.25 : 1)]);
+// By chance, the last one comes again only rarely. often = { id: how often } instead of the numbers of the Glock
+export function pick(from, last, random, fits = () => true, often = {}) {
+  const of = id => often[id] ?? from[id].often, list = Object.keys(from).filter(id => of(id) && fits(from[id])).map(id => [id, of(id) * (id === last ? 0.25 : 1)]);
   let left = random() * list.reduce((n, [, often]) => n + often, 0);
   return (list.find(([, often]) => (left -= often) < 0) ?? list.at(-1))[0];
 }
-// now = { had, open, held: the slide is held open by its stop, calm: nobody has been shooting for a while, rounds: left in the magazine }, last = the style before
-export function styleOf({ had, open, held = false, calm = false, rounds = 0 }, last = {}, random = Math.random) {
+// now = { had, open, held: the slide is held open by its stop, calm: nobody has been shooting for a while, rounds: left in the magazine }, last = the style before, often = { out, into, close } as for pick()
+export function styleOf({ had, open, held = false, calm = false, rounds = 0 }, last = {}, random = Math.random, often = {}) {
   return {
-    out: !had ? 'drop' : calm && !open && rounds > 0 && random() < 0.6 ? 'keep' : pick(OUT, last.out, random),
-    into: pick(INTO, last.into, random, w => calm || !w.calm),
-    close: pick(CLOSE, last.close, random, w => held || !w.held)
+    out: !had ? 'drop' : calm && !open && rounds > 0 && random() < 0.6 ? 'keep' : pick(OUT, last.out, random, undefined, often.out),
+    into: pick(INTO, last.into, random, w => calm || !w.calm, often.into),
+    close: pick(CLOSE, last.close, random, w => held || !w.held, often.close)
   };
 }
 
@@ -114,12 +125,12 @@ const FINGERS = ['thumb', 'index', 'middle', 'ring', 'little'], NONE = [0, 0, 0]
 const PLACE = { at: [0.02, 0.032, 0.022], turn: [0.07, 0.09, 0.1] };
 
 // The same moves by a living hand: the weapon is higher or lower every time and drifts meanwhile, the left hand takes things a little elsewhere, comes from another side and pushes harder or softer.
-// Moves go in and out as [time, what, value]. strength = how much, 0 = as they are
-export function loosely(moves, random = Math.random, strength = 1) {
+// Moves go in and out as [time, what, value]. strength = how much, 0 = as they are. held = { at, turn } where this weapon is held meanwhile compared to the Glock
+export function loosely(moves, random = Math.random, strength = 1, { at: heldAt = NONE, turn: heldTurn = NONE } = {}) {
   const off = k => (random() * 2 - 1) * k * strength, some = list => list.map(off), out = [];
   // Never in the middle: at least a third of the way to one side, so that one time can be told from another
   const aside = k => { const x = off(k); return x + Math.sign(x) * k * strength / 3; };
-  const place = { at: PLACE.at.map((k, i) => i === 1 ? aside(k) * 0.75 : off(k)), turn: some(PLACE.turn) };
+  const place = { at: PLACE.at.map((k, i) => heldAt[i] + (i === 1 ? aside(k) * 0.75 : off(k))), turn: PLACE.turn.map((k, i) => heldTurn[i] + off(k)) };
   const add = (t, what, value) => out.push([t, what, value]);
   let drifted = false;
   const posed = moves.some(m => m[1] === 'pose');   // these moves say themselves where the weapon goes
@@ -146,9 +157,15 @@ export function loosely(moves, random = Math.random, strength = 1) {
   return out.sort((a, b) => a[0] - b[0]);
 }
 
-let last = {};
-// A reload of the Glock. `style` in now chooses the whole of it or some of its parts instead of chance
-export function reloading(now, random = Math.random) {
-  last = { ...styleOf(now, last, random), ...now.style };
-  return loosely(timed(compose(last), now, random), random);
+// Reloading in the way of one pistol. often = { out, into, close } how often its ways come, tempo = how long it takes compared to the Glock, held = see loosely().
+// `style` in now chooses the whole of it or some of its parts instead of chance. `ways` = what may come, for the Objects view
+export function reloadingBy({ often = {}, tempo = 1, held } = {}) {
+  let last = {};
+  const some = (from, of = {}) => Object.fromEntries(Object.entries(from).filter(([id, w]) => (of[id] ?? w.often) || id === 'keep'));
+  const reload = (now, random = Math.random) => {
+    last = { ...styleOf(now, last, random, often), ...now.style };
+    return loosely(timed(compose(last), now, random, tempo), random, 1, held);
+  };
+  return Object.assign(reload, { ways: { out: some(OUT, often.out), into: some(INTO, often.into), close: some(CLOSE, often.close) } });
 }
+export const reloading = reloadingBy();

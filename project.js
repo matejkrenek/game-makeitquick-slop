@@ -31,6 +31,9 @@ import { adaptive, rooms, soundFolders } from './sound/cues.js';
 import { takes } from './sound/takes.js';
 import { situations, songs } from './sound/music.js';
 
+const inFolder = (folder, ...things) => things.map(t => ({ ...t, folder }));
+const sight = options => [{ id: 'sight', name: 'Sight', options }];
+
 extend({
   project: { hide: ['model', 'story', 'ui', 'world', 'cutscenes'], empty: true, ui: 'smooth' },   // the hidden views of the engine are for pixel art or not needed yet
   takes, adaptive, rooms, soundFolders, songs, situations,
@@ -39,7 +42,20 @@ extend({
     { id: 'handling', name: 'Handling', icon: 'sound', root: 'handling', load: () => import('./handling/view.js').then(m => m.createHandlingView) },
     { id: 'trial', name: 'Trial', icon: 'cube', root: 'trial', load: () => import('./trial/view.js').then(m => m.createTrialView) }
   ],
-  weapons: [{ ...glock19, mechanics, shooting, hands, moves: movesOf('glock-19'), attachments: [{ id: 'sight', name: 'Sight', options: glockSights }] }, magazine, round, firedCase, { ...czP10c, moves: movesOf('cz-p10c'), attachments: [{ id: 'sight', name: 'Sight', options: glockSights }] }, czMagazine, { ...waltherPdp, moves: movesOf('walther-pdp'), attachments: [{ id: 'sight', name: 'Sight', options: glockSights }] }, waltherMagazine, { id: 'fighter', name: 'Fighter of the duel', live: () => import('./duel/exhibit.js').then(m => m.createExhibit()) }, { ...ak47, mechanics: akMechanics, shooting: akShooting, hands: akHands, moves: movesOf('ak-47'), attachments: [{ id: 'sight', name: 'Sight', options: akSights }] }, ak47Magazine, round762, firedCase762, { ...deagle, mechanics: deagleMechanics, shooting: deagleShooting, hands: deagleHands, moves: movesOf('desert-eagle'), attachments: [{ id: 'sight', name: 'Sight', options: deagleSights }] }, deagleMagazine, round50, firedCase50, { ...colt1911, mechanics: coltMechanics, shooting: coltShooting, hands: coltHands, moves: movesOf('colt-1911') }, coltMagazine, round45, firedCase45, ...sightObjects, { id: 'target', name: 'Paper target', side: 'Back', build: createTarget }],   // the Objects view
+  // The Objects view. A new weapon goes to Weapons, its magazine, round and fired case to the folders below
+  weapons: [
+    ...inFolder('Weapons',
+      { ...glock19, mechanics, shooting, hands, moves: movesOf('glock-19'), attachments: sight(glockSights) },
+      { ...czP10c, moves: movesOf('cz-p10c'), attachments: sight(glockSights) },
+      { ...waltherPdp, moves: movesOf('walther-pdp'), attachments: sight(glockSights) },
+      { ...ak47, mechanics: akMechanics, shooting: akShooting, hands: akHands, moves: movesOf('ak-47'), attachments: sight(akSights) },
+      { ...deagle, mechanics: deagleMechanics, shooting: deagleShooting, hands: deagleHands, moves: movesOf('desert-eagle'), attachments: sight(deagleSights) },
+      { ...colt1911, mechanics: coltMechanics, shooting: coltShooting, hands: coltHands, moves: movesOf('colt-1911') }),
+    ...inFolder('Magazines', magazine, czMagazine, waltherMagazine, ak47Magazine, deagleMagazine, coltMagazine),
+    ...inFolder('Ammunition', round, firedCase, round762, firedCase762, round50, firedCase50, round45, firedCase45),
+    ...inFolder('Sights', ...sightObjects),
+    ...inFolder('Other', { id: 'fighter', name: 'Fighter of the duel', live: () => import('./duel/exhibit.js').then(m => m.createExhibit()) }, { id: 'target', name: 'Paper target', side: 'Back', build: createTarget })
+  ],
   fonts, elements: { ...hud, ...menu }, conditions: { begun: ['The game has begun', d => d.begun], fighting: ['A wave has come', d => d.wave > 0] }, sounds: { hover: ['menu-item', 'menu-mode', 'menu-weapon', 'menu-row', 'menu-slider'] },
   screens: () => [...rangeScreens(), ...arenaScreens(), ...duelScreens()]
 });

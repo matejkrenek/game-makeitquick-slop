@@ -65,3 +65,5 @@ const HANDGUARD = {
 const inOrder = move => ({ ...move, steps: [...move.steps].sort((a, b) => a[0] - b[0]) });
 export const idlePistol = [SLIP, SUPPORT, FINGERS].map(inOrder);
 export const idleRifle = [HANDGUARD, HEAVE, { ...FINGERS, often: 1 }].map(inOrder);
+// A light pistol keeps the fingers busy, a heavy one sinks and is taken again
+export const idleLight = [{ ...FINGERS, often: 4 }, SUPPORT].map(inOrder), idleHeavy = [{ ...SLIP, often: 4 }, SUPPORT].map(inOrder);

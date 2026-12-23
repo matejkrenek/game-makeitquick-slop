@@ -1,6 +1,7 @@
 // Moves of the player on the range: reloading by the real mechanics, strength of steps, a falling magazine
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createPistol } from '../../engine/weapon/index.js';
 import { mechanics } from '../../weapons/glock-19/mechanics.js';
 import { mechanics as rifle } from '../../weapons/ak-47/mechanics.js';
@@ -9,6 +10,9 @@ import { mechanics as eagle } from '../../weapons/desert-eagle/mechanics.js';
 import { idlePistol, idleRifle } from '../../range/idle.js';
 import { CLOSE, INTO, OUT, loosely, styleOf } from '../../range/reloads.js';
 import { LOOK, inspecting, putBack } from '../../range/inspects.js';
+import { mechanics as cz, shooting as czShooting } from '../../weapons/cz-p10c/feel.js';
+import { mechanics as pdp, shooting as pdpShooting } from '../../weapons/walther-pdp/feel.js';
+import { quick, steady } from '../../range/ways.js';
 import { landing, reloading, reloadingBig, reloadingColt, reloadingRifle, stepForce, unloading, unloadingBig, unloadingColt, unloadingRifle } from '../../range/moves.js';
 
 function reload(set, moves = reloading, spec = mechanics, more = {}) {
@@ -142,4 +146,30 @@ test('every way has a name for the Objects view and a part of a style can be cho
   for (const set of [OUT, INTO, CLOSE, LOOK]) for (const id in set) assert.ok(set[id].name, id);
   for (const { id, name } of [...idlePistol, ...idleRifle]) assert.ok(name, id);
   for (let i = 0; i < 20; i++) assert.ok(reloading({ had: true, open: true, held: true, rounds: 0, style: { out: 'flick' } }).some(([, what]) => what === 'fling'));
+});
+// The CZ and the Walther must not be a Glock in another paint, so they stay different in how they shoot, sound and move
+test('the CZ and the Walther work by their own mechanics in all their ways', () => {
+  for (const [spec, way] of [[cz, quick], [pdp, steady]]) {
+    const { out, into, close } = way.reload.ways;
+    for (const o in out) for (const i in into) for (const c in close) for (const set of [{ rounds: 0, chamber: true, open: true }, { rounds: 6, chamber: true }]) {
+      if (o === 'keep' && set.open) continue;
+      const { state, said } = reload(set, way.reload, spec, { style: { out: o, into: i, close: c } }), name = [o, i, c, !!set.open].join(' ');
+      assert.ok(state.chamber && !state.stop.held && !state.slide.hand && state.slide.x < 0.5 && state.magazine.seated && !state.latch.press, name);
+      assert.equal(state.magazine.mag.count, set.open ? 14 : 15, name);
+      assert.equal(said.some(e => e.name === 'refused'), false, name);
+    }
+    for (const style in way.inspect.ways) {
+      const { state, said } = reload({ rounds: 6, chamber: true }, way.inspect, spec, { style });
+      assert.ok(state.chamber?.kind === 'live' && state.slide.x < 0.01 && state.magazine.seated && state.magazine.mag.count === 6 && !said.some(e => e.name === 'refused'), style);
+    }
+    const { state, said } = reload({ rounds: 6, chamber: true }, way.unload, spec);
+    assert.ok(!state.magazine && !state.chamber && !state.stop.held && !said.some(e => e.name === 'refused'));
+  }
+});
+test('the CZ is quicker and the Walther slower than the Glock, each has its own sounds', () => {
+  const shot = spec => { const { said } = reload({ rounds: 9, chamber: true }, () => [[0, 'pull', spec.trigger.travel, 200]], spec), at = n => said.find(e => e.name === n)?.t; assert.ok(at('slide-rear')); return at('slide-front') - at('fire'); };
+  assert.ok(shot(cz) < shot(mechanics) * 0.96 && shot(pdp) > shot(mechanics) * 1.08);
+  assert.ok(czShooting.recoil.wrist.hard > 2 * pdpShooting.recoil.wrist.hard);
+  const cues = readFileSync(new URL('../../sound/cues.js', import.meta.url), 'utf8'), ids = [cz, pdp].flatMap(s => Object.values(s.sounds));
+  assert.ok(ids.every(id => cues.includes(`cue('${id}'`)) && new Set(ids).size === ids.length);
 });

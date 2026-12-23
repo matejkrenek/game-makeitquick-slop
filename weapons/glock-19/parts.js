@@ -58,7 +58,7 @@ export const glock19 = {
 // The same things on their own
 const inside = glock19.parts.filter(p => p.group === 'magazine' && p.id !== 'magazine');
 export const magazine = {
-  id: 'glock-19-magazine', name: 'Magazine', model: glock19.model, round: glock19.round, only: 'magazine', width: 0.0145, side: 'Right',
+  id: 'glock-19-magazine', name: 'Glock 19 magazine', model: glock19.model, round: glock19.round, only: 'magazine', width: 0.0145, side: 'Right',
   groups: { magazine: 'Parts' }, parts: inside,
   fill: {
     name: 'Rounds', max: 15, start: 15,
@@ -74,4 +74,4 @@ export const round = {
     part('bullet', 'round', 'Bullet', 'A lead core in a copper jacket. The only part that flies out of the barrel.', [0, 0, -0.016])
   ]
 };
-export const firedCase = { id: 'case-9mm', name: 'Fired case', model: glock19.round, only: 'case_fired', width: 0.005, side: 'Right' };
+export const firedCase = { id: 'case-9mm', name: '9 mm fired case', model: glock19.round, only: 'case_fired', width: 0.005, side: 'Right' };
