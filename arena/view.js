@@ -1,31 +1,34 @@
 // Arena view: waves of dummies run at the player, who shoots them with the weapons of the range. The player is hurt, heals after a while and starts again after falling
-import { createElement as E, createStage3d } from 'engine';
+import { createStage3d } from 'engine';
 import { Vector3 } from 'three';
-import { CONTROLS, createShooter } from '../range/shooter.js';
-import { choices, createStageView, screen } from '../range/view.js';
+import { KEYS, createShooter } from '../range/shooter.js';
+import { createStageView } from '../range/view.js';
+import { carried } from '../range/weapons.js';
+import { LIME } from '../ui/draw.js';
+import { feedLasts } from '../ui/hud.js';
+import { behind, controlsScreen, overScreen, pauseScreen, screen } from '../ui/menu.js';
 import { buildArena } from './build.js';
 import { createEnemies } from './enemies.js';
 import { PLAYER, REST, waveOf } from './waves.js';
 
-const KEY = 'arena-best', text = (name, a, x, y, w, t, more) => ['text', { name, a, x, y, w, h: 14, text: t, font: 'small', align: { l: 0, c: 0.5, r: 1 }[a[0]], edge: 'outline', ...more }];
+const KEY = 'arena-best';
 export const screens = () => [
   screen('arena', 'Arena', [
-    text('Speed', 'rt', -8, 6, 160, '{fps} fps'), text('Score', 'rt', -8, 22, 200, 'Score {score}'),
-    text('Wave', 'lt', 8, 6, 200, 'Wave {wave}', { h: 24, font: 'big' }), text('Left', 'lt', 8, 32, 200, '{left_text}'),
-    text('Message', 'ct', 0, 62, 420, '{message}', { h: 24, font: 'big' }), text('Hint', 'ct', 0, 90, 420, '{hint}'),
-    ['bar', { name: 'Health', a: 'lb', x: 8, y: -10, w: 130, h: 12, value: 'hp', shape: 'bar', color: '#c8343a', label: '' }],
-    text('Rounds', 'rb', -8, -26, 200, '{rounds}', { h: 24, font: 'big' }), text('Weapon', 'rb', -8, -10, 240, '{gun}'), text('Slow motion', 'cb', 0, -10, 300, '{slow}')
+    ['text', { name: 'Speed', a: 'lt', x: 10, y: 6, w: 60, h: 12, text: '{fps} fps', font: 'small', color: '#9aa097', edge: 'none' }],
+    ['hud-plate', { a: 'ct', x: 0, y: 7, w: 66, h: 40, over: 'Wave {wave}', value: 'left', under: 'left', show: 'fighting' }],
+    ['text', { name: 'Message', a: 'ct', x: 0, y: 66, w: 420, h: 24, text: '{message}', font: 'num', align: 0.5 }],
+    ['text', { name: 'Next wave', a: 'ct', x: 0, y: 90, w: 420, h: 14, text: '{hint}', font: 'text', align: 0.5 }],
+    ['hud-feed', { a: 'rt', x: -11, y: 8, w: 120, h: 70 }],
+    ['hud-score', { a: 'lb', x: 11, y: -8, w: 120, h: 16 }],
+    ['hud-health', { a: 'cb', x: -76, y: -10, w: 92, h: 30 }],
+    ['hud-rounds', { a: 'cb', x: 76, y: -10, w: 92, h: 30 }],
+    ['hud-weapons', { a: 'rb', x: -11, y: -8, w: 130, h: 100 }],
+    ['text', { name: 'Slow motion', a: 'lb', x: 11, y: -38, w: 200, h: 14, text: '{slow}', font: 'small' }],
+    ['hud-hints', { a: 'cb', x: 0, y: -52, w: 300, h: 14 }]
   ]),
-  screen('arena-away', 'Arena, paused', [
-    text('Start', 'cc', 0, -58, 320, 'Click to fight', { h: 24, font: 'big' }),
-    ...['They come out of the gates and run at you', ...CONTROLS, 'R to load, T for slow motion', 'V for another sight, H for other gloves', 'A shot to the head is the surest', 'Esc to stop'].map((t, i) => text('Controls ' + (i + 1), 'cc', 0, -34 + i * 15, 420, t)),
-    ...choices()
-  ]),
-  screen('arena-over', 'Arena, over', [
-    text('Over', 'cc', 0, -60, 320, 'They got you', { h: 24, font: 'big' }),
-    text('Result', 'cc', 0, -30, 420, 'Wave {wave}, {kills} down, score {score}'), text('Best', 'cc', 0, -14, 420, '{best}'),
-    ['button', { name: 'Again', a: 'cc', x: 0, y: 16, w: 120, h: 26, text: 'Again', font: 'text', look: 'panel', align: 0.5, action: 'do:again' }]
-  ])
+  pauseScreen('arena-away', 'Arena', [['Start again', 'do:again']], carried),
+  controlsScreen('arena-controls', 'Arena, controls', KEYS),
+  overScreen('arena-over', 'Arena, over', 'They got you', [['Wave', 'wave'], ['Dummies down', 'kills'], ['Score', 'score'], ['Best score', 'best']])
 ];
 
 export function createArenaStage(host) {
@@ -38,7 +41,7 @@ export function createArenaStage(host) {
   };
   function reset() {
     enemies.clear(); wave = null; waiting = 2.5; over = false; hurts.length = 0; calm = 0;
-    Object.assign(stage.data, { hp: PLAYER.health, wave: 0, kills: 0, score: 0, message: '', hint: '' });
+    Object.assign(stage.data, { hp: PLAYER.health, wave: 0, left: 0, kills: 0, score: 0, message: '', hint: '', feed: [] });
     stage.person.position.set(0, 0, 0); stage.person.yaw = stage.person.pitch = 0; stage.person.leaning = 0; stage.person.crouching = false;
     shooter.refill();
   }
@@ -52,7 +55,9 @@ export function createArenaStage(host) {
     shooter.sfx.play('player-hurt', { force: Math.min(1, 0.4 + harm / 40) }, { pan: 0.5 * Math.sin(side) });
     if (data.hp > 0) return;
     over = true;
-    if (data.score > best) { best = data.score; try { localStorage.setItem(KEY, best); } catch {} data.best = 'Your best so far'; } else data.best = `Best score ${best}`;
+    const record = data.score > best;
+    if (record) { best = data.score; try { localStorage.setItem(KEY, best); } catch {} }
+    data.best = record ? `${best}, a new one` : best;
     shooter.letGo();
     stage.show('arena-over');
   }
@@ -77,14 +82,19 @@ export function createArenaStage(host) {
   }
   const stage = createStage3d(host, {
     live: ['arena'], away: 'arena-away', light: [0, 1.6, 0], person: { x: 0, z: 0, speed: 2.3, runSpeed: 5.6, aimSpeed: 1.2 },
-    data: { fps: 0, slow: '', gun: '', rounds: '', hp: PLAYER.health, max_hp: PLAYER.health, wave: 0, kills: 0, score: 0, left_text: '', message: '', hint: '', best: '' },
+    data: { fps: 0, slow: '', hp: PLAYER.health, max_hp: PLAYER.health, wave: 0, left: 0, kills: 0, score: 0, message: '', hint: '', best: 0, feed: [], begun: false, shooter },
     actions: { ...shooter.actions },
     async build(s) {
       arena = await buildArena(s, shooter);
       enemies = await createEnemies(s, shooter, {
         say, onHurt: hurt,
         onHit(one, part, dead) { mark = 0.16; killed = dead; },
-        onKill(one, part) { s.data.kills++; s.data.score += Math.round(one.data.kind.points * (part === 'head' ? 1.5 : 1)); }
+        onKill(one, part) {
+          const { kind } = one.data, head = part === 'head';
+          s.data.kills++; s.data.score += Math.round(kind.points * (head ? 1.5 : 1));
+          s.data.feed.unshift({ weapon: shooter.kind.id, name: kind.name, head, age: 0 });
+          s.data.feed.length = Math.min(4, s.data.feed.length);
+        }
       });
       Object.assign(stage, { arena, enemies, shooter, reset, send: n => { stage.data.wave = n - 1; wave = null; waiting = 0; } });   // for tests
     },
@@ -100,10 +110,9 @@ export function createArenaStage(host) {
       mark -= real;
       for (const h of hurts) h.age += real;
       while (hurts[0]?.age > 0.9) hurts.shift();
-      const left = enemies.live.length + (wave?.list.length ?? 0);
-      data.left_text = left ? `${left} left` : '';
-      data.rounds = `${shooter.rounds}`;
-      data.gun = shooter.label;
+      for (const f of data.feed) f.age += real;
+      while (data.feed.at(-1)?.age > feedLasts) data.feed.pop();
+      data.left = enemies.live.length + (wave?.list.length ?? 0);
       data.slow = shooter.slow ? `Time runs ${shooter.slow} times slower` : '';
       data.fps = s.loop.fps;
     },
@@ -119,7 +128,7 @@ export function createArenaStage(host) {
       if (person.aim < 0.35 && person.carry < 0.3 && person.work < 0.2 && !shooter.busy) {
         const { from: a, way } = person.sightLine(), p = a.addScaledVector(way, 10).project(person.camera), x = (p.x + 1) / 2 * w, y = (1 - p.y) / 2 * h;
         g.globalAlpha = 1 - person.aim / 0.35;
-        for (const [color, r] of [['rgba(0,0,0,.55)', 1.7], ['#f2efe6', 0.8]]) { g.strokeStyle = color; g.lineWidth = r; g.beginPath(); for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { g.moveTo(x + i * 3, y + j * 3); g.lineTo(x + i * 7, y + j * 7); } g.stroke(); }
+        for (const [color, r] of [['rgba(0,0,0,.6)', 1.6], [LIME, 0.9]]) { g.strokeStyle = color; g.lineWidth = r; g.beginPath(); for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { g.moveTo(x + i * 2, y + j * 2); g.lineTo(x + i * 5, y + j * 5); } g.stroke(); }
         g.globalAlpha = 1;
       }
       if (mark > 0) {   // it was hit
@@ -129,11 +138,16 @@ export function createArenaStage(host) {
         g.globalAlpha = 1;
       }
     },
-    onScreen(id) { if (id !== 'arena') shooter.letGo(); },
+    onScreen(id, s) { behind(s, id !== 'arena'); if (id === 'arena') s.data.begun = true; else shooter.letGo(); },
     onUse(el, kind, id, s) {
       if (kind !== 'do') return;
-      if (id === 'again') { reset(); s.enter('arena'); return false; }
-      if (shooter.use(id)) return false;
+      s.uiSounds.use(el);
+      if (id === 'continue') s.enter('arena');
+      else if (id === 'again') { reset(); s.enter('arena'); }
+      else if (id === 'controls') s.show('arena-controls');
+      else if (id === 'back') s.show(over ? 'arena-over' : 'arena-away');
+      else shooter.use(id);
+      return false;
     }
   });
   return Object.assign(stage, { sound: shooter.sound });

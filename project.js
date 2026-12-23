@@ -2,6 +2,9 @@
 import { start, extend } from 'engine';
 import { screens as rangeScreens } from './range/view.js';
 import { screens as arenaScreens } from './arena/view.js';
+import { fonts } from './ui/draw.js';
+import { elements as hud } from './ui/hud.js';
+import { elements as menu } from './ui/menu.js';
 import { createTarget } from './range/target.js';
 import { firedCase, glock19, magazine, round } from './weapons/glock-19/parts.js';
 import { mechanics as akMechanics } from './weapons/ak-47/mechanics.js';
@@ -33,6 +36,7 @@ extend({
     { id: 'trial', name: 'Trial', icon: 'cube', root: 'trial', load: () => import('./trial/view.js').then(m => m.createTrialView) }
   ],
   weapons: [{ ...glock19, mechanics, shooting, hands, attachments: [{ id: 'sight', name: 'Sight', options: glockSights }] }, magazine, round, firedCase, { ...ak47, mechanics: akMechanics, shooting: akShooting, hands: akHands, attachments: [{ id: 'sight', name: 'Sight', options: akSights }] }, ak47Magazine, round762, firedCase762, { ...deagle, mechanics: deagleMechanics, shooting: deagleShooting, hands: deagleHands, attachments: [{ id: 'sight', name: 'Sight', options: deagleSights }] }, deagleMagazine, round50, firedCase50, { ...colt1911, mechanics: coltMechanics, shooting: coltShooting, hands: coltHands }, coltMagazine, round45, firedCase45, ...sightObjects, { id: 'target', name: 'Paper target', side: 'Back', build: createTarget }],   // the Objects view
+  fonts, elements: { ...hud, ...menu }, conditions: { fighting: ['A wave has come', d => d.wave > 0] }, sounds: { hover: ['menu-item', 'menu-weapon', 'menu-row'] },
   screens: () => [...rangeScreens(), ...arenaScreens()]
 });
 start({ first: 'range' });
