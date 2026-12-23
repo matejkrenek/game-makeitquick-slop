@@ -19,7 +19,7 @@ import { BODY, FIGHTER, createOpponent } from './opponent.js';
 import { createVeil } from './veil.js';
 
 const HEALTH = 100, FADE = 0.35, REST = 250;   // s, ms for which the choice of a map has to rest before it is made ready
-const CHOICES = [['Opponent', 'level'], ['Hood', 'hood'], ['Gloves', 'gloves'], ['Sight', 'sight']];
+const CHOICES = [['Opponent', 'level'], ['Hood', 'hood'], ['Gloves', 'gloves'], ['Sight', 'sight'], ['Muzzle', 'muzzle']];
 
 export const screens = () => [
   readyScreen('duel-ready', 'Duel, before it begins', '1 v 1'),
@@ -159,7 +159,7 @@ export function createDuelStage(host, { menu, music }) {
       if (settings.now.map !== id) continue;
       const { old } = place, surroundings = { ...next, old };
       const there = stage.visit(next);
-      place = stage.map = next; ground = stage.ground = next.land;
+      place = stage.map = next; stage.air = next.air; ground = stage.ground = next.land;
       shooter.move(surroundings); foe.move(surroundings, ground);
       stage.data.place = LISTS.map[id]; showing = false;
       show(0);
@@ -190,6 +190,7 @@ export function createDuelStage(host, { menu, music }) {
     async build(s) {
       place = await prepare(settings.now.map);
       await s.visit(place);
+      s.air = place.air;   // degrees: in the cold a bullet is quicker than sound and cracks, see 3d/suppressor.js of the engine
       ground = place.land; s.data.place = LISTS.map[place.id];
       const { surround, room, ground: under, start: [x, z] } = place;
       s.person.position.set(x, 0, z);
@@ -207,7 +208,7 @@ export function createDuelStage(host, { menu, music }) {
         }
       });
       await buildBody(s);
-      for (const gun of shooter.guns) gun.weapon.on(e => { if (e.name === 'fire' && match.phase !== 'idle') { s.data.shots++; foe.brain.hear(s.person.position.x, s.person.position.z); } });
+      for (const gun of shooter.guns) gun.weapon.on(e => { if (e.name === 'fire' && match.phase !== 'idle') { s.data.shots++; if (!(s.person.position.distanceTo(foe.person.position) > e.heard)) foe.brain.hear(s.person.position.x, s.person.position.z, e.quiet ? 6 : 2); } });
       for (const gun of [...shooter.guns, ...foe.shooter.guns]) gun.weapon.on(e => { if (e.name === 'fire') heat.add(0.25); });
       Object.assign(stage, { map: place, ground, foe, match, shooter, begin });   // for tests
       show(0);

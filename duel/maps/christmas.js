@@ -13,7 +13,7 @@ const STALLS = [6.8, -4.4];   // the first one, the others are turned by a quart
 const WARM = '#ffb56b';
 
 export default {
-  area: { min: [-HALF, -HALF], max: [HALF, HALF] }, start: [4, 0],
+  area: { min: [-HALF, -HALF], max: [HALF, HALF] }, start: [4, 0], air: -6,
   light: [2.6, 2.2, 4.6],   // not in the middle, there is the tree
   show: { at: [2.2, 5.2], yaw: 0.42, eye: [1.18, 1.35, 8.3], look: [1.25, 1.0, 5.2], fov: 38 },
   room: 'square', ground: 'snow',

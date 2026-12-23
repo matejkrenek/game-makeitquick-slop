@@ -1,6 +1,6 @@
 // What the opponent wants: where to go, where to look, when to shoot. It has the same body, weapon and controls as the player and gets only what it could see and hear.
 // Only numbers, no three.js, runs in Node.
-//   const brain = createBrain({ flow, solids: ground.sight, spots: ground.spots, level: 'normal' }); const wish = brain.think(dt, me, foe); brain.hear(x, z);
+//   const brain = createBrain({ flow, solids: ground.sight, spots: ground.spots, level: 'normal' }); const wish = brain.think(dt, me, foe); brain.hear(x, z, wide);
 // me = { x, z, eye: height of the eyes, yaw, pitch, aim: 0 to 1, rounds, full, busy: the hands do something }, foe = { x, z, eye, chest: heights of the eyes and the chest, down }
 // wish = { x, z: way to go in the world, run, aim, fire, load, crouch, lean, yaw, pitch: where to look now }
 const { abs, min, max, hypot, atan2, sin, cos, exp, sqrt, PI } = Math;
@@ -55,8 +55,8 @@ export function createBrain({ flow, solids, level = 'normal', spots = null, half
     set level(id) { L = LEVELS[id]; },
     // Another map, as in the options
     move(map) { ({ flow, spots } = map); high = tall(map.solids); reset(); },
-    // A noise from somewhere: it knows about where it was
-    hear(x, z) { if (seen > 0) return; known = { x: x + (random() - 0.5) * 2, z: z + (random() - 0.5) * 2 }; unseen = min(unseen, 2.5); goal = null; },
+    // A noise from somewhere: it knows about where it was, somewhere in a square `wide` metres large
+    hear(x, z, wide = 2) { if (seen > 0) return; known = { x: x + (random() - 0.5) * wide, z: z + (random() - 0.5) * wide }; unseen = min(unseen, 2.5); goal = null; },
     think(dt, me, foe) {
       time += dt; shot -= dt; change -= dt;
       const dx = foe.x - me.x, dz = foe.z - me.z, far = hypot(dx, dz) || 1e-6, side = abs(round(atan2(-dx, -dz) - me.yaw)), eyes = [me.x, me.eye, me.z];

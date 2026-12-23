@@ -66,6 +66,11 @@ Made by `tools/sound/takes.py`, do not edit. `arms` is the npm package `@adatech
 | colt-3 | arms:armas/pistol_45_close_03.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (A_41) |
 | colt-4 | arms:armas/pistol_45_close_04.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (A_42) |
 | colt-5 | arms:armas/pistol_45_close_05.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (A_42) |
+| quiet-1 | arms:armas/suppressed_pistol_close_01.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (X_43) |
+| quiet-2 | arms:armas/suppressed_pistol_close_02.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (X_43) |
+| quiet-3 | arms:armas/suppressed_pistol_close_03.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (X_43) |
+| quiet-4 | arms:armas/suppressed_pistol_close_04.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (X_45) |
+| quiet-5 | arms:armas/suppressed_pistol_close_05.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (X_45) |
 | crisp-1 | arms:armas/rifle_5_56_close_01.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (D_31) |
 | crisp-2 | arms:armas/rifle_5_56_close_02.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (D_31) |
 | crisp-3 | arms:armas/rifle_5_56_close_03.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (D_31) |
