@@ -41,4 +41,4 @@ extend({
   fonts, elements: { ...hud, ...menu }, conditions: { begun: ['The game has begun', d => d.begun], fighting: ['A wave has come', d => d.wave > 0] }, sounds: { hover: ['menu-item', 'menu-mode', 'menu-weapon', 'menu-row', 'menu-slider'] },
   screens: () => [...rangeScreens(), ...arenaScreens(), ...duelScreens()]
 });
-start({ first: 'game' });
+start({ first: 'game', play: 'game' });

@@ -25,6 +25,9 @@ Artifact: https://claude.ai/artifact/BZoMEXYp75W8p7UamRmfK6
 
 `npm run files` prints the files of the page, engine included, as `[{ as, path }]`. A page may have 512 files at most, so all takes of a sound are in one file. The page uses the artifact capabilities `db` and `downloads`.
 
+### GitHub Pages
+https://matejkrenek.github.io/game-makeitquick-slop/ is the game for players: no editors, saves stay in the browser. `.github/workflows/pages.yml` publishes it after every change of `main`, by hand it is started in Actions, Pages, Run workflow. The editors open there by Ctrl + Alt + D or `?dev` (Developer mode in `engine/README.md`). Edits made in the artifact's editors are only in its database, the page does not have them until they are in the code.
+
 ## Folders
 `project.js` plugs everything into the engine with one `extend({ ... })`. Views of the engine the game does not need yet are hidden there.
 - `trial/` the technical trial: a model, a locked mouse and a sound in the published page. Its results are on the screen and in the database as `trial/last`
