@@ -10,7 +10,7 @@ export const grips = [
   {
     id: 'pistol', name: 'Shooting grip', hand: 'right', part: 'frame', way: [0.03, -0.02, 0.04],
     at: [0.0132, -0.068, 0.1438], turn: [8.9, -17.6, -86.2],
-    fingers: { thumb: [8, 24, 29, 12, -28], index, middle: [6, 40, 30, -8, 0], ring: [21, 35, 27, 1, 0], little: [14, 25, 18, 5, 0] }
+    fingers: { thumb: [5, 15, 17, 12, -28], index, middle: [6, 40, 30, -8, 0], ring: [21, 35, 27, 1, 0], little: [14, 25, 18, 5, 0] }
   },
   {
     id: 'support', name: 'Support hand', hand: 'left', part: 'frame', way: [-0.05, -0.03, 0], touch: ['pistol'],
@@ -72,5 +72,5 @@ export const skins = [
   { id: 'rubber', name: 'Rubber', model: address('arm-rubber') },
   { id: 'christmas', name: 'Christmas', model: address('arm-christmas') }
 ];
-// Both hands at the start on the range, and for the Objects view the place of the eyes over the sights
-export const hands = { model, skins, grips, right: 'pistol', left: 'support', eyes: [0, 0.0153, 0.4663] };
+// Both hands at the start on the range, `wrist` = how far it bends (engine/3d/arms.js): elbows go apart as in a real stance, and for the Objects view the place of the eyes over the sights
+export const hands = { model, skins, grips, right: 'pistol', left: 'support', wrist: [20, 24], eyes: [0, 0.0153, 0.4663] };

@@ -13,8 +13,8 @@ const WIDE = { yaw: 0, pitch: -0.81, fov: 36 }, CLOSE = { yaw: -0.02, pitch: -0.
 const GUN = { at: V(0.16, TOP + 0.016, -1.04), turn: Q(0, 0.1, PI / 2) };                   // on its left side
 // Axes of a thing in the world: right, up, back
 const axes = (x, y, z) => new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(...x).normalize(), V(...y).normalize(), V(...z).normalize()));
-// The magazine lies on its left side. In the hand its front points to the left and its left side to the eyes, a little turned, as it is comfortable to look at
-const LIES = { at: V(0.05, TOP + 0.0145, -0.9), turn: Q(0, -0.25, 0).multiply(axes([0, 1, 0], [0, 0, -1], [-1, 0, 0])) };
+// The magazine lies on its left side with its back to the right hand, which takes it palm down and turns over. In the hand its front points to the left and its left side to the eyes, a little turned, as it is comfortable to look at
+const LIES = { at: V(0.06, TOP + 0.0145, -0.9), turn: Q(0, -0.85, 0).multiply(axes([0, 1, 0], [0, 0, 1], [1, 0, 0])) };
 const SEEN = new THREE.Quaternion().setFromAxisAngle(V(0, 0.72, 0.69).normalize(), 0.5), HELD = { at: V(0.02, 1.12, -0.86), turn: SEEN.multiply(axes([0, -0.5, -0.866], [0, 0.866, -0.5], [1, 0, 0])) };
 const BELT = { at: V(0.42, 0.98, -0.5), turn: HELD.turn };
 const ROWS = { x: -0.14, z: -0.95, wide: 10, long: 3, gap: [0.0215, 0.046] };                 // loose rounds on the mat
