@@ -30,7 +30,7 @@ Artifact: https://claude.ai/artifact/BZoMEXYp75W8p7UamRmfK6
 - `trial/` the technical trial: a model, a locked mouse and a sound in the published page. Its results are on the screen and in the database as `trial/last`
 - `tools/blender/` Python scripts that make the models, never published. `models/` what they make, committed
 - `weapons/` weapons as data: the description of the Glock, its rules and tests. What any weapon needs goes to the engine
-- `range/` the shooting range
+- `range/` the shooting range, the view the game opens with. `build.js` the room and its lamps, `surfaces.js` materials computed in code, `target.js` the paper target at 10 m, `test-piece.js` a metal thing to hold until the pistol is ready
 - `sound/` recordings
 
 ## Models
@@ -40,14 +40,14 @@ pip install bpy==5.2.6
 python tools/blender/trial_block.py
 ```
 - One unit is one metre
-- A script ends with `save('name')` from `save.py`. It makes `models/name.gltf.json`, ordinary glTF 2.0 with geometry inside as base64, and its pictures as PNG beside it. `loadModel(url)` in `trial/model.js` loads it
+- A script ends with `save('name')` from `save.py`. It makes `models/name.gltf.json`, ordinary glTF 2.0 with geometry inside as base64, and its pictures as PNG beside it. `loadModel(url)` of the engine loads it
 - No Draco compression in the export, the `bpy` package does not have it
 
 ## What the published page allows
 | What | Result |
 | --- | --- |
 | `.glb` | Only for the owner and people invited as Commenters or Editors. On a public link HTTP 415, the same for `.gltf`, `.bin`, `.hdr`, `.exr` and `.ktx2`. Hence `.gltf.json` |
-| `fetch` of a `data:` address | Refused, so glTF with embedded geometry does not load directly. `loadModel` decodes it by itself |
+| `fetch` of a `data:` address | Refused, so glTF with embedded geometry does not load directly. `loadModel` of the engine decodes it by itself |
 | Textures as PNG files | Work |
 | Mouse lock | Works after a click. Catch a refusal, the browser also refuses a new lock right after Esc |
 | Sound from MP3 | Works after a click. Use MP3, WAV or OGG, not M4A |
