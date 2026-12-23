@@ -49,6 +49,24 @@ export const adaptive = {
       take('slide-catch', 0.24, { name: 'Striker on a case', pitch: 1, lp: 5000, when: { on: 'case' } }),
       take('polymer', 0.08, { name: 'Frame', pitch: 5 }))
   ],
+  // Sounds of the AK-47, for the same events: `sounds` in weapons/ak-47/mechanics.js says which one takes the place of which
+  'Rifle': [
+    { ...cue('rifle-fire', 'Rifle shot', { last: false },
+      take('rifle', 1, { name: 'Crack', room: 1.1, vary: 0.3, loud: 0.6 }),
+      take('shot-low', 0.75, { name: 'Weight', lp: 600, pitch: -5, room: 0.9, vary: 0.5, loud: 1 }),
+      take('rifle-open', 0.5, { name: 'Echo of the land', at: 0.05, room: 0, vary: 0.5, loud: 1, by: [by('open', 'vol', [0, 0.12], [1, 1])] })
+    ), bus: 'shot', duck: { to: 0.14, hold: 0.06, back: 0.45 } },
+    cue('hammer-fall', 'Hammer without a shot', { force: 0.7, on: ['empty', 'case'] },
+      take('slide-catch', 0.42, { name: 'Hammer', pitch: -1, by: SOFT }), take('steel', 0.14, { name: 'Receiver rings', pitch: 4, by: SOFT })),
+    cue('carrier-rear', 'Bolt carrier at the back', { force: 0.8 },
+      take('slide-rear', 0.6, { name: 'Steel', pitch: -3, by: HIT }), take('steel', 0.16, { name: 'Receiver rings', pitch: -2, by: SOFT })),
+    cue('carrier-front', 'Bolt carrier closes', { force: 0.9 },
+      take('carrier-front', 0.68, { name: 'Steel', pitch: -1, by: HIT }), take('mag-knock', 0.2, { name: 'Weight', pitch: -6, lp: 2600, by: SOFT }), take('steel', 0.12, { name: 'Dust cover', pitch: 3, hp: 900, by: SOFT })),
+    cue('steel-magazine-seat', 'Steel magazine clicks in', { force: 0.6, load: 1 },
+      take('mag-seat', 0.72, { name: 'Pushed home', pitch: -3, by: HIT }), take('steel', 0.16, { name: 'Steel box', pitch: -4, lp: 7000, at: 0.02, by: SOFT })),
+    cue('steel-magazine-release', 'Steel magazine swings out', { force: 0.4, load: 0.5 },
+      take('mag-release', 0.52, { name: 'Lever', pitch: -3 }), take('steel', 0.1, { name: 'Steel box', pitch: -3, lp: 7000 }))
+  ],
   'Trigger': [
     cue('trigger-touch', 'Finger on the trigger', {}, take('polymer', 0.09, { name: 'Trigger', pitch: 12, hp: 600 }), take('glove', 0.07, { name: 'Glove', lp: 4000 })),
     cue('trigger-wall', 'Slack taken up', { force: 0.3 }, take('click', 0.12, { pitch: -5, lp: 5000, by: SOFT })),

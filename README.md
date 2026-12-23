@@ -53,7 +53,7 @@ python tools/blender/trial_block.py
 - Writing is on separate parts `markings_slide`, `markings_barrel` and `markings_frame`, so it can be switched off. The name and logo belong to the maker: switch it off before the game is public
 
 ### The AK-47 and its round
-`python tools/blender/ak47.py` makes `ak-47` and `round-762`, `ak47.py 512` a draft in half a minute. It needs the same packages as the Glock. So far it is only a model to look at in the Objects view, it has no mechanics, sounds or grips.
+`python tools/blender/ak47.py` makes `ak-47` and `round-762`, `ak47.py 512` a draft in half a minute. It needs the same packages as the Glock. It moves and shoots in the Objects view: `weapons/ak-47/mechanics.js` how, `shooting.js` how it kicks and throws cases, `Rifle` in `sound/cues.js` how it sounds. It has no grips and is not in the range yet.
 - `ak47_parts.py` the shapes, drawn over a public domain side view of a type II with a milled receiver (its name is in the file). The inside is made up and simplified. `ak47.py` materials, baking and the tree of nodes
 - Names and origins of the parts are in `weapons/ak-47/parts.js`. `socket_sight` on the dust cover is the place for other sights
 - The writing is made up and is a separate part `markings_receiver`
