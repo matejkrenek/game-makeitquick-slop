@@ -79,7 +79,7 @@ export function createDuelStage(host, { menu, map, music }) {
     if (down || match.phase !== 'fight') return;
     const { id } = foe.shooter.kind, harm = harmOf(id, part, Math.min(1, hit.speed * 1000 / foe.shooter.gun.weapon.spec.bullet.speed));
     data.hp = Math.max(0, data.hp - harm);
-    wounds.hurt(person, foe.person.position, harm);
+    wounds.hurt(stage, foe.person.position, harm);
     body.hit(part, hit.way, 0.7);
     if (data.hp > 0) return;
     // The head falls to the side of the floor and looks at who did it

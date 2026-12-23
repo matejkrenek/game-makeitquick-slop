@@ -54,7 +54,7 @@ export function createArenaStage(host, { menu, music }) {
     if (over) return;
     const { data, person } = stage;
     data.hp = Math.max(0, data.hp - harm); calm = 0;
-    wounds.hurt(person, one.position, harm);
+    wounds.hurt(stage, one.position, harm);
     if (data.hp > 0) return;
     over = true;
     const record = data.score > best;
