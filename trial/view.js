@@ -2,7 +2,7 @@
 // The results are on the screen and in the collection `trial` of the database.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { loadModel } from './model.js';
+import { loadModel } from 'engine';
 
 const MODEL = new URL('../models/trial-block.gltf.json', import.meta.url), SOUND = new URL('../sound/trial-lock.mp3', import.meta.url);
 const CHECKS = { model: 'Model', textures: 'Textures', mouse: 'Mouse lock', sound: 'Sound', fps: 'Frames per second' };
@@ -35,8 +35,8 @@ export function createTrialView(root) {
   (async () => {
     try {
       const model = await loadModel(MODEL), sizes = [];
-      model.scene.traverse(o => { if (o.isMesh) for (const key of ['map', 'normalMap', 'roughnessMap']) sizes.push(o.material[key]?.image?.width ?? 0); });
-      scene.add(model.scene);
+      model.root.traverse(o => { if (o.isMesh) for (const key of ['map', 'normalMap', 'roughnessMap']) sizes.push(o.material[key]?.image?.width ?? 0); });
+      scene.add(model.root);
       report('model', true, 'loaded');
       report('textures', sizes.length > 0 && sizes.every(Boolean), sizes.join(', ') + ' px');
     } catch (e) { console.error(e); report('model', false, e.message); }
