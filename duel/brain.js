@@ -49,7 +49,8 @@ export function createBrain({ flow, solids, level = 'normal', half = 10.4, rando
 
   return {
     reset,
-    get known() { return known; },
+    get known() { return known; },         // where it believes the other one is, null = no idea
+    get sees() { return seen > 0; },
     set level(id) { L = LEVELS[id]; },
     // A noise from somewhere: it knows about where it was
     hear(x, z) { if (seen > 0) return; known = { x: x + (random() - 0.5) * 2, z: z + (random() - 0.5) * 2 }; unseen = min(unseen, 2.5); goal = null; },

@@ -8,7 +8,10 @@ import { settings } from '../ui/settings.js';
 import { createBrain } from './brain.js';
 
 const model = name => new URL(`../models/${name}.gltf.json`, import.meta.url);
-const BODY = { eye: 1.62, low: 1.06, speed: 2.3, runSpeed: 5.6, aimSpeed: 1.2 }, HEALTH = 100, PRESS = 0.09;   // s the finger stays on the trigger
+// Both of them: how high the eyes are and how quickly they go
+export const BODY = { eye: 1.62, low: 1.06, speed: 2.3, runSpeed: 5.6, aimSpeed: 1.2 };
+export const FIGHTER = { model: model('fighter'), parts: model('dummy') };
+const HEALTH = 100, PRESS = 0.09;   // s the finger stays on the trigger
 
 export async function createOpponent(stage, { player, surround, flow, onHit = () => {}, onFire = () => {} }) {
   const actor = createDouble(stage, { person: BODY }), { person, input } = actor, place = new Vector3();
@@ -19,7 +22,7 @@ export async function createOpponent(stage, { player, surround, flow, onHit = ()
   };
   const shooter = createShooter({ room: 'arena', from }), brain = createBrain({ flow, solids: person.walls, level: settings.now.level });
   await shooter.arm(actor, surround);
-  const figure = await createFigure(actor, { model: model('fighter'), parts: model('dummy') });
+  const figure = await createFigure(actor, FIGHTER);
   let health = HEALTH, press = 0;
   settings.on(now => { figure.paint('hood', now.hood); brain.level = now.level; });
   shooter.guns.forEach(gun => gun.weapon.on(e => { if (e.name === 'fire') onFire(); }));

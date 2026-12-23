@@ -33,6 +33,7 @@ Artifact: https://claude.ai/artifact/BZoMEXYp75W8p7UamRmfK6
 - `range/` the shooting range. `build.js` the room and its lamps, `surfaces.js` materials computed in code, `target.js` the paper target at 10 m, `view.js` controls and the loop, `moves.js` what hands do and steps of the player as numbers, `reloads.js` ways to reload the Glock, `workbench.js` a weapon taken apart and put together by hand at the table, with its rules, time and mistakes in `stripping.js`, `drops.js` empty magazines that fall and stay on the ground, `bench.js` filling a magazine at the table, `filling.js` its rules for the mouse
 - `range/shooter.js` the player with the weapons, the same on the range and in the arena: keys, loading, changing weapons, sights, slow motion
 - `arena/` waves of dummies: `waves.js` all numbers (kinds, health, harm, waves), `enemies.js` what they do, `build.js` the hall, `view.js` the game around it and its screens
+- `duel/` one against one: `opponent.js` the opponent with the body, hands and weapon of the player, `brain.js` what he wants, `match.js` rounds, `view.js` the game around it and its screens
 - `game/` the view the game opens with: `view.js` the main menu and going between it, the range and the arena, `table.js` the picture behind the menu
 - `ui/` what is over the picture: `hud.js` health, rounds, weapons and who fell, `menu.js` the menu, controls and the end of a game, the same in every place, `settings.js` volume, mouse and crosshair, remembered in the browser, `crosshair.js` how it is drawn, `draw.js` fonts, colours and pictures. `pictures/` side pictures of the weapons, made by `tools/ui/silhouettes.mjs`: a new weapon in `range/weapons.js` needs one, then it is in the HUD and in the menu by itself
 - `sound/` how the pistol sounds: `cues.js` the sounds and places, `takes.js` sets of recordings, `takes/` the files, one for each set, `cuts.js` where each take is in them, `sources.md` where every one is from
@@ -86,6 +87,9 @@ python tools/blender/trial_block.py
 - **Other gloves**: `python tools/blender/arms.py rubber` and `arms.py christmas` make `arm-rubber` and `arm-christmas`, about 1.5 minutes each. They are described in `skins.py`: shape, details and material on the same hand and skeleton, so all grips and moves fit. A new one = an entry in `SKINS` there and in `skins` in `weapons/glock-19/grips.js`. All of them end under the sleeve. In Range H changes them, or the buttons while paused
 - Grips are in `grips.js` of every weapon. Change them in the Objects view, Hands, where they are saved at once for the range too. Copy gives one for the file
 
+### The fighter of the duel
+`python tools/blender/fighter.py <makehuman data> <targets.npz>` makes `fighter` in about 2.5 minutes, `look` as the last argument takes pictures of it to `/tmp`. The same CC0 body, dressed by cloth that falls on it, without arms: those are the ones of first person. Its bones are the parts of the dummy, which is inside of it as targets for bullets and for the fall
+
 ### The dummy of the arena
 `python tools/blender/dummy.py <makehuman data> <targets.npz>` makes `dummy`, a crash test dummy of 15 stiff parts on joints, in about 2.5 minutes (`512` as the last argument is a draft, `look` only takes three pictures of it to `/tmp`). Where the two inputs are from is at the top of the file, it is the same CC0 body of MakeHuman as the hands. `3d/puppet.js` of the engine moves it. Kinds of enemies are the same model with another colour and size
 
@@ -121,6 +125,13 @@ Taking apart (N at the table, hidden now): the weapon is unloaded first, then th
 - The trigger takes about 45 ms from rest and 25 ms from the reset, so a click must last that long. That is on purpose, it is the way of a real trigger
 - Sights are right at 10 m. Chance adds 0.4 milliradians, 4 mm at that distance
 - A new thing on the range gets its material in `names` in `build.js`, then bullets and cases know what they hit
+
+## Duel
+The opponent is the player once more: the same `createShooter`, only on a stage of his own (`createDouble` of the engine), with a body around the arms. Whatever is changed on the hands, the reload or the gloves is changed on him too. The player has the same body, it is not seen but casts the shadow and is what bullets hit.
+- `duel/brain.js` gets only what he could see and hear and answers what he presses. `LEVELS` has the three opponents: time to react, error of the first aim, how the hands sway. It runs in Node
+- `duel/match.js`: `FIRST_TO` rounds, pauses around them. Harm of bullets is the one of the arena, `arena/waves.js`
+- The colour of the hood is `LISTS.hood` in `ui/settings.js`. Its mesh is light grey and the colour multiplies it
+- For music and tests the stage has `match.phase` (`ready`, `fight`, `fallen`, `done`), `data.hp`, `foe.person.position`, `foe.brain.sees`, `foe.brain.known`; shots are `gun.weapon.on(e => e.name === 'fire')` of `shooter.guns` and `foe.shooter.guns`
 
 ## Arena
 A hall with four gates. Dummies come in waves, run around the cover to the player and strike. Health comes back after 4 s without a hit, after falling it starts from the first wave. The best score stays in the browser.

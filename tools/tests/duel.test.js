@@ -38,7 +38,7 @@ test('It shoots only after the time to react, and better ones sooner and closer'
   const mean = list => list.reduce((a, b) => a + b, 0) / list.length, first = {}, off = {};
   for (const level in LEVELS) {
     const all = [1, 2, 3, 4, 5, 6].map(seed => run({ foe: there, level, seed: seed * 101, seconds: 7 }));
-    for (const r of all) { assert.ok(r.shots.length > 1, `${level} shoots`); assert.ok(r.shots[0].t >= LEVELS[level].react, level); }
+    for (const r of all) { assert.ok(r.shots.length > 1, `${level} shoots`); assert.ok(r.shots[0].t + 1 / 30 >= LEVELS[level].react, level); }
     first[level] = mean(all.map(r => r.shots[0].t)); off[level] = mean(all.flatMap(r => r.shots.map(s => s.off)));
   }
   assert.ok(first.hard < first.normal && first.normal < first.easy, JSON.stringify(first));

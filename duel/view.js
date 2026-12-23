@@ -1,6 +1,6 @@
 // Duel view: one against one in the hall of the arena. The opponent looks like the player and can do the same, see opponent.js. Before the first round he stands there and the player picks how both of them look
-import { createFlow, createStage3d } from 'engine';
-import { BoxGeometry, Mesh, MeshBasicMaterial, Vector3 } from 'three';
+import { createFigure, createFlow, createStage3d } from 'engine';
+import { Vector3 } from 'three';
 import { buildArena } from '../arena/build.js';
 import { harmOf } from '../arena/waves.js';
 import { KEYS, createShooter } from '../range/shooter.js';
@@ -11,7 +11,7 @@ import { behind, controlsScreen, overScreen, pauseScreen, readyScreen, screen, s
 import { createWounds } from '../ui/wounds.js';
 import { clear } from './brain.js';
 import { FIRST_TO, READY, createMatch } from './match.js';
-import { createOpponent } from './opponent.js';
+import { BODY, FIGHTER, createOpponent } from './opponent.js';
 
 const HEALTH = 100, FADE = 0.35, HALF = 10.4, APART = 13;   // s, m, m
 const SHOW = { at: [3.3, 0, 1.5], yaw: 0.42, eye: [2.28, 1.35, 4.6], look: [2.35, 1.0, 1.5], fov: 38 };   // the fighter in the menu and the eyes that look at him
@@ -68,7 +68,7 @@ export function createDuelStage(host, { menu }) {
   function place() {
     const { person, data } = stage, [mine, his] = places();
     down = false; wounds.clear();
-    person.focus = null; person.hand.visible = true;
+    person.focus = null; person.hand.visible = true; body.rise(); body.show(true);
     person.position.set(mine.x, 0, mine.z); person.yaw = mine.yaw; person.pitch = person.leaning = 0; person.crouching = false;
     for (let i = 0; i < 4; i++) person.update(0.25);   // up from the floor, nobody sees it
     shooter.renew();
@@ -86,31 +86,25 @@ export function createDuelStage(host, { menu }) {
     const { id } = foe.shooter.kind, harm = harmOf(id, part, Math.min(1, hit.speed * 1000 / foe.shooter.gun.weapon.spec.bullet.speed));
     data.hp = Math.max(0, data.hp - harm);
     wounds.hurt(person, foe.person.position, harm);
+    body.hit(part, hit.way, 0.7);
     if (data.hp > 0) return;
     // The head falls to the side of the floor and looks at who did it
     down = true;
     const { x, y, z } = person.position, s = Math.sin(person.yaw), c = Math.cos(person.yaw);
     shooter.letGo(); shooter.letFall(new Vector3(-s, 0.8, -c));
-    person.hand.visible = false;
+    person.hand.visible = false; body.show(false);
     person.focus = { eye: [x + 0.25 * s, y + 0.2, z + 0.25 * c], yaw: Math.atan2(x - foe.person.position.x, z - foe.person.position.z), pitch: 0.14, fov: person.fov };
     match.won('foe'); tell('foe');
   }
-  // Boxes in place of the body of the player, only bullets of the opponent know about them
-  const body = {};
-  function buildBody(scene) {
-    for (const part of ['head', 'chest', 'thigh']) {
-      const mesh = body[part] = new Mesh(new BoxGeometry(1, 1, 1), new MeshBasicMaterial({ visible: false }));
-      scene.add(mesh);
-      for (const gun of foe.shooter.guns) gun.target(mesh, 'foam', { marks: 0, onHit: hit => hurt(part, hit) });
-    }
+  // The player has the same body as the opponent: it casts the shadow and bullets hit it, see createFigure of the engine
+  let body = null;
+  async function buildBody(s) {
+    body = await createFigure(s, { ...FIGHTER, own: true });
+    for (const gun of foe.shooter.guns) for (const mesh of body.targets) gun.target(mesh, 'foam', { marks: 0, onHit: hit => hurt(mesh.userData.part, hit) });
   }
-  function moveBody({ person }) {
-    const { position: p, camera, yaw } = person, head = camera.position, top = head.y - 0.12, low = p.y + (top - p.y) * 0.56;
-    const put = (part, x, y, z, w, h, d) => { const o = body[part]; o.position.set(x, y, z); o.scale.set(w, h, d); o.rotation.y = yaw; o.updateMatrixWorld(true); };
-    put('head', head.x + 0.06 * Math.sin(yaw), head.y + 0.02, head.z + 0.06 * Math.cos(yaw), 0.18, 0.26, 0.23);
-    put('chest', (head.x * 1.4 + p.x * 0.6) / 2, (top + low) / 2, (head.z * 1.4 + p.z * 0.6) / 2, 0.44, top - low, 0.27);
-    put('thigh', (head.x * 0.4 + p.x * 1.6) / 2, (p.y + low) / 2, (head.z * 0.4 + p.z * 1.6) / 2, 0.36, low - p.y, 0.26);
-    Object.assign(other, { x: head.x, z: head.z, eye: head.y, chest: (top + low) / 2, down });
+  function look({ person }) {
+    const head = person.camera.position, { chest } = body.one.parts;
+    Object.assign(other, { x: chest.x, z: chest.z, eye: head.y, chest: chest.y, down });
   }
   // Two bodies cannot be at one place
   function apart({ person }) {
@@ -122,7 +116,7 @@ export function createDuelStage(host, { menu }) {
   // In the menu before a duel: the fighter in the hall, the eyes in front of him. The game stands, so this moves him
   function show(dt) {
     const { camera, person } = stage;
-    if (!showing) { showing = true; person.hand.visible = false; foe.mortal = false; foe.start({ x: SHOW.at[0], z: SHOW.at[2], yaw: Math.PI + SHOW.yaw }); }
+    if (!showing) { showing = true; person.hand.visible = false; body.show(false); foe.mortal = false; foe.start({ x: SHOW.at[0], z: SHOW.at[2], yaw: Math.PI + SHOW.yaw }); }
     foe.update(dt, other, false);
     camera.position.set(...SHOW.eye); camera.fov = SHOW.fov;
     camera.lookAt(...SHOW.look);
@@ -130,7 +124,7 @@ export function createDuelStage(host, { menu }) {
   }
 
   const stage = createStage3d(host, {
-    live: ['duel'], away: 'duel-away', light: [0, 1.6, 0], person: { x: 0, z: 8, speed: 2.3, runSpeed: 5.6, aimSpeed: 1.2 },
+    live: ['duel'], away: 'duel-away', light: [0, 1.6, 0], person: { x: 0, z: 8, ...BODY },
     data: { fps: 0, slow: '', ...blank(), result: '', accuracy: '', against: '', shooter },
     actions: { ...shooter.actions },
     async build(s) {
@@ -148,7 +142,7 @@ export function createDuelStage(host, { menu }) {
           s.data.feed.length = Math.min(4, s.data.feed.length);
         }
       });
-      buildBody(s.scene);
+      await buildBody(s);
       for (const gun of shooter.guns) gun.weapon.on(e => { if (e.name === 'fire' && match.phase !== 'idle') { s.data.shots++; foe.brain.hear(s.person.position.x, s.person.position.z); } });
       Object.assign(stage, { arena, foe, match, shooter, begin });   // for tests
       show(0);
@@ -159,11 +153,14 @@ export function createDuelStage(host, { menu }) {
       if (match.phase === 'done') return;
       if (down) shooter.gun.trigger(false); else shooter.update(dt, s);
       arena.update(dt);
-      apart(s); moveBody(s);
+      apart(s);
+      if (!down) body.pose(dt, shooter.gun.hands.arms);
+      look(s);
       // Quick steps are heard through the hall
       if (s.person.speed > 3.5 && !s.person.airborne && s.person.position.distanceTo(foe.person.position) < 9 && Math.random() < dt) foe.brain.hear(s.person.position.x, s.person.position.z);
       foe.update(dt, other, match.phase === 'fight' || match.phase === 'fallen');
       shooter.after(dt, s);
+      if (!down) body.draw(dt);
       wounds.update(real);
       for (const f of data.feed) f.age += real;
       while (data.feed.at(-1)?.age > feedLasts) data.feed.pop();

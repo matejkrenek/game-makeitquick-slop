@@ -223,15 +223,15 @@ export function createShooter({ room = 'range', table = false, from = null } = {
     },
     // Everything at once as at the start, whatever the hands were doing
     renew() {
-      balance(false); stopLooking();
-      gun.trigger(false);
-      gun.carried = carry = laid = null; stripping = false; busy = late = fling = 0; quiet = 0;
-      bend(null);
+      balance(false); gun.trigger(false); looking = false;
+      gun.carried = carry = laid = script = null; stripping = false; busy = late = fling = quiet = 0;
+      shooter.refill();   // first, so that no hand has to bring a magazine back
+      stopLooking();
+      script = null;
       for (const name in gun.extra) gun.ease(name, 0, 0.1);
       gun.hands.hold('right', 'pistol', { time: 0 }); gun.hands.hold('left', 'support', { time: 0 });
       gun.root.visible = true;
       drops.clear();
-      shooter.refill();
     },
     // The weapon falls out of the hands, renew() gives it back. way = its speed, m/s
     letFall(way) {
