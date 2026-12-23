@@ -177,12 +177,25 @@ The goal is 60 frames per second at medium quality. After 5 seconds of walking a
 | NVIDIA GeForce RTX 4060 | High | 1583 x 1305 | 177 | 40 ms |
 
 ## Music
-Quiet ambient music, one for the whole game (`game/music.js`), so it goes from the menu to the range and the arena without a break. The menu and the range have a song each, four songs take turns in the arena, another one after every second wave, and in the duel after every second round. In the duel it follows only what the player can know, so that it does not give the opponent away.
-- A song is a loop of layers: pads, air, keys, deep tones, and in fights also a soft pulse and high unease. `game/tension.js` says from 0 to 1 how tense it is (how near and how dangerous the dummies are, shots, health) and the layers are mixed by that. It grows in about 2 s and calms down in about 9 s. Behind a paused screen it loses its treble
+Rap songs, one player for the whole game (`game/music.js`), so the music goes from the menu to the range and the arena without a break. The menu and the range have a song each, six songs take turns in the arena, another one after every second wave, and in the duel after every second round. In the duel it follows only what the player can know, so that it does not give the opponent away.
+- A song is a loop of three layers: melody, drums with the bass, and the rapper. `game/tension.js` says from 0 to 1 how tense it is (how near and how dangerous the dummies are, shots, health) and the layers are mixed by that. When nothing happens there is only a muffled beat, then it opens and the rapper comes in, at the worst the whole song plays. It grows in about 2 s and calms down in about 7 s. Behind a paused screen it loses its treble
 - Mixes for every song and level are in `sound/music.js`. Try and change them in Sounds, tab Music, changes apply in the game at once
 - Another mode with a fight: `music.enter('fight')` when its screen opens, `music.feel(tensionOf({ foes, on, health, heat }))` and `music.update(dt)` every frame, `music.next()` for another song
-- Songs are notes in `tools/sound/music.py`, instruments are computed, no samples. `python tools/sound/music.py pane` makes one song in about half a minute (`pip install numpy scipy`, `ffmpeg`). A new song = a function there, a line in `songs`, and its id in `FIGHTS`
+- `python tools/sound/music.py ptsd` cuts one song (`pip install numpy scipy`, `ffmpeg`), it downloads both versions, with vocals and instrumental, and separates the rapper by their difference. A new song needs both versions: a line in `SONGS` there, a line in `songs`, and its id in `FIGHTS`
 - The player sets it by Music in the settings, 0 is off
+
+All songs are by **HoliznaRAPS** from the [Free Music Archive](https://freemusicarchive.org/music/holiznaraps/), cut into loops and layers. The author is also named in the settings of the game and must stay there.
+
+| Song | Heard | Licence |
+| --- | --- | --- |
+| [H O L I Z N A](https://freemusicarchive.org/music/holiznaraps/h-o-l-i-z-n-a) | Main menu | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [Phases](https://freemusicarchive.org/music/holiznaraps/phases) | Range | CC BY 4.0 |
+| [PTSD](https://freemusicarchive.org/music/holiznaraps/ptsd) | Fights | CC BY 4.0 |
+| [Flat Lining](https://freemusicarchive.org/music/holiznaraps/flat-lining) | Fights | CC BY 4.0 |
+| [When You See Me Now](https://freemusicarchive.org/music/holiznaraps/when-you-see-me-now) | Fights | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| [Peaking Through The Curtain](https://freemusicarchive.org/music/holiznaraps/peaking-through-the-curtain) | Fights | CC BY 4.0 |
+| [Pastries Behind The Glass](https://freemusicarchive.org/music/holiznaraps/pastries-behind-the-glass) | Fights | CC BY 4.0 |
+| [Good Kids](https://freemusicarchive.org/music/holiznaraps/good-kids) | Fights | CC BY 4.0 |
 
 ## Sounds
 The weapon plays by itself: the id of a sound in `sound/cues.js` is the name of an event of the weapon, and force, speed and how full the magazine is move its layers. No sound has a time of its own. Try and change them in Sounds, tab Adaptive, changes are saved in the database as `adaptive`. The format is in `engine/README.md`, Adaptive sounds.
