@@ -41,6 +41,14 @@ const SHOT_AT = [FAR, by('distance', 'lp', [0, 14000], [10, 9000], [25, 3500])];
 const cue = (id, name, test, ...layers) => ({ id, name, test, layers });
 const lasting = (id, name, test, ...layers) => ({ ...cue(id, name, test, ...layers), loop: true });
 
+// A shot through a suppressor. pitch = how much higher the weapon sounds than the Glock, stays = what the slide sounds like when it stays open. `first` = the air in it was fresh, `crack` = the bullet is quicker than sound, only in the cold
+const quiet = (id, name, pitch, stays, ...more) => ({ ...cue(id, name, { last: false, first: false, crack: false },
+  take('quiet', 0.3, { name: 'Clap', pitch, room: 0.45, vary: 0.4, loud: 1 }),
+  take('shot-body', 0.1, { name: 'Weight', lp: 700, pitch: pitch - 4, room: 0.3, vary: 0.4, loud: 1 }),
+  take('shot-body', 0.24, { name: 'First shot burns inside', lp: 2600, pitch: pitch + 1, room: 0.5, vary: 0.4, loud: 1, when: { first: true } }),
+  take('shot', 0.2, { name: 'Bullet quicker than sound', hp: 1500, pitch: 3, at: 0.006, room: 1, vary: 0.4, loud: 1, when: { crack: true } }),
+  take(stays, 0.4, { name: 'Slide stays open', pitch, at: 0.03, room: 0.4, when: { last: true } }), ...more
+), bus: 'shot', duck: { to: 0.7, hold: 0.02, back: 0.2 } });
 export const adaptive = {
   'Shot': [
     { ...cue('fire', 'Shot', { last: false },
@@ -55,19 +63,19 @@ export const adaptive = {
       take('striker', 0.5, { name: 'Striker on a case', pitch: -3, lp: 5000, when: { on: 'case' } }),
       take('mag-knock', 0.2, { name: 'Slide', pitch: -3, lp: 2600 }), take('polymer', 0.12, { name: 'Frame', pitch: 3 }))
   ],
-  // Through the suppressor, for any 9 mm. A dull clap: now the slide is heard as loudly as the shot. `first` = the air in it was fresh, `crack` = the bullet is quicker than sound, only in the cold
-  'Suppressor': [
-    { ...cue('quiet-fire', 'Shot through the suppressor', { last: false, first: false, crack: false },
-      take('quiet', 0.3, { name: 'Clap', room: 0.45, vary: 0.4, loud: 1 }),
-      take('shot-body', 0.1, { name: 'Weight', lp: 700, pitch: -4, room: 0.3, vary: 0.4, loud: 1 }),
-      take('shot-body', 0.24, { name: 'First shot burns inside', lp: 2600, pitch: 1, room: 0.5, vary: 0.4, loud: 1, when: { first: true } }),
-      take('shot', 0.2, { name: 'Bullet quicker than sound', hp: 1500, pitch: 3, at: 0.006, room: 1, vary: 0.4, loud: 1, when: { crack: true } }),
-      take('slide-catch', 0.4, { name: 'Slide stays open', at: 0.03, room: 0.4, when: { last: true } })
-    ), bus: 'shot', duck: { to: 0.7, hold: 0.02, back: 0.2 } },
-    cue('suppressor-start', 'Suppressor meets the barrel', {}, take('steel', 0.16, { name: 'Edges', pitch: 3 }), take('click', 0.16, { name: 'First thread', pitch: -5 })),
-    cue('suppressor-turn', 'One turn of the suppressor', { force: 0.5 }, take('slide-rear', 0.1, { name: 'Thread', pitch: 5, lp: 7000, vary: 1.5, by: [by('force', 'pitch', [0, 3], [1, -2])] }), take('glove', 0.12, { name: 'Glove', vary: 1.5 })),
-    cue('suppressor-seat', 'Suppressor is tight', {}, take('mag-release', 0.24, { name: 'Steel', pitch: -4 }), take('click', 0.26, { name: 'Stop', pitch: -6 })),
-    cue('suppressor-loose', 'Suppressor loosens', {}, take('click', 0.24, { name: 'Stop', pitch: -3 }), take('steel', 0.08, { name: 'Tube', pitch: -2 }))
+  // Things on the muzzle. Through the suppressor it is a dull clap: now the slide is heard as loudly as the shot. The CZ claps higher and shorter, the Walther lower with more weight.
+  // The compensator and the brake are heard together with the shot of the weapon
+  'Muzzle': [
+    quiet('quiet-fire', 'Shot through the suppressor', 0, 'slide-catch'),
+    quiet('cz-quiet-fire', 'CZ through the suppressor', 3, 'crisp-close', take('crisp-close', 0.12, { name: 'Light steel', pitch: 4, room: 0.3 })),
+    quiet('pdp-quiet-fire', 'Walther through the suppressor', -4, 'slide-catch', take('shot-low', 0.12, { name: 'Weight of the slide', lp: 380, pitch: -6, room: 0.3, loud: 1 })),
+    { ...cue('compensator-fire', 'Gas up through the compensator', {}, take('crisp', 0.24, { name: 'Gas', hp: 2400, pitch: 2, at: 0.003, room: 0.6, vary: 0.4, loud: 1 })), bus: 'shot' },
+    { ...cue('brake-fire', 'Gas to the sides out of the brake', {},
+      take('magnum', 0.5, { name: 'Blast', hp: 700, pitch: 3, at: 0.002, room: 1, vary: 0.4, loud: 1 }), take('shot-low', 0.45, { name: 'Pressure', lp: 420, pitch: -3, room: 0.8, vary: 0.4, loud: 1 })), bus: 'shot' },
+    cue('muzzle-start', 'Thread meets the barrel', {}, take('steel', 0.16, { name: 'Edges', pitch: 3 }), take('click', 0.16, { name: 'First thread', pitch: -5 })),
+    cue('muzzle-turn', 'One turn on the thread', { force: 0.5 }, take('slide-rear', 0.1, { name: 'Thread', pitch: 5, lp: 7000, vary: 1.5, by: [by('force', 'pitch', [0, 3], [1, -2])] }), take('glove', 0.12, { name: 'Glove', vary: 1.5 })),
+    cue('muzzle-seat', 'Tight on the barrel', {}, take('mag-release', 0.24, { name: 'Steel', pitch: -4 }), take('click', 0.26, { name: 'Stop', pitch: -6 })),
+    cue('muzzle-loose', 'Loosens on the barrel', {}, take('click', 0.24, { name: 'Stop', pitch: -3 }), take('steel', 0.08, { name: 'Tube', pitch: -2 }))
   ],
   // The CZ P-10 C, used by weapons/cz-p10c/feel.js: a short sharp crack and light quick steel
   'CZ': [

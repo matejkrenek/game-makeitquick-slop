@@ -190,7 +190,7 @@ export function createDuelStage(host, { menu, music }) {
     async build(s) {
       place = await prepare(settings.now.map);
       await s.visit(place);
-      s.air = place.air;   // degrees: in the cold a bullet is quicker than sound and cracks, see 3d/suppressor.js of the engine
+      s.air = place.air;   // degrees: in the cold a bullet is quicker than sound and cracks, see 3d/muzzle-device.js of the engine
       ground = place.land; s.data.place = LISTS.map[place.id];
       const { surround, room, ground: under, start: [x, z] } = place;
       s.person.position.set(x, 0, z);
