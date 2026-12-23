@@ -17,7 +17,10 @@ export const shooting = {
       'slide-rear': { wrist: [2.4, 0, -0.4], arms: [0, 0.08, 0.3], head: [0.12, 0, 0.03], loose: { wrist: [0.4, 0.6, 0.8], arms: [0.03, 0.02, 0.04] } },
       'slide-front': { wrist: [-2.6, 0, 0.2], arms: [0, -0.04, -0.16], loose: { wrist: [0.3, 0.2, 0.4] } },
       'slide-catch': { wrist: [-0.7, 0, 0.2], arms: [0, 0, -0.05] },
-      'magazine-seat': { wrist: [1, 0, 0.2], arms: [0, 0.09, 0], loose: { wrist: [0.2, 0.4, 0.4] } }
+      'magazine-release': { wrist: [0.5, 0.4, 1.3], arms: [0, 0.05, 0], loose: { wrist: [0.2, 0.2, 0.3] } },
+      'magazine-start': { wrist: [0.9, -0.5, -0.8], arms: [0, 0.04, 0], loose: { wrist: [0.3, 0.3, 0.4] } },
+      'slide-grab': { wrist: [-0.6, 0.3, 0.5], arms: [0, -0.04, 0.03], loose: { wrist: [0.2, 0.2, 0.2] } },
+      'magazine-seat': { wrist: [2.2, 0, 0.5], arms: [0, 0.2, 0], loose: { wrist: [0.2, 0.4, 0.4] } }
     }
   }
 };
