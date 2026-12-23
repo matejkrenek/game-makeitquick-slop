@@ -90,6 +90,7 @@ python tools/blender/trial_block.py
 `python tools/blender/shotgun.py` makes `pump-shotgun` and `shell-12`, `shotgun.py 512` a draft in half a minute, about 5 minutes for the full one. A Remington 870 with a short barrel and a tube for six shells, drawn after public photographs, its writing is made up.
 - `weapons/pump-shotgun/mechanics.js` says how it moves (`slide.manual` and `magazine.tube` of the engine), `PATH` is the way of a shell from the belt to the tube, `HAND` where the hand stays. `shooting.js` has nine pellets and one heavy kick, sounds are the `shotgun-` cues
 - What hands do is in `range/pump.js`: they pump by themselves after every shot in one of three ways, load shell by shell (the trigger breaks it off after the shell in the hand), unload by pumping
+- `pellets.spread` in `shooting.js` is the edge of the pattern in radians, the ring around the crosshair shows it at the hip
 - In `arena/waves.js` its harm is that of one pellet
 
 ### Things on the muzzle

@@ -20,8 +20,8 @@ export const grips = [
   {
     // The wood lies in the palm, the hand goes with it when it pumps
     id: 'support', name: 'Hand under the forend', hand: 'left', part: 'forend', way: [-0.05, -0.05, 0],
-    at: [-0.0655, -0.0678, -0.1248], turn: [-5, -55.8, 178.1],
-    fingers: { thumb: [32.7, -2.1, 0.5, 13.6, -23.4], index: [2.7, 40.5, 22.4, -3.8, 0], middle: [43.6, 23.1, 13.7, -5.8, 0], ring: [54.5, 17.7, 8.5, -2.4, 0], little: [60.5, 12.1, 4.7, -2.4, 0] }
+    at: [-0.0481, -0.0892, -0.1788], turn: [9.1, -43.5, -175.6],
+    fingers: { thumb: [38.1, 10.4, -3.9, 13.9, -17], index: [4.7, 33.8, 15.8, 2.5, 0], middle: [23.7, 27.7, 16, -6.1, 0], ring: [43.7, 17.9, 10.6, -4.8, 0], little: [59.8, 5.4, -0.3, -6.6, 0] }
   },
   {
     // Between the index and middle finger and the thumb, which pushes the brass
@@ -36,5 +36,5 @@ export const grips = [
   ...pistols.filter(g => ['balance', 'pouch'].includes(g.id))
 ];
 
-// The same arms and gloves as with the pistol. The eyes are over the bead, as far as `relief` in shooting.js
-export const hands = { model: glock.model, skins, grips, right: 'pistol', left: 'support', wrist: [20, 24], eyes: [0, 0.0188, 0.55] };
+// The same arms and gloves as with the pistol. The eyes are over the bead, as far as `relief` in shooting.js. The straight stock needs a hand bent down in the wrist, as in reality, so that both elbows hang down
+export const hands = { model: glock.model, skins, grips, right: 'pistol', left: 'support', wrist: [20, 40], eyes: [0, 0.0188, 0.42] };
