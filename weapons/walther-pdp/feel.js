@@ -2,7 +2,7 @@
 import { feel } from '../glock-19/feel.js';
 
 export const { mechanics, shooting } = feel({
-  sounds: { fire: 'pdp-fire', 'quiet-fire': 'pdp-quiet-fire', 'slide-rear': 'pdp-slide-rear', 'slide-front': 'pdp-slide-front', 'slide-catch': 'pdp-slide-catch', 'magazine-seat': 'pdp-magazine-seat', 'magazine-release': 'pdp-magazine-release', 'trigger-reset': 'pdp-trigger-reset' },
+  sounds: { fire: 'pdp-fire', 'quiet-fire': 'pdp-quiet-fire', 'compensator-fire': 'pdp-compensator-fire', 'brake-fire': 'pdp-brake-fire', 'weight-fire': 'pdp-weight-fire', 'slide-rear': 'pdp-slide-rear', 'slide-front': 'pdp-slide-front', 'slide-catch': 'pdp-slide-catch', 'magazine-seat': 'pdp-magazine-seat', 'magazine-release': 'pdp-magazine-release', 'trigger-reset': 'pdp-trigger-reset' },
   slide: { mass: 0.54, spring: [22, 0.9], kick: 4300, front: 2100 }, trigger: { wall: 8.6, break: 10.6, reset: 5.6, dead: 10.2, back: 400 },
   pose: { hip: [0.092, -0.1, -0.44], turn: [0.025, 0.075, -0.05] }, finger: { slack: 340, press: 150 }, spread: 0.00025,
   felt: { fire: { shake: [0.56, 1.15, 0.4], punch: 1.3, daze: 0.62, strain: 0.24 }, 'slide-rear': { shake: [0.18, -0.3, 0.16] }, 'slide-front': { shake: [0.09, -0.18, 0.1] } },

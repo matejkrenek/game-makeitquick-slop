@@ -88,10 +88,10 @@ python tools/blender/trial_block.py
 
 ### Things on the muzzle
 The suppressor, compensator, muzzle brake and match weight are one system for all three pistols. K or Muzzle in the menu goes through them, the hand screws the old one off and the new one on.
-- `weapons/muzzle/devices.js` says what each weighs and does with gas, the engine works out the rest (`3d/muzzle-device.js`): `quiet` = a suppressor, `up` = a compensator, `keeps` = a brake, `spread` and `steady` = bullets closer together
+- `weapons/muzzle/devices.js` says what each weighs and does with gas, the engine works out the rest (`3d/muzzle-device.js`): `quiet` = a suppressor, `up` = a compensator, `keeps` = a brake, `spread` and `steady` = bullets closer together. `felt` and `jet` make it stronger than it really is, so that everyone is known at the first shot
 - `weapons/muzzle/muzzles.js` lists them: name, sound, the grip that holds it and by how many turns it goes on. A new one is one entry in both files and a group in the model, then the key, the menu, the Objects view, recoil, fire and the opponent in a duel follow. Another weapon needs `muzzles` in `range/weapons.js`, `body` in its `shooting.js` and `at`, the end of its barrel
 - `python tools/blender/muzzle.py` makes all of them as `muzzle` with one set of textures in about 3 minutes, `muzzle.py 512` is a draft. Our own designs with made up names, the inside is only there to look good when cut open
-- `range/fitting.js` is the way of the hand and the turns, grips are `suppressor` and `muzzle-short`. Sounds are the group `Muzzle` in `sound/cues.js`. The CZ and the Walther have their own shot through the suppressor
+- `range/fitting.js` is the way of the hand and the turns, grips are `suppressor` and `muzzle-short`. Sounds are the group `Muzzle` in `sound/cues.js`. Every pistol has its own shot through every one: `devices` there makes them out of the bare shot, another weapon needs a line of it and the ids in `sounds` of its `feel.js`
 - In a duel the opponent hears the suppressor only from near and not exactly where. `air` of a map = degrees outside: in the cold the bullet is quicker than sound and cracks
 
 ### The sights

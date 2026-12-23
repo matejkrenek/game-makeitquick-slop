@@ -2,7 +2,7 @@
 import { feel } from '../glock-19/feel.js';
 
 export const { mechanics, shooting } = feel({
-  sounds: { fire: 'cz-fire', 'quiet-fire': 'cz-quiet-fire', 'slide-rear': 'cz-slide-rear', 'slide-front': 'cz-slide-front', 'slide-catch': 'cz-slide-catch', 'magazine-seat': 'cz-magazine-seat', 'magazine-release': 'cz-magazine-release', 'trigger-reset': 'cz-trigger-reset' },
+  sounds: { fire: 'cz-fire', 'quiet-fire': 'cz-quiet-fire', 'compensator-fire': 'cz-compensator-fire', 'brake-fire': 'cz-brake-fire', 'weight-fire': 'cz-weight-fire', 'slide-rear': 'cz-slide-rear', 'slide-front': 'cz-slide-front', 'slide-catch': 'cz-slide-catch', 'magazine-seat': 'cz-magazine-seat', 'magazine-release': 'cz-magazine-release', 'trigger-reset': 'cz-trigger-reset' },
   slide: { mass: 0.4, spring: [38, 1.6], kick: 6200, front: 3900 }, trigger: { wall: 7.6, break: 9.4, reset: 8, dead: 9, back: 700 },
   pose: { hip: [0.078, -0.088, -0.4], turn: [0.03, 0.06, 0.09] }, finger: { slack: 520, press: 260 }, spread: 0.0005,
   felt: { fire: { shake: [0.4, 0.7, 0.72], punch: 0.85, daze: 0.5, strain: 0.18 }, 'slide-rear': { shake: [0.1, -0.16, 0.26] } },
