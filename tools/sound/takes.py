@@ -29,7 +29,7 @@ def kenney(name, *numbers):
     return [f'kenney:{name}_{n:03d}.mp3' for n in numbers]
 
 
-# set: (longest ms, [source or (source, which hit: 0 = the strongest)]), options: hp = cut bass in Hz, whole = from the beginning of the file, skip = ms left out, press = how many times the quiet part is raised against the crack, as a close microphone hears a rifle, first = from the first hit, last = from the last one, before = only this many ms that end just before the hit, which is the way to it, lead = ms before the hit that stay, what the hand does before it
+# set: (longest ms, [source or (source, which hit: 0 = the strongest)]), options: hp = cut bass in Hz, whole = from the beginning of the file, skip = ms left out, press = how many times the quiet part is raised against the crack, as a close microphone hears a rifle, first = from the first hit, last = from the last one, before = only this many ms that end just before the hit, which is the way to it, die = ms in which it falls to a third, so that an explosion is as short as a shot, edge = from where it first gets loud, for a blast that has more than one hit, lead = ms before the hit that stay, what the hand does before it
 HITS = {
     'shot': (510, many('armas/pistol_9mm_close', 1, 2, 3, 4, 5, 6), {'whole': True}),
     'shot-body': (510, many('armas/pistol_45_close', 1, 2, 3, 4, 5), {'whole': True}),
@@ -51,7 +51,11 @@ HITS = {
     'heavy-seat': (380, many('armas/mag_seat_heavy', 1, 2) + many('armas/pump_forward_heavy', 1, 2, 3), {'lead': 45}),
     'heavy-out': (480, many('armas/mag_out_heavy', 1, 2) + many('armas/pump_back_heavy', 1, 2), {'first': True}),
     # The pump shotgun: its shot, the way of the pump and its two ends, a shell pushed into the tube and an empty plastic hull that falls
-    'shotgun': (510, many('armas/shotgun_12_close', 1, 2, 3, 4, 5, 6), {'whole': True, 'press': 10}),
+    # The recorded shots of it are only a dry crack of 15 ms: pressed hard for their edge, the thick blast after it comes from small explosions and its push from large ones
+    'shotgun': (300, many('armas/shotgun_12_close', 1, 2, 3, 4, 5, 6), {'whole': True, 'press': 30}),
+    'blast': (620, many('explosoes-fogo/explosion_small_bang', 1, 6, 7, 9), {'edge': True, 'die': 130}),
+    'boom': (480, many('explosoes-fogo/explosion_car', 1, 2, 3) + many('explosoes-fogo/explosion_grenade', 1), {'edge': True, 'hp': 30, 'die': 90}),
+    'debris': (520, many('explosoes-fogo/debris_rain_stone', 1, 2, 3, 4), {'edge': True, 'hp': 300}),
     'shotgun-open': (1450, many('armas/shotgun_12_far', 1, 2, 3, 4, 5, 6), {'whole': True, 'skip': 110}),
     'pump-way': (120, many('armas/pump_back_heavy', 1, 2, 4, 5) + many('armas/pump_forward_heavy', 1, 2, 3), {'before': 95}),
     'pump-rear': (220, many('armas/pump_back_heavy', 1, 2, 3, 4, 5), {'lead': 14}),
@@ -143,10 +147,12 @@ def level(x):
     return x if top <= 0.95 else x * 0.95 / top
 
 
-def cut(x, longest, which=0, whole=False, first=False, last=False, before=0, lead=0, skip=0, hp=40, press=0):
+def cut(x, longest, which=0, whole=False, first=False, last=False, edge=False, die=0, before=0, lead=0, skip=0, hp=40, press=0):
     x = high(x, hp)
     if whole:
         start = int(skip * RATE / 1000)
+    elif edge:
+        start = max(0, int(np.argmax(abs(x) > abs(x).max() * 0.25)) - int(RATE * 0.002))
     else:
         places = hits(x)
         start = 0 if not places else min(places) if first else max(places) if last else places[min(which, len(places) - 1)]
@@ -157,6 +163,8 @@ def cut(x, longest, which=0, whole=False, first=False, last=False, before=0, lea
             longest, start = min(before, start * 1000 / RATE), max(0, start - int(before * RATE / 1000))
         longest = min([longest] + [(p - start) * 1000 / RATE - 6 for p in places if which and p > start + RATE * 0.03])   # a weaker hit ends before the next one
     x = x[start:start + int(longest * RATE / 1000)].copy()
+    if die:
+        x *= np.exp(-np.arange(len(x)) * 1000 / RATE / die)
     if press:
         x = np.tanh(x / abs(x).max() * press)
     e = envelope(x)

@@ -189,13 +189,14 @@ export const adaptive = {
       take('slide-catch', 0.4, { name: 'Slide stays open', at: 0.04, pitch: -2, room: 0.4, when: { last: true } })
     ), bus: 'shot', duck: { to: 0.15, hold: 0.08, back: 0.5 } }
   ],
-  // The pump shotgun, used by weapons/pump-shotgun: the widest and lowest boom of all, then the two strokes of the pump. Its forend is the slide of the engine
+  // The pump shotgun, used by weapons/pump-shotgun: a thick low blast instead of a crack, then the two strokes of the pump. Its forend is the slide of the engine
   'Shotgun': [
     { ...cue('shotgun-fire', 'Shotgun shot', { last: false },
-      take('shotgun', 1, { name: 'Blast', pitch: -2, room: 0.8, vary: 0.35, loud: 0.6 }),
-      take('magnum-body', 0.9, { name: 'Boom', lp: 1300, pitch: -7, room: 0.7, vary: 0.4, loud: 0.8 }),
-      take('shot-low', 1, { name: 'Weight', lp: 380, pitch: -8, room: 0.7, vary: 0.4, loud: 0.8 }),
-      take('shotgun-open', 0.85, { name: 'Roll after the shot', at: 0.03, lp: 5000, pitch: -3, room: 0.25, vary: 0.5, loud: 0.8, by: [by('open', 'vol', [0, 0.5], [1, 1])] })
+      take('blast', 1.1, { name: 'Blast', pitch: -2, room: 0.5, vary: 0.4, loud: 0.6 }),
+      take('boom', 0.6, { name: 'Push', lp: 260, room: 0.3, vary: 0.5, loud: 0.8 }),
+      take('shotgun', 0.7, { name: 'Edge', pitch: -4, lp: 9000, room: 0.4, vary: 0.35, loud: 0.6 }),
+      take('blast', 0.9, { name: 'Gas and pellets in the air', at: 0.004, pitch: 3, hp: 800, room: 0.7, vary: 0.8, loud: 1 }),
+      take('shotgun-open', 0.55, { name: 'Roll after the shot', at: 0.06, lp: 4000, pitch: -5, room: 0.25, vary: 0.5, loud: 0.8, by: [by('open', 'vol', [0, 0.25], [1, 1])] })
     ), bus: 'shot', duck: { to: 0.15, hold: 0.07, back: 0.3 } },   // the pump comes 0.2 s after the shot and has to be heard
     cue('shotgun-dry-fire', 'Shotgun hammer without a shot', { force: 0.7, on: ['empty', 'case'] },
       take('hammer', 0.74, { name: 'Hammer', pitch: -3, by: SOFT }), take('mag-knock', 0.26, { name: 'Weight', pitch: -7, lp: 2200, by: SOFT }),
@@ -241,16 +242,16 @@ export const adaptive = {
       take('hull', 0.1, { name: 'Last tick', pitch: 6, by: [FAR], when: { surface: ['concrete', 'clay', 'metal', 'wood'] } })),
     // One event for all pellets on one surface. More of them = more knocks close together, never all at once
     { ...cue('shotgun-pellets-hit', 'Pellets hit', { pellets: 9, distance: 10, surface: ['paper', 'cloth', 'rubber', 'concrete', 'clay', 'sand', 'snow', 'wood', 'metal', 'foam', 'plastic'] },
-      ...[['First', 0, 1, 1], ['Second', 0.004, 2, 0.8], ['Third', 0.009, 4, 0.7], ['Last', 0.017, 7, 0.55]].flatMap(([name, at, from, much]) => {
-        const many = [...SHOT_AT, ...(from > 1 ? [by('pellets', 'vol', [from - 1, 0], [from, 1])] : [])], more = { at, by: many, vary: 2.5, loud: 2.5 };
+      ...[['First', 0, 1, 1], ['Second', 0.006, 2, 0.85], ['Third', 0.014, 3, 0.8], ['Fourth', 0.025, 5, 0.7], ['Last', 0.041, 7, 0.55]].flatMap(([name, at, from, much]) => {
+        const many = [...SHOT_AT, ...(from > 1 ? [by('pellets', 'vol', [from - 1, 0], [from, 1])] : [])], more = { at, by: many, vary: 3, loud: 3 };
         return [
-          made('gun-paper', 0.17 * much, { ...more, name: name + ', paper', when: { surface: ['paper', 'cloth'] } }),
-          take('mat', 0.32 * much, { ...more, name: name + ', thud', pitch: -3, when: { surface: ['rubber', 'foam', 'concrete', 'clay', 'sand', 'snow', 'wood'] } }),
-          take('polymer', 0.32 * much, { ...more, name: name + ', splinters', pitch: 3, when: { surface: ['wood', 'concrete', 'clay', 'plastic'] } }),
-          take('steel', 0.36 * much, { ...more, name: name + ', steel', pitch: 2, when: { surface: 'metal' } })
+          made('gun-paper', 0.26 * much, { ...more, name: name + ', paper', when: { surface: ['paper', 'cloth'] } }),
+          take('mat', 0.36 * much, { ...more, name: name + ', thud', pitch: -2, when: { surface: ['rubber', 'foam', 'concrete', 'clay', 'sand', 'snow', 'wood'] } }),
+          take('polymer', 0.5 * much, { ...more, name: name + ', splinters', pitch: 3, when: { surface: ['wood', 'concrete', 'clay', 'plastic'] } }),
+          take('steel', 0.42 * much, { ...more, name: name + ', steel', pitch: 3, when: { surface: 'metal' } })
         ];
       }),
-      take('case-concrete', 0.12, { name: 'Chips', pitch: -7, at: 0.03, by: SHOT_AT, when: { surface: 'concrete' } }),
+      take('debris', 0.42, { name: 'Bits that fall', at: 0.03, by: [...SHOT_AT, by('pellets', 'vol', [1, 0.3], [9, 1])], when: { surface: ['concrete', 'clay', 'wood', 'sand'] } }),
       take('mat', 0.4, { name: 'Weight behind the shell', pitch: -3, by: SHOT_AT, when: { surface: 'plastic' } })), bus: 'range', gap: 0 }
   ],
   'Trigger': [
