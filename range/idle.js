@@ -4,7 +4,7 @@ const open = (a, b, c) => [-a, -b, -c];
 
 // The muzzle slowly drops and the hand slides down the grip. The weapon is thrown up a little, the fingers let go one after another and close again right under the slide
 const SLIP = {
-  id: 'slip', often: 3, home: 0.6,
+  id: 'slip', name: 'Firmer grip', often: 3, home: 0.6,
   steps: [
     [0, 'thing', { at: [0.001, -0.009, 0.004], turn: [-0.07, 0.015, 0.05], time: 1.5 }],
     [0, 'right', { at: [0, -0.005, 0.002], turn: [2, 0, 0], time: 1.5 }], [0, 'left', { at: [0, -0.004, 0.001], time: 1.5 }],
@@ -20,7 +20,7 @@ const SLIP = {
 };
 // The left hand opens, goes a little away and wraps around the right one again. Meanwhile one hand carries the weapon and it sinks
 const SUPPORT = {
-  id: 'support', often: 2, home: 0.55,
+  id: 'support', name: 'Left hand again', often: 2, home: 0.55,
   steps: [
     [0, 'left', { fingers: { little: open(26, 18, 10) }, time: 0.24 }], [0.06, 'left', { fingers: { ring: open(26, 18, 10) }, time: 0.24 }], [0.12, 'left', { fingers: { middle: open(24, 18, 10) }, time: 0.24 }], [0.18, 'left', { fingers: { index: open(20, 18, 10), thumb: open(10, 8, 4) }, time: 0.24 }],
     [0.16, 'left', { at: [-0.022, -0.014, 0.004], turn: [0, 4, 9], time: 0.42 }], [0.2, 'thing', { at: [0.004, -0.007, 0.002], turn: [-0.035, -0.03, -0.05], time: 0.5 }],
@@ -32,7 +32,7 @@ const SUPPORT = {
 };
 // Only the fingers of the right hand, from the little one up. The index lifts off the frame and lies back
 const FINGERS = {
-  id: 'fingers', often: 2, home: 0.4,
+  id: 'fingers', name: 'Fingers of the right hand', often: 2, home: 0.4,
   steps: [
     [0, 'right', { fingers: { little: open(28, 20, 10) }, time: 0.22 }], [0.12, 'right', { fingers: { ring: open(24, 18, 9) }, time: 0.22 }], [0.24, 'right', { fingers: { middle: open(10, 9, 5) }, time: 0.22 }], [0.3, 'right', { fingers: { index: [-14, 6, 6], thumb: open(10, 8, 4) }, time: 0.26 }],
     [0.14, 'thing', { at: [0, -0.003, 0], turn: [-0.028, 0.008, 0.02], time: 0.4 }],
@@ -42,7 +42,7 @@ const FINGERS = {
 };
 // The rifle is heavier: it sinks, and the shoulder heaves it back while the hands close
 const HEAVE = {
-  id: 'heave', often: 2, home: 0.6,
+  id: 'heave', name: 'Heaved to the shoulder', often: 2, home: 0.6,
   steps: [
     [0, 'thing', { at: [0.003, -0.012, 0.004], turn: [-0.05, 0.015, 0.04], time: 1.6 }], [0, 'left', { at: [0, 0, 0.006], time: 1.6 }],
     [1.25, 'right', { fingers: { little: open(18, 14, 8) }, time: 0.2 }], [1.31, 'right', { fingers: { ring: open(16, 12, 6) }, time: 0.2 }], [1.37, 'right', { fingers: { middle: open(8, 7, 4), thumb: open(8, 6, 4) }, time: 0.2 }],
@@ -53,7 +53,7 @@ const HEAVE = {
 };
 // The left hand lets the handguard lie on the palm, slides along it and holds again
 const HANDGUARD = {
-  id: 'handguard', often: 3, home: 0.7,
+  id: 'handguard', name: 'Along the handguard', often: 3, home: 0.7,
   steps: [
     [0, 'left', { fingers: { little: open(20, 16, 8), thumb: open(8, 14, 6) }, time: 0.24 }], [0.06, 'left', { fingers: { ring: open(20, 16, 8) }, time: 0.24 }], [0.12, 'left', { fingers: { middle: open(20, 16, 8) }, time: 0.24 }], [0.18, 'left', { fingers: { index: open(18, 14, 8) }, time: 0.24 }],
     [0.2, 'left', { at: [-0.002, -0.004, 0.026], turn: [0, -4, 0], time: 0.42 }], [0.18, 'thing', { at: [0.002, -0.006, 0], turn: [-0.03, 0.01, 0.03], time: 0.5 }],
