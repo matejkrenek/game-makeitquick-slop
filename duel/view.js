@@ -3,6 +3,7 @@ import { createFigure, createFlow, createStage3d } from 'engine';
 import { Vector3 } from 'three';
 import { buildArena } from '../arena/build.js';
 import { harmOf } from '../arena/waves.js';
+import { createHeat, tensionOf } from '../game/tension.js';
 import { KEYS, createShooter } from '../range/shooter.js';
 import { carried } from '../range/weapons.js';
 import { aimAtHip } from '../ui/crosshair.js';
@@ -37,12 +38,14 @@ export const screens = () => [
 ];
 
 // menu() = back to the main menu, see game/view.js
-export function createDuelStage(host, { menu }) {
+export function createDuelStage(host, { menu, music }) {
+  const heat = createHeat(8);
+  let met = 0;   // s for which the music still remembers that the player saw him
   const shooter = createShooter({ room: 'arena' }), wounds = createWounds(shooter);
   let arena = null, foe = null, flow = null, spots = [], hits = 0, down = false, last = 0, showing = false;
   const other = { x: 0, z: 0, eye: 1.6, chest: 1.2, down: false };
   const match = createMatch({
-    onRound(n) { stage.data.message = `Round ${n}`; place(); },
+    onRound(n) { if (n > 1 && n % 2) music.next(); else music.ready(); met = 0; heat.reset(); stage.data.message = `Round ${n}`; place(); },
     onFight() { stage.data.message = ''; foe.mortal = true; },
     onEnd(won) {
       const { data } = stage;
@@ -106,6 +109,17 @@ export function createDuelStage(host, { menu }) {
     const head = person.camera.position, { chest } = body.one.parts;
     Object.assign(other, { x: chest.x, z: chest.z, eye: head.y, chest: chest.y, down });
   }
+  // How tense it is. Only by what the player can know: the music must not give away that somebody hides nearby
+  const at = new Vector3();
+  function listen(dt, { person, data }) {
+    const his = foe.person.position, { camera } = person;
+    at.set(his.x, his.y + 1.3, his.z);
+    const seen = clear(camera.position.toArray(), at.toArray(), person.walls), p = at.applyMatrix4(camera.matrixWorldInverse);
+    met = seen && p.z < 0 && Math.abs(p.x) < -p.z * 1.2 ? 4 : Math.max(0, met - dt);
+    heat.update(dt);
+    music.feel(match.phase !== 'fight' ? 0 : tensionOf({ on: true, health: data.hp / HEALTH, heat: heat.now, foes: met ? [{ far: Math.min(6, Math.hypot(his.x - person.position.x, his.z - person.position.z)), weight: 1.8 * Math.min(1, met / 2) }] : [] }));
+    music.update(dt);
+  }
   // Two bodies cannot be at one place
   function apart({ person }) {
     if (down || foe.figure.limp) return;
@@ -144,6 +158,7 @@ export function createDuelStage(host, { menu }) {
       });
       await buildBody(s);
       for (const gun of shooter.guns) gun.weapon.on(e => { if (e.name === 'fire' && match.phase !== 'idle') { s.data.shots++; foe.brain.hear(s.person.position.x, s.person.position.z); } });
+      for (const gun of [...shooter.guns, ...foe.shooter.guns]) gun.weapon.on(e => { if (e.name === 'fire') heat.add(0.25); });
       Object.assign(stage, { arena, foe, match, shooter, begin });   // for tests
       show(0);
     },
@@ -162,6 +177,7 @@ export function createDuelStage(host, { menu }) {
       shooter.after(dt, s);
       if (!down) body.draw(dt);
       wounds.update(real);
+      listen(real, s);
       for (const f of data.feed) f.age += real;
       while (data.feed.at(-1)?.age > feedLasts) data.feed.pop();
       data.slow = shooter.slow ? `Time runs ${shooter.slow} times slower` : '';
@@ -178,6 +194,7 @@ export function createDuelStage(host, { menu }) {
       if (dark > 0) { g.fillStyle = `rgba(0,0,0,${Math.min(1, dark).toFixed(3)})`; g.fillRect(0, 0, w, h); }
     },
     onScreen(id, s) {
+      music.enter('fight'); music.behind(id !== 'duel' && id !== 'duel-ready');
       behind(s, id !== 'duel' && id !== 'duel-ready');
       if (id === 'duel') { if (!s.data.begun) { begin(); s.data.begun = true; } } else { shooter.letGo(); foe?.shooter.letGo(); }
     },

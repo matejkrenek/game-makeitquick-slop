@@ -3,12 +3,14 @@
 import { createArenaStage } from '../arena/view.js';
 import { createDuelStage } from '../duel/view.js';
 import { createRangeStage } from '../range/view.js';
+import { createGameMusic } from './music.js';
 
 export function createGameView(root) {
   const host = () => { const el = document.createElement('div'); el.style.cssText = 'position:absolute;inset:0;visibility:hidden'; root.append(el); return el; };
   const note = Object.assign(document.createElement('p'), { textContent: 'Loading…' });   // surfaces take a few seconds to compute
   note.style.cssText = 'position:absolute;inset:0;display:grid;place-items:center;color:var(--dim)';
   root.append(note);
+  const music = createGameMusic();
   let places = null, now = 'range', screen = 'menu', seen = false, ready = null, waits = false;
   const failed = name => e => { console.error(e); note.textContent = `The ${name} did not load: ${e.message}`; root.append(note); };
 
@@ -54,7 +56,7 @@ export function createGameView(root) {
       seen = true;
       if (!places) {
         const a = host(), b = host(), c = host();
-        places = { range: { el: a, stage: createRangeStage(a, { menu, arena, duel }) }, arena: { el: b, stage: createArenaStage(b, { menu }) }, duel: { el: c, stage: createDuelStage(c, { menu }) } };
+        places = { range: { el: a, stage: createRangeStage(a, { menu, arena, duel, music }) }, arena: { el: b, stage: createArenaStage(b, { menu, music }) }, duel: { el: c, stage: createDuelStage(c, { menu, music }) } };
       }
       run(now, now === 'range' && screen === 'menu' ? 'menu' : places[now].stage.home?.() ?? now + '-away').then(() => {
         if (ready) return;
@@ -64,6 +66,6 @@ export function createGameView(root) {
         ready.then(() => { ready.done = true; }, console.error);
       }).catch(failed('game'));
     },
-    hide() { seen = false; if (now === 'range') screen = places.range.stage.ui.screen.startsWith('menu') ? 'menu' : 'range-away'; leave(); }
+    hide() { seen = false; if (now === 'range') screen = places.range.stage.ui.screen.startsWith('menu') ? 'menu' : 'range-away'; leave(); music.stop(); }
   };
 }
