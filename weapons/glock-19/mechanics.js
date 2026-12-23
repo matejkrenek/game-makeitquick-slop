@@ -23,7 +23,8 @@ export const mechanics = {
   bullet: { speed: 332000 },
   magazine: {
     part: 'magazine', round: i => 'mag_round_' + String(i).padStart(2, '0'),
-    rounds: 15, pitch: 5, length: 110, hand: 700, fast: 1200, cling: 3, rise: 0.012
+    rounds: 15, pitch: 5, length: 110, hand: 700, fast: 1200, cling: 3, rise: 0.012,
+    cover: [[33, 2], [36, 0]]                // how far the slide over the magazine presses the rounds down
   },
   takedown: { from: 2, best: 3, relock: 4, rail: RAIL },
   moves: [
@@ -58,7 +59,7 @@ export const mechanics = {
     { id: 'load', name: 'Load', set: { magazine: false }, length: 0.75, script: [[0.02, 'insert', 15], [0.03, 'push'], [0.32, 'grab'], [0.34, 'drag', 42], [0.48, 'let']] },
     { id: 'reload', name: 'Reload', set: { rounds: 0, chamber: true }, length: 1, script: [[0.01, 'pull', 12.5, 250], [0.15, 'free'], [0.25, 'catch', true], [0.45, 'catch', false], [0.55, 'insert', 15], [0.56, 'push'], [0.85, 'thumb', -1], [0.95, 'thumb', 0]] },
     { id: 'unload', name: 'Unload', set: { rounds: 9, chamber: true }, length: 0.75, script: [[0.02, 'catch', true], [0.2, 'catch', false], [0.35, 'grab'], [0.37, 'drag', 42], [0.5, 'let']] },
-    { id: 'strip', name: 'Take apart', set: { magazine: false }, length: 0.7, script: [[0.02, 'pull', 12.5, 250], [0.13, 'free'], [0.2, 'grab'], [0.22, 'drag', 3, 100], [0.3, 'unlock', true], [0.36, 'let'], [0.4, 'unlock', false], [0.45, 'grab'], [0.46, 'drag', -RAIL, 400]] },
+    { id: 'strip', name: 'Take apart', set: { magazine: false }, length: 1.1, script: [[0.02, 'pull', 12.5, 250], [0.13, 'free'], [0.2, 'grab'], [0.22, 'drag', 3, 100], [0.3, 'unlock', true], [0.36, 'let'], [0.4, 'unlock', false], [0.45, 'grab'], [0.46, 'drag', -RAIL, 400], [0.8, 'take', 'recoil'], [0.95, 'take', 'barrel']] },
     { id: 'put', name: 'Put together', set: { magazine: false, striker: false, off: true }, length: 0.75, script: [[0.02, 'put', 'barrel'], [0.05, 'put', 'recoil'], [0.1, 'put', 'slide'], [0.12, 'drag', 42], [0.3, 'let'], [0.5, 'pull', 12.5, 250], [0.7, 'free']] }
   ]
 };
