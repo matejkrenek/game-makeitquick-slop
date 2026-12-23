@@ -3,7 +3,8 @@ import { createStage3d } from 'engine';
 import { buildRange } from './build.js';
 import { KEYS, createShooter } from './shooter.js';
 import { carried } from './weapons.js';
-import { behind, controlsScreen, pauseScreen, screen } from '../ui/menu.js';
+import { aimAtHip } from '../ui/crosshair.js';
+import { behind, controlsScreen, pauseScreen, screen, settingsScreen } from '../ui/menu.js';
 
 export const screens = () => [
   screen('range', 'Range', [
@@ -15,6 +16,7 @@ export const screens = () => [
     ['hud-hints', { a: 'cb', x: 0, y: -52, w: 400, h: 14 }]
   ]),
   pauseScreen('range-away', 'Range', [['New paper', 'do:paper']], carried),
+  settingsScreen('range-settings', 'Range, settings'),
   controlsScreen('range-controls', 'Range, controls', [[...KEYS[0], [['G'], 'New paper']], [...KEYS[1], [['F'], 'Table: magazine'], [['N'], 'Table: take apart']]])
 ];
 
@@ -62,12 +64,13 @@ export function createRangeStage(host) {
         : bench.near && !shooter.busy ? [...kind.fills ? [['F', 'Fill a magazine']] : [], ...shooter.strips ? [['N', 'Take it apart']] : []] : [];
       s.data.fps = s.loop.fps;
     },
+    paint(g, w, h, s) { if (s.ui.screen === 'range') aimAtHip(g, w, h, s.person, shooter); },
     onScreen(id, s) { behind(s, id !== 'range'); if (id === 'range') s.data.begun = true; else shooter.letGo(); },
     onUse(el, kind, id, s) {
       if (kind !== 'do') return;
       s.uiSounds.use(el);
       if (id === 'continue') s.enter('range');
-      else if (id === 'controls') s.show('range-controls');
+      else if (id === 'settings' || id === 'controls') s.show('range-' + id);
       else if (id === 'back') s.show('range-away');
       else if (id === 'paper') { range.newPaper(); s.enter('range'); }
       else shooter.use(id);
