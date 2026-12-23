@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRecoil } from '../../engine/3d/recoil.js';
 import { shooting } from '../../weapons/glock-19/shooting.js';
+import { shooting as akShooting } from '../../weapons/ak-47/shooting.js';
 
 const shot = fps => {
   const r = createRecoil(shooting.recoil, { random: fps ? () => 0.5 : Math.random }), rise = [];
@@ -27,3 +28,14 @@ test('the muzzle is well up before the slide is back, comes home slowly and does
 });
 test('same recoil at any frame rate', () => assert.ok(Math.abs(shot(30).rise.at(-1) - shot(240).rise.at(-1)) < 1e-4));
 test('two shots differ', () => assert.notEqual(shot(0).rise[5], shot(0).rise[5]));
+
+test('a burst of the AK-47 goes above the sights but can be held, a pause brings it back', () => {
+  const r = createRecoil(akShooting.recoil, { random: () => 0.5 }), before = [];
+  for (let n = 0; n < 5; n++) {
+    before.push(r.turn[0] * 180 / Math.PI);
+    r.kick('fire'); r.update(0.021); r.kick('slide-rear', 0.9); r.update(0.055); r.kick('slide-front', 0.8); r.update(0.02);
+  }
+  assert.ok(before[1] > 1 && before[2] > before[1] && before[4] < 3.5, before.join(' '));
+  r.update(0.6);
+  assert.ok(Math.abs(r.turn[0]) < 0.001);
+});
