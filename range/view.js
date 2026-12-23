@@ -3,6 +3,7 @@ import { createElement as E, createSampler, createStage3d, createWeaponSound, op
 import { buildRange } from './build.js';
 import { grips, skins } from '../weapons/glock-19/grips.js';
 import { createBench } from './bench.js';
+import { glockSights } from '../weapons/sights/sights.js';
 import { createDrops } from './drops.js';
 import { reloading, stepForce, unloading } from './moves.js';
 
@@ -15,7 +16,7 @@ export const screens = () => [
     ['text', { name: 'Table', a: 'cb', x: 0, y: -28, w: 600, h: 14, text: '{table}', font: 'small', align: 0.5, edge: 'outline' }]]),
   screen('range-away', 'Range, paused', [
     ['text', { name: 'Start', a: 'cc', x: 0, y: -50, w: 320, h: 24, text: 'Click to walk', font: 'big', align: 0.5, edge: 'outline' }],
-    ...['WASD to walk, Shift to hurry', 'Q and E to lean', 'Right button to aim, left to shoot', 'R to load, X to unload, G for new paper', 'F at the table to fill a magazine', 'T for slow motion, wheel changes it', 'H for other gloves', 'Esc to stop']
+    ...['WASD to walk, Shift to hurry', 'Q and E to lean', 'Right button to aim, left to shoot', 'R to load, X to unload, G for new paper', 'F at the table to fill a magazine', 'T for slow motion, wheel changes it', 'V for another sight, H for other gloves', 'Esc to stop']
       .map((text, i) => ['text', { name: 'Controls ' + (i + 1), a: 'cc', x: 0, y: -26 + i * 16, w: 420, h: 14, text, font: 'small', align: 0.5, edge: 'outline' }]),
     ...skins.map((s, i) => ['button', { name: 'Gloves ' + s.id, a: 'cb', x: -94 + i * 94, y: -50, w: 88, h: 20, text: s.name, font: 'small', look: 'panel', align: 0.5, action: 'do:gloves-' + s.id }]),
     ...QUALITY.map((q, i) => ['button', { name: 'Quality ' + q, a: 'cb', x: -114 + i * 76, y: -24, w: 70, h: 20, text: q[0].toUpperCase() + q.slice(1), font: 'small', look: 'panel', align: 0.5, action: 'do:quality-' + q }])
@@ -54,6 +55,13 @@ export function createRangeStage(host) {
     const { state } = range.gun.weapon;
     script ??= moves({ had: !!state.magazine, open: state.stop.held || !state.chamber }).map(([t, ...rest]) => [state.t + t, ...rest]);
   }
+  // The sights of the Glock one after another, the first one is its own
+  const optics = [null];
+  let optic = 0;
+  function nextSight() {
+    optic = (optic + 1) % optics.length;
+    range.gun.attach('sight', ...(optics[optic] ?? [null]));
+  }
   function play(weapon) {
     while (script?.length && weapon.state.t >= script[0][0]) {
       const [, what, value] = script.shift();
@@ -82,12 +90,13 @@ export function createRangeStage(host) {
   }
   const stage = createStage3d(host, {
     live: ['range'], away: 'range-away', light: [0, 1.5, 0.1], data: { fps: 0, holes: 0, slow: '', table: '' }, person: { x: 0, z: 0.05 },
-    actions: { fire: ['Mouse0', 'Pad7'], load: ['KeyR', 'Pad2'], paper: ['KeyG', 'Pad3'], slow: ['KeyT', 'Pad1'], unload: ['KeyX', 'Pad13'], table: ['KeyF', 'Pad12'], help: ['Space', 'Pad0'], gloves: ['KeyH', 'Pad8'] },
+    actions: { fire: ['Mouse0', 'Pad7'], load: ['KeyR', 'Pad2'], paper: ['KeyG', 'Pad3'], slow: ['KeyT', 'Pad1'], unload: ['KeyX', 'Pad13'], table: ['KeyF', 'Pad12'], help: ['Space', 'Pad0'], gloves: ['KeyH', 'Pad8'], sight: ['KeyV', 'Pad11'] },
     async build(s) {
       range = stage.range = await buildRange(s);
       drops = createDrops(s, range.gun.bodies.solids);
       bench = stage.bench = await createBench(s, range.gun, { onGrip: force => sfx.play('glove-grip', { force }) });
       sfx.prepare();
+      for (const o of glockSights) optics.push([o, await o.build()]);
       openGrips('glock-19', grips, list => list.forEach(range.gun.hands.add));   // as they were changed in the Objects view
       range.gun.weapon.on(e => { if (e.name === 'magazine-out' && !e.byHand) drop(e); });
       s.person.onStep = (foot, speed) => sfx.play('step', { force: stepForce(speed) }, { pan: foot ? 0.15 : -0.15 });
@@ -101,6 +110,7 @@ export function createRangeStage(host) {
       bench.update(dt, { hold: s.input.down('fire'), push: s.input.down('aim'), help: s.input.down('help') });
       if (pressed(s, 'paper')) range.newPaper();
       if (pressed(s, 'gloves')) gun.skin.next();
+      if (pressed(s, 'sight') && !script && !bench.on) nextSight();
       if (pressed(s, 'slow')) slow = slow ? 0 : SLOW[last];
       if (s.input.wheel && slow) { last = Math.max(0, Math.min(SLOW.length - 1, last - Math.sign(s.input.wheel))); slow = SLOW[last]; }
       s.input.wheel = 0;
