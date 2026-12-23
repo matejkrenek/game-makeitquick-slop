@@ -18,6 +18,7 @@ export const soundFolders = {
 // ---- Places ----
 export const rooms = {
   range: { name: 'Covered range', time: 1, wet: 1, tone: 3400, first: [], size: [5, 2.85, 17], at: [2.6, 1.5, 3], open: 0 },
+  arena: { name: 'Arena', time: 1.7, wet: 0.9, tone: 3800, first: [], size: [22, 5, 22], at: [11, 1.6, 11], open: 0 },
   hall: { name: 'Indoor hall', time: 2.1, wet: 1, tone: 4200, first: [], size: [14, 6, 24], at: [6, 1.6, 5], open: 0 },
   field: { name: 'Outdoors', time: 0.3, wet: 0.12, tone: 3000, first: [16], open: 1 }
 };
@@ -213,11 +214,27 @@ export const adaptive = {
     { ...cue('glove-grip', 'Hand takes something', { force: 0.4 }, take('glove', 0.24, { name: 'Glove', by: SOFT }), take('gear', 0.12, { name: 'Sleeve', by: SOFT })), bus: 'body' }
   ],
   'Target': [
-    { ...cue('bullet-hit', 'Bullet hits', { force: 1, distance: 10, surface: ['paper', 'rubber', 'concrete', 'wood', 'metal', 'foam'] },
+    { ...cue('bullet-hit', 'Bullet hits', { force: 1, distance: 10, surface: ['paper', 'rubber', 'concrete', 'wood', 'metal', 'foam', 'plastic'] },
       made('gun-paper', 0.2, { name: 'Paper', by: SHOT_AT, vary: 1.5, when: { surface: 'paper' } }),
       take('mat', 0.42, { name: 'Thud', pitch: -5, by: SHOT_AT, when: { surface: ['rubber', 'foam', 'concrete', 'wood'] } }),
       take('polymer', 0.34, { name: 'Splinters', pitch: 2, by: SHOT_AT, when: { surface: ['wood', 'concrete'] } }),
       take('case-concrete', 0.12, { name: 'Chips', pitch: -7, at: 0.03, by: SHOT_AT, when: { surface: 'concrete' } }),
+      take('polymer', 0.6, { name: 'Plastic shell', pitch: -2, by: SHOT_AT, vary: 1.5, when: { surface: 'plastic' } }),
+      take('mat', 0.4, { name: 'Weight behind the shell', pitch: -3, by: SHOT_AT, when: { surface: 'plastic' } }),
       take('steel', 0.5, { name: 'Steel', by: SHOT_AT, vary: 1.2, when: { surface: 'metal' } })), bus: 'range' }
+  ],
+  // The arena calls these: sfx.play('dummy-step', { force, distance }, { pan })
+  'Dummies': [
+    { ...cue('dummy-step', 'Step of a dummy', { force: 0.6, distance: 3 },
+      take('step-floor', 0.4, { name: 'Sole', pitch: -2, room: 0.8, vary: 1.5, loud: 2, by: [...SOFT, FAR] }),
+      take('polymer', 0.12, { name: 'Shell', pitch: -3, at: 0.01, vary: 2, loud: 3, by: [...SOFT, FAR] })), bus: 'dummies' },
+    { ...cue('dummy-swing', 'Dummy strikes', { force: 0.5, distance: 1 }, take('cloth', 0.4, { name: 'Air', pitch: 2, by: [...SOFT, FAR] }), take('mag-knock', 0.12, { name: 'Joint', pitch: -4, lp: 3500, by: [FAR] })), bus: 'dummies' },
+    { ...cue('dummy-fall', 'Dummy hits the ground', { force: 0.6, distance: 3 },
+      take('polymer', 0.62, { name: 'Shell', pitch: -4, vary: 2, by: [...HIT, FAR] }),
+      take('mat', 0.5, { name: 'Weight', pitch: -6, by: [...SOFT, FAR] }),
+      take('mag-knock', 0.16, { name: 'Joints', pitch: -5, at: 0.02, vary: 2, by: [...SOFT, FAR] })), bus: 'dummies' },
+    { ...cue('player-hurt', 'The player is hit', { force: 0.7 },
+      take('mat', 0.9, { name: 'Blow', pitch: -5, by: SOFT }), take('polymer', 0.4, { name: 'Plastic', pitch: -5, lp: 4000, by: SOFT }), take('gear', 0.3, { name: 'Jacket', by: SOFT })), bus: 'body' },
+    cue('wave-start', 'The gates open', { force: 1 }, take('carrier-front', 0.5, { name: 'Bolt', pitch: -9, room: 1.2 }), take('steel', 0.5, { name: 'Gate', pitch: -11, at: 0.05, room: 1.3 }), take('mag-knock', 0.4, { name: 'Weight', pitch: -9, at: 0.12, room: 1.2 }))
   ]
 };
