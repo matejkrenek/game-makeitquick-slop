@@ -6,6 +6,7 @@ import { KEYS, createShooter } from './shooter.js';
 import { carried } from './weapons.js';
 import { aimAtHip } from '../ui/crosshair.js';
 import { layTable } from '../game/table.js';
+import { createHeat } from '../game/tension.js';
 import { behind, controlsScreen, mainScreen, pauseScreen, screen, settingsScreen } from '../ui/menu.js';
 
 // Filling magazines (F) and taking the weapon apart (N) at the table are hidden from the player, they were not fun. true brings both back with their keys and hints
@@ -49,14 +50,15 @@ const TAKE = [['Left button', 'Hold to take a round'], ['Space', 'Do it for me']
 const HINTS = { free: TAKE, reach: TAKE, carry: [['', 'Bring it over the magazine']], offer: [['', 'Down to press, then right to slide it in']] };
 
 // The range is also what is seen behind the main menu. menu(), arena() and duel() are what the game does when they are asked for, see game/view.js
-export function createRangeStage(host, { menu, arena, duel }) {
-  const meter = createMeter(), shooter = createShooter({ room: 'range', table: TABLE_WORK });
+export function createRangeStage(host, { menu, arena, duel, music }) {
+  const meter = createMeter(), heat = createHeat(12), shooter = createShooter({ room: 'range', table: TABLE_WORK });
   let range = null, table = null, seen = 0, out = false;   // out = in the main menu
   const stage = createStage3d(host, {
     live: ['range'], away: 'range-away', light: [0, 1.5, 0.1], data: { fps: 0, holes: 0, slow: '', hints: [], begun: false, loading: false, duel_loading: false, arena_note: '', shooter }, person: { x: 0, z: 0.05 },
     actions: { ...shooter.actions, paper: ['KeyG', 'Pad3'] },
     async build(s) {
       range = stage.range = await buildRange(s, shooter);
+      for (const gun of shooter.guns) gun.weapon.on(e => { if (e.name === 'fire') heat.add(0.15); });
       stage.shooter = shooter;
       table = await layTable(s);
     },
@@ -67,6 +69,8 @@ export function createRangeStage(host, { menu, arena, duel }) {
       if (shooter.pressed(s, 'paper')) range.newPaper();
       range.update(dt);
       shooter.after(dt, s);
+      const real = dt / s.loop.speed;
+      heat.update(real); music.feel(heat.now); music.update(real);
       const { bench, kind, slow } = shooter;
       s.data.holes = range.holes().length;
       s.data.slow = slow ? `Time runs ${slow} times slower` : '';
@@ -83,6 +87,7 @@ export function createRangeStage(host, { menu, arena, duel }) {
     onScreen(id, s) {
       const was = out;
       out = id.startsWith('menu');
+      music.enter(out ? 'menu' : 'range'); music.behind(!out && id !== 'range');
       behind(s, id !== 'range' && id !== 'menu');
       if (out && !was) { table.show(true); const best = bestScore(); s.data.arena_note = best ? `Waves of dummies, best score ${best}` : 'Waves of dummies run at you'; }
       if (id === 'range') { s.data.begun = true; if (was) table.leave(); } else { shooter.letGo(); if (was && !out) table.show(false); }
