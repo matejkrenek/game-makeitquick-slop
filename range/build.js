@@ -58,13 +58,16 @@ export async function buildRange(stage) {
     add(box(wide, 0.015, 0.1, 0.004), strip, x, 2.772, z).castShadow = false;
     const l = new THREE.SpotLight('#ffeedd', power, 0, angle, 1, 2);
     l.position.set(x, 2.75, z); l.target.position.set(...to);
-    if (detail) { l.castShadow = true; l.userData.detail = detail; l.shadow.radius = 3.5; l.shadow.bias = -0.0002; l.shadow.normalBias = 0.012; l.shadow.camera.near = 0.1; l.shadow.camera.far = 6; }
+    if (detail) { l.castShadow = true; l.userData.detail = detail; l.shadow.radius = 2; l.shadow.bias = -0.0002; l.shadow.normalBias = 0.012; l.shadow.camera.near = 0.1; l.shadow.camera.far = 6; }
     scene.add(l, l.target);
   };
-  lamp(-0.55, -0.55, 1.1, 60, 1, [-0.1, 0.5, -0.8]);
-  lamp(0.7, 1.7, 1.1, 40, 0.5);
-  lamp(0, -5, 1.1, 40, 0);
+  // The one behind the shooter is stronger, so the shadow of the body falls forward where it is seen
+  lamp(-0.55, -0.55, 1.1, 40, 1, [-0.1, 0.5, -0.8]);
+  lamp(0.7, 1.7, 1.1, 75, 1);
+  lamp(0, -5, 1.1, 40, 0.5);
   lamp(0, -8.6, 1.1, 20, 0.5, [0, 0.9, -9.6]);
+
+  scene.environmentIntensity = 0.85;
 
   // The Glock, what its bullets hit and what its cases fall on
   const gun = await createFirearm(stage, { ...glock19, mechanics, shooting, hands });

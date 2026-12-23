@@ -40,7 +40,7 @@ const SLOW = [5, 10, 25, 50, 100, 200];   // how many times slower
 
 export function createRangeStage(host) {
   const meter = createMeter(), sfx = createSampler({ room: 'range' }), before = {};
-  let range = null, voice = null, slow = 0, last = 2, script = null, carry = null, busy = 0, falling = [];
+  let range = null, voice = null, slow = 0, last = 2, script = null, carry = null, busy = 0, late = 0, falling = [];
   // Read every frame, not in the fixed steps, those are rare in slow motion
   const pressed = (s, action) => { const now = s.input.down(action), was = before[action]; before[action] = now; return now && !was; };
   function load() {
@@ -94,7 +94,11 @@ export function createRangeStage(host) {
       if (pressed(s, 'slow')) slow = slow ? 0 : SLOW[last];
       if (s.input.wheel && slow) { last = Math.max(0, Math.min(SLOW.length - 1, last - Math.sign(s.input.wheel))); slow = SLOW[last]; }
       s.input.wheel = 0;
-      const fire = s.input.down('fire') && !script;
+      // In a hurry the weapon is lowered: a press of the trigger brings it up first and the shot follows
+      const wanted = s.input.down('fire') && !script, up = s.person.carry < 0.12;
+      if (wanted && !up) late = 0.12; else if (up) late -= dt;
+      const fire = up && (wanted || late > 0) && !script;
+      s.person.ready = wanted || late > 0 || busy > 0 || !!script;
       gun.trigger(fire);
       busy = fire ? 0.6 : busy - dt;
       gun.hands.finger = !script && (busy > 0 || s.person.aim > 0.3);   // otherwise straight along the frame
