@@ -64,6 +64,9 @@ python tools/blender/trial_block.py
 - `npm test` checks the rules in Node, such as 16 shots from a full pistol, a slide let go slowly, a trigger without a reset or the wrong order of taking apart. It imports `engine/weapon/index.js` directly, because the whole engine needs a browser
 - `/tools/rough/` after `npm start` plays the whole mechanics on plain boxes, cut open, without the model
 
+## Frame rate
+The goal is 60 frames per second at medium quality. After 5 seconds of walking at one quality the range saves the frame rate, the slowest frame in ms, the size of the picture and the graphics card to the database as `trial/range-<quality>`. The rate is limited by the screen. Not measured on a real graphics card yet.
+
 ## Sounds
 | File | Source | Licence |
 | --- | --- | --- |
