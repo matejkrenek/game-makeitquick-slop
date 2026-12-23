@@ -1,11 +1,11 @@
-// Sights to put on weapons: three iron ones and three holographic ones. Models by tools/blender/sights.py, the shining mark by 3d/optics.js of the engine.
+// Sights to put on weapons: three iron ones and three holographic ones for a rail, the same number for the slide of a pistol. Models by tools/blender/sights.py, the shining mark by 3d/optics.js of the engine.
 // Zero of a sight is the middle of the top of the rail, muzzle to -Z, up +Y. `line` = height of the line of sight over the rail, `glass` = where the pane is along the barrel.
 // A new weapon: put options from onRail() into its `attachments` (format in engine/3d/weapons.js)
 import { Group } from 'three';
 import { fitOptic, loadModel } from 'engine';
 
 const load = name => loadModel(new URL(`../../models/sight-${name}.gltf.json`, import.meta.url).href);
-const RED = '#ff1c0a', GREEN = '#2cff3a';
+const RED = '#ff1c0a', GREEN = '#2cff3a', AMBER = '#ff9a12';
 const part = (id, name, note, away, more) => ({ id, name, note, away, group: 'parts', ...more });
 const ends = (n, rear, front) => [part(n + '_rear', 'Rear sight', rear, [0, 0.02, 0]), part(n + '_front', 'Front sight', front, [0, 0.02, 0])];
 const MOA = 0.29089;   // milliradians
@@ -53,11 +53,60 @@ export const onRail = ({ parent, at, zero = [0, 0, 0], hide = [], relief = 0.3, 
   return { id: s.id, name: s.name, parent, at, hide, build: rail ? () => onItsRail(s.id, rail) : () => buildSight(s.id), pose: { sight: line, relief }, eye: { at: line, far: relief } };
 });
 
-// The Glock carries the micro one on the slide, just in front of its own rear sight
+// Sights made for pistols: three pairs of iron ones that go into the two dovetails of a slide and three holographic ones that stand on its top.
+// Models by tools/blender/pistol_sights_parts.py, all in one file with one set of pictures: models/sight-pistol. They fit any slide with the inside of the Glock (Glock 19, CZ P-10 C, Walther PDP).
+// `line` = height of the line of sight in metres, over the axis of the bore for the iron ones, over the top of the slide for the holographic ones
+const UP = [0, 0.02, 0], TOP = [0, 0.0106, 0.033];   // the middle of the bottom of a holographic one, just in front of the rear sight of the slide
+export const pistolSights = [
+  { id: 'fibre', name: 'Fibre sights', kind: 'iron', line: 0.017, parts: [
+    part('fibre_rear', 'Rear sight', 'A plain black notch. Grooves on its back keep it from shining.', UP),
+    part('fibre_front', 'Front sight', 'The only bright thing there, so the eye finds it at once.', UP),
+    part('fibre_front_light', 'Fibre', 'Gathers light along its open middle and shines at its end.', [0, 0.012, 0])] },
+  { id: 'night', name: 'Tall night sights', kind: 'iron', line: 0.0205, parts: [
+    part('night_rear', 'Rear sight', 'Tall enough to look over a suppressor.', UP),
+    part('night_rear_light', 'Rear lamps', 'Shine in the dark without a battery.', [0, 0, 0.012]),
+    part('night_front', 'Front sight', 'As tall as the rear one. Its lamp belongs between the two at the back.', UP),
+    part('night_front_light', 'Front lamp', 'The orange ring around it tells it from the others by day.', [0, 0, 0.012])] },
+  { id: 'ring', name: 'Ghost ring sights', kind: 'iron', line: 0.0182, parts: [
+    part('ring_rear', 'Ring', 'The eye looks through it and finds its middle by itself. Close to the eye it is only a blurred ghost.', UP),
+    part('ring_front', 'Front sight', 'A narrow post. Its top belongs into the middle of the ring.', UP),
+    part('ring_front_light', 'Bright end', 'Painted, so that it is seen on a dark target.', [0, 0, 0.012])] },
+  { id: 'box', name: 'Closed holo sight', kind: 'holographic', line: 0.016, glass: 0.0196,
+    optic: { glass: 'box_glass', panes: ['box_front'], tint: '#b7c4ff', clear: 0.93, mark: { colour: GREEN, power: 3.2, shapes: [{ dot: [0, 0], size: 3 * MOA }, { line: [-13, 0, -5, 0], width: 0.8 }, { line: [5, 0, 13, 0], width: 0.8 }, { line: [0, -13, 0, -5], width: 0.8 }] } },
+    parts: [part('box_body', 'Body', 'Closed all around, so rain and dust cannot cover the lamp.'), part('box_buttons', 'Buttons', 'Make the mark brighter or darker.', [-0.015, 0, 0]),
+      part('box_glass', 'Rear glass', 'The mark hangs far behind it.', [0, 0, 0.02], { whole: true }), part('box_front', 'Front glass', 'Keeps dust and water out.', [0, 0, -0.02], { whole: true })] },
+  { id: 'round', name: 'Round holo sight', kind: 'holographic', line: 0.0175, glass: -0.013,
+    optic: { glass: 'round_glass', tint: '#ffb9a0', clear: 0.91, mark: { colour: RED, power: 3.2, shapes: [{ dot: [0, 0], size: 2.5 * MOA }, { ring: 9, width: 0.8 }, { line: [-14, 0, -9, 0], width: 0.8 }, { line: [9, 0, 14, 0], width: 0.8 }, { line: [0, -14, 0, -9], width: 0.8 }] } },
+    parts: [part('round_body', 'Body', 'A thick hoop that can take a fall.'), part('round_buttons', 'Buttons', 'Make the mark brighter or darker.'), part('round_glass', 'Glass', 'The lamp behind it shines on it from below.', UP, { whole: true })] },
+  { id: 'slim', name: 'Slim holo sight', kind: 'holographic', line: 0.0156, glass: -0.011,
+    optic: { glass: 'slim_glass', tint: '#a9d4ff', clear: 0.93, mark: { colour: AMBER, power: 3.4, shapes: [{ line: [0, 0, -3.4, -5.8], width: 0.8 }, { line: [0, 0, 3.4, -5.8], width: 0.8 }, { line: [-3.4, -5.8, 3.4, -5.8], width: 0.8 }] } },
+    parts: [part('slim_body', 'Body', 'A thin hoop on two struts, so it hides as little as it can.'), part('slim_buttons', 'Buttons', 'Make the mark brighter or darker.'), part('slim_glass', 'Glass', 'The tip of the triangle is where the bullet goes.', UP, { whole: true })] }
+];
+
+// The sight with nothing else of the file, stand = on a piece of a slide
+async function buildForSlide(s, stand = false) {
+  const { root } = await load('pistol'), g = new Group();
+  for (const o of [...root.getObjectByName('sight_pistol').children]) {
+    if (o.name.startsWith(s.id + '_')) { if (stand && s.optic) { o.position.y += TOP[1]; o.position.z += TOP[2]; } g.add(o); }
+    else if (stand && o.name === 'stand') g.add(o);
+  }
+  if (s.optic) fitOptic(g, s.optic);
+  return g;
+}
+const REAR = 0.0663;   // where the notches are along the slide
+const lineOf = s => s.optic ? { at: [0, TOP[1] + s.line, TOP[2] + s.glass], far: 0.4597 - TOP[2] - s.glass } : { at: [0, s.line, REAR], far: 0.4 };
+
+// Options for `attachments` and for `sights` in range/weapons.js. The iron ones take the place of those of the pistol, the holographic ones leave them there
+export const slideSights = pistolSights.map(s => {
+  const eye = lineOf(s);
+  return { id: s.id, name: s.name, parent: 'slide', at: s.optic ? TOP : [0, 0, 0], hide: s.optic ? [] : ['front_sight', 'rear_sight'], build: () => buildForSlide(s), pose: { sight: eye.at, relief: eye.far }, eye };
+});
+
+// Pistols with the slide of the Glock carry the micro one just in front of their own rear sight, and all that are made for a slide
 const LINE = [0, 0.0248, 0.0186];
 export const glockSights = [{
-  id: 'micro', name: 'Micro holo sight', parent: 'slide', at: [0, 0.0106, 0.033], build: () => buildSight('micro', { bare: true }), pose: { sight: LINE, relief: 0.44 }, eye: { at: LINE, far: 0.44 }
-}];
+  id: 'micro', name: 'Micro holo sight', parent: 'slide', at: TOP, build: () => buildSight('micro', { bare: true }), pose: { sight: LINE, relief: 0.44 }, eye: { at: LINE, far: 0.44 }
+}, ...slideSights];
 
 // The AK-47 has a rail over its dust cover, 9.5 mm above the place for sights. Its own sights stay, all lines of sight go over them
 export const akSights = onRail({ parent: 'dust_cover', at: [0, 0.0433, 0.0773], relief: 0.24, rail: 'ak-rail' });
@@ -70,4 +119,8 @@ export const sightObjects = sights.map(s => ({
   id: 'sight-' + s.id, name: s.name, build: () => onItsRail(s.id), width: 0.027, side: 'Back', groups: { parts: 'Parts' },
   parts: [...s.parts, part('rail', 'Rail', 'Grooves of one size, so any sight fits any weapon that has it.', [0, -0.03, 0])],
   eye: { at: [0, s.line, s.glass ?? 0.05], far: s.kind === 'iron' ? 0.19 : 0.24 }
+}));
+export const pistolSightObjects = pistolSights.map(s => ({
+  id: 'sight-' + s.id, name: s.name, build: () => buildForSlide(s, true), width: 0.016, side: 'Back', groups: { parts: 'Parts' }, eye: lineOf(s),
+  parts: [...s.parts, part('stand', 'Slide', 'A piece of a slide, only to stand on.', [0, -0.03, 0])]
 }));
