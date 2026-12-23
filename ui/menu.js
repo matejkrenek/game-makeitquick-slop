@@ -120,7 +120,7 @@ const own = {
 export { own as elements };
 
 const items = (list, top = 98) => list.map(([text, action, more], i) => ['menu-item', { name: text, ...at(50, top + i * 23, 130, 22), text, action, ...more }]);
-export const CHOICES = [['Sight', 'sight'], ['Gloves', 'gloves']];
+export const CHOICES = [['Sight', 'sight'], ['Muzzle', 'muzzle'], ['Gloves', 'gloves']];
 // Rows of the settings, null = a gap. A slider is a number from settings.js, the others are in `choices` of range/shooter.js
 export const SETTINGS = [['Volume', 'volume'], ['Music', 'music'], ['Mouse sensitivity', 'sense'], ['Screen shake', 'effects'], ['Picture', 'quality'], null, ['Crosshair', 'shape'], ['Colour', 'colour'], ['Length', 'length'], ['Gap', 'gap']];
 const MORE = [['Settings', 'do:settings'], ['Controls', 'do:controls']], LEAVE = [['Main menu', 'do:menu']];

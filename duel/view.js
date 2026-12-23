@@ -17,7 +17,7 @@ import { FIRST_TO, READY, createMatch } from './match.js';
 import { BODY, FIGHTER, createOpponent } from './opponent.js';
 
 const HEALTH = 100, FADE = 0.35;   // s
-const CHOICES = [['Opponent', 'level'], ['Hood', 'hood'], ['Gloves', 'gloves'], ['Sight', 'sight']];
+const CHOICES = [['Opponent', 'level'], ['Hood', 'hood'], ['Gloves', 'gloves'], ['Sight', 'sight'], ['Muzzle', 'muzzle']];
 
 export const screens = () => [
   readyScreen('duel-ready', 'Duel, before it begins', '1 v 1'),
@@ -134,6 +134,7 @@ export function createDuelStage(host, { menu, map, music }) {
     actions: { ...shooter.actions },
     async build(s) {
       const kit = createKit(s);
+      s.air = map.air;   // degrees: in the cold a bullet is quicker than sound and cracks, see 3d/suppressor.js of the engine
       world = await map.build(s, kit) ?? {};
       s.scene.updateMatrixWorld(true);
       const surround = world.surround ?? kit.surround;
@@ -151,7 +152,7 @@ export function createDuelStage(host, { menu, map, music }) {
         }
       });
       await buildBody(s);
-      for (const gun of shooter.guns) gun.weapon.on(e => { if (e.name === 'fire' && match.phase !== 'idle') { s.data.shots++; foe.brain.hear(s.person.position.x, s.person.position.z); } });
+      for (const gun of shooter.guns) gun.weapon.on(e => { if (e.name === 'fire' && match.phase !== 'idle') { s.data.shots++; if (!(s.person.position.distanceTo(foe.person.position) > e.heard)) foe.brain.hear(s.person.position.x, s.person.position.z, e.quiet ? 6 : 2); } });
       for (const gun of [...shooter.guns, ...foe.shooter.guns]) gun.weapon.on(e => { if (e.name === 'fire') heat.add(0.25); });
       Object.assign(stage, { map, ground, foe, match, shooter, begin });   // for tests
       show(0);

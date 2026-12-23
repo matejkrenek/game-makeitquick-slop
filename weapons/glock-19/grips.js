@@ -62,6 +62,18 @@ export const grips = [
     fingers: { thumb: [12, 25, 43, -34, 5], index: [58, 32, 4, -14, 0], middle: [42, 34, 61, 0, 0], ring: [33, 69, 44, -13, 0], little: [84, 34, 7, -16, 0] }
   },
   {
+    // open: 0 = holds the suppressor, 1 = lets it go to turn back for the next turn, see range/fitting.js
+    id: 'suppressor', name: 'Suppressor', hand: 'left', part: 'suppressor_hand', way: [-0.05, -0.05, -0.02], show: [],
+    at: [-0.0392, -0.0625, 0.0168], turn: [19.4, -54.4, -171.7],
+    fingers: {
+      thumb: { by: 'open', poses: [[0, [10.9, 47, 9.4, 4.9, -2.3]], [1, [-3.1, 33, 3.4, 4.9, -2.3]]] },
+      index: { by: 'open', poses: [[0, [20.4, 52.2, 27.7, -5.3, 0]], [1, [4.4, 38.2, 21.7, -5.3, 0]]] },
+      middle: { by: 'open', poses: [[0, [54.5, 37.5, 19.8, 1.1, 0]], [1, [38.5, 23.5, 13.8, 1.1, 0]]] },
+      ring: { by: 'open', poses: [[0, [61.8, 34.7, 18.8, -5.6, 0]], [1, [45.8, 20.7, 12.8, -5.6, 0]]] },
+      little: { by: 'open', poses: [[0, [60.7, 34.5, 18.9, -2.1, 0]], [1, [44.7, 20.5, 12.9, -2.1, 0]]] }
+    }
+  },
+  {
     id: 'magazine', name: 'Magazine', hand: 'left', part: 'magazine', way: [-0.03, -0.04, 0], show: ['magazine'],
     at: [-0.0385, -0.1283, 0.0561], turn: [25.9, -0.8, 101.4],
     fingers: { thumb: [-3, 2, 41, -29, 7], index: [0, 63, 39, 22, 0], middle: [48, 50, 35, -3, 0], ring: [50, 42, 32, -8, 0], little: [67, 16, 9, -9, 0] }

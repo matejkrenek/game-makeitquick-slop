@@ -18,6 +18,7 @@ import { ak47, ak47Magazine, firedCase762, round762 } from './weapons/ak-47/part
 import { hands } from './weapons/glock-19/grips.js';
 import { mechanics } from './weapons/glock-19/mechanics.js';
 import { shooting } from './weapons/glock-19/shooting.js';
+import { glockSuppressors, suppressorObject } from './weapons/suppressor/suppressor.js';
 import { akSights, deagleSights, glockSights, sightObjects } from './weapons/sights/sights.js';
 import { mechanics as deagleMechanics } from './weapons/desert-eagle/mechanics.js';
 import { shooting as deagleShooting } from './weapons/desert-eagle/shooting.js';
@@ -45,7 +46,7 @@ extend({
   // The Objects view. A new weapon goes to Weapons, its magazine, round and fired case to the folders below
   weapons: [
     ...inFolder('Weapons',
-      { ...glock19, mechanics, shooting, hands, moves: movesOf('glock-19'), attachments: sight(glockSights) },
+      { ...glock19, mechanics, shooting, hands, moves: movesOf('glock-19'), attachments: [...sight(glockSights), { id: 'muzzle', name: 'Muzzle', options: glockSuppressors }] },
       { ...czP10c, moves: movesOf('cz-p10c'), attachments: sight(glockSights) },
       { ...waltherPdp, moves: movesOf('walther-pdp'), attachments: sight(glockSights) },
       { ...ak47, mechanics: akMechanics, shooting: akShooting, hands: akHands, moves: movesOf('ak-47'), attachments: sight(akSights) },
@@ -54,6 +55,7 @@ extend({
     ...inFolder('Magazines', magazine, czMagazine, waltherMagazine, ak47Magazine, deagleMagazine, coltMagazine),
     ...inFolder('Ammunition', round, firedCase, round762, firedCase762, round50, firedCase50, round45, firedCase45),
     ...inFolder('Sights', ...sightObjects),
+    ...inFolder('Suppressors', suppressorObject),
     ...inFolder('Other', { id: 'fighter', name: 'Fighter of the duel', live: () => import('./duel/exhibit.js').then(m => m.createExhibit()) }, { id: 'target', name: 'Paper target', side: 'Back', build: createTarget })
   ],
   fonts, elements: { ...hud, ...menu }, conditions: { begun: ['The game has begun', d => d.begun], fighting: ['A wave has come', d => d.wave > 0] }, sounds: { hover: ['menu-item', 'menu-mode', 'menu-weapon', 'menu-row', 'menu-slider'] },
