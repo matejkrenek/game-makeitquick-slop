@@ -188,7 +188,7 @@ export function createShooter({ room = 'range', table = false } = {}) {
       if (voice) sfx.ears(s.senses.ears);
       s.loop.speed = slow ? 1 / slow : 1;
     },
-    letGo() { gun?.trigger(false); sfx.ears(0); },
+    letGo() { gun?.trigger(false); sfx.calm(); },
     // A button of the screen: gloves-<id>, effects-<level> or quality-<level>. true = it was one of them
     use(id) {
       const at = id.indexOf('-'), what = id.slice(0, at), value = id.slice(at + 1);
