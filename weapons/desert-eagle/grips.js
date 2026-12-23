@@ -22,13 +22,13 @@ export const grips = [
   },
   {
     id: 'slide', name: 'Slide from above', hand: 'left', part: 'slide', way: [-0.05, 0.06, 0.02], touch: ['pistol'],
-    at: [-0.0678, 0.0706, 0.074], turn: [-17.8, -81.5, 6.4],
-    fingers: { thumb: [35.7, 50, 34.7, 22.8, -11.8], index: [45.7, 56, 29.6, 18.5, 0], middle: [21.3, 52, 31.1, -4.8, 0], ring: [0, 39, 22.5, -6.6, 0], little: [1.6, 40, 22, 2.9, 0] }
+    at: [-0.0804, 0.0451, 0.0659], turn: [6.1, -71.5, -3.7],
+    fingers: { thumb: [-14.6, 50.7, -5.2, 18, -26.2], index: [48.5, 34.4, 18.7, 19.1, 0], middle: [34.5, 51.2, 29.9, -4.6, 0], ring: [26.8, 42.9, 24.4, -4.9, 0], little: [19.1, 38.5, 20.2, 8.8, 0] }
   },
   {
     id: 'slide-ready', name: 'Hand behind the slide', hand: 'left', part: 'slide', way: [-0.03, 0.03, 0.03], touch: ['pistol'],   // open, between two pulls
-    at: [-0.0738, 0.0846, 0.1080], turn: [-13.8, -74.5, 2.4],
-    fingers: { thumb: [22, 32, 22, 16, -8], index: [30, 40, 22, 14, 0], middle: [12, 36, 22, -3, 0], ring: [-4, 28, 16, -6, 0], little: [-4, 28, 15, 2, 0] }
+    at: [-0.0864, 0.0591, 0.1], turn: [10, -64, -8],
+    fingers: { thumb: [-14, 34, -4, 14, -20], index: [30, 30, 18, 15, 0], middle: [20, 38, 22, -3, 0], ring: [14, 32, 18, -5, 0], little: [8, 28, 14, 3, 0] }
   },
   {
     id: 'magazine', name: 'Magazine', hand: 'left', part: 'magazine', way: [-0.03, -0.04, 0], show: ['magazine'],

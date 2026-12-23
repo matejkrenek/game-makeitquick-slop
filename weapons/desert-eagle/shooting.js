@@ -8,6 +8,13 @@ export const shooting = {
   finger: { slack: 380, press: 150 },
   fire: 1.9,
   case: { radius: 0.007, length: 0.0326, mass: 0.011, away: [2.2, 3.1, 1.3], spin: [22, -30, 8], vary: 0.26 },
+  // On the whole screen: one heavy blow, the slide is felt as well
+  felt: {
+    fire: { shake: [0.65, 1.08, 0.8], punch: 1.25, daze: 0.9, strain: 0.34 },
+    'slide-rear': { shake: [0.24, -0.4, 0.36] },
+    'slide-front': { shake: [0.12, -0.24, 0.18] },
+    'magazine-seat': { shake: [0.04, 0.18, 0.08] }
+  },
   recoil: {
     vary: 0.13,
     wrist: { hard: 520, damp: 54 }, arms: { hard: 210, damp: 22 }, head: { hard: 300, damp: 24 },
