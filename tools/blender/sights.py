@@ -1,10 +1,11 @@
 """Builds the sights and the rail: python tools/blender/sights.py [texture size] [names of the models]
-Makes models/sight-<name>.gltf.json: rail, peep, notch, drum (iron), window, wide, micro (holographic). Metres, muzzle to -Z, up +Y. How they are put on a weapon: weapons/sights/sights.js"""
+Makes models/sight-<name>.gltf.json: rail, peep, notch, drum (iron), window, wide, micro (holographic), and pistol = all six for slides in one file with one set of pictures. Metres, muzzle to -Z, up +Y. How they are put on a weapon: weapons/sights/sights.js"""
 import os
 import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import pistol_sights_parts as S
 import sights_parts as P
 from shapes import *
 from save import save
@@ -31,6 +32,9 @@ def glow(name, colour, strength):
 
 white, clear = plain('white', (0.62, 0.62, 0.60), 0.6), plain('clear', (0.6, 0.75, 0.8), 0.05)
 red, green = glow('fibre_red', (1.0, 0.07, 0.03), 0.55), glow('fibre_green', (0.16, 1.0, 0.10), 0.35)
+tritium, orange = glow('tritium', (0.05, 0.62, 0.12), 0.55), glow('orange', (0.9, 0.13, 0.01), 0.12)
+slide = plain('stand', (0.055, 0.056, 0.06), 0.5, 1.0)
+bronze = make('bronze', (0.20, 0.145, 0.085), (0.50, 0.42, 0.32), rough=0.44, metal=0.9, wear=0.6, edge=0.25, smudge=0.05, grain=(0.008, 5.0), worn_rough=0.32)
 
 # name: (how it is built, share of the texture size, baked parts, plain parts, where the parts stand along the barrel)
 ends = lambda n: {n + '_front': P.IRON, n + '_rear': -P.IRON}
@@ -43,6 +47,10 @@ MODELS = {
     'window': (P.window, 1, {'window_body': anodized, 'window_hood': anodized, 'window_buttons': rubber}, {'window_marks': white, 'window_glass': clear, 'window_front': clear}, {}),
     'wide': (P.wide, 1, {'wide_body': sand, 'wide_wheel': anodized}, {'wide_glass': clear, 'wide_front': clear}, {}),
     'micro': (P.micro, 1, {'micro_body': anodized, 'micro_buttons': rubber, 'micro_riser': anodized}, {'micro_glass': clear}, {}),
+    'pistol': (S.build, 1, {**dict.fromkeys(('fibre_rear', 'fibre_front', 'night_rear', 'night_front', 'ring_rear', 'ring_front'), steel), 'box_body': anodized, 'round_body': anodized, 'slim_body': bronze,
+                            **dict.fromkeys(('box_buttons', 'round_buttons', 'slim_buttons'), rubber)},
+               {'fibre_front_light': red, 'night_rear_rings': white, 'night_rear_light': tritium, 'night_front_rings': orange, 'night_front_light': tritium, 'ring_front_light': orange,
+                **dict.fromkeys(('box_glass', 'box_front', 'round_glass', 'slim_glass'), clear), 'stand': slide}, {}),
 }
 for name in args or MODELS:
     build, share, baked, simple, places = MODELS[name]
@@ -64,12 +72,13 @@ for name in args or MODELS:
     bpy.context.scene.collection.objects.link(root)
     parts = [*objects, *(D[n] for n in simple)]
     for o in parts:
-        o.parent = D[o.name[:-6]] if o.name.endswith('_fibre') else root
+        on = o.name.rsplit('_', 1)
+        o.parent = D[on[0]] if on[-1] in ('fibre', 'light', 'rings') else root
         o.location *= 0.001
         o.data.transform(Matrix.Scale(0.001, 4))
         o.location.y += places.get(o.name, 0) * 0.001
     bpy.ops.object.select_all(action='DESELECT')
     for o in (root, *parts):
         o.select_set(True)
-    save('sight-' + name.replace('_', '-'), use_selection=True, export_image_format='WEBP', export_image_quality=94)
+    save('sight-' + name.replace('_', '-'), use_selection=True, export_image_format='WEBP', export_image_quality=98 if name == 'pistol' else 94)
     print(f'[{time.time() - start:5.1f} s]', name, sum(len(o.data.polygons) for o in parts), 'faces', flush=True)

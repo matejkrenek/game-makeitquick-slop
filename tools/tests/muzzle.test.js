@@ -58,9 +58,9 @@ test('nothing on the muzzle changes nothing', () => {
 });
 test('a compensator holds the muzzle down, a brake takes the push back and is louder', () => {
   const up = other(DEVICES.compensator), back = other(DEVICES.brake), s = up.shot(), b = back.shot();
-  assert.ok(up.rise < 0.7 && up.rise > 0.4 && up.shove > 0.95, `${up.rise} ${up.shove}`);
-  assert.ok(back.shove < 0.9 && back.shove > 0.7 && b.ears > 1.2, `${back.shove} ${b.ears}`);
-  assert.ok(s.flash === 1 && s.up > 0.3 && !s.quiet && up.heard() === Infinity);
+  assert.ok(up.rise < 0.35 && up.rise > 0.15 && up.shove > 0.95, `${up.rise} ${up.shove}`);
+  assert.ok(back.shove < 0.45 && back.shove > 0.2 && b.ears > 1.7, `${back.shove} ${b.ears}`);
+  assert.ok(s.flash > 0.3 && s.up > 0.3 && s.jet > 1 && b.side > 0.3 && b.jet > 1 && !s.quiet && up.heard() === Infinity);
 });
 test('anything can be screwed on, by as many turns as it needs', () => {
   for (const turns of [1, 2, 6]) {
@@ -77,7 +77,18 @@ test('the match weight makes bullets and hands more exact and the weapon slower'
 });
 test('each thing is the best at something', () => {
   const made = Object.fromEntries(Object.entries(DEVICES).map(([id, d]) => [id, other(d)])), best = (what, id) => { for (const o in made) if (o !== id) assert.ok(what(made[id]) < what(made[o]), `${id} and ${o}`); };
-  best(d => d.shot().ears, 'suppressor'); best(d => d.shove, 'brake'); best(d => d.spread, 'weight'); best(d => d.heavy, 'compensator');
+  best(d => d.shot().ears, 'suppressor'); best(d => d.shove, 'brake'); best(d => d.rise, 'compensator'); best(d => d.pace, 'weight'); best(d => d.spread, 'weight'); best(d => d.heavy, 'compensator');
+});
+test('a heavy thing swings up and back slowly, but as high as its kick says', () => {
+  const go = pace => { const r = createRecoil(shooting.recoil, { random: () => 0.5 }); r.pace = pace; let most = 0, at = 0; r.kick('fire'); for (let i = 0; i < 600; i++) { r.update(0.001); if (r.turn[0] > most) { most = r.turn[0]; at = i; } } return [most, at]; };
+  const [high, soon] = go(1), [same, late] = go(DEVICES.weight.felt.pace);
+  assert.ok(Math.abs(same / high - 1) < 0.02 && late > soon * 1.4, `${high} ${soon} ${same} ${late}`);
+});
+test('every pistol has its own shot through every thing', () => {
+  const cues = source('sound/cues.js');
+  for (const id in DEVICES) assert.match(source('weapons/muzzle/muzzles.js'), new RegExp(`id: '${id}', name: '[^']+', sound: '`));
+  for (const [file, pre] of [['cz-p10c', 'cz-'], ['walther-pdp', 'pdp-']]) for (const what of ['quiet', 'compensator', 'brake', 'weight']) assert.ok(source(`weapons/${file}/feel.js`).includes(`'${what}-fire': '${pre}${what}-fire'`), pre + what);
+  for (const pre of ['', 'cz-', 'pdp-']) assert.ok(cues.includes(`...devices('${pre}'`), pre);
 });
 test('the model has every thing, its parts and the end where the bullet comes out', () => {
   const names = JSON.parse(source('models/muzzle.gltf.json')).nodes.map(n => n.name), text = source('weapons/muzzle/muzzles.js');

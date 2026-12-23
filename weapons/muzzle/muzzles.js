@@ -25,9 +25,9 @@ export function screwed({ id, name, sound, also, grip = 'muzzle-short', turns = 
 }
 export const pistolMuzzles = [
   screwed({ id: 'suppressor', name: 'Suppressor', sound: 'quiet-fire', grip: 'suppressor', turns: 4 }),
-  screwed({ id: 'compensator', name: 'Compensator', also: 'compensator-fire' }),
-  screwed({ id: 'brake', name: 'Muzzle brake', also: 'brake-fire' }),
-  screwed({ id: 'weight', name: 'Match weight' })
+  screwed({ id: 'compensator', name: 'Compensator', sound: 'compensator-fire' }),
+  screwed({ id: 'brake', name: 'Muzzle brake', sound: 'brake-fire' }),
+  screwed({ id: 'weight', name: 'Match weight', sound: 'weight-fire' })
 ];
 
 // The Objects view

@@ -94,16 +94,18 @@ python tools/blender/trial_block.py
 
 ### Things on the muzzle
 The suppressor, compensator, muzzle brake and match weight are one system for all three pistols. K or Muzzle in the menu goes through them, the hand screws the old one off and the new one on.
-- `weapons/muzzle/devices.js` says what each weighs and does with gas, the engine works out the rest (`3d/muzzle-device.js`): `quiet` = a suppressor, `up` = a compensator, `keeps` = a brake, `spread` and `steady` = bullets closer together
+- `weapons/muzzle/devices.js` says what each weighs and does with gas, the engine works out the rest (`3d/muzzle-device.js`): `quiet` = a suppressor, `up` = a compensator, `keeps` = a brake, `spread` and `steady` = bullets closer together. `felt` and `jet` make it stronger than it really is, so that everyone is known at the first shot
 - `weapons/muzzle/muzzles.js` lists them: name, sound, the grip that holds it and by how many turns it goes on. A new one is one entry in both files and a group in the model, then the key, the menu, the Objects view, recoil, fire and the opponent in a duel follow. Another weapon needs `muzzles` in `range/weapons.js`, `body` in its `shooting.js` and `at`, the end of its barrel
 - `python tools/blender/muzzle.py` makes all of them as `muzzle` with one set of textures in about 3 minutes, `muzzle.py 512` is a draft. Our own designs with made up names, the inside is only there to look good when cut open
-- `range/fitting.js` is the way of the hand and the turns, grips are `suppressor` and `muzzle-short`. Sounds are the group `Muzzle` in `sound/cues.js`. The CZ and the Walther have their own shot through the suppressor
+- `range/fitting.js` is the way of the hand and the turns, grips are `suppressor` and `muzzle-short`. Sounds are the group `Muzzle` in `sound/cues.js`. Every pistol has its own shot through every one: `devices` there makes them out of the bare shot, another weapon needs a line of it and the ids in `sounds` of its `feel.js`
 - In a duel the opponent hears the suppressor only from near and not exactly where. `air` of a map = degrees outside: in the cold the bullet is quicker than sound and cracks
 
 ### The sights
 `python tools/blender/sights.py` makes `sight-*`: a rail, three iron sights (`peep`, `notch`, `drum`) and three holographic ones (`window`, `wide`, `micro`), about 80 s each on 4 cores. `sights.py 256 window` is a draft of one in a few seconds.
 - They are our own designs without names of makers. Shapes are in `sights_parts.py`, zero is the middle of the top of the rail
-- `weapons/sights/sights.js` says what they are, how high the line of sight is and what mark shines in the glass. `onRail({ parent, at, zero, hide, relief })` makes options for any weapon with a rail, `rail` names the model of a rail for one without, such as `ak-rail`, the saddle for the dust cover of the AK-47 (`akSights`). `glockSights` puts the small one on the slide of the Glock, V in Range changes it
+- `weapons/sights/sights.js` says what they are, how high the line of sight is and what mark shines in the glass. `onRail({ parent, at, zero, hide, relief })` makes options for any weapon with a rail, `rail` names the model of a rail for one without, such as `ak-rail`, the saddle for the dust cover of the AK-47 (`akSights`). `glockSights` is what the slide of the Glock, the CZ and the Walther can carry, V in Range changes it
+- Sights only for pistols (`pistolSights`): iron `fibre`, `night` (looks over a suppressor, shines in the dark) and `ring`, holographic `box`, `round` and `slim`. Shapes are in `pistol_sights_parts.py`, all six are one model `sight-pistol` with one set of pictures, because the page is near its limit of files. `sights.py 512 pistol` is a draft in 10 seconds, the whole one takes 2 minutes
+- The iron ones hide `front_sight` and `rear_sight` of the pistol and need its two dovetails (`seats` in `glock19_parts.py`)
 
 ### The arms
 `python tools/blender/arms.py` makes `arm`: the right arm in a tactical glove and a sleeve, with a skeleton, in about 3 minutes. The engine mirrors it for the left one.

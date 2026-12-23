@@ -10,3 +10,11 @@ for (const id of ['peep', 'notch', 'drum', 'window', 'wide', 'micro']) test(`the
   for (const n of wanted) assert.ok(have.includes(n), `${n} is missing, the model has ${have.join(', ')}`);
 });
 test('the rails have their models', () => { assert.ok(names('rail').includes('rail')); assert.ok(names('ak-rail').includes('ak_rail')); });
+test('the sights for pistols are all in their model, with the heights the scripts have', () => {
+  const js = source.slice(source.indexOf('export const pistolSights')), py = readFileSync(new URL('../blender/pistol_sights_parts.py', import.meta.url), 'utf8'), have = names('pistol');
+  const heights = Object.fromEntries([...py.match(/LINES = \{(.*?)\}/)[1].matchAll(/'(\w+)': ([\d.]+)/g)].map(m => [m[1], +m[2]]));
+  const lines = [...js.matchAll(/id: '(\w+)', name: '[^']+', kind: '\w+', line: ([\d.]+)/g)];
+  assert.equal(lines.length, 6);
+  for (const [, id, line] of lines) assert.ok(Math.abs(heights[id] - line * 1000) < 1e-6, id);
+  for (const [, n] of js.matchAll(/'((?:fibre|night|ring|box|round|slim)_\w+|stand)'/g)) assert.ok(have.includes(n), `${n} is missing, the model has ${have.join(', ')}`);
+});
