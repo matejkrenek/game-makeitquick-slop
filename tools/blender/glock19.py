@@ -45,11 +45,11 @@ def grip(n, p):
     along = n.math('MULTIPLY', z, 1.08)
     across = n.math('SUBTRACT', y, n.math('MULTIPLY', z, frame_shape.LEAN))
     def squares(u):
-        far = [n.math('ABSOLUTE', n.math('SUBTRACT', n.math('FRACT', n.math('DIVIDE', v, 2.05)), 0.5)) for v in (u, along)]
-        return n.ramp(n.math('MAXIMUM', *far), 0.44, 0.27)
+        far = [n.math('ABSOLUTE', n.math('SUBTRACT', n.math('FRACT', n.math('DIVIDE', v, 2.3)), 0.5)) for v in (u, along)]
+        return n.ramp(n.math('MAXIMUM', *far), 0.33, 0.23)
     side, strap = (n.node('ShaderNodeAttribute', 'Fac', settings={'attribute_name': a}) for a in ('grip_side', 'grip_strap'))
     raised = n.math('ADD', n.math('MULTIPLY', squares(across), side), n.math('MULTIPLY', squares(x), strap))
-    p['normal'] = n.bump(raised, 0.34, p['normal'])
+    p['normal'] = n.bump(raised, 0.55, p['normal'])
     p['rough'] = n.math('SUBTRACT', p['rough'], n.math('MULTIPLY', raised, 0.10))
     p['colour'] = n.colour(p['colour'], (0.040, 0.040, 0.041), n.math('MULTIPLY', raised, 0.7))
 
@@ -109,8 +109,8 @@ for group, (size, parts) in GROUPS.items():
     say('baked', group)
 bpy.data.objects.remove(detailed)
 white = plain('white', (0.85, 0.86, 0.84), 0.55)
-paint = plain('markings', (0.42, 0.42, 0.42), 0.6)
-for n, m in (('front_sight_dot', white), ('rear_sight_outline', white), ('markings_slide', paint), ('markings_barrel', paint)):
+paint = plain('markings', (0.13, 0.13, 0.132), 0.7)
+for n, m in (('front_sight_dot', white), ('rear_sight_outline', white), ('markings_slide', paint), ('markings_barrel', paint), ('markings_frame', paint)):
     D[n].data.materials.append(m)
 
 # --- Tree of nodes
@@ -129,11 +129,11 @@ for i, (x, down) in enumerate(P.stack()):
     o.parent = magazine
 TREE = {
     'slide': 'front_sight rear_sight extractor back_plate striker striker_spring striker_safety markings_slide',
-    'frame': 'trigger trigger_bar connector ejector trigger_housing locking_block rails slide_lock slide_stop mag_catch pins serial_plate',
+    'frame': 'trigger trigger_bar connector ejector trigger_housing locking_block rails slide_lock slide_stop mag_catch pins serial_plate markings_frame',
     'trigger': 'trigger_safety', 'front_sight': 'front_sight_dot', 'rear_sight': 'rear_sight_outline', 'barrel': 'markings_barrel',
     'magazine': 'mag_body mag_floor mag_follower mag_spring', 'glock19': 'frame slide barrel recoil_rod recoil_sleeve recoil_spring magazine',
 }
-empty('socket_muzzle', (0, 102.2, 0)).parent = D['barrel']
+empty('socket_muzzle', (0, 101.7, 0)).parent = D['barrel']
 empty('socket_chamber', (0, 0, 0)).parent = D['barrel']
 empty('socket_eject', (9, 14, 5)).parent = D['slide']
 empty('socket_mag', P.MAG, -P.LEAN).parent = D['frame']

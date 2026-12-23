@@ -49,6 +49,7 @@ export const glock19 = {
     part('mag_spring', 'magazine', 'Magazine spring', 'Pushes the follower up, harder with every round.', undefined, { whole: true }),
     part('mag_floor', 'magazine', 'Floor plate', 'Closes the magazine at the bottom.', [0, -0.018, 0]),
     part('markings_slide', 'slide', 'Writing on the slide', '', undefined, { layer: 'markings' }),
+    part('markings_frame', 'frame', 'Sign on the grip', '', undefined, { layer: 'markings' }),
     part('markings_barrel', 'barrel', 'Writing on the barrel', '', undefined, { layer: 'markings' })
   ]
 };

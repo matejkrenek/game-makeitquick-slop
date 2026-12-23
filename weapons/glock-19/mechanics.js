@@ -45,12 +45,12 @@ export const mechanics = {
     { part: 'striker_spring', by: 'striker', scale: [0, 0, 1], curve: [[0, 1], [5, 0.86]] },
     { part: 'striker_safety', by: 'trigger', move: [0, 1, 0], curve: [[6, 0], [10, 2]] },
     { part: 'extractor', by: 'grip', turn: [0, 1, 0], curve: [[0, 0], [1, -2]] },
-    { part: 'slide_stop', by: 'stop', turn: [1, 0, 0], curve: [[0, 0], [1, -7]] },
+    { part: 'slide_stop', by: 'stop', turn: [1, 0, 0], curve: [[0, 0], [1, -5]] },
     { part: 'slide_lock', by: 'lock', move: [0, 1, 0], curve: [[0, 0], [1, -2.5]] },
     { part: 'mag_catch', by: 'catch', move: [1, 0, 0], curve: [[0, 0], [1, 2]] },
     { part: 'magazine', by: 'magazine', move: [0, -1, 0], local: true, curve: [[0, 0], [110, 110]] },
     { part: 'mag_follower', by: 'column', move: [0, -1, 0], curve: [[0, 0], [1, 0.5], [2, 6.6], [3, 12], [16, 77]] },
-    { part: 'mag_spring', by: 'column', scale: [0, 1, 0], curve: [[0, 1], [1, 0.99], [2, 0.91], [3, 0.84], [15, 0.06], [16, 0.03]] }
+    { part: 'mag_spring', by: 'column', scale: [0, 1, 0], curve: [[0, 1], [1, 0.99], [2, 0.92], [3, 0.85], [15, 0.14], [16, 0.11]] }
   ],
   // What the Weapons view can play: { id, name, set, length, script: [[time, action, ...arguments]] }
   demos: [
