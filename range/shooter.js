@@ -9,7 +9,7 @@ import { carried } from './weapons.js';
 import { createDrops } from './drops.js';
 import { landing, stepForce } from './moves.js';
 import { skins } from '../weapons/glock-19/grips.js';
-import { settings } from '../ui/settings.js';
+import { LISTS, settings } from '../ui/settings.js';
 
 const CALM = 4;   // seconds after the last shot when there is time to reload without hurry
 const SLOW = [5, 10, 25, 50, 100, 200];   // how many times slower
@@ -21,8 +21,9 @@ const EFFECTS = ['full', 'mild', 'off'], PICTURES = ['auto', 'high', 'medium', '
 const turned = (list, now, by) => list[(list.indexOf(now) + by + list.length) % list.length];
 
 // room = place from sound/cues.js where it sounds. table = there is a table to work at: magazines are filled there, see bench.js, or the weapon is taken apart, see workbench.js
-export function createShooter({ room = 'range', table = false } = {}) {
-  const sfx = createSampler({ room }), before = {}, nothing = { on: false, near: false, take: () => null, update() {}, toggle() {} };
+// from = for somebody else than the player: where his sounds are heard from, see createSampler of the engine. He gets a stage by createDouble
+export function createShooter({ room = 'range', table = false, from = null } = {}) {
+  const sfx = createSampler({ room, from }), before = {}, nothing = { on: false, near: false, take: () => null, update() {}, toggle() {} };
   let stage = null, guns = [], voice = null, now = 0, gun = null, kind = carried[0], swap = null, slow = 0, last = 2, script = null, looking = false, carry = null, laid = null, wrist = null, busy = 0, late = 0, drops = null, filling = nothing, works = [], stripping = false, idles = [], picked = null, quiet = 0, fling = 0, balancing = false, sway = 0, scrape = null;
   // Read every frame, not in the fixed steps, those are rare in slow motion
   const pressed = (s, action) => { const now = s.input.down(action), was = before[action]; before[action] = now; return now && !was; };
@@ -163,7 +164,9 @@ export function createShooter({ room = 'range', table = false } = {}) {
       get effects() { return NAMES[stage.senses.level]; },
       get quality() { return NAMES[stage.quality]; },
       get shape() { return settings.say('shape'); },
-      get colour() { return settings.say('colour'); }
+      get colour() { return settings.say('colour'); },
+      get hood() { return settings.say('hood'); },
+      get level() { return settings.say('level'); }
     },
     // Puts loaded weapons into the hands. surround(gun, i) says what its bullets and cases hit
     async arm(s, surround) {
@@ -206,6 +209,25 @@ export function createShooter({ room = 'range', table = false } = {}) {
       if (looking) stopLooking();
       if (script || carry) return;   // the hands finish what they do, that ends with a full magazine too
       guns.forEach((g, i) => g.weapon.set({ rounds: carried[i].full, chamber: true, auto: !!carried[i].modes }));
+    },
+    // Everything at once as at the start, whatever the hands were doing
+    renew() {
+      balance(false); stopLooking();
+      gun.trigger(false);
+      gun.carried = carry = laid = null; stripping = false; busy = late = fling = 0; quiet = 0;
+      bend(null);
+      for (const name in gun.extra) gun.ease(name, 0, 0.1);
+      gun.hands.hold('right', 'pistol', { time: 0 }); gun.hands.hold('left', 'support', { time: 0 });
+      gun.root.visible = true;
+      drops.clear();
+      shooter.refill();
+    },
+    // The weapon falls out of the hands, renew() gives it back. way = its speed, m/s
+    letFall(way) {
+      gun.trigger(false); script = null; looking = false; gun.carried = carry = laid = null;
+      if (!gun.root.visible) return;
+      fall(gun.root, way, new Vector3(4 * Math.random() - 2, 3 * Math.random(), 5 + 3 * Math.random()), kind.full);
+      gun.root.visible = false;
     },
     // Once a picture: first this, then the place moves what is its own, then after()
     update(dt, s) {
@@ -270,7 +292,7 @@ export function createShooter({ room = 'range', table = false } = {}) {
       else if (what === 'gloves') gun.skin.pick(turned(skins, gun.skin.now, by).id);
       else if (what === 'effects') stage.senses.setLevel(turned(EFFECTS, stage.senses.level, by));
       else if (what === 'quality') stage.setQuality(turned(PICTURES, stage.quality, by));
-      else if (what === 'shape' || what === 'colour') settings.turn(what, by);
+      else if (LISTS[what]) settings.turn(what, by);
       else return false;
       return true;
     },

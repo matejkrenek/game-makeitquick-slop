@@ -515,7 +515,7 @@ say('triangles', sum(len(o.data.polygons) for o in simple.values()))
 
 # Who moves each point: the nearest skin, stiff things go with one bone
 tree = cKDTree(body)
-STIFF = {'vest': 'chest', 'frame': 'head', 'glass': 'head', 'knee_R': 'shin_R', 'knee_L': 'shin_L', 'belt': 'pelvis'}
+STIFF = {'vest': 'chest', 'frame': 'head', 'glass': 'head', 'belt': 'pelvis'}
 
 
 def weights(k, p):

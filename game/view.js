@@ -1,6 +1,7 @@
-// The game: the main menu over the table of the range, and its two modes. Both places are made once, only one of them runs.
-// The arena is made while the player is in the menu, so that it opens at once
+// The game: the main menu over the table of the range, and its modes. Every place is made once, only one of them runs.
+// The arena is made while the player is in the menu, so that it opens at once. The duel is made when it is first wanted
 import { createArenaStage } from '../arena/view.js';
+import { createDuelStage } from '../duel/view.js';
 import { createRangeStage } from '../range/view.js';
 
 export function createGameView(root) {
@@ -37,14 +38,25 @@ export function createGameView(root) {
     await run('arena', 'arena-away');
     if (seen && now === 'arena' && navigator.userActivation?.isActive !== false) stage.play();
   }
+  // The duel begins on its own screen, so nothing here depends on the click
+  async function duel() {
+    const { stage } = places.duel, { data } = places.range.stage;
+    if (waits) return;
+    waits = data.duel_loading = true;
+    try { const made = stage.start(); stage.stop(); await made; } catch (e) { data.duel_loading = waits = false; return failed('duel')(e); }
+    data.duel_loading = waits = false;
+    if (!seen || now !== 'range') return;
+    leave();
+    await run('duel', stage.home());
+  }
   return {
     show() {
       seen = true;
       if (!places) {
-        const a = host(), b = host();
-        places = { range: { el: a, stage: createRangeStage(a, { menu, arena }) }, arena: { el: b, stage: createArenaStage(b, { menu }) } };
+        const a = host(), b = host(), c = host();
+        places = { range: { el: a, stage: createRangeStage(a, { menu, arena, duel }) }, arena: { el: b, stage: createArenaStage(b, { menu }) }, duel: { el: c, stage: createDuelStage(c, { menu }) } };
       }
-      run(now, now === 'range' && screen === 'menu' ? 'menu' : now + '-away').then(() => {
+      run(now, now === 'range' && screen === 'menu' ? 'menu' : places[now].stage.home?.() ?? now + '-away').then(() => {
         if (ready) return;
         const { stage } = places.arena;
         ready = stage.start();
