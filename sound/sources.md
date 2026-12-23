@@ -71,6 +71,35 @@ Made by `tools/sound/takes.py`, do not edit. `arms` is the npm package `@adatech
 | quiet-3 | arms:armas/suppressed_pistol_close_03.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (X_43) |
 | quiet-4 | arms:armas/suppressed_pistol_close_04.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (X_45) |
 | quiet-5 | arms:armas/suppressed_pistol_close_05.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (X_45) |
+| crisp-1 | arms:armas/rifle_5_56_close_01.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (D_31) |
+| crisp-2 | arms:armas/rifle_5_56_close_02.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (D_31) |
+| crisp-3 | arms:armas/rifle_5_56_close_03.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (D_31) |
+| crisp-4 | arms:armas/rifle_5_56_close_04.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (D_32) |
+| crisp-5 | arms:armas/rifle_5_56_close_05.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (D_32) |
+| crisp-close-1 | arms:armas/cylinder_close_light_01.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (V_12) |
+| crisp-close-2 | arms:armas/cylinder_close_light_02.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (V_12) |
+| crisp-close-3 | arms:armas/cylinder_close_light_03.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (V_15) |
+| crisp-close-4 | arms:armas/cylinder_close_light_04.ogg | Restrained Firearms Soundpack, https://envalid.com | CC-BY | https://github.com/sakkaku/restrained-firearms-soundpack (Restrained Freedom - Colt Python - Cylinder Close-001.wav) |
+| crisp-close-5 | arms:armas/cylinder_close_light_05.ogg | Restrained Firearms Soundpack, https://envalid.com | CC-BY | https://github.com/sakkaku/restrained-firearms-soundpack (Restrained Freedom - Colt Python - Cylinder Close-002.wav) |
+| crisp-seat-1 | arms:armas/grenade_load_01.ogg | xFromarge1 | CC0 1.0 | https://freesound.org/people/xFromarge1/sounds/520047/ |
+| crisp-seat-2 | arms:armas/grenade_load_02.ogg | xFromarge1 | CC0 1.0 | https://freesound.org/people/xFromarge1/sounds/520046/ |
+| crisp-seat-3 | arms:armas/grenade_load_03.ogg | CeebFrack | CC0 1.0 | https://freesound.org/people/CeebFrack/sounds/108793/ |
+| crisp-seat-4 | arms:armas/grenade_load_04.ogg | barryshamir | CC0 1.0 | https://freesound.org/people/barryshamir/sounds/834235/ |
+| heavy-close-1 | arms:armas/bolt_push_medium_01.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (B_5) |
+| heavy-close-2 | arms:armas/bolt_push_medium_02.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (E_7) |
+| heavy-close-3 | arms:armas/bolt_push_medium_03.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (W_12) |
+| heavy-close-4 | arms:armas/bolt_push_medium_05.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (T_5) |
+| heavy-close-5 | arms:armas/bolt_push_medium_06.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (M_6) |
+| heavy-close-6 | arms:armas/bolt_push_heavy_01.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (N_14) |
+| heavy-seat-1 | arms:armas/mag_seat_heavy_01.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (N_10) |
+| heavy-seat-2 | arms:armas/mag_seat_heavy_02.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (N_10) |
+| heavy-seat-3 | arms:armas/pump_forward_heavy_01.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (H_5) |
+| heavy-seat-4 | arms:armas/pump_forward_heavy_02.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (K_5) |
+| heavy-seat-5 | arms:armas/pump_forward_heavy_03.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (O_5) |
+| heavy-out-1 | arms:armas/mag_out_heavy_01.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (N_11) |
+| heavy-out-2 | arms:armas/mag_out_heavy_02.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (N_11) |
+| heavy-out-3 | arms:armas/pump_back_heavy_01.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (H_4) |
+| heavy-out-4 | arms:armas/pump_back_heavy_02.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (H_4) |
 | slide-rear-1 | arms:armas/charging_handle_pull_light_01.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (X_8) |
 | slide-rear-2 | arms:armas/charging_handle_pull_light_02.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (A_8) |
 | slide-rear-3 | arms:armas/charging_handle_pull_light_04.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (R_9) |

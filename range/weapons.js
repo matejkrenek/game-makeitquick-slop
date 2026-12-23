@@ -1,7 +1,7 @@
 // Weapons of the player on the range and in the arena, in the order of the keys 1, 2, ... Only those in IN_GAME are played, the others are finished and wait: they stay in the Objects view and one more id brings them back
 //   data = what createFirearm of the engine takes, full = rounds in a magazine, reload and unload = moves from moves.js, inspect = from inspects.js, sights = what V puts on it, muzzles = what K screws on its barrel, idle = small moves of the hands from idle.js while the player only stands
 //   from, under = where a new magazine comes from and what it goes through, metres from the place where it goes in. fills = its magazines can be filled at the table, modes = it has a selector for automatic fire,
-//   like = its hands are those of another weapon, so changes of grips saved for that one hold for it too
+//   like = its hands are those of another weapon, so changes of grips saved for that one hold for it too. How they move is in ways.js
 //   stripping = where its units are taken and how they lie on the mat, for taking it apart at the table, see workbench.js
 import { glock19 } from '../weapons/glock-19/parts.js';
 import { hands as glockHands } from '../weapons/glock-19/grips.js';
@@ -25,6 +25,7 @@ import { akSights, deagleSights, glockSights } from '../weapons/sights/sights.js
 import { glockSuppressors } from '../weapons/suppressor/suppressor.js';
 import { idlePistol, idleRifle } from './idle.js';
 import { inspecting } from './inspects.js';
+import { quick, steady } from './ways.js';
 import { reloading, reloadingBig, reloadingColt, reloadingRifle, unloading, unloadingBig, unloadingColt, unloadingRifle } from './moves.js';
 
 const IN_GAME = ['glock-19', 'cz-p10c', 'walther-pdp'];
@@ -40,12 +41,12 @@ export const arsenal = [
     }
   },
   {
-    id: 'cz-p10c', name: 'CZ P-10 C', data: czP10c, like: 'glock-19',
-    full: 15, reload: reloading, unload: unloading, inspect: inspecting, sights: glockSights, idle: idlePistol, from: [-0.16, -0.34, 0.14], under: [0, -0.14, 0.05]
+    id: 'cz-p10c', name: 'CZ P-10 C', data: czP10c, like: 'glock-19', ...quick,
+    full: 15, sights: glockSights, from: [-0.16, -0.34, 0.14], under: [0, -0.14, 0.05]
   },
   {
-    id: 'walther-pdp', name: 'Walther PDP', data: waltherPdp, like: 'glock-19',
-    full: 15, reload: reloading, unload: unloading, inspect: inspecting, sights: glockSights, idle: idlePistol, from: [-0.16, -0.34, 0.14], under: [0, -0.14, 0.05]
+    id: 'walther-pdp', name: 'Walther PDP', data: waltherPdp, like: 'glock-19', ...steady,
+    full: 15, sights: glockSights, from: [-0.16, -0.34, 0.14], under: [0, -0.14, 0.05]
   },
   {
     id: 'ak-47', name: 'AK-47', data: { ...ak47, mechanics: akMechanics, shooting: akShooting, hands: akHands },
