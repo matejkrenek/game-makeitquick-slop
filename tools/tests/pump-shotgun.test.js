@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createPistol, poseOf, record } from '../../engine/weapon/index.js';
+import { scatter } from '../../engine/3d/scatter.js';
 import { mechanics as spec } from '../../weapons/pump-shotgun/mechanics.js';
 import { shooting } from '../../weapons/pump-shotgun/shooting.js';
 import { finishing, inspectingPump, pumping, reloadingShells, unloadingShells } from '../../range/pump.js';
@@ -94,4 +95,12 @@ test('it can be broken off after every shell and unloaded by pumping', () => {
 test('nine pellets kick harder than anything else', () => {
   assert.equal(shooting.pellets.count, 9);
   assert.ok(shooting.recoil.kicks.fire.wrist[0] > 5);
+});
+test('pellets go apart to all sides, but not farther than the pattern', () => {
+  const { count, spread } = shooting.pellets;
+  for (let i = 0; i < 200; i++) {
+    const shot = scatter(count, spread), far = shot.map(p => Math.hypot(...p));
+    assert.ok(shot.length === count && Math.max(...far) <= spread && Math.max(...far) > spread * 0.9);
+    for (const k of [0, 1]) assert.ok(shot.some(p => p[k] > 0) && shot.some(p => p[k] < 0));
+  }
 });
