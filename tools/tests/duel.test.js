@@ -1,8 +1,11 @@
 // The opponent of a duel and its rounds, without a picture
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import { createFlow } from '../../engine/3d/flow.js';
 import { LEVELS, clear, createBrain, round } from '../../duel/brain.js';
+import { createGround } from '../../duel/ground.js';
+import { MAPS } from '../../duel/maps/list.js';
 import { AFTER, FIRST_TO, READY, createMatch } from '../../duel/match.js';
 
 const box = (x0, z0, x1, z1, high) => ({ min: { x: x0, y: 0, z: z0 }, max: { x: x1, y: high, z: z1 } });
@@ -75,4 +78,39 @@ test('Rounds: nobody is hurt before and after them, the first with enough wins',
   }
   assert.deepEqual([match.me, match.foe, match.phase], [0, FIRST_TO, 'done']);
   assert.deepEqual(heard, [1, 2, 3, 4, 5, false]);
+});
+
+// A room 20 x 14 m with a wall in the middle and a closed cupboard in a corner
+const ROOM = [box(-10.5, -7.5, 10.5, -7, 3), box(-10.5, 7, 10.5, 7.5, 3), box(-10.5, -7.5, -10, 7.5, 3), box(10, -7.5, 10.5, 7.5, 3), box(-0.2, -5, 0.2, 5, 3), box(6, 3.8, 10, 4, 3), box(6, 3.8, 6.2, 7, 3)];
+const AREA = { min: [-10, -7], max: [10, 7] };
+
+test('A map: rounds begin apart, unseen and where one can walk to', () => {
+  const ground = createGround({ area: AREA, start: [-5, 0], solids: ROOM, random: dice() });
+  assert.deepEqual(ground.problems(), []);
+  assert.ok(ground.spots.length > 30 && ground.spots.every(([x, z]) => !(x > 6 && z > 4)), 'nothing in the cupboard');
+  for (let i = 0; i < 50; i++) {
+    const [a, b] = ground.pair();
+    assert.ok(Math.hypot(a.x - b.x, a.z - b.z) > 13);
+    assert.equal(clear([a.x, 1.6, a.z], [b.x, 1.6, b.z], ROOM), false);
+    assert.ok(Math.abs(round(Math.atan2(a.x, a.z) - a.yaw)) < 1e-9, 'it looks to the middle');
+  }
+});
+
+test('A map: what is wrong is said', () => {
+  const said = o => createGround({ area: AREA, start: [-5, 0], solids: ROOM, random: dice(), ...o }).problems().join('; ');
+  assert.match(said({ solids: ROOM.slice(1) }), /not closed/);
+  assert.match(said({ solids: ROOM.filter((_, i) => i !== 4) }), /do not see each other/);
+  assert.match(said({ start: [0, 0] }), /start/);
+  assert.match(said({ spawns: [[-8, 0], [8, 0], [8, 6]] }), /1 of the spawns/);
+  // Branches hide, nobody stops at them
+  const tree = createGround({ area: AREA, start: [-5, 0], solids: ROOM.filter((_, i) => i !== 4), veils: [box(-0.5, -5, 0.5, 5, 3)], random: dice() });
+  assert.deepEqual(tree.problems(), []);
+  assert.ok(tree.flow.free(0, 0));
+});
+
+test('Every map of the menu has its file', () => {
+  for (const [id, { name, load }] of Object.entries(MAPS)) {
+    const file = String(load).match(/import\('(.+?)'\)/)?.[1];
+    assert.ok(name && file && existsSync(new URL('../../duel/maps/' + file, import.meta.url)), id);
+  }
 });

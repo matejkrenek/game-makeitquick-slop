@@ -4,8 +4,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { box, makeSurface, random, rough, tiled, turned } from 'engine';
 
-export const HALF = [13, 11];              // of the yard, x and z
-export const LIGHT = [2.6, 2, -1.6];       // where the light of the surroundings is taken
+const HALF = [13, 11];   // of the yard, x and z
 const SUN = new THREE.Vector3(0.56, 0.7, 0.4).normalize(), HAZE = [0.86, 0.72, 0.54], THICK = 0.34;
 const HOUSE = { x: [-9.2, -4.4], z: [-6.8, -2.4], high: 2.9 };
 const { PI, sin, cos, abs, min, max, hypot } = Math;
@@ -19,7 +18,6 @@ float dice(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
 float cloud(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(dice(i), dice(i + vec2(1.0, 0.0)), f.x), mix(dice(i + vec2(0.0, 1.0)), dice(i + vec2(1.0)), f.x), f.y); }
 float indoors(vec3 p) {
   vec2 a = vec2(${((HOUSE.x[0] + HOUSE.x[1]) / 2).toFixed(2)}, ${((HOUSE.z[0] + HOUSE.z[1]) / 2).toFixed(2)}), h = vec2(${((HOUSE.x[1] - HOUSE.x[0]) / 2).toFixed(2)}, ${((HOUSE.z[1] - HOUSE.z[0]) / 2).toFixed(2)});
-  vec2 d = min(abs(p.xz - a) - h, abs(p.xz + a) - h);
   vec2 e = abs(p.xz - a) - h, f = abs(p.xz + a) - h;
   float out_ = min(max(e.x, e.y), max(f.x, f.y));
   return (1.0 - smoothstep(-0.12, 0.0, out_)) * (1.0 - smoothstep(${(HOUSE.high - 0.02).toFixed(2)}, ${(HOUSE.high + 0.08).toFixed(2)}, p.y));
@@ -278,48 +276,48 @@ function crate(q, x, z, s, turn, y = 0) {
   q.put(box(s - 0.04, s - 0.03, s - 0.04, 0), 'dark', [0, s / 2, 0]);
   const n = 5, w = s / n, t = 0.022;
   for (let i = 0; i < n; i++) for (const k of [-1, 1]) {
-    q.put(box(s - 0.01, w - 0.008, t, 0.003, 1), 'wood', [0, (i + 0.5) * w, k * (s / 2 - t)]);
-    q.put(box(t, w - 0.008, s - 0.01, 0.003, 1), 'wood', [k * (s / 2 - t), (i + 0.5) * w, 0]);
-    if (k > 0) q.put(box(s, t, w - 0.008, 0.003, 1), 'wood', [0, s - t / 2, (i + 0.5) * w - s / 2]);
+    q.put(box(s - 0.01, w - 0.008, t, 0), 'wood', [0, (i + 0.5) * w, k * (s / 2 - t)]);
+    q.put(box(t, w - 0.008, s - 0.01, 0), 'wood', [k * (s / 2 - t), (i + 0.5) * w, 0]);
+    if (k > 0) q.put(box(s, t, w - 0.008, 0), 'wood', [0, s - t / 2, (i + 0.5) * w - s / 2]);
   }
-  for (const a of [-1, 1]) for (const b of [-1, 1]) { q.put(box(0.08, s, 0.02, 0.003, 1), 'wood', [a * (s / 2 - 0.05), s / 2, b * s / 2]); q.put(box(0.02, s, 0.08, 0.003, 1), 'wood', [a * s / 2, s / 2, b * (s / 2 - 0.05)]); }
+  for (const a of [-1, 1]) for (const b of [-1, 1]) { q.put(box(0.08, s, 0.02, 0), 'wood', [a * (s / 2 - 0.05), s / 2, b * s / 2]); q.put(box(0.02, s, 0.08, 0), 'wood', [a * s / 2, s / 2, b * (s / 2 - 0.05)]); }
   const r = s / 2 * (abs(cos(turn)) + abs(sin(turn)));
   q.base = old;
   q.solid(x - r, y, z - r, x + r, y + s, z + r, 'wood');
 }
 // Sandbags in rows like bricks, along x
 function bags(q, x, z, count, rows, dice) {
-  const bag = box(0.56, 0.2, 0.3, 0.09, 3), w = 0.52, h = 0.165;
+  const bag = box(0.56, 0.2, 0.3, 0.09, 2), w = 0.52, h = 0.165;
   for (let j = 0; j < rows; j++) for (let i = 0; i < count - j % 2; i++) q.put(bag, 'sack', [x + (i - (count - 1) / 2 + (j % 2) / 2) * w, 0.09 + j * h, z + (dice() - 0.5) * 0.05], [(dice() - 0.5) * 0.1, (dice() - 0.5) * 0.2, (dice() - 0.5) * 0.09]);
   q.solid(x - count * w / 2, 0, z - 0.15, x + count * w / 2, rows * h + 0.02, z + 0.15, 'sand');
 }
 function cart(q, x, z, turn, dice) {
   const old = q.base;
   q.base = old.clone().multiply(new THREE.Matrix4().makeRotationY(turn).setPosition(x, 0, z));
-  for (let i = 0; i < 6; i++) q.put(box(2.0, 0.035, 0.175, 0.004, 1), 'wood', [0, 0.72, -0.45 + i * 0.18]);
+  for (let i = 0; i < 6; i++) q.put(box(2.0, 0.035, 0.175, 0), 'wood', [0, 0.72, -0.45 + i * 0.18]);
   for (const s of [-1, 1]) {
-    for (const y of [0.86, 1.04]) q.put(box(2.0, 0.13, 0.03, 0.004, 1), 'wood', [0, y, s * 0.53]);
-    for (const u of [-0.95, 0, 0.95]) q.put(box(0.05, 0.44, 0.05, 0.004, 1), 'wood', [u, 0.9, s * 0.56]);
+    for (const y of [0.86, 1.04]) q.put(box(2.0, 0.13, 0.03, 0), 'wood', [0, y, s * 0.53]);
+    for (const u of [-0.95, 0, 0.95]) q.put(box(0.05, 0.44, 0.05, 0), 'wood', [u, 0.9, s * 0.56]);
     q.put(box(1.5, 0.07, 0.07, 0.006, 1), 'wood', [1.6, 0.6, s * 0.36], [0, 0, -0.16]);   // shafts
     const wheel = [-0.15, 0.5, s * 0.68];
     q.put(new THREE.TorusGeometry(0.46, 0.04, 6, 32), 'wood', wheel); q.put(new THREE.TorusGeometry(0.495, 0.014, 4, 32), 'iron', wheel);
-    for (let i = 0; i < 5; i++) q.put(box(0.9, 0.045, 0.035, 0.004, 1), 'wood', wheel, [0, 0, i * PI / 5 + 0.2]);
+    for (let i = 0; i < 5; i++) q.put(box(0.9, 0.045, 0.035, 0), 'wood', wheel, [0, 0, i * PI / 5 + 0.2]);
     q.put(turned([[-0.09, 0], [-0.09, 0.07], [0.09, 0.07], [0.09, 0]], { seg: 14, bevel: 0.01 }), 'wood', wheel);
   }
-  for (const u of [-1, 1]) q.put(box(0.03, 0.3, 1.05, 0.004, 1), 'wood', [u, 0.9, 0]);
+  for (const u of [-1, 1]) q.put(box(0.03, 0.3, 1.05, 0), 'wood', [u, 0.9, 0]);
   q.put(box(0.08, 0.08, 1.4, 0.005, 1), 'wood', [-0.15, 0.5, 0]);
-  const bag = box(0.62, 0.26, 0.36, 0.11, 3);
+  const bag = box(0.62, 0.26, 0.36, 0.11, 2);
   for (const [u, y, w] of [[-0.6, 0.86, 0.2], [-0.55, 0.86, -0.22], [0.1, 0.86, 0.02], [-0.5, 1.07, 0], [0.62, 0.87, -0.2]]) q.put(bag, 'sack', [u, y, w], [0, dice() - 0.5, (dice() - 0.5) * 0.2]);
   const c = abs(cos(turn)), s = abs(sin(turn)), rx = 1.02 * c + 0.68 * s, rz = 1.02 * s + 0.68 * c;
   q.base = old;
   q.solid(x - rx, 0, z - rz, x + rx, 1.1, z + rz, 'wood');   // under it nobody crawls
 }
 function stall(q, x, z, cloth, dice) {   // its longer side is along x, the front looks to +z
-  for (let i = 0; i < 4; i++) q.put(box(2.4, 0.04, 0.2, 0.004, 1), 'wood', [x, 0.92, z - 0.32 + i * 0.21]);
-  for (let i = 0; i < 4; i++) q.put(box(2.36, 0.19, 0.025, 0.004, 1), 'wood', [x, 0.12 + i * 0.22, z + 0.36]);
+  for (let i = 0; i < 4; i++) q.put(box(2.4, 0.04, 0.2, 0), 'wood', [x, 0.92, z - 0.32 + i * 0.21]);
+  for (let i = 0; i < 4; i++) q.put(box(2.36, 0.19, 0.025, 0), 'wood', [x, 0.12 + i * 0.22, z + 0.36]);
   for (const s of [-1, 1]) {
     q.put(box(0.07, 2.62, 0.07, 0.008, 1), 'wood', [x + s * 1.2, 1.3, z - 0.55]); q.put(box(0.07, 2.2, 0.07, 0.008, 1), 'wood', [x + s * 1.2, 1.1, z + 0.6]);
-    for (let i = 0; i < 4; i++) q.put(box(0.025, 0.19, 0.74, 0.004, 1), 'wood', [x + s * 1.17, 0.12 + i * 0.22, z]);
+    for (let i = 0; i < 4; i++) q.put(box(0.025, 0.19, 0.74, 0), 'wood', [x + s * 1.17, 0.12 + i * 0.22, z]);
     q.put(line([x + s * 1.2, 2.6, z - 0.55], [x + s * 1.2, 2.2, z + 0.6]), 'rope');
   }
   q.put(sheet([x - 1.38, 2.68, z - 0.72], [x + 1.38, 2.68, z - 0.72], [x + 1.38, 2.14, z + 0.86], [x - 1.38, 2.14, z + 0.86], 0.1), cloth, undefined, 0, { uv: 'own' });
@@ -329,8 +327,8 @@ function stall(q, x, z, cloth, dice) {   // its longer side is along x, the fron
   // Bowls of spices and a box of oranges
   const bowl = upright([[0, 0], [0, 0.07], [0.09, 0.17], [0.1, 0.17], [0.1, 0.15], [0.05, 0]], 24), heap = upright([[0.08, 0.15], [0.13, 0.1], [0.19, 0.01], [0.19, 0]], 20);
   [['spice', -0.92], ['gold', -0.5], ['spice', -0.08]].forEach(([name, u]) => { q.put(bowl, 'jar', [x + u, 0.94, z + 0.08]); q.put(heap, name, [x + u, 0.94, z + 0.08]); });
-  for (const [u, w, a, b] of [[0.3, 0, 0.02, 0.44], [0.98, 0, 0.02, 0.44], [0.64, 0.21, 0.7, 0.02], [0.64, -0.21, 0.7, 0.02]]) q.put(box(a, 0.13, b, 0.003, 1), 'wood', [x + u, 1.0, z + w]);
-  const orange = new THREE.SphereGeometry(0.047, 10, 8);
+  for (const [u, w, a, b] of [[0.3, 0, 0.02, 0.44], [0.98, 0, 0.02, 0.44], [0.64, 0.21, 0.7, 0.02], [0.64, -0.21, 0.7, 0.02]]) q.put(box(a, 0.13, b, 0), 'wood', [x + u, 1.0, z + w]);
+  const orange = new THREE.SphereGeometry(0.047, 8, 6);
   for (let i = 0; i < 7; i++) for (let j = 0; j < 4; j++) q.put(orange, 'fruit', [x + 0.36 + i * 0.093, 0.99 + dice() * 0.03, z - 0.14 + j * 0.094]);
 }
 // The front of a house at the edge of the yard, along x, its face at z, looking to +z. more: door, windows [[x, y]], cloth over the door
@@ -345,15 +343,15 @@ function front(q, dice, mat, x0, x1, z, high, { door = null, windows = [], cloth
     q.put(box(h.w + 0.1, h.y1 - h.y0 + 0.1, 0.02, 0), 'dark', [h.at, (h.y0 + h.y1) / 2, z - deep + 0.02]);
     if (!h.y0) {
       for (let i = 0; i < 6; i++) q.put(box(0.192, 2.28, 0.05, 0.006, 1), 'door', [h.at + (i - 2.5) * 0.2, 1.14, z - 0.2]);
-      for (const y of [0.4, 1.15, 1.8]) { q.put(box(1.16, 0.09, 0.02, 0.003, 1), 'iron', [h.at, y, z - 0.167]); }
+      for (const y of [0.4, 1.15, 1.8]) { q.put(box(1.16, 0.09, 0.02, 0), 'iron', [h.at, y, z - 0.167]); }
       q.put(new THREE.TorusGeometry(0.06, 0.011, 6, 20), 'iron', [h.at + 0.13, 1.1, z - 0.14]);
       // Stones around the arch
       for (let i = 0; i < 11; i++) { const a = (i + 0.5) / 11 * PI; q.put(box(0.2, 0.23, 0.12, 0.02, 1), 'stone', [h.at + cos(a) * 0.71, 1.7 + sin(a) * 0.71, z + 0.01], [0, 0, a - PI / 2]); }
       for (const s of [-1, 1]) for (let i = 0; i < 5; i++) q.put(box(0.22 + (i % 2) * 0.07, 0.32, 0.12, 0.02, 1), 'stone', [h.at + s * (0.71 + (i % 2) * 0.03), 0.17 + i * 0.335, z + 0.01]);
     } else {
       // A lattice of turned wood
-      for (let i = 0; i < 5; i++) q.put(box(0.025, h.y1 - h.y0, 0.025, 0.003, 1), 'wood', [h.at + (i - 2) * h.w / 5, (h.y0 + h.y1) / 2, z - 0.13]);
-      for (let i = 0; i < 6; i++) q.put(box(h.w, 0.025, 0.025, 0.003, 1), 'wood', [h.at, h.y0 + (i + 0.5) * (h.y1 - h.y0) / 6, z - 0.12]);
+      for (let i = 0; i < 5; i++) q.put(box(0.025, h.y1 - h.y0, 0.025, 0), 'wood', [h.at + (i - 2) * h.w / 5, (h.y0 + h.y1) / 2, z - 0.13]);
+      for (let i = 0; i < 6; i++) q.put(box(h.w, 0.025, 0.025, 0), 'wood', [h.at, h.y0 + (i + 0.5) * (h.y1 - h.y0) / 6, z - 0.12]);
       q.put(box(h.w + 0.24, 0.09, 0.2, 0.02), 'stone', [h.at, h.y0 - 0.04, z + 0.02]);
     }
   }
@@ -414,8 +412,7 @@ function createWind(scene) {
 }
 
 // ---- The map ----
-// Everything as geometry and boxes, without a stage
-export function layout(q) {
+function layout(q) {
   const [X, Z] = HALF, dice = random('sand', 'yard'), spin = () => (dice() - 0.5) * 0.5;
   q.put(new THREE.PlaneGeometry(2 * X + 0.6, 2 * Z + 0.6).rotateX(-PI / 2), 'sand');
   q.solid(-X - 1, -1, -Z - 1, X + 1, 0, Z + 1, 'sand');
@@ -434,7 +431,7 @@ export function layout(q) {
     jar(q, 'wide', -5.15, -6.0); jar(q, 'small', -5.6, -6.28, { solid: false });
     crate(q, -8.42, -3.18, 0.72, 0.12);
     // Shelf with jars
-    q.put(box(1.3, 0.04, 0.26, 0.004, 1), 'wood', [-8.0, 1.55, z0 + THICK + 0.13]);
+    q.put(box(1.3, 0.04, 0.26, 0), 'wood', [-8.0, 1.55, z0 + THICK + 0.13]);
     [-8.45, -8.05, -7.62].forEach((x, i) => jar(q, 'small', x, z0 + THICK + 0.13, { y: 1.58, size: 0.7 + i % 2 * 0.15 }));
     // By the house
     jar(q, 'tall', -9.62, -3.25); jar(q, 'tall', -9.6, -3.9, { size: 0.85 }); jar(q, 'wide', -4.0, -6.35);
@@ -545,25 +542,31 @@ export function layout(q) {
   q.far = false;
 }
 
-// Returns { size, light, surround(gun) for any weapon, update(dt) }
-export async function build(stage, shooter) {
-  const { scene, person } = stage, q = createBuilder(createMaterials());
-  layout(q);
-  const things = q.finish(scene);
-  scene.add(sky());
-  scene.fog = new THREE.Fog(new THREE.Color(...HAZE), 40, 330);
-  const sun = new THREE.DirectionalLight('#ffe6c4', 5.8), c = sun.shadow.camera;
-  sun.position.copy(SUN).multiplyScalar(40);
-  sun.castShadow = true; sun.userData.detail = 1; sun.shadow.radius = 1.6; sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.03;
-  Object.assign(c, { left: -17.5, right: 17.5, top: 15, bottom: -15, near: 12, far: 64 }); c.updateProjectionMatrix();
-  scene.add(sun, sun.target, new THREE.HemisphereLight('#9fc4ff', '#c9b397', 0.35));
-  scene.environmentIntensity = 0.95;
-  for (const s of q.solids) if (s.min.y >= 0) person.walls.push(s);
-  scene.updateMatrixWorld(true);
-  const surround = gun => {
-    for (const o of things) if (o.userData.surface) gun.target(o, o.userData.surface, o.userData.surface === 'cloth' ? { through: 0.97 } : {});
-    for (const s of q.solids) gun.solid(s, s.surface);
-  };
-  await shooter.arm(stage, surround);
-  return { size: HALF, light: LIGHT, surround, update: createWind(scene) };
-}
+export default {
+  room: 'yard', ground: 'sand',
+  area: { min: [0.4 - HALF[0], 0.4 - HALF[1]], max: [HALF[0] - 0.4, HALF[1] - 0.4] }, start: [0, -2.6],
+  light: [2.6, 2, -1.6],
+  show: { at: [2.6, 7.2], yaw: 1.3, eye: [4.4, 1.35, 10], look: [1.75, 1, 7.72], fov: 38 },
+  async build({ scene, person }) {
+    const q = createBuilder(createMaterials());
+    layout(q);
+    const things = q.finish(scene);
+    scene.add(sky());
+    scene.fog = new THREE.Fog(new THREE.Color(...HAZE), 40, 330);
+    const sun = new THREE.DirectionalLight('#ffe6c4', 5.8), c = sun.shadow.camera;
+    sun.position.copy(SUN).multiplyScalar(40);
+    sun.castShadow = true; sun.userData.detail = 1; sun.shadow.radius = 1.6; sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.03;
+    Object.assign(c, { left: -17.5, right: 17.5, top: 15, bottom: -15, near: 12, far: 64 }); c.updateProjectionMatrix();
+    scene.add(sun, sun.target, new THREE.HemisphereLight('#9fc4ff', '#c9b397', 0.35));
+    scene.environmentIntensity = 0.95;
+    for (const s of q.solids) if (s.min.y >= 0) person.walls.push(s);   // all but the ground
+    return {
+      // Many things are one mesh here, so what stops bullets and what stops cases are two lists
+      surround(gun) {
+        for (const o of things) { const { surface } = o.userData; if (surface) gun.target(o, surface, surface === 'cloth' ? { through: 0.97 } : {}); }
+        for (const s of q.solids) gun.solid(s, s.surface);
+      },
+      update: createWind(scene)
+    };
+  }
+};

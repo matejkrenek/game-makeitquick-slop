@@ -6,6 +6,7 @@ import { mechanics } from '../../weapons/glock-19/mechanics.js';
 import { mechanics as rifle } from '../../weapons/ak-47/mechanics.js';
 import { mechanics as colt } from '../../weapons/colt-1911/mechanics.js';
 import { mechanics as eagle } from '../../weapons/desert-eagle/mechanics.js';
+import { idlePistol, idleRifle } from '../../range/idle.js';
 import { CLOSE, INTO, OUT, loosely, styleOf } from '../../range/reloads.js';
 import { LOOK, inspecting, putBack } from '../../range/inspects.js';
 import { landing, reloading, reloadingBig, reloadingColt, reloadingRifle, stepForce, unloading, unloadingBig, unloadingColt, unloadingRifle } from '../../range/moves.js';
@@ -136,4 +137,9 @@ test('a magazine that is out goes back in when looking is broken off', () => {
     assert.ok(state.magazine.seated && state.magazine.mag.count === 6 && !state.latch.press);
     assert.ok(at('magazine-seat') < stop + 0.75 && !said.some(e => e.name === 'refused'));
   }
+});
+test('every way has a name for the Objects view and a part of a style can be chosen alone', () => {
+  for (const set of [OUT, INTO, CLOSE, LOOK]) for (const id in set) assert.ok(set[id].name, id);
+  for (const { id, name } of [...idlePistol, ...idleRifle]) assert.ok(name, id);
+  for (let i = 0; i < 20; i++) assert.ok(reloading({ had: true, open: true, held: true, rounds: 0, style: { out: 'flick' } }).some(([, what]) => what === 'fling'));
 });

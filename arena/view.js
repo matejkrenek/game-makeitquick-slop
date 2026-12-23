@@ -9,6 +9,7 @@ import { createWounds } from '../ui/wounds.js';
 import { behind, controlsScreen, overScreen, pauseScreen, screen, settingsScreen } from '../ui/menu.js';
 import { bestScore, keepBest } from './best.js';
 import { buildArena } from './build.js';
+import { createKit } from './kit.js';
 import { createEnemies } from './enemies.js';
 import { PLAYER, REST, waveOf } from './waves.js';
 import { createHeat, tensionOf } from '../game/tension.js';
@@ -86,7 +87,8 @@ export function createArenaStage(host, { menu, music }) {
     data: { fps: 0, slow: '', hp: PLAYER.health, max_hp: PLAYER.health, wave: 0, left: 0, kills: 0, score: 0, message: '', hint: '', best: 0, feed: [], begun: false, shooter },
     actions: { ...shooter.actions },
     async build(s) {
-      arena = await buildArena(s, shooter);
+      arena = buildArena(s, createKit(s));
+      await shooter.arm(s, arena.surround);
       for (const gun of shooter.guns) gun.weapon.on(e => { if (e.name === 'fire') heat.add(); });
       enemies = await createEnemies(s, shooter, {
         say, onHurt: hurt,
