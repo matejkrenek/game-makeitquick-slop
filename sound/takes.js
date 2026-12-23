@@ -37,6 +37,8 @@ export const takes = Object.fromEntries([
   set('gear', 'Jacket', KENNEY),
   set('step', 'Sole, heel and toe', KENNEY),
   set('step-floor', 'Step on concrete', OCULUS),
+  set('cloth-rub', 'Cloth rubbed for longer', OCULUS),
+  set('knee', 'Dull hit through cloth', 'gobbe57, JonasTisell, KoimeMatsuchiya and trinitrotoluenedev on freesound, CC0'),
   set('drag', 'Dragged over concrete', KENNEY),
   set('case-concrete', 'Case on concrete', CASES),
   set('case-metal', 'Case on metal', CASES),
