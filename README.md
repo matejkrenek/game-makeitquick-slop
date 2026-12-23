@@ -61,13 +61,13 @@ python tools/blender/trial_block.py
 ### The sights
 `python tools/blender/sights.py` makes `sight-*`: a rail, three iron sights (`peep`, `notch`, `drum`) and three holographic ones (`window`, `wide`, `micro`), about 80 s each on 4 cores. `sights.py 256 window` is a draft of one in a few seconds.
 - They are our own designs without names of makers. Shapes are in `sights_parts.py`, zero is the middle of the top of the rail
-- `weapons/sights/sights.js` says what they are, how high the line of sight is and what mark shines in the glass. `onRail({ parent, at, zero, hide, relief })` makes options for any weapon with a rail, `rail: true` adds the rail for one without. `glockSights` puts the small one on the slide of the Glock, V in Range changes it
+- `weapons/sights/sights.js` says what they are, how high the line of sight is and what mark shines in the glass. `onRail({ parent, at, zero, hide, relief })` makes options for any weapon with a rail, `rail` names the model of a rail for one without, such as `ak-rail`, the saddle for the dust cover of the AK-47 (`akSights`). `glockSights` puts the small one on the slide of the Glock, V in Range changes it
 
 ### The arms
 `python tools/blender/arms.py` makes `arm`: the right arm in a tactical glove and a sleeve, with a skeleton, in about 3 minutes. The engine mirrors it for the left one.
 - The hand under the glove is cut from the base of [MakeHuman](http://www.makehumancommunity.org), whose graphic assets are CC0. `hand_base.py` takes it from the packages of MakeHuman into `hand_base.json`, needed only to change the base
 - `sleeve.py` pushes a cloth tube along the arm by simulation, so the folds are real. Colours are in one place in `arms.py`
-- **Other gloves**: `python tools/blender/arms.py rubber` and `arms.py christmas` make `arm-rubber` and `arm-christmas`, about 1.5 minutes each. They are described in `skins.py`: shape, details and material on the same hand and skeleton, so all grips and moves fit. A new one = an entry in `SKINS` there and in `skins` in `weapons/glock-19/grips.js`. Their cuffs lie over the sleeve, so after a change of the sleeve make them again. In Range H changes them, or the buttons while paused
+- **Other gloves**: `python tools/blender/arms.py rubber` and `arms.py christmas` make `arm-rubber` and `arm-christmas`, about 1.5 minutes each. They are described in `skins.py`: shape, details and material on the same hand and skeleton, so all grips and moves fit. A new one = an entry in `SKINS` there and in `skins` in `weapons/glock-19/grips.js`. All of them end under the sleeve. In Range H changes them, or the buttons while paused
 - Grips are in `weapons/glock-19/grips.js`. Change them in the Objects view, Hands, where they are saved at once for the range too. Copy gives one for the file
 
 ## What the published page allows

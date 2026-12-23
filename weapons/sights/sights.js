@@ -40,17 +40,17 @@ export async function buildSight(id, { bare = false } = {}) {
   else if (s.lift) for (const o of root.children) o.position.y += s.lift;
   return root;
 }
-export const buildRail = async () => (await load('rail')).root;
-async function onItsRail(id) {
+export const buildRail = async (name = 'rail') => (await load(name)).root;
+async function onItsRail(id, rail) {
   const g = new Group();
-  g.add(await buildRail(), await buildSight(id));
+  g.add(await buildRail(rail), await buildSight(id));
   return g;
 }
 
-// All sights for a weapon with a rail: parent = its part, at = the middle of the top of the rail from the zero of that part, zero = the zero of that part on the weapon, rail: true = the weapon has none, so it comes with the sight
-export const onRail = ({ parent, at, zero = [0, 0, 0], hide = [], relief = 0.3, rail = false }) => sights.map(s => {
+// All sights for a weapon with a rail: parent = its part, at = the middle of the top of the rail from the zero of that part, zero = the zero of that part on the weapon, rail = model of a rail that comes with the sight when the weapon has none
+export const onRail = ({ parent, at, zero = [0, 0, 0], hide = [], relief = 0.3, rail = null }) => sights.map(s => {
   const line = [0, zero[1] + at[1] + s.line, zero[2] + at[2] + (s.glass ?? 0.05)];
-  return { id: s.id, name: s.name, parent, at, hide, build: rail ? () => onItsRail(s.id) : () => buildSight(s.id), pose: { sight: line, relief }, eye: { at: line, far: relief } };
+  return { id: s.id, name: s.name, parent, at, hide, build: rail ? () => onItsRail(s.id, rail) : () => buildSight(s.id), pose: { sight: line, relief }, eye: { at: line, far: relief } };
 });
 
 // The Glock carries the micro one on the slide, just in front of its own rear sight
@@ -58,6 +58,9 @@ const LINE = [0, 0.0248, 0.0186];
 export const glockSights = [{
   id: 'micro', name: 'Micro holo sight', parent: 'slide', at: [0, 0.0106, 0.033], build: () => buildSight('micro', { bare: true }), pose: { sight: LINE, relief: 0.44 }, eye: { at: LINE, far: 0.44 }
 }];
+
+// The AK-47 has a rail over its dust cover, 9.5 mm above the place for sights. Its own sights stay, all lines of sight go over them
+export const akSights = onRail({ parent: 'dust_cover', at: [0, 0.0433, 0.0773], relief: 0.24, rail: 'ak-rail' });
 
 // The Objects view: every sight on a piece of rail
 export const sightObjects = sights.map(s => ({

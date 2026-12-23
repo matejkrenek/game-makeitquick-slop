@@ -9,4 +9,4 @@ for (const id of ['peep', 'notch', 'drum', 'window', 'wide', 'micro']) test(`the
   const have = names(id), wanted = [...new Set([...source.matchAll(new RegExp(`'(${id}_\\w+)'`, 'g'))].map(m => m[1])), ...(/peep|notch|drum/.test(id) ? [`${id}_rear`, `${id}_front`] : [`${id}_glass`])];
   for (const n of wanted) assert.ok(have.includes(n), `${n} is missing, the model has ${have.join(', ')}`);
 });
-test('the rail has its model', () => assert.ok(names('rail').includes('rail')));
+test('the rails have their models', () => { assert.ok(names('rail').includes('rail')); assert.ok(names('ak-rail').includes('ak_rail')); });

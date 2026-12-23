@@ -19,7 +19,7 @@ import sleeve
 import surface
 from hand import FINGERS, J, base, ease, frame, groove, noise3, palm_side, places, plate, rounded, unit
 from save import save
-from skins import SKINS, lengthened, shaped
+from skins import SKINS
 from surface import attr, bake, final, make, unwrap, weave
 
 SIZE = int(sys.argv[1]) if len(sys.argv) > 1 and sys.argv[1].isdigit() else 2048
@@ -78,7 +78,7 @@ def move(o, points):
 
 # --- The hand becomes a glove: thicker, without nails, cut behind the wrist
 points = np.array(base['points']) * 1000
-faces = [q for q in base['faces'] if all(points[i][2] < (CUFF + 5 if SKIN else CUFF + 14) for i in q)]
+faces = [q for q in base['faces'] if all(points[i][2] < CUFF + 14 for i in q)]
 used = sorted({i for q in faces for i in q})
 new = {a: b for b, a in enumerate(used)}
 faces = [[new[i] for i in q] for q in faces]
@@ -87,8 +87,6 @@ groups = {}
 for a, b in new.items():
     for bone, x in base['weights'][a].items():
         groups.setdefault('twist' if bone == 'fore' else bone, []).append((b, x))
-if SKIN:
-    points, faces, groups = lengthened(points, faces, groups, SKIN)
 near = [set() for _ in points]
 for q in faces:
     for a, b in zip(q, q[1:] + q[:1]):
@@ -101,7 +99,7 @@ for f in FINGERS:
     for i, x in groups[f + '3']:
         inside[i] = x
     tips = np.maximum(tips, inside * ease(0.15, 0.5, (points - a) @ along / np.linalg.norm(b - a)))
-for _ in range(7):                   # nails melt
+for _ in range(SKINS[SKIN]['melt'] if SKIN else 7):   # nails melt
     average = np.array([points[list(n)].mean(0) for n in near])
     points += (average - points) * (0.6 * tips[:, None])
 hand = add('hand', points, faces, groups)
@@ -112,12 +110,8 @@ for f in FINGERS:
     a, b, along, *_ = frame(f, 2)
     thick += 1.1 * w[f + '3'] * ease(0.3, 1.0, (v - a) @ along / np.linalg.norm(b - a))
 if SKIN:
-    thick += SKINS[SKIN]['thick']
+    thick *= SKINS[SKIN]['thick']
 move(hand, v + n * thick[:, None])
-rings = sleeve.simulate(CUFF / 1000 - 0.004, SHOULDER / 1000) * 1000
-if SKIN:
-    v, n, w = arrays(hand)
-    move(hand, shaped(v, w, rings, SKIN))
 
 
 # --- Details of the glove, computed for any density of points
@@ -250,6 +244,7 @@ glove.name = 'glove'
 say('glove', len(glove.data.polygons), len(detailed.data.polygons))
 
 # --- Sleeve
+rings = sleeve.simulate(CUFF / 1000 - 0.004, SHOULDER / 1000) * 1000
 count, around = rings.shape[:2]
 axis = np.zeros_like(rings)
 axis[:, :, 2] = rings[:, :, 2]
@@ -374,7 +369,6 @@ if not LOOK:
     bpy.ops.object.mode_set(mode='OBJECT')
     if SKIN:
         bpy.data.objects.remove(cloth)
-        glove.vertex_groups.remove(glove.vertex_groups['hem'])
     for o, _ in made:
         o.data.transform(Matrix.Scale(0.001, 4))
         o.parent = skeleton
