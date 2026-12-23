@@ -21,9 +21,9 @@ export const KEYS = [   // two columns for the screen of controls
 const EFFECTS = ['full', 'mild', 'off'], PICTURES = ['auto', 'high', 'medium', 'low'], NAMES = { full: 'Full', mild: 'Mild', off: 'Off', auto: 'Automatic', high: 'High', medium: 'Medium', low: 'Low' };
 const turned = (list, now, by) => list[(list.indexOf(now) + by + list.length) % list.length];
 
-// room = place from sound/cues.js where it sounds. table = there is a table to work at: magazines are filled there, see bench.js, or the weapon is taken apart, see workbench.js
+// room = place from sound/cues.js where it sounds. ground = what the feet are on: floor or sand. table = there is a table to work at: magazines are filled there, see bench.js, or the weapon is taken apart, see workbench.js
 // from = for somebody else than the player: where his sounds are heard from, see createSampler of the engine. He gets a stage by createDouble
-export function createShooter({ room = 'range', table = false, from = null } = {}) {
+export function createShooter({ room = 'range', ground = 'floor', table = false, from = null } = {}) {
   const sfx = createSampler({ room, from }), before = {}, nothing = { on: false, near: false, take: () => null, update() {}, toggle() {} };
   let stage = null, guns = [], voice = null, now = 0, gun = null, kind = carried[0], swap = null, slow = 0, last = 2, script = null, looking = false, carry = null, laid = null, wrist = null, busy = 0, late = 0, drops = null, filling = nothing, works = [], stripping = false, idles = [], picked = null, quiet = 0, fling = 0, balancing = false, sway = 0;
   // Read every frame, not in the fixed steps, those are rare in slow motion
@@ -209,11 +209,11 @@ export function createShooter({ room = 'range', table = false, from = null } = {
           g.carried = carry = { magazine: e.magazine, at: [0, 0, 0] };   // the hand has it now
         });
       });
-      s.person.onStep = (foot, speed) => sfx.play(s.person.crouch > 0.5 ? 'step-low' : 'step', { force: stepForce(speed) }, { pan: foot ? 0.15 : -0.15 });
+      s.person.onStep = (foot, speed) => sfx.play(s.person.crouch > 0.5 ? 'step-low' : 'step', { force: stepForce(speed), ground }, { pan: foot ? 0.15 : -0.15 });
       s.person.onSlide = () => sfx.play('body-slide', {});
       s.person.onSlideEnd = () => sfx.fade('body-slide', 0.2);
       s.person.onJump = () => sfx.play('jump', {});
-      s.person.onLand = speed => sfx.play('jump-land', { force: Math.min(1, speed / 4) });
+      s.person.onLand = speed => sfx.play('jump-land', { force: Math.min(1, speed / 4), ground });
     },
     // Full weapons again, for a new game
     refill() {
