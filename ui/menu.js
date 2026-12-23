@@ -1,6 +1,7 @@
 // The menu over the standing game, the same in every place: a list on the left, weapons and choices on the right.
 // Places give it a list of items, `screen` makes the screens and `behind` darkens the game under them
 import { createElement as E, fill, VERSION } from 'engine';
+import { AUTHOR, LICENCE } from '../sound/music.js';
 import { drawCrosshair } from './crosshair.js';
 import { keycap, silhouette, write } from './draw.js';
 import { RANGES, settings } from './settings.js';
@@ -101,6 +102,8 @@ const own = {
       });
     }
   },
+  // Small text, one line
+  'menu-note': { name: 'Note', size: [300, 12], make: { text: '' }, props: [], draw(g, b, el) { g.save(); g.globalAlpha *= 0.55; g.translate(b.x, b.y + b.h / 2); g.scale(0.72, 0.72); write(g, el.text, 0, 0, { font: 'menu', color: INK }); g.restore(); } },
   // Keys and what they do: rows = [[[key, ...], text], ...]
   'menu-keys': {
     name: 'Keys', size: [260, 240], make: { rows: [] }, props: [],
@@ -133,7 +136,7 @@ export const pauseScreen = (id, name, list, weapons, choices = CHOICES) => scree
   ...choices.map(([text, of], i) => ['menu-row', { name: text, ...at(254, 186 + i * 22, 336, 21), text, of }])
 ]);
 export const settingsScreen = (id, name) => screen(id, name, [
-  ['menu-back', {}], ['menu-title', { ...at(50, 48, 300, 30), text: 'Settings' }], ...items([['Back', 'do:back', { key: 'Esc' }]]), ['menu-crosshair', at(50, 186, 130, 82)],
+  ['menu-back', {}], ['menu-title', { ...at(50, 48, 300, 30), text: 'Settings' }], ...items([['Back', 'do:back', { key: 'Esc' }]]), ['menu-crosshair', at(50, 186, 130, 82)], ['menu-note', { ...at(50, 330, 300, 12), text: `Music: ${AUTHOR}, ${LICENCE}, freemusicarchive.org` }],
   ...SETTINGS.flatMap((row, i) => row ? [[RANGES[row[1]] ? 'menu-slider' : 'menu-row', { name: row[0], ...at(254, 62 + i * 22 - (i > 5 ? 0 : 6), 336, 21), text: row[0], of: row[1] }]] : [])
 ]);
 // Before a duel: the fighter stands on the right, what he looks like and who is the opponent on the left

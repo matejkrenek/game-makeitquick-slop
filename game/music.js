@@ -7,13 +7,13 @@ import { createTurns } from './tension.js';
 
 const LOUD = 0.55;   // at the top of both sliders, so that steps and weapons are heard over it
 export function createGameMusic() {
-  const score = createScore({ rise: 1.8, fall: 9, blend: 9 }), turns = createTurns(FIGHTS);
+  const score = createScore({ rise: 1.5, fall: 7, blend: 4 }), turns = createTurns(FIGHTS);
   settings.on(now => score.volume(LOUD * (now.volume * now.music) ** 2));
   return {
     score,
     // 'menu', 'range' or 'fight'
     enter(place) {
-      const id = place === 'menu' ? 'table' : place === 'range' ? 'lanes' : FIGHTS.includes(score.song) ? score.song : turns.take();
+      const id = place === 'menu' ? 'holizna' : place === 'range' ? 'phases' : FIGHTS.includes(score.song) ? score.song : turns.take();
       score.muffle(false);
       if (id !== score.song) score.play(id, 0); else score.play(id);   // back from a pause it is as tense as before
     },
