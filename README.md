@@ -30,7 +30,7 @@ Artifact: https://claude.ai/artifact/BZoMEXYp75W8p7UamRmfK6
 - `trial/` the technical trial: a model, a locked mouse and a sound in the published page. Its results are on the screen and in the database as `trial/last`
 - `tools/blender/` Python scripts that make the models, never published. `models/` what they make, committed
 - `weapons/` weapons as data: the description of the Glock, its rules and tests. What any weapon needs goes to the engine
-- `range/` the shooting range, the view the game opens with. `build.js` the room and its lamps, `surfaces.js` materials computed in code, `target.js` the paper target at 10 m, `view.js` controls and the loop, `moves.js` reloading, steps and sleeves of the player as numbers
+- `range/` the shooting range, the view the game opens with. `build.js` the room and its lamps, `surfaces.js` materials computed in code, `target.js` the paper target at 10 m, `view.js` controls and the loop, `moves.js` reloading and steps of the player as numbers
 - `sound/` how the pistol sounds: `cues.js` the sounds and places, `takes.js` sets of recordings, `takes/` the files, `sources.md` where every one is from
 - `handling/` the pistol by sound only: sliders and buttons work the whole weapon, below are its demos at any speed
 - `tools/sound/` makes the recordings, never published
@@ -95,7 +95,6 @@ The weapon does not make these. Whoever does plays them by `sfx.play` or sends t
 | `magazine-land` | `force`, `load`, `surface`: `concrete`, `wood`, `mat` or `rubber`, `distance` |
 | `part-land` | `force`, `part` |
 | `step`, `glove-grip` | `force` |
-| `sleeve-move`, lasting: `sfx.loop` | `speed` 0 to 1 |
 | `bullet-hit` | `distance`, `surface`: also `paper` |
 
 Levels were set by measuring, `npm test` checks that every event has a sound and that force changes it.
@@ -105,7 +104,7 @@ Levels were set by measuring, `npm test` checks that every event has a sound and
 | --- | --- | --- |
 | Shots, slide, magazine, clicks, brass | [The Free Firearm Sound Library](https://opengameart.org/content/the-free-firearm-sound-library) by Ben Jaszczak | CC0 1.0 |
 | Knocks, cloth, gloves, steps, steel parts | [Kenney](https://kenney.nl) and rubberduck, file by file in `sound/sources.md` | CC0 1.0 |
-| Falling cases `case-*`, clothes `cloth` and `rub-cloth`, steps `step-floor` | **Oculus Audio Pack 1 by Oculus VR**, cut | CC BY, the credit must stay |
+| Falling cases `case-*`, clothes `cloth`, steps `step-floor` | **Oculus Audio Pack 1 by Oculus VR**, cut | CC BY, the credit must stay |
 | `trial-lock.mp3` | `mechanical-lock-heavy` from [SFX Kit by Wyzowl](https://github.com/wyzowl/sfx-kit), npm package `@fastmotion/sfx` 0.7.0, louder by 6 dB | CC0 1.0 |
 
 - Taken from the npm packages `@adatechnology/game-audio` 0.16.10 and `game-sound-effects` 0.2.1, authors and licences are as they state them, the originals were not compared

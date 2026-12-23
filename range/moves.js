@@ -1,5 +1,5 @@
 // What the body of the player does and how strong it is, for the weapon and for the sound. Only numbers, runs in Node
-const { min, max, hypot, exp, sqrt } = Math, G = 9.81;
+const { min, max, sqrt } = Math, G = 9.81;
 
 // Reloading until there are hands: [time in s, what, value]. `grip` = the hand takes hold of something, `needs` = only then.
 // About 2.2 s from the magazine catch to the slide, as a calm shooter does it
@@ -19,17 +19,6 @@ export function reloading({ had, open }, random = Math.random) {
 
 // How hard a foot lands: 0.3 slowly while aiming, 0.5 walking, 0.8 in a hurry
 export const stepForce = speed => max(0.15, min(1, 0.12 + speed * 0.223));
-
-// Sleeves rub when the arms turn, with the view or thrown by a shot. Returns 0 to 1. dt = real time, yaw, pitch and kick in radians
-export function createSleeve() {
-  let last = null, seen = 0;
-  return (dt, ...angles) => {
-    const speed = last && dt > 0 ? hypot(...angles.map((a, i) => a - last[i])) / dt : 0;
-    last = angles;
-    seen += (min(1, speed / 6) - seen) * (1 - exp(-dt * (speed / 6 > seen ? 30 : 12)));
-    return seen < 0.01 ? 0 : seen;
-  };
-}
 
 // A magazine that fell out at [x, y, z]: when it lands, on what and how hard. solids = boxes from createBodies
 export function landing([x, y, z], solids) {
