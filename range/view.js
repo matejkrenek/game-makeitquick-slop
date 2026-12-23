@@ -1,7 +1,7 @@
 // Range view: the player stands at the table, walks, aims and shoots the Glock into the paper
 import { createElement as E, createSampler, createStage3d, createWeaponSound, VERSION } from 'engine';
-import { mechanics } from '../weapons/glock-19/mechanics.js';
 import { buildRange } from './build.js';
+import { createSleeve, landing, reloading, stepForce } from './moves.js';
 
 const QUALITY = ['auto', 'high', 'medium', 'low'];
 const screen = (id, name, els) => ({ id, name, under: '', pan: 0, music: '', v: VERSION, els: els.map(([type, el], i) => ({ id: `${id}-${i}`, ...E(type, el) })) });
@@ -35,25 +35,38 @@ function createMeter() {
 }
 
 const SLOW = [5, 10, 25, 50, 100, 200];   // how many times slower
-const RELOAD = mechanics.demos.find(d => d.id === 'reload').script.filter(([t]) => t > 0.2);   // until there are hands: the same moves the Objects view plays
 
 export function createRangeStage(host) {
   const meter = createMeter(), sfx = createSampler({ room: 'range' }), before = {};
-  let range = null, voice = null, sleeve = null, slow = 0, last = 2, script = null;
+  let range = null, voice = null, sleeve = null, slow = 0, last = 2, script = null, falling = [];
+  const rubbing = createSleeve();
   // Read every frame, not in the fixed steps, those are rare in slow motion
   const pressed = (s, action) => { const now = s.input.down(action), was = before[action]; before[action] = now; return now && !was; };
   function load() {
-    const { gun } = range, { state } = gun.weapon;
-    if (script) return;
-    const from = state.t - 0.2, open = state.stop.held, had = state.magazine;
-    script = RELOAD.filter(([, what]) => (open || what !== 'thumb') && (had || what !== 'catch')).map(([t, ...rest]) => [from + t, ...rest]);
+    const { state } = range.gun.weapon;
+    script ??= reloading({ had: !!state.magazine, open: state.stop.held }).map(([t, ...rest]) => [state.t + t, ...rest]);
   }
   function play(weapon) {
     while (script?.length && weapon.state.t >= script[0][0]) {
       const [, what, value] = script.shift();
-      weapon[what](what === 'insert' ? weapon.magazine(value) : value);
+      if (what === 'grip') sfx.play('glove-grip', { force: value });
+      else if (what === 'insert') weapon.insert(weapon.magazine(value));
+      else if (what === 'push') weapon.push(...value);
+      else weapon[what](value);
     }
     if (script?.length === 0) script = null;
+  }
+  // A dropped magazine is only heard so far, nobody sees it on the ground
+  function drop(e) {
+    const { gun } = range, at = gun.nodes.magazine.getWorldPosition(gun.nodes.magazine.position.clone()), land = landing(at.toArray(), gun.bodies.solids);
+    falling.push({ ...land, at: at.setY(land.y), left: land.time, load: e.rounds / gun.weapon.spec.magazine.rounds });
+  }
+  function fall(dt, person) {
+    for (const f of falling) if ((f.left -= dt) <= 0) {
+      const p = f.at.applyMatrix4(person.camera.matrixWorldInverse), distance = p.length();
+      sfx.play('magazine-land', { force: f.force, load: f.load, surface: f.surface, distance }, { pan: distance ? 0.8 * p.x / distance : 0 });
+    }
+    falling = falling.filter(f => f.left > 0);
   }
   const stage = createStage3d(host, {
     live: ['range'], away: 'range-away', light: [0, 1.5, 0.1], data: { fps: 0, holes: 0, slow: '' }, person: { x: 0, z: 0.05 },
@@ -61,7 +74,8 @@ export function createRangeStage(host) {
     async build(s) {
       range = stage.range = await buildRange(s);
       sfx.prepare();
-      s.person.onStep = (foot, speed) => sfx.play('step', { force: Math.min(1, 0.25 + speed * 0.3) }, { pan: foot ? 0.15 : -0.15 });
+      range.gun.weapon.on(e => { if (e.name === 'magazine-out' && !e.byHand) drop(e); });
+      s.person.onStep = (foot, speed) => sfx.play('step', { force: stepForce(speed) }, { pan: foot ? 0.15 : -0.15 });
     },
     frame(dt, s) {
       const { gun } = range, real = dt / s.loop.speed;
@@ -75,8 +89,10 @@ export function createRangeStage(host) {
       play(gun.weapon);
       range.update(dt);
       gun.update(dt);
+      fall(dt, s.person);
       voice?.update(real);
-      sleeve?.set({ speed: Math.min(1, s.person.speed * 0.25 + Math.hypot(...gun.recoil.turn) * 3) });
+      const rub = rubbing(real, s.person.yaw, s.person.pitch, ...gun.recoil.turn);   // walking is heard in the steps
+      sleeve?.set({ speed: rub });
       s.loop.speed = slow ? 1 / slow : 1;
       s.data.holes = range.holes().length;
       s.data.slow = slow ? `Time runs ${slow} times slower` : '';

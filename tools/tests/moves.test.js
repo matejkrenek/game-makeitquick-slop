@@ -1,0 +1,51 @@
+// Moves of the player on the range: reloading by the real mechanics, strength of steps, sleeves, a falling magazine
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createPistol } from '../../engine/weapon/index.js';
+import { mechanics } from '../../weapons/glock-19/mechanics.js';
+import { createSleeve, landing, reloading, stepForce } from '../../range/moves.js';
+
+function reload(set) {
+  const weapon = createPistol(mechanics), said = [];
+  weapon.set(set);
+  weapon.on(e => said.push(e));
+  if (set.open) { weapon.pull(12.5, 250); weapon.update(0.15); weapon.free(); weapon.update(0.2); said.length = 0; }
+  const start = weapon.state.t, script = reloading({ had: !!weapon.state.magazine, open: weapon.state.stop.held });
+  for (let i = 0; i < 3000; i++) {
+    while (script.length && weapon.state.t - start >= script[0][0]) {
+      const [, what, value] = script.shift();
+      if (what === 'insert') weapon.insert(weapon.magazine(value)); else if (what === 'push') weapon.push(...value); else if (what !== 'grip') weapon[what](value);
+    }
+    weapon.update(0.001);
+  }
+  return { state: weapon.state, said, at: name => said.find(e => e.name === name)?.t - start };
+}
+
+test('reloading after the last round takes about two seconds and ends ready', () => {
+  const { state, said, at } = reload({ rounds: 0, chamber: true, open: true });
+  assert.ok(state.chamber && !state.stop.held && state.magazine.seated);
+  assert.equal(state.magazine.mag.count, 14);
+  assert.ok(at('slide-front') > 1.9 && at('slide-front') < 2.6, String(at('slide-front')));
+  assert.ok(at('magazine-start') - at('magazine-out') > 0.5 && at('magazine-seat') - at('magazine-start') > 0.25);
+  assert.equal(said.some(e => e.name === 'refused'), false);
+});
+test('reloading with a round in the chamber leaves the slide alone', () => {
+  const { state, said } = reload({ rounds: 6, chamber: true });
+  assert.equal(state.magazine.mag.count, 15);
+  assert.equal(said.some(e => /^(slide|refused)/.test(e.name)), false);
+});
+test('steps are stronger with speed, sleeves are quiet without turning', () => {
+  assert.deepEqual([0.8, 1.7, 3.05].map(v => +stepForce(v).toFixed(1)), [0.3, 0.5, 0.8]);
+  const rub = createSleeve();
+  for (let i = 0; i < 60; i++) assert.equal(rub(1 / 60, 1, 0), 0);
+  let loud = 0;
+  for (let i = 1; i < 20; i++) loud = rub(1 / 60, 1 + i * 0.05, 0);
+  assert.ok(loud > 0.3 && loud < 0.7);
+});
+test('a magazine falls on what is under it', () => {
+  const box = (a, b, surface) => ({ min: { x: a[0], y: a[1], z: a[2] }, max: { x: b[0], y: b[1], z: b[2] }, surface }), solids = [box([-3, -1, -9], [3, 0, 3], 'concrete'), box([-1, 0.9, -1.3], [1, 1, -0.6], 'wood')];
+  assert.equal(landing([0, 1.4, -0.9], solids).surface, 'wood');
+  const floor = landing([0, 1.4, 0], solids);
+  assert.equal(floor.surface, 'concrete');
+  assert.ok(Math.abs(floor.time - 0.534) < 0.01 && floor.force > 0.7);
+});
