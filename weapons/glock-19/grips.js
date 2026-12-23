@@ -68,7 +68,7 @@ const address = name => new URL(`../../models/${name}.gltf.json`, import.meta.ur
 // Gloves to choose from, made by tools/blender/skins.py. They fit the same grips
 export const skins = [
   { id: 'tactical', name: 'Tactical' },
-  { id: 'rubber', name: 'Rubber', model: address('arm-rubber') },
+  { id: 'rubber', name: 'Black rubber', model: address('arm-rubber') },
   { id: 'christmas', name: 'Christmas', model: address('arm-christmas') }
 ];
 // Both hands at the start on the range, and for the Objects view the place of the eyes over the sights
