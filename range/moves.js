@@ -18,13 +18,21 @@ const RELOAD = [
   [2.03, 'grip', 0.25, 'open'], [2.04, 'grab', undefined, 'open'], [2.1, 'drag', 42, 'open'], [2.17, 'let', undefined, 'open'],
   [2.17, 'hand', ['support', 0.36, true], 'open']
 ];
-// had = a magazine is in the weapon, open = the slide is held open. The pauses are never quite the same
-export function reloading({ had, open }, random = Math.random) {
-  const has = { had, open, closed: !open }, list = RELOAD.filter(([, , , needs]) => !needs || has[needs]);
+// had = a magazine is in the weapon, open = the slide is held open or the chamber is empty, so the hand has to pull it. The pauses are never quite the same
+export const reloading = (now, random) => timed(RELOAD, now, random);
+export const unloading = (now, random) => timed(UNLOAD, now, random);
+function timed(moves, { had, open }, random = Math.random) {
+  const has = { had, open, closed: !open }, list = moves.filter(([, , , needs]) => !needs || has[needs]);
   let t = 0, before = list[0][0];
   return list.map(([at, what, value]) => { t += (at - before) * (0.92 + 0.16 * random()); before = at; return [t, what, value]; });
 }
 
+// Unloading: the magazine falls out, the slide throws the round out of the chamber
+const UNLOAD = [
+  [0, 'work', true], [0.24, 'catch', true, 'had'], [0.48, 'catch', false, 'had'], [0.5, 'work', false],
+  [0.56, 'hand', ['slide', 0.36]], [0.92, 'grip', 0.25], [0.93, 'grab'], [0.99, 'drag', 42], [1.16, 'let'],
+  [1.16, 'hand', ['support', 0.36, true]]
+];
 // How hard a foot lands: 0.3 slowly while aiming, 0.5 walking, 0.8 in a hurry
 export const stepForce = speed => max(0.15, min(1, 0.12 + speed * 0.223));
 

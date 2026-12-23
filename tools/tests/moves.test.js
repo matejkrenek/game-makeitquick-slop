@@ -3,14 +3,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createPistol } from '../../engine/weapon/index.js';
 import { mechanics } from '../../weapons/glock-19/mechanics.js';
-import { landing, reloading, stepForce } from '../../range/moves.js';
+import { landing, reloading, stepForce, unloading } from '../../range/moves.js';
 
-function reload(set) {
+function reload(set, moves = reloading) {
   const weapon = createPistol(mechanics), said = [];
   weapon.set(set);
   weapon.on(e => said.push(e));
   if (set.open) { weapon.pull(12.5, 250); weapon.update(0.15); weapon.free(); weapon.update(0.2); said.length = 0; }
-  const start = weapon.state.t, script = reloading({ had: !!weapon.state.magazine, open: weapon.state.stop.held });
+  const start = weapon.state.t, script = moves({ had: !!weapon.state.magazine, open: weapon.state.stop.held });
   for (let i = 0; i < 3000; i++) {
     while (script.length && weapon.state.t - start >= script[0][0]) {
       const [, what, value] = script.shift();
@@ -43,4 +43,10 @@ test('a magazine falls on what is under it', () => {
   const floor = landing([0, 1.4, 0], solids);
   assert.equal(floor.surface, 'concrete');
   assert.ok(Math.abs(floor.time - 0.534) < 0.01 && floor.force > 0.7);
+});
+test('unloading leaves the weapon empty', () => {
+  const { state, said } = reload({ rounds: 6, chamber: true }, unloading), out = said.find(e => e.name === 'eject');
+  assert.ok(!state.magazine && !state.chamber && !state.stop.held && state.slide.x < 0.5);
+  assert.equal(out.live, true);
+  assert.equal(said.some(e => e.name === 'refused'), false);
 });
