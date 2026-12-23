@@ -30,7 +30,7 @@ Artifact: https://claude.ai/artifact/BZoMEXYp75W8p7UamRmfK6
 - `trial/` the technical trial: a model, a locked mouse and a sound in the published page. Its results are on the screen and in the database as `trial/last`
 - `tools/blender/` Python scripts that make the models, never published. `models/` what they make, committed
 - `weapons/` weapons as data: the description of the Glock, its rules and tests. What any weapon needs goes to the engine
-- `range/` the shooting range, the view the game opens with. `build.js` the room and its lamps, `surfaces.js` materials computed in code, `target.js` the paper target at 10 m, `view.js` controls and the loop, `moves.js` reloading and steps of the player as numbers
+- `range/` the shooting range, the view the game opens with. `build.js` the room and its lamps, `surfaces.js` materials computed in code, `target.js` the paper target at 10 m, `view.js` controls and the loop, `moves.js` reloading and steps of the player as numbers, `drops.js` empty magazines that fall and stay on the ground
 - `sound/` how the pistol sounds: `cues.js` the sounds and places, `takes.js` sets of recordings, `takes/` the files, `sources.md` where every one is from
 - `handling/` the pistol by sound only: sliders and buttons work the whole weapon, below are its demos at any speed
 - `tools/sound/` makes the recordings, never published
@@ -74,7 +74,7 @@ python tools/blender/trial_block.py
 - `/tools/rough/` after `npm start` plays the whole mechanics on plain boxes, cut open, without the model
 
 ## Shooting
-In Range: left button shoots, right one aims, R loads in about 2.2 s (times and moves of the left hand are in `range/moves.js`), G hangs a new paper, T slows the time down and the wheel changes how much, 5 to 200 times. Holes are counted in the corner, places of all of them are in `stage.range.holes()`, metres from the middle of the paper.
+In Range: left button shoots, right one aims, R loads in about 2.3 s (times and moves of the left hand are in `range/moves.js`), G hangs a new paper, T slows the time down and the wheel changes how much, 5 to 200 times. Holes are counted in the corner, places of all of them are in `stage.range.holes()`, metres from the middle of the paper.
 - `weapons/glock-19/shooting.js` is the feel of the Glock as data: how it is held, recoil, flash, how cases fly. The rest is `createFirearm` of the engine
 - The trigger takes about 45 ms from rest and 25 ms from the reset, so a click must last that long. That is on purpose, it is the way of a real trigger
 - Sights are right at 10 m. Chance adds 0.4 milliradians, 4 mm at that distance

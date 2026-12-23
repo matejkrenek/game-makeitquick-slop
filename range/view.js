@@ -2,7 +2,8 @@
 import { createElement as E, createSampler, createStage3d, createWeaponSound, openGrips, VERSION } from 'engine';
 import { buildRange } from './build.js';
 import { grips, skins } from '../weapons/glock-19/grips.js';
-import { landing, reloading, stepForce } from './moves.js';
+import { createDrops } from './drops.js';
+import { reloading, stepForce } from './moves.js';
 
 const QUALITY = ['auto', 'high', 'medium', 'low'];
 const screen = (id, name, els) => ({ id, name, under: '', pan: 0, music: '', v: VERSION, els: els.map(([type, el], i) => ({ id: `${id}-${i}`, ...E(type, el) })) });
@@ -19,7 +20,7 @@ export const screens = () => [
   ])
 ];
 
-const BELT = [-0.16, -0.3, 0.12];   // where a full magazine comes from, metres from the opening of the grip
+const BELT = [-0.16, -0.34, 0.14], UNDER = [0, -0.14, 0.05];   // where a full magazine comes from and what it goes through, metres from the opening of the grip
 
 // Speed of the picture on the player's computer, for README: after 5 s of walking at one quality it is saved to the database as `trial/range-<quality>`
 function createMeter() {
@@ -41,7 +42,7 @@ const SLOW = [5, 10, 25, 50, 100, 200];   // how many times slower
 
 export function createRangeStage(host) {
   const meter = createMeter(), sfx = createSampler({ room: 'range' }), before = {};
-  let range = null, voice = null, slow = 0, last = 2, script = null, carry = null, busy = 0, late = 0, falling = [];
+  let range = null, voice = null, slow = 0, last = 2, script = null, carry = null, busy = 0, late = 0, drops = null;
   // Read every frame, not in the fixed steps, those are rare in slow motion
   const pressed = (s, action) => { const now = s.input.down(action), was = before[action]; before[action] = now; return now && !was; };
   function load() {
@@ -51,7 +52,8 @@ export function createRangeStage(host) {
   function play(weapon) {
     while (script?.length && weapon.state.t >= script[0][0]) {
       const [, what, value] = script.shift();
-      if (what === 'grip') sfx.play('glove-grip', { force: value });
+      if (what === 'work') stage.person.working = value;
+      else if (what === 'grip') sfx.play('glove-grip', { force: value });
       else if (what === 'hand') { const [grip, time, free] = value; range.gun.hands.hold('left', grip, { time, free }); }
       else if (what === 'carry') range.gun.carried = carry = { magazine: weapon.magazine(15), at: BELT, from: weapon.state.t, time: value };
       else if (what === 'insert') weapon.insert(carry.magazine);
@@ -60,28 +62,25 @@ export function createRangeStage(host) {
     }
     if (script?.length === 0) script = null;
     if (carry) {
-      const k = Math.min(1, (weapon.state.t - carry.from) / carry.time), left = 1 - k * k * (3 - 2 * k);
-      carry.at = BELT.map(x => x * left);
-      if (k === 1 && weapon.state.magazine?.seated) range.gun.carried = carry = null;
+      const t = Math.min(1, (weapon.state.t - carry.from) / carry.time), k = t * t * (3 - 2 * t);
+      carry.at = BELT.map((x, i) => (1 - k) ** 2 * x + 2 * k * (1 - k) * UNDER[i]);   // the end of the way is straight up into the grip
+      if (t === 1 && weapon.state.magazine?.seated) range.gun.carried = carry = null;
     }
   }
-  // A dropped magazine is only heard so far, nobody sees it on the ground
+  // The magazine falls out along the grip and is heard where it lands
   function drop(e) {
-    const { gun } = range, at = gun.nodes.magazine.getWorldPosition(gun.nodes.magazine.position.clone()), land = landing(at.toArray(), gun.bodies.solids);
-    falling.push({ ...land, at: at.setY(land.y), left: land.time, load: e.rounds / gun.weapon.spec.magazine.rounds });
-  }
-  function fall(dt, person) {
-    for (const f of falling) if ((f.left -= dt) <= 0) {
-      const p = f.at.applyMatrix4(person.camera.matrixWorldInverse), distance = p.length();
-      sfx.play('magazine-land', { force: f.force, load: f.load, surface: f.surface, distance }, { pan: distance ? 0.8 * p.x / distance : 0 });
-    }
-    falling = falling.filter(f => f.left > 0);
+    const { gun } = range, node = gun.nodes.magazine, q = node.getWorldQuaternion(node.quaternion.clone()), turned = (x, y, z) => node.position.clone().set(x, y, z).applyQuaternion(q), load = e.rounds / gun.weapon.spec.magazine.rounds;
+    drops.add(node, turned(0, -1.1, 0), turned(1.6 + Math.random() * 1.5, 0.6, (Math.random() - 0.5) * 5), (at, land) => {
+      const p = at.applyMatrix4(stage.person.camera.matrixWorldInverse), distance = p.length();
+      sfx.play('magazine-land', { force: land.force, load, surface: land.surface, distance }, { pan: distance ? 0.8 * p.x / distance : 0 });
+    });
   }
   const stage = createStage3d(host, {
     live: ['range'], away: 'range-away', light: [0, 1.5, 0.1], data: { fps: 0, holes: 0, slow: '' }, person: { x: 0, z: 0.05 },
     actions: { fire: ['Mouse0', 'Pad7'], load: ['KeyR', 'Pad2'], paper: ['KeyG', 'Pad3'], slow: ['KeyT', 'Pad1'], gloves: ['KeyH', 'Pad8'] },
     async build(s) {
       range = stage.range = await buildRange(s);
+      drops = createDrops(s, range.gun.bodies.solids);
       sfx.prepare();
       openGrips('glock-19', grips, list => list.forEach(range.gun.hands.add));   // as they were changed in the Objects view
       range.gun.weapon.on(e => { if (e.name === 'magazine-out' && !e.byHand) drop(e); });
@@ -107,7 +106,7 @@ export function createRangeStage(host) {
       play(gun.weapon);
       range.update(dt);
       gun.update(dt);
-      fall(dt, s.person);
+      drops.update(dt);
       voice?.update(real);
       s.loop.speed = slow ? 1 / slow : 1;
       s.data.holes = range.holes().length;

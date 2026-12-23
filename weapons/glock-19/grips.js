@@ -14,13 +14,13 @@ export const grips = [
   },
   {
     id: 'support', name: 'Support hand', hand: 'left', part: 'frame', way: [-0.05, -0.03, 0], touch: ['pistol'],
-    at: [-0.0432, -0.0621, 0.1113], turn: [-8.7, -0.7, 90.1],
-    fingers: { thumb: [-3, 10, -4, -30, -24], index: [32, 30, 18, -19, 0], middle: [41, 28, 11, -3, 0], ring: [54, 11, -1, -3, 0], little: [51, 4, -2, -3, 0] }
+    at: [-0.0532, -0.0752, 0.1047], turn: [-0.3, -8.7, 94],
+    fingers: { thumb: [-7, 15, -4, -32, -17], index: [15, 42, 24, -19, 0], middle: [26, 38, 21, -3, 0], ring: [44, 21, 7, -8, 0], little: [53, -2, -2, 6, 0] }
   },
   {
     id: 'slide', name: 'Slide from above', hand: 'left', part: 'slide', way: [-0.05, 0.06, 0.02], touch: ['pistol'],
-    at: [-0.0651, 0.0116, 0.1111], turn: [23, -47.5, 1.1],
-    fingers: { thumb: [19, 23, 61, -14, -7], index: [68, 37, -1, 14, 0], middle: [43, 49, 56, 7, 0], ring: [29, 41, 49, 15, 0], little: [43, 64, 31, 0, 0] }
+    at: [-0.0689, 0.0309, 0.0812], turn: [5, -73.5, -9.7],
+    fingers: { thumb: [7, 51, 42, 15, -1], index: [49, 51, 57, 21, 0], middle: [35, 72, 49, 0, 0], ring: [24, 65, 45, -7, 0], little: [21, 48, 32, 9, 0] }
   },
   {
     id: 'slide-off', name: 'Slide in the hand', hand: 'left', part: 'slide', way: [-0.04, 0.06, 0], show: ['slide'],
@@ -29,13 +29,13 @@ export const grips = [
   },
   {
     id: 'magazine', name: 'Magazine', hand: 'left', part: 'magazine', way: [-0.03, -0.04, 0], show: ['magazine'],
-    at: [-0.045, -0.1762, 0.0043], turn: [62.4, -19.1, 107.6],
-    fingers: { thumb: [7, 10, -4, -28, 5], index: [-12, 30, 27, -19, 0], middle: [-9, 64, 30, 6, 0], ring: [17, 51, 23, 25, 0], little: [75, 90, 49, 0, 0] }
+    at: [-0.0385, -0.1283, 0.0561], turn: [25.9, -0.8, 101.4],
+    fingers: { thumb: [-3, 2, 41, -29, 7], index: [0, 63, 39, 22, 0], middle: [48, 50, 35, -3, 0], ring: [50, 42, 32, -8, 0], little: [67, 16, 9, -9, 0] }
   },
   {
     id: 'magazine-push', name: 'Palm under the magazine', hand: 'left', part: 'magazine', way: [-0.02, -0.03, 0], show: ['frame', 'magazine'], touch: ['pistol'],
-    at: [-0.0234, -0.1412, 0.039], turn: [2.9, -33.7, -179.1],
-    fingers: { thumb: [0, -5, 0, -10, 0], index: [-15, 5, 5, 4, 0], middle: [-15, 5, 5, 0, 0], ring: [-12, 8, 5, 0, 0], little: [-10, 10, 5, -4, 0] }
+    at: [-0.0201, -0.1588, 0.038], turn: [24.4, -24.2, 178.9],
+    fingers: { thumb: [-5, 5, 5, -10, 0], index: [10, 18, 10, 3, 0], middle: [14, 20, 11, 0, 0], ring: [17, 24, 13, 0, 0], little: [20, 26, 14, -3, 0] }
   },
   {
     id: 'round', name: 'Round in the fingers', hand: 'right', part: 'round_chamber', way: [0.03, 0.04, 0.02], show: ['round_chamber'],
