@@ -37,6 +37,12 @@ Made by `tools/sound/takes.py`, do not edit. `arms` is the npm package `@adatech
 | rifle-10 | arms:armas/rifle_7_62x39_close_10.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (U_12) |
 | rifle-11 | arms:armas/rifle_7_62x39_close_11.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (U_12) |
 | rifle-12 | arms:armas/rifle_7_62x39_close_12.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (U_12) |
+| rifle-body-1 | arms:armas/rifle_308_3006_close_01.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (W_27) |
+| rifle-body-2 | arms:armas/rifle_308_3006_close_02.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (W_27) |
+| rifle-body-3 | arms:armas/rifle_308_3006_close_03.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (W_29) |
+| rifle-body-4 | arms:armas/rifle_308_3006_close_04.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (W_29) |
+| rifle-body-5 | arms:armas/rifle_308_3006_close_05.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (B_23) |
+| rifle-body-6 | arms:armas/rifle_308_3006_close_06.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (B_23) |
 | rifle-open-1 | arms:armas/rifle_7_62x39_far_01.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (C_31) |
 | rifle-open-2 | arms:armas/rifle_7_62x39_far_02.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (C_31) |
 | rifle-open-3 | arms:armas/rifle_7_62x39_far_03.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (C_37) |
