@@ -54,8 +54,8 @@ export const mechanics = {
   ],
   // What the Weapons view can play: { id, name, set, length, script: [[time, action, ...arguments]] }
   demos: [
-    { id: 'shot', name: 'Shot', set: { rounds: 14, chamber: true }, length: 0.26, script: [[0.01, 'pull', 12.5, 250], [0.17, 'free']] },
-    { id: 'last', name: 'Last round', set: { rounds: 0, chamber: true }, length: 0.2, script: [[0.01, 'pull', 12.5, 250], [0.15, 'free']] },
+    { id: 'shot', name: 'Shot', quick: 'Shoot', set: { rounds: 14, chamber: true }, length: 0.26, script: [[0.01, 'pull', 12.5, 250], [0.17, 'free']] },
+    { id: 'last', name: 'Last round', quick: 'Last round', set: { rounds: 0, chamber: true }, length: 0.2, script: [[0.01, 'pull', 12.5, 250], [0.15, 'free']] },
     { id: 'load', name: 'Load', set: { magazine: false }, length: 0.75, script: [[0.02, 'insert', 15], [0.03, 'push'], [0.32, 'grab'], [0.34, 'drag', 42], [0.48, 'let']] },
     { id: 'reload', name: 'Reload', set: { rounds: 0, chamber: true }, length: 1, script: [[0.01, 'pull', 12.5, 250], [0.15, 'free'], [0.25, 'catch', true], [0.45, 'catch', false], [0.55, 'insert', 15], [0.56, 'push'], [0.85, 'thumb', -1], [0.95, 'thumb', 0]] },
     { id: 'unload', name: 'Unload', set: { rounds: 9, chamber: true }, length: 0.75, script: [[0.02, 'catch', true], [0.2, 'catch', false], [0.35, 'grab'], [0.37, 'drag', 42], [0.5, 'let']] },

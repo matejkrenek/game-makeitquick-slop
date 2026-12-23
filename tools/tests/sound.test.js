@@ -5,8 +5,9 @@ import { existsSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { CUES, ROOMS, TAKES, TARGETS, addAdaptive, createBag, plan, settle } from '../../engine/sound/adaptive.js';
 import { EVENTS, createPistol, createWeaponSound, record } from '../../engine/weapon/index.js';
-import { LASTING, soundValues } from '../../engine/weapon/sound.js';
+import { LASTING, soundName, soundValues } from '../../engine/weapon/sound.js';
 import { mechanics } from '../../weapons/glock-19/mechanics.js';
+import { mechanics as rifle } from '../../weapons/ak-47/mechanics.js';
 
 // The whole engine needs a browser, the sounds take only the building parts from it
 const parts = new URL('../../engine/sound/parts.js', import.meta.url).href;
@@ -35,6 +36,10 @@ test('every event of the weapon has its sound', () => {
   for (const name of Object.keys(EVENTS)) assert.equal(!!cue(name), !silent.includes(name), name);
   for (const name of LASTING.filter(n => n !== 'spring-move')) assert.ok(cue(name).loop, name);
   for (const d of mechanics.demos) for (const e of demo(d.id)) if (!silent.includes(e.name)) assert.ok(plan(cue(e.name), { ...ROOMS.range, ...soundValues(e, mechanics) }).length, `${d.id}: ${e.name}`);
+});
+test('the rifle has its own sounds and every event is heard', () => {
+  for (const [event, id] of Object.entries(rifle.sounds)) { assert.ok(EVENTS[event], event); assert.ok(cue(id), id); }
+  for (const d of rifle.demos) for (const e of record(rifle, d).events) if (!['bullet-exit', 'barrel-lock'].includes(e.name)) assert.ok(plan(cue(soundName(rifle, e.name)), { ...ROOMS.range, ...soundValues(e, rifle) }).length, `${d.id}: ${e.name}`);
 });
 test('harder is louder, a fuller magazine is lower and heavier', () => {
   for (const id of ['slide-rear', 'slide-front', 'slide-catch', 'magazine-seat', 'case-hit', 'round-press', 'part-land']) {
