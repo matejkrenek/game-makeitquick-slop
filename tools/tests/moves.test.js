@@ -3,8 +3,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createPistol } from '../../engine/weapon/index.js';
 import { mechanics } from '../../weapons/glock-19/mechanics.js';
+import { mechanics as colt } from '../../weapons/colt-1911/mechanics.js';
 import { mechanics as rifle } from '../../weapons/ak-47/mechanics.js';
-import { inspecting, landing, reloading, reloadingRifle, stepForce, unloading, unloadingRifle } from '../../range/moves.js';
+import { inspecting, landing, reloading, reloadingColt, reloadingRifle, stepForce, unloading, unloadingColt, unloadingRifle } from '../../range/moves.js';
 
 function reload(set, moves = reloading, spec = mechanics) {
   const weapon = createPistol(spec), said = [];
@@ -47,6 +48,15 @@ test('the rifle: the right hand pulls the handle only when the chamber is empty,
   const { state, said } = reload({ rounds: 10, chamber: true }, unloadingRifle, rifle);
   assert.ok(!state.magazine && !state.chamber && state.slide.x < 0.5);
   assert.equal(said.some(e => e.name === 'refused'), false);
+});
+test('the Colt loads seven rounds after the last one and all of them go out again', () => {
+  const full = reload({ rounds: 0, chamber: true, open: true }, reloadingColt, colt);
+  assert.ok(full.state.chamber && !full.state.stop.held && full.state.magazine.seated && full.state.slide.x < 0.5);
+  assert.equal(full.state.magazine.mag.count, 6);
+  const { state, said } = reload({ rounds: 5, chamber: true }, unloadingColt, colt);
+  assert.ok(!state.magazine && !state.chamber && !state.stop.held && state.slide.x < 0.5);
+  assert.ok(said.some(e => e.name === 'slide-catch'));   // open to look into the chamber
+  for (const s of [full.said, said]) assert.equal(s.some(e => e.name === 'refused'), false);
 });
 test('steps are stronger with speed', () => {
   assert.deepEqual([0.8, 1.7, 3.05].map(v => +stepForce(v).toFixed(1)), [0.3, 0.5, 0.8]);

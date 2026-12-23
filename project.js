@@ -7,6 +7,10 @@ import { mechanics as akMechanics } from './weapons/ak-47/mechanics.js';
 import { shooting as akShooting } from './weapons/ak-47/shooting.js';
 import { hands as akHands } from './weapons/ak-47/grips.js';
 import { ak47, ak47Magazine, firedCase762, round762 } from './weapons/ak-47/parts.js';
+import { hands as coltHands } from './weapons/colt-1911/grips.js';
+import { mechanics as coltMechanics } from './weapons/colt-1911/mechanics.js';
+import { colt1911, coltMagazine, firedCase45, round45 } from './weapons/colt-1911/parts.js';
+import { shooting as coltShooting } from './weapons/colt-1911/shooting.js';
 import { hands } from './weapons/glock-19/grips.js';
 import { mechanics } from './weapons/glock-19/mechanics.js';
 import { shooting } from './weapons/glock-19/shooting.js';
@@ -22,7 +26,7 @@ extend({
     { id: 'handling', name: 'Handling', icon: 'sound', root: 'handling', load: () => import('./handling/view.js').then(m => m.createHandlingView) },
     { id: 'trial', name: 'Trial', icon: 'cube', root: 'trial', load: () => import('./trial/view.js').then(m => m.createTrialView) }
   ],
-  weapons: [{ ...glock19, mechanics, shooting, hands, attachments: [{ id: 'sight', name: 'Sight', options: glockSights }] }, magazine, round, firedCase, { ...ak47, mechanics: akMechanics, shooting: akShooting, hands: akHands, attachments: [{ id: 'sight', name: 'Sight', options: akSights }] }, ak47Magazine, round762, firedCase762, ...sightObjects, { id: 'target', name: 'Paper target', side: 'Back', build: createTarget }],   // the Objects view
+  weapons: [{ ...glock19, mechanics, shooting, hands, attachments: [{ id: 'sight', name: 'Sight', options: glockSights }] }, magazine, round, firedCase, { ...ak47, mechanics: akMechanics, shooting: akShooting, hands: akHands, attachments: [{ id: 'sight', name: 'Sight', options: akSights }] }, ak47Magazine, round762, firedCase762, { ...colt1911, mechanics: coltMechanics, shooting: coltShooting, hands: coltHands }, coltMagazine, round45, firedCase45, ...sightObjects, { id: 'target', name: 'Paper target', side: 'Back', build: createTarget }],   // the Objects view
   screens
 });
 start({ first: 'range' });

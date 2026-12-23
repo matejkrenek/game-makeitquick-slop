@@ -25,6 +25,11 @@ const RELOAD = [
 // had = a magazine is in the weapon, none = there is not, open = the slide is held open or the chamber is empty, so the hand has to pull it. The pauses are never quite the same
 export const reloading = (now, random) => timed(RELOAD, now, random);
 export const unloading = (now, random) => timed(UNLOAD, now, random);
+// The Colt has the same moves, only its slide and magazine go further and it takes seven rounds: [what, value of the Glock, its own]
+const COLT = [['insert', 15, 7], ['drag', 42, 50], ['drag', [39.5, 120], [49, 120]], ['push', [110, 640], [118, 640]]];
+const colt = moves => moves.map(([at, what, value, needs]) => [at, what, COLT.find(([w, from]) => w === what && String(from) === String(value))?.[2] ?? value, needs]);
+export const reloadingColt = (now, random) => timed(colt(RELOAD), now, random);
+export const unloadingColt = (now, random) => timed(colt(UNLOAD), now, random);
 export const reloadingRifle = (now, random) => timed(RIFLE_RELOAD, now, random);
 export const unloadingRifle = (now, random) => timed(RIFLE_UNLOAD, now, random);
 function timed(moves, { had, open }, random = Math.random) {

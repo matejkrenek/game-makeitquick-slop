@@ -10,6 +10,7 @@ export const takes = Object.fromEntries([
   set('rifle', '7.62 × 39 mm rifle', 12, FREE),
   set('rifle-body', '.308 rifle, for its boom', 6, FREE),
   set('rifle-open', 'Rifle echo outdoors', 3, FREE),
+  set('colt', '.45 pistol, close', 5, FREE),
   set('carrier-front', 'Bolt carrier closing', 5, FREE),
   set('slide-rear', 'Slide at the back', 6, FREE),
   set('slide-front', 'Slide closing', 9, FREE),

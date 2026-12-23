@@ -9,9 +9,13 @@ import { ak47 } from '../weapons/ak-47/parts.js';
 import { hands as akHands } from '../weapons/ak-47/grips.js';
 import { mechanics as akMechanics } from '../weapons/ak-47/mechanics.js';
 import { shooting as akShooting } from '../weapons/ak-47/shooting.js';
+import { hands as coltHands } from '../weapons/colt-1911/grips.js';
+import { mechanics as coltMechanics } from '../weapons/colt-1911/mechanics.js';
+import { colt1911 } from '../weapons/colt-1911/parts.js';
+import { shooting as coltShooting } from '../weapons/colt-1911/shooting.js';
 import { akSights, glockSights } from '../weapons/sights/sights.js';
 import { idlePistol, idleRifle } from './idle.js';
-import { inspecting, reloading, reloadingRifle, unloading, unloadingRifle } from './moves.js';
+import { inspecting, reloading, reloadingColt, reloadingRifle, unloading, unloadingColt, unloadingRifle } from './moves.js';
 
 export const carried = [
   {
@@ -21,5 +25,9 @@ export const carried = [
   {
     id: 'ak-47', name: 'AK-47', data: { ...ak47, mechanics: akMechanics, shooting: akShooting, hands: akHands },
     full: 30, reload: reloadingRifle, unload: unloadingRifle, sights: akSights, idle: idleRifle, from: [-0.18, -0.3, 0.2], under: [-0.02, -0.12, -0.04], modes: true
+  },
+  {
+    id: 'colt-1911', name: 'Colt 1911', data: { ...colt1911, mechanics: coltMechanics, shooting: coltShooting, hands: coltHands },
+    full: 7, reload: reloadingColt, unload: unloadingColt, inspect: inspecting, sights: [], idle: idlePistol, from: [-0.16, -0.34, 0.14], under: [0, -0.14, 0.05]
   }
 ];
