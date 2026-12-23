@@ -9,6 +9,7 @@ import { carried } from './weapons.js';
 import { createDrops } from './drops.js';
 import { landing, stepForce } from './moves.js';
 
+const EFFECTS = ['off', 'mild', 'full'];   // how much shots shake the screen and make the ears ring
 const QUALITY = ['auto', 'high', 'medium', 'low'];
 const screen = (id, name, els) => ({ id, name, under: '', pan: 0, music: '', v: VERSION, els: els.map(([type, el], i) => ({ id: `${id}-${i}`, ...E(type, el) })) });
 export const screens = () => [
@@ -21,6 +22,7 @@ export const screens = () => [
     ['text', { name: 'Start', a: 'cc', x: 0, y: -58, w: 320, h: 24, text: 'Click to walk', font: 'big', align: 0.5, edge: 'outline' }],
     ...['WASD to walk, Shift to hurry', 'Q and E to lean', '1 for the Glock 19, 2 for the AK-47', 'Right button to aim, left to shoot', 'B for single shots or automatic fire (AK-47)', 'R to load, X to unload, G for new paper, I to look at the Glock', 'F at the table to fill a magazine (Glock)', 'T for slow motion, wheel changes it', 'V for another sight, H for other gloves', 'Esc to stop']
       .map((text, i) => ['text', { name: 'Controls ' + (i + 1), a: 'cc', x: 0, y: -34 + i * 15, w: 420, h: 14, text, font: 'small', align: 0.5, edge: 'outline' }]),
+    ...EFFECTS.map((e, i) => ['button', { name: 'Effects ' + e, a: 'ct', x: -94 + i * 94, y: 24, w: 88, h: 20, text: 'Shake: ' + e, font: 'small', look: 'panel', align: 0.5, action: 'do:effects-' + e }]),
     ...skins.map((s, i) => ['button', { name: 'Gloves ' + s.id, a: 'cb', x: -94 + i * 94, y: -50, w: 88, h: 20, text: s.name, font: 'small', look: 'panel', align: 0.5, action: 'do:gloves-' + s.id }]),
     ...QUALITY.map((q, i) => ['button', { name: 'Quality ' + q, a: 'cb', x: -114 + i * 76, y: -24, w: 70, h: 20, text: q[0].toUpperCase() + q.slice(1), font: 'small', look: 'panel', align: 0.5, action: 'do:quality-' + q }])
   ])
@@ -200,6 +202,7 @@ export function createRangeStage(host) {
       for (const g of range.guns) g.update(dt);
       drops.update(dt);
       voice?.update(real);
+      if (voice) sfx.ears(s.senses.ears);
       s.loop.speed = slow ? 1 / slow : 1;
       s.data.holes = range.holes().length;
       s.data.slow = slow ? `Time runs ${slow} times slower` : '';
@@ -207,10 +210,11 @@ export function createRangeStage(host) {
       s.data.weapon = kind.name + (kind.modes ? gun.weapon.state.auto ? ', automatic' : ', single shots' : '');
       s.data.fps = s.loop.fps;
     },
-    onScreen(id) { if (id !== 'range') gun?.trigger(false); },
+    onScreen(id) { if (id !== 'range') { gun?.trigger(false); sfx.ears(0); } },
     onUse(el, kind, id, s) {
       if (kind !== 'do') return;
       if (id.startsWith('quality-')) { s.setQuality(id.slice(8)); return false; }
+      if (id.startsWith('effects-')) { s.senses.setLevel(id.slice(8)); return false; }
       if (id.startsWith('gloves-')) { gun?.skin.pick(id.slice(7)); return false; }
     }
   });
