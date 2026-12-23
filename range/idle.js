@@ -34,7 +34,7 @@ const SUPPORT = {
 const FINGERS = {
   id: 'fingers', often: 2, home: 0.4,
   steps: [
-    [0, 'right', { fingers: { little: open(28, 20, 10) }, time: 0.22 }], [0.12, 'right', { fingers: { ring: open(24, 18, 9) }, time: 0.22 }], [0.24, 'right', { fingers: { middle: open(10, 9, 5) }, time: 0.22 }], [0.3, 'right', { fingers: { index: [-14, 6, 6], thumb: open(5, 5, 3) }, time: 0.26 }],
+    [0, 'right', { fingers: { little: open(28, 20, 10) }, time: 0.22 }], [0.12, 'right', { fingers: { ring: open(24, 18, 9) }, time: 0.22 }], [0.24, 'right', { fingers: { middle: open(10, 9, 5) }, time: 0.22 }], [0.3, 'right', { fingers: { index: [-14, 6, 6], thumb: open(10, 8, 4) }, time: 0.26 }],
     [0.14, 'thing', { at: [0, -0.003, 0], turn: [-0.028, 0.008, 0.02], time: 0.4 }],
     [0.42, 'right', { fingers: { little: [3, 4, 2] }, time: 0.16 }], [0.54, 'right', { fingers: { ring: [3, 3, 2] }, time: 0.16 }], [0.58, 'grip', 0.2], [0.64, 'right', { fingers: { middle: [2, 2, 2] }, time: 0.16 }], [0.8, 'right', { fingers: { index: [0, 0, 0], thumb: [2, 2, 1] }, time: 0.26 }],
     [0.6, 'thing', { at: [0, 0.003, 0.001], turn: [0.02, -0.004, -0.012], time: 0.26 }], [0.95, 'thing', { at: [0, 0, 0], turn: [0, 0, 0], time: 0.3 }]
