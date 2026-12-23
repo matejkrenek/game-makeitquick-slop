@@ -52,6 +52,12 @@ python tools/blender/trial_block.py
 - Names, origins and axes of the parts are described in `weapons/glock-19/parts.js`, the Objects view and the mechanics depend on them. A new thing of the game goes to `weapons` in `project.js`, so that it can be looked at on its own
 - Writing is on separate parts `markings_slide`, `markings_barrel` and `markings_frame`, so it can be switched off. The name and logo belong to the maker: switch it off before the game is public
 
+### The arms
+`python tools/blender/arms.py` makes `arm`: the right arm in a tactical glove and a sleeve, with a skeleton, in about 3 minutes. The engine mirrors it for the left one.
+- The hand under the glove is cut from the base of [MakeHuman](http://www.makehumancommunity.org), whose graphic assets are CC0. `hand_base.py` takes it from the packages of MakeHuman into `hand_base.json`, needed only to change the base
+- `sleeve.py` pushes a cloth tube along the arm by simulation, so the folds are real. Colours are in one place in `arms.py`
+- Grips are in `weapons/glock-19/grips.js`. Change them in the Objects view, Hands, where they are saved at once for the range too. Copy gives one for the file
+
 ## What the published page allows
 | What | Result |
 | --- | --- |
@@ -67,7 +73,7 @@ python tools/blender/trial_block.py
 - `/tools/rough/` after `npm start` plays the whole mechanics on plain boxes, cut open, without the model
 
 ## Shooting
-In Range: left button shoots, right one aims, R loads in about 2.2 s (the moves are in `range/moves.js` until there are hands), G hangs a new paper, T slows the time down and the wheel changes how much, 5 to 200 times. Holes are counted in the corner, places of all of them are in `stage.range.holes()`, metres from the middle of the paper.
+In Range: left button shoots, right one aims, R loads in about 2.2 s (times and moves of the left hand are in `range/moves.js`), G hangs a new paper, T slows the time down and the wheel changes how much, 5 to 200 times. Holes are counted in the corner, places of all of them are in `stage.range.holes()`, metres from the middle of the paper.
 - `weapons/glock-19/shooting.js` is the feel of the Glock as data: how it is held, recoil, flash, how cases fly. The rest is `createFirearm` of the engine
 - The trigger takes about 45 ms from rest and 25 ms from the reset, so a click must last that long. That is on purpose, it is the way of a real trigger
 - Sights are right at 10 m. Chance adds 0.4 milliradians, 4 mm at that distance

@@ -112,6 +112,7 @@ def unwrap(objects, margin):
     bpy.ops.object.mode_set(mode='OBJECT')
 
 
+CAGE = 0.5, 1.2   # mm: how far over the simple shape rays start, how far they look for the detailed one
 SAMPLES = {'colour': 6, 'packed': 14, 'normal': 14}
 
 
@@ -154,7 +155,7 @@ def bake(group, objects, size, high=None):
             detailed = high.get(own[0].name)
             if detailed:
                 detailed.select_set(True)
-            bpy.ops.object.bake(type=kind, use_clear=clear, margin=max(4, size // 256), use_selected_to_active=bool(detailed), cage_extrusion=0.5, max_ray_distance=1.2)
+            bpy.ops.object.bake(type=kind, use_clear=clear, margin=max(4, size // 256), use_selected_to_active=bool(detailed), cage_extrusion=CAGE[0], max_ray_distance=CAGE[1])
             clear = False
         image.pack()
     for o, p in places.items():
