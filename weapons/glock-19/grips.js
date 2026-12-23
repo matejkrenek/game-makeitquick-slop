@@ -6,11 +6,12 @@ const index = {
   poses: [[0, [12.4, 2.8, 9.2, -27.4, 0]], [7, [11.5, 4, 15, -27.5, 0]], [12.5, [9.2, 8.8, 19.1, -27.9, 0]]]
 };
 
+// `latch` of the thumb: 0 = along the slide, 1 = presses the magazine catch
 export const grips = [
   {
     id: 'pistol', name: 'Shooting grip', hand: 'right', part: 'frame', way: [0.03, -0.02, 0.04],
     at: [0.0132, -0.068, 0.1438], turn: [8.9, -17.6, -86.2],
-    fingers: { thumb: { by: 'catch', poses: [[0, [5, 15, 17, 12, -28]], [1, [22, 38, 34, 4, -28]]] }, index, middle: [6, 40, 30, -8, 0], ring: [21, 35, 27, 1, 0], little: [14, 25, 18, 5, 0] }
+    fingers: { thumb: { by: 'latch', poses: [[0, [5, 15, 17, 12, -28]], [0.55, [6, 27, 26, 7, -28]], [1, [22, 38, 34, 4, -28]]] }, index, middle: [6, 40, 30, -8, 0], ring: [21, 35, 27, 1, 0], little: [14, 25, 18, 5, 0] }
   },
   {
     id: 'support', name: 'Support hand', hand: 'left', part: 'frame', way: [-0.05, -0.03, 0], touch: ['pistol'],

@@ -1,7 +1,7 @@
 // Work at the table: the player bends over it, lays the weapon down and fills a magazine round by round: the right hand holds it, its thumb pushes, the left one brings rounds by their noses. The mouse is the left hand.
 //   const bench = await createBench(stage, gun, { onGrip(force) {} }); bench.toggle(); bench.update(dt, { hold, push, help });   before gun.update()
 import * as THREE from 'three';
-import { applyPose, loadModel, magazinePose, spring } from 'engine';
+import { applyPose, loadModel, glide, magazinePose, spring } from 'engine';
 import { glock19 } from '../weapons/glock-19/parts.js';
 import { mechanics } from '../weapons/glock-19/mechanics.js';
 import { createFilling, DEEP } from './filling.js';
@@ -69,7 +69,7 @@ export async function createBench(stage, gun, { onGrip = () => {} } = {}) {
     };
     return o;
   };
-  const euler = new THREE.Euler(), lean = three(190, 17), give = three(150, 17), tip = three(120, 13), before = V(), speed = V(), leaned = Q(0, 0, 0), offset = V(), real = { at: V(), turn: Q(0, 0, 0) };
+  const euler = new THREE.Euler(), lean = three(190, 17), give = three(150, 17), tip = three(120, 13), before = V(), speed = V(), leaned = Q(0, 0, 0), offset = V(), real = { at: V(), turn: Q(0, 0, 0) }, way = [glide(0.14), glide(0.14), glide(0.14)], toward = Q(0, 0, 0);
   const ease = {}, follow = (name, to, dt, quick) => gun.extra[name] = ease[name] = (ease[name] ?? to) + (to - (ease[name] ?? to)) * (1 - exp(-dt * quick));
   let clock = 0, sent = 0, run = 0;
   // Moves the magazine in the right hand from where it is
@@ -117,7 +117,7 @@ export async function createBench(stage, gun, { onGrip = () => {} } = {}) {
     gun.instead.magazine = magazine; gun.instead.round_chamber = held;
     magazine.visible = true; place(LIES);
     for (const side in WRISTS) { usual[side] ??= [...hands.arms[side].wrist]; hands.arms[side].wrist = [...WRISTS[side]]; }
-    Object.assign(cursor, { x: -0.1, z: -0.9 }); put(held, { at: V(cursor.x, HOVER, cursor.z), turn: OVER }); real.at.copy(held.position); real.turn.copy(OVER); before.copy(held.position); goal.at.copy(held.position);
+    Object.assign(cursor, { x: -0.1, z: -0.9 }); put(held, { at: V(cursor.x, HOVER, cursor.z), turn: OVER }); real.at.copy(held.position); real.turn.copy(OVER); toward.copy(OVER); way.forEach((g, i) => g.set(held.position.getComponent(i))); before.copy(held.position); goal.at.copy(held.position);
     phase = 'coming';
     after([0.12, () => hands.hold('left', 'round', { time: 0.6 })], [0.62, () => hands.hold('right', 'magazine-fill', { time: 0.34 })], [0.94, () => { carry(HELD, 0.5); onGrip(0.4); }], [1.3, () => { phase = 'free'; }]);
   }
@@ -199,7 +199,7 @@ export async function createBench(stage, gun, { onGrip = () => {} } = {}) {
   }
 
   const settle = { at: V(), turn: Q(0, 0, 0) }, IDLE = Q(0, 0, 0);
-  let firm = 0;
+  let firm = 0, hurry = 22;
   function work(dt, hold, push, help) {
     let { x, y } = moved, start = hold && !was.hold;
     // Help does the same moves as the mouse. It finishes the round it has begun
@@ -227,7 +227,7 @@ export async function createBench(stage, gun, { onGrip = () => {} } = {}) {
       target = nearest();
       goal.turn.copy(target ? target.turn : OVER).slerp(top.turn, up);
       if (target) goal.at.lerp(V(target.at.x, goal.at.y - 0.012, target.at.z), 0.6);
-      if (start && target) phase = 'reach', time = 0;
+      if (start && target) phase = 'reach', time = 0, hurry = min(hurry, 16);
       if (push && !was.push) { const r = mag.take(); if (r) sent = 0, tip.s[2].v += 1, fly(V(-0.45 - Math.random() * 0.15, 0.5, 0.1), parts.mag_round_01); }
     } else if (phase === 'reach') {
       goal.at.copy(target.at).add(V(0, 0, -PINCH).applyQuaternion(target.lies)).add(V(0, 0, PINCH).applyQuaternion(target.turn)); goal.turn.copy(target.turn); quick = 34;
@@ -238,7 +238,7 @@ export async function createBench(stage, gun, { onGrip = () => {} } = {}) {
         turn.copy(held.quaternion).invert();
         settle.turn.copy(turn).multiply(target.lies); settle.at.copy(target.at).sub(held.position).applyQuaternion(turn);   // from where it lies, then it turns in the fingers
         onGrip(0.2);
-        phase = 'carry'; barred = false; time = 0;
+        phase = 'carry'; barred = false; time = 0; hurry = 11;
       }
     } else if (phase === 'carry') {
       goal.turn.copy(top.turn);
@@ -250,13 +250,16 @@ export async function createBench(stage, gun, { onGrip = () => {} } = {}) {
     } else if (phase === 'offer') {
       const said = filling.move(x, y, dt);
       filling.update(dt);
-      if (said === 'in') { inner.visible = false; sent = 0; give.s[0].v += 0.12; give.s[1].v -= 0.1; tip.s[2].v -= 1.1; lean.s[2].v += 2.2; one = null; phase = 'free'; cursor.x = top.at.x - 0.08; cursor.z = top.at.z + 0.01; }
+      if (said === 'in') { inner.visible = false; sent = 0; hurry = 8; give.s[0].v += 0.12; give.s[1].v -= 0.1; tip.s[2].v -= 1.1; lean.s[2].v += 2.2; one = null; phase = 'free'; cursor.x = top.at.x - 0.08; cursor.z = top.at.z + 0.01; }
       else if (said === 'away') { phase = 'carry'; barred = true; cursor.x = top.at.x - 0.06; cursor.z = top.at.z + 0.03; }
       else if (!hold) letGo();
       if (phase === 'offer') { inMagazine(filling.press, filling.tuck, goal); quick = 45; }
     }
-    const k = 1 - exp(-dt * quick);
-    real.at.lerp(goal.at, k); real.turn.slerp(goal.turn, 1 - exp(-dt * quick * 0.7));
+    // It never sets out or turns round at once, wherever the goal goes
+    hurry += (quick - hurry) * (1 - exp(-dt * 7));
+    way.forEach((g, i) => { g.time = 2.8 / hurry; real.at.setComponent(i, g.step(goal.at.getComponent(i), dt)); });
+    const k = 1 - exp(-dt * hurry * 1.3);
+    toward.slerp(goal.turn, k); real.turn.slerp(toward, k);
     settle.turn.slerp(turn.identity(), 1 - exp(-dt * 12)); settle.at.lerp(NONE, 1 - exp(-dt * 12));
     // The hand leans around the place where it pinches. On the magazine the round lies as it has to and the hand turns around it, in the air it goes with the hand
     offset.set(0, 0, -PINCH).applyQuaternion(real.turn);
