@@ -51,6 +51,8 @@ HITS = {
     'mag-release': (480, many('armas/mag_out_light', 1, 2, 4) + many('armas/mag_out_medium', 1, 2, 3), {'first': True}),
     'mag-seat': (330, many('armas/mag_seat_light', 1, 2, 3, 4, 6) + many('armas/mag_seat_medium', 2, 3), {'lead': 45}),
     'click': (45, many('armas/speedloader_light', 4) + many('armas/cylinder_open_light', 1) + many('armas/cylinder_close_light', 1, 2) + [(many('armas/charging_handle_pull_light', 3)[0], 1)], {'hp': 500}),
+    'striker': (90, many('armas/bolt_lock_medium', 1, 2, 3, 5) + many('armas/cylinder_close_light', 4, 5), {}),
+    'hammer': (120, many('armas/breech_close_heavy', 2, 3) + many('armas/slide_release_medium', 1, 2) + many('armas/cylinder_open_light', 5), {}),
     'brass': (90, many('armas/speedloader_light', 1, 2, 3, 5, 6) + [(many('armas/speedloader_light', 1)[0], 1)], {'hp': 400}),
     'round-seat': (110, many('armas/shell_insert_heavy', 1, 2, 3, 4, 5, 6, 7, 8, 9), {}),
     'steel': (220, many('itens-portas/tools_handling', 8, 13, 14, 15, 16), {}),

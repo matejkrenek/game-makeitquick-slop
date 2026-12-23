@@ -46,9 +46,9 @@ export const adaptive = {
       take('slide-catch', 0.4, { name: 'Slide stays open', at: 0.03, room: 0.4, when: { last: true } })
     ), bus: 'shot', duck: { to: 0.1, hold: 0.1, back: 0.6 } },
     cue('dry-fire', 'Striker without a shot', { on: ['empty', 'case'] },
-      take('slide-catch', 0.3, { name: 'Striker', pitch: 4, hp: 700, when: { on: 'empty' } }),
-      take('slide-catch', 0.24, { name: 'Striker on a case', pitch: 1, lp: 5000, when: { on: 'case' } }),
-      take('polymer', 0.08, { name: 'Frame', pitch: 5 }))
+      take('striker', 0.62, { name: 'Striker', when: { on: 'empty' } }),
+      take('striker', 0.5, { name: 'Striker on a case', pitch: -3, lp: 5000, when: { on: 'case' } }),
+      take('mag-knock', 0.2, { name: 'Slide', pitch: -3, lp: 2600 }), take('polymer', 0.12, { name: 'Frame', pitch: 3 }))
   ],
   // Sounds of the AK-47, for the same events: `sounds` in weapons/ak-47/mechanics.js says which one takes the place of which
   'Rifle': [
@@ -58,7 +58,9 @@ export const adaptive = {
       take('rifle-open', 0.8, { name: 'Roll after the shot', at: 0.03, lp: 5000, pitch: -2, room: 0.2, vary: 0.5, loud: 1, by: [by('open', 'vol', [0, 0.6], [1, 1])] })
     ), bus: 'shot', duck: { to: 0.4, hold: 0.03, back: 0.2 } },
     cue('hammer-fall', 'Hammer without a shot', { force: 0.7, on: ['empty', 'case'] },
-      take('slide-catch', 0.42, { name: 'Hammer', pitch: -1, by: SOFT }), take('steel', 0.14, { name: 'Receiver rings', pitch: 4, by: SOFT })),
+      take('hammer', 0.8, { name: 'Hammer', pitch: -2, by: SOFT }), take('mag-knock', 0.32, { name: 'Weight', pitch: -7, lp: 2200, by: SOFT }), take('steel', 0.16, { name: 'Receiver rings', pitch: 4, by: SOFT })),
+    cue('hammer-trigger-dead', 'Trigger of a hammer gun without a shot', { on: ['open', 'uncocked'] },
+      take('hammer', 0.54, { name: 'Trigger bar', pitch: 2 }), take('mag-knock', 0.2, { name: 'Weight', pitch: -4, lp: 2400 })),
     cue('carrier-rear', 'Bolt carrier at the back', { force: 0.8 },
       take('slide-rear', 0.6, { name: 'Steel', pitch: -3, by: HIT }), take('steel', 0.16, { name: 'Receiver rings', pitch: -2, by: SOFT })),
     cue('carrier-front', 'Bolt carrier closes', { force: 0.9 },
@@ -98,6 +100,7 @@ export const adaptive = {
     cue('trigger-touch', 'Finger on the trigger', {}, take('polymer', 0.09, { name: 'Trigger', pitch: 12, hp: 600 }), take('glove', 0.07, { name: 'Glove', lp: 4000 })),
     cue('trigger-wall', 'Slack taken up', { force: 0.3 }, take('click', 0.12, { pitch: -5, lp: 5000, by: SOFT })),
     cue('sear-break', 'Trigger breaks', { force: 0.3 }, take('click', 0.15, { pitch: -3, lp: 9000, by: SOFT })),
+    cue('trigger-dead', 'Trigger without a shot', { on: ['open', 'uncocked'] }, take('striker', 0.5, { name: 'Trigger bar', pitch: 2 }), take('polymer', 0.14, { name: 'Frame', pitch: 4 })),
     cue('trigger-reset', 'Reset', { force: 0.5 }, take('click', 0.26, { name: 'Click', pitch: -1, by: SOFT }), take('polymer', 0.06, { name: 'Trigger', pitch: 9 })),
     cue('trigger-free', 'Finger off the trigger', {}, take('glove', 0.07, { lp: 5000 })),
     lasting('trigger-move', 'Trigger moving', { speed: 0.3, tension: 0.4 },
