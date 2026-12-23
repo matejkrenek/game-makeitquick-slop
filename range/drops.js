@@ -26,8 +26,9 @@ export function createDrops({ scene, person }, solids, { flat = 'x' } = {}) {
     },
     update(dt) {
       for (const b of list) {
-        if (b.still) continue;
-        for (let left = dt; left > 1e-6; left -= 1 / 240) {
+        if (b.still && b.age > BLEND) continue;
+        if (b.still) b.age += dt;   // laid down so gently that it lies before it is all in the picture of the world
+        for (let left = b.still ? 0 : dt; left > 1e-6; left -= 1 / 240) {
           const d = Math.min(left, 1 / 240), ground = landing(b.at.toArray(), solids);
           b.age += d;
           b.velocity.y -= G * d;
