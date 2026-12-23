@@ -157,6 +157,7 @@ export default {
 - `garage.js` is a map with many small things: what stands still is drawn as one mesh per material and only its own unseen meshes are hit by bullets, `twice` puts everything there once more turned half around the middle. Its cars (`cars.js`: `sedan`, `hatch`, `van`, or under a cloth) are computed in code, numbers in `KINDS`
 - `stage.ground.problems()` says in words what is wrong, `[]` is right
 - `build` makes only the map. Weapons, both fighters and the rules are added after it. Sky, fog and lamps are its own: `scene.background`, `scene.fog`, lights with `userData.detail` as their share of the largest shadow map
+- `sand.js` is a map with many small things: all of one material in a quarter of the yard is one mesh, so its `surround` is its own. `twice` in it builds a thing and the same one on the other side, so both halves are equal
 
 ## Arena
 A hall with four gates. Dummies come in waves, run around the cover to the player and strike. Health comes back after 4 s without a hit, after falling it starts from the first wave. The best score stays in the browser.
@@ -188,10 +189,10 @@ weapon.update(dt); voice.update(dt);      // every frame
 The weapon does not make these. Whoever does plays them by `sfx.play` or sends them as events by `weapon.bus`, where `pan` from -1 to 1 says from which side. `force` is 0 to 1:
 | Sound | Values |
 | --- | --- |
-| `case-hit` | `force`, `distance` in m, `surface`: `concrete`, `metal`, `wood`, `rubber`, `foam` or `mat` |
+| `case-hit` | `force`, `distance` in m, `surface`: `concrete`, `clay`, `metal`, `wood`, `rubber`, `foam`, `mat`, `sand` or `cloth` |
 | `case-rest` | `distance`, `surface` |
 | `round-land` | `force`, `surface`: `concrete`, `metal` or `mat` |
-| `magazine-land` | `force`, `load`, `surface`: `concrete`, `wood`, `mat` or `rubber`, `distance` |
+| `magazine-land` | `force`, `load`, `surface`: `concrete`, `clay`, `wood`, `mat`, `rubber`, `sand` or `cloth`, `distance` |
 | `part-land` | `force`, `part` |
 | `step`, `step-low` (in a crouch), `jump-land`, `glove-grip` | `force` |
 | `jump`, `body-slide` | |
