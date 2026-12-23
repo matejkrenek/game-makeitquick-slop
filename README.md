@@ -85,6 +85,7 @@ python tools/blender/trial_block.py
 - The hand under the glove is cut from the base of [MakeHuman](http://www.makehumancommunity.org), whose graphic assets are CC0. `hand_base.py` takes it from the packages of MakeHuman into `hand_base.json`, needed only to change the base
 - `sleeve.py` pushes a cloth tube along the arm by simulation, so the folds are real. Colours are in one place in `arms.py`
 - **Other gloves**: `python tools/blender/arms.py rubber` and `arms.py christmas` make `arm-rubber` and `arm-christmas`, about 1.5 minutes each. They are described in `skins.py`: shape, details and material on the same hand and skeleton, so all grips and moves fit. A new one = an entry in `SKINS` there and in `skins` in `weapons/glock-19/grips.js`. All of them end under the sleeve. In Range H changes them, or the buttons while paused
+- All moves of the hands (shooting, every way to reload, unloading, looking it over, standing still, walking and sliding) can be played in the Objects view, Animations. `range/performance.js` does them with the same shooter as in the game, so a new way in `reloads.js`, `inspects.js` or `idle.js` is there by itself, it only needs a `name`. A new weapon needs `moves: movesOf(id)` in `project.js`
 - Grips are in `grips.js` of every weapon. Change them in the Objects view, Hands, where they are saved at once for the range too. Copy gives one for the file
 
 ### The fighter of the duel
@@ -145,6 +146,14 @@ The goal is 60 frames per second at medium quality. After 5 seconds of walking a
 | Graphics card | Quality | Picture | Frames per second | Slowest frame |
 | --- | --- | --- | --- | --- |
 | NVIDIA GeForce RTX 4060 | High | 1583 x 1305 | 177 | 40 ms |
+
+## Music
+Quiet ambient music, one for the whole game (`game/music.js`), so it goes from the menu to the range and the arena without a break. The menu and the range have a song each, four songs take turns in the arena, another one after every second wave, and in the duel after every second round. In the duel it follows only what the player can know, so that it does not give the opponent away.
+- A song is a loop of layers: pads, air, keys, deep tones, and in fights also a soft pulse and high unease. `game/tension.js` says from 0 to 1 how tense it is (how near and how dangerous the dummies are, shots, health) and the layers are mixed by that. It grows in about 2 s and calms down in about 9 s. Behind a paused screen it loses its treble
+- Mixes for every song and level are in `sound/music.js`. Try and change them in Sounds, tab Music, changes apply in the game at once
+- Another mode with a fight: `music.enter('fight')` when its screen opens, `music.feel(tensionOf({ foes, on, health, heat }))` and `music.update(dt)` every frame, `music.next()` for another song
+- Songs are notes in `tools/sound/music.py`, instruments are computed, no samples. `python tools/sound/music.py pane` makes one song in about half a minute (`pip install numpy scipy`, `ffmpeg`). A new song = a function there, a line in `songs`, and its id in `FIGHTS`
+- The player sets it by Music in the settings, 0 is off
 
 ## Sounds
 The weapon plays by itself: the id of a sound in `sound/cues.js` is the name of an event of the weapon, and force, speed and how full the magazine is move its layers. No sound has a time of its own. Try and change them in Sounds, tab Adaptive, changes are saved in the database as `adaptive`. The format is in `engine/README.md`, Adaptive sounds.
