@@ -38,14 +38,15 @@ export const grips = [
     fingers: { thumb: [-5, 5, 5, -10, 0], index: [10, 18, 10, 3, 0], middle: [14, 20, 11, 0, 0], ring: [17, 24, 13, 0, 0], little: [20, 26, 14, -3, 0] }
   },
   {
-    id: 'round', name: 'Round in the fingers', hand: 'right', part: 'round_chamber', way: [0.03, 0.04, 0.02], show: ['round_chamber'],
-    at: [0.0409, 0.0781, 0.1002], turn: [-16.3, 6.5, -6.4],
-    fingers: { thumb: [24, -2, -5, -31, -1], index: [-18, 60, 34, -3, 0], middle: [1, 43, 41, 9, 0], ring: [25, 49, 25, -7, 0], little: [31, 50, 23, -9, 0] }
+    id: 'round', name: 'Round by its nose', hand: 'left', part: 'round_chamber', way: [0, 0.03, 0], show: ['round_chamber'],
+    at: [-0.0607, 0.0248, -0.1408], turn: [10.1, -142.5, -2],
+    fingers: { thumb: [27, 0, -5, -31, -19], index: [20, 33, 23, -8, 0], middle: [16, 44, 25, 10, 0], ring: [21, 37, 22, -5, 0], little: [27, 31, 17, 0, 0] }
   },
   {
-    id: 'round-press', name: 'Thumb on the round', hand: 'right', part: 'round_chamber', way: [0.01, 0.02, 0.02], show: ['round_chamber'],
-    at: [0.0497, -0.0532, 0.096], turn: [4.6, 2.2, -94.1],
-    fingers: { thumb: [1, 20, -1, -18, -13], index: [-18, 80, 46, -18, 0], middle: [0, 89, 51, 7, 0], ring: [2, 87, 51, 7, 0], little: [6, 79, 45, 4, 0] }
+    // thumb: 0 = above the magazine, 1 = pushes the rounds down
+    id: 'magazine-fill', name: 'Magazine while it is filled', hand: 'right', part: 'magazine', way: [0.02, 0.05, 0.02], show: ['magazine'],
+    at: [0.0303, -0.0628, 0.0979], turn: [6.7, -4.7, -87.5],
+    fingers: { thumb: { by: 'thumb', poses: [[0, [-20, 10, 40, -8, -12]], [1, [-21, 30, 61, -15, -13]]] }, index: [-11, 70, 40, -21, 0], middle: [2, 72, 42, -6, 0], ring: [1, 65, 37, -6, 0], little: [-11, 55, 29, 8, 0] }
   },
   {
     id: 'barrel', name: 'Barrel', hand: 'right', part: 'barrel', way: [0.03, 0.05, 0.02], show: ['barrel'],
