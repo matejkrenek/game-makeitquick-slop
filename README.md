@@ -87,7 +87,9 @@ python tools/blender/trial_block.py
 ## Shooting
 In Range: left button shoots, right one aims, R loads in about 2.3 s (times and moves of the left hand are in `range/moves.js`), X unloads (Glock: the left hand lays the magazine on the table, or throws it away when there is none in reach, pulls the slide three times and shows the open chamber), I looks the Glock over and checks the round in the chamber (a shot or aiming breaks it off), F at the table fills a magazine round by round (the mouse is the left hand, the right one holds the magazine: hold the left button over a round, bring it over the magazine, down to press, right to slide it in; right button pushes the top round out, Space does it alone) and the next R takes that magazine, G hangs a new paper, T slows the time down and the wheel changes how much, 5 to 200 times. Holes are counted in the corner, places of all of them are in `stage.range.holes()`, metres from the middle of the paper.
 - Weapons of the range are listed in `range/weapons.js`, keys 1 and 2 change them (`range/swap.js`), B changes single shots and automatic fire of the AK-47, V its sights. A new weapon is one more entry there: mechanics, shooting with `pose`, grips and moves for loading
+- Every 6 to 13 seconds of standing still the hands take a firmer hold: the weapon slips, the left hand wraps around again, fingers stretch. The moves are in `range/idle.js`, a weapon chooses them by `idle` in `range/weapons.js`. A shot, aiming, loading or hurrying breaks them off at once
 - `weapons/glock-19/shooting.js` is the feel of the Glock as data: how it is held, recoil, flash, how cases fly. The rest is `createFirearm` of the engine
+- `felt` in the same file is what the player feels on the whole screen: shake, a jump closer, blurred and dark edges, ringing ears (`engine/3d/senses.js`). It adds up while shooting quickly and never moves the aim. The paused screen has a choice of off, mild and full
 - The trigger takes about 45 ms from rest and 25 ms from the reset, so a click must last that long. That is on purpose, it is the way of a real trigger
 - Sights are right at 10 m. Chance adds 0.4 milliradians, 4 mm at that distance
 - A new thing on the range gets its material in `names` in `build.js`, then bullets and cases know what they hit
@@ -113,7 +115,8 @@ The weapon does not make these. Whoever does plays them by `sfx.play` or sends t
 | `round-land` | `force`, `surface`: `concrete`, `metal` or `mat` |
 | `magazine-land` | `force`, `load`, `surface`: `concrete`, `wood`, `mat` or `rubber`, `distance` |
 | `part-land` | `force`, `part` |
-| `step`, `glove-grip` | `force` |
+| `step`, `step-low` (in a crouch), `jump-land`, `glove-grip` | `force` |
+| `jump` | |
 | `bullet-hit` | `distance`, `surface`: also `paper` |
 
 Levels were set by measuring, `npm test` checks that every event has a sound and that force changes it.

@@ -1,5 +1,5 @@
 // Range view: the player stands at the table, walks, leans, aims and shoots weapons from weapons.js into the paper
-import { createElement as E, createSampler, createStage3d, createWeaponSound, openGrips, VERSION } from 'engine';
+import { createElement as E, createIdle, createSampler, createStage3d, createWeaponSound, openGrips, VERSION } from 'engine';
 import { Euler, Quaternion, Vector3 } from 'three';
 import { buildRange } from './build.js';
 import { skins } from '../weapons/glock-19/grips.js';
@@ -9,6 +9,7 @@ import { carried } from './weapons.js';
 import { createDrops } from './drops.js';
 import { landing, stepForce } from './moves.js';
 
+const EFFECTS = ['off', 'mild', 'full'];   // how much shots shake the screen and make the ears ring
 const QUALITY = ['auto', 'high', 'medium', 'low'];
 const screen = (id, name, els) => ({ id, name, under: '', pan: 0, music: '', v: VERSION, els: els.map(([type, el], i) => ({ id: `${id}-${i}`, ...E(type, el) })) });
 export const screens = () => [
@@ -19,8 +20,9 @@ export const screens = () => [
     ['text', { name: 'Table', a: 'cb', x: 0, y: -28, w: 600, h: 14, text: '{table}', font: 'small', align: 0.5, edge: 'outline' }]]),
   screen('range-away', 'Range, paused', [
     ['text', { name: 'Start', a: 'cc', x: 0, y: -58, w: 320, h: 24, text: 'Click to walk', font: 'big', align: 0.5, edge: 'outline' }],
-    ...['WASD to walk, Shift to hurry', 'Q and E to lean', '1 for the Glock 19, 2 for the AK-47', 'Right button to aim, left to shoot', 'B for single shots or automatic fire (AK-47)', 'R to load, X to unload, G for new paper, I to look at the Glock', 'F at the table to fill a magazine (Glock)', 'T for slow motion, wheel changes it', 'V for another sight, H for other gloves', 'Esc to stop']
+    ...['WASD to walk, Shift to hurry', 'Q and E to lean, C to crouch, Space to jump', '1 for the Glock 19, 2 for the AK-47', 'Right button to aim, left to shoot', 'B for single shots or automatic fire (AK-47)', 'R to load, X to unload, G for new paper, I to look at the Glock', 'F at the table to fill a magazine (Glock)', 'T for slow motion, wheel changes it', 'V for another sight, H for other gloves', 'Esc to stop']
       .map((text, i) => ['text', { name: 'Controls ' + (i + 1), a: 'cc', x: 0, y: -34 + i * 15, w: 420, h: 14, text, font: 'small', align: 0.5, edge: 'outline' }]),
+    ...EFFECTS.map((e, i) => ['button', { name: 'Effects ' + e, a: 'ct', x: -94 + i * 94, y: 24, w: 88, h: 20, text: 'Shake: ' + e, font: 'small', look: 'panel', align: 0.5, action: 'do:effects-' + e }]),
     ...skins.map((s, i) => ['button', { name: 'Gloves ' + s.id, a: 'cb', x: -94 + i * 94, y: -50, w: 88, h: 20, text: s.name, font: 'small', look: 'panel', align: 0.5, action: 'do:gloves-' + s.id }]),
     ...QUALITY.map((q, i) => ['button', { name: 'Quality ' + q, a: 'cb', x: -114 + i * 76, y: -24, w: 70, h: 20, text: q[0].toUpperCase() + q.slice(1), font: 'small', look: 'panel', align: 0.5, action: 'do:quality-' + q }])
   ])
@@ -49,7 +51,7 @@ const SLOW = [5, 10, 25, 50, 100, 200];   // how many times slower
 
 export function createRangeStage(host) {
   const meter = createMeter(), sfx = createSampler({ room: 'range' }), before = {};
-  let range = null, voice = null, now = 0, gun = null, kind = carried[0], swap = null, slow = 0, last = 2, script = null, looking = false, carry = null, laid = null, wrist = null, busy = 0, late = 0, drops = null, bench = null;
+  let range = null, voice = null, now = 0, gun = null, kind = carried[0], swap = null, slow = 0, last = 2, script = null, looking = false, carry = null, laid = null, wrist = null, busy = 0, late = 0, drops = null, bench = null, idles = [];
   // Read every frame, not in the fixed steps, those are rare in slow motion
   const pressed = (s, action) => { const now = s.input.down(action), was = before[action]; before[action] = now; return now && !was; };
   function begin(moves) {
@@ -76,7 +78,7 @@ export function createRangeStage(host) {
       if (Math.min(near.y, there.y) > 0.6) return { at: new Vector3(p[0], there.y + 0.05, p[2]), turn: new Quaternion().setFromEuler(new Euler(0, person.yaw + 0.9, -Math.PI / 2, 'YXZ')), table: true };
     }
     const p = place(-0.42, 0.34);
-    return { at: new Vector3(p[0], person.position.y + 1.12, p[2]), turn: new Quaternion().setFromEuler(new Euler(0.5, person.yaw + 0.7, 0.6, 'YXZ')), table: false, way: new Vector3(-1.5 * c - 0.5 * s, 0.9, 1.5 * s - 0.5 * c) };
+    return { at: new Vector3(p[0], person.position.y + person.height - 0.56, p[2]), turn: new Quaternion().setFromEuler(new Euler(0.5, person.yaw + 0.7, 0.6, 'YXZ')), table: false, way: new Vector3(-1.5 * c - 0.5 * s, 0.9, 1.5 * s - 0.5 * c) };
   }
   // Sights of every weapon one after another, the first one is its own. They are loaded when they are first wanted
   const optics = carried.map(() => ({ at: 0, built: new Map() }));
@@ -157,6 +159,7 @@ export function createRangeStage(host) {
       drops = createDrops(s, gun.bodies.solids);
       bench = stage.bench = await createBench(s, gun, { onGrip: force => sfx.play('glove-grip', { force }) });
       sfx.prepare();
+      idles = stage.idles = range.guns.map((g, i) => createIdle(carried[i].idle ?? [], { person: s.person, hands: g.hands, onGrip: force => sfx.play('glove-grip', { force }) }));
       range.guns.forEach((g, i) => {
         openGrips(carried[i].id, carried[i].data.hands.grips, list => list.forEach(g.hands.add));   // as they were changed in the Objects view
         g.weapon.on(e => {
@@ -165,7 +168,9 @@ export function createRangeStage(host) {
           g.carried = carry = { magazine: e.magazine, at: [0, 0, 0] };   // the hand has it now
         });
       });
-      s.person.onStep = (foot, speed) => sfx.play('step', { force: stepForce(speed) }, { pan: foot ? 0.15 : -0.15 });
+      s.person.onStep = (foot, speed) => sfx.play(s.person.crouch > 0.5 ? 'step-low' : 'step', { force: stepForce(speed) }, { pan: foot ? 0.15 : -0.15 });
+      s.person.onJump = () => sfx.play('jump', {});
+      s.person.onLand = speed => sfx.play('jump-land', { force: Math.min(1, speed / 4) });
     },
     frame(dt, s) {
       const real = dt / s.loop.speed;
@@ -196,10 +201,14 @@ export function createRangeStage(host) {
       busy = fire ? 0.6 : busy - dt;
       gun.hands.finger = idle() && (busy > 0 || s.person.aim > 0.3);   // otherwise straight along the frame
       play(gun.weapon);
+      // A firmer hold now and then, when nothing else goes on
+      const { person } = s, needed = !idle() || busy > 0 || wanted || person.aim > 0.02 || person.carry > 0.1 || person.airborne;
+      idles[now].update(dt, person.speed < 0.3, needed);
       range.update(dt);
       for (const g of range.guns) g.update(dt);
       drops.update(dt);
       voice?.update(real);
+      if (voice) sfx.ears(s.senses.ears);
       s.loop.speed = slow ? 1 / slow : 1;
       s.data.holes = range.holes().length;
       s.data.slow = slow ? `Time runs ${slow} times slower` : '';
@@ -207,10 +216,11 @@ export function createRangeStage(host) {
       s.data.weapon = kind.name + (kind.modes ? gun.weapon.state.auto ? ', automatic' : ', single shots' : '');
       s.data.fps = s.loop.fps;
     },
-    onScreen(id) { if (id !== 'range') gun?.trigger(false); },
+    onScreen(id) { if (id !== 'range') { gun?.trigger(false); sfx.ears(0); } },
     onUse(el, kind, id, s) {
       if (kind !== 'do') return;
       if (id.startsWith('quality-')) { s.setQuality(id.slice(8)); return false; }
+      if (id.startsWith('effects-')) { s.senses.setLevel(id.slice(8)); return false; }
       if (id.startsWith('gloves-')) { gun?.skin.pick(id.slice(7)); return false; }
     }
   });
