@@ -40,7 +40,7 @@ export function createArenaStage(host) {
   function reset() {
     enemies.clear(); wave = null; waiting = 2.5; over = false; hurts.length = 0; calm = 0;
     Object.assign(stage.data, { hp: PLAYER.health, wave: 0, kills: 0, score: 0, message: '', hint: '' });
-    stage.person.position.set(0, 0, 0); stage.person.yaw = stage.person.pitch = 0; stage.person.leaning = 0;
+    stage.person.position.set(0, 0, 0); stage.person.yaw = stage.person.pitch = 0; stage.person.leaning = 0; stage.person.crouching = false;
     shooter.refill();
   }
   function hurt(harm, one) {

@@ -184,6 +184,18 @@ export const adaptive = {
       take('step-floor', 0.13, { name: 'Weight', room: 0.7, vary: 1, loud: 2, by: SOFT }),
       take('gear', 0.06, { name: 'Trousers', at: 0.12, vary: 1.5, loud: 3, by: SOFT }),
       take('cloth', 0.03, { name: 'Jacket', at: 0.02, vary: 1.5, loud: 4, by: SOFT })), bus: 'body' },
+    // In a crouch the foot is laid down slowly from the heel to the toe: no knock, only the sole
+    { ...cue('step-low', 'Step in a crouch', { force: 0.35 },
+      take('step', 0.12, { name: 'Heel', pitch: -4, room: 0.4, vary: 1, loud: 2.5, by: [...SOFT, by('force', 'lp', [0, 900], [1, 3000])] }),
+      take('step', 0.08, { name: 'Toe', pitch: -2, at: 0.11, room: 0.4, vary: 1, loud: 2.5, by: [...SOFT, by('force', 'lp', [0, 1300], [1, 4000])] }),
+      take('gear', 0.05, { name: 'Trousers', at: 0.05, vary: 1.5, loud: 3, by: SOFT })), bus: 'body' },
+    { ...cue('jump', 'Feet leave the ground', {},
+      take('step', 0.17, { name: 'Toes', pitch: 1, room: 0.6, vary: 1, loud: 2 }), take('gear', 0.09, { name: 'Trousers', vary: 1.5, loud: 2 })), bus: 'body' },
+    { ...cue('jump-land', 'Feet land after a jump', { force: 0.7 },
+      take('step-floor', 0.3, { name: 'Weight', pitch: -3, room: 0.8, vary: 0.8, loud: 1.5, by: SOFT }),
+      take('step', 0.24, { name: 'First foot', pitch: -2, room: 0.7, vary: 1, loud: 2, by: SOFT }),
+      take('step', 0.18, { name: 'Second foot', at: 0.035, pitch: -1, room: 0.7, vary: 1, loud: 2, by: SOFT }),
+      take('gear', 0.1, { name: 'Trousers and gear', at: 0.03, vary: 1.5, loud: 2, by: SOFT })), bus: 'body' },
     { ...cue('glove-grip', 'Hand takes something', { force: 0.4 }, take('glove', 0.24, { name: 'Glove', by: SOFT }), take('gear', 0.12, { name: 'Sleeve', by: SOFT })), bus: 'body' }
   ],
   'Target': [

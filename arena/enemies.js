@@ -87,7 +87,7 @@ export async function createEnemies(stage, shooter, { say, onHurt, onHit, onKill
         const face = far < 3 || speed === 0 ? atan2(-dx, -dz) : atan2(-vx, -vz);
         one.yaw += turnTo(one.yaw, face) * (1 - exp(-dt * 8));
         one.reach = chase && far < 3.2 ? 1 : 0;
-        one.look = atan2(person.eye - 1.62 * one.scale, far) * 0.6;
+        one.look = atan2(person.height - 1.62 * one.scale, far) * 0.6;
         if (chase && close && d.wait <= 0 && !one.striking) { one.strike(); d.wait = 1.05 + Math.random() * 0.5; say('dummy-swing', { force: min(1, d.kind.harm / 28) }, one.position); }
       }
       // Those who lie longest sink into the floor when there are too many

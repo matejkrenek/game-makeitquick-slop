@@ -87,6 +87,11 @@ long = {k: float(np.linalg.norm(J[a] - J[b])) for k, a, b in (('arm', 'shoulder'
 say({k: round(x) for k, x in long.items()}, {k: p.round().tolist() for k, p in J.items()})
 
 
+def volume(p, f):
+    a, b, c = (p[f[:, i]] for i in range(3))
+    return np.einsum('ij,ij->', a, np.cross(b, c)) / 6
+
+
 class Part:
     """A grid around a part in its own axes."""
     def __init__(self, name, x, y, z, melt=7):
@@ -110,8 +115,7 @@ class Part:
 
     def mesh(self, d):
         verts, faces, _, _ = marching_cubes(d.astype(np.float32), 0.0, spacing=(FINE,) * 3)
-        a, b, c = (verts[faces[:, i]] for i in range(3))
-        assert np.einsum('ij,ij->', a, np.cross(b, c)) > 0, 'inside out'
+        assert volume(verts, faces) > 0, 'inside out'
         return verts + self.low, faces
 
 
@@ -172,7 +176,7 @@ q = Part('shin_R', (-90, 90), (-long['shin'] - 40, 80), (-90, 90))
 shell = both(q.body, q.y + 34, 26 - long['shin'] - q.y)
 parts['shin_R'] = q.mesh(shell + groove(q.x, 1.4, 1.2)), q.mesh(np.minimum.reduce([q.pin(48, 52), q.rod(24, 0, -40), q.rod(24, 60 - long['shin'], -long['shin'] - 8)]))
 q = Part('foot_R', (-80, 80), (-100, 60), (-210, 110), 4)
-parts['foot_R'] = q.mesh(both(q.body, q.y + 2, k=14)), q.mesh(np.minimum(q.pin(31, 34), both(q.body - 2.5, q.y + 60, -70 - q.y, k=3)))        # with a rubber sole
+parts['foot_R'] = q.mesh(both(q.body, q.y + 2, k=14)), q.mesh(np.minimum(q.pin(31, 34), both(q.body - 2.5, q.y + 58.8, -71.2 - q.y, k=3)))        # with a rubber sole, its planes between points of the grid, on them the mesh would be torn
 say('parts')
 
 # --- Meshes: the detailed ones for baking and simple ones for the game
@@ -224,19 +228,28 @@ def add(name, meshes, materials):
     return o
 
 
+def simpler(mesh, ratio):
+    o = add('simpler', [mesh], [])
+    m = o.modifiers.new('m', 'DECIMATE')
+    m.ratio, m.use_collapse_triangulate = ratio, True
+    done = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
+    p, f = np.empty(len(done.vertices) * 3), np.empty(len(done.polygons) * 3, int)
+    done.vertices.foreach_get('co', p); done.polygons.foreach_get('vertices', f)
+    p, f = p.reshape(-1, 3), f.reshape(-1, 3)
+    bpy.data.objects.remove(o)
+    assert abs(volume(p, f) / volume(*mesh) - 1) < 0.08, 'the simple mesh has another shape'
+    return p, f
+
+
 simple, high = {}, {}
 for name, meshes in parts.items():
     shell = make('shell_' + name, YELLOW, WORN, rough=0.40, wear=0.55, edge=0, grain=(0.05, 0.5), smudge=0.10, worn_rough=0.7, extra=marks(*DISCS[name]))
     meshes = [m for m in meshes if m]
     materials = [shell, joint][:len(meshes)]
     high[name] = add(name + '_detailed', meshes, materials)
-    o = simple[name] = add(name, meshes, materials)
-    m = o.modifiers.new('m', 'DECIMATE')
-    m.ratio = COUNT[name] / len(o.data.polygons)
-    mesh = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()))
-    o.modifiers.clear()
-    o.data = mesh
-    mesh.shade_smooth()
+    # The shell and the joint one by one: together the sole and the foot, which touch, tear each other apart
+    share = COUNT[name] / sum(len(f) for p, f in meshes)
+    simple[name] = add(name, [simpler(m, share if len(meshes) == 1 else max(share, 350 / len(m[1]))) for m in meshes], materials)
 say('triangles', {k: len(o.data.polygons) for k, o in simple.items()}, 'in one figure', sum(len(o.data.polygons) * (1 + k.endswith('_R')) for k, o in simple.items()))
 
 if not LOOK:

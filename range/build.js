@@ -57,7 +57,6 @@ export async function buildRange(stage, shooter) {
     if (detail) { l.castShadow = true; l.userData.detail = detail; l.shadow.radius = 2; l.shadow.bias = -0.0002; l.shadow.normalBias = 0.012; l.shadow.camera.near = 0.1; l.shadow.camera.far = 6; }
     scene.add(l, l.target);
   };
-  // The one behind the shooter is stronger, so the shadow of the body falls forward where it is seen
   lamp(-0.55, -0.55, 1.1, 40, 1, [-0.1, 0.5, -0.8]);
   lamp(0.7, 1.7, 1.1, 75, 1);
   lamp(0, -5, 1.1, 40, 0.5);
