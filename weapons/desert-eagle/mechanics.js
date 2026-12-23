@@ -3,6 +3,10 @@
 // Tuned so that it looks and feels right in the game, it is not a description of the real parts
 const TRAVEL = 67, LAG = 6, COIL = 82.9, STEP = 14.25;   // LAG = how far the slide goes before it takes the bolt with it, COIL = length of the recoil springs, STEP = from one round in the magazine to the next
 
+// The model is this much smaller than the real one (UNIT in tools/blender/deagle.py). Lengths here stay those of the real one, only what is seen gets smaller, so its weight and rhythm do not change
+export const SIZE = 0.85;
+const seen = curve => curve.map(([x, y]) => [x, y * SIZE]);
+
 export const mechanics = {
   units: { slide: ['slide', 'bolt', 'firing_pin', 'piston'] },
   strip: ['slide'],
@@ -15,8 +19,8 @@ export const mechanics = {
   },
   feed: {
     drag: 13, end: 60, tight: 5,
-    face: [[0, 0], [LAG, 0], [TRAVEL, TRAVEL - LAG]],
-    height: [[6, 0], [16, -0.8], [28, -4], [40, -9], [50, -12.6], [63.4, -15]],
+    face: seen([[0, 0], [LAG, 0], [TRAVEL, TRAVEL - LAG]]),
+    height: seen([[6, 0], [16, -0.8], [28, -4], [40, -9], [50, -12.6], [63.4, -15]]),
     nose: [[6, 0], [16, 1.5], [28, 7], [40, 11], [50, 9], [63.4, 3]]
   },
   trigger: { travel: 9, wall: 4.5, break: 7, reset: 4, dead: 0, pull: 130, back: 420, fast: 260 },
@@ -26,7 +30,7 @@ export const mechanics = {
   bullet: { speed: 430000 },
   magazine: {
     part: 'magazine', round: i => 'mag_round_' + String(i).padStart(2, '0'),
-    rounds: 7, pitch: STEP, length: 118, hand: 700, fast: 1200, cling: 3, rise: 0.014
+    rounds: 7, pitch: STEP * SIZE, length: 118, hand: 700, fast: 1200, cling: 3, rise: 0.014
   },
   takedown: { from: 200, best: 200, relock: 4, rail: 60 },   // it is not taken apart yet
   sounds: { fire: 'magnum-fire', 'slide-rear': 'magnum-slide-rear', 'slide-front': 'magnum-slide-front', 'dry-fire': 'hammer-fall', 'magazine-seat': 'steel-magazine-seat', 'magazine-release': 'steel-magazine-release' },
@@ -46,7 +50,7 @@ export const mechanics = {
     { part: 'magazine', by: 'magazine', move: [0, -1, 0], local: true, curve: [[0, 0], [118, 118]] },
     { part: 'mag_follower', by: 'column', move: [0, -1, 0], curve: [[0, 0], [1, 3.3], [7, 3.3 + 6 * STEP]] },
     { part: 'mag_spring', by: 'column', scale: [0, 1, 0], curve: [[0, 1], [1, 0.97], [7, 0.07]] }
-  ],
+  ].map(m => m.move ? { ...m, curve: seen(m.curve) } : m),
   demos: [
     { id: 'shot', name: 'Shot', quick: 'Shoot', set: { rounds: 6, chamber: true }, length: 0.34, script: [[0.01, 'pull', 9, 250], [0.24, 'free']] },
     { id: 'last', name: 'Last round', quick: 'Last round', set: { rounds: 0, chamber: true }, length: 0.3, script: [[0.01, 'pull', 9, 250], [0.24, 'free']] },
