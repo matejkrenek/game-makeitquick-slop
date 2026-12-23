@@ -20,6 +20,7 @@ export const rooms = {
   range: { name: 'Covered range', time: 1, wet: 1, tone: 3400, first: [], size: [5, 2.85, 17], at: [2.6, 1.5, 3], open: 0 },
   arena: { name: 'Arena', time: 1.7, wet: 0.9, tone: 3800, first: [], size: [22, 5, 22], at: [11, 1.6, 11], open: 0 },
   hall: { name: 'Indoor hall', time: 2.1, wet: 1, tone: 4200, first: [], size: [14, 6, 24], at: [6, 1.6, 5], open: 0 },
+  square: { name: 'Snowy square', time: 0.7, wet: 0.3, tone: 2200, first: [], size: [26, 9, 26], at: [13, 1.6, 13], open: 0.6 },   // houses around, snow takes the treble
   field: { name: 'Outdoors', time: 0.3, wet: 0.12, tone: 3000, first: [16], open: 1 }
 };
 

@@ -6,23 +6,23 @@ import { createKit, dice } from './christmas/kit.js';
 import { createMaterials } from './christmas/materials.js';
 import * as made from './christmas/props.js';
 
-export const HALF = 13;
+const HALF = 13;
 const { PI, sin, cos, hypot, abs, max, min } = Math, TREE = 7.6, PLINTH = 0.62, MOON = [-15, 21, 11];
 const STALLS = [6.8, -4.4];   // the first one, the others are turned by a quarter
 const WARM = '#ffb56b';
 
-export const christmas = {
-  id: 'christmas', name: 'Christmas square', half: HALF,
-  light: [2.6, 2.2, 4.6],           // from where the light of the surroundings is taken: in the middle there is the tree
-  look: { exposure: 1.12, bloom: 0.1 },
-  show: { at: [2.2, 0, 5.2], yaw: 0.42, eye: [1.18, 1.35, 8.3], look: [1.25, 1.0, 5.2], fov: 38 },   // the fighter in the menu and the eyes that look at him
+export default {
+  area: { min: [-HALF, -HALF], max: [HALF, HALF] }, start: [4, 0],
+  light: [2.6, 2.2, 4.6],   // not in the middle, there is the tree
+  show: { at: [2.2, 5.2], yaw: 0.42, eye: [1.18, 1.35, 8.3], look: [1.25, 1.0, 5.2], fov: 38 },
   room: 'square', ground: 'snow',
+  look: { exposure: 1.12, bloom: 0.1 },
   build
 };
 
-// Returns { surround(gun) for a weapon of somebody else, update(dt) }
-export async function build(stage, shooter) {
-  const { scene, person } = stage, bulb = glowing(), m = { ...createMaterials(), lit: new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(7, 5.6, 4) }) }, kit = createKit(stage, m), time = { value: 0 };
+// It has a kit of its own, because everything here is merged into a few meshes, see christmas/kit.js
+function build(stage) {
+  const { scene } = stage, bulb = glowing(), m = { ...createMaterials(), lit: new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(7, 5.6, 4) }) }, kit = createKit(stage, m), time = { value: 0 };
 
   // ---- Ground: cobbles, and snow that is thin where people walk
   kit.put('cobble', flat(30, 1), [0, 0, 0]);
@@ -121,9 +121,6 @@ export async function build(stage, shooter) {
   scene.fog = new THREE.FogExp2('#22304f', 0.011);
   scene.environmentIntensity = 1;
   scene.add(sky(), snowfall(time));
-  Object.assign(stage.picture.look, christmas.look);
-  scene.updateMatrixWorld(true);
-  await shooter.arm(stage, kit.surround);
   return { surround: kit.surround, update(dt) { time.value += dt; } };
 }
 
