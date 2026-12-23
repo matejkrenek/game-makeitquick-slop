@@ -13,6 +13,9 @@ export const soundFolders = {
     s('gun-mag-spring', 'Magazine spring', CLEAN, tone('metal', 430, 560, 0, 0.13, 0.45, { attack: 0.02, fade: 2, vib: 0.8, vibRate: 34, name: 'Coils' })),
     // A shoe in snow: many small breaks close together, then it is pressed firm
     s('snow-crunch', 'Snow under a shoe', { crush: 0, vary: 0.5 }, ...[0, 0.018, 0.031, 0.049, 0.062, 0.083, 0.098, 0.121, 0.143].map((at, i) => hiss(3400 - i * 210, 1500 - i * 80, at, 0.028 + (i % 3) * 0.011, [0.5, 0.9, 0.65, 1, 0.7, 0.85, 0.5, 0.6, 0.3][i], { hp: 420 + (i % 4) * 160 })), thump(150, 70, 0.02, 0.09, 0.35)),
+    // Gas that rushes out of small holes, and a block of tungsten and brass that was hit
+    s('gas-jet', 'Gas through holes', CLEAN, hiss(12000, 5200, 0, 0.26, 1, { hp: 2600 }), hiss(7000, 3000, 0.01, 0.13, 0.6, { hp: 1500 })),
+    s('weight-ring', 'Heavy metal rings', CLEAN, ring(1870, 0, 0.42, 0.55), ring(2960, 0, 0.3, 0.4), ring(4630, 0, 0.16, 0.25), thump(260, 150, 0, 0.09, 0.6)),
     s('gun-paper', 'Bullet through paper', CLEAN, hiss(9000, 2500, 0, 0.035, 0.9, { hp: 900 }), thump(420, 160, 0, 0.03, 0.5))
   ]
 };
@@ -49,14 +52,47 @@ const quiet = (id, name, pitch, stays, ...more) => ({ ...cue(id, name, { last: f
   take('shot', 0.2, { name: 'Bullet quicker than sound', hp: 1500, pitch: 3, at: 0.006, room: 1, vary: 0.4, loud: 1, when: { crack: true } }),
   take(stays, 0.4, { name: 'Slide stays open', pitch, at: 0.03, room: 0.4, when: { last: true } }), ...more
 ), bus: 'shot', duck: { to: 0.7, hold: 0.02, back: 0.2 } });
+// Shots of the bare pistols
+const GLOCK = [
+  take('shot', 0.95, { name: 'Crack', room: 1.1, vary: 0.3, loud: 0.6 }),
+  take('shot-body', 0.6, { name: 'Body', lp: 3500, pitch: -2, room: 1, vary: 0.4, loud: 1 }),
+  take('shot-low', 0.7, { name: 'Weight', lp: 700, pitch: -4, room: 0.8, vary: 0.5, loud: 1 }),
+  take('shot-open', 0.5, { name: 'Echo of the land', at: 0.05, room: 0, vary: 0.5, loud: 1, by: [by('open', 'vol', [0, 0.12], [1, 1])] }),
+  take('slide-catch', 0.4, { name: 'Slide stays open', at: 0.03, room: 0.4, when: { last: true } })
+];
+const CZ = [
+  take('crisp', 1.1, { name: 'Crack', pitch: 5, hp: 1100, room: 0.7, vary: 0.3, loud: 0.6 }),
+  take('shot', 0.6, { name: 'Body', pitch: 5, hp: 450, room: 0.8, vary: 0.4, loud: 0.8 }),
+  take('shot-open', 0.4, { name: 'Echo of the land', at: 0.04, pitch: 3, room: 0, vary: 0.5, loud: 1, by: [by('open', 'vol', [0, 0.06], [1, 1])] }),
+  take('crisp-close', 0.36, { name: 'Slide stays open', at: 0.02, pitch: 2, room: 0.4, when: { last: true } })
+];
+const WALTHER = [
+  take('magnum', 0.72, { name: 'Boom', pitch: -4, lp: 6500, room: 1, vary: 0.35, loud: 0.8 }),
+  take('colt', 0.55, { name: 'Body', pitch: -4, lp: 2600, room: 0.9, vary: 0.4, loud: 0.9 }),
+  take('shot-low', 0.9, { name: 'Weight', lp: 480, pitch: -7, room: 0.8, vary: 0.4, loud: 1 }),
+  take('magnum-open', 0.55, { name: 'Roll after the shot', at: 0.04, lp: 3800, pitch: -4, room: 0.1, vary: 0.5, loud: 1, by: [by('open', 'vol', [0, 0.35], [1, 1])] }),
+  take('slide-catch', 0.45, { name: 'Slide stays open', at: 0.05, pitch: -4, room: 0.4, when: { last: true } })
+];
+
+// The same shots through other things on the muzzle. They must be told apart without looking, and the loudest shots are all squeezed to the same loudness, so each one has another colour and length
+const other = (layers, { pitch = 0, vol = 1, low = 1, hp, lp, room = 1 }) => layers.map(l => l.when ? l : { ...l, pitch: (l.pitch ?? 0) + pitch, vol: l.vol * (l.lp < 1000 ? low : vol), room: (l.room ?? 0) * room, ...(hp && !(l.lp < 1000) && { hp: Math.max(hp, l.hp ?? 0) }), ...(lp && { lp: Math.min(lp, l.lp ?? 20000) }) });
+const shot = (id, name, duck, ...layers) => ({ ...cue(id, name, { last: false }, ...layers), bus: 'shot', duck });
+const devices = (pre, name, layers) => [
+  // Thin and sharp, then the gas hisses out through the holes on the top
+  shot(pre + 'compensator-fire', name + ' through the compensator', { to: 0.14, hold: 0.08, back: 0.5 }, ...other(layers, { pitch: 3, vol: 0.62, low: 0.25, hp: 500, room: 0.7 }),
+    take('crisp', 0.55, { name: 'Edge', hp: 2400, pitch: 3, room: 0.5, vary: 0.4, loud: 0.8 }), made('gas-jet', 0.5, { name: 'Gas goes up', at: 0.012, room: 0.4, vary: 0.8, loud: 1 })),
+  // Two blows and a long deep boom from all sides
+  shot(pre + 'brake-fire', name + ' through the muzzle brake', { to: 0.06, hold: 0.22, back: 1 }, ...other(layers, { pitch: -3, vol: 0.7, low: 1.5, room: 1.4 }),
+    take('magnum', 0.7, { name: 'Blast to the sides', pitch: -4, at: 0.016, room: 1.5, vary: 0.4, loud: 1 }), take('shot-low', 0.9, { name: 'Pressure', lp: 380, pitch: -8, at: 0.01, room: 1.2, vary: 0.4, loud: 1 }),
+    take('magnum-open', 0.5, { name: 'Rolls away', at: 0.06, lp: 3000, pitch: -5, room: 0.6, vary: 0.5, loud: 1 })),
+  // Short and dull, and the heavy metal rings after it
+  shot(pre + 'weight-fire', name + ' with the match weight', { to: 0.2, hold: 0.05, back: 0.35 }, ...other(layers, { pitch: -2, vol: 0.6, low: 0.9, lp: 1700, room: 0.4 }),
+    made('weight-ring', 0.75, { name: 'The metal rings', at: 0.004, room: 0.5, vary: 0.3, loud: 1 }))
+];
 export const adaptive = {
   'Shot': [
     { ...cue('fire', 'Shot', { last: false },
-      take('shot', 0.95, { name: 'Crack', room: 1.1, vary: 0.3, loud: 0.6 }),
-      take('shot-body', 0.6, { name: 'Body', lp: 3500, pitch: -2, room: 1, vary: 0.4, loud: 1 }),
-      take('shot-low', 0.7, { name: 'Weight', lp: 700, pitch: -4, room: 0.8, vary: 0.5, loud: 1 }),
-      take('shot-open', 0.5, { name: 'Echo of the land', at: 0.05, room: 0, vary: 0.5, loud: 1, by: [by('open', 'vol', [0, 0.12], [1, 1])] }),
-      take('slide-catch', 0.4, { name: 'Slide stays open', at: 0.03, room: 0.4, when: { last: true } })
+      ...GLOCK
     ), bus: 'shot', duck: { to: 0.1, hold: 0.1, back: 0.6 } },
     cue('dry-fire', 'Striker without a shot', { on: ['empty', 'case'] },
       take('striker', 0.62, { name: 'Striker', when: { on: 'empty' } }),
@@ -64,14 +100,12 @@ export const adaptive = {
       take('mag-knock', 0.2, { name: 'Slide', pitch: -3, lp: 2600 }), take('polymer', 0.12, { name: 'Frame', pitch: 3 }))
   ],
   // Things on the muzzle. Through the suppressor it is a dull clap: now the slide is heard as loudly as the shot. The CZ claps higher and shorter, the Walther lower with more weight.
-  // The compensator and the brake are heard together with the shot of the weapon
+  // With the others it is the shot of the weapon in another colour, see `devices` above
   'Muzzle': [
     quiet('quiet-fire', 'Shot through the suppressor', 0, 'slide-catch'),
     quiet('cz-quiet-fire', 'CZ through the suppressor', 3, 'crisp-close', take('crisp-close', 0.12, { name: 'Light steel', pitch: 4, room: 0.3 })),
     quiet('pdp-quiet-fire', 'Walther through the suppressor', -4, 'slide-catch', take('shot-low', 0.12, { name: 'Weight of the slide', lp: 380, pitch: -6, room: 0.3, loud: 1 })),
-    { ...cue('compensator-fire', 'Gas up through the compensator', {}, take('crisp', 0.24, { name: 'Gas', hp: 2400, pitch: 2, at: 0.003, room: 0.6, vary: 0.4, loud: 1 })), bus: 'shot' },
-    { ...cue('brake-fire', 'Gas to the sides out of the brake', {},
-      take('magnum', 0.5, { name: 'Blast', hp: 700, pitch: 3, at: 0.002, room: 1, vary: 0.4, loud: 1 }), take('shot-low', 0.45, { name: 'Pressure', lp: 420, pitch: -3, room: 0.8, vary: 0.4, loud: 1 })), bus: 'shot' },
+    ...devices('', 'Glock', GLOCK), ...devices('cz-', 'CZ', CZ), ...devices('pdp-', 'Walther', WALTHER),
     cue('muzzle-start', 'Thread meets the barrel', {}, take('steel', 0.16, { name: 'Edges', pitch: 3 }), take('click', 0.16, { name: 'First thread', pitch: -5 })),
     cue('muzzle-turn', 'One turn on the thread', { force: 0.5 }, take('slide-rear', 0.1, { name: 'Thread', pitch: 5, lp: 7000, vary: 1.5, by: [by('force', 'pitch', [0, 3], [1, -2])] }), take('glove', 0.12, { name: 'Glove', vary: 1.5 })),
     cue('muzzle-seat', 'Tight on the barrel', {}, take('mag-release', 0.24, { name: 'Steel', pitch: -4 }), take('click', 0.26, { name: 'Stop', pitch: -6 })),
@@ -80,10 +114,7 @@ export const adaptive = {
   // The CZ P-10 C, used by weapons/cz-p10c/feel.js: a short sharp crack and light quick steel
   'CZ': [
     { ...cue('cz-fire', 'CZ shot', { last: false },
-      take('crisp', 1.1, { name: 'Crack', pitch: 5, hp: 1100, room: 0.7, vary: 0.3, loud: 0.6 }),
-      take('shot', 0.6, { name: 'Body', pitch: 5, hp: 450, room: 0.8, vary: 0.4, loud: 0.8 }),
-      take('shot-open', 0.4, { name: 'Echo of the land', at: 0.04, pitch: 3, room: 0, vary: 0.5, loud: 1, by: [by('open', 'vol', [0, 0.06], [1, 1])] }),
-      take('crisp-close', 0.36, { name: 'Slide stays open', at: 0.02, pitch: 2, room: 0.4, when: { last: true } })
+      ...CZ
     ), bus: 'shot', duck: { to: 0.14, hold: 0.06, back: 0.45 } },
     cue('cz-slide-rear', 'Light slide at the back', { force: 0.8 },
       take('slide-catch', 0.5, { name: 'Steel', pitch: 4, by: HIT }), take('polymer', 0.1, { name: 'Frame', pitch: 4, by: SOFT })),
@@ -99,11 +130,7 @@ export const adaptive = {
   // The Walther PDP, used by weapons/walther-pdp/feel.js: a deep report that rolls away and heavy steel
   'Walther': [
     { ...cue('pdp-fire', 'Walther shot', { last: false },
-      take('magnum', 0.72, { name: 'Boom', pitch: -4, lp: 6500, room: 1, vary: 0.35, loud: 0.8 }),
-      take('colt', 0.55, { name: 'Body', pitch: -4, lp: 2600, room: 0.9, vary: 0.4, loud: 0.9 }),
-      take('shot-low', 0.9, { name: 'Weight', lp: 480, pitch: -7, room: 0.8, vary: 0.4, loud: 1 }),
-      take('magnum-open', 0.55, { name: 'Roll after the shot', at: 0.04, lp: 3800, pitch: -4, room: 0.1, vary: 0.5, loud: 1, by: [by('open', 'vol', [0, 0.35], [1, 1])] }),
-      take('slide-catch', 0.45, { name: 'Slide stays open', at: 0.05, pitch: -4, room: 0.4, when: { last: true } })
+      ...WALTHER
     ), bus: 'shot', duck: { to: 0.1, hold: 0.12, back: 0.7 } },
     cue('pdp-slide-rear', 'Tall slide at the back', { force: 0.8 },
       take('slide-rear', 0.58, { name: 'Steel', pitch: -5, by: HIT }), take('mag-knock', 0.24, { name: 'Weight', pitch: -7, lp: 2200, by: SOFT })),
