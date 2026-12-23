@@ -1,16 +1,17 @@
 // What the player sees of blows: red from the side they came from and all around when little health is left, and a cross in the middle when a shot of the player hit.
-//   const wounds = createWounds(shooter); wounds.hurt(person, position of who did it, harm); wounds.mark(killed); wounds.update(real dt); wounds.paint(g, w, h, health, aim)
+//   const wounds = createWounds(shooter); wounds.hurt(stage, position of who did it, harm); wounds.mark(killed); wounds.update(real dt); wounds.paint(g, w, h, health, aim)
 const LASTS = 0.9;   // s
 
 export function createWounds({ sfx }) {
   const hurts = [];
   let mark = 0, killed = false;
   return {
-    hurt(person, at, harm) {
+    hurt({ person, senses }, at, harm) {
       const dx = at.x - person.position.x, dz = at.z - person.position.z;
       const side = Math.atan2(dx * Math.cos(person.yaw) - dz * Math.sin(person.yaw), -(dx * Math.sin(person.yaw) + dz * Math.cos(person.yaw)));   // 0 = in front, right is positive
       hurts.push({ side, age: 0, power: Math.min(1, 0.45 + harm / 40) });
-      person.look(Math.sin(side) * -30 - 12 + Math.random() * 24, 26 + Math.min(30, harm));   // the head is thrown aside
+      const k = Math.min(1, 0.5 + harm / 60);
+      senses.feel({ shake: [0.5, 0.25, 0.9], punch: 0.8, daze: 0.45 }, k);   // the picture jolts and comes back, the aim stays where the player has it
       sfx.play('player-hurt', { force: Math.min(1, 0.4 + harm / 40) }, { pan: 0.5 * Math.sin(side) });
     },
     mark(dead) { mark = 0.16; killed = dead; },
