@@ -6,7 +6,10 @@ const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), clamp = v => Math.
 const bent = rough('bend', 2, 5, 3), fibres = tiled('fibre', 14, 420), scratches = tiled('scratch', 7, 256), scratches2 = tiled('scratch2', 21, 200);
 const scratch = (x, y) => scratches(x, y) * 0.6 + scratches2(x, y) * 0.4;
 
-export function createSurfaces() {
+// Made once and shared by all places, it takes a few seconds. Do not change them, make a clone
+let made = null;
+export const createSurfaces = () => made ??= compute();
+function compute() {
   const cloud = rough('cloud', 3, 3, 5), grit = rough('grit', 48, 48, 3), pore = tiled('pore', 170), stain = rough('stain', 2, 2, 4), fine = tiled('fine', 256);
   const concrete = makeSurface({ metres: 2.4, size: 1024, paint(p, x, y) {
     const c = cloud(x, y), g = grit(x, y), hole = step(0.93, 0.98, pore(x, y)) * step(0.4, 0.6, stain(y, x));
