@@ -1,8 +1,14 @@
 // How the AK-47 feels when it shoots (format in engine/3d/firearm.js). Metres, seconds, radians.
 // It is held at the shoulder, so it is pushed back more than it turns, up and to the right. Tuned by eye
 export const shooting = {
-  pose: { wrist: [0, -0.04, 0.36] },   // the shoulder, it turns around it
+  // sight = the top of its rear notch, wrist = the shoulder, it turns around it. A long thing goes down in a hurry and only a little up for work
+  pose: {
+    sight: [0, 0.0457, -0.021], relief: 0.3, length: 0.42, hip: [0.085, -0.135, -0.24], turn: [0.02, 0.05, 0], wrist: [0, -0.04, 0.36],
+    run: { at: [-0.03, -0.02, 0.02], turn: [-0.3, 0.55, 0.15] }, work: { at: [-0.03, 0.045, 0.02], turn: [0.2, 0.1, -0.3] }
+  },
   muzzle: 'socket_muzzle', port: 'socket_eject',
+  zero: 10, spread: 0.0007, drag: 0.0012,
+  finger: { slack: 420, press: 200 },
   fire: 1.35,
   case: { radius: 0.0057, length: 0.0386, mass: 0.007, away: [5.2, 1.7, -2.6], spin: [10, 58, 14], vary: 0.22 },
   recoil: {
