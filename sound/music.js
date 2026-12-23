@@ -1,26 +1,29 @@
-// Ambient music of the game, written and computed by tools/sound/music.py. Songs are loops of layers, situations with a `level` say how the layers are mixed
+// Rap songs of the game, cut into layers by tools/sound/music.py. Songs are loops, situations with a `level` say how the layers are mixed
 // when nothing happens (0) and when it is the worst (1), everything between is mixed from both (engine/sound/score.js). game/music.js chooses the song and the level
 const DIR = new URL('./music/', import.meta.url).href;
-const STEMS = { pad: ['Pads', '#5fd0c5'], air: ['Air', '#9aa7b4'], keys: ['Keys', '#4ea1ff'], low: ['Deep tones', '#ff9d5c'], pulse: ['Pulse', '#ff6464'], edge: ['Unease', '#b58cff'] };
-const song = (id, name, title, bpm, names, fights = true) => ({ id, dir: DIR, file: id + '-', name, title, bpm, credit: 'original music', stems: Object.entries(STEMS).filter(([s]) => fights || s !== 'pulse' && s !== 'edge').map(([s, [name, color]]) => ({ id: s, name: names[s] ?? name, color })) });
+const STEMS = [{ id: 'melody', name: 'Melody', color: '#4ea1ff' }, { id: 'drums', name: 'Drums and bass', color: '#ff9d5c' }, { id: 'voice', name: 'Rapper', color: '#ff6464' }];
+export const AUTHOR = 'HoliznaRAPS', LICENCE = 'CC BY 4.0', PAGE = 'https://freemusicarchive.org/music/holiznaraps/';   // the author must be named wherever the songs are played
+const song = (id, name, title, bpm, page, licence = LICENCE) => ({ id, dir: DIR, file: id + '-', name, title, bpm, credit: `by ${AUTHOR}, ${licence}, ${PAGE}${page}, cut into a loop and layers`, stems: STEMS });
 
 export const songs = [
-  song('table', 'Before Hours', 'Main menu', 60, { keys: 'Felt piano' }, false),
-  song('lanes', 'Empty Lanes', 'Range', 56, { keys: 'Electric piano' }, false),
-  song('concrete', 'Concrete', 'Fight: bare hall', 72, { keys: 'Bowed metal, far bells' }),
-  song('sodium', 'Sodium Light', 'Fight: orange lamps', 84, { keys: 'Plucked synth' }),
-  song('undertow', 'Undertow', 'Fight: under water', 66, { keys: 'Voices and glass' }),
-  song('pane', 'Thin Pane', 'Fight: glass', 78, { keys: 'Glass bells' })
+  song('holizna', 'H O L I Z N A', 'Main menu', 90, 'h-o-l-i-z-n-a'),
+  song('phases', 'Phases', 'Range', 95, 'phases'),
+  song('ptsd', 'PTSD', 'Fight', 72, 'ptsd'),
+  song('flatline', 'Flat Lining', 'Fight', 87, 'flat-lining'),
+  song('seeme', 'When You See Me Now', 'Fight', 90, 'when-you-see-me-now', 'CC0 1.0'),
+  song('curtain', 'Peaking Through The Curtain', 'Fight', 82.5, 'peaking-through-the-curtain'),
+  song('pastries', 'Pastries Behind The Glass', 'Fight', 86, 'pastries-behind-the-glass'),
+  song('goodkids', 'Good Kids', 'Fight', 119, 'good-kids')
 ];
-export const FIGHTS = ['concrete', 'sodium', 'undertow', 'pane'];   // songs that take turns wherever somebody fights
-const mix = (song, m) => ({ song, pad: 0, air: 0, keys: 0, low: 0, pulse: 0, edge: 0, tone: 18000, pixel: 0, ...m });
+export const FIGHTS = ['ptsd', 'flatline', 'seeme', 'curtain', 'pastries', 'goodkids'];   // songs that take turns wherever somebody fights
+const mix = (song, melody, drums, voice, tone = 18000) => ({ song, melody, drums, voice, tone, pixel: 0 });
 export const situations = [
-  { id: 'table', name: 'Main menu', level: 0, mix: mix('table', { pad: 0.85, air: 0.8, keys: 1, low: 0.3 }) },
-  { id: 'lanes', name: 'Range: standing', level: 0, mix: mix('lanes', { pad: 0.8, air: 0.9, keys: 0.95, low: 0.25, tone: 12000 }) },
-  { id: 'lanes-busy', name: 'Range: shooting', level: 1, mix: mix('lanes', { pad: 0.9, air: 0.6, keys: 0.45, low: 0.7 }) },
+  { id: 'holizna', name: 'Main menu', level: 0, mix: mix('holizna', 1, 1, 1) },
+  { id: 'phases', name: 'Range: standing', level: 0, mix: mix('phases', 0.9, 0.7, 0.7, 7000) },
+  { id: 'phases-busy', name: 'Range: shooting', level: 1, mix: mix('phases', 1, 1, 1) },
   ...FIGHTS.flatMap(id => [
-    { id: id + '-calm', name: 'Fight: quiet', level: 0, mix: mix(id, { pad: 0.9, air: 0.9, keys: 0.9, low: 0.2, tone: 9000 }) },
-    { id: id + '-tense', name: 'Fight: they are coming', level: 0.5, mix: mix(id, { pad: 0.85, air: 0.7, keys: 0.6, low: 0.75, pulse: 0.35, edge: 0.15, tone: 13000 }) },
-    { id: id + '-close', name: 'Fight: they are here', level: 1, mix: mix(id, { pad: 0.65, air: 0.5, keys: 0.3, low: 1, pulse: 0.9, edge: 0.6 }) }
+    { id: id + '-calm', name: 'Fight: quiet, only a muffled beat', level: 0, mix: mix(id, 1, 0.65, 0, 3000) },
+    { id: id + '-tense', name: 'Fight: they are coming, the rapper is in', level: 0.5, mix: mix(id, 0.95, 0.85, 0.85, 11000) },
+    { id: id + '-close', name: 'Fight: they are here, everything', level: 1, mix: mix(id, 1, 1, 1) }
   ])
 ];
