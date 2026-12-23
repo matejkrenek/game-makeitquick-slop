@@ -162,12 +162,12 @@ export const adaptive = {
   // For the hands and the player, called by the game: sfx.play('step', { force, speed }) and so on
   'Movement': [
     { ...cue('step', 'Step', { force: 0.5, speed: 1.5 },
-      take('step', 0.3, { name: 'Sole', pitch: -1, room: 0.7, vary: 1, loud: 2.5, by: [...SOFT, by('force', 'lp', [0, 1800], [0.5, 6000], [1, 14000])] }),
-      take('step-floor', 0.22, { name: 'Weight', room: 0.7, vary: 1, loud: 2, by: SOFT }),
-      take('gear', 0.13, { name: 'Trousers and belt', at: 0.12, vary: 1.5, loud: 3, by: SOFT }),
-      take('cloth', 0.07, { name: 'Jacket', at: 0.02, vary: 1.5, loud: 4, by: SOFT })), bus: 'body' },
+      take('step', 0.17, { name: 'Sole', pitch: -1, room: 0.7, vary: 1, loud: 2.5, by: [...SOFT, by('force', 'lp', [0, 1800], [0.5, 6000], [1, 14000])] }),
+      take('step-floor', 0.13, { name: 'Weight', room: 0.7, vary: 1, loud: 2, by: SOFT }),
+      take('gear', 0.06, { name: 'Trousers', at: 0.12, vary: 1.5, loud: 3, by: SOFT }),
+      take('cloth', 0.03, { name: 'Jacket', at: 0.02, vary: 1.5, loud: 4, by: SOFT })), bus: 'body' },
     { ...cue('glove-grip', 'Hand takes something', { force: 0.4 }, take('glove', 0.24, { name: 'Glove', by: SOFT }), take('gear', 0.12, { name: 'Sleeve', by: SOFT })), bus: 'body' },
-    { ...lasting('sleeve-move', 'Sleeves', { speed: 0.4 }, take('rub-cloth', 0.3, { by: [by('speed', 'vol', [0, 0], [0.08, 0.05], [0.4, 0.5], [1, 1]), by('speed', 'lp', [0, 900], [0.4, 4000], [1, 9000]), by('speed', 'pitch', [0, -2], [1, 1])] })), bus: 'body' }
+    { ...lasting('sleeve-move', 'Sleeves', { speed: 0.4 }, take('rub-cloth', 0.16, { by: [by('speed', 'vol', [0, 0], [0.08, 0.05], [0.4, 0.5], [1, 1]), by('speed', 'lp', [0, 900], [0.4, 4000], [1, 9000]), by('speed', 'pitch', [0, -2], [1, 1])] })), bus: 'body' }
   ],
   'Target': [
     { ...cue('bullet-hit', 'Bullet hits', { force: 1, distance: 10, surface: ['paper', 'rubber', 'concrete', 'wood', 'metal', 'foam'] },

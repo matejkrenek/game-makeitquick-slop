@@ -106,23 +106,17 @@ Made by `tools/sound/takes.py`, do not edit. `arms` is the npm package `@adatech
 | polymer-5 | kenney:impact-sounds/impactGeneric_light_004.mp3 | Kenney | CC0 1.0 | https://kenney.nl/assets/impact-sounds |
 | glove-1 | arms:itens-portas/item_pickup_leather_01.ogg | Kenney | CC0 1.0 | https://kenney.nl/assets/rpg-audio |
 | glove-2 | arms:itens-portas/item_pickup_leather_02.ogg | Kenney | CC0 1.0 | https://kenney.nl/assets/rpg-audio |
-| glove-3 | arms:itens-portas/item_pickup_leather_03.ogg | Kenney | CC0 1.0 | https://kenney.nl/assets/rpg-audio |
-| glove-4 | arms:itens-portas/item_pickup_leather_05.ogg | Kenney | CC0 1.0 | https://kenney.nl/assets/rpg-audio |
-| glove-5 | kenney:rpg-audio/handleSmallLeather.mp3 | Kenney | CC0 1.0 | https://kenney.nl/assets/rpg-audio |
-| glove-6 | kenney:rpg-audio/handleSmallLeather2.mp3 | Kenney | CC0 1.0 | https://kenney.nl/assets/rpg-audio |
+| glove-3 | arms:itens-portas/item_pickup_leather_05.ogg | Kenney | CC0 1.0 | https://kenney.nl/assets/rpg-audio |
+| glove-4 | kenney:rpg-audio/handleSmallLeather.mp3 | Kenney | CC0 1.0 | https://kenney.nl/assets/rpg-audio |
+| glove-5 | kenney:rpg-audio/handleSmallLeather2.mp3 | Kenney | CC0 1.0 | https://kenney.nl/assets/rpg-audio |
 | cloth-1 | arms:personagem/cloth_rustle_01.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
 | cloth-2 | arms:personagem/cloth_rustle_02.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
-| cloth-3 | arms:personagem/cloth_rustle_04.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
-| cloth-4 | arms:personagem/cloth_rustle_05.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
-| cloth-5 | arms:personagem/cloth_rustle_06.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
-| cloth-6 | arms:personagem/cloth_rustle_08.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
+| cloth-3 | arms:personagem/cloth_rustle_03.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
+| cloth-4 | arms:personagem/cloth_rustle_04.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
 | gear-1 | arms:personagem/cloth_rustle_09.ogg | Kenney | CC0 1.0 | https://kenney.nl/assets/rpg-audio |
 | gear-2 | arms:personagem/cloth_rustle_10.ogg | Kenney | CC0 1.0 | https://kenney.nl/assets/rpg-audio |
-| gear-3 | arms:personagem/cloth_rustle_12.ogg | Kenney | CC0 1.0 | https://kenney.nl/assets/rpg-audio |
-| gear-4 | arms:personagem/cloth_rustle_13.ogg | Kenney | CC0 1.0 | https://kenney.nl/assets/rpg-audio |
-| gear-5 | arms:personagem/cloth_rustle_14.ogg | Kenney | CC0 1.0 | https://kenney.nl/assets/rpg-audio |
-| gear-6 | kenney:rpg-audio/beltHandle1.mp3 | Kenney | CC0 1.0 | https://kenney.nl/assets/rpg-audio |
-| gear-7 | kenney:rpg-audio/beltHandle2.mp3 | Kenney | CC0 1.0 | https://kenney.nl/assets/rpg-audio |
+| gear-3 | arms:personagem/cloth_rustle_11.ogg | Kenney | CC0 1.0 | https://kenney.nl/assets/rpg-audio |
+| gear-4 | arms:personagem/cloth_rustle_12.ogg | Kenney | CC0 1.0 | https://kenney.nl/assets/rpg-audio |
 | step-1 | arms:personagem/footstep_generic_alt_01.ogg | Kenney | CC0 1.0 | https://kenney.nl/assets/rpg-audio |
 | step-2 | arms:personagem/footstep_generic_alt_02.ogg | Kenney | CC0 1.0 | https://kenney.nl/assets/rpg-audio |
 | step-3 | arms:personagem/footstep_generic_alt_03.ogg | Kenney | CC0 1.0 | https://kenney.nl/assets/rpg-audio |
@@ -168,6 +162,3 @@ Made by `tools/sound/takes.py`, do not edit. `arms` is the npm package `@adatech
 | rub-cloth | arms:personagem/cloth_rustle_02.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
 | rub-cloth | arms:personagem/cloth_rustle_03.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
 | rub-cloth | arms:personagem/cloth_rustle_04.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
-| rub-cloth | arms:personagem/cloth_rustle_05.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
-| rub-cloth | arms:personagem/cloth_rustle_06.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
-| rub-cloth | arms:personagem/cloth_rustle_08.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |

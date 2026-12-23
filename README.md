@@ -92,7 +92,7 @@ The weapon does not make these. Whoever does plays them by `sfx.play` or sends t
 | `case-hit` | `force`, `distance` in m, `surface`: `concrete`, `metal`, `wood`, `rubber`, `foam` or `mat` |
 | `case-rest` | `distance`, `surface` |
 | `round-land` | `force`, `surface`: `concrete`, `metal` or `mat` |
-| `magazine-land` | `force`, `load`, `surface`: `concrete` or `mat` |
+| `magazine-land` | `force`, `load`, `surface`: `concrete`, `wood`, `mat` or `rubber`, `distance` |
 | `part-land` | `force`, `part` |
 | `step`, `glove-grip` | `force` |
 | `sleeve-move`, lasting: `sfx.loop` | `speed` 0 to 1 |
@@ -105,9 +105,9 @@ Levels were set by measuring, `npm test` checks that every event has a sound and
 | --- | --- | --- |
 | Shots, slide, magazine, clicks, brass | [The Free Firearm Sound Library](https://opengameart.org/content/the-free-firearm-sound-library) by Ben Jaszczak | CC0 1.0 |
 | Knocks, cloth, gloves, steps, steel parts | [Kenney](https://kenney.nl) and rubberduck, file by file in `sound/sources.md` | CC0 1.0 |
-| Falling cases, `case-*` | **Oculus Audio Pack 1 by Oculus VR**, cut into single hits | CC BY, the credit must stay |
+| Falling cases `case-*`, clothes `cloth` and `rub-cloth`, steps `step-floor` | **Oculus Audio Pack 1 by Oculus VR**, cut | CC BY, the credit must stay |
 | `trial-lock.mp3` | `mechanical-lock-heavy` from [SFX Kit by Wyzowl](https://github.com/wyzowl/sfx-kit), npm package `@fastmotion/sfx` 0.7.0, louder by 6 dB | CC0 1.0 |
 
 - Taken from the npm packages `@adatechnology/game-audio` 0.16.10 and `game-sound-effects` 0.2.1, authors and licences are as they state them, the originals were not compared
-- What nobody recorded is computed: pressure of a shot, ringing of the open slide, springs, hollow magazine, paper
+- What nobody recorded is computed: springs, the hollow magazine and paper, all of them quiet
 - To cut them again: `pip install numpy scipy`, have `ffmpeg`, then `python tools/sound/takes.py`, it downloads both packages by itself

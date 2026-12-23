@@ -48,9 +48,9 @@ HITS = {
     'steel': (220, many('itens-portas/tools_handling', 8, 13, 14, 15, 16), {}),
     'mat': (200, kenney('impact-sounds/impactSoft_medium', 0, 1, 2, 3, 4), {}),
     'polymer': (120, kenney('impact-sounds/impactGeneric_light', 0, 1, 2, 3, 4), {}),
-    'glove': (420, many('itens-portas/item_pickup_leather', 1, 2, 3, 5) + ['kenney:rpg-audio/handleSmallLeather.mp3', 'kenney:rpg-audio/handleSmallLeather2.mp3'], {'whole': True, 'hp': 60}),
-    'cloth': (1000, many('personagem/cloth_rustle', 1, 2, 4, 5, 6, 8), {'whole': True, 'hp': 60}),
-    'gear': (600, many('personagem/cloth_rustle', 9, 10, 12, 13, 14) + ['kenney:rpg-audio/beltHandle1.mp3', 'kenney:rpg-audio/beltHandle2.mp3'], {'whole': True, 'hp': 60}),
+    'glove': (420, many('itens-portas/item_pickup_leather', 1, 2, 5) + ['kenney:rpg-audio/handleSmallLeather.mp3', 'kenney:rpg-audio/handleSmallLeather2.mp3'], {'whole': True, 'hp': 60}),
+    'cloth': (1000, many('personagem/cloth_rustle', 1, 2, 3, 4), {'whole': True, 'hp': 60}),
+    'gear': (600, many('personagem/cloth_rustle', 9, 10, 11, 12), {'whole': True, 'hp': 60}),
     'step': (300, many('personagem/footstep_generic_alt', 1, 2, 3, 4, 5, 6, 7, 8, 9, 10), {'first': True}),
     'step-floor': (460, many('personagem/footstep_concrete_walk', 1, 2, 3, 4, 5), {'whole': True}),
     'case-concrete': (170, [(s, k) for s in many('armas/casing_drop_concreto', 1, 2, 3) for k in (0, 1)], {'hp': 700}),
@@ -63,8 +63,9 @@ RUBS = {
 }
 
 
+# The other rustles have buckles in them that ring
 # Lasting sounds made of whole recordings, one fades into the next
-ROWS = {'rub-cloth': many('personagem/cloth_rustle', 1, 2, 3, 4, 5, 6, 8)}
+ROWS = {'rub-cloth': many('personagem/cloth_rustle', 1, 2, 3, 4)}
 
 
 def package(key, cache):
