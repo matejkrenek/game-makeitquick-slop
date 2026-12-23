@@ -142,6 +142,8 @@ export async function createBench(stage, gun, { onGrip = () => {} } = {}) {
     filling, cursor, magazine, held, inMagazine,
     // The filled magazine for the next reload, null = there is none
     take() { const m = next; next = null; return m; },
+    // Loose rounds on the mat, false = they are put away
+    tidy(on) { for (const m of drawn) m.visible = on; },
     toggle() { if (phase === 'away' && bench.near) enter(); else if (/free|carry|offer/.test(phase)) leave(); },
     // hold = the left hand holds a round, push = the thumb pushes the top round out, help = the hands go on alone
     update(dt, { hold = false, push = false, help = false } = {}) {

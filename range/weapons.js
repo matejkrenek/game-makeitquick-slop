@@ -1,6 +1,7 @@
 // Weapons of the player on the range, in the order of the keys 1, 2, ...
 //   data = what createFirearm of the engine takes, full = rounds in a magazine, reload, unload and inspect = moves from moves.js, sights = what V puts on it, idle = small moves of the hands from idle.js while the player only stands
-//   from, under = where a new magazine comes from and what it goes through, metres from the place where it goes in. fills = its magazines can be filled at the table, modes = it has a selector for automatic fire
+//   from, under = where a new magazine comes from and what it goes through, metres from the place where it goes in. fills = its magazines can be filled at the table, modes = it has a selector for automatic fire,
+//   stripping = where its units are taken and how they lie on the mat, for taking it apart at the table, see workbench.js
 import { glock19 } from '../weapons/glock-19/parts.js';
 import { hands as glockHands } from '../weapons/glock-19/grips.js';
 import { mechanics as glockMechanics } from '../weapons/glock-19/mechanics.js';
@@ -32,7 +33,13 @@ export const carried = [
   },
   {
     id: 'desert-eagle', name: 'Desert Eagle', data: { ...deagle, mechanics: deagleMechanics, shooting: deagleShooting, hands: deagleHands },
-    full: 7, reload: reloadingBig, unload: unloadingBig, sights: deagleSights, idle: idlePistol, from: [-0.16, -0.36, 0.14], under: [0, -0.16, 0.04]
+    full: 7, reload: reloadingBig, unload: unloadingBig, sights: deagleSights, idle: idlePistol, from: [-0.16, -0.36, 0.14], under: [0, -0.16, 0.04],
+    stripping: {
+      lock: [-0.012, -0.0145, -0.009],
+      barrel: { grip: [0, 0.005, -0.07], lies: [0.02, -1.06], turn: [0, Math.PI / 2 - 0.1, 0], high: 0.0257, way: [0, 0.06, -0.012], first: 0.2 },
+      slide: { grip: [0, 0.005, 0.03], lies: [-0.1, -0.95], turn: [0, Math.PI / 2 + 0.12, 0], high: 0.0233 },
+      recoil: { grip: [0, -0.018, -0.05], lies: [-0.17, -1.07], turn: [0, Math.PI / 2 - 0.3, 0], high: 0.0236, way: [0, 0.055, 0] }
+    }
   },
   {
     id: 'colt-1911', name: 'Colt 1911', data: { ...colt1911, mechanics: coltMechanics, shooting: coltShooting, hands: coltHands },

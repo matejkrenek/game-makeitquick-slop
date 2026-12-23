@@ -49,6 +49,32 @@ export const grips = [
     at: [-0.0208, -0.1556, 0.0544], turn: [20.3, -25.9, 177],
     fingers: { thumb: [-4.8, 5.1, 4.9, -9.9, -0.2], index: [10.2, 17.9, 9.9, 3, 0], middle: [16.3, 22, 12, 0, 0], ring: [17.1, 23.4, 12.9, 0.1, 0], little: [17.8, 24.3, 13.3, -3.2, 0] }
   },
+  // Taking it apart at the table, see range/workbench.js
+  {
+    id: 'strip-ready', name: 'Open hand over the table', hand: 'left', part: 'hand', show: [],
+    at: [-0.0721, 0.055, -0.0353], turn: [-2, -118, -4],
+    fingers: { thumb: [-6, 34, 2, 16, -25], index: [20, 20, 12, 10, 0], middle: [20, 28, 16, -3, 0], ring: [20, 30, 18, -5, 0], little: [18, 30, 18, 2, 0] }
+  },
+  {
+    id: 'strip-lock', name: 'Barrel lock', hand: 'left', part: 'frame', way: [0, 0.03, 0], touch: ['pistol'],
+    at: [-0.0554, 0.0524, -0.0676], turn: [-14.2, -103.1, 3.6],
+    fingers: { thumb: [-2, 50.2, -4, 22, -16.6], index: [37.4, 87.9, 48.4, 20.1, 0], middle: [44.6, 50.1, 29.4, -4.2, 0], ring: [42.2, 40.9, 20.9, -6, 0], little: [45.9, 34.7, 18.8, 8.3, 0] }
+  },
+  {
+    id: 'strip-barrel', name: 'Barrel from above', hand: 'left', part: 'barrel', way: [0, 0.03, 0], show: ['barrel'],
+    at: [-0.0655, 0.0319, -0.108], turn: [7, -116.3, 4.4],
+    fingers: { thumb: [-8.6, 46.2, -1.9, 10.4, -25.2], index: [40.5, 34.3, 18.6, 17.1, 0], middle: [48.8, 56.2, 30, -4.6, 0], ring: [44, 61.2, 34.2, -6.4, 0], little: [46.4, 59.5, 32.7, 7.8, 0] }
+  },
+  {
+    id: 'strip-slide', name: 'Slide, taken off', hand: 'left', part: 'slide', way: [0, 0.03, 0], show: ['slide', 'bolt'],
+    at: [-0.0721, 0.0398, -0.0003], turn: [2, -120.2, -4.9],
+    fingers: { thumb: [14.8, 50.1, 5.9, 14.4, -25], index: [38.4, 32.1, 17.7, 19.3, 0], middle: [39.1, 49.7, 27.5, -5.2, 0], ring: [38.9, 48.9, 27.7, -6.3, 0], little: [38.4, 48.4, 26.3, 8.7, 0] }
+  },
+  {
+    id: 'strip-recoil', name: 'Springs by two fingers', hand: 'left', part: 'recoil_rods', way: [0, -0.03, 0], show: ['recoil_rods', 'recoil_springs', 'slide'],
+    at: [-0.0554, 0.0524, -0.0676], turn: [-14.2, -103.1, 3.6],
+    fingers: { thumb: [-2, 50.2, -4, 22, -16.6], index: [37.4, 87.9, 48.4, 20.1, 0], middle: [44.6, 50.1, 29.4, -4.2, 0], ring: [42.2, 40.9, 20.9, -6, 0], little: [45.9, 34.7, 18.8, 8.3, 0] }
+  },
   {
     id: 'pouch', name: 'At the belt', hand: 'left', part: '', show: [],
     at: [-0.2, -0.52, -0.12], turn: [-55, -20, 10],
