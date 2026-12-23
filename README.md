@@ -47,7 +47,7 @@ python tools/blender/trial_block.py
 `python tools/blender/glock19.py` makes `glock-19` and `round-9mm` with their textures in about 6 minutes on 4 cores, `glock19.py 512` a quick draft. It needs also `pip install scikit-image shapely scipy fast-simplification`.
 - `glock19_parts.py` the shapes of all metal parts, the magazine and the round, `glock19_frame.py` the polymer frame, `surface.py` materials and baking, `shapes.py` and `sdf.py` the tools
 - It is a game model by looks and published outside sizes. The inside is simplified so that its movement reads well
-- Names, origins and axes of the parts are described in `weapons/glock-19/parts.js`, the Weapons view and the mechanics depend on them
+- Names, origins and axes of the parts are described in `weapons/glock-19/parts.js`, the Objects view and the mechanics depend on them. A new thing of the game goes to `weapons` in `project.js`, so that it can be looked at on its own
 - Writing is on separate parts `markings_slide` and `markings_barrel`, so it can be switched off. The name and logo belong to the maker: switch it off before the game is public
 
 ## What the published page allows

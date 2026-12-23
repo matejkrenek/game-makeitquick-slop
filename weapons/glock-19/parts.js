@@ -1,10 +1,13 @@
-// Parts of the Glock 19 model for the Weapons view (format in engine/3d/weapons.js). `id` is the name of the node in models/glock-19.gltf.json, made by tools/blender/glock19.py.
+// Parts of the Glock 19 model for the Objects view (format in engine/3d/weapons.js). `id` is the name of the node in models/glock-19.gltf.json, made by tools/blender/glock19.py.
 // Metres, muzzle to -Z, up +Y, shooter's right +X. Zero is on the bore axis at the back of the chamber. Every node has its origin where the part turns or slides from:
 // - slide, striker, trigger_bar and recoil_sleeve slide along Z, striker_safety, mag_follower and slide_lock along Y, mag_catch along X
 // - barrel turns about X on its lower lug, trigger and slide_stop about X on their pin, trigger_safety about X, extractor about Y, connector about Z
 // - recoil_spring and striker_spring shorten by scale Z from their rear end, mag_spring by scale Y from its bottom
 // - magazine leans with the grip and slides along its own Y. The rounds stand on the empty nodes mag_round_01 (top) to mag_round_15
 // - empty nodes socket_muzzle, socket_chamber, socket_eject, socket_mag are places for effects and hands
+import { magazinePose } from 'engine';
+import { mechanics } from './mechanics.js';
+
 const base = new URL('../../models/', import.meta.url).href;
 const part = (id, group, name, note, away, more) => ({ id, group, name, note, away, ...more });
 
@@ -49,3 +52,24 @@ export const glock19 = {
     part('markings_barrel', 'barrel', 'Writing on the barrel', '', undefined, { layer: 'markings' })
   ]
 };
+
+// The same things on their own
+const inside = glock19.parts.filter(p => p.group === 'magazine' && p.id !== 'magazine');
+export const magazine = {
+  id: 'glock-19-magazine', name: 'Magazine', model: glock19.model, round: glock19.round, only: 'magazine', width: 0.0145, side: 'Right',
+  groups: { magazine: 'Parts' }, parts: inside,
+  fill: {
+    name: 'Rounds', max: 15, start: 15,
+    pose: n => magazinePose(mechanics, { rounds: Array.from({ length: n }, () => ({ kind: 'live' })), hand: null, rise: 0 })
+  }
+};
+export const round = {
+  id: 'round-9mm', name: '9 mm round', model: glock19.round, without: ['case_fired'], width: 0.005, side: 'Right',
+  groups: { round: 'Parts' },
+  parts: [
+    part('case', 'round', 'Case', 'Brass. It holds the powder and seals the barrel during the shot.', [0, 0, 0]),
+    part('primer', 'round', 'Primer', 'The striker hits it and it lights the powder.', [0, 0, 0.012]),
+    part('bullet', 'round', 'Bullet', 'A lead core in a copper jacket. The only part that flies out of the barrel.', [0, 0, -0.016])
+  ]
+};
+export const firedCase = { id: 'case-9mm', name: 'Fired case', model: glock19.round, only: 'case_fired', width: 0.005, side: 'Right' };
