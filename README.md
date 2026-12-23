@@ -29,7 +29,7 @@ Artifact: https://claude.ai/artifact/BZoMEXYp75W8p7UamRmfK6
 `project.js` plugs everything into the engine with one `extend({ ... })`. Views of the engine the game does not need yet are hidden there.
 - `trial/` the technical trial: a model, a locked mouse and a sound in the published page. Its results are on the screen and in the database as `trial/last`
 - `tools/blender/` Python scripts that make the models, never published. `models/` what they make, committed
-- `weapons/` weapons as data: the description of the Glock, its rules and tests. What any weapon needs goes to the engine
+- `weapons/` weapons as data: the description of the Glock, its rules and tests, and the parts of the AK-47. What any weapon needs goes to the engine
 - `range/` the shooting range, the view the game opens with. `build.js` the room and its lamps, `surfaces.js` materials computed in code, `target.js` the paper target at 10 m, `view.js` controls and the loop, `moves.js` reloading and steps of the player as numbers, `drops.js` empty magazines that fall and stay on the ground
 - `sound/` how the pistol sounds: `cues.js` the sounds and places, `takes.js` sets of recordings, `takes/` the files, `sources.md` where every one is from
 - `handling/` the pistol by sound only: sliders and buttons work the whole weapon, below are its demos at any speed
@@ -51,6 +51,12 @@ python tools/blender/trial_block.py
 - It is a game model by looks and published outside sizes. The inside is simplified so that its movement reads well
 - Names, origins and axes of the parts are described in `weapons/glock-19/parts.js`, the Objects view and the mechanics depend on them. A new thing of the game goes to `weapons` in `project.js`, so that it can be looked at on its own
 - Writing is on separate parts `markings_slide`, `markings_barrel` and `markings_frame`, so it can be switched off. The name and logo belong to the maker: switch it off before the game is public
+
+### The AK-47 and its round
+`python tools/blender/ak47.py` makes `ak-47` and `round-762`, `ak47.py 512` a draft in half a minute. It needs the same packages as the Glock. So far it is only a model to look at in the Objects view, it has no mechanics, sounds or grips.
+- `ak47_parts.py` the shapes, drawn over a public domain side view of a type II with a milled receiver (its name is in the file). The inside is made up and simplified. `ak47.py` materials, baking and the tree of nodes
+- Names and origins of the parts are in `weapons/ak-47/parts.js`. `socket_sight` on the dust cover is the place for other sights
+- The writing is made up and is a separate part `markings_receiver`
 
 ### The arms
 `python tools/blender/arms.py` makes `arm`: the right arm in a tactical glove and a sleeve, with a skeleton, in about 3 minutes. The engine mirrors it for the left one.
