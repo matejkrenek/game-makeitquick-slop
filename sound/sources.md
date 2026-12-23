@@ -193,6 +193,15 @@ Made by `tools/sound/takes.py`, do not edit. `arms` is the npm package `@adatech
 | drag-2 | arms:impactos/concrete_block_drag_close_02.ogg | Kenney | CC0 1.0 | https://kenney.nl/assets/foley-sounds |
 | drag-3 | arms:impactos/concrete_block_drag_close_03.ogg | Kenney | CC0 1.0 | https://kenney.nl/assets/foley-sounds |
 | drag-4 | arms:impactos/concrete_block_drag_close_04.ogg | Kenney | CC0 1.0 | https://kenney.nl/assets/foley-sounds |
+| cloth-rub-1 | arms:personagem/cloth_rustle_03.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
+| cloth-rub-2 | arms:personagem/cloth_rustle_04.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
+| cloth-rub-3 | arms:personagem/cloth_rustle_05.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
+| cloth-rub-4 | arms:personagem/cloth_rustle_07.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
+| cloth-rub-5 | arms:personagem/cloth_rustle_08.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
+| knee-1 | arms:impactos/fabric_hit_light_01.ogg | gobbe57 | CC0 1.0 | https://freesound.org/people/gobbe57/sounds/746684/ |
+| knee-2 | arms:impactos/fabric_hit_light_02.ogg | JonasTisell | CC0 1.0 | https://freesound.org/people/JonasTisell/sounds/496187/ |
+| knee-3 | arms:impactos/fabric_hit_medium_01.ogg | KoimeMatsuchiya | CC0 1.0 | https://freesound.org/people/KoimeMatsuchiya/sounds/872227/ |
+| knee-4 | arms:impactos/fabric_hit_heavy_01.ogg | trinitrotoluenedev | CC0 1.0 | https://freesound.org/people/trinitrotoluenedev/sounds/728541/ |
 | case-concrete-1 | arms:armas/casing_drop_concreto_01.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
 | case-concrete-2 | arms:armas/casing_drop_concreto_01.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
 | case-concrete-3 | arms:armas/casing_drop_concreto_02.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
