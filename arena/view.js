@@ -12,6 +12,9 @@ import { buildArena } from './build.js';
 import { createKit } from './kit.js';
 import { createEnemies } from './enemies.js';
 import { PLAYER, REST, waveOf } from './waves.js';
+import { createHeat, tensionOf } from '../game/tension.js';
+
+const SAME = 2;   // waves with the same music
 
 export const screens = () => [
   screen('arena', 'Arena', [
@@ -34,8 +37,8 @@ export const screens = () => [
 ];
 
 // menu() = back to the main menu, see game/view.js
-export function createArenaStage(host, { menu }) {
-  const shooter = createShooter({ room: 'arena' }), from = new Vector3(), wounds = createWounds(shooter);
+export function createArenaStage(host, { menu, music }) {
+  const heat = createHeat(), shooter = createShooter({ room: 'arena' }), from = new Vector3(), wounds = createWounds(shooter);
   let arena = null, enemies = null, wave = null, waiting = 2.5, gap = 0, calm = 0, over = false, best = bestScore();
   const say = (id, values, at) => {
     const p = from.set(at.x ?? at[0], at.y ?? at[1], at.z ?? at[2]).applyMatrix4(stage.person.camera.matrixWorldInverse), distance = p.length();
@@ -67,7 +70,7 @@ export function createArenaStage(host, { menu }) {
       waiting -= dt;
       data.hint = data.wave ? `Next one in ${Math.max(1, Math.ceil(waiting))}` : '';
       if (waiting > 0) return;
-      wave = waveOf(++data.wave); gap = 0; wave.shown = 2.4;
+      wave = waveOf(++data.wave); gap = 0; music.ready(); wave.shown = 2.4;
       data.message = `Wave ${data.wave}`; data.hint = '';
       shooter.sfx.play('wave-start', { force: 1 });
     }
@@ -77,7 +80,7 @@ export function createArenaStage(host, { menu }) {
       const far = arena.gates.filter(g => Math.hypot(g.at[0] - person.position.x, g.at[1] - person.position.z) > 8), gate = far[Math.floor(Math.random() * far.length)];
       if (gate && enemies.add(wave.list[0], gate)) { wave.list.shift(); gate.alarm(); gap = wave.gap * (0.6 + Math.random() * 0.8); }
     }
-    if (!wave.list.length && !enemies.live.length) { wave = null; waiting = REST; data.message = 'Clear'; enemies.sweep(); }
+    if (!wave.list.length && !enemies.live.length) { wave = null; waiting = REST; data.message = 'Clear'; enemies.sweep(); if (data.wave % SAME === 0) music.next(); }
   }
   const stage = createStage3d(host, {
     live: ['arena'], away: 'arena-away', light: [0, 1.6, 0], person: { x: 0, z: 0, speed: 2.3, runSpeed: 5.6, aimSpeed: 1.2 },
@@ -86,6 +89,7 @@ export function createArenaStage(host, { menu }) {
     async build(s) {
       arena = buildArena(s, createKit(s));
       await shooter.arm(s, arena.surround);
+      for (const gun of shooter.guns) gun.weapon.on(e => { if (e.name === 'fire') heat.add(); });
       enemies = await createEnemies(s, shooter, {
         say, onHurt: hurt,
         onHit(one, part, dead) { wounds.mark(dead); },
@@ -108,6 +112,9 @@ export function createArenaStage(host, { menu }) {
       calm += dt;
       if (calm > PLAYER.wait) data.hp = Math.min(PLAYER.health, data.hp + PLAYER.heal * dt);
       wounds.update(real);
+      heat.update(real);
+      music.feel(tensionOf({ on: !!wave, health: data.hp / PLAYER.health, heat: heat.now, foes: enemies.live.map(({ position: p, data: { kind } }) => ({ far: Math.hypot(p.x - s.person.position.x, p.z - s.person.position.z), weight: kind.harm / 12 })) }));
+      music.update(real);
       for (const f of data.feed) f.age += real;
       while (data.feed.at(-1)?.age > feedLasts) data.feed.pop();
       data.left = enemies.live.length + (wave?.list.length ?? 0);
@@ -118,7 +125,7 @@ export function createArenaStage(host, { menu }) {
       if (s.ui.screen !== 'arena') return;
       wounds.paint(g, w, h, s.data.hp, () => aimAtHip(g, w, h, s.person, shooter));
     },
-    onScreen(id, s) { behind(s, id !== 'arena'); if (id === 'arena') s.data.begun = true; else shooter.letGo(); },
+    onScreen(id, s) { music.enter('fight'); music.behind(id !== 'arena'); behind(s, id !== 'arena'); if (id === 'arena') s.data.begun = true; else shooter.letGo(); },
     onUse(el, kind, id, s) {
       if (kind !== 'do') return;
       s.uiSounds.use(el);

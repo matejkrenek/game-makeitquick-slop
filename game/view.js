@@ -6,12 +6,14 @@ import { createDuelStage } from '../duel/view.js';
 import { loadMap } from '../duel/maps/list.js';
 import { createRangeStage } from '../range/view.js';
 import { settings } from '../ui/settings.js';
+import { createGameMusic } from './music.js';
 
 export function createGameView(root) {
   const host = () => { const el = document.createElement('div'); el.style.cssText = 'position:absolute;inset:0;visibility:hidden'; root.append(el); return el; };
   const note = Object.assign(document.createElement('p'), { textContent: 'Loading…' });   // surfaces take a few seconds to compute
   note.style.cssText = 'position:absolute;inset:0;display:grid;place-items:center;color:var(--dim)';
   root.append(note);
+  const music = createGameMusic();
   let places = null, now = 'range', screen = 'menu', seen = false, ready = null, waits = false, making = null, soon = 0;
   const failed = name => e => { console.error(e); note.textContent = `The ${name} did not load: ${e.message}`; root.append(note); };
 
@@ -59,7 +61,7 @@ export function createGameView(root) {
       const map = settings.now.map, el = host();
       let stage = null;
       try {
-        stage = createDuelStage(el, { menu, map: await loadMap(map) });
+        stage = createDuelStage(el, { menu, music, map: await loadMap(map) });
         const made = stage.start(); stage.stop(); await made;
       } catch (e) { stage?.remove(); el.remove(); throw e; }
       const old = places.duel;
@@ -83,7 +85,7 @@ export function createGameView(root) {
       seen = true;
       if (!places) {
         const a = host(), b = host();
-        places = { range: { el: a, stage: createRangeStage(a, { menu, arena, duel }) }, arena: { el: b, stage: createArenaStage(b, { menu }) } };
+        places = { range: { el: a, stage: createRangeStage(a, { menu, arena, duel, music }) }, arena: { el: b, stage: createArenaStage(b, { menu, music }) } };
       }
       run(now, now === 'range' && screen === 'menu' ? 'menu' : places[now].stage.home?.() ?? now + '-away').then(() => {
         if (ready) return;
@@ -93,6 +95,6 @@ export function createGameView(root) {
         ready.then(() => { ready.done = true; }, console.error);
       }).catch(failed('game'));
     },
-    hide() { seen = false; if (now === 'range') screen = places.range.stage.ui.screen.startsWith('menu') ? 'menu' : 'range-away'; leave(); }
+    hide() { seen = false; if (now === 'range') screen = places.range.stage.ui.screen.startsWith('menu') ? 'menu' : 'range-away'; leave(); music.stop(); }
   };
 }
