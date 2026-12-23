@@ -1,5 +1,5 @@
 // Range view: the player stands at the table, walks, leans, aims and shoots weapons from weapons.js into the paper
-import { createElement as E, createSampler, createStage3d, createWeaponSound, openGrips, VERSION } from 'engine';
+import { createElement as E, createIdle, createSampler, createStage3d, createWeaponSound, openGrips, VERSION } from 'engine';
 import { Euler, Quaternion, Vector3 } from 'three';
 import { buildRange } from './build.js';
 import { skins } from '../weapons/glock-19/grips.js';
@@ -49,7 +49,7 @@ const SLOW = [5, 10, 25, 50, 100, 200];   // how many times slower
 
 export function createRangeStage(host) {
   const meter = createMeter(), sfx = createSampler({ room: 'range' }), before = {};
-  let range = null, voice = null, now = 0, gun = null, kind = carried[0], swap = null, slow = 0, last = 2, script = null, looking = false, carry = null, laid = null, wrist = null, busy = 0, late = 0, drops = null, bench = null;
+  let range = null, voice = null, now = 0, gun = null, kind = carried[0], swap = null, slow = 0, last = 2, script = null, looking = false, carry = null, laid = null, wrist = null, busy = 0, late = 0, drops = null, bench = null, idles = [];
   // Read every frame, not in the fixed steps, those are rare in slow motion
   const pressed = (s, action) => { const now = s.input.down(action), was = before[action]; before[action] = now; return now && !was; };
   function begin(moves) {
@@ -157,6 +157,7 @@ export function createRangeStage(host) {
       drops = createDrops(s, gun.bodies.solids);
       bench = stage.bench = await createBench(s, gun, { onGrip: force => sfx.play('glove-grip', { force }) });
       sfx.prepare();
+      idles = stage.idles = range.guns.map((g, i) => createIdle(carried[i].idle ?? [], { person: s.person, hands: g.hands, onGrip: force => sfx.play('glove-grip', { force }) }));
       range.guns.forEach((g, i) => {
         openGrips(carried[i].id, carried[i].data.hands.grips, list => list.forEach(g.hands.add));   // as they were changed in the Objects view
         g.weapon.on(e => {
@@ -196,6 +197,9 @@ export function createRangeStage(host) {
       busy = fire ? 0.6 : busy - dt;
       gun.hands.finger = idle() && (busy > 0 || s.person.aim > 0.3);   // otherwise straight along the frame
       play(gun.weapon);
+      // A firmer hold now and then, when nothing else goes on
+      const { person } = s, needed = !idle() || busy > 0 || wanted || person.aim > 0.02 || person.carry > 0.1;
+      idles[now].update(dt, person.speed < 0.3, needed);
       range.update(dt);
       for (const g of range.guns) g.update(dt);
       drops.update(dt);
