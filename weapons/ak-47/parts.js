@@ -1,5 +1,5 @@
 // Parts of the AK-47 model for the Objects view (format in engine/3d/weapons.js). `id` is the name of the node in models/ak-47.gltf.json, made by tools/blender/ak47.py.
-// Metres, muzzle to -Z, up +Y, shooter's right +X. Zero is on the bore axis at the back of the chamber. It is only a model so far, nothing moves by itself.
+// Metres, muzzle to -Z, up +Y, shooter's right +X. Zero is on the bore axis at the back of the chamber. How they move is in mechanics.js.
 // - bolt_carrier, bolt and recoil_spring slide along Z, trigger, hammer, selector, mag_catch and rear_sight turn about X in their origins
 // - rounds stand on the empty nodes mag_round_01 (top) to mag_round_30 along the curve of the magazine
 // - empty nodes socket_muzzle, socket_chamber, socket_eject, socket_mag are places for effects and hands. socket_sight is on the top of the dust cover for other sights, then hide rear_sight and front_sight
