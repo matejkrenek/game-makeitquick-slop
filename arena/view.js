@@ -76,7 +76,7 @@ export function createArenaStage(host) {
     if (!wave.list.length && !enemies.live.length) { wave = null; waiting = REST; data.message = 'Clear'; enemies.sweep(); }
   }
   const stage = createStage3d(host, {
-    live: ['arena'], away: 'arena-away', light: [0, 1.6, 0], person: { x: 0, z: 0, speed: 2.3, runSpeed: 4.2, aimSpeed: 1.2 },
+    live: ['arena'], away: 'arena-away', light: [0, 1.6, 0], person: { x: 0, z: 0, speed: 2.3, runSpeed: 5.6, aimSpeed: 1.2 },
     data: { fps: 0, slow: '', gun: '', rounds: '', hp: PLAYER.health, max_hp: PLAYER.health, wave: 0, kills: 0, score: 0, left_text: '', message: '', hint: '', best: '' },
     actions: { ...shooter.actions },
     async build(s) {
