@@ -2,20 +2,20 @@
 // Fingers were closed on the model by fitHand of the engine, nothing goes deeper than about 2 mm. The easiest way to change a grip is the Objects view, Hands: it measures the depth too. Its Copy gives a grip for this file
 // Index of the right hand: straight along the frame until it goes to the trigger, then with it. The numbers are the way of the trigger in mm
 const index = {
-  off: [-12, 10, -11, 10, 0], by: 'trigger',
-  poses: [[0, [-12.1, 25.5, 20.8, -0.4, 0]], [7, [-17.5, 35.2, 20.9, -0.1, 0]], [12.5, [-19.9, 39.8, 24.3, -0.4, 0]]]
+  off: [2, 7, 7, -11, 0], by: 'trigger',
+  poses: [[0, [12.4, 2.8, 9.2, -27.4, 0]], [7, [11.5, 4, 15, -27.5, 0]], [12.5, [9.2, 8.8, 19.1, -27.9, 0]]]
 };
 
 export const grips = [
   {
     id: 'pistol', name: 'Shooting grip', hand: 'right', part: 'frame', way: [0.03, -0.02, 0.04],
-    at: [0.0271, -0.0406, 0.1463], turn: [-12.6, -7.5, -88.2],
-    fingers: { thumb: [34, -2, -42, -6, 24], index, middle: [-7, 69, 29, -2, 0], ring: [-2, 46, 41, 3, 0], little: [-16, 29, 14, 8, 0] }
+    at: [0.0132, -0.068, 0.1438], turn: [8.9, -17.6, -86.2],
+    fingers: { thumb: [8, 24, 29, 12, -28], index, middle: [6, 40, 30, -8, 0], ring: [21, 35, 27, 1, 0], little: [14, 25, 18, 5, 0] }
   },
   {
     id: 'support', name: 'Support hand', hand: 'left', part: 'frame', way: [-0.05, -0.03, 0], touch: ['pistol'],
-    at: [-0.055, -0.0322, 0.0968], turn: [-32.2, -8.5, 96],
-    fingers: { thumb: [-20, 6, -18, -24, 19], index: [23, 7, 59, 4, 0], middle: [69, -12, -3, 6, 0], ring: [47, 8, 12, 4, 0], little: [20, 17, 16, 1, 0] }
+    at: [-0.0432, -0.0621, 0.1113], turn: [-8.7, -0.7, 90.1],
+    fingers: { thumb: [-3, 10, -4, -30, -24], index: [32, 30, 18, -19, 0], middle: [41, 28, 11, -3, 0], ring: [54, 11, -1, -3, 0], little: [51, 4, -2, -3, 0] }
   },
   {
     id: 'slide', name: 'Slide from above', hand: 'left', part: 'slide', way: [-0.05, 0.06, 0.02], touch: ['pistol'],
