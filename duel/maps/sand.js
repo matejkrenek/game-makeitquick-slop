@@ -544,7 +544,7 @@ function layout(q) {
 
 export default {
   room: 'yard', ground: 'sand',
-  area: { min: [0.4 - HALF[0], 0.4 - HALF[1]], max: [HALF[0] - 0.4, HALF[1] - 0.4] }, start: [0, -2.6],
+  area: { min: [0.4 - HALF[0], 0.4 - HALF[1]], max: [HALF[0] - 0.4, HALF[1] - 0.4] }, start: [0, -2.6], air: 34,
   light: [2.6, 2, -1.6],
   show: { at: [2.6, 7.2], yaw: 1.3, eye: [4.4, 1.35, 10], look: [1.75, 1, 7.72], fov: 38 },
   async build({ scene, person }) {

@@ -1,5 +1,5 @@
 // Weapons of the player on the range and in the arena, in the order of the keys 1, 2, ... Only those in IN_GAME are played, the others are finished and wait: they stay in the Objects view and one more id brings them back
-//   data = what createFirearm of the engine takes, full = rounds in a magazine, reload and unload = moves from moves.js, inspect = from inspects.js, sights = what V puts on it, idle = small moves of the hands from idle.js while the player only stands
+//   data = what createFirearm of the engine takes, full = rounds in a magazine, reload and unload = moves from moves.js, inspect = from inspects.js, sights = what V puts on it, muzzles = what K screws on its barrel, idle = small moves of the hands from idle.js while the player only stands
 //   from, under = where a new magazine comes from and what it goes through, metres from the place where it goes in. fills = its magazines can be filled at the table, modes = it has a selector for automatic fire,
 //   like = its hands are those of another weapon, so changes of grips saved for that one hold for it too
 //   stripping = where its units are taken and how they lie on the mat, for taking it apart at the table, see workbench.js
@@ -22,6 +22,7 @@ import { mechanics as coltMechanics } from '../weapons/colt-1911/mechanics.js';
 import { colt1911 } from '../weapons/colt-1911/parts.js';
 import { shooting as coltShooting } from '../weapons/colt-1911/shooting.js';
 import { akSights, deagleSights, glockSights } from '../weapons/sights/sights.js';
+import { glockSuppressors } from '../weapons/suppressor/suppressor.js';
 import { idlePistol, idleRifle } from './idle.js';
 import { inspecting } from './inspects.js';
 import { reloading, reloadingBig, reloadingColt, reloadingRifle, unloading, unloadingBig, unloadingColt, unloadingRifle } from './moves.js';
@@ -30,7 +31,7 @@ const IN_GAME = ['glock-19', 'cz-p10c', 'walther-pdp'];
 export const arsenal = [
   {
     id: 'glock-19', name: 'Glock 19', data: { ...glock19, mechanics: glockMechanics, shooting: glockShooting, hands: glockHands },
-    full: 15, reload: reloading, unload: unloading, inspect: inspecting, sights: glockSights, idle: idlePistol, from: [-0.16, -0.34, 0.14], under: [0, -0.14, 0.05], fills: true,
+    full: 15, reload: reloading, unload: unloading, inspect: inspecting, sights: glockSights, muzzles: glockSuppressors, idle: idlePistol, from: [-0.16, -0.34, 0.14], under: [0, -0.14, 0.05], fills: true,
     stripping: {   // the slide lies upside down, so that the spring and the barrel come up out of it
       lock: [-0.013, -0.0185, -0.0185],
       slide: { grip: [0, 0, 0.02], lies: [-0.1, -0.94], turn: [0, Math.PI / 2 + 0.12, Math.PI], high: 0.0154, over: 'strip-slide-over' },

@@ -4,6 +4,7 @@ export const shooting = {
   pose: { sight: [0, 0.0153, 0.0663], relief: 0.4, length: 0.17, hip: [0.085, -0.095, -0.42], turn: [0.03, 0.07, 0], wrist: [0, -0.05, 0.1] },
   muzzle: 'socket_muzzle', port: 'socket_eject',
   zero: 10, spread: 0.0004, drag: 0.0029,
+  body: { mass: 0.86, bullet: 0.008, powder: 0.00036, wrist: 0.11, hands: 0.02, arms: 2 },   // kg and metres, for the suppressor: 3d/suppressor.js of the engine
   finger: { slack: 420, press: 170 },
   fire: 1,
   case: { radius: 0.0049, length: 0.0191, mass: 0.004, away: [2.7, 1.9, 0.7], spin: [14, -46, 9], vary: 0.28 },

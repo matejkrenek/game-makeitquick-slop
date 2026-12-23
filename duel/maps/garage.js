@@ -11,7 +11,7 @@ const BAYS = [-11.6, -9, -6.4, -3.8, -1.2, 1.4, 4], WIDE = 2.6, DEEP = 5.1, WEST
 
 export default {
   room: 'garage',
-  area: { min: [0.6 - X, 0.6 - Z], max: [X - 0.6, Z - 0.6] }, start: [-12, -3.4], apart: 15,
+  area: { min: [0.6 - X, 0.6 - Z], max: [X - 0.6, Z - 0.6] }, start: [-12, -3.4], air: 12, apart: 15,
   light: [0, 1.6, 3.4],   // the middle is full
   show: { at: [-4.2, 2.1], yaw: 0.42, eye: [-5.22, 1.35, 5.2], look: [-5.15, 1.0, 2.1], fov: 38 },
   build: buildGarage
