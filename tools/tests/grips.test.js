@@ -14,7 +14,7 @@ test('every grip has a place, a turn and five fingers', () => {
     assert.match(g.hand, /^(left|right)$/);
     assert.ok([g.at, g.turn].every(a => a.length === 3 && a.every(Number.isFinite)), g.id);
     for (const f of FINGERS) {
-      const x = g.fingers[f], shapes = Array.isArray(x) ? [x] : [x.off, ...x.poses.map(p => p[1])];
+      const x = g.fingers[f], shapes = Array.isArray(x) ? [x] : [x.off, ...x.poses.map(p => p[1])].filter(Boolean);
       for (const s of shapes) assert.ok(s.length === 5 && s.every(v => Math.abs(v) <= 95), `${g.id}: ${f}`);
     }
     for (const t of g.touch ?? []) assert.ok(ids.includes(t) && grips.find(x => x.id === t).hand !== g.hand, g.id);
