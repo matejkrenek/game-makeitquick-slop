@@ -20,14 +20,19 @@ export const grips = [
     fingers: { thumb: [-14.5, 37.6, 40.1, 16.1, -2.8], index: [50.2, 51.2, 30.7, 19.6, 0], middle: [32.3, 74.7, 44, -2.8, 0], ring: [13.2, 51.7, 24.7, -6.6, 0], little: [18.2, 53.1, 30.2, 9.2, 0] }
   },
   {
-    id: 'slide-pinch', name: 'Slide by thumb and index', hand: 'left', part: 'slide', way: [-0.18, 0.03, 0.04], touch: ['pistol'],
+    id: 'slide-pinch', name: 'Slide by thumb and index', hand: 'left', part: 'slide', way: [-0.05, 0.04, 0.03], touch: ['pistol'],
     at: [-0.0511, 0.108, 0.0592], turn: [-28.9, -95.2, -49.2],
     fingers: { thumb: [17, -1.2, -4.2, 1.7, -13], index: [37.2, 23.4, 7.6, 13.6, 0], middle: [57, 44.1, 24.4, -4, 0], ring: [51.1, 35.7, 17, -6.9, 0], little: [57.4, 43.1, 25.1, -4.5, 0] }
   },
   {
-    id: 'slide-ready', name: 'Hand behind the slide', hand: 'left', part: 'slide', way: [-0.03, 0.03, 0.03], touch: ['pistol'],   // open, between two pulls
-    at: [-0.0719, 0.0459, 0.0942], turn: [11, -66, -14],
-    fingers: { thumb: [3, 36, 28, 10, 0], index: [32, 36, 36, 16, 0], middle: [22, 50, 34, 0, 0], ring: [14, 46, 32, -6, 0], little: [10, 34, 24, 2, 0] }
+    id: 'slide-pinch-around', name: 'Slide by thumb and index, from under the grip', hand: 'left', part: 'slide', way: [-0.18, 0.03, 0.04], touch: ['pistol'],
+    at: [-0.0511, 0.108, 0.0592], turn: [-28.9, -95.2, -49.2],
+    fingers: { thumb: [17, -1.2, -4.2, 1.7, -13], index: [37.2, 23.4, 7.6, 13.6, 0], middle: [57, 44.1, 24.4, -4, 0], ring: [51.1, 35.7, 17, -6.9, 0], little: [57.4, 43.1, 25.1, -4.5, 0] }
+  },
+  {
+    id: 'slide-ready', name: 'Fingers open behind the slide', hand: 'left', part: 'slide', way: [-0.03, 0.03, 0.03], touch: ['pistol'],   // open, between two pulls
+    at: [-0.0631, 0.128, 0.0992], turn: [-28.9, -95.2, -49.2],
+    fingers: { thumb: [12, -1.2, -4.2, 1.7, -13], index: [27.2, 17.4, 3.6, 13.6, 0], middle: [48, 37.1, 20.4, -4, 0], ring: [42.1, 28.7, 13, -6.9, 0], little: [48.4, 36.1, 21.1, -4.5, 0] }
   },
   {
     id: 'slide-front', name: 'Front of the slide', hand: 'left', part: 'slide', way: [-0.05, 0.06, -0.02], touch: ['pistol'],   // leaves the ejection port in sight

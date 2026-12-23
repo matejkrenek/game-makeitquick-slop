@@ -69,3 +69,5 @@ export function createSurfaces() {
   const brass = new THREE.MeshPhysicalMaterial({ color: '#d9b25f', metalness: 1, roughness: 0.8, roughnessMap: brushed.roughnessMap });
   return { concrete, floor, wood, rubber, foam, paint, brushed, black, knurl, brass };
 }
+// What bullets and cases know each of them as
+export const namesOf = m => new Map([[m.concrete, 'concrete'], [m.floor, 'concrete'], [m.wood, 'wood'], [m.rubber, 'rubber'], [m.foam, 'foam'], [m.paint, 'metal'], [m.brushed, 'metal'], [m.black, 'metal'], [m.brass, 'metal']]);
