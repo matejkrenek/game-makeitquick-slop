@@ -11,6 +11,8 @@ export const soundFolders = {
     s('gun-spring-pop', 'Spring let go', CLEAN, tone('metal', 620, 940, 0, 0.3, 0.5, { fade: 3, vib: 2.5, vibRate: 24, name: 'Coils' })),
     s('gun-hollow', 'Hollow magazine', CLEAN, tone('triangle', 510, 470, 0, 0.07, 0.8, { fade: 4, name: 'Tube' }), ring(1240, 0, 0.09, 0.25)),
     s('gun-mag-spring', 'Magazine spring', CLEAN, tone('metal', 430, 560, 0, 0.13, 0.45, { attack: 0.02, fade: 2, vib: 0.8, vibRate: 34, name: 'Coils' })),
+    // A shoe in snow: many small breaks close together, then it is pressed firm
+    s('snow-crunch', 'Snow under a shoe', { crush: 0, vary: 0.5 }, ...[0, 0.018, 0.031, 0.049, 0.062, 0.083, 0.098, 0.121, 0.143].map((at, i) => hiss(3400 - i * 210, 1500 - i * 80, at, 0.028 + (i % 3) * 0.011, [0.5, 0.9, 0.65, 1, 0.7, 0.85, 0.5, 0.6, 0.3][i], { hp: 420 + (i % 4) * 160 })), thump(150, 70, 0.02, 0.09, 0.35)),
     s('gun-paper', 'Bullet through paper', CLEAN, hiss(9000, 2500, 0, 0.035, 0.9, { hp: 900 }), thump(420, 160, 0, 0.03, 0.5))
   ]
 };
@@ -148,9 +150,9 @@ export const adaptive = {
     cue('magazine-out', 'Magazine is out', { force: 0.5, load: 0 },
       take('mag-knock', 0.17, { name: 'Edge', by: [by('load', 'pitch', [0, 3], [1, -1])] }),
       take('gear', 0.12, { name: 'Sleeve' })),
-    cue('magazine-land', 'Magazine lands', { force: 0.6, distance: 1, load: 0, surface: ['concrete', 'wood', 'mat', 'rubber'] },
+    cue('magazine-land', 'Magazine lands', { force: 0.6, distance: 1, load: 0, surface: ['concrete', 'wood', 'mat', 'rubber', 'snow'] },
       take('mag-knock', 0.42, { name: 'Body', by: [...HIT, FAR, by('load', 'pitch', [0, 1], [1, -3])], when: { surface: ['concrete', 'wood'] } }),
-      take('mag-knock', 0.3, { name: 'Body on something soft', lp: 5000, by: [...SOFT, FAR, by('load', 'pitch', [0, 1], [1, -3])], when: { surface: ['mat', 'rubber'] } }),
+      take('mag-knock', 0.3, { name: 'Body on something soft', lp: 5000, by: [...SOFT, FAR, by('load', 'pitch', [0, 1], [1, -3])], when: { surface: ['mat', 'rubber', 'snow'] } }),
       take('mat', 0.3, { name: 'Weight', by: [...SOFT, FAR, by('load', 'vol', [0, 0.5], [1, 1.2])] }),
       take('polymer', 0.3, { name: 'Board', pitch: -4, by: [...SOFT, FAR], when: { surface: 'wood' } }),
       take('mag-knock', 0.16, { name: 'Bounces', at: 0.13, pitch: 2, by: [...SOFT, FAR], when: { surface: ['concrete', 'wood'] } }))
@@ -168,19 +170,19 @@ export const adaptive = {
       take('mag-click', 0.16, { name: 'Nothing more fits', at: 0.03, pitch: -3, when: { full: true } })),
     cue('round-slip', 'Round jumps out', { force: 0.5 }, take('brass', 0.32, { name: 'Brass', by: SOFT }), made('gun-spring-pop', 0.072, { name: 'Spring', pitch: 5, by: SOFT })),
     cue('round-out', 'Round pushed out', { force: 0.5 }, take('round-seat', 0.24, { name: 'Lips', pitch: 3 }), take('brass', 0.17, { name: 'Brass' }), made('gun-mag-spring', 0.035, { name: 'Spring', by: SOFT })),
-    cue('round-land', 'Round lands', { force: 0.5, surface: ['mat', 'concrete', 'metal'] },
+    cue('round-land', 'Round lands', { force: 0.5, surface: ['mat', 'concrete', 'metal', 'snow'] },
       take('case-concrete', 0.42, { name: 'Brass on concrete', pitch: -5, lp: 9000, by: HIT, when: { surface: 'concrete' } }),
       take('case-metal', 0.42, { name: 'Brass on metal', pitch: -5, lp: 9000, by: HIT, when: { surface: 'metal' } }),
-      take('brass', 0.3, { name: 'Brass on the mat', pitch: -4, lp: 6000, by: SOFT, when: { surface: 'mat' } }),
+      take('brass', 0.3, { name: 'Brass on the mat', pitch: -4, lp: 6000, by: SOFT, when: { surface: ['mat', 'snow'] } }),
       take('mat', 0.12, { name: 'Weight', pitch: 7, by: SOFT })),
-    cue('case-hit', 'Case hits something', { force: 0.6, distance: 1, surface: ['concrete', 'metal', 'wood', 'rubber', 'foam', 'mat'] },
+    cue('case-hit', 'Case hits something', { force: 0.6, distance: 1, surface: ['concrete', 'metal', 'wood', 'rubber', 'foam', 'mat', 'snow'] },
       take('case-concrete', 0.34, { name: 'On concrete', by: [...FALL, by('force', 'lp', [0, 6000], [0.5, 20000])], vary: 1.2, when: { surface: 'concrete' } }),
       take('case-metal', 0.36, { name: 'On metal', by: FALL, vary: 1.2, when: { surface: 'metal' } }),
       take('case-concrete', 0.26, { name: 'On wood', pitch: -3, lp: 7000, by: FALL, vary: 1.2, when: { surface: 'wood' } }),
       take('polymer', 0.16, { name: 'Board', pitch: 4, by: FALL, when: { surface: 'wood' } }),
       take('brass', 0.24, { name: 'On something soft', lp: 7000, by: FALL, when: { surface: ['rubber', 'mat'] } }),
-      take('mat', 0.1, { name: 'Soft knock', pitch: 8, by: FALL, when: { surface: ['rubber', 'mat', 'foam'] } })),
-    cue('case-rest', 'Case stops rolling', { distance: 1, surface: ['concrete', 'metal', 'wood', 'rubber', 'foam', 'mat'] },
+      take('mat', 0.1, { name: 'Soft knock', pitch: 8, by: FALL, when: { surface: ['rubber', 'mat', 'foam', 'snow'] } })),
+    cue('case-rest', 'Case stops rolling', { distance: 1, surface: ['concrete', 'metal', 'wood', 'rubber', 'foam', 'mat', 'snow'] },
       take('brass', 0.07, { name: 'Last tick', pitch: 5, by: [FAR], when: { surface: ['concrete', 'metal', 'wood'] } }))
   ],
   'Taking apart': [
@@ -208,22 +210,25 @@ export const adaptive = {
   ],
   // For the hands and the player, called by the game: sfx.play('step', { force, speed }) and so on
   'Movement': [
-    { ...cue('step', 'Step', { force: 0.5, speed: 1.5 },
-      take('step', 0.17, { name: 'Sole', pitch: -1, room: 0.7, vary: 1, loud: 2.5, by: [...SOFT, by('force', 'lp', [0, 1800], [0.5, 6000], [1, 14000])] }),
-      take('step-floor', 0.13, { name: 'Weight', room: 0.7, vary: 1, loud: 2, by: SOFT }),
+    { ...cue('step', 'Step', { force: 0.5, speed: 1.5, ground: ['floor', 'snow'] },
+      take('step', 0.17, { name: 'Sole', when: { ground: ['floor', false] }, pitch: -1, room: 0.7, vary: 1, loud: 2.5, by: [...SOFT, by('force', 'lp', [0, 1800], [0.5, 6000], [1, 14000])] }),
+      take('step-floor', 0.13, { name: 'Weight', when: { ground: ['floor', false] }, room: 0.7, vary: 1, loud: 2, by: SOFT }),
+      made('snow-crunch', 0.3, { name: 'Snow', room: 0.3, vary: 2, loud: 2.5, when: { ground: 'snow' }, by: [...SOFT, by('force', 'lp', [0, 2600], [0.5, 6500], [1, 11000])] }),
       take('gear', 0.06, { name: 'Trousers', at: 0.12, vary: 1.5, loud: 3, by: SOFT }),
       take('cloth', 0.03, { name: 'Jacket', at: 0.02, vary: 1.5, loud: 4, by: SOFT })), bus: 'body' },
     // In a crouch the foot is laid down slowly from the heel to the toe: no knock, only the sole
-    { ...cue('step-low', 'Step in a crouch', { force: 0.35 },
-      take('step', 0.12, { name: 'Heel', pitch: -4, room: 0.4, vary: 1, loud: 2.5, by: [...SOFT, by('force', 'lp', [0, 900], [1, 3000])] }),
-      take('step', 0.08, { name: 'Toe', pitch: -2, at: 0.11, room: 0.4, vary: 1, loud: 2.5, by: [...SOFT, by('force', 'lp', [0, 1300], [1, 4000])] }),
+    { ...cue('step-low', 'Step in a crouch', { force: 0.35, ground: ['floor', 'snow'] },
+      take('step', 0.12, { name: 'Heel', when: { ground: ['floor', false] }, pitch: -4, room: 0.4, vary: 1, loud: 2.5, by: [...SOFT, by('force', 'lp', [0, 900], [1, 3000])] }),
+      take('step', 0.08, { name: 'Toe', when: { ground: ['floor', false] }, pitch: -2, at: 0.11, room: 0.4, vary: 1, loud: 2.5, by: [...SOFT, by('force', 'lp', [0, 1300], [1, 4000])] }),
+      made('snow-crunch', 0.14, { name: 'Snow', pitch: -3, room: 0.2, vary: 2, loud: 2.5, when: { ground: 'snow' }, by: [...SOFT, by('force', 'lp', [0, 1500], [1, 4500])] }),
       take('gear', 0.05, { name: 'Trousers', at: 0.05, vary: 1.5, loud: 3, by: SOFT })), bus: 'body' },
     { ...cue('jump', 'Feet leave the ground', {},
       take('step', 0.17, { name: 'Toes', pitch: 1, room: 0.6, vary: 1, loud: 2 }), take('gear', 0.09, { name: 'Trousers', vary: 1.5, loud: 2 })), bus: 'body' },
-    { ...cue('jump-land', 'Feet land after a jump', { force: 0.7 },
-      take('step-floor', 0.3, { name: 'Weight', pitch: -3, room: 0.8, vary: 0.8, loud: 1.5, by: SOFT }),
-      take('step', 0.24, { name: 'First foot', pitch: -2, room: 0.7, vary: 1, loud: 2, by: SOFT }),
-      take('step', 0.18, { name: 'Second foot', at: 0.035, pitch: -1, room: 0.7, vary: 1, loud: 2, by: SOFT }),
+    { ...cue('jump-land', 'Feet land after a jump', { force: 0.7, ground: ['floor', 'snow'] },
+      take('step-floor', 0.3, { name: 'Weight', when: { ground: ['floor', false] }, pitch: -3, room: 0.8, vary: 0.8, loud: 1.5, by: SOFT }),
+      take('step', 0.24, { name: 'First foot', when: { ground: ['floor', false] }, pitch: -2, room: 0.7, vary: 1, loud: 2, by: SOFT }),
+      take('step', 0.18, { name: 'Second foot', when: { ground: ['floor', false] }, at: 0.035, pitch: -1, room: 0.7, vary: 1, loud: 2, by: SOFT }),
+      made('snow-crunch', 0.5, { name: 'Snow, first foot', pitch: -3, room: 0.4, vary: 1.5, loud: 1.5, when: { ground: 'snow' }, by: SOFT }), made('snow-crunch', 0.36, { name: 'Snow, second foot', pitch: -1, at: 0.04, room: 0.4, vary: 1.5, loud: 1.5, when: { ground: 'snow' }, by: SOFT }),
       take('gear', 0.1, { name: 'Trousers and gear', at: 0.03, vary: 1.5, loud: 2, by: SOFT })), bus: 'body' },
     // A slide on the knees after a run: both knees land dully, then trousers rub on the concrete. No soles and little treble, those sound like shoes on tiles.
     // Whole recordings that die out by themselves, because a loop with a pitch that falls with the speed sounded like a flying saucer. sfx.fade() ends them when the slide is broken off
@@ -237,9 +242,9 @@ export const adaptive = {
     { ...cue('glove-grip', 'Hand takes something', { force: 0.4 }, take('glove', 0.24, { name: 'Glove', by: SOFT }), take('gear', 0.12, { name: 'Sleeve', by: SOFT })), bus: 'body' }
   ],
   'Target': [
-    { ...cue('bullet-hit', 'Bullet hits', { force: 1, distance: 10, surface: ['paper', 'rubber', 'concrete', 'wood', 'metal', 'foam', 'plastic'] },
+    { ...cue('bullet-hit', 'Bullet hits', { force: 1, distance: 10, surface: ['paper', 'rubber', 'concrete', 'wood', 'metal', 'foam', 'plastic', 'snow'] },
       made('gun-paper', 0.2, { name: 'Paper', by: SHOT_AT, vary: 1.5, when: { surface: 'paper' } }),
-      take('mat', 0.42, { name: 'Thud', pitch: -5, by: SHOT_AT, when: { surface: ['rubber', 'foam', 'concrete', 'wood'] } }),
+      take('mat', 0.42, { name: 'Thud', pitch: -5, by: SHOT_AT, when: { surface: ['rubber', 'foam', 'concrete', 'wood', 'snow'] } }),
       take('polymer', 0.34, { name: 'Splinters', pitch: 2, by: SHOT_AT, when: { surface: ['wood', 'concrete'] } }),
       take('case-concrete', 0.12, { name: 'Chips', pitch: -7, at: 0.03, by: SHOT_AT, when: { surface: 'concrete' } }),
       take('polymer', 0.6, { name: 'Plastic shell', pitch: -2, by: SHOT_AT, vary: 1.5, when: { surface: 'plastic' } }),
