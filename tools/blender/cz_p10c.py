@@ -172,5 +172,5 @@ def markings():
     left = [on_slide('MIQ', 4.6, -1, 36.5, -1.2), on_slide('P-10 C', 5.2, -1, 18.5, -1.2), on_slide('9x19', 2.9, -1, -8.5, -1.2), on_slide('MIQ 010', 2.6, 1, 38, -3.4)]
     slide_marks = finish(merge('markings_slide', *left), 'markings_slide', smooth=0)
     barrel_marks = finish(merge('markings_barrel', on_side(text('9x19', 2.8), 1, 9.33, 15, 3.8)), 'markings_barrel', (0, 10, -14.5), 0)
-    frame_marks = finish(merge('markings_frame', *[on_side(text('P-10', 3.3), s, s * 14.66, -53.6, -92.6) for s in (-1, 1)], *[on_side(text('MIQ ARMS', 2.4), s, s * 12.05, 72, -16.5) for s in (-1, 1)]), 'markings_frame', smooth=0)
+    frame_marks = finish(merge('markings_frame', *[turned(on_side(text('P-10', 3.3), s, s * 15.79, -53.6, -92.6), -s * 12.7, 'Y', (s * 15.79, -53.6, -92.6)) for s in (-1, 1)], *[on_side(text('MIQ ARMS', 2.4), s, s * 12.05, 72, -16.5) for s in (-1, 1)]), 'markings_frame', smooth=0)
     return slide_marks, barrel_marks, frame_marks

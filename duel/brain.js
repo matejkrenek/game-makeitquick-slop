@@ -1,6 +1,6 @@
 // What the opponent wants: where to go, where to look, when to shoot. It has the same body, weapon and controls as the player and gets only what it could see and hear.
 // Only numbers, no three.js, runs in Node.
-//   const brain = createBrain({ flow, solids, level: 'normal' }); const wish = brain.think(dt, me, foe); brain.hear(x, z);
+//   const brain = createBrain({ flow, solids: ground.sight, spots: ground.spots, level: 'normal' }); const wish = brain.think(dt, me, foe); brain.hear(x, z);
 // me = { x, z, eye: height of the eyes, yaw, pitch, aim: 0 to 1, rounds, full, busy: the hands do something }, foe = { x, z, eye, chest: heights of the eyes and the chest, down }
 // wish = { x, z: way to go in the world, run, aim, fire, load, crouch, lean, yaw, pitch: where to look now }
 const { abs, min, max, hypot, atan2, sin, cos, exp, sqrt, PI } = Math;
@@ -28,11 +28,10 @@ export function clear(a, b, solids) {
   return true;
 }
 
-export function createBrain({ flow, solids, level = 'normal', half = 10.4, random = Math.random }) {
+export function createBrain({ flow, solids, level = 'normal', spots = null, half = 10.4, random = Math.random }) {
   const between = ([a, b]) => a + (b - a) * random(), high = solids.filter(s => s.max.y > 0.5);
-  // Places to run to, a metre and a half apart
-  const spots = [];
-  for (let x = -half; x <= half; x += 1.5) for (let z = -half; z <= half; z += 1.5) if (flow.free(x, z)) spots.push([x, z]);
+  // Places to run to, a metre and a half apart: those of the map, see ground.js, or a square
+  if (!spots) { spots = []; for (let x = -half; x <= half; x += 1.5) for (let z = -half; z <= half; z += 1.5) if (flow.free(x, z)) spots.push([x, z]); }
   let L = LEVELS[level], seen = 0, unseen = 9, known = null, aimed = null, off = [0, 0], shot = 0, strafe = 1, change = 0, low = false, lean = 0, goal = null, time = 0, vy = 0, vp = 0, press = 0, stuck = 0, last = null;
 
   function reset() { seen = 0; unseen = 9; known = aimed = null; off = [0, 0]; shot = 0.3; change = 0; low = false; lean = 0; goal = null; vy = vp = press = stuck = 0; last = null; }
@@ -95,7 +94,7 @@ export function createBrain({ flow, solids, level = 'normal', half = 10.4, rando
         look = wish.aim ? known : null;
         if ((gone < 1.2 || shut) && !sees) known = null;
       } else {
-        // Around the hall, from one place to another
+        // Around the map, from one place to another
         if (!goal || goal.why !== 'look' || hypot(goal.at[0] - me.x, goal.at[1] - me.z) < 1) goal = { why: 'look', at: spots[Math.floor(random() * spots.length)] };
         [wish.x, wish.z] = goTo(me, goal.at);
         if (!wish.x && !wish.z) goal = null;

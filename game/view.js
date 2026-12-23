@@ -1,8 +1,11 @@
 // The game: the main menu over the table of the range, and its modes. Every place is made once, only one of them runs.
-// The arena is made while the player is in the menu, so that it opens at once. The duel is made when it is first wanted
+// The arena is made while the player is in the menu, so that it opens at once. The duel is made when it is first wanted and again for another map,
+// while the old one stays on the screen
 import { createArenaStage } from '../arena/view.js';
 import { createDuelStage } from '../duel/view.js';
+import { loadMap } from '../duel/maps/list.js';
 import { createRangeStage } from '../range/view.js';
+import { settings } from '../ui/settings.js';
 import { createGameMusic } from './music.js';
 
 export function createGameView(root) {
@@ -11,7 +14,7 @@ export function createGameView(root) {
   note.style.cssText = 'position:absolute;inset:0;display:grid;place-items:center;color:var(--dim)';
   root.append(note);
   const music = createGameMusic();
-  let places = null, now = 'range', screen = 'menu', seen = false, ready = null, waits = false;
+  let places = null, now = 'range', screen = 'menu', seen = false, ready = null, waits = false, making = null, soon = 0;
   const failed = name => e => { console.error(e); note.textContent = `The ${name} did not load: ${e.message}`; root.append(note); };
 
   function run(name, open) {
@@ -42,21 +45,47 @@ export function createGameView(root) {
   }
   // The duel begins on its own screen, so nothing here depends on the click
   async function duel() {
-    const { stage } = places.duel, { data } = places.range.stage;
+    const { data } = places.range.stage;
     if (waits) return;
     waits = data.duel_loading = true;
-    try { const made = stage.start(); stage.stop(); await made; } catch (e) { data.duel_loading = waits = false; return failed('duel')(e); }
+    try { await fresh(); } catch (e) { data.duel_loading = waits = false; return failed('duel')(e); }
     data.duel_loading = waits = false;
     if (!seen || now !== 'range') return;
     leave();
-    await run('duel', stage.home());
+    await run('duel', places.duel.stage.home());
   }
+  // The duel on the map that is chosen now
+  const fresh = () => making ??= renew().finally(() => { making = null; });
+  async function renew() {
+    while (places.duel?.map !== settings.now.map) {
+      const map = settings.now.map, el = host();
+      let stage = null;
+      try {
+        stage = createDuelStage(el, { menu, music, map: await loadMap(map) });
+        const made = stage.start(); stage.stop(); await made;
+      } catch (e) { stage?.remove(); el.remove(); throw e; }
+      const old = places.duel;
+      places.duel = { el, stage, map };
+      if (!old) continue;
+      if (now === 'duel') { old.stage.sound(false); old.stage.stop(); if (seen) await run('duel', stage.home()); }
+      old.stage.remove(); old.el.remove();
+    }
+  }
+  settings.on(({ map }) => {
+    const old = places?.duel;
+    if (!old) return;
+    clearTimeout(soon);
+    const { data } = old.stage;
+    if (!(data.loading = map !== old.map)) return;
+    // Not for every map on the way to the wanted one
+    soon = setTimeout(() => fresh().catch(e => { console.error(e); settings.set('map', places.duel.map); }), 450);
+  });
   return {
     show() {
       seen = true;
       if (!places) {
-        const a = host(), b = host(), c = host();
-        places = { range: { el: a, stage: createRangeStage(a, { menu, arena, duel, music }) }, arena: { el: b, stage: createArenaStage(b, { menu, music }) }, duel: { el: c, stage: createDuelStage(c, { menu, music }) } };
+        const a = host(), b = host();
+        places = { range: { el: a, stage: createRangeStage(a, { menu, arena, duel, music }) }, arena: { el: b, stage: createArenaStage(b, { menu, music }) } };
       }
       run(now, now === 'range' && screen === 'menu' ? 'menu' : places[now].stage.home?.() ?? now + '-away').then(() => {
         if (ready) return;

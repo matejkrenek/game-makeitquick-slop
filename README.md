@@ -25,6 +25,9 @@ Artifact: https://claude.ai/artifact/BZoMEXYp75W8p7UamRmfK6
 
 `npm run files` prints the files of the page, engine included, as `[{ as, path }]`. A page may have 512 files at most, so all takes of a sound are in one file. The page uses the artifact capabilities `db` and `downloads`.
 
+### GitHub Pages
+https://matejkrenek.github.io/game-makeitquick-slop/ is the game for players: no editors, saves stay in the browser. `.github/workflows/pages.yml` publishes it after every change of `main`, by hand it is started in Actions, Pages, Run workflow. The editors open there by Ctrl + Alt + D or `?dev` (Developer mode in `engine/README.md`). Edits made in the artifact's editors are only in its database, the page does not have them until they are in the code.
+
 ## Folders
 `project.js` plugs everything into the engine with one `extend({ ... })`. Views of the engine the game does not need yet are hidden there.
 - `trial/` the technical trial: a model, a locked mouse and a sound in the published page. Its results are on the screen and in the database as `trial/last`
@@ -32,8 +35,8 @@ Artifact: https://claude.ai/artifact/BZoMEXYp75W8p7UamRmfK6
 - `weapons/` weapons as data: the description of the Glock, its rules and tests, the AK-47, the Desert Eagle and the Colt 1911. What any weapon needs goes to the engine
 - `range/` the shooting range. `build.js` the room and its lamps, `surfaces.js` materials computed in code, `target.js` the paper target at 10 m, `view.js` controls and the loop, `moves.js` what hands do and steps of the player as numbers, `reloads.js` ways to reload the Glock, `workbench.js` a weapon taken apart and put together by hand at the table, with its rules, time and mistakes in `stripping.js`, `drops.js` empty magazines that fall and stay on the ground, `bench.js` filling a magazine at the table, `filling.js` its rules for the mouse
 - `range/shooter.js` the player with the weapons, the same on the range and in the arena: keys, loading, changing weapons, sights, slow motion
-- `arena/` waves of dummies: `waves.js` all numbers (kinds, health, harm, waves), `enemies.js` what they do, `build.js` the hall, `view.js` the game around it and its screens
-- `duel/` one against one: `opponent.js` the opponent with the body, hands and weapon of the player, `brain.js` what he wants, `match.js` rounds, `view.js` the game around it and its screens
+- `arena/` waves of dummies: `waves.js` all numbers (kinds, health, harm, waves), `enemies.js` what they do, `build.js` the hall, `kit.js` what places to fight in are built with, `view.js` the game around it and its screens
+- `duel/` one against one: `opponent.js` the opponent with the body, hands and weapon of the player, `brain.js` what he wants, `match.js` rounds, `ground.js` what a map means for him, `maps/` the maps, `exhibit.js` the fighter with all his moves in the Objects view, `view.js` the game around it and its screens
 - `game/` the view the game opens with: `view.js` the main menu and going between it, the range and the arena, `table.js` the picture behind the menu
 - `ui/` what is over the picture: `hud.js` health, rounds, weapons and who fell, `menu.js` the menu, controls and the end of a game, the same in every place, `settings.js` volume, mouse and crosshair, remembered in the browser, `crosshair.js` how it is drawn, `draw.js` fonts, colours and pictures. `pictures/` side pictures of the weapons, made by `tools/ui/silhouettes.mjs`: a new weapon in `range/weapons.js` needs one, then it is in the HUD and in the menu by itself
 - `sound/` how the pistol sounds: `cues.js` the sounds and places, `takes.js` sets of recordings, `takes/` the files, one for each set, `cuts.js` where each take is in them, `sources.md` where every one is from
@@ -91,6 +94,7 @@ python tools/blender/trial_block.py
 - The hand under the glove is cut from the base of [MakeHuman](http://www.makehumancommunity.org), whose graphic assets are CC0. `hand_base.py` takes it from the packages of MakeHuman into `hand_base.json`, needed only to change the base
 - `sleeve.py` pushes a cloth tube along the arm by simulation, so the folds are real. Colours are in one place in `arms.py`
 - **Other gloves**: `python tools/blender/arms.py rubber` and `arms.py christmas` make `arm-rubber` and `arm-christmas`, about 1.5 minutes each. They are described in `skins.py`: shape, details and material on the same hand and skeleton, so all grips and moves fit. A new one = an entry in `SKINS` there and in `skins` in `weapons/glock-19/grips.js`. All of them end under the sleeve. In Range H changes them, or the buttons while paused
+- All moves of the hands (shooting, every way to reload, unloading, looking it over, standing still, walking and sliding) can be played in the Objects view, Animations. `range/performance.js` does them with the same shooter as in the game, so a new way in `reloads.js`, `inspects.js` or `idle.js` is there by itself, it only needs a `name`. A new weapon needs `moves: movesOf(id)` in `project.js`
 - Grips are in `grips.js` of every weapon. Change them in the Objects view, Hands, where they are saved at once for the range too. Copy gives one for the file
 
 ### The fighter of the duel
@@ -137,7 +141,33 @@ The opponent is the player once more: the same `createShooter`, only on a stage 
 - `duel/brain.js` gets only what he could see and hear and answers what he presses. `LEVELS` has the three opponents: time to react, error of the first aim, how the hands sway. It runs in Node
 - `duel/match.js`: `FIRST_TO` rounds, pauses around them. Harm of bullets is the one of the arena, `arena/waves.js`
 - The colour of the hood is `LISTS.hood` in `ui/settings.js`. Its mesh is light grey and the colour multiplies it
+- `duel/maps/` has one file for each map, see below. The menu makes the stage again for another map while the old one stays on the screen
 - For music and tests the stage has `match.phase` (`ready`, `fight`, `fallen`, `done`), `data.hp`, `foe.person.position`, `foe.brain.sees`, `foe.brain.known`; shots are `gun.weapon.on(e => e.name === 'fire')` of `shooter.guns` and `foe.shooter.guns`
+
+### Maps of the duel
+A map is one file in `duel/maps/` and one line in `duel/maps/list.js`, `id: { name, load: () => import('./file.js') }`. The menu then offers it. `hall.js` is the shortest example.
+```js
+export default {
+  area: { min: [-13, -13], max: [13, 13] },   // [x, z] where the opponent goes, inside of the outer walls
+  start: [0, 8],                              // a free place in it, everything one cannot walk to from there is left out
+  light: [0, 1.6, 0],                         // the eyes from which the light of the surroundings is taken, not inside of a thing
+  show: { at: [3.3, 1.5], yaw: 0.42, eye: [2.28, 1.35, 4.6], look: [2.35, 1, 1.5], fov: 38 },   // the menu: the fighter [x, z] and the eyes that look at him. He belongs to the right, the menu is on the left
+  room: 'field',                              // echo, from `rooms` in sound/cues.js
+  ground: 'sand',                             // optional, what is under the feet: the value `ground` for the sounds step, step-low and jump-land in sound/cues.js
+  look: { exposure: 1.1 },                    // optional, values of the picture, see 3d/picture.js of the engine
+  spawns: [[-9, 4], [9, -4]], apart: 13,      // optional, places where a round begins and how far apart, m. Without them any free place will do
+  build(stage, kit) { ...; return { update(dt, stage) {} }; }   // may be async, fills stage.scene, the return is optional
+};
+```
+- `kit` (`arena/kit.js`): `add(geometry, material, x, y, z, { solid, hit, cast, turn, parent })` puts a thing there, `m` are the materials of `range/surfaces.js` (shared by all places, clone before a change), `known(material, 'wood')` says what bullets find in a material of the map, `solid({ min, max })` stops without a thing, `hide({ min, max })` only hides, such as branches
+- The opponent needs nothing else. Ways, cover, places of rounds and who sees whom come from `solid` and `hide`. They are boxes along the axes, so turned things take more room than they show
+- The ground is flat at y 0. Dunes and snowdrifts are either a picture a few centimetres high or a `solid`. Things lower than 25 cm are walked over, higher than 1.8 m under
+- The map must be closed by `solid` things all around, nothing else keeps the player in. At least one tall thing in the middle, so that two places `apart` do not see each other
+- `garage.js` is a map with many small things: what stands still is drawn as one mesh per material and only its own unseen meshes are hit by bullets, `twice` puts everything there once more turned half around the middle. Its cars (`cars.js`: `sedan`, `hatch`, `van`, or under a cloth) are computed in code, numbers in `KINDS`
+- `stage.ground.problems()` says in words what is wrong, `[]` is right
+- `build` makes only the map. Weapons, both fighters and the rules are added after it. Sky, fog and lamps are its own: `scene.background`, `scene.fog`, lights with `userData.detail` as their share of the largest shadow map
+- `christmas.js` is a map with its own kit and folder: everything of one material is merged into one mesh, bullets and people meet plain boxes instead (`christmas/kit.js`). `four` and `two` repeat a thing on all or on opposite sides. Its props and surfaces are functions that other maps may use
+- `sand.js` is a map with many small things: all of one material in a quarter of the yard is one mesh, so its `surround` is its own. `twice` in it builds a thing and the same one on the other side, so both halves are equal
 
 ## Arena
 A hall with four gates. Dummies come in waves, run around the cover to the player and strike. Health comes back after 4 s without a hit, after falling it starts from the first wave. The best score stays in the browser.
@@ -169,10 +199,10 @@ weapon.update(dt); voice.update(dt);      // every frame
 The weapon does not make these. Whoever does plays them by `sfx.play` or sends them as events by `weapon.bus`, where `pan` from -1 to 1 says from which side. `force` is 0 to 1:
 | Sound | Values |
 | --- | --- |
-| `case-hit` | `force`, `distance` in m, `surface`: `concrete`, `metal`, `wood`, `rubber`, `foam` or `mat` |
+| `case-hit` | `force`, `distance` in m, `surface`: `concrete`, `clay`, `metal`, `wood`, `rubber`, `foam`, `mat`, `sand` or `cloth` |
 | `case-rest` | `distance`, `surface` |
 | `round-land` | `force`, `surface`: `concrete`, `metal` or `mat` |
-| `magazine-land` | `force`, `load`, `surface`: `concrete`, `wood`, `mat` or `rubber`, `distance` |
+| `magazine-land` | `force`, `load`, `surface`: `concrete`, `clay`, `wood`, `mat`, `rubber`, `sand` or `cloth`, `distance` |
 | `part-land` | `force`, `part` |
 | `step`, `step-low` (in a crouch), `jump-land`, `glove-grip` | `force` |
 | `jump`, `body-slide` | |
