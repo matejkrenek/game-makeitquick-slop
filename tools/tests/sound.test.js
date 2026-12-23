@@ -37,7 +37,7 @@ test('every event of the weapon has its sound', () => {
   for (const d of mechanics.demos) for (const e of demo(d.id)) if (!silent.includes(e.name)) assert.ok(plan(cue(e.name), { ...ROOMS.range, ...soundValues(e, mechanics) }).length, `${d.id}: ${e.name}`);
 });
 test('harder is louder, a fuller magazine is lower and heavier', () => {
-  for (const id of ['slide-rear', 'slide-front', 'slide-catch', 'magazine-seat', 'case-land', 'round-press', 'part-land']) {
+  for (const id of ['slide-rear', 'slide-front', 'slide-catch', 'magazine-seat', 'case-hit', 'round-press', 'part-land']) {
     const more = Object.fromEntries(Object.entries(cue(id).test).map(([k, v]) => [k, Array.isArray(v) ? v[0] : v]));
     assert.ok(loud(id, { ...more, force: 1 }) > loud(id, { ...more, force: 0.2 }) * 1.3, id);
   }

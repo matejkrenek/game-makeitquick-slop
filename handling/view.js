@@ -89,7 +89,7 @@ export function createHandlingView(root) {
   }
   weapon.on(e => {
     said.textContent = WEAPON_EVENTS[e.name].split('. ')[0];
-    if (e.name === 'eject') if (e.live) fall(1, 'round-land', { surface: 'concrete' }, 3); else fall(1.4, 'case-land', { surface: 'concrete' }, 5);
+    if (e.name === 'eject') if (e.live) fall(1, 'round-land', { surface: 'concrete' }, 3); else fall(1.4, 'case-hit', { surface: 'concrete' }, 5);
     if (e.name === 'magazine-out') { mag = e.magazine; fall(0.3, 'magazine-land', { surface: 'mat', load: mag.count / M.rounds }); }
     if (e.name === 'slide-off') fall(0.12, 'part-land', { part: 'slide' });
   });

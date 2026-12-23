@@ -31,6 +31,9 @@ const made = (id, vol, more) => ({ sound: id, vol, ...more });
 // Louder and brighter with force. A hand reaches about 0.16 of a shot, it must still be heard well
 const HIT = [by('force', 'vol', [0, 0.12], [0.04, 0.32], [0.16, 0.55], [0.5, 0.75], [1, 1]), by('force', 'lp', [0, 2200], [0.2, 7000], [0.7, 20000])];
 const SOFT = [by('force', 'vol', [0, 0.35], [0.3, 0.7], [1, 1])];
+const FAR = by('distance', 'vol', [0, 1], [2, 0.8], [10, 0.35], [25, 0.15]);
+const FALL = [by('force', 'vol', [0, 0.05], [0.3, 0.45], [1, 1]), by('force', 'pitch', [0, 1.5], [1, 0]), FAR];
+const SHOT_AT = [FAR, by('distance', 'lp', [0, 14000], [10, 9000], [25, 3500])];
 const cue = (id, name, test, ...layers) => ({ id, name, test, layers });
 const lasting = (id, name, test, ...layers) => ({ ...cue(id, name, test, ...layers), loop: true });
 
@@ -126,10 +129,15 @@ export const adaptive = {
       take('case-metal', 0.42, { name: 'Brass on metal', pitch: -5, lp: 9000, by: HIT, when: { surface: 'metal' } }),
       take('brass', 0.3, { name: 'Brass on the mat', pitch: -4, lp: 6000, by: SOFT, when: { surface: 'mat' } }),
       take('mat', 0.12, { name: 'Weight', pitch: 7, by: SOFT })),
-    cue('case-land', 'Case lands', { force: 0.6, surface: ['concrete', 'metal', 'mat'] },
-      take('case-concrete', 0.34, { name: 'On concrete', by: [by('force', 'vol', [0, 0.05], [0.3, 0.45], [1, 1]), by('force', 'pitch', [0, 1.5], [1, 0]), by('force', 'lp', [0, 6000], [0.5, 20000])], vary: 1.2, when: { surface: 'concrete' } }),
-      take('case-metal', 0.36, { name: 'On metal', by: [by('force', 'vol', [0, 0.05], [0.3, 0.45], [1, 1]), by('force', 'pitch', [0, 1.5], [1, 0])], vary: 1.2, when: { surface: 'metal' } }),
-      take('brass', 0.24, { name: 'On the mat', lp: 7000, by: SOFT, when: { surface: 'mat' } }))
+    cue('case-hit', 'Case hits something', { force: 0.6, distance: 1, surface: ['concrete', 'metal', 'wood', 'rubber', 'foam', 'mat'] },
+      take('case-concrete', 0.34, { name: 'On concrete', by: [...FALL, by('force', 'lp', [0, 6000], [0.5, 20000])], vary: 1.2, when: { surface: 'concrete' } }),
+      take('case-metal', 0.36, { name: 'On metal', by: FALL, vary: 1.2, when: { surface: 'metal' } }),
+      take('case-concrete', 0.26, { name: 'On wood', pitch: -3, lp: 7000, by: FALL, vary: 1.2, when: { surface: 'wood' } }),
+      take('polymer', 0.16, { name: 'Board', pitch: 4, by: FALL, when: { surface: 'wood' } }),
+      take('brass', 0.24, { name: 'On something soft', lp: 7000, by: FALL, when: { surface: ['rubber', 'mat'] } }),
+      take('mat', 0.1, { name: 'Soft knock', pitch: 8, by: FALL, when: { surface: ['rubber', 'mat', 'foam'] } })),
+    cue('case-rest', 'Case stops rolling', { distance: 1, surface: ['concrete', 'metal', 'wood', 'rubber', 'foam', 'mat'] },
+      take('brass', 0.07, { name: 'Last tick', pitch: 5, by: [FAR], when: { surface: ['concrete', 'metal', 'wood'] } }))
   ],
   'Taking apart': [
     cue('takedown-open', 'Slide lock down', {}, take('click', 0.26, { name: 'Lock', pitch: -6 }), take('mag-release', 0.14, { name: 'Steel', pitch: 2 })),
@@ -161,6 +169,11 @@ export const adaptive = {
     { ...lasting('sleeve-move', 'Sleeves', { speed: 0.4 }, take('rub-cloth', 0.2, { by: [by('speed', 'vol', [0, 0], [0.15, 0.2], [1, 1]), by('speed', 'lp', [0, 900], [1, 7000]), by('speed', 'pitch', [0, -4], [1, 3])] })), bus: 'body' }
   ],
   'Target': [
-    { ...cue('paper-hit', 'Hole in the paper', { far: 0.4 }, made('gun-paper', 0.2, { by: [by('far', 'vol', [0, 1], [1, 0.25]), by('far', 'lp', [0, 14000], [1, 3500])], vary: 1.5 })), bus: 'range' }
+    { ...cue('bullet-hit', 'Bullet hits', { force: 1, distance: 10, surface: ['paper', 'rubber', 'concrete', 'wood', 'metal', 'foam'] },
+      made('gun-paper', 0.2, { name: 'Paper', by: SHOT_AT, vary: 1.5, when: { surface: 'paper' } }),
+      take('mat', 0.42, { name: 'Thud', pitch: -5, by: SHOT_AT, when: { surface: ['rubber', 'foam', 'concrete', 'wood'] } }),
+      take('polymer', 0.34, { name: 'Splinters', pitch: 2, by: SHOT_AT, when: { surface: ['wood', 'concrete'] } }),
+      take('case-concrete', 0.12, { name: 'Chips', pitch: -7, at: 0.03, by: SHOT_AT, when: { surface: 'concrete' } }),
+      take('steel', 0.5, { name: 'Steel', by: SHOT_AT, vary: 1.2, when: { surface: 'metal' } })), bus: 'range' }
   ]
 };
