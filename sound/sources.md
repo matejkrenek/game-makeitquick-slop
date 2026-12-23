@@ -100,6 +100,58 @@ Made by `tools/sound/takes.py`, do not edit. `arms` is the npm package `@adatech
 | heavy-out-2 | arms:armas/mag_out_heavy_02.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (N_11) |
 | heavy-out-3 | arms:armas/pump_back_heavy_01.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (H_4) |
 | heavy-out-4 | arms:armas/pump_back_heavy_02.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (H_4) |
+| shotgun-1 | arms:armas/shotgun_12_close_01.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (O_19) |
+| shotgun-2 | arms:armas/shotgun_12_close_02.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (O_19) |
+| shotgun-3 | arms:armas/shotgun_12_close_03.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (O_21) |
+| shotgun-4 | arms:armas/shotgun_12_close_04.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (O_21) |
+| shotgun-5 | arms:armas/shotgun_12_close_05.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (K_20) |
+| shotgun-6 | arms:armas/shotgun_12_close_06.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (K_20) |
+| shotgun-open-1 | arms:armas/shotgun_12_far_01.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (O_14) |
+| shotgun-open-2 | arms:armas/shotgun_12_far_02.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (O_14) |
+| shotgun-open-3 | arms:armas/shotgun_12_far_03.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (O_16) |
+| shotgun-open-4 | arms:armas/shotgun_12_far_04.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (O_16) |
+| shotgun-open-5 | arms:armas/shotgun_12_far_05.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (K_15) |
+| shotgun-open-6 | arms:armas/shotgun_12_far_06.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (K_15) |
+| pump-way-1 | arms:armas/pump_back_heavy_01.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (H_4) |
+| pump-way-2 | arms:armas/pump_back_heavy_02.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (H_4) |
+| pump-way-3 | arms:armas/pump_back_heavy_04.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (K_4) |
+| pump-way-4 | arms:armas/pump_back_heavy_05.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (O_4) |
+| pump-way-5 | arms:armas/pump_forward_heavy_01.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (H_5) |
+| pump-way-6 | arms:armas/pump_forward_heavy_02.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (K_5) |
+| pump-way-7 | arms:armas/pump_forward_heavy_03.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (O_5) |
+| pump-rear-1 | arms:armas/pump_back_heavy_01.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (H_4) |
+| pump-rear-2 | arms:armas/pump_back_heavy_02.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (H_4) |
+| pump-rear-3 | arms:armas/pump_back_heavy_03.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (K_4) |
+| pump-rear-4 | arms:armas/pump_back_heavy_04.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (K_4) |
+| pump-rear-5 | arms:armas/pump_back_heavy_05.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (O_4) |
+| pump-front-1 | arms:armas/pump_forward_heavy_01.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (H_5) |
+| pump-front-2 | arms:armas/pump_forward_heavy_02.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (K_5) |
+| pump-front-3 | arms:armas/pump_forward_heavy_03.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (O_5) |
+| shell-way-1 | arms:armas/shell_insert_heavy_01.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (H_3) |
+| shell-way-2 | arms:armas/shell_insert_heavy_02.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (H_3) |
+| shell-way-3 | arms:armas/shell_insert_heavy_03.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (H_3) |
+| shell-way-4 | arms:armas/shell_insert_heavy_04.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (K_3) |
+| shell-way-5 | arms:armas/shell_insert_heavy_05.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (K_3) |
+| shell-way-6 | arms:armas/shell_insert_heavy_07.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (O_3) |
+| shell-way-7 | arms:armas/shell_insert_heavy_08.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (O_3) |
+| shell-way-8 | arms:armas/shell_insert_heavy_09.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (O_3) |
+| shell-in-1 | arms:armas/shell_insert_heavy_01.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (H_3) |
+| shell-in-2 | arms:armas/shell_insert_heavy_02.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (H_3) |
+| shell-in-3 | arms:armas/shell_insert_heavy_03.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (H_3) |
+| shell-in-4 | arms:armas/shell_insert_heavy_04.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (K_3) |
+| shell-in-5 | arms:armas/shell_insert_heavy_05.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (K_3) |
+| shell-in-6 | arms:armas/shell_insert_heavy_06.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (K_3) |
+| shell-in-7 | arms:armas/shell_insert_heavy_07.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (O_3) |
+| shell-in-8 | arms:armas/shell_insert_heavy_08.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (O_3) |
+| shell-in-9 | arms:armas/shell_insert_heavy_09.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (O_3) |
+| hull-1 | arms:impactos/plastic_hit_close_01.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
+| hull-2 | arms:impactos/plastic_hit_close_01.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
+| hull-3 | arms:impactos/plastic_hit_close_02.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
+| hull-4 | arms:impactos/plastic_hit_close_02.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
+| hull-5 | arms:impactos/plastic_hit_close_03.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
+| hull-6 | arms:impactos/plastic_hit_close_03.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
+| hull-7 | arms:impactos/plastic_hit_close_04.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
+| hull-8 | arms:impactos/plastic_hit_close_04.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
 | slide-rear-1 | arms:armas/charging_handle_pull_light_01.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (X_8) |
 | slide-rear-2 | arms:armas/charging_handle_pull_light_02.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (A_8) |
 | slide-rear-3 | arms:armas/charging_handle_pull_light_04.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (R_9) |
