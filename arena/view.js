@@ -2,13 +2,12 @@
 import { createElement as E, createStage3d } from 'engine';
 import { Vector3 } from 'three';
 import { CONTROLS, createShooter } from '../range/shooter.js';
-import { QUALITY, createStageView, screen } from '../range/view.js';
+import { choices, createStageView, screen } from '../range/view.js';
 import { buildArena } from './build.js';
 import { createEnemies } from './enemies.js';
 import { PLAYER, REST, waveOf } from './waves.js';
 
 const KEY = 'arena-best', text = (name, a, x, y, w, t, more) => ['text', { name, a, x, y, w, h: 14, text: t, font: 'small', align: { l: 0, c: 0.5, r: 1 }[a[0]], edge: 'outline', ...more }];
-const qualities = QUALITY.map((q, i) => ['button', { name: 'Quality ' + q, a: 'cb', x: -114 + i * 76, y: -24, w: 70, h: 20, text: q[0].toUpperCase() + q.slice(1), font: 'small', look: 'panel', align: 0.5, action: 'do:quality-' + q }]);
 export const screens = () => [
   screen('arena', 'Arena', [
     text('Speed', 'rt', -8, 6, 160, '{fps} fps'), text('Score', 'rt', -8, 22, 200, 'Score {score}'),
@@ -20,7 +19,7 @@ export const screens = () => [
   screen('arena-away', 'Arena, paused', [
     text('Start', 'cc', 0, -58, 320, 'Click to fight', { h: 24, font: 'big' }),
     ...['They come out of the gates and run at you', ...CONTROLS, 'R to load, T for slow motion', 'V for another sight, H for other gloves', 'A shot to the head is the surest', 'Esc to stop'].map((t, i) => text('Controls ' + (i + 1), 'cc', 0, -34 + i * 15, 420, t)),
-    ...qualities
+    ...choices()
   ]),
   screen('arena-over', 'Arena, over', [
     text('Over', 'cc', 0, -60, 320, 'They got you', { h: 24, font: 'big' }),
@@ -134,7 +133,6 @@ export function createArenaStage(host) {
     onUse(el, kind, id, s) {
       if (kind !== 'do') return;
       if (id === 'again') { reset(); s.enter('arena'); return false; }
-      if (id.startsWith('quality-')) { s.setQuality(id.slice(8)); return false; }
       if (shooter.use(id)) return false;
     }
   });

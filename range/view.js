@@ -4,8 +4,12 @@ import { buildRange } from './build.js';
 import { skins } from '../weapons/glock-19/grips.js';
 import { CONTROLS, createShooter } from './shooter.js';
 
-export const QUALITY = ['auto', 'high', 'medium', 'low'];
 export const screen = (id, name, els) => ({ id, name, under: '', pan: 0, music: '', v: VERSION, els: els.map(([type, el], i) => ({ id: `${id}-${i}`, ...E(type, el) })) });
+// How much shots shake the screen and make the ears ring, and quality of the picture. For the paused screen of every place
+export const choices = () => [
+  ...['off', 'mild', 'full'].map((e, i) => ['button', { name: 'Effects ' + e, a: 'ct', x: -94 + i * 94, y: 24, w: 88, h: 20, text: 'Shake: ' + e, font: 'small', look: 'panel', align: 0.5, action: 'do:effects-' + e }]),
+  ...['auto', 'high', 'medium', 'low'].map((q, i) => ['button', { name: 'Quality ' + q, a: 'cb', x: -114 + i * 76, y: -24, w: 70, h: 20, text: q[0].toUpperCase() + q.slice(1), font: 'small', look: 'panel', align: 0.5, action: 'do:quality-' + q }])
+];
 export const screens = () => [
   screen('range', 'Range', [['text', { name: 'Speed', a: 'rt', x: -8, y: 6, w: 160, h: 14, text: '{fps} fps', font: 'small', align: 1, edge: 'outline' }],
     ['text', { name: 'Holes', a: 'lt', x: 8, y: 6, w: 200, h: 14, text: 'Holes: {holes}', font: 'small', align: 0, edge: 'outline' }],
@@ -17,7 +21,7 @@ export const screens = () => [
     ...[...CONTROLS, 'R to load, X to unload, G for new paper, I to look at the Glock', 'F at the table to fill a magazine (Glock)', 'T for slow motion, wheel changes it', 'V for another sight, H for other gloves', 'Esc to stop']
       .map((text, i) => ['text', { name: 'Controls ' + (i + 1), a: 'cc', x: 0, y: -34 + i * 15, w: 420, h: 14, text, font: 'small', align: 0.5, edge: 'outline' }]),
     ...skins.map((s, i) => ['button', { name: 'Gloves ' + s.id, a: 'cb', x: -94 + i * 94, y: -50, w: 88, h: 20, text: s.name, font: 'small', look: 'panel', align: 0.5, action: 'do:gloves-' + s.id }]),
-    ...QUALITY.map((q, i) => ['button', { name: 'Quality ' + q, a: 'cb', x: -114 + i * 76, y: -24, w: 70, h: 20, text: q[0].toUpperCase() + q.slice(1), font: 'small', look: 'panel', align: 0.5, action: 'do:quality-' + q }])
+    ...choices()
   ])
 ];
 
@@ -67,7 +71,6 @@ export function createRangeStage(host) {
     onScreen(id) { if (id !== 'range') shooter.letGo(); },
     onUse(el, kind, id, s) {
       if (kind !== 'do') return;
-      if (id.startsWith('quality-')) { s.setQuality(id.slice(8)); return false; }
       if (shooter.use(id)) return false;
     }
   });

@@ -1,6 +1,8 @@
 // What the body of the player does and how strong it is, for the weapon and for the sound. Only numbers, runs in Node
 const { min, max, sqrt } = Math, G = 9.81;
 
+const LEANT = [0.3, -0.33, 1.38], TUGGED = [0.23, -0.4, 1.46];   // the weapon rolled to the left hand, and pushed against its pull
+
 // Reloading: [time in s, what, value, needs]. `grip` = the sound of a glove taking hold, `hand` = [where a hand goes, how long it takes, free = it lets the part go, which hand, the left one if it is not said],
 // `work` = the weapon is raised in front of the eyes, `tilt` = how the right hand turns it (person.tilt), `ease` = [number that fingers follow, where it goes, how long] (gun.ease), `carry` = a full magazine comes from the belt to the weapon in that time, the rest are actions of the weapon, `needs` = only then.
 // About 2.3 s from the magazine catch to the slide, as a calm shooter does it
@@ -16,11 +18,11 @@ const RELOAD = [
   [1.28, 'hand', ['magazine-push', 0.18]],      // fingers would hit the grip, so the palm goes under it
   [1.5, 'tilt', [-0.1, 0, 0.05]],               // leans against the palm
   [1.6, 'push', [0, 1050]],                     // the palm drives it in
-  [1.64, 'tilt', [0, 0, 0]], [1.64, 'work', false],                         // lower again, the arm would cover the view above it
-  [1.7, 'hand', ['slide', 0.32], 'open'], [1.7, 'hand', ['support', 0.36], 'closed'],
-  [1.86, 'tilt', [0.05, 0.1, -0.22], 'open'], [2.2, 'tilt', [0, 0, 0], 'open'],   // rolls to the hand that pulls the slide
-  [2.03, 'grip', 0.25, 'open'], [2.04, 'grab', undefined, 'open'], [2.1, 'drag', 42, 'open'], [2.17, 'let', undefined, 'open'],
-  [2.17, 'hand', ['support', 0.36, true], 'open']
+  [1.64, 'tilt', [0, 0, 0], 'closed'], [1.64, 'work', false, 'closed'], [1.7, 'hand', ['support', 0.36], 'closed'],
+  // Open: the right hand rolls the weapon over to the left one, which pulls the slide by the thumb and index finger and lets it go
+  [1.66, 'hand', ['slide-pinch', 0.4], 'open'], [1.76, 'tilt', LEANT, 'open'],
+  [2.05, 'grip', 0.25, 'open'], [2.07, 'grab', undefined, 'open'], [2.1, 'tilt', TUGGED, 'open'], [2.11, 'drag', 42, 'open'], [2.24, 'let', undefined, 'open'],
+  [2.24, 'hand', ['support', 0.42, true], 'open'], [2.3, 'tilt', [0, 0, 0], 'open'], [2.3, 'work', false, 'open']
 ];
 // had = a magazine is in the weapon, none = there is not, open = the slide is held open or the chamber is empty, so the hand has to pull it. The pauses are never quite the same
 export const reloading = (now, random) => timed(RELOAD, now, random);

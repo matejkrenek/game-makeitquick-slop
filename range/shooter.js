@@ -185,11 +185,19 @@ export function createShooter({ room = 'range', table = false } = {}) {
       for (const g of guns) g.update(dt);
       drops.update(dt);
       voice?.update(dt / s.loop.speed);
+      if (voice) sfx.ears(s.senses.ears);
       s.loop.speed = slow ? 1 / slow : 1;
     },
-    letGo() { gun?.trigger(false); },
-    // A button of the screen: gloves-<id>. true = it was for the hands
-    use(id) { if (!id.startsWith('gloves-')) return false; gun?.skin.pick(id.slice(7)); return true; },
+    letGo() { gun?.trigger(false); sfx.ears(0); },
+    // A button of the screen: gloves-<id>, effects-<level> or quality-<level>. true = it was one of them
+    use(id) {
+      const at = id.indexOf('-'), what = id.slice(0, at), value = id.slice(at + 1);
+      if (what === 'gloves') gun?.skin.pick(value);
+      else if (what === 'effects') stage?.senses.setLevel(value);
+      else if (what === 'quality') stage?.setQuality(value);
+      else return false;
+      return true;
+    },
     sound(on) {
       voice?.stop(); voice = null;
       if (on) voice = createWeaponSound(gun.weapon, sfx); else sfx.stop();
