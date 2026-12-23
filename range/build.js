@@ -1,13 +1,17 @@
 // The covered range: a room 5 x 17 m, a stand with a table, a lane with one paper target at 10 m. The shooter stands at z 0 and shoots to -Z
 import * as THREE from 'three';
-import { box, turned } from 'engine';
+import { box, createFirearm, spring, turned } from 'engine';
 import { createSurfaces } from './surfaces.js';
 import { createTarget } from './target.js';
-import { createTestPiece, POSE } from './test-piece.js';
+import { glock19 } from '../weapons/glock-19/parts.js';
+import { mechanics } from '../weapons/glock-19/mechanics.js';
+import { shooting } from '../weapons/glock-19/shooting.js';
 
-export function buildRange(stage) {
-  const { scene, person } = stage, m = createSurfaces();
-  const add = (geo, mat, x, y, z, solid) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; scene.add(o); if (solid) { o.updateMatrixWorld(); person.solid(o); } return o; };
+// Returns { gun, holes(), newPaper(), update(dt) }
+export async function buildRange(stage) {
+  const { scene, person } = stage, m = createSurfaces(), things = [];
+  const names = new Map([[m.concrete, 'concrete'], [m.floor, 'concrete'], [m.wood, 'wood'], [m.rubber, 'rubber'], [m.foam, 'foam'], [m.paint, 'metal'], [m.brushed, 'metal'], [m.black, 'metal'], [m.brass, 'metal']]);
+  const add = (geo, mat, x, y, z, solid) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; scene.add(o); things.push(o); if (solid) { o.updateMatrixWorld(); person.solid(o); } return o; };
   // Room: 5 m wide, the shooter stands at z 0 and shoots to -Z
   const L = 17, mid = 3 - L / 2;
   add(box(5, 0.2, L, 0), m.floor, 0, -0.1, mid);
@@ -24,7 +28,7 @@ export function buildRange(stage) {
   // Table across the lane
   add(box(2.3, 0.045, 0.72, 0.004), m.wood, 0, 0.955, -0.95);
   person.solid({ min: [-1.15, 0, -1.31], max: [1.15, 0.98, -0.59] });
-  add(box(0.62, 0.005, 0.42, 0.002), m.rubber, 0, 0.98, -0.93);
+  const mat = add(box(0.62, 0.005, 0.42, 0.002), m.rubber, 0, 0.98, -0.93);
   for (const x of [-1.05, 1.05]) {
     for (const z of [-1.24, -0.66]) add(box(0.05, 0.93, 0.05, 0.004), m.paint, x, 0.465, z);
     add(box(0.04, 0.04, 0.55, 0.003), m.paint, x, 0.16, -0.95);
@@ -60,6 +64,31 @@ export function buildRange(stage) {
   lamp(0.7, 1.7, 1.1, 40, 0.5);
   lamp(0, -5, 1.1, 40, 0);
   lamp(0, -8.6, 1.1, 20, 0.5, [0, 0.9, -9.6]);
-  stage.hold(createTestPiece(m), POSE);
-  return { paper };
+
+  // The Glock, what its bullets hit and what its cases fall on
+  const gun = await createFirearm(stage, { ...glock19, mechanics, shooting });
+  gun.weapon.set({ rounds: 15, chamber: true });
+  gun.place();
+  scene.updateMatrixWorld();
+  for (const o of things) {
+    const surface = names.get(o.material);
+    if (!surface) continue;
+    gun.target(o, surface);
+    if (!(o.material === m.rubber && o !== mat)) gun.solid(o, o === mat ? 'mat' : surface);
+  }
+  gun.solid({ min: [-2.5, 0, -12.8], max: [2.5, 3, -12.62] }, 'rubber');   // the wall of blocks as one
+  // Paper hangs by its top edge, a bullet swings it
+  const swing = spring(60, 2.2), top = 1.5 + 0.3535;
+  gun.target(paper, 'paper', { through: 0.98, onHit: () => { swing.v -= 0.25; } });
+  return {
+    gun, paper,
+    holes: () => gun.marksOn(paper),
+    newPaper() { gun.marks.get(paper)?.clear(); swing.v += 0.6; },
+    update(dt) {
+      swing.step(dt);
+      paper.rotation.x = swing.x;
+      paper.position.set(0, top - 0.3535 * Math.cos(swing.x), -10 - 0.3535 * Math.sin(swing.x));
+      paper.updateMatrixWorld();
+    }
+  };
 }

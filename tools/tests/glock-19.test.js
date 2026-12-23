@@ -157,11 +157,17 @@ test('parts follow the state', () => {
     last = p;
   }
 });
+test('what is left in the slide goes away with it', () => {
+  const run = record(mechanics, mechanics.demos.find(d => d.id === 'strip'));
+  const off = run.events.find(e => e.name === 'slide-off').t, a = run.pose(off + 0.01), b = run.pose(run.length);
+  assert.equal(a.barrel.with, 'slide');
+  assert.ok(a.barrel.off && b.barrel.off && !b.barrel.with);
+});
 test('every demo of the view ends as it should', () => {
   const end = id => { const r = record(mechanics, mechanics.demos.find(d => d.id === id)); return { s: r.frames.at(-1), names: r.events.map(e => e.name) }; };
   assert.ok(end('shot').s.chamber && end('last').s.stop.held && end('load').s.chamber && end('reload').s.chamber);
   assert.ok(!end('unload').s.chamber && !end('unload').s.magazine);
-  assert.ok(end('strip').s.off.slide);
+  assert.deepEqual(Object.keys(end('strip').s.off), ['slide', 'recoil', 'barrel']);
   assert.ok(end('put').names.includes('function-check'));
 });
 test('same result at any frame rate', () => {

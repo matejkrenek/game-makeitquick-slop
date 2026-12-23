@@ -1,14 +1,19 @@
-// Range view: the player stands at the table, looks around, walks and aims
-import { createElement as E, createStage3d, VERSION } from 'engine';
+// Range view: the player stands at the table, walks, aims and shoots the Glock into the paper
+import { createElement as E, createSampler, createStage3d, createWeaponSound, VERSION } from 'engine';
 import { buildRange } from './build.js';
+import { createSleeve, landing, reloading, stepForce } from './moves.js';
 
 const QUALITY = ['auto', 'high', 'medium', 'low'];
 const screen = (id, name, els) => ({ id, name, under: '', pan: 0, music: '', v: VERSION, els: els.map(([type, el], i) => ({ id: `${id}-${i}`, ...E(type, el) })) });
 export const screens = () => [
-  screen('range', 'Range', [['text', { name: 'Speed', a: 'rt', x: -8, y: 6, w: 160, h: 14, text: '{fps} fps', font: 'small', align: 1, edge: 'outline' }]]),
+  screen('range', 'Range', [['text', { name: 'Speed', a: 'rt', x: -8, y: 6, w: 160, h: 14, text: '{fps} fps', font: 'small', align: 1, edge: 'outline' }],
+    ['text', { name: 'Holes', a: 'lt', x: 8, y: 6, w: 200, h: 14, text: 'Holes: {holes}', font: 'small', align: 0, edge: 'outline' }],
+    ['text', { name: 'Slow motion', a: 'cb', x: 0, y: -10, w: 300, h: 14, text: '{slow}', font: 'small', align: 0.5, edge: 'outline' }]]),
   screen('range-away', 'Range, paused', [
     ['text', { name: 'Start', a: 'cc', x: 0, y: -20, w: 320, h: 24, text: 'Click to walk', font: 'big', align: 0.5, edge: 'outline' }],
-    ['text', { name: 'Controls', a: 'cc', x: 0, y: 4, w: 420, h: 16, text: 'WASD to walk, right button to aim, Esc to stop', font: 'small', align: 0.5, edge: 'outline' }],
+    ['text', { name: 'Controls', a: 'cc', x: 0, y: 4, w: 420, h: 16, text: 'WASD to walk, right button to aim, left to shoot', font: 'small', align: 0.5, edge: 'outline' }],
+    ['text', { name: 'Controls 2', a: 'cc', x: 0, y: 20, w: 420, h: 16, text: 'R to load, G for new paper, Esc to stop', font: 'small', align: 0.5, edge: 'outline' }],
+    ['text', { name: 'Controls 3', a: 'cc', x: 0, y: 36, w: 420, h: 16, text: 'T for slow motion, the wheel changes how slow', font: 'small', align: 0.5, edge: 'outline' }],
     ...QUALITY.map((q, i) => ['button', { name: 'Quality ' + q, a: 'cb', x: -114 + i * 76, y: -24, w: 70, h: 20, text: q[0].toUpperCase() + q.slice(1), font: 'small', look: 'panel', align: 0.5, action: 'do:quality-' + q }])
   ])
 ];
@@ -29,13 +34,78 @@ function createMeter() {
   };
 }
 
+const SLOW = [5, 10, 25, 50, 100, 200];   // how many times slower
+
 export function createRangeStage(host) {
-  return createStage3d(host, {
-    live: ['range'], away: 'range-away', light: [0, 1.5, 0.1], data: { fps: 0 }, person: { x: 0, z: 0.05 },
-    build: buildRange,
-    frame: createMeter(),
-    update(dt, s) { s.data.fps = s.loop.fps; },
+  const meter = createMeter(), sfx = createSampler({ room: 'range' }), before = {};
+  let range = null, voice = null, sleeve = null, slow = 0, last = 2, script = null, falling = [];
+  const rubbing = createSleeve();
+  // Read every frame, not in the fixed steps, those are rare in slow motion
+  const pressed = (s, action) => { const now = s.input.down(action), was = before[action]; before[action] = now; return now && !was; };
+  function load() {
+    const { state } = range.gun.weapon;
+    script ??= reloading({ had: !!state.magazine, open: state.stop.held }).map(([t, ...rest]) => [state.t + t, ...rest]);
+  }
+  function play(weapon) {
+    while (script?.length && weapon.state.t >= script[0][0]) {
+      const [, what, value] = script.shift();
+      if (what === 'grip') sfx.play('glove-grip', { force: value });
+      else if (what === 'insert') weapon.insert(weapon.magazine(value));
+      else if (what === 'push') weapon.push(...value);
+      else weapon[what](value);
+    }
+    if (script?.length === 0) script = null;
+  }
+  // A dropped magazine is only heard so far, nobody sees it on the ground
+  function drop(e) {
+    const { gun } = range, at = gun.nodes.magazine.getWorldPosition(gun.nodes.magazine.position.clone()), land = landing(at.toArray(), gun.bodies.solids);
+    falling.push({ ...land, at: at.setY(land.y), left: land.time, load: e.rounds / gun.weapon.spec.magazine.rounds });
+  }
+  function fall(dt, person) {
+    for (const f of falling) if ((f.left -= dt) <= 0) {
+      const p = f.at.applyMatrix4(person.camera.matrixWorldInverse), distance = p.length();
+      sfx.play('magazine-land', { force: f.force, load: f.load, surface: f.surface, distance }, { pan: distance ? 0.8 * p.x / distance : 0 });
+    }
+    falling = falling.filter(f => f.left > 0);
+  }
+  const stage = createStage3d(host, {
+    live: ['range'], away: 'range-away', light: [0, 1.5, 0.1], data: { fps: 0, holes: 0, slow: '' }, person: { x: 0, z: 0.05 },
+    actions: { fire: ['Mouse0', 'Pad7'], load: ['KeyR', 'Pad2'], paper: ['KeyG', 'Pad3'], slow: ['KeyT', 'Pad1'] },
+    async build(s) {
+      range = stage.range = await buildRange(s);
+      sfx.prepare();
+      range.gun.weapon.on(e => { if (e.name === 'magazine-out' && !e.byHand) drop(e); });
+      s.person.onStep = (foot, speed) => sfx.play('step', { force: stepForce(speed) }, { pan: foot ? 0.15 : -0.15 });
+    },
+    frame(dt, s) {
+      const { gun } = range, real = dt / s.loop.speed;
+      meter(real, s);
+      if (pressed(s, 'load')) load();
+      if (pressed(s, 'paper')) range.newPaper();
+      if (pressed(s, 'slow')) slow = slow ? 0 : SLOW[last];
+      if (s.input.wheel && slow) { last = Math.max(0, Math.min(SLOW.length - 1, last - Math.sign(s.input.wheel))); slow = SLOW[last]; }
+      s.input.wheel = 0;
+      gun.trigger(s.input.down('fire') && !script);
+      play(gun.weapon);
+      range.update(dt);
+      gun.update(dt);
+      fall(dt, s.person);
+      voice?.update(real);
+      const rub = rubbing(real, s.person.yaw, s.person.pitch, ...gun.recoil.turn);   // walking is heard in the steps
+      sleeve?.set({ speed: rub });
+      s.loop.speed = slow ? 1 / slow : 1;
+      s.data.holes = range.holes().length;
+      s.data.slow = slow ? `Time runs ${slow} times slower` : '';
+      s.data.fps = s.loop.fps;
+    },
+    onScreen(id) { if (id !== 'range') range?.gun.trigger(false); },
     onUse(el, kind, id, s) { if (kind === 'do' && id.startsWith('quality-')) { s.setQuality(id.slice(8)); return false; } }
+  });
+  return Object.assign(stage, {
+    sound(on) {
+      voice?.stop(); sleeve?.stop(); voice = sleeve = null;
+      if (on) { voice = createWeaponSound(range.gun.weapon, sfx); sleeve = sfx.loop('sleeve-move'); } else sfx.stop();
+    }
   });
 }
 export function createRangeView(root) {
@@ -46,8 +116,8 @@ export function createRangeView(root) {
   return {
     show() {
       stage ??= createRangeStage(root);
-      stage.start().then(() => note.remove(), e => { console.error(e); note.textContent = 'The range did not load: ' + e.message; });
+      stage.start().then(() => { note.remove(); stage.sound(true); }, e => { console.error(e); note.textContent = 'The range did not load: ' + e.message; });
     },
-    hide() { stage?.stop(); }
+    hide() { stage?.sound(false); stage?.stop(); }
   };
 }
