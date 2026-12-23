@@ -14,7 +14,7 @@ function reload(set) {
   for (let i = 0; i < 3000; i++) {
     while (script.length && weapon.state.t - start >= script[0][0]) {
       const [, what, value] = script.shift();
-      if (what === 'insert') weapon.insert(weapon.magazine(value)); else if (what === 'push') weapon.push(...value); else if (!/^(grip|hand|carry)$/.test(what)) weapon[what](value);
+      if (what === 'insert') weapon.insert(weapon.magazine(value)); else if (what === 'push') weapon.push(...value); else if (!/^(grip|hand|carry|work)$/.test(what)) weapon[what](value);
     }
     weapon.update(0.001);
   }

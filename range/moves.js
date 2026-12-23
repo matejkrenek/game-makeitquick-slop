@@ -2,19 +2,21 @@
 const { min, max, sqrt } = Math, G = 9.81;
 
 // Reloading: [time in s, what, value, needs]. `grip` = the sound of a glove taking hold, `hand` = [where the left hand goes, how long it takes, free = it lets the part go],
-// `carry` = a full magazine comes from the belt to the grip in that time, the rest are actions of the weapon, `needs` = only then.
-// About 2.2 s from the magazine catch to the slide, as a calm shooter does it
+// `work` = the weapon is raised in front of the eyes, `carry` = a full magazine comes from the belt to the grip in that time, the rest are actions of the weapon, `needs` = only then.
+// About 2.3 s from the magazine catch to the slide, as a calm shooter does it
 const RELOAD = [
-  [0, 'catch', true, 'had'], [0.24, 'catch', false, 'had'],
+  [0, 'work', true],
+  [0.1, 'catch', true, 'had'], [0.34, 'catch', false, 'had'],
   [0.05, 'hand', ['pouch', 0.42]],
-  [0.56, 'hand', ['magazine', 0]], [0.57, 'carry', 0.5],
-  [0.62, 'grip', 0.5],                          // a full magazine out of the pouch
-  [1.1, 'insert', 15], [1.13, 'push', [9, 420]], // up into the grip
-  [1.16, 'hand', ['magazine-push', 0.2]],       // fingers would hit the grip, so the palm goes under it
-  [1.52, 'push', [0, 1050]],                    // the palm drives it in
-  [1.62, 'hand', ['slide', 0.32], 'open'], [1.62, 'hand', ['support', 0.32], 'closed'],
-  [1.95, 'grip', 0.25, 'open'], [1.96, 'grab', undefined, 'open'], [2.02, 'drag', 42, 'open'], [2.09, 'let', undefined, 'open'],
-  [2.09, 'hand', ['support', 0.34, true], 'open']
+  [0.58, 'hand', ['magazine', 0]], [0.59, 'carry', 0.6],
+  [0.64, 'grip', 0.5],                          // a full magazine out of the pouch
+  [1.2, 'insert', 15], [1.23, 'push', [9, 420]], // up into the grip
+  [1.28, 'hand', ['magazine-push', 0.18]],      // fingers would hit the grip, so the palm goes under it
+  [1.6, 'push', [0, 1050]],                     // the palm drives it in
+  [1.64, 'work', false],                         // lower again, the arm would cover the view above it
+  [1.7, 'hand', ['slide', 0.32], 'open'], [1.7, 'hand', ['support', 0.36], 'closed'],
+  [2.03, 'grip', 0.25, 'open'], [2.04, 'grab', undefined, 'open'], [2.1, 'drag', 42, 'open'], [2.17, 'let', undefined, 'open'],
+  [2.17, 'hand', ['support', 0.36, true], 'open']
 ];
 // had = a magazine is in the weapon, open = the slide is held open. The pauses are never quite the same
 export function reloading({ had, open }, random = Math.random) {
