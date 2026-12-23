@@ -6,18 +6,19 @@ import { mechanics } from '../../weapons/glock-19/mechanics.js';
 import { mechanics as rifle } from '../../weapons/ak-47/mechanics.js';
 import { mechanics as colt } from '../../weapons/colt-1911/mechanics.js';
 import { mechanics as eagle } from '../../weapons/desert-eagle/mechanics.js';
+import { CLOSE, INTO, OUT, loosely, styleOf } from '../../range/reloads.js';
 import { inspecting, landing, reloading, reloadingBig, reloadingColt, reloadingRifle, stepForce, unloading, unloadingBig, unloadingColt, unloadingRifle } from '../../range/moves.js';
 
-function reload(set, moves = reloading, spec = mechanics) {
+function reload(set, moves = reloading, spec = mechanics, more = {}) {
   const weapon = createPistol(spec), said = [];
   weapon.set(set);
   weapon.on(e => said.push(e));
   if (set.open) { weapon.pull(12.5, 250); weapon.update(0.15); weapon.free(); weapon.update(0.2); said.length = 0; }
-  const start = weapon.state.t, script = moves({ had: !!weapon.state.magazine, open: weapon.state.stop.held || !weapon.state.chamber });
+  const start = weapon.state.t, script = moves({ had: !!weapon.state.magazine, open: weapon.state.stop.held || !weapon.state.chamber, held: weapon.state.stop.held, rounds: weapon.state.magazine?.mag.count, ...more });
   for (let i = 0; i < 6000; i++) {
     while (script.length && weapon.state.t - start >= script[0][0]) {
       const [, what, value] = script.shift();
-      if (what === 'insert') weapon.insert(weapon.magazine(value)); else if (what === 'push') weapon.push(...value); else if (!/^(grip|hand|carry|work|tilt|ease|wrist|lay|leave)$/.test(what)) weapon[what](...(what === 'drag' ? [value].flat() : [value]));
+      if (what === 'insert') weapon.insert(weapon.magazine(value)); else if (what === 'push') weapon.push(...value); else if (!/^(grip|hand|carry|work|tilt|ease|wrist|lay|leave|shift|settle|fling|stow|gone)$/.test(what)) weapon[what](...(what === 'drag' ? [value].flat() : [value]));
     }
     weapon.update(0.001);
   }
@@ -28,14 +29,42 @@ test('reloading after the last round takes about two seconds and ends ready', ()
   const { state, said, at } = reload({ rounds: 0, chamber: true, open: true });
   assert.ok(state.chamber && !state.stop.held && state.magazine.seated);
   assert.equal(state.magazine.mag.count, 14);
-  assert.ok(at('slide-front') > 1.9 && at('slide-front') < 2.6, String(at('slide-front')));
-  assert.ok(at('magazine-start') - at('magazine-out') > 0.5 && at('magazine-seat') - at('magazine-start') > 0.25);
+  assert.ok(at('slide-front') > 1.65 && at('slide-front') < 2.6, String(at('slide-front')));
+  assert.ok(at('magazine-start') - at('magazine-out') > 0.5 && at('magazine-seat') - at('magazine-start') > 0.2);
   assert.equal(said.some(e => e.name === 'refused'), false);
 });
 test('reloading with a round in the chamber leaves the slide alone', () => {
   const { state, said } = reload({ rounds: 6, chamber: true });
   assert.equal(state.magazine.mag.count, 15);
   assert.equal(said.some(e => /^(slide|refused)/.test(e.name)), false);
+});
+test('every way to reload ends ready and nothing is refused', () => {
+  for (const out in OUT) for (const into in INTO) for (const close in CLOSE) for (const set of [{ rounds: 0, chamber: true, open: true }, { rounds: 6, chamber: true }]) {
+    if (out === 'keep' && set.open) continue;
+    const { state, said, at } = reload(set, reloading, mechanics, { style: { out, into, close } }), name = [out, into, close, !!set.open].join(' ');
+    assert.ok(state.chamber && !state.stop.held && !state.slide.hand && state.slide.x < 0.5 && state.magazine.seated && !state.latch.press, name);
+    assert.equal(state.magazine.mag.count, set.open ? 14 : 15, name);
+    assert.equal(said.some(e => e.name === 'refused'), false, name);
+    assert.equal(said.filter(e => e.name === 'magazine-out')[0].byHand, out === 'keep', name);
+    assert.ok(at(set.open ? 'slide-front' : 'magazine-seat') < (out === 'keep' ? 3.2 : 2.9), name);
+  }
+});
+test('in a fight only quick ways come, a magazine is kept only when there is time and rounds in it', () => {
+  for (let i = 0; i < 400; i++) {
+    const quick = styleOf({ had: true, open: true, held: true }), calm = styleOf({ had: true, open: false, calm: true, rounds: 0 });
+    assert.ok(!INTO[quick.into].calm && quick.out !== 'keep' && calm.out !== 'keep' && calm.close === 'pull');
+  }
+  assert.ok(Array.from({ length: 60 }, () => styleOf({ had: true, open: false, calm: true, rounds: 5 }).out).includes('keep'));
+});
+test('hands are elsewhere every time and end where they belong', () => {
+  const now = { had: true, open: true, held: true, style: { out: 'drop', into: 'slap', close: 'pull' } }, heights = Array.from({ length: 40 }, () => reloading(now).find(m => m[1] === 'shift')[2].at[1]);
+  assert.ok(new Set(heights).size === 40 && Math.max(...heights) - Math.min(...heights) > 0.03 && heights.every(h => Math.abs(h) > 0.005 && Math.abs(h) < 0.035));
+  for (const moves of [reloading(now), unloading(now), inspecting(now)]) {
+    assert.equal(moves.filter(m => m[1] === 'shift').at(-1)[2], null);
+    assert.ok(moves.filter(m => m[1] === 'settle').at(-1)[2].at.every(x => x === 0));
+    assert.ok(moves.every((m, i) => !i || m[0] >= moves[i - 1][0]));
+  }
+  assert.deepEqual(loosely([[0, 'tilt', [1, 0, 0]]], Math.random, 0).find(m => m[1] === 'tilt'), [0, 'tilt', [1, 0, 0]]);
 });
 test('the rifle: the right hand pulls the handle only when the chamber is empty, and both hands come back', () => {
   for (const [set, seconds] of [[{ rounds: 0, chamber: false }, 3.1], [{ rounds: 10, chamber: true }, 2.4], [{ magazine: false, chamber: false }, 3.1]]) {
