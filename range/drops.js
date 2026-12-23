@@ -14,11 +14,10 @@ export function createDrops({ scene, person }, solids, { flat = 'x' } = {}) {
     add(node, velocity, spin, onLand = () => {}) {
       node.updateWorldMatrix(true, true);
       const root = new THREE.Group(), copy = node.clone(true), box = new THREE.Box3(), part = new THREE.Box3(), inverse = node.matrixWorld.clone().invert(), m = new THREE.Matrix4();
-      node.traverse(o => { if (!o.isMesh || !o.visible || o.userData.ghost) return; o.geometry.computeBoundingBox(); box.union(part.copy(o.geometry.boundingBox).applyMatrix4(m.multiplyMatrices(inverse, o.matrixWorld))); });
-      const middle = box.getCenter(new THREE.Vector3()), ghosts = [];
+      node.traverse(o => { if (!o.isMesh || !o.visible) return; o.geometry.computeBoundingBox(); box.union(part.copy(o.geometry.boundingBox).applyMatrix4(m.multiplyMatrices(inverse, o.matrixWorld))); });
+      const middle = box.getCenter(new THREE.Vector3());
       copy.position.copy(middle).negate(); copy.quaternion.identity(); copy.scale.setScalar(1);
-      copy.traverse(o => { if (o.userData.ghost) ghosts.push(o); o.layers.set(0); if (o.isMesh) o.castShadow = o.receiveShadow = true; });
-      for (const g of ghosts) g.removeFromParent();
+      copy.traverse(o => { o.layers.set(0); if (o.isMesh) o.castShadow = o.receiveShadow = true; });
       root.add(copy); scene.add(root);
       const at = middle.applyMatrix4(node.matrixWorld);
       list.push({ root, at, velocity: velocity.clone(), spin: spin.clone(), turn: node.getWorldQuaternion(new THREE.Quaternion()), half: (box.max[flat] - box.min[flat]) / 2, age: 0, hits: 0, still: false, lie: null, onLand });
