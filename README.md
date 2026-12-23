@@ -21,12 +21,43 @@ git add engine && git commit -m "Update engine"
 ```
 
 ## Publish
+Artifact: https://claude.ai/artifact/BZoMEXYp75W8p7UamRmfK6
+
 `npm run files` prints the files of the page, engine included, as `[{ as, path }]`. The page uses the artifact capabilities `db` and `downloads`.
 
 ## Folders
-`project.js` plugs everything into the engine with one `extend({ ... })`.
-- `trial/` the technical trial of phase 0
-- `tools/blender/` Python scripts that make the models, never published. `models/` the GLB files they make, committed
+`project.js` plugs everything into the engine with one `extend({ ... })`. Views of the engine the game does not need yet are hidden there.
+- `trial/` the technical trial: a model, a locked mouse and a sound in the published page. Its results are on the screen and in the database as `trial/last`
+- `tools/blender/` Python scripts that make the models, never published. `models/` what they make, committed
 - `weapons/` weapons as data: the description of the Glock, its rules and tests. What any weapon needs goes to the engine
 - `range/` the shooting range
-- `sound/` recordings, each with its source and licence in this file
+- `sound/` recordings
+
+## Models
+Written as Python scripts for Blender, which runs without a window. Needs Python 3.13:
+```
+pip install bpy==5.2.6
+python tools/blender/trial_block.py
+```
+- One unit is one metre
+- A script ends with `save('name')` from `save.py`. It makes `models/name.gltf.json`, ordinary glTF 2.0 with geometry inside as base64, and its pictures as PNG beside it. `loadModel(url)` in `trial/model.js` loads it
+- No Draco compression in the export, the `bpy` package does not have it
+
+## What the published page allows
+| What | Result |
+| --- | --- |
+| `.glb` | Only for the owner and people invited as Commenters or Editors. On a public link HTTP 415, the same for `.gltf`, `.bin`, `.hdr`, `.exr` and `.ktx2`. Hence `.gltf.json` |
+| `fetch` of a `data:` address | Refused, so glTF with embedded geometry does not load directly. `loadModel` decodes it by itself |
+| Textures as PNG files | Work |
+| Mouse lock | Works after a click. Catch a refusal, the browser also refuses a new lock right after Esc |
+| Sound from MP3 | Works after a click. Use MP3, WAV or OGG, not M4A |
+
+## How the Glock moves
+`weapons/glock-19/mechanics.js` describes it for the machine in the engine (`engine/README.md`, Weapons): places on the way of the slide, springs, speeds, which part follows which number and the demos to play. Values are tuned for the look and feel of the game, they are not measures of the real parts.
+- `npm test` checks the rules in Node, such as 16 shots from a full pistol, a slide let go slowly, a trigger without a reset or the wrong order of taking apart. It imports `engine/weapon/index.js` directly, because the whole engine needs a browser
+- `/tools/rough/` after `npm start` plays the whole mechanics on plain boxes, cut open, without the model
+
+## Sounds
+| File | Source | Licence |
+| --- | --- | --- |
+| `trial-lock.mp3` | `mechanical-lock-heavy` from [SFX Kit by Wyzowl](https://github.com/wyzowl/sfx-kit), npm package `@fastmotion/sfx` 0.7.0, louder by 6 dB | CC0 1.0 |
