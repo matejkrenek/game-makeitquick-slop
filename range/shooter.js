@@ -10,7 +10,7 @@ import { createDrops } from './drops.js';
 import { landing, stepForce } from './moves.js';
 
 const SLOW = [5, 10, 25, 50, 100, 200];   // how many times slower
-export const CONTROLS = ['WASD to walk, Shift to hurry', 'Q and E to lean, C to crouch, Space to jump', '1 for the Glock 19, 2 for the AK-47, 3 for the Desert Eagle, 4 for the Colt 1911', 'Right button to aim, left to shoot', 'B for single shots or automatic fire (AK-47)'];
+export const CONTROLS = ['WASD to walk, Shift to hurry', 'Q and E to lean, C to crouch, Space to jump', ...carried.length > 1 ? [carried.map((c, i) => `${i + 1} for ${c.name}`).join(', ')] : [], 'Right button to aim, left to shoot', ...carried.some(c => c.modes) ? ['B for single shots or automatic fire'] : []];
 
 // room = place from sound/cues.js where it sounds. table = there is a table to work at: magazines are filled there, see bench.js, or the weapon is taken apart, see workbench.js
 export function createShooter({ room = 'range', table = false } = {}) {
@@ -163,7 +163,7 @@ export function createShooter({ room = 'range', table = false } = {}) {
     update(dt, s) {
       if (looking && (s.input.down('fire') || s.input.down('aim'))) stopLooking();
       carried.forEach((c, i) => { if (pressed(s, 'weapon' + i) && i !== now) { if (looking) stopLooking(); if (idle()) swap.to(i); } });
-      if (pressed(s, 'next') && idle()) swap.to((now + 1) % carried.length);
+      if (pressed(s, 'next') && carried.length > 1 && idle()) swap.to((now + 1) % carried.length);
       swap.update(dt);
       if (pressed(s, 'mode') && kind.modes && idle()) { gun.weapon.state.auto = !gun.weapon.state.auto; sfx.play('selector', {}); }
       if (pressed(s, 'load') && !bench.on && !swap.on) begin(kind.reload);

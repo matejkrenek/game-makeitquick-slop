@@ -18,7 +18,7 @@ export const screens = () => [
     ['text', { name: 'Table', a: 'cb', x: 0, y: -28, w: 600, h: 14, text: '{table}', font: 'small', align: 0.5, edge: 'outline' }]]),
   screen('range-away', 'Range, paused', [
     ['text', { name: 'Start', a: 'cc', x: 0, y: -58, w: 320, h: 24, text: 'Click to walk', font: 'big', align: 0.5, edge: 'outline' }],
-    ...[...CONTROLS, 'R to load, X to unload, G for new paper, I to look at the Glock or the Colt', 'F at the table to fill a magazine (Glock) or to take the weapon apart (Desert Eagle)', 'T for slow motion, wheel changes it', 'V for another sight, H for other gloves', 'Esc to stop']
+    ...[...CONTROLS, 'R to load, X to unload, G for new paper, I to look the weapon over', 'F at the table to fill a magazine', 'T for slow motion, wheel changes it', 'V for another sight, H for other gloves', 'Esc to stop']
       .map((text, i) => ['text', { name: 'Controls ' + (i + 1), a: 'cc', x: 0, y: -34 + i * 15, w: 420, h: 14, text, font: 'small', align: 0.5, edge: 'outline' }]),
     ...skins.map((s, i) => ['button', { name: 'Gloves ' + s.id, a: 'cb', x: -94 + i * 94, y: -50, w: 88, h: 20, text: s.name, font: 'small', look: 'panel', align: 0.5, action: 'do:gloves-' + s.id }]),
     ...choices()

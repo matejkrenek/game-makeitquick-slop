@@ -1,4 +1,4 @@
-// Weapons of the player on the range, in the order of the keys 1, 2, ...
+// Weapons of the player on the range and in the arena, in the order of the keys 1, 2, ... Only those in IN_GAME are played, the others are finished and wait: they stay in the Objects view and one more id brings them back
 //   data = what createFirearm of the engine takes, full = rounds in a magazine, reload, unload and inspect = moves from moves.js, sights = what V puts on it, idle = small moves of the hands from idle.js while the player only stands
 //   from, under = where a new magazine comes from and what it goes through, metres from the place where it goes in. fills = its magazines can be filled at the table, modes = it has a selector for automatic fire,
 //   stripping = where its units are taken and how they lie on the mat, for taking it apart at the table, see workbench.js
@@ -22,7 +22,8 @@ import { akSights, deagleSights, glockSights } from '../weapons/sights/sights.js
 import { idlePistol, idleRifle } from './idle.js';
 import { inspecting, reloading, reloadingBig, reloadingColt, reloadingRifle, unloading, unloadingBig, unloadingColt, unloadingRifle } from './moves.js';
 
-export const carried = [
+const IN_GAME = ['glock-19'];
+export const arsenal = [
   {
     id: 'glock-19', name: 'Glock 19', data: { ...glock19, mechanics: glockMechanics, shooting: glockShooting, hands: glockHands },
     full: 15, reload: reloading, unload: unloading, inspect: inspecting, sights: glockSights, idle: idlePistol, from: [-0.16, -0.34, 0.14], under: [0, -0.14, 0.05], fills: true
@@ -46,3 +47,4 @@ export const carried = [
     full: 7, reload: reloadingColt, unload: unloadingColt, inspect: inspecting, sights: [], idle: idlePistol, from: [-0.16, -0.34, 0.14], under: [0, -0.14, 0.05]
   }
 ];
+export const carried = arsenal.filter(w => IN_GAME.includes(w.id));
