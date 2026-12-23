@@ -51,6 +51,8 @@ HITS = {
     'mag-release': (480, many('armas/mag_out_light', 1, 2, 4) + many('armas/mag_out_medium', 1, 2, 3), {'first': True}),
     'mag-seat': (330, many('armas/mag_seat_light', 1, 2, 3, 4, 6) + many('armas/mag_seat_medium', 2, 3), {'lead': 45}),
     'click': (45, many('armas/speedloader_light', 4) + many('armas/cylinder_open_light', 1) + many('armas/cylinder_close_light', 1, 2) + [(many('armas/charging_handle_pull_light', 3)[0], 1)], {'hp': 500}),
+    'striker': (90, many('armas/bolt_lock_medium', 1, 2, 3, 5) + many('armas/cylinder_close_light', 4, 5), {}),
+    'hammer': (120, many('armas/breech_close_heavy', 2, 3) + many('armas/slide_release_medium', 1, 2) + many('armas/cylinder_open_light', 5), {}),
     'brass': (90, many('armas/speedloader_light', 1, 2, 3, 5, 6) + [(many('armas/speedloader_light', 1)[0], 1)], {'hp': 400}),
     'round-seat': (110, many('armas/shell_insert_heavy', 1, 2, 3, 4, 5, 6, 7, 8, 9), {}),
     'steel': (220, many('itens-portas/tools_handling', 8, 13, 14, 15, 16), {}),
@@ -164,8 +166,15 @@ def texture(sources, hp, seconds=2.4, seed=19):
     return out * 0.16 / np.sqrt((out * out).mean())
 
 
-def write(name, x):
+def write(name, takes):
+    """All takes of a set go into one file with 10 ms of silence between them, a published page may not have many files. Returns where each one begins and ends in seconds"""
+    spans, at, gap = [], 0, np.zeros(RATE // 100)
+    for x in takes:
+        spans.append([round(at / RATE, 5), round((at + len(x)) / RATE, 5)])
+        at += len(x) + len(gap)
+    x = np.concatenate([p for x in takes for p in (x, gap)][:-1])
     wavfile.write(OUT / f'{name}.wav', RATE, (np.clip(x, -1, 1) * 32767).round().astype(np.int16))
+    return spans
 
 
 def main():
@@ -189,21 +198,25 @@ def main():
 
     shutil.rmtree(OUT, ignore_errors=True)
     OUT.mkdir(parents=True)
-    rows, read = [], lambda s: load(folders[s.split(':', 1)[0]] / s.split(':', 1)[1])
+    cuts, rows, read = {}, [], lambda s: load(folders[s.split(':', 1)[0]] / s.split(':', 1)[1])
     for name, (longest, sources, options) in HITS.items():
+        takes = []
         for n, entry in enumerate(sources, 1):
             source, which = entry if isinstance(entry, tuple) else (entry, 0)
-            write(f'{name}-{n}', cut(read(source), longest, which, **options))
+            takes.append(cut(read(source), longest, which, **options))
             rows.append((f'{name}-{n}', source, *credit(source)))
+        cuts[name] = write(name, takes)
     for name, (sources, hp) in RUBS.items():
-        write(name, texture([read(s) for s in sources], hp))
+        cuts[name] = write(name, [texture([read(s) for s in sources], hp)])
         for s in sources:
             rows.append((name, s, *credit(s)))
+    (ROOT / 'sound' / 'cuts.js').write_text('// Where each take begins and ends in the file of its set, seconds. Made by tools/sound/takes.py, do not edit\nexport const cuts = {\n'
+                                             + ',\n'.join(f"  '{name}': {spans}" for name, spans in cuts.items()) + '\n};\n')
     lines = ['# Where the recordings come from', '', 'Made by `tools/sound/takes.py`, do not edit. `arms` is the npm package `@adatechnology/game-audio` ' + PACKAGES['arms'][1]
              + ', `kenney` is `game-sound-effects` ' + PACKAGES['kenney'][1] + '. Authors and licences are as those packages state them.', '', '| Take | Cut from | Author | Licence | Source |', '| --- | --- | --- | --- | --- |']
     lines += ['| ' + ' | '.join(r) + ' |' for r in rows]
     (ROOT / 'sound' / 'sources.md').write_text('\n'.join(lines) + '\n')
-    print(len(list(OUT.iterdir())), 'takes', sum(f.stat().st_size for f in OUT.iterdir()) // 1024, 'KB')
+    print(len(rows), 'recordings in', len(cuts), 'files', sum(f.stat().st_size for f in OUT.iterdir()) // 1024, 'KB')
 
 
 main()

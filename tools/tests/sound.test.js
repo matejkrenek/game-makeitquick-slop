@@ -1,7 +1,7 @@
 // Rules of the pistol's sounds, run by `npm test`: every event is heard, follows what happened and is never quite the same
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { CUES, ROOMS, TAKES, TARGETS, addAdaptive, createBag, plan, settle } from '../../engine/sound/adaptive.js';
 import { EVENTS, createPistol, createWeaponSound, record } from '../../engine/weapon/index.js';
@@ -42,6 +42,23 @@ test('every event of the weapon has its sound', () => {
 for (const [name, own] of [['the rifle', rifle], ['the Desert Eagle', eagle], ['the Colt', colt]]) test(name + ' has its own sounds and every event is heard', () => {
   for (const [event, id] of Object.entries(own.sounds)) { assert.ok(EVENTS[event], event); assert.ok(cue(id), id); }
   for (const d of own.demos) for (const e of record(own, d).events) if (!['bullet-exit', 'barrel-lock'].includes(e.name)) assert.ok(plan(cue(soundName(own, e.name)), { ...ROOMS.range, ...soundValues(e, own) }).length, `${d.id}: ${e.name}`);
+});
+test('every take is a piece of the file of its set', () => {
+  for (const [id, span] of Object.values(TAKES).flatMap(t => t.files.map(f => f.split('#t=')))) {
+    if (!span) continue;
+    const [from, to] = span.split(',').map(Number), length = (readFileSync(new URL(id)).length - 44) / 2 / 48000;
+    assert.ok(from >= 0 && to > from + 0.02 && to <= length + 0.001, `${id} ${span}`);
+  }
+});
+for (const [name, own] of [['Glock', mechanics], ['rifle', rifle], ['Desert Eagle', eagle], ['Colt', colt]]) test(`${name} without rounds clicks at every pull`, () => {
+  for (const state of [{ chamber: false }, { chamber: true, rounds: 0 }]) {
+    const weapon = createPistol(own, { random: () => 0.5 }).set(state), heard = [];
+    weapon.on(e => heard.push(e.name));
+    const pull = () => { heard.length = 0; weapon.pull(); weapon.update(0.4); weapon.free(); weapon.update(0.4); return heard.filter(n => ['fire', 'dry-fire', 'trigger-dead'].includes(n)); };
+    assert.deepEqual(pull(), [state.chamber ? 'fire' : 'dry-fire'], 'first');
+    if (state.chamber && own === rifle) pull();   // the rifle closes on the empty chamber, its hammer falls once more
+    for (let i = 0; i < 3; i++) assert.deepEqual(pull(), ['trigger-dead']);
+  }
 });
 test('harder is louder, a fuller magazine is lower and heavier', () => {
   for (const id of ['slide-rear', 'slide-front', 'slide-catch', 'magazine-seat', 'case-hit', 'round-press', 'part-land']) {

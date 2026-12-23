@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createPistol, poseOf, record } from '../../engine/weapon/index.js';
-import { mechanics as spec } from '../../weapons/desert-eagle/mechanics.js';
+import { SIZE, mechanics as spec } from '../../weapons/desert-eagle/mechanics.js';
 import { shooting } from '../../weapons/desert-eagle/shooting.js';
 
 const run = id => record(spec, spec.demos.find(d => d.id === id));
@@ -22,7 +22,7 @@ test('the shot turns the bolt open before it takes it along, throws the case out
   assert.equal(r.frames.at(-1).slide.x, 0);
   const at = x => poseOf(spec, { ...r.state(0), slide: { ...r.state(0).slide, x } }).bolt;
   assert.equal(at(5).pos[2], 0);
-  assert.ok(Math.abs(at(5).rot[2]) > 0.25 && Math.abs(at(40).pos[2] - 0.034) < 1e-6);
+  assert.ok(Math.abs(at(5).rot[2]) > 0.25 && Math.abs(at(40).pos[2] - 0.034 * SIZE) < 1e-6);
 });
 test('after the last round the slide stays open, a full magazine and the slide stop make it ready', () => {
   assert.equal(times(run('last'), 'slide-catch').length, 1);

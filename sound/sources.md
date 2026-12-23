@@ -120,6 +120,17 @@ Made by `tools/sound/takes.py`, do not edit. `arms` is the npm package `@adatech
 | click-3 | arms:armas/cylinder_close_light_01.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (V_12) |
 | click-4 | arms:armas/cylinder_close_light_02.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (V_12) |
 | click-5 | arms:armas/charging_handle_pull_light_03.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (F_8) |
+| striker-1 | arms:armas/bolt_lock_medium_01.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (B_6) |
+| striker-2 | arms:armas/bolt_lock_medium_02.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (E_8) |
+| striker-3 | arms:armas/bolt_lock_medium_03.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (E_8) |
+| striker-4 | arms:armas/bolt_lock_medium_05.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (T_6) |
+| striker-5 | arms:armas/cylinder_close_light_04.ogg | Restrained Firearms Soundpack, https://envalid.com | CC-BY | https://github.com/sakkaku/restrained-firearms-soundpack (Restrained Freedom - Colt Python - Cylinder Close-001.wav) |
+| striker-6 | arms:armas/cylinder_close_light_05.ogg | Restrained Firearms Soundpack, https://envalid.com | CC-BY | https://github.com/sakkaku/restrained-firearms-soundpack (Restrained Freedom - Colt Python - Cylinder Close-002.wav) |
+| hammer-1 | arms:armas/breech_close_heavy_02.ogg | LilMati | CC0 1.0 | https://freesound.org/people/LilMati/sounds/392014/ |
+| hammer-2 | arms:armas/breech_close_heavy_03.ogg | LilMati | CC0 1.0 | https://freesound.org/people/LilMati/sounds/394627/ |
+| hammer-3 | arms:armas/slide_release_medium_01.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (D_13) |
+| hammer-4 | arms:armas/slide_release_medium_02.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (D_13) |
+| hammer-5 | arms:armas/cylinder_open_light_05.ogg | Restrained Firearms Soundpack, https://envalid.com | CC-BY | https://github.com/sakkaku/restrained-firearms-soundpack (Restrained Freedom - Colt Python - Cylinder Open-002.wav) |
 | brass-1 | arms:armas/speedloader_light_01.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (V_18) |
 | brass-2 | arms:armas/speedloader_light_02.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (V_18) |
 | brass-3 | arms:armas/speedloader_light_03.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (V_18) |

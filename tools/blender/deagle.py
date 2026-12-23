@@ -141,10 +141,11 @@ for n in ('mag_body', 'mag_floor', 'mag_follower', 'mag_spring'):   # already in
 round_root = empty('round')
 for n in ('case', 'primer', 'bullet', 'case_fired'):
     D[n].parent = round_root
+UNIT = 0.001 * 0.85   # smaller than the real one, which looks far too big in the hands of the game. SIZE in weapons/desert-eagle/mechanics.js is the same number
 for o in D:
-    o.location *= 0.001
+    o.location *= UNIT
     if o.type == 'MESH':
-        o.data.transform(Matrix.Scale(0.001, 4))
+        o.data.transform(Matrix.Scale(UNIT, 4))
 
 for top, name in ((root, 'desert-eagle'), (round_root, 'round-50ae')):
     bpy.ops.object.select_all(action='DESELECT')
