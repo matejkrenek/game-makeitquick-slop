@@ -1,11 +1,14 @@
 // Weapons of the player on the range and in the arena, in the order of the keys 1, 2, ... Only those in IN_GAME are played, the others are finished and wait: they stay in the Objects view and one more id brings them back
 //   data = what createFirearm of the engine takes, full = rounds in a magazine, reload and unload = moves from moves.js, inspect = from inspects.js, sights = what V puts on it, idle = small moves of the hands from idle.js while the player only stands
 //   from, under = where a new magazine comes from and what it goes through, metres from the place where it goes in. fills = its magazines can be filled at the table, modes = it has a selector for automatic fire,
+//   like = its hands are those of another weapon, so changes of grips saved for that one hold for it too
 //   stripping = where its units are taken and how they lie on the mat, for taking it apart at the table, see workbench.js
 import { glock19 } from '../weapons/glock-19/parts.js';
 import { hands as glockHands } from '../weapons/glock-19/grips.js';
 import { mechanics as glockMechanics } from '../weapons/glock-19/mechanics.js';
 import { shooting as glockShooting } from '../weapons/glock-19/shooting.js';
+import { czP10c } from '../weapons/cz-p10c/pistol.js';
+import { waltherPdp } from '../weapons/walther-pdp/pistol.js';
 import { ak47 } from '../weapons/ak-47/parts.js';
 import { hands as akHands } from '../weapons/ak-47/grips.js';
 import { mechanics as akMechanics } from '../weapons/ak-47/mechanics.js';
@@ -23,7 +26,7 @@ import { idlePistol, idleRifle } from './idle.js';
 import { inspecting } from './inspects.js';
 import { reloading, reloadingBig, reloadingColt, reloadingRifle, unloading, unloadingBig, unloadingColt, unloadingRifle } from './moves.js';
 
-const IN_GAME = ['glock-19'];
+const IN_GAME = ['glock-19', 'cz-p10c', 'walther-pdp'];
 export const arsenal = [
   {
     id: 'glock-19', name: 'Glock 19', data: { ...glock19, mechanics: glockMechanics, shooting: glockShooting, hands: glockHands },
@@ -34,6 +37,14 @@ export const arsenal = [
       recoil: { grip: [0, -0.0135, -0.05], lies: [-0.17, -1.03], turn: [0, Math.PI / 2 - 0.3, Math.PI], high: -0.008, way: [0, -0.05, 0.006], first: 0.15 },
       barrel: { grip: [0, -0.005, -0.045], lies: [0.05, -1.03], turn: [0, Math.PI / 2 - 0.1, Math.PI], high: 0.0105, way: [0, -0.05, 0.008], first: 0.15 }
     }
+  },
+  {
+    id: 'cz-p10c', name: 'CZ P-10 C', data: czP10c, like: 'glock-19',
+    full: 15, reload: reloading, unload: unloading, inspect: inspecting, sights: glockSights, idle: idlePistol, from: [-0.16, -0.34, 0.14], under: [0, -0.14, 0.05]
+  },
+  {
+    id: 'walther-pdp', name: 'Walther PDP', data: waltherPdp, like: 'glock-19',
+    full: 15, reload: reloading, unload: unloading, inspect: inspecting, sights: glockSights, idle: idlePistol, from: [-0.16, -0.34, 0.14], under: [0, -0.14, 0.05]
   },
   {
     id: 'ak-47', name: 'AK-47', data: { ...ak47, mechanics: akMechanics, shooting: akShooting, hands: akHands },

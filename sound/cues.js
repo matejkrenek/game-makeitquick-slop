@@ -55,6 +55,23 @@ export const adaptive = {
       take('striker', 0.5, { name: 'Striker on a case', pitch: -3, lp: 5000, when: { on: 'case' } }),
       take('mag-knock', 0.2, { name: 'Slide', pitch: -3, lp: 2600 }), take('polymer', 0.12, { name: 'Frame', pitch: 3 }))
   ],
+  // Pistols like the Glock have only their own shot, everything else sounds as on it: the CZ is shorter and sharper, the Walther darker with more body
+  'Like the Glock': [
+    { ...cue('cz-fire', 'CZ shot', { last: false },
+      take('shot', 0.98, { name: 'Crack', pitch: 1.6, room: 1, vary: 0.3, loud: 0.6 }),
+      take('shot-body', 0.45, { name: 'Body', lp: 4200, pitch: 0.5, room: 0.9, vary: 0.4, loud: 1 }),
+      take('shot-low', 0.62, { name: 'Weight', lp: 800, pitch: -2.5, room: 0.8, vary: 0.5, loud: 1 }),
+      take('shot-open', 0.45, { name: 'Echo of the land', at: 0.05, pitch: 1, room: 0, vary: 0.5, loud: 1, by: [by('open', 'vol', [0, 0.12], [1, 1])] }),
+      take('slide-catch', 0.42, { name: 'Slide stays open', at: 0.03, pitch: 1, room: 0.4, when: { last: true } })
+    ), bus: 'shot', duck: { to: 0.1, hold: 0.1, back: 0.6 } },
+    { ...cue('pdp-fire', 'Walther shot', { last: false },
+      take('shot', 0.88, { name: 'Crack', pitch: -1.5, room: 1.1, vary: 0.3, loud: 0.6 }),
+      take('shot-body', 0.78, { name: 'Body', lp: 3000, pitch: -3.5, room: 1, vary: 0.4, loud: 1 }),
+      take('shot-low', 0.78, { name: 'Weight', lp: 620, pitch: -5.5, room: 0.8, vary: 0.5, loud: 1 }),
+      take('shot-open', 0.52, { name: 'Echo of the land', at: 0.05, pitch: -1.5, room: 0, vary: 0.5, loud: 1, by: [by('open', 'vol', [0, 0.12], [1, 1])] }),
+      take('slide-catch', 0.42, { name: 'Slide stays open', at: 0.03, pitch: -1.5, room: 0.4, when: { last: true } })
+    ), bus: 'shot', duck: { to: 0.1, hold: 0.1, back: 0.6 } }
+  ],
   // Sounds of the AK-47, for the same events: `sounds` in weapons/ak-47/mechanics.js says which one takes the place of which
   'Rifle': [
     { ...cue('rifle-fire', 'Rifle shot', { last: false },

@@ -12,6 +12,8 @@ import { firedCase, glock19, magazine, round } from './weapons/glock-19/parts.js
 import { mechanics as akMechanics } from './weapons/ak-47/mechanics.js';
 import { shooting as akShooting } from './weapons/ak-47/shooting.js';
 import { hands as akHands } from './weapons/ak-47/grips.js';
+import { czMagazine, czP10c } from './weapons/cz-p10c/pistol.js';
+import { waltherMagazine, waltherPdp } from './weapons/walther-pdp/pistol.js';
 import { ak47, ak47Magazine, firedCase762, round762 } from './weapons/ak-47/parts.js';
 import { hands } from './weapons/glock-19/grips.js';
 import { mechanics } from './weapons/glock-19/mechanics.js';
@@ -37,7 +39,7 @@ extend({
     { id: 'handling', name: 'Handling', icon: 'sound', root: 'handling', load: () => import('./handling/view.js').then(m => m.createHandlingView) },
     { id: 'trial', name: 'Trial', icon: 'cube', root: 'trial', load: () => import('./trial/view.js').then(m => m.createTrialView) }
   ],
-  weapons: [{ ...glock19, mechanics, shooting, hands, moves: movesOf('glock-19'), attachments: [{ id: 'sight', name: 'Sight', options: glockSights }] }, magazine, round, firedCase, { id: 'fighter', name: 'Fighter of the duel', live: () => import('./duel/exhibit.js').then(m => m.createExhibit()) }, { ...ak47, mechanics: akMechanics, shooting: akShooting, hands: akHands, moves: movesOf('ak-47'), attachments: [{ id: 'sight', name: 'Sight', options: akSights }] }, ak47Magazine, round762, firedCase762, { ...deagle, mechanics: deagleMechanics, shooting: deagleShooting, hands: deagleHands, moves: movesOf('desert-eagle'), attachments: [{ id: 'sight', name: 'Sight', options: deagleSights }] }, deagleMagazine, round50, firedCase50, { ...colt1911, mechanics: coltMechanics, shooting: coltShooting, hands: coltHands, moves: movesOf('colt-1911') }, coltMagazine, round45, firedCase45, ...sightObjects, { id: 'target', name: 'Paper target', side: 'Back', build: createTarget }],   // the Objects view
+  weapons: [{ ...glock19, mechanics, shooting, hands, moves: movesOf('glock-19'), attachments: [{ id: 'sight', name: 'Sight', options: glockSights }] }, magazine, round, firedCase, { ...czP10c, moves: movesOf('cz-p10c'), attachments: [{ id: 'sight', name: 'Sight', options: glockSights }] }, czMagazine, { ...waltherPdp, moves: movesOf('walther-pdp'), attachments: [{ id: 'sight', name: 'Sight', options: glockSights }] }, waltherMagazine, { id: 'fighter', name: 'Fighter of the duel', live: () => import('./duel/exhibit.js').then(m => m.createExhibit()) }, { ...ak47, mechanics: akMechanics, shooting: akShooting, hands: akHands, moves: movesOf('ak-47'), attachments: [{ id: 'sight', name: 'Sight', options: akSights }] }, ak47Magazine, round762, firedCase762, { ...deagle, mechanics: deagleMechanics, shooting: deagleShooting, hands: deagleHands, moves: movesOf('desert-eagle'), attachments: [{ id: 'sight', name: 'Sight', options: deagleSights }] }, deagleMagazine, round50, firedCase50, { ...colt1911, mechanics: coltMechanics, shooting: coltShooting, hands: coltHands, moves: movesOf('colt-1911') }, coltMagazine, round45, firedCase45, ...sightObjects, { id: 'target', name: 'Paper target', side: 'Back', build: createTarget }],   // the Objects view
   fonts, elements: { ...hud, ...menu }, conditions: { begun: ['The game has begun', d => d.begun], fighting: ['A wave has come', d => d.wave > 0] }, sounds: { hover: ['menu-item', 'menu-mode', 'menu-weapon', 'menu-row', 'menu-slider'] },
   screens: () => [...rangeScreens(), ...arenaScreens(), ...duelScreens()]
 });

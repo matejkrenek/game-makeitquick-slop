@@ -13,6 +13,8 @@ export const PLACES = { head: 4, chest: 1, pelvis: 0.9, arm: 0.5, fore: 0.4, han
 // Bullets of weapons from range/weapons.js: harm into the chest at the speed from the muzzle, push = how hard they throw, through = share of the speed left behind a part, off = how often a deadly shot tears the head off
 export const WEAPONS = {
   'glock-19': { harm: 32, push: 1, through: 0, off: 0.35 },
+  'cz-p10c': { harm: 32, push: 1, through: 0, off: 0.35 },
+  'walther-pdp': { harm: 32, push: 1, through: 0, off: 0.35 },
   'ak-47': { harm: 52, push: 1.7, through: 0.55, off: 1 },
   'desert-eagle': { harm: 115, push: 2.3, through: 0.4, off: 1 },
   'colt-1911': { harm: 48, push: 1.5, through: 0, off: 0.6 }

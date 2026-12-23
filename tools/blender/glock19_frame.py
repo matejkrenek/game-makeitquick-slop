@@ -37,17 +37,27 @@ def panels(y, z):
     return side * ease(-47.2, -47.8, z + 0.12 * (y + 35)) * ease(-95, -94.4, z)
 
 
-def build(step=0.3):
-    f = Field(18.5, (-86, 103), (-107, -9), step)
+def field(step):
+    return Field(18.5, (-86, 103), (-107, -9), step)
+
+
+def shell(f, upper=UPPER, grip=GRIP, guard=GUARD, hole=HOLE):
+    """The outside: the grip is a soft oval that opens at the bottom, the upper part a box as wide as the slide, the trigger guard a thin loop.
+    Other pistols pass their own outlines. What is under the hands stays the same, so that they fit the grips of the Glock."""
     y, z = f.y, f.z
-    # Outside: the grip is a soft oval that opens at the bottom, the upper part a box as wide as the slide, the trigger guard a thin loop
     wide = 14.7 + 2.3 * ease(-86, -101, z) - 0.7 * ease(-50, -36, z)
-    grip = f.slab(GRIP, wide, 8.2 - 5.2 * ease(-78, -101, z) - 3 * ease(-34, -22, z))
-    upper = f.slab(UPPER, 12.9 + 1.2 * ease(22, 0, y) - 0.9 * ease(60.2, 61.4, y), 1.6 + 2.2 * ease(-50, -70, y))
-    guard = f.slab(GUARD, 5.6 + 1.6 * ease(4, -10, y) + 6.4 * ease(-31, -24.5, z), 1.5)
+    grip = f.slab(grip, wide, 8.2 - 5.2 * ease(-78, -101, z) - 3 * ease(-34, -22, z))
+    upper = f.slab(upper, 12.9 + 1.2 * ease(22, 0, y) - 0.9 * ease(60.2, 61.4, y), 1.6 + 2.2 * ease(-50, -70, y))
+    guard = f.slab(guard, 5.6 + 1.6 * ease(4, -10, y) + 6.4 * ease(-31, -24.5, z), 1.5)
     d = blend(blend(upper, grip, 5.0), guard, 3.0)
-    d = without(d, f.flat(HOLE), 1.3)
-    d = np.maximum(d, z + 11.8)   # the line where the slide sits
+    d = without(d, f.flat(hole), 1.3)
+    return np.maximum(d, z + 11.8)   # the line where the slide sits
+
+
+def build(step=0.3):
+    f = field(step)
+    y, z = f.y, f.z
+    d = shell(f)
     # A dent for the thumb on the upper grip, a ledge under the slide stop, the edge of the swapped back piece
     rest = np.sqrt(((y + 31) / 22) ** 2 + ((z + 32) / 8) ** 2) - 1
     d = d + 0.7 * ease(0.3, -0.5, rest) * ease(9, 12, f.x)
@@ -60,14 +70,22 @@ def build(step=0.3):
     # Dust cover: rail with one slot
     d = without(d, f.box((10.6, 20), (62, 110), (-22.8, -20.0), 0.2), 0.3)
     d = without(d, f.box((-1, 20), (85.8, 88.9), (-30, -23.0), 0.3), 0.4)
-    # Scoop for the slide lock, window for the slide stop and a slot for its arm, covered by the slide
+    return f.mesh(inside(f, seats(f, d)))
+
+
+def seats(f, d):
+    """Places for the levers. Scoop for the slide lock, window for the slide stop and a slot for its arm, covered by the slide"""
+    y, z = f.y, f.z
     d = without(d, f.box((12.2, 20), (17.0, 24.6), (-23.6, -13.4), 1.2), 2.0)
     d = without(d, f.box((12.3, 20), (-25.2, -12.2), (-18.3, -5), 0.5), 0.4)
     d = without(d, f.box((11.95, 13.1), (-25.2, 12.6), (-24.5, -5), 0.3), 0.2)
     # Magazine catch: a dished seat around the button
     seat = np.hypot(y - CATCH[0], z - CATCH[1])
-    d = np.maximum(d, -np.maximum(seat - 8.2, 13.7 - f.x + 0.022 * seat ** 2))
-    # Inside
+    return np.maximum(d, -np.maximum(seat - 8.2, 13.7 - f.x + 0.022 * seat ** 2))
+
+
+def inside(f, d):
+    y, z = f.y, f.z
     d = without(d, f.box((-1, 9.6), (-59, 92), (-20.2, 0), 0.8), 0.3)      # channel under the slide
     d = without(d, f.box((-1, 9.6), (-68, 92), (-17.0, 0), 0.8), 0.3)
     d = without(d, f.box((-1, 7.0), (26, 92), (-21.8, 0), 0.8), 0.3)
@@ -79,17 +97,22 @@ def build(step=0.3):
     d = np.maximum(d, -np.maximum(np.maximum(np.abs(y - CATCH[0]) - 4.0, np.abs(z - CATCH[1]) - 3.85), 9 - f.x))
     for py, pz, r in ((*PIN, 1.7), (-53.4, -38.2, 1.7)):             # pins
         d = np.maximum(d, -(np.hypot(y - py, z - pz) - r))
-    return f.mesh(d)
+    return d
+
+
+def straps(v):
+    """The front and the back of the grip, 0 to 1."""
+    y, z = v[:, 1], v[:, 2]
+    front = np.interp(z, [p[1] for p in FRONT], [p[0] for p in FRONT])
+    line = np.array([p for p in SEAM.coords][::-1])
+    back = np.interp(z, line[:, 1], line[:, 0])
+    on = ease(front - 5.0, front - 4.6, y) * ease(-57.4, -58, z) * ease(-99.6, -99, z) + ease(back - 1.4, back - 1.8, y) * ease(-43.6, -44.2, z) * ease(-88.6, -88, z)
+    return on * ((y > front - 6) | (y < back))
 
 
 def texture_mask(v):
     """Where the grip pattern is, for every point of the mesh: both sides, the front and the back of the grip."""
     x, y, z = np.abs(v[:, 0]), v[:, 1], v[:, 2]
-    inside = shapely.contains(BADGE.buffer(0.9), shapely.points(y, z))
-    front = np.interp(z, [p[1] for p in FRONT], [p[0] for p in FRONT])
-    line = np.array([p for p in SEAM.coords][::-1])
-    back = np.interp(z, line[:, 1], line[:, 0])
-    straps = ease(front - 5.0, front - 4.6, y) * ease(-57.4, -58, z) * ease(-99.6, -99, z) + ease(back - 1.4, back - 1.8, y) * ease(-43.6, -44.2, z) * ease(-88.6, -88, z)
-    outside = (y > front - 6) | (y < back)
-    strap = straps * outside
-    return {'grip_side': np.maximum(panels(y, z) * ease(11.2, 12, x) * ~inside, strap * (x >= 12.2)), 'grip_strap': strap * (x < 12.2)}
+    badge = shapely.contains(BADGE.buffer(0.9), shapely.points(y, z))
+    strap = straps(v)
+    return {'grip_side': np.maximum(panels(y, z) * ease(11.2, 12, x) * ~badge, strap * (x >= 12.2)), 'grip_strap': strap * (x < 12.2)}

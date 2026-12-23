@@ -11,7 +11,9 @@ import { reloading, reloadingBig, reloadingColt, reloadingRifle, unloading, unlo
 
 const model = name => JSON.parse(readFileSync(new URL(`../../models/${name}.gltf.json`, import.meta.url))), nodes = file => new Set(file.nodes.map(n => n.name));
 const FINGERS = ['thumb', 'index', 'middle', 'ring', 'little'], idsOf = ({ grips }) => grips.map(g => g.id);
-const WEAPONS = [['glock-19', glock, [reloading, unloading, inspecting]], ['ak-47', ak, [reloadingRifle, unloadingRifle]], ['desert-eagle', eagle, [reloadingBig, unloadingBig]], ['colt-1911', colt, [reloadingColt, unloadingColt]]];
+// The CZ and the Walther are held and moved as the Glock, see weapons/glock-19/family.js
+const LIKE_GLOCK = ['cz-p10c', 'walther-pdp'];
+const WEAPONS = [...['glock-19', ...LIKE_GLOCK].map(name => [name, glock, [reloading, unloading, inspecting]]), ['ak-47', ak, [reloadingRifle, unloadingRifle]], ['desert-eagle', eagle, [reloadingBig, unloadingBig]], ['colt-1911', colt, [reloadingColt, unloadingColt]]];
 
 for (const [name, hands] of WEAPONS) test(`${name}: every grip has a place, a turn and five fingers`, () => {
   const { grips } = hands, ids = idsOf(hands);
@@ -24,6 +26,14 @@ for (const [name, hands] of WEAPONS) test(`${name}: every grip has a place, a tu
       for (const s of shapes) assert.ok(s.length === 5 && s.every(v => Math.abs(v) <= 95), `${g.id}: ${f}`);
     }
     for (const t of g.touch ?? []) assert.ok(ids.includes(t) && grips.find(x => x.id === t).hand !== g.hand, g.id);
+  }
+});
+for (const name of LIKE_GLOCK) test(`${name}: parts are named and turn at the same places as on the Glock`, () => {
+  const [own, glock] = [model(name), model('glock-19')].map(m => new Map(m.nodes.map(n => [n.name.replace(/^(glock19|pistol)$/, 'root'), n])));
+  assert.deepEqual([...own.keys()].sort(), [...glock.keys()].sort());
+  for (const [id, { translation = [0, 0, 0], rotation = [0, 0, 0, 1] }] of glock) {
+    const n = own.get(id), near = (a, b) => a.forEach((v, i) => assert.ok(Math.abs(v - b[i]) < 1e-5, `${id}: ${a} is not ${b}`));
+    near(n.translation ?? [0, 0, 0], translation); near(n.rotation ?? [0, 0, 0, 1], rotation);
   }
 });
 for (const [name, { grips }] of WEAPONS) test(`${name}: grips hold parts of the model`, () => {

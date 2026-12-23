@@ -9,7 +9,8 @@ from shapes import *
 ROD = -13.6          # height of the recoil spring
 FRONT, REAR = 100.0, -73.2
 PIN = (9.4, -21.9)   # the trigger and the slide stop turn here, the same as in glock19_frame.py
-LEAN = math.degrees(math.atan(0.404))
+SLOPE = 0.404       # how much the grip runs back for every millimetre down
+LEAN = math.degrees(math.atan(SLOPE))
 
 
 def slide():
@@ -19,6 +20,19 @@ def slide():
     def outline(k, h):
         return [(s * x, z) for s in (-1, 1) for x, z in half(k, h)]
     body = hull([(x, y, z) for y in (REAR, 93.4) for x, z in outline(0, 0)] + [(x, FRONT - 1.4, z) for x, z in outline(2.5, 0.3)] + [(x, FRONT, z) for x, z in outline(3.6, 1.5)])
+    hollow(body)
+    # Grips at the back and at the front
+    for a in (-63.4, 54.1):
+        for i in range(7):
+            y = a + i * 5.12
+            for s in (-1, 1):
+                cut(body, prism([(y, -12.5), (y + 2.5, -12.5), (y + 2.5, 8.5), (y, 8.5)], s * 12.0, s * 14, 'x'))
+    cut(body, box((10.9, 14), (-32.5, 1.5), (-0.6, 4.7)))                                 # extractor
+    return finish(soften(seats(body), 0.22, 2, 28), 'slide', smooth=40)
+
+
+def hollow(body):
+    """Everything inside of a slide and the ejection port. Any slide with this inside moves by the mechanics of the Glock."""
     lug = hull([(x, y, z) for y, a, b in ((85.5, 9.2, -21.2), (97.2, 9.2, -21.2), (98.8, 8.2, -20.2)) for x, z in ((-a, -10), (a, -10), (a, b + 3), (-a, b + 3), (a - 3, b), (3 - a, b))])
     join(body, lug)
     # Inside: room for the barrel, the locking block of the barrel, the recoil spring and the parts of the lock
@@ -35,17 +49,13 @@ def slide():
     port = prism([(-6.9, 20), (-6.9, 6.0), (6, 6.0), (6, -1.2), (20, -1.2), (20, 20)], 0.4, 33.0, 'y')
     cut(body, port)
     cut(body, prism([(33, -1.2), (36.5, 12), (33, 12), (30, -1.2)], 8, 20, 'x'))
-    # Grips at the back and at the front
-    for a in (-63.4, 54.1):
-        for i in range(7):
-            y = a + i * 5.12
-            for s in (-1, 1):
-                cut(body, prism([(y, -12.5), (y + 2.5, -12.5), (y + 2.5, 8.5), (y, 8.5)], s * 12.0, s * 14, 'x'))
-    cut(body, box((10.9, 14), (-32.5, 1.5), (-0.6, 4.7)))                                 # extractor
+    return body
+
+
+def seats(body):
     cut(body, box((-14, -10.4), (-22.6, -17.4), (-12, -8.4)))                             # notch for the slide stop
     cut(body, box((-14, 14), (-66.6, -59.4), (9.4, 12)))                                  # rear sight
-    cut(body, cyl(1.7, 7, 12, 'z', c=(0, 91.3), n=24))
-    return finish(soften(body, 0.22, 2, 28), 'slide', smooth=40)
+    return cut(body, cyl(1.7, 7, 12, 'z', c=(0, 91.3), n=24))
 
 
 def front_sight():
@@ -232,7 +242,17 @@ def in_magazine(o):
     return turned(moved(o, *(-v for v in MAG)), LEAN)
 
 
-def magazine():
+def glock_floor(under):
+    outline = Polygon([(-31.2, -106.1), (-29.0, -107.4), (-29.2, -110.4), (-34.4, -113.5), (-72.0, -110.4), (-73.9, -108.2), (-70.6, -102.2)]).buffer(-1.0, 4).buffer(1.0, 6)
+    plate = prism(list(outline.exterior.coords)[:-1], -14.4, 14.4)
+    cut(plate, cyl(2.2, -120, -110.6, 'z', (0, -53), 32))
+    for s in (-1, 1):
+        cut(plate, hull([(s * x, y, under(y) + z) for x in (13.9, 16) for y in (-68, -35) for z in (-3.4, -4.2)]))
+    return plate
+
+
+def magazine(floor_plate=None):
+    """floor_plate(under) = another shape of the floor plate, drawn on the pistol"""
     import numpy as np
     back, front, wide, deep = -17.0, 17.0, 11.35, 110.0
     def ring(z, k, b=back, f=front, r=2.4):
@@ -268,12 +288,7 @@ def magazine():
     finish(merge('mag_numbers', *numbers), 'mag_numbers', smooth=0)
 
     # The floor plate is drawn on the pistol and turned into the magazine
-    outline = Polygon([(-31.2, -106.1), (-29.0, -107.4), (-29.2, -110.4), (-34.4, -113.5), (-72.0, -110.4), (-73.9, -108.2), (-70.6, -102.2)]).buffer(-1.0, 4).buffer(1.0, 6)
-    plate = prism(list(outline.exterior.coords)[:-1], -14.4, 14.4)
-    cut(plate, cyl(2.2, -120, -110.6, 'z', (0, -53), 32))
-    for s in (-1, 1):
-        cut(plate, hull([(s * x, y, under(y) + z) for x in (13.9, 16) for y in (-68, -35) for z in (-3.4, -4.2)]))
-    floor = finish(in_magazine(soften(plate, 0.9, 3, 25)), 'mag_floor', smooth=40)
+    floor = finish(in_magazine(soften((floor_plate or glock_floor)(under), 0.9, 3, 25)), 'mag_floor', smooth=40)
 
     follow = hull([(x, y, z) for z, k in ((-8.5, 0), (-2, 0.6)) for x in (-8.6 + k, 8.6 - k) for y in (-15.0, 15.0)] + [(x, y, 1.5) for x in (-4.0, 4.0) for y in (-14.5, 10)])
     join(follow, box((-8.8, 8.8), (-15, -10), (-12.5, -7)), box((-8.8, 8.8), (10, 15), (-12.5, -7)))
