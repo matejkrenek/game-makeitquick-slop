@@ -1,6 +1,6 @@
 // The menu over the standing game, the same in every place: a list on the left, weapons and choices on the right.
 // Places give it a list of items, `screen` makes the screens and `behind` darkens the game under them
-import { createElement as E, VERSION } from 'engine';
+import { createElement as E, fill, VERSION } from 'engine';
 import { drawCrosshair } from './crosshair.js';
 import { keycap, silhouette, write } from './draw.js';
 import { RANGES, settings } from './settings.js';
@@ -18,13 +18,32 @@ const backing = (g, b, k) => { if (k) { g.fillStyle = `rgba(241,239,233,${0.09 *
 const own = {
   // Takes clicks beside everything else, so that one does not start the game by mistake
   'menu-back': { name: 'Background', size: [640, 360], full: true, make: { snd: QUIET }, props: [], at: () => ({}), press() {}, draw() {} },
-  'menu-title': { name: 'Title', size: [300, 30], make: { text: '', first: '' }, props: [], draw(g, b, el, { data }) { write(g, el.first && !data.begun ? el.first : el.text, b.x, b.y + b.h / 2, { font: 'menu-title', color: INK }); } },
+  'menu-title': { name: 'Title', size: [300, 30], make: { text: '', first: '' }, props: [], draw(g, b, el, { data }) { write(g, el.first && !data.begun ? el.first : el.text, b.x, b.y + b.h / 2, { font: el.font || 'menu-title', color: INK }); } },
   'menu-item': {
     name: 'Item', size: [120, 22], make: { text: '', action: '', key: '' }, props: [], step: () => false,
     draw(g, b, el, { state, memory, dt, data }) {
       const k = smooth(memory, !!state, dt), text = el.text === '{go}' ? data.begun ? 'Continue' : 'Start' : el.text;
       g.globalAlpha = 0.55 + 0.45 * k;
       write(g, text, b.x + 4 * k, b.y + b.h / 2, { font: k > 0.5 ? 'menu-on' : 'menu-item', color: INK });
+    }
+  },
+  // A mode of the game in the main menu: note = what it is, {key} is taken from the data. `loads` = key of the data that says it is not ready yet
+  'menu-mode': {
+    name: 'Mode', size: [180, 46], make: { text: '', note: '', loads: '', action: '' }, props: [], step: () => false,
+    draw(g, b, el, { state, memory, dt, data }) {
+      const k = smooth(memory, !!state, dt), x = b.x + 5 * k;
+      g.globalAlpha = 0.72 + 0.28 * k;
+      write(g, el.text, x, b.y + 15, { font: 'menu-mode', color: INK });
+      write(g, data[el.loads] ? 'Loading…' : fill(el.note, data), x, b.y + 34, { font: 'menu', color: 'rgba(241,239,233,.75)' });
+    }
+  },
+  // A dark side under the main menu, so that it can be read over the picture
+  'menu-shade': {
+    name: 'Shade', size: [640, 360], full: true, make: {}, props: [],
+    draw(g, b) {
+      const f = g.createLinearGradient(b.x, 0, b.x + b.w * 0.62, 0);
+      f.addColorStop(0, 'rgba(8,8,7,.86)'); f.addColorStop(0.5, 'rgba(8,8,7,.55)'); f.addColorStop(1, 'rgba(8,8,7,0)');
+      g.fillStyle = f; g.fillRect(b.x, b.y, b.w, b.h);
     }
   },
   // One weapon of data.shooter.list by its number i
@@ -97,14 +116,19 @@ const own = {
 };
 export { own as elements };
 
-const items = list => list.map(([text, action, more], i) => ['menu-item', { name: text, ...at(50, 98 + i * 23, 130, 22), text, action, ...more }]);
+const items = (list, top = 98) => list.map(([text, action, more], i) => ['menu-item', { name: text, ...at(50, top + i * 23, 130, 22), text, action, ...more }]);
 export const CHOICES = [['Sight', 'sight'], ['Gloves', 'gloves']];
 // Rows of the settings, null = a gap. A slider is a number from settings.js, the others are in `choices` of range/shooter.js
 export const SETTINGS = [['Volume', 'volume'], ['Mouse sensitivity', 'sense'], ['Screen shake', 'effects'], ['Picture', 'quality'], null, ['Crosshair', 'shape'], ['Colour', 'colour'], ['Length', 'length'], ['Gap', 'gap']];
-const MORE = [['Settings', 'do:settings'], ['Controls', 'do:controls']];
+const MORE = [['Settings', 'do:settings'], ['Controls', 'do:controls']], LEAVE = [['Main menu', 'do:menu']];
+// The first screen of the game: modes = [name, action, note, more]
+export const mainScreen = (id, name, title, modes) => screen(id, name, [
+  ['menu-back', {}], ['menu-shade', {}], ['menu-title', { ...at(50, 44, 300, 38), text: title, font: 'menu-name' }],
+  ...modes.map(([text, action, note, more], i) => ['menu-mode', { name: text, ...at(50, 108 + i * 54, 190, 46), text, action, note, ...more }]), ...items(MORE, 232)
+]);
 // The game stands: list = items of the place, [text, action]
 export const pauseScreen = (id, name, list, weapons) => screen(id, name + ', paused', [
-  ['menu-back', {}], ['menu-title', { ...at(50, 48, 300, 30), text: 'Paused', first: name }], ...items([['{go}', 'do:continue'], ...MORE, ...list]),
+  ['menu-back', {}], ['menu-title', { ...at(50, 48, 300, 30), text: 'Paused', first: name }], ...items([['{go}', 'do:continue'], ...MORE, ...list, ...LEAVE]),
   ...weapons.map((w, i) => { const wide = (336 + 14) / weapons.length, high = weapons.length > 1 ? 70 : 116; return ['menu-weapon', { name: w.name, ...at(254 + i * wide, 158 - high, wide - 14, high), i, action: 'do:weapon-' + i, key: String(i + 1) }]; }),
   ...CHOICES.map(([text, of], i) => ['menu-row', { name: text, ...at(254, 186 + i * 22, 336, 21), text, of }])
 ]);
@@ -119,7 +143,7 @@ export const controlsScreen = (id, name, keys) => screen(id, name, [
 ]);
 // The end of a game: rows = [text, key of the data]
 export const overScreen = (id, name, title, rows) => screen(id, name, [
-  ['menu-back', {}], ['menu-title', { ...at(50, 48, 300, 30), text: title }], ...items([['Play again', 'do:again'], ...MORE]),
+  ['menu-back', {}], ['menu-title', { ...at(50, 48, 300, 30), text: title }], ...items([['Play again', 'do:again'], ...MORE, ...LEAVE]),
   ...rows.map(([text, value], i) => ['menu-row', { name: text, ...at(254, 98 + i * 22, 336, 21), text, value }])
 ]);
 // The game under a menu is blurred and dark

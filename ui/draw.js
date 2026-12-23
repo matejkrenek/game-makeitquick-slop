@@ -6,7 +6,7 @@ const saira = (name, size, weight = 500) => ({ name, family: 'Saira Semi Condens
 const barlow = (name, size, weight = 500) => ({ name, family: 'Barlow Condensed', weight, size, cap: size * 0.7, line: size * 1.25 });
 export const fonts = {
   small: saira('Small', 8), text: saira('Text', 9.5), big: saira('Large', 15, 600), digits: saira('Digits', 8, 600), num: saira('Numbers', 20, 600),
-  menu: barlow('Menu', 11.5), 'menu-item': barlow('Menu item', 15), 'menu-on': barlow('Menu item, chosen', 15, 600), 'menu-title': barlow('Menu title', 26, 600)
+  menu: barlow('Menu', 11.5), 'menu-item': barlow('Menu item', 15), 'menu-on': barlow('Menu item, chosen', 15, 600), 'menu-title': barlow('Menu title', 26, 600), 'menu-name': barlow('Name of the game', 34, 600), 'menu-mode': barlow('Mode', 25, 600)
 };
 export const PALE = '#e9efe6', LIME = '#c9ff5e', WARM = '#ffb26b', RED = '#ff5a3d';
 
