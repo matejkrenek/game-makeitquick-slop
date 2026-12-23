@@ -215,3 +215,15 @@ Made by `tools/sound/takes.py`, do not edit. `arms` is the npm package `@adatech
 | rub-mag | arms:armas/mag_out_light_04.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (R_6) |
 | rub-mag | arms:armas/mag_out_medium_01.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (D_5) |
 | rub-mag | arms:armas/mag_seat_medium_01.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (D_4) |
+| rub-ground | arms:impactos/concrete_block_drag_close_01.ogg | Kenney | CC0 1.0 | https://kenney.nl/assets/foley-sounds |
+| rub-ground | arms:impactos/concrete_block_drag_close_02.ogg | Kenney | CC0 1.0 | https://kenney.nl/assets/foley-sounds |
+| rub-ground | arms:impactos/concrete_block_drag_close_03.ogg | Kenney | CC0 1.0 | https://kenney.nl/assets/foley-sounds |
+| rub-ground | arms:impactos/concrete_block_drag_close_04.ogg | Kenney | CC0 1.0 | https://kenney.nl/assets/foley-sounds |
+| rub-cloth | arms:personagem/cloth_rustle_01.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
+| rub-cloth | arms:personagem/cloth_rustle_02.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
+| rub-cloth | arms:personagem/cloth_rustle_03.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
+| rub-cloth | arms:personagem/cloth_rustle_04.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
+| rub-cloth | arms:personagem/cloth_rustle_09.ogg | Kenney | CC0 1.0 | https://kenney.nl/assets/rpg-audio |
+| rub-cloth | arms:personagem/cloth_rustle_10.ogg | Kenney | CC0 1.0 | https://kenney.nl/assets/rpg-audio |
+| rub-cloth | arms:personagem/cloth_rustle_11.ogg | Kenney | CC0 1.0 | https://kenney.nl/assets/rpg-audio |
+| rub-cloth | arms:personagem/cloth_rustle_12.ogg | Kenney | CC0 1.0 | https://kenney.nl/assets/rpg-audio |

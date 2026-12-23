@@ -1,7 +1,7 @@
 // Rules of the Glock 19, run by `npm test`. Imports the machine directly, the whole engine needs a browser
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { EVENTS, createJournal, createPistol, poseOf, record } from '../../engine/weapon/index.js';
+import { EVENTS, createJournal, createPistol, magazinePose, poseOf, record } from '../../engine/weapon/index.js';
 import { mechanics } from '../../weapons/glock-19/mechanics.js';
 
 const setup = set => {
@@ -180,4 +180,13 @@ test('journal: time and precision of every step', () => {
   assert.deepEqual(j.steps.map(s => s.step), ['magazine-seat', 'slide-front', 'sear-break']);
   assert.ok(j.steps.every(s => s.precision >= 0 && s.precision <= 1 && s.took > 0));
   assert.deepEqual(j.steps[2].errors, ['takedown:magazine']);
+});
+test('the magazine shows as many rounds as are left in it, in the weapon and in the hand', () => {
+  const shown = pose => Array.from({ length: 15 }, (_, i) => pose[mechanics.magazine.round(i + 1)].visible).lastIndexOf(true) + 1;
+  for (let shots = 0; shots <= 16; shots++) {
+    const w = setup({ rounds: 15, chamber: true }), left = Math.max(0, 15 - shots);
+    for (let i = 0; i < shots; i++) w.shoot();
+    assert.equal(shown(poseOf(mechanics, w.state)), left, `in the weapon after ${shots}`);
+    assert.equal(shown(magazinePose(mechanics, w.state.magazine.mag.state)), left, `in the hand after ${shots}`);
+  }
 });
