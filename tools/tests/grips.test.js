@@ -2,13 +2,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { grips, hands, skins } from '../../weapons/glock-19/grips.js';
-import { reloading } from '../../range/moves.js';
+import { hands as glock, skins } from '../../weapons/glock-19/grips.js';
+import { hands as ak } from '../../weapons/ak-47/grips.js';
+import { reloading, reloadingRifle, unloading, unloadingRifle } from '../../range/moves.js';
 
 const model = name => JSON.parse(readFileSync(new URL(`../../models/${name}.gltf.json`, import.meta.url))), nodes = file => new Set(file.nodes.map(n => n.name));
-const FINGERS = ['thumb', 'index', 'middle', 'ring', 'little'], ids = grips.map(g => g.id);
+const FINGERS = ['thumb', 'index', 'middle', 'ring', 'little'], idsOf = ({ grips }) => grips.map(g => g.id);
+const WEAPONS = [['glock-19', glock, [reloading, unloading]], ['ak-47', ak, [reloadingRifle, unloadingRifle]]];
 
-test('every grip has a place, a turn and five fingers', () => {
+for (const [name, hands] of WEAPONS) test(`${name}: every grip has a place, a turn and five fingers`, () => {
+  const { grips } = hands, ids = idsOf(hands);
   assert.equal(new Set(ids).size, ids.length);
   for (const g of grips) {
     assert.match(g.hand, /^(left|right)$/);
@@ -20,8 +23,8 @@ test('every grip has a place, a turn and five fingers', () => {
     for (const t of g.touch ?? []) assert.ok(ids.includes(t) && grips.find(x => x.id === t).hand !== g.hand, g.id);
   }
 });
-test('grips hold parts of the model', () => {
-  const parts = nodes(model('glock-19')).add('round_chamber');   // rounds are added by the engine
+for (const [name, { grips }] of WEAPONS) test(`${name}: grips hold parts of the model`, () => {
+  const parts = nodes(model(name)).add('round_chamber');   // rounds are added by the engine
   for (const g of grips) for (const p of [g.part, ...g.show ?? []]) assert.ok(!p || parts.has(p), `${g.id}: ${p}`);
 });
 test('the arm has all bones', () => {
@@ -37,11 +40,12 @@ test('every skin of the hands is a glove on the same bones', () => {
     for (const b in own) own[b].forEach((v, i) => assert.ok(Math.abs(v - bones[b][i]) < 1e-4, `${s.id}: ${b}`));
   }
 });
-test('hands on the range use grips that exist', () => {
+for (const [name, hands, moves] of WEAPONS) test(`${name}: hands on the range use grips that exist and end where they began`, () => {
+  const ids = idsOf(hands);
   for (const id of [hands.right, hands.left]) assert.ok(ids.includes(id));
-  for (const set of [{ had: true, open: true }, { had: false, open: false }]) {
-    const steps = reloading(set).filter(([, what]) => what === 'hand').map(([, , [id]]) => id);
-    for (const id of steps) assert.ok(ids.includes(id), id);
-    assert.equal(steps.at(-1), hands.left);
+  for (const move of moves) for (const set of [{ had: true, open: true }, { had: false, open: false }, { had: false, open: true }]) {
+    const last = { ...hands };
+    for (const [, , [id, , , side = 'left'] = []] of move(set).filter(([, what]) => what === 'hand')) { assert.ok(ids.includes(id), id); last[side] = id; }
+    assert.deepEqual([last.right, last.left], [hands.right, hands.left]);
   }
 });
