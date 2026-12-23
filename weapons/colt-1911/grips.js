@@ -2,6 +2,13 @@
 // They started as the grips of the Glock and were settled on this model by fitHand of the engine: the grip is narrower and lower under the barrel, the trigger further back
 import { hands as glock } from '../glock-19/grips.js';
 
+// The left hand pulls the slide from behind like on the Glock: a fist, the straight thumb on the right side, the bent index finger on the left one. The cocked hammer stays between them
+const pinch = {
+  hand: 'left', part: 'slide', touch: ['pistol'],
+  at: [-0.0421, 0.0679, 0.1315], turn: [-16.5, 1.8, -8.3],
+  fingers: { thumb: [-8.3, -1, 24.1, -18.6, -6.6], index: [55.3, 64.9, 34.8, -4.2, 0], middle: [48.3, 72.5, 42.9, -4.5, 0], ring: [39.4, 67.5, 33.4, -5.3, 0], little: [51.7, 73.3, 41.3, -7.6, 0] }
+};
+
 // Index of the right hand: straight along the frame until it goes to the trigger, then with it. The numbers are the way of the trigger in mm. `latch` of the thumb: 1 = presses the magazine catch
 export const grips = [
   {
@@ -19,20 +26,12 @@ export const grips = [
     at: [-0.0758, 0.0358, 0.0766], turn: [0.9, -81.5, -3.1],
     fingers: { thumb: [-14.5, 37.6, 40.1, 16.1, -2.8], index: [50.2, 51.2, 30.7, 19.6, 0], middle: [32.3, 74.7, 44, -2.8, 0], ring: [13.2, 51.7, 24.7, -6.6, 0], little: [18.2, 53.1, 30.2, 9.2, 0] }
   },
+  { id: 'slide-pinch', name: 'Slide by thumb and index', way: [-0.05, 0.04, 0.03], ...pinch },
+  { id: 'slide-pinch-around', name: 'Slide by thumb and index, from under the grip', way: [-0.12, 0.03, 0.1], ...pinch },
   {
-    id: 'slide-pinch', name: 'Slide by thumb and index', hand: 'left', part: 'slide', way: [-0.05, 0.04, 0.03], touch: ['pistol'],
-    at: [-0.0511, 0.108, 0.0592], turn: [-28.9, -95.2, -49.2],
-    fingers: { thumb: [17, -1.2, -4.2, 1.7, -13], index: [37.2, 23.4, 7.6, 13.6, 0], middle: [57, 44.1, 24.4, -4, 0], ring: [51.1, 35.7, 17, -6.9, 0], little: [57.4, 43.1, 25.1, -4.5, 0] }
-  },
-  {
-    id: 'slide-pinch-around', name: 'Slide by thumb and index, from under the grip', hand: 'left', part: 'slide', way: [-0.18, 0.03, 0.04], touch: ['pistol'],
-    at: [-0.0511, 0.108, 0.0592], turn: [-28.9, -95.2, -49.2],
-    fingers: { thumb: [17, -1.2, -4.2, 1.7, -13], index: [37.2, 23.4, 7.6, 13.6, 0], middle: [57, 44.1, 24.4, -4, 0], ring: [51.1, 35.7, 17, -6.9, 0], little: [57.4, 43.1, 25.1, -4.5, 0] }
-  },
-  {
-    id: 'slide-ready', name: 'Fingers open behind the slide', hand: 'left', part: 'slide', way: [-0.03, 0.03, 0.03], touch: ['pistol'],   // open, between two pulls
-    at: [-0.0631, 0.128, 0.0992], turn: [-28.9, -95.2, -49.2],
-    fingers: { thumb: [12, -1.2, -4.2, 1.7, -13], index: [27.2, 17.4, 3.6, 13.6, 0], middle: [48, 37.1, 20.4, -4, 0], ring: [42.1, 28.7, 13, -6.9, 0], little: [48.4, 36.1, 21.1, -4.5, 0] }
+    id: 'slide-ready', name: 'Fist open behind the slide', hand: 'left', part: 'slide', way: [-0.02, 0.01, 0.02], touch: ['pistol'],   // between two pulls
+    at: [-0.0541, 0.0789, 0.1595], turn: [-16.5, 1.8, -8.3],
+    fingers: { thumb: [-16.3, -1, 24.1, -6.6, -6.6], index: [43.3, 52.9, 34.8, -4.2, 0], middle: [48.3, 72.5, 42.9, -4.5, 0], ring: [39.4, 67.5, 33.4, -5.3, 0], little: [51.7, 73.3, 41.3, -7.6, 0] }
   },
   {
     id: 'slide-front', name: 'Front of the slide', hand: 'left', part: 'slide', way: [-0.05, 0.06, -0.02], touch: ['pistol'],   // leaves the ejection port in sight
@@ -45,7 +44,7 @@ export const grips = [
     fingers: { thumb: [-0.3, 4.2, 39.4, -28.7, 7.5], index: [-2.7, 59.7, 32.9, 20.1, 0], middle: [48.8, 42.8, 24.5, -2.3, 0], ring: [54.7, 41.7, 24.9, -7.1, 0], little: [57.7, 32.2, 16.8, -8.5, 0] }
   },
   {
-    id: 'magazine-push', name: 'Palm under the magazine', hand: 'left', part: 'magazine', way: [-0.02, -0.03, 0], show: ['frame', 'magazine'], touch: ['pistol'],
+    id: 'magazine-push', name: 'Palm under the magazine', hand: 'left', part: 'magazine', way: [-0.05, -0.06, 0.01], show: ['frame', 'magazine'], touch: ['pistol'],
     at: [-0.0201, -0.158, 0.0447], turn: [19.9, -23.4, -178.9],
     fingers: { thumb: [-5, 5, 5, -10, 0], index: [10, 18, 10, 3, 0], middle: [14.9, 21, 11.3, 0, 0], ring: [17, 23.6, 13, 0, 0], little: [19.1, 25.3, 14, -3, 0] }
   },
