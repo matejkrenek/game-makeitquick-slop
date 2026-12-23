@@ -1,7 +1,8 @@
 // A weapon is taken apart and put together over the table: the right hand holds it in front of the eyes, the mouse is the left one, units lie on the mat.
 //   const bench = createWorkbench(stage, gun, { onLand(unit, force) {}, onGrip(force) {} }); bench.toggle(); bench.update(dt, { hold, pull, help });   before gun.update()
-// The rules and the time are in stripping.js. A weapon needs `strip` and `takedown.frees` in its mechanics, the grips `strip-ready`, `strip-lock` and `strip-<unit>`, and `stripping` in weapons.js:
-//   { unit: { grip: [x, y, z] the place the hand takes, in metres of the weapon, lies: [x, z] on the mat, turn: [x, y, z] how it lies there, high: its middle over the mat, way: [x, y, z] metres it leaves its place by, first: how much of z comes before the rest } }, lock: [x, y, z] }
+// The rules and the time are in stripping.js. A weapon needs `strip` and `takedown` in its mechanics, the grips `strip-ready`, `strip-lock` and `strip-<unit>`, and `stripping` in weapons.js:
+//   { unit: { grip: [x, y, z] the place the hand takes, in metres of the weapon, lies: [x, z] on the mat, turn: [x, y, z] how it lies there, high: its middle over the mat, way: [x, y, z] metres it leaves its place by, first: how much of z comes before the rest,
+//   over: the grip of the part 'hand' for a unit that lies upside down and turns over in the fingers } }, lock: [x, y, z] }
 import * as THREE from 'three';
 import { glide } from 'engine';
 import { better, createStripping } from './stripping.js';
@@ -16,11 +17,11 @@ const WRISTS = { right: [32, 26], left: [40, 30] };
 const PACE = 260;                                                // pixels a second of the hands that go on alone
 // Which way of the mouse takes a thing out of its place: [to the right, down]
 const WAYS = { turn: [0, 1], path: [0, -1], rails: [-1, 0], rack: [1, 0] };
-const NAMES = { lock: 'barrel lock', barrel: 'barrel', slide: 'slide', recoil: 'springs' };
 const recall = id => { try { return JSON.parse(localStorage.getItem('strip-' + id)); } catch { return null; } }, remember = (id, r) => { try { localStorage.setItem('strip-' + id, JSON.stringify(r)); } catch {} };
 
-export function createWorkbench(stage, gun, { id, places, onLand = () => {}, onGrip = () => {} }) {
-  const { person } = stage, { weapon, hands, nodes, root } = gun, { spec } = weapon, work = createStripping(weapon), usual = {};
+export function createWorkbench(stage, gun, { id, places, onLand = () => {}, onGrip = () => {}, onTidy = () => {} }) {
+  const { person } = stage, { weapon, hands, nodes, root } = gun, { spec } = weapon, work = createStripping(weapon), usual = {}, { latch } = work;
+  const NAMES = { lock: latch ? 'slide lock' : 'barrel lock', barrel: 'barrel', slide: 'slide', recoil: latch ? 'spring' : 'springs' };
   // The hand while it holds nothing, and a group for each unit that has left the weapon. A group has the coordinates of the weapon
   const free = new THREE.Group();
   stage.reach(free);
@@ -51,15 +52,16 @@ export function createWorkbench(stage, gun, { id, places, onLand = () => {}, onG
   const lying = u => ({ at: V(u.place.lies[0], TOP + u.place.high, u.place.lies[1]), turn: Q(...u.place.turn) });
   // Where the hand would take a thing now, null = it cannot be seen
   function pointOf(what) {
-    if (what === 'lock') return gunPoint(places.lock);
+    if (what === 'lock') return work.lockable ? gunPoint(places.lock) : null;
     const u = units[what], w = work.where(what);
     if (!w) return null;
     if (w === 'gun') { const p = V(...u.place.grip); if (what === 'slide') p.z += weapon.state.slide.x * 0.001; return p.applyMatrix4(root.matrixWorld); }
     return V(...u.place.grip).applyMatrix4((w === 'slide' ? units.slide : u).g.matrixWorld);
   }
   function nearest() {
+    // What comes next wins over a thing right beside it, as the spring that lies on the barrel
     let found = null, d = REACH;
-    for (const what of ['lock', ...spec.strip]) { const p = pointOf(what), l = p ? apart(p, here()) : Infinity; if (l < d) { d = l; found = what; } }
+    for (const what of ['lock', ...spec.strip]) { const p = pointOf(what), l = p ? apart(p, here()) - (what === work.next ? 0.025 : 0) : Infinity; if (l < d) { d = l; found = what; } }
     return found;
   }
   // Parts go to the group of the unit that carries them, or back to the weapon
@@ -86,6 +88,8 @@ export function createWorkbench(stage, gun, { id, places, onLand = () => {}, onG
   const set = u => { u.g.position.copy(u.at); u.g.quaternion.copy(u.turn); u.g.updateMatrixWorld(true); };
   function lay(u) { u.fall = { from: u.at.clone(), turn: u.turn.clone(), k: 0, long: 0.22 + u.at.distanceTo(lying(u).at) * 0.9 }; }
 
+  const gripFor = name => units[name]?.place.over ?? 'strip-' + name, holds = u => hands.gripOf('left') === gripFor(u.name);
+
   function letGo() {
     const what = work.id, said = work.release();
     if (!what) return;
@@ -103,10 +107,11 @@ export function createWorkbench(stage, gun, { id, places, onLand = () => {}, onG
     for (let x = AREA.x[0]; x <= AREA.x[1]; x += 0.01) for (let z = AREA.z[0]; z <= AREA.z[1]; z += 0.01) { const d = apart(p, slope(x, z, now)); if (d < least) { least = d; cursor.x = x; cursor.z = z; } }
   }
   const say = text => { note = text; noted = 2.2; };
-  const REASONS = { lock: 'Turn the barrel lock first', barrel: 'The barrel comes first', slide: 'The slide comes first', recoil: 'The springs come first' };
+  const REASONS = { lock: `Open the ${NAMES.lock} first`, barrel: 'The barrel comes first', slide: 'The slide comes first', recoil: latch ? 'The spring comes first' : 'The springs come first', striker: 'Pull the trigger first' };
   weapon.on(e => { if (phase === 'on' && e.name === 'refused') say(REASONS[e.why] ?? 'It does not go now'); });
 
   function enter() {
+    onTidy(false);
     person.focus = focus; person.lay = { ...HELD, k: 0 };
     gun.instead.hand = free;
     for (const side in WRISTS) { usual[side] ??= [...hands.arms[side].wrist]; hands.arms[side].wrist = [...WRISTS[side]]; }
@@ -118,7 +123,7 @@ export function createWorkbench(stage, gun, { id, places, onLand = () => {}, onG
   function leave() {
     if (!work.whole) { say('Put it together first, Space helps'); return; }
     letGo(); work.stop(); phase = 'going';
-    after([0.02, () => { person.focus = null; hands.hold('left', 'support', { time: 0.6, free: true }); }], [0.7, () => { person.lay = null; phase = 'away'; delete gun.instead.hand; for (const side in usual) hands.arms[side].wrist = usual[side]; }]);
+    after([0.02, () => { person.focus = null; hands.hold('left', 'support', { time: 0.6, free: true }); }], [0.7, () => { person.lay = null; phase = 'away'; onTidy(true); delete gun.instead.hand; for (const side in usual) hands.arms[side].wrist = usual[side]; }]);
   }
 
   const bench = {
@@ -133,7 +138,7 @@ export function createWorkbench(stage, gun, { id, places, onLand = () => {}, onG
       if (last) return `Apart ${last.apart.toFixed(1)} s, together ${last.together.toFixed(1)} s, mistakes: ${last.mistakes}` + (last.helped ? ', with help' : last === best ? ', your best' : '') + (best && best !== last ? `. Best ${best.total.toFixed(1)} s` : '');
       const { next, mode, together } = work, name = NAMES[next];
       const now = {
-        turn: together ? 'Up to lock the barrel' : 'Down to turn the lock',
+        turn: together ? 'Up to lock the barrel' : latch ? 'Down to pull the lock' : 'Down to turn the lock',
         path: together ? 'Down to push it in' : 'Up to pull it out',
         rails: together ? 'Right to slide it on' : 'Left to slide it off',
         rack: 'Right to pull the slide, then let go', carry: together ? next === 'recoil' ? 'Bring it to the slide' : 'Bring it to the weapon' : 'Let go to lay it down'
@@ -174,7 +179,7 @@ export function createWorkbench(stage, gun, { id, places, onLand = () => {}, onG
         if (last && work.whole) last = null;
         const from = target;
         if (work.grab(from)) {
-          hands.hold('left', 'strip-' + from, { time: 0.2, free: true });
+          hands.hold('left', work.mode === 'carry' ? gripFor(from) : 'strip-' + from, { time: 0.2, free: true });
           onGrip(0.35); wait = 0.2; run = 0;
           if (units[from]) { units[from].fall = null; if (work.mode === 'carry') follow(pointOf(from)); }
         } else wait = 0.25;
@@ -186,12 +191,12 @@ export function createWorkbench(stage, gun, { id, places, onLand = () => {}, onG
     if (work.mode === 'carry') {
       cursor.x = max(AREA.x[0], min(AREA.x[1], cursor.x + x * MOUSE)); cursor.z = max(AREA.z[0], min(AREA.z[1], cursor.z + y * MOUSE));
       const u = units[work.id], from = home(u), k = apart(entry(u, from), here());
-      if (k < SEAT || k > AWAY) work.near(k < SEAT);
+      if (k < SEAT || k > AWAY) { if (work.near(k < SEAT) && u.place.over && holds(u)) hands.hold('left', 'strip-' + work.id, { time: 0.24 }); }
       return;
     }
     const { mode, id: what } = work, way = WAYS[mode], said = work.move(x * way[0] + y * way[1]);
     if (said === 'done') { hands.hold('left', 'strip-ready', { time: 0.26, free: true }); follow(what === 'lock' ? gunPoint(places.lock) : pointOf(what)); wait = 0.12; onGrip(0.2); }
-    else if (said === 'free') { sort(); follow(V(...units[what].place.grip).applyMatrix4(units[what].g.matrixWorld)); }
+    else if (said === 'free') { sort(); if (units[what].place.over) hands.hold('left', gripFor(what), { time: 0.24 }); follow(V(...units[what].place.grip).applyMatrix4(units[what].g.matrixWorld)); }
   }
   // The place of the hand where a carried unit goes on its last way
   const entry = (u, from) => { from.updateWorldMatrix(true, false); const p = u.name === 'slide' ? a.set(0, 0, -spec.takedown.rail * 0.001 * (spec.size ?? 1)) : a.set(...u.place.way); return p.add(b.set(...u.place.grip)).applyMatrix4(from.matrixWorld).clone(); };
@@ -249,10 +254,16 @@ export function createWorkbench(stage, gun, { id, places, onLand = () => {}, onG
         f.k = min(1, f.k + dt / f.long);
         const k = soft(f.k);
         u.at.lerpVectors(f.from, rest.at, k); u.at.y += Math.sin(PI * k) * 0.012; u.turn.slerpQuaternions(f.turn, rest.turn, k);
-        if (f.k === 1) { u.fall = null; onLand(u.name, 0.45); hands.gripOf('left') === 'strip-' + u.name && !work.id && (follow(V(...u.place.grip).applyMatrix4(m.compose(u.at, u.turn, b.set(1, 1, 1)))), hands.hold('left', 'strip-ready', { time: 0.24, free: true })); }
+        if (f.k === 1) { u.fall = null; onLand(u.name, 0.45); holds(u) && !work.id && (follow(V(...u.place.grip).applyMatrix4(m.compose(u.at, u.turn, b.set(1, 1, 1)))), hands.hold('left', 'strip-ready', { time: 0.24, free: true })); }
         u.ways.forEach((g, i) => g.set(u.at.getComponent(i)));
       }
       set(u);
+      // The unit turns over in the fingers, the hand only leans a little with it
+      if (u.place.over && (work.id === u.name || u.fall) && holds(u)) {
+        free.position.copy(a.set(...u.place.grip).applyMatrix4(u.g.matrixWorld)); hand.forEach((g, i) => g.set(free.position.getComponent(i)));
+        const level = min(1, max(0, 1 - (free.position.y - TOP - 0.03) / 0.08));
+        free.quaternion.slerpQuaternions(HELD.turn, q.setFromEuler(new THREE.Euler(0, u.place.turn[1], 0)), level);
+      }
     }
   }
   return bench;

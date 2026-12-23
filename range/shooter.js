@@ -15,7 +15,7 @@ export const CONTROLS = ['WASD to walk, Shift to hurry', 'Q and E to lean, C to 
 // room = place from sound/cues.js where it sounds. table = there is a table to work at: magazines are filled there, see bench.js, or the weapon is taken apart, see workbench.js
 export function createShooter({ room = 'range', table = false } = {}) {
   const sfx = createSampler({ room }), before = {}, nothing = { on: false, near: false, take: () => null, update() {}, toggle() {} };
-  let stage = null, guns = [], voice = null, now = 0, gun = null, kind = carried[0], swap = null, slow = 0, last = 2, script = null, looking = false, carry = null, laid = null, wrist = null, busy = 0, late = 0, drops = null, bench = nothing, filling = nothing, works = [], stripping = false, idles = [];
+  let stage = null, guns = [], voice = null, now = 0, gun = null, kind = carried[0], swap = null, slow = 0, last = 2, script = null, looking = false, carry = null, laid = null, wrist = null, busy = 0, late = 0, drops = null, filling = nothing, works = [], stripping = false, idles = [];
   // Read every frame, not in the fixed steps, those are rare in slow motion
   const pressed = (s, action) => { const now = s.input.down(action), was = before[action]; before[action] = now; return now && !was; };
   function begin(moves) {
@@ -56,8 +56,6 @@ export function createShooter({ room = 'range', table = false } = {}) {
   function hold(i) {
     now = i; kind = carried[i]; gun = guns[i]; stripping = false;
     gun.take();
-    bench = works[i] ?? (kind.fills ? filling : nothing);
-    filling.tidy?.(!kind.stripping);   // the mat is free for the parts
     if (voice) { voice.stop(); voice = createWeaponSound(gun.weapon, sfx); }
   }
   function play(weapon) {
@@ -115,12 +113,14 @@ export function createShooter({ room = 'range', table = false } = {}) {
       sfx.play('magazine-land', { force: land.force, load, surface: land.surface, distance }, { pan: distance ? 0.8 * p.x / distance : 0 });
     });
   }
+  // Two kinds of work at the table: filling magazines and taking the weapon apart, never both at once
+  const other = () => works[now] || nothing, working = () => filling.on || other().on;
   const empty = () => { const { magazine, chamber, slide, stop } = gun.weapon.state; return !magazine && !chamber && !stop.held && slide.x === 0; };
-  const idle = () => !script && !carry && !bench.on && !swap.on;
+  const idle = () => !script && !carry && !working() && !swap.on;
   const shooter = {
     sfx, pressed,
-    actions: { fire: ['Mouse0', 'Pad7'], load: ['KeyR', 'Pad2'], slow: ['KeyT', 'Pad1'], unload: ['KeyX', 'Pad13'], table: ['KeyF', 'Pad12'], help: ['Space', 'Pad0'], gloves: ['KeyH', 'Pad8'], sight: ['KeyV', 'Pad11'], inspect: ['KeyI'], mode: ['KeyB', 'Pad14'], next: ['Pad15'], ...Object.fromEntries(carried.map((c, i) => ['weapon' + i, ['Digit' + (i + 1)]])) },
-    get guns() { return guns; }, get gun() { return gun; }, get kind() { return kind; }, get bench() { return bench; }, get busy() { return !idle(); }, get clearing() { return stripping; }, get slow() { return slow; },
+    actions: { fire: ['Mouse0', 'Pad7'], load: ['KeyR', 'Pad2'], slow: ['KeyT', 'Pad1'], unload: ['KeyX', 'Pad13'], table: ['KeyF', 'Pad12'], strip: ['KeyN'], help: ['Space', 'Pad0'], gloves: ['KeyH', 'Pad8'], sight: ['KeyV', 'Pad11'], inspect: ['KeyI'], mode: ['KeyB', 'Pad14'], next: ['Pad15'], ...Object.fromEntries(carried.map((c, i) => ['weapon' + i, ['Digit' + (i + 1)]])) },
+    get guns() { return guns; }, get gun() { return gun; }, get kind() { return kind; }, get bench() { return other().on ? other() : filling; }, get strips() { return !!works[now]; }, get busy() { return !idle(); }, get clearing() { return stripping; }, get slow() { return slow; },
     // Rounds in the weapon, the one in the chamber too
     get rounds() { const { chamber, magazine } = gun.weapon.state; return (chamber?.kind === 'live' ? 1 : 0) + (magazine?.mag.count ?? 0); },
     // Name of the weapon and how it shoots, for the screen
@@ -136,8 +136,8 @@ export function createShooter({ room = 'range', table = false } = {}) {
       drops = createDrops(s, gun.bodies.solids);
       if (table) {
         const onGrip = force => sfx.play('glove-grip', { force });
-        bench = filling = await createBench(s, gun, { onGrip });
-        works = guns.map((g, i) => carried[i].stripping && createWorkbench(s, g, { id: carried[i].id, places: carried[i].stripping, onGrip, onLand: (part, force) => sfx.play('part-land', { part, force }) }));
+        filling = await createBench(s, gun, { onGrip });
+        works = guns.map((g, i) => carried[i].stripping && createWorkbench(s, g, { id: carried[i].id, places: carried[i].stripping, onGrip, onTidy: filling.tidy, onLand: (part, force) => sfx.play('part-land', { part, force }) }));
       }
       sfx.prepare();
       idles = shooter.idles = guns.map((g, i) => createIdle(carried[i].idle ?? [], { person: s.person, hands: g.hands, onGrip: force => sfx.play('glove-grip', { force }) }));
@@ -166,18 +166,19 @@ export function createShooter({ room = 'range', table = false } = {}) {
       if (pressed(s, 'next') && carried.length > 1 && idle()) swap.to((now + 1) % carried.length);
       swap.update(dt);
       if (pressed(s, 'mode') && kind.modes && idle()) { gun.weapon.state.auto = !gun.weapon.state.auto; sfx.play('selector', {}); }
-      if (pressed(s, 'load') && !bench.on && !swap.on) begin(kind.reload);
-      if (pressed(s, 'unload') && !bench.on && !swap.on) begin(kind.unload);
-      if (pressed(s, 'inspect') && kind.inspect && !bench.on && !swap.on) begin(kind.inspect);
-      if (pressed(s, 'table') && bench !== nothing && !swap.on) {
+      if (pressed(s, 'load') && !working() && !swap.on) begin(kind.reload);
+      if (pressed(s, 'unload') && !working() && !swap.on) begin(kind.unload);
+      if (pressed(s, 'inspect') && kind.inspect && !working() && !swap.on) begin(kind.inspect);
+      if (pressed(s, 'table') && kind.fills && !other().on && !swap.on) { if (looking) stopLooking(); if (!script) filling.toggle(); }
+      if (pressed(s, 'strip') && works[now] && !filling.on && !swap.on) {
         if (looking) stopLooking();
         // A weapon must be empty before it is taken apart, so it is unloaded first
-        if (!script) { if (kind.stripping && !bench.on && bench.near && !empty()) { stripping = true; begin(kind.unload); } else bench.toggle(); }
+        if (!script) { if (!other().on && other().near && !empty()) { stripping = true; begin(kind.unload); } else other().toggle(); }
       }
-      if (stripping && !script && !carry && empty()) { stripping = false; bench.toggle(); }   // the slide may still be on its way
+      if (stripping && !script && !carry && empty()) { stripping = false; other().toggle(); }   // the slide may still be on its way
       const does = { hold: s.input.down('fire'), push: s.input.down('aim'), pull: s.input.down('aim'), help: s.input.down('help') };
-      filling.update(dt, bench === filling ? does : {});
-      if (bench !== filling) bench.update(dt, does);
+      filling.update(dt, filling.on ? does : {});
+      other().update(dt, does);
       if (pressed(s, 'gloves')) gun.skin.next();
       if (pressed(s, 'sight') && idle()) nextSight().catch(console.error);
       if (pressed(s, 'slow')) slow = slow ? 0 : SLOW[last];
@@ -188,9 +189,9 @@ export function createShooter({ room = 'range', table = false } = {}) {
       if (wanted && !up) late = 0.12; else if (up) late -= dt;
       const fire = up && (wanted || late > 0) && idle();
       s.person.ready = wanted || late > 0 || busy > 0 || !!script || swap.on;
-      gun.trigger(fire || !!bench.trigger);
+      gun.trigger(fire || !!other().trigger);
       busy = fire ? 0.6 : busy - dt;
-      gun.hands.finger = idle() ? busy > 0 || s.person.aim > 0.3 : !!bench.trigger;   // otherwise straight along the frame
+      gun.hands.finger = idle() ? busy > 0 || s.person.aim > 0.3 : !!other().trigger;   // otherwise straight along the frame
       play(gun.weapon);
       // A firmer hold now and then, when nothing else goes on
       const { person } = s, needed = !idle() || busy > 0 || wanted || person.aim > 0.02 || person.carry > 0.1 || person.airborne;
