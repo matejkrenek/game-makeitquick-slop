@@ -17,7 +17,7 @@ MODELS = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)
 def save(name, **options):
     """options = more arguments of bpy.ops.export_scene.gltf"""
     with tempfile.TemporaryDirectory() as folder:
-        bpy.ops.export_scene.gltf(filepath=os.path.join(folder, name + '.gltf'), export_format='GLTF_SEPARATE', export_apply=True, export_tangents=True, **options)
+        bpy.ops.export_scene.gltf(**{'filepath': os.path.join(folder, name + '.gltf'), 'export_format': 'GLTF_SEPARATE', 'export_apply': True, 'export_tangents': True, **options})
         with open(os.path.join(folder, name + '.gltf')) as f:
             gltf = json.load(f)
         for buffer in gltf.get('buffers', []):

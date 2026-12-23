@@ -1,0 +1,38 @@
+// Grips as data: every one is complete and holds a part that the model has, reloading uses only grips that exist
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { grips, hands } from '../../weapons/glock-19/grips.js';
+import { reloading } from '../../range/moves.js';
+
+const model = name => JSON.parse(readFileSync(new URL(`../../models/${name}.gltf.json`, import.meta.url))), nodes = file => new Set(file.nodes.map(n => n.name));
+const FINGERS = ['thumb', 'index', 'middle', 'ring', 'little'], ids = grips.map(g => g.id);
+
+test('every grip has a place, a turn and five fingers', () => {
+  assert.equal(new Set(ids).size, ids.length);
+  for (const g of grips) {
+    assert.match(g.hand, /^(left|right)$/);
+    assert.ok([g.at, g.turn].every(a => a.length === 3 && a.every(Number.isFinite)), g.id);
+    for (const f of FINGERS) {
+      const x = g.fingers[f], shapes = Array.isArray(x) ? [x] : [x.off, ...x.poses.map(p => p[1])];
+      for (const s of shapes) assert.ok(s.length === 5 && s.every(v => Math.abs(v) <= 95), `${g.id}: ${f}`);
+    }
+    for (const t of g.touch ?? []) assert.ok(ids.includes(t) && grips.find(x => x.id === t).hand !== g.hand, g.id);
+  }
+});
+test('grips hold parts of the model', () => {
+  const parts = nodes(model('glock-19')).add('round_chamber');   // rounds are added by the engine
+  for (const g of grips) for (const p of [g.part, ...g.show ?? []]) assert.ok(!p || parts.has(p), `${g.id}: ${p}`);
+});
+test('the arm has all bones', () => {
+  const bones = nodes(model('arm'));
+  for (const b of ['upper', 'fore', 'twist', 'hand', ...FINGERS.flatMap(f => [1, 2, 3].map(k => f + k))]) assert.ok(bones.has(b), b);
+});
+test('hands on the range use grips that exist', () => {
+  for (const id of [hands.right, hands.left]) assert.ok(ids.includes(id));
+  for (const set of [{ had: true, open: true }, { had: false, open: false }]) {
+    const steps = reloading(set).filter(([, what]) => what === 'hand').map(([, , [id]]) => id);
+    for (const id of steps) assert.ok(ids.includes(id), id);
+    assert.equal(steps.at(-1), hands.left);
+  }
+});

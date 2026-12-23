@@ -4,6 +4,7 @@ import { box, createFirearm, spring, turned } from 'engine';
 import { createSurfaces } from './surfaces.js';
 import { createTarget } from './target.js';
 import { glock19 } from '../weapons/glock-19/parts.js';
+import { hands } from '../weapons/glock-19/grips.js';
 import { mechanics } from '../weapons/glock-19/mechanics.js';
 import { shooting } from '../weapons/glock-19/shooting.js';
 
@@ -66,7 +67,7 @@ export async function buildRange(stage) {
   lamp(0, -8.6, 1.1, 20, 0.5, [0, 0.9, -9.6]);
 
   // The Glock, what its bullets hit and what its cases fall on
-  const gun = await createFirearm(stage, { ...glock19, mechanics, shooting });
+  const gun = await createFirearm(stage, { ...glock19, mechanics, shooting, hands });
   gun.weapon.set({ rounds: 15, chamber: true });
   gun.place();
   scene.updateMatrixWorld();
