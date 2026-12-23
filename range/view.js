@@ -12,7 +12,7 @@ export const screens = () => [
   screen('range-away', 'Range, paused', [
     ['text', { name: 'Start', a: 'cc', x: 0, y: -22, w: 320, h: 24, text: 'Click to walk', font: 'big', align: 0.5, edge: 'outline' }],
     ...['WASD to walk, Shift to hurry', 'Q and E to lean', 'Right button to aim, left to shoot', 'R to load, G for new paper', 'T for slow motion, wheel changes it', 'Esc to stop']
-      .map((text, i) => ['text', { name: 'Controls ' + (i + 1), a: 'cc', x: 0, y: 4 + i * 14, w: 420, h: 14, text, font: 'small', align: 0.5, edge: 'outline' }]),
+      .map((text, i) => ['text', { name: 'Controls ' + (i + 1), a: 'cc', x: 0, y: 4 + i * 18, w: 420, h: 14, text, font: 'small', align: 0.5, edge: 'outline' }]),
     ...QUALITY.map((q, i) => ['button', { name: 'Quality ' + q, a: 'cb', x: -114 + i * 76, y: -24, w: 70, h: 20, text: q[0].toUpperCase() + q.slice(1), font: 'small', look: 'panel', align: 0.5, action: 'do:quality-' + q }])
   ])
 ];
