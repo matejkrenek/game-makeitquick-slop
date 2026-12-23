@@ -13,7 +13,7 @@ import { behind, controlsScreen, mainScreen, pauseScreen, screen, settingsScreen
 const TABLE_WORK = false;
 const CONTROLS = [[...KEYS[0], [['G'], 'New paper']], [...KEYS[1], ...TABLE_WORK ? [[['F'], 'Table: magazine'], [['N'], 'Table: take apart']] : []]];
 export const screens = () => [
-  mainScreen('menu', 'Main menu', 'MakeItQuick', [['Arena', 'do:arena', '{arena_note}', { loads: 'loading' }], ['Range', 'do:range', TABLE_WORK ? 'Paper at 10 metres and a table to work at' : 'Paper at 10 metres']]),
+  mainScreen('menu', 'Main menu', 'MakeItQuick', [['Arena', 'do:arena', '{arena_note}', { loads: 'loading' }], ['1 v 1', 'do:duel', 'One opponent, first to five rounds', { loads: 'duel_loading' }], ['Range', 'do:range', TABLE_WORK ? 'Paper at 10 metres and a table to work at' : 'Paper at 10 metres']]),
   settingsScreen('menu-settings', 'Main menu, settings'),
   controlsScreen('menu-controls', 'Main menu, controls', CONTROLS),
   screen('range', 'Range', [
@@ -49,12 +49,12 @@ function createMeter() {
 const TAKE = [['Left button', 'Hold to take a round'], ['Space', 'Do it for me'], ['F', 'Stop']];
 const HINTS = { free: TAKE, reach: TAKE, carry: [['', 'Bring it over the magazine']], offer: [['', 'Down to press, then right to slide it in']] };
 
-// The range is also what is seen behind the main menu. menu() and arena() are what the game does when they are asked for, see game/view.js
-export function createRangeStage(host, { menu, arena, music }) {
+// The range is also what is seen behind the main menu. menu(), arena() and duel() are what the game does when they are asked for, see game/view.js
+export function createRangeStage(host, { menu, arena, duel, music }) {
   const meter = createMeter(), heat = createHeat(12), shooter = createShooter({ room: 'range', table: TABLE_WORK });
   let range = null, table = null, seen = 0, out = false;   // out = in the main menu
   const stage = createStage3d(host, {
-    live: ['range'], away: 'range-away', light: [0, 1.5, 0.1], data: { fps: 0, holes: 0, slow: '', hints: [], begun: false, loading: false, arena_note: '', shooter }, person: { x: 0, z: 0.05 },
+    live: ['range'], away: 'range-away', light: [0, 1.5, 0.1], data: { fps: 0, holes: 0, slow: '', hints: [], begun: false, loading: false, duel_loading: false, arena_note: '', shooter }, person: { x: 0, z: 0.05 },
     actions: { ...shooter.actions, paper: ['KeyG', 'Pad3'] },
     async build(s) {
       range = stage.range = await buildRange(s, shooter);
@@ -97,6 +97,7 @@ export function createRangeStage(host, { menu, arena, music }) {
       s.uiSounds.use(el);
       if (id === 'continue' || id === 'range') s.enter('range');
       else if (id === 'arena') arena();
+      else if (id === 'duel') duel();
       else if (id === 'menu') menu();
       else if (id === 'settings' || id === 'controls') s.show((out ? 'menu-' : 'range-') + id);
       else if (id === 'back') s.show(out ? 'menu' : 'range-away');

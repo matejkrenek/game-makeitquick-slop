@@ -6,7 +6,7 @@ import { createSurfaces, namesOf } from '../range/surfaces.js';
 const HALF = 11, HIGH = 5, GATE = 1.4, TALL = 2.5, DEEP = 4.5, THICK = 0.3;
 export const SIZE = HALF + DEEP;
 
-// Returns { gates: [{ at: [x, z] where they start, way: [x, z] into the hall, alarm(on) }], update(dt) }
+// Returns { gates: [{ at: [x, z] where they start, way: [x, z] into the hall, alarm(on) }], surround(gun) for a weapon of somebody else, update(dt) }
 export async function buildArena(stage, shooter) {
   const { scene, person } = stage, m = createSurfaces(), names = namesOf(m), things = [];
   const add = (geo, mat, x, y, z, { solid = false, turn = 0, parent = scene } = {}) => {
@@ -88,15 +88,17 @@ export async function buildArena(stage, shooter) {
   scene.add(back);
   scene.environmentIntensity = 1;
   scene.updateMatrixWorld(true);
-  await shooter.arm(stage, gun => {
+  // What bullets and cases of a weapon hit here
+  const surround = gun => {
     for (const o of things) {
       const surface = names.get(o.material);
       if (!surface) continue;
       gun.target(o, surface);
       if (o.position.y < 3 || o.parent !== scene) gun.solid(o, surface);
     }
-  });
-  return { gates, update(dt) { for (const g of gates) g.update(dt); } };
+  };
+  await shooter.arm(stage, surround);
+  return { gates, surround, update(dt) { for (const g of gates) g.update(dt); } };
 }
 
 let striped = null;

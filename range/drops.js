@@ -23,6 +23,7 @@ export function createDrops({ scene, person }, solids, { flat = 'x' } = {}) {
       list.push({ root, at, velocity: velocity.clone(), spin: spin.clone(), turn: node.getWorldQuaternion(new THREE.Quaternion()), half: (box.max[flat] - box.min[flat]) / 2, age: 0, hits: 0, still: false, lie: null, onLand });
       if (list.length > MOST) list.shift().root.removeFromParent();
     },
+    clear() { for (const b of list) b.root.removeFromParent(); list.length = 0; },
     update(dt) {
       for (const b of list) {
         if (b.still && b.age > BLEND) continue;
