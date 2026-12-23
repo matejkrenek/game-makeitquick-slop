@@ -19,7 +19,7 @@ import { hands } from './weapons/glock-19/grips.js';
 import { mechanics } from './weapons/glock-19/mechanics.js';
 import { shooting } from './weapons/glock-19/shooting.js';
 import { muzzleObjects, pistolMuzzles } from './weapons/muzzle/muzzles.js';
-import { akSights, deagleSights, glockSights, sightObjects } from './weapons/sights/sights.js';
+import { akSights, deagleSights, glockSights, pistolSightObjects, sightObjects } from './weapons/sights/sights.js';
 import { mechanics as deagleMechanics } from './weapons/desert-eagle/mechanics.js';
 import { shooting as deagleShooting } from './weapons/desert-eagle/shooting.js';
 import { hands as deagleHands } from './weapons/desert-eagle/grips.js';
@@ -54,7 +54,7 @@ extend({
       { ...colt1911, mechanics: coltMechanics, shooting: coltShooting, hands: coltHands, moves: movesOf('colt-1911') }),
     ...inFolder('Magazines', magazine, czMagazine, waltherMagazine, ak47Magazine, deagleMagazine, coltMagazine),
     ...inFolder('Ammunition', round, firedCase, round762, firedCase762, round50, firedCase50, round45, firedCase45),
-    ...inFolder('Sights', ...sightObjects),
+    ...inFolder('Sights', ...sightObjects, ...pistolSightObjects),
     ...inFolder('Muzzle', ...muzzleObjects),
     ...inFolder('Other', { id: 'fighter', name: 'Fighter of the duel', live: () => import('./duel/exhibit.js').then(m => m.createExhibit()) }, { id: 'target', name: 'Paper target', side: 'Back', build: createTarget })
   ],
