@@ -6,6 +6,8 @@ import { hands as glock, skins } from '../../weapons/glock-19/grips.js';
 import { hands as ak } from '../../weapons/ak-47/grips.js';
 import { hands as colt } from '../../weapons/colt-1911/grips.js';
 import { hands as eagle } from '../../weapons/desert-eagle/grips.js';
+import { hands as pump } from '../../weapons/pump-shotgun/grips.js';
+import { finishing, inspectingPump, reloadingShells, unloadingShells } from '../../range/pump.js';
 import { inspecting } from '../../range/inspects.js';
 import { reloading, reloadingBig, reloadingColt, reloadingRifle, unloading, unloadingBig, unloadingColt, unloadingRifle } from '../../range/moves.js';
 
@@ -13,7 +15,7 @@ const model = name => JSON.parse(readFileSync(new URL(`../../models/${name}.gltf
 const FINGERS = ['thumb', 'index', 'middle', 'ring', 'little'], idsOf = ({ grips }) => grips.map(g => g.id);
 // The CZ and the Walther are held and moved as the Glock, see weapons/glock-19/family.js
 const LIKE_GLOCK = ['cz-p10c', 'walther-pdp'];
-const WEAPONS = [...['glock-19', ...LIKE_GLOCK].map(name => [name, glock, [reloading, unloading, inspecting]]), ['ak-47', ak, [reloadingRifle, unloadingRifle]], ['desert-eagle', eagle, [reloadingBig, unloadingBig]], ['colt-1911', colt, [reloadingColt, unloadingColt]]];
+const WEAPONS = [...['glock-19', ...LIKE_GLOCK].map(name => [name, glock, [reloading, unloading, inspecting]]), ['ak-47', ak, [reloadingRifle, unloadingRifle]], ['pump-shotgun', pump, [reloadingShells, unloadingShells, inspectingPump, finishing]], ['desert-eagle', eagle, [reloadingBig, unloadingBig]], ['colt-1911', colt, [reloadingColt, unloadingColt]]];
 
 for (const [name, hands] of WEAPONS) test(`${name}: every grip has a place, a turn and five fingers`, () => {
   const { grips } = hands, ids = idsOf(hands);
@@ -37,7 +39,7 @@ for (const name of LIKE_GLOCK) test(`${name}: parts are named and turn at the sa
   }
 });
 for (const [name, { grips }] of WEAPONS) test(`${name}: grips hold parts of the model`, () => {
-  const parts = nodes(model(name)).add('round_chamber').add('hand').add('muzzle_hand');   // rounds are added by the engine, the place of an empty hand by range/workbench.js, the hand on things on the muzzle by weapons/muzzle
+  const parts = nodes(model(name)).add('round_chamber').add('hand').add('muzzle_hand').add('round_load').add('load_hand');   // rounds and the place of the hand that loads them are added by the engine, the place of an empty hand by range/workbench.js, the hand on things on the muzzle by weapons/muzzle
   for (const g of grips) for (const p of [g.part, ...g.show ?? []]) assert.ok(!p || parts.has(p), `${g.id}: ${p}`);
 });
 test('the arm has all bones', () => {

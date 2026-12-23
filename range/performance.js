@@ -16,7 +16,7 @@ function listOf(kind) {
   const press = (...times) => t => times.some(from => t >= from && t < from + 0.1);
   const once = press(0.15), twice = press(0.7, 1.05), empty = { set: { rounds: 0, ...FULL }, shot: true }, some = { set: { rounds: Math.ceil(full / 2), ...FULL } };
   add('Shooting', 'shoot', 'From the hip', { time: 0.9, keys: t => ({ fire: once(t) }) });
-  add('Shooting', 'aim', 'Aimed', { time: 2.2, keys: t => ({ aim: t > 0.1 && t < 1.6, fire: twice(t) }) });
+  add('Shooting', 'aim', 'Aimed', kind.pump ? { time: 2.9, keys: t => ({ aim: t > 0.1 && t < 2.3, fire: press(0.7, 1.55)(t) }) } : { time: 2.2, keys: t => ({ aim: t > 0.1 && t < 1.6, fire: twice(t) }) });
   add('Shooting', 'last', 'Last round', { set: { rounds: 0, ...FULL }, time: 0.9, keys: t => ({ fire: once(t) }) });
   if (kind.reload.ways) {
     const { out: OUT, into: INTO, close: CLOSE } = kind.reload.ways;

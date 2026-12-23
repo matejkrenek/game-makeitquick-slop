@@ -53,6 +53,7 @@ export function createDuelStage(host, { menu, music }) {
   let met = 0;   // s for which the music still remembers that the player saw him
   const shooter = createShooter({ room: 'arena' }), wounds = createWounds(shooter), veil = createVeil(), places = new Map();
   let place = null, foe = null, ground = null, changing = null, wanted = null, soon = 0, hits = 0, down = false, last = 0, showing = false;
+  const counted = { shot: 0, head: false };   // the last shot that hit
   const other = { x: 0, z: 0, eye: 1.6, chest: 1.2, down: false };
   const match = createMatch({
     onRound(n) { if (n > 1 && n % 2) music.next(); else music.ready(); met = 0; heat.reset(); stage.data.message = `Round ${n}`; begins(); },
@@ -80,7 +81,7 @@ export function createDuelStage(host, { menu, music }) {
   }
   function begin() {
     showing = false;
-    Object.assign(stage.data, blank()); hits = 0;
+    Object.assign(stage.data, blank()); hits = counted.shot = 0;
     match.start();
   }
   function hurt(part, hit) {
@@ -199,8 +200,10 @@ export function createDuelStage(host, { menu, music }) {
       foe = await createOpponent(s, {
         player: shooter, surround, ground, room, under,
         onHit(part, dead) {
-          hits++; wounds.mark(dead);
-          if (part === 'head') s.data.heads++;
+          // Many pellets are one hit
+          if (counted.shot !== s.data.shots) { counted.shot = s.data.shots; counted.head = false; hits++; }
+          if (part === 'head' && !counted.head) { counted.head = true; s.data.heads++; }
+          wounds.mark(dead);
           if (!dead || !match.won('me')) return;
           tell('me');
           s.data.feed.unshift({ weapon: shooter.kind.id, name: 'Opponent', head: part === 'head', age: 0 });

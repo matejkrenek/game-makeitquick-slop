@@ -17,7 +17,7 @@ const CALM = 4;   // seconds after the last shot when there is time to reload wi
 const SLOW = [5, 10, 25, 50, 100, 200];   // how many times slower
 export const KEYS = [   // two columns for the screen of controls
   [[['W', 'A', 'S', 'D'], 'Walk'], [['Shift'], 'Hurry'], [['Space'], 'Jump'], [['C'], 'Crouch, in a hurry slide'], [['Q', 'E'], 'Lean'], [['Left button'], 'Shoot'], [['Right button'], 'Aim']],
-  [...(carried.length > 1 ? [[carried.map((c, i) => String(i + 1)), 'Weapons']] : []), [['R'], 'Load'], [['X'], 'Unload'], ...(carried.some(c => c.modes) ? [[['B'], 'Single or automatic']] : []), [['V'], 'Next sight'], ...(carried.some(c => c.muzzles) ? [[['K'], 'Next thing on the muzzle']] : []), [['H'], 'Next gloves'], [['I'], 'Look at the pistol'], [['T'], 'Slow motion, wheel changes it']]
+  [...(carried.length > 1 ? [[carried.map((c, i) => String(i + 1)), 'Weapons']] : []), [['R'], 'Load'], [['X'], 'Unload'], ...(carried.some(c => c.modes) ? [[['B'], 'Single or automatic']] : []), [['V'], 'Next sight'], ...(carried.some(c => c.muzzles) ? [[['K'], 'Next thing on the muzzle']] : []), [['H'], 'Next gloves'], [['I'], 'Look at the weapon'], [['T'], 'Slow motion, wheel changes it']]
 ];
 const EFFECTS = ['full', 'mild', 'off'], PICTURES = ['auto', 'high', 'medium', 'low'], NAMES = { full: 'Full', mild: 'Mild', off: 'Off', auto: 'Automatic', high: 'High', medium: 'Medium', low: 'Low' };
 const turned = (list, now, by) => list[(list.indexOf(now) + by + list.length) % list.length];
@@ -28,16 +28,19 @@ const turned = (list, now, by) => list[(list.indexOf(now) + by + list.length) % 
 // from = for somebody else than the player: where his sounds are heard from, see createSampler of the engine. He gets a stage by createDouble
 export function createShooter({ room = 'range', table = false, from = null, ground = 'floor', weapons = carried, sfx = createSampler({ room, from }) } = {}) {
   const before = {}, nothing = { on: false, near: false, take: () => null, update() {}, toggle() {} };
-  let stage = null, guns = [], voice = null, now = 0, gun = null, kind = weapons[0], swap = null, slow = 0, last = 2, script = null, looking = false, carry = null, laid = null, wrist = null, busy = 0, late = 0, drops = null, filling = nothing, works = [], stripping = false, idles = [], picked = null, quiet = 0, fling = 0, balancing = false, sway = 0;
+  let stage = null, guns = [], voice = null, now = 0, gun = null, kind = weapons[0], swap = null, slow = 0, last = 2, script = null, looking = false, carry = null, laid = null, wrist = null, busy = 0, late = 0, drops = null, filling = nothing, works = [], stripping = false, idles = [], picked = null, quiet = 0, fling = 0, balancing = false, sway = 0, pumps = false, hurry = false, spent = false;
   // Read every frame, not in the fixed steps, those are rare in slow motion
   const pressed = (s, action) => { const now = s.input.down(action), was = before[action]; before[action] = now; return now && !was; };
+  function timesOf(moves, style) {
+    const { state } = gun.weapon;
+    return moves({ had: !!state.magazine, open: state.stop.held || !state.chamber, held: state.stop.held, calm: quiet > CALM, rounds: state.magazine?.mag.count ?? 0, style }).map(([t, ...rest]) => [state.t + t, ...rest]);
+  }
   function begin(moves, style) {
     if (looking && moves !== kind.inspect) stopLooking();
     if (script) return;
     balance(false);
-    const { state } = gun.weapon;
-    looking = moves === kind.inspect;
-    script = moves({ had: !!state.magazine, open: state.stop.held || !state.chamber, held: state.stop.held, calm: quiet > CALM, rounds: state.magazine?.mag.count ?? 0, style }).map(([t, ...rest]) => [state.t + t, ...rest]);
+    looking = moves === kind.inspect; hurry = false;
+    script = timesOf(moves, style);
   }
   // Looking at the weapon can be broken off at any moment, everything goes on from where it is
   function stopLooking() {
@@ -50,6 +53,8 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     if (carry || weapon.state.magazine && !weapon.state.magazine.seated) { script = putBack(!weapon.state.magazine).map(([t, ...rest]) => [weapon.state.t + t, ...rest]); return; }
     stage.person.working = false;
     hands.hold('left', 'support', { time: 0.3 });
+    // Nothing brings the forend of a pump back by itself
+    if (kind.pump && weapon.state.slide.x > 0) { const { t } = weapon.state; script = [[t, 'grab'], [t, 'drag', [0, 600]], [t + weapon.state.slide.x / 600 + 0.02, 'let']]; }
   }
   // In a slide the left hand leaves the weapon and keeps balance over the ground, until the weapon needs both hands
   function balance(on) {
@@ -113,6 +118,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
   function hold(i) {
     balance(false);
     now = i; kind = weapons[i]; gun = guns[i]; stripping = false;
+    pumps = !!kind.pump && gun.weapon.state.chamber?.kind === 'case';   // it was put away before it was pumped
     gun.take();
     if (voice) { voice.stop(); voice = createWeaponSound(gun.weapon, sfx); }
   }
@@ -143,6 +149,8 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       else if (what === 'wrist') bend(value);
       else if (what === 'lay') laid = { ...layTo(), time: value };
       else if (what === 'leave') leave();
+      else if (what === 'feed') weapon.feed(...value);
+      else if (what === 'breath') { if (hurry) { hurry = false; script = timesOf(kind.finish); } }
       else if (what === 'drag') weapon.drag(...[value].flat());
       else weapon[what](value);
     }
@@ -249,6 +257,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
         for (const of of [id, like]) if (of) stores.push(openGrips(of, grips, () => fresh()));
         fresh();
         g.weapon.on(e => {
+          if (e.name === 'fire' && weapons[i].pump) pumps = spent = true;
           if (e.name !== 'magazine-out') return;
           if (!e.byHand) return drop(g, e);
           g.carried = carry = { magazine: e.magazine, at: [0, 0, 0] };   // the hand has it now
@@ -274,7 +283,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     // Everything at once as at the start, whatever the hands were doing
     renew() {
       balance(false); gun.trigger(false); looking = false; endFit();
-      gun.carried = carry = laid = script = null; stripping = false; busy = late = fling = quiet = 0;
+      gun.carried = carry = laid = script = null; stripping = pumps = hurry = false; busy = late = fling = quiet = 0;
       shooter.refill();   // first, so that no hand has to bring a magazine back
       stopLooking();
       script = null;
@@ -286,7 +295,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     // The weapon falls out of the hands, renew() gives it back. way = its speed, m/s
     letFall(way) {
       endFit();
-      gun.trigger(false); script = null; looking = false; gun.carried = carry = laid = null;
+      gun.trigger(false); script = null; looking = pumps = false; gun.carried = carry = laid = null;
       if (!gun.root.visible) return;
       fall(gun.root, way, new Vector3(4 * Math.random() - 2, 3 * Math.random(), 5 + 3 * Math.random()), kind.full);
       gun.root.visible = false;
@@ -328,7 +337,9 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       if (s.input.wheel && slow) { last = Math.max(0, Math.min(SLOW.length - 1, last - Math.sign(s.input.wheel))); slow = SLOW[last]; }
       s.input.wheel = 0;
       // In a hurry the weapon is lowered: a press of the trigger brings it up first and the shot follows
-      const wanted = s.input.down('fire') && idle(), up = s.person.carry < 0.12 && s.person.work < 0.1;
+      const fresh = pressed(s, 'fire');
+      if (!s.input.down('fire')) spent = false;   // after pumping the finger must let go before the next shot
+      const wanted = s.input.down('fire') && !spent && idle(), up = s.person.carry < 0.12 && s.person.work < 0.1;
       if (wanted && !up) late = 0.12; else if (up) late -= dt;
       const fire = up && (wanted || late > 0) && idle();
       s.person.ready = wanted || late > 0 || busy > 0 || !!script || swap.on;
@@ -336,6 +347,8 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       busy = fire ? 0.6 : busy - dt;
       quiet = fire ? 0 : quiet + dt;
       gun.hands.finger = idle() ? busy > 0 || s.person.aim > 0.3 : !!other().trigger;   // otherwise straight along the frame
+      if (kind.finish && script && fresh && shooter.load.count) hurry = true;   // no more shells, there is something to shoot at
+      if (pumps && idle()) { pumps = false; begin(kind.pump); }
       play(gun.weapon, dt);
       // A firmer hold now and then, when nothing else goes on
       const { person } = s, needed = !idle() || busy > 0 || wanted || person.aim > 0.02 || person.carry > 0.1 || person.airborne || person.sliding || balancing;
