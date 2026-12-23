@@ -7,8 +7,6 @@ const { ring, s, thump, tone, hiss } = soundParts;
 const CLEAN = { crush: 0, vary: 0 };   // the engine makes sounds pixelated by default
 export const soundFolders = {
   'Pistol, computed': [
-    s('gun-pressure', 'Pressure of a shot', CLEAN, thump(135, 34, 0, 0.26, 1, { attack: 0.001, drive: 0.25 }), hiss(900, 90, 0, 0.16, 0.7, { drive: 0.2 })),
-    s('gun-ring', 'Ringing of the open slide', CLEAN, ring(1870, 0, 0.34, 0.4), ring(3120, 0.002, 0.2, 0.25)),
     s('gun-spring', 'Recoil spring', CLEAN, ring(960, 0, 0.16, 0.3, { vib: 1.2, vibRate: 30 }), tone('metal', 1450, 1750, 0, 0.12, 0.2, { fade: 3, vib: 2, vibRate: 26, name: 'Coils' })),
     s('gun-spring-pop', 'Spring let go', CLEAN, tone('metal', 620, 940, 0, 0.3, 0.5, { fade: 3, vib: 2.5, vibRate: 24, name: 'Coils' })),
     s('gun-hollow', 'Hollow magazine', CLEAN, tone('triangle', 510, 470, 0, 0.07, 0.8, { fade: 4, name: 'Tube' }), ring(1240, 0, 0.09, 0.25)),
