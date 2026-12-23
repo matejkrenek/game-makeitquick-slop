@@ -13,7 +13,7 @@ export const shooting = {
   fire: 1.9,
   case: { radius: 0.0103, length: 0.0688, mass: 0.011, away: [3.4, 1.5, 0.7], spin: [6, 30, 9], vary: 0.25 },
   felt: {
-    fire: { shake: [1.15, 0.9, 0.9], punch: 1.7, daze: 0.75, strain: 0.3 },
+    fire: { shake: [1.15, 0.9, 0.9], punch: 1.7, daze: 0.75, strain: 0.34, ring: 0 },   // a low blast makes the ears dull, it does not ring
     'slide-rear': { shake: [0.1, -0.22, 0.2] },
     'slide-front': { shake: [0.12, 0.2, -0.16] }
   },

@@ -106,6 +106,18 @@ Made by `tools/sound/takes.py`, do not edit. `arms` is the npm package `@adatech
 | shotgun-4 | arms:armas/shotgun_12_close_04.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (O_21) |
 | shotgun-5 | arms:armas/shotgun_12_close_05.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (K_20) |
 | shotgun-6 | arms:armas/shotgun_12_close_06.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (K_20) |
+| blast-1 | arms:explosoes-fogo/explosion_small_bang_01.ogg | rubberduck | CC0 1.0 | https://opengameart.org/content/cc0-audio-uploader-rubberduck |
+| blast-2 | arms:explosoes-fogo/explosion_small_bang_06.ogg | rubberduck | CC0 1.0 | https://opengameart.org/content/cc0-audio-uploader-rubberduck |
+| blast-3 | arms:explosoes-fogo/explosion_small_bang_07.ogg | rubberduck | CC0 1.0 | https://opengameart.org/content/cc0-audio-uploader-rubberduck |
+| blast-4 | arms:explosoes-fogo/explosion_small_bang_09.ogg | rubberduck | CC0 1.0 | https://opengameart.org/content/cc0-audio-uploader-rubberduck |
+| boom-1 | arms:explosoes-fogo/explosion_car_01.ogg | Ñado | CC0 1.0 | https://freesound.org/people/%C3%91ado/sounds/843101/ |
+| boom-2 | arms:explosoes-fogo/explosion_car_02.ogg | Ñado | CC0 1.0 | https://freesound.org/people/%C3%91ado/sounds/843101/ |
+| boom-3 | arms:explosoes-fogo/explosion_car_03.ogg | qubodup | CC0 1.0 | https://freesound.org/people/qubodup/sounds/843248/ |
+| boom-4 | arms:explosoes-fogo/explosion_grenade_01.ogg | modusmogulus | CC0 1.0 | https://freesound.org/people/modusmogulus/sounds/784163/ |
+| debris-1 | arms:explosoes-fogo/debris_rain_stone_01.ogg | rubberduck | CC0 1.0 | https://opengameart.org/content/cc0-audio-uploader-rubberduck |
+| debris-2 | arms:explosoes-fogo/debris_rain_stone_02.ogg | rubberduck | CC0 1.0 | https://opengameart.org/content/cc0-audio-uploader-rubberduck |
+| debris-3 | arms:explosoes-fogo/debris_rain_stone_03.ogg | rubberduck | CC0 1.0 | https://opengameart.org/content/cc0-audio-uploader-rubberduck |
+| debris-4 | arms:explosoes-fogo/debris_rain_stone_04.ogg | rubberduck | CC0 1.0 | https://opengameart.org/content/cc0-audio-uploader-rubberduck |
 | shotgun-open-1 | arms:armas/shotgun_12_far_01.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (O_14) |
 | shotgun-open-2 | arms:armas/shotgun_12_far_02.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (O_14) |
 | shotgun-open-3 | arms:armas/shotgun_12_far_03.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (O_16) |
