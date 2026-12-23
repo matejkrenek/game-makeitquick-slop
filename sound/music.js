@@ -22,7 +22,7 @@ export const situations = [
   { id: 'phases', name: 'Range: standing', level: 0, mix: mix('phases', 0.9, 0.7, 0.7, 7000) },
   { id: 'phases-busy', name: 'Range: shooting', level: 1, mix: mix('phases', 1, 1, 1) },
   ...FIGHTS.flatMap(id => [
-    { id: id + '-calm', name: 'Fight: quiet, only a muffled beat', level: 0, mix: mix(id, 0.9, 0.5, 0, 2200) },
+    { id: id + '-calm', name: 'Fight: quiet, only a muffled beat', level: 0, mix: mix(id, 1, 0.65, 0, 3000) },
     { id: id + '-tense', name: 'Fight: they are coming, the rapper is in', level: 0.5, mix: mix(id, 0.95, 0.85, 0.85, 11000) },
     { id: id + '-close', name: 'Fight: they are here, everything', level: 1, mix: mix(id, 1, 1, 1) }
   ])
