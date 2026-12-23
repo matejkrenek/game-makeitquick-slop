@@ -1,24 +1,14 @@
 // The arena: a concrete hall 22 x 22 m with cover to walk around and four dark gates from which they come
 import * as THREE from 'three';
 import { box, turned } from 'engine';
-import { createSurfaces, namesOf } from '../range/surfaces.js';
 
 const HALF = 11, HIGH = 5, GATE = 1.4, TALL = 2.5, DEEP = 4.5, THICK = 0.3;
 export const SIZE = HALF + DEEP;
 
-// Returns { gates: [{ at: [x, z] where they start, way: [x, z] into the hall, alarm(on) }], surround(gun) for a weapon of somebody else, update(dt) }
-export async function buildArena(stage, shooter) {
-  const { scene, person } = stage, m = createSurfaces(), names = namesOf(m), things = [];
-  const add = (geo, mat, x, y, z, { solid = false, turn = 0, parent = scene } = {}) => {
-    const o = new THREE.Mesh(geo, mat);
-    o.position.set(x, y, z); o.rotation.y = turn; o.castShadow = o.receiveShadow = true;
-    parent.add(o); o.updateWorldMatrix(true, false);
-    things.push(o);
-    if (solid) person.solid(o);
-    return o;
-  };
-  const dark = new THREE.MeshStandardMaterial({ color: '#101113', roughness: 0.95 });
-  names.set(dark, 'concrete');
+// Returns { gates: [{ at: [x, z] where they start, way: [x, z] into the hall, alarm(on) }], surround(gun) = what bullets hit here, update(dt) }. kit = createKit(stage)
+export function buildArena(stage, kit) {
+  const { scene, person } = stage, { m, add, known, surround } = kit;
+  const dark = known(new THREE.MeshStandardMaterial({ color: '#101113', roughness: 0.95 }), 'concrete');
   add(box(2 * SIZE + 1, 0.2, 2 * SIZE + 1, 0), m.floor, 0, -0.1, 0);
   add(box(2 * HALF, 0.2, 2 * HALF, 0), m.concrete, 0, HIGH + 0.1, 0).castShadow = false;
   // Beams under the ceiling
@@ -88,16 +78,6 @@ export async function buildArena(stage, shooter) {
   scene.add(back);
   scene.environmentIntensity = 1;
   scene.updateMatrixWorld(true);
-  // What bullets and cases of a weapon hit here
-  const surround = gun => {
-    for (const o of things) {
-      const surface = names.get(o.material);
-      if (!surface) continue;
-      gun.target(o, surface);
-      if (o.position.y < 3 || o.parent !== scene) gun.solid(o, surface);
-    }
-  };
-  await shooter.arm(stage, surround);
   return { gates, surround, update(dt) { for (const g of gates) g.update(dt); } };
 }
 
