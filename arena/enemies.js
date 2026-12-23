@@ -1,11 +1,12 @@
 // The dummies of the arena: they come out of the gates, run to the player around everything, strike, and fall where they were shot
 import * as THREE from 'three';
 import { createFlow, createPuppets, loadModel } from 'engine';
-import { KINDS, harmOf } from './waves.js';
+import { carried } from '../range/weapons.js';
+import { KINDS, WEAPONS, harmOf } from './waves.js';
 import { SIZE } from './build.js';
 
 const { min, max, exp, hypot, atan2, PI } = Math;
-const REACH = 1.8, STOP = 1.25, NEAR = 1.0, LIE = 14, MOST = 30, MUZZLE = { 'glock-19': 360, 'ak-47': 715 };   // m, m, m, how many may lie on the ground, m/s
+const REACH = 1.8, STOP = 1.25, NEAR = 1.0, LIE = 14, MOST = 30;   // m, m, m, how many may lie on the ground, how many there are
 const turnTo = (a, b) => { const d = b - a; return d - Math.round(d / (2 * PI)) * 2 * PI; };
 
 // say(id, values, at) plays a sound at a place, onHurt(harm, one) = the player is struck, onHit(one, part, dead), onKill(one, part)
@@ -22,12 +23,12 @@ export async function createEnemies(stage, shooter, { say, onHurt, onHit, onKill
     onThud(one, part, speed, at) { say('dummy-fall', { force: min(1, speed / 6) * (/pelvis|chest|head|thigh/.test(part) ? 1 : 0.55) }, at); }
   });
   puppets.prepare(MOST, one => shooter.guns.forEach((gun, i) => {
-    const weapon = ['glock-19', 'ak-47'][i];
-    for (const o of one.targets) gun.target(o, 'plastic', { through: i ? 0.55 : 0, marks: 14, onHit: hit => struck(one, o.userData.part, hit, weapon) });
+    const { id } = carried[i], { through } = WEAPONS[id], fastest = gun.weapon.spec.bullet.speed / 1000;
+    for (const o of one.targets) gun.target(o, 'plastic', { through, marks: 14, onHit: hit => struck(one, o.userData.part, hit, id, min(1, hit.speed / fastest)) });
   }));
 
-  function struck(one, part, hit, weapon) {
-    const d = one.data, slowed = min(1, hit.speed / MUZZLE[weapon]), power = (weapon === 'ak-47' ? 1.7 : 1) * slowed;
+  function struck(one, part, hit, weapon, slowed) {
+    const d = one.data, { push, off } = WEAPONS[weapon], power = push * slowed;
     if (one.limp) { one.hit(part, hit.way, power); return; }
     d.health -= harmOf(weapon, part, slowed);
     if (d.health > 0) {
@@ -38,7 +39,7 @@ export async function createEnemies(stage, shooter, { say, onHurt, onHit, onKill
     }
     live.splice(live.indexOf(one), 1); dead.push(one);
     way.copy(hit.way);
-    one.fall({ part, way, power: power * 1.5, off: part === 'head' && (weapon === 'ak-47' || Math.random() < 0.35) });
+    one.fall({ part, way, power: power * 1.5, off: part === 'head' && Math.random() < off });
     onHit(one, part, true);
     onKill(one, part);
   }

@@ -1,7 +1,8 @@
 // Waves of the arena, harm of bullets and the way of the dummies around walls
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { KINDS, PLACES, PLAYER, harmOf, waveOf } from '../../arena/waves.js';
+import { readFile } from 'node:fs/promises';
+import { KINDS, PLACES, PLAYER, WEAPONS, harmOf, waveOf } from '../../arena/waves.js';
 import { createFlow } from '../../engine/3d/flow.js';
 import { createRagdoll } from '../../engine/3d/ragdoll.js';
 
@@ -20,11 +21,15 @@ test('every wave is larger, kinds come one after another', () => {
   assert.ok(waveOf(3, () => 0).list.every(k => k === 'runner'));
   assert.ok(waveOf(5).list.includes('brute'));
 });
-test('one shot to the head is enough for all but the brute', () => {
-  for (const [id, k] of Object.entries(KINDS)) for (const gun of ['glock-19', 'ak-47']) assert.equal(harmOf(gun, 'head') >= k.health, id !== 'brute', `${gun} ${id}`);
+test('one shot to the head is enough for all but the brute, who needs the Desert Eagle for that', () => {
+  for (const [id, k] of Object.entries(KINDS)) for (const gun of Object.keys(WEAPONS)) assert.equal(harmOf(gun, 'head') >= k.health, id !== 'brute' || gun === 'desert-eagle', `${gun} ${id}`);
   assert.ok(harmOf('ak-47', 'chest') > harmOf('glock-19', 'chest'));
   for (const k of Object.values(KINDS)) assert.ok(k.harm < PLAYER.health / 2);
   assert.ok(PLACES.chest > PLACES.hand);
+});
+test('every weapon of the range has its line in the arena', async () => {
+  const ids = [...(await readFile(new URL('../../range/weapons.js', import.meta.url), 'utf8')).matchAll(/^\s+id: '([^']+)'/gm)].map(m => m[1]);
+  assert.deepEqual(ids, Object.keys(WEAPONS));
 });
 test('the way goes around a wall and never through it', () => {
   const flow = createFlow({ min: [-5, -5], max: [5, 5], solids: [box([-3, 0, -0.2], [3, 2, 0.2])] });

@@ -10,11 +10,16 @@ export const KINDS = {
 };
 // Share of the harm of a bullet by the part it hits
 export const PLACES = { head: 4, chest: 1, pelvis: 0.9, arm: 0.5, fore: 0.4, hand: 0.3, thigh: 0.7, shin: 0.55, foot: 0.4 };
-export const HARM = { 'glock-19': 34, 'ak-47': 52 };   // of a bullet into the chest at the speed from the muzzle
+// Bullets of weapons from range/weapons.js: harm into the chest at the speed from the muzzle, push = how hard they throw, through = share of the speed left behind a part, off = how often a deadly shot tears the head off
+export const WEAPONS = {
+  'glock-19': { harm: 32, push: 1, through: 0, off: 0.35 },
+  'ak-47': { harm: 52, push: 1.7, through: 0.55, off: 1 },
+  'desert-eagle': { harm: 115, push: 2.3, through: 0.4, off: 1 }
+};
 export const REST = 6;                                 // s between waves
 export const PLAYER = { health: 100, heal: 14, wait: 4 };   // heals this much a second after so many seconds without a hit
 
-export const harmOf = (weapon, part, slowed = 1) => HARM[weapon] * PLACES[part.split('_')[0]] * slowed;
+export const harmOf = (weapon, part, slowed = 1) => WEAPONS[weapon].harm * PLACES[part.split('_')[0]] * slowed;
 
 // Wave n from 1: { list: kinds in the order they come, alive: the most at once, gap: s between two of them }
 export function waveOf(n, random = Math.random) {

@@ -69,6 +69,21 @@ export const adaptive = {
       take('mag-release', 0.52, { name: 'Lever', pitch: -3 }), take('steel', 0.1, { name: 'Steel box', pitch: -3, lp: 7000 })),
     cue('selector', 'Fire selector', {}, take('mag-release', 0.34, { name: 'Lever', pitch: 2 }), take('steel', 0.1, { name: 'Receiver rings', pitch: 5, hp: 900 }))
   ],
+  // Sounds of the Desert Eagle, used the same way. One heavy boom that rolls away longer than of the other weapons
+  'Magnum': [
+    { ...cue('magnum-fire', 'Magnum shot', { last: false },
+      take('magnum', 0.95, { name: 'Crack', pitch: -3, room: 0.8, vary: 0.3, loud: 0.5 }),
+      take('magnum-body', 1.15, { name: 'Boom', lp: 1500, pitch: -6, room: 0.6, vary: 0.4, loud: 0.8 }),
+      take('shot-low', 0.8, { name: 'Weight', lp: 420, pitch: -7, room: 0.7, vary: 0.4, loud: 0.8 }),
+      take('magnum-open', 0.85, { name: 'Roll after the shot', at: 0.03, lp: 5500, pitch: -4, room: 0.25, vary: 0.5, loud: 0.8, by: [by('open', 'vol', [0, 0.55], [1, 1])] }),
+      take('slide-catch', 0.45, { name: 'Slide stays open', at: 0.04, pitch: -4, room: 0.4, when: { last: true } })
+    ), bus: 'shot', duck: { to: 0.12, hold: 0.12, back: 0.7 } },
+    cue('magnum-slide-rear', 'Heavy slide at the back', { force: 0.8 },
+      take('slide-rear', 0.62, { name: 'Steel', pitch: -5, by: HIT }), take('steel', 0.18, { name: 'Frame rings', pitch: -5, by: SOFT })),
+    cue('magnum-slide-front', 'Heavy slide closes', { force: 0.9, fed: true, byHand: true },
+      take('slide-front', 0.68, { name: 'Steel', pitch: -5, by: HIT }), take('mag-knock', 0.26, { name: 'Weight', pitch: -8, lp: 2400, by: SOFT }),
+      take('carrier-front', 0.3, { name: 'Bolt turns shut', pitch: -4, at: 0.008, by: SOFT }), take('steel', 0.13, { name: 'Empty chamber rings', pitch: 2, hp: 900, by: SOFT, when: { fed: false } }))
+  ],
   'Trigger': [
     cue('trigger-touch', 'Finger on the trigger', {}, take('polymer', 0.09, { name: 'Trigger', pitch: 12, hp: 600 }), take('glove', 0.07, { name: 'Glove', lp: 4000 })),
     cue('trigger-wall', 'Slack taken up', { force: 0.3 }, take('click', 0.12, { pitch: -5, lp: 5000, by: SOFT })),
