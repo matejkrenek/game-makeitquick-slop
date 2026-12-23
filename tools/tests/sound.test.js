@@ -81,7 +81,7 @@ test('the shotgun: every value it can get is heard, the pump follows the hand an
   }
   for (const id of ['shotgun-pump-rear', 'shotgun-pump-front']) assert.ok(loud(id, { force: 1 }) > loud(id, { force: 0.3 }) * 1.3, id);
   const knocks = pellets => plan(cue('shotgun-pellets-hit'), { pellets, distance: 5, surface: 'paper' }).length;
-  assert.deepEqual([1, 2, 4, 9].map(knocks), [1, 2, 3, 4]);
+  assert.deepEqual([1, 2, 5, 9].map(knocks), [1, 2, 4, 5]);
 });
 test('the last shot and the slide that stays open sound different', () => {
   const layers = (id, v) => plan(cue(id), { ...ROOMS.range, ...v }).length;

@@ -358,7 +358,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       for (const g of guns) g.update(dt);
       drops.update(dt);
       voice?.update(dt / s.loop.speed);
-      if (voice) sfx.ears(s.senses.ears);
+      if (voice) sfx.ears(s.senses.ears, s.senses.ringing);
       s.loop.speed = slow ? 1 / slow : 1;
     },
     letGo() { gun?.trigger(false); sfx.fade('body-slide'); sfx.calm(); },

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { createSenses } from '../../engine/3d/senses.js';
 import { shooting as glock } from '../../weapons/glock-19/shooting.js';
 import { shooting as ak } from '../../weapons/ak-47/shooting.js';
+import { shooting as shotgun } from '../../weapons/pump-shotgun/shooting.js';
 import { shooting as eagle } from '../../weapons/desert-eagle/shooting.js';
 
 const top = (s, seconds, dt = 1 / 240) => { const m = { x: 0, y: 0, roll: 0, zoom: 0 }; for (let t = 0; t < seconds; t += dt) { s.update(dt); const k = s.shock; for (const i in m) m[i] = Math.max(m[i], Math.abs(k[i])); } return m; };
@@ -24,6 +25,16 @@ test('ten shots ring much more than one and it fades in a few seconds', () => {
   assert.ok(top(many, 0.1).zoom < 1.1);
   top(many, 8);
   assert.equal(many.ears, 0);
+});
+test('the shotgun dulls the ears and does not make them ring, what rang before goes on', () => {
+  const s = createSenses();
+  s.feel(shotgun.felt.fire);
+  assert.ok(s.ears > 0.2);
+  assert.equal(s.ringing, 0);
+  s.feel(glock.felt.fire);
+  assert.ok(s.ringing > 0 && s.ringing < s.ears);
+  top(s, 8);
+  assert.equal(s.ears + s.ringing, 0);
 });
 test('the zoom always hides the edges of the moved picture', () => {
   const s = createSenses(), aspect = 16 / 9;
