@@ -65,7 +65,8 @@ export const adaptive = {
     cue('steel-magazine-seat', 'Steel magazine clicks in', { force: 0.6, load: 1 },
       take('mag-seat', 0.72, { name: 'Pushed home', pitch: -3, by: HIT }), take('steel', 0.16, { name: 'Steel box', pitch: -4, lp: 7000, at: 0.02, by: SOFT })),
     cue('steel-magazine-release', 'Steel magazine swings out', { force: 0.4, load: 0.5 },
-      take('mag-release', 0.52, { name: 'Lever', pitch: -3 }), take('steel', 0.1, { name: 'Steel box', pitch: -3, lp: 7000 }))
+      take('mag-release', 0.52, { name: 'Lever', pitch: -3 }), take('steel', 0.1, { name: 'Steel box', pitch: -3, lp: 7000 })),
+    cue('selector', 'Fire selector', {}, take('mag-release', 0.34, { name: 'Lever', pitch: 2 }), take('steel', 0.1, { name: 'Receiver rings', pitch: 5, hp: 900 }))
   ],
   'Trigger': [
     cue('trigger-touch', 'Finger on the trigger', {}, take('polymer', 0.09, { name: 'Trigger', pitch: 12, hp: 600 }), take('glove', 0.07, { name: 'Glove', lp: 4000 })),

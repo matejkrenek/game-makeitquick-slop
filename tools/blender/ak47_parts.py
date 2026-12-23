@@ -135,13 +135,16 @@ def rear_sight():
     cut(leaf, prism([(-0.95, Z(136)), (0.95, Z(136)), (0.95, Z(120)), (-0.95, Z(120))], Y(830), Y(800), 'y'))
     for i in range(8):   # lines of the scale
         cut(leaf, box((-6, -2.4), (Y(782 - i * 5.4), Y(782 - i * 5.4) + 0.5), (Z(138.6), Z(120))))
-    slider = cut(cyl(8.2 * K, -10.5, 10.5, 'x', at((791, 141))[0], 36), side(window((770, 812), (137.6, 143.6)), 6.1))
+    slider = cut(cyl(8.2 * K, -10.5, 10.5, 'x', at((791, 141))[0], 36), side(window((770, 812), (120, 143.6)), 6.1))   # open on top, so that the notch is free
     for i in range(24):
         a = 2 * math.pi * i / 24
         c = Vector((0, Y(791), Z(141))) + Vector((0, math.cos(a), math.sin(a))) * 8.2 * K
         for s in (-1, 1):
             cut(slider, box(sorted((s * 7.6, s * 12)), (c.y - 0.2, c.y + 0.2), (c.z - 0.2, c.z + 0.2)))
-    return finish(merge('rear_sight', soften(leaf, 0.2), slider), 'rear_sight', (0, *at((716, 141))[0]), 40)
+    pivot = (0, *at((716, 141))[0])
+    o = merge('rear_sight', soften(leaf, 0.2), slider)
+    turned(o, 2.5, 'X', pivot)   # the top of the notch is level with the top of the front post, 45.7 mm over the bore
+    return finish(o, 'rear_sight', pivot, 40)
 
 
 def selector():
