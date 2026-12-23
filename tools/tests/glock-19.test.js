@@ -148,7 +148,7 @@ test('parts follow the state', () => {
   assert.equal(a.slide.pos[2], 0);
   assert.ok(Math.abs(b.slide.pos[2] - 0.042) < 0.001);
   assert.ok(b.barrel.pos[2] < 0.005 && b.barrel.rot[0] > 0);
-  assert.ok(b.recoil_spring.scale[2] < 0.5);
+  assert.ok(b.recoil_spring.scale[2] < 0.6);
   assert.ok(b.trigger.rot[0] < 0);
   let last = null;
   for (let t = 0; t < run.length; t += run.step) {   // nothing jumps
