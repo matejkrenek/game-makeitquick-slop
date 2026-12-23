@@ -3,7 +3,7 @@
     pip install numpy scipy        (and ffmpeg)
     python tools/sound/takes.py [folder for the downloaded packages]
 
-A take starts right at its hit, so that sound does not lag behind the weapon. Takes of one set are equally loud: how loud a sound is
+A take starts at its hit or a few hundredths of a second before it, so that sound does not lag behind the weapon. Takes of one set are equally loud: how loud a sound is
 is decided by the force of the event, see sound/cues.js. Where every file comes from is written to sound/sources.md.
 """
 import csv, io, re, shutil, subprocess, sys, tarfile, tempfile, urllib.request
@@ -29,26 +29,30 @@ def kenney(name, *numbers):
     return [f'kenney:{name}_{n:03d}.mp3' for n in numbers]
 
 
-# set: (longest ms, [source or (source, which hit: 0 = the strongest)]), options: hp = cut bass in Hz, whole = from the beginning of the file, skip = ms left out
+# set: (longest ms, [source or (source, which hit: 0 = the strongest)]), options: hp = cut bass in Hz, whole = from the beginning of the file, skip = ms left out, first = from the first hit, lead = ms before the hit that stay, what the hand does before it
 HITS = {
-    'shot': (340, many('armas/pistol_9mm_close', 1, 2, 3, 4, 5, 6), {'whole': True}),
-    'shot-body': (260, many('armas/pistol_45_close', 1, 2, 3, 4, 5), {'whole': True}),
+    'shot': (510, many('armas/pistol_9mm_close', 1, 2, 3, 4, 5, 6), {'whole': True}),
+    'shot-body': (510, many('armas/pistol_45_close', 1, 2, 3, 4, 5), {'whole': True}),
+    'shot-low': (510, many('armas/shotgun_12_close', 1, 2, 3, 4, 5, 6), {'whole': True}),
     'shot-open': (1450, many('armas/pistol_9mm_far', 1, 2, 3, 4), {'whole': True, 'skip': 110}),
-    'slide-rear': (120, many('armas/charging_handle_pull_light', 1, 2, 4) + many('armas/charging_handle_pull_medium', 2, 3, 5), {}),
-    'slide-front': (150, many('armas/slide_release_light', 1, 2, 3, 4, 5, 6) + many('armas/slide_release_medium', 4), {}),
-    'slide-catch': (130, many('armas/charging_handle_pull_light', 3) + many('armas/bolt_lift_medium', 2) + many('itens-portas/metal_latch', 1) + many('armas/bolt_lock_medium', 1, 3), {}),
+    'slide-rear': (320, many('armas/charging_handle_pull_light', 1, 2, 4) + many('armas/charging_handle_pull_medium', 2, 3, 5), {'lead': 25}),
+    'slide-front': (200, many('armas/slide_release_light', 1, 2, 3, 4, 5, 6) + many('armas/slide_release_medium', 1, 2, 4), {'lead': 12}),
+    'slide-catch': (260, many('armas/charging_handle_pull_light', 3) + many('armas/bolt_lift_medium', 2) + many('armas/bolt_lock_medium', 1, 3, 4), {'lead': 12}),
     'mag-click': (90, many('armas/mag_seat_light', 1, 2, 3, 4, 5), {}),
     'mag-knock': (120, [(s, 1) for s in many('armas/mag_seat_light', 1, 2, 6) + many('armas/mag_seat_medium', 1, 2, 3)], {}),
-    'mag-release': (100, many('armas/mag_out_light', 1, 2) + many('armas/mag_out_medium', 2, 3), {}),
+    'mag-release': (480, many('armas/mag_out_light', 1, 2, 4) + many('armas/mag_out_medium', 1, 2, 3), {'first': True}),
+    'mag-seat': (330, many('armas/mag_seat_light', 1, 2, 3, 4, 6) + many('armas/mag_seat_medium', 2, 3), {'lead': 45}),
     'click': (45, many('armas/speedloader_light', 4) + many('armas/cylinder_open_light', 1) + many('armas/cylinder_close_light', 1, 2) + [(many('armas/charging_handle_pull_light', 3)[0], 1)], {'hp': 500}),
     'brass': (90, many('armas/speedloader_light', 1, 2, 3, 5, 6) + [(many('armas/speedloader_light', 1)[0], 1)], {'hp': 400}),
     'round-seat': (110, many('armas/shell_insert_heavy', 1, 2, 3, 4, 5, 6, 7, 8, 9), {}),
     'steel': (220, many('itens-portas/tools_handling', 8, 13, 14, 15, 16), {}),
     'mat': (200, kenney('impact-sounds/impactSoft_medium', 0, 1, 2, 3, 4), {}),
     'polymer': (120, kenney('impact-sounds/impactGeneric_light', 0, 1, 2, 3, 4), {}),
-    'glove': (300, many('itens-portas/item_pickup_leather', 1, 2, 5) + ['kenney:rpg-audio/handleSmallLeather.mp3', 'kenney:rpg-audio/handleSmallLeather2.mp3'], {'whole': True, 'hp': 60}),
-    'cloth': (650, many('personagem/cloth_rustle', 9, 10, 12, 13, 14), {'whole': True, 'hp': 60}),
-    'step': (150, kenney('impact-sounds/footstep_concrete', 0, 1, 2, 3, 4), {}),
+    'glove': (420, many('itens-portas/item_pickup_leather', 1, 2, 5) + ['kenney:rpg-audio/handleSmallLeather.mp3', 'kenney:rpg-audio/handleSmallLeather2.mp3'], {'whole': True, 'hp': 60}),
+    'cloth': (1000, many('personagem/cloth_rustle', 1, 2, 3, 4), {'whole': True, 'hp': 60}),
+    'gear': (600, many('personagem/cloth_rustle', 9, 10, 11, 12), {'whole': True, 'hp': 60}),
+    'step': (300, many('personagem/footstep_generic_alt', 1, 2, 3, 4, 5, 6, 7, 8, 9, 10), {'first': True}),
+    'step-floor': (460, many('personagem/footstep_concrete_walk', 1, 2, 3, 4, 5), {'whole': True}),
     'case-concrete': (170, [(s, k) for s in many('armas/casing_drop_concreto', 1, 2, 3) for k in (0, 1)], {'hp': 700}),
     'case-metal': (220, [(s, k) for s in many('armas/casing_drop_metal', 1, 2, 3) for k in (0, 1)], {'hp': 700}),
 }
@@ -56,8 +60,12 @@ HITS = {
 RUBS = {
     'rub-steel': (many('armas/bolt_pull_medium', 1, 2, 3, 4, 5, 6) + many('armas/bolt_push_medium', 1, 2, 5, 6), 700),
     'rub-mag': (many('armas/mag_out_light', 3, 4) + many('armas/mag_out_medium', 1) + many('armas/mag_seat_medium', 1), 400),
-    'rub-cloth': (many('personagem/cloth_rustle', 9, 10, 11, 12, 14), 120),
 }
+
+
+# The other rustles have buckles in them that ring
+# Lasting sounds made of whole recordings, one fades into the next
+ROWS = {'rub-cloth': many('personagem/cloth_rustle', 1, 2, 3, 4)}
 
 
 def package(key, cache):
@@ -110,22 +118,22 @@ def level(x):
     return x if top <= 0.95 else x * 0.95 / top
 
 
-def cut(x, longest, which=0, whole=False, skip=0, hp=40):
+def cut(x, longest, which=0, whole=False, first=False, lead=0, skip=0, hp=40):
     x = high(x, hp)
     if whole:
         start = int(skip * RATE / 1000)
     else:
         places = hits(x)
-        start = places[min(which, len(places) - 1)] if places else 0
+        start = 0 if not places else min(places) if first else places[min(which, len(places) - 1)]
         # Exactly at the edge of the hit: 1 ms before it reaches a tenth of its peak
         part = abs(x[start:start + int(RATE * 0.008)])
-        start = max(0, start + int(np.argmax(part > part.max() * 0.1)) - int(RATE * 0.001))
+        start = max(0, start + int(np.argmax(part > part.max() * 0.1)) - int(RATE * (0.001 + lead / 1000)))
         longest = min([longest] + [(p - start) * 1000 / RATE - 6 for p in places if which and p > start + RATE * 0.03])   # a weaker hit ends before the next one
     x = x[start:start + int(longest * RATE / 1000)].copy()
     e = envelope(x)
     loud = np.nonzero(e > e.max() * 0.0012)[0]
     x = x[:min(len(x), loud[-1] + int(RATE * 0.01))]
-    rise, fall = int(RATE * (0.03 if skip else 0.0005)), int(len(x) * 0.4)
+    rise, fall = int(RATE * (0.03 if skip else 0.0005)), int(len(x) * 0.25)
     x[:rise] *= np.linspace(0, 1, rise)
     x[-fall:] *= np.cos(np.linspace(0, np.pi / 2, fall)) ** 2
     return level(x)
@@ -149,6 +157,25 @@ def texture(sources, hp, seconds=2.4, seed=19):
     for k in range(count):
         out[np.arange(k * hop, k * hop + size) % len(out)] += pieces[rnd.integers(len(pieces))] * window
     return out * 0.16 / np.sqrt((out * out).mean())
+
+
+def circle(sources):
+    """Recordings one after another in a circle, each without its silence, laid over by 80 ms"""
+    over, parts = int(RATE * 0.08), []
+    for x in sources:
+        x = high(x, 90)
+        e = envelope(x, 20)
+        heard = np.nonzero(e > e.max() * 0.12)[0]
+        x = x[heard[0]:heard[-1]] / e.max()
+        k = np.sin(np.linspace(0, np.pi / 2, over))
+        x[:over] *= k
+        x[-over:] *= k[::-1]
+        parts.append(x)
+    out, at = np.zeros(sum(len(x) - over for x in parts)), 0
+    for x in parts:
+        out[np.arange(at, at + len(x)) % len(out)] += x
+        at += len(x) - over
+    return out * 0.9 / abs(out).max()
 
 
 def write(name, x):
@@ -186,6 +213,9 @@ def main():
         write(name, texture([read(s) for s in sources], hp))
         for s in sources:
             rows.append((name, s, *credit(s)))
+    for name, sources in ROWS.items():
+        write(name, circle([read(s) for s in sources]))
+        rows += [(name, s, *credit(s)) for s in sources]
     lines = ['# Where the recordings come from', '', 'Made by `tools/sound/takes.py`, do not edit. `arms` is the npm package `@adatechnology/game-audio` ' + PACKAGES['arms'][1]
              + ', `kenney` is `game-sound-effects` ' + PACKAGES['kenney'][1] + '. Authors and licences are as those packages state them.', '', '| Take | Cut from | Author | Licence | Source |', '| --- | --- | --- | --- | --- |']
     lines += ['| ' + ' | '.join(r) + ' |' for r in rows]

@@ -7,8 +7,6 @@ const { ring, s, thump, tone, hiss } = soundParts;
 const CLEAN = { crush: 0, vary: 0 };   // the engine makes sounds pixelated by default
 export const soundFolders = {
   'Pistol, computed': [
-    s('gun-pressure', 'Pressure of a shot', CLEAN, thump(135, 34, 0, 0.26, 1, { attack: 0.001, drive: 0.25 }), hiss(900, 90, 0, 0.16, 0.7, { drive: 0.2 })),
-    s('gun-ring', 'Ringing of the open slide', CLEAN, ring(1870, 0, 0.34, 0.4), ring(3120, 0.002, 0.2, 0.25)),
     s('gun-spring', 'Recoil spring', CLEAN, ring(960, 0, 0.16, 0.3, { vib: 1.2, vibRate: 30 }), tone('metal', 1450, 1750, 0, 0.12, 0.2, { fade: 3, vib: 2, vibRate: 26, name: 'Coils' })),
     s('gun-spring-pop', 'Spring let go', CLEAN, tone('metal', 620, 940, 0, 0.3, 0.5, { fade: 3, vib: 2.5, vibRate: 24, name: 'Coils' })),
     s('gun-hollow', 'Hollow magazine', CLEAN, tone('triangle', 510, 470, 0, 0.07, 0.8, { fade: 4, name: 'Tube' }), ring(1240, 0, 0.09, 0.25)),
@@ -19,8 +17,8 @@ export const soundFolders = {
 
 // ---- Places ----
 export const rooms = {
-  range: { name: 'Covered range', time: 1.1, wet: 0.55, tone: 5200, first: [7, 13, 22, 37, 58], open: 0.25 },
-  hall: { name: 'Indoor hall', time: 2.1, wet: 0.8, tone: 4200, first: [11, 19, 34, 52, 83], open: 0 },
+  range: { name: 'Covered range', time: 1, wet: 1, tone: 3400, first: [], size: [5, 2.85, 17], at: [2.6, 1.5, 3], open: 0 },
+  hall: { name: 'Indoor hall', time: 2.1, wet: 1, tone: 4200, first: [], size: [14, 6, 24], at: [6, 1.6, 5], open: 0 },
   field: { name: 'Outdoors', time: 0.3, wet: 0.12, tone: 3000, first: [16], open: 1 }
 };
 
@@ -40,12 +38,12 @@ const lasting = (id, name, test, ...layers) => ({ ...cue(id, name, test, ...laye
 export const adaptive = {
   'Shot': [
     { ...cue('fire', 'Shot', { last: false },
-      take('shot', 1, { name: 'Crack', room: 0.9, vary: 0.35, loud: 0.6 }),
-      take('shot-body', 0.6, { name: 'Body', lp: 2200, pitch: -1, room: 0.5, vary: 0.5, loud: 1 }),
-      made('gun-pressure', 0.45, { name: 'Pressure', room: 0.35, vary: 0.8, loud: 1 }),
-      take('shot-open', 0.5, { name: 'Echo of the land', at: 0.05, room: 0, vary: 0.5, loud: 1, by: [by('open', 'vol', [0, 0], [0.25, 0.12], [1, 1])] }),
-      made('gun-ring', 0.55, { name: 'Open slide', at: 0.012, room: 0.4, vary: 0.3, when: { last: true } })
-    ), duck: { to: 0.12, hold: 0.12, back: 0.9 } },
+      take('shot', 0.95, { name: 'Crack', room: 1.1, vary: 0.3, loud: 0.6 }),
+      take('shot-body', 0.6, { name: 'Body', lp: 3500, pitch: -2, room: 1, vary: 0.4, loud: 1 }),
+      take('shot-low', 0.7, { name: 'Weight', lp: 700, pitch: -4, room: 0.8, vary: 0.5, loud: 1 }),
+      take('shot-open', 0.5, { name: 'Echo of the land', at: 0.05, room: 0, vary: 0.5, loud: 1, by: [by('open', 'vol', [0, 0.12], [1, 1])] }),
+      take('slide-catch', 0.4, { name: 'Slide stays open', at: 0.03, room: 0.4, when: { last: true } })
+    ), bus: 'shot', duck: { to: 0.1, hold: 0.1, back: 0.6 } },
     cue('dry-fire', 'Striker without a shot', { on: ['empty', 'case'] },
       take('slide-catch', 0.3, { name: 'Striker', pitch: 4, hp: 700, when: { on: 'empty' } }),
       take('slide-catch', 0.24, { name: 'Striker on a case', pitch: 1, lp: 5000, when: { on: 'case' } }),
@@ -58,7 +56,7 @@ export const adaptive = {
     cue('trigger-reset', 'Reset', { force: 0.5 }, take('click', 0.26, { name: 'Click', pitch: -1, by: SOFT }), take('polymer', 0.06, { name: 'Trigger', pitch: 9 })),
     cue('trigger-free', 'Finger off the trigger', {}, take('glove', 0.07, { lp: 5000 })),
     lasting('trigger-move', 'Trigger moving', { speed: 0.3, tension: 0.4 },
-      take('rub-mag', 0.12, { lp: 3500, by: [by('speed', 'vol', [0, 0], [0.05, 0.3], [0.6, 1]), by('tension', 'pitch', [0, -4], [1, 2])] }))
+      take('rub-mag', 0.04, { lp: 3500, by: [by('speed', 'vol', [0, 0], [0.05, 0.3], [0.6, 1]), by('tension', 'pitch', [0, -4], [1, 2])] }))
   ],
   'Slide': [
     cue('slide-grab', 'Hand on the slide', {}, take('glove', 0.14), take('polymer', 0.05, { pitch: 6 })),
@@ -69,61 +67,58 @@ export const adaptive = {
       take('brass', 0.13, { name: 'Empty case', pitch: 2, by: SOFT, when: { live: false } }),
       take('brass', 0.24, { name: 'Live round', pitch: -5, by: [by('force', 'vol', [0, 0.7], [0.3, 1])], when: { live: true } })),
     cue('slide-rear', 'Slide stops at the back', { force: 0.8 },
-      take('slide-rear', 0.42, { name: 'Steel', by: HIT }),
-      take('polymer', 0.3, { name: 'Frame', pitch: -3, by: [by('force', 'vol', [0, 0], [0.16, 0.4], [1, 1])] }),
-      made('gun-spring', 0.11, { name: 'Spring', by: [by('force', 'vol', [0, 0.3], [0.2, 1], [1, 0.8])] })),
+      take('slide-rear', 0.55, { name: 'Steel', by: HIT }),
+      take('polymer', 0.14, { name: 'Frame', pitch: -3, by: [by('force', 'vol', [0, 0], [0.16, 0.4], [1, 1])] })),
     cue('slide-front', 'Slide closes', { force: 0.9, fed: true, byHand: true },
-      take('slide-front', 0.52, { name: 'Steel', by: HIT }),
-      take('polymer', 0.3, { name: 'Frame', pitch: -1, by: [by('force', 'vol', [0, 0.1], [0.3, 0.5], [1, 1])] }),
-      take('steel', 0.1, { name: 'Empty chamber rings', pitch: 7, hp: 1200, by: SOFT, when: { fed: false } }),
-      made('gun-spring', 0.07, { name: 'Spring', by: SOFT })),
+      take('slide-front', 0.62, { name: 'Steel', by: HIT }),
+      take('mag-knock', 0.16, { name: 'Weight', pitch: -4, lp: 3000, by: SOFT }),
+      take('polymer', 0.12, { name: 'Frame', pitch: -1, by: [by('force', 'vol', [0, 0.1], [0.3, 0.5], [1, 1])] }),
+      take('steel', 0.1, { name: 'Empty chamber rings', pitch: 7, hp: 1200, by: SOFT, when: { fed: false } })),
     cue('slide-catch', 'Slide stays open', { force: 0.5, byHand: false },
       take('slide-catch', 0.5, { name: 'Steel', by: HIT }),
-      made('gun-ring', 0.12, { name: 'Ringing', by: SOFT }),
-      take('polymer', 0.24, { name: 'Frame', by: SOFT })),
+      take('polymer', 0.12, { name: 'Frame', by: SOFT })),
     cue('slide-drop', 'Slide stop pressed', { force: 0.4 }, take('click', 0.24, { name: 'Lever', pitch: -4, by: SOFT }), take('glove', 0.05, { name: 'Thumb', lp: 5000 })),
     cue('round-strip', 'Round leaves the magazine', { force: 0.4, load: 0.5 }, take('round-seat', 0.13, { pitch: 2, by: [by('force', 'vol', [0, 0.6], [0.4, 1], [1, 0.8]), by('load', 'pitch', [0, -2], [1, 1.5])] })),
     cue('round-chamber', 'Round in the chamber', { force: 0.9 }, take('brass', 0.14, { pitch: -4, by: SOFT })),
     cue('striker-set', 'Striker caught', { force: 0.5 }, take('click', 0.1, { pitch: -2, by: [by('force', 'vol', [0, 1], [1, 0.5])] })),
     cue('slide-stuck', 'Slide did not close', {}, take('steel', 0.2, { pitch: -3, lp: 3000 }), take('polymer', 0.2, { pitch: -4 })),
     lasting('slide-move', 'Slide moving', { speed: 0.16, tension: 0.4 },
-      take('rub-steel', 0.5, { name: 'Rails', by: [by('speed', 'vol', [0, 0], [0.01, 0.1], [0.16, 0.6], [1, 1]), by('speed', 'pitch', [0, -7], [0.16, -1], [1, 5]), by('speed', 'lp', [0, 900], [0.16, 6500], [1, 16000])] }),
-      take('rub-mag', 0.16, { name: 'Spring', lp: 2600, by: [by('speed', 'vol', [0, 0], [0.05, 0.8], [0.3, 1]), by('tension', 'pitch', [0, -6], [1, 5]), by('tension', 'vol', [0, 0.3], [1, 1.2])] }))
+      take('rub-steel', 0.2, { name: 'Rails', by: [by('speed', 'vol', [0, 0], [0.01, 0.1], [0.16, 0.6], [1, 1]), by('speed', 'pitch', [0, -4], [0.16, -1], [1, 2]), by('speed', 'lp', [0, 900], [0.16, 6500], [1, 16000])] }),
+      take('rub-mag', 0.07, { name: 'Spring', lp: 2600, by: [by('speed', 'vol', [0, 0], [0.05, 0.8], [0.3, 1]), by('tension', 'pitch', [0, -6], [1, 5]), by('tension', 'vol', [0, 0.3], [1, 1.2])] }))
   ],
   'Magazine': [
     cue('magazine-start', 'Magazine at the grip', { load: 1 }, take('mag-knock', 0.17, { name: 'Edge', by: [by('load', 'pitch', [0, 2.5], [1, -2])] }), take('polymer', 0.12, { name: 'Grip', pitch: 3 })),
     lasting('magazine-move', 'Magazine sliding', { speed: 0.5, depth: 0.5, load: 1 },
-      take('rub-mag', 0.42, { by: [by('speed', 'vol', [0, 0], [0.03, 0.15], [0.5, 0.8], [1.2, 1]), by('speed', 'lp', [0, 1200], [0.5, 7000], [1.2, 14000]), by('depth', 'pitch', [0, 1], [1, -3]), by('load', 'pitch', [0, 2], [1, -2])] })),
+      take('rub-mag', 0.2, { by: [by('speed', 'vol', [0, 0], [0.03, 0.15], [0.5, 0.8], [1.2, 1]), by('speed', 'lp', [0, 1200], [0.5, 7000], [1.2, 14000]), by('depth', 'pitch', [0, 1], [1, -3]), by('load', 'pitch', [0, 2], [1, -2])] })),
     cue('magazine-seat', 'Magazine clicks in', { force: 0.6, load: 1 },
-      take('mag-knock', 0.42, { name: 'Bottom', by: [...HIT, by('load', 'pitch', [0, 2], [1, -2.5])] }),
-      take('polymer', 0.42, { name: 'Weight of rounds', pitch: -4, by: [by('force', 'vol', [0, 0.2], [1, 1]), by('load', 'vol', [0, 0.25], [1, 1.2])] }),
-      made('gun-hollow', 0.3, { name: 'Empty inside', by: [by('load', 'vol', [0, 1], [0.6, 0.1], [1, 0]), ...SOFT] }),
-      take('mag-click', 0.44, { name: 'Catch', by: [...SOFT, by('force', 'at', [0, 0.06], [0.3, 0.028], [1, 0.012])] })),
+      take('mag-seat', 0.7, { name: 'Pushed home', by: [...HIT, by('load', 'pitch', [0, 1.5], [1, -1.5])] }),
+      take('mag-knock', 0.26, { name: 'Weight of rounds', pitch: -5, lp: 2500, at: 0.04, by: [...SOFT, by('load', 'vol', [0, 0.15], [1, 1.2])] })),
     cue('magazine-loose', 'Magazine did not click', { load: 1 }, take('mag-knock', 0.12, { lp: 3500, pitch: -3 }), take('glove', 0.07)),
-    cue('magazine-release', 'Magazine catch', { force: 0.4, load: 0.5 }, take('mag-release', 0.36, { name: 'Catch', by: [by('load', 'pitch', [0, 1], [1, -1])] }), take('polymer', 0.09, { name: 'Button', pitch: 7 })),
+    cue('magazine-release', 'Magazine catch', { force: 0.4, load: 0.5 }, take('mag-release', 0.5, { name: 'Catch, magazine slides out', by: [by('load', 'pitch', [0, 1], [1, -1])] })),
     cue('magazine-slip', 'Magazine falls out', { load: 1 }, take('mag-knock', 0.26, { pitch: -1 }), take('polymer', 0.16)),
     cue('magazine-out', 'Magazine is out', { force: 0.5, load: 0 },
       take('mag-knock', 0.17, { name: 'Edge', by: [by('load', 'pitch', [0, 3], [1, -1])] }),
-      made('gun-hollow', 0.1, { name: 'Empty inside', by: [by('load', 'vol', [0, 1], [0.5, 0])] })),
-    cue('magazine-land', 'Magazine lands', { force: 0.6, load: 0, surface: ['mat', 'concrete'] },
-      take('mag-knock', 0.42, { name: 'Body', by: [...HIT, by('load', 'pitch', [0, 2], [1, -3])], when: { surface: 'concrete' } }),
-      take('mag-knock', 0.3, { name: 'Body on the mat', lp: 5000, by: [...SOFT, by('load', 'pitch', [0, 1], [1, -3])], when: { surface: 'mat' } }),
-      take('mat', 0.32, { name: 'Weight', by: [...SOFT, by('load', 'vol', [0, 0.5], [1, 1.2])] }),
-      made('gun-hollow', 0.24, { name: 'Empty inside', by: [by('load', 'vol', [0, 1], [0.6, 0]), ...SOFT] }))
+      take('gear', 0.12, { name: 'Sleeve' })),
+    cue('magazine-land', 'Magazine lands', { force: 0.6, distance: 1, load: 0, surface: ['concrete', 'wood', 'mat', 'rubber'] },
+      take('mag-knock', 0.42, { name: 'Body', by: [...HIT, FAR, by('load', 'pitch', [0, 1], [1, -3])], when: { surface: ['concrete', 'wood'] } }),
+      take('mag-knock', 0.3, { name: 'Body on something soft', lp: 5000, by: [...SOFT, FAR, by('load', 'pitch', [0, 1], [1, -3])], when: { surface: ['mat', 'rubber'] } }),
+      take('mat', 0.3, { name: 'Weight', by: [...SOFT, FAR, by('load', 'vol', [0, 0.5], [1, 1.2])] }),
+      take('polymer', 0.3, { name: 'Board', pitch: -4, by: [...SOFT, FAR], when: { surface: 'wood' } }),
+      take('mag-knock', 0.16, { name: 'Bounces', at: 0.13, pitch: 2, by: [...SOFT, FAR], when: { surface: ['concrete', 'wood'] } }))
   ],
   // The magazine fills up: the tube loses its hollow tone, the spring is higher and tighter, the push heavier
   'Rounds': [
     cue('round-offer', 'Round on the follower', { load: 0.5 }, take('brass', 0.15, { name: 'Brass', pitch: -3 }), made('gun-hollow', 0.12, { name: 'Tube', by: [by('load', 'vol', [0, 1], [0.8, 0.05]), by('load', 'pitch', [0, 0], [1, 4])] })),
     cue('round-press', 'Round pressed down', { force: 0.5 },
-      made('gun-mag-spring', 0.32, { name: 'Spring', by: [by('force', 'vol', [0, 0.4], [1, 1.3]), by('force', 'pitch', [0, -4], [1, 6])] }),
+      made('gun-mag-spring', 0.112, { name: 'Spring', by: [by('force', 'vol', [0, 0.4], [1, 1.3]), by('force', 'pitch', [0, -4], [1, 6])] }),
       take('glove', 0.14, { name: 'Thumb', lp: 3500, by: [by('force', 'vol', [0, 0.4], [1, 1.4])] })),
     cue('round-in', 'Round under the lips', { load: 0.5, full: false },
       take('round-seat', 0.42, { name: 'Click', by: [by('load', 'vol', [0, 0.65], [1, 1.1]), by('load', 'pitch', [0, 1.5], [1, -2.5])] }),
       take('polymer', 0.36, { name: 'Weight of rounds', by: [by('load', 'vol', [0, 0.1], [1, 1.2]), by('load', 'pitch', [0, 3], [1, -4])] }),
-      made('gun-hollow', 0.24, { name: 'Tube', by: [by('load', 'vol', [0, 1], [0.8, 0]), by('load', 'pitch', [0, 0], [1, 5])] }),
+      made('gun-hollow', 0.05, { name: 'Tube', by: [by('load', 'vol', [0, 1], [0.8, 0]), by('load', 'pitch', [0, 0], [1, 5])] }),
       take('mag-click', 0.16, { name: 'Nothing more fits', at: 0.03, pitch: -3, when: { full: true } })),
-    cue('round-slip', 'Round jumps out', { force: 0.5 }, take('brass', 0.32, { name: 'Brass', by: SOFT }), made('gun-spring-pop', 0.16, { name: 'Spring', pitch: 5, by: SOFT })),
-    cue('round-out', 'Round pushed out', { force: 0.5 }, take('round-seat', 0.24, { name: 'Lips', pitch: 3 }), take('brass', 0.17, { name: 'Brass' }), made('gun-mag-spring', 0.1, { name: 'Spring', by: SOFT })),
+    cue('round-slip', 'Round jumps out', { force: 0.5 }, take('brass', 0.32, { name: 'Brass', by: SOFT }), made('gun-spring-pop', 0.072, { name: 'Spring', pitch: 5, by: SOFT })),
+    cue('round-out', 'Round pushed out', { force: 0.5 }, take('round-seat', 0.24, { name: 'Lips', pitch: 3 }), take('brass', 0.17, { name: 'Brass' }), made('gun-mag-spring', 0.035, { name: 'Spring', by: SOFT })),
     cue('round-land', 'Round lands', { force: 0.5, surface: ['mat', 'concrete', 'metal'] },
       take('case-concrete', 0.42, { name: 'Brass on concrete', pitch: -5, lp: 9000, by: HIT, when: { surface: 'concrete' } }),
       take('case-metal', 0.42, { name: 'Brass on metal', pitch: -5, lp: 9000, by: HIT, when: { surface: 'metal' } }),
@@ -141,32 +136,36 @@ export const adaptive = {
   ],
   'Taking apart': [
     cue('takedown-open', 'Slide lock down', {}, take('click', 0.26, { name: 'Lock', pitch: -6 }), take('mag-release', 0.14, { name: 'Steel', pitch: 2 })),
-    cue('takedown-close', 'Slide lock jumps up', {}, take('click', 0.26, { name: 'Lock', pitch: -2 }), made('gun-spring-pop', 0.05, { name: 'Spring', pitch: 9 })),
-    cue('slide-off', 'Slide leaves the rails', {}, take('steel', 0.26, { name: 'Steel' }), made('gun-spring-pop', 0.08, { name: 'Spring' }), take('glove', 0.1, { name: 'Glove' })),
+    cue('takedown-close', 'Slide lock jumps up', {}, take('click', 0.26, { name: 'Lock', pitch: -2 }), made('gun-spring-pop', 0.0225, { name: 'Spring', pitch: 9 })),
+    cue('slide-off', 'Slide leaves the rails', {}, take('steel', 0.26, { name: 'Steel' }), made('gun-spring-pop', 0.036, { name: 'Spring' }), take('glove', 0.1, { name: 'Glove' })),
     cue('slide-start', 'Slide on the rails', {}, take('steel', 0.18, { name: 'Steel', pitch: 2 }), take('polymer', 0.18, { name: 'Frame' })),
     cue('slide-on', 'Slide is on the frame', { force: 0.5 }, take('slide-rear', 0.28, { name: 'Steel', pitch: -1, by: SOFT }), take('polymer', 0.24, { name: 'Frame', pitch: -2 })),
     cue('part-off', 'Part taken out', { part: ['barrel', 'recoil'] },
       take('steel', 0.3, { name: 'Barrel', pitch: -2, when: { part: 'barrel' } }),
-      made('gun-spring-pop', 0.3, { name: 'Spring', when: { part: 'recoil' } }), take('click', 0.16, { name: 'End of the rod', pitch: -5, when: { part: 'recoil' } }),
+      made('gun-spring-pop', 0.135, { name: 'Spring', when: { part: 'recoil' } }), take('click', 0.16, { name: 'End of the rod', pitch: -5, when: { part: 'recoil' } }),
       take('glove', 0.09, { name: 'Glove' })),
     cue('part-on', 'Part put in', { part: ['barrel', 'recoil'] },
       take('steel', 0.32, { name: 'Barrel', pitch: -4, when: { part: 'barrel' } }), take('slide-catch', 0.2, { name: 'It sits', at: 0.05, pitch: -3, when: { part: 'barrel' } }),
-      made('gun-spring', 0.3, { name: 'Spring', pitch: -4, when: { part: 'recoil' } }), take('mag-release', 0.24, { name: 'It sits', at: 0.06, pitch: -1, when: { part: 'recoil' } }),
+      made('gun-spring', 0.12, { name: 'Spring', pitch: -4, when: { part: 'recoil' } }), take('mag-release', 0.24, { name: 'It sits', at: 0.06, pitch: -1, when: { part: 'recoil' } }),
       take('glove', 0.07, { name: 'Glove' })),
     cue('part-land', 'Part put on the mat', { force: 0.4, part: ['slide', 'barrel', 'recoil', 'frame', 'magazine'] },
       take('mat', 0.32, { name: 'Mat', by: SOFT }),
       take('polymer', 0.2, { name: 'Table under the mat', pitch: -6, lp: 1600, by: SOFT }),
       take('steel', 0.4, { name: 'Slide', pitch: -4, lp: 6000, by: SOFT, when: { part: 'slide' } }),
       take('steel', 0.34, { name: 'Barrel', pitch: 2, lp: 8000, by: SOFT, when: { part: 'barrel' } }),
-      made('gun-spring', 0.4, { name: 'Spring', by: SOFT, when: { part: 'recoil' } }),
+      made('gun-spring', 0.16, { name: 'Spring', by: SOFT, when: { part: 'recoil' } }),
       take('polymer', 0.4, { name: 'Polymer', pitch: -2, by: SOFT, when: { part: ['frame', 'magazine'] } })),
     cue('refused', 'It does not go now', {}, take('polymer', 0.2, { pitch: -5, lp: 1800 }), take('glove', 0.06, { lp: 2500 }))
   ],
   // For the hands and the player, called by the game: sfx.play('step', { force, speed }) and so on
   'Movement': [
-    { ...cue('step', 'Step', { force: 0.5 }, take('step', 0.3, { name: 'Sole', by: SOFT }), take('cloth', 0.05, { name: 'Trousers', by: SOFT })), bus: 'body' },
-    { ...cue('glove-grip', 'Hand takes something', { force: 0.4 }, take('glove', 0.16, { by: SOFT })), bus: 'body' },
-    { ...lasting('sleeve-move', 'Sleeves', { speed: 0.4 }, take('rub-cloth', 0.2, { by: [by('speed', 'vol', [0, 0], [0.15, 0.2], [1, 1]), by('speed', 'lp', [0, 900], [1, 7000]), by('speed', 'pitch', [0, -4], [1, 3])] })), bus: 'body' }
+    { ...cue('step', 'Step', { force: 0.5, speed: 1.5 },
+      take('step', 0.17, { name: 'Sole', pitch: -1, room: 0.7, vary: 1, loud: 2.5, by: [...SOFT, by('force', 'lp', [0, 1800], [0.5, 6000], [1, 14000])] }),
+      take('step-floor', 0.13, { name: 'Weight', room: 0.7, vary: 1, loud: 2, by: SOFT }),
+      take('gear', 0.06, { name: 'Trousers', at: 0.12, vary: 1.5, loud: 3, by: SOFT }),
+      take('cloth', 0.03, { name: 'Jacket', at: 0.02, vary: 1.5, loud: 4, by: SOFT })), bus: 'body' },
+    { ...cue('glove-grip', 'Hand takes something', { force: 0.4 }, take('glove', 0.24, { name: 'Glove', by: SOFT }), take('gear', 0.12, { name: 'Sleeve', by: SOFT })), bus: 'body' },
+    { ...lasting('sleeve-move', 'Sleeves', { speed: 0.4 }, take('rub-cloth', 0.16, { by: [by('speed', 'vol', [0, 0], [0.08, 0.05], [0.4, 0.5], [1, 1]), by('speed', 'lp', [0, 900], [0.4, 4000], [1, 9000]), by('speed', 'pitch', [0, -2], [1, 1])] })), bus: 'body' }
   ],
   'Target': [
     { ...cue('bullet-hit', 'Bullet hits', { force: 1, distance: 10, surface: ['paper', 'rubber', 'concrete', 'wood', 'metal', 'foam'] },
