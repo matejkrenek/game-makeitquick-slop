@@ -1,7 +1,9 @@
 // The menu over the standing game, the same in every place: a list on the left, weapons and choices on the right.
 // Places give it a list of items, `screen` makes the screens and `behind` darkens the game under them
 import { createElement as E, VERSION } from 'engine';
+import { drawCrosshair } from './crosshair.js';
 import { keycap, silhouette, write } from './draw.js';
+import { RANGES, settings } from './settings.js';
 
 const INK = '#f1efe9', DIM = 'rgba(241,239,233,.5)', LINE = 'rgba(241,239,233,.3)', QUIET = { press: '', hover: '' };
 export const screen = (id, name, els) => ({ id, name, under: '', pan: 0, music: '', v: VERSION, els: els.map(([type, el], i) => ({ id: `${id}-${i}`, ...E(type, el) })) });
@@ -9,7 +11,11 @@ export const screen = (id, name, els) => ({ id, name, under: '', pan: 0, music: 
 const at = (x, y, w, h) => ({ a: 'cc', x: x + w / 2 - 320, y: y + h / 2 - 180, w, h });
 const smooth = (m, on, dt) => m.lit = Math.max(0, Math.min(1, (m.lit ?? 0) + (on ? dt * 9 : -dt * 6)));
 
-export const elements = {
+const TRACK = [156, 40];   // the slider from its right end
+const over = (b, p) => !!p && p[0] >= b.x && p[0] < b.x + b.w && p[1] >= b.y && p[1] < b.y + b.h;
+const backing = (g, b, k) => { if (k) { g.fillStyle = `rgba(241,239,233,${0.09 * k})`; g.fillRect(b.x - 6, b.y, b.w + 12, b.h); } };
+
+const own = {
   // Takes clicks beside everything else, so that one does not start the game by mistake
   'menu-back': { name: 'Background', size: [640, 360], full: true, make: { snd: QUIET }, props: [], at: () => ({}), press() {}, draw() {} },
   'menu-title': { name: 'Title', size: [300, 30], make: { text: '', first: '' }, props: [], draw(g, b, el, { data }) { write(g, el.first && !data.begun ? el.first : el.text, b.x, b.y + b.h / 2, { font: 'menu-title', color: INK }); } },
@@ -40,11 +46,40 @@ export const elements = {
     press(el, b, host, { back }) { host.onUse({ ...el, action: `do:${el.of}-${back ? 'back' : 'next'}` }); },
     step(el, host, dx) { if (!el.of || !dx) return false; host.onUse({ ...el, action: `do:${el.of}-${dx > 0 ? 'next' : 'back'}` }); return true; },
     draw(g, b, el, { state, memory, dt, data, pointer }) {
-      const lit = el.of && (state || pointer && pointer[0] >= b.x && pointer[0] < b.x + b.w && pointer[1] >= b.y && pointer[1] < b.y + b.h), k = smooth(memory, lit, dt), y = b.y + b.h / 2, right = b.x + b.w;
-      if (k) { g.fillStyle = `rgba(241,239,233,${0.09 * k})`; g.fillRect(b.x - 6, b.y, b.w + 12, b.h); }
+      const lit = el.of && (state || over(b, pointer)), k = smooth(memory, lit, dt), y = b.y + b.h / 2, right = b.x + b.w;
+      backing(g, b, k);
       write(g, el.text, b.x, y, { font: 'menu', color: k > 0.5 ? INK : 'rgba(241,239,233,.7)' });
       write(g, el.of ? data.shooter.choices[el.of] : data[el.value], right - 10 * k, y, { font: 'menu', color: INK, align: 1 });
       if (k) { g.globalAlpha = k; g.strokeStyle = INK; g.lineWidth = 0.9; for (const [x, way] of [[right - 2, 1], [right - 100, -1]]) { g.beginPath(); g.moveTo(x - way * 1.5, y - 3); g.lineTo(x + way * 1.5, y); g.lineTo(x - way * 1.5, y + 3); g.stroke(); } }
+    }
+  },
+  // A number from settings.js by its key `of`: dragged by the mouse or moved by arrows
+  'menu-slider': {
+    name: 'Slider', size: [336, 21], make: { text: '', of: 'volume' }, props: [],
+    at: (el, b, host, p) => p[0] > b.x + b.w - TRACK[0] - 8 && p[0] < b.x + b.w - TRACK[1] + 8 ? { key: el.of, p } : null,
+    press(el, b, host, { p }) { own['menu-slider'].drag(el, b, host, p); },
+    drag(el, b, host, p) { const { from, to } = RANGES[el.of]; settings.set(el.of, from + (to - from) * Math.max(0, Math.min(1, (p[0] - b.x - b.w + TRACK[0]) / (TRACK[0] - TRACK[1])))); },
+    release(el, b, host) { if (el.of === 'volume') host.onSound?.('press', el); },   // how loud it is now
+    step(el, host, dx) { if (!dx) return false; settings.turn(el.of, dx); return true; },
+    draw(g, b, el, { state, memory, dt, pointer }) {
+      const { from, to } = RANGES[el.of], k = smooth(memory, state || over(b, pointer), dt), y = b.y + b.h / 2, right = b.x + b.w, start = right - TRACK[0], end = right - TRACK[1], x = start + (end - start) * (settings.now[el.of] - from) / (to - from);
+      backing(g, b, k);
+      write(g, el.text, b.x, y, { font: 'menu', color: k > 0.5 ? INK : 'rgba(241,239,233,.7)' });
+      g.fillStyle = LINE; g.fillRect(start, y - 0.6, end - start, 1.2);
+      g.fillStyle = INK; g.fillRect(start, y - 0.6, x - start, 1.2); g.fillRect(x - 1.2, y - 4 - k, 2.4, 8 + 2 * k);
+      write(g, settings.say(el.of), right, y, { font: 'menu', color: INK, align: 1 });
+    }
+  },
+  // How the crosshair looks on a light and a dark wall
+  'menu-crosshair': {
+    name: 'Crosshair', size: [130, 80], make: {}, props: [],
+    draw(g, b) {
+      ['#a9a498', '#26241f'].forEach((c, i) => {
+        g.fillStyle = c; g.fillRect(b.x + i * b.w / 2, b.y, b.w / 2, b.h);
+        g.save(); g.beginPath(); g.rect(b.x + i * b.w / 2, b.y, b.w / 2, b.h); g.clip();
+        drawCrosshair(g, b.x + (i + 0.5) * b.w / 2, b.y + b.h / 2);
+        g.restore();
+      });
     }
   },
   // Keys and what they do: rows = [[[key, ...], text], ...]
@@ -60,14 +95,22 @@ export const elements = {
     }
   }
 };
+export { own as elements };
 
 const items = list => list.map(([text, action, more], i) => ['menu-item', { name: text, ...at(50, 98 + i * 23, 130, 22), text, action, ...more }]);
-export const CHOICES = [['Sight', 'sight'], ['Gloves', 'gloves'], ['Screen shake', 'effects'], ['Picture', 'quality']];
+export const CHOICES = [['Sight', 'sight'], ['Gloves', 'gloves']];
+// Rows of the settings, null = a gap. A slider is a number from settings.js, the others are in `choices` of range/shooter.js
+export const SETTINGS = [['Volume', 'volume'], ['Mouse sensitivity', 'sense'], ['Screen shake', 'effects'], ['Picture', 'quality'], null, ['Crosshair', 'shape'], ['Colour', 'colour'], ['Length', 'length'], ['Gap', 'gap']];
+const MORE = [['Settings', 'do:settings'], ['Controls', 'do:controls']];
 // The game stands: list = items of the place, [text, action]
 export const pauseScreen = (id, name, list, weapons) => screen(id, name + ', paused', [
-  ['menu-back', {}], ['menu-title', { ...at(50, 48, 300, 30), text: 'Paused', first: name }], ...items([['{go}', 'do:continue'], ...list, ['Controls', 'do:controls']]),
+  ['menu-back', {}], ['menu-title', { ...at(50, 48, 300, 30), text: 'Paused', first: name }], ...items([['{go}', 'do:continue'], ...MORE, ...list]),
   ...weapons.map((w, i) => { const wide = (336 + 14) / weapons.length, high = weapons.length > 1 ? 70 : 116; return ['menu-weapon', { name: w.name, ...at(254 + i * wide, 158 - high, wide - 14, high), i, action: 'do:weapon-' + i, key: String(i + 1) }]; }),
   ...CHOICES.map(([text, of], i) => ['menu-row', { name: text, ...at(254, 186 + i * 22, 336, 21), text, of }])
+]);
+export const settingsScreen = (id, name) => screen(id, name, [
+  ['menu-back', {}], ['menu-title', { ...at(50, 48, 300, 30), text: 'Settings' }], ...items([['Back', 'do:back', { key: 'Esc' }]]), ['menu-crosshair', at(50, 186, 130, 82)],
+  ...SETTINGS.flatMap((row, i) => row ? [[RANGES[row[1]] ? 'menu-slider' : 'menu-row', { name: row[0], ...at(254, 72 + i * 22 - (i > 4 ? 0 : 6), 336, 21), text: row[0], of: row[1] }]] : [])
 ]);
 // keys = two columns for menu-keys
 export const controlsScreen = (id, name, keys) => screen(id, name, [
@@ -76,7 +119,7 @@ export const controlsScreen = (id, name, keys) => screen(id, name, [
 ]);
 // The end of a game: rows = [text, key of the data]
 export const overScreen = (id, name, title, rows) => screen(id, name, [
-  ['menu-back', {}], ['menu-title', { ...at(50, 48, 300, 30), text: title }], ...items([['Play again', 'do:again'], ['Controls', 'do:controls']]),
+  ['menu-back', {}], ['menu-title', { ...at(50, 48, 300, 30), text: title }], ...items([['Play again', 'do:again'], ...MORE]),
   ...rows.map(([text, value], i) => ['menu-row', { name: text, ...at(254, 98 + i * 22, 336, 21), text, value }])
 ]);
 // The game under a menu is blurred and dark
