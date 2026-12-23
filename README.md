@@ -30,7 +30,7 @@ Artifact: https://claude.ai/artifact/BZoMEXYp75W8p7UamRmfK6
 - `trial/` the technical trial: a model, a locked mouse and a sound in the published page. Its results are on the screen and in the database as `trial/last`
 - `tools/blender/` Python scripts that make the models, never published. `models/` what they make, committed
 - `weapons/` weapons as data: the description of the Glock, its rules and tests. What any weapon needs goes to the engine
-- `range/` the shooting range
+- `range/` the shooting range, the view the game opens with. `build.js` the room and its lamps, `surfaces.js` materials computed in code, `target.js` the paper target at 10 m, `test-piece.js` a metal thing to hold until the pistol is ready
 - `sound/` how the pistol sounds: `cues.js` the sounds and places, `takes.js` sets of recordings, `takes/` the files, `sources.md` where every one is from
 - `handling/` the pistol by sound only: sliders and buttons work the whole weapon, below are its demos at any speed
 - `tools/sound/` makes the recordings, never published
@@ -42,14 +42,14 @@ pip install bpy==5.2.6
 python tools/blender/trial_block.py
 ```
 - One unit is one metre
-- A script ends with `save('name')` from `save.py`. It makes `models/name.gltf.json`, ordinary glTF 2.0 with geometry inside as base64, and its pictures as PNG beside it. `loadModel(url)` in `trial/model.js` loads it
+- A script ends with `save('name')` from `save.py`. It makes `models/name.gltf.json`, ordinary glTF 2.0 with geometry inside as base64, and its pictures as PNG beside it. `loadModel(url)` of the engine loads it
 - No Draco compression in the export, the `bpy` package does not have it
 
 ## What the published page allows
 | What | Result |
 | --- | --- |
 | `.glb` | Only for the owner and people invited as Commenters or Editors. On a public link HTTP 415, the same for `.gltf`, `.bin`, `.hdr`, `.exr` and `.ktx2`. Hence `.gltf.json` |
-| `fetch` of a `data:` address | Refused, so glTF with embedded geometry does not load directly. `loadModel` decodes it by itself |
+| `fetch` of a `data:` address | Refused, so glTF with embedded geometry does not load directly. `loadModel` of the engine decodes it by itself |
 | Textures as PNG files | Work |
 | Mouse lock | Works after a click. Catch a refusal, the browser also refuses a new lock right after Esc |
 | Sound from MP3 | Works after a click. Use MP3, WAV or OGG, not M4A |
@@ -58,6 +58,9 @@ python tools/blender/trial_block.py
 `weapons/glock-19/mechanics.js` describes it for the machine in the engine (`engine/README.md`, Weapons): places on the way of the slide, springs, speeds, which part follows which number and the demos to play. Values are tuned for the look and feel of the game, they are not measures of the real parts.
 - `npm test` checks the rules in Node, such as 16 shots from a full pistol, a slide let go slowly, a trigger without a reset or the wrong order of taking apart. It imports `engine/weapon/index.js` directly, because the whole engine needs a browser
 - `/tools/rough/` after `npm start` plays the whole mechanics on plain boxes, cut open, without the model
+
+## Frame rate
+The goal is 60 frames per second at medium quality. After 5 seconds of walking at one quality the range saves the frame rate, the slowest frame in ms, the size of the picture and the graphics card to the database as `trial/range-<quality>`. The rate is limited by the screen. Not measured on a real graphics card yet.
 
 ## Sounds
 The weapon plays by itself: the id of a sound in `sound/cues.js` is the name of an event of the weapon, and force, speed and how full the magazine is move its layers. No sound has a time of its own. Try and change them in Sounds, tab Adaptive, changes are saved in the database as `adaptive`. The format is in `engine/README.md`, Adaptive sounds.
