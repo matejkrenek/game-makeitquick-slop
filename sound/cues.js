@@ -84,6 +84,16 @@ export const adaptive = {
       take('slide-front', 0.68, { name: 'Steel', pitch: -5, by: HIT }), take('mag-knock', 0.26, { name: 'Weight', pitch: -8, lp: 2400, by: SOFT }),
       take('carrier-front', 0.3, { name: 'Bolt turns shut', pitch: -4, at: 0.008, by: SOFT }), take('steel', 0.13, { name: 'Empty chamber rings', pitch: 2, hp: 900, by: SOFT, when: { fed: false } }))
   ],
+  // The Colt 1911: lower and longer than the 9 mm. Its hammer and steel magazine sound as those of the rifle
+  'Colt': [
+    { ...cue('colt-fire', 'Heavy pistol shot', { last: false },
+      take('colt', 0.95, { name: 'Boom', pitch: -1, room: 0.8, vary: 0.35, loud: 0.8 }),
+      take('shot', 0.35, { name: 'Crack', pitch: -3, room: 0.7, vary: 0.3, loud: 0.6 }),
+      take('shot-low', 0.8, { name: 'Weight', lp: 600, pitch: -5, room: 0.7, vary: 0.5, loud: 1 }),
+      take('shot-open', 0.5, { name: 'Echo of the land', at: 0.05, pitch: -3, room: 0, vary: 0.5, loud: 1, by: [by('open', 'vol', [0, 0.2], [1, 1])] }),
+      take('slide-catch', 0.4, { name: 'Slide stays open', at: 0.04, pitch: -2, room: 0.4, when: { last: true } })
+    ), bus: 'shot', duck: { to: 0.15, hold: 0.08, back: 0.5 } }
+  ],
   'Trigger': [
     cue('trigger-touch', 'Finger on the trigger', {}, take('polymer', 0.09, { name: 'Trigger', pitch: 12, hp: 600 }), take('glove', 0.07, { name: 'Glove', lp: 4000 })),
     cue('trigger-wall', 'Slack taken up', { force: 0.3 }, take('click', 0.12, { pitch: -5, lp: 5000, by: SOFT })),

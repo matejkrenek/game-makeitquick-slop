@@ -15,7 +15,11 @@ import { akSights, deagleSights, glockSights, sightObjects } from './weapons/sig
 import { mechanics as deagleMechanics } from './weapons/desert-eagle/mechanics.js';
 import { shooting as deagleShooting } from './weapons/desert-eagle/shooting.js';
 import { hands as deagleHands } from './weapons/desert-eagle/grips.js';
-import { deagle, deagleMagazine, firedCase50, round50 } from './weapons/desert-eagle/parts.js';
+import { hands as coltHands } from './weapons/colt-1911/grips.js';
+import { mechanics as coltMechanics } from './weapons/colt-1911/mechanics.js';
+import { colt1911, coltMagazine, firedCase45, round45 } from './weapons/colt-1911/parts.js';
+import { shooting as coltShooting } from './weapons/colt-1911/shooting.js';
+import { deagle, deagleMagazine, firedCase50, { ...colt1911, mechanics: coltMechanics, shooting: coltShooting, hands: coltHands }, coltMagazine, round45, firedCase45, round50 } from './weapons/desert-eagle/parts.js';
 import { adaptive, rooms, soundFolders } from './sound/cues.js';
 import { takes } from './sound/takes.js';
 

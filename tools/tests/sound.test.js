@@ -7,6 +7,7 @@ import { CUES, ROOMS, TAKES, TARGETS, addAdaptive, createBag, plan, settle } fro
 import { EVENTS, createPistol, createWeaponSound, record } from '../../engine/weapon/index.js';
 import { LASTING, soundName, soundValues } from '../../engine/weapon/sound.js';
 import { mechanics } from '../../weapons/glock-19/mechanics.js';
+import { mechanics as colt } from '../../weapons/colt-1911/mechanics.js';
 import { mechanics as rifle } from '../../weapons/ak-47/mechanics.js';
 import { mechanics as eagle } from '../../weapons/desert-eagle/mechanics.js';
 
@@ -38,7 +39,7 @@ test('every event of the weapon has its sound', () => {
   for (const name of LASTING.filter(n => n !== 'spring-move')) assert.ok(cue(name).loop, name);
   for (const d of mechanics.demos) for (const e of demo(d.id)) if (!silent.includes(e.name)) assert.ok(plan(cue(e.name), { ...ROOMS.range, ...soundValues(e, mechanics) }).length, `${d.id}: ${e.name}`);
 });
-for (const [name, own] of [['the rifle', rifle], ['the Desert Eagle', eagle]]) test(name + ' has its own sounds and every event is heard', () => {
+for (const [name, own] of [['the rifle', rifle], ['the Desert Eagle', eagle], ['the Colt', colt]]) test(name + ' has its own sounds and every event is heard', () => {
   for (const [event, id] of Object.entries(own.sounds)) { assert.ok(EVENTS[event], event); assert.ok(cue(id), id); }
   for (const d of own.demos) for (const e of record(own, d).events) if (!['bullet-exit', 'barrel-lock'].includes(e.name)) assert.ok(plan(cue(soundName(own, e.name)), { ...ROOMS.range, ...soundValues(e, own) }).length, `${d.id}: ${e.name}`);
 });

@@ -41,6 +41,7 @@ HITS = {
     'magnum': (510, many('armas/revolver_38_357_close', 1, 2, 3, 4), {'whole': True, 'press': 4}),
     'magnum-body': (510, many('armas/sniper_338_300wm_close', 1, 2, 3, 4, 5, 6, 7), {'whole': True, 'press': 6}),
     'magnum-open': (1450, many('armas/revolver_38_357_far', 1, 2, 3, 4), {'whole': True, 'skip': 110}),
+    'colt': (510, many('armas/pistol_45_close', 1, 2, 3, 4, 5), {'whole': True, 'press': 7}),
     'slide-rear': (320, many('armas/charging_handle_pull_light', 1, 2, 4) + many('armas/charging_handle_pull_medium', 2, 3, 5), {'lead': 25}),
     'carrier-front': (240, many('armas/charging_handle_release_medium', 1, 2, 3, 4, 5), {'lead': 12}),
     'slide-front': (200, many('armas/slide_release_light', 1, 2, 3, 4, 5, 6) + many('armas/slide_release_medium', 1, 2, 4), {'lead': 12}),

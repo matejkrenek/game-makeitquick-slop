@@ -22,7 +22,7 @@ test('a crouch is lower and slower, hurrying stands up', () => {
   p.crouching = true; run(p, 1, AHEAD);
   assert.ok(Math.abs(p.height - 1.1) < 0.02 && Math.abs(p.speed - 1) < 0.05, `${p.height} ${p.speed}`);
   run(p, 1.5, AHEAD, true);
-  assert.ok(!p.crouching && p.height > 1.66 && p.speed > 2.8, `${p.height} ${p.speed}`);
+  assert.ok(!p.crouching && p.height > 1.66 && p.speed > 4.8, `${p.height} ${p.speed}`);
   p.crouching = true; run(p, 1, AHEAD, true);   // the key works in a run too
   assert.ok(p.crouching && p.height < 1.12);
 });

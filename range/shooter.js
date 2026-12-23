@@ -9,7 +9,7 @@ import { createDrops } from './drops.js';
 import { landing, stepForce } from './moves.js';
 
 const SLOW = [5, 10, 25, 50, 100, 200];   // how many times slower
-export const CONTROLS = ['WASD to walk, Shift to hurry', 'Q and E to lean, C to crouch, Space to jump', '1 for the Glock 19, 2 for the AK-47, 3 for the Desert Eagle', 'Right button to aim, left to shoot', 'B for single shots or automatic fire (AK-47)'];
+export const CONTROLS = ['WASD to walk, Shift to hurry', 'Q and E to lean, C to crouch, Space to jump', '1 for the Glock 19, 2 for the AK-47, 3 for the Desert Eagle, 4 for the Colt 1911', 'Right button to aim, left to shoot', 'B for single shots or automatic fire (AK-47)'];
 
 // room = place from sound/cues.js where it sounds. table = magazines can be filled at a table, see bench.js
 export function createShooter({ room = 'range', table = false } = {}) {
@@ -188,7 +188,7 @@ export function createShooter({ room = 'range', table = false } = {}) {
       if (voice) sfx.ears(s.senses.ears);
       s.loop.speed = slow ? 1 / slow : 1;
     },
-    letGo() { gun?.trigger(false); sfx.ears(0); },
+    letGo() { gun?.trigger(false); sfx.calm(); },
     // A button of the screen: gloves-<id>, effects-<level> or quality-<level>. true = it was one of them
     use(id) {
       const at = id.indexOf('-'), what = id.slice(0, at), value = id.slice(at + 1);
