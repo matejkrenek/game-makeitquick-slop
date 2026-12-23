@@ -256,14 +256,16 @@ def magazine():
     cut(body, turned(box((-4.35, 4.35), (-60, 60), (-3.0, 60)), lean, 'X'))
     cut(body, turned(box((-20, 20), (8.0, 60), (-1.6, 60)), lean, 'X'))
     cut(body, box((-15, -9), (6.0, 14.0), (-37.2, -31.6)), box((9, 15), (6.0, 14.0), (-37.2, -31.6)))          # catch notches
-    for i in range(5):                                                                                          # witness holes
-        z = -26 - i * 14.2
-        for x in (-4.6, 4.6):
-            cut(body, cyl(1.7, back - 3, back + 3, 'y', (x, z), 24))
+    # A hole for every round from the fourth on: brass is seen in the hole with the number of rounds and in all above it
+    holes = [(n, x, -14.9 * math.sin(math.radians(LEAN)) - down) for n, (x, down) in enumerate(stack(), 1) if n > 3]
+    cut(body, *[cyl(1.75, back - 3, back + 3, 'y', (x, z), 24) for _, x, z in holes])
     cut(body, *[prism([(-3, -80), (3, -80), (3, -44), (-3, -44)], s * 11.0, s * 13) for s in (-1, 1)])
     under = lambda y: -106.1 - (y + 30.9) * 0.099   # the top of the floor plate, it rises a little to the back
     cut(body, in_magazine(prism([(0, under(0) - 0.6), (0, -160), (-120, -160), (-120, under(-120) - 0.6)], -20, 20)))
     body_part = finish(soften(body, 0.3, 2, 40), 'mag_body', smooth=40)
+
+    numbers = [moved(turned(text(str(n), 2.7), 90), math.copysign(1.2, x), back - 0.03, z) for n, x, z in holes]
+    finish(merge('mag_numbers', *numbers), 'mag_numbers', smooth=0)
 
     # The floor plate is drawn on the pistol and turned into the magazine
     outline = Polygon([(-31.2, -106.1), (-29.0, -107.4), (-29.2, -110.4), (-34.4, -113.5), (-72.0, -110.4), (-73.9, -108.2), (-70.6, -102.2)]).buffer(-1.0, 4).buffer(1.0, 6)
