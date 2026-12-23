@@ -1,12 +1,18 @@
 // Range view: the player stands at the table, walks, leans, aims and shoots weapons from weapons.js into the paper
 import { createStage3d } from 'engine';
 import { buildRange } from './build.js';
+import { bestScore } from '../arena/best.js';
 import { KEYS, createShooter } from './shooter.js';
 import { carried } from './weapons.js';
 import { aimAtHip } from '../ui/crosshair.js';
-import { behind, controlsScreen, pauseScreen, screen, settingsScreen } from '../ui/menu.js';
+import { layTable } from '../game/table.js';
+import { behind, controlsScreen, mainScreen, pauseScreen, screen, settingsScreen } from '../ui/menu.js';
 
+const CONTROLS = [[...KEYS[0], [['G'], 'New paper']], [...KEYS[1], [['F'], 'Table: magazine'], [['N'], 'Table: take apart']]];
 export const screens = () => [
+  mainScreen('menu', 'Main menu', 'MakeItQuick', [['Arena', 'do:arena', '{arena_note}', { loads: 'loading' }], ['Range', 'do:range', 'Paper at 10 metres and a table to work at']]),
+  settingsScreen('menu-settings', 'Main menu, settings'),
+  controlsScreen('menu-controls', 'Main menu, controls', CONTROLS),
   screen('range', 'Range', [
     ['text', { name: 'Speed', a: 'lt', x: 10, y: 6, w: 60, h: 12, text: '{fps} fps', font: 'small', color: '#9aa097', edge: 'none' }],
     ['hud-plate', { a: 'ct', x: 0, y: 7, w: 66, h: 40, over: 'Paper', value: 'holes', under: 'holes' }],
@@ -17,7 +23,7 @@ export const screens = () => [
   ]),
   pauseScreen('range-away', 'Range', [['New paper', 'do:paper']], carried),
   settingsScreen('range-settings', 'Range, settings'),
-  controlsScreen('range-controls', 'Range, controls', [[...KEYS[0], [['G'], 'New paper']], [...KEYS[1], [['F'], 'Table: magazine'], [['N'], 'Table: take apart']]])
+  controlsScreen('range-controls', 'Range, controls', CONTROLS)
 ];
 
 // Speed of the picture on the player's computer, for README: after 5 s of walking at one quality it is saved to the database as `trial/range-<quality>`
@@ -40,17 +46,20 @@ function createMeter() {
 const TAKE = [['Left button', 'Hold to take a round'], ['Space', 'Do it for me'], ['F', 'Stop']];
 const HINTS = { free: TAKE, reach: TAKE, carry: [['', 'Bring it over the magazine']], offer: [['', 'Down to press, then right to slide it in']] };
 
-export function createRangeStage(host) {
+// The range is also what is seen behind the main menu. menu() and arena() are what the game does when they are asked for, see game/view.js
+export function createRangeStage(host, { menu, arena }) {
   const meter = createMeter(), shooter = createShooter({ room: 'range', table: true });
-  let range = null;
+  let range = null, table = null, seen = 0, out = false;   // out = in the main menu
   const stage = createStage3d(host, {
-    live: ['range'], away: 'range-away', light: [0, 1.5, 0.1], data: { fps: 0, holes: 0, slow: '', hints: [], begun: false, shooter }, person: { x: 0, z: 0.05 },
+    live: ['range'], away: 'range-away', light: [0, 1.5, 0.1], data: { fps: 0, holes: 0, slow: '', hints: [], begun: false, loading: false, arena_note: '', shooter }, person: { x: 0, z: 0.05 },
     actions: { ...shooter.actions, paper: ['KeyG', 'Pad3'] },
     async build(s) {
       range = stage.range = await buildRange(s, shooter);
       stage.shooter = shooter;
+      table = await layTable(s);
     },
     frame(dt, s) {
+      table.glide(dt / s.loop.speed);
       meter(dt / s.loop.speed, s);
       shooter.update(dt, s);
       if (shooter.pressed(s, 'paper')) range.newPaper();
@@ -64,14 +73,26 @@ export function createRangeStage(host) {
         : bench.near && !shooter.busy ? [...kind.fills ? [['F', 'Fill a magazine']] : [], ...shooter.strips ? [['N', 'Take it apart']] : []] : [];
       s.data.fps = s.loop.fps;
     },
-    paint(g, w, h, s) { if (s.ui.screen === 'range') aimAtHip(g, w, h, s.person, shooter); },
-    onScreen(id, s) { behind(s, id !== 'range'); if (id === 'range') s.data.begun = true; else shooter.letGo(); },
+    paint(g, w, h, s) {
+      if (s.ui.screen === 'range') return aimAtHip(g, w, h, s.person, shooter);
+      if (!out) return;
+      const t = performance.now(); table.look(Math.min(0.1, (t - seen) / 1000)); seen = t;
+    },
+    onScreen(id, s) {
+      const was = out;
+      out = id.startsWith('menu');
+      behind(s, id !== 'range' && id !== 'menu');
+      if (out && !was) { table.show(true); const best = bestScore(); s.data.arena_note = best ? `Waves of dummies, best score ${best}` : 'Waves of dummies run at you'; }
+      if (id === 'range') { s.data.begun = true; if (was) table.leave(); } else { shooter.letGo(); if (was && !out) table.show(false); }
+    },
     onUse(el, kind, id, s) {
       if (kind !== 'do') return;
       s.uiSounds.use(el);
-      if (id === 'continue') s.enter('range');
-      else if (id === 'settings' || id === 'controls') s.show('range-' + id);
-      else if (id === 'back') s.show('range-away');
+      if (id === 'continue' || id === 'range') s.enter('range');
+      else if (id === 'arena') arena();
+      else if (id === 'menu') menu();
+      else if (id === 'settings' || id === 'controls') s.show((out ? 'menu-' : 'range-') + id);
+      else if (id === 'back') s.show(out ? 'menu' : 'range-away');
       else if (id === 'paper') { range.newPaper(); s.enter('range'); }
       else shooter.use(id);
       return false;
@@ -79,18 +100,3 @@ export function createRangeStage(host) {
   });
   return Object.assign(stage, { sound: shooter.sound });
 }
-// A view of the bar on the left around a stage. It is made when it is first opened
-export function createStageView(root, create, name) {
-  let stage = null;
-  const note = Object.assign(document.createElement('p'), { textContent: 'Loading…' });   // surfaces take a few seconds to compute
-  note.style.cssText = 'position:absolute;inset:0;display:grid;place-items:center;color:var(--dim)';
-  root.append(note);
-  return {
-    show() {
-      stage ??= create(root);
-      stage.start().then(() => { note.remove(); stage.sound(true); }, e => { console.error(e); note.textContent = `${name} did not load: ${e.message}`; });
-    },
-    hide() { stage?.sound(false); stage?.stop(); }
-  };
-}
-export const createRangeView = root => createStageView(root, createRangeStage, 'The range');
