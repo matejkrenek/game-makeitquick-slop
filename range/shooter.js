@@ -9,6 +9,7 @@ import { carried } from './weapons.js';
 import { createDrops } from './drops.js';
 import { landing, stepForce } from './moves.js';
 import { skins } from '../weapons/glock-19/grips.js';
+import { settings } from '../ui/settings.js';
 
 const SLOW = [5, 10, 25, 50, 100, 200];   // how many times slower
 export const KEYS = [   // two columns for the screen of controls
@@ -140,7 +141,9 @@ export function createShooter({ room = 'range', table = false } = {}) {
       get sight() { const i = shooter.shown, { sights } = carried[i]; return sights.length ? sights[optics[i].at - 1]?.name ?? 'Iron sights' : 'Only its own'; },
       get gloves() { return gun.skin.now.name; },
       get effects() { return NAMES[stage.senses.level]; },
-      get quality() { return NAMES[stage.quality]; }
+      get quality() { return NAMES[stage.quality]; },
+      get shape() { return settings.say('shape'); },
+      get colour() { return settings.say('colour'); }
     },
     // Puts loaded weapons into the hands. surround(gun, i) says what its bullets and cases hit
     async arm(s, surround) {
@@ -157,6 +160,12 @@ export function createShooter({ room = 'range', table = false } = {}) {
         works = guns.map((g, i) => carried[i].stripping && createWorkbench(s, g, { id: carried[i].id, places: carried[i].stripping, onGrip, onLand: (part, force) => sfx.play('part-land', { part, force }) }));
       }
       sfx.prepare();
+      const { sense } = s.person;
+      settings.on(now => {
+        const loud = now.volume ** 2;   // half of the slider is heard as about half
+        for (const one of [sfx, s.sfx, s.uiSounds]) one.volume(loud);
+        s.person.sense = sense * now.sense;
+      });
       idles = shooter.idles = guns.map((g, i) => createIdle(carried[i].idle ?? [], { person: s.person, hands: g.hands, onGrip: force => sfx.play('glove-grip', { force }) }));
       guns.forEach((g, i) => {
         openGrips(carried[i].id, carried[i].data.hands.grips, list => list.forEach(g.hands.add));   // as they were changed in the Objects view
@@ -230,6 +239,7 @@ export function createShooter({ room = 'range', table = false } = {}) {
       else if (what === 'gloves') gun.skin.pick(turned(skins, gun.skin.now, by).id);
       else if (what === 'effects') stage.senses.setLevel(turned(EFFECTS, stage.senses.level, by));
       else if (what === 'quality') stage.setQuality(turned(PICTURES, stage.quality, by));
+      else if (what === 'shape' || what === 'colour') settings.turn(what, by);
       else return false;
       return true;
     },

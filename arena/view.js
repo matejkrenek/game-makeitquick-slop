@@ -4,9 +4,9 @@ import { Vector3 } from 'three';
 import { KEYS, createShooter } from '../range/shooter.js';
 import { createStageView } from '../range/view.js';
 import { carried } from '../range/weapons.js';
-import { LIME } from '../ui/draw.js';
+import { aimAtHip } from '../ui/crosshair.js';
 import { feedLasts } from '../ui/hud.js';
-import { behind, controlsScreen, overScreen, pauseScreen, screen } from '../ui/menu.js';
+import { behind, controlsScreen, overScreen, pauseScreen, screen, settingsScreen } from '../ui/menu.js';
 import { buildArena } from './build.js';
 import { createEnemies } from './enemies.js';
 import { PLAYER, REST, waveOf } from './waves.js';
@@ -26,7 +26,8 @@ export const screens = () => [
     ['text', { name: 'Slow motion', a: 'lb', x: 11, y: -38, w: 200, h: 14, text: '{slow}', font: 'small' }],
     ['hud-hints', { a: 'cb', x: 0, y: -52, w: 300, h: 14 }]
   ]),
-  pauseScreen('arena-away', 'Arena', [['Start again', 'do:again']], carried),
+  pauseScreen('arena-away', 'Arena', [['Start again', 'do:again', { show: 'begun' }]], carried),
+  settingsScreen('arena-settings', 'Arena, settings'),
   controlsScreen('arena-controls', 'Arena, controls', KEYS),
   overScreen('arena-over', 'Arena, over', 'They got you', [['Wave', 'wave'], ['Dummies down', 'kills'], ['Score', 'score'], ['Best score', 'best']])
 ];
@@ -124,13 +125,7 @@ export function createArenaStage(host) {
       const red = (x, y, r0, r1, k) => { const f = g.createRadialGradient(x, y, r0, x, y, r1); f.addColorStop(0, 'rgba(130,8,8,0)'); f.addColorStop(1, `rgba(130,8,8,${k.toFixed(3)})`); g.fillStyle = f; g.fillRect(0, 0, w, h); };
       if (low > 0.01) red(...middle, h * 0.35, h * 0.95, low);
       for (const { side, age, power } of hurts) red(w / 2 - Math.sin(side) * w * 0.3, h / 2 + Math.cos(side) * h * 0.25, h * 0.4, h * 1.15, 0.6 * power * (1 - age / 0.9) ** 1.5);
-      // A small cross where the weapon really points, while it is not aimed
-      if (person.aim < 0.35 && person.carry < 0.3 && person.work < 0.2 && !shooter.busy) {
-        const { from: a, way } = person.sightLine(), p = a.addScaledVector(way, 10).project(person.camera), x = (p.x + 1) / 2 * w, y = (1 - p.y) / 2 * h;
-        g.globalAlpha = 1 - person.aim / 0.35;
-        for (const [color, r] of [['rgba(0,0,0,.6)', 1.6], [LIME, 0.9]]) { g.strokeStyle = color; g.lineWidth = r; g.beginPath(); for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { g.moveTo(x + i * 2, y + j * 2); g.lineTo(x + i * 5, y + j * 5); } g.stroke(); }
-        g.globalAlpha = 1;
-      }
+      aimAtHip(g, w, h, person, shooter);
       if (mark > 0) {   // it was hit
         const r = killed ? 9 : 6.5;
         g.globalAlpha = Math.min(1, mark / 0.08); g.strokeStyle = killed ? '#ff4a38' : '#ffffff'; g.lineWidth = killed ? 1.8 : 1.2;
@@ -144,7 +139,7 @@ export function createArenaStage(host) {
       s.uiSounds.use(el);
       if (id === 'continue') s.enter('arena');
       else if (id === 'again') { reset(); s.enter('arena'); }
-      else if (id === 'controls') s.show('arena-controls');
+      else if (id === 'settings' || id === 'controls') s.show('arena-' + id);
       else if (id === 'back') s.show(over ? 'arena-over' : 'arena-away');
       else shooter.use(id);
       return false;
