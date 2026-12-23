@@ -1,0 +1,43 @@
+# Puts the game for players on GitHub Pages after every change of main: the page with the developer mode off, made by engine/tools/site.mjs.
+# After a change it waits until Pages are turned on in Settings, Pages, Source: GitHub Actions. Started by hand it always runs. While the engine is a private repository, the secret ENGINE_TOKEN has to hold a token that can read it.
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.event_name == 'workflow_dispatch' || github.event.repository.has_pages
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: true
+          token: ${{ secrets.ENGINE_TOKEN || github.token }}
+          persist-credentials: false
+      - run: node engine/tools/site.mjs . _site
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
