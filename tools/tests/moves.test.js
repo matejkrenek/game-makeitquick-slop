@@ -1,9 +1,9 @@
-// Moves of the player on the range: reloading by the real mechanics, strength of steps, sleeves, a falling magazine
+// Moves of the player on the range: reloading by the real mechanics, strength of steps, a falling magazine
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createPistol } from '../../engine/weapon/index.js';
 import { mechanics } from '../../weapons/glock-19/mechanics.js';
-import { createSleeve, landing, reloading, stepForce } from '../../range/moves.js';
+import { landing, reloading, stepForce } from '../../range/moves.js';
 
 function reload(set) {
   const weapon = createPistol(mechanics), said = [];
@@ -34,13 +34,8 @@ test('reloading with a round in the chamber leaves the slide alone', () => {
   assert.equal(state.magazine.mag.count, 15);
   assert.equal(said.some(e => /^(slide|refused)/.test(e.name)), false);
 });
-test('steps are stronger with speed, sleeves are quiet without turning', () => {
+test('steps are stronger with speed', () => {
   assert.deepEqual([0.8, 1.7, 3.05].map(v => +stepForce(v).toFixed(1)), [0.3, 0.5, 0.8]);
-  const rub = createSleeve();
-  for (let i = 0; i < 60; i++) assert.equal(rub(1 / 60, 1, 0), 0);
-  let loud = 0;
-  for (let i = 1; i < 20; i++) loud = rub(1 / 60, 1 + i * 0.05, 0);
-  assert.ok(loud > 0.3 && loud < 0.7);
 });
 test('a magazine falls on what is under it', () => {
   const box = (a, b, surface) => ({ min: { x: a[0], y: a[1], z: a[2] }, max: { x: b[0], y: b[1], z: b[2] }, surface }), solids = [box([-3, -1, -9], [3, 0, 3], 'concrete'), box([-1, 0.9, -1.3], [1, 1, -0.6], 'wood')];
