@@ -33,12 +33,33 @@ function timed(moves, { had, open }, random = Math.random) {
   return list.map(([at, what, value]) => { t += (at - before) * (0.92 + 0.16 * random()); before = at; return [t, what, value]; });
 }
 
-// Unloading: the magazine falls out, the slide throws the round out of the chamber
+// Unloading: the left palm waits under the grip, takes the magazine, lays it on the table or throws it away. Then it pulls the slide three times, so that nothing stays in the barrel, and the eyes look into the chamber.
+// `lay` = the magazine goes from the grip to the table or aside in that time, `leave` = the fingers let it go. `wrist` = how far the right wrist bends meanwhile, degrees, null = as usual
+const PULL = ['slide', 0.17], BACK = ['slide-ready', 0.15, true], PORT = [0.1, 0.75, 2.3], OUT = [0.2, 0.78, 0.3], HARD = [0.32, 0.68, 0.16];   // how the weapon is turned: the ejection port to the eyes, aside so that the arm does not cover it, and against the pull
 const UNLOAD = [
-  [0, 'work', true], [0.2, 'tilt', [0.06, -0.14, 0.3], 'had'], [0.06, 'ease', ['latch', 1, 0.24], 'had'], [0.26, 'catch', true, 'had'], [0.48, 'catch', false, 'had'], [0.44, 'ease', ['latch', 0, 0.34], 'had'], [0.5, 'work', false], [0.54, 'tilt', [0.05, 0.1, -0.22]],
-  [0.56, 'hand', ['slide', 0.36]], [0.92, 'grip', 0.25], [0.93, 'grab'], [0.99, 'drag', 42], [1.16, 'let'], [1.18, 'tilt', [0, 0, 0]],
-  [1.16, 'hand', ['support', 0.36, true]]
+  [0, 'work', true, 'had'], [0, 'hand', ['magazine-push', 0.32], 'had'], [0.1, 'tilt', [0.12, 0.1, 0.16], 'had'],
+  [0.16, 'ease', ['latch', 1, 0.22], 'had'], [0.4, 'catch', true, 'had'], [0.405, 'push', [38, 560], 'had'],   // onto the palm
+  [0.45, 'tilt', [0.04, -0.06, 0.24], 'had'], [0.49, 'hand', ['magazine', 0.15], 'had'], [0.62, 'grip', 0.45, 'had'],
+  [0.65, 'push', [110, 640], 'had'], [0.68, 'catch', false, 'had'], [0.66, 'ease', ['latch', 0, 0.34], 'had'],
+  [0.85, 'lay', 0.4, 'had'], [0.9, 'tilt', [0, 0.05, 0.05], 'had'], [1.05, 'work', false],
+  [1.32, 'wrist', [42, 34]], [1.34, 'tilt', OUT], [1.34, 'hand', ['slide', 0.42, true]], [1.34, 'leave', undefined, 'had'],   // in this order, the hand must not go back with the magazine
+  [1.78, 'grip', 0.3], [1.79, 'grab'], [1.81, 'tilt', HARD], [1.82, 'drag', 42], [1.96, 'let'], [1.96, 'hand', BACK], [1.97, 'tilt', OUT],
+  [2.14, 'hand', PULL], [2.32, 'grab'], [2.34, 'tilt', HARD], [2.35, 'drag', 42], [2.49, 'let'], [2.49, 'hand', BACK], [2.5, 'tilt', OUT],
+  [2.67, 'hand', PULL], [2.85, 'grip', 0.25], [2.86, 'grab'], [2.88, 'tilt', HARD], [2.89, 'drag', 42],
+  [3.08, 'drag', [39.5, 120]], [3.12, 'thumb', 1], [3.15, 'let'], [3.17, 'thumb', 0],                          // the slide stop holds it open
+  [3.17, 'hand', ['pouch', 0.45, true]], [3.19, 'work', true], [3.22, 'tilt', [0.05, 0.5, 1.2]], [3.38, 'tilt', PORT], [3.95, 'tilt', [0.2, 0.62, 2.1]],
+  [4.5, 'tilt', OUT], [4.5, 'work', false], [4.55, 'hand', ['slide', 0.42]], [5, 'grip', 0.25], [5.01, 'grab'], [5.03, 'tilt', HARD], [5.03, 'drag', 42], [5.15, 'let'],
+  [5.15, 'hand', ['support', 0.36, true]], [5.17, 'tilt', [0, 0, 0]], [5.17, 'wrist', null]
 ];
+// Looking the weapon over: its left side, the right one, then the slide a little back to see the round in the chamber. A weapon that is open only shows itself
+const INSPECT = [
+  [0, 'work', true], [0, 'wrist', [42, 34]], [0, 'hand', ['pouch', 0.5]], [0.04, 'tilt', [-0.2, 0.7, 0.6]],
+  [0.75, 'tilt', [-0.12, 0.84, 0.44]], [1.35, 'tilt', [0.12, -1.25, 0.72]], [2, 'tilt', [0.2, -1.12, 0.5]],
+  [2.6, 'tilt', [0.05, 0.3, 1.2]], [2.75, 'tilt', PORT], [2.72, 'hand', ['slide-front', 0.5], 'closed'], [3.24, 'grip', 0.25, 'closed'], [3.25, 'grab', undefined, 'closed'], [3.3, 'drag', [15, 110], 'closed'],
+  [3.5, 'tilt', [0.18, 0.68, 2.2]], [4.15, 'drag', [0, 160], 'closed'], [4.28, 'let', undefined, 'closed'],
+  [4.32, 'hand', ['support', 0.46]], [4.36, 'tilt', [0.03, 0.2, 0.9]], [4.36, 'wrist', null], [4.42, 'work', false], [4.52, 'tilt', [0, 0, 0]]
+];
+export const inspecting = (now, random) => timed(INSPECT, now, random);
 // The rifle: the left hand rocks the empty magazine out and lets it fall, hooks the front of a full one and pulls its back up. The right hand leaves the grip only to pull the handle, about 3 s with it
 const RIFLE_RELOAD = [
   [0, 'work', true],

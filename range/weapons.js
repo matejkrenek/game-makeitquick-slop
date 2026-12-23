@@ -1,5 +1,5 @@
 // Weapons of the player on the range, in the order of the keys 1, 2, ...
-//   data = what createFirearm of the engine takes, full = rounds in a magazine, reload and unload = moves from moves.js, sights = what V puts on it
+//   data = what createFirearm of the engine takes, full = rounds in a magazine, reload, unload and inspect = moves from moves.js, sights = what V puts on it
 //   from, under = where a new magazine comes from and what it goes through, metres from the place where it goes in. fills = its magazines can be filled at the table, modes = it has a selector for automatic fire
 import { glock19 } from '../weapons/glock-19/parts.js';
 import { hands as glockHands } from '../weapons/glock-19/grips.js';
@@ -10,12 +10,12 @@ import { hands as akHands } from '../weapons/ak-47/grips.js';
 import { mechanics as akMechanics } from '../weapons/ak-47/mechanics.js';
 import { shooting as akShooting } from '../weapons/ak-47/shooting.js';
 import { akSights, glockSights } from '../weapons/sights/sights.js';
-import { reloading, reloadingRifle, unloading, unloadingRifle } from './moves.js';
+import { inspecting, reloading, reloadingRifle, unloading, unloadingRifle } from './moves.js';
 
 export const carried = [
   {
     id: 'glock-19', name: 'Glock 19', data: { ...glock19, mechanics: glockMechanics, shooting: glockShooting, hands: glockHands },
-    full: 15, reload: reloading, unload: unloading, sights: glockSights, from: [-0.16, -0.34, 0.14], under: [0, -0.14, 0.05], fills: true
+    full: 15, reload: reloading, unload: unloading, inspect: inspecting, sights: glockSights, from: [-0.16, -0.34, 0.14], under: [0, -0.14, 0.05], fills: true
   },
   {
     id: 'ak-47', name: 'AK-47', data: { ...ak47, mechanics: akMechanics, shooting: akShooting, hands: akHands },

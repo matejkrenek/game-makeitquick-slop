@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createPistol } from '../../engine/weapon/index.js';
 import { mechanics } from '../../weapons/glock-19/mechanics.js';
 import { mechanics as rifle } from '../../weapons/ak-47/mechanics.js';
-import { landing, reloading, reloadingRifle, stepForce, unloading, unloadingRifle } from '../../range/moves.js';
+import { inspecting, landing, reloading, reloadingRifle, stepForce, unloading, unloadingRifle } from '../../range/moves.js';
 
 function reload(set, moves = reloading, spec = mechanics) {
   const weapon = createPistol(spec), said = [];
@@ -12,10 +12,10 @@ function reload(set, moves = reloading, spec = mechanics) {
   weapon.on(e => said.push(e));
   if (set.open) { weapon.pull(12.5, 250); weapon.update(0.15); weapon.free(); weapon.update(0.2); said.length = 0; }
   const start = weapon.state.t, script = moves({ had: !!weapon.state.magazine, open: weapon.state.stop.held || !weapon.state.chamber });
-  for (let i = 0; i < 4000; i++) {
+  for (let i = 0; i < 6000; i++) {
     while (script.length && weapon.state.t - start >= script[0][0]) {
       const [, what, value] = script.shift();
-      if (what === 'insert') weapon.insert(weapon.magazine(value)); else if (what === 'push') weapon.push(...value); else if (!/^(grip|hand|carry|work|tilt|ease)$/.test(what)) weapon[what](value);
+      if (what === 'insert') weapon.insert(weapon.magazine(value)); else if (what === 'push') weapon.push(...value); else if (!/^(grip|hand|carry|work|tilt|ease|wrist|lay|leave)$/.test(what)) weapon[what](...(what === 'drag' ? [value].flat() : [value]));
     }
     weapon.update(0.001);
   }
@@ -62,5 +62,13 @@ test('unloading leaves the weapon empty', () => {
   const { state, said } = reload({ rounds: 6, chamber: true }, unloading), out = said.find(e => e.name === 'eject');
   assert.ok(!state.magazine && !state.chamber && !state.stop.held && state.slide.x < 0.5);
   assert.equal(out.live, true);
+  assert.equal(said.filter(e => e.name === 'slide-grab').length, 4);
+  assert.equal(said.find(e => e.name === 'magazine-out').byHand, true);
   assert.equal(said.some(e => e.name === 'refused'), false);
+});
+test('looking at the weapon leaves it as it was', () => {
+  const { state, said } = reload({ rounds: 6, chamber: true }, inspecting);
+  assert.ok(state.chamber?.kind === 'live' && !state.slide.hand && state.slide.x < 0.01 && state.magazine.seated);
+  assert.equal(state.magazine.mag.count, 6);
+  assert.equal(said.some(e => /^(eject|refused|feed)/.test(e.name)), false);
 });

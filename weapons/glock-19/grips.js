@@ -24,6 +24,16 @@ export const grips = [
     fingers: { thumb: [7, 51, 42, 15, -1], index: [49, 51, 57, 21, 0], middle: [35, 72, 49, 0, 0], ring: [24, 65, 45, -7, 0], little: [21, 48, 32, 9, 0] }
   },
   {
+    id: 'slide-ready', name: 'Hand behind the slide', hand: 'left', part: 'slide', way: [-0.03, 0.03, 0.03], touch: ['pistol'],   // open, between two pulls
+    at: [-0.0719, 0.0459, 0.1162], turn: [11, -66, -14],
+    fingers: { thumb: [3, 36, 28, 10, 0], index: [32, 36, 36, 16, 0], middle: [22, 50, 34, 0, 0], ring: [14, 46, 32, -6, 0], little: [10, 34, 24, 2, 0] }
+  },
+  {
+    id: 'slide-front', name: 'Front of the slide', hand: 'left', part: 'slide', way: [-0.05, 0.06, -0.02], touch: ['pistol'],   // leaves the ejection port in sight
+    at: [-0.0689, 0.0309, -0.0488], turn: [5, -73.5, -9.7],
+    fingers: { thumb: [7, 51, 42, 15, -1], index: [49, 51, 57, 21, 0], middle: [35, 72, 49, 0, 0], ring: [24, 65, 45, -7, 0], little: [21, 48, 32, 9, 0] }
+  },
+  {
     id: 'slide-off', name: 'Slide in the hand', hand: 'left', part: 'slide', way: [-0.04, 0.06, 0], show: ['slide'],
     at: [-0.0556, 0.0454, 0.063], turn: [1.6, -45.9, -7.3],
     fingers: { thumb: [12, 25, 43, -34, 5], index: [58, 32, 4, -14, 0], middle: [42, 34, 61, 0, 0], ring: [33, 69, 44, -13, 0], little: [84, 34, 7, -16, 0] }
