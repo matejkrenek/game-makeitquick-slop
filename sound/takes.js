@@ -25,6 +25,8 @@ export const takes = Object.fromEntries([
   set('mag-knock', 'Magazine in the grip', FREE),
   set('mag-release', 'Magazine let go', FREE),
   set('click', 'Small click', FREE),
+  set('striker', 'Dry click of a lock', FREE),
+  set('hammer', 'Heavier steel click', FREE),
   set('brass', 'Brass', FREE),
   set('round-seat', 'Round pushed in', FREE),
   set('steel', 'Steel part', 'rubberduck, CC0'),

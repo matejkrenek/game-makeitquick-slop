@@ -50,6 +50,16 @@ test('every take is a piece of the file of its set', () => {
     assert.ok(from >= 0 && to > from + 0.02 && to <= length + 0.001, `${id} ${span}`);
   }
 });
+for (const [name, own] of [['Glock', mechanics], ['rifle', rifle], ['Desert Eagle', eagle], ['Colt', colt]]) test(`${name} without rounds clicks at every pull`, () => {
+  for (const state of [{ chamber: false }, { chamber: true, rounds: 0 }]) {
+    const weapon = createPistol(own, { random: () => 0.5 }).set(state), heard = [];
+    weapon.on(e => heard.push(e.name));
+    const pull = () => { heard.length = 0; weapon.pull(); weapon.update(0.4); weapon.free(); weapon.update(0.4); return heard.filter(n => ['fire', 'dry-fire', 'trigger-dead'].includes(n)); };
+    assert.deepEqual(pull(), [state.chamber ? 'fire' : 'dry-fire'], 'first');
+    if (state.chamber && own === rifle) pull();   // the rifle closes on the empty chamber, its hammer falls once more
+    for (let i = 0; i < 3; i++) assert.deepEqual(pull(), ['trigger-dead']);
+  }
+});
 test('harder is louder, a fuller magazine is lower and heavier', () => {
   for (const id of ['slide-rear', 'slide-front', 'slide-catch', 'magazine-seat', 'case-hit', 'round-press', 'part-land']) {
     const more = Object.fromEntries(Object.entries(cue(id).test).map(([k, v]) => [k, Array.isArray(v) ? v[0] : v]));
