@@ -1,2 +1,10 @@
 /* Trial view. Colours come from the engine */
+#trial{cursor:pointer}
 #trial canvas{display:block;width:100%;height:100%}
+#trial aside{position:absolute;left:16px;top:16px;padding:12px 14px;border-radius:6px;background:var(--panel);pointer-events:none}
+#trial li{display:grid;grid-template-columns:160px auto;padding:3px 0}
+#trial ul{margin:0;padding:0;list-style:none}
+#trial li span{color:var(--dim)}
+#trial li b{font-weight:500}
+#trial li.ok b{color:var(--y)}
+#trial li.bad b{color:var(--x)}
