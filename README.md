@@ -58,7 +58,11 @@ python tools/blender/trial_block.py
 - `/tools/rough/` after `npm start` plays the whole mechanics on plain boxes, cut open, without the model
 
 ## Frame rate
-The goal is 60 frames per second at medium quality. After 5 seconds of walking at one quality the range saves the frame rate, the slowest frame in ms, the size of the picture and the graphics card to the database as `trial/range-<quality>`. The rate is limited by the screen. Not measured on a real graphics card yet.
+The goal is 60 frames per second at medium quality. After 5 seconds of walking at one quality the range saves the frame rate, the slowest frame in ms, the size of the picture and the graphics card to the database as `trial/range-<quality>`. The rate is limited by the screen.
+
+| Graphics card | Quality | Picture | Frames per second | Slowest frame |
+| --- | --- | --- | --- | --- |
+| NVIDIA GeForce RTX 4060 | High | 1583 x 1305 | 177 | 40 ms |
 
 ## Sounds
 | File | Source | Licence |
