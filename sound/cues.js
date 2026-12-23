@@ -19,6 +19,7 @@ export const soundFolders = {
 export const rooms = {
   range: { name: 'Covered range', time: 1, wet: 1, tone: 3400, first: [], size: [5, 2.85, 17], at: [2.6, 1.5, 3], open: 0 },
   arena: { name: 'Arena', time: 1.7, wet: 0.9, tone: 3800, first: [], size: [22, 5, 22], at: [11, 1.6, 11], open: 0 },
+  garage: { name: 'Underground garage', time: 2.2, wet: 1, tone: 3200, first: [], size: [28, 2.95, 22], at: [5, 1.6, 8], open: 0 },
   hall: { name: 'Indoor hall', time: 2.1, wet: 1, tone: 4200, first: [], size: [14, 6, 24], at: [6, 1.6, 5], open: 0 },
   field: { name: 'Outdoors', time: 0.3, wet: 0.12, tone: 3000, first: [16], open: 1 }
 };

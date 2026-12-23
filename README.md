@@ -154,6 +154,7 @@ export default {
 - The opponent needs nothing else. Ways, cover, places of rounds and who sees whom come from `solid` and `hide`. They are boxes along the axes, so turned things take more room than they show
 - The ground is flat at y 0. Dunes and snowdrifts are either a picture a few centimetres high or a `solid`. Things lower than 25 cm are walked over, higher than 1.8 m under
 - The map must be closed by `solid` things all around, nothing else keeps the player in. At least one tall thing in the middle, so that two places `apart` do not see each other
+- `garage.js` is a map with many small things: what stands still is drawn as one mesh per material and only its own unseen meshes are hit by bullets, `twice` puts everything there once more turned half around the middle. Its cars (`cars.js`: `sedan`, `hatch`, `van`, or under a cloth) are computed in code, numbers in `KINDS`
 - `stage.ground.problems()` says in words what is wrong, `[]` is right
 - `build` makes only the map. Weapons, both fighters and the rules are added after it. Sky, fog and lamps are its own: `scene.background`, `scene.fog`, lights with `userData.detail` as their share of the largest shadow map
 

@@ -3,17 +3,23 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { box, makeSurface, rough, tiled, turned } from 'engine';
-import { createSurfaces, namesOf } from '../../range/surfaces.js';
+import { namesOf } from '../../range/surfaces.js';
 import { carPaint, carShape, coveredCar } from './cars.js';
 
 const X = 14, Z = 11, HIGH = 2.95, BEAM = 2.6, THICK = 0.3, { PI, abs, sin, max } = Math;
-export const HALF = [X - 0.6, Z - 0.6];       // where one can stand, metres from the middle
-export const LIGHT = [0, 1.6, 3.4];           // the light of the surroundings is taken here, the middle is full
 const BAYS = [-11.6, -9, -6.4, -3.8, -1.2, 1.4, 4], WIDE = 2.6, DEEP = 5.1, WEST = '#c8641b', EAST = '#2468a4';
 
+export default {
+  room: 'garage',
+  area: { min: [0.6 - X, 0.6 - Z], max: [X - 0.6, Z - 0.6] }, start: [-12, -3.4], apart: 15,
+  light: [0, 1.6, 3.4],   // the middle is full
+  show: { at: [-4.2, 2.1], yaw: 0.42, eye: [-5.22, 1.35, 5.2], look: [-5.15, 1.0, 2.1], fov: 38 },
+  build: buildGarage
+};
+
 // Returns { surround(gun) = what bullets and cases of a weapon hit here, update(dt) }
-export async function buildGarage(stage) {
-  const { scene, person } = stage, m = createSurfaces(), names = namesOf(m), own = materials(), sheet = signs(), things = [], solids = [], buckets = new Map(), hidden = new THREE.MeshBasicMaterial({ visible: false }), one = new THREE.Vector3(1, 1, 1);
+function buildGarage(stage, { m }) {
+  const { scene, person } = stage, names = namesOf(m), own = materials(), sheet = signs(), things = [], solids = [], buckets = new Map(), hidden = new THREE.MeshBasicMaterial({ visible: false }), one = new THREE.Vector3(1, 1, 1);
   for (const [k, surface] of [['floor', 'concrete'], ['wall', 'concrete'], ['west', 'concrete'], ['east', 'concrete'], ['tyre', 'rubber'], ['zinc', 'metal'], ['red', 'metal'], ['yellow', 'metal'], ['under', 'metal'], ['rim', 'metal'], ['disc', 'metal'], ['trim', 'metal'], ['cloth', 'foam'], ['orange', 'rubber'], ['white', 'metal']]) names.set(own[k], surface);
   const mats = { ...m, ...own };
 
@@ -113,7 +119,6 @@ export async function buildGarage(stage) {
     put(flat(car.wide + 0.9, car.long + 0.9), dark, 0, 0.004, 0, { at, hit: false, shade: false });
     for (const s of car.solids) block(new THREE.Box3(s.min.clone(), s.max.clone()).applyMatrix4(world), 'metal');
   };
-  names.set(own.cloth, 'foam');
   const paints = [['sedan', '#5c0d14', 0.3], ['sedan', '#0d1a33', 0.45], ['van', '#dfe0dc', 0], ['van', '#20343a', 0.2], ['hatch', '#8f969c', 0.5]].map(([k, c, metallic]) => { const p = carPaint(carShape(k), c, { metallic }); names.set(p, 'metal'); return p; });
   twice((put, side) => {
     for (let i = 0; i <= BAYS.length; i++) lay(put, ground(0.1, DEEP, own.line, BAYS[0] - WIDE / 2 + i * WIDE, -Z + DEEP / 2));
