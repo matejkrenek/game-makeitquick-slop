@@ -216,7 +216,7 @@ export function createRangeStage(host) {
       s.data.weapon = kind.name + (kind.modes ? gun.weapon.state.auto ? ', automatic' : ', single shots' : '');
       s.data.fps = s.loop.fps;
     },
-    onScreen(id) { if (id !== 'range') { gun?.trigger(false); sfx.ears(0); } },
+    onScreen(id) { if (id !== 'range') { gun?.trigger(false); sfx.calm(); } },
     onUse(el, kind, id, s) {
       if (kind !== 'do') return;
       if (id.startsWith('quality-')) { s.setQuality(id.slice(8)); return false; }
