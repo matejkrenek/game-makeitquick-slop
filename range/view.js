@@ -15,7 +15,7 @@ const screen = (id, name, els) => ({ id, name, under: '', pan: 0, music: '', v: 
 export const screens = () => [
   screen('range', 'Range', [['text', { name: 'Speed', a: 'rt', x: -8, y: 6, w: 160, h: 14, text: '{fps} fps', font: 'small', align: 1, edge: 'outline' }],
     ['text', { name: 'Holes', a: 'lt', x: 8, y: 6, w: 200, h: 14, text: 'Holes: {holes}', font: 'small', align: 0, edge: 'outline' }],
-    ['text', { name: 'Weapon', a: 'rb', x: -8, y: -10, w: 240, h: 14, text: '{weapon}', font: 'small', align: 1, edge: 'outline' }],
+    ['text', { name: 'Weapon', a: 'rb', x: -8, y: -10, w: 240, h: 14, text: '{held}', font: 'small', align: 1, edge: 'outline' }],
     ['text', { name: 'Slow motion', a: 'cb', x: 0, y: -10, w: 300, h: 14, text: '{slow}', font: 'small', align: 0.5, edge: 'outline' }],
     ['text', { name: 'Table', a: 'cb', x: 0, y: -28, w: 600, h: 14, text: '{table}', font: 'small', align: 0.5, edge: 'outline' }]]),
   screen('range-away', 'Range, paused', [
@@ -150,7 +150,7 @@ export function createRangeStage(host) {
     });
   }
   const stage = createStage3d(host, {
-    live: ['range'], away: 'range-away', light: [0, 1.5, 0.1], data: { fps: 0, holes: 0, slow: '', table: '', weapon: '' }, person: { x: 0, z: 0.05 },
+    live: ['range'], away: 'range-away', light: [0, 1.5, 0.1], data: { fps: 0, holes: 0, slow: '', table: '', held: '' }, person: { x: 0, z: 0.05 },
     actions: { fire: ['Mouse0', 'Pad7'], load: ['KeyR', 'Pad2'], paper: ['KeyG', 'Pad3'], slow: ['KeyT', 'Pad1'], unload: ['KeyX', 'Pad13'], table: ['KeyF', 'Pad12'], help: ['Space', 'Pad0'], gloves: ['KeyH', 'Pad8'], sight: ['KeyV', 'Pad11'], inspect: ['KeyI'], mode: ['KeyB', 'Pad14'], next: ['Pad15'], ...Object.fromEntries(carried.map((c, i) => ['weapon' + i, ['Digit' + (i + 1)]])) },
     async build(s) {
       range = stage.range = await buildRange(s);
@@ -213,7 +213,7 @@ export function createRangeStage(host) {
       s.data.holes = range.holes().length;
       s.data.slow = slow ? `Time runs ${slow} times slower` : '';
       s.data.table = bench.on ? `${bench.count} of ${kind.full}.  ${HINTS[bench.phase] ?? ''}` : bench.near && kind.fills && !script ? 'F to fill a magazine' : '';
-      s.data.weapon = kind.name + (kind.modes ? gun.weapon.state.auto ? ', automatic' : ', single shots' : '');
+      s.data.held = kind.name + (kind.modes ? gun.weapon.state.auto ? ', automatic' : ', single shots' : '');
       s.data.fps = s.loop.fps;
     },
     onScreen(id) { if (id !== 'range') { gun?.trigger(false); sfx.ears(0); } },

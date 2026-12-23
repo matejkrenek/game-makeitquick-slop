@@ -75,7 +75,7 @@ def slide():
         x = 853 + i * 10.75
         for s in (-1, 1):
             cut(body, side([(x, 60), (x + 5.2, 60), (x + 5.2, 180), (x, 180)], *sorted((s * (SIDE - 0.65), s * 14))))
-    cut(body, side([(516, 180), (516, 163), (522, 157), (544, 157), (550, 163), (550, 180)], -14, -9))      # the slide stop goes up into it
+    cut(body, side([(516, 180), (516, 163), (522, 157), (544, 157), (550, 163), (550, 180)], -14, -10.8))      # the slide stop goes up into it
     cut(body, cyl(3.2, -80, -56, c=(7.0, 2.2), n=28), box((-15, 15), (Y(1052), Y(1006)), (10.2, 14)))     # end of the extractor, dovetail of the sight
     return finish(soften(body, 0.3, 2, 30), 'slide', smooth=40)
 

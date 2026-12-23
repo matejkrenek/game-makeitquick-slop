@@ -7,6 +7,13 @@ export const shooting = {
   finger: { slack: 140, press: 55 },
   fire: 1.1,
   case: { radius: 0.0061, length: 0.0228, mass: 0.0057, away: [2.4, 2.1, 0.6], spin: [12, -38, 8], vary: 0.28 },
+  // On the whole screen: a heavier and slower knock than from the Glock
+  felt: {
+    fire: { shake: [0.54, 1.1, 0.6], punch: 1.2, daze: 0.65, strain: 0.24 },
+    'slide-rear': { shake: [0.16, -0.26, 0.24] },
+    'slide-front': { shake: [0.08, -0.15, 0.12] },
+    'magazine-seat': { shake: [0.03, 0.16, 0.06] }
+  },
   recoil: {
     vary: 0.14,
     wrist: { hard: 560, damp: 52 }, arms: { hard: 235, damp: 22 }, head: { hard: 320, damp: 25 },

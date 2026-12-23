@@ -29,7 +29,7 @@ Artifact: https://claude.ai/artifact/BZoMEXYp75W8p7UamRmfK6
 `project.js` plugs everything into the engine with one `extend({ ... })`. Views of the engine the game does not need yet are hidden there.
 - `trial/` the technical trial: a model, a locked mouse and a sound in the published page. Its results are on the screen and in the database as `trial/last`
 - `tools/blender/` Python scripts that make the models, never published. `models/` what they make, committed
-- `weapons/` weapons as data: the description of the Glock, its rules and tests, and the parts of the AK-47. What any weapon needs goes to the engine
+- `weapons/` weapons as data: the description of the Glock, its rules and tests, the parts of the AK-47 and of the Colt 1911. What any weapon needs goes to the engine
 - `range/` the shooting range, the view the game opens with. `build.js` the room and its lamps, `surfaces.js` materials computed in code, `target.js` the paper target at 10 m, `view.js` controls and the loop, `moves.js` reloading and steps of the player as numbers, `drops.js` empty magazines that fall and stay on the ground, `bench.js` filling a magazine at the table, `filling.js` its rules for the mouse
 - `sound/` how the pistol sounds: `cues.js` the sounds and places, `takes.js` sets of recordings, `takes/` the files, `sources.md` where every one is from
 - `handling/` the pistol by sound only: sliders and buttons work the whole weapon, below are its demos at any speed
@@ -58,6 +58,11 @@ python tools/blender/trial_block.py
 - Names and origins of the parts are in `weapons/ak-47/parts.js`. `socket_sight` on the dust cover is the place for other sights
 - The writing is made up and is a separate part `markings_receiver`
 
+### The Colt 1911 and its round
+`python tools/blender/colt1911.py` makes `colt-1911` and `round-45` in about 6 minutes, `colt1911.py 512` a draft in 40 s. It needs the same packages as the Glock. `weapons/colt-1911/mechanics.js` says how it moves (the hammer is the `striker` with a `cam`, the barrel hangs on a link), `shooting.js` how it kicks, `Colt` in `sound/cues.js` how it sounds
+- `colt1911_parts.py` the shapes, drawn over the proportions of a side view of an M1911A1 (M1911A1.png on Wikimedia Commons, CC BY-SA 3.0, the picture itself is not used). The inside is made up and simplified, the writing on it too. `colt1911.py` materials, baking and the tree of nodes
+- Its grips started from those of the Glock and were settled by `fitHand`. It loads and unloads by the moves of the Glock, `COLT` in `range/moves.js` says what is different
+
 ### The sights
 `python tools/blender/sights.py` makes `sight-*`: a rail, three iron sights (`peep`, `notch`, `drum`) and three holographic ones (`window`, `wide`, `micro`), about 80 s each on 4 cores. `sights.py 256 window` is a draft of one in a few seconds.
 - They are our own designs without names of makers. Shapes are in `sights_parts.py`, zero is the middle of the top of the rail
@@ -68,7 +73,7 @@ python tools/blender/trial_block.py
 - The hand under the glove is cut from the base of [MakeHuman](http://www.makehumancommunity.org), whose graphic assets are CC0. `hand_base.py` takes it from the packages of MakeHuman into `hand_base.json`, needed only to change the base
 - `sleeve.py` pushes a cloth tube along the arm by simulation, so the folds are real. Colours are in one place in `arms.py`
 - **Other gloves**: `python tools/blender/arms.py rubber` and `arms.py christmas` make `arm-rubber` and `arm-christmas`, about 1.5 minutes each. They are described in `skins.py`: shape, details and material on the same hand and skeleton, so all grips and moves fit. A new one = an entry in `SKINS` there and in `skins` in `weapons/glock-19/grips.js`. All of them end under the sleeve. In Range H changes them, or the buttons while paused
-- Grips are in `weapons/glock-19/grips.js` and `weapons/ak-47/grips.js`. Change them in the Objects view, Hands, where they are saved at once for the range too. Copy gives one for the file
+- Grips are in `grips.js` of each weapon in `weapons/`. Change them in the Objects view, Hands, where they are saved at once for the range too. Copy gives one for the file
 
 ## What the published page allows
 | What | Result |
@@ -86,7 +91,7 @@ python tools/blender/trial_block.py
 
 ## Shooting
 In Range: left button shoots, right one aims, R loads in about 2.3 s (times and moves of the left hand are in `range/moves.js`), X unloads (Glock: the left hand lays the magazine on the table, or throws it away when there is none in reach, pulls the slide three times and shows the open chamber), I looks the Glock over and checks the round in the chamber (a shot or aiming breaks it off), F at the table fills a magazine round by round (the mouse is the left hand, the right one holds the magazine: hold the left button over a round, bring it over the magazine, down to press, right to slide it in; right button pushes the top round out, Space does it alone) and the next R takes that magazine, G hangs a new paper, T slows the time down and the wheel changes how much, 5 to 200 times. Holes are counted in the corner, places of all of them are in `stage.range.holes()`, metres from the middle of the paper.
-- Weapons of the range are listed in `range/weapons.js`, keys 1 and 2 change them (`range/swap.js`), B changes single shots and automatic fire of the AK-47, V its sights. A new weapon is one more entry there: mechanics, shooting with `pose`, grips and moves for loading
+- Weapons of the range are listed in `range/weapons.js`, keys 1, 2 and 3 change them (`range/swap.js`), B changes single shots and automatic fire of the AK-47, V its sights. A new weapon is one more entry there: mechanics, shooting with `pose`, grips and moves for loading
 - Every 6 to 13 seconds of standing still the hands take a firmer hold: the weapon slips, the left hand wraps around again, fingers stretch. The moves are in `range/idle.js`, a weapon chooses them by `idle` in `range/weapons.js`. A shot, aiming, loading or hurrying breaks them off at once
 - `weapons/glock-19/shooting.js` is the feel of the Glock as data: how it is held, recoil, flash, how cases fly. The rest is `createFirearm` of the engine
 - `felt` in the same file is what the player feels on the whole screen: shake, a jump closer, blurred and dark edges, ringing ears (`engine/3d/senses.js`). It adds up while shooting quickly and never moves the aim. The paused screen has a choice of off, mild and full
