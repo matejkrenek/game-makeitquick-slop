@@ -20,9 +20,9 @@ const own = {
   'menu-back': { name: 'Background', size: [640, 360], full: true, make: { snd: QUIET }, props: [], at: () => ({}), press() {}, draw() {} },
   'menu-title': { name: 'Title', size: [300, 30], make: { text: '', first: '' }, props: [], draw(g, b, el, { data }) { write(g, fill(el.first && !data.begun ? el.first : el.text, data), b.x, b.y + b.h / 2, { font: el.font || 'menu-title', color: INK }); } },
   'menu-item': {
-    name: 'Item', size: [120, 22], make: { text: '', action: '', key: '' }, props: [], step: () => false,
+    name: 'Item', size: [120, 22], make: { text: '', action: '', key: '', loads: '' }, props: [], step: () => false,
     draw(g, b, el, { state, memory, dt, data }) {
-      const k = smooth(memory, !!state, dt), text = el.text === '{go}' ? data.begun ? 'Continue' : 'Start' : el.text;
+      const k = smooth(memory, !!state, dt), text = data[el.loads] ? 'Loading…' : el.text === '{go}' ? data.begun ? 'Continue' : 'Start' : el.text;
       g.globalAlpha = 0.55 + 0.45 * k;
       write(g, text, b.x + 4 * k, b.y + b.h / 2, { font: k > 0.5 ? 'menu-on' : 'menu-item', color: INK });
     }
@@ -138,17 +138,17 @@ export const settingsScreen = (id, name) => screen(id, name, [
 ]);
 // Before a duel: the fighter stands on the right, what he looks like and who is the opponent on the left
 export const readyScreen = (id, name, title) => screen(id, name, [
-  ['menu-back', {}], ['menu-shade', {}], ['menu-title', { ...at(50, 44, 300, 38), text: title, font: 'menu-name' }], ...items([['Start', 'do:continue'], ...MORE, ...LEAVE], 104),
-  ...[['Opponent', 'level'], ['Hood', 'hood'], ['Gloves', 'gloves']].map(([text, of], i) => ['menu-row', { name: text, ...at(50, 222 + i * 22, 210, 21), text, of }])
+  ['menu-back', {}], ['menu-shade', {}], ['menu-title', { ...at(50, 44, 300, 38), text: title, font: 'menu-name' }], ...items([['Start', 'do:continue', { loads: 'loading' }], ...MORE, ...LEAVE], 104),
+  ...[['Map', 'map'], ['Opponent', 'level'], ['Hood', 'hood'], ['Gloves', 'gloves']].map(([text, of], i) => ['menu-row', { name: text, ...at(50, 222 + i * 22, 210, 21), text, of }])
 ]);
 // keys = two columns for menu-keys
 export const controlsScreen = (id, name, keys) => screen(id, name, [
   ['menu-back', {}], ['menu-title', { ...at(50, 48, 300, 30), text: 'Controls' }], ...items([['Back', 'do:back', { key: 'Esc' }]]),
   ...keys.map((rows, i) => ['menu-keys', { ...at(170 + i * 226, 56, 220, 260), rows }])
 ]);
-// The end of a game: rows = [text, key of the data]
-export const overScreen = (id, name, title, rows) => screen(id, name, [
-  ['menu-back', {}], ['menu-title', { ...at(50, 48, 300, 30), text: title }], ...items([['Play again', 'do:again'], ...MORE, ...LEAVE]),
+// The end of a game: rows = [text, key of the data], list = more items
+export const overScreen = (id, name, title, rows, list = []) => screen(id, name, [
+  ['menu-back', {}], ['menu-title', { ...at(50, 48, 300, 30), text: title }], ...items([['Play again', 'do:again'], ...list, ...MORE, ...LEAVE]),
   ...rows.map(([text, value], i) => ['menu-row', { name: text, ...at(254, 98 + i * 22, 336, 21), text, value }])
 ]);
 // The game under a menu is blurred and dark

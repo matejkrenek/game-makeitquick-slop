@@ -22,11 +22,12 @@ const EFFECTS = ['full', 'mild', 'off'], PICTURES = ['auto', 'high', 'medium', '
 const turned = (list, now, by) => list[(list.indexOf(now) + by + list.length) % list.length];
 
 // room = place from sound/cues.js where it sounds. table = there is a table to work at: magazines are filled there, see bench.js, or the weapon is taken apart, see workbench.js
+// ground = what is under the feet, a value the sounds step, step-low and jump-land get
 // weapons = other ones than those of the game, sfx = something else that plays sounds, for performance.js
 // from = for somebody else than the player: where his sounds are heard from, see createSampler of the engine. He gets a stage by createDouble
-export function createShooter({ room = 'range', table = false, from = null, weapons = carried, sfx = createSampler({ room, from }) } = {}) {
+export function createShooter({ room = 'range', table = false, from = null, ground = 'floor', weapons = carried, sfx = createSampler({ room, from }) } = {}) {
   const before = {}, nothing = { on: false, near: false, take: () => null, update() {}, toggle() {} };
-  let stage = null, guns = [], voice = null, now = 0, gun = null, kind = weapons[0], swap = null, slow = 0, last = 2, script = null, looking = false, carry = null, laid = null, wrist = null, busy = 0, late = 0, drops = null, filling = nothing, works = [], stripping = false, idles = [], picked = null, quiet = 0, fling = 0, balancing = false, sway = 0;
+  let stage = null, guns = [], voice = null, now = 0, gun = null, kind = weapons[0], swap = null, slow = 0, last = 2, script = null, looking = false, carry = null, laid = null, wrist = null, busy = 0, late = 0, drops = null, filling = nothing, works = [], stripping = false, idles = [], picked = null, quiet = 0, fling = 0, balancing = false, sway = 0, forget = () => {};
   // Read every frame, not in the fixed steps, those are rare in slow motion
   const pressed = (s, action) => { const now = s.input.down(action), was = before[action]; before[action] = now; return now && !was; };
   function begin(moves, style) {
@@ -178,7 +179,8 @@ export function createShooter({ room = 'range', table = false, from = null, weap
       get shape() { return settings.say('shape'); },
       get colour() { return settings.say('colour'); },
       get hood() { return settings.say('hood'); },
-      get level() { return settings.say('level'); }
+      get level() { return settings.say('level'); },
+      get map() { return settings.say('map'); }
     },
     // Puts loaded weapons into the hands. surround(gun, i) says what its bullets and cases hit
     async arm(s, surround) {
@@ -196,7 +198,7 @@ export function createShooter({ room = 'range', table = false, from = null, weap
       }
       sfx.prepare();
       const { sense } = s.person;
-      settings.on(now => {
+      forget = settings.on(now => {
         const loud = now.volume ** 2;   // half of the slider is heard as about half
         for (const one of [sfx, s.sfx, s.uiSounds]) one.volume(loud);
         s.person.sense = sense * now.sense;
@@ -210,11 +212,11 @@ export function createShooter({ room = 'range', table = false, from = null, weap
           g.carried = carry = { magazine: e.magazine, at: [0, 0, 0] };   // the hand has it now
         });
       });
-      s.person.onStep = (foot, speed) => sfx.play(s.person.crouch > 0.5 ? 'step-low' : 'step', { force: stepForce(speed) }, { pan: foot ? 0.15 : -0.15 });
+      s.person.onStep = (foot, speed) => sfx.play(s.person.crouch > 0.5 ? 'step-low' : 'step', { force: stepForce(speed), ground }, { pan: foot ? 0.15 : -0.15 });
       s.person.onSlide = () => sfx.play('body-slide', {});
       s.person.onSlideEnd = () => sfx.fade('body-slide', 0.2);
       s.person.onJump = () => sfx.play('jump', {});
-      s.person.onLand = speed => sfx.play('jump-land', { force: Math.min(1, speed / 4) });
+      s.person.onLand = speed => sfx.play('jump-land', { force: Math.min(1, speed / 4), ground });
     },
     // One of its moves at once and in this way, not by chance: what = 'reload', 'unload', 'inspect' or 'idle', style = see reloads.js, inspects.js and ids in idle.js
     perform(what, style) { if (what === 'idle') idles[now].start(style); else begin(kind[what], style); },
@@ -313,7 +315,9 @@ export function createShooter({ room = 'range', table = false, from = null, weap
     sound(on) {
       voice?.stop(); voice = null;
       if (on) voice = createWeaponSound(gun.weapon, sfx); else sfx.stop();
-    }
+    },
+    // The place is gone for good
+    dispose() { shooter.sound(false); forget(); sfx.dispose(); }
   };
   return shooter;
 }
