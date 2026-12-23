@@ -1,0 +1,12 @@
+{
+  "name": "game-makeitquick-slop",
+  "version": "0.1.0",
+  "description": "MakeItQuick Slop: a first person shooting range about handling a pistol, built on Slopforge Engine",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "setup": "git submodule update --init",
+    "start": "npx --yes http-server -c-1 -p 8080 .",
+    "files": "node engine/tools/files.mjs ."
+  }
+}

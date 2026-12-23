@@ -1,0 +1,3 @@
+[submodule "engine"]
+	path = engine
+	url = ../game-slopforge-engine.git

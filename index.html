@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MakeItQuick Slop</title>
+<meta name="claude:search" content="MakeItQuick Slop is a first person 3D shooting range game in the browser at its start. For now it holds a technical trial: a test model from Blender with textures to look around with a locked mouse and a recorded sound. Dark editor look with a bar of views on the left.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Jersey+10&family=Jersey+15&display=swap">
+<link rel="stylesheet" href="engine/engine.css">
+<link rel="stylesheet" href="trial/trial.css">
+<script type="importmap">
+{"imports":{
+"engine":"./engine/engine.js",
+"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+"three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+}}
+</script>
+</head>
+<body>
+<script type="module">
+import('./project.js').catch(e => { console.error(e); document.body.append('Failed to load: ' + e.message); });
+</script>
+</body>
+</html>
