@@ -283,7 +283,7 @@ def stack(count=15):
         if i < 3:
             out.append((x[i], down[i]))
         else:
-            out.append((4.9 if i % 2 else -4.9, 13.6 + (i - 2) * 5.55))
+            out.append((4.9 if i % 2 else -4.9, 13.6 + (i - 2) * 5.0))
     return out
 
 

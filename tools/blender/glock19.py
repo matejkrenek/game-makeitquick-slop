@@ -1,6 +1,6 @@
-"""Builds the Glock 19 Gen5 and the 9 mm round as game models: python3 tools/blender/glock19.py [texture size] [folder]
+"""Builds the Glock 19 Gen5 and the 9 mm round as game models: python tools/blender/glock19.py [texture size]
 Needs: pip install bpy scikit-image shapely scipy fast-simplification
-Writes models/glock-19.glb and models/round-9mm.glb. Metres, muzzle to -Z, up +Y. Names and axes of the parts: weapons/glock-19/parts.js"""
+Makes models/glock-19.gltf.json and models/round-9mm.gltf.json with their textures. Metres, muzzle to -Z, up +Y. Names and axes of the parts: weapons/glock-19/parts.js"""
 import math
 import os
 import sys
@@ -13,10 +13,10 @@ import fast_simplification
 import glock19_frame as frame_shape
 import glock19_parts as P
 from shapes import *
+from save import save
 from surface import make, plain, unwrap, bake, final
 
 SIZE = int(sys.argv[1]) if len(sys.argv) > 1 else 2048
-OUT = sys.argv[2] if len(sys.argv) > 2 else os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../models')
 start = time.time()
 say = lambda *a: print(f'[{time.time() - start:5.1f} s]', *a, flush=True)
 
@@ -76,7 +76,7 @@ barrel_black = make('barrel_black', (0.085, 0.086, 0.090), (0.36, 0.36, 0.37), r
 frame_black = make('frame_black', (0.026, 0.026, 0.027), (0.065, 0.065, 0.066), edge=0, grain=(0.055, 1.9), extra=grip, **polymer)
 black = make('black', (0.024, 0.024, 0.025), (0.06, 0.06, 0.06), edge=0.3, grain=(0.035, 2.2), **polymer)
 smooth_black = make('smooth_black', (0.024, 0.024, 0.025), (0.06, 0.06, 0.06), rough=0.45, wear=0.3, edge=0.4, grain=(0.012, 2.0))
-dark_steel = make('dark_steel', (0.10, 0.10, 0.105), (0.42, 0.42, 0.43), rough=0.38, metal=1.0, wear=0.8, edge=0.25, grain=(0.008, 4.0))
+dark_steel = make('dark_steel', (0.10, 0.10, 0.105), (0.42, 0.42, 0.43), rough=0.38, metal=1.0, wear=0.45, edge=0.25, grain=(0.008, 4.0))
 bright_steel = make('bright_steel', (0.50, 0.49, 0.47), (0.66, 0.65, 0.63), rough=0.32, metal=1.0, wear=0.6, edge=0.2, grain=(0.006, 3.0))
 spring_steel = make('spring_steel', (0.30, 0.30, 0.31), (0.5, 0.5, 0.5), rough=0.30, metal=1.0, wear=0.3, edge=0)
 orange = make('orange', (0.78, 0.17, 0.02), (0.85, 0.28, 0.08), rough=0.5, wear=0.3, edge=0.4, grain=(0.02, 2.0))
@@ -101,7 +101,7 @@ for group, (size, parts) in GROUPS.items():
         o.data.materials.clear()
         o.data.materials.append(parts[o.name])
     unwrap(objects, 6 / size)
-    images = bake(group, objects, size, {'frame': detailed})
+    images = bake(group, objects, size, {'frame': detailed} if group == 'frame' else None)
     done = final(group, images)
     for o in objects:
         o.data.materials.clear()
@@ -153,16 +153,9 @@ for o in D:
         o.data.transform(Matrix.Scale(0.001, 4))
 
 
-def export(top, file):
+for top, name in ((root, 'glock-19'), (round_root, 'round-9mm')):
     bpy.ops.object.select_all(action='DESELECT')
     for o in (top, *top.children_recursive):
         o.select_set(True)
-    path = os.path.join(OUT, file)
-    bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', use_selection=True, export_apply=False, export_yup=True, export_animations=False,
-                              export_image_format='WEBP', export_image_quality=88, export_materials='EXPORT', export_extras=False)
-    say(file, f'{os.path.getsize(path) / 1e6:.1f} MB', sum(len(o.data.loop_triangles) or len(o.data.polygons) for o in top.children_recursive if o.type == 'MESH'), 'faces')
-
-
-os.makedirs(OUT, exist_ok=True)
-export(root, 'glock-19.glb')
-export(round_root, 'round-9mm.glb')
+    save(name, use_selection=True, export_image_format='WEBP', export_image_quality=90)
+    say(name, sum(len(o.data.polygons) for o in top.children_recursive if o.type == 'MESH'), 'faces')

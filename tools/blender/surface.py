@@ -121,6 +121,9 @@ def bake(group, objects, size, high=None):
     scene.render.engine = 'CYCLES'
     scene.cycles.device = 'CPU'
     scene.cycles.use_denoising = False
+    scene.render.use_persistent_data = True
+    for o in scene.objects:   # only this group is prepared for rendering, that saves most of the time
+        o.hide_render = o not in objects and o not in (high or {}).values()
     high = high or {}
     places = {o: o.location.copy() for o in objects}
     for i, o in enumerate(objects):
@@ -128,6 +131,7 @@ def bake(group, objects, size, high=None):
         if o.name in high:
             high[o.name].location = o.location
     images = {}
+    solid = [o for o in objects if o.name not in high]
     for what in ('colour', 'packed', 'normal'):
         image = images[what] = bpy.data.images.new(f'{group}_{what}', size, size, alpha=False)
         image.colorspace_settings.name = 'sRGB' if what == 'colour' else 'Non-Color'
@@ -138,10 +142,12 @@ def bake(group, objects, size, high=None):
             m.node_tree.nodes.active = target
         kind = 'NORMAL' if what == 'normal' else 'EMIT'
         clear = True
-        for own in ([o for o in objects if o.name not in high], *[[o] for o in objects if o.name in high]):
+        for own in (solid, *[[o] for o in objects if o.name in high]):
             if not own:
                 continue
             bpy.ops.object.select_all(action='DESELECT')
+            for o in high.values():
+                o.hide_render = own is solid
             for o in own:
                 o.select_set(True)
             bpy.context.view_layer.objects.active = own[0]
