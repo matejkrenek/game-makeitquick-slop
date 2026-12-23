@@ -2,6 +2,7 @@
 // What stands on one side stands turned on the opposite one too, so no place to start from is better
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { pace } from 'engine';
 import { createKit, dice } from './christmas/kit.js';
 import { createMaterials } from './christmas/materials.js';
 import * as made from './christmas/props.js';
@@ -17,18 +18,20 @@ export default {
   show: { at: [2.2, 5.2], yaw: 0.42, eye: [1.18, 1.35, 8.3], look: [1.25, 1.0, 5.2], fov: 38 },
   room: 'square', ground: 'snow',
   look: { exposure: 1.02, bloom: 0.1 },
-  build
+  surfaces: createMaterials, build
 };
 
 // It has a kit of its own, because everything here is merged into a few meshes, see christmas/kit.js
-function build(stage) {
-  const { scene } = stage, bulb = glowing(), m = { ...createMaterials(), lit: new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(7, 5.6, 4) }) }, kit = createKit(stage, m), time = { value: 0 };
+// Stops for a breath now and then, the menu runs meanwhile
+async function build(stage, _, surfaces) {
+  const rest = pace(), { scene } = stage, bulb = glowing(), m = { ...surfaces, lit: new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(7, 5.6, 4) }) }, kit = createKit(stage, m), time = { value: 0 };
 
   // ---- Ground: cobbles, and snow that is thin where people walk
   kit.put('cobble', flat(30, 1), [0, 0, 0]);
   kit.put('ground', snowfield(), [0, 0, 0]);
   kit.solid(30, 0.4, 30, [0, -0.4, 0], 'snow', { walk: false });
 
+  await rest();
   // ---- The tree
   kit.put('stone', ring(2.15, PLINTH - 0.1), [0, 0, 0]); kit.put('stone', ring(2.25, 0.1), [0, PLINTH - 0.1, 0], { tint: '#d9d9de' });
   kit.put('snow', mound(2.2, 0.16), [0, PLINTH, 0]); kit.put('snow', skirt(2.2, 0.55, 0.17), [0, 0, 0]);
@@ -41,11 +44,13 @@ function build(stage) {
   made.star(kit, [0, TREE + 0.22, 0], 0.36, 0.5);
   const rnd = dice(11), papers = [['red', 'gold'], ['green', 'red'], ['cream', 'red'], ['blue', 'silver'], ['gold', 'wine'], ['wine', 'cream']];
   for (let i = 0; i < 17; i++) { const a = i / 17 * 2 * PI + rnd.of(-0.1, 0.1), r = rnd.of(1.35, 1.75), s = rnd.of(0.24, 0.46); made.present(kit, s, s * rnd.of(0.5, 1), s * rnd.of(0.7, 1.1), [cos(a) * r, PLINTH + 0.09, sin(a) * r], rnd.of(0, 3), ...rnd.pick(papers)); }
+  await rest();
   // Balls and lights in a spiral, on the tips of branches
   const lights = [], ball = new THREE.SphereGeometry(1, 10, 7), GLASS = ['#b3141b', '#cf9c36', '#b3141b', '#d8dce4', '#cf9c36'];
   for (let i = 0; i < 150; i++) { const y = 1.15 + (TREE - 1.9) * (1 - Math.sqrt(1 - (i + 0.5) / 150 * 0.97)), a = i * 2.39996, r = reach(y) * 0.95, s = rnd.of(0.05, 0.085); kit.put('gloss', ball, [cos(a) * r, y - 0.12 - r * 0.1, sin(a) * r], { scale: s, tint: GLASS[i % 5] }); }
   for (let t = 0; t < 1; t += 0.0021) { const k = 1 - Math.sqrt(1 - t * 0.985), y = 1.0 + (TREE - 1.15) * k, a = t * 2 * PI * 13, r = reach(y) * rnd.of(0.9, 1.03); lights.push([cos(a) * r, y - r * 0.08, sin(a) * r, 0.017, rnd() < 0.8 ? [15, 7.6, 2.5] : rnd() < 0.5 ? [16, 2, 1] : [3, 6.5, 14]]); }
 
+  await rest();
   // ---- Market and cover
   kit.four(i => {
     kit.within([STALLS[0], 0, STALLS[1]], -PI / 2, () => {
@@ -76,6 +81,7 @@ function build(stage) {
     for (const [x, z] of [[8.9, 2.5], [2.6, -9.6], [-4.6, 10.7]]) kit.within([x, 0, z], x, () => made.barrel(kit));
   });
 
+  await rest();
   // ---- Houses on all four sides, and one long wall in front of each row that nobody passes
   const rows = [
     [{ w: 6.6, h: 5.8, tint: '#b5926e', gable: true, timber: true, door: 1, seed: 1 }, { w: 7.4, h: 6, tint: '#986155', door: 0, shutters: '#e2dccd', seed: 2 }, { w: 5.6, h: 8.7, tint: '#cdc2a2', door: 1, seed: 3, shutters: '#2f5a45' }, { w: 7, h: 5.8, tint: '#8d99a2', gable: true, door: 2, seed: 4, shutters: '#28384a' }],
@@ -83,14 +89,17 @@ function build(stage) {
     [{ w: 7, h: 8.7, tint: '#a67767', door: 1, seed: 9, shutters: '#e2dccd' }, { w: 5.8, h: 5.8, tint: '#dfdad0', gable: true, timber: true, door: 0, seed: 10 }, { w: 7.6, h: 6, tint: '#94a2aa', door: 1, seed: 11, shutters: '#28384a' }, { w: 6.2, h: 5.8, tint: '#bea277', gable: true, door: 0, seed: 12, shutters: '#2f5a45' }],
     [{ w: 6.2, h: 6, tint: '#d2cdb6', door: 1, seed: 13, shutters: '#7e2a22' }, { w: 7.2, h: 5.8, tint: '#ae8e71', gable: true, timber: true, door: 2, seed: 14 }, { w: 6.2, h: 5.8, tint: '#9ba595', door: 0, seed: 15, shutters: '#e2dccd' }, { w: 7, h: 8.7, tint: '#c6bbac', door: 1, seed: 16, shutters: '#37506e' }]
   ];
-  kit.four(i => {
+  for (const [i, row] of rows.entries()) {
     let x = -13.3;
-    for (const house of rows[i]) { kit.within([x + house.w / 2, 0, -HALF], 0, () => made.house(kit, house)); x += house.w; }
+    for (const house of row) { kit.within([0, 0, 0], i * PI / 2, () => kit.within([x + house.w / 2, 0, -HALF], 0, () => made.house(kit, house))); x += house.w; await rest(); }
+  }
+  kit.four(() => {
     kit.solid(2 * HALF + 2, 9, 1, [0, 0, -HALF - 0.5], 'concrete');
     kit.put('snow', made.drift(26, 0.95, 0.24), [0, -0.02, -HALF + 0.12]);
   });
   kit.within([-7.5, 0, -24], 0.25, () => made.church(kit));
 
+  await rest();
   // ---- Strings of lights from the top of the tree to the houses
   const wires = [];
   for (let i = 0; i < 8; i++) {
@@ -100,8 +109,9 @@ function build(stage) {
     for (let j = 1; j < n; j++) { const p = at(j / n); if (hypot(p.x, p.z) > 1) lights.push([p.x, p.y - 0.045, p.z, 0.034, [15, 8.2, 3.2]]); }
   }
   kit.put('metal', mergeGeometries(wires), [0, 0, 0]);
-  kit.finish(['cobble', 'ground', 'lit', 'window', 'ice']);
+  await kit.finish(['cobble', 'ground', 'lit', 'window', 'ice']);
 
+  await rest();
   // ---- Bulbs: all of them at once, some of them twinkle
   const bulbs = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), bulb, lights.length), o = new THREE.Object3D(), c = new THREE.Color();
   lights.forEach(([x, y, z, r, rgb], i) => { o.position.set(x, y, z); o.scale.setScalar(r); o.updateMatrix(); bulbs.setMatrixAt(i, o.matrix); bulbs.setColorAt(i, c.setRGB(...rgb)); });

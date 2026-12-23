@@ -5,7 +5,7 @@ import { existsSync } from 'node:fs';
 import { createFlow } from '../../engine/3d/flow.js';
 import { LEVELS, clear, createBrain, round } from '../../duel/brain.js';
 import { createGround } from '../../duel/ground.js';
-import { MAPS } from '../../duel/maps/list.js';
+import { MAPS, pictureOf } from '../../duel/maps/list.js';
 import { AFTER, FIRST_TO, READY, createMatch } from '../../duel/match.js';
 
 const box = (x0, z0, x1, z1, high) => ({ min: { x: x0, y: 0, z: z0 }, max: { x: x1, y: high, z: z1 } });
@@ -108,9 +108,10 @@ test('A map: what is wrong is said', () => {
   assert.ok(tree.flow.free(0, 0));
 });
 
-test('Every map of the menu has its file', () => {
+test('Every map of the menu has its file and its picture', () => {
   for (const [id, { name, load }] of Object.entries(MAPS)) {
     const file = String(load).match(/import\('(.+?)'\)/)?.[1];
     assert.ok(name && file && existsSync(new URL('../../duel/maps/' + file, import.meta.url)), id);
+    assert.ok(existsSync(new URL(pictureOf(id))), `${id}: node tools/ui/maps.mjs ${id}`);
   }
 });

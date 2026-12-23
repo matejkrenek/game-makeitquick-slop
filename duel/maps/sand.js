@@ -2,7 +2,7 @@
 // Two houses to walk through, two broken walls with an arch, a well under a sail in the middle, stalls, carts and sandbags. Behind the walls there are only things to look at
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { box, makeSurface, random, rough, tiled, turned } from 'engine';
+import { box, pace, makeSurface, random, rough, tiled, turned } from 'engine';
 
 const HALF = [13, 11];   // of the yard, x and z
 const SUN = new THREE.Vector3(0.56, 0.7, 0.4).normalize(), HAZE = [0.86, 0.72, 0.54], THICK = 0.34;
@@ -160,14 +160,17 @@ function createBuilder(m) {
     // Does the same with everything turned around the middle
     twice(fn) { const old = builder.base; fn(1); builder.base = new THREE.Matrix4().makeRotationY(PI).multiply(old); fn(-1); builder.base = old; },
     turned(angle, fn) { const old = builder.base; builder.base = new THREE.Matrix4().makeRotationY(angle).multiply(old); fn(); builder.base = old; },
-    finish(scene) {
-      return [...groups.values()].map(({ name, far, list }) => {
+    async finish(scene) {
+      const things = [], rest = pace();
+      for (const { name, far, list } of groups.values()) {
+        await rest();
         const o = new THREE.Mesh(mergeGeometries(list), m[name]);
         o.castShadow = !far && name !== 'dark'; o.receiveShadow = true; o.userData.surface = far ? null : SURFACE[name];
         o.matrixAutoUpdate = false;
         scene.add(o);
-        return o;
-      });
+        things.push(o);
+      }
+      return things;
     }
   };
   function map(g, grain) {
@@ -412,8 +415,8 @@ function createWind(scene) {
 }
 
 // ---- The map ----
-function layout(q) {
-  const [X, Z] = HALF, dice = random('sand', 'yard'), spin = () => (dice() - 0.5) * 0.5;
+async function layout(q) {
+  const [X, Z] = HALF, dice = random('sand', 'yard'), rest = pace(), spin = () => (dice() - 0.5) * 0.5;
   q.put(new THREE.PlaneGeometry(2 * X + 0.6, 2 * Z + 0.6).rotateX(-PI / 2), 'sand');
   q.solid(-X - 1, -1, -Z - 1, X + 1, 0, Z + 1, 'sand');
 
@@ -463,6 +466,7 @@ function layout(q) {
     q.put(line([3.1, 3.7, -3.5], [4.6, 3.0, -5.45], 0.05, 0.012), 'rope');
   });
 
+  await rest();
   // The well in the middle
   const ring = 12;
   for (let j = 0; j < 4; j++) for (let i = 0; i < ring; i++) { const a = (i + (j % 2) / 2) / ring * 2 * PI; q.put(box(0.53 + dice() * 0.02, 0.2, 0.26, 0.025, 1), 'stone', [cos(a) * 0.98, 0.1 + j * 0.2, sin(a) * 0.98], [0, -a + PI / 2, 0]); }
@@ -484,6 +488,7 @@ function layout(q) {
     for (let i = 1; i < n; i++) { const k = i / n, g = sheet([-0.13, 0, 0], [0.13, 0, 0], [0.01, -0.3, 0.03 + dice() * 0.06], [-0.01, -0.3, 0.03], 0, { nu: 2, nv: 4 }), shift = (i % 2) * 0.15 + 0.02; const uv = g.attributes.uv; for (let j = 0; j < uv.count; j++) uv.setX(j, shift + uv.getX(j) * 0.25); q.put(g, i % 3 ? 'red' : 'blue', a.map((v, j) => v + (b[j] - v) * k - (j === 1 ? 0.35 * 4 * k * (1 - k) : 0)), turn, { uv: 'own' }); }
   }
 
+  await rest();
   // Houses around the yard. Each side is described as if it was the one at -Z
   front(q, dice, 'rose', -13.3, -7.6, -Z, 4.3, { door: -9.3, windows: [[-11.6, 2.35], [-8.2, 2.75, 0.5, 0.7]], cloth: { of: 'red' } });
   front(q, dice, 'clay', -7.6, -1.9, -Z, 3.5, { windows: [[-6.4, 1.7], [-3.1, 1.7]], rug: -4.75 });
@@ -505,6 +510,7 @@ function layout(q) {
     front(q, dice, 'clay', -3.8, 2.6, -X, 3.4, { door: -0.6, windows: [[1.4, 1.7]], cloth: { of: 'red' } });
     front(q, dice, 'white', 2.6, 11, -X, 4.2, { windows: [[4.2, 2.4], [6.2, 2.4], [9.4, 2.4]] });
   });
+  await rest();
   // Sand blown against them
   for (const [turn, long, at] of [[0, X, Z], [PI, X, Z], [PI / 2, Z, X], [-PI / 2, Z, X]]) q.turned(turn, () => {
     const n = 60, pos = [], index = [], shift = turn * 3 + 5;
@@ -514,6 +520,7 @@ function layout(q) {
     q.put(g, 'sand');
   });
 
+  await rest();
   // The town and the desert behind them
   q.far = true;
   const dune = (x, z) => { const r = hypot(x, z), k = step(26, 70, r); return -0.05 + k * (5.5 * (0.5 + 0.5 * sin(x * 0.075 + 1.6 * sin(z * 0.043))) ** 1.7 + 3 * (0.5 + 0.5 * sin(z * 0.061 + x * 0.03))); };
@@ -529,6 +536,7 @@ function layout(q) {
     if (dice() < 0.22) q.put(new THREE.SphereGeometry(w * 0.32, 24, 12, 0, 2 * PI, 0, PI / 2), 'white', [x, h, z]);
     for (let j = 0; j < 4; j++) q.put(box(0.6, 0.9, 0.6, 0), 'dark', [x - Math.sign(x) * (abs(z) > abs(x) ? 0 : w / 2 - 0.27) + (abs(z) > abs(x) ? (j - 1.5) * 1.1 : 0), h - 1.1, z - Math.sign(z) * (abs(z) > abs(x) ? d / 2 - 0.27 : 0) + (abs(z) > abs(x) ? 0 : (j - 1.5) * 1.1)], turn);
   }
+  await rest();
   // A tower with a dome
   for (const [x, z, k] of [[-20, -30, 1], [33, 21, 0.8]]) {
     q.put(box(3 * k, 15 * k, 3 * k, 0.08), 'white', [x, 7.5 * k, z]);
@@ -547,10 +555,11 @@ export default {
   area: { min: [0.4 - HALF[0], 0.4 - HALF[1]], max: [HALF[0] - 0.4, HALF[1] - 0.4] }, start: [0, -2.6],
   light: [2.6, 2, -1.6],
   show: { at: [2.6, 7.2], yaw: 1.3, eye: [4.4, 1.35, 10], look: [1.75, 1, 7.72], fov: 38 },
-  async build({ scene, person }) {
-    const q = createBuilder(createMaterials());
-    layout(q);
-    const things = q.finish(scene);
+  surfaces: createMaterials,
+  async build({ scene, person }, _, surfaces) {   // stops for a breath now and then, the menu runs meanwhile
+    const q = createBuilder(surfaces);
+    await layout(q);
+    const things = await q.finish(scene);
     scene.add(sky());
     scene.fog = new THREE.Fog(new THREE.Color(...HAZE), 40, 330);
     const sun = new THREE.DirectionalLight('#ffe6c4', 5.8), c = sun.shadow.camera;

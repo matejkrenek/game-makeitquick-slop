@@ -29,7 +29,9 @@ export function clear(a, b, solids) {
 }
 
 export function createBrain({ flow, solids, level = 'normal', spots = null, half = 10.4, random = Math.random }) {
-  const between = ([a, b]) => a + (b - a) * random(), high = solids.filter(s => s.max.y > 0.5);
+  const between = ([a, b]) => a + (b - a) * random();
+  const tall = solids => solids.filter(s => s.max.y > 0.5);
+  let high = tall(solids);
   // Places to run to, a metre and a half apart: those of the map, see ground.js, or a square
   if (!spots) { spots = []; for (let x = -half; x <= half; x += 1.5) for (let z = -half; z <= half; z += 1.5) if (flow.free(x, z)) spots.push([x, z]); }
   let L = LEVELS[level], seen = 0, unseen = 9, known = null, aimed = null, off = [0, 0], shot = 0, strafe = 1, change = 0, low = false, lean = 0, goal = null, time = 0, vy = 0, vp = 0, press = 0, stuck = 0, last = null;
@@ -51,6 +53,8 @@ export function createBrain({ flow, solids, level = 'normal', spots = null, half
     get known() { return known; },         // where it believes the other one is, null = no idea
     get sees() { return seen > 0; },
     set level(id) { L = LEVELS[id]; },
+    // Another map, as in the options
+    move(map) { ({ flow, spots } = map); high = tall(map.solids); reset(); },
     // A noise from somewhere: it knows about where it was
     hear(x, z) { if (seen > 0) return; known = { x: x + (random() - 0.5) * 2, z: z + (random() - 0.5) * 2 }; unseen = min(unseen, 2.5); goal = null; },
     think(dt, me, foe) {

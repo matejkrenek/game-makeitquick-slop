@@ -27,7 +27,7 @@ const turned = (list, now, by) => list[(list.indexOf(now) + by + list.length) % 
 // from = for somebody else than the player: where his sounds are heard from, see createSampler of the engine. He gets a stage by createDouble
 export function createShooter({ room = 'range', table = false, from = null, ground = 'floor', weapons = carried, sfx = createSampler({ room, from }) } = {}) {
   const before = {}, nothing = { on: false, near: false, take: () => null, update() {}, toggle() {} };
-  let stage = null, guns = [], voice = null, now = 0, gun = null, kind = weapons[0], swap = null, slow = 0, last = 2, script = null, looking = false, carry = null, laid = null, wrist = null, busy = 0, late = 0, drops = null, filling = nothing, works = [], stripping = false, idles = [], picked = null, quiet = 0, fling = 0, balancing = false, sway = 0, forget = () => {};
+  let stage = null, guns = [], voice = null, now = 0, gun = null, kind = weapons[0], swap = null, slow = 0, last = 2, script = null, looking = false, carry = null, laid = null, wrist = null, busy = 0, late = 0, drops = null, filling = nothing, works = [], stripping = false, idles = [], picked = null, quiet = 0, fling = 0, balancing = false, sway = 0;
   // Read every frame, not in the fixed steps, those are rare in slow motion
   const pressed = (s, action) => { const now = s.input.down(action), was = before[action]; before[action] = now; return now && !was; };
   function begin(moves, style) {
@@ -198,7 +198,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       }
       sfx.prepare();
       const { sense } = s.person;
-      forget = settings.on(now => {
+      settings.on(now => {
         const loud = now.volume ** 2;   // half of the slider is heard as about half
         for (const one of [sfx, s.sfx, s.uiSounds]) one.volume(loud);
         s.person.sense = sense * now.sense;
@@ -223,6 +223,8 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     },
     // One of its moves at once and in this way, not by chance: what = 'reload', 'unload', 'inspect' or 'idle', style = see reloads.js, inspects.js and ids in idle.js
     perform(what, style) { if (what === 'idle') idles[now].start(style); else begin(kind[what], style); },
+    // Another place: how it sounds there and what is under the feet. surround(gun) as in arm(), old = what bullets hit until now
+    move({ room, ground: under, old, surround }) { sfx.room(room); ground = under; drops.clear(); for (const g of guns) { g.forget(old); surround(g); } },
     get dropped() { return drops.list.map(d => d.root); },   // what fell out of the hands
     // Full weapons again, for a new game
     refill() {
@@ -318,9 +320,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     sound(on) {
       voice?.stop(); voice = null;
       if (on) voice = createWeaponSound(gun.weapon, sfx); else sfx.stop();
-    },
-    // The place is gone for good
-    dispose() { shooter.sound(false); forget(); sfx.dispose(); }
+    }
   };
   return shooter;
 }
