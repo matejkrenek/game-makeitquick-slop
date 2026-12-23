@@ -3,15 +3,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createPistol } from '../../engine/weapon/index.js';
 import { mechanics } from '../../weapons/glock-19/mechanics.js';
-import { landing, reloading, stepForce, unloading } from '../../range/moves.js';
+import { mechanics as rifle } from '../../weapons/ak-47/mechanics.js';
+import { landing, reloading, reloadingRifle, stepForce, unloading, unloadingRifle } from '../../range/moves.js';
 
-function reload(set, moves = reloading) {
-  const weapon = createPistol(mechanics), said = [];
+function reload(set, moves = reloading, spec = mechanics) {
+  const weapon = createPistol(spec), said = [];
   weapon.set(set);
   weapon.on(e => said.push(e));
   if (set.open) { weapon.pull(12.5, 250); weapon.update(0.15); weapon.free(); weapon.update(0.2); said.length = 0; }
-  const start = weapon.state.t, script = moves({ had: !!weapon.state.magazine, open: weapon.state.stop.held });
-  for (let i = 0; i < 3000; i++) {
+  const start = weapon.state.t, script = moves({ had: !!weapon.state.magazine, open: weapon.state.stop.held || !weapon.state.chamber });
+  for (let i = 0; i < 4000; i++) {
     while (script.length && weapon.state.t - start >= script[0][0]) {
       const [, what, value] = script.shift();
       if (what === 'insert') weapon.insert(weapon.magazine(value)); else if (what === 'push') weapon.push(...value); else if (!/^(grip|hand|carry|work|tilt|ease)$/.test(what)) weapon[what](value);
@@ -33,6 +34,19 @@ test('reloading with a round in the chamber leaves the slide alone', () => {
   const { state, said } = reload({ rounds: 6, chamber: true });
   assert.equal(state.magazine.mag.count, 15);
   assert.equal(said.some(e => /^(slide|refused)/.test(e.name)), false);
+});
+test('the rifle: the right hand pulls the handle only when the chamber is empty, and both hands come back', () => {
+  for (const [set, seconds] of [[{ rounds: 0, chamber: false }, 3.1], [{ rounds: 10, chamber: true }, 2.4], [{ magazine: false, chamber: false }, 3.1]]) {
+    const { state, said, at } = reload(set, reloadingRifle, rifle);
+    assert.ok(state.chamber && state.magazine.seated && state.striker.set, JSON.stringify(set));
+    assert.equal(state.magazine.mag.count, set.chamber ? 30 : 29);
+    assert.equal(said.some(e => e.name === 'refused'), false);
+    assert.equal(said.some(e => /^slide/.test(e.name)), !set.chamber);
+    assert.ok(at(set.chamber ? 'magazine-seat' : 'slide-front') < seconds, String(at('slide-front')));
+  }
+  const { state, said } = reload({ rounds: 10, chamber: true }, unloadingRifle, rifle);
+  assert.ok(!state.magazine && !state.chamber && state.slide.x < 0.5);
+  assert.equal(said.some(e => e.name === 'refused'), false);
 });
 test('steps are stronger with speed', () => {
   assert.deepEqual([0.8, 1.7, 3.05].map(v => +stepForce(v).toFixed(1)), [0.3, 0.5, 0.8]);

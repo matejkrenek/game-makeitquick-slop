@@ -3,12 +3,9 @@ import * as THREE from 'three';
 import { box, createFirearm, spring, turned } from 'engine';
 import { createSurfaces } from './surfaces.js';
 import { createTarget } from './target.js';
-import { glock19 } from '../weapons/glock-19/parts.js';
-import { hands } from '../weapons/glock-19/grips.js';
-import { mechanics } from '../weapons/glock-19/mechanics.js';
-import { shooting } from '../weapons/glock-19/shooting.js';
+import { carried } from './weapons.js';
 
-// Returns { gun, holes(), newPaper(), update(dt) }
+// Returns { guns: in the order of weapons.js, the first one is in the hand, holes(), newPaper(), update(dt) }
 export async function buildRange(stage) {
   const { scene, person } = stage, m = createSurfaces(), things = [];
   const names = new Map([[m.concrete, 'concrete'], [m.floor, 'concrete'], [m.wood, 'wood'], [m.rubber, 'rubber'], [m.foam, 'foam'], [m.paint, 'metal'], [m.brushed, 'metal'], [m.black, 'metal'], [m.brass, 'metal']]);
@@ -69,25 +66,26 @@ export async function buildRange(stage) {
 
   scene.environmentIntensity = 0.85;
 
-  // The Glock, what its bullets hit and what its cases fall on
-  const gun = await createFirearm(stage, { ...glock19, mechanics, shooting, hands });
-  gun.weapon.set({ rounds: 15, chamber: true });
-  gun.place();
+  // Weapons, what their bullets hit and what their cases fall on
+  const guns = await Promise.all(carried.map((c, i) => createFirearm(stage, c.data, { held: i === 0 })));
+  const swing = spring(60, 2.2), top = 1.5 + 0.3535;   // paper hangs by its top edge, a bullet swings it
   scene.updateMatrixWorld();
-  for (const o of things) {
-    const surface = names.get(o.material);
-    if (!surface) continue;
-    gun.target(o, surface);
-    if (!(o.material === m.rubber && o !== mat)) gun.solid(o, o === mat ? 'mat' : surface);
-  }
-  gun.solid({ min: [-2.5, 0, -12.8], max: [2.5, 3, -12.62] }, 'rubber');   // the wall of blocks as one
-  // Paper hangs by its top edge, a bullet swings it
-  const swing = spring(60, 2.2), top = 1.5 + 0.3535;
-  gun.target(paper, 'paper', { through: 0.98, onHit: () => { swing.v -= 0.25; } });
+  guns.forEach((gun, i) => {
+    gun.weapon.set({ rounds: carried[i].full, chamber: true, auto: !!carried[i].modes });
+    for (const o of things) {
+      const surface = names.get(o.material);
+      if (!surface) continue;
+      gun.target(o, surface);
+      if (!(o.material === m.rubber && o !== mat)) gun.solid(o, o === mat ? 'mat' : surface);
+    }
+    gun.solid({ min: [-2.5, 0, -12.8], max: [2.5, 3, -12.62] }, 'rubber');   // the wall of blocks as one
+    gun.target(paper, 'paper', { through: 0.98, onHit: () => { swing.v -= 0.25; } });
+  });
+  guns[0].place();
   return {
-    gun, paper,
-    holes: () => gun.marksOn(paper),
-    newPaper() { gun.marks.get(paper)?.clear(); swing.v += 0.6; },
+    guns, paper,
+    holes: () => guns.flatMap(gun => gun.marksOn(paper)),
+    newPaper() { for (const gun of guns) gun.marks.get(paper)?.clear(); swing.v += 0.6; },
     update(dt) {
       swing.step(dt);
       paper.rotation.x = swing.x;

@@ -53,7 +53,7 @@ python tools/blender/trial_block.py
 - Writing is on separate parts `markings_slide`, `markings_barrel` and `markings_frame`, so it can be switched off. The name and logo belong to the maker: switch it off before the game is public
 
 ### The AK-47 and its round
-`python tools/blender/ak47.py` makes `ak-47` and `round-762`, `ak47.py 512` a draft in half a minute. It needs the same packages as the Glock. It moves and shoots in the Objects view: `weapons/ak-47/mechanics.js` how, `shooting.js` how it kicks and throws cases, `Rifle` in `sound/cues.js` how it sounds. It has no grips and is not in the range yet.
+`python tools/blender/ak47.py` makes `ak-47` and `round-762`, `ak47.py 512` a draft in half a minute. It needs the same packages as the Glock. It moves and shoots in the Objects view: `weapons/ak-47/mechanics.js` how, `shooting.js` how it kicks and throws cases, `Rifle` in `sound/cues.js` how it sounds. Its grips are in `weapons/ak-47/grips.js`. Its rear sight is level with the front post, so the sights are right on the range
 - `ak47_parts.py` the shapes, drawn over a public domain side view of a type II with a milled receiver (its name is in the file). The inside is made up and simplified. `ak47.py` materials, baking and the tree of nodes
 - Names and origins of the parts are in `weapons/ak-47/parts.js`. `socket_sight` on the dust cover is the place for other sights
 - The writing is made up and is a separate part `markings_receiver`
@@ -68,7 +68,7 @@ python tools/blender/trial_block.py
 - The hand under the glove is cut from the base of [MakeHuman](http://www.makehumancommunity.org), whose graphic assets are CC0. `hand_base.py` takes it from the packages of MakeHuman into `hand_base.json`, needed only to change the base
 - `sleeve.py` pushes a cloth tube along the arm by simulation, so the folds are real. Colours are in one place in `arms.py`
 - **Other gloves**: `python tools/blender/arms.py rubber` and `arms.py christmas` make `arm-rubber` and `arm-christmas`, about 1.5 minutes each. They are described in `skins.py`: shape, details and material on the same hand and skeleton, so all grips and moves fit. A new one = an entry in `SKINS` there and in `skins` in `weapons/glock-19/grips.js`. All of them end under the sleeve. In Range H changes them, or the buttons while paused
-- Grips are in `weapons/glock-19/grips.js`. Change them in the Objects view, Hands, where they are saved at once for the range too. Copy gives one for the file
+- Grips are in `weapons/glock-19/grips.js` and `weapons/ak-47/grips.js`. Change them in the Objects view, Hands, where they are saved at once for the range too. Copy gives one for the file
 
 ## What the published page allows
 | What | Result |
@@ -86,6 +86,7 @@ python tools/blender/trial_block.py
 
 ## Shooting
 In Range: left button shoots, right one aims, R loads in about 2.3 s (times and moves of the left hand are in `range/moves.js`), X unloads, F at the table fills a magazine round by round (the mouse is the left hand, the right one holds the magazine: hold the left button over a round, bring it over the magazine, down to press, right to slide it in; right button pushes the top round out, Space does it alone) and the next R takes that magazine, G hangs a new paper, T slows the time down and the wheel changes how much, 5 to 200 times. Holes are counted in the corner, places of all of them are in `stage.range.holes()`, metres from the middle of the paper.
+- Weapons of the range are listed in `range/weapons.js`, keys 1 and 2 change them (`range/swap.js`), B changes single shots and automatic fire of the AK-47, V its sights. A new weapon is one more entry there: mechanics, shooting with `pose`, grips and moves for loading
 - `weapons/glock-19/shooting.js` is the feel of the Glock as data: how it is held, recoil, flash, how cases fly. The rest is `createFirearm` of the engine
 - The trigger takes about 45 ms from rest and 25 ms from the reset, so a click must last that long. That is on purpose, it is the way of a real trigger
 - Sights are right at 10 m. Chance adds 0.4 milliradians, 4 mm at that distance
