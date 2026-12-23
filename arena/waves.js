@@ -1,0 +1,26 @@
+// What comes and when, as numbers. Only data and arithmetic, runs in Node
+const { min, max, round } = Math;
+
+// speed m/s, health, harm of one strike, scale of the size, color = multiplies the colours of the figure, points for the score, stagger = how much a hit slows it down
+export const KINDS = {
+  walker: { name: 'Walker', health: 100, speed: 1.7, harm: 12, scale: 1, color: '#ffffff', points: 10, stagger: 1 },
+  runner: { name: 'Runner', health: 85, speed: 3.3, harm: 10, scale: 0.98, color: '#ff8a5c', points: 15, stagger: 0.8 },
+  sprinter: { name: 'Sprinter', health: 60, speed: 4.7, harm: 8, scale: 0.93, color: '#74ff8e', points: 20, stagger: 0.6 },
+  brute: { name: 'Brute', health: 420, speed: 2.3, harm: 28, scale: 1.2, color: '#7d5550', points: 50, stagger: 0.25 }
+};
+// Share of the harm of a bullet by the part it hits
+export const PLACES = { head: 4, chest: 1, pelvis: 0.9, arm: 0.5, fore: 0.4, hand: 0.3, thigh: 0.7, shin: 0.55, foot: 0.4 };
+export const HARM = { 'glock-19': 34, 'ak-47': 52 };   // of a bullet into the chest at the speed from the muzzle
+export const REST = 6;                                 // s between waves
+export const PLAYER = { health: 100, heal: 14, wait: 4 };   // heals this much a second after so many seconds without a hit
+
+export const harmOf = (weapon, part, slowed = 1) => HARM[weapon] * PLACES[part.split('_')[0]] * slowed;
+
+// Wave n from 1: { list: kinds in the order they come, alive: the most at once, gap: s between two of them }
+export function waveOf(n, random = Math.random) {
+  const count = min(44, 4 + 2 * n), share = { runner: n < 2 ? 0 : min(0.55, 0.2 + 0.05 * n), sprinter: n < 4 ? 0 : min(0.3, 0.05 * (n - 2)) }, brutes = n < 5 ? 0 : max(n % 5 ? 0 : 1, Math.floor((n - 3) / 3));
+  const list = Array.from({ length: count - brutes }, () => { const r = random(); return r < share.sprinter ? 'sprinter' : r < share.sprinter + share.runner ? 'runner' : 'walker'; });
+  if (n === 2) list[1] = 'runner';   // the first one that runs is not left to chance
+  for (let i = 0; i < brutes; i++) list.splice(round(list.length * (i + 1) / (brutes + 1)), 0, 'brute');
+  return { list, alive: min(14, 4 + n), gap: max(0.35, 1.5 - 0.1 * n) };
+}

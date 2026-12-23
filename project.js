@@ -1,6 +1,7 @@
 // MakeItQuick Slop: plugs the game's content into the engine. What can be passed is described in engine/extend.js
 import { start, extend } from 'engine';
-import { screens } from './range/view.js';
+import { screens as rangeScreens } from './range/view.js';
+import { screens as arenaScreens } from './arena/view.js';
 import { createTarget } from './range/target.js';
 import { firedCase, glock19, magazine, round } from './weapons/glock-19/parts.js';
 import { mechanics as akMechanics } from './weapons/ak-47/mechanics.js';
@@ -19,10 +20,11 @@ extend({
   takes, adaptive, rooms, soundFolders,
   views: [
     { id: 'range', name: 'Range', icon: 'hit', root: 'range', load: () => import('./range/view.js').then(m => m.createRangeView) },
+    { id: 'arena', name: 'Arena', icon: 'skull', root: 'arena', load: () => import('./arena/view.js').then(m => m.createArenaView) },
     { id: 'handling', name: 'Handling', icon: 'sound', root: 'handling', load: () => import('./handling/view.js').then(m => m.createHandlingView) },
     { id: 'trial', name: 'Trial', icon: 'cube', root: 'trial', load: () => import('./trial/view.js').then(m => m.createTrialView) }
   ],
   weapons: [{ ...glock19, mechanics, shooting, hands, attachments: [{ id: 'sight', name: 'Sight', options: glockSights }] }, magazine, round, firedCase, { ...ak47, mechanics: akMechanics, shooting: akShooting, hands: akHands, attachments: [{ id: 'sight', name: 'Sight', options: akSights }] }, ak47Magazine, round762, firedCase762, ...sightObjects, { id: 'target', name: 'Paper target', side: 'Back', build: createTarget }],   // the Objects view
-  screens
+  screens: () => [...rangeScreens(), ...arenaScreens()]
 });
 start({ first: 'range' });
