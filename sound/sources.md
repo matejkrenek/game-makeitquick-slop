@@ -15,6 +15,12 @@ Made by `tools/sound/takes.py`, do not edit. `arms` is the npm package `@adatech
 | shot-body-3 | arms:armas/pistol_45_close_03.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (A_41) |
 | shot-body-4 | arms:armas/pistol_45_close_04.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (A_42) |
 | shot-body-5 | arms:armas/pistol_45_close_05.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (A_42) |
+| shot-low-1 | arms:armas/shotgun_12_close_01.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (O_19) |
+| shot-low-2 | arms:armas/shotgun_12_close_02.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (O_19) |
+| shot-low-3 | arms:armas/shotgun_12_close_03.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (O_21) |
+| shot-low-4 | arms:armas/shotgun_12_close_04.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (O_21) |
+| shot-low-5 | arms:armas/shotgun_12_close_05.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (K_20) |
+| shot-low-6 | arms:armas/shotgun_12_close_06.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (K_20) |
 | shot-open-1 | arms:armas/pistol_9mm_far_01.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (X_30) |
 | shot-open-2 | arms:armas/pistol_9mm_far_02.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (X_30) |
 | shot-open-3 | arms:armas/pistol_9mm_far_03.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (X_32) |
@@ -31,12 +37,14 @@ Made by `tools/sound/takes.py`, do not edit. `arms` is the npm package `@adatech
 | slide-front-4 | arms:armas/slide_release_light_04.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (F_11) |
 | slide-front-5 | arms:armas/slide_release_light_05.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (F_11) |
 | slide-front-6 | arms:armas/slide_release_light_06.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (R_12) |
-| slide-front-7 | arms:armas/slide_release_medium_04.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (U_4) |
+| slide-front-7 | arms:armas/slide_release_medium_01.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (D_13) |
+| slide-front-8 | arms:armas/slide_release_medium_02.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (D_13) |
+| slide-front-9 | arms:armas/slide_release_medium_04.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (U_4) |
 | slide-catch-1 | arms:armas/charging_handle_pull_light_03.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (F_8) |
 | slide-catch-2 | arms:armas/bolt_lift_medium_02.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (E_3) |
-| slide-catch-3 | arms:itens-portas/metal_latch_01.ogg | Kenney | CC0 1.0 | https://kenney.nl/assets/rpg-audio |
-| slide-catch-4 | arms:armas/bolt_lock_medium_01.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (B_6) |
-| slide-catch-5 | arms:armas/bolt_lock_medium_03.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (E_8) |
+| slide-catch-3 | arms:armas/bolt_lock_medium_01.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (B_6) |
+| slide-catch-4 | arms:armas/bolt_lock_medium_03.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (E_8) |
+| slide-catch-5 | arms:armas/bolt_lock_medium_04.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (T_6) |
 | mag-click-1 | arms:armas/mag_seat_light_01.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (X_4) |
 | mag-click-2 | arms:armas/mag_seat_light_02.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (X_4) |
 | mag-click-3 | arms:armas/mag_seat_light_03.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (A_4) |
@@ -50,8 +58,17 @@ Made by `tools/sound/takes.py`, do not edit. `arms` is the npm package `@adatech
 | mag-knock-6 | arms:armas/mag_seat_medium_03.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (C_10) |
 | mag-release-1 | arms:armas/mag_out_light_01.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (X_5) |
 | mag-release-2 | arms:armas/mag_out_light_02.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (X_5) |
-| mag-release-3 | arms:armas/mag_out_medium_02.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (W_5) |
-| mag-release-4 | arms:armas/mag_out_medium_03.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (C_11) |
+| mag-release-3 | arms:armas/mag_out_light_04.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (R_6) |
+| mag-release-4 | arms:armas/mag_out_medium_01.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (D_5) |
+| mag-release-5 | arms:armas/mag_out_medium_02.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (W_5) |
+| mag-release-6 | arms:armas/mag_out_medium_03.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (C_11) |
+| mag-seat-1 | arms:armas/mag_seat_light_01.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (X_4) |
+| mag-seat-2 | arms:armas/mag_seat_light_02.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (X_4) |
+| mag-seat-3 | arms:armas/mag_seat_light_03.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (A_4) |
+| mag-seat-4 | arms:armas/mag_seat_light_04.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (A_4) |
+| mag-seat-5 | arms:armas/mag_seat_light_06.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (R_5) |
+| mag-seat-6 | arms:armas/mag_seat_medium_02.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (W_4) |
+| mag-seat-7 | arms:armas/mag_seat_medium_03.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (C_10) |
 | click-1 | arms:armas/speedloader_light_04.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (V_18) |
 | click-2 | arms:armas/cylinder_open_light_01.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (V_11) |
 | click-3 | arms:armas/cylinder_close_light_01.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (V_12) |
@@ -89,19 +106,38 @@ Made by `tools/sound/takes.py`, do not edit. `arms` is the npm package `@adatech
 | polymer-5 | kenney:impact-sounds/impactGeneric_light_004.mp3 | Kenney | CC0 1.0 | https://kenney.nl/assets/impact-sounds |
 | glove-1 | arms:itens-portas/item_pickup_leather_01.ogg | Kenney | CC0 1.0 | https://kenney.nl/assets/rpg-audio |
 | glove-2 | arms:itens-portas/item_pickup_leather_02.ogg | Kenney | CC0 1.0 | https://kenney.nl/assets/rpg-audio |
-| glove-3 | arms:itens-portas/item_pickup_leather_05.ogg | Kenney | CC0 1.0 | https://kenney.nl/assets/rpg-audio |
-| glove-4 | kenney:rpg-audio/handleSmallLeather.mp3 | Kenney | CC0 1.0 | https://kenney.nl/assets/rpg-audio |
-| glove-5 | kenney:rpg-audio/handleSmallLeather2.mp3 | Kenney | CC0 1.0 | https://kenney.nl/assets/rpg-audio |
-| cloth-1 | arms:personagem/cloth_rustle_09.ogg | Kenney | CC0 1.0 | https://kenney.nl/assets/rpg-audio |
-| cloth-2 | arms:personagem/cloth_rustle_10.ogg | Kenney | CC0 1.0 | https://kenney.nl/assets/rpg-audio |
-| cloth-3 | arms:personagem/cloth_rustle_12.ogg | Kenney | CC0 1.0 | https://kenney.nl/assets/rpg-audio |
-| cloth-4 | arms:personagem/cloth_rustle_13.ogg | Kenney | CC0 1.0 | https://kenney.nl/assets/rpg-audio |
-| cloth-5 | arms:personagem/cloth_rustle_14.ogg | Kenney | CC0 1.0 | https://kenney.nl/assets/rpg-audio |
-| step-1 | kenney:impact-sounds/footstep_concrete_000.mp3 | Kenney | CC0 1.0 | https://kenney.nl/assets/impact-sounds |
-| step-2 | kenney:impact-sounds/footstep_concrete_001.mp3 | Kenney | CC0 1.0 | https://kenney.nl/assets/impact-sounds |
-| step-3 | kenney:impact-sounds/footstep_concrete_002.mp3 | Kenney | CC0 1.0 | https://kenney.nl/assets/impact-sounds |
-| step-4 | kenney:impact-sounds/footstep_concrete_003.mp3 | Kenney | CC0 1.0 | https://kenney.nl/assets/impact-sounds |
-| step-5 | kenney:impact-sounds/footstep_concrete_004.mp3 | Kenney | CC0 1.0 | https://kenney.nl/assets/impact-sounds |
+| glove-3 | arms:itens-portas/item_pickup_leather_03.ogg | Kenney | CC0 1.0 | https://kenney.nl/assets/rpg-audio |
+| glove-4 | arms:itens-portas/item_pickup_leather_05.ogg | Kenney | CC0 1.0 | https://kenney.nl/assets/rpg-audio |
+| glove-5 | kenney:rpg-audio/handleSmallLeather.mp3 | Kenney | CC0 1.0 | https://kenney.nl/assets/rpg-audio |
+| glove-6 | kenney:rpg-audio/handleSmallLeather2.mp3 | Kenney | CC0 1.0 | https://kenney.nl/assets/rpg-audio |
+| cloth-1 | arms:personagem/cloth_rustle_01.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
+| cloth-2 | arms:personagem/cloth_rustle_02.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
+| cloth-3 | arms:personagem/cloth_rustle_04.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
+| cloth-4 | arms:personagem/cloth_rustle_05.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
+| cloth-5 | arms:personagem/cloth_rustle_06.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
+| cloth-6 | arms:personagem/cloth_rustle_08.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
+| gear-1 | arms:personagem/cloth_rustle_09.ogg | Kenney | CC0 1.0 | https://kenney.nl/assets/rpg-audio |
+| gear-2 | arms:personagem/cloth_rustle_10.ogg | Kenney | CC0 1.0 | https://kenney.nl/assets/rpg-audio |
+| gear-3 | arms:personagem/cloth_rustle_12.ogg | Kenney | CC0 1.0 | https://kenney.nl/assets/rpg-audio |
+| gear-4 | arms:personagem/cloth_rustle_13.ogg | Kenney | CC0 1.0 | https://kenney.nl/assets/rpg-audio |
+| gear-5 | arms:personagem/cloth_rustle_14.ogg | Kenney | CC0 1.0 | https://kenney.nl/assets/rpg-audio |
+| gear-6 | kenney:rpg-audio/beltHandle1.mp3 | Kenney | CC0 1.0 | https://kenney.nl/assets/rpg-audio |
+| gear-7 | kenney:rpg-audio/beltHandle2.mp3 | Kenney | CC0 1.0 | https://kenney.nl/assets/rpg-audio |
+| step-1 | arms:personagem/footstep_generic_alt_01.ogg | Kenney | CC0 1.0 | https://kenney.nl/assets/rpg-audio |
+| step-2 | arms:personagem/footstep_generic_alt_02.ogg | Kenney | CC0 1.0 | https://kenney.nl/assets/rpg-audio |
+| step-3 | arms:personagem/footstep_generic_alt_03.ogg | Kenney | CC0 1.0 | https://kenney.nl/assets/rpg-audio |
+| step-4 | arms:personagem/footstep_generic_alt_04.ogg | Kenney | CC0 1.0 | https://kenney.nl/assets/rpg-audio |
+| step-5 | arms:personagem/footstep_generic_alt_05.ogg | Kenney | CC0 1.0 | https://kenney.nl/assets/rpg-audio |
+| step-6 | arms:personagem/footstep_generic_alt_06.ogg | Kenney | CC0 1.0 | https://kenney.nl/assets/rpg-audio |
+| step-7 | arms:personagem/footstep_generic_alt_07.ogg | Kenney | CC0 1.0 | https://kenney.nl/assets/rpg-audio |
+| step-8 | arms:personagem/footstep_generic_alt_08.ogg | Kenney | CC0 1.0 | https://kenney.nl/assets/rpg-audio |
+| step-9 | arms:personagem/footstep_generic_alt_09.ogg | Kenney | CC0 1.0 | https://kenney.nl/assets/rpg-audio |
+| step-10 | arms:personagem/footstep_generic_alt_10.ogg | Kenney | CC0 1.0 | https://kenney.nl/assets/rpg-audio |
+| step-floor-1 | arms:personagem/footstep_concrete_walk_01.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
+| step-floor-2 | arms:personagem/footstep_concrete_walk_02.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
+| step-floor-3 | arms:personagem/footstep_concrete_walk_03.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
+| step-floor-4 | arms:personagem/footstep_concrete_walk_04.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
+| step-floor-5 | arms:personagem/footstep_concrete_walk_05.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
 | case-concrete-1 | arms:armas/casing_drop_concreto_01.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
 | case-concrete-2 | arms:armas/casing_drop_concreto_01.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
 | case-concrete-3 | arms:armas/casing_drop_concreto_02.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
@@ -128,8 +164,10 @@ Made by `tools/sound/takes.py`, do not edit. `arms` is the npm package `@adatech
 | rub-mag | arms:armas/mag_out_light_04.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (R_6) |
 | rub-mag | arms:armas/mag_out_medium_01.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (D_5) |
 | rub-mag | arms:armas/mag_seat_medium_01.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (D_4) |
-| rub-cloth | arms:personagem/cloth_rustle_09.ogg | Kenney | CC0 1.0 | https://kenney.nl/assets/rpg-audio |
-| rub-cloth | arms:personagem/cloth_rustle_10.ogg | Kenney | CC0 1.0 | https://kenney.nl/assets/rpg-audio |
-| rub-cloth | arms:personagem/cloth_rustle_11.ogg | Kenney | CC0 1.0 | https://kenney.nl/assets/rpg-audio |
-| rub-cloth | arms:personagem/cloth_rustle_12.ogg | Kenney | CC0 1.0 | https://kenney.nl/assets/rpg-audio |
-| rub-cloth | arms:personagem/cloth_rustle_14.ogg | Kenney | CC0 1.0 | https://kenney.nl/assets/rpg-audio |
+| rub-cloth | arms:personagem/cloth_rustle_01.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
+| rub-cloth | arms:personagem/cloth_rustle_02.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
+| rub-cloth | arms:personagem/cloth_rustle_03.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
+| rub-cloth | arms:personagem/cloth_rustle_04.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
+| rub-cloth | arms:personagem/cloth_rustle_05.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
+| rub-cloth | arms:personagem/cloth_rustle_06.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
+| rub-cloth | arms:personagem/cloth_rustle_08.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
