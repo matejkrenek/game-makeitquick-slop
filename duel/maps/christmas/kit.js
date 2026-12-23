@@ -2,7 +2,7 @@
 // Bullets, cases and people do not meet the drawn shapes but plain boxes, that is what solid() makes
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { box } from 'engine';
+import { box, pace } from 'engine';
 
 const HIDDEN = new THREE.MeshBasicMaterial({ visible: false }), WHITE = new THREE.Color(1, 1, 1);
 
@@ -51,8 +51,10 @@ export function createKit(stage, materials) {
     },
     surround(gun) { for (const [o, surface] of blocks) gun.target(o, surface); for (const [limits, surface] of solids) gun.solid(limits, surface); },
     // Merges it all. quiet = materials that cast no shadow
-    finish(quiet = []) {
+    async finish(quiet = []) {
+      const rest = pace();
       for (const [name, list] of piles) {
+        await rest();
         const o = new THREE.Mesh(mergeGeometries(list), materials[name]);
         o.castShadow = !quiet.includes(name); o.receiveShadow = true; o.name = name;
         o.matrixAutoUpdate = false;

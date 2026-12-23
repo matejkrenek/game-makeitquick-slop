@@ -24,7 +24,7 @@ export async function createOpponent(stage, { player, surround, ground, room, un
   await shooter.arm(actor, surround);
   const figure = await createFigure(actor, FIGHTER);
   let health = HEALTH, press = 0;
-  const quiet = settings.on(now => { figure.paint('hood', now.hood); brain.level = now.level; });
+  settings.on(now => { figure.paint('hood', now.hood); brain.level = now.level; });
   shooter.guns.forEach(gun => gun.weapon.on(e => { if (e.name === 'fire') onFire(); }));
   figure.onThud = (part, speed) => shooter.sfx.play('dummy-fall', { force: Math.min(1, speed / 6) * (/pelvis|chest|head|thigh/.test(part) ? 1 : 0.55), distance: 1 });
 
@@ -54,7 +54,12 @@ export async function createOpponent(stage, { player, surround, ground, room, un
     actor, person, shooter, figure, brain,
     mortal: false,   // whether he can be hurt now
     get health() { return health; },
-    dispose() { quiet(); shooter.dispose(); },
+    // Another map, after the player came there. surroundings = as shooter.move() takes them, ground = its createGround()
+    move(surroundings, ground) {
+      person.walls.splice(0, Infinity, ...stage.person.walls);
+      brain.move({ flow: ground.flow, solids: ground.sight, spots: ground.spots });
+      shooter.move(surroundings);
+    },
     start({ x, z, yaw }) {
       health = HEALTH; press = 0;
       input.clear(); brain.reset();
