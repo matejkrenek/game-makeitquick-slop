@@ -142,6 +142,12 @@ export const grips = [
     fingers: { thumb: [23.5, 50, 5.2, 13.3, -25], index: [38.3, 34.6, 19.1, 18.5, 0], middle: [44.3, 48.7, 26.7, -4.6, 0], ring: [46.3, 50.6, 28, -6.2, 0], little: [46.4, 50.5, 27.8, 8.2, 0] }
   },
   {
+    // While the player slides over the ground: the open hand at the side, just over the floor. In the space of the arms, as the pouch
+    id: 'balance', name: 'Balance in a slide', hand: 'left', part: '', show: [],
+    at: [-0.26, -0.165, -0.46], turn: [8, 30, 14],
+    fingers: { thumb: [-8, 4, 4, 14, 0], index: [4, 12, 8, 8, 0], middle: [8, 14, 9, 1, 0], ring: [10, 16, 10, -6, 0], little: [8, 16, 10, -14, 0] }
+  },
+  {
     id: 'pouch', name: 'At the belt', hand: 'left', part: '', show: [],
     at: [-0.2, -0.52, -0.12], turn: [-55, -20, 10],
     fingers: { thumb: [5, 10, 10, 0, 0], index: [15, 25, 12, 0, 0], middle: [20, 30, 15, 0, 0], ring: [25, 32, 16, 0, 0], little: [28, 35, 18, 0, 0] }

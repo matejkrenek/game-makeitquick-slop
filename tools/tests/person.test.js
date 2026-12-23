@@ -53,3 +53,40 @@ test('under a low beam only in a crouch, and there is no standing up below it', 
   p.crouching = false; run(p, 1); assert.ok(p.height < 1.15, `${p.height}`);
   run(p, 3, AHEAD); assert.ok(p.position.z < -3.2 && p.height > 1.66, `${p.position.z} ${p.height}`);
 });
+// Runs up to full speed and then goes down
+const slider = options => { const p = createPerson(options), said = []; p.onSlide = v => said.push(v); p.onSlideEnd = () => said.push('end'); p.onStep = () => p.sliding && said.push('step'); run(p, 1.5, AHEAD, true); p.duck(); return { p, said }; };
+test('crouching in a run is a slide: quicker than the run, slower and slower, then the run goes on', () => {
+  const { p, said } = slider(), z = p.position.z; let time = 0, lowest = 9, last = 9;
+  assert.ok(p.sliding && p.speed > 5.9 && p.speed < 6.1, `${p.speed}`);
+  while (p.sliding && time < 3) { run(p, 1 / 60, AHEAD, true); time += 1 / 60; lowest = Math.min(lowest, p.height); assert.ok(p.speed <= last + 1e-6); last = p.speed; }
+  assert.ok(time > 0.7 && time < 1 && z - p.position.z > 2.8 && z - p.position.z < 4, `${time} s ${z - p.position.z} m`);
+  assert.ok(lowest < 0.92 && lowest > 0.78, `${lowest}`);
+  assert.deepEqual(said.slice(1), ['end']);
+  run(p, 1.2, AHEAD, true); assert.ok(!p.crouching && p.speed > 4.8 && p.height > 1.66 && p.slide < 0.01);
+});
+test('after a slide without hurrying the player stays in a crouch', () => {
+  const { p } = slider(); run(p, 2, AHEAD);
+  assert.ok(!p.sliding && p.crouching && Math.abs(p.height - 1.1) < 0.02 && Math.abs(p.speed - 1) < 0.05, `${p.height} ${p.speed}`);
+});
+test('there is no slide out of a walk, backwards or right after another one', () => {
+  const p = createPerson(); run(p, 1, AHEAD); p.duck(); assert.ok(p.crouching && !p.sliding);
+  const back = createPerson(); run(back, 1.5, { x: 0, y: 1 }, true); back.duck(); assert.ok(back.crouching && !back.sliding);
+  const { p: again } = slider(); again.duck(); run(again, 0.1, AHEAD, true); assert.ok(!again.sliding && !again.crouching); again.duck(); assert.ok(!again.sliding);
+});
+test('a slide goes on where it went when the eyes look elsewhere, aiming does not end it', () => {
+  const { p } = slider(); p.yaw = 1.5;
+  for (let i = 0; i < 30; i++) p.update(1 / 60, { x: 0, y: 0 }, i < 15, i >= 15);
+  assert.ok(p.sliding && Math.abs(p.position.x) < 0.01, `${p.position.x}`);
+});
+test('a jump leaves a slide with its speed, and one ordered in the air begins on the ground', () => {
+  const { p } = slider(); run(p, 0.2, AHEAD, true); const v = p.speed; p.jump(); run(p, 0.2, AHEAD, true);
+  assert.ok(!p.sliding && p.airborne && p.position.y > 0.2 && p.speed > v - 0.4);
+  run(p, 0.25, AHEAD, true); assert.ok(p.airborne); p.duck(); assert.ok(!p.sliding && !p.crouching);
+  run(p, 0.3, AHEAD, true); assert.ok(p.sliding && p.position.y === 0);
+});
+test('a slide goes under a low beam and a wall ends it', () => {
+  const { p } = slider(), at = p.position.z; p.solid({ min: [-1, 1.4, at - 3], max: [1, 2, at - 1.8] });
+  run(p, 0.75, AHEAD); assert.ok(p.position.z < at - 2.9, `${p.position.z - at}`);
+  const { p: hit } = slider(); hit.solid({ min: [-1, 0, hit.position.z - 3], max: [1, 2, hit.position.z - 1.5] });
+  run(hit, 0.4, AHEAD); assert.ok(!hit.sliding);
+});
