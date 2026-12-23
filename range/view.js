@@ -17,7 +17,7 @@ export const screens = () => [
     ['text', { name: 'Start', a: 'cc', x: 0, y: -50, w: 320, h: 24, text: 'Click to walk', font: 'big', align: 0.5, edge: 'outline' }],
     ...['WASD to walk, Shift to hurry', 'Q and E to lean', 'Right button to aim, left to shoot', 'R to load, X to unload, G for new paper', 'F at the table to fill a magazine', 'T for slow motion, wheel changes it', 'H for other gloves', 'Esc to stop']
       .map((text, i) => ['text', { name: 'Controls ' + (i + 1), a: 'cc', x: 0, y: -26 + i * 16, w: 420, h: 14, text, font: 'small', align: 0.5, edge: 'outline' }]),
-    ...skins.map((s, i) => ['button', { name: 'Gloves ' + s.id, a: 'cb', x: -84 + i * 84, y: -50, w: 78, h: 20, text: s.name, font: 'small', look: 'panel', align: 0.5, action: 'do:gloves-' + s.id }]),
+    ...skins.map((s, i) => ['button', { name: 'Gloves ' + s.id, a: 'cb', x: -94 + i * 94, y: -50, w: 88, h: 20, text: s.name, font: 'small', look: 'panel', align: 0.5, action: 'do:gloves-' + s.id }]),
     ...QUALITY.map((q, i) => ['button', { name: 'Quality ' + q, a: 'cb', x: -114 + i * 76, y: -24, w: 70, h: 20, text: q[0].toUpperCase() + q.slice(1), font: 'small', look: 'panel', align: 0.5, action: 'do:quality-' + q }])
   ])
 ];
