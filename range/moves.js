@@ -9,7 +9,8 @@ const { min, max, sqrt } = Math, G = 9.81;
 const RELOAD = compose({ out: 'drop', into: 'slap', close: 'pull' });
 // had = a magazine is in the weapon, none = there is not, open = the slide is held open or the chamber is empty, so the hand has to pull it
 export { reloading };
-export const unloading = (now, random) => loosely(timed(UNLOAD, now, random), random, 0.7);
+export const unloadingBy = ({ tempo = 1, held } = {}) => (now, random) => loosely(timed(UNLOAD, now, random, tempo), random, 0.7, held);
+export const unloading = unloadingBy();
 // The same moves with a bigger pistol: how many rounds, how long its magazine is, how far its slide goes, where the slide stop catches it. A heavy slide goes back with a jerk of the whole hand, so the pulls are a little longer
 const bigger = (moves, { rounds, length, travel, open }) => {
   let late = 0;

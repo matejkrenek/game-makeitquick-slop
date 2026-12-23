@@ -62,10 +62,12 @@ python tools/blender/trial_block.py
 - Writing is on separate parts `markings_slide`, `markings_barrel` and `markings_frame`, so it can be switched off. The name and logo belong to the maker: switch it off before the game is public
 
 ### Pistols like the Glock: the CZ P-10 C and the Walther PDP
-`python tools/blender/glock19.py 2048 cz_p10c` and `... walther_pdp` make `cz-p10c` and `walther-pdp`, about 8 minutes for both at once. They have the inside of the Glock, its lengths and its shape under the hands, so all its mechanics, grips, reloads and other moves fit without any tuning, and a change of those changes all three.
+`python tools/blender/glock19.py 2048 cz_p10c` and `... walther_pdp` make `cz-p10c` and `walther-pdp`, about 8 minutes for both at once. They have the inside of the Glock, its lengths and its shape under the hands, so its grips and every move of the hands fit without any tuning, and a change of those changes all three. How they shoot, sound and move is their own, so that each is another weapon: the CZ is quick and sharp, the Walther heavy, slow and deep.
+- `weapons/<id>/feel.js` says only what differs from the Glock in how it shoots: slide, trigger, recoil, where it is held, its sounds (`CZ` and `Walther` in `sound/cues.js`). How much a bullet harms is in `arena/waves.js`
+- `range/ways.js` says which ways of reloading and looking over come with it and how often, how fast, and where it is held meanwhile. The moves are those in `range/reloads.js` and `range/inspects.js`
 - What looks different is in `cz_p10c.py` and `walther_pdp.py`: slide, sights, trigger, levers, frame, texture of the grip, colours. Drawn over photos on Wikimedia Commons named in the files, writing is made up
-- `weapons/glock-19/family.js` makes the data of such a pistol from its name, the id of its shot in `sound/cues.js` and notes. Changes of grips of the Glock saved in the Objects view hold for them too (`like` in `range/weapons.js`)
-- A new one: such a Python file, `weapons/<id>/pistol.js`, a shot in `sound/cues.js`, a line in `range/weapons.js`, `arena/waves.js`, `project.js` and `tools/tests/grips.test.js`, and a side picture by `tools/ui/silhouettes.mjs`
+- `weapons/glock-19/family.js` puts such a pistol together from its name, its `feel.js` and notes. Changes of grips of the Glock saved in the Objects view hold for them too (`like` in `range/weapons.js`)
+- A new one: such a Python file, `weapons/<id>/pistol.js` and `feel.js`, a way in `range/ways.js`, its sounds in `sound/cues.js`, a line in `range/weapons.js`, `arena/waves.js`, `project.js` and `tools/tests/grips.test.js`, and a side picture by `tools/ui/silhouettes.mjs`
 
 ### The AK-47 and its round
 `python tools/blender/ak47.py` makes `ak-47` and `round-762`, `ak47.py 512` a draft in half a minute. It needs the same packages as the Glock. It moves and shoots in the Objects view: `weapons/ak-47/mechanics.js` how, `shooting.js` how it kicks and throws cases, `Rifle` in `sound/cues.js` how it sounds. Its grips are in `weapons/ak-47/grips.js`. Its rear sight is level with the front post, so the sights are right on the range

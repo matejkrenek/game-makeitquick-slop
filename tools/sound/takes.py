@@ -42,6 +42,13 @@ HITS = {
     'magnum-body': (510, many('armas/sniper_338_300wm_close', 1, 2, 3, 4, 5, 6, 7), {'whole': True, 'press': 6}),
     'magnum-open': (1450, many('armas/revolver_38_357_far', 1, 2, 3, 4), {'whole': True, 'skip': 110}),
     'colt': (510, many('armas/pistol_45_close', 1, 2, 3, 4, 5), {'whole': True, 'press': 7}),
+    # The CZ is made of light sharp things, the Walther of heavy ones
+    'crisp': (380, many('armas/rifle_5_56_close', 1, 2, 3, 4, 5), {'whole': True, 'press': 3}),
+    'crisp-close': (150, many('armas/cylinder_close_light', 1, 2, 3, 4, 5), {'lead': 8}),
+    'crisp-seat': (200, many('armas/grenade_load', 1, 2, 3, 4), {'lead': 20}),
+    'heavy-close': (300, many('armas/bolt_push_medium', 1, 2, 3, 5, 6) + many('armas/bolt_push_heavy', 1), {'lead': 15}),
+    'heavy-seat': (380, many('armas/mag_seat_heavy', 1, 2) + many('armas/pump_forward_heavy', 1, 2, 3), {'lead': 45}),
+    'heavy-out': (480, many('armas/mag_out_heavy', 1, 2) + many('armas/pump_back_heavy', 1, 2), {'first': True}),
     'slide-rear': (320, many('armas/charging_handle_pull_light', 1, 2, 4) + many('armas/charging_handle_pull_medium', 2, 3, 5), {'lead': 25}),
     'carrier-front': (240, many('armas/charging_handle_release_medium', 1, 2, 3, 4, 5), {'lead': 12}),
     'slide-front': (200, many('armas/slide_release_light', 1, 2, 3, 4, 5, 6) + many('armas/slide_release_medium', 1, 2, 4), {'lead': 12}),

@@ -3,8 +3,6 @@
 // Every time it is done again, so it is a little different as in the game too
 import { TAKE_STEP, createDouble, createTake } from 'engine';
 import { Scene } from 'three';
-import { LOOK, inspecting } from './inspects.js';
-import { CLOSE, INTO, OUT, reloading } from './reloads.js';
 import { createShooter } from './shooter.js';
 import { arsenal } from './weapons.js';
 
@@ -20,7 +18,8 @@ function listOf(kind) {
   add('Shooting', 'shoot', 'From the hip', { time: 0.9, keys: t => ({ fire: once(t) }) });
   add('Shooting', 'aim', 'Aimed', { time: 2.2, keys: t => ({ aim: t > 0.1 && t < 1.6, fire: twice(t) }) });
   add('Shooting', 'last', 'Last round', { set: { rounds: 0, ...FULL }, time: 0.9, keys: t => ({ fire: once(t) }) });
-  if (kind.reload === reloading) {
+  if (kind.reload.ways) {
+    const { out: OUT, into: INTO, close: CLOSE } = kind.reload.ways;
     for (const id in OUT) add('Reload, the empty one', 'out-' + id, OUT[id].name, { ...id === 'keep' ? some : empty, ...does('reload', { out: id }) });
     for (const id in INTO) add('Reload, the full one', 'into-' + id, INTO[id].name, { ...empty, ...does('reload', { into: id }) });
     for (const id in CLOSE) add('Reload, the slide', 'close-' + id, CLOSE[id].name, { ...empty, ...does('reload', { close: id }) });
@@ -29,7 +28,7 @@ function listOf(kind) {
     add('Reload', 'reload-some', 'Rounds left', { ...some, ...does('reload') });
   }
   add('Unload', 'unload', 'Unload', { ...some, ...does('unload') });
-  if (kind.inspect === inspecting) for (const id in LOOK) add('Look it over', 'look-' + id, LOOK[id].name, does('inspect', id));
+  for (const [id, { name }] of Object.entries(kind.inspect?.ways ?? {})) add('Look it over', 'look-' + id, name, does('inspect', id));
   for (const { id, name } of kind.idle ?? []) add('Standing still', 'idle-' + id, name, { time: 3.2, ...does('idle', id) });
   add('On the way', 'walk', 'Walk', { time: 2.6, keys: () => ({ walk: true }) });
   add('On the way', 'run', 'Run', { time: 3, keys: t => ({ walk: t < 2.3, run: t < 2.3 }) });

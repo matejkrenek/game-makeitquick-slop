@@ -55,22 +55,44 @@ export const adaptive = {
       take('striker', 0.5, { name: 'Striker on a case', pitch: -3, lp: 5000, when: { on: 'case' } }),
       take('mag-knock', 0.2, { name: 'Slide', pitch: -3, lp: 2600 }), take('polymer', 0.12, { name: 'Frame', pitch: 3 }))
   ],
-  // Pistols like the Glock have only their own shot, everything else sounds as on it: the CZ is shorter and sharper, the Walther darker with more body
-  'Like the Glock': [
+  // The CZ P-10 C, used by weapons/cz-p10c/feel.js: a short sharp crack and light quick steel
+  'CZ': [
     { ...cue('cz-fire', 'CZ shot', { last: false },
-      take('shot', 0.98, { name: 'Crack', pitch: 1.6, room: 1, vary: 0.3, loud: 0.6 }),
-      take('shot-body', 0.45, { name: 'Body', lp: 4200, pitch: 0.5, room: 0.9, vary: 0.4, loud: 1 }),
-      take('shot-low', 0.62, { name: 'Weight', lp: 800, pitch: -2.5, room: 0.8, vary: 0.5, loud: 1 }),
-      take('shot-open', 0.45, { name: 'Echo of the land', at: 0.05, pitch: 1, room: 0, vary: 0.5, loud: 1, by: [by('open', 'vol', [0, 0.12], [1, 1])] }),
-      take('slide-catch', 0.42, { name: 'Slide stays open', at: 0.03, pitch: 1, room: 0.4, when: { last: true } })
-    ), bus: 'shot', duck: { to: 0.1, hold: 0.1, back: 0.6 } },
+      take('crisp', 1.1, { name: 'Crack', pitch: 5, hp: 1100, room: 0.7, vary: 0.3, loud: 0.6 }),
+      take('shot', 0.6, { name: 'Body', pitch: 5, hp: 450, room: 0.8, vary: 0.4, loud: 0.8 }),
+      take('shot-open', 0.4, { name: 'Echo of the land', at: 0.04, pitch: 3, room: 0, vary: 0.5, loud: 1, by: [by('open', 'vol', [0, 0.06], [1, 1])] }),
+      take('crisp-close', 0.36, { name: 'Slide stays open', at: 0.02, pitch: 2, room: 0.4, when: { last: true } })
+    ), bus: 'shot', duck: { to: 0.14, hold: 0.06, back: 0.45 } },
+    cue('cz-slide-rear', 'Light slide at the back', { force: 0.8 },
+      take('slide-catch', 0.5, { name: 'Steel', pitch: 4, by: HIT }), take('polymer', 0.1, { name: 'Frame', pitch: 4, by: SOFT })),
+    cue('cz-slide-front', 'Light slide closes', { force: 0.9, fed: true, byHand: true },
+      take('crisp-close', 0.62, { name: 'Steel', pitch: 1, by: HIT }), take('slide-front', 0.26, { name: 'Rails', pitch: 5, by: SOFT }),
+      take('steel', 0.12, { name: 'Empty chamber rings', pitch: 10, hp: 1500, by: SOFT, when: { fed: false } })),
+    cue('cz-slide-catch', 'Light slide stays open', { force: 0.5, byHand: false }, take('crisp-close', 0.48, { name: 'Steel', pitch: 3, by: HIT }), take('polymer', 0.08, { name: 'Frame', pitch: 4, by: SOFT })),
+    cue('cz-magazine-seat', 'CZ magazine clicks in', { force: 0.6, load: 1 },
+      take('crisp-seat', 0.5, { name: 'Pushed home', pitch: 4, hp: 900, by: HIT }), take('mag-click', 0.62, { name: 'Catch', pitch: 3, at: 0.02, by: SOFT })),
+    cue('cz-magazine-release', 'CZ magazine catch', { force: 0.4, load: 0.5 }, take('mag-click', 0.34, { name: 'Catch', pitch: 4 }), take('mag-release', 0.34, { name: 'Magazine slides out', pitch: 4, hp: 500 })),
+    cue('cz-trigger-reset', 'CZ trigger resets', { force: 0.5 }, take('click', 0.42, { name: 'Click', pitch: 5, by: SOFT }))
+  ],
+  // The Walther PDP, used by weapons/walther-pdp/feel.js: a deep report that rolls away and heavy steel
+  'Walther': [
     { ...cue('pdp-fire', 'Walther shot', { last: false },
-      take('shot', 0.88, { name: 'Crack', pitch: -1.5, room: 1.1, vary: 0.3, loud: 0.6 }),
-      take('shot-body', 0.78, { name: 'Body', lp: 3000, pitch: -3.5, room: 1, vary: 0.4, loud: 1 }),
-      take('shot-low', 0.78, { name: 'Weight', lp: 620, pitch: -5.5, room: 0.8, vary: 0.5, loud: 1 }),
-      take('shot-open', 0.52, { name: 'Echo of the land', at: 0.05, pitch: -1.5, room: 0, vary: 0.5, loud: 1, by: [by('open', 'vol', [0, 0.12], [1, 1])] }),
-      take('slide-catch', 0.42, { name: 'Slide stays open', at: 0.03, pitch: -1.5, room: 0.4, when: { last: true } })
-    ), bus: 'shot', duck: { to: 0.1, hold: 0.1, back: 0.6 } }
+      take('magnum', 0.72, { name: 'Boom', pitch: -4, lp: 6500, room: 1, vary: 0.35, loud: 0.8 }),
+      take('colt', 0.55, { name: 'Body', pitch: -4, lp: 2600, room: 0.9, vary: 0.4, loud: 0.9 }),
+      take('shot-low', 0.9, { name: 'Weight', lp: 480, pitch: -7, room: 0.8, vary: 0.4, loud: 1 }),
+      take('magnum-open', 0.55, { name: 'Roll after the shot', at: 0.04, lp: 3800, pitch: -4, room: 0.1, vary: 0.5, loud: 1, by: [by('open', 'vol', [0, 0.35], [1, 1])] }),
+      take('slide-catch', 0.45, { name: 'Slide stays open', at: 0.05, pitch: -4, room: 0.4, when: { last: true } })
+    ), bus: 'shot', duck: { to: 0.1, hold: 0.12, back: 0.7 } },
+    cue('pdp-slide-rear', 'Tall slide at the back', { force: 0.8 },
+      take('slide-rear', 0.58, { name: 'Steel', pitch: -5, by: HIT }), take('mag-knock', 0.24, { name: 'Weight', pitch: -7, lp: 2200, by: SOFT })),
+    cue('pdp-slide-front', 'Tall slide closes', { force: 0.9, fed: true, byHand: true },
+      take('heavy-close', 0.7, { name: 'Steel', pitch: -2, by: HIT }), take('mag-knock', 0.3, { name: 'Weight', pitch: -8, lp: 2200, by: SOFT }),
+      take('steel', 0.1, { name: 'Empty chamber rings', pitch: 1, hp: 900, by: SOFT, when: { fed: false } })),
+    cue('pdp-slide-catch', 'Tall slide stays open', { force: 0.5, byHand: false }, take('slide-catch', 0.52, { name: 'Steel', pitch: -5, by: HIT }), take('mag-knock', 0.2, { name: 'Weight', pitch: -6, lp: 2400, by: SOFT })),
+    cue('pdp-magazine-seat', 'Walther magazine clicks in', { force: 0.6, load: 1 },
+      take('heavy-seat', 0.72, { name: 'Pushed home', pitch: -1, by: HIT }), take('mag-knock', 0.3, { name: 'Weight of rounds', pitch: -7, lp: 2200, at: 0.04, by: SOFT })),
+    cue('pdp-magazine-release', 'Walther magazine catch', { force: 0.4, load: 0.5 }, take('heavy-out', 0.5, { name: 'Catch, magazine slides out', pitch: -1 })),
+    cue('pdp-trigger-reset', 'Walther trigger resets', { force: 0.5 }, take('click', 0.2, { name: 'Click', pitch: -6, lp: 4500, by: SOFT }), take('polymer', 0.12, { name: 'Trigger', pitch: 2 }))
   ],
   // Sounds of the AK-47, for the same events: `sounds` in weapons/ak-47/mechanics.js says which one takes the place of which
   'Rifle': [
