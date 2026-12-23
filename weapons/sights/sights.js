@@ -62,6 +62,9 @@ export const glockSights = [{
 // The AK-47 has a rail over its dust cover, 9.5 mm above the place for sights. Its own sights stay, all lines of sight go over them
 export const akSights = onRail({ parent: 'dust_cover', at: [0, 0.0433, 0.0773], relief: 0.24, rail: 'ak-rail' });
 
+// The Desert Eagle has a rail on its barrel. Held in stretched arms, so the eye is far from the glass
+export const deagleSights = onRail({ parent: 'barrel', at: [0, 0.0157, -0.0835], relief: 0.52 });
+
 // The Objects view: every sight on a piece of rail
 export const sightObjects = sights.map(s => ({
   id: 'sight-' + s.id, name: s.name, build: () => onItsRail(s.id), width: 0.027, side: 'Back', groups: { parts: 'Parts' },

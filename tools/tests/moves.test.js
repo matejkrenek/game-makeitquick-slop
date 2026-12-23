@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { createPistol } from '../../engine/weapon/index.js';
 import { mechanics } from '../../weapons/glock-19/mechanics.js';
 import { mechanics as rifle } from '../../weapons/ak-47/mechanics.js';
-import { inspecting, landing, reloading, reloadingRifle, stepForce, unloading, unloadingRifle } from '../../range/moves.js';
+import { mechanics as eagle } from '../../weapons/desert-eagle/mechanics.js';
+import { inspecting, landing, reloading, reloadingBig, reloadingRifle, stepForce, unloading, unloadingBig, unloadingRifle } from '../../range/moves.js';
 
 function reload(set, moves = reloading, spec = mechanics) {
   const weapon = createPistol(spec), said = [];
@@ -46,6 +47,18 @@ test('the rifle: the right hand pulls the handle only when the chamber is empty,
   }
   const { state, said } = reload({ rounds: 10, chamber: true }, unloadingRifle, rifle);
   assert.ok(!state.magazine && !state.chamber && state.slide.x < 0.5);
+  assert.equal(said.some(e => e.name === 'refused'), false);
+});
+test('the Desert Eagle is loaded and unloaded by the same moves', () => {
+  const full = reload({ rounds: 0, chamber: true, open: true }, reloadingBig, eagle);
+  assert.ok(full.state.chamber && !full.state.stop.held && full.state.magazine.seated);
+  assert.equal(full.state.magazine.mag.count, 6);
+  assert.equal(full.said.some(e => e.name === 'refused'), false);
+  assert.equal(reload({ rounds: 3, chamber: true }, reloadingBig, eagle).state.magazine.mag.count, 7);
+  const { state, said } = reload({ rounds: 3, chamber: true }, unloadingBig, eagle);
+  assert.ok(!state.magazine && !state.chamber && !state.stop.held && state.slide.x < 0.5);
+  assert.equal(said.filter(e => e.name === 'slide-grab').length, 4);
+  assert.equal(said.filter(e => e.name === 'slide-catch').length > 0, true);
   assert.equal(said.some(e => e.name === 'refused'), false);
 });
 test('steps are stronger with speed', () => {

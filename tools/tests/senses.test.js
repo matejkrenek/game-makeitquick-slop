@@ -4,9 +4,10 @@ import assert from 'node:assert/strict';
 import { createSenses } from '../../engine/3d/senses.js';
 import { shooting as glock } from '../../weapons/glock-19/shooting.js';
 import { shooting as ak } from '../../weapons/ak-47/shooting.js';
+import { shooting as eagle } from '../../weapons/desert-eagle/shooting.js';
 
 const top = (s, seconds, dt = 1 / 240) => { const m = { x: 0, y: 0, roll: 0, zoom: 0 }; for (let t = 0; t < seconds; t += dt) { s.update(dt); const k = s.shock; for (const i in m) m[i] = Math.max(m[i], Math.abs(k[i])); } return m; };
-for (const [name, { felt }] of Object.entries({ glock, ak })) test(name + ': one shot is seen, but stays small, and the picture is still in half a second', () => {
+for (const [name, { felt }] of Object.entries({ glock, ak, eagle })) test(name + ': one shot is seen, but stays small, and the picture is still in half a second', () => {
   const s = createSenses();
   s.feel(felt.fire);
   const m = top(s, 0.5);
