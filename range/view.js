@@ -41,7 +41,7 @@ function createMeter() {
   };
 }
 
-// What the mouse does at the table, by what the right hand is doing
+// What the mouse does at the table, by what the left hand is doing
 const TAKE = 'Hold left to take a round, Space does it for you, F to stop';
 const HINTS = { free: TAKE, reach: TAKE, carry: 'Bring it over the magazine', offer: 'Down to press, then right to slide it in' };
 const SLOW = [5, 10, 25, 50, 100, 200];   // how many times slower
@@ -66,6 +66,7 @@ export function createRangeStage(host) {
     while (script?.length && weapon.state.t >= script[0][0]) {
       const [, what, value] = script.shift();
       if (what === 'work') stage.person.working = value;
+      else if (what === 'tilt') stage.person.tilt = value;
       else if (what === 'grip') sfx.play('glove-grip', { force: value });
       else if (what === 'hand') { const [grip, time, free] = value; range.gun.hands.hold('left', grip, { time, free }); }
       else if (what === 'carry') range.gun.carried = carry = { magazine: bench.take() ?? weapon.magazine(15), at: BELT, from: weapon.state.t, time: value };
@@ -77,6 +78,8 @@ export function createRangeStage(host) {
     if (carry) {
       const t = Math.min(1, (weapon.state.t - carry.from) / carry.time), k = t * t * (3 - 2 * t);
       carry.at = BELT.map((x, i) => (1 - k) ** 2 * x + 2 * k * (1 - k) * UNDER[i]);   // the end of the way is straight up into the grip
+      const lean = Math.max(0, 1 - k / 0.92) ** 1.4;                                      // the wrist turns it up on the way
+      carry.turn = [0.75 * lean, 0.35 * lean, -0.5 * lean + 0.12 * Math.sin(Math.PI * Math.min(1, k / 0.92))];
       if (t === 1 && weapon.state.magazine?.seated) range.gun.carried = carry = null;
     }
   }

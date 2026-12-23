@@ -10,7 +10,7 @@ export const grips = [
   {
     id: 'pistol', name: 'Shooting grip', hand: 'right', part: 'frame', way: [0.03, -0.02, 0.04],
     at: [0.0132, -0.068, 0.1438], turn: [8.9, -17.6, -86.2],
-    fingers: { thumb: [5, 15, 17, 12, -28], index, middle: [6, 40, 30, -8, 0], ring: [21, 35, 27, 1, 0], little: [14, 25, 18, 5, 0] }
+    fingers: { thumb: { by: 'catch', poses: [[0, [5, 15, 17, 12, -28]], [1, [22, 38, 34, 4, -28]]] }, index, middle: [6, 40, 30, -8, 0], ring: [21, 35, 27, 1, 0], little: [14, 25, 18, 5, 0] }
   },
   {
     id: 'support', name: 'Support hand', hand: 'left', part: 'frame', way: [-0.05, -0.03, 0], touch: ['pistol'],
@@ -38,15 +38,28 @@ export const grips = [
     fingers: { thumb: [-5, 5, 5, -10, 0], index: [10, 18, 10, 3, 0], middle: [14, 20, 11, 0, 0], ring: [17, 24, 13, 0, 0], little: [20, 26, 14, -3, 0] }
   },
   {
+    // pinch: 0 = open, 1 = holds, 2 = has pushed the round in. The 2 at the end of a name: the same a moment later
     id: 'round', name: 'Round by its nose', hand: 'left', part: 'round_chamber', way: [0, 0.03, 0], show: ['round_chamber'],
     at: [-0.0607, 0.0248, -0.1408], turn: [10.1, -142.5, -2],
-    fingers: { thumb: [27, 0, -5, -31, -19], index: [20, 33, 23, -8, 0], middle: [16, 44, 25, 10, 0], ring: [21, 37, 22, -5, 0], little: [27, 31, 17, 0, 0] }
+    fingers: {
+      thumb: { by: 'pinch', poses: [[0, [10, -8, -14, -34, -19]], [1, [27, 0, -5, -31, -19]], [2, [30, 12, 14, -24, -19]]] },
+      index: { by: 'pinch', poses: [[0, [2, 24, 12, -4, 0]], [1, [20, 33, 23, -8, 0]], [2, [38, 14, 4, -6, 0]]] },
+      middle: { by: 'pinch2', poses: [[0, [0, 33, 15, 8, 0]], [1, [16, 44, 25, 10, 0]], [2, [36, 24, 8, 8, 0]]] },
+      ring: { by: 'rest', poses: [[0, [8, 22, 14, -4, 0]], [1, [34, 48, 30, -5, 0]]] },
+      little: { by: 'rest2', poses: [[0, [6, 16, 10, 4, 0]], [1, [40, 44, 26, 0, 0]]] }
+    }
   },
   {
     // thumb: 0 = above the magazine, 1 = pushes the rounds down
     id: 'magazine-fill', name: 'Magazine while it is filled', hand: 'right', part: 'magazine', way: [0.02, 0.05, 0.02], show: ['magazine'],
     at: [0.0303, -0.0628, 0.0979], turn: [6.7, -4.7, -87.5],
-    fingers: { thumb: { by: 'thumb', poses: [[0, [-20, 10, 40, -8, -12]], [1, [-21, 30, 61, -15, -13]]] }, index: [-11, 70, 40, -21, 0], middle: [2, 72, 42, -6, 0], ring: [1, 65, 37, -6, 0], little: [-11, 55, 29, 8, 0] }
+    fingers: {
+      thumb: { by: 'thumb', poses: [[0, [-26, 0, 22, -4, -12]], [1, [-21, 30, 61, -15, -13]]] },
+      index: { by: 'squeeze', poses: [[0, [-13, 63, 34, -21, 0]], [1, [-11, 70, 41, -21, 0]]] },
+      middle: { by: 'squeeze', poses: [[0, [0, 66, 36, -6, 0]], [1, [2, 72, 43, -6, 0]]] },
+      ring: { by: 'squeeze2', poses: [[0, [-2, 57, 29, -4, 0]], [1, [1, 65, 38, -6, 0]]] },
+      little: { by: 'squeeze2', poses: [[0, [-16, 42, 18, 11, 0]], [1, [-11, 55, 30, 8, 0]]] }
+    }
   },
   {
     id: 'barrel', name: 'Barrel', hand: 'right', part: 'barrel', way: [0.03, 0.05, 0.02], show: ['barrel'],
