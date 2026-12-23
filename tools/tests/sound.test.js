@@ -72,6 +72,16 @@ test('harder is louder, a fuller magazine is lower and heavier', () => {
     assert.ok(settle(layer('Weight of rounds'), now).vol > settle(layer('Weight of rounds'), before).vol);
   }
 });
+test('the shotgun: every value it can get is heard, the pump follows the hand and more pellets knock more', () => {
+  const shotgun = CUES.filter(c => c.id.startsWith('shotgun-'));
+  for (const c of shotgun.filter(c => !c.loop)) for (const [value, list] of Object.entries(c.test)) if (Array.isArray(list)) for (const one of list) {
+    const values = Object.fromEntries(Object.entries(c.test).map(([k, v]) => [k, k === value ? one : Array.isArray(v) ? v[0] : v]));
+    assert.ok(loud(c.id, values) > 0.01, `${c.id}: ${value} ${one}`);
+  }
+  for (const id of ['shotgun-pump-rear', 'shotgun-pump-front']) assert.ok(loud(id, { force: 1 }) > loud(id, { force: 0.3 }) * 1.3, id);
+  const knocks = pellets => plan(cue('shotgun-pellets-hit'), { pellets, distance: 5, surface: 'paper' }).length;
+  assert.deepEqual([1, 2, 4, 9].map(knocks), [1, 2, 3, 4]);
+});
 test('the last shot and the slide that stays open sound different', () => {
   const layers = (id, v) => plan(cue(id), { ...ROOMS.range, ...v }).length;
   assert.ok(layers('fire', { last: true }) > layers('fire', { last: false }));

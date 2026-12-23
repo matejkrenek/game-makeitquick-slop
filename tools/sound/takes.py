@@ -29,7 +29,7 @@ def kenney(name, *numbers):
     return [f'kenney:{name}_{n:03d}.mp3' for n in numbers]
 
 
-# set: (longest ms, [source or (source, which hit: 0 = the strongest)]), options: hp = cut bass in Hz, whole = from the beginning of the file, skip = ms left out, press = how many times the quiet part is raised against the crack, as a close microphone hears a rifle, first = from the first hit, lead = ms before the hit that stay, what the hand does before it
+# set: (longest ms, [source or (source, which hit: 0 = the strongest)]), options: hp = cut bass in Hz, whole = from the beginning of the file, skip = ms left out, press = how many times the quiet part is raised against the crack, as a close microphone hears a rifle, first = from the first hit, last = from the last one, before = only this many ms that end just before the hit, which is the way to it, lead = ms before the hit that stay, what the hand does before it
 HITS = {
     'shot': (510, many('armas/pistol_9mm_close', 1, 2, 3, 4, 5, 6), {'whole': True}),
     'shot-body': (510, many('armas/pistol_45_close', 1, 2, 3, 4, 5), {'whole': True}),
@@ -50,6 +50,15 @@ HITS = {
     'heavy-close': (300, many('armas/bolt_push_medium', 1, 2, 3, 5, 6) + many('armas/bolt_push_heavy', 1), {'lead': 15}),
     'heavy-seat': (380, many('armas/mag_seat_heavy', 1, 2) + many('armas/pump_forward_heavy', 1, 2, 3), {'lead': 45}),
     'heavy-out': (480, many('armas/mag_out_heavy', 1, 2) + many('armas/pump_back_heavy', 1, 2), {'first': True}),
+    # The pump shotgun: its shot, the way of the pump and its two ends, a shell pushed into the tube and an empty plastic hull that falls
+    'shotgun': (510, many('armas/shotgun_12_close', 1, 2, 3, 4, 5, 6), {'whole': True, 'press': 10}),
+    'shotgun-open': (1450, many('armas/shotgun_12_far', 1, 2, 3, 4, 5, 6), {'whole': True, 'skip': 110}),
+    'pump-way': (120, many('armas/pump_back_heavy', 1, 2, 4, 5) + many('armas/pump_forward_heavy', 1, 2, 3), {'before': 95}),
+    'pump-rear': (220, many('armas/pump_back_heavy', 1, 2, 3, 4, 5), {'lead': 14}),
+    'pump-front': (220, many('armas/pump_forward_heavy', 1, 2, 3), {'lead': 14}),
+    'shell-way': (120, many('armas/shell_insert_heavy', 1, 2, 3, 4, 5, 7, 8, 9), {'last': True, 'before': 110}),
+    'shell-in': (150, many('armas/shell_insert_heavy', 1, 2, 3, 4, 5, 6, 7, 8, 9), {'last': True, 'lead': 22}),
+    'hull': (150, [(s, k) for s in many('impactos/plastic_hit_close', 1, 2, 3, 4) for k in (0, 1)], {'hp': 250}),
     'slide-rear': (320, many('armas/charging_handle_pull_light', 1, 2, 4) + many('armas/charging_handle_pull_medium', 2, 3, 5), {'lead': 25}),
     'carrier-front': (240, many('armas/charging_handle_release_medium', 1, 2, 3, 4, 5), {'lead': 12}),
     'slide-front': (200, many('armas/slide_release_light', 1, 2, 3, 4, 5, 6) + many('armas/slide_release_medium', 1, 2, 4), {'lead': 12}),
@@ -134,16 +143,18 @@ def level(x):
     return x if top <= 0.95 else x * 0.95 / top
 
 
-def cut(x, longest, which=0, whole=False, first=False, lead=0, skip=0, hp=40, press=0):
+def cut(x, longest, which=0, whole=False, first=False, last=False, before=0, lead=0, skip=0, hp=40, press=0):
     x = high(x, hp)
     if whole:
         start = int(skip * RATE / 1000)
     else:
         places = hits(x)
-        start = 0 if not places else min(places) if first else places[min(which, len(places) - 1)]
+        start = 0 if not places else min(places) if first else max(places) if last else places[min(which, len(places) - 1)]
         # Exactly at the edge of the hit: 1 ms before it reaches a tenth of its peak
         part = abs(x[start:start + int(RATE * 0.008)])
         start = max(0, start + int(np.argmax(part > part.max() * 0.1)) - int(RATE * (0.001 + lead / 1000)))
+        if before:
+            longest, start = min(before, start * 1000 / RATE), max(0, start - int(before * RATE / 1000))
         longest = min([longest] + [(p - start) * 1000 / RATE - 6 for p in places if which and p > start + RATE * 0.03])   # a weaker hit ends before the next one
     x = x[start:start + int(longest * RATE / 1000)].copy()
     if press:
