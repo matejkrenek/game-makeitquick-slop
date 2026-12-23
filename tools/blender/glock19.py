@@ -49,7 +49,7 @@ def grip(n, p):
         return n.ramp(n.math('MAXIMUM', *far), 0.44, 0.27)
     side, strap = (n.node('ShaderNodeAttribute', 'Fac', settings={'attribute_name': a}) for a in ('grip_side', 'grip_strap'))
     raised = n.math('ADD', n.math('MULTIPLY', squares(across), side), n.math('MULTIPLY', squares(x), strap))
-    p['normal'] = n.bump(raised, 0.42, p['normal'])
+    p['normal'] = n.bump(raised, 0.34, p['normal'])
     p['rough'] = n.math('SUBTRACT', p['rough'], n.math('MULTIPLY', raised, 0.10))
     p['colour'] = n.colour(p['colour'], (0.040, 0.040, 0.041), n.math('MULTIPLY', raised, 0.7))
 
@@ -71,12 +71,12 @@ def soot(n, p):
 
 
 polymer = dict(rough=0.60, wear=0.35, worn_rough=0.42, smudge=0.07)
-slide_black = make('slide_black', (0.060, 0.061, 0.065), (0.30, 0.30, 0.31), rough=0.42, metal=1.0, wear=0.55, edge=0.35, grain=(0.010, 5.0), worn_rough=0.32)
+slide_black = make('slide_black', (0.058, 0.058, 0.060), (0.28, 0.28, 0.285), rough=0.42, metal=1.0, wear=0.55, edge=0.35, smudge=0.035, grain=(0.010, 5.0), worn_rough=0.32)
 barrel_black = make('barrel_black', (0.085, 0.086, 0.090), (0.36, 0.36, 0.37), rough=0.33, metal=1.0, wear=0.7, edge=0.3, grain=(0.005, 5.0), extra=inside_barrel)
 frame_black = make('frame_black', (0.026, 0.026, 0.027), (0.065, 0.065, 0.066), edge=0, grain=(0.055, 1.9), extra=grip, **polymer)
 black = make('black', (0.024, 0.024, 0.025), (0.06, 0.06, 0.06), edge=0.3, grain=(0.035, 2.2), **polymer)
 smooth_black = make('smooth_black', (0.024, 0.024, 0.025), (0.06, 0.06, 0.06), rough=0.45, wear=0.3, edge=0.4, grain=(0.012, 2.0))
-dark_steel = make('dark_steel', (0.10, 0.10, 0.105), (0.42, 0.42, 0.43), rough=0.38, metal=1.0, wear=0.45, edge=0.25, grain=(0.008, 4.0))
+dark_steel = make('dark_steel', (0.050, 0.050, 0.053), (0.26, 0.26, 0.27), rough=0.44, metal=1.0, wear=0.45, edge=0.25, grain=(0.008, 4.0))
 bright_steel = make('bright_steel', (0.50, 0.49, 0.47), (0.66, 0.65, 0.63), rough=0.32, metal=1.0, wear=0.6, edge=0.2, grain=(0.006, 3.0))
 spring_steel = make('spring_steel', (0.30, 0.30, 0.31), (0.5, 0.5, 0.5), rough=0.30, metal=1.0, wear=0.3, edge=0)
 orange = make('orange', (0.78, 0.17, 0.02), (0.85, 0.28, 0.08), rough=0.5, wear=0.3, edge=0.4, grain=(0.02, 2.0))
@@ -157,5 +157,5 @@ for top, name in ((root, 'glock-19'), (round_root, 'round-9mm')):
     bpy.ops.object.select_all(action='DESELECT')
     for o in (top, *top.children_recursive):
         o.select_set(True)
-    save(name, use_selection=True, export_image_format='WEBP', export_image_quality=90)
+    save(name, use_selection=True, export_image_format='WEBP', export_image_quality=96)
     say(name, sum(len(o.data.polygons) for o in top.children_recursive if o.type == 'MESH'), 'faces')

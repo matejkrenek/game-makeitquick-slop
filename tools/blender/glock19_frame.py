@@ -76,7 +76,5 @@ def texture_mask(v):
     x, y, z = np.abs(v[:, 0]), v[:, 1], v[:, 2]
     height = ease(-43.5, -45, z) * ease(-97.5, -96, z)
     across = y - LEAN * z
-    middle = (across < -8) & (across > -50)
-    ends = ease(9.6, 8.8, x) * height * np.where(middle, 0, 1)
-    back = ease(-34, -36, z) * ease(-97.5, -96, z) * ease(9.6, 8.8, x) * (across < -50)
-    return {'grip_side': panels(y, z) * ease(11.2, 12, x), 'grip_strap': np.maximum(ends, back)}
+    straps = ((across > -8) | (across < -38)) & (y < -9)   # without the inside of the grip and the trigger guard
+    return {'grip_side': panels(y, z) * ease(11.2, 12, x), 'grip_strap': ease(9.6, 8.8, x) * height * straps}

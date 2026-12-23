@@ -1,6 +1,6 @@
 // How the Glock 19 moves, as data for createPistol of the engine (format in engine/README.md, Weapons). Lengths in mm, s, N, kg.
 // Tuned so that the movement looks and feels right in the game, it is not a description of the real parts
-const RAIL = 60, TRAVEL = 42, COIL = 66;   // COIL = length of the recoil spring at rest
+const RAIL = 60, TRAVEL = 42, COIL = 85;   // COIL = length of the recoil spring at rest
 
 export const mechanics = {
   units: { slide: ['slide'], recoil: ['recoil_rod', 'recoil_sleeve', 'recoil_spring'], barrel: ['barrel'] },
@@ -23,7 +23,7 @@ export const mechanics = {
   bullet: { speed: 332000 },
   magazine: {
     part: 'magazine', round: i => 'mag_round_' + String(i).padStart(2, '0'),
-    rounds: 15, pitch: 5.4, length: 110, hand: 700, fast: 1200, cling: 3, rise: 0.012
+    rounds: 15, pitch: 5, length: 110, hand: 700, fast: 1200, cling: 3, rise: 0.012
   },
   takedown: { from: 2, best: 3, relock: 4, rail: RAIL },
   moves: [
@@ -48,8 +48,8 @@ export const mechanics = {
     { part: 'slide_lock', by: 'lock', move: [0, 1, 0], curve: [[0, 0], [1, -2.5]] },
     { part: 'mag_catch', by: 'catch', move: [1, 0, 0], curve: [[0, 0], [1, 2]] },
     { part: 'magazine', by: 'magazine', move: [0, -1, 0], local: true, curve: [[0, 0], [110, 110]] },
-    { part: 'mag_follower', by: 'column', move: [0, -1, 0], curve: [[0, 0], [16, 16 * 5.4]] },
-    { part: 'mag_spring', by: 'column', scale: [0, 1, 0], curve: [[0, 1], [16, 0.14]] }
+    { part: 'mag_follower', by: 'column', move: [0, -1, 0], curve: [[0, 0], [1, 0.5], [2, 6.6], [3, 12], [16, 77]] },
+    { part: 'mag_spring', by: 'column', scale: [0, 1, 0], curve: [[0, 1], [1, 0.99], [2, 0.91], [3, 0.84], [15, 0.06], [16, 0.03]] }
   ],
   // What the Weapons view can play: { id, name, set, length, script: [[time, action, ...arguments]] }
   demos: [

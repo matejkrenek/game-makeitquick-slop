@@ -114,7 +114,7 @@ def barrel():
     bore = add('bore', verts, faces)
     bore.data.flip_normals() if bore.data.polygons[0].normal.dot(Vector(bore.data.polygons[0].center) * Vector((1, 0, 1))) > 0 else None
     cut(tube, cyl(4.62, 0, 101.0, n=64))
-    keepers = keep(tube, box((-20, 20), (45, 120), (-20, 20)))
+    keepers = keep(tube, box((-20, 20), (59.98, 120), (-20, 20)))
     return finish(merge('barrel', soften(block, 0.25, 2, 30), keepers, bore), 'barrel', (0, 10, -14.5), 40)
 
 
@@ -265,7 +265,7 @@ def magazine():
     floor = finish(in_magazine(soften(plate, 0.9, 3, 25)), 'mag_floor', smooth=40)
 
     follow = hull([(x, y, z) for z, k in ((-8.5, 0), (-2, 0.6)) for x in (-8.6 + k, 8.6 - k) for y in (-15.0, 15.0)] + [(x, y, 1.5) for x in (-4.0, 4.0) for y in (-14.5, 10)])
-    join(follow, box((-8.8, 8.8), (-15, -10), (-17, -7)), box((-8.8, 8.8), (10, 15), (-17, -7)))
+    join(follow, box((-8.8, 8.8), (-15, -10), (-12.5, -7)), box((-8.8, 8.8), (10, 15), (-12.5, -7)))
     cut(follow, *[turned(box(sorted((s * 4.4, s * 14)), (-30, 30), (-2.6, 20)), s * -28, 'Y', (s * 4.4, 0, -2.6)) for s in (-1, 1)])
     moved(follow, 0, 0, -8.0)
     follower = finish(soften(follow, 0.5, 2, 30), 'mag_follower', (0, 0, 0))

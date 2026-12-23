@@ -173,7 +173,7 @@ def make(name, *args, **kw):
 def final(group, images):
     """The material that goes to the game."""
     m = bpy.data.materials.new(group)
-    m.use_nodes = True
+    m.use_nodes = m.use_backface_culling = True
     t = m.node_tree
     shader = t.nodes['Principled BSDF']
     def picture(what):
@@ -201,7 +201,7 @@ def final(group, images):
 
 def plain(name, colour, rough, metal=0.0):
     m = bpy.data.materials.new(name)
-    m.use_nodes = True
+    m.use_nodes = m.use_backface_culling = True
     s = m.node_tree.nodes['Principled BSDF']
     s.inputs['Base Color'].default_value = (*colour, 1)
     s.inputs['Roughness'].default_value, s.inputs['Metallic'].default_value = rough, metal
