@@ -20,7 +20,7 @@ const RELOAD = [
   [1.6, 'push', [0, 1050]],                     // the palm drives it in
   [1.64, 'tilt', [0, 0, 0], 'closed'], [1.64, 'work', false, 'closed'], [1.7, 'hand', ['support', 0.36], 'closed'],
   // Open: the right hand rolls the weapon over to the left one, which pulls the slide by the thumb and index finger and lets it go
-  [1.66, 'hand', ['slide-pinch-around', 0.4], 'open'], [1.76, 'tilt', LEANT, 'open'],
+  [1.66, 'hand', ['slide-pinch-around', 0.4], 'open'], [1.79, 'tilt', LEANT, 'open'],
   [2.05, 'grip', 0.25, 'open'], [2.07, 'grab', undefined, 'open'], [2.1, 'tilt', TUGGED, 'open'], [2.11, 'drag', 42, 'open'], [2.24, 'let', undefined, 'open'],
   [2.24, 'hand', ['support', 0.42, true], 'open'], [2.3, 'tilt', [0, 0, 0], 'open'], [2.3, 'work', false, 'open']
 ];
@@ -74,7 +74,7 @@ const COLT = { rounds: 7, length: 118, travel: 50, open: 49 }, COLT_RELOAD = big
 const INSPECT = [
   [0, 'work', true], [0, 'wrist', [42, 34]], [0, 'hand', ['pouch', 0.5]], [0.04, 'tilt', [-0.2, 0.7, 0.6]],
   [0.75, 'tilt', [-0.12, 0.84, 0.44]], [1.35, 'tilt', [0.12, -1.25, 0.72]], [2, 'tilt', [0.2, -1.12, 0.5]],
-  [2.6, 'tilt', [0.05, 0.3, 1.2]], [2.75, 'tilt', PORT], [2.72, 'hand', ['slide-front', 0.5], 'closed'], [3.24, 'grip', 0.25, 'closed'], [3.25, 'grab', undefined, 'closed'], [3.3, 'drag', [15, 110], 'closed'],
+  [2.6, 'tilt', [0.05, 0.3, 1.2]], [2.75, 'tilt', PORT], [2.72, 'hand', ['slide-pinch', 0.5], 'closed'], [3.24, 'grip', 0.25, 'closed'], [3.25, 'grab', undefined, 'closed'], [3.3, 'drag', [15, 110], 'closed'],
   [3.5, 'tilt', [0.18, 0.68, 2.2]], [4.15, 'drag', [0, 160], 'closed'], [4.28, 'let', undefined, 'closed'],
   [4.32, 'hand', ['support', 0.46]], [4.36, 'tilt', [0.03, 0.2, 0.9]], [4.36, 'wrist', null], [4.42, 'work', false], [4.52, 'tilt', [0, 0, 0]]
 ];
