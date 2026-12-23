@@ -1,19 +1,19 @@
-// What the suppressor does to a shot, and the hand that screws it on and off
+// What things on the muzzle do to a shot, and the hand that screws them on and off
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createSuppressor, soundSpeed } from '../../engine/3d/suppressor.js';
+import { createMuzzleDevice, soundSpeed } from '../../engine/3d/muzzle-device.js';
 import { createRecoil } from '../../engine/3d/recoil.js';
 import { hands } from '../../weapons/glock-19/grips.js';
 import { mechanics } from '../../weapons/glock-19/mechanics.js';
 import { shooting } from '../../weapons/glock-19/shooting.js';
-import { LENGTH, fitting, fittingAt } from '../../range/fitting.js';
+import { fitting, fittingAt, lengthOf } from '../../range/fitting.js';
+import { DEVICES } from '../../weapons/muzzle/devices.js';
 import { createBrain } from '../../duel/brain.js';
 
 const source = name => readFileSync(new URL('../../' + name, import.meta.url), 'utf8');
-// The file itself needs three.js, so only its numbers are read
-const spec = new Function('return ' + source('weapons/suppressor/suppressor.js').match(/export const spec = (\{[^]*?\n\});/)[1])();
-const make = air => createSuppressor(spec, { body: shooting.body, speed: mechanics.bullet.speed / 1000, air });
+const spec = DEVICES.suppressor;
+const make = air => createMuzzleDevice(spec, { body: shooting.body, speed: mechanics.bullet.speed / 1000, air });
 
 test('less push, a muzzle that rises less and a bullet a little quicker', () => {
   const can = make();
@@ -25,7 +25,7 @@ test('less push, a muzzle that rises less and a bullet a little quicker', () => 
   assert.ok(Math.abs(top(can) / top(null) - can.rise) < 0.01);
 });
 test('a heavier one lifts the muzzle less and is slower in the hands', () => {
-  const heavy = createSuppressor({ ...spec, mass: spec.mass * 2 }, { body: shooting.body, speed: 332 });
+  const heavy = createMuzzleDevice({ ...spec, mass: spec.mass * 2 }, { body: shooting.body, speed: 332 });
   assert.ok(heavy.rise < make().rise && heavy.heavy > make().heavy);
 });
 test('the bullet is slower than sound in a warm room and cracks in the frost', () => {
@@ -50,22 +50,53 @@ test('it gets hot by shooting and cools down', () => {
   can.update(60);
   assert.ok(can.heat < hot * 0.6);
 });
-test('the model has what the game asks for', () => {
-  const names = JSON.parse(source('models/suppressor.gltf.json')).nodes.map(n => n.name), text = source('weapons/suppressor/suppressor.js');
-  for (const [, id] of text.matchAll(/part\('(\w+)'/g)) assert.ok(names.includes(id), id);
-  assert.ok(names.includes(text.match(/muzzle: '(\w+)'/)[1]));
+const other = (spec, body = shooting.body) => createMuzzleDevice(spec, { body, speed: 332 });
+test('nothing on the muzzle changes nothing', () => {
+  const bare = other({ mass: 0, reach: 0.2 }), s = bare.shot();
+  for (const x of [bare.rise, bare.shove, bare.speed, bare.heavy, s.ears, s.flash, s.port]) assert.ok(Math.abs(x - 1) < 1e-9);
+  assert.ok(!s.first && !s.crack && !s.quiet && bare.heard() === Infinity);
+});
+test('a compensator holds the muzzle down, a brake takes the push back and is louder', () => {
+  const up = other(DEVICES.compensator), back = other(DEVICES.brake), s = up.shot(), b = back.shot();
+  assert.ok(up.rise < 0.7 && up.rise > 0.4 && up.shove > 0.95, `${up.rise} ${up.shove}`);
+  assert.ok(back.shove < 0.9 && back.shove > 0.7 && b.ears > 1.2, `${back.shove} ${b.ears}`);
+  assert.ok(s.flash === 1 && s.up > 0.3 && !s.quiet && up.heard() === Infinity);
+});
+test('anything can be screwed on, by as many turns as it needs', () => {
+  for (const turns of [1, 2, 6]) {
+    assert.ok(fittingAt('on', lengthOf(turns), turns).done && !fittingAt('on', lengthOf(turns) - 0.01, turns).done);
+    const moves = fitting('on', { turns, grip: 'mine' })();
+    assert.equal(moves.filter(m => m[1] === 'say' && m[2][0] === 'muzzle-turn').length, turns);
+    assert.ok(moves.some(m => m[1] === 'hand' && m[2][0] === 'mine'));
+  }
+});
+test('the match weight makes bullets and hands more exact and the weapon slower', () => {
+  const w = other(DEVICES.weight);
+  assert.ok(w.spread < 0.6 && w.steady < 0.7 && w.speed === 1 && w.shot().ears === 1);
+  assert.ok(w.heavy > other(DEVICES.compensator).heavy && w.heavy > other(DEVICES.brake).heavy);
+});
+test('each thing is the best at something', () => {
+  const made = Object.fromEntries(Object.entries(DEVICES).map(([id, d]) => [id, other(d)])), best = (what, id) => { for (const o in made) if (o !== id) assert.ok(what(made[id]) < what(made[o]), `${id} and ${o}`); };
+  best(d => d.shot().ears, 'suppressor'); best(d => d.shove, 'brake'); best(d => d.spread, 'weight'); best(d => d.heavy, 'compensator');
+});
+test('the model has every thing, its parts and the end where the bullet comes out', () => {
+  const names = JSON.parse(source('models/muzzle.gltf.json')).nodes.map(n => n.name), text = source('weapons/muzzle/muzzles.js');
+  for (const id in DEVICES) for (const n of [id, id + '_front']) assert.ok(names.includes(n), n);
+  for (const [, id] of text.matchAll(/part\('(\w+)', '/g)) assert.ok(names.includes(id), id);
+  assert.ok(names.includes('muzzle_thread'));
+  for (const [, id] of text.matchAll(/writing\('(\w+)'\)/g)) assert.ok(names.includes('markings_' + id), id);
 });
 test('it goes from the belt onto the barrel without a jump, and the same way back', () => {
   for (const way of ['on', 'off']) {
     let last = fittingAt(way, 0);
-    for (let t = 0.002; t <= LENGTH[way]; t += 0.002) {
+    for (let t = 0.002; t <= lengthOf(); t += 0.002) {
       const now = fittingAt(way, t);
       assert.ok(Math.hypot(...now.at.map((x, i) => x - last.at[i])) < 0.006, `${way} ${t}`);
       assert.ok(Math.abs(now.turn[2] - last.turn[2]) < 0.05 && Math.abs(now.hand - last.hand) < 0.05, `${way} ${t}`);
       last = now;
     }
   }
-  const on = fittingAt('on', LENGTH.on), off = fittingAt('off', 0);
+  const on = fittingAt('on', lengthOf()), off = fittingAt('off', 0);
   for (const x of [...on.at, ...on.turn, ...off.at, ...off.turn]) assert.ok(Math.abs(x) < 1e-9);
   assert.ok(on.done && !off.done);
 });
@@ -74,7 +105,7 @@ for (const way of ['on', 'off']) test(`hands screw it ${way} with grips that exi
   for (const [, , [id]] of left) assert.ok(ids.includes(id), id);
   assert.equal(left.at(-1)[2][0], 'support');
   const fit = moves.find(m => m[1] === 'fit'), away = left.at(-1);
-  assert.ok(away[0] >= fit[0] + LENGTH[way], 'the hand stays until it is done');
+  assert.ok(away[0] >= fit[0] + lengthOf(), 'the hand stays until it is done');
 });
 test('the opponent knows less exactly where a quiet shot came from', () => {
   const far = wide => { let most = 0; for (let i = 0; i < 200; i++) { const b = createBrain({ flow: { free: () => true }, solids: [], spots: [[0, 0]] }); b.hear(5, 5, wide); most = Math.max(most, Math.abs(b.known.x - 5)); } return most; };

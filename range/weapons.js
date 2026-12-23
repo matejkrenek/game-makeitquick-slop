@@ -22,7 +22,7 @@ import { mechanics as coltMechanics } from '../weapons/colt-1911/mechanics.js';
 import { colt1911 } from '../weapons/colt-1911/parts.js';
 import { shooting as coltShooting } from '../weapons/colt-1911/shooting.js';
 import { akSights, deagleSights, glockSights } from '../weapons/sights/sights.js';
-import { glockSuppressors } from '../weapons/suppressor/suppressor.js';
+import { pistolMuzzles } from '../weapons/muzzle/muzzles.js';
 import { idlePistol, idleRifle } from './idle.js';
 import { inspecting } from './inspects.js';
 import { quick, steady } from './ways.js';
@@ -32,7 +32,7 @@ const IN_GAME = ['glock-19', 'cz-p10c', 'walther-pdp'];
 export const arsenal = [
   {
     id: 'glock-19', name: 'Glock 19', data: { ...glock19, mechanics: glockMechanics, shooting: glockShooting, hands: glockHands },
-    full: 15, reload: reloading, unload: unloading, inspect: inspecting, sights: glockSights, muzzles: glockSuppressors, idle: idlePistol, from: [-0.16, -0.34, 0.14], under: [0, -0.14, 0.05], fills: true,
+    full: 15, reload: reloading, unload: unloading, inspect: inspecting, sights: glockSights, muzzles: pistolMuzzles, idle: idlePistol, from: [-0.16, -0.34, 0.14], under: [0, -0.14, 0.05], fills: true,
     stripping: {   // the slide lies upside down, so that the spring and the barrel come up out of it
       lock: [-0.013, -0.0185, -0.0185],
       slide: { grip: [0, 0, 0.02], lies: [-0.1, -0.94], turn: [0, Math.PI / 2 + 0.12, Math.PI], high: 0.0154, over: 'strip-slide-over' },
@@ -42,11 +42,11 @@ export const arsenal = [
   },
   {
     id: 'cz-p10c', name: 'CZ P-10 C', data: czP10c, like: 'glock-19', ...quick,
-    full: 15, sights: glockSights, from: [-0.16, -0.34, 0.14], under: [0, -0.14, 0.05]
+    full: 15, sights: glockSights, muzzles: pistolMuzzles, from: [-0.16, -0.34, 0.14], under: [0, -0.14, 0.05]
   },
   {
     id: 'walther-pdp', name: 'Walther PDP', data: waltherPdp, like: 'glock-19', ...steady,
-    full: 15, sights: glockSights, from: [-0.16, -0.34, 0.14], under: [0, -0.14, 0.05]
+    full: 15, sights: glockSights, muzzles: pistolMuzzles, from: [-0.16, -0.34, 0.14], under: [0, -0.14, 0.05]
   },
   {
     id: 'ak-47', name: 'AK-47', data: { ...ak47, mechanics: akMechanics, shooting: akShooting, hands: akHands },

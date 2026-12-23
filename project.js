@@ -18,7 +18,7 @@ import { ak47, ak47Magazine, firedCase762, round762 } from './weapons/ak-47/part
 import { hands } from './weapons/glock-19/grips.js';
 import { mechanics } from './weapons/glock-19/mechanics.js';
 import { shooting } from './weapons/glock-19/shooting.js';
-import { glockSuppressors, suppressorObject } from './weapons/suppressor/suppressor.js';
+import { muzzleObjects, pistolMuzzles } from './weapons/muzzle/muzzles.js';
 import { akSights, deagleSights, glockSights, sightObjects } from './weapons/sights/sights.js';
 import { mechanics as deagleMechanics } from './weapons/desert-eagle/mechanics.js';
 import { shooting as deagleShooting } from './weapons/desert-eagle/shooting.js';
@@ -33,7 +33,7 @@ import { takes } from './sound/takes.js';
 import { situations, songs } from './sound/music.js';
 
 const inFolder = (folder, ...things) => things.map(t => ({ ...t, folder }));
-const sight = options => [{ id: 'sight', name: 'Sight', options }];
+const sight = options => [{ id: 'sight', name: 'Sight', options }], pistol = [...sight(glockSights), { id: 'muzzle', name: 'Muzzle', options: pistolMuzzles }];
 
 extend({
   project: { hide: ['model', 'story', 'ui', 'world', 'cutscenes'], empty: true, ui: 'smooth' },   // the hidden views of the engine are for pixel art or not needed yet
@@ -46,16 +46,16 @@ extend({
   // The Objects view. A new weapon goes to Weapons, its magazine, round and fired case to the folders below
   weapons: [
     ...inFolder('Weapons',
-      { ...glock19, mechanics, shooting, hands, moves: movesOf('glock-19'), attachments: [...sight(glockSights), { id: 'muzzle', name: 'Muzzle', options: glockSuppressors }] },
-      { ...czP10c, moves: movesOf('cz-p10c'), attachments: sight(glockSights) },
-      { ...waltherPdp, moves: movesOf('walther-pdp'), attachments: sight(glockSights) },
+      { ...glock19, mechanics, shooting, hands, moves: movesOf('glock-19'), attachments: pistol },
+      { ...czP10c, moves: movesOf('cz-p10c'), attachments: pistol },
+      { ...waltherPdp, moves: movesOf('walther-pdp'), attachments: pistol },
       { ...ak47, mechanics: akMechanics, shooting: akShooting, hands: akHands, moves: movesOf('ak-47'), attachments: sight(akSights) },
       { ...deagle, mechanics: deagleMechanics, shooting: deagleShooting, hands: deagleHands, moves: movesOf('desert-eagle'), attachments: sight(deagleSights) },
       { ...colt1911, mechanics: coltMechanics, shooting: coltShooting, hands: coltHands, moves: movesOf('colt-1911') }),
     ...inFolder('Magazines', magazine, czMagazine, waltherMagazine, ak47Magazine, deagleMagazine, coltMagazine),
     ...inFolder('Ammunition', round, firedCase, round762, firedCase762, round50, firedCase50, round45, firedCase45),
     ...inFolder('Sights', ...sightObjects),
-    ...inFolder('Suppressors', suppressorObject),
+    ...inFolder('Muzzle', ...muzzleObjects),
     ...inFolder('Other', { id: 'fighter', name: 'Fighter of the duel', live: () => import('./duel/exhibit.js').then(m => m.createExhibit()) }, { id: 'target', name: 'Paper target', side: 'Back', build: createTarget })
   ],
   fonts, elements: { ...hud, ...menu }, conditions: { begun: ['The game has begun', d => d.begun], fighting: ['A wave has come', d => d.wave > 0] }, sounds: { hover: ['menu-item', 'menu-mode', 'menu-weapon', 'menu-row', 'menu-slider'] },
