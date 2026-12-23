@@ -11,7 +11,7 @@ from sdf import blend, ease, rounded, without
 from shapes import *
 
 LOOK = {
-    'name': 'cz-p10c', 'frame': (0.150, 0.099, 0.053), 'frame_worn': (0.24, 0.172, 0.105), 'raised': (0.175, 0.119, 0.066), 'slide': (0.044, 0.045, 0.048), 'slide_worn': (0.25, 0.25, 0.26),
+    'name': 'cz-p10c', 'frame': (0.105, 0.068, 0.036), 'frame_worn': (0.18, 0.126, 0.075), 'raised': (0.125, 0.083, 0.046), 'slide': (0.044, 0.045, 0.048), 'slide_worn': (0.25, 0.25, 0.26),
     'pattern': dict(pitch=3.3, edge=(0.30, 0.24), height=0.75, stagger=True), 'barrel_size': 2, 'markings': (0.24, 0.24, 0.24)
 }
 EDGE = [(12.75, -11.2), (12.75, -5.6), (11.75, 6.2), (11.2, 7.6), (9.3, 10.0), (8.0, 10.6)]   # one side of the slide from the bottom up

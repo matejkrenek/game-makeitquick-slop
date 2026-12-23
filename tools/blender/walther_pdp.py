@@ -12,7 +12,7 @@ from sdf import ease, rounded, without
 from shapes import *
 
 LOOK = {
-    'name': 'walther-pdp', 'frame': (0.043, 0.047, 0.027), 'frame_worn': (0.095, 0.10, 0.065), 'raised': (0.056, 0.060, 0.036), 'slide': (0.040, 0.041, 0.043), 'slide_worn': (0.24, 0.24, 0.25),
+    'name': 'walther-pdp', 'frame': (0.030, 0.034, 0.019), 'frame_worn': (0.070, 0.075, 0.048), 'raised': (0.040, 0.044, 0.026), 'slide': (0.040, 0.041, 0.043), 'slide_worn': (0.24, 0.24, 0.25),
     'pattern': dict(pitch=1.75, edge=(0.46, 0.10), height=0.6, stagger=True), 'barrel_size': 2, 'markings': (0.22, 0.22, 0.21)
 }
 
