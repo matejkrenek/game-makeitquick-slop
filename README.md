@@ -61,7 +61,7 @@ python tools/blender/trial_block.py
 ### The sights
 `python tools/blender/sights.py` makes `sight-*`: a rail, three iron sights (`peep`, `notch`, `drum`) and three holographic ones (`window`, `wide`, `micro`), about 80 s each on 4 cores. `sights.py 256 window` is a draft of one in a few seconds.
 - They are our own designs without names of makers. Shapes are in `sights_parts.py`, zero is the middle of the top of the rail
-- `weapons/sights/sights.js` says what they are, how high the line of sight is and what mark shines in the glass. `onRail({ parent, at, zero, hide, relief })` makes options for any weapon with a rail, `rail: true` adds the rail for one without. `glockSights` puts the small one on the slide of the Glock, V in Range changes it
+- `weapons/sights/sights.js` says what they are, how high the line of sight is and what mark shines in the glass. `onRail({ parent, at, zero, hide, relief })` makes options for any weapon with a rail, `rail` names the model of a rail for one without, such as `ak-rail`, the saddle for the dust cover of the AK-47 (`akSights`). `glockSights` puts the small one on the slide of the Glock, V in Range changes it
 
 ### The arms
 `python tools/blender/arms.py` makes `arm`: the right arm in a tactical glove and a sleeve, with a skeleton, in about 3 minutes. The engine mirrors it for the left one.

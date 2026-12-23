@@ -36,6 +36,7 @@ red, green = glow('fibre_red', (1.0, 0.07, 0.03), 0.55), glow('fibre_green', (0.
 ends = lambda n: {n + '_front': P.IRON, n + '_rear': -P.IRON}
 MODELS = {
     'rail': (P.rail, 2, {'rail': anodized}, {}, {}),
+    'ak_rail': (P.ak_rail, 1, {'ak_rail': anodized}, {}, {}),
     'peep': (P.peep, 1, {'peep_rear': steel, 'peep_front': steel}, {}, ends('peep')),
     'notch': (P.notch, 1, {'notch_rear': steel, 'notch_front': steel}, {'notch_rear_fibre': green, 'notch_front_fibre': red}, ends('notch')),
     'drum': (P.drum, 1, {'drum_rear': steel, 'drum_front': steel}, {}, ends('drum')),
@@ -70,5 +71,5 @@ for name in args or MODELS:
     bpy.ops.object.select_all(action='DESELECT')
     for o in (root, *parts):
         o.select_set(True)
-    save('sight-' + name, use_selection=True, export_image_format='WEBP', export_image_quality=94)
+    save('sight-' + name.replace('_', '-'), use_selection=True, export_image_format='WEBP', export_image_quality=94)
     print(f'[{time.time() - start:5.1f} s]', name, sum(len(o.data.polygons) for o in parts), 'faces', flush=True)

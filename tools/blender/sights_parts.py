@@ -37,6 +37,25 @@ def rail(a=-75, b=75):
     return finish(soften(body, 0.3), 'rail')
 
 
+def ak_rail(half=72):
+    """A rail for the AK-47, which has none: a saddle over its dust cover. The cover (ak47_parts.py) has its top COVER_TOP under the top of the rail.
+    The sides end above the opening for cases, so nothing is in the way of the handle."""
+    top, high = -9.5, 12.25
+    def arch(k, low):   # the round back of the cover, k mm further out
+        points = [((13.7 + k) * math.cos(t) ** 0.62, top - high + (high + k) * math.sin(t) ** 0.8) for t in (math.pi / 2 * (1 - i / 24) for i in range(1, 25))]
+        return [p for p in points if p[1] > low]
+    body = slab(arch(1.9, -40) + [(15.6, -40)], -half, half)
+    keep(body, box((-20, 20), (-half - 1, half + 1), (-16.8, 0)))
+    for s in (-1, 1):   # lighter in the middle
+        for y in (-36, 0, 36):
+            cut(body, prism([(y - 13, -18), (y + 13, -18), (y + 9.5, -11.8), (y - 9.5, -11.8)], *sorted((s * 8, s * 20)), 'x'))
+    grooves = [box((-20, 20), (i * PITCH - 2.62, i * PITCH + 2.62), (-3, 5)) for i in range(-7, 8)]
+    join(body, slab(RAIL + [(7.8, -10.6)], -half, half))
+    cut(body, slab(arch(0.05, -40) + [(13.75, -40)], -half - 5, half + 5), *grooves)
+    screws = [screw(s * 14.9, y, -14.2, 1.7, side=s, out=1.0) for s in (-1, 1) for y in (-54, -18, 18, 54)]
+    return finish(merge('ak_rail', soften(body, 0.3), *screws), 'ak_rail', smooth=40)
+
+
 def clamp(a, b, top, bolts=(0,), half=13.4, edge=1.0):
     """The foot that holds the rail: a block with a fixed jaw on the right, a loose one on the left and bolts through the grooves."""
     body = slab([(half - edge, top), (half, top - edge), (half, -5.8), (half - 1.4, -7.2), (8.4, -7.2)], a, b)
