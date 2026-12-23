@@ -18,7 +18,7 @@ const backing = (g, b, k) => { if (k) { g.fillStyle = `rgba(241,239,233,${0.09 *
 const own = {
   // Takes clicks beside everything else, so that one does not start the game by mistake
   'menu-back': { name: 'Background', size: [640, 360], full: true, make: { snd: QUIET }, props: [], at: () => ({}), press() {}, draw() {} },
-  'menu-title': { name: 'Title', size: [300, 30], make: { text: '', first: '' }, props: [], draw(g, b, el, { data }) { write(g, el.first && !data.begun ? el.first : el.text, b.x, b.y + b.h / 2, { font: el.font || 'menu-title', color: INK }); } },
+  'menu-title': { name: 'Title', size: [300, 30], make: { text: '', first: '' }, props: [], draw(g, b, el, { data }) { write(g, fill(el.first && !data.begun ? el.first : el.text, data), b.x, b.y + b.h / 2, { font: el.font || 'menu-title', color: INK }); } },
   'menu-item': {
     name: 'Item', size: [120, 22], make: { text: '', action: '', key: '' }, props: [], step: () => false,
     draw(g, b, el, { state, memory, dt, data }) {
@@ -124,17 +124,22 @@ const MORE = [['Settings', 'do:settings'], ['Controls', 'do:controls']], LEAVE =
 // The first screen of the game: modes = [name, action, note, more]
 export const mainScreen = (id, name, title, modes) => screen(id, name, [
   ['menu-back', {}], ['menu-shade', {}], ['menu-title', { ...at(50, 44, 300, 38), text: title, font: 'menu-name' }],
-  ...modes.map(([text, action, note, more], i) => ['menu-mode', { name: text, ...at(50, 108 + i * 54, 190, 46), text, action, note, ...more }]), ...items(MORE, 232)
+  ...modes.map(([text, action, note, more], i) => ['menu-mode', { name: text, ...at(50, 108 + i * 54, 190, 46), text, action, note, ...more }]), ...items(MORE, 124 + modes.length * 54)
 ]);
 // The game stands: list = items of the place, [text, action]
-export const pauseScreen = (id, name, list, weapons) => screen(id, name + ', paused', [
+export const pauseScreen = (id, name, list, weapons, choices = CHOICES) => screen(id, name + ', paused', [
   ['menu-back', {}], ['menu-title', { ...at(50, 48, 300, 30), text: 'Paused', first: name }], ...items([['{go}', 'do:continue'], ...MORE, ...list, ...LEAVE]),
   ...weapons.map((w, i) => { const wide = (336 + 14) / weapons.length, high = weapons.length > 1 ? 70 : 116; return ['menu-weapon', { name: w.name, ...at(254 + i * wide, 158 - high, wide - 14, high), i, action: 'do:weapon-' + i, key: String(i + 1) }]; }),
-  ...CHOICES.map(([text, of], i) => ['menu-row', { name: text, ...at(254, 186 + i * 22, 336, 21), text, of }])
+  ...choices.map(([text, of], i) => ['menu-row', { name: text, ...at(254, 186 + i * 22, 336, 21), text, of }])
 ]);
 export const settingsScreen = (id, name) => screen(id, name, [
   ['menu-back', {}], ['menu-title', { ...at(50, 48, 300, 30), text: 'Settings' }], ...items([['Back', 'do:back', { key: 'Esc' }]]), ['menu-crosshair', at(50, 186, 130, 82)],
   ...SETTINGS.flatMap((row, i) => row ? [[RANGES[row[1]] ? 'menu-slider' : 'menu-row', { name: row[0], ...at(254, 72 + i * 22 - (i > 4 ? 0 : 6), 336, 21), text: row[0], of: row[1] }]] : [])
+]);
+// Before a duel: the fighter stands on the right, what he looks like and who is the opponent on the left
+export const readyScreen = (id, name, title) => screen(id, name, [
+  ['menu-back', {}], ['menu-shade', {}], ['menu-title', { ...at(50, 44, 300, 38), text: title, font: 'menu-name' }], ...items([['Start', 'do:continue'], ...MORE, ...LEAVE], 104),
+  ...[['Opponent', 'level'], ['Hood', 'hood'], ['Gloves', 'gloves']].map(([text, of], i) => ['menu-row', { name: text, ...at(50, 222 + i * 22, 210, 21), text, of }])
 ]);
 // keys = two columns for menu-keys
 export const controlsScreen = (id, name, keys) => screen(id, name, [

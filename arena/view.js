@@ -5,6 +5,7 @@ import { KEYS, createShooter } from '../range/shooter.js';
 import { carried } from '../range/weapons.js';
 import { aimAtHip } from '../ui/crosshair.js';
 import { feedLasts } from '../ui/hud.js';
+import { createWounds } from '../ui/wounds.js';
 import { behind, controlsScreen, overScreen, pauseScreen, screen, settingsScreen } from '../ui/menu.js';
 import { bestScore, keepBest } from './best.js';
 import { buildArena } from './build.js';
@@ -33,26 +34,23 @@ export const screens = () => [
 
 // menu() = back to the main menu, see game/view.js
 export function createArenaStage(host, { menu }) {
-  const shooter = createShooter({ room: 'arena' }), from = new Vector3(), hurts = [];
-  let arena = null, enemies = null, wave = null, waiting = 2.5, gap = 0, calm = 0, over = false, mark = 0, killed = false, best = bestScore();
+  const shooter = createShooter({ room: 'arena' }), from = new Vector3(), wounds = createWounds(shooter);
+  let arena = null, enemies = null, wave = null, waiting = 2.5, gap = 0, calm = 0, over = false, best = bestScore();
   const say = (id, values, at) => {
     const p = from.set(at.x ?? at[0], at.y ?? at[1], at.z ?? at[2]).applyMatrix4(stage.person.camera.matrixWorldInverse), distance = p.length();
     shooter.sfx.play(id, { ...values, distance }, { pan: distance ? 0.8 * p.x / distance : 0 });
   };
   function reset() {
-    enemies.clear(); wave = null; waiting = 2.5; over = false; hurts.length = 0; calm = 0;
+    enemies.clear(); wave = null; waiting = 2.5; over = false; wounds.clear(); calm = 0;
     Object.assign(stage.data, { hp: PLAYER.health, wave: 0, left: 0, kills: 0, score: 0, message: '', hint: '', feed: [] });
     stage.person.position.set(0, 0, 0); stage.person.yaw = stage.person.pitch = 0; stage.person.leaning = 0; stage.person.crouching = false;
     shooter.refill();
   }
   function hurt(harm, one) {
     if (over) return;
-    const { data, person } = stage, dx = one.position.x - person.position.x, dz = one.position.z - person.position.z;
+    const { data, person } = stage;
     data.hp = Math.max(0, data.hp - harm); calm = 0;
-    const side = Math.atan2(dx * Math.cos(person.yaw) - dz * Math.sin(person.yaw), -(dx * Math.sin(person.yaw) + dz * Math.cos(person.yaw)));   // 0 = in front, right is positive
-    hurts.push({ side, age: 0, power: Math.min(1, 0.45 + harm / 40) });
-    person.look(Math.sin(side) * -30 - 12 + Math.random() * 24, 26 + harm);   // the head is thrown aside
-    shooter.sfx.play('player-hurt', { force: Math.min(1, 0.4 + harm / 40) }, { pan: 0.5 * Math.sin(side) });
+    wounds.hurt(person, one.position, harm);
     if (data.hp > 0) return;
     over = true;
     const record = data.score > best;
@@ -88,7 +86,7 @@ export function createArenaStage(host, { menu }) {
       arena = await buildArena(s, shooter);
       enemies = await createEnemies(s, shooter, {
         say, onHurt: hurt,
-        onHit(one, part, dead) { mark = 0.16; killed = dead; },
+        onHit(one, part, dead) { wounds.mark(dead); },
         onKill(one, part) {
           const { kind } = one.data, head = part === 'head';
           s.data.kills++; s.data.score += Math.round(kind.points * (head ? 1.5 : 1));
@@ -107,9 +105,7 @@ export function createArenaStage(host, { menu }) {
       shooter.after(dt, s);
       calm += dt;
       if (calm > PLAYER.wait) data.hp = Math.min(PLAYER.health, data.hp + PLAYER.heal * dt);
-      mark -= real;
-      for (const h of hurts) h.age += real;
-      while (hurts[0]?.age > 0.9) hurts.shift();
+      wounds.update(real);
       for (const f of data.feed) f.age += real;
       while (data.feed.at(-1)?.age > feedLasts) data.feed.pop();
       data.left = enemies.live.length + (wave?.list.length ?? 0);
@@ -118,19 +114,7 @@ export function createArenaStage(host, { menu }) {
     },
     paint(g, w, h, s) {
       if (s.ui.screen !== 'arena') return;
-      const { person } = s, middle = [w / 2, h / 2];
-      // Blood in the eyes: from the side of the blow, and all around when little is left
-      const low = Math.max(0, 1 - s.data.hp / 45) * (0.55 + 0.12 * Math.sin(performance.now() / 210));
-      const red = (x, y, r0, r1, k) => { const f = g.createRadialGradient(x, y, r0, x, y, r1); f.addColorStop(0, 'rgba(130,8,8,0)'); f.addColorStop(1, `rgba(130,8,8,${k.toFixed(3)})`); g.fillStyle = f; g.fillRect(0, 0, w, h); };
-      if (low > 0.01) red(...middle, h * 0.35, h * 0.95, low);
-      for (const { side, age, power } of hurts) red(w / 2 - Math.sin(side) * w * 0.3, h / 2 + Math.cos(side) * h * 0.25, h * 0.4, h * 1.15, 0.6 * power * (1 - age / 0.9) ** 1.5);
-      aimAtHip(g, w, h, person, shooter);
-      if (mark > 0) {   // it was hit
-        const r = killed ? 9 : 6.5;
-        g.globalAlpha = Math.min(1, mark / 0.08); g.strokeStyle = killed ? '#ff4a38' : '#ffffff'; g.lineWidth = killed ? 1.8 : 1.2;
-        g.beginPath(); for (const [i, j] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) { g.moveTo(w / 2 + i * r * 0.5, h / 2 + j * r * 0.5); g.lineTo(w / 2 + i * r, h / 2 + j * r); } g.stroke();
-        g.globalAlpha = 1;
-      }
+      wounds.paint(g, w, h, s.data.hp, () => aimAtHip(g, w, h, s.person, shooter));
     },
     onScreen(id, s) { behind(s, id !== 'arena'); if (id === 'arena') s.data.begun = true; else shooter.letGo(); },
     onUse(el, kind, id, s) {

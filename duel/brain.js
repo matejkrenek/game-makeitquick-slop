@@ -1,0 +1,129 @@
+// What the opponent wants: where to go, where to look, when to shoot. It has the same body, weapon and controls as the player and gets only what it could see and hear.
+// Only numbers, no three.js, runs in Node.
+//   const brain = createBrain({ flow, solids, level: 'normal' }); const wish = brain.think(dt, me, foe); brain.hear(x, z);
+// me = { x, z, eye: height of the eyes, yaw, pitch, aim: 0 to 1, rounds, full, busy: the hands do something }, foe = { x, z, eye, chest: heights of the eyes and the chest, down }
+// wish = { x, z: way to go in the world, run, aim, fire, load, crouch, lean, yaw, pitch: where to look now }
+const { abs, min, max, hypot, atan2, sin, cos, exp, sqrt, PI } = Math;
+export const round = a => a - Math.round(a / (2 * PI)) * 2 * PI;
+
+// react: s from seeing to doing, first: how far the first aim is off (rad), settle: s in which that gets smaller, wander: how much the hands sway (rad), late: s the aim is behind somebody who moves, turn: the quickest look (rad/s), gap: s between shots, still: how long it stays at one place in a fight, s
+export const LEVELS = {
+  easy: { react: 0.6, first: 0.13, settle: 0.8, wander: 0.045, late: 0.3, turn: 3.2, gap: [0.5, 1], still: [0.8, 1.8] },
+  normal: { react: 0.38, first: 0.085, settle: 0.5, wander: 0.026, late: 0.17, turn: 5, gap: [0.3, 0.6], still: [0.5, 1.3] },
+  hard: { react: 0.23, first: 0.05, settle: 0.3, wander: 0.013, late: 0.08, turn: 8, gap: [0.18, 0.34], still: [0.35, 0.9] }
+};
+
+// Whether nothing stands between two points [x, y, z]. solids = boxes { min, max }
+export function clear(a, b, solids) {
+  for (const s of solids) {
+    let from = 0, to = 1;
+    for (const [i, k] of [[0, 'x'], [1, 'y'], [2, 'z']]) {
+      const d = b[i] - a[i];
+      if (abs(d) < 1e-9) { if (a[i] < s.min[k] || a[i] > s.max[k]) { from = 2; break; } continue; }
+      const t0 = (s.min[k] - a[i]) / d, t1 = (s.max[k] - a[i]) / d;
+      from = max(from, min(t0, t1)); to = min(to, max(t0, t1));
+    }
+    if (from < to) return false;
+  }
+  return true;
+}
+
+export function createBrain({ flow, solids, level = 'normal', half = 10.4, random = Math.random }) {
+  const between = ([a, b]) => a + (b - a) * random(), high = solids.filter(s => s.max.y > 0.5);
+  // Places to run to, a metre and a half apart
+  const spots = [];
+  for (let x = -half; x <= half; x += 1.5) for (let z = -half; z <= half; z += 1.5) if (flow.free(x, z)) spots.push([x, z]);
+  let L = LEVELS[level], seen = 0, unseen = 9, known = null, aimed = null, off = [0, 0], shot = 0, strafe = 1, change = 0, low = false, lean = 0, goal = null, time = 0, vy = 0, vp = 0, press = 0, stuck = 0, last = null;
+
+  function reset() { seen = 0; unseen = 9; known = aimed = null; off = [0, 0]; shot = 0.3; change = 0; low = false; lean = 0; goal = null; vy = vp = press = stuck = 0; last = null; }
+  // The nearest place that the other one does not see
+  function cover(me, foe) {
+    let best = null, least = Infinity;
+    for (const [x, z] of spots) {
+      const d = hypot(x - me.x, z - me.z) + (hypot(x - foe.x, z - foe.z) < 4 ? 8 : 0);
+      if (d < least && !clear([foe.x, 1.6, foe.z], [x, 1.2, z], high)) { best = [x, z]; least = d; }
+    }
+    return best;
+  }
+  const goTo = (me, [x, z]) => { flow.aim(x, z); return hypot(x - me.x, z - me.z) < 0.2 ? [0, 0] : flow.way(me.x, me.z); };
+
+  return {
+    reset,
+    get known() { return known; },         // where it believes the other one is, null = no idea
+    get sees() { return seen > 0; },
+    set level(id) { L = LEVELS[id]; },
+    // A noise from somewhere: it knows about where it was
+    hear(x, z) { if (seen > 0) return; known = { x: x + (random() - 0.5) * 2, z: z + (random() - 0.5) * 2 }; unseen = min(unseen, 2.5); goal = null; },
+    think(dt, me, foe) {
+      time += dt; shot -= dt; change -= dt;
+      const dx = foe.x - me.x, dz = foe.z - me.z, far = hypot(dx, dz) || 1e-6, side = abs(round(atan2(-dx, -dz) - me.yaw)), eyes = [me.x, me.eye, me.z];
+      const head = clear(eyes, [foe.x, foe.eye, foe.z], high), chest = clear(eyes, [foe.x, foe.chest, foe.z], high), sees = !foe.down && (head || chest) && (side < 1.15 || far < 2.5);
+      if (sees) {
+        if (seen === 0) { const a = random() * 2 * PI, k = L.first * (0.6 + 0.8 * random()) * min(1, 0.4 + unseen / 3); off = [cos(a) * k, sin(a) * k * 0.6]; aimed = { x: foe.x, z: foe.z }; }
+        seen += dt; unseen = 0;
+        const q = 1 - exp(-dt / L.late);
+        aimed.x += (foe.x - aimed.x) * q; aimed.z += (foe.z - aimed.z) * q;
+        if (seen > L.react * 0.5) known = { x: foe.x, z: foe.z };
+      } else { unseen += dt; if (unseen > 0.25) seen = 0; }
+      const fight = seen > L.react, empty = me.rounds === 0, spare = me.rounds < me.full * 0.4 && unseen > 1.8;
+      const wish = { x: 0, z: 0, run: false, aim: false, fire: false, load: (empty || spare) && !me.busy && press <= 0, crouch: false, lean: 0, yaw: me.yaw, pitch: me.pitch };
+      press = wish.load ? 0.3 : press - dt;   // a key is pressed, not held
+      let look = null;
+
+      if (empty || me.busy) {
+        // Nothing to shoot with: out of sight
+        if (!goal || goal.why !== 'hide' || time > goal.till) { const c = known && cover(me, known); goal = { why: 'hide', at: c ?? [me.x, me.z], till: time + 0.7 }; }
+        const [x, z] = goTo(me, goal.at);
+        wish.x = x; wish.z = z; wish.run = sees && !me.busy;
+        wish.crouch = !x && !z;
+        look = known;
+      } else if (fight) {
+        goal = null;
+        if (change <= 0) { change = between(L.still); const r = random(); strafe = r < 0.4 ? -strafe : r < 0.6 ? 0 : strafe || 1; low = far > 4 && random() < 0.25; lean = !strafe && random() < 0.5 ? (random() < 0.5 ? -1 : 1) : 0; }
+        // Aside, and not too near and not too far
+        const near = far < 4.5 ? -0.8 : far > 10 ? 0.7 : 0, x = dx / far, z = dz / far;
+        wish.x = -z * strafe + x * near; wish.z = x * strafe + z * near;
+        if (!flow.free(me.x + wish.x * 0.6, me.z + wish.z * 0.6)) { strafe = -strafe; wish.x = wish.z = 0; }
+        wish.crouch = low; wish.lean = lean; wish.aim = true;
+        look = foe;
+      } else if (known) {
+        // To where the other one was, carefully when it was a moment ago
+        const gone = hypot(known.x - me.x, known.z - me.z);
+        [wish.x, wish.z] = goTo(me, [known.x, known.z]);
+        const shut = !wish.x && !wish.z;   // there or no way there
+        wish.aim = unseen < 3 || gone < 5; wish.run = !wish.aim && unseen > 4;
+        look = wish.aim ? known : null;
+        if ((gone < 1.2 || shut) && !sees) known = null;
+      } else {
+        // Around the hall, from one place to another
+        if (!goal || goal.why !== 'look' || hypot(goal.at[0] - me.x, goal.at[1] - me.z) < 1) goal = { why: 'look', at: spots[Math.floor(random() * spots.length)] };
+        [wish.x, wish.z] = goTo(me, goal.at);
+        if (!wish.x && !wish.z) goal = null;
+        else wish.run = hypot(goal.at[0] - me.x, goal.at[1] - me.z) > 6;
+      }
+      // Pressed against something for a while: another way
+      if (last && (wish.x || wish.z) && hypot(me.x - last[0], me.z - last[1]) < 0.15 * dt) { if ((stuck += dt) > 0.7) { stuck = 0; strafe = -strafe || 1; goal = { why: 'look', at: spots[Math.floor(random() * spots.length)] }; if (!sees) known = null; } } else stuck = 0;
+      last = [me.x, me.z];
+
+      // Where to look: at the one it sees with an error that gets smaller, at the place where he was, or where it goes
+      const k = exp(-dt / L.settle);
+      off = [off[0] * k, off[1] * k];
+      let yaw = me.yaw, pitch = 0;
+      if (look && (look !== foe || sees)) {
+        const at = look === foe ? aimed : look, x = at.x - me.x, z = at.z - me.z, d = max(0.5, hypot(x, z)), high = look === foe ? (chest ? foe.chest + 0.1 : foe.eye) : 1.3, sway = L.wander * (look === foe ? 1 : 0);
+        yaw = atan2(-x, -z) + off[0] + sway * (sin(time * 1.9) + 0.7 * sin(time * 3.7 + 1)); pitch = atan2(high - me.eye, d) + off[1] + sway * 0.7 * (sin(time * 2.3 + 2) + 0.6 * sin(time * 4.1));
+      } else if (wish.x || wish.z) yaw = atan2(-wish.x, -wish.z) + (wish.run ? 0 : 0.5 * sin(time * 1.3));
+      // The head has weight: it speeds up and slows down
+      const left = round(yaw - me.yaw), up = pitch - me.pitch, K = fight ? 220 : 90, D = 2 * sqrt(K);
+      vy += (left * K - vy * D) * dt; vp += (up * K - vp * D) * dt;
+      vy = max(-L.turn, min(L.turn, vy)); vp = max(-L.turn, min(L.turn, vp));
+      wish.yaw = me.yaw + vy * dt; wish.pitch = max(-1.2, min(1.2, me.pitch + vp * dt));
+
+      if (fight && sees && !empty && !me.busy && me.aim > 0.9 && shot <= 0) {
+        const wide = 0.2 / far + 0.004 + 0.6 * L.wander;   // it shoots when it believes to be right: it does not know its own error
+        if (abs(left) < wide && abs(up) < wide * 1.5) { wish.fire = true; shot = between(L.gap) * (far < 4 ? 0.7 : 1); }
+      }
+      return wish;
+    }
+  };
+}
