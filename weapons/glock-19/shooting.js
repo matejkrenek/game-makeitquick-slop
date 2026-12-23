@@ -7,6 +7,13 @@ export const shooting = {
   finger: { slack: 420, press: 170 },
   fire: 1,
   case: { radius: 0.0049, length: 0.0191, mass: 0.004, away: [2.7, 1.9, 0.7], spin: [14, -46, 9], vary: 0.28 },
+  // On the whole screen: a sharp knock, a second smaller one from the slide. Tuned by eye
+  felt: {
+    fire: { shake: [0.42, 0.86, 0.5], punch: 1, daze: 0.55, strain: 0.2 },
+    'slide-rear': { shake: [0.12, -0.2, 0.2] },
+    'slide-front': { shake: [0.06, -0.12, 0.1] },
+    'magazine-seat': { shake: [0.03, 0.14, 0.06] }
+  },
   // After slow motion footage of a Glock: the muzzle climbs at once with the bullet and is well up before the slide reaches the back,
   // the slide closing nods it down, and the wrists bring it home slowly without swinging under the sights
   recoil: {
