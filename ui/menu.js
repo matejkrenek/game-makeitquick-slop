@@ -119,7 +119,7 @@ export { own as elements };
 const items = (list, top = 98) => list.map(([text, action, more], i) => ['menu-item', { name: text, ...at(50, top + i * 23, 130, 22), text, action, ...more }]);
 export const CHOICES = [['Sight', 'sight'], ['Gloves', 'gloves']];
 // Rows of the settings, null = a gap. A slider is a number from settings.js, the others are in `choices` of range/shooter.js
-export const SETTINGS = [['Volume', 'volume'], ['Mouse sensitivity', 'sense'], ['Screen shake', 'effects'], ['Picture', 'quality'], null, ['Crosshair', 'shape'], ['Colour', 'colour'], ['Length', 'length'], ['Gap', 'gap']];
+export const SETTINGS = [['Volume', 'volume'], ['Music', 'music'], ['Mouse sensitivity', 'sense'], ['Screen shake', 'effects'], ['Picture', 'quality'], null, ['Crosshair', 'shape'], ['Colour', 'colour'], ['Length', 'length'], ['Gap', 'gap']];
 const MORE = [['Settings', 'do:settings'], ['Controls', 'do:controls']], LEAVE = [['Main menu', 'do:menu']];
 // The first screen of the game: modes = [name, action, note, more]
 export const mainScreen = (id, name, title, modes) => screen(id, name, [
@@ -134,7 +134,7 @@ export const pauseScreen = (id, name, list, weapons) => screen(id, name + ', pau
 ]);
 export const settingsScreen = (id, name) => screen(id, name, [
   ['menu-back', {}], ['menu-title', { ...at(50, 48, 300, 30), text: 'Settings' }], ...items([['Back', 'do:back', { key: 'Esc' }]]), ['menu-crosshair', at(50, 186, 130, 82)],
-  ...SETTINGS.flatMap((row, i) => row ? [[RANGES[row[1]] ? 'menu-slider' : 'menu-row', { name: row[0], ...at(254, 72 + i * 22 - (i > 4 ? 0 : 6), 336, 21), text: row[0], of: row[1] }]] : [])
+  ...SETTINGS.flatMap((row, i) => row ? [[RANGES[row[1]] ? 'menu-slider' : 'menu-row', { name: row[0], ...at(254, 62 + i * 22 - (i > 5 ? 0 : 6), 336, 21), text: row[0], of: row[1] }]] : [])
 ]);
 // keys = two columns for menu-keys
 export const controlsScreen = (id, name, keys) => screen(id, name, [

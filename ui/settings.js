@@ -4,6 +4,7 @@ const KEY = 'settings', { min, max, round } = Math;
 // Sliders: from, to, one step, how it is written
 export const RANGES = {
   volume: { from: 0, to: 1, step: 0.05, say: v => round(v * 100) + ' %' },
+  music: { from: 0, to: 1, step: 0.05, say: v => v ? round(v * 100) + ' %' : 'Off' },   // against the rest, `volume` is over both
   sense: { from: 0.1, to: 3, step: 0.05, say: v => v.toFixed(2) },   // times the speed of the engine
   length: { from: 0.5, to: 10, step: 0.5, say: v => v.toFixed(1) },   // of the crosshair, game pixels
   gap: { from: 0, to: 8, step: 0.5, say: v => v.toFixed(1) }
@@ -12,7 +13,7 @@ export const LISTS = {
   shape: { cross: 'Cross', dotted: 'Cross with a dot', dot: 'Dot', circle: 'Circle', off: 'Off' },
   colour: { '#c9ff5e': 'Lime', '#ffffff': 'White', '#4dfff0': 'Cyan', '#ff5ad1': 'Pink', '#ffd23d': 'Yellow', '#ff4a38': 'Red' }
 };
-const FIRST = { volume: 1, sense: 1, length: 3, gap: 2, shape: 'cross', colour: '#c9ff5e' };
+const FIRST = { volume: 1, music: 0.8, sense: 1, length: 3, gap: 2, shape: 'cross', colour: '#c9ff5e' };
 
 // Anything that is not a value of `key` gives null
 export function valid(key, value) {

@@ -2,12 +2,14 @@
 // The arena is made while the player is in the menu, so that it opens at once
 import { createArenaStage } from '../arena/view.js';
 import { createRangeStage } from '../range/view.js';
+import { createGameMusic } from './music.js';
 
 export function createGameView(root) {
   const host = () => { const el = document.createElement('div'); el.style.cssText = 'position:absolute;inset:0;visibility:hidden'; root.append(el); return el; };
   const note = Object.assign(document.createElement('p'), { textContent: 'Loading…' });   // surfaces take a few seconds to compute
   note.style.cssText = 'position:absolute;inset:0;display:grid;place-items:center;color:var(--dim)';
   root.append(note);
+  const music = createGameMusic();
   let places = null, now = 'range', screen = 'menu', seen = false, ready = null, waits = false;
   const failed = name => e => { console.error(e); note.textContent = `The ${name} did not load: ${e.message}`; root.append(note); };
 
@@ -42,7 +44,7 @@ export function createGameView(root) {
       seen = true;
       if (!places) {
         const a = host(), b = host();
-        places = { range: { el: a, stage: createRangeStage(a, { menu, arena }) }, arena: { el: b, stage: createArenaStage(b, { menu }) } };
+        places = { range: { el: a, stage: createRangeStage(a, { menu, arena, music }) }, arena: { el: b, stage: createArenaStage(b, { menu, music }) } };
       }
       run(now, now === 'range' && screen === 'menu' ? 'menu' : now + '-away').then(() => {
         if (ready) return;
@@ -52,6 +54,6 @@ export function createGameView(root) {
         ready.then(() => { ready.done = true; }, console.error);
       }).catch(failed('game'));
     },
-    hide() { seen = false; if (now === 'range') screen = places.range.stage.ui.screen.startsWith('menu') ? 'menu' : 'range-away'; leave(); }
+    hide() { seen = false; if (now === 'range') screen = places.range.stage.ui.screen.startsWith('menu') ? 'menu' : 'range-away'; leave(); music.stop(); }
   };
 }
