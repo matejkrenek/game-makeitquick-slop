@@ -8,9 +8,11 @@ import { aimAtHip } from '../ui/crosshair.js';
 import { layTable } from '../game/table.js';
 import { behind, controlsScreen, mainScreen, pauseScreen, screen, settingsScreen } from '../ui/menu.js';
 
-const CONTROLS = [[...KEYS[0], [['G'], 'New paper']], [...KEYS[1], [['F'], 'Table: magazine'], [['N'], 'Table: take apart']]];
+// Filling magazines (F) and taking the weapon apart (N) at the table are hidden from the player, they were not fun. true brings both back with their keys and hints
+const TABLE_WORK = false;
+const CONTROLS = [[...KEYS[0], [['G'], 'New paper']], [...KEYS[1], ...TABLE_WORK ? [[['F'], 'Table: magazine'], [['N'], 'Table: take apart']] : []]];
 export const screens = () => [
-  mainScreen('menu', 'Main menu', 'MakeItQuick', [['Arena', 'do:arena', '{arena_note}', { loads: 'loading' }], ['1 v 1', 'do:duel', 'Against one who can do all that you can', { loads: 'duel_loading' }], ['Range', 'do:range', 'Paper at 10 metres and a table to work at']]),
+  mainScreen('menu', 'Main menu', 'MakeItQuick', [['Arena', 'do:arena', '{arena_note}', { loads: 'loading' }], ['1 v 1', 'do:duel', 'Against one who can do all that you can', { loads: 'duel_loading' }], ['Range', 'do:range', TABLE_WORK ? 'Paper at 10 metres and a table to work at' : 'Paper at 10 metres']]),
   settingsScreen('menu-settings', 'Main menu, settings'),
   controlsScreen('menu-controls', 'Main menu, controls', CONTROLS),
   screen('range', 'Range', [
@@ -48,7 +50,7 @@ const HINTS = { free: TAKE, reach: TAKE, carry: [['', 'Bring it over the magazin
 
 // The range is also what is seen behind the main menu. menu(), arena() and duel() are what the game does when they are asked for, see game/view.js
 export function createRangeStage(host, { menu, arena, duel }) {
-  const meter = createMeter(), shooter = createShooter({ room: 'range', table: true });
+  const meter = createMeter(), shooter = createShooter({ room: 'range', table: TABLE_WORK });
   let range = null, table = null, seen = 0, out = false;   // out = in the main menu
   const stage = createStage3d(host, {
     live: ['range'], away: 'range-away', light: [0, 1.5, 0.1], data: { fps: 0, holes: 0, slow: '', hints: [], begun: false, loading: false, duel_loading: false, arena_note: '', shooter }, person: { x: 0, z: 0.05 },

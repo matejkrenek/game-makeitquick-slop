@@ -52,6 +52,11 @@ export const grips = [
     fingers: { thumb: [7, 51, 42, 15, -1], index: [49, 51, 57, 21, 0], middle: [35, 72, 49, 0, 0], ring: [24, 65, 45, -7, 0], little: [21, 48, 32, 9, 0] }
   },
   {
+    id: 'slide-under', name: 'Front of the slide from below', hand: 'left', part: 'slide', way: [-0.05, -0.05, -0.03], touch: ['pistol'],
+    at: [-0.0591, -0.0794, -0.0207], turn: [5.2, -57.3, 167.9],
+    fingers: { thumb: [-5.1, 37, 22.5, 5.5, 2.8], index: [42.9, 24.9, 11.2, -5.8, 0], middle: [50.4, 32.9, 16.4, 0.7, 0], ring: [50, 35.7, 21.2, -5.3, 0], little: [49.4, 34.2, 19.7, -0.9, 0] }
+  },
+  {
     id: 'slide-off', name: 'Slide in the hand', hand: 'left', part: 'slide', way: [-0.04, 0.06, 0], show: ['slide'],
     at: [-0.0556, 0.0454, 0.063], turn: [1.6, -45.9, -7.3],
     fingers: { thumb: [12, 25, 43, -34, 5], index: [58, 32, 4, -14, 0], middle: [42, 34, 61, 0, 0], ring: [33, 69, 44, -13, 0], little: [84, 34, 7, -16, 0] }

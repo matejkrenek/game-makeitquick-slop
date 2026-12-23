@@ -7,7 +7,8 @@ import { mechanics as rifle } from '../../weapons/ak-47/mechanics.js';
 import { mechanics as colt } from '../../weapons/colt-1911/mechanics.js';
 import { mechanics as eagle } from '../../weapons/desert-eagle/mechanics.js';
 import { CLOSE, INTO, OUT, loosely, styleOf } from '../../range/reloads.js';
-import { inspecting, landing, reloading, reloadingBig, reloadingColt, reloadingRifle, stepForce, unloading, unloadingBig, unloadingColt, unloadingRifle } from '../../range/moves.js';
+import { LOOK, inspecting, putBack } from '../../range/inspects.js';
+import { landing, reloading, reloadingBig, reloadingColt, reloadingRifle, stepForce, unloading, unloadingBig, unloadingColt, unloadingRifle } from '../../range/moves.js';
 
 function reload(set, moves = reloading, spec = mechanics, more = {}) {
   const weapon = createPistol(spec), said = [];
@@ -18,7 +19,7 @@ function reload(set, moves = reloading, spec = mechanics, more = {}) {
   for (let i = 0; i < 6000; i++) {
     while (script.length && weapon.state.t - start >= script[0][0]) {
       const [, what, value] = script.shift();
-      if (what === 'insert') weapon.insert(weapon.magazine(value)); else if (what === 'push') weapon.push(...value); else if (!/^(grip|hand|carry|work|tilt|ease|wrist|lay|leave|shift|settle|fling|stow|gone)$/.test(what)) weapon[what](...(what === 'drag' ? [value].flat() : [value]));
+      if (what === 'insert') weapon.insert(value ? weapon.magazine(value) : said.findLast(e => e.name === 'magazine-out').magazine); else if (what === 'push') weapon.push(...value); else if (!/^(grip|hand|carry|work|tilt|ease|wrist|lay|leave|shift|settle|fling|stow|gone|show)$/.test(what)) weapon[what](...(what === 'drag' ? [value].flat() : [value]));
     }
     weapon.update(0.001);
   }
@@ -59,8 +60,9 @@ test('in a fight only quick ways come, a magazine is kept only when there is tim
 test('hands are elsewhere every time and end where they belong', () => {
   const now = { had: true, open: true, held: true, style: { out: 'drop', into: 'slap', close: 'pull' } }, heights = Array.from({ length: 40 }, () => reloading(now).find(m => m[1] === 'shift')[2].at[1]);
   assert.ok(new Set(heights).size === 40 && Math.max(...heights) - Math.min(...heights) > 0.03 && heights.every(h => Math.abs(h) > 0.005 && Math.abs(h) < 0.035));
-  for (const moves of [reloading(now), unloading(now), inspecting(now)]) {
-    assert.equal(moves.filter(m => m[1] === 'shift').at(-1)[2], null);
+  for (const moves of [reloading(now), unloading(now), ...Object.keys(LOOK).map(style => inspecting({ ...now, open: false, style }))]) {
+    const home = moves.filter(m => m[1] === 'shift').at(-1)[2];
+    assert.ok(!home || [...home.at, ...home.turn].every(x => x === 0));
     assert.ok(moves.filter(m => m[1] === 'settle').at(-1)[2].at.every(x => x === 0));
     assert.ok(moves.every((m, i) => !i || m[0] >= moves[i - 1][0]));
   }
@@ -118,9 +120,20 @@ test('unloading leaves the weapon empty', () => {
   assert.equal(said.find(e => e.name === 'magazine-out').byHand, true);
   assert.equal(said.some(e => e.name === 'refused'), false);
 });
-test('looking at the weapon leaves it as it was', () => {
-  const { state, said } = reload({ rounds: 6, chamber: true }, inspecting);
-  assert.ok(state.chamber?.kind === 'live' && !state.slide.hand && state.slide.x < 0.01 && state.magazine.seated);
-  assert.equal(state.magazine.mag.count, 6);
-  assert.equal(said.some(e => /^(eject|refused|feed)/.test(e.name)), false);
+test('every way to look at the weapon leaves it as it was', () => {
+  for (const style in LOOK) {
+    const { state, said } = reload({ rounds: 6, chamber: true }, inspecting, mechanics, { style });
+    assert.ok(state.chamber?.kind === 'live' && !state.slide.hand && state.slide.x < 0.01 && state.magazine.seated && !state.latch.press, style);
+    assert.equal(state.magazine.mag.count, 6);
+    assert.equal(said.some(e => /^(eject|refused|round-strip)/.test(e.name)), false, style);
+  }
+  for (let i = 0; i < 100; i++) assert.ok(inspecting({ had: false, open: true }).every(m => !/^(grab|catch|insert)$/.test(m[1])));
+});
+test('a magazine that is out goes back in when looking is broken off', () => {
+  for (const [stop, out] of [[0.55, false], [2.5, true]]) {
+    const moves = now => [...inspecting({ ...now, style: 'magazine' }, () => 0.5).filter(m => m[0] < stop), ...putBack(out).map(([t, ...m]) => [t + stop, ...m])];
+    const { state, said, at } = reload({ rounds: 6, chamber: true }, moves);
+    assert.ok(state.magazine.seated && state.magazine.mag.count === 6 && !state.latch.press);
+    assert.ok(at('magazine-seat') < stop + 0.75 && !said.some(e => e.name === 'refused'));
+  }
 });

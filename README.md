@@ -104,9 +104,11 @@ python tools/blender/trial_block.py
 - `/tools/rough/` after `npm start` plays the whole mechanics on plain boxes, cut open, without the model
 
 ## Shooting
-In Range: left button shoots, right one aims, R loads in about 2 s, every time another way (see below), X unloads (Glock: the left hand lays the magazine on the table, or throws it away when there is none in reach, pulls the slide three times and shows the open chamber), I looks the Glock over and checks the round in the chamber (a shot or aiming breaks it off), F at the table fills a magazine round by round (the mouse is the left hand, the right one holds the magazine: hold the left button over a round, bring it over the magazine, down to press, right to slide it in; right button pushes the top round out, Space does it alone) and the next R takes that magazine, G hangs a new paper, T slows the time down and the wheel changes how much, 5 to 200 times. Holes are counted in the corner, places of all of them are in `stage.range.holes()`, metres from the middle of the paper.
+In Range: left button shoots, right one aims, R loads in about 2 s, every time another way (see below), X unloads (Glock: the left hand lays the magazine on the table, or throws it away when there is none in reach, pulls the slide three times and shows the open chamber), I looks the Glock over, every time another way (`range/inspects.js`: both sides, the round in the chamber, the magazine out and back, a new hold of the grip). A shot or aiming breaks it off, a magazine that is out goes back in first, F at the table (hidden now, see below) fills a magazine round by round (the mouse is the left hand, the right one holds the magazine: hold the left button over a round, bring it over the magazine, down to press, right to slide it in; right button pushes the top round out, Space does it alone) and the next R takes that magazine, G hangs a new paper, T slows the time down and the wheel changes how much, 5 to 200 times. Holes are counted in the corner, places of all of them are in `stage.range.holes()`, metres from the middle of the paper.
 
-Taking apart (N at the table): the weapon is unloaded first, then the right hand holds it and the mouse is the left one. Hold the left button on a thing and move. The Glock in the real order: pull the trigger (right button), the slide lock down, the slide to the left, the spring up out of it, the barrel up, and the same back in the opposite order. At the end pull the slide and the trigger. Space does it alone, but that is no record. A wrong thing is refused and counts as a mistake. Another weapon needs `stripping` in `range/weapons.js`, the grips `strip-*`, `strip` and `takedown` in `mechanics.js`: with `takedown.frees` the lock is a lever that frees that unit (Desert Eagle, its barrel), without it a catch of the slide (Glock)
+Work at the table, filling magazines (F) and taking apart (N), is hidden from the player: `TABLE_WORK` in `range/view.js` set to `true` brings both back.
+
+Taking apart (N at the table, hidden now): the weapon is unloaded first, then the right hand holds it and the mouse is the left one. Hold the left button on a thing and move. The Glock in the real order: pull the trigger (right button), the slide lock down, the slide to the left, the spring up out of it, the barrel up, and the same back in the opposite order. At the end pull the slide and the trigger. Space does it alone, but that is no record. A wrong thing is refused and counts as a mistake. Another weapon needs `stripping` in `range/weapons.js`, the grips `strip-*`, `strip` and `takedown` in `mechanics.js`: with `takedown.frees` the lock is a lever that frees that unit (Desert Eagle, its barrel), without it a catch of the slide (Glock)
 
 - Only the Glock is played now. The AK-47, the Desert Eagle and the Colt 1911 wait in `range/weapons.js`: an id in `IN_GAME` there brings one back with everything it can do
 - Weapons of the range are listed in `range/weapons.js`, keys from 1 change them (`range/swap.js`), B changes single shots and automatic fire of the AK-47, V its sights. A new weapon is one more entry there: mechanics, shooting with `pose`, grips and moves for loading
@@ -148,8 +150,7 @@ The weapon does not make these. Whoever does plays them by `sfx.play` or sends t
 | `magazine-land` | `force`, `load`, `surface`: `concrete`, `wood`, `mat` or `rubber`, `distance` |
 | `part-land` | `force`, `part` |
 | `step`, `step-low` (in a crouch), `jump-land`, `glove-grip` | `force` |
-| `jump`, `body-slide-start` | |
-| `body-slide` (lasts while the player slides) | `speed` in m/s |
+| `jump`, `body-slide` | |
 | `bullet-hit` | `distance`, `surface`: also `paper` |
 
 Levels were set by measuring, `npm test` checks that every event has a sound and that force changes it.
@@ -159,7 +160,8 @@ Levels were set by measuring, `npm test` checks that every event has a sound and
 | --- | --- | --- |
 | Shots, slide, magazine, clicks, brass | [The Free Firearm Sound Library](https://opengameart.org/content/the-free-firearm-sound-library) by Ben Jaszczak | CC0 1.0 |
 | Knocks, cloth, gloves, steps, steel parts | [Kenney](https://kenney.nl) and rubberduck, file by file in `sound/sources.md` | CC0 1.0 |
-| Falling cases `case-*`, clothes `cloth`, steps `step-floor` | **Oculus Audio Pack 1 by Oculus VR**, cut | CC BY, the credit must stay |
+| Knees in a slide `knee` | gobbe57, JonasTisell, KoimeMatsuchiya and trinitrotoluenedev on freesound, links in `sound/sources.md` | CC0 1.0 |
+| Falling cases `case-*`, clothes `cloth` and `cloth-rub`, steps `step-floor` | **Oculus Audio Pack 1 by Oculus VR**, cut | CC BY, the credit must stay |
 | `trial-lock.mp3` | `mechanical-lock-heavy` from [SFX Kit by Wyzowl](https://github.com/wyzowl/sfx-kit), npm package `@fastmotion/sfx` 0.7.0, louder by 6 dB | CC0 1.0 |
 
 - Taken from the npm packages `@adatechnology/game-audio` 0.16.10 and `game-sound-effects` 0.2.1, authors and licences are as they state them, the originals were not compared
