@@ -224,7 +224,7 @@ export function createShooter({ room = 'range', table = false } = {}) {
       if (pressed(s, 'load') && !working() && !swap.on) begin(kind.reload);
       if (pressed(s, 'unload') && !working() && !swap.on) begin(kind.unload);
       if (pressed(s, 'inspect') && kind.inspect && !working() && !swap.on) begin(kind.inspect);
-      if (pressed(s, 'table') && kind.fills && !other().on && !swap.on) { if (looking) stopLooking(); if (!script) filling.toggle(); }
+      if (table && pressed(s, 'table') && kind.fills && !other().on && !swap.on) { if (looking) stopLooking(); if (!script) filling.toggle(); }
       if (pressed(s, 'strip') && works[now] && !filling.on && !swap.on) {
         if (looking) stopLooking();
         // A weapon must be empty before it is taken apart, so it is unloaded first
