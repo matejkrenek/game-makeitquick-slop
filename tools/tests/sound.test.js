@@ -1,0 +1,86 @@
+// Rules of the pistol's sounds, run by `npm test`: every event is heard, follows what happened and is never quite the same
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { registerHooks } from 'node:module';
+import { CUES, ROOMS, TAKES, TARGETS, addAdaptive, createBag, plan, settle } from '../../engine/sound/adaptive.js';
+import { EVENTS, createPistol, createWeaponSound, record } from '../../engine/weapon/index.js';
+import { LASTING, soundValues } from '../../engine/weapon/sound.js';
+import { mechanics } from '../../weapons/glock-19/mechanics.js';
+
+// The whole engine needs a browser, the sounds take only the building parts from it
+const parts = new URL('../../engine/sound/parts.js', import.meta.url).href;
+registerHooks({ resolve: (name, context, next) => name === 'engine' ? { url: `data:text/javascript,export * as soundParts from '${parts}'`, shortCircuit: true } : next(name, context) });
+const { adaptive, rooms, soundFolders } = await import('../../sound/cues.js');
+const { takes } = await import('../../sound/takes.js');
+addAdaptive({ takes, adaptive, rooms });
+
+const cue = id => CUES.find(c => c.id === id), computed = new Set(Object.values(soundFolders).flat().map(s => s.id));
+// Loudness of all layers together, without anything random
+const loud = (id, values) => plan(cue(id), { ...ROOMS.range, ...values }, { random: () => 0.5 }).reduce((sum, p) => sum + p.vol, 0);
+const demo = id => record(mechanics, mechanics.demos.find(d => d.id === id)).events;
+
+test('recordings are there and layers use only what exists', () => {
+  for (const [id, t] of Object.entries(TAKES)) for (const f of t.files) assert.ok(existsSync(new URL(f)), id);
+  for (const c of CUES) for (const l of c.layers) {
+    assert.ok(l.take ? TAKES[l.take] : computed.has(l.sound), `${c.id}: ${l.take ?? l.sound}`);
+    for (const b of l.by ?? []) {
+      assert.ok(TARGETS[b.to], `${c.id}: ${b.to}`);
+      assert.ok(b.curve.every((p, i) => !i || p[0] > b.curve[i - 1][0]), `${c.id}: curve by ${b.value} goes back`);
+    }
+  }
+});
+test('every event of the weapon has its sound', () => {
+  const silent = ['bullet-exit', 'barrel-lock', 'function-check'];   // the same moment as the shot, the closed slide and the fallen striker
+  for (const name of Object.keys(EVENTS)) assert.equal(!!cue(name), !silent.includes(name), name);
+  for (const name of LASTING.filter(n => n !== 'spring-move')) assert.ok(cue(name).loop, name);
+  for (const d of mechanics.demos) for (const e of demo(d.id)) if (!silent.includes(e.name)) assert.ok(plan(cue(e.name), { ...ROOMS.range, ...soundValues(e, mechanics) }).length, `${d.id}: ${e.name}`);
+});
+test('harder is louder, a fuller magazine is lower and heavier', () => {
+  for (const id of ['slide-rear', 'slide-front', 'slide-catch', 'magazine-seat', 'case-hit', 'round-press', 'part-land']) {
+    const more = Object.fromEntries(Object.entries(cue(id).test).map(([k, v]) => [k, Array.isArray(v) ? v[0] : v]));
+    assert.ok(loud(id, { ...more, force: 1 }) > loud(id, { ...more, force: 0.2 }) * 1.3, id);
+  }
+  const layer = name => cue('round-in').layers.find(l => l.name === name);
+  for (let i = 1; i <= 15; i++) {
+    const now = { load: i / 15 }, before = { load: (i - 1) / 15 };
+    assert.ok(settle(layer('Click'), now).pitch < settle(layer('Click'), before).pitch);
+    assert.ok(settle(layer('Weight of rounds'), now).vol > settle(layer('Weight of rounds'), before).vol);
+  }
+});
+test('the last shot and the slide that stays open sound different', () => {
+  const layers = (id, v) => plan(cue(id), { ...ROOMS.range, ...v }).length;
+  assert.ok(layers('fire', { last: true }) > layers('fire', { last: false }));
+  assert.ok(demo('last').some(e => e.name === 'slide-catch') && !demo('last').some(e => e.name === 'slide-front'));
+});
+test('two same actions are never the same', () => {
+  const pick = createBag();
+  for (const c of CUES.filter(c => !c.loop)) {
+    const values = Object.fromEntries(Object.entries(c.test ?? {}).map(([k, v]) => [k, Array.isArray(v) ? v[0] : v]));
+    let last = null;
+    for (let i = 0; i < 40; i++) {
+      const p = plan(c, { ...ROOMS.range, ...values }, { pick });
+      assert.ok(p.length, c.id);
+      assert.notDeepEqual(p, last, c.id);
+      last = p;
+    }
+  }
+  const one = createBag();
+  for (let i = 0, before = -1; i < 300; i++) { const n = one('shot', 6); assert.notEqual(n, before); assert.ok(n >= 0 && n < 6); before = n; }
+});
+test('events keep their distances inside a frame and slow motion spreads them', () => {
+  for (const slow of [1, 0.05]) {
+    const played = [], sfx = { play: (id, v, o) => played.push([id, o.delay]), loop: () => ({ set() {}, stop() {} }) }, weapon = createPistol(mechanics, { random: () => 0.5 }).set({ rounds: 5, chamber: true }), voice = createWeaponSound(weapon, sfx), at = {}, real = {};
+    weapon.on(e => { at[e.name] ??= e.t; });
+    weapon.pull(12.5, 250);
+    let time = 0;
+    for (let i = 0; i < 12 / slow; i++) {
+      const dt = 1 / 60;
+      weapon.update(dt * slow); voice.update(dt);
+      for (const [id, delay] of played.splice(0)) { assert.ok(delay >= 0 && delay <= dt); real[id] ??= time + delay; }
+      time += dt;
+    }
+    const gap = (list, a, b) => list[b] - list[a];
+    assert.ok(Math.abs(gap(real, 'fire', 'slide-rear') * slow - gap(at, 'fire', 'slide-rear')) < 0.0005, 'slow ' + slow);
+  }
+});

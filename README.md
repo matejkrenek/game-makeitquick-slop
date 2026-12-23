@@ -31,7 +31,9 @@ Artifact: https://claude.ai/artifact/BZoMEXYp75W8p7UamRmfK6
 - `tools/blender/` Python scripts that make the models, never published. `models/` what they make, committed
 - `weapons/` weapons as data: the description of the Glock, its rules and tests. What any weapon needs goes to the engine
 - `range/` the shooting range, the view the game opens with. `build.js` the room and its lamps, `surfaces.js` materials computed in code, `target.js` the paper target at 10 m, `test-piece.js` a metal thing to hold until the pistol is ready
-- `sound/` recordings
+- `sound/` how the pistol sounds: `cues.js` the sounds and places, `takes.js` sets of recordings, `takes/` the files, `sources.md` where every one is from
+- `handling/` the pistol by sound only: sliders and buttons work the whole weapon, below are its demos at any speed
+- `tools/sound/` makes the recordings, never published
 
 ## Models
 Written as Python scripts for Blender, which runs without a window. Needs Python 3.13:
@@ -65,9 +67,40 @@ python tools/blender/trial_block.py
 - `/tools/rough/` after `npm start` plays the whole mechanics on plain boxes, cut open, without the model
 
 ## Frame rate
-The goal is 60 frames per second at medium quality. After 5 seconds of walking at one quality the range saves the frame rate, the slowest frame in ms, the size of the picture and the graphics card to the database as `trial/range-<quality>`. The rate is limited by the screen. Not measured on a real graphics card yet.
+The goal is 60 frames per second at medium quality. After 5 seconds of walking at one quality the range saves the frame rate, the slowest frame in ms, the size of the picture and the graphics card to the database as `trial/range-<quality>`. The rate is limited by the screen.
+
+| Graphics card | Quality | Picture | Frames per second | Slowest frame |
+| --- | --- | --- | --- | --- |
+| NVIDIA GeForce RTX 4060 | High | 1583 x 1305 | 177 | 40 ms |
 
 ## Sounds
+The weapon plays by itself: the id of a sound in `sound/cues.js` is the name of an event of the weapon, and force, speed and how full the magazine is move its layers. No sound has a time of its own. Try and change them in Sounds, tab Adaptive, changes are saved in the database as `adaptive`. The format is in `engine/README.md`, Adaptive sounds.
+```js
+const sfx = createSampler({ room: 'range' }), voice = createWeaponSound(weapon, sfx);
+weapon.update(dt); voice.update(dt);      // every frame
+```
+The weapon does not make these. Whoever does plays them by `sfx.play` or sends them as events by `weapon.bus`, where `pan` from -1 to 1 says from which side. `force` is 0 to 1:
+| Sound | Values |
+| --- | --- |
+| `case-hit` | `force`, `distance` in m, `surface`: `concrete`, `metal`, `wood`, `rubber`, `foam` or `mat` |
+| `case-rest` | `distance`, `surface` |
+| `round-land` | `force`, `surface`: `concrete`, `metal` or `mat` |
+| `magazine-land` | `force`, `load`, `surface`: `concrete` or `mat` |
+| `part-land` | `force`, `part` |
+| `step`, `glove-grip` | `force` |
+| `sleeve-move`, lasting: `sfx.loop` | `speed` 0 to 1 |
+| `bullet-hit` | `distance`, `surface`: also `paper` |
+
+Levels were set by measuring, `npm test` checks that every event has a sound and that force changes it.
+
+### Recordings
 | File | Source | Licence |
 | --- | --- | --- |
+| Shots, slide, magazine, clicks, brass | [The Free Firearm Sound Library](https://opengameart.org/content/the-free-firearm-sound-library) by Ben Jaszczak | CC0 1.0 |
+| Knocks, cloth, gloves, steps, steel parts | [Kenney](https://kenney.nl) and rubberduck, file by file in `sound/sources.md` | CC0 1.0 |
+| Falling cases, `case-*` | **Oculus Audio Pack 1 by Oculus VR**, cut into single hits | CC BY, the credit must stay |
 | `trial-lock.mp3` | `mechanical-lock-heavy` from [SFX Kit by Wyzowl](https://github.com/wyzowl/sfx-kit), npm package `@fastmotion/sfx` 0.7.0, louder by 6 dB | CC0 1.0 |
+
+- Taken from the npm packages `@adatechnology/game-audio` 0.16.10 and `game-sound-effects` 0.2.1, authors and licences are as they state them, the originals were not compared
+- What nobody recorded is computed: pressure of a shot, ringing of the open slide, springs, hollow magazine, paper
+- To cut them again: `pip install numpy scipy`, have `ffmpeg`, then `python tools/sound/takes.py`, it downloads both packages by itself
