@@ -49,6 +49,7 @@ export async function createBench(stage, gun, { onGrip = () => {} } = {}) {
     stage.scene.add(m);
     return m;
   });
+  const aside = glide(0.4); aside.set(0); aside.to = 0;
   function show(i) { m4.compose(lying[i].at, lying[i].lies, there[i] ? ONE : NONE); for (const m of drawn) { m.setMatrixAt(i, m4); m.instanceMatrix.needsUpdate = true; } }
   for (let i = 0; i < many; i++) show(i);
 
@@ -142,11 +143,13 @@ export async function createBench(stage, gun, { onGrip = () => {} } = {}) {
     filling, cursor, magazine, held, inMagazine,
     // The filled magazine for the next reload, null = there is none
     take() { const m = next; next = null; return m; },
-    // Loose rounds on the mat, false = they are put away
-    tidy(on) { for (const m of drawn) m.visible = on; },
+    // Loose rounds on the mat, false = they are pushed away to the other side of the table
+    tidy(on) { aside.to = on ? 0 : -0.21; },
     toggle() { if (phase === 'away' && bench.near) enter(); else if (/free|carry|offer/.test(phase)) leave(); },
     // hold = the left hand holds a round, push = the thumb pushes the top round out, help = the hands go on alone
     update(dt, { hold = false, push = false, help = false } = {}) {
+      const z = aside.step(aside.to, dt);
+      for (const m of drawn) m.position.z = z;
       time += dt;
       while (steps.length && time >= steps[0][0]) steps.shift()[1]();
       if (slide) {

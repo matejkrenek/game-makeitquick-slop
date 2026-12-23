@@ -26,7 +26,13 @@ const IN_GAME = ['glock-19'];
 export const arsenal = [
   {
     id: 'glock-19', name: 'Glock 19', data: { ...glock19, mechanics: glockMechanics, shooting: glockShooting, hands: glockHands },
-    full: 15, reload: reloading, unload: unloading, inspect: inspecting, sights: glockSights, idle: idlePistol, from: [-0.16, -0.34, 0.14], under: [0, -0.14, 0.05], fills: true
+    full: 15, reload: reloading, unload: unloading, inspect: inspecting, sights: glockSights, idle: idlePistol, from: [-0.16, -0.34, 0.14], under: [0, -0.14, 0.05], fills: true,
+    stripping: {   // the slide lies upside down, so that the spring and the barrel come up out of it
+      lock: [-0.013, -0.0185, -0.0185],
+      slide: { grip: [0, 0, 0.02], lies: [-0.1, -0.94], turn: [0, Math.PI / 2 + 0.12, Math.PI], high: 0.0154, over: 'strip-slide-over' },
+      recoil: { grip: [0, -0.0135, -0.05], lies: [-0.17, -1.03], turn: [0, Math.PI / 2 - 0.3, Math.PI], high: -0.008, way: [0, -0.05, 0.006], first: 0.15 },
+      barrel: { grip: [0, -0.005, -0.045], lies: [0.05, -1.03], turn: [0, Math.PI / 2 - 0.1, Math.PI], high: 0.0105, way: [0, -0.05, 0.008], first: 0.15 }
+    }
   },
   {
     id: 'ak-47', name: 'AK-47', data: { ...ak47, mechanics: akMechanics, shooting: akShooting, hands: akHands },

@@ -17,7 +17,7 @@ export const screens = () => [
   ]),
   pauseScreen('range-away', 'Range', [['New paper', 'do:paper']], carried),
   settingsScreen('range-settings', 'Range, settings'),
-  controlsScreen('range-controls', 'Range, controls', [[...KEYS[0], [['G'], 'New paper']], [...KEYS[1], [['F'], 'Work at the table']]])
+  controlsScreen('range-controls', 'Range, controls', [[...KEYS[0], [['G'], 'New paper']], [...KEYS[1], [['F'], 'Table: magazine'], [['N'], 'Table: take apart']]])
 ];
 
 // Speed of the picture on the player's computer, for README: after 5 s of walking at one quality it is saved to the database as `trial/range-<quality>`
@@ -61,7 +61,7 @@ export function createRangeStage(host) {
       s.data.slow = slow ? `Time runs ${slow} times slower` : '';
       // Work at the table: how it goes and what the mouse does now, or that there is something to do
       s.data.hints = shooter.clearing ? [['', 'It must be empty first']] : bench.on ? bench.text ? [['', bench.text]] : [['', `${bench.count} of ${kind.full}`], ...HINTS[bench.phase] ?? []]
-        : bench.near && !shooter.busy && (kind.fills || kind.stripping) ? [['F', kind.fills ? 'Fill a magazine' : 'Take it apart']] : [];
+        : bench.near && !shooter.busy ? [...kind.fills ? [['F', 'Fill a magazine']] : [], ...shooter.strips ? [['N', 'Take it apart']] : []] : [];
       s.data.fps = s.loop.fps;
     },
     paint(g, w, h, s) { if (s.ui.screen === 'range') aimAtHip(g, w, h, s.person, shooter); },
