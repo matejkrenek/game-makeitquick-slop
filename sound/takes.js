@@ -40,5 +40,7 @@ export const takes = Object.fromEntries([
   set('case-concrete', 'Case on concrete', CASES),
   set('case-metal', 'Case on metal', CASES),
   set('rub-steel', 'Steel on steel', FREE),
-  set('rub-mag', 'Magazine in the grip, sliding', FREE)
+  set('rub-mag', 'Magazine in the grip, sliding', FREE),
+  set('rub-ground', 'Dragged over concrete', KENNEY),
+  set('rub-cloth', 'Cloth rubbing', 'Kenney, CC0, and ' + OCULUS)
 ]);

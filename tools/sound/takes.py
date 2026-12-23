@@ -70,6 +70,8 @@ HITS = {
 RUBS = {
     'rub-steel': (many('armas/bolt_pull_medium', 1, 2, 3, 4, 5, 6) + many('armas/bolt_push_medium', 1, 2, 5, 6), 700),
     'rub-mag': (many('armas/mag_out_light', 3, 4) + many('armas/mag_out_medium', 1) + many('armas/mag_seat_medium', 1), 400),
+    'rub-ground': (many('impactos/concrete_block_drag_close', 1, 2, 3, 4), 350),
+    'rub-cloth': (many('personagem/cloth_rustle', 1, 2, 3, 4, 9, 10, 11, 12), 200),
 }
 
 

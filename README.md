@@ -111,6 +111,7 @@ Taking apart (N at the table): the weapon is unloaded first, then the right hand
 - Only the Glock is played now. The AK-47, the Desert Eagle and the Colt 1911 wait in `range/weapons.js`: an id in `IN_GAME` there brings one back with everything it can do
 - Weapons of the range are listed in `range/weapons.js`, keys from 1 change them (`range/swap.js`), B changes single shots and automatic fire of the AK-47, V its sights. A new weapon is one more entry there: mechanics, shooting with `pose`, grips and moves for loading
 - Reloading the Glock is put together by chance from three parts in `range/reloads.js`: how the empty magazine goes out (`OUT`: falls, is flicked away, falls while the hand is already at the belt, is kept), how the full one goes in (`INTO`: the palm drives it home, along the index finger in one push, a second tap, it catches on the edge first) and how the slide closes (`CLOSE`: pulled by thumb and index finger, or the left thumb presses the slide stop). Slow ways come only 4 s after the last shot. A new way = an entry there, `npm test` tries all combinations
+- C in a hurry is a slide: about 0.9 s and 3 to 4 m, quicker than the run at first. Shooting, aiming and loading work in it, C or a jump ends it. The left hand keeps balance over the ground (grip `balance`, `balance()` in `range/shooter.js`) and comes back to the weapon at once when it is needed. A weapon without that grip is held in both hands
 - `loosely` in the same file makes no two times alike: the weapon is held up to 6 cm higher or lower and drifts, the left hand takes things elsewhere, comes from another side and pushes harder or softer. Unloading and looking the Glock over go through it too. For trying one way out add `style: { out, into, close }` to what `reloading` gets
 - Every 6 to 13 seconds of standing still the hands take a firmer hold: the weapon slips, the left hand wraps around again, fingers stretch. The moves are in `range/idle.js`, a weapon chooses them by `idle` in `range/weapons.js`. A shot, aiming, loading or hurrying breaks them off at once
 - `weapons/glock-19/shooting.js` is the feel of the Glock as data: how it is held, recoil, flash, how cases fly. The rest is `createFirearm` of the engine
@@ -147,7 +148,8 @@ The weapon does not make these. Whoever does plays them by `sfx.play` or sends t
 | `magazine-land` | `force`, `load`, `surface`: `concrete`, `wood`, `mat` or `rubber`, `distance` |
 | `part-land` | `force`, `part` |
 | `step`, `step-low` (in a crouch), `jump-land`, `glove-grip` | `force` |
-| `jump` | |
+| `jump`, `body-slide-start` | |
+| `body-slide` (lasts while the player slides) | `speed` in m/s |
 | `bullet-hit` | `distance`, `surface`: also `paper` |
 
 Levels were set by measuring, `npm test` checks that every event has a sound and that force changes it.
