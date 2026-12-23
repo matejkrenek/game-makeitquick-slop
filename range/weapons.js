@@ -13,9 +13,13 @@ import { deagle } from '../weapons/desert-eagle/parts.js';
 import { hands as deagleHands } from '../weapons/desert-eagle/grips.js';
 import { mechanics as deagleMechanics } from '../weapons/desert-eagle/mechanics.js';
 import { shooting as deagleShooting } from '../weapons/desert-eagle/shooting.js';
+import { hands as coltHands } from '../weapons/colt-1911/grips.js';
+import { mechanics as coltMechanics } from '../weapons/colt-1911/mechanics.js';
+import { colt1911 } from '../weapons/colt-1911/parts.js';
+import { shooting as coltShooting } from '../weapons/colt-1911/shooting.js';
 import { akSights, deagleSights, glockSights } from '../weapons/sights/sights.js';
 import { idlePistol, idleRifle } from './idle.js';
-import { inspecting, reloading, reloadingBig, reloadingRifle, unloading, unloadingBig, unloadingRifle } from './moves.js';
+import { inspecting, reloading, reloadingBig, reloadingColt, reloadingRifle, unloading, unloadingBig, unloadingColt, unloadingRifle } from './moves.js';
 
 export const carried = [
   {
@@ -29,5 +33,9 @@ export const carried = [
   {
     id: 'desert-eagle', name: 'Desert Eagle', data: { ...deagle, mechanics: deagleMechanics, shooting: deagleShooting, hands: deagleHands },
     full: 7, reload: reloadingBig, unload: unloadingBig, sights: deagleSights, idle: idlePistol, from: [-0.16, -0.36, 0.14], under: [0, -0.16, 0.04]
+  },
+  {
+    id: 'colt-1911', name: 'Colt 1911', data: { ...colt1911, mechanics: coltMechanics, shooting: coltShooting, hands: coltHands },
+    full: 7, reload: reloadingColt, unload: unloadingColt, inspect: inspecting, sights: [], idle: idlePistol, from: [-0.16, -0.34, 0.14], under: [0, -0.14, 0.05]
   }
 ];
