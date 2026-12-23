@@ -23,7 +23,7 @@ const turned = (list, now, by) => list[(list.indexOf(now) + by + list.length) % 
 // room = place from sound/cues.js where it sounds. table = there is a table to work at: magazines are filled there, see bench.js, or the weapon is taken apart, see workbench.js
 export function createShooter({ room = 'range', table = false } = {}) {
   const sfx = createSampler({ room }), before = {}, nothing = { on: false, near: false, take: () => null, update() {}, toggle() {} };
-  let stage = null, guns = [], voice = null, now = 0, gun = null, kind = carried[0], swap = null, slow = 0, last = 2, script = null, looking = false, carry = null, laid = null, wrist = null, busy = 0, late = 0, drops = null, filling = nothing, works = [], stripping = false, idles = [], picked = null, quiet = 0, fling = 0, balancing = false, sway = 0, scrape = null;
+  let stage = null, guns = [], voice = null, now = 0, gun = null, kind = carried[0], swap = null, slow = 0, last = 2, script = null, looking = false, carry = null, laid = null, wrist = null, busy = 0, late = 0, drops = null, filling = nothing, works = [], stripping = false, idles = [], picked = null, quiet = 0, fling = 0, balancing = false, sway = 0;
   // Read every frame, not in the fixed steps, those are rare in slow motion
   const pressed = (s, action) => { const now = s.input.down(action), was = before[action]; before[action] = now; return now && !was; };
   function begin(moves) {
@@ -196,8 +196,8 @@ export function createShooter({ room = 'range', table = false } = {}) {
         });
       });
       s.person.onStep = (foot, speed) => sfx.play(s.person.crouch > 0.5 ? 'step-low' : 'step', { force: stepForce(speed) }, { pan: foot ? 0.15 : -0.15 });
-      scrape = sfx.loop('body-slide');
-      s.person.onSlide = () => sfx.play('body-slide-start', {});
+      s.person.onSlide = () => sfx.play('body-slide', {});
+      s.person.onSlideEnd = () => sfx.fade('body-slide', 0.2);
       s.person.onJump = () => sfx.play('jump', {});
       s.person.onLand = speed => sfx.play('jump-land', { force: Math.min(1, speed / 4) });
     },
@@ -257,11 +257,10 @@ export function createShooter({ room = 'range', table = false } = {}) {
       for (const g of guns) g.update(dt);
       drops.update(dt);
       voice?.update(dt / s.loop.speed);
-      scrape?.set({ speed: s.person.sliding && !s.person.airborne ? s.person.speed : 0 });
       if (voice) sfx.ears(s.senses.ears);
       s.loop.speed = slow ? 1 / slow : 1;
     },
-    letGo() { gun?.trigger(false); scrape?.set({ speed: 0 }); sfx.calm(); },
+    letGo() { gun?.trigger(false); sfx.fade('body-slide'); sfx.calm(); },
     // What the menu asks for: weapon-<number>, or a row of `choices` with -next or -back. true = it was one of them
     use(id) {
       const at = id.indexOf('-'), what = id.slice(0, at), value = id.slice(at + 1), by = value === 'back' ? -1 : 1;
