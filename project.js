@@ -6,6 +6,7 @@ import { screens as duelScreens } from './duel/view.js';
 import { fonts } from './ui/draw.js';
 import { elements as hud } from './ui/hud.js';
 import { elements as menu } from './ui/menu.js';
+import { movesOf } from './range/performance.js';
 import { createTarget } from './range/target.js';
 import { firedCase, glock19, magazine, round } from './weapons/glock-19/parts.js';
 import { mechanics as akMechanics } from './weapons/ak-47/mechanics.js';
@@ -36,8 +37,8 @@ extend({
     { id: 'handling', name: 'Handling', icon: 'sound', root: 'handling', load: () => import('./handling/view.js').then(m => m.createHandlingView) },
     { id: 'trial', name: 'Trial', icon: 'cube', root: 'trial', load: () => import('./trial/view.js').then(m => m.createTrialView) }
   ],
-  weapons: [{ ...glock19, mechanics, shooting, hands, attachments: [{ id: 'sight', name: 'Sight', options: glockSights }] }, magazine, round, firedCase, { ...ak47, mechanics: akMechanics, shooting: akShooting, hands: akHands, attachments: [{ id: 'sight', name: 'Sight', options: akSights }] }, ak47Magazine, round762, firedCase762, { ...deagle, mechanics: deagleMechanics, shooting: deagleShooting, hands: deagleHands, attachments: [{ id: 'sight', name: 'Sight', options: deagleSights }] }, deagleMagazine, round50, firedCase50, { ...colt1911, mechanics: coltMechanics, shooting: coltShooting, hands: coltHands }, coltMagazine, round45, firedCase45, ...sightObjects, { id: 'target', name: 'Paper target', side: 'Back', build: createTarget }],   // the Objects view
+  weapons: [{ ...glock19, mechanics, shooting, hands, moves: movesOf('glock-19'), attachments: [{ id: 'sight', name: 'Sight', options: glockSights }] }, magazine, round, firedCase, { id: 'fighter', name: 'Fighter of the duel', live: () => import('./duel/exhibit.js').then(m => m.createExhibit()) }, { ...ak47, mechanics: akMechanics, shooting: akShooting, hands: akHands, moves: movesOf('ak-47'), attachments: [{ id: 'sight', name: 'Sight', options: akSights }] }, ak47Magazine, round762, firedCase762, { ...deagle, mechanics: deagleMechanics, shooting: deagleShooting, hands: deagleHands, moves: movesOf('desert-eagle'), attachments: [{ id: 'sight', name: 'Sight', options: deagleSights }] }, deagleMagazine, round50, firedCase50, { ...colt1911, mechanics: coltMechanics, shooting: coltShooting, hands: coltHands, moves: movesOf('colt-1911') }, coltMagazine, round45, firedCase45, ...sightObjects, { id: 'target', name: 'Paper target', side: 'Back', build: createTarget }],   // the Objects view
   fonts, elements: { ...hud, ...menu }, conditions: { begun: ['The game has begun', d => d.begun], fighting: ['A wave has come', d => d.wave > 0] }, sounds: { hover: ['menu-item', 'menu-mode', 'menu-weapon', 'menu-row', 'menu-slider'] },
   screens: () => [...rangeScreens(), ...arenaScreens(), ...duelScreens()]
 });
-start({ first: 'game' });
+start({ first: 'game', play: 'game' });

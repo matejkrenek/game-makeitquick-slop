@@ -1,21 +1,22 @@
-// Duel view: one against one in the hall of the arena. The opponent looks like the player and can do the same, see opponent.js. Before the first round he stands there and the player picks how both of them look
-import { createFigure, createFlow, createStage3d } from 'engine';
+// Duel view: one against one on a map from maps/. The opponent looks like the player and can do the same, see opponent.js. Before the first round he stands there and the player picks how both of them look
+import { createFigure, createStage3d } from 'engine';
 import { Vector3 } from 'three';
-import { buildArena } from '../arena/build.js';
+import { createKit } from '../arena/kit.js';
 import { harmOf } from '../arena/waves.js';
 import { createHeat, tensionOf } from '../game/tension.js';
 import { KEYS, createShooter } from '../range/shooter.js';
 import { carried } from '../range/weapons.js';
 import { aimAtHip } from '../ui/crosshair.js';
 import { feedLasts } from '../ui/hud.js';
+import { LISTS } from '../ui/settings.js';
 import { behind, controlsScreen, overScreen, pauseScreen, readyScreen, screen, settingsScreen } from '../ui/menu.js';
 import { createWounds } from '../ui/wounds.js';
 import { clear } from './brain.js';
+import { createGround } from './ground.js';
 import { FIRST_TO, READY, createMatch } from './match.js';
 import { BODY, FIGHTER, createOpponent } from './opponent.js';
 
-const HEALTH = 100, FADE = 0.35, HALF = 10.4, APART = 13;   // s, m, m
-const SHOW = { at: [3.3, 0, 1.5], yaw: 0.42, eye: [2.28, 1.35, 4.6], look: [2.35, 1.0, 1.5], fov: 38 };   // the fighter in the menu and the eyes that look at him
+const HEALTH = 100, FADE = 0.35;   // s
 const CHOICES = [['Opponent', 'level'], ['Hood', 'hood'], ['Gloves', 'gloves'], ['Sight', 'sight']];
 
 export const screens = () => [
@@ -31,18 +32,18 @@ export const screens = () => [
     ['text', { name: 'Slow motion', a: 'lb', x: 11, y: -10, w: 200, h: 14, text: '{slow}', font: 'small' }],
     ['hud-hints', { a: 'cb', x: 0, y: -52, w: 300, h: 14 }]
   ]),
-  pauseScreen('duel-away', '1 v 1', [['Start again', 'do:again', { show: 'begun' }]], carried, CHOICES),
+  pauseScreen('duel-away', '1 v 1', [['Start again', 'do:again', { show: 'begun' }], ['Change map', 'do:setup', { show: 'begun' }]], carried, CHOICES),
   settingsScreen('duel-settings', '1 v 1, settings'),
   controlsScreen('duel-controls', '1 v 1, controls', KEYS),
-  overScreen('duel-over', '1 v 1, over', '{result}', [['Rounds', 'tally'], ['Shots', 'shots'], ['Hits', 'accuracy'], ['Headshots', 'heads'], ['Opponent', 'against']])
+  overScreen('duel-over', '1 v 1, over', '{result}', [['Rounds', 'tally'], ['Shots', 'shots'], ['Hits', 'accuracy'], ['Headshots', 'heads'], ['Opponent', 'against'], ['Map', 'place']], [['Change map', 'do:setup']])
 ];
 
-// menu() = back to the main menu, see game/view.js
-export function createDuelStage(host, { menu, music }) {
+// menu() = back to the main menu, see game/view.js. map = from loadMap() of maps/list.js, a stage has one for its whole life
+export function createDuelStage(host, { menu, map, music }) {
   const heat = createHeat(8);
   let met = 0;   // s for which the music still remembers that the player saw him
-  const shooter = createShooter({ room: 'arena' }), wounds = createWounds(shooter);
-  let arena = null, foe = null, flow = null, spots = [], hits = 0, down = false, last = 0, showing = false;
+  const { room = 'arena', ground: under = 'floor', show: SHOW } = map, shooter = createShooter({ room, ground: under }), wounds = createWounds(shooter);
+  let world = null, foe = null, ground = null, hits = 0, down = false, last = 0, showing = false;
   const other = { x: 0, z: 0, eye: 1.6, chest: 1.2, down: false };
   const match = createMatch({
     onRound(n) { if (n > 1 && n % 2) music.next(); else music.ready(); met = 0; heat.reset(); stage.data.message = `Round ${n}`; place(); },
@@ -57,19 +58,9 @@ export function createDuelStage(host, { menu, music }) {
   const blank = () => ({ hp: HEALTH, max_hp: HEALTH, round: 0, tally: '0 : 0', message: '', feed: [], shots: 0, heads: 0, begun: false });
   const tell = who => { const { data } = stage; data.tally = `${match.me} : ${match.foe}`; data.message = who === 'me' ? 'Round won' : 'Round lost'; foe.mortal = false; };
 
-  // Two places far apart that do not see each other, both look to the middle
-  function places() {
-    const hidden = ([x, z], [u, v]) => [[0, 0], [1.2, 0], [-1.2, 0], [0, 1.2], [0, -1.2]].every(([i, j]) => !clear([x, 1.6, z], [u + i, 1.6, v + j], stage.person.walls));   // not even a step aside
-    let a, b;
-    for (let i = 0; i < 2000; i++) {
-      [a, b] = [0, 1].map(() => spots[Math.floor(Math.random() * spots.length)]);
-      if (Math.hypot(a[0] - b[0], a[1] - b[1]) > APART && hidden(a, b) && hidden(b, a)) break;
-    }
-    return [a, b].map(([x, z]) => ({ x, z, yaw: Math.atan2(x, z) }));
-  }
   // A new round: both stand somewhere else with everything as it was
   function place() {
-    const { person, data } = stage, [mine, his] = places();
+    const { person, data } = stage, [mine, his] = ground.pair();
     down = false; wounds.clear();
     person.focus = null; person.hand.visible = true; body.rise(); body.show(true);
     person.position.set(mine.x, 0, mine.z); person.yaw = mine.yaw; person.pitch = person.leaning = 0; person.crouching = false;
@@ -88,7 +79,7 @@ export function createDuelStage(host, { menu, music }) {
     if (down || match.phase !== 'fight') return;
     const { id } = foe.shooter.kind, harm = harmOf(id, part, Math.min(1, hit.speed * 1000 / foe.shooter.gun.weapon.spec.bullet.speed));
     data.hp = Math.max(0, data.hp - harm);
-    wounds.hurt(person, foe.person.position, harm);
+    wounds.hurt(stage, foe.person.position, harm);
     body.hit(part, hit.way, 0.7);
     if (data.hp > 0) return;
     // The head falls to the side of the floor and looks at who did it
@@ -114,7 +105,7 @@ export function createDuelStage(host, { menu, music }) {
   function listen(dt, { person, data }) {
     const his = foe.person.position, { camera } = person;
     at.set(his.x, his.y + 1.3, his.z);
-    const seen = clear(camera.position.toArray(), at.toArray(), person.walls), p = at.applyMatrix4(camera.matrixWorldInverse);
+    const seen = clear(camera.position.toArray(), at.toArray(), ground.sight), p = at.applyMatrix4(camera.matrixWorldInverse);
     met = seen && p.z < 0 && Math.abs(p.x) < -p.z * 1.2 ? 4 : Math.max(0, met - dt);
     heat.update(dt);
     music.feel(match.phase !== 'fight' ? 0 : tensionOf({ on: true, health: data.hp / HEALTH, heat: heat.now, foes: met ? [{ far: Math.min(6, Math.hypot(his.x - person.position.x, his.z - person.position.z)), weight: 1.8 * Math.min(1, met / 2) }] : [] }));
@@ -130,7 +121,7 @@ export function createDuelStage(host, { menu, music }) {
   // In the menu before a duel: the fighter in the hall, the eyes in front of him. The game stands, so this moves him
   function show(dt) {
     const { camera, person } = stage;
-    if (!showing) { showing = true; person.hand.visible = false; body.show(false); foe.mortal = false; foe.start({ x: SHOW.at[0], z: SHOW.at[2], yaw: Math.PI + SHOW.yaw }); }
+    if (!showing) { showing = true; person.hand.visible = false; body.show(false); foe.mortal = false; foe.start({ x: SHOW.at[0], z: SHOW.at[1], yaw: Math.PI + SHOW.yaw }); }
     foe.update(dt, other, false);
     camera.position.set(...SHOW.eye); camera.fov = SHOW.fov;
     camera.lookAt(...SHOW.look);
@@ -138,15 +129,18 @@ export function createDuelStage(host, { menu, music }) {
   }
 
   const stage = createStage3d(host, {
-    live: ['duel'], away: 'duel-away', light: [0, 1.6, 0], person: { x: 0, z: 8, ...BODY },
-    data: { fps: 0, slow: '', ...blank(), result: '', accuracy: '', against: '', shooter },
+    live: ['duel'], away: 'duel-away', light: map.light, look: map.look, person: { x: map.start[0], z: map.start[1], ...BODY },
+    data: { fps: 0, slow: '', ...blank(), result: '', accuracy: '', against: '', place: LISTS.map[map.id], loading: false, shooter },
     actions: { ...shooter.actions },
     async build(s) {
-      arena = await buildArena(s, shooter);
-      flow = createFlow({ min: [-HALF, -HALF], max: [HALF, HALF], solids: s.person.walls, radius: 0.36 });
-      for (let x = -9.5; x <= 9.5; x += 1) for (let z = -9.5; z <= 9.5; z += 1) if (flow.free(x, z)) spots.push([x, z]);
+      const kit = createKit(s);
+      world = await map.build(s, kit) ?? {};
+      s.scene.updateMatrixWorld(true);
+      const surround = world.surround ?? kit.surround;
+      await shooter.arm(s, surround);
+      ground = createGround({ ...map, solids: s.person.walls, veils: kit.veils });
       foe = await createOpponent(s, {
-        player: shooter, surround: arena.surround, flow,
+        player: shooter, surround, ground, room, under,
         onHit(part, dead) {
           hits++; wounds.mark(dead);
           if (part === 'head') s.data.heads++;
@@ -159,7 +153,7 @@ export function createDuelStage(host, { menu, music }) {
       await buildBody(s);
       for (const gun of shooter.guns) gun.weapon.on(e => { if (e.name === 'fire' && match.phase !== 'idle') { s.data.shots++; foe.brain.hear(s.person.position.x, s.person.position.z); } });
       for (const gun of [...shooter.guns, ...foe.shooter.guns]) gun.weapon.on(e => { if (e.name === 'fire') heat.add(0.25); });
-      Object.assign(stage, { arena, foe, match, shooter, begin });   // for tests
+      Object.assign(stage, { map, ground, foe, match, shooter, begin });   // for tests
       show(0);
     },
     frame(dt, s) {
@@ -167,11 +161,11 @@ export function createDuelStage(host, { menu, music }) {
       match.update(dt);
       if (match.phase === 'done') return;
       if (down) shooter.gun.trigger(false); else shooter.update(dt, s);
-      arena.update(dt);
+      world.update?.(dt, s);
       apart(s);
       if (!down) body.pose(dt, shooter.gun.hands.arms);
       look(s);
-      // Quick steps are heard through the hall
+      // Quick steps are heard far away
       if (s.person.speed > 3.5 && !s.person.airborne && s.person.position.distanceTo(foe.person.position) < 9 && Math.random() < dt) foe.brain.hear(s.person.position.x, s.person.position.z);
       foe.update(dt, other, match.phase === 'fight' || match.phase === 'fallen');
       shooter.after(dt, s);
@@ -201,8 +195,9 @@ export function createDuelStage(host, { menu, music }) {
     onUse(el, kind, id, s) {
       if (kind !== 'do') return;
       s.uiSounds.use(el);
-      if (id === 'continue') s.enter('duel');
+      if (id === 'continue') { if (!s.data.loading) s.enter('duel'); }
       else if (id === 'again') { s.data.begun = false; s.enter('duel'); }
+      else if (id === 'setup') { match.phase = 'idle'; s.data.begun = showing = false; s.show('duel-ready'); }
       else if (id === 'settings' || id === 'controls') s.show('duel-' + id);
       else if (id === 'menu') { if (match.phase === 'done') { match.phase = 'idle'; s.data.begun = false; } menu(); }
       else if (id === 'back') s.show(stage.home());
@@ -213,6 +208,8 @@ export function createDuelStage(host, { menu, music }) {
   return Object.assign(stage, {
     // The screen it opens on
     home: () => !stage.data.begun ? 'duel-ready' : match.phase === 'done' ? 'duel-over' : 'duel-away',
-    sound(on) { shooter.sound(on); foe?.shooter.sound(on); }
+    sound(on) { shooter.sound(on); foe?.shooter.sound(on); },
+    // The place is gone for good, another map takes its turn
+    remove() { shooter.dispose(); foe?.dispose(); stage.dispose(); stage.picture.renderer.forceContextLoss(); }
   });
 }

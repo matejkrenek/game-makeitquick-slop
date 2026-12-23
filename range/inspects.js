@@ -10,14 +10,14 @@ const right = (fingers, time) => ['settle', { side: 'right', fingers, time }];
 // needs: 'closed' = only with the slide closed, 'had' = only with a magazine in the weapon
 export const LOOK = {
   // The palm goes under the grip and both hands turn the weapon from its left side to the right one
-  sides: { often: 2, moves: [
+  sides: { name: 'Both sides', often: 2, moves: [
     ...start, [0.02, 'hand', ['magazine-push', 0.46]],
     [0.02, 'pose', [[-0.02, 0.4, 0.3], [0.03, -0.01, 0.05], 0.7]], [0.62, 'pose', [[-0.16, 0.82, 0.62], [0.05, 0, 0.08], 1.5]],
     [1.7, 'pose', [[0.14, -0.3, 0.35], [0, 0.02, 0.05], 0.6]], [1.96, 'pose', [[0.08, -1.15, 0.5], [-0.05, 0.03, 0.08], 0.75]], [2.55, 'pose', [[0.14, -1.45, 0.72], [-0.07, 0.04, 0.09], 1.6]],
     ...end(3.7)
   ] },
   // The left hand takes the front of the slide from below and presses it back a little: brass in the chamber
-  chamber: { often: 3, needs: ['closed'], moves: [
+  chamber: { name: 'Round in the chamber', often: 3, needs: ['closed'], moves: [
     ...start, [0.02, 'hand', ['slide-under', 0.5]], [0.02, 'pose', [[0.02, 0.2, 0.7], [0, 0, 0.05], 0.6]],
     [0.5, 'grip', 0.25], [0.52, 'grab'], [0.5, 'pose', [[0.05, 0.7, 2], [0.03, 0.02, 0.11], 0.7]],
     [0.88, 'drag', [15, 75]], [1.1, 'pose', [[0.1, 0.78, 2.2], [0.035, 0.012, 0.15], 1.1]], [2.25, 'pose', [[0.04, 0.55, 1.6], [0.02, 0.02, 0.1], 0.6]],
@@ -25,7 +25,7 @@ export const LOOK = {
     ...end(2.68)
   ] },
   // The magazine comes out, its back, side and top round are looked at and it goes back
-  magazine: { often: 3, needs: ['had'], moves: [
+  magazine: { name: 'Magazine out and back', often: 3, needs: ['had'], moves: [
     ...start.slice(0, 1), [0, 'hand', ['magazine-push', 0.34]], [0.02, 'pose', [[0.08, 0.06, 0.1], [0.01, 0, 0.02], 0.5]],
     [0.16, 'ease', ['latch', 1, 0.24]], [0.42, 'catch', true], [0.425, 'push', [38, 420]],
     [0.52, 'hand', ['magazine', 0.17]], [0.68, 'grip', 0.4], [0.72, 'push', [110, 460]], [0.76, 'catch', false], [0.74, 'ease', ['latch', 0, 0.36]],
@@ -38,7 +38,7 @@ export const LOOK = {
     ...end(5.06)
   ] },
   // The left hand holds the front, the right one stretches its fingers and takes the grip again, then it weighs the weapon
-  grip: { often: 2, moves: [
+  grip: { name: 'New hold of the grip', often: 2, moves: [
     ...start, [0.02, 'hand', ['slide-under', 0.48]], [0.02, 'pose', [[0.05, 0.42, 0.45], [0, -0.01, 0.05], 0.7]],
     [0.62, ...right({ little: [-38, -26, -14] }, 0.24)], [0.7, ...right({ ring: [-36, -24, -12] }, 0.24)], [0.78, ...right({ middle: [-26, -22, -12] }, 0.24)], [0.84, ...right({ thumb: [-16, -12, -8], index: [-16, 8, 8] }, 0.26)],
     [0.7, 'pose', [[-0.02, 0.62, 0.6], [0.02, -0.02, 0.07], 1.1]],
