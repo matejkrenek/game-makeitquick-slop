@@ -60,7 +60,11 @@ python tools/blender/trial_block.py
 - `/tools/rough/` after `npm start` plays the whole mechanics on plain boxes, cut open, without the model
 
 ## Frame rate
-The goal is 60 frames per second at medium quality. After 5 seconds of walking at one quality the range saves the frame rate, the slowest frame in ms, the size of the picture and the graphics card to the database as `trial/range-<quality>`. The rate is limited by the screen. Not measured on a real graphics card yet.
+The goal is 60 frames per second at medium quality. After 5 seconds of walking at one quality the range saves the frame rate, the slowest frame in ms, the size of the picture and the graphics card to the database as `trial/range-<quality>`. The rate is limited by the screen.
+
+| Graphics card | Quality | Picture | Frames per second | Slowest frame |
+| --- | --- | --- | --- | --- |
+| NVIDIA GeForce RTX 4060 | High | 1583 x 1305 | 177 | 40 ms |
 
 ## Sounds
 The weapon plays by itself: the id of a sound in `sound/cues.js` is the name of an event of the weapon, and force, speed and how full the magazine is move its layers. No sound has a time of its own. Try and change them in Sounds, tab Adaptive, changes are saved in the database as `adaptive`. The format is in `engine/README.md`, Adaptive sounds.
