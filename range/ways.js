@@ -1,0 +1,19 @@
+// How hands work with the pistols that are like the Glock, so that one can be told from another: which moves come and how often, how fast, and where the weapon is held meanwhile.
+// at = metres to the right, up, back, turn = radians up, left, roll, compared to the Glock. The moves themselves are in reloads.js, inspects.js, moves.js and idle.js. Only numbers, runs in Node
+import { idleHeavy, idleLight } from './idle.js';
+import { inspectingBy } from './inspects.js';
+import { unloadingBy } from './moves.js';
+import { reloadingBy } from './reloads.js';
+
+const way = ({ held, tempo, often, looks, idle }) => ({ reload: reloadingBy({ often, tempo, held }), unload: unloadingBy({ tempo, held }), inspect: inspectingBy({ often: looks, tempo, held }), idle });
+
+// Quick and high in front of the eyes, the empty magazine is thrown away and the full one slams the slide shut
+export const quick = way({
+  held: { at: [-0.006, 0.016, 0.008], turn: [0.05, -0.05, -0.14] }, tempo: 0.93, idle: idleLight,
+  often: { out: { drop: 1, flick: 4, early: 3 }, into: { slap: 5, point: 1 }, close: { slam: 4, press: 2, pull: 1 } }, looks: { sides: 0, chamber: 3, magazine: 1, grip: 2, seated: 4 }
+});
+// Calm and lower, closer to the chest. The magazine falls straight down, a finger leads the full one in and the arm hauls the slide
+export const steady = way({
+  held: { at: [0.008, -0.028, 0.012], turn: [-0.05, 0.09, 0.16] }, tempo: 1.07, idle: idleHeavy,
+  often: { out: { drop: 4, flick: 0, early: 2 }, into: { slap: 1, point: 5 }, close: { haul: 5, press: 1, pull: 0 } }, looks: { sides: 3, chamber: 1, magazine: 3, grip: 0, along: 4 }
+});

@@ -47,16 +47,35 @@ export const LOOK = {
     [1.86, 'hand', ['pouch', 0.6, true]], [1.86, 'pose', [[0.12, 0.1, 0.35], [0.02, 0.02, 0.04], 0.45]], [2.2, 'pose', [[-0.1, 0.14, 0.45], [0.03, -0.025, 0.04], 0.36]], [2.5, 'pose', [[0.08, 0.1, 0.35], [0.02, 0.01, 0.04], 0.34]],
     [2.72, 'pose', [[-0.03, 0.05, 0.25], [0.02, -0.01, 0.03], 0.4]],
     ...end(2.84)
+  ] },
+  // The palm knocks on the magazine twice, is it really in?
+  seated: { name: 'Knock on the magazine', often: 0, needs: ['had'], moves: [
+    ...start, [0.02, 'hand', ['magazine-push', 0.36]], [0.02, 'pose', [[0.16, 0.24, 0.34], [0.01, 0.015, 0.03], 0.5]],
+    [0.5, 'settle', { side: 'left', at: [0, -0.04, 0], time: 0.14 }], [0.66, 'settle', { side: 'left', at: N, time: 0.07 }], [0.71, 'grip', 0.7], [0.7, 'tilt', [0.07, 0, 0.02]], [0.78, 'tilt', N],
+    [0.84, 'settle', { side: 'left', at: [0, -0.03, 0], time: 0.12 }], [0.98, 'settle', { side: 'left', at: N, time: 0.06 }], [1.02, 'grip', 0.9], [1.01, 'tilt', [0.09, 0, -0.02]], [1.1, 'tilt', N],
+    [1.2, 'pose', [[0.06, 0.55, 0.5], [0.03, 0.01, 0.06], 0.6]],
+    ...end(1.95)
+  ] },
+  // Along the top of the slide to the sights and back: the muzzle goes down and away, then up in front of the eyes
+  along: { name: 'Along the slide', often: 0, moves: [
+    ...start, [0.02, 'hand', ['magazine-push', 0.46]], [0.02, 'pose', [[-0.34, 0.2, 0.1], [-0.03, 0.02, 0.03], 0.75]], [0.8, 'pose', [[-0.5, 0.34, -0.12], [-0.045, 0.025, 0.05], 1.1]],
+    [1.95, 'pose', [[0.3, 0.3, 0.2], [0, -0.02, 0.06], 0.7]], [2.6, 'pose', [[0.42, 0.42, 0.34], [0.01, -0.03, 0.08], 0.9]],
+    ...end(3.4)
   ] }
 };
 
-let last = '';
-// `style` in now chooses it instead of chance. open = the slide is held open or the chamber is empty
-export function inspecting(now, random = Math.random) {
-  const has = { closed: !now.open, had: now.had };
-  last = now.style ?? pick(LOOK, last, random, l => (l.needs ?? []).every(n => has[n]));
-  return loosely(timed(LOOK[last].moves, now, random), random, 0.6);
+// Looking a pistol over in its own way: often = { id: how often } instead of the numbers above, held = see loosely() in reloads.js.
+// `style` in now chooses it instead of chance. open = the slide is held open or the chamber is empty. `ways` = what may come, for the Objects view
+export function inspectingBy({ often = {}, tempo = 1, held } = {}) {
+  let last = '';
+  const look = (now, random = Math.random) => {
+    const has = { closed: !now.open, had: now.had };
+    last = now.style ?? pick(LOOK, last, random, l => (l.needs ?? []).every(n => has[n]), often);
+    return loosely(timed(LOOK[last].moves, now, random, tempo), random, 0.6, held);
+  };
+  return Object.assign(look, { ways: Object.fromEntries(Object.entries(LOOK).filter(([id, l]) => often[id] ?? l.often)) });
 }
+export const inspecting = inspectingBy();
 // Broken off with the magazine out of the weapon: straight back with it. `out` = the hand still has it, otherwise it is only pulled down a little
 export const putBack = out => [
   [0, 'catch', false], [0, 'ease', ['latch', 0, 0.2]],
