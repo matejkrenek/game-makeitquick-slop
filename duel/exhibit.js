@@ -1,6 +1,6 @@
 // The fighter in the Objects view: alone in an empty place he does by himself everything the player can, with the same code as in the duel.
 // A click shoots him where he is clicked, with the weapon and by the rules chosen at the side
-import { createDouble, createFigure, createGunfire, createSampler, scatter } from 'engine';
+import { createBlood, createDouble, createFigure, createGunfire, createSampler, scatter } from 'engine';
 import { Group, Raycaster, Vector3 } from 'three';
 import { WEAPONS, harmOf } from '../arena/waves.js';
 import { createShooter } from '../range/shooter.js';
@@ -10,7 +10,7 @@ import { LISTS, settings } from '../ui/settings.js';
 import { BODY, FIGHTER, HEALTH } from './opponent.js';
 import { wear } from './wardrobe.js';
 
-const AHEAD = { x: 0, y: -1 }, REST = 0.8, LIES = 5, still = {};   // s of standing before a move is done again, s before he gets up when he was shot
+const AHEAD = { x: 0, y: -1 }, REST = 0.8, LIES = 8, still = {};   // s of standing before a move is done again, s before he gets up when he was shot
 const CLICK = 'Click him to shoot';
 const RULES = { duel: 'As in a duel', never: 'Never', first: 'The first one' };   // which hit is deadly
 const PLACES = { pelvis: 'Hips', chest: 'Chest', head: 'Head', arm: 'Upper arm', fore: 'Forearm', hand: 'Hand', thigh: 'Thigh', shin: 'Shin', foot: 'Foot' };
@@ -51,7 +51,8 @@ export async function createExhibit() {
   const sfx = { play: nothing, loop: () => ({ set: nothing, stop: nothing }), fade: nothing, prepare: nothing, volume: nothing, ears: nothing, calm: nothing, stop: nothing };
   const actor = createDouble({ scene: root, person: { walls: [] }, picture: null, loop: { speed: 1 } }, { person: BODY }), { person, input } = actor, shooter = createShooter({ sfx, weapons: [carried[0]] });
   await shooter.arm(actor, nothing);
-  const figure = await createFigure(actor, FIGHTER), place = new Vector3(), dust = createGunfire(root), ray = new Raycaster();
+  const figure = await createFigure(actor, FIGHTER), place = new Vector3(), dust = createGunfire(root), ray = new Raycaster(), blood = createBlood(root);
+  blood.follow(figure);
   let weapon = carried[0], rule = 'duel', health = HEALTH, shot = false, lies = 0, note = CLICK, sounds = null;   // shot = he fell because of a click
   settings.on(now => wear(figure, now));
   let move = MOVES[0], t = 0, free = 0, done = false, before = still;
@@ -59,7 +60,7 @@ export async function createExhibit() {
   function begin() {
     input.clear(); before = still; t = free = 0; done = false;
     person.position.set(0, 0, 0); person.yaw = person.pitch = person.leaning = 0; person.crouching = false;
-    figure.rise(); shooter.renew(); health = HEALTH; if (shot) note = CLICK; shot = false; lies = 0;
+    figure.rise(); shooter.renew(); health = HEALTH; if (shot) { note = CLICK; blood.clear(); } shot = false; lies = 0;
     for (let i = 0; i < 4; i++) person.update(0.25);
     move.start?.(figure, shooter);
   }
@@ -94,14 +95,14 @@ export async function createExhibit() {
   }
   figure.onThud = (part, speed) => sounds?.play('dummy-fall', { force: Math.min(1, speed / 6) * (/pelvis|chest|head|thigh/.test(part) ? 1 : 0.55), distance: 1 });
   return {
-    root, figure, shoot, get note() { return note; }, size: [1, 1.8, 1], at: place, moves: MOVES.map(({ id, name, group }) => ({ id, name, group })),
+    root, figure, blood, shoot, get note() { return note; }, size: [1, 1.8, 1], at: place, moves: MOVES.map(({ id, name, group }) => ({ id, name, group })),
     choices: [
       { name: 'Shoot him with', first: true, options: carried.map(({ id, name }) => ({ id, name })), get: () => weapon.id, pick(id) { weapon = carried.find(w => w.id === id); } },
       { name: 'Deadly hit', first: true, options: Object.entries(RULES).map(([id, name]) => ({ id, name })), get: () => rule, pick(id) { rule = id; health = HEALTH; } },
       { name: 'Ski mask', options: Object.entries(LISTS.hood).map(([id, name]) => ({ id, name })), get: () => settings.now.hood, pick: id => settings.set('hood', id) },
       { name: 'Gloves', options: skins, get: () => shooter.gun.skin.now.id, pick: id => shooter.gun.skin.pick(id) }
     ],
-    play(id) { move = MOVES.find(m => m.id === id); begin(); },
+    play(id) { blood.clear(); move = MOVES.find(m => m.id === id); begin(); },
     update(dt) {
       dust.update(dt);
       if (shot) { lies += dt; if (lies > LIES) begin(); } else t += dt;
@@ -125,7 +126,7 @@ export async function createExhibit() {
       figure.pose(dt, shooter.gun.hands.arms);
       shooter.after(dt, actor);
       figure.draw(dt);
-      dust.draw();
+      dust.draw(); blood.update(dt);
       place.copy(person.position);
     }
   };

@@ -1,5 +1,5 @@
 // Duel view: one against one on a map from maps/, alone or with a friend over the internet (friend.js). The opponent looks like the player and can do the same, see opponent.js. Before the first round he stands there and the player picks how both of them look
-import { breath, createFigure, createPlace, createRoom, createStage3d, createTrail, gradually, inviteLink, joinRoom } from 'engine';
+import { breath, createBlood, createFigure, createPlace, createRoom, createStage3d, createTrail, gradually, inviteLink, joinRoom } from 'engine';
 import { Box3, Vector3 } from 'three';
 import { createKit } from '../arena/kit.js';
 import { WEAPONS, harmOf } from '../arena/waves.js';
@@ -57,7 +57,7 @@ export function createDuelStage(host, { menu, loadout, music, invited = '' }) {
   const heat = createHeat(8);
   let met = 0;   // s for which the music still remembers that the player saw him
   const shooter = createShooter({ room: 'arena' }), wounds = createWounds(shooter), veil = createVeil(), places = new Map();
-  let place = null, foe = null, ground = null, changing = null, wanted = null, soon = 0, hits = 0, down = false, last = 0, showing = false;
+  let place = null, foe = null, blood = null, ground = null, changing = null, wanted = null, soon = 0, hits = 0, down = false, last = 0, showing = false;
   const counted = { shot: 0, head: false };   // the last shot that hit
   const step = { y: 0, vy: 0 };   // how quickly the player rises, for the friend
   let before = '', next = null;   // the screen before this one, weapons picked while a duel with a friend went on: they are loaded and wait for the next round
@@ -112,7 +112,7 @@ export function createDuelStage(host, { menu, loadout, music, invited = '' }) {
     given = null;
     if (friend.hosting) friend.round([mine, his]);
     foe.figure.show(true);
-    down = false; wounds.clear();
+    down = false; wounds.clear(); blood.clear();
     person.focus = null; person.hand.visible = true; body.rise(); body.show(true);
     person.position.set(mine.x, 0, mine.z); person.yaw = mine.yaw; person.pitch = person.leaning = 0; person.crouching = false;
     for (let i = 0; i < 4; i++) person.update(0.25);   // up from the floor, nobody sees it
@@ -132,7 +132,7 @@ export function createDuelStage(host, { menu, loadout, music, invited = '' }) {
     // The first round begins when both are here
     match.phase = 'idle';
     stage.data.message = 'Waiting for your friend';
-    down = false; wounds.clear(); body.rise(); foe.start({ x: 0, z: 0, yaw: 0 }); foe.figure.show(false); foe.mortal = false;
+    down = false; wounds.clear(); blood.clear(); body.rise(); foe.start({ x: 0, z: 0, yaw: 0 }); foe.figure.show(false); foe.mortal = false;
     const [{ x, z, yaw }] = ground.pair();
     Object.assign(stage.person, { focus: null, yaw, pitch: 0 }); stage.person.position.set(x, 0, z); stage.person.hand.visible = true; body.show(true);
     shooter.renew();
@@ -199,7 +199,7 @@ export function createDuelStage(host, { menu, loadout, music, invited = '' }) {
   // In the menu before a duel: the fighter in the hall, the eyes in front of him. The game stands, so this moves him
   function show(dt) {
     const { camera, person } = stage, { show: SHOW } = place;
-    if (!showing) { showing = true; person.hand.visible = false; body.show(false); foe.mortal = false; foe.figure.show(true); foe.start({ x: SHOW.at[0], z: SHOW.at[1], yaw: Math.PI + SHOW.yaw }); }
+    if (!showing) { showing = true; blood.clear(); person.hand.visible = false; body.show(false); foe.mortal = false; foe.figure.show(true); foe.start({ x: SHOW.at[0], z: SHOW.at[1], yaw: Math.PI + SHOW.yaw }); }
     foe.update(dt, other, false);
     camera.position.set(...SHOW.eye); camera.fov = SHOW.fov;
     camera.lookAt(...SHOW.look);
@@ -229,7 +229,7 @@ export function createDuelStage(host, { menu, loadout, music, invited = '' }) {
       const { old } = place, surroundings = { ...next, old };
       const there = stage.visit(next);
       place = stage.map = next; stage.air = next.air; ground = stage.ground = next.land;
-      shooter.move(surroundings); foe.move(surroundings, ground);
+      shooter.move(surroundings); foe.move(surroundings, ground); blood.surround({ things: [...place.old, ...place.made?.seen ?? []], walls: place.walls });
       stage.data.place = LISTS.map[id]; showing = false;
       show(0);
       await there;
@@ -279,12 +279,15 @@ export function createDuelStage(host, { menu, loadout, music, invited = '' }) {
         }
       });
       await buildBody(s);
+      blood = createBlood(s.scene);
+      blood.surround({ things: [...place.old, ...place.made?.seen ?? []], walls: place.walls });
+      blood.follow(foe.figure); blood.follow(body);
       shooter.each(gun => gun.weapon.on(e => { if (e.name === 'fire') friend.did('fire', shooter.kind.id); if (e.name === 'fire' && match.phase !== 'idle') { s.data.shots++; if (!(s.person.position.distanceTo(foe.person.position) > e.heard)) foe.brain.hear(s.person.position.x, s.person.position.z, e.quiet ? 6 : 2); } }));
       for (const one of [shooter, foe.shooter]) one.each(gun => gun.weapon.on(e => { if (e.name === 'fire') heat.add(0.25); }));
       shooter.onBegin = what => friend.did(what, shooter.kind.id);
       if (friend.status === 'here') foe.follow(friend);
       if (first) foe.dress(first);
-      Object.assign(stage, { map: place, ground, foe, match, shooter, begin, friend });   // for tests
+      Object.assign(stage, { map: place, ground, foe, blood, match, shooter, begin, friend });   // for tests
       show(0);
       settings.on(follow);
       ahead();
@@ -306,6 +309,7 @@ export function createDuelStage(host, { menu, loadout, music, invited = '' }) {
       foe.update(dt, other, friend.on ? match.phase !== 'idle' : match.phase === 'fight' || match.phase === 'fallen');
       shooter.after(dt, s);
       if (!down) body.draw(dt);
+      blood.update(dt);
       wounds.update(real);
       listen(real, s);
       for (const f of data.feed) f.age += real;

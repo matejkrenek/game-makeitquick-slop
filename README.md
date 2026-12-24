@@ -137,6 +137,7 @@ The suppressor, compensator, muzzle brake and match weight are one system for th
 - He wears a long sleeve shirt, army trousers with a belt, army boots, a ski mask and a cap. Each is a mesh of its own (`shirt`, `trousers`, `boots`, `mask`, `cap`, and `face` for what is seen through the mask) and one function in the file. Gloves are the ones of first person with all their skins
 - The skeleton has the names and the tree of HumanIK and Mixamo, so animations made for those can be moved over. `engine/3d/figure.js` moves it by the parts of the dummy, which is inside of him as targets for bullets and for the fall
 - The body under the clothes is the CC0 one of MakeHuman. Shirt and trousers are cloth that falls on it, the rest are distance fields. The cloth of the shirt is in `shirt.py`, the sleeves of first person are made of it too, so change it for both
+- Blood is `createBlood` of the engine, in the duel and when he is shot in the Objects view. How much of it there is comes from `push` in `arena/waves.js`, so a new weapon needs nothing more
 - He is in the Objects view with all his moves, and so is every piece alone: `duel/pieces.js` lists them, `duel/clothes.js` shows them
 
 ### The dummy of the arena
@@ -217,6 +218,7 @@ export default {
 - `kit` (`arena/kit.js`): `add(geometry, material, x, y, z, { solid, hit, cast, turn, parent })` puts a thing there, `m` are the materials of `range/surfaces.js` (shared by all places, clone before a change), `known(material, 'wood')` says what bullets find in a material of the map, `solid({ min, max })` stops without a thing, `hide({ min, max })` only hides, such as branches
 - The opponent needs nothing else. Ways, cover, places of rounds and who sees whom come from `solid` and `hide`. They are boxes along the axes, so turned things take more room than they show
 - The ground is flat at y 0. Dunes and snowdrifts are either a picture a few centimetres high or a `solid`. Things lower than 25 cm are walked over, higher than 1.8 m under
+- Blood lands on what bullets hit. Where bullets meet only unseen shapes and the ground that is seen lies higher, `build` returns those meshes as `seen: [mesh]`, as `christmas.js` does with its snow
 - The map must be closed by `solid` things all around, nothing else keeps the player in. At least one tall thing in the middle, so that two places `apart` do not see each other
 - `garage.js` is a map with many small things: what stands still is drawn as one mesh per material and only its own unseen meshes are hit by bullets, `twice` puts everything there once more turned half around the middle. Its cars (`cars.js`: `sedan`, `hatch`, `van`, or under a cloth) are computed in code, numbers in `KINDS`
 - The map can be changed in the menu without a hitch and that has to stay so. Never call `makeSurface` in `build`, only in `surfaces`. A long `build` stops for a breath: `const rest = pace();` and `await rest();` between its parts. It is called once, the map is then kept
