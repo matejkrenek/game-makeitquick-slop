@@ -28,6 +28,7 @@ const MOVES = [
   ['On the way', 'run', 'Run', { keys: () => ({ move: AHEAD, run: true }) }],
   ['On the way', 'slide', 'Slide', { time: 3.4, keys: t => ({ move: t < 1.3 && AHEAD, run: t < 1.3, duck: slide(t) }) }],
   ['On the way', 'jump', 'Jump', { time: 1.8, keys: t => ({ jump: leap(t) }) }],
+  ['On the way', 'leap', 'Jump on the run', { time: 2.6, keys: t => ({ move: t < 2.2 && AHEAD, run: t < 2.2, jump: press(1.1)(t) }) }],
   ['On the way', 'crouch', 'Crouch', { keys: () => ({ crouch: true }) }],
   ['On the way', 'low', 'Walk in a crouch', { keys: () => ({ crouch: true, move: AHEAD }) }],
   ['On the way', 'left', 'Lean left', { keys: () => ({ lean: -1, aim: true }) }],
