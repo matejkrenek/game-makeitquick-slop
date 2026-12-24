@@ -64,14 +64,14 @@ export const LOOK = {
   ] }
 };
 
-// Looking a pistol over in its own way: often = { id: how often } instead of the numbers above, held = see loosely() in reloads.js.
+// Looking a pistol over in its own way: often = { id: how often } instead of the numbers above, held = see loosely() and fit = see reloadingBy() in reloads.js.
 // `style` in now chooses it instead of chance. open = the slide is held open or the chamber is empty. `ways` = what may come, for the Objects view
-export function inspectingBy({ often = {}, tempo = 1, held } = {}) {
+export function inspectingBy({ often = {}, tempo = 1, held, fit = moves => moves } = {}) {
   let last = '';
   const look = (now, random = Math.random) => {
     const has = { closed: !now.open, had: now.had };
     last = now.style ?? pick(LOOK, last, random, l => (l.needs ?? []).every(n => has[n]), often);
-    return loosely(timed(LOOK[last].moves, now, random, tempo), random, 0.6, held);
+    return loosely(timed(fit(LOOK[last].moves), now, random, tempo), random, 0.6, held);
   };
   return Object.assign(look, { ways: Object.fromEntries(Object.entries(LOOK).filter(([id, l]) => often[id] ?? l.often)) });
 }
