@@ -202,9 +202,9 @@ The suppressor, compensator, muzzle brake and match weight are one system for th
 - `/tools/rough/` after `npm start` plays the whole mechanics on plain boxes, cut open, without the model
 
 ## Shooting
-In Range: left button shoots, right one aims, R loads in about 2 s, every time another way (see below), X unloads (Glock: the left hand lays the magazine on the table, or throws it away when there is none in reach, pulls the slide three times and shows the open chamber), I looks the weapon over, every time another way (`range/inspects.js`: both sides, the round in the chamber, the magazine out and back, a new hold of the grip). A shot or aiming breaks it off, a magazine that is out goes back in first, F at the table (hidden now, see below) fills a magazine round by round (the mouse is the left hand, the right one holds the magazine: hold the left button over a round, bring it over the magazine, down to press, right to slide it in; right button pushes the top round out, Space does it alone) and the next R takes that magazine, G hangs a new paper, T slows the time down and the wheel changes how much, 5 to 200 times. Holes are counted in the corner, places of all of them are in `stage.range.holes()`, metres from the middle of the paper.
+In Range: left button shoots, right one aims, R loads in about 2 s, every time another way (see below), X unloads (Glock: the left hand lays the magazine on the table, or throws it away when there is none in reach, pulls the slide three times and shows the open chamber), I looks the weapon over, every time another way (`range/inspects.js`: both sides, the round in the chamber, the magazine out and back, a new hold of the grip). A shot or aiming breaks it off, a magazine that is out goes back in first, U at the table (hidden now, see below) fills a magazine round by round (the mouse is the left hand, the right one holds the magazine: hold the left button over a round, bring it over the magazine, down to press, right to slide it in; right button pushes the top round out, Space does it alone) and the next R takes that magazine, G hangs a new paper, T slows the time down and the wheel changes how much, 5 to 200 times. Holes are counted in the corner, places of all of them are in `stage.range.holes()`, metres from the middle of the paper.
 
-Work at the table, filling magazines (F) and taking apart (N), is hidden from the player: `TABLE_WORK` in `range/view.js` set to `true` brings both back.
+Work at the table, filling magazines (U) and taking apart (N), is hidden from the player: `TABLE_WORK` in `range/view.js` set to `true` brings both back.
 
 Taking apart (N at the table, hidden now): the weapon is unloaded first, then the right hand holds it and the mouse is the left one. Hold the left button on a thing and move. The Glock in the real order: pull the trigger (right button), the slide lock down, the slide to the left, the spring up out of it, the barrel up, and the same back in the opposite order. At the end pull the slide and the trigger. Space does it alone, but that is no record. A wrong thing is refused and counts as a mistake. Another weapon needs `stripping` in `range/weapons.js`, the grips `strip-*`, `strip` and `takedown` in `mechanics.js`: with `takedown.frees` the lock is a lever that frees that unit (Desert Eagle, its barrel), without it a catch of the slide (Glock)
 
@@ -250,6 +250,7 @@ The third part of the loadout, key 3: ski mask, hat, top and trousers with their
 The opponent is the player once more: the same `createShooter`, only on a stage of his own (`createDouble` of the engine), with a body around the arms. Whatever is changed on the hands, the reload or the gloves is changed on him too. The player has the same body, it is not seen but casts the shadow and is what bullets hit.
 - `duel/brain.js` gets only what he could see and hear and answers what he presses. `LEVELS` has the three opponents: time to react, error of the first aim, how the hands sway. It runs in Node. He jumps over things too when that is shorter than the way around (`shortcut`)
 - `duel/match.js`: `FIRST_TO` rounds, pauses around them. Harm of bullets is the one of the arena, `arena/waves.js`
+- Bullets are not all: see Strikes
 - What he wears is chosen on the character screen, see Character
 - `duel/maps/` has one file for each map, see below. The menu makes the stage again for another map while the old one stays on the screen
 - For music and tests the stage has `match.phase` (`ready`, `fight`, `fallen`, `done`), `data.hp`, `foe.person.position`, `foe.brain.sees`, `foe.brain.known`; shots are `gun.weapon.on(e => e.name === 'fire')` of `shooter.guns` and `foe.shooter.guns`
@@ -263,15 +264,14 @@ export default {
   light: [0, 1.6, 0],                         // the eyes from which the light of the surroundings is taken, not inside of a thing
   show: { at: [3.3, 1.5], yaw: 0.42, eye: [2.28, 1.35, 4.6], look: [2.35, 1, 1.5], fov: 38 },   // the menu: the fighter [x, z] and the eyes that look at him. He belongs to the right, the menu is on the left
   room: 'field',                              // echo, from `rooms` in sound/cues.js
-  ground: 'sand',                             // optional, what is under the feet, one of GROUNDS in sound/grounds.js. Without it concrete
-  floors: [{ ground: 'wood', min: [-2, 1], max: [2, 4] }, { ground: 'puddle', at: [5, -3], r: [1.2, 0.6] }],   // optional, where it is something else: a rectangle or a circle in [x, z], the last one that is there counts. build() may return more of them
+  ground: 'sand',                             // optional, what is under the feet: the value `ground` for the sounds step, step-low and jump-land in sound/cues.js
   look: { exposure: 1.1 },                    // optional, values of the picture, see 3d/picture.js of the engine
   spawns: [[-9, 4], [9, -4]], apart: 13,      // optional, places where a round begins and how far apart, m. Without them any free place will do
   surfaces: createMaterials,                  // optional, a function that makes the materials of the map by makeSurface. They are computed in small pieces and come to build() as the third argument
   async build({ scene, person }, kit, surfaces) { ...; return { update(dt, stage) {} }; }   // fills the scene, the return is optional
 };
 ```
-- `kit` (`arena/kit.js`): `add(geometry, material, x, y, z, { solid, hit, cast, turn, parent })` puts a thing there, `m` are the materials of `range/surfaces.js` (shared by all places, clone before a change), `known(material, 'wood')` says what bullets find in a material of the map, `solid({ min, max, surface })` stops without a thing, `hide({ min, max })` only hides, such as branches
+- `kit` (`arena/kit.js`): `add(geometry, material, x, y, z, { solid, hit, cast, turn, parent })` puts a thing there, `m` are the materials of `range/surfaces.js` (shared by all places, clone before a change), `known(material, 'wood')` says what bullets find in a material of the map, `solid({ min, max })` stops without a thing, `hide({ min, max })` only hides, such as branches
 - The opponent needs nothing else. Ways, cover, places of rounds and who sees whom come from `solid` and `hide`. They are boxes along the axes, so turned things take more room than they show
 - The ground is flat at y 0. Dunes and snowdrifts are either a picture a few centimetres high or a `solid`. Things lower than 25 cm are walked over, higher than 1.8 m under
 - Blood lands on what bullets hit. Where bullets meet only unseen shapes and the ground that is seen lies higher, `build` returns those meshes as `seen: [mesh]`, as `christmas.js` does with its snow
@@ -279,11 +279,16 @@ export default {
 - `garage.js` is a map with many small things: what stands still is drawn as one mesh per material and only its own unseen meshes are hit by bullets, `twice` puts everything there once more turned half around the middle. Its cars (`cars.js`: `sedan`, `hatch`, `van`, or under a cloth) are computed in code, numbers in `KINDS`
 - The map can be changed in the menu without a hitch and that has to stay so. Never call `makeSurface` in `build`, only in `surfaces`. A long `build` stops for a breath: `const rest = pace();` and `await rest();` between its parts. It is called once, the map is then kept
 - Until a map is ready the menu shows its picture `duel/maps/pictures/<id>.jpg`. `node tools/ui/maps.mjs <id>` takes it, again after every change of how the map or its `show` looks
-- **Steps**: concrete, asphalt, marble, tile, gravel, sand, snow, dirt, mud, puddle, grass, leaves, wood, metal, carpet and rubber have their own steps, jumps, landings, slides and vaults, for the player, the opponent and a friend. On a thing it is the `surface` of its box: `kit.add(..., { solid: true })` takes it from the material, `kit.solid` and `person.solid` need it said
 - `stage.ground.problems()` says in words what is wrong, `[]` is right
 - `build` makes only the map. Weapons, both fighters and the rules are added after it. Sky, fog and lamps are its own: `scene.background`, `scene.fog`, lights with `userData.detail` as their share of the largest shadow map
 - `christmas.js` is a map with its own kit and folder: everything of one material is merged into one mesh, bullets and people meet plain boxes instead (`christmas/kit.js`). `four` and `two` repeat a thing on all or on opposite sides. Its props and surfaces are functions that other maps may use
 - `sand.js` is a map with many small things: all of one material in a quarter of the yard is one mesh, so its `surround` is its own. `twice` in it builds a thing and the same one on the other side, so both halves are equal
+
+## Strikes
+F kicks, in the duel and in the arena. Where the player looks says which kick it is: the head a high one, the belly a front one, the legs a low one. A second F during a kick or right after it is the spinning back kick. Out of a run and in the air it is the front one. The computer kicks who comes too near, a friend's kicks are seen and felt like his shots.
+- `arena/strikes.js`: `STRIKES` = harm, reach and how far each one throws, by its id, and `kickOf` which kick it is
+- The moves are in the engine (`3d/strikes.js`, `3d/moves/kick.js`). `range/shooter.js` starts them (`shooter.strike(id)`, kinds by id in `BLOWS`), finds who was hit in `shooter.melee = { others, onHit }` and makes the sounds `kick` and `kick-hit`
+- A new strike, by hands too: a line in `STRIKES`, its kind in `BLOWS` and its move. Harm, the push, the list of who fell and the network know it by its id. Raise `version` in `duel/friend.js`
 
 ## Arena
 A hall with four gates. Dummies come in waves, run around the cover to the player and strike. Health comes back after 4 s without a hit, after falling it starts from the first wave. The best score stays in the browser.
@@ -349,17 +354,15 @@ The weapon does not make these. Whoever does plays them by `sfx.play` or sends t
 | `round-land` | `force`, `surface`: `concrete`, `metal` or `mat` |
 | `magazine-land` | `force`, `load`, `surface`: `concrete`, `clay`, `wood`, `mat`, `rubber`, `sand` or `cloth`, `distance` |
 | `part-land` | `force`, `part` |
-| `step`, `step-low` (in a crouch), `jump-land` | `force`, `ground`: one of `GROUNDS` |
-| `jump`, `body-slide` | `ground` |
-| `vault` | `force`, `ground`, `hand`: whether a palm leans on the thing, `top`: the ground name of that thing |
-| `glove-grip` | `force` |
+| `step`, `step-low` (in a crouch), `jump-land`, `glove-grip` | `force` |
+| `jump`, `vault`, `body-slide` | |
 | `bullet-hit` | `distance`, `surface`: also `paper` |
+| `kick` | |
+| `kick-hit` | `force`, `distance` |
 | `body-hit` | `force`, `distance`, `place`: `body` or `head` |
 | `shotgun-pellets-hit` | `pellets` 1 to 9 that hit one surface, `distance`, `surface` as `bullet-hit` |
 
 `body-hit` is played by `sound/flesh.js`: `createFlesh({ play, ear }).follow(figure)` hears every blow from `figure.onHit` and makes one hit out of many pellets. A duel and the fighter in Objects use it. It sounds 35 ms after the shot and on its bus, otherwise the shot would cover it. It should stay a modest knock.
-
-**Ground**: `sound/grounds.js` knows what is where (`underfoot`) and has a table `SOUNDS` with one line for each ground, concrete is in `cues.js`. A new ground = its name in `GROUNDS`, a line in `SOUNDS`, its recordings in `tools/sound/takes.py` and `sound/takes.js`. Slides are made of pieces of the steps on the same ground.
 
 Levels were set by measuring, `npm test` checks that every event has a sound and that force changes it.
 
@@ -370,14 +373,8 @@ Levels were set by measuring, `npm test` checks that every event has a sound and
 | Knocks, cloth, gloves, steps, steel parts | [Kenney](https://kenney.nl) and rubberduck, file by file in `sound/sources.md` | CC0 1.0 |
 | Knees in a slide `knee` | gobbe57, JonasTisell, KoimeMatsuchiya and trinitrotoluenedev on freesound, links in `sound/sources.md` | CC0 1.0 |
 | Falling cases `case-*` and plastic hulls `hull`, clothes `cloth` and `cloth-rub`, steps `step-floor` | **Oculus Audio Pack 1 by Oculus VR**, cut | CC BY, the credit must stay |
-| Steps `on-*`, landings `land-*` and slides `slip-*` on asphalt, snow, dirt, grass, wood and metal | **Oculus Audio Pack 1 by Oculus VR**, cut | CC BY, the credit must stay |
-| `on-sand`, `slip-sand` | **n_audioman** on freesound, cut | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), the credit must stay |
-| `on-puddle`, `slip-puddle` | **InspectorJ** on freesound, cut | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), the credit must stay |
-| `on-*` and `slip-*` on tile, marble, gravel, leaves, mud | SpliceSound, ragamuffin, GiocoSound, markbolden and aust_paul on freesound, links in `sound/sources.md` | CC0 1.0 |
-| `on-carpet` | [Kenney](https://kenney.nl) | CC0 1.0 |
 | `trial-lock.mp3` | `mechanical-lock-heavy` from [SFX Kit by Wyzowl](https://github.com/wyzowl/sfx-kit), npm package `@fastmotion/sfx` 0.7.0, louder by 6 dB | CC0 1.0 |
 
 - Taken from the npm packages `@adatechnology/game-audio` 0.16.10 and `game-sound-effects` 0.2.1, authors and licences are as they state them, the originals were not compared
-- Recordings from freesound are taken from the data set [FSD50K](https://huggingface.co/datasets/Fhrozen/FSD50k) on Hugging Face, which names the author and the licence of each
 - What nobody recorded is computed: springs, the hollow magazine and paper, all of them quiet
 - To cut them again: `pip install numpy scipy`, have `ffmpeg`, then `python tools/sound/takes.py`, it downloads both packages by itself
