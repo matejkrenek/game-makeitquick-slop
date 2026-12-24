@@ -26,7 +26,7 @@ export async function createOpponent(stage, { player, surround, ground, room, un
   await shooter.arm(actor, surround);
   const figure = await createFigure(actor, FIGHTER);
   let health = HEALTH, press = 0, friend = null, worn = null, todo = [], waited = 0, settled = false, off = 0;
-  settings.on(now => { figure.paint('hood', worn?.hood ?? now.hood); brain.level = now.level; });
+  settings.on(now => { figure.paint('mask', worn?.hood ?? now.hood); brain.level = now.level; });
   shooter.each(gun => gun.weapon.on(e => { if (e.name !== 'fire') return; onFire(); if (todo[0]?.what === 'fire') { todo.shift(); waited = 0; settled = false; off = REST; } }));
   figure.onThud = (part, speed) => shooter.sfx.play('dummy-fall', { force: Math.min(1, speed / 6) * (/pelvis|chest|head|thigh/.test(part) ? 1 : 0.55), distance: 1 });
 
@@ -82,7 +82,7 @@ export async function createOpponent(stage, { player, surround, ground, room, un
     dress(kit) {
       const was = worn;
       worn = kit;
-      figure.paint('hood', kit && kit.hood in LISTS.hood ? kit.hood : settings.now.hood);
+      figure.paint('mask', kit && kit.hood in LISTS.hood ? kit.hood : settings.now.hood);
       if (kit || was) shooter.wear(kit ?? { held: carried[0].id, gloves: null, weapons: [{ id: carried[0].id, sight: null, muzzle: null }] }).catch(console.error);
     },
     die(part, way) {

@@ -44,7 +44,7 @@ export async function createExhibit() {
   const actor = createDouble({ scene: root, person: { walls: [] }, picture: null, loop: { speed: 1 } }, { person: BODY }), { person, input } = actor, shooter = createShooter({ sfx, weapons: [carried[0]] });
   await shooter.arm(actor, nothing);
   const figure = await createFigure(actor, FIGHTER), place = new Vector3();
-  settings.on(now => figure.paint('hood', now.hood));
+  settings.on(now => figure.paint('mask', now.hood));
   let move = MOVES[0], t = 0, free = 0, done = false, before = still;
 
   function begin() {
@@ -57,7 +57,7 @@ export async function createExhibit() {
   return {
     root, size: [1, 1.8, 1], at: place, moves: MOVES.map(({ id, name, group }) => ({ id, name, group })),
     choices: [
-      { name: 'Hood', options: Object.entries(LISTS.hood).map(([id, name]) => ({ id, name })), get: () => settings.now.hood, pick: id => settings.set('hood', id) },
+      { name: 'Ski mask', options: Object.entries(LISTS.hood).map(([id, name]) => ({ id, name })), get: () => settings.now.hood, pick: id => settings.set('hood', id) },
       { name: 'Gloves', options: skins, get: () => shooter.gun.skin.now.id, pick: id => shooter.gun.skin.pick(id) }
     ],
     play(id) { move = MOVES.find(m => m.id === id); begin(); },
