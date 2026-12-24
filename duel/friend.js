@@ -2,7 +2,7 @@
 // Everybody moves their own fighter and sees what their own bullets hit. The host alone counts health and rounds, so both always have the same score
 //   const friend = createFriend({ net, match, harm, kit, on }); friend.host(map); friend.join(code); friend.ready(map); friend.leave();
 //   in every picture: friend.tell(dt, state); friend.at() = where the friend is now; friend.due() = what the friend did meanwhile
-// match = createMatch() of match.js, a guest's one follows the host. harm(weapon, part, share) = how much a hit takes, kit() = what this player wears
+// match = createMatch() of match.js, a guest's one follows the host. harm(weapon, part, share) = how much a hit takes, kit() = what this player wears, null = not known yet
 // on = { change(), left(), map(id), kit(kit), round(places), hurt({ me, hp, part, way, weapon, dead }) }
 export const GAME = { game: 'makeitquick', version: 1 };   // raise the version whenever messages change, only the same ones meet
 export const PAGE = 'https://matejkrenek.github.io/game-makeitquick-slop/';   // where the game may connect players, an artifact may not
@@ -24,8 +24,9 @@ export function stateOf(d) {
   return s;
 }
 export function kitOf(d) {
-  if (!d || ![d.weapon, d.gloves, d.hood].every(name) || !Array.isArray(d.on)) return null;
-  return { weapon: d.weapon, gloves: d.gloves, hood: d.hood, on: d.on.slice(0, 20).filter(o => Array.isArray(o) && name(o[0]) && Number.isInteger(o[1]) && Number.isInteger(o[2])) };
+  if (!d || ![d.held, d.gloves, d.hood].every(name) || !Array.isArray(d.weapons)) return null;
+  const thing = v => name(v) ? v : null, weapons = d.weapons.slice(0, 2).filter(w => w && name(w.id)).map(w => ({ id: w.id, sight: thing(w.sight), muzzle: thing(w.muzzle) }));
+  return new Set(weapons.map(w => w.id)).size === weapons.length && weapons.length ? { held: d.held, gloves: d.gloves, hood: d.hood, weapons } : null;
 }
 const wayOf = d => Array.isArray(d) && d.length === 3 && d.every(good) ? d : [0, 0, -1];
 
@@ -35,7 +36,7 @@ export function createFriend({ net, match, harm, kit, on }) {
   const set = (s, t) => { status = s; text = t; on.change(); };
   const fresh = () => { mine = his = null; hp = { me: HEALTH, foe: HEALTH }; acts = []; trail.clear(); };
   const harmed = (weapon, part, share) => { try { const h = harm(weapon, part, share); return h > 0 && Number.isFinite(h) ? h : 0; } catch { return 0; } };
-  const sayKit = () => { const now = kit(), s = JSON.stringify(now); if (s !== worn) { worn = s; room.send('kit', now); } };
+  const sayKit = () => { const now = kit(), s = JSON.stringify(now); if (now && s !== worn) { worn = s; room.send('kit', now); } };
 
   const friend = {
     get on() { return !!status; },
@@ -52,7 +53,7 @@ export function createFriend({ net, match, harm, kit, on }) {
     // The host plays on another map
     pick(id) { if (!room?.hosting || id === map) return; map = room.data.map = id; his = null; room.send('map', id); },
     // This player waits for a round on the map `id`, null = not any more. The game begins when both do
-    ready(id) { if (!room) return; mine = id; if (room.hosting) begin(); else room.send('ready', id); },
+    ready(id) { if (!room) return; mine = id; sayKit(); if (room.hosting) begin(); else room.send('ready', id); },
     get waits() { return his !== null; },
     // For the host: a round begins. places = [mine, the friend's]
     round([a, b]) { hp = { me: HEALTH, foe: HEALTH }; acts = []; trail.clear(); room.send('round', { n: match.round, me: match.foe, foe: match.me, places: [b, a] }); },
@@ -99,6 +100,7 @@ export function createFriend({ net, match, harm, kit, on }) {
   function begin() {
     if (mine === null || mine !== his || mine !== map) return;
     mine = his = null;
+    on.change();
     match.start();
   }
   // Only the host comes here

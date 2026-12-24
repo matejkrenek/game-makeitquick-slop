@@ -5,7 +5,6 @@ import { createKit } from '../arena/kit.js';
 import { harmOf } from '../arena/waves.js';
 import { createHeat, tensionOf } from '../game/tension.js';
 import { KEYS, createShooter } from '../range/shooter.js';
-import { carried } from '../range/weapons.js';
 import { aimAtHip } from '../ui/crosshair.js';
 import { feedLasts } from '../ui/hud.js';
 import { LISTS, settings } from '../ui/settings.js';
@@ -37,7 +36,7 @@ export const screens = () => [
     ['text', { name: 'Slow motion', a: 'lb', x: 11, y: -10, w: 200, h: 14, text: '{slow}', font: 'small' }],
     ['hud-hints', { a: 'cb', x: 0, y: -52, w: 300, h: 14 }]
   ]),
-  pauseScreen('duel-away', '1 v 1', [['Start again', 'do:again', { show: 'alone' }], ['Change map', 'do:setup', { show: 'alone' }]], carried, CHOICES, '{standing}'),
+  pauseScreen('duel-away', '1 v 1', [['Start again', 'do:again', { show: 'alone' }], ['Change map', 'do:setup', { show: 'alone' }]], CHOICES, '{standing}'),
   settingsScreen('duel-settings', '1 v 1, settings'),
   controlsScreen('duel-controls', '1 v 1, controls', KEYS),
   overScreen('duel-over', '1 v 1, over', '{result}', [['Rounds', 'tally'], ['Shots', 'shots'], ['Hits', 'accuracy'], ['Headshots', 'heads'], ['Opponent', 'against'], ['Map', 'place']], [['Change map', 'do:setup']])
@@ -73,7 +72,7 @@ export function createDuelStage(host, { menu, music, invited = '' }) {
   });
   const sheet = createSheet(host), chosen = () => friend.map ?? settings.now.map;
   const friend = createFriend({
-    net: { createRoom, joinRoom, inviteLink, createTrail }, match, harm: harmOf, kit: () => ({ ...shooter.kit, hood: settings.now.hood }),
+    net: { createRoom, joinRoom, inviteLink, createTrail }, match, harm: harmOf, kit: () => foe && { ...shooter.kit, hood: settings.now.hood },   // the weapons may still be loading
     on: {
       change() {
         const { data } = stage, { status } = friend;
@@ -163,7 +162,7 @@ export function createDuelStage(host, { menu, music, invited = '' }) {
   let body = null;
   async function buildBody(s) {
     body = await createFigure(s, { ...FIGHTER, own: true });
-    for (const gun of foe.shooter.guns) for (const mesh of body.targets) gun.target(mesh, 'foam', { marks: 0, onHit: hit => hurt(mesh.userData.part, hit) });
+    foe.shooter.each(gun => { for (const mesh of body.targets) gun.target(mesh, 'foam', { marks: 0, onHit: hit => hurt(mesh.userData.part, hit) }); });
   }
   function look({ person }) {
     const head = person.camera.position, { chest } = body.one.parts;
@@ -271,8 +270,8 @@ export function createDuelStage(host, { menu, music, invited = '' }) {
         }
       });
       await buildBody(s);
-      for (const gun of shooter.guns) gun.weapon.on(e => { if (e.name === 'fire') friend.did('fire', shooter.kind.id); if (e.name === 'fire' && match.phase !== 'idle') { s.data.shots++; if (!(s.person.position.distanceTo(foe.person.position) > e.heard)) foe.brain.hear(s.person.position.x, s.person.position.z, e.quiet ? 6 : 2); } });
-      for (const gun of [...shooter.guns, ...foe.shooter.guns]) gun.weapon.on(e => { if (e.name === 'fire') heat.add(0.25); });
+      shooter.each(gun => gun.weapon.on(e => { if (e.name === 'fire') friend.did('fire', shooter.kind.id); if (e.name === 'fire' && match.phase !== 'idle') { s.data.shots++; if (!(s.person.position.distanceTo(foe.person.position) > e.heard)) foe.brain.hear(s.person.position.x, s.person.position.z, e.quiet ? 6 : 2); } }));
+      for (const one of [shooter, foe.shooter]) one.each(gun => gun.weapon.on(e => { if (e.name === 'fire') heat.add(0.25); }));
       shooter.onBegin = what => friend.did(what, shooter.kind.id);
       if (friend.status === 'here') foe.follow(friend);
       if (first) foe.dress(first);
@@ -358,6 +357,7 @@ export function createDuelStage(host, { menu, music, invited = '' }) {
     invite() { friend.host(settings.now.map); },   // a room at once, for who came to play with a friend
     // The screen it opens on
     home: () => !stage.data.begun ? friend.on ? 'duel-friend' : 'duel-ready' : match.phase === 'done' ? 'duel-over' : 'duel-away',
+    equip: () => shooter.equip(),
     sound(on) { shooter.sound(on); foe?.shooter.sound(on); }
   });
 }

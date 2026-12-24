@@ -1,0 +1,69 @@
+// Pictures of weapons and of things for them on the loadout screen, made from their models: one sheet ui/pictures/gear.webp and ui/pictures/gear.js, where each of them is. Never published.
+// Run it after a change of a model or for a new weapon, sight or thing on the muzzle, it takes all of them from range/weapons.js:
+//   npm start                                            in another terminal
+//   node tools/ui/gear.mjs [--three=<folder>]            needs Playwright. --three = an unpacked npm package three, where its CDN cannot be reached
+import { createRequire } from 'node:module';
+import { writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+const { chromium } = createRequire(import.meta.url)('playwright');
+const three = process.argv.find(a => a.startsWith('--three='))?.slice(8), HOME = 'http://localhost:8080/';
+
+const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), page = await browser.newPage();
+page.on('pageerror', e => console.error(e));
+if (three) await page.route('https://cdn.jsdelivr.net/npm/three@*/**', r => r.fulfill({ path: `${three}/${r.request().url().split(/three@[^/]+\//)[1]}`, contentType: 'text/javascript' }));
+await page.route('**/gear.html', async r => {
+  const html = await (await fetch(HOME)).text();
+  await r.fulfill({ contentType: 'text/html', body: `<!DOCTYPE html>${html.match(/<script type="importmap">[^]*?<\/script>/)[0]}` });
+});
+await page.goto(HOME + 'gear.html');
+const { url, cells } = await page.evaluate(async () => {
+  const T = await import('three'), { RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js'), { arsenal } = await import('/range/weapons.js'), { FITS } = await import('/range/loadout.js'), { assemble } = await import('/game/showcase.js');
+  // From where it is looked at: weapons and things on the muzzle from their left side, sights from behind
+  const FROM = { weapon: [-1, 0.16, -0.3], sight: [-0.55, 0.42, 1], muzzle: [-1, 0.3, -0.55] }, SIZE = { weapon: [480, 200], sight: [180, 120], muzzle: [180, 120] }, WIDE = 1440, FINE = 2;
+  const things = new Map();
+  for (const kind of arsenal) {
+    things.set(kind.id, ['weapon', async () => (await assemble(kind)).root]);
+    for (const what in FITS) for (const option of kind[FITS[what]] ?? []) things.set(`${what}-${option.id}`, [what, option.build]);
+  }
+  const renderer = new T.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true }), scene = new T.Scene(), sun = new T.DirectionalLight('#fff3e2', 3.2), camera = new T.PerspectiveCamera(14, 1, 0.01, 50);
+  renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.25;
+  scene.environment = new T.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.03).texture;
+  scene.add(sun, sun.target);
+  const sheet = document.createElement('canvas'), cells = {}, list = [...things].sort((a, b) => (a[1][0] !== 'weapon') - (b[1][0] !== 'weapon')), p = new T.Vector3();
+  let x = 0, y = 0, row = 0;
+  for (const [id, [what]] of list) { const [w, h] = SIZE[what]; if (x + w > WIDE || row && h !== row) { x = 0; y += row; } cells[id] = [x, y, w, h]; x += w; row = h; }
+  sheet.width = WIDE; sheet.height = y + row;
+  const g = sheet.getContext('2d');
+  g.imageSmoothingQuality = 'high';
+  for (const [id, [what, build]] of list) {
+    const root = await build(), [w, h] = SIZE[what], from = new T.Vector3(...FROM[what]).normalize();
+    scene.add(root); root.updateMatrixWorld(true);
+    // Iron sights stand far apart on a weapon, here the front one comes to the rear one
+    const all = name => { const list = []; root.traverse(o => { if (name.test(o.name) && !name.test(o.parent.name)) list.push(o); }); return list; }, reach = list => list.reduce((b, o) => b.expandByObject(o), new T.Box3());
+    const front = all(/_front(_light)?$/), rear = all(/_rear(_light)?$/);
+    if (rear.length) { const by = reach(rear).min.z - reach(front).max.z - 0.004; for (const o of front) o.position.z += by; root.updateMatrixWorld(true); }
+    const corners = [];
+    root.traverse(o => { if (!o.isMesh || !o.visible) return; o.geometry.computeBoundingBox(); const { min, max } = o.geometry.boundingBox; for (let i = 0; i < 8; i++) corners.push(new T.Vector3(i & 1 ? max.x : min.x, i & 2 ? max.y : min.y, i & 4 ? max.z : min.z).applyMatrix4(o.matrixWorld)); });
+    const box = new T.Box3().setFromPoints(corners), middle = box.getCenter(new T.Vector3()), long = box.getSize(new T.Vector3()).length();
+    camera.aspect = w / h; camera.near = long; camera.far = long * 12;
+    camera.position.copy(middle).addScaledVector(from, long * 5); camera.lookAt(middle); camera.zoom = 1; camera.clearViewOffset();
+    camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+    // It fills its cell: the part of the picture with the thing in it
+    const seen = new T.Box2();
+    for (const c of corners) { p.copy(c).project(camera); seen.expandByPoint(new T.Vector2(p.x, p.y)); }
+    const size = seen.getSize(new T.Vector2()), at = seen.getCenter(new T.Vector2()), k = Math.max(size.x, size.y) / 2 * 1.06;
+    camera.setViewOffset(w, h, (0.5 + at.x / 2 - k / 2) * w, (0.5 - at.y / 2 - k / 2) * h, k * w, k * h);
+    sun.position.copy(middle).add(new T.Vector3(-1, 1.6, what === 'sight' ? 0.8 : -0.5)); sun.target.position.copy(middle);
+    renderer.setSize(w * FINE, h * FINE, false);
+    renderer.render(scene, camera);
+    g.drawImage(renderer.domElement, cells[id][0], cells[id][1], w, h);
+    root.removeFromParent();
+  }
+  return { url: sheet.toDataURL('image/webp', 0.9), cells };
+});
+const save = (name, data) => writeFileSync(fileURLToPath(new URL(`../../ui/pictures/${name}`, import.meta.url)), data);
+save('gear.webp', Buffer.from(url.split(',')[1], 'base64'));
+save('gear.js', `// Made by tools/ui/gear.mjs: where each picture is in gear.webp, [x, y, width, height]\nexport const CELLS = {\n${Object.entries(cells).map(([id, c]) => `  '${id}': [${c.join(', ')}]`).join(',\n')}\n};\n`);
+console.log(Object.keys(cells).join(', '));
+await browser.close();

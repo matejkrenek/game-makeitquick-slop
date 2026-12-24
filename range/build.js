@@ -4,7 +4,7 @@ import { box, spring, turned } from 'engine';
 import { createSurfaces, namesOf } from './surfaces.js';
 import { createTarget } from './target.js';
 
-// shooter = the player with weapons, see shooter.js. Returns { guns, gun: the one in the hand, holes(), newPaper(), update(dt) }
+// shooter = the player with weapons, see shooter.js. Returns { gun: the one in the hand, holes(), newPaper(), update(dt) }
 export async function buildRange(stage, shooter) {
   const { scene, person } = stage, m = createSurfaces(), things = [];
   const names = namesOf(m);
@@ -77,12 +77,11 @@ export async function buildRange(stage, shooter) {
     gun.solid({ min: [-2.5, 0, -12.8], max: [2.5, 3, -12.62] }, 'rubber');   // the wall of blocks as one
     gun.target(paper, 'paper', { through: 0.98, onHit: () => { swing.v -= 0.25; } });
   });
-  const { guns } = shooter;
   return {
-    guns, paper,
+    paper,
     get gun() { return shooter.gun; },
-    holes: () => guns.flatMap(gun => gun.marksOn(paper)),
-    newPaper() { for (const gun of guns) gun.marks.get(paper)?.clear(); swing.v += 0.6; },
+    holes: () => shooter.every.flatMap(gun => gun.marksOn(paper)),
+    newPaper() { for (const gun of shooter.every) gun.marks.get(paper)?.clear(); swing.v += 0.6; },
     update(dt) {
       swing.step(dt);
       paper.rotation.x = swing.x;

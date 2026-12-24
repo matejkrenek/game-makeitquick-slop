@@ -4,6 +4,7 @@ import { createDouble, createFigure } from 'engine';
 import { Vector3 } from 'three';
 import { harmOf } from '../arena/waves.js';
 import { createShooter } from '../range/shooter.js';
+import { carried } from '../range/weapons.js';
 import { LISTS, settings } from '../ui/settings.js';
 import { createBrain } from './brain.js';
 
@@ -21,17 +22,17 @@ export async function createOpponent(stage, { player, surround, ground, room, un
     const p = place.copy(person.position).setY(person.position.y + 1.2).applyMatrix4(stage.camera.matrixWorldInverse), far = p.length();
     return { vol: 1 / (1 + (far / 7) ** 1.3), pan: far > 0.01 ? 0.8 * p.x / far : 0 };
   };
-  const shooter = createShooter({ room, ground: under, from }), brain = createBrain({ flow: ground.flow, solids: ground.sight, spots: ground.spots, level: settings.now.level });
+  const shooter = createShooter({ room, ground: under, from, weapons: [carried[0]] }), brain = createBrain({ flow: ground.flow, solids: ground.sight, spots: ground.spots, level: settings.now.level });
   await shooter.arm(actor, surround);
   const figure = await createFigure(actor, FIGHTER);
-  let health = HEALTH, press = 0, friend = null, worn = null, todo = [], waited = 0, off = 0;
+  let health = HEALTH, press = 0, friend = null, worn = null, todo = [], waited = 0, settled = false, off = 0;
   settings.on(now => { figure.paint('hood', worn?.hood ?? now.hood); brain.level = now.level; });
-  shooter.guns.forEach(gun => gun.weapon.on(e => { if (e.name !== 'fire') return; onFire(); if (todo[0]?.what === 'fire') { todo.shift(); waited = 0; off = REST; } }));
+  shooter.each(gun => gun.weapon.on(e => { if (e.name !== 'fire') return; onFire(); if (todo[0]?.what === 'fire') { todo.shift(); waited = 0; settled = false; off = REST; } }));
   figure.onThud = (part, speed) => shooter.sfx.play('dummy-fall', { force: Math.min(1, speed / 6) * (/pelvis|chest|head|thigh/.test(part) ? 1 : 0.55), distance: 1 });
 
   // The bullets of the player hit him
-  player.guns.forEach((gun, i) => {
-    const { id } = player.list[i], fastest = gun.weapon.spec.bullet.speed / 1000;
+  player.each((gun, { id }) => {
+    const fastest = gun.weapon.spec.bullet.speed / 1000;
     for (const mesh of figure.targets) gun.target(mesh, 'foam', { marks: 0, onHit: hit => struck(mesh.userData.part, hit, id, Math.min(1, hit.speed / fastest)) });
   });
   function struck(part, hit, id, share) {
@@ -61,9 +62,9 @@ export async function createOpponent(stage, { player, surround, ground, room, un
     if (first) {
       waited += dt;
       const free = !shooter.busy && shooter.kind.id === first.weapon;
-      if (!free && waited > BUSY || free && first.what === 'fire' && waited > BUSY && !shooter.load.chamber) shooter.settle(first.weapon);
-      if (first.what === 'fire') { fire = off <= 0; if (waited > GIVE_UP) { todo.shift(); waited = 0; } }
-      else if (free || waited > BUSY) { shooter.perform(first.what); todo.shift(); waited = 0; }
+      if (!settled && waited > BUSY && (!free || first.what === 'fire' && !shooter.load.chamber)) { settled = true; shooter.settle(first.weapon); }
+      if (first.what === 'fire') { fire = off <= 0; if (waited > GIVE_UP) { todo.shift(); waited = 0; settled = false; } }
+      else if (free || waited > BUSY) { shooter.perform(first.what); todo.shift(); waited = 0; settled = false; }
     }
     if (todo.length > 6) todo.splice(0, todo.length - 6);
     const aim = !!s?.aim, run = !!s?.run;
@@ -76,13 +77,13 @@ export async function createOpponent(stage, { player, surround, ground, room, un
     mortal: false,   // whether he can be hurt now
     get health() { return health; },
     // A friend instead of the brain, null = the brain again
-    follow(one) { friend = one; person.led = null; todo = []; waited = 0; input.clear(); if (!one) foe.dress(null); },
+    follow(one) { friend = one; person.led = null; todo = []; waited = 0; settled = false; input.clear(); if (!one) foe.dress(null); },
     // What the friend wears: the kit of the shooter and the colour of the hood, null = as this player
     dress(kit) {
       const was = worn;
       worn = kit;
       figure.paint('hood', kit && kit.hood in LISTS.hood ? kit.hood : settings.now.hood);
-      if (kit) shooter.wear(kit); else if (was) shooter.wear({ weapon: shooter.list[0].id, gloves: null, on: shooter.list.map(w => [w.id, 0, 0]) });
+      if (kit || was) shooter.wear(kit ?? { held: carried[0].id, gloves: null, weapons: [{ id: carried[0].id, sight: null, muzzle: null }] }).catch(console.error);
     },
     die(part, way) {
       input.clear(); todo = [];
@@ -96,12 +97,12 @@ export async function createOpponent(stage, { player, surround, ground, room, un
       shooter.move(surroundings);
     },
     start({ x, z, yaw }) {
-      health = HEALTH; press = waited = off = 0; todo = []; person.led = null;
+      health = HEALTH; press = waited = off = 0; settled = false; todo = []; person.led = null;
       input.clear(); brain.reset();
       person.position.set(x, 0, z); person.yaw = yaw; person.pitch = person.leaning = 0; person.crouching = false;
       person.update(0.25); person.update(0.25);
       shooter.renew();
-      if (worn) shooter.settle(worn.weapon);
+      if (worn) shooter.settle(worn.held);
       figure.rise();
     },
     // other = the player as seen from outside, thinks = false: he only stands there
