@@ -15,16 +15,21 @@ const AHEAD = { x: 0, y: -1 }, REST = 0.8, LIES = 8, still = {};   // s of stand
 const CLICK = 'Click him to shoot';
 const RULES = { duel: 'As in a duel', never: 'Never', first: 'The first one' };   // which hit is deadly
 const PLACES = { pelvis: 'Hips', chest: 'Chest', head: 'Head', arm: 'Upper arm', fore: 'Forearm', hand: 'Hand', thigh: 'Thigh', shin: 'Shin', foot: 'Foot' };
+const WAYS = [AHEAD, { x: 1, y: 0 }, { x: 0, y: 1 }, { x: -1, y: 0 }];
 const press = (...times) => t => times.some(from => t >= from && t < from + 0.1);
 const at = (part, way, power = 1) => ({ part, way, power });
 
-// keys(t) = what he does then: { move, run, aim, fire, crouch, lean, duck, jump }. time: s after which it is done again, none = it goes on and on. start(figure, shooter) at the beginning, busy: it lasts as long as the hands work
+// keys(t) = what he does then: { move, run, aim, fire, crouch, lean, duck, jump, turn: rad/s to the left }. time: s after which it is done again, none = it goes on and on. start(figure, shooter) at the beginning, busy: it lasts as long as the hands work
 const shots = press(0.8, 1.25, 1.7), leap = press(0.3), slide = press(1.2);
 const MOVES = [
   ['On the way', 'stand', 'Stand', {}],
   ['On the way', 'walk', 'Walk', { keys: () => ({ move: AHEAD }) }],
   ['On the way', 'back', 'Walk back', { keys: () => ({ move: { x: 0, y: 1 } }) }],
   ['On the way', 'aside', 'Walk aside', { keys: () => ({ move: { x: 1, y: 0 } }) }],
+  ['On the way', 'slant', 'Walk aslant', { keys: () => ({ move: { x: -0.7, y: -0.7 } }) }],
+  ['On the way', 'aimed', 'Walk while aiming', { time: 8, keys: t => ({ move: WAYS[Math.floor(t / 2) % 4], aim: true }) }],
+  ['On the way', 'stop', 'Stop and go', { time: 7.2, keys: t => ({ move: t % 1.8 < 1.1 && WAYS[Math.floor(t / 1.8) % 4] }) }],
+  ['On the way', 'turn', 'Turn on the spot', { time: 7, keys: t => ({ turn: [0, 1.2, 0, -2.6, 0, 6, 0][Math.floor(t)] }) }],
   ['On the way', 'run', 'Run', { keys: () => ({ move: AHEAD, run: true }) }],
   ['On the way', 'slide', 'Slide', { time: 3.4, keys: t => ({ move: t < 1.3 && AHEAD, run: t < 1.3, duck: slide(t) }) }],
   ['On the way', 'jump', 'Jump', { time: 1.8, keys: t => ({ jump: leap(t) }) }],
@@ -126,7 +131,7 @@ export async function createExhibit() {
       if (!figure.limp) {
         if (keys.jump && !before.jump) person.jump();
         if (keys.duck && !before.duck) person.duck(); else if (!person.sliding && !move.id.startsWith('slide')) person.crouching = !!keys.crouch;
-        person.leaning = keys.lean ?? 0;
+        person.leaning = keys.lean ?? 0; person.yaw += (keys.turn ?? 0) * dt;
         input.press('fire', !!keys.fire); input.press('aim', !!keys.aim);
         person.update(dt, keys.move || undefined, !!keys.aim, !!keys.run);
         shooter.update(dt, actor);
