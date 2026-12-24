@@ -26,7 +26,7 @@ const BLOWS = Object.fromEntries(Object.values(KICKS).map(k => [k.id, k]));   //
 const AGAIN = 0.35;   // s after a kick when another press is still the second one
 const PATIENCE = 8000;   // ms, how long a place waits for its sounds before it opens without them
 export const KEYS = [   // two columns for the screen of controls, a text alone = the name of a group
-  ['Moving', [['Mouse'], 'Look around'], [['W', 'A', 'S', 'D'], 'Walk'], [['Shift'], 'Hurry'], [['Space'], 'Jump, also over things in the way'], [['C'], 'Crouch, in a hurry slide'], [['Q', 'E'], 'Lean, again to straighten up'], [['F'], 'Kick where you look, in a hurry push away'], [['F', 'F'], 'And a spinning back kick'],
+  ['Moving', [['Mouse'], 'Look around'], [['W', 'A', 'S', 'D'], 'Walk'], [['Shift'], 'Hurry'], [['Space'], 'Jump, also over things in the way or behind you'], [['C'], 'Crouch, in a hurry slide'], [['Q', 'E'], 'Lean, again to straighten up'], [['F'], 'Kick where you look, in a hurry push away'], [['F', 'F'], 'And a spinning back kick'],
     'Game', [['Esc'], 'Menu and loadout'], [['T'], 'Slow motion'], [['Wheel'], 'How slow it is'], [['H'], 'Next gloves']],
   ['Weapon', [['Left button'], 'Shoot'], [['Right button'], 'Aim'], ...Object.values(SLOTS).map((name, i) => [[String(i + 1)], name]), [['R'], 'Load'], [['X'], 'Unload'], ...(carried.some(c => c.modes) ? [[['B'], 'Single or automatic']] : []), ...(carried.some(c => c.muzzles) ? [[['K'], 'Next thing on the muzzle']] : []), [['I'], 'Look at the weapon']]
 ];
@@ -89,15 +89,15 @@ export function createShooter({ room = 'range', table = false, from = null, grou
   function lean(person) {
     const at = person.vault && idle() ? handOn(person.vault, stage.outside ? 0 : 0.14, spot) : null, { hands } = gun, arm = hands?.arms.left;
     if (at) {
-      const { position } = ledge;
+      const { position } = ledge, { dx, dz, back } = person.vault.plan;
       person.seen(position.set(at.x, at.y, at.z));
-      if (!stage.outside) {   // the player has to see the hand push, the real place is mostly below the picture
+      if (!stage.outside && !back) {   // the player has to see the hand push, the real place is mostly below the picture. Behind the back it only leaves the weapon
         const { camera } = person;
         position.applyMatrix4(camera.matrixWorldInverse);
         position.z = Math.min(position.z, -NEAR); position.y = Math.max(position.y, position.z * LOW); position.x = Math.max(position.x, position.z * ASIDE);
         position.applyMatrix4(camera.matrixWorld);
       }
-      ledge.rotation.y = Math.atan2(-person.vault.plan.dx, -person.vault.plan.dz); ledge.updateMatrixWorld();
+      ledge.rotation.y = back ? Math.atan2(dx, dz) : Math.atan2(-dx, -dz); ledge.updateMatrixWorld();
       if (!leaning) { balance(false); hands.add(LEAN); gun.instead.ledge = ledge; hands.hold('left', 'vault', { time: 0.15, free: true }); arm.free = arm.wrist; arm.wrist = [62, 30]; }
     } else if (leaning) { arm.wrist = arm.free; if (hands.gripOf('left') === 'vault') hands.hold('left', 'support', { time: 0.24, free: true }); }
     leaning = !!at;
