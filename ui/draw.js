@@ -1,12 +1,12 @@
 // What the HUD and the menu draw with: fonts, silhouettes of weapons, soft shadows. Measures are in game pixels, the screen is 360 high
-import { drawText } from 'engine';
+import { drawText, measure } from 'engine';
 
 // The HUD is in Saira, menus in Barlow. Both are loaded by index.html. The engine draws its own texts in the first five
 const saira = (name, size, weight = 500) => ({ name, family: 'Saira Semi Condensed', weight, size, cap: size * 0.7, line: size * 1.25 });
 const barlow = (name, size, weight = 500) => ({ name, family: 'Barlow Condensed', weight, size, cap: size * 0.7, line: size * 1.25 });
 export const fonts = {
   small: saira('Small', 8), text: saira('Text', 9.5), big: saira('Large', 15, 600), digits: saira('Digits', 8, 600), num: saira('Numbers', 20, 600),
-  menu: barlow('Menu', 11.5), 'menu-item': barlow('Menu item', 15), 'menu-on': barlow('Menu item, chosen', 15, 600), 'menu-title': barlow('Menu title', 26, 600), 'menu-name': barlow('Name of the game', 34, 600), 'menu-play': barlow('Play', 25, 600)
+  menu: barlow('Menu', 11.5), 'menu-small': barlow('Menu, small', 8.5), 'menu-item': barlow('Menu item', 15), 'menu-on': barlow('Menu item, chosen', 15, 600), 'menu-title': barlow('Menu title', 26, 600), 'menu-name': barlow('Name of the game', 34, 600), 'menu-play': barlow('Play', 25, 600)
 };
 export const PALE = '#e9efe6', LIME = '#c9ff5e', WARM = '#ffb26b', RED = '#ff5a3d';
 
@@ -15,6 +15,13 @@ export function write(g, text, x, y, { font = 'small', color = PALE, align = 0, 
   if (shadow) lift(g);
   drawText(g, text, x - 300 * align, y - 10, 300, 20, { font, color, align, edge: 'none' });
   if (shadow) flat(g);
+}
+// As much of a text as fits into a width
+export function fitText(text, font, width) {
+  if (measure(text, font) <= width) return text;
+  let n = text.length;
+  while (n > 1 && measure(text.slice(0, n) + '…', font) > width) n--;
+  return text.slice(0, n).trimEnd() + '…';
 }
 export function lift(g) { g.shadowColor = 'rgba(0,0,0,.75)'; g.shadowBlur = 2.4 * g.getTransform().a; g.shadowOffsetY = 0.4 * g.getTransform().a; }
 export function flat(g) { g.shadowColor = 'transparent'; g.shadowBlur = g.shadowOffsetY = 0; }
