@@ -1,9 +1,10 @@
 // The weapon of the loadout screen (ui/loadout.js) in 3D, with everything that is on it: it hangs over the table of the range, turns a little by itself and can be turned by the mouse.
 //   const showcase = createShowcase(stage); showcase.show(true); showcase.look(dt) every picture of that screen
 import * as THREE from 'three';
-import { openLook, prepareModel } from 'engine';
+import { createCoat, openLook, prepareFinish, prepareModel } from 'engine';
 import { FITS, loadout } from '../range/loadout.js';
 import { desk } from '../ui/loadout.js';
+import { finishOf } from '../weapons/finishes.js';
 
 // Two lamps of the lane shine on it meanwhile, so the lane behind it goes dark. More lamps would make all materials of the range again
 const LAMPS = [{ at: [-0.75, 1.3, 1.3], power: 46 }, { at: [1.3, 1.6, -2.1], power: 80 }];   // from the weapon
@@ -13,13 +14,16 @@ const EYE = [-0.12, 1.5, 1.35], TO = [-0.12, 1.42, -1], FOV = 30, FAR = 1.75;   
 const SURE = 60, PATIENCE = 150;   // ms: how long the mouse stays on a card that is wanted, how long a weapon waits for its sight
 const ROOM = { x: 88, y: -84, w: 330, h: 112 };   // where it is on the screen and how large it may be, game pixels from the middle, see ui/loadout.js
 // How it is turned (around, up) and how much closer it is, by what is being chosen
-const VIEWS = { weapon: [1.3, 0.1, 1], sight: [0.62, 0.3, 1.4], muzzle: [2.05, 0.16, 1.5] };
+const VIEWS = { weapon: [1.3, 0.1, 1], sight: [0.62, 0.3, 1.4], muzzle: [2.05, 0.16, 1.5], finish: [1.3, 0.1, 1] };
 
-// A weapon that is only looked at, show() and close() are those of openLook() in the engine. put('sight', option, object) as gun.attach() of the engine
+// A weapon that is only looked at, show() and close() are those of openLook() in the engine. put('sight', option, object) as gun.attach() of the engine. coat = its paint and that of things on it, once it was shown, paint(option, object) adds one before it is put on
 export async function assemble(kind) {
   const look = await openLook(kind.data.model), { root, parts } = look, on = {};
+  let coat = null;
   return {
-    root, on, show: look.show, close: look.close,
+    root, on, close: look.close, get coat() { return coat; },
+    async show(ready) { await look.show(ready); coat ??= createCoat(root, { ...kind.data.coat, own: true }); },   // only what has its pictures is painted
+    paint(option, object) { coat.add(object, { on: parts.get(option.parent), at: option.at, own: false }); },
     put(what, option, object) {
       const old = on[what];
       if (old) { old.object.removeFromParent(); for (const n of old.option.hide ?? []) parts.get(n).visible = true; delete on[what]; }
@@ -51,7 +55,8 @@ export function createShowcase({ scene, camera, picture }) {
     return there.get(object);
   };
   const weapon = kind => once(known, kind.id, () => assemble(kind));
-  const thing = async (kind, option) => { const object = await once(built, `${kind.id} ${option.id}`, option.build);   // every weapon has its own
+  const thing = async (kind, option) => { const object = await once(built, `${kind.id} ${option.id}`, option.build), its = await weapon(kind);   // every weapon has its own
+    await its.show(picture.ready); its.paint(option, object);
     await ready(object);
     return object;
   };
@@ -78,8 +83,10 @@ export function createShowcase({ scene, camera, picture }) {
     }));
     things.catch(() => {});   // it fails below
     await seen;
-    // A weapon does not wait long for what is on it
-    const soon = await Promise.race([things, new Promise(done => setTimeout(done, PATIENCE, null))]);
+    const paint = next.coat.put(finishOf(loadout.fitted(kind.id, 'finish')), picture.ready), all = Promise.all([things, paint]);
+    all.catch(() => {});
+    // A weapon does not wait long for its paint and what is on it
+    const soon = await Promise.race([all.then(([list]) => list), new Promise(done => setTimeout(done, PATIENCE, null))]);
     if (mine !== asked) return;
     arrange(next, soon ?? []);
     if (soon) return;
@@ -110,7 +117,7 @@ export function createShowcase({ scene, camera, picture }) {
   desk.onNear = (what, id) => {
     clearTimeout(soon);
     const kind = what === 'weapon' ? loadout.list(desk.slot).find(k => k.id === id) : loadout.weapon(desk.slot), option = what !== 'weapon' && kind[FITS[what]]?.find(o => o.id === id);
-    if (on && id) soon = setTimeout(() => (option ? thing(kind, option) : Promise.all([weapon(kind), prepareModel(kind.data.model)])).catch(console.error), SURE);
+    if (on && id) soon = setTimeout(() => (what === 'finish' ? prepareFinish(finishOf(id)) : option ? thing(kind, option) : Promise.all([weapon(kind), prepareModel(kind.data.model)])).catch(console.error), SURE);
   };
   return {
     get shown() { return one?.root ?? null; }, get on() { return on; },

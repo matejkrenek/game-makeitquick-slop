@@ -1,4 +1,4 @@
-// What the player takes into the game: one long weapon and one pistol, each with its sight and a thing on the muzzle. Chosen in the menu (ui/loadout.js), remembered in this browser and the same in every place.
+// What the player takes into the game: one long weapon and one pistol, each with its sight, a thing on the muzzle and a finish, the skin of the weapon. Chosen in the menu (ui/loadout.js), remembered in this browser and the same in every place.
 //   loadout.pick('pistol', 'cz-p10c'); loadout.fit('cz-p10c', 'muzzle', 'suppressor'); loadout.weapons()   // [the long one, the pistol], in the order of the keys 1 and 2
 //   loadout.on(() => ...)   // after every change
 // Weapons and what fits them come from weapons.js, so a new one is there by itself. Only what the player has can be taken, see collection/: at first that is one pistol, so the long weapon may be null. No DOM here
@@ -8,18 +8,19 @@ import { carried } from './weapons.js';
 const KEY = 'loadout';
 export const SLOTS = { long: 'Long weapon', pistol: 'Pistol' };
 export const FITS = { sight: 'sights', muzzle: 'muzzles' };   // what can be put on a weapon: the list of it in weapons.js
+export const KEPT = { ...FITS, finish: 'finishes' };           // all that is chosen for each weapon on its own, its paint too
 export const slotOf = kind => kind.slot ?? 'pistol';
 
 export function createLoadout(all = carried, store = globalThis.localStorage, owns = () => true) {
   const heard = new Set(), lists = Object.fromEntries(Object.keys(SLOTS).map(slot => [slot, all.filter(w => slotOf(w) === slot)])), find = id => all.find(w => w.id === id);
   const mine = slot => lists[slot].filter(w => owns('weapon', w.id));
-  const now = { weapons: {}, fits: {} };   // { slot: id of the weapon }, { id of a weapon: { sight, muzzle: id of the option } }, what is missing is as the weapon was made
-  const fits = (id, what, option) => !!find(id)?.[FITS[what]]?.some(o => o.id === option);
+  const now = { weapons: {}, fits: {} };   // { slot: id of the weapon }, { id of a weapon: { sight, muzzle, finish: id of the option } }, what is missing is as the weapon was made
+  const fits = (id, what, option) => !!find(id)?.[KEPT[what]]?.some(o => o.id === option);
   // What was kept may name a weapon or a thing that is not there any more
   try {
     const kept = JSON.parse(store.getItem(KEY)) ?? {};
     for (const slot in SLOTS) if (lists[slot].some(w => w.id === kept.weapons?.[slot])) now.weapons[slot] = kept.weapons[slot];
-    for (const [id, on] of Object.entries(kept.fits ?? {})) for (const what in FITS) if (fits(id, what, on?.[what])) (now.fits[id] ??= {})[what] = on[what];
+    for (const [id, on] of Object.entries(kept.fits ?? {})) for (const what in KEPT) if (fits(id, what, on?.[what])) (now.fits[id] ??= {})[what] = on[what];
   } catch {}
   const changed = () => { try { store.setItem(KEY, JSON.stringify(now)); } catch {} for (const f of heard) f(); };
   const loadout = {

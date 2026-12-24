@@ -1,5 +1,5 @@
 // All that can be worn or held, brought near before it is chosen, so that the loadout changes clothes (ui/wardrobe.js) and weapons (ui/loadout.js) at once.
-//   closet.add('gloves', [{ id, files: [models] }], 'character')   more things made of whole models, and the screen that wants them first
+//   closet.add('gloves', [{ id, files: [models] }], 'character')   more things made of whole models, or { id, files: [], go() } that downloads by itself, and the screen that wants them first
 //   closet.open('character')  this screen of the loadout is seen: small copies of all pictures come first, then the shapes, then the real pictures, a few at a time. Later only what is still missing
 //   closet.rest()             the player went elsewhere, nothing more is downloaded
 //   closet.want('mask', id)   the mouse is over this one, its real pictures are made ready. null = over none
@@ -33,6 +33,7 @@ export function createCloset({ drafts = () => loadDrafts(DRAFTS.url, DRAFTS), sp
     add(key, list, of) {
       more.set(key, list);
       for (const url of list.flatMap(one => one.files)) if (!known.has(url)) { known.add(url); todo.push({ go: () => bring(url), of }); }
+      for (const { id, go: itself } of list) if (itself && !known.has(`${key} ${id}`)) { known.add(`${key} ${id}`); todo.push({ go: itself, of }); }
     },
     open(screen = 'character') {
       place = screen;
