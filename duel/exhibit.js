@@ -6,6 +6,7 @@ import { WEAPONS, harmOf } from '../arena/waves.js';
 import { createShooter } from '../range/shooter.js';
 import { carried } from '../range/weapons.js';
 import { skins } from '../weapons/glock-19/grips.js';
+import { createFlesh } from '../sound/flesh.js';
 import { LISTS, settings } from '../ui/settings.js';
 import { BODY, FIGHTER, HEALTH } from './opponent.js';
 import { wear } from './wardrobe.js';
@@ -54,6 +55,9 @@ export async function createExhibit() {
   await shooter.arm(actor, nothing);
   const figure = await createFigure(actor, FIGHTER), place = new Vector3(), dust = createGunfire(root), ray = new Raycaster(), blood = createBlood(root);
   blood.follow(figure);
+  let far = 2;   // m from whoever shoots at him
+  const flesh = createFlesh({ play: (...how) => sounds?.play(...how), ear: () => ({ distance: far, pan: 0 }) });
+  flesh.follow(figure);
   let weapon = carried[0], rule = 'duel', health = HEALTH, shot = false, lies = 0, note = CLICK, sounds = null;   // shot = he fell because of a click
   settings.on(now => wear(figure, now));
   shooter.each(gun => gun.weapon.on(e => { if (e.name === 'fire') figure.eyes.flinch(0.4); }));
@@ -82,6 +86,7 @@ export async function createExhibit() {
       ray.set(from, way.clone().addScaledVector(right, x).addScaledVector(up, y).normalize());
       const [found] = ray.intersectObjects(figure.targets, false);
       if (!found) continue;
+      far = found.distance;
       const { part } = found.object.userData, normal = found.face.normal.clone().transformDirection(found.object.matrixWorld), hit = { point: found.point.clone(), normal, way: ray.ray.direction.clone(), speed };
       dust.hit({ ...hit, surface: 'cloth' });
       parts.add(part.split('_')[0]); harm += harmOf(id, part); last = part;
@@ -130,7 +135,7 @@ export async function createExhibit() {
       figure.pose(dt, shooter.gun.hands.arms);
       shooter.after(dt, actor);
       figure.draw(dt);
-      dust.draw(); blood.update(dt);
+      dust.draw(); blood.update(dt); flesh.update(dt);
       place.copy(person.position);
     }
   };

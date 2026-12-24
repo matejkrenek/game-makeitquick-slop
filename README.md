@@ -46,7 +46,7 @@ https://matejkrenek.github.io/game-makeitquick-slop/ is the game for players: no
 - `game/` the view the game opens with. **What the menu does not show must not delay it**: `build` of the range makes only the room and the table, `arm()` brings the weapons and then the arena is made, both while the player is in the menu. `view.js` the logo of the studio (`studio/` of the engine, it covers the loading), the main menu and going between it, the range and the arena, `table.js` the picture behind the menu
 - `ui/modes.js` the grid after Play in the main menu: name, what it is, how long a game takes and a picture of every mode. A new mode = an entry there, a line in `onUse` of `range/view.js`, a place in `game/view.js` and a picture, `node tools/ui/modes.mjs <id>` takes it from the running game (what is seen in it is in `SHOTS` there). Pictures are downloaded only after the menu is open. The grid has three columns, a second row does not fit under it yet
 - `ui/` what is over the picture: `hud.js` health, rounds, weapons and who fell, `menu.js` the menu, controls and the end of a game, the same in every place, `settings.js` volume, mouse and crosshair, remembered in the browser, `crosshair.js` how it is drawn, `draw.js` fonts, colours and pictures. `pictures/` side pictures of the weapons, made by `tools/ui/silhouettes.mjs`: a new weapon in `range/weapons.js` needs one, then it is in the HUD and in the menu by itself
-- `sound/` how the pistol sounds: `cues.js` the sounds and places, `takes.js` sets of recordings, `takes/` the files, one for each set, `cuts.js` where each take is in them, `sources.md` where every one is from
+- `sound/` how the pistol sounds: `cues.js` the sounds and places, `takes.js` sets of recordings, `flesh.js` hits into a body, `takes/` the files, one for each set, `cuts.js` where each take is in them, `sources.md` where every one is from
 - `handling/` the pistol by sound only: sliders and buttons work the whole weapon, below are its demos at any speed
 - `tools/sound/` makes the recordings, never published
 
@@ -287,7 +287,11 @@ The weapon does not make these. Whoever does plays them by `sfx.play` or sends t
 | `step`, `step-low` (in a crouch), `jump-land`, `glove-grip` | `force` |
 | `jump`, `body-slide` | |
 | `bullet-hit` | `distance`, `surface`: also `paper` |
+| `body-hit`, `body-break` (on top of it, the hit that kills) | `force`, `distance`, `place`: `head`, `chest`, `belly` or `limb` |
+| `own-hit` (the player is hit) | `force`, `place` |
 | `shotgun-pellets-hit` | `pellets` 1 to 9 that hit one surface, `distance`, `surface` as `bullet-hit` |
+
+The three of a body are played by `sound/flesh.js`: `createFlesh({ play, ear }).follow(figure)` hears every blow from `figure.onHit`, makes one hit out of many pellets and picks the place. A duel and the fighter in Objects use it. They sound 35 ms after the shot and on its bus, otherwise the shot would cover them.
 
 Levels were set by measuring, `npm test` checks that every event has a sound and that force changes it.
 
@@ -298,6 +302,8 @@ Levels were set by measuring, `npm test` checks that every event has a sound and
 | Knocks, cloth, gloves, steps, steel parts | [Kenney](https://kenney.nl) and rubberduck, file by file in `sound/sources.md` | CC0 1.0 |
 | Knees in a slide `knee` | gobbe57, JonasTisell, KoimeMatsuchiya and trinitrotoluenedev on freesound, links in `sound/sources.md` | CC0 1.0 |
 | Falling cases `case-*` and plastic hulls `hull`, clothes `cloth` and `cloth-rub`, steps `step-floor` | **Oculus Audio Pack 1 by Oculus VR**, cut | CC BY, the credit must stay |
+| Blow into a body `flesh-blow` | **Oculus Audio Pack 1 by Oculus VR**, cut | CC BY, the credit must stay |
+| Flesh `flesh-cut`, `flesh-wet`, bones `bone-snap`, `bone-crush` | OwlishMedia, rubberduck and others, file by file in `sound/sources.md`. Fruit, wood and stones, no real bodies | CC0 1.0 |
 | `trial-lock.mp3` | `mechanical-lock-heavy` from [SFX Kit by Wyzowl](https://github.com/wyzowl/sfx-kit), npm package `@fastmotion/sfx` 0.7.0, louder by 6 dB | CC0 1.0 |
 
 - Taken from the npm packages `@adatechnology/game-audio` 0.16.10 and `game-sound-effects` 0.2.1, authors and licences are as they state them, the originals were not compared
