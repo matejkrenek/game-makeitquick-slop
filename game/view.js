@@ -1,7 +1,7 @@
 // The game: the main menu over the table of the range, and its modes. Every place is made once, only one of them runs.
 // The menu needs only the table: weapons of the range and then the arena are made while the player is in it, so that they open at once. The duel is made when it is first wanted,
 // its maps change inside of it. The first time the logo of the studio (engine/studio/) covers it, over that is the loading page (index.html) until the table is ready
-import { createStudioLogo, loading } from 'engine';
+import { createStudioLogo, invitation, loading } from 'engine';
 import { createArenaStage } from '../arena/view.js';
 import { createDuelStage } from '../duel/view.js';
 import { createRangeStage } from '../range/view.js';
@@ -12,6 +12,7 @@ export function createGameView(root) {
   const note = document.createElement('p');   // says what did not load
   note.style.cssText = 'position:absolute;inset:0;display:grid;place-items:center;color:var(--dim)';
   const music = createGameMusic();
+  let invited = invitation(), wants = new URLSearchParams(location.search).has('friend');   // the link of a friend, or somebody who came to make a room
   let places = null, now = 'range', screen = 'menu', seen = false, ready = null, waits = false, logo = null;
   const failed = name => e => { console.error(e); note.textContent = `The ${name} did not load: ${e.message}`; root.append(note); };
 
@@ -66,17 +67,20 @@ export function createGameView(root) {
     if (places.duel) return;
     const el = host();
     try {
-      const stage = createDuelStage(el, { menu, music }), made = stage.start();
+      const stage = createDuelStage(el, { menu, music, invited }), made = stage.start();
       stage.stop();
       await made;
+      if (wants && !invited) stage.invite();
+      invited = ''; wants = false;
       places.duel = { el, stage };
     } catch (e) { el.remove(); throw e; }
   }
   function open() {
     return run(now, now === 'range' && screen === 'menu' ? 'menu' : places[now].stage.home?.() ?? now + '-away').then(() => {
       if (ready || !seen) return;
-      const { stage } = places.arena;
-      ready = places.range.stage.arm().then(() => {
+      // Who comes to a friend gets the duel first
+      const { stage } = places.arena, first = invited || wants ? duel() : Promise.resolve();
+      ready = first.then(() => places.range.stage.arm()).then(() => {
         const made = stage.start();
         if (now !== 'arena') stage.stop();   // it is only made, it does not run yet
         return made;

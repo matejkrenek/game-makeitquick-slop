@@ -66,7 +66,10 @@ extend({
       ...pieces.map(({ id, name }) => ({ id: 'fighter-' + id, name, live: () => import('./duel/clothes.js').then(m => m.createPiece(id)) }))),
     ...inFolder('Other', { id: 'target', name: 'Paper target', side: 'Back', build: createTarget })
   ],
-  fonts, elements: { ...hud, ...menu }, conditions: { begun: ['The game has begun', d => d.begun], fighting: ['A wave has come', d => d.wave > 0] }, sounds: { hover: ['menu-item', 'menu-mode', 'menu-weapon', 'menu-row', 'menu-slider'] },
+  fonts, elements: { ...hud, ...menu }, conditions: {
+    alone: ['The game has begun, without a friend', d => d.begun && !d.net], net_waiting: ['The link waits for a friend', d => d.net === 'waiting'], net_here: ['The friend is here', d => d.net === 'here'], net_failed: ['It did not connect', d => d.net === 'failed'], net_host: ['This player is the host', d => !d.guest], net_guest: ['The friend is the host', d => d.guest],
+    begun: ['The game has begun', d => d.begun], fighting: ['A wave has come', d => d.wave > 0]
+  }, sounds: { hover: ['menu-item', 'menu-mode', 'menu-weapon', 'menu-row', 'menu-slider'] },
   screens: () => [...rangeScreens(), ...arenaScreens(), ...duelScreens()]
 });
 start({ first: 'game', play: 'game' });

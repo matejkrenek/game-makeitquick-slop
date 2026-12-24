@@ -1,0 +1,113 @@
+// A duel with a friend: two games that talk through a pretended room, without a picture
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createTrail } from '../../engine/net/trail.js';
+import { createFriend, kitOf, stateOf } from '../../duel/friend.js';
+import { AFTER, FIRST_TO, READY, createMatch } from '../../duel/match.js';
+
+const tick = () => new Promise(done => setImmediate(done));
+const HARM = { gun: 60 }, harm = (weapon, part, share) => HARM[weapon] * (part === 'head' ? 2 : 1) * share;
+const STATE = { x: 1, y: 0, z: 2, yaw: 0, pitch: 0, vx: 0, vy: 0, vz: 0, leaning: 0, crouching: false, sliding: false, air: false, aim: false, run: false };
+
+// Both ends of a room like those of the engine. What one sends the other hears at once, as a copy
+function rooms() {
+  let time = 10, host = null, guest = null;
+  const make = (hosting, data) => {
+    const ears = {}, room = { hosting, code: 'abcdefghjk', data, players: new Map([['host', { ping: 0 }]]), time: () => time, on(e, fn) { (ears[e] ??= []).push(fn); }, tell(e, ...v) { for (const fn of ears[e] ?? []) fn(...v); },
+      send(type, value = null) { const to = hosting ? guest : host; to?.tell(type, JSON.parse(JSON.stringify(value))); }, leave() { if (hosting) guest?.tell('close', 'closed'); else host.tell('leave'); if (!hosting) guest = null; } };
+    return room;
+  };
+  return {
+    pass(s) { time += s; },
+    net: {
+      createTrail, inviteLink: (code, page = 'https://here/') => `${page}?join=${code}`,
+      createRoom: async o => host = make(true, o.data),
+      joinRoom: async () => { if (!host) throw Object.assign(new Error('none'), { code: 'missing' }); guest = make(false, structuredClone(host.data)); setImmediate(() => host.tell('join')); return guest; }
+    }
+  };
+}
+function player(net) {
+  const one = { heard: [], kits: [], maps: [], places: null, hits: [], ended: null };
+  one.match = createMatch({ onRound() { if (one.friend.hosting) one.friend.round([{ x: 1, z: 1, yaw: 0 }, { x: 9, z: 9, yaw: 3 }]); one.heard.push(one.match.round); }, onEnd(won) { one.ended = won; one.friend.end(); } });
+  one.friend = createFriend({ net, match: one.match, harm, kit: () => ({ held: 'gun', gloves: 'red', hood: 'black', weapons: [{ id: 'gun', sight: 'dot', muzzle: null }] }), on: { change() { one.match.follows = one.friend.guest; }, left() { one.left = true; }, map(id) { one.maps.push(id); }, kit(k) { one.kits.push(k); }, round(p) { one.places = p; }, hurt(e) { one.hits.push(e); } } });
+  return one;
+}
+async function pair() {
+  const world = rooms(), a = player(world.net), b = player(world.net);
+  await a.friend.host('hall'); await b.friend.join('abcdefghjk'); await tick(); await tick();
+  return { world, a, b, pass(s) { world.pass(s); a.match.update(s); b.match.update(s); } };
+}
+
+test('a room, its link and the map of the host', async () => {
+  const world = rooms(), a = player(world.net), b = player(world.net);
+  await a.friend.host('hall');
+  assert.equal(a.friend.status, 'waiting'); assert.match(a.friend.link, /join=abcdefghjk/);
+  a.friend.pick('garage');   // before anybody came
+  await b.friend.join('abcdefghjk'); await tick();
+  assert.deepEqual([a.friend.status, b.friend.status, b.friend.map, a.friend.map, b.friend.guest], ['here', 'here', 'garage', null, true]);
+  assert.equal(b.kits.at(-1).gloves, 'red'); assert.equal(a.kits.at(-1).gloves, 'red');
+});
+test('a round begins when both are ready on the same map', async () => {
+  const { a, b } = await pair();
+  b.friend.ready('hall');
+  assert.ok(a.friend.waits && a.match.phase === 'idle');
+  a.friend.pick('garage'); a.friend.ready('garage');
+  assert.equal(a.match.phase, 'idle'); assert.equal(b.maps.at(-1), 'garage');
+  b.friend.ready('garage');
+  assert.deepEqual([a.match.phase, b.match.phase, b.match.round], ['ready', 'ready', 1]);
+  assert.equal(b.places[0].x, 9);   // each has their own place first
+});
+test('the host counts, both have the same score up to the end', async () => {
+  const { a, b, pass } = await pair();
+  a.friend.ready('hall'); b.friend.ready('hall');
+  b.friend.claim('head', 'gun', 1, [0, 0, 1]);
+  assert.equal(b.hits.length, 0, 'nobody is hurt before the round');
+  for (let i = 0; i < FIRST_TO + 1; i++) {
+    pass(READY + 0.01);
+    const [who, other] = i === 1 ? [a, b] : [b, a];
+    who.friend.claim('chest', 'gun', 1, [0, 0, 1]);
+    assert.deepEqual([other.hits.at(-1).me, other.hits.at(-1).hp, other.hits.at(-1).dead], [true, 40, false]);
+    who.friend.claim('chest', 'gun', 1, [0, 0, 1]);
+    assert.ok(who.hits.at(-1).dead && !who.hits.at(-1).me && other.hits.at(-1).dead);
+    assert.deepEqual([a.match.me, a.match.foe], [b.match.foe, b.match.me]);
+    pass(AFTER + 0.01);
+  }
+  assert.deepEqual([a.ended, b.ended, b.match.me, b.match.foe], [false, true, FIRST_TO, 1]);
+  a.friend.ready('hall'); b.friend.ready('hall');
+  assert.deepEqual([a.match.round, b.match.round, b.match.me], [1, 1, 0]);
+});
+test('moves and shots come late together, nothing from an older round', async () => {
+  const { world, a, b } = await pair();
+  a.friend.ready('hall'); b.friend.ready('hall');
+  b.friend.tell(1, STATE); b.friend.did('fire', 'gun');
+  assert.equal(a.friend.due().length, 0);
+  world.pass(0.2);
+  assert.equal(a.friend.at().x, 1); assert.equal(a.friend.due()[0].what, 'fire'); assert.equal(a.friend.due().length, 0);
+  b.match.round = 7; b.friend.did('fire', 'gun'); world.pass(0.2);
+  assert.equal(a.friend.due().length, 0);
+});
+test('who leaves is said to the other one, the link of the host still works', async () => {
+  const { a, b } = await pair();
+  b.friend.leave();
+  assert.ok(a.left && a.friend.status === 'waiting' && !b.friend.on);
+  await b.friend.join('abcdefghjk'); await tick();
+  assert.equal(a.friend.status, 'here');
+  a.friend.leave();
+  assert.ok(b.left); assert.equal(b.friend.status, 'failed'); assert.match(b.friend.text, /left/);
+});
+test('no room is said in words', async () => {
+  const one = player(rooms().net);
+  await one.friend.join('abcdefghjk');
+  assert.equal(one.friend.status, 'failed'); assert.match(one.friend.text, /gone/);
+});
+test('nonsense from the other browser is thrown away', async () => {
+  for (const d of [null, 5, {}, { ...STATE, x: NaN }, { ...STATE, yaw: '1' }, { ...STATE, z: 1e9 }]) assert.equal(stateOf(d), null);
+  assert.equal(stateOf({ ...STATE, aim: 'yes', more: 1 }).aim, false); assert.ok(!('more' in stateOf({ ...STATE, more: 1 })));
+  for (const d of [null, {}, { held: 'gun', gloves: 1, hood: '', weapons: [{ id: 'gun' }] }, { held: 'gun', gloves: '', hood: '', weapons: [] }, { held: 'gun', gloves: '', hood: '', weapons: [{ id: 'gun' }, { id: 'gun' }] }]) assert.equal(kitOf(d), null);
+  const { a, b, pass } = await pair();
+  a.friend.ready('hall'); b.friend.ready('hall'); pass(READY + 0.01);
+  for (const [part, weapon, share] of [['chest', 'none', 1], ['chest', 'constructor', 1], ['chest', 'gun', NaN], ['chest', 'gun', -5], [{}, 'gun', 1]]) b.friend.claim(part, weapon, share, null);
+  assert.equal(a.hits.length, 0);
+  b.friend.claim('chest', 'gun', 400, null);
+  assert.equal(a.hits.at(-1).hp, 40);
+});
