@@ -1,0 +1,33 @@
+# Exports the game for players and offers the files for download. Started by hand: Actions, Export, Run workflow
+# The work is done by the workflow of the engine, see Export in engine/README.md
+name: Export
+
+on:
+  workflow_dispatch:
+    inputs:
+      web:
+        description: Web page
+        type: boolean
+        default: true
+      desktop:
+        description: App for Windows and Linux
+        type: boolean
+        default: true
+      steam:
+        description: Steam
+        type: boolean
+        default: false
+      itch:
+        description: itch.io
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  export:
+    uses: matejkrenek/game-slopforge-engine/.github/workflows/export.yml@main
+    with:
+      formats: ${{ inputs.web && 'web' || '' }} ${{ inputs.desktop && 'desktop' || '' }} ${{ inputs.steam && 'steam' || '' }} ${{ inputs.itch && 'itch' || '' }}
+    secrets: inherit
