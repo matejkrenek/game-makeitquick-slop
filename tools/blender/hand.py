@@ -78,3 +78,36 @@ def palm_side(v, n, P):
     side = (angle - 92) / 9 * fingers + (-n[:, 1] * 3.2 - 0.3) * (1 - fingers)
     thumb_root = ease(-22, -34, x) * ease(-15, -30, z) * ease(-75, -60, z) * (1 - fingers)
     return side * (1 - thumb_root) + thumb_root * (-(n @ np.array([-0.55, 0.8, 0.1])) * 3.2 + 0.2)
+
+
+def around_finger(P, f):
+    """Angle around a finger in degrees and the way along it from its knuckle, both without jumps at the joints."""
+    total = sum(P[f, k][0] for k in range(3)) + 1e-9
+    s, c, way, before = 0, 0, 0, 0
+    for k in range(3):
+        weight, t, length, phi, _ = P[f, k]
+        s, c = s + weight * np.sin(np.radians(phi)), c + weight * np.cos(np.radians(phi))
+        way, before = way + weight * (t + before), before + length
+    return np.degrees(np.arctan2(s, c)), way / total
+
+
+def folds(v, P, w, inside, outside):
+    """Folds across the joints of the fingers, deep inside them, shallow on their back."""
+    out = np.zeros(len(v))
+    for f in FINGERS:
+        for k in range(3):
+            _, t, _, phi, share = P[f, k]
+            inner = ease(75, 125, np.abs(phi))
+            span = np.exp(-(t / (4.6 if k else 6.0)) ** 2) * share * (0.5 if k == 0 else 1)
+            out += (inside * inner + outside * (1 - inner)) * span * np.sin(t * 1.7 + 0.9 * np.sin(np.radians(phi) * 1.5 + k) + len(f))
+    return out
+
+
+def across_hand(x, y, z):
+    """Way around the hand in mm from the middle of its back, as threads go: the same number of stitches in every row."""
+    wide, high = np.interp(z, (-105, -80, -30, 0), (43, 43, 33, 27)), np.interp(z, (-105, -30, 0), (13, 17, 18))
+    psi = np.arctan2((x - 1) / wide, (y + np.interp(z, (-105, 0), (9, 1))) / high)
+    s = np.linspace(-np.pi, np.pi, 721)
+    step = np.hypot(np.cos(s) * 38, np.sin(s) * 15)
+    way = np.cumsum(step) * (s[1] - s[0])
+    return np.interp(psi, s, way - way[360])

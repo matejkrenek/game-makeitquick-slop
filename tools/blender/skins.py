@@ -11,31 +11,10 @@ The palm side of fingers must stay as thin as in arms.py, grips were fitted to i
 """
 import numpy as np
 
-from hand import FINGERS, ease, groove, noise3, palm_side, places
+from cuts import driver, sport, tactical, wraps
+from finishes import cognac, cloth, glacier, lava, night, regal, skin, street, tartan, toxic, viper, wave
+from hand import FINGERS, across_hand, around_finger, ease, folds, groove, noise3, palm_side, places
 from surface import attr, make
-
-
-def around_finger(P, f):
-    """Angle around a finger in degrees and the way along it from its knuckle, both without jumps at the joints."""
-    total = sum(P[f, k][0] for k in range(3)) + 1e-9
-    s, c, way, before = 0, 0, 0, 0
-    for k in range(3):
-        weight, t, length, phi, _ = P[f, k]
-        s, c = s + weight * np.sin(np.radians(phi)), c + weight * np.cos(np.radians(phi))
-        way, before = way + weight * (t + before), before + length
-    return np.degrees(np.arctan2(s, c)), way / total
-
-
-def folds(v, P, w, inside, outside):
-    """Folds across the joints of the fingers, deep inside them, shallow on their back."""
-    out = np.zeros(len(v))
-    for f in FINGERS:
-        for k in range(3):
-            _, t, _, phi, share = P[f, k]
-            inner = ease(75, 125, np.abs(phi))
-            span = np.exp(-(t / (4.6 if k else 6.0)) ** 2) * share * (0.5 if k == 0 else 1)
-            out += (inside * inner + outside * (1 - inner)) * span * np.sin(t * 1.7 + 0.9 * np.sin(np.radians(phi) * 1.5 + k) + len(f))
-    return out
 
 
 # --- Rubber: a thin black nitrile glove, as cooks wear. It is stretched over the hand, so its shape shows and small folds run where it pulls
@@ -95,16 +74,6 @@ def star(i, j):
     """The Norwegian star with eight petals, 21 x 21 stitches, and a dot in each of its corners."""
     p, q = np.maximum(np.abs(i), np.abs(j)), np.minimum(np.abs(i), np.abs(j))
     return (q >= 1) & (q <= 5) & (q < p) & (p <= q + 5) | (q >= 8) & (p <= 9)
-
-
-def across_hand(x, y, z):
-    """Way around the hand in mm from the middle of its back, as threads go: the same number of stitches in every row."""
-    wide, high = np.interp(z, (-105, -80, -30, 0), (43, 43, 33, 27)), np.interp(z, (-105, -30, 0), (13, 17, 18))
-    psi = np.arctan2((x - 1) / wide, (y + np.interp(z, (-105, 0), (9, 1))) / high)
-    s = np.linspace(-np.pi, np.pi, 721)
-    step = np.hypot(np.cos(s) * 38, np.sin(s) * 15)
-    way = np.cumsum(step) * (s[1] - s[0])
-    return np.interp(psi, s, way - way[360])
 
 
 def stitches(across, along):
@@ -172,7 +141,14 @@ def christmas_material(name):
     return make(name, RED, RED, rough=0.9, wear=0, edge=0, smudge=0.02, extra=wool)
 
 
+# The other ten are put together from a cut in cuts.py and a finish in finishes.py
+SPORT, DRIVER, WRAPS, ARMOUR = (sport, 1.0, (1.0, 2.2)), (driver, 0.7, (0.9, 2.0)), (wraps, 0.8, (0.9, 2.0)), (tactical, 1.0, (0.7, 1.6))
 SKINS = {
     'rubber': {'melt': 3, 'thick': 0.62, 'details': rubber_details, 'material': rubber_material, 'cage': (0.7, 1.6)},
     'christmas': {'melt': 7, 'thick': 1.05, 'details': christmas_details, 'material': christmas_material, 'cage': (0.9, 2.0)},
+    **{name: {'melt': 7, 'thick': thick, 'details': skin(cut, finish), 'material': cloth, 'cage': cage} for name, (cut, thick, cage), finish in (
+        ('night', SPORT, night), ('glacier', SPORT, glacier), ('lava', SPORT, lava),
+        ('viper', DRIVER, viper), ('cognac', DRIVER, cognac), ('tartan', DRIVER, tartan),
+        ('street', WRAPS, street), ('wave', WRAPS, wave),
+        ('toxic', ARMOUR, toxic), ('regal', ARMOUR, regal))}
 }

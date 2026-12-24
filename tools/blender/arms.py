@@ -17,7 +17,8 @@ from mathutils import Matrix, Vector
 
 import sleeve
 import surface
-from hand import FINGERS, J, base, ease, frame, groove, noise3, palm_side, places, plate, rounded, unit
+from cuts import tactical
+from hand import FINGERS, base, ease, frame, groove, unit
 from save import save
 from skins import SKINS
 from surface import attr, bake, final, make, unwrap, weave
@@ -114,123 +115,24 @@ if SKIN:
 move(hand, v + n * thick[:, None])
 
 
-# --- Details of the glove, computed for any density of points
-def details(v, n, w):
-    """Height over the surface in mm and what it is made of."""
-    P = places(v, n, w)
-    x, y, z = v.T
-    finger = {f: P[f, 0][4] for f in FINGERS}
-    fingers = np.clip(sum(finger.values()), 0, 1)
-    low, fine = np.zeros(len(v)), np.zeros(len(v))
-    rubber, seam, strap, pad = (np.zeros(len(v)) for _ in range(4))
-    side = palm_side(v, n, P)            # another cloth there
-    palm = ease(-0.12, 0.12, side)
-    cuff = ease(-7, -4, z)
-    # The seam between the two cloths, a pressed line with a stitch beside it
-    line = groove(side, 0.10) * (1 - cuff)
-    fine -= 0.55 * line
-    low += 0.35 * groove(side, 0.45) * (1 - cuff) * (1 - line)
-    seam = np.maximum(seam, line)
-    # Rubber on the back of the fingers
-    for f in FINGERS:
-        for k in range(3):
-            weight, t, length, phi, _ = P[f, k]
-            radius = 9.0 if f != 'little' else 8.0
-            across = np.radians(phi) * radius
-            u = t / length
-            if f == 'thumb' and k == 0 or k == 2:
-                continue
-            half = length * (0.27 if k == 0 else 0.29)
-            mid = length * (0.60 if k == 0 and f != 'thumb' else 0.50)
-            d = rounded(across, t - mid, 6.3 if f != 'little' else 5.3, half, 3.0)
-            on = plate(d, 0.55) * ease(0.35, 0.65, weight + ease(0.2, 0.5, u) * 0.3)
-            low += 1.55 * on
-            rubber = np.maximum(rubber, on)
-            fine -= 0.75 * on * groove(np.mod(t - mid + 1.9, 3.8) - 1.9, 0.5) * plate(np.abs(across) - 3.9, 0.5)
-            fine -= 0.35 * groove(d - 1.0, 0.45) * ease(0.3, 0.6, weight)
-    # Knuckle guard: one piece over four knuckles
-    dorsal = ease(0.15, 0.45, n[:, 1])
-    knots = np.array([J[f][0] for f in FINGERS[1:]])
-    line_z = np.interp(x, knots[:, 0], knots[:, 2]) + 3.0
-    d = rounded(x - 1.0, z - line_z, 42.5, 10.2, 6.0)
-    on = plate(d, 0.7) * dorsal
-    bumps = np.max([np.exp(-((x - k[0]) / 7.6) ** 4) for k in knots], axis=0)
-    swell = np.sqrt(np.clip(1 - ((z - line_z) / 10.5) ** 2, 0, 1))
-    low += on * (1.0 + 2.5 * bumps * swell)
-    rubber = np.maximum(rubber, on)
-    fine -= 0.8 * on * groove(z - line_z - 5.2, 0.55) * bumps
-    fine -= 0.8 * on * groove(z - line_z + 4.8, 0.55) * bumps
-    fine -= 0.4 * groove(d - 1.2, 0.5) * dorsal
-    # A panel on the back of the hand
-    d = rounded(x - 0.5 - (z + 55) * -0.04, z + 55, 27 - (z + 55) * 0.12, 24, 9)
-    fine -= 0.45 * groove(d, 0.55) * dorsal * (1 - rubber)
-    low += 0.55 * plate(d, 1.6) * dorsal * (1 - rubber)
-    seam = np.maximum(seam, groove(d, 0.55) * dorsal * (1 - rubber))
-    # Pads in the palm: under the fingers, on the heel, on the root of the thumb
-    under = ease(0.25, 0.6, -n[:, 1]) * (1 - fingers)
-    for cx, cz, half_w, half_h, r in ((2, -86, 36, 8.5, 6), (22, -34, 13, 24, 9), (-22, -36, 11, 17, 8)):
-        d = rounded(x - cx, z - cz, half_w, half_h, r)
-        low += 0.9 * plate(d, 2.0) * under
-        fine -= 0.45 * groove(d, 0.55) * under
-        pad = np.maximum(pad, plate(d, 0.8) * under)
-        seam = np.maximum(seam, groove(d, 0.55) * under)
-    # Cover of the finger ends
-    for f in FINGERS:
-        weight, t, length, phi, _ = P[f, 2]
-        d = t - length * (0.30 + 0.16 * np.cos(np.radians(phi)))
-        fine -= 0.45 * groove(d, 0.5) * ease(0.5, 0.9, weight)
-        seam = np.maximum(seam, groove(d, 0.5) * ease(0.5, 0.9, weight))
-        low += 0.25 * ease(-0.8, 0.8, d) * weight
-    # Folds: deep ones inside the bent joints, fine ones on the back of them, slanted ones at the wrist and the root of the thumb
-    for f in FINGERS:
-        for k in (0, 1, 2):
-            _, t, length, phi, share = P[f, k]
-            inner = ease(75, 125, np.abs(phi))
-            span = np.exp(-(t / (4.6 if k else 6.0)) ** 2) * share * (0.5 if k == 0 else 1)
-            wave = np.sin(t * 2.1 + 0.9 * np.sin(np.radians(phi) * 1.5 + k) + len(f))
-            fine += (0.42 * inner + 0.20 * (1 - inner)) * span * wave * (1 - 0.9 * rubber)
-    soft = (1 - rubber) * (1 - 0.6 * pad) * (1 - cuff)
-    wobble = 1.6 * noise3(v * 0.07, 5)
-    fold = np.sin(z * 0.62 + 3.2 * noise3(v * 0.05, 2) * 3 + x * 0.10)
-    fine += 0.34 * fold * ease(-26, -10, z) * (1 - cuff) * (1 - rubber)
-    web = np.exp(-(((x + 33) / 15) ** 2 + ((z + 68) / 17) ** 2))
-    fine += 0.40 * np.sin((x * 0.75 - z * 0.45) + 4 * wobble) * web * soft
-    fine += 0.55 * (noise3(v * 0.16, 7) - 0.5) * soft + 0.28 * (noise3(v * 0.42, 9) - 0.5) * soft
-    # Wrist: knitted band and a strap with a tab on its back
-    band = ease(-7.5, -5.5, z)
-    fine -= 0.7 * groove(z + 6.5, 0.7)
-    seam = np.maximum(seam, groove(z + 6.5, 0.7))
-    turn = np.degrees(np.arctan2(x, y))          # 0 = back of the hand
-    ribs = np.sin(np.radians(turn) * 46)
-    around = 25 * np.radians(turn)
-    d = np.maximum(np.abs(z - 6.5) - 9.0, -100)
-    on = plate(d, 0.5) * band
-    low += 1.1 * on
-    d2 = rounded(around - 6, z - 6.5, 21, 8.0, 3.5)
-    tab = plate(d2, 0.45)
-    low += 1.3 * tab
-    fine -= 0.4 * groove(d2 + 2.0, 0.4)
-    seam = np.maximum(seam, groove(d2 + 2.0, 0.4) * 0.9)
-    strap = np.maximum(on * 0.6, tab)
-    fine += 0.28 * ribs * band * (1 - on) * (1 - tab)
-    fine += 0.35 * (noise3(v * 0.13, 11) - 0.5) * strap
-    return low, fine, {'rubber': rubber, 'palm': palm * (1 - band) * (1 - rubber), 'seam': np.clip(seam, 0, 1) * (1 - rubber), 'strap': strap, 'cuff': band * (1 - strap), 'pad': pad}
-
-
 def displaced(o, levels, with_fine):
     out = o.copy()
     out.data = o.data.copy()
     scene.collection.objects.link(out)
     out = modified(out, 'SUBSURF', levels=levels, render_levels=levels)
     v, n, w = arrays(out)
-    low, fine, masks = (SKINS[SKIN]['details'] if SKIN else details)(v, n, w)
+    low, fine, masks = (SKINS[SKIN]['details'] if SKIN else tactical)(v, n, w)
     move(out, v + n * (low + (fine if with_fine else 0))[:, None])
     return out, masks
 
 
 def attributes(o, masks):
     for name, values in masks.items():
-        o.data.attributes.new(name, 'FLOAT', 'POINT').data.foreach_set('value', np.asarray(values, np.float32))
+        values = np.asarray(values, np.float32)
+        if values.ndim == 2:             # a colour for every point
+            o.data.attributes.new(name, 'FLOAT_COLOR', 'POINT').data.foreach_set('color', np.c_[values, np.ones(len(values), np.float32)].ravel())
+        else:
+            o.data.attributes.new(name, 'FLOAT', 'POINT').data.foreach_set('value', values)
 
 
 glove, _ = displaced(hand, 1, False)
