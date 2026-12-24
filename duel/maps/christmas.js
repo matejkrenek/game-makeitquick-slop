@@ -131,7 +131,8 @@ async function build(stage, _, surfaces) {
   scene.fog = new THREE.FogExp2('#22304f', 0.011);
   scene.environmentIntensity = 1;
   scene.add(sky(), snowfall(time));
-  return { surround: kit.surround, update(dt) { time.value += dt; } };
+  // Bullets meet a flat ground, blood has to lie on the snow over it
+  return { surround: kit.surround, seen: scene.children.filter(o => o.name === 'ground'), update(dt) { time.value += dt; } };
 }
 
 // ---- Shapes of the ground ----

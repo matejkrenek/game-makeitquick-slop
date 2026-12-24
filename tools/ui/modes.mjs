@@ -1,0 +1,83 @@
+// Pictures of the modes in the menu: ui/modes/<id>.webp, taken from the running game. Never published.
+//   npm start                                                    in another terminal
+//   node tools/ui/modes.mjs [id ...] [--three=<folder>]          needs Playwright. --three = an unpacked npm package three, where its CDN cannot be reached
+import { createRequire } from 'node:module';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+const { chromium } = createRequire(import.meta.url)('playwright');
+const args = process.argv.slice(2), three = args.find(a => a.startsWith('--three='))?.slice(8), named = args.filter(a => !a.startsWith('--'));
+const HOME = 'http://localhost:8080/', SIZE = { width: 960, height: 540 };
+
+// What is seen in each of them. They run in the page: step(frames) moves the game without drawing it, look(x, y, z) turns the eyes there
+const SHOTS = {
+  async arena({ step, look, open }) {
+    const s = await open('/arena/view.js', 'createArenaStage', 'arena'), p = s.person.position;
+    s.arena.gates.splice(1);   // all of them come from the front
+    p.set(1.2, 0, 1); look(0.6, 1.2, -11); s.person.fov = 48;   // a small picture, so everything is nearer
+    s.shooter.use('weapon-0'); step(90); s.send(3);   // without the quickest ones, they would come alone
+    for (let i = 0; i < 1200 && !s.enemies.live.some(e => e.position.distanceTo(p) < 3.3); i++) { s.data.hp = 100; step(1); }
+  },
+  async duel({ step, look, open }) {
+    const s = await open('/duel/view.js', 'createDuelStage', 'duel'), { eye: [x, , z], at: [u, v] } = s.map.show, f = s.foe.person.position;
+    step(110);   // the round has begun
+    s.foe.mortal = false; s.person.fov = 42;
+    s.person.position.set(x, 0, z); s.foe.start({ x: u, z: v, yaw: Math.atan2(u - x, v - z) });
+    // He sees the player and aims at once
+    for (let i = 0; i < 34; i++) { s.data.hp = 100; look(f.x + 0.3, 1.25, f.z); step(1); }
+  },
+  async range({ step, look, open }) {
+    const s = await open('/range/view.js', 'createRangeStage', 'range', s => s.arm());
+    s.shooter.use('weapon-1'); step(90);
+    s.person.position.set(0.1, 0, -6.6); look(0.25, 1.5, -10); step(40);
+    s.input.press('Mouse0'); step(3); s.input.release('Mouse0');
+  }
+};
+
+const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+mkdirSync(fileURLToPath(new URL('../../ui/modes/', import.meta.url)), { recursive: true });
+await Promise.all((named.length ? named : Object.keys(SHOTS)).map(async id => {
+  const page = await browser.newPage({ viewport: SIZE });
+  page.on('pageerror', e => console.error(e.message));
+  if (three) await page.route('https://cdn.jsdelivr.net/npm/three@*/**', r => r.fulfill({ path: `${three}/${r.request().url().split(/three@[^/]+\//)[1]}`, contentType: 'text/javascript' }));
+  await page.route('**/modes.html', async r => r.fulfill({ contentType: 'text/html', body: (await (await fetch(HOME)).text()).replace(/<script type="module">[^]*?<\/script>/, '') }));
+  // The game without its start: only what it adds to the engine
+  await page.route('**/only-project.js', async r => r.fulfill({ contentType: 'text/javascript', body: (await (await fetch(HOME + 'project.js')).text()).replace(/^start\(.*$/m, '') }));
+  // Time goes only by tick()
+  await page.addInitScript(() => {
+    localStorage.setItem('quality3d', 'high'); localStorage.setItem('settings', JSON.stringify({ map: 'sand' }));
+    let asked = [], now = 1000;
+    window.requestAnimationFrame = f => asked.push(f);
+    window.cancelAnimationFrame = () => {};
+    window.tick = ms => { now += ms; const list = asked; asked = []; for (const f of list) f(now); };
+  });
+  await page.goto(HOME + 'modes.html');
+  const url = await page.evaluate(async shot => {
+    await import('/only-project.js');
+    const host = document.body.appendChild(document.createElement('div'));
+    host.style.cssText = 'position:fixed;inset:0';
+    document.getElementById('loading')?.remove();
+    let stage = null, render = null;
+    const step = n => { for (let i = 0; i < n; i++) tick(1000 / 60); };
+    const look = (x, y, z) => { const { person } = stage, e = person.camera.position; person.yaw = Math.atan2(e.x - x, e.z - z); person.pitch = Math.atan2(y - e.y, Math.hypot(e.x - x, e.z - z)); };
+    const open = async (file, name, screen, more) => {
+      const quiet = new Proxy({}, { get: () => () => {} }), pump = setInterval(() => tick(0), 20);
+      stage = (await import(file))[name](host, { menu() {}, music: quiet });
+      await stage.start(screen);
+      await more?.(stage);
+      clearInterval(pump);
+      render = stage.picture.render;
+      stage.picture.render = () => {};
+      stage.show(screen);
+      return window.stage = stage;
+    };
+    await (0, eval)(`({ ${shot} })`)[/^async (\w+)/.exec(shot)[1]]({ step, look, open });
+    stage.picture.look.grain = 0;
+    for (let i = 0; i < 2; i++) render.call(stage.picture, stage.scene, stage.person.camera, stage.person.heldCamera);
+    return stage.canvas.toDataURL('image/webp', 0.84);
+  }, SHOTS[id].toString());
+  writeFileSync(fileURLToPath(new URL(`../../ui/modes/${id}.webp`, import.meta.url)), Buffer.from(url.split(',')[1], 'base64'));
+  await page.close();
+  console.log(id);
+}));
+await browser.close();

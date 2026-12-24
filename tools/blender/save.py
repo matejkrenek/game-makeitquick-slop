@@ -14,8 +14,8 @@ import bpy
 MODELS = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'models'))
 
 
-def save(name, tint={}, **options):
-    """options = more arguments of bpy.ops.export_scene.gltf, tint = by the name of a material the colour that multiplies its picture, linear"""
+def save(name, tints=None, **options):
+    """tints = {material: a colour its picture is multiplied by until the game gives it another one}, options = more arguments of bpy.ops.export_scene.gltf"""
     with tempfile.TemporaryDirectory() as folder:
         bpy.ops.export_scene.gltf(**{'filepath': os.path.join(folder, name + '.gltf'), 'export_format': 'GLTF_SEPARATE', 'export_apply': True, 'export_tangents': True, **options})
         with open(os.path.join(folder, name + '.gltf')) as f:
@@ -23,10 +23,10 @@ def save(name, tint={}, **options):
         for buffer in gltf.get('buffers', []):
             with open(os.path.join(folder, buffer['uri']), 'rb') as f:
                 buffer['uri'] = 'data:application/octet-stream;base64,' + base64.b64encode(f.read()).decode()
+        for material in gltf.get('materials', []):
+            if material['name'].split('.')[0] in (tints or {}):
+                material['pbrMetallicRoughness']['baseColorFactor'] = [*tints[material['name'].split('.')[0]], 1]
         os.makedirs(MODELS, exist_ok=True)
-        for m in gltf.get('materials', []):
-            if m['name'].split('.')[0] in tint:
-                m['pbrMetallicRoughness']['baseColorFactor'] = [*tint[m['name'].split('.')[0]], 1]
         for image in gltf.get('images', []):
             served = name + '-' + image['uri']
             shutil.copy(os.path.join(folder, image['uri']), os.path.join(MODELS, served))

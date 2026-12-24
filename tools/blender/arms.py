@@ -22,7 +22,7 @@ import surface
 from hand import FINGERS, base, ease, frame, groove, unit
 from save import replace_mesh, save
 from shell import TONE, UNDER, cut_open, skin_details, skin_material
-from shirt import shirt_material
+from shirt import TINT, shirt_material
 from skins import SKINS
 from surface import bake, final, unwrap
 from wrinkles import wrinkle
@@ -340,7 +340,7 @@ if not LOOK:
         o.parent = skeleton
         o.modifiers.new('arm', 'ARMATURE').object = skeleton
     # Already in the axes of the game, so the exporter must not turn it
-    save('arm-' + SKIN if SKIN else 'arm-tactical' if AGAIN else 'arm', export_yup=False, export_image_format='WEBP', export_image_quality=90, export_animations=False, export_tangents=False, export_attributes=False, tint={'skin': TONE})
+    save('arm-' + SKIN if SKIN else 'arm-tactical' if AGAIN else 'arm', {'sleeve': TINT, 'skin': TONE}, export_yup=False, export_image_format='WEBP', export_image_quality=90, export_animations=False, export_tangents=False, export_attributes=False)
     if AGAIN:
         replace_mesh('arm', 'arm-tactical', 'glove')
     say('saved')

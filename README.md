@@ -43,8 +43,9 @@ https://matejkrenek.github.io/game-makeitquick-slop/ is the game for players: no
 - `duel/` one against one, alone or with a friend (see Duel with a friend): `opponent.js` the opponent with the body, hands and weapon of the player, `brain.js` what he wants, `match.js` rounds, `ground.js` what a map means for him, `maps/` the maps, `veil.js` the picture of a map over the stage until it is ready, `exhibit.js` the fighter with all his moves in the Objects view, `pieces.js` and `clothes.js` every piece of his clothes there, `view.js` the game around it and its screens
 - `index.html` also has the loading page: the Glock in the dark, lit as far as the game has come, until the table of the menu is ready. Its two pictures are inside the page, `node tools/ui/loading.mjs` makes them from the model (Loading page in `engine/README.md`). When the menu needs many more or fewer megabytes, change `data-more` there
 - `game/` the view the game opens with. **What the menu does not show must not delay it**: `build` of the range makes only the room and the table, `arm()` brings the weapons and then the arena is made, both while the player is in the menu. `view.js` the logo of the studio (`studio/` of the engine, it covers the loading), the main menu and going between it, the range and the arena, `table.js` the picture behind the menu
+- `ui/modes.js` the grid after Play in the main menu: name, what it is, how long a game takes and a picture of every mode. A new mode = an entry there, a line in `onUse` of `range/view.js`, a place in `game/view.js` and a picture, `node tools/ui/modes.mjs <id>` takes it from the running game (what is seen in it is in `SHOTS` there). Pictures are downloaded only after the menu is open. The grid has three columns, a second row does not fit under it yet
 - `ui/` what is over the picture: `hud.js` health, rounds, weapons and who fell, `menu.js` the menu, controls and the end of a game, the same in every place, `settings.js` volume, mouse and crosshair, remembered in the browser, `crosshair.js` how it is drawn, `draw.js` fonts, colours and pictures. `pictures/` side pictures of the weapons, made by `tools/ui/silhouettes.mjs`: a new weapon in `range/weapons.js` needs one, then it is in the HUD and in the menu by itself
-- `sound/` how the pistol sounds: `cues.js` the sounds and places, `takes.js` sets of recordings, `takes/` the files, one for each set, `cuts.js` where each take is in them, `sources.md` where every one is from
+- `sound/` how the pistol sounds: `cues.js` the sounds and places, `takes.js` sets of recordings, `flesh.js` hits into a body, `takes/` the files, one for each set, `cuts.js` where each take is in them, `sources.md` where every one is from
 - `handling/` the pistol by sound only: sliders and buttons work the whole weapon, below are its demos at any speed
 - `tools/sound/` makes the recordings, never published
 
@@ -119,24 +120,36 @@ The suppressor, compensator, muzzle brake and match weight are one system for th
 ### The sights
 `python tools/blender/sights.py` makes `sight-*`: a rail, three iron sights (`peep`, `notch`, `drum`) and three holographic ones (`window`, `wide`, `micro`), about 80 s each on 4 cores. `sights.py 256 window` is a draft of one in a few seconds.
 - They are our own designs without names of makers. Shapes are in `sights_parts.py`, zero is the middle of the top of the rail
-- `weapons/sights/sights.js` says what they are, how high the line of sight is and what mark shines in the glass. `onRail({ parent, at, zero, hide, relief })` makes options for any weapon with a rail, `rail` names the model of a rail for one without, such as `ak-rail`, the saddle for the dust cover of the AK-47 (`akSights`). `glockSights` is what the slide of the Glock, the CZ and the Walther can carry, V in Range changes it
+- `weapons/sights/sights.js` says what they are, how high the line of sight is and what mark shines in the glass. `onRail({ parent, at, zero, hide, relief })` makes options for any weapon with a rail, `rail` names the model of a rail for one without, such as `ak-rail`, the saddle for the dust cover of the AK-47 (`akSights`). `glockSights` is what the slide of the Glock, the CZ and the Walther can carry, chosen in the loadout
 - Sights only for pistols (`pistolSights`): iron `fibre`, `night` (looks over a suppressor, shines in the dark) and `ring`, holographic `box`, `round` and `slim`. Shapes are in `pistol_sights_parts.py`, all six are one model `sight-pistol` with one set of pictures, because the page is near its limit of files. `sights.py 512 pistol` is a draft in 10 seconds, the whole one takes 2 minutes
 - The iron ones hide `front_sight` and `rear_sight` of the pistol and need its two dovetails (`seats` in `glock19_parts.py`)
 
 ### The arms
 `python tools/blender/arms.py` makes `arm`: the right arm in a tactical glove and a sleeve, with a skeleton, in about 3 minutes. The engine mirrors it for the left one.
 - The hand under the glove is cut from the base of [MakeHuman](http://www.makehumancommunity.org), whose graphic assets are CC0. `hand_base.py` takes it from the packages of MakeHuman into `hand_base.json`, needed only to change the base
+- **Folds** are computed by `wrinkles.py`: the glove is a sheet that is a little too large for the hand and buckles where the fingers bend. Threads, the grain of leather and pores are drawn at their real size by `surface.py`. All of it is baked from a fine shape into the pictures of a light one
+- **What it is made of** is in the alpha of the colour: 0.5 rubber, 0.62 polished leather, 0.75 plain, 1 soft cloth. `3d/fabric.js` of the engine reads it
+- **Holes are real**: `shell.py` cuts them, turns their edge and puts a bare hand under them as another mesh, `skin`, with nails, tendons, veins and pores. It is baked neutral, `arms.paint('skin', '#colour')` colours it, `TONE` is its colour until then
+- `arms.py 2048 glove` makes only the first glove again and puts it into `arm`, the sleeve stays. The number is the size of the pictures, 1024 is a draft
 - `sleeve.py` pushes a cloth tube along the arm by simulation, so the folds are real. Colours are in one place in `arms.py`
 - **Other gloves**: `python tools/blender/arms.py rubber` and `arms.py christmas` make `arm-rubber` and `arm-christmas`, about 1.5 minutes each. They are described in `skins.py`: shape, details and material on the same hand and skeleton, so all grips and moves fit. Ten more (`night`, `glacier`, `lava`, `viper`, `cognac`, `tartan`, `street`, `wave`, `toxic`, `regal`) are a cut from `cuts.py` (sport, driver, wraps or the armoured first glove) with a finish from `finishes.py` (colours, pattern, roughness, metal). They bake in about 2 to 4 minutes each. A new one = an entry in `SKINS` there and in `skins` in `weapons/glock-19/grips.js`. All of them end under the sleeve. In Range H changes them, or the buttons while paused
 - All moves of the hands (shooting, every way to reload, unloading, looking it over, standing still, walking and sliding) can be played in the Objects view, Animations. `range/performance.js` does them with the same shooter as in the game, so a new way in `reloads.js`, `inspects.js` or `idle.js` is there by itself, it only needs a `name`. A new weapon needs `moves: movesOf(id)` in `project.js`
 - Grips are in `grips.js` of every weapon. Change them in the Objects view, Hands, where they are saved at once for the range too. Copy gives one for the file
 
 ### The fighter of the duel
-`python tools/blender/fighter.py <makehuman data> <targets.npz>` makes `fighter` in about 5 minutes, `512` as the last argument is a draft in 2. `look` only takes pictures of it to `/tmp`, `look boots cap` only of some pieces.
+`python tools/blender/sleeve_spots.py` makes the camouflage of the sleeves of first person after `arms.py`, in seconds. `python tools/blender/fighter.py <makehuman data> <targets.npz>` makes `fighter` in about 7 minutes, `512` as the last argument is a draft in 2. `look` only takes pictures of it to `/tmp`, `look boots cap` only of some pieces.
 - He wears a long sleeve shirt, army trousers with a belt, army boots, a ski mask and a cap. Each is a mesh of its own (`shirt`, `trousers`, `boots`, `mask`, `cap`, and `face` for what is seen through the mask) and one function in the file. Gloves are the ones of first person with all their skins
 - The skeleton has the names and the tree of HumanIK and Mixamo, so animations made for those can be moved over. `engine/3d/figure.js` moves it by the parts of the dummy, which is inside of him as targets for bullets and for the fall
 - The body under the clothes is the CC0 one of MakeHuman. Shirt and trousers are cloth that falls on it, the rest are distance fields. The cloth of the shirt is in `shirt.py`, the sleeves of first person are made of it too, so change it for both
+- Blood is `createBlood` of the engine, in the duel and when he is shot in the Objects view. How much of it there is comes from `push` in `arena/waves.js`, so a new weapon needs nothing more
 - He is in the Objects view with all his moves, and so is every piece alone: `duel/pieces.js` lists them, `duel/clothes.js` shows them
+
+### Ski masks
+`python tools/blender/masks.py <makehuman data> <targets.npz> [skins]` makes `mask-<skin>`, all of them in about 4 minutes; `1024` as the last argument is a draft. They fit the fighter instead of his own mask by `figure.wear('mask', ...)` of the engine.
+- `tools/blender/mask_skins.py` has the cuts (knitted, knitted with a hole for each eye, fleece with flat seams, the same with a panel of mesh) and the paints. All skins of a cut share its normals and roughness, `mask-cut-<cut>-*.webp`, so one more skin is only a picture of colours
+- A new skin = an entry in `SKINS` there and a line in `duel/masks.js`. `dyed` there means light grey for the colour the player chose, the others have colours of their own
+- Patterns of knitted masks are written as letters, one for every stitch. Drawings on fleece are `Sheet`: shapes and strokes in mm around the head and over the eyes
+- `putMask(figure, id, colour)` of `duel/masks.js` puts one on. The Objects view has them all under Character, Ski mask
 
 ### The dummy of the arena
 `python tools/blender/dummy.py <makehuman data> <targets.npz>` makes `dummy`, a crash test dummy of 15 stiff parts on joints, in about 2.5 minutes (`512` as the last argument is a draft, `look` only takes three pictures of it to `/tmp`). Where the two inputs are from is at the top of the file, it is the same CC0 body of MakeHuman as the hands. `3d/puppet.js` of the engine moves it. Kinds of enemies are the same model with another colour and size
@@ -163,7 +176,7 @@ Work at the table, filling magazines (F) and taking apart (N), is hidden from th
 Taking apart (N at the table, hidden now): the weapon is unloaded first, then the right hand holds it and the mouse is the left one. Hold the left button on a thing and move. The Glock in the real order: pull the trigger (right button), the slide lock down, the slide to the left, the spring up out of it, the barrel up, and the same back in the opposite order. At the end pull the slide and the trigger. Space does it alone, but that is no record. A wrong thing is refused and counts as a mistake. Another weapon needs `stripping` in `range/weapons.js`, the grips `strip-*`, `strip` and `takedown` in `mechanics.js`: with `takedown.frees` the lock is a lever that frees that unit (Desert Eagle, its barrel), without it a catch of the slide (Glock)
 
 - The Glock, the CZ P-10 C, the Walther PDP, the pump shotgun, the Desert Eagle, the AK-47 and the Colt 1911 can be chosen now. `IN_GAME` in `range/weapons.js` says which, one that is not there stays only in the Objects view
-- Weapons of the range are listed in `range/weapons.js`, keys 1 and 2 change the two of the loadout (`range/swap.js`), B changes single shots and automatic fire of the AK-47, V its sights, K what is on the muzzle. A new weapon is one more entry there: mechanics, shooting with `pose`, grips and moves for loading
+- Weapons of the range are listed in `range/weapons.js`, keys 1 and 2 change the two of the loadout (`range/swap.js`), B changes single shots and automatic fire of the AK-47, K what is on the muzzle. A new weapon is one more entry there: mechanics, shooting with `pose`, grips and moves for loading
 - Reloading the Glock is put together by chance from three parts in `range/reloads.js`: how the empty magazine goes out (`OUT`: falls, is flicked away, falls while the hand is already at the belt, is kept), how the full one goes in (`INTO`: the palm drives it home, along the index finger in one push, a second tap, it catches on the edge first) and how the slide closes (`CLOSE`: pulled by thumb and index finger, or the left thumb presses the slide stop). Slow ways come only 4 s after the last shot. A new way = an entry there, `npm test` tries all combinations
 - C in a hurry is a slide: about 0.9 s and 3 to 4 m, quicker than the run at first. Shooting, aiming and loading work in it, C or a jump ends it. The left hand keeps balance over the ground (grip `balance`, `balance()` in `range/shooter.js`) and comes back to the weapon at once when it is needed. A weapon without that grip is held in both hands
 - `loosely` in the same file makes no two times alike: the weapon is held up to 6 cm higher or lower and drifts, the left hand takes things elsewhere, comes from another side and pushes harder or softer. Unloading and looking the Glock over go through it too. For trying one way out add `style: { out, into, close }` to what `reloading` gets
@@ -175,10 +188,11 @@ Taking apart (N at the table, hidden now): the weapon is unloaded first, then th
 - A new thing on the range gets its material in `names` in `build.js`, then bullets and cases know what they hit
 
 ## Loadout
-In the main menu the player picks one long weapon (key 1) and one pistol (key 2), a sight and a thing on the muzzle for each. The range, the arena and the duel use them and the browser remembers them. V and K in the game change the same choice.
+In the main menu or in a pause the player picks one long weapon (key 1) and one pistol (key 2), a sight and a thing on the muzzle for each. The range, the arena and the duel use them and the browser remembers them. K in the game changes the same choice of what is on the muzzle.
 - Everything on the screen comes from `range/weapons.js`: `slot: 'long'` makes a long weapon, `sights` and `muzzles` are its cards. A weapon added to `IN_GAME` is there by itself
 - `node tools/ui/gear.mjs` makes the pictures on the cards from the models, after a new weapon, sight or thing on the muzzle and after a change of how one looks. `npm test` says when one is missing
 - Only the two chosen weapons are loaded. `shooter.equip()` brings the others when the loadout was changed, so whatever has to know of a weapon (targets, listeners) uses `shooter.each((gun, kind) => ...)`, which is called for later ones too. `shooter.guns` are only the two, `shooter.every` also those put away
+- There is one loadout screen, over the range. From the pause of the arena or a duel `game/view.js` goes to it and back (`visit`), that place stands meanwhile. A duel with a friend cannot stand: it has the same cards without the 3D weapon (`duel-loadout`) and the weapons come with the next round
 - `createShooter({ weapons: [kind] })` is somebody without the loadout, such as the opponent, who has the first pistol
 
 ## Duel
@@ -208,6 +222,7 @@ export default {
 - `kit` (`arena/kit.js`): `add(geometry, material, x, y, z, { solid, hit, cast, turn, parent })` puts a thing there, `m` are the materials of `range/surfaces.js` (shared by all places, clone before a change), `known(material, 'wood')` says what bullets find in a material of the map, `solid({ min, max })` stops without a thing, `hide({ min, max })` only hides, such as branches
 - The opponent needs nothing else. Ways, cover, places of rounds and who sees whom come from `solid` and `hide`. They are boxes along the axes, so turned things take more room than they show
 - The ground is flat at y 0. Dunes and snowdrifts are either a picture a few centimetres high or a `solid`. Things lower than 25 cm are walked over, higher than 1.8 m under
+- Blood lands on what bullets hit. Where bullets meet only unseen shapes and the ground that is seen lies higher, `build` returns those meshes as `seen: [mesh]`, as `christmas.js` does with its snow
 - The map must be closed by `solid` things all around, nothing else keeps the player in. At least one tall thing in the middle, so that two places `apart` do not see each other
 - `garage.js` is a map with many small things: what stands still is drawn as one mesh per material and only its own unseen meshes are hit by bullets, `twice` puts everything there once more turned half around the middle. Its cars (`cars.js`: `sedan`, `hatch`, `van`, or under a cloth) are computed in code, numbers in `KINDS`
 - The map can be changed in the menu without a hitch and that has to stay so. Never call `makeSurface` in `build`, only in `surfaces`. A long `build` stops for a breath: `const rest = pace();` and `await rest();` between its parts. It is called once, the map is then kept
@@ -268,7 +283,11 @@ The weapon does not make these. Whoever does plays them by `sfx.play` or sends t
 | `step`, `step-low` (in a crouch), `jump-land`, `glove-grip` | `force` |
 | `jump`, `body-slide` | |
 | `bullet-hit` | `distance`, `surface`: also `paper` |
+| `body-hit`, `body-break` (on top of it, the hit that kills) | `force`, `distance`, `place`: `head`, `chest`, `belly` or `limb` |
+| `own-hit` (the player is hit) | `force`, `place` |
 | `shotgun-pellets-hit` | `pellets` 1 to 9 that hit one surface, `distance`, `surface` as `bullet-hit` |
+
+The three of a body are played by `sound/flesh.js`: `createFlesh({ play, ear }).follow(figure)` hears every blow from `figure.onHit`, makes one hit out of many pellets and picks the place. A duel and the fighter in Objects use it. They sound 35 ms after the shot and on its bus, otherwise the shot would cover them.
 
 Levels were set by measuring, `npm test` checks that every event has a sound and that force changes it.
 
@@ -279,6 +298,8 @@ Levels were set by measuring, `npm test` checks that every event has a sound and
 | Knocks, cloth, gloves, steps, steel parts | [Kenney](https://kenney.nl) and rubberduck, file by file in `sound/sources.md` | CC0 1.0 |
 | Knees in a slide `knee` | gobbe57, JonasTisell, KoimeMatsuchiya and trinitrotoluenedev on freesound, links in `sound/sources.md` | CC0 1.0 |
 | Falling cases `case-*` and plastic hulls `hull`, clothes `cloth` and `cloth-rub`, steps `step-floor` | **Oculus Audio Pack 1 by Oculus VR**, cut | CC BY, the credit must stay |
+| Blow into a body `flesh-blow` | **Oculus Audio Pack 1 by Oculus VR**, cut | CC BY, the credit must stay |
+| Flesh `flesh-cut`, `flesh-wet`, bones `bone-snap`, `bone-crush` | OwlishMedia, rubberduck and others, file by file in `sound/sources.md`. Fruit, wood and stones, no real bodies | CC0 1.0 |
 | `trial-lock.mp3` | `mechanical-lock-heavy` from [SFX Kit by Wyzowl](https://github.com/wyzowl/sfx-kit), npm package `@fastmotion/sfx` 0.7.0, louder by 6 dB | CC0 1.0 |
 
 - Taken from the npm packages `@adatechnology/game-audio` 0.16.10 and `game-sound-effects` 0.2.1, authors and licences are as they state them, the originals were not compared

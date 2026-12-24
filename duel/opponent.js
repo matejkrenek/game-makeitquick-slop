@@ -2,7 +2,7 @@
 //   const foe = await createOpponent(stage, { surround, ground, room, under, onHit(part, dead, way), onFire() }); foe.start({ x, z, yaw }); foe.update(dt, { x, z, eye, chest, down }, thinks)
 import { createDouble, createFigure } from 'engine';
 import { Vector3 } from 'three';
-import { harmOf } from '../arena/waves.js';
+import { WEAPONS, harmOf } from '../arena/waves.js';
 import { createShooter } from '../range/shooter.js';
 import { carried } from '../range/weapons.js';
 import { LISTS, settings } from '../ui/settings.js';
@@ -11,12 +11,19 @@ import { createBrain } from './brain.js';
 const model = name => new URL(`../models/${name}.gltf.json`, import.meta.url);
 // Both of them: how high the eyes are and how quickly they go
 export const BODY = { eye: 1.62, low: 1.06, speed: 2.3, runSpeed: 5.6, aimSpeed: 1.2 };
-export const FIGHTER = { model: model('fighter'), parts: model('dummy') };
-const HEALTH = 100, PRESS = 0.09;   // s the finger stays on the trigger
+// tint = the colours of his clothes and skin until somebody changes them by figure.paint(). Four colours are camouflage, see 3d/dye.js of the engine
+const spots = new URL('../models/fighter-spots.webp', import.meta.url);
+export const FIGHTER = {
+  model: model('fighter'), parts: model('dummy'), spots: { shirt: spots, trousers: spots, sleeve: new URL('../models/arm-spots.webp', import.meta.url) },   // sleeve = arms.paint of first person
+  tint: { shirt: '#2f3032', trousers: ['#5d5743', '#3c4430', '#3c3127', '#191917'], boots: '#201e1c', cap: '#3a3c2c', face: '#9b6e59' },
+  lift: { face: 0.12, eyes: 0.25 }   // the eyes are seen under the cap in every hall
+};
+export const HEALTH = 100;
+const PRESS = 0.09;   // s the finger stays on the trigger
 const BUSY = 0.3, GIVE_UP = 0.9, REST = 0.04, STILL = { x: 0, y: 0 }, AHEAD = { x: 0, y: -1 };   // s the hands may finish what they do before a shot of the friend, s after which it is let be, s the finger is off between two
 
 export async function createOpponent(stage, { player, surround, ground, room, under, onHit = () => {}, onFire = () => {} }) {
-  const actor = createDouble(stage, { person: BODY }), { person, input } = actor, place = new Vector3();
+  const actor = createDouble(stage, { person: BODY }), { person, input } = actor, place = new Vector3(), gaze = new Vector3();
   // Where he is heard from: quieter in the distance and from his side
   const from = () => {
     const p = place.copy(person.position).setY(person.position.y + 1.2).applyMatrix4(stage.camera.matrixWorldInverse), far = p.length();
@@ -28,6 +35,7 @@ export async function createOpponent(stage, { player, surround, ground, room, un
   let health = HEALTH, press = 0, friend = null, worn = null, todo = [], waited = 0, settled = false, off = 0;
   settings.on(now => { figure.paint('mask', worn?.hood ?? now.hood); brain.level = now.level; });
   shooter.each(gun => gun.weapon.on(e => { if (e.name !== 'fire') return; onFire(); if (todo[0]?.what === 'fire') { todo.shift(); waited = 0; settled = false; off = REST; } }));
+  shooter.each(gun => gun.weapon.on(e => { if (e.name === 'fire') figure.eyes?.flinch(0.4); }));
   figure.onThud = (part, speed) => shooter.sfx.play('dummy-fall', { force: Math.min(1, speed / 6) * (/pelvis|chest|head|thigh/.test(part) ? 1 : 0.55), distance: 1 });
 
   // The bullets of the player hit him
@@ -36,15 +44,16 @@ export async function createOpponent(stage, { player, surround, ground, room, un
     for (const mesh of figure.targets) gun.target(mesh, 'foam', { marks: 0, onHit: hit => struck(mesh.userData.part, hit, id, Math.min(1, hit.speed / fastest)) });
   });
   function struck(part, hit, id, share) {
-    if (figure.limp) { figure.hit(part, hit.way, 1); return; }
+    const power = WEAPONS[id].push * share, place = { at: hit.point, normal: hit.normal };
+    if (figure.limp) { figure.hit(part, hit.way, power, place); return; }
     if (!foe.mortal) return;
-    if (friend) { figure.hit(part, hit.way, 0.7); onHit(part, false); friend.claim(part, id, share, hit.way.toArray()); return; }   // the host counts
+    if (friend) { figure.hit(part, hit.way, power, place); onHit(part, false); friend.claim(part, id, share, hit.way.toArray()); return; }   // the host counts
     health -= harmOf(id, part, share);
     const dead = health <= 0;
     if (dead) {
-      foe.die(part, hit.way);
+      foe.die(part, hit.way, power, place);
     } else {
-      figure.hit(part, hit.way, 0.7);
+      figure.hit(part, hit.way, power, place);
       person.look((Math.random() - 0.5) * 60, 20 + 30 * Math.random());   // it hurts, the aim is gone for a moment
       const at = stage.person.position; brain.hear(at.x, at.z);
     }
@@ -85,9 +94,10 @@ export async function createOpponent(stage, { player, surround, ground, room, un
       figure.paint('mask', kit && kit.hood in LISTS.hood ? kit.hood : settings.now.hood);
       if (kit || was) shooter.wear(kit ?? { held: carried[0].id, gloves: null, weapons: [{ id: carried[0].id, sight: null, muzzle: null }] }).catch(console.error);
     },
-    die(part, way) {
+    // place = { at, normal } where the bullet came in, none = only the part is known
+    die(part, way, power = 1, place = {}) {
       input.clear(); todo = [];
-      figure.fall({ part, way: way.clone(), power: 1.3 });
+      figure.fall({ part, way: way.clone(), power: power * 1.3, ...place });
       shooter.letFall(way.clone().multiplyScalar(0.7).setY(0.6));
     },
     // Another map, after the player came there. surroundings = as shooter.move() takes them, ground = its createGround()
@@ -108,6 +118,7 @@ export async function createOpponent(stage, { player, surround, ground, room, un
     // other = the player as seen from outside, thinks = false: he only stands there
     update(dt, other, thinks) {
       if (figure.limp) { figure.pose(dt, shooter.gun.hands.arms); shooter.after(dt, actor); figure.draw(dt); return; }
+      figure.eyes?.look(gaze.set(other.x, other.eye, other.z), thinks && brain.sees);
       if (friend && thinks) {
         live(dt);
         finish(dt);

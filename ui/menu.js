@@ -5,6 +5,7 @@ import { AUTHOR, LICENCE } from '../sound/music.js';
 import { drawCrosshair } from './crosshair.js';
 import { keycap, silhouette, write } from './draw.js';
 import { elements as loadoutElements } from './loadout.js';
+import { MODES, cellOf, elements as modeElements } from './modes.js';
 import { RANGES, settings } from './settings.js';
 import { SLOTS } from '../range/loadout.js';
 
@@ -30,14 +31,13 @@ const own = {
       write(g, text, b.x + 4 * k, b.y + b.h / 2, { font: k > 0.5 ? 'menu-on' : 'menu-item', color: INK });
     }
   },
-  // A mode of the game in the main menu: note = what it is, {key} is taken from the data. `loads` = key of the data that says it is not ready yet
-  'menu-mode': {
-    name: 'Mode', size: [180, 46], make: { text: '', note: '', loads: '', action: '' }, props: [], step: () => false,
-    draw(g, b, el, { state, memory, dt, data }) {
-      const k = smooth(memory, !!state, dt), x = b.x + 5 * k;
+  // The first item of the main menu, larger than the others
+  'menu-play': {
+    name: 'Play', size: [130, 34], make: { text: '', action: '' }, props: [], step: () => false,
+    draw(g, b, el, { state, memory, dt }) {
+      const k = smooth(memory, !!state, dt);
       g.globalAlpha = 0.72 + 0.28 * k;
-      write(g, el.text, x, b.y + 15, { font: 'menu-mode', color: INK });
-      write(g, data[el.loads] ? 'Loading…' : fill(el.note, data), x, b.y + 34, { font: 'menu', color: 'rgba(241,239,233,.75)' });
+      write(g, el.text, b.x + 5 * k, b.y + b.h / 2, { font: 'menu-play', color: INK });
     }
   },
   // A dark side under the main menu, so that it can be read over the picture
@@ -108,43 +108,58 @@ const own = {
   'menu-note': { name: 'Note', size: [300, 12], make: { text: '' }, props: [], draw(g, b, el) { g.save(); g.globalAlpha *= 0.55; g.translate(b.x, b.y + b.h / 2); g.scale(0.72, 0.72); write(g, el.text, 0, 0, { font: 'menu', color: INK }); g.restore(); } },
   // One line with values from the data
   'menu-text': { name: 'Line', size: [300, 14], make: { text: '' }, props: [], draw(g, b, el, { data }) { write(g, fill(el.text, data), b.x, b.y + b.h / 2, { font: 'menu', color: INK }); } },
-  // Keys and what they do: rows = [[[key, ...], text], ...]
+  // Keys and what they do: rows = [[[key, ...], text], ...], a text alone is the name of a group
   'menu-keys': {
     name: 'Keys', size: [260, 240], make: { rows: [] }, props: [],
     draw(g, b, el) {
-      el.rows.forEach(([keys, text], i) => {
-        const y = b.y + 9 + i * 17.5;
+      let y = b.y + 9;
+      for (const row of el.rows) {
+        if (typeof row === 'string') {
+          if (y > b.y + 9) y += 9;
+          write(g, row, b.x, y, { font: 'menu-on', color: INK });
+          g.fillStyle = LINE; g.fillRect(b.x, y + 10, b.w - 14, 0.6);
+          y += 21;
+          continue;
+        }
+        const [keys, text] = row;
         let x = b.x;
         for (const key of keys) x += keycap(g, key, x, y) + 3;
-        write(g, text, b.x + 92, y, { font: 'menu', color: INK });
-      });
+        write(g, text, b.x + 78, y, { font: 'menu', color: INK });
+        y += 17.5;
+      }
     }
   }
 };
-export const elements = { ...own, ...loadoutElements };
+export const elements = { ...own, ...loadoutElements, ...modeElements };
 
 const items = (list, top = 98) => list.map(([text, action, more], i) => ['menu-item', { name: text, ...at(50, top + i * 23, 130, 22), text, action, ...more }]);
 export const CHOICES = [['Sight', 'sight'], ['Muzzle', 'muzzle'], ['Gloves', 'gloves']];
 // Rows of the settings, null = a gap. A slider is a number from settings.js, the others are in `choices` of range/shooter.js
 export const SETTINGS = [['Volume', 'volume'], ['Music', 'music'], ['Mouse sensitivity', 'sense'], ['Screen shake', 'effects'], ['Picture', 'quality'], null, ['Crosshair', 'shape'], ['Colour', 'colour'], ['Length', 'length'], ['Gap', 'gap']];
-const MORE = [['Settings', 'do:settings'], ['Controls', 'do:controls']], LEAVE = [['Main menu', 'do:menu']];
-// The first screen of the game: modes = [name, action, note, more]
-export const mainScreen = (id, name, title, modes) => screen(id, name, [
+const PACK = ['Loadout', 'do:loadout'], MORE = [['Settings', 'do:settings'], ['Controls', 'do:controls']], LEAVE = [['Main menu', 'do:menu']];
+// The first screen of the game
+export const mainScreen = (id, name, title) => screen(id, name, [
   ['menu-back', {}], ['menu-shade', {}], ['menu-title', { ...at(50, 44, 300, 38), text: title, font: 'menu-name' }],
-  ...modes.map(([text, action, note, more], i) => ['menu-mode', { name: text, ...at(50, 102 + i * 50, 190, 46), text, action, note, ...more }]), ...items([['Loadout', 'do:loadout'], ...MORE], 114 + modes.length * 50)
+  ['menu-play', { name: 'Play', ...at(50, 102, 130, 34), text: 'Play', action: 'do:modes' }], ...items([PACK, ...MORE], 146)
+]);
+// Play: what can be played, see modes.js
+export const modesScreen = (id, name) => screen(id, name, [
+  ['menu-back', {}], ['menu-title', { ...at(50, 44, 300, 30), text: 'Play' }],
+  ...MODES.map((mode, i) => { const { x, y, w, h } = cellOf(i); return ['menu-mode', { name: mode.name, ...at(x, y, w, h), of: mode.id, action: 'do:' + mode.id }]; }),
+  ...items([['Back', 'do:back', { key: 'Esc' }]], 284)
 ]);
 // The game stands: list = items of the place, [text, action]
 export const pauseScreen = (id, name, list, choices = CHOICES, title = 'Paused') => screen(id, name + ', paused', [
-  ['menu-back', {}], ['menu-title', { ...at(50, 48, 300, 30), text: title, first: name }], ...items([['{go}', 'do:continue'], ...MORE, ...list, ...LEAVE]),
+  ['menu-back', {}], ['menu-title', { ...at(50, 48, 300, 30), text: title, first: name }], ...items([['{go}', 'do:continue'], PACK, ...MORE, ...list, ...LEAVE]),
   ...Object.values(SLOTS).map((name, i) => ['menu-weapon', { name, ...at(254 + i * 175, 88, 161, 70), i, action: 'do:weapon-' + i, key: String(i + 1) }]),
   ...choices.map(([text, of], i) => ['menu-row', { name: text, ...at(254, 186 + i * 22, 336, 21), text, of }])
 ]);
-// What the player takes into the game, see loadout.js. The weapon itself hangs behind it on the right
-export const loadoutScreen = (id, name) => screen(id, name, [
-  ['menu-back', {}], ['loadout-shade', {}], ['menu-title', { ...at(50, 22, 160, 30), text: 'Loadout' }], ['loadout-turn', at(220, 24, 370, 160)],
+// What the player takes into the game, see loadout.js. The weapon itself hangs behind it on the right. note = the game goes on behind it instead, so there is only a picture and this line
+export const loadoutScreen = (id, name, note = '') => screen(id, name, [
+  ['menu-back', {}], ['loadout-shade', {}], ['menu-title', { ...at(50, 22, 160, 30), text: 'Loadout' }], ...note ? [['loadout-picture', at(260, 40, 290, 116)], ['menu-text', { ...at(260, 166, 330, 14), text: note }]] : [['loadout-turn', at(220, 24, 370, 160)]],
   ...Object.entries(SLOTS).map(([slot, name], i) => ['loadout-slot', { name, ...at(50, 60 + i * 64, 156, 58), slot, action: 'do:slot-' + slot, key: String(i + 1) }]),
   ...[['Weapon', 'weapon'], ['Sight', 'sight'], ['Muzzle', 'muzzle']].map(([text, of], i) => ['loadout-row', { name: text, ...at(50, 192 + i * 46, 540, 40), of }]),
-  ...items([['Back', 'do:back', { key: 'Esc' }]], 332)
+  ...items([['Back', 'do:back', { key: 'Esc', loads: 'packing' }]], 332)
 ]);
 export const settingsScreen = (id, name) => screen(id, name, [
   ['menu-back', {}], ['menu-title', { ...at(50, 48, 300, 30), text: 'Settings' }], ...items([['Back', 'do:back', { key: 'Esc' }]]), ['menu-crosshair', at(50, 186, 130, 82)], ['menu-note', { ...at(50, 330, 300, 12), text: `Music: ${AUTHOR}, ${LICENCE}, freemusicarchive.org` }],
