@@ -2,7 +2,6 @@
 import { createStage3d } from 'engine';
 import { Vector3 } from 'three';
 import { KEYS, createShooter } from '../range/shooter.js';
-import { carried } from '../range/weapons.js';
 import { aimAtHip } from '../ui/crosshair.js';
 import { feedLasts } from '../ui/hud.js';
 import { createWounds } from '../ui/wounds.js';
@@ -30,7 +29,7 @@ export const screens = () => [
     ['text', { name: 'Slow motion', a: 'lb', x: 11, y: -38, w: 200, h: 14, text: '{slow}', font: 'small' }],
     ['hud-hints', { a: 'cb', x: 0, y: -52, w: 300, h: 14 }]
   ]),
-  pauseScreen('arena-away', 'Arena', [['Start again', 'do:again', { show: 'begun' }]], carried),
+  pauseScreen('arena-away', 'Arena', [['Start again', 'do:again', { show: 'begun' }]]),
   settingsScreen('arena-settings', 'Arena, settings'),
   controlsScreen('arena-controls', 'Arena, controls', KEYS),
   overScreen('arena-over', 'Arena, over', 'They got you', [['Wave', 'wave'], ['Dummies down', 'kills'], ['Score', 'score'], ['Best score', 'best']])
@@ -89,7 +88,7 @@ export function createArenaStage(host, { menu, music }) {
     async build(s) {
       arena = buildArena(s, createKit(s));
       await shooter.arm(s, arena.surround);
-      for (const gun of shooter.guns) gun.weapon.on(e => { if (e.name === 'fire') heat.add(); });
+      shooter.each(gun => gun.weapon.on(e => { if (e.name === 'fire') heat.add(); }));
       enemies = await createEnemies(s, shooter, {
         say, onHurt: hurt,
         onHit(one, part, dead) { wounds.mark(dead); },
@@ -140,6 +139,7 @@ export function createArenaStage(host, { menu, music }) {
   });
   return Object.assign(stage, {
     sound: shooter.sound,
+    equip: () => shooter.equip(),
     // From the main menu, right after a click: a new game, or the menu of one that was left in the middle
     play() { if (over) reset(); else if (stage.data.begun) return; stage.enter('arena'); }
   });
