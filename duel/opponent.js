@@ -89,7 +89,7 @@ export async function createOpponent(stage, { player, surround, ground, room, un
     mortal: false,   // whether he can be hurt now
     get health() { return health; },
     // A friend instead of the brain, null = the brain again
-    follow(one) { friend = one; person.led = null; todo = []; waited = 0; settled = false; input.clear(); if (!one) foe.dress(null); },
+    follow(one) { friend = one; shooter.prompt = !!one; person.led = null; todo = []; waited = 0; settled = false; input.clear(); if (!one) foe.dress(null); },
     // What the friend wears: the kit of the shooter and the look of wardrobe.js, null = as this player
     dress(kit) {
       const was = worn;
