@@ -5,6 +5,7 @@ import { createStudioLogo, invitation, loading } from 'engine';
 import { createArenaStage } from '../arena/view.js';
 import { createDuelStage } from '../duel/view.js';
 import { createRangeStage } from '../range/view.js';
+import { loadModes } from '../ui/modes.js';
 import { createGameMusic } from './music.js';
 
 export function createGameView(root) {
@@ -35,7 +36,7 @@ export function createGameView(root) {
     if (waits) return;
     waits = data.range_loading = true;
     try { await stage.equip(); } catch (e) { return failed('weapon')(e); } finally { data.range_loading = waits = false; }
-    if (seen && now === 'range' && stage.ui.screen === 'menu' && navigator.userActivation?.isActive !== false) stage.enter('range');
+    if (seen && now === 'range' && stage.ui.screen.startsWith('menu') && navigator.userActivation?.isActive !== false) stage.enter('range');
   }
   // The loadout was left: weapons for all places are loaded while the player is still in the menu
   function packed() { for (const { stage } of Object.values(places)) stage.equip().catch(console.error); }
@@ -77,6 +78,7 @@ export function createGameView(root) {
   }
   function open() {
     return run(now, now === 'range' && screen === 'menu' ? 'menu' : places[now].stage.home?.() ?? now + '-away').then(() => {
+      loadModes();
       if (ready || !seen) return;
       // Who comes to a friend gets the duel first
       const { stage } = places.arena, first = invited || wants ? duel() : Promise.resolve();
