@@ -21,7 +21,8 @@ function reload(set, moves = reloading, spec = mechanics, more = {}) {
   weapon.on(e => said.push(e));
   if (set.open) { weapon.pull(12.5, 250); weapon.update(0.15); weapon.free(); weapon.update(0.2); said.length = 0; }
   const start = weapon.state.t, script = moves({ had: !!weapon.state.magazine, open: weapon.state.stop.held || !weapon.state.chamber, held: weapon.state.stop.held, rounds: weapon.state.magazine?.mag.count, ...more });
-  for (let i = 0; i < 6000; i++) {
+  // Always to the end: slow ways of a heavy pistol take over 6 s when chance makes every pause longer
+  for (let i = 0, rest = 0; i < 6000 || rest < 600; i++, rest = script.length ? 0 : rest + 1) {
     while (script.length && weapon.state.t - start >= script[0][0]) {
       const [, what, value] = script.shift();
       if (what === 'insert') weapon.insert(value ? weapon.magazine(value) : said.findLast(e => e.name === 'magazine-out').magazine); else if (what === 'push') weapon.push(...value); else if (!/^(grip|hand|carry|work|tilt|ease|wrist|lay|leave|shift|settle|fling|stow|gone|show)$/.test(what)) weapon[what](...(what === 'drag' ? [value].flat() : [value]));

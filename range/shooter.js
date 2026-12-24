@@ -17,6 +17,7 @@ import { LISTS, settings } from '../ui/settings.js';
 
 const CALM = 4;   // seconds after the last shot when there is time to reload without hurry
 const SLOW = [5, 10, 25, 50, 100, 200];   // how many times slower
+const PATIENCE = 8000;   // ms, how long a place waits for its sounds before it opens without them
 export const KEYS = [   // two columns for the screen of controls, a text alone = the name of a group
   ['Moving', [['Mouse'], 'Look around'], [['W', 'A', 'S', 'D'], 'Walk'], [['Shift'], 'Hurry'], [['Space'], 'Jump'], [['C'], 'Crouch, in a hurry slide'], [['Q', 'E'], 'Lean, again to straighten up'],
     'Game', [['Esc'], 'Menu and loadout'], [['T'], 'Slow motion'], [['Wheel'], 'How slow it is'], [['H'], 'Next gloves']],
@@ -312,6 +313,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     // Puts loaded weapons into the hands. surround(gun) says what its bullets and cases hit
     async arm(s, surround) {
       shooter.join(s); around = surround;
+      const sounds = Promise.resolve(sfx.prepare()).catch(console.error);   // on their way with the models, so that the first shot is heard. Figures in Objects and in the menu are silent, theirs gives nothing
       set = await Promise.all((weapons ?? loadout.weapons()).map((c, i) => make(c, i === 0)));
       ({ gun, kind } = set[0]);
       gun.place();
@@ -323,7 +325,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
         for (const o of made.values()) if (o.kind.stripping) o.work = createWorkbench(s, o.gun, { id: o.kind.id, places: o.kind.stripping, onGrip, onTidy: filling.tidy, onLand: (part, force) => sfx.play('part-land', { part, force }) });
       }
       await Promise.all(set.map(dress));
-      sfx.prepare();
+      await Promise.race([sounds, new Promise(done => setTimeout(done, PATIENCE))]);
       s.person.onStep = (foot, speed) => sfx.play(s.person.crouch > 0.5 ? 'step-low' : 'step', { force: stepForce(speed), ground }, { pan: foot ? 0.15 : -0.15 });
       s.person.onSlide = () => sfx.play('body-slide', {});
       s.person.onSlideEnd = () => sfx.fade('body-slide', 0.2);
@@ -485,7 +487,8 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       heard = on;
       voice?.stop(); voice = null;
       if (on && !gun) return;   // arm() turns it on
-      if (on) voice = createWeaponSound(gun.weapon, sfx); else sfx.stop();
+      if (on) { voice = createWeaponSound(gun.weapon, sfx); Promise.resolve(sfx.prepare()).catch(console.error); }   // recordings that did not arrive are asked for once more
+      else sfx.stop();
     }
   };
   return shooter;
