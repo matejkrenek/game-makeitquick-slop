@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import test from 'node:test';
-import { boots, bootsOf, coloursOf } from '../../duel/boots.js';
+import { boots, bootsOf, bootColours } from '../../duel/boots.js';
 
 const read = url => JSON.parse(readFileSync(url)), fighter = read(new URL('../../models/fighter.gltf.json', import.meta.url)), bones = new Set(fighter.skins[0].joints.map(i => fighter.nodes[i].name));
 
@@ -26,8 +26,8 @@ test('no boots stick out of the trousers, which are 51 x 60 mm around the shaft'
 });
 
 test('only plain boots take the colour of the player, on their leather', () => {
-  assert.equal(coloursOf(bootsOf('combat'), '#a01c18')[0], '#a01c18');
-  assert.equal(coloursOf(bootsOf('combat'), '#a01c18').length, 4);
-  assert.equal(coloursOf(bootsOf('croc'), '#a01c18'), null);
+  assert.equal(bootColours(bootsOf('combat'), '#a01c18')[0], '#a01c18');
+  assert.equal(bootColours(bootsOf('combat'), '#a01c18').length, 4);
+  assert.equal(bootColours(bootsOf('croc'), '#a01c18'), null);
   assert.equal(bootsOf('gone'), boots[0]);
 });

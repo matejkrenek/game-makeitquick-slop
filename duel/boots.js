@@ -11,5 +11,5 @@ const kinds = {
 export const boots = Object.entries(kinds).map(([id, [name, cut, rest]]) => ({ id, name, dyed: !!cut, model: model(id + '.gltf.json'), spots: cut ? model(`cut-${cut}-spots.webp`) : null, rest }));
 export const bootsOf = id => boots.find(b => b.id === id) ?? boots[0];
 // The colours for paint(): null = only their own
-export const coloursOf = (pair, colour) => pair.dyed ? [colour, ...pair.rest] : null;
-export const putBoots = (figure, id, colour) => { const pair = bootsOf(id); return figure.wear('boots', pair.model, coloursOf(pair, colour), pair.spots ?? undefined); };
+export const bootColours = (pair, colour) => pair.dyed ? [colour, ...pair.rest] : null;
+export const putBoots = (figure, id, colour) => { const pair = bootsOf(id); return figure.wear('boots', pair.model, bootColours(pair, colour), pair.spots ?? undefined); };

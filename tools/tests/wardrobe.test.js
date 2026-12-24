@@ -33,15 +33,16 @@ test('it is put on meshes the model has', () => {
   wear(figure, { ...START, hat: 'none', shirt: 'snow' });
   assert.equal(cap.visible, false); assert.ok(!('cap' in worn)); assert.deepEqual(painted.shirt, CAMO.snow); assert.equal(painted.face, START.skin);
   wear(figure, START);
-  assert.ok(cap.visible); assert.deepEqual(worn, { mask: START.hood, cap: START.cap, boots: [START.boots, ...worn.boots.slice(1)] });
-  wear(figure, { ...START, mask: 'skull', hat: 'santa', shoes: 'croc' });
-  assert.deepEqual(worn, { mask: null, cap: null, boots: null });
+  assert.ok(cap.visible); assert.deepEqual(worn, { mask: START.hood, cap: START.cap, trousers: CAMO[START.trousers], boots: [START.boots, ...worn.boots.slice(1)] });
+  wear(figure, { ...START, mask: 'skull', hat: 'santa', legs: 'jeans', shoes: 'croc' });
+  assert.deepEqual(worn, { mask: null, cap: null, trousers: null, boots: null });
 });
-test('all gloves, masks, hats and boots have a picture', () => {
+test('all gloves, masks, hats, trousers and boots have a picture', () => {
   const ids = [...read('weapons/glock-19/grips.js').split('export const skins = ')[1].split('];\n')[0].matchAll(/id: '([^']+)'|\['([a-z]+)', '/g)].map(m => m[1] ?? m[2]), pictures = read('ui/pictures/gear.js');
   assert.ok(ids.length > 5);
   for (const id of ids) assert.ok(pictures.includes(`'glove-${id}'`), id);
   for (const id in LOOK.mask) assert.ok(pictures.includes(`'mask-${id}'`), id);
   for (const id in LOOK.shoes) assert.ok(pictures.includes(`'boots-${id}'`), id);
   for (const id in LOOK.hat) if (id !== 'none') assert.ok(pictures.includes(`'hat-${id}'`), id);
+  for (const id in LOOK.legs) assert.ok(pictures.includes(`'legs-${id}'`), id);
 });

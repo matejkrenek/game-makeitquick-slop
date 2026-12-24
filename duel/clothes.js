@@ -1,12 +1,14 @@
-// One piece of the clothes of the fighter alone, for the Objects view: it stands on the ground as it is worn. The mask, the hats, the boots and the gloves have the same choices as in the game
+// One piece of the clothes of the fighter alone, for the Objects view: it stands on the ground as it is worn. The mask, the hats, the trousers, the boots and the gloves have the same choices as in the game
 import { createArms, dye, loadModel } from 'engine';
 import { Box3, Group, Mesh, Quaternion, Vector3 } from 'three';
 import { hands, skins } from '../weapons/glock-19/grips.js';
 import { LISTS, settings } from '../ui/settings.js';
-import { boots, coloursOf } from './boots.js';
+import { bootColours, boots } from './boots.js';
 import { hats } from './hats.js';
 import { masks } from './masks.js';
 import { FIGHTER } from './opponent.js';
+import { TROUSER_SPOTS, trousers } from './trousers.js';
+import { coloursOf } from './wardrobe.js';
 
 const LYING = { thumb: [6, 8, 6, 0, 0], index: [8, 10, 6, 0, 0], middle: [9, 12, 6, 0, 0], ring: [10, 13, 7, 0, 0], little: [11, 14, 8, 0, 0] };   // fingers of an empty glove
 
@@ -34,8 +36,9 @@ function together(worn) {
   return geometry;
 }
 
-// What has models of its own with skins, those that can be dyed in the colour of the player: list = { id, name, dyed, model }, part = its mesh, key = the setting with the colour, size = room for the largest one, m. shape(geometry) = how it lies here, dress(material, skin, colour) = how it is dyed
-async function skinned(list, part, key, size, { shape = g => g, dress = (material, skin, colour) => dye(material, skin.dyed ? colour : null) } = {}) {
+// What has models of its own with skins, those that can be dyed in the colour of the player: list = { id, name, dyed, model }, part = its mesh, key = the setting with the colour, size = room for the largest one, m.
+// spots = its picture of camouflage, shape(geometry) = how it lies here, dress(material, skin, colour) = how it is dyed when that is not all
+async function skinned(list, part, key, size, { spots, shape = g => g, dress = (material, skin, colour) => dye(material, skin.dyed ? coloursOf(colour) : null, spots) } = {}) {
   const root = new Group();
   let now = list[0], mesh = null, turn = 0;
   const paint = () => dress(mesh.material, now, settings.now[key]);
@@ -62,7 +65,8 @@ export async function createPiece(id) {
   if (id === 'gloves') return gloves();
   if (id === 'mask') return skinned(masks, 'mask', 'hood', [0.24, 0.38, 0.28]);
   if (id === 'cap') return skinned(hats, 'cap', 'cap', [0.34, 0.24, 0.36]);
-  if (id === 'boots') return skinned(boots, 'boots', 'boots', [0.27, 0.28, 0.36], { shape: together, dress: (material, pair, colour) => dye(material, coloursOf(pair, colour), pair.spots) });
+  if (id === 'trousers') return skinned(trousers, 'trousers', 'trousers', [0.6, 0.95, 0.4], { spots: TROUSER_SPOTS });
+  if (id === 'boots') return skinned(boots, 'boots', 'boots', [0.27, 0.28, 0.36], { shape: together, dress: (material, pair, colour) => dye(material, bootColours(pair, colour), pair.spots) });
   const root = new Group(), worn = (await loadModel(FIGHTER.model)).part(id), mesh = new Mesh(worn.geometry, worn.material.clone());   // without the skeleton it keeps the shape in which it was made
   const tint = FIGHTER.tint[id];
   if (tint) dye(mesh.material, tint, FIGHTER.spots[id]);
