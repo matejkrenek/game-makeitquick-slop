@@ -313,7 +313,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     // Puts loaded weapons into the hands. surround(gun) says what its bullets and cases hit
     async arm(s, surround) {
       shooter.join(s); around = surround;
-      const sounds = sfx.prepare().catch(console.error);   // on their way with the models, so that the first shot is heard
+      const sounds = Promise.resolve(sfx.prepare()).catch(console.error);   // on their way with the models, so that the first shot is heard. Figures in Objects and in the menu are silent, theirs gives nothing
       set = await Promise.all((weapons ?? loadout.weapons()).map((c, i) => make(c, i === 0)));
       ({ gun, kind } = set[0]);
       gun.place();
@@ -487,7 +487,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       heard = on;
       voice?.stop(); voice = null;
       if (on && !gun) return;   // arm() turns it on
-      if (on) { voice = createWeaponSound(gun.weapon, sfx); sfx.prepare().catch(console.error); }   // recordings that did not arrive are asked for once more
+      if (on) { voice = createWeaponSound(gun.weapon, sfx); Promise.resolve(sfx.prepare()).catch(console.error); }   // recordings that did not arrive are asked for once more
       else sfx.stop();
     }
   };
