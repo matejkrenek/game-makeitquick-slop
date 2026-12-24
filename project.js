@@ -40,7 +40,7 @@ const inFolder = (folder, ...things) => things.map(t => ({ ...t, folder }));
 const sight = options => [{ id: 'sight', name: 'Sight', options }], pistol = [...sight(glockSights), { id: 'muzzle', name: 'Muzzle', options: pistolMuzzles }];
 
 extend({
-  project: { hide: ['model', 'story', 'ui', 'world', 'cutscenes'], empty: true, ui: 'smooth' },   // the hidden views of the engine are for pixel art or not needed yet
+  project: { repo: 'matejkrenek/game-makeitquick-slop', hide: ['model', 'story', 'ui', 'world', 'cutscenes'], empty: true, ui: 'smooth' },   // the hidden views of the engine are for pixel art or not needed yet
   takes, adaptive, rooms, soundFolders, songs, situations,
   views: [
     { id: 'game', name: 'Game', icon: 'play', root: 'game', load: () => import('./game/view.js').then(m => m.createGameView) },
