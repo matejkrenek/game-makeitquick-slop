@@ -14,7 +14,7 @@ import { behind, controlsScreen, loadoutScreen, mainScreen, pauseScreen, screen,
 const TABLE_WORK = false;
 const CONTROLS = [[...KEYS[0], [['G'], 'New paper']], [...KEYS[1], ...TABLE_WORK ? [[['F'], 'Table: magazine'], [['N'], 'Table: take apart']] : []]];
 export const screens = () => [
-  mainScreen('menu', 'Main menu', 'MakeItQuick', [['Arena', 'do:arena', '{arena_note}', { loads: 'loading' }], ['1 v 1', 'do:duel', 'One opponent, first to five rounds', { loads: 'duel_loading' }], ['Range', 'do:range', TABLE_WORK ? 'Paper at 10 metres and a table to work at' : 'Paper at 10 metres', { loads: 'range_loading' }]]),
+  mainScreen('menu', 'Main menu', 'MakeItQuick', [['Arena', 'do:arena', '{arena_note}', { loads: 'loading' }], ['1 v 1', 'do:duel', 'The computer or a friend, first to five rounds', { loads: 'duel_loading' }], ['Range', 'do:range', TABLE_WORK ? 'Paper at 10 metres and a table to work at' : 'Paper at 10 metres', { loads: 'range_loading' }]]),
   loadoutScreen('menu-loadout', 'Main menu, loadout'),
   settingsScreen('menu-settings', 'Main menu, settings'),
   controlsScreen('menu-controls', 'Main menu, controls', CONTROLS),

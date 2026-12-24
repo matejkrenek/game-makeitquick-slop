@@ -106,6 +106,8 @@ const own = {
   },
   // Small text, one line
   'menu-note': { name: 'Note', size: [300, 12], make: { text: '' }, props: [], draw(g, b, el) { g.save(); g.globalAlpha *= 0.55; g.translate(b.x, b.y + b.h / 2); g.scale(0.72, 0.72); write(g, el.text, 0, 0, { font: 'menu', color: INK }); g.restore(); } },
+  // One line with values from the data
+  'menu-text': { name: 'Line', size: [300, 14], make: { text: '' }, props: [], draw(g, b, el, { data }) { write(g, fill(el.text, data), b.x, b.y + b.h / 2, { font: 'menu', color: INK }); } },
   // Keys and what they do: rows = [[[key, ...], text], ...]
   'menu-keys': {
     name: 'Keys', size: [260, 240], make: { rows: [] }, props: [],
@@ -132,8 +134,8 @@ export const mainScreen = (id, name, title, modes) => screen(id, name, [
   ...modes.map(([text, action, note, more], i) => ['menu-mode', { name: text, ...at(50, 102 + i * 50, 190, 46), text, action, note, ...more }]), ...items([['Loadout', 'do:loadout'], ...MORE], 114 + modes.length * 50)
 ]);
 // The game stands: list = items of the place, [text, action]
-export const pauseScreen = (id, name, list, choices = CHOICES) => screen(id, name + ', paused', [
-  ['menu-back', {}], ['menu-title', { ...at(50, 48, 300, 30), text: 'Paused', first: name }], ...items([['{go}', 'do:continue'], ...MORE, ...list, ...LEAVE]),
+export const pauseScreen = (id, name, list, choices = CHOICES, title = 'Paused') => screen(id, name + ', paused', [
+  ['menu-back', {}], ['menu-title', { ...at(50, 48, 300, 30), text: title, first: name }], ...items([['{go}', 'do:continue'], ...MORE, ...list, ...LEAVE]),
   ...Object.values(SLOTS).map((name, i) => ['menu-weapon', { name, ...at(254 + i * 175, 88, 161, 70), i, action: 'do:weapon-' + i, key: String(i + 1) }]),
   ...choices.map(([text, of], i) => ['menu-row', { name: text, ...at(254, 186 + i * 22, 336, 21), text, of }])
 ]);
@@ -150,8 +152,16 @@ export const settingsScreen = (id, name) => screen(id, name, [
 ]);
 // Before a duel: the fighter stands on the right, what he looks like and who is the opponent on the left
 export const readyScreen = (id, name, title) => screen(id, name, [
-  ['menu-back', {}], ['menu-shade', {}], ['menu-title', { ...at(50, 44, 300, 38), text: title, font: 'menu-name' }], ...items([['Start', 'do:continue', { loads: 'loading' }], ...MORE, ...LEAVE], 104),
+  ['menu-back', {}], ['menu-shade', {}], ['menu-title', { ...at(50, 44, 300, 38), text: title, font: 'menu-name' }], ...items([['Start', 'do:continue', { loads: 'loading' }], ['Play with a friend', 'do:friend'], ...MORE, ...LEAVE], 90),
   ...[['Map', 'map'], ['Opponent', 'level'], ['Mask', 'hood'], ['Gloves', 'gloves']].map(([text, of], i) => ['menu-row', { name: text, ...at(50, 222 + i * 22, 210, 21), text, of }])
+]);
+// A duel with a friend, see duel/friend.js. The link is a real field over it, see duel/sheet.js
+export const friendScreen = (id, name) => screen(id, name, [
+  ['menu-back', {}], ['menu-shade', {}], ['menu-title', { ...at(50, 44, 300, 38), text: 'With a friend', font: 'menu-name' }],
+  ['menu-text', { ...at(50, 84, 300, 14), text: '{friend}' }],
+  ...[['Copy the link', 'do:copy', { show: 'net_waiting' }], ['Start', 'do:continue', { show: 'net_here', loads: 'loading' }], ['Make a room', 'do:friend', { show: 'net_failed' }]].flatMap(i => items([i], 126)), ...items([...MORE, ['Back', 'do:alone']], 149),
+  ['menu-row', { name: 'Map', ...at(50, 236, 210, 21), text: 'Map', of: 'map', show: 'net_host' }], ['menu-row', { name: 'Map of the host', ...at(50, 236, 210, 21), text: 'Map', value: 'place', show: 'net_guest' }],
+  ...[['Mask', 'hood'], ['Gloves', 'gloves']].map(([text, of], i) => ['menu-row', { name: text, ...at(50, 258 + i * 22, 210, 21), text, of }])
 ]);
 // keys = two columns for menu-keys
 export const controlsScreen = (id, name, keys) => screen(id, name, [

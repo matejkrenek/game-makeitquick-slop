@@ -1,0 +1,147 @@
+// A duel with a friend over the internet: the room, what the two games say to each other, and who decides. No three.js here, `net` = { createRoom, joinRoom, inviteLink, createTrail } of the engine, so it runs in Node too.
+// Everybody moves their own fighter and sees what their own bullets hit. The host alone counts health and rounds, so both always have the same score
+//   const friend = createFriend({ net, match, harm, kit, on }); friend.host(map); friend.join(code); friend.ready(map); friend.leave();
+//   in every picture: friend.tell(dt, state); friend.at() = where the friend is now; friend.due() = what the friend did meanwhile
+// match = createMatch() of match.js, a guest's one follows the host. harm(weapon, part, share) = how much a hit takes, kit() = what this player wears, null = not known yet
+// on = { change(), left(), map(id), kit(kit), round(places), hurt({ me, hp, part, way, weapon, dead }) }
+export const GAME = { game: 'makeitquick', version: 1 };   // raise the version whenever messages change, only the same ones meet
+export const PAGE = 'https://matejkrenek.github.io/game-makeitquick-slop/';   // where the game may connect players, an artifact may not
+const HEALTH = 100, EVERY = 1 / 30, LATE = 0.1, FAR = 500;   // s between two states, s the friend is shown late, m
+const ACTS = ['fire', 'reload', 'unload', 'inspect'], NUMBERS = ['x', 'y', 'z', 'yaw', 'pitch', 'vx', 'vy', 'vz', 'leaning'], FLAGS = ['crouching', 'sliding', 'air', 'aim', 'run'];
+const SAID = {
+  missing: 'This room is gone. Ask for a new link', full: 'Somebody else already plays there', version: 'One of you has an older game. Both reload the page',
+  blocked: 'Your networks do not let you connect. Try another one', server: 'The server that connects players does not answer', page: 'This page may not connect players. The game can here:',
+  closed: 'Your friend has left', lost: 'The connection is lost'
+};
+
+// What comes from another browser may be anything, null = it is not what it should be
+const good = v => Number.isFinite(v) && Math.abs(v) < FAR, name = v => typeof v === 'string' && v.length < 40;
+export function stateOf(d) {
+  if (!d || !NUMBERS.every(k => good(d[k]))) return null;
+  const s = {};
+  for (const k of NUMBERS) s[k] = d[k];
+  for (const k of FLAGS) s[k] = d[k] === true;
+  return s;
+}
+export function kitOf(d) {
+  if (!d || ![d.held, d.gloves, d.hood].every(name) || !Array.isArray(d.weapons)) return null;
+  const thing = v => name(v) ? v : null, weapons = d.weapons.slice(0, 2).filter(w => w && name(w.id)).map(w => ({ id: w.id, sight: thing(w.sight), muzzle: thing(w.muzzle) }));
+  return new Set(weapons.map(w => w.id)).size === weapons.length && weapons.length ? { held: d.held, gloves: d.gloves, hood: d.hood, weapons } : null;
+}
+const wayOf = d => Array.isArray(d) && d.length === 3 && d.every(good) ? d : [0, 0, -1];
+
+export function createFriend({ net, match, harm, kit, on }) {
+  const trail = net.createTrail({ delay: LATE, angles: ['yaw'] });
+  let room = null, turn = 0, status = '', text = '', map = null, mine = null, his = null, hp = null, acts = [], wait = 0, look = 0, worn = '';
+  const set = (s, t) => { status = s; text = t; on.change(); };
+  const fresh = () => { mine = his = null; hp = { me: HEALTH, foe: HEALTH }; acts = []; trail.clear(); };
+  const harmed = (weapon, part, share) => { try { const h = harm(weapon, part, share); return h > 0 && Number.isFinite(h) ? h : 0; } catch { return 0; } };
+  const sayKit = () => { const now = kit(), s = JSON.stringify(now); if (now && s !== worn) { worn = s; room.send('kit', now); } };
+
+  const friend = {
+    get on() { return !!status; },
+    get status() { return status; },   // '' = no friend, making, waiting = somebody may come by the link, joining, here, failed, page = this page may not
+    get text() { return text; },
+    get link() { return status === 'waiting' ? linkOf(room.code) : ''; },
+    get hosting() { return !!room?.hosting; },
+    get guest() { return status === 'joining' || !!room && !room.hosting; },
+    get map() { return friend.guest ? map : null; },   // the one of the host, null = this player chooses
+    get ping() { return room?.hosting ? [...room.players.values()].find(p => p !== room.me)?.ping ?? 0 : room?.players.get('host')?.ping ?? 0; },
+    host(id) { map = id; return open('making', 'Making a room…', () => net.createRoom({ ...GAME, max: 2, data: { map: id } })); },
+    join(code) { return open('joining', 'Joining your friend…', () => net.joinRoom(code, GAME)); },
+    leave() { turn++; const r = room; room = null; map = null; if (r) r.leave(); fresh(); status = text = ''; on.change(); },
+    // The host plays on another map
+    pick(id) { if (!room?.hosting || id === map) return; map = room.data.map = id; his = null; room.send('map', id); },
+    // This player waits for a round on the map `id`, null = not any more. The game begins when both do
+    ready(id) { if (!room) return; mine = id; sayKit(); if (room.hosting) begin(); else room.send('ready', id); },
+    get waits() { return his !== null; },
+    // For the host: a round begins. places = [mine, the friend's]
+    round([a, b]) { hp = { me: HEALTH, foe: HEALTH }; acts = []; trail.clear(); room.send('round', { n: match.round, me: match.foe, foe: match.me, places: [b, a] }); },
+    end() { mine = his = null; if (room?.hosting) room.send('end'); },
+    // Where this player is, as often as it is worth it
+    tell(dt, state) {
+      if (!room || status !== 'here') return;
+      if ((look -= dt) <= 0) { look = 0.2; sayKit(); }
+      if ((wait -= dt) > 0) return;
+      wait = Math.max(0, wait + EVERY);
+      room.send('me', { t: room.time(), n: match.round, ...state }, { fast: true });
+    },
+    did(what, weapon) { if (room && status === 'here') room.send('act', { t: room.time(), n: match.round, what, weapon }); },
+    at: () => room && trail.at(room.time()),
+    due() { const now = room ? room.time() - LATE : 0, list = acts.filter(a => a.t <= now); if (list.length) acts = acts.filter(a => a.t > now); return list; },
+    // A bullet of this player hit the friend. share = how much of its speed is left
+    claim(part, weapon, share, way) { if (!room) return; if (room.hosting) strike('foe', part, weapon, share, way); else room.send('hit', { n: match.round, part, weapon, share, way }); }
+  };
+
+  async function open(as, words, make) {
+    const now = ++turn;
+    fresh(); worn = '';
+    set(as, words);
+    let made;
+    try { made = await make(); } catch (e) {
+      if (now !== turn) return;
+      const code = SAID[e.code] ? e.code : 'server';
+      if (!SAID[e.code]) console.error(e);
+      map = null;
+      return set(code === 'page' ? 'page' : 'failed', SAID[code]);
+    }
+    if (now !== turn) return made.leave();
+    room = made;
+    listen(room);
+    if (room.hosting) set('waiting', 'Send this link to a friend and wait here');
+    else { map = name(room.data?.map) ? room.data.map : null; on.map(map); sayKit(); set('here', 'Your friend is here'); }
+  }
+  // An app has no address of its own. `friend` in it is only for the one who makes the room
+  function linkOf(code) {
+    const { href, protocol } = globalThis.location ?? {}, page = new URL(/^https?:$/.test(protocol) ? href : PAGE);
+    page.searchParams.delete('friend');
+    return net.inviteLink(code, page.href);
+  }
+  function begin() {
+    if (mine === null || mine !== his || mine !== map) return;
+    mine = his = null;
+    on.change();
+    match.start();
+  }
+  // Only the host comes here
+  function strike(who, part, weapon, share, way) {
+    if (match.phase !== 'fight') return;
+    const h = harmed(weapon, part, Math.max(0, Math.min(1, share)));
+    if (!h) return;
+    hp[who] = Math.max(0, hp[who] - h);
+    const dead = hp[who] === 0;
+    if (dead) match.won(who === 'me' ? 'foe' : 'me');
+    room.send('hurt', { n: match.round, me: who === 'foe', hp: hp[who], part, way, weapon, dead, score: [match.foe, match.me] });
+    on.hurt({ me: who === 'me', hp: hp[who], part, way, weapon, dead });
+  }
+
+  function listen(room) {
+    const hear = (type, fn) => room.on(type, d => { if (friend.on) fn(d); });
+    hear('me', d => { const s = stateOf(d); if (s && d.n === match.round) trail.add(d.t, s); });
+    hear('act', d => { if (d && d.n === match.round && Number.isFinite(d.t) && ACTS.includes(d.what) && name(d.weapon) && acts.length < 50) acts.push({ t: d.t, what: d.what, weapon: d.weapon }); });
+    hear('kit', d => { const k = kitOf(d); if (k) on.kit(k); });
+    if (room.hosting) {
+      hear('ready', id => { his = name(id) ? id : null; begin(); on.change(); });
+      hear('hit', d => { if (d && d.n === match.round && name(d.part) && name(d.weapon) && good(d.share)) strike('me', d.part, d.weapon, d.share, wayOf(d.way)); });
+      hear('join', () => { fresh(); worn = ''; sayKit(); set('here', 'Your friend is here'); });
+      hear('leave', () => { fresh(); set('waiting', 'Your friend has left. The link still works'); on.left(); });
+    } else {
+      hear('map', id => { if (name(id)) { map = id; mine = null; on.map(id); } });
+      hear('round', d => {
+        if (!d || ![d.n, d.me, d.foe].every(Number.isInteger) || !Array.isArray(d.places) || !d.places.every(p => p && good(p.x) && good(p.z) && good(p.yaw))) return;
+        acts = []; trail.clear(); mine = null;
+        on.round(d.places);
+        match.take(d.n, d.me, d.foe);
+      });
+      hear('hurt', d => {
+        if (!d || d.n !== match.round || !good(d.hp) || !name(d.part) || !name(d.weapon) || !harmed(d.weapon, d.part, 1)) return;
+        if (d.dead && Array.isArray(d.score) && d.score.every(Number.isInteger)) match.fell(d.score[0], d.score[1]);
+        on.hurt({ me: d.me === true, hp: d.hp, part: d.part, way: wayOf(d.way), weapon: d.weapon, dead: d.dead === true });
+      });
+      hear('end', () => match.finish());
+    }
+    room.on('close', why => { if (friend.on && !room.hosting && why) { fail(why); on.left(); } });
+  }
+  function fail(why) { turn++; room = null; map = null; fresh(); set('failed', SAID[why] ?? SAID.lost); }
+  return friend;
+}
