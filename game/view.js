@@ -1,7 +1,7 @@
 // The game: the main menu over the table of the range, and its modes. Every place is made once, only one of them runs.
-// The arena is made while the player is in the menu, so that it opens at once. The duel is made when it is first wanted,
-// its maps change inside of it. The first time the logo of the studio (engine/studio/) covers it while the range is loading
-import { createStudioLogo, invitation } from 'engine';
+// The menu needs only the table: weapons of the range and then the arena are made while the player is in it, so that they open at once. The duel is made when it is first wanted,
+// its maps change inside of it. The first time the logo of the studio (engine/studio/) covers it, over that is the loading page (index.html) until the table is ready
+import { createStudioLogo, invitation, loading } from 'engine';
 import { createArenaStage } from '../arena/view.js';
 import { createDuelStage } from '../duel/view.js';
 import { createRangeStage } from '../range/view.js';
@@ -9,9 +9,8 @@ import { createGameMusic } from './music.js';
 
 export function createGameView(root) {
   const host = () => { const el = document.createElement('div'); el.style.cssText = 'position:absolute;inset:0;visibility:hidden'; root.append(el); return el; };
-  const note = Object.assign(document.createElement('p'), { textContent: 'Loading…' });   // surfaces take a few seconds to compute
+  const note = document.createElement('p');   // says what did not load
   note.style.cssText = 'position:absolute;inset:0;display:grid;place-items:center;color:var(--dim)';
-  root.append(note);
   const music = createGameMusic();
   let invited = invitation(), wants = new URLSearchParams(location.search).has('friend');   // the link of a friend, or somebody who came to make a room
   let places = null, now = 'range', screen = 'menu', seen = false, ready = null, waits = false, logo = null;
@@ -30,7 +29,7 @@ export function createGameView(root) {
   }
   function leave() { const { stage } = places[now]; stage.sound(false); stage.stop(); }
   const menu = () => { leave(); run('range', 'menu').catch(failed('range')); };
-  // The range is behind the menu, only weapons of a changed loadout may still be on their way
+  // The range is behind the menu, only its weapons may still be on their way
   async function range() {
     const { stage } = places.range, { data } = stage;
     if (waits) return;
@@ -80,20 +79,20 @@ export function createGameView(root) {
     return run(now, now === 'range' && screen === 'menu' ? 'menu' : places[now].stage.home?.() ?? now + '-away').then(() => {
       if (ready || !seen) return;
       // Who comes to a friend gets the duel first
-      const first = invited || wants ? duel() : null, { stage } = places.arena;
-      ready = (async () => {
-        await first;
+      const { stage } = places.arena, first = invited || wants ? duel() : Promise.resolve();
+      ready = first.then(() => places.range.stage.arm()).then(() => {
         const made = stage.start();
         if (now !== 'arena') stage.stop();   // it is only made, it does not run yet
-        await made;
-      })();
+        return made;
+      });
       ready.then(() => { ready.done = true; }, console.error);
     }).catch(failed('game'));
   }
   // Nothing else is made or drawn while the logo plays, so that it is smooth
   async function greet() {
-    const { stage } = places.range, mine = logo = createStudioLogo(root, { sfx: stage.uiSounds, font: "600 20px 'Barlow Condensed', sans-serif" }), made = stage.start();
+    const { stage } = places.range, mine = logo = createStudioLogo(root, { sfx: stage.uiSounds, loading: '', font: "600 20px 'Barlow Condensed', sans-serif" }), made = stage.start();
     stage.stop();
+    loading.until(made);
     await mine.play(made);
     if (logo !== mine) return;   // another view was opened meanwhile
     await open();

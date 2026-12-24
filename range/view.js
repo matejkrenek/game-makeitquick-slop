@@ -14,7 +14,7 @@ import { behind, controlsScreen, loadoutScreen, mainScreen, pauseScreen, screen,
 const TABLE_WORK = false;
 const CONTROLS = [[...KEYS[0], [['G'], 'New paper']], [...KEYS[1], ...TABLE_WORK ? [[['F'], 'Table: magazine'], [['N'], 'Table: take apart']] : []]];
 export const screens = () => [
-  mainScreen('menu', 'Main menu', 'MakeItQuick', [['Arena', 'do:arena', '{arena_note}', { loads: 'loading' }], ['1 v 1', 'do:duel', 'One opponent, first to five rounds', { loads: 'duel_loading' }], ['Range', 'do:range', TABLE_WORK ? 'Paper at 10 metres and a table to work at' : 'Paper at 10 metres', { loads: 'range_loading' }]]),
+  mainScreen('menu', 'Main menu', 'MakeItQuick', [['Arena', 'do:arena', '{arena_note}', { loads: 'loading' }], ['1 v 1', 'do:duel', 'The computer or a friend, first to five rounds', { loads: 'duel_loading' }], ['Range', 'do:range', TABLE_WORK ? 'Paper at 10 metres and a table to work at' : 'Paper at 10 metres', { loads: 'range_loading' }]]),
   loadoutScreen('menu-loadout', 'Main menu, loadout'),
   settingsScreen('menu-settings', 'Main menu, settings'),
   controlsScreen('menu-controls', 'Main menu, controls', CONTROLS),
@@ -54,15 +54,20 @@ const HINTS = { free: TAKE, reach: TAKE, carry: [['', 'Bring it over the magazin
 // The range is also what is seen behind the main menu and the loadout. menu(), arena(), duel() and range() are what the game does when they are asked for, packed() = the loadout was left, see game/view.js
 export function createRangeStage(host, { menu, arena, duel, range: play, packed, music }) {
   const meter = createMeter(), heat = createHeat(12), shooter = createShooter({ room: 'range', table: TABLE_WORK });
-  let range = null, table = null, showcase = null, seen = 0, out = false;   // out = in the main menu
+  let range = null, table = null, showcase = null, seen = 0, out = false, arming = null;   // out = in the main menu
+  // The menu is seen before there are weapons, they come while the player is in it
+  const arm = () => arming ??= range.arm().then(() => stage.settle());
   const stage = createStage3d(host, {
     live: ['range'], away: 'range-away', light: [0, 1.5, 0.1], data: { fps: 0, holes: 0, slow: '', hints: [], begun: false, loading: false, duel_loading: false, range_loading: false, arena_note: '', shooter }, person: { x: 0, z: 0.05 },
     actions: { ...shooter.actions, paper: ['KeyG', 'Pad3'] },
     async build(s) {
+      shooter.join(s);
+      const laid = layTable(s);   // its models are downloaded while the surfaces are computed
+      laid.catch(() => {});       // it fails below
       range = stage.range = await buildRange(s, shooter);
       shooter.each(gun => gun.weapon.on(e => { if (e.name === 'fire') heat.add(0.15); }));
       stage.shooter = shooter;
-      table = await layTable(s);
+      table = await laid;
       showcase = createShowcase(s);
     },
     frame(dt, s) {
@@ -112,5 +117,5 @@ export function createRangeStage(host, { menu, arena, duel, range: play, packed,
       return false;
     }
   });
-  return Object.assign(stage, { sound: shooter.sound, equip: () => shooter.equip() });
+  return Object.assign(stage, { sound: shooter.sound, arm, equip: () => arm().then(() => shooter.equip()) });
 }

@@ -5,14 +5,14 @@ import { Group } from 'three';
 import { DEVICES } from './devices.js';
 
 const MODEL = new URL('../../models/muzzle.gltf.json', import.meta.url).href;
-const REACH = 0.17;   // m, how long a pistol is without it, for the pose
+const REACH = 0.17;   // m, how long the Glock is without it, for the pose
 
 // id = the group in the model and the name in DEVICES, sound = id of the shot through it, none = that of the weapon, also = a sound heard with it,
-// grip = grip of the left hand that turns it, its part is `muzzle_hand`, turns = how many turns it takes, model = its own file, at = the middle of the end of the barrel from the zero of the part `barrel`
-export function screwed({ id, name, sound, also, grip = 'muzzle-short', turns = 3, model = MODEL, at = [0, 0.0145, -0.0917] }) {
+// grip = grip of the left hand that turns it, its part is `muzzle_hand`, turns = how many turns it takes, model = its own file, at = the middle of the end of the barrel from the zero of the part `barrel`, reach = m, how long the weapon is without it
+export function screwed({ id, name, sound, also, grip = 'muzzle-short', turns = 3, model = MODEL, at = [0, 0.0145, -0.0917], reach = REACH }) {
   const device = DEVICES[id];
   return {
-    id, name, parent: 'barrel', at, device, muzzle: id + '_front', sound, also, grip, turns, pose: { length: REACH + device.long },
+    id, name, parent: 'barrel', at, device, muzzle: id + '_front', sound, also, grip, turns, pose: { length: reach + device.long },
     // The end of the barrel stays where it is, the group `body` is what is screwed on it. The hand holds the empty group `muzzle_hand`, so that it can let go and turn back, see range/fitting.js
     async build() {
       const file = await loadModel(model), root = new Group(), body = new Group(), hand = new Group();
@@ -23,12 +23,14 @@ export function screwed({ id, name, sound, also, grip = 'muzzle-short', turns = 
     }
   };
 }
-export const pistolMuzzles = [
-  screwed({ id: 'suppressor', name: 'Suppressor', sound: 'quiet-fire', grip: 'suppressor', turns: 4 }),
-  screwed({ id: 'compensator', name: 'Compensator', sound: 'compensator-fire' }),
-  screwed({ id: 'brake', name: 'Muzzle brake', sound: 'brake-fire' }),
-  screwed({ id: 'weight', name: 'Match weight', sound: 'weight-fire' })
+// All of them for one weapon, place = { at, reach } when they are not those of the Glock
+const muzzlesOf = place => [
+  screwed({ id: 'suppressor', name: 'Suppressor', sound: 'quiet-fire', grip: 'suppressor', turns: 4, ...place }),
+  screwed({ id: 'compensator', name: 'Compensator', sound: 'compensator-fire', ...place }),
+  screwed({ id: 'brake', name: 'Muzzle brake', sound: 'brake-fire', ...place }),
+  screwed({ id: 'weight', name: 'Match weight', sound: 'weight-fire', ...place })
 ];
+export const pistolMuzzles = muzzlesOf(), coltMuzzles = muzzlesOf({ at: [0, 0.013, -0.1146], reach: 0.19 });
 
 // The Objects view
 const part = (id, name, note, away, more) => ({ id, name, note, away, group: 'parts', ...more });
