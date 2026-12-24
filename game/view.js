@@ -1,6 +1,7 @@
 // The game: the main menu over the table of the range, and its modes. Every place is made once, only one of them runs.
 // The arena is made while the player is in the menu, so that it opens at once. The duel is made when it is first wanted,
-// its maps change inside of it
+// its maps change inside of it. The first time the logo of the studio (engine/studio/) covers it while the range is loading
+import { createStudioLogo } from 'engine';
 import { createArenaStage } from '../arena/view.js';
 import { createDuelStage } from '../duel/view.js';
 import { createRangeStage } from '../range/view.js';
@@ -12,7 +13,7 @@ export function createGameView(root) {
   note.style.cssText = 'position:absolute;inset:0;display:grid;place-items:center;color:var(--dim)';
   root.append(note);
   const music = createGameMusic();
-  let places = null, now = 'range', screen = 'menu', seen = false, ready = null, waits = false;
+  let places = null, now = 'range', screen = 'menu', seen = false, ready = null, waits = false, logo = null;
   const failed = name => e => { console.error(e); note.textContent = `The ${name} did not load: ${e.message}`; root.append(note); };
 
   function run(name, open) {
@@ -62,21 +63,35 @@ export function createGameView(root) {
       places.duel = { el, stage };
     } catch (e) { el.remove(); throw e; }
   }
+  function open() {
+    return run(now, now === 'range' && screen === 'menu' ? 'menu' : places[now].stage.home?.() ?? now + '-away').then(() => {
+      if (ready || !seen) return;
+      const { stage } = places.arena;
+      ready = stage.start();
+      if (now !== 'arena') stage.stop();   // it is only made, it does not run yet
+      ready.then(() => { ready.done = true; }, console.error);
+    }).catch(failed('game'));
+  }
+  // Nothing else is made or drawn while the logo plays, so that it is smooth
+  async function greet() {
+    const { stage } = places.range, mine = logo = createStudioLogo(root, { sfx: stage.uiSounds, font: "600 20px 'Barlow Condensed', sans-serif" }), made = stage.start();
+    stage.stop();
+    await mine.play(made);
+    if (logo !== mine) return;   // another view was opened meanwhile
+    await open();
+    if (logo === mine) { mine.leave(); logo = null; }
+  }
   return {
     show() {
       seen = true;
       if (!places) {
         const a = host(), b = host();
         places = { range: { el: a, stage: createRangeStage(a, { menu, arena, duel, music }) }, arena: { el: b, stage: createArenaStage(b, { menu, music }) } };
+        greet();
+        return;
       }
-      run(now, now === 'range' && screen === 'menu' ? 'menu' : places[now].stage.home?.() ?? now + '-away').then(() => {
-        if (ready) return;
-        const { stage } = places.arena;
-        ready = stage.start();
-        if (now !== 'arena') stage.stop();   // it is only made, it does not run yet
-        ready.then(() => { ready.done = true; }, console.error);
-      }).catch(failed('game'));
+      open();
     },
-    hide() { seen = false; if (now === 'range') screen = places.range.stage.ui.screen.startsWith('menu') ? 'menu' : 'range-away'; leave(); music.stop(); }
+    hide() { seen = false; if (logo) { logo.leave(); logo = null; } else if (now === 'range') screen = places.range.stage.ui.screen.startsWith('menu') ? 'menu' : 'range-away'; leave(); music.stop(); }
   };
 }
