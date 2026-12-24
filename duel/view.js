@@ -289,7 +289,7 @@ export function createDuelStage(host, { menu, loadout, music, invited = '' }) {
       blood.surround({ things: [...place.old, ...place.made?.seen ?? []], walls: place.walls });
       blood.follow(foe.figure); blood.follow(body);
       flesh = createFlesh({ play: (...how) => shooter.sfx.play(...how), ear });
-      flesh.follow(foe.figure); flesh.follow(body, { own: true });
+      flesh.follow(foe.figure);
       shooter.each(gun => gun.weapon.on(e => { if (e.name === 'fire') friend.did('fire', shooter.kind.id); if (e.name === 'fire' && match.phase !== 'idle') { s.data.shots++; if (!(s.person.position.distanceTo(foe.person.position) > e.heard)) foe.brain.hear(s.person.position.x, s.person.position.z, e.quiet ? 6 : 2); } }));
       for (const one of [shooter, foe.shooter]) one.each(gun => gun.weapon.on(e => { if (e.name === 'fire') heat.add(0.25); }));
       shooter.onBegin = what => friend.did(what, shooter.kind.id);

@@ -279,11 +279,10 @@ The weapon does not make these. Whoever does plays them by `sfx.play` or sends t
 | `step`, `step-low` (in a crouch), `jump-land`, `glove-grip` | `force` |
 | `jump`, `body-slide` | |
 | `bullet-hit` | `distance`, `surface`: also `paper` |
-| `body-hit`, `body-break` (on top of it, the hit that kills) | `force`, `distance`, `place`: `head`, `chest`, `belly` or `limb` |
-| `own-hit` (the player is hit) | `force`, `place` |
+| `body-hit` | `force`, `distance`, `place`: `body` or `head` |
 | `shotgun-pellets-hit` | `pellets` 1 to 9 that hit one surface, `distance`, `surface` as `bullet-hit` |
 
-The three of a body are played by `sound/flesh.js`: `createFlesh({ play, ear }).follow(figure)` hears every blow from `figure.onHit`, makes one hit out of many pellets and picks the place. A duel and the fighter in Objects use it. They sound 35 ms after the shot and on its bus, otherwise the shot would cover them.
+`body-hit` is played by `sound/flesh.js`: `createFlesh({ play, ear }).follow(figure)` hears every blow from `figure.onHit` and makes one hit out of many pellets. A duel and the fighter in Objects use it. It sounds 35 ms after the shot and on its bus, otherwise the shot would cover it. It should stay a modest knock.
 
 Levels were set by measuring, `npm test` checks that every event has a sound and that force changes it.
 
@@ -294,8 +293,6 @@ Levels were set by measuring, `npm test` checks that every event has a sound and
 | Knocks, cloth, gloves, steps, steel parts | [Kenney](https://kenney.nl) and rubberduck, file by file in `sound/sources.md` | CC0 1.0 |
 | Knees in a slide `knee` | gobbe57, JonasTisell, KoimeMatsuchiya and trinitrotoluenedev on freesound, links in `sound/sources.md` | CC0 1.0 |
 | Falling cases `case-*` and plastic hulls `hull`, clothes `cloth` and `cloth-rub`, steps `step-floor` | **Oculus Audio Pack 1 by Oculus VR**, cut | CC BY, the credit must stay |
-| Blow into a body `flesh-blow` | **Oculus Audio Pack 1 by Oculus VR**, cut | CC BY, the credit must stay |
-| Flesh `flesh-cut`, `flesh-wet`, bones `bone-snap`, `bone-crush` | OwlishMedia, rubberduck and others, file by file in `sound/sources.md`. Fruit, wood and stones, no real bodies | CC0 1.0 |
 | `trial-lock.mp3` | `mechanical-lock-heavy` from [SFX Kit by Wyzowl](https://github.com/wyzowl/sfx-kit), npm package `@fastmotion/sfx` 0.7.0, louder by 6 dB | CC0 1.0 |
 
 - Taken from the npm packages `@adatechnology/game-audio` 0.16.10 and `game-sound-effects` 0.2.1, authors and licences are as they state them, the originals were not compared
