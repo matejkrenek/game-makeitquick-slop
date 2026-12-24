@@ -12,7 +12,7 @@ const REACH = 0.17;   // m, how long the Glock is without it, for the pose
 export function screwed({ id, name, sound, also, grip = 'muzzle-short', turns = 3, model = MODEL, at = [0, 0.0145, -0.0917], reach = REACH }) {
   const device = DEVICES[id];
   return {
-    id, name, parent: 'barrel', at, device, muzzle: id + '_front', sound, also, grip, turns, pose: { length: reach + device.long },
+    id, name, parent: 'barrel', at, device, muzzle: id + '_front', sound, also, grip, turns, files: [model], pose: { length: reach + device.long },
     // The end of the barrel stays where it is, the group `body` is what is screwed on it. The hand holds the empty group `muzzle_hand`, so that it can let go and turn back, see range/fitting.js
     async build() {
       const file = await loadModel(model), root = new Group(), body = new Group(), hand = new Group();

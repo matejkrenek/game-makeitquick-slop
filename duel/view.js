@@ -2,7 +2,8 @@
 import { breath, createBlood, createPlace, createRoom, createStage3d, createTrail, gradually, inviteLink, joinRoom } from 'engine';
 import { Box3, Vector3 } from 'three';
 import { createKit } from '../arena/kit.js';
-import { WEAPONS, harmOf } from '../arena/waves.js';
+import { STRIKES } from '../arena/strikes.js';
+import { WEAPONS, harmOf, pushOf } from '../arena/waves.js';
 import { createOwnBody } from '../game/body.js';
 import { createHeat, tensionOf } from '../game/tension.js';
 import { KEYS, createShooter } from '../range/shooter.js';
@@ -100,10 +101,10 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
       round(places) { given = places; },
       hurt(e) {
         const way = new Vector3(...e.way);
-        if (e.me) { suffer(e.part, way, e.hp, WEAPONS[e.weapon]?.push); return; }
+        if (e.me) { suffer(e.part, way, e.hp, pushOf(e.weapon, e.hp <= 0), { blunt: !!STRIKES[e.weapon] }); thrown(way, e.weapon); return; }
         wounds.mark(e.dead);
         if (!e.dead) return;
-        foe.die(e.part, way, WEAPONS[e.weapon]?.push);
+        foe.die(e.part, way, pushOf(e.weapon, true), { blunt: !!STRIKES[e.weapon] });
         fell(e.weapon, e.part);
       }
     }
@@ -152,6 +153,14 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
     const { id } = foe.shooter.kind, harm = harmOf(id, part, Math.min(1, hit.speed * 1000 / foe.shooter.gun.weapon.spec.bullet.speed));
     if (suffer(part, hit.way, Math.max(0, stage.data.hp - harm), WEAPONS[id].push, { at: hit.point, normal: hit.normal }) && match.won('foe')) tell('foe');
   }
+  // The opponent kicked the player. A friend says it like any other hit
+  function kicked({ part, at, way }, id) {
+    if (down || friend.on || match.phase !== 'fight') return;
+    const to = new Vector3(way.x, way.y, way.z).normalize();
+    const hp = Math.max(0, stage.data.hp - harmOf(id, part));
+    if (suffer(part, to, hp, pushOf(id, !hp), { at: new Vector3(...at), normal: to.clone().negate(), blunt: true })) { if (match.won('foe')) tell('foe'); } else thrown(to, id);
+  }
+  function thrown(way, id) { const s = STRIKES[id]; if (s && !down) stage.person.shove(way.x * s.throws, way.z * s.throws, s.stun); }
   // The player has `hp` left after a hit, true = none
   function suffer(part, way, hp, power = 1, place = {}) {
     const { data, person } = stage, harm = Math.max(0, data.hp - hp);
@@ -231,10 +240,11 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
     let kit = null;
     calm ??= breath;
     await calm();
-    const place = await createPlace({ room: 'arena', ground: 'floor', ...map, build: s => map.build(s, kit = createKit(s), surfaces) });
+    const place = await createPlace({ room: 'arena', ground: 'concrete', ...map, build: s => map.build(s, kit = createKit(s), surfaces) });
+    place.floors = [...place.floors ?? [], ...place.made?.floors ?? []];
     await calm();
     const { old, surround } = surroundOf(place.made?.surround ?? kit.surround);
-    return Object.assign(place, { old, surround, land: createGround({ ...map, solids: place.walls, veils: kit.veils }) });
+    return Object.assign(place, { old, surround, land: createGround({ ...map, floors: place.floors, solids: place.walls, veils: kit.veils }) });
   }
   // The map from the settings instead of the one that is there. The choice may change again meanwhile, then the last one counts
   async function change() {
@@ -279,13 +289,14 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
       await s.visit(place);
       s.air = place.air;   // degrees: in the cold a bullet is quicker than sound and cracks, see 3d/muzzle-device.js of the engine
       ground = place.land; s.data.place = LISTS.map[place.id];
-      const { surround, room, ground: under, start: [x, z] } = place;
+      const { surround, room, ground: under, floors, start: [x, z] } = place;
       s.person.position.set(x, 0, z);
       await shooter.arm(s, () => {});
       shooter.move({ ...place, old: [] });
       foe = await createOpponent(s, {
-        player: shooter, surround, ground, room, under,
-        onHit(part, dead) {
+        player: shooter, surround, ground, room, under, floors,
+        onHit(part, dead, strike = null) {
+          if (strike) { wounds.mark(dead); if (dead && match.won('me')) fell(strike, part); return; }   // no shot, so it does not count as one
           // Many pellets are one hit
           if (counted.shot !== s.data.shots) { counted.shot = s.data.shots; counted.head = false; hits++; }
           if (part === 'head' && !counted.head) { counted.head = true; s.data.heads++; }
@@ -294,6 +305,9 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
         }
       });
       await buildBody(s);
+      shooter.melee = { others: () => down ? [] : [foe.figure.one], onHit: foe.strike };
+      foe.shooter.melee = { others: () => down ? [] : [body.one], onHit: kicked };
+      shooter.onStrike = id => friend.did(id, shooter.kind.id);
       blood = createBlood(s.scene);
       blood.surround({ things: [...place.old, ...place.made?.seen ?? []], walls: place.walls });
       blood.follow(foe.figure); blood.follow(body);
@@ -322,7 +336,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
       if (s.person.speed > 3.5 && !s.person.airborne && s.person.position.distanceTo(foe.person.position) < 9 && Math.random() < dt) foe.brain.hear(s.person.position.x, s.person.position.z);
       const now = s.person.position, { gait } = s.person;
       if (dt) { step.vy = (now.y - step.y) / dt; step.y = now.y; }
-      if (friend.on && !down) friend.tell(real, { x: now.x, y: now.y, z: now.z, yaw: s.person.yaw, pitch: s.person.pitch, vx: gait.vx, vy: step.vy, vz: gait.vz, leaning: s.person.leaning, crouching: s.person.crouching, sliding: s.person.sliding, air: s.person.airborne, aim: s.input.down('aim'), run: s.input.down('run') && s.person.speed > 0.5, ready: s.person.ready, vaulting: !!s.person.vault });
+      if (friend.on && !down) friend.tell(real, { x: now.x, y: now.y, z: now.z, yaw: s.person.yaw, pitch: s.person.pitch, vx: gait.vx, vy: step.vy, vz: gait.vz, leaning: s.person.leaning, crouching: s.person.crouching, sliding: s.person.sliding, air: s.person.airborne, aim: s.input.down('aim'), run: s.input.down('run') && s.person.speed > 0.5, ready: s.person.ready, vaulting: !!s.person.vault, thrown: s.person.thrown });
       foe.update(dt, other, friend.on ? match.phase !== 'idle' : match.phase === 'fight' || match.phase === 'fallen');
       shooter.after(dt, s);
       if (!down) body.draw(dt);

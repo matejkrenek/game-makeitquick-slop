@@ -4,7 +4,7 @@ import { createDouble, createFigure } from 'engine';
 import * as THREE from 'three';
 import { BODY, FIGHTER } from '../duel/opponent.js';
 import { wear } from '../duel/wardrobe.js';
-import { FITS, loadout } from '../range/loadout.js';
+import { KEPT, loadout } from '../range/loadout.js';
 import { createShooter } from '../range/shooter.js';
 import { settings } from '../ui/settings.js';
 import { mirror } from '../ui/wardrobe.js';
@@ -27,9 +27,9 @@ export function createPortrait({ scene, camera, picture }) {
   }
   // He is made when he is first wanted
   async function make() {
-    const actor = createDouble({ scene: root, person: { walls: [] }, picture: null, loop: { speed: 1 } }, { person: BODY }), { person } = actor, shooter = createShooter({ sfx: silent, weapons: [loadout.weapon('pistol')] });
+    const actor = createDouble({ scene: root, person: { walls: [] }, picture, loop: { speed: 1 } }, { person: BODY }), { person } = actor, shooter = createShooter({ sfx: silent, weapons: [loadout.weapon('pistol')] });
     await shooter.arm(actor, nothing);
-    const figure = await createFigure(actor, { ...FIGHTER, picture });
+    const figure = await createFigure(actor, FIGHTER);
     person.position.set(...PLACE); person.yaw = FACING;
     for (let i = 0; i < 4; i++) person.update(0.25);
     figure.rise();
@@ -42,10 +42,11 @@ export function createPortrait({ scene, camera, picture }) {
   }
   async function refresh() {
     man = await (making ??= make().catch(e => { making = null; throw e; }));
-    const kind = loadout.weapon('pistol'), fitted = Object.fromEntries(Object.keys(FITS).map(what => [what, loadout.fitted(kind.id, what)])), wanted = JSON.stringify([kind.id, fitted]);
+    const kind = loadout.weapon('pistol'), fitted = Object.fromEntries(Object.keys(KEPT).map(what => [what, loadout.fitted(kind.id, what)])), wanted = JSON.stringify([kind.id, fitted]);
     if (held !== wanted) { held = wanted; await man.shooter.wear({ held: kind.id, gloves: null, weapons: [{ id: kind.id, ...fitted }] }); man.shooter.settle(kind.id); }
     if (!on || root.visible) return;
     step(0.05); step(0.05);
+    await picture.upload(root);
     await picture.compile(root, camera, scene);
     if (on) root.visible = true;
   }

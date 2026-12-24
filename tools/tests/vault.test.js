@@ -17,7 +17,7 @@ export class Ray { constructor() { this.origin = new V(); this.direction = new V
 registerHooks({ resolve: (name, context, next) => name === 'three' ? { url: 'data:text/javascript,' + encodeURIComponent(fake), shortCircuit: true } : next(name, context) });
 const { createPerson } = await import('../../engine/3d/person.js');
 
-const DT = 1 / 60, AHEAD = { x: 0, y: -1 };
+const DT = 1 / 60, AHEAD = { x: 0, y: -1 }, BACK = { x: 0, y: 1 };
 const box = (near, deep, high, low = 0, wide = 4) => ({ min: { x: -wide / 2, y: low, z: -near - deep }, max: { x: wide / 2, y: high, z: -near } });
 const from = (walls, more = {}) => findVault(walls, { x: 0, y: 0, z: 0, dx: 0, dz: -1, speed: 0, ...more });
 const run = (p, seconds, move, hurry = false, each) => { for (let t = 0; t < seconds; t += DT) { p.update(DT, move, false, hurry); each?.(); } };
@@ -79,14 +79,35 @@ test('the left hand is on the top of it, and only while it can reach it', () => 
   assert.ok(held > 10 && held < 50, String(held));
 });
 
-test('a friend who goes over it online ends where they said', () => {
-  const walls = box(4, 0.3, 1), a = someone(walls), b = someone(walls); let both = 0;
-  while (a.position.z > -2.8) a.update(DT, AHEAD, false, true);
+test('backwards: onto what is behind, over it or up, with the eyes where they were', () => {
+  for (const [deep, high, kind] of [[0.35, 0.95, 'sit'], [0.35, 0.55, 'step'], [3, 1, 'climb'], [3, 0.6, 'climb']]) for (const aiming of [false, true]) {
+    const p = someone(box(1.2, deep, high)), said = []; p.yaw = Math.PI; p.onVault = plan => said.push(plan);
+    run(p, 0.25, BACK); p.jump();
+    let y = 0;
+    for (let t = 0; t < 1.6; t += DT) { p.update(DT, BACK, aiming); assert.ok(Math.abs(p.position.y - y) < 0.12 && p.yaw === Math.PI); y = p.position.y; }
+    assert.equal(said.length, 1); assert.ok(said[0].back && said[0].kind === kind, said[0].kind);
+    assert.ok(kind === 'climb' ? p.position.y === high : p.position.z < -1.2 - deep && p.position.y === 0, `${kind} ${p.position.z} ${p.position.y}`);
+  }
+  assert.equal(from([box(0.6, 0.3, 1.3)], { back: true }), null, 'too high for the hips'); assert.ok(from([box(0.6, 0.3, 1.3)]));
+});
+
+test('aside it is only a jump, and backwards the hand is behind him at his left', () => {
+  const p = someone(box(0.7, 0.3, 0.95)); let over = 0; p.yaw = Math.PI / 2; p.onVault = () => over++; run(p, 0.05, { x: 1, y: 0 }); p.jump(); run(p, 1, { x: 1, y: 0 }); assert.equal(over, 0);
+  const q = someone(box(0.8, 0.35, 0.95)), spot = {}; let held = 0; q.yaw = Math.PI;
+  run(q, 0.1, BACK); q.jump();
+  run(q, 1.2, BACK, false, () => { if (q.vault && handOn(q.vault, 0, spot)) { held++; assert.ok(spot.y === 0.95 && spot.z < -0.8 && spot.z > -1.15 && spot.x > 0); } });   // he looks to +Z, so his left is +X
+  assert.ok(held > 10, String(held));
+});
+
+for (const back of [false, true]) test(`a friend who goes over it ${back ? 'backwards ' : ''}online ends where they said`, () => {
+  const walls = box(4, 0.3, 1), a = someone(walls), b = someone(walls), way = back ? BACK : AHEAD; let both = 0;
+  if (back) a.yaw = b.yaw = Math.PI;
+  while (a.position.z > -2.8) a.update(DT, way, false, true);
   a.jump();
-  run(a, 1.2, AHEAD, true, () => {
+  run(a, 1.4, way, true, () => {
     const { x, y, z } = a.position, { vx, vz } = a.gait;
     b.led = { x, y, z, vx, vy: 0, vz, crouching: false, leaning: 0, sliding: false, air: a.airborne, vaulting: !!a.vault };
-    b.update(DT); both += a.vault && b.vault ? 1 : 0;
+    b.update(DT); both += a.vault && b.vault ? 1 : 0; if (a.vault && b.vault) assert.ok(a.vault.plan.kind === b.vault.plan.kind && b.vault.plan.back === back);
     assert.ok(Math.hypot(b.position.x - x, b.position.y - y, b.position.z - z) < 0.05);
   });
   assert.ok(both > 20 && !b.vault, String(both));
@@ -108,4 +129,18 @@ test('the opponent goes over a wall in its way, and around one that is too high'
     assert.equal(vaults > 0, over, `${vaults} over ${high}`);
     assert.ok(p.position.z < -3, String(p.position.z));
   }
+});
+
+test('the opponent gets away backwards over a wall behind it and goes on aiming', () => {
+  const walls = [{ min: { x: -3, y: 0, z: -1.5 }, max: { x: 3, y: 0.95, z: -1.2 } }], p = someone(...walls), flow = createFlow({ min: [-10, -10], max: [10, 10], solids: walls, radius: 0.36 });
+  const brain = createBrain({ flow, solids: walls, spots: [[0, -6]], random: () => 0.3 }), foe = { x: 0, z: 2.5, eye: 1.6, chest: 1.2, down: false }; let plan = null, off = 0;
+  p.yaw = Math.PI; p.onVault = o => { plan = o; };
+  for (let t = 0; t < 5 && !(plan && !p.vault); t += DT) {
+    const { x, z } = p.position, wish = brain.think(DT, { x, z, eye: p.position.y + p.height, yaw: p.yaw, pitch: p.pitch, aim: p.aim, rounds: 9, full: 9, busy: false, over: p.overThere, vaulting: !!p.vault }, foe), s = Math.sin(p.yaw), c = Math.cos(p.yaw);
+    p.yaw = wish.yaw; p.pitch = wish.pitch;
+    if (wish.jump) p.jump();
+    p.update(DT, { x: wish.x * c - wish.z * s, y: wish.x * s + wish.z * c }, wish.aim, wish.run);
+    if (p.vault) off = Math.max(off, Math.abs(Math.sin(p.yaw - Math.atan2(p.position.x - foe.x, p.position.z - foe.z))));
+  }
+  assert.ok(plan?.back && p.position.z < -1.5, `${plan?.kind} ${p.position.z}`); assert.ok(off < 0.25, String(off));
 });

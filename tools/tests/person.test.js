@@ -102,3 +102,11 @@ test('somebody who is led goes where they are told, with steps, slides and jumps
   assert.deepEqual(said, ['slide', 'end', 'jump', 'land']);
   assert.ok(p.height > 1.66);
 });
+test('a scope: the wheel goes through its zooms and stops at the ends, without one there is only the usual zoom', () => {
+  const p = createPerson(), thing = {};
+  assert.ok(p.power === p.zoom && !p.magnify(1) && p.glass === null);
+  p.hold(thing, { scope: { zooms: [3.5, 7] } });
+  assert.equal(p.power, 3.5);
+  assert.ok(p.magnify(1) && p.power === 7 && !p.magnify(1) && p.magnify(-1) && p.power === 3.5 && !p.magnify(-1));
+  assert.equal(p.scoped, 0);
+});

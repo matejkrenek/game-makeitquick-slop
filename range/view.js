@@ -1,8 +1,12 @@
 // Range view: the player stands at the table, walks, leans, aims and shoots weapons from weapons.js into the paper
-import { createStage3d } from 'engine';
+import { createStage3d, warmFinish } from 'engine';
 import { buildRange } from './build.js';
 import { bestScore } from '../arena/best.js';
+import { FITS } from './loadout.js';
 import { KEYS, createShooter } from './shooter.js';
+import { carried } from './weapons.js';
+import { finishes } from '../weapons/finishes.js';
+import { skins } from '../weapons/glock-19/grips.js';
 import { aimAtHip } from '../ui/crosshair.js';
 import { layTable } from '../game/table.js';
 import { createOwnBody } from '../game/body.js';
@@ -16,9 +20,20 @@ import { createShowcase } from '../game/showcase.js';
 import { desk } from '../ui/loadout.js';
 import { behind, characterScreen, controlsScreen, cratesScreen, graphicsScreen, loadoutScreen, mainScreen, modesScreen, pauseScreen, screen, settingsScreen } from '../ui/menu.js';
 
+// What the loadout has ready besides clothes, only what the player owns
+function stock() {
+  closet.owns = collection.owns;
+  const mine = what => ({ id }) => collection.owns(what, id);
+  closet.add('gloves', skins.filter(s => s.model).filter(mine('gloves')).map(({ id, model }) => ({ id, files: [String(model)] })), 'character');
+  const weapons = carried.filter(mine('weapon'));
+  closet.add('weapon', weapons.map(({ id, data }) => ({ id, files: [String(data.model)] })), 'weapons');
+  closet.add('thing', weapons.flatMap(kind => Object.entries(FITS).flatMap(([what, list]) => (kind[list] ?? []).filter(mine(what)))).map(({ id, files }) => ({ id, files })), 'weapons');
+  closet.add('finish', finishes.filter(mine('finish')).map(f => ({ id: f.id, files: [], go: () => warmFinish(f) })), 'weapons');
+}
+
 // Filling magazines (F) and taking the weapon apart (N) at the table are hidden from the player, they were not fun. true brings both back with their keys and hints
 const TABLE_WORK = false;
-const CONTROLS = [[...KEYS[0], [['G'], 'New paper, in the range']], [...KEYS[1], ...TABLE_WORK ? [[['F'], 'Table: magazine'], [['N'], 'Table: take apart']] : []]];
+const CONTROLS = [[...KEYS[0], [['G'], 'New paper, in the range']], [...KEYS[1], ...TABLE_WORK ? [[['U'], 'Table: magazine'], [['N'], 'Table: take apart']] : []]];
 export const screens = () => [
   mainScreen('menu', 'Main menu', 'MakeItQuick'),
   modesScreen('menu-modes', 'Main menu, modes'),
@@ -59,7 +74,7 @@ function createMeter() {
 }
 
 // What the mouse does at the table, by what the left hand is doing
-const TAKE = [['Left button', 'Hold to take a round'], ['Space', 'Do it for me'], ['F', 'Stop']];
+const TAKE = [['Left button', 'Hold to take a round'], ['Space', 'Do it for me'], ['U', 'Stop']];
 const HINTS = { free: TAKE, reach: TAKE, carry: [['', 'Bring it over the magazine']], offer: [['', 'Down to press, then right to slide it in']] };
 
 // The range is also what is seen behind the main menu and the loadout. menu(), arena(), duel(), range() and loadout() are what the game does when they are asked for, back() = from a screen of the menu, packed() = the loadout was left, see game/view.js.
@@ -99,7 +114,7 @@ export function createRangeStage(host, { menu, arena, duel, range: play, loadout
       s.data.slow = slow ? `Time runs ${slow} times slower` : '';
       // Work at the table: how it goes and what the mouse does now, or that there is something to do
       s.data.hints = shooter.clearing ? [['', 'It must be empty first']] : bench.on ? bench.text ? [['', bench.text]] : [['', `${bench.count} of ${kind.full}`], ...HINTS[bench.phase] ?? []]
-        : bench.near && !shooter.busy ? [...kind.fills ? [['F', 'Fill a magazine']] : [], ...shooter.strips ? [['N', 'Take it apart']] : []] : [];
+        : bench.near && !shooter.busy ? [...kind.fills ? [['U', 'Fill a magazine']] : [], ...shooter.strips ? [['N', 'Take it apart']] : []] : [];
       s.data.fps = s.loop.fps;
     },
     paint(g, w, h, s) {
@@ -121,7 +136,7 @@ export function createRangeStage(host, { menu, arena, duel, range: play, loadout
       if (opens && !crate.on) crate.show(true);
       if (hangs && !showcase.on) showcase.show(true);
       if (stands && !portrait.on) portrait.show(true);
-      if (hangs || stands) { closet.open(); portrait.prepare(); } else closet.rest();   // see duel/closet.js
+      if (hangs || stands) { stock(); closet.open(hangs ? 'weapons' : 'character'); portrait.prepare(); } else closet.rest();   // see duel/closet.js
       if (packing && !hangs && !stands && !opens) packed();
       if (out && !was) { table.show(true); const best = bestScore(); s.data.arena_best = best ? `Best ${best}` : ''; }
       if (id === 'range') { s.data.begun = true; if (was) table.leave(); } else { shooter.letGo(); if (was && !out) table.show(false); }

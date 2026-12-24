@@ -8,7 +8,7 @@ import { createTarget } from './target.js';
 export async function buildRange(stage, shooter) {
   const { scene, person } = stage, m = await gradually(createSurfaces, { spend: 30 }), things = [];
   const names = namesOf(m);
-  const add = (geo, mat, x, y, z, solid) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; scene.add(o); things.push(o); if (solid) { o.updateMatrixWorld(); person.solid(o); } return o; };
+  const add = (geo, mat, x, y, z, solid) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; scene.add(o); things.push(o); if (solid) { o.updateMatrixWorld(); person.solid(o, names.get(mat)); } return o; };
   // Room: 5 m wide, the shooter stands at z 0 and shoots to -Z
   const L = 17, mid = 3 - L / 2;
   add(box(5, 0.2, L, 0), m.floor, 0, -0.1, mid);
@@ -24,7 +24,7 @@ export async function buildRange(stage, shooter) {
   for (let i = 0; i < 9; i++) for (let j = 0; j < 7; j++) add(box(0.542, 0.392, 0.16, 0.012), m.rubber, -2.2 + i * 0.55, 0.2 + j * 0.4, -12.7 + (i * 7 + j * 3) % 5 * 0.004);
   // Table across the lane
   add(box(2.3, 0.045, 0.72, 0.004), m.wood, 0, 0.955, -0.95);
-  person.solid({ min: [-1.15, 0, -1.31], max: [1.15, 0.98, -0.59] });
+  person.solid({ min: [-1.15, 0, -1.31], max: [1.15, 0.98, -0.59], surface: 'wood' });
   const mat = add(box(0.62, 0.005, 0.42, 0.002), m.rubber, 0, 0.98, -0.93);
   for (const x of [-1.05, 1.05]) {
     for (const z of [-1.24, -0.66]) add(box(0.05, 0.93, 0.05, 0.004), m.paint, x, 0.465, z);
@@ -64,7 +64,7 @@ export async function buildRange(stage, shooter) {
 
   scene.environmentIntensity = 0.85;
 
-  spareLamps(scene, 2);   // for a long weapon and a pistol, also when the player has only one of them yet
+  spareLamps(scene, 1);   // the flash of the weapons, they come later
 
   // Weapons, what their bullets hit and what their cases fall on
   const swing = spring(60, 2.2), top = 1.5 + 0.3535;   // paper hangs by its top edge, a bullet swings it

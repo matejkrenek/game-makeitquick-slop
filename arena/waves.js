@@ -1,4 +1,6 @@
 // What comes and when, as numbers. Only data and arithmetic, runs in Node
+import { STRIKES } from './strikes.js';
+
 const { min, max, round } = Math;
 
 // speed m/s, health, harm of one strike, scale of the size, color = multiplies the colours of the figure, points for the score, stagger = how much a hit slows it down
@@ -24,7 +26,10 @@ export const WEAPONS = {
 export const REST = 6;                                 // s between waves
 export const PLAYER = { health: 100, heal: 14, wait: 4 };   // heals this much a second after so many seconds without a hit
 
-export const harmOf = (weapon, part, slowed = 1) => WEAPONS[weapon].harm * PLACES[part.split('_')[0]] * slowed;
+// weapon = also the id of a strike from near, which takes the same wherever it hits
+export const harmOf = (weapon, part, slowed = 1) => STRIKES[weapon] ? STRIKES[weapon].harm * slowed : WEAPONS[weapon].harm * PLACES[part.split('_')[0]] * slowed;
+
+export const pushOf = (weapon, deadly = false) => { const it = STRIKES[weapon] ?? WEAPONS[weapon]; return deadly && it?.fells || it?.push; };
 
 // Wave n from 1: { list: kinds in the order they come, alive: the most at once, gap: s between two of them }
 export function waveOf(n, random = Math.random) {

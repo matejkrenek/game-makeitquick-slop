@@ -1,6 +1,6 @@
 // The loadout screen, in the main menu and from a pause: the long weapon and the pistol on the left, weapons and things for the chosen one at the bottom. The large one in 3D is by game/showcase.js behind it.
 // Lists come from range/loadout.js. Pictures are made from the models by tools/ui/gear.mjs, a thing without one is only written
-import { FITS, SLOTS, loadout } from '../range/loadout.js';
+import { KEPT, SLOTS, loadout } from '../range/loadout.js';
 import { LOOK, THINGS, shows } from '../duel/wardrobe.js';
 import { picture, small, under } from './cards.js';
 import { lock, tierColour, tierName } from './crates.js';
@@ -8,7 +8,7 @@ import { write } from './draw.js';
 import { settings } from './settings.js';
 import { swatch } from './wardrobe.js';
 
-const INK = '#f1efe9', LINE = 'rgba(241,239,233,.3)', ROWS = { weapon: 'Weapon', sight: 'Sight', muzzle: 'Muzzle' }, BARE = { sight: 'Its own', muzzle: 'Bare barrel' };
+const INK = '#f1efe9', LINE = 'rgba(241,239,233,.3)', ROWS = { weapon: 'Weapon', sight: 'Sight', muzzle: 'Muzzle', finish: 'Skin' }, BARE = { sight: 'Its own', muzzle: 'Bare barrel', finish: 'Factory' };
 const LABEL = 56, WIDE = 66, GAP = 5, { min, max } = Math;   // game pixels
 
 // What is being chosen: slot = which weapon, what = a row, turn = how the player turned the weapon, radians
@@ -16,7 +16,8 @@ const heard = new Set();
 export const desk = {
   slot: Object.keys(SLOTS).find(slot => loadout.weapon(slot)), what: 'weapon', turn: [0, 0],
   open(slot, what = 'weapon') { if (slot === desk.slot && what === desk.what) return; Object.assign(desk, { slot, what }); for (const f of heard) f(); },
-  on(f) { heard.add(f); }
+  on(f) { heard.add(f); },
+  onNear: null   // (what, id) the mouse came over a card, id = null: over none, see game/showcase.js
 };
 const kindOf = () => loadout.weapon(desk.slot);   // null = the player has none yet
 const has = (what, id) => id === null || loadout.owns(what, id);
@@ -24,7 +25,7 @@ const has = (what, id) => id === null || loadout.owns(what, id);
 function cardsOf(what) {
   if (what === 'weapon') return loadout.list(desk.slot).map(({ id, name }) => ({ id, name, picture: id }));
   if (!kindOf()) return [];
-  return [{ id: null, name: BARE[what] }, ...(kindOf()[FITS[what]] ?? []).map(({ id, name }) => ({ id, name: name.replace(/ sights?$/, ''), picture: `${what}-${id}` }))];
+  return [{ id: null, name: BARE[what] }, ...(kindOf()[KEPT[what]] ?? []).map(({ id, name }) => ({ id, name: name.replace(/ sights?$/, ''), picture: `${what}-${id}` }))];
 }
 const chosen = what => what === 'weapon' ? kindOf()?.id : loadout.fitted(kindOf()?.id, what);
 function choose(what, id) {
@@ -53,7 +54,7 @@ export const elements = {
     name: 'Slot of the loadout', size: [156, 40], make: { slot: 'long', person: false, action: '' }, props: [], step: () => false,
     draw(g, b, el, { state, memory, dt }) {
       const man = el.slot === 'character', kind = man ? null : loadout.weapon(el.slot), on = el.person ? man : desk.slot === el.slot, k = ease(memory, on || !!state, dt);
-      const things = !kind ? [] : Object.keys(FITS).map(what => kind[FITS[what]]?.find(o => o.id === loadout.fitted(kind.id, what))?.name).filter(Boolean);
+      const things = !kind ? [] : Object.keys(KEPT).map(what => kind[KEPT[what]]?.find(o => o.id === loadout.fitted(kind.id, what))?.name).filter(Boolean);
       g.fillStyle = `rgba(241,239,233,${0.05 + 0.07 * k})`; g.fillRect(b.x, b.y, b.w, b.h);
       g.fillStyle = INK; if (on) g.fillRect(b.x, b.y, 1.5, b.h);
       g.globalAlpha *= 0.7 + 0.3 * k;
@@ -68,7 +69,7 @@ export const elements = {
       small(g, !kind ? 'From crates' : things.join(', ') || 'Nothing on it', b.x + 8, b.y + b.h - 7, { color: 'rgba(241,239,233,.75)', wide: b.w - 14 });
     }
   },
-  // A row of cards, of = weapon, sight or muzzle. Clicks and arrows choose at once
+  // A row of cards, of = weapon, sight, muzzle or finish. Clicks and arrows choose at once
   'loadout-row': {
     name: 'Row of the loadout', size: [540, 44], make: { of: 'weapon' }, props: [],
     at(el, b, host, p) { const cards = cardsOf(el.of), i = under(layout(b, cards.length), p, cards.length); return i < 0 ? null : { key: el.of + i, id: cards[i].id }; },
@@ -82,6 +83,7 @@ export const elements = {
     draw(g, b, el, { state, memory, dt, pointer }) {
       const cards = cardsOf(el.of), now = chosen(el.of), box = layout(b, cards.length), over = pointer && pointer[1] >= b.y && pointer[1] < b.y + b.h ? under(box, pointer, cards.length) : -1;
       if (!cards.length) return;
+      if (over !== (memory.over ?? -1)) { memory.over = over; desk.onNear?.(el.of, cards[over] && has(el.of, cards[over].id) ? cards[over].id : null); }
       write(g, ROWS[el.of], b.x, b.y + b.h / 2, { font: 'menu', color: state ? INK : 'rgba(241,239,233,.7)' });
       cards.forEach((c, i) => {
         const { x, y, w, h } = box(i), on = c.id === now, k = ease(memory[i] ??= {}, on || over === i, dt), mine = has(el.of, c.id);

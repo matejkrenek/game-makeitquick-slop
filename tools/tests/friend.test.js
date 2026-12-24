@@ -6,7 +6,7 @@ import { createFriend, kitOf, stateOf } from '../../duel/friend.js';
 import { AFTER, FIRST_TO, READY, createMatch } from '../../duel/match.js';
 
 const tick = () => new Promise(done => setImmediate(done));
-const HARM = { gun: 60 }, harm = (weapon, part, share) => HARM[weapon] * (part === 'head' ? 2 : 1) * share;
+const HARM = { gun: 60, 'kick-spin': 35 }, harm = (weapon, part, share) => HARM[weapon] * (part === 'head' ? 2 : 1) * share;
 const STATE = { x: 1, y: 0, z: 2, yaw: 0, pitch: 0, vx: 0, vy: 0, vz: 0, leaning: 0, crouching: false, sliding: false, air: false, aim: false, run: false, ready: false, vaulting: false };
 
 // Both ends of a room like those of the engine. What one sends the other hears at once, as a copy
@@ -30,7 +30,7 @@ function rooms() {
 function player(net) {
   const one = { heard: [], kits: [], maps: [], places: null, hits: [], ended: null };
   one.match = createMatch({ onRound() { if (one.friend.hosting) one.friend.round([{ x: 1, z: 1, yaw: 0 }, { x: 9, z: 9, yaw: 3 }]); one.heard.push(one.match.round); }, onEnd(won) { one.ended = won; one.friend.end(); } });
-  one.friend = createFriend({ net, match: one.match, harm, kit: () => ({ held: 'gun', gloves: 'red', look: { hood: '#f2f2ee', shirt: 'none' }, weapons: [{ id: 'gun', sight: 'dot', muzzle: null }] }), on: { change() { one.match.follows = one.friend.guest; }, left() { one.left = true; }, map(id) { one.maps.push(id); }, kit(k) { one.kits.push(k); }, round(p) { one.places = p; }, hurt(e) { one.hits.push(e); } } });
+  one.friend = createFriend({ net, match: one.match, harm, kit: () => ({ held: 'gun', gloves: 'red', look: { hood: '#f2f2ee', shirt: 'none' }, weapons: [{ id: 'gun', sight: 'dot', muzzle: null, finish: 'lava' }] }), on: { change() { one.match.follows = one.friend.guest; }, left() { one.left = true; }, map(id) { one.maps.push(id); }, kit(k) { one.kits.push(k); }, round(p) { one.places = p; }, hurt(e) { one.hits.push(e); } } });
   return one;
 }
 async function pair() {
@@ -86,6 +86,13 @@ test('moves and shots come late together, nothing from an older round', async ()
   assert.equal(a.friend.at().x, 1); assert.equal(a.friend.due()[0].what, 'fire'); assert.equal(a.friend.due().length, 0);
   b.match.round = 7; b.friend.did('fire', 'gun'); world.pass(0.2);
   assert.equal(a.friend.due().length, 0);
+});
+test('a kick is seen and felt by the friend', async () => {
+  const { world, a, b, pass } = await pair();
+  a.friend.ready('hall'); b.friend.ready('hall'); pass(READY + 0.01);
+  b.friend.tell(1, { ...STATE, thrown: true }); b.friend.did('kick-spin', 'gun'); b.friend.claim('chest', 'kick-spin', 1, [0, 0, 1]); world.pass(0.2);
+  assert.equal(a.friend.due()[0].what, 'kick-spin'); assert.equal(a.friend.at().thrown, true);
+  assert.deepEqual([a.hits.at(-1).me, a.hits.at(-1).weapon, a.hits.at(-1).hp], [true, 'kick-spin', 65]);
 });
 test('the friend is shown only as late as the connection needs, without jumps', () => {
   for (const [way, jitter, least, most] of [[0.01, 0.002, 0.012, 0.035], [0.045, 0.015, 0.05, 0.1], [0.15, 0.01, 0.15, 0.2]]) {
