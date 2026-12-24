@@ -166,9 +166,10 @@ export const loadoutScreen = (id, name, note = '') => screen(id, name, [
   ...items([['Back', 'do:back', { key: 'Esc', loads: 'packing' }]], 332)
 ]);
 // What the player looks like, see wardrobe.js. The fighter stands behind it on the right, note = the game goes on there instead
+const TALL = Math.min(15.6, 141 / ROWS.length);   // of a row of the character, all fit over Back
 export const characterScreen = (id, name, note = '') => screen(id, name, [
   ['menu-back', {}], ['menu-shade', {}], ['menu-title', { ...at(50, 22, 160, 30), text: 'Loadout' }], note ? ['menu-text', { ...at(260, 60, 330, 14), text: note }] : ['look-turn', at(420, 20, 180, 330)], ...slots(true),
-  ...ROWS.map(([of, text], i) => ['look-row', { name: text, ...at(50, 190 + i * 15.6, 365, 15.6), of, text }]),
+  ...ROWS.map(([of, text], i) => ['look-row', { name: text, ...at(50, 190 + i * TALL, 365, TALL), of, text }]),
   ...items([['Back', 'do:back', { key: 'Esc', loads: 'packing' }]], 334)
 ]);
 export const settingsScreen = (id, name) => screen(id, name, [
