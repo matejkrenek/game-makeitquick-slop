@@ -1,5 +1,6 @@
 """Materials drawn with nodes and baked into textures: colour, normals with rounded edges, and occlusion + roughness + metal in one picture."""
 import bpy
+import numpy as np
 
 BLEND = 'ShaderNodeMix'
 
@@ -70,6 +71,36 @@ def weave(n, period, vector=None):
     return n.math('ADD', n.math('MULTIPLY', mix, 0.5), 0.5)
 
 
+
+def knit(n, across, along, wide=1.5, high=1.25):
+    """Fine knitwear: rows of small V, 0 to 1, from the flat map of a glove in mm."""
+    m = n.math('MULTIPLY', n.math('ABSOLUTE', n.math('SUBTRACT', n.math('FRACT', n.math('DIVIDE', across, wide)), 0.5)), 2.0)
+    k = n.math('SUBTRACT', n.math('MULTIPLY', m, 2.0), 1.0)
+    leg = n.math('SQRT', n.math('MAXIMUM', n.math('SUBTRACT', 1.0, n.math('MULTIPLY', k, k)), 0.0))
+    row = n.math('ABSOLUTE', n.math('SINE', n.math('MULTIPLY', n.math('ADD', n.math('DIVIDE', along, high), n.math('MULTIPLY', m, 0.85)), 3.14159)))
+    return n.math('MULTIPLY', leg, n.math('POWER', row, 0.4))
+
+
+def linen(n, across, along, period=1.0):
+    """Threads that go over and under each other, 0 to 1, with gaps between them."""
+    a, b = (n.math('DIVIDE', x, period) for x in (across, along))
+    out = None
+    for one, other, turn in ((a, b, 0.0), (b, a, 1.0)):
+        round_ = n.math('SQRT', n.math('ABSOLUTE', n.math('SINE', n.math('MULTIPLY', one, 3.14159))))
+        over = n.math('COSINE', n.math('MULTIPLY', n.math('ADD', n.math('ADD', n.math('SUBTRACT', other, 0.5), n.math('FLOOR', one)), turn), 3.14159))
+        thread = n.math('MULTIPLY', round_, n.math('ADD', 0.62, n.math('MULTIPLY', over, 0.38)))
+        out = thread if out is None else n.math('MAXIMUM', out, thread)
+    return out
+
+
+def hide(n, scale=0.95):
+    """Grain of leather: pebbles of two sizes with creases between them, 0 to 1."""
+    edge = lambda s, w: n.ramp(n.node('ShaderNodeTexVoronoi', 'Distance', settings={'feature': 'DISTANCE_TO_EDGE'}, Vector=at, Scale=s), 0.0, w)
+    bent = n.node('ShaderNodeVectorMath', settings={'operation': 'SCALE'}, _0=n.node('ShaderNodeTexNoise', 'Color', Vector=n.at, Scale=0.5, Detail=2.0), Scale=0.9)
+    at = n.node('ShaderNodeVectorMath', settings={'operation': 'ADD'}, _0=n.at, _1=bent)
+    return n.math('ADD', n.math('MULTIPLY', edge(scale, 0.30), 0.62), n.math('MULTIPLY', edge(scale * 2.1, 0.32), 0.38))
+
+
 def surface(name, base, worn=None, rough=0.5, metal=0.0, wear=0.5, edge=0.35, grain=(0.0, 1.0), smudge=0.06, worn_rough=None, extra=None):
     """base and worn: colours, edge: radius of the rounded edges in mm, grain: (height in mm, points per mm)."""
     m = bpy.data.materials.new(name)
@@ -104,13 +135,18 @@ def surface(name, base, worn=None, rough=0.5, metal=0.0, wear=0.5, edge=0.35, gr
     glow_colour = t.nodes.new('ShaderNodeEmission')
     n.put(glow_colour.inputs['Color'], parts['colour'])
     shade = n.node('ShaderNodeAmbientOcclusion', 'AO', settings={'samples': 12, 'only_local': True}, Distance=14.0)
-    packed = n.node('ShaderNodeCombineColor', _0=n.math('POWER', shade, 0.9), _1=parts['rough'], _2=parts['metal'])
+    shade = n.math('POWER', shade, 0.9)
+    if 'shade' in parts:
+        shade = n.math('MULTIPLY', shade, parts['shade'])
+    packed = n.node('ShaderNodeCombineColor', _0=shade, _1=parts['rough'], _2=parts['metal'])
     glow_packed = t.nodes.new('ShaderNodeEmission')
     t.links.new(packed, glow_packed.inputs['Color'])
+    glow_kind = t.nodes.new('ShaderNodeEmission')
+    n.put(glow_kind.inputs['Color'], n.node('ShaderNodeCombineColor', _0=parts.get('kind', 0.5), _1=0.0, _2=0.0))
     target = t.nodes.new('ShaderNodeTexImage')
     target.name = 'target'
     m['outputs'] = ''
-    return m, {'colour': glow_colour.outputs[0], 'packed': glow_packed.outputs[0], 'normal': shader.outputs[0]}, out, target
+    return m, {'colour': glow_colour.outputs[0], 'packed': glow_packed.outputs[0], 'normal': shader.outputs[0], 'kind': glow_kind.outputs[0]}, out, target
 
 
 def unwrap(objects, margin):
@@ -131,11 +167,12 @@ def unwrap(objects, margin):
 
 
 CAGE = 0.5, 1.2   # mm: how far over the simple shape rays start, how far they look for the detailed one
-SAMPLES = {'colour': 6, 'packed': 14, 'normal': 14}
+SAMPLES = {'colour': 6, 'packed': 14, 'normal': 14, 'kind': 2}
 
 
-def bake(group, objects, size, high=None):
-    """Bakes a group of parts into three pictures. `high` = { low mesh name: detailed mesh }. Parts stand apart, so they do not shade each other."""
+def bake(group, objects, size, high=None, kind=False):
+    """Bakes a group of parts into three pictures. `high` = { low mesh name: detailed mesh }. Parts stand apart, so they do not shade each other.
+    kind = the alpha of the colour says what the surface is, from `kind` of the materials: 0 smooth rubber, 0.5 plain, 1 soft cloth. It is stored as 0.5 to 1, so that no colour is lost"""
     scene = bpy.context.scene
     scene.render.engine = 'CYCLES'
     scene.cycles.device = 'CPU'
@@ -151,8 +188,8 @@ def bake(group, objects, size, high=None):
             high[o.name].location = o.location
     images = {}
     solid = [o for o in objects if o.name not in high]
-    for what in ('colour', 'packed', 'normal'):
-        image = images[what] = bpy.data.images.new(f'{group}_{what}', size, size, alpha=False)
+    for what in ('colour', 'packed', 'normal', *(['kind'] if kind else [])):
+        image = images[what] = bpy.data.images.new(f'{group}_{what}', size, size, alpha=kind and what == 'colour')
         image.colorspace_settings.name = 'sRGB' if what == 'colour' else 'Non-Color'
         scene.cycles.samples = SAMPLES[what]
         for m, outputs, out, target in MADE.values():
@@ -176,6 +213,14 @@ def bake(group, objects, size, high=None):
             bpy.ops.object.bake(type=kind, use_clear=clear, margin=max(4, size // 256), use_selected_to_active=bool(detailed), cage_extrusion=CAGE[0], max_ray_distance=CAGE[1])
             clear = False
         image.pack()
+    if kind:
+        colour, soft = (np.empty(size * size * 4, np.float32) for _ in range(2))
+        images['colour'].pixels.foreach_get(colour)
+        images.pop('kind').pixels.foreach_get(soft)
+        colour[3::4] = 0.5 + 0.5 * np.clip(soft[::4], 0, 1)
+        images['colour'].alpha_mode = 'CHANNEL_PACKED'
+        images['colour'].pixels.foreach_set(colour)
+        images['colour'].pack()
     for o, p in places.items():
         o.location = p
     return images

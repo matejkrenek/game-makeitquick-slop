@@ -1,11 +1,12 @@
 """How gloves are cut and sewn: panels, seams, pads, holes. A cut gives (v, n, w) -> height over the surface in the simple shape, in the detailed one, and masks saying where things are.
 What they are made of and which pattern they carry is in finishes.py for the skins, in arms.py for the first glove. Millimetres, axes as in arms.py.
-Masks: palm, seam, guard (hard pads), strap, cuff, pad (in the palm), skin (holes), metal, stitch. A cut leaves out those it does not have.
+Masks: palm, seam, guard (hard pads), strap, cuff, pad (in the palm), metal, stitch. A cut leaves out those it does not have.
+`open` = mm to the edge of a hole, negative inside: there the glove is cut through and the hand is seen, see shell.py. Folds are not here, they come from wrinkles.py and lie on everything but guards, straps and metal.
 Behind the wrist nothing may stand out by more than 2.5 mm, the sleeve lies there. The palm side of fingers stays thin, grips were fitted to it.
 """
 import numpy as np
 
-from hand import FINGERS, J, across_hand, around_finger, ease, folds, groove, noise3, palm_side, places, plate, rounded
+from hand import FINGERS, J, across_hand, around_finger, ease, groove, noise3, palm_side, places, plate, rounded
 
 KNOTS = np.array([J[f][0] for f in FINGERS[1:]])
 
@@ -69,6 +70,10 @@ def tactical(v, n, w):
         fine -= 0.45 * groove(d, 0.55) * under
         pad = np.maximum(pad, plate(d, 0.8) * under)
         seam = np.maximum(seam, groove(d, 0.55) * under)
+    # Small rubber dots on the pads, so that nothing slips
+    u, r = across_hand(x, y, z) / 2.6, z / 2.3
+    u = u + 0.5 * (np.floor(r) % 2)
+    fine += 0.34 * ease(0.95, 0.6, np.hypot((u % 1 - 0.5) * 2.6, (r % 1 - 0.5) * 2.3)) * pad
     # Cover of the finger ends
     for f in FINGERS:
         weight, t, length, phi, _ = P[f, 2]
@@ -76,21 +81,8 @@ def tactical(v, n, w):
         fine -= 0.45 * groove(d, 0.5) * ease(0.5, 0.9, weight)
         seam = np.maximum(seam, groove(d, 0.5) * ease(0.5, 0.9, weight))
         low += 0.25 * ease(-0.8, 0.8, d) * weight
-    # Folds: deep ones inside the bent joints, fine ones on the back of them, slanted ones at the wrist and the root of the thumb
-    for f in FINGERS:
-        for k in (0, 1, 2):
-            _, t, length, phi, share = P[f, k]
-            inner = ease(75, 125, np.abs(phi))
-            span = np.exp(-(t / (4.6 if k else 6.0)) ** 2) * share * (0.5 if k == 0 else 1)
-            wave = np.sin(t * 2.1 + 0.9 * np.sin(np.radians(phi) * 1.5 + k) + len(f))
-            fine += (0.42 * inner + 0.20 * (1 - inner)) * span * wave * (1 - 0.9 * rubber)
     soft = (1 - rubber) * (1 - 0.6 * pad) * (1 - cuff)
-    wobble = 1.6 * noise3(v * 0.07, 5)
-    fold = np.sin(z * 0.62 + 3.2 * noise3(v * 0.05, 2) * 3 + x * 0.10)
-    fine += 0.34 * fold * ease(-26, -10, z) * (1 - cuff) * (1 - rubber)
-    web = np.exp(-(((x + 33) / 15) ** 2 + ((z + 68) / 17) ** 2))
-    fine += 0.40 * np.sin((x * 0.75 - z * 0.45) + 4 * wobble) * web * soft
-    fine += 0.55 * (noise3(v * 0.16, 7) - 0.5) * soft + 0.28 * (noise3(v * 0.42, 9) - 0.5) * soft
+    fine += 0.35 * (noise3(v * 0.16, 7) - 0.5) * soft
     # Wrist: knitted band and a strap with a tab on its back
     band = ease(-7.5, -5.5, z)
     fine -= 0.7 * groove(z + 6.5, 0.7)
@@ -109,7 +101,7 @@ def tactical(v, n, w):
     strap = np.maximum(on * 0.6, tab)
     fine += 0.28 * ribs * band * (1 - on) * (1 - tab)
     fine += 0.35 * (noise3(v * 0.13, 11) - 0.5) * strap
-    return low, fine, {'rubber': rubber, 'palm': palm * (1 - band) * (1 - rubber), 'seam': np.clip(seam, 0, 1) * (1 - rubber), 'strap': strap, 'cuff': band * (1 - strap), 'pad': pad}
+    return low, fine, {'guard': rubber, 'palm': palm * (1 - band) * (1 - rubber), 'seam': np.clip(seam, 0, 1) * (1 - rubber), 'strap': strap, 'cuff': band * (1 - strap), 'pad': pad}
 
 
 def sewn(v, n, P, side, cuff, deep=0.5):
@@ -163,7 +155,6 @@ def sport(v, n, w):
     u = u + 0.5 * (np.floor(r) % 2)
     hole = np.exp(-(((u % 1 - 0.5) * 3.4) ** 2 + ((r % 1 - 0.5) * 3.0) ** 2) / 0.32) * ease(0.6, 1.2, side) * (1 - fingers) * (1 - cuff) * ease(-88, -80, z)
     fine -= 0.55 * hole
-    fine += folds(v, P, w, 0.40, 0.12) * (1 - guard) + 0.30 * np.sin(z * 0.55 + 7 * noise3(v * 0.05, 2)) * ease(-24, -10, z) * (1 - cuff)
     fine += 0.4 * (noise3(v * 0.12, 7) - 0.5) * (1 - guard) * (1 - cuff)
     # An elastic band
     fine -= 0.6 * groove(z + 6, 0.7)
@@ -180,15 +171,16 @@ def driver(v, n, w):
     side = palm_side(v, n, P)
     palm, dorsal = ease(-0.12, 0.12, side), ease(0.15, 0.45, n[:, 1])
     fine, seam, stitch = sewn(v, n, P, side, ease(-3, 0, z), 0.35)
-    low, bare = np.zeros(len(v)), np.zeros(len(v))
-    holes = [np.hypot((x - k[0]) / 1.0, (z - k[2] - 2.5) / 1.12) - 5.6 for k in KNOTS] + [rounded(x + 1, z + 30, 13.5, 11.5, 10)]
+    low, bare, opened = np.zeros(len(v)), np.zeros(len(v)), np.full(len(v), 99.0)
+    holes = [np.hypot((x - k[0]) / 1.0, (z - k[2] - 2.5) / 1.12) - 6.2 for k in KNOTS] + [rounded(x + 1, z + 31, 15.0, 13.0, 11)]
     for d in holes:
-        on = plate(d, 0.35) * dorsal
-        bare = np.maximum(bare, on)
-        low -= 0.7 * plate(d, 0.8) * dorsal
-        fine += 0.35 * groove(d - 1.0, 0.7) * dorsal
-        fine -= 0.35 * groove(d - 2.3, 0.3) * dorsal
-        seam = np.maximum(seam, 0.7 * groove(d - 2.3, 0.3) * dorsal)
+        # Bound with a narrow strip of leather that is sewn on
+        d = np.where(dorsal > 0.02, d, 99.0)
+        opened = np.minimum(opened, d)
+        bare = np.maximum(bare, plate(d - 2.6, 0.5) * dorsal)
+        low += 0.55 * plate(np.abs(d - 0.8) - 1.4, 0.7) * dorsal
+        fine -= 0.35 * groove(d - 2.6, 0.28) * dorsal
+        seam = np.maximum(seam, 0.8 * groove(d - 2.6, 0.28) * dorsal)
     # Three raised lines, as such gloves have had for a hundred years
     for a, b in zip(KNOTS, KNOTS[1:]):
         m = (a + b) / 2
@@ -202,9 +194,7 @@ def driver(v, n, w):
         hole = np.exp(-(((u + 0.5) % 1 - 0.5) ** 2 + ((r + 0.5) % 1 - 0.5) ** 2) * 9 / 0.35) * near * ease(0.4, 0.7, weight)
         fine -= 0.5 * hole
         seam = np.maximum(seam, hole)
-    fine += folds(v, P, w, 0.45, 0.22) * (1 - bare)
-    web = np.exp(-(((x + 32) / 15) ** 2 + ((z + 66) / 18) ** 2))
-    fine += 0.35 * np.sin((x * 0.7 - z * 0.42) + 6 * noise3(v * 0.06, 5)) * web * (1 - fingers) + 0.35 * (noise3(v * 0.10, 7) - 0.5) * (1 - bare)
+    fine += 0.25 * (noise3(v * 0.10, 7) - 0.5) * (1 - bare)
     # The strap and its snap
     d = rounded(x - 1, z + 8.5, 25, 6.0, 4)
     strap = plate(d, 0.4) * ease(-0.1, 0.2, n[:, 1])
@@ -215,7 +205,7 @@ def driver(v, n, w):
     snap = np.hypot(x - 13, z + 8.5)
     metal = plate(snap - 3.9, 0.3) * strap
     fine += 0.75 * metal * np.sqrt(np.clip(1.15 - (snap / 4.2) ** 2, 0, 1)) - 0.35 * groove(snap - 2.5, 0.35) * metal
-    return low, fine, {'palm': palm * (1 - strap), 'seam': seam * (1 - metal), 'skin': bare * (1 - strap), 'strap': strap, 'metal': metal, 'stitch': stitch}
+    return low, fine, {'palm': palm * (1 - strap), 'seam': seam * (1 - metal), 'strap': strap, 'metal': metal, 'stitch': stitch, 'open': np.where(strap > 0.02, 99.0, opened), 'binding': bare * (1 - strap)}
 
 
 def band_of(centres, slope, t, half):
@@ -231,7 +221,7 @@ def band_of(centres, slope, t, half):
 
 
 def wraps(v, n, w):
-    """Strips of cloth wound around the wrist, the hand and every finger, as boxers do it."""
+    """Strips of cloth wound around the wrist, the hand and every finger, as boxers do it. The ends of the fingers stay bare."""
     P = places(v, n, w)
     x, y, z = v.T
     fingers = np.clip(sum(P[f, 0][4] for f in FINGERS), 0, 1)
@@ -253,9 +243,16 @@ def wraps(v, n, w):
         ids = np.where(mine, 100 * (i + 1) + t2, ids)
         across = np.where(mine, np.radians(phi) * 9, across)
     half = np.where(fingers > 0.5, 5.0, 9.0)
+    # A strip ends a little askew, each finger elsewhere
+    bare = np.full(len(v), 99.0)
+    for i, f in enumerate(FINGERS):
+        phi, way = around_finger(P, f)
+        length = sum(P[f, k][2] for k in range(3))
+        end = length * (0.60 if f == 'thumb' else 0.635) + 1.6 * np.sin(np.radians(phi) + i * 1.7)
+        bare = np.where(P[f, 0][4] > 0.5, end - way, bare)
     edge = ease(1.1, 0.2, half - np.abs(off))
     # The cloth is pulled: folds along the strip, and loose ends of threads
     pull = np.sin(off * 1.7 + 5 * noise3(v * 0.09, 3) + ids) * ease(0.35, 0.7, noise3(v * 0.08, 12))
-    fine = high - 0.35 + 0.16 * pull + 0.12 * edge * np.sin(across * 3.1 + ids) + 0.45 * folds(v, P, w, 0.4, 0.15)
+    fine = 0.8 * (high - 0.35) + 0.30 * pull + 0.14 * edge * np.sin(across * 3.1 + ids)
     fine += 0.35 * (noise3(v * 0.13, 7) - 0.5)
-    return 0.2 + 0 * z, fine, {'palm': ease(-0.12, 0.12, palm_side(v, n, P)), 'seam': edge, 'strip': ids, 'across': across, 'off': off, 'pull': pull}
+    return 0.2 + 0.9 * (high - 0.35), fine, {'palm': ease(-0.12, 0.12, palm_side(v, n, P)), 'seam': 0.6 * edge, 'strip': ids, 'across': across, 'off': off, 'pull': pull, 'open': bare}

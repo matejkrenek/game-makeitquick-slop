@@ -1,7 +1,8 @@
 """What gloves of cuts.py are made of and what is painted on them. A finish = (Surface, masks) -> what differs from plain leather:
   paint  colour of every point, linear. Dark, because the hands are right under the lamps: white is about 0.25
   rough, metal   0 to 1
-  weave, grain   how much the threads of a cloth and the grain of leather show, 0 to 1
+  weave, linen, grain   how much the stitches of knitwear, the threads of a cloth and the grain of leather show, 0 to 1
+  kind           how the light meets it, see 3d/fabric.js of the engine: 0 smooth rubber with a gloss over it, 0.5 plain, 1 soft cloth with fuzz. Found from the others when it is not given
   relief         height of the pattern in mm
 All patterns are our own.
 """
@@ -9,9 +10,9 @@ import numpy as np
 from scipy.spatial import cKDTree
 
 from hand import FINGERS, across_hand, around_finger, ease, groove, noise3, places
-from surface import attr, make, weave
+from surface import attr, hide, knit, linen, make
 
-BLACK, SOOT, SKIN, THREAD = (0.010, 0.010, 0.011), (0.020, 0.020, 0.022), (0.165, 0.080, 0.050), (0.24, 0.21, 0.16)
+BLACK, SOOT, THREAD = (0.010, 0.010, 0.011), (0.020, 0.020, 0.022), (0.24, 0.21, 0.16)
 
 
 class Surface:
@@ -34,28 +35,49 @@ def skin(cut, finish):
     def details(v, n, w):
         low, fine, masks = cut(v, n, w)
         none = np.zeros(len(v))
-        m = {**dict.fromkeys(('palm', 'seam', 'guard', 'strap', 'cuff', 'pad', 'skin', 'metal', 'stitch'), none), **masks}
-        if 'rubber' in m:
-            m['guard'] = m['rubber']
-        look = {'rough': none + 0.6, 'metal': none, 'weave': none, 'grain': none, 'relief': none, **finish(Surface(v, n, w), m)}
+        m = {**dict.fromkeys(('palm', 'seam', 'guard', 'strap', 'cuff', 'pad', 'metal', 'stitch', 'binding'), none), **masks}
+        s = Surface(v, n, w)
+        look = {'rough': none + 0.6, 'metal': none, 'weave': none, 'linen': none, 'grain': none, 'relief': none, **finish(s, m)}
         fine = fine + look.pop('relief')
-        return low, fine, {**look, 'seam': m['seam']}
+        soft = np.maximum(look['weave'], look['linen'])
+        look.setdefault('kind', np.clip((0.36 + 0.60 * soft) * (1 - m['guard']) + 0.10 * m['guard'], 0, 1))
+        look['kind'] = look['kind'] * (1 - look['metal']) + 0.5 * look['metal']
+        stiff = np.maximum.reduce([m['guard'], m['strap'], m['metal'], 0.7 * m['binding'], 0.6 * m['cuff']])
+        out = {**look, 'seam': m['seam'], 'stitch': m['stitch'], 'stiff': stiff, 'across': s.across, 'along': s.along}
+        return low, fine, {**out, 'open': m['open']} if 'open' in m else out
     return details
 
 
 def cloth(name):
     """The material of all finishes, it reads what they say about every point."""
     def extra(n, p):
-        rough, metal, thread, grain, seam = (attr(n, a) for a in ('rough', 'metal', 'weave', 'grain', 'seam'))
+        rough, metal, knitted, woven, grain, seam, kind, across, along, hollow, ridge, stitch = (attr(n, a) for a in ('rough', 'metal', 'weave', 'linen', 'grain', 'seam', 'kind', 'across', 'along', 'hollow', 'ridge', 'stitch'))
         paint = n.node('ShaderNodeAttribute', 'Color', settings={'attribute_name': 'paint'})
-        knit, suede = weave(n, 1.0), n.noise(2.6, 4)
+        times = lambda *a: a[0] if len(a) == 1 else n.math('MULTIPLY', a[0], times(*a[1:]))
+        less = lambda a: n.math('SUBTRACT', 1.0, a)
+        wool, thread, leather, suede = knit(n, across, along), linen(n, across, along), hide(n), n.noise(2.6, 4)
+        plain = less(stitch)
+        # Threads: dark between them. Leather: colour gathers in the creases, it is rubbed off where it stands out
+        shade = n.math('ADD', times(less(wool), knitted, 0.62), times(less(thread), woven, 0.42))
+        shade = n.math('ADD', shade, times(less(leather), grain, 0.42))
+        shade = n.math('ADD', times(shade, plain), n.math('ADD', times(seam, 0.55), times(hollow, 0.60)), clamp=True)
         dirt = n.ramp(n.noise(0.07, 5), 0.42, 0.75)
-        shade = n.math('ADD', n.math('MULTIPLY', n.math('MULTIPLY', n.math('SUBTRACT', 1.0, knit), thread), 0.5), n.math('MULTIPLY', seam, 0.55), clamp=True)
-        shade = n.math('ADD', shade, n.math('MULTIPLY', n.math('MULTIPLY', suede, grain), 0.22), clamp=True)
-        p['colour'] = n.colour(n.colour(paint, (0.004, 0.004, 0.004), shade), (0.060, 0.052, 0.042), n.math('MULTIPLY', dirt, 0.07))
-        p['rough'] = n.math('ADD', rough, n.math('MULTIPLY', n.math('SUBTRACT', n.math('ADD', suede, dirt), 1.0), 0.12), clamp=True)
+        tone = n.math('ADD', 0.86, times(n.noise(0.16, 5), 0.28))
+        colour = n.node('ShaderNodeVectorMath', settings={'operation': 'SCALE'}, _0=paint, Scale=tone)
+        rubbed = times(n.ramp(n.math('ADD', ridge, times(n.math('SUBTRACT', n.noise(0.55, 5), 0.5), 0.8)), 0.45, 0.9), less(metal))
+        light = n.node('ShaderNodeVectorMath', settings={'operation': 'SCALE'}, _0=paint, Scale=1.7)
+        colour = n.colour(colour, n.colour(light, (0.10, 0.09, 0.075), 0.25), times(rubbed, 0.55))
+        colour = n.colour(colour, (0.004, 0.004, 0.004), shade)
+        p['colour'] = n.colour(colour, (0.060, 0.052, 0.042), n.math('MULTIPLY', n.math('ADD', dirt, times(hollow, 0.8)), 0.09))
+        r = n.math('ADD', rough, n.math('MULTIPLY', n.math('SUBTRACT', n.math('ADD', suede, dirt), 1.0), 0.14))
+        # Creases of leather are dull, what is rubbed shines
+        r = n.math('ADD', r, n.math('SUBTRACT', times(less(leather), grain, 0.30), times(rubbed, 0.12)), clamp=True)
+        p['rough'] = r
         p['metal'] = metal
-        p['normal'] = n.bump(n.math('ADD', n.math('MULTIPLY', knit, thread), n.math('MULTIPLY', suede, n.math('MULTIPLY', grain, 0.6))), 0.15, p['normal'])
+        p['kind'] = kind
+        height = n.math('ADD', n.math('ADD', times(wool, knitted, 0.24), times(thread, woven, 0.17)), n.math('ADD', times(leather, grain, 0.11), times(suede, 0.05)))
+        fibre = times(n.noise(4.5, 3), n.math('MAXIMUM', knitted, woven), 0.06)
+        p['normal'] = n.bump(times(n.math('ADD', height, fibre), plain), 1.0, p['normal'])
     return make(name, SOOT, SOOT, rough=0.6, wear=0, edge=0, extra=extra)
 
 
@@ -140,10 +162,11 @@ def leather(s, m, colour, palm, strap, thread=THREAD, rough=0.48):
     """The plain parts all three have: paint, roughness and how much of the back is left for a pattern."""
     paint = np.tile(np.asarray(colour, float), (len(s.v), 1)) if np.ndim(colour) == 1 else colour
     paint = over(over(paint, palm, m['palm']), strap, m['strap'])
-    paint = over(over(paint, thread, m['stitch']), SKIN, m['skin'])
+    paint = over(paint, thread, m['stitch'])
     paint = over(paint, (0.42, 0.33, 0.18), m['metal'])
-    free = (1 - m['palm']) * (1 - m['strap']) * (1 - m['skin'])
-    return {'paint': paint, 'rough': rough + 0.12 * m['palm'] + 0.05 * m['skin'] - 0.18 * m['metal'], 'metal': m['metal'], 'grain': 0.8 * (1 - m['skin']) * (1 - m['metal'])}, free
+    free = (1 - m['palm']) * (1 - m['strap']) * (1 - m['binding'])
+    paint = over(paint, strap, m['binding'] * (1 - m['stitch']))
+    return {'paint': paint, 'rough': rough + 0.12 * m['palm'] - 0.18 * m['metal'], 'metal': m['metal'], 'grain': (1 - 0.5 * m['palm']) * (1 - m['metal']), 'kind': 0.24 + 0.14 * m['palm']}, free
 
 
 def viper(s, m):
@@ -184,7 +207,7 @@ def tartan(s, m):
         share = 0.25 + 0.5 * share
         paint = over(over(over(paint, (0.006, 0.040, 0.022), dark * share), (0.30, 0.20, 0.03), thin * share * 1.3), (0.24, 0.23, 0.20), light * share)
     look, free = leather(s, m, paint, BLACK, BLACK, (0.26, 0.18, 0.04))
-    return {**look, 'rough': look['rough'] + 0.38 * free, 'grain': look['grain'] * (1 - free), 'relief': 0.14 * twill * free}
+    return {**look, 'rough': look['rough'] + 0.38 * free, 'grain': look['grain'] * (1 - free), 'linen': free, 'kind': look['kind'] * (1 - free) + free, 'relief': 0.14 * twill * free}
 
 
 # --- Wraps
@@ -195,9 +218,12 @@ def street(s, m):
     paint = over(paint, (0.055, 0.042, 0.030), 0.65 * ease(0.48, 0.78, noise3(s.v * 0.07, 2)) + 0.25 * m['palm'])
     spot = noise3(s.v * 0.11, 14) * 0.55 + noise3(s.v * 0.33, 15) * 0.45
     knuckles = np.exp(-((s.z + 98) / 20) ** 2) * ease(0.0, 0.5, s.n[:, 1])
-    blood = ease(0.60, 0.72, spot * 0.75 + 0.42 * knuckles)
-    paint = over(paint, blend(ease(0.62, 0.95, spot * 0.75 + 0.42 * knuckles), (0.120, 0.010, 0.007), (0.060, 0.004, 0.004)), blood * 0.92)
-    return {'paint': paint, 'rough': 0.93 - 0.15 * blood, 'weave': 1 - 0.3 * blood}
+    # It soaked into the threads: ragged edges, dark where it dried, a pale stain around
+    soaked = spot * 0.60 + 0.42 * knuckles + 0.16 * (noise3(s.v * 1.1, 16) - 0.5) + 0.20 * (noise3(s.v * 2.6, 17) - 0.5)
+    blood = ease(0.60, 0.74, soaked)
+    paint = over(paint, (0.150, 0.075, 0.045), 0.6 * ease(0.50, 0.62, soaked))
+    paint = over(paint, blend(ease(0.62, 0.90, soaked), (0.105, 0.012, 0.008), (0.034, 0.003, 0.003)), blood * 0.9)
+    return {'paint': paint, 'rough': 0.93 - 0.15 * blood, 'linen': 1 - 0.45 * blood, 'kind': 0.95 - 0.35 * blood}
 
 
 def wave(s, m):
@@ -216,10 +242,22 @@ def wave(s, m):
     tone = 0.75 + 0.5 * random_of(m['strip'], 3)
     faded = ease(0.45, 0.8, noise3(s.v * 0.08, 5))
     paint = blend(faded, (0.004, 0.012, 0.070), (0.008, 0.026, 0.115)) * tone[:, None]
-    return {'paint': over(paint, (0.215, 0.215, 0.200), line * (0.80 - 0.35 * faded)), 'rough': np.full(len(u), 0.92), 'weave': np.full(len(u), 0.85)}
+    return {'paint': over(paint, (0.215, 0.215, 0.200), line * (0.80 - 0.35 * faded)), 'rough': np.full(len(u), 0.92), 'linen': np.full(len(u), 0.95)}
 
 
 # --- Armour, the cut of the first glove
+# Colours of the kit
+KNIT, PALM, RUBBER, STRAP = (0.050, 0.042, 0.029), (0.025, 0.022, 0.018), (0.015, 0.015, 0.016), (0.034, 0.029, 0.021)
+
+
+def field(s, m):
+    """The first glove: knitwear in the colour of dust, suede in the palm, black rubber."""
+    paint = over(np.tile(KNIT, (len(s.v), 1)), PALM, m['palm'])
+    paint = over(over(paint, STRAP, np.maximum(m['strap'], m['cuff'])), RUBBER, m['guard'])
+    cloth_ = (1 - m['guard']) * (1 - m['palm'])
+    return {'paint': paint, 'rough': 0.90 - 0.18 * m['palm'] - 0.30 * m['guard'], 'weave': cloth_ * (1 - m['strap']) * (1 - m['cuff']), 'linen': cloth_ * m['strap'], 'grain': 0.75 * m['palm']}
+
+
 def toxic(s, m):
     """Splinter camouflage in greys, everything hard is acid green."""
     _, i = cells(s.v * (1.0, 1.0, 0.55), 11, 21)
@@ -229,7 +267,7 @@ def toxic(s, m):
     paint = over(paint, BLACK, np.maximum(m['palm'], m['cuff']))
     paint = over(paint, (0.016, 0.017, 0.017), m['strap'])
     paint = over(paint, green, np.maximum(m['guard'], ease(0.5, 0.8, m['seam']) * m['strap']))
-    return {'paint': paint, 'rough': 0.85 - 0.42 * m['guard'] - 0.12 * m['palm'], 'weave': (1 - m['guard']) * (1 - m['palm']), 'grain': 0.7 * m['palm']}
+    return {'paint': paint, 'rough': 0.85 - 0.33 * m['guard'] - 0.12 * m['palm'], 'weave': (1 - m['guard']) * (1 - m['palm']), 'grain': 0.7 * m['palm']}
 
 
 def regal(s, m):
