@@ -1,7 +1,8 @@
 // The opponent of a duel: the fighter with the hands, the weapon and the controls of the player, moved by brain.js, or by a friend: foe.follow(friend), see friend.js.
-//   const foe = await createOpponent(stage, { surround, ground, room, under, onHit(part, dead, way), onFire() }); foe.start({ x, z, yaw }); foe.update(dt, { x, z, eye, chest, down }, thinks)
+//   const foe = await createOpponent(stage, { surround, ground, room, under, floors, onHit(part, dead, id of a strike), onFire() }); foe.start({ x, z, yaw }); foe.update(dt, { x, z, eye, chest, down }, thinks)
 import { createDouble, createFigure } from 'engine';
 import { Vector3 } from 'three';
+import { STRIKES } from '../arena/strikes.js';
 import { WEAPONS, harmOf } from '../arena/waves.js';
 import { createShooter } from '../range/shooter.js';
 import { carried } from '../range/weapons.js';
@@ -23,14 +24,14 @@ export const HEALTH = 100;
 const PRESS = 0.09;   // s the finger stays on the trigger
 const BUSY = 0.3, GIVE_UP = 0.9, REST = 0.04, STILL = { x: 0, y: 0 }, AHEAD = { x: 0, y: -1 };   // s the hands may finish what they do before a shot of the friend, s after which it is let be, s the finger is off between two
 
-export async function createOpponent(stage, { player, surround, ground, room, under, onHit = () => {}, onFire = () => {} }) {
+export async function createOpponent(stage, { player, surround, ground, room, under, floors, onHit = () => {}, onFire = () => {} }) {
   const actor = createDouble(stage, { person: BODY }), { person, input } = actor, place = new Vector3(), gaze = new Vector3();
   // Where he is heard from: quieter in the distance and from his side
   const from = () => {
     const p = place.copy(person.position).setY(person.position.y + 1.2).applyMatrix4(stage.camera.matrixWorldInverse), far = p.length();
     return { vol: 1 / (1 + (far / 7) ** 1.3), pan: far > 0.01 ? 0.8 * p.x / far : 0 };
   };
-  const shooter = createShooter({ room, ground: under, from, weapons: [carried[0]] }), brain = createBrain({ flow: ground.flow, solids: ground.sight, spots: ground.spots, level: settings.now.level });
+  const shooter = createShooter({ room, ground: under, floors, from, weapons: [carried[0]] }), brain = createBrain({ flow: ground.flow, solids: ground.sight, spots: ground.spots, level: settings.now.level });
   await shooter.arm(actor, surround);
   const figure = await createFigure(actor, FIGHTER);
   let health = HEALTH, press = 0, friend = null, worn = null, todo = [], waited = 0, settled = false, off = 0;
@@ -63,10 +64,22 @@ export async function createOpponent(stage, { player, surround, ground, room, un
     onHit(part, dead);
   }
 
+  // A strike from near, hit = as whomStrikes() of the engine gives it. A friend is thrown by the own game
+  function strike({ part, at, way }, id) {
+    const { push, fells, throws, stun } = STRIKES[id], to = new Vector3(way.x, way.y, way.z).normalize(), place = { at: new Vector3(...at), normal: to.clone().negate(), blunt: true };
+    if (!foe.mortal || figure.limp) return;
+    if (friend) { figure.hit(part, to, push, place); onHit(part, false, id); friend.claim(part, id, 1, to.toArray()); return; }
+    health -= harmOf(id, part);
+    const dead = health <= 0;
+    if (dead) foe.die(part, to, fells, place);
+    else { figure.hit(part, to, push, place); person.shove(way.x * throws, way.z * throws, stun); const p = stage.person.position; brain.hear(p.x, p.z); }
+    onHit(part, dead, id);
+  }
+
   // Everything the friend does comes as it was done: where they are, then shots and work of the hands in their order
   function live(dt) {
     const s = friend.at();
-    todo.push(...friend.due());
+    for (const act of friend.due()) if (STRIKES[act.what]) shooter.strike(act.what); else todo.push(act);   // legs do not wait for the hands
     if (s) { person.yaw = s.yaw; person.pitch = s.pitch; person.led = s; }
     const [first] = todo;
     off -= dt;
@@ -85,7 +98,7 @@ export async function createOpponent(stage, { player, surround, ground, room, un
   }
 
   const foe = {
-    actor, person, shooter, figure, brain,
+    actor, person, shooter, figure, brain, strike,
     mortal: false,   // whether he can be hurt now
     get health() { return health; },
     // A friend instead of the brain, null = the brain again
@@ -130,13 +143,14 @@ export async function createOpponent(stage, { player, surround, ground, room, un
       let move = { x: 0, y: 0 }, aim = false, run = false;
       if (thinks && dt) {
         const { position: p, yaw, pitch } = person, { count, chamber, full } = shooter.load;
-        const wish = brain.think(dt, { x: p.x, z: p.z, eye: p.y + person.height, yaw, pitch, aim: person.aim, rounds: count + chamber, full, busy: shooter.busy, over: person.overThere, vaulting: !!person.vault }, other);
+        const wish = brain.think(dt, { x: p.x, z: p.z, eye: p.y + person.height, yaw, pitch, aim: person.aim, rounds: count + chamber, full, busy: shooter.busy, over: person.overThere, vaulting: !!person.vault, striking: !!person.striking }, other);
         const s = Math.sin(yaw), c = Math.cos(yaw), k = person.sense / (1 + (person.zoom - 1) * person.aim);
         move = { x: wish.x * c - wish.z * s, y: wish.x * s + wish.z * c };
         ({ aim, run } = wish);
         person.look((yaw - wish.yaw) / k, (pitch - wish.pitch) / k);
         if (!person.sliding && !person.vault) person.crouching = wish.crouch;
         if (wish.jump) person.jump();
+        if (wish.kick) shooter.strike(wish.kick);
         person.leaning = wish.lean;
         press = wish.fire ? PRESS : press - dt;
         input.press('fire', press > 0); input.press('aim', aim); input.press('load', wish.load);

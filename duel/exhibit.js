@@ -2,6 +2,7 @@
 // A click shoots him where he is clicked, with the weapon and by the rules chosen at the side
 import { createBlood, createDouble, createFigure, createGunfire, createSampler, scatter } from 'engine';
 import { BoxGeometry, Group, Mesh, MeshStandardMaterial, Raycaster, Vector3 } from 'three';
+import { STRIKES } from '../arena/strikes.js';
 import { WEAPONS, harmOf } from '../arena/waves.js';
 import { createShooter } from '../range/shooter.js';
 import { carried } from '../range/weapons.js';
@@ -11,7 +12,7 @@ import { LISTS, settings } from '../ui/settings.js';
 import { BODY, FIGHTER, HEALTH } from './opponent.js';
 import { wear } from './wardrobe.js';
 
-const AHEAD = { x: 0, y: -1 }, REST = 0.8, LIES = 8, still = {};   // s of standing before a move is done again, s before he gets up when he was shot
+const AHEAD = { x: 0, y: -1 }, BACK = { x: 0, y: 1 }, REST = 0.8, LIES = 8, still = {};   // s of standing before a move is done again, s before he gets up when he was shot
 const CLICK = 'Click him to shoot';
 const RULES = { duel: 'As in a duel', never: 'Never', first: 'The first one' };   // which hit is deadly
 const PLACES = { pelvis: 'Hips', chest: 'Chest', head: 'Head', arm: 'Upper arm', fore: 'Forearm', hand: 'Hand', thigh: 'Thigh', shin: 'Shin', foot: 'Foot' };
@@ -19,7 +20,7 @@ const WAYS = [AHEAD, { x: 1, y: 0 }, { x: 0, y: 1 }, { x: -1, y: 0 }];
 const press = (...times) => t => times.some(from => t >= from && t < from + 0.1);
 const at = (part, way, power = 1) => ({ part, way, power });
 
-// keys(t) = what he does then: { move, run, aim, fire, crouch, lean, duck, jump, turn: rad/s to the left }. wall: [m in front, how deep, how high] something to go over, time: s after which it is done again, none = it goes on and on. start(figure, shooter) at the beginning, busy: it lasts as long as the hands work
+// keys(t) = what he does then: { move, run, aim, fire, crouch, lean, duck, jump, turn: rad/s to the left }. wall: [m in front, less than 0 = behind him, how deep, how high] something to go over, time: s after which it is done again, none = it goes on and on. start(figure, shooter) at the beginning, busy: it lasts as long as the hands work
 const shots = press(0.8, 1.25, 1.7), leap = press(0.3), slide = press(1.2);
 const MOVES = [
   ['On the way', 'stand', 'Stand', {}],
@@ -39,10 +40,18 @@ const MOVES = [
   ['On the way', 'vault-step', 'Over a crate', { time: 3, wall: [2, 0.9, 0.9], keys: t => ({ move: t < 2.4 && AHEAD, jump: press(0.6)(t) }) }],
   ['On the way', 'vault-up', 'Up onto a crate', { time: 3, wall: [2, 3, 1.1], keys: t => ({ move: t < 1.5 && AHEAD, jump: press(0.6)(t) }) }],
   ['On the way', 'vault-slide', 'Over a wall and into a slide', { time: 3.6, wall: [4, 0.3, 1], keys: t => ({ move: AHEAD, run: true, jump: press(0.65)(t), duck: press(0.95)(t) }) }],
+  ['On the way', 'vault-back', 'Backwards over a wall', { time: 3, wall: [-2, 0.35, 0.95], keys: t => ({ move: t < 2.3 && BACK, jump: press(0.6)(t) }) }],
+  ['On the way', 'vault-back-up', 'Backwards up onto a crate', { time: 3.2, wall: [-2, 3, 1], keys: t => ({ move: t < 1.5 && BACK, jump: press(0.6)(t) }) }],
+  ['On the way', 'vault-back-low', 'Backwards over a low wall', { time: 2.8, wall: [-2, 0.35, 0.55], keys: t => ({ move: t < 2.2 && BACK, jump: press(0.6)(t) }) }],
   ['On the way', 'crouch', 'Crouch', { keys: () => ({ crouch: true }) }],
   ['On the way', 'low', 'Walk in a crouch', { keys: () => ({ crouch: true, move: AHEAD }) }],
   ['On the way', 'left', 'Lean left', { keys: () => ({ lean: -1, aim: true }) }],
   ['On the way', 'right', 'Lean right', { keys: () => ({ lean: 1, aim: true }) }],
+  ...Object.entries(STRIKES).map(([id, { name }]) => [id.startsWith('kick') ? 'Kicks' : 'Pushes', id, name, { time: 1.7, keys: t => ({ kick: t > 0.4 && t < 0.5 && id }) }]),
+  ['Kicks', 'kick-run', 'Front kick on the run', { time: 2.4, keys: t => ({ move: AHEAD, run: true, kick: t > 1.1 && t < 1.2 && 'kick-front' }) }],
+  ['Kicks', 'kick-fly', 'Front kick in a jump', { time: 2.6, keys: t => ({ move: AHEAD, run: true, jump: press(1.1)(t), kick: t > 1.25 && t < 1.35 && 'kick-front' }) }],
+  ['Kicks', 'kick-three', 'Low, high and back', { time: 3, keys: t => ({ kick: t > 0.4 && t < 0.5 ? 'kick-low' : t > 0.8 && t < 0.9 ? 'kick-high' : t > 1.34 && t < 1.44 && 'kick-spin' }) }],
+  ...Object.entries(STRIKES).map(([id, { name }]) => [id.startsWith('kick') ? 'Kicked' : 'Pushed', 'by-' + id, name, { time: 2.2, kicked: id }]),
   ['Weapon', 'aim', 'Aim', { keys: () => ({ aim: true }) }],
   ['Weapon', 'shoot', 'Shoot', { time: 2.8, keys: t => ({ aim: t > 0.2 && t < 2.2, fire: shots(t) }) }],
   ['Weapon', 'reload', 'Reload', { busy: true, start: (figure, shooter) => shooter.perform('reload') }],
@@ -84,7 +93,7 @@ export async function createExhibit() {
     person.walls.length = 0; wall.visible = !!move.wall;
     if (move.wall) {
       const [near, deep, high] = move.wall, { x, z } = person.position;
-      wall.scale.set(1.8, high, deep); wall.position.set(x, high / 2, z - near - deep / 2); person.solid(wall);
+      wall.scale.set(1.8, high, deep); wall.position.set(x, high / 2, z - near - Math.sign(near) * deep / 2); person.solid(wall);
     }
     move.start?.(figure, shooter);
   }
@@ -143,6 +152,8 @@ export async function createExhibit() {
       }
       if (!figure.limp) {
         if (keys.jump && !before.jump) person.jump();
+        if (keys.kick && !before.kick) shooter.strike(keys.kick);
+        if (move.kicked && !done && t > 0.6) { done = true; const { push, throws, stun } = STRIKES[move.kicked]; figure.hit({ 'kick-high': 'head', 'kick-low': 'thigh_L' }[move.kicked] ?? 'chest', new Vector3(0, 0, 1), push, { blunt: true }); person.shove(0, throws, stun); }
         if (keys.duck && !before.duck) person.duck(); else if (!person.sliding && !person.vault && !move.id.includes('slide')) person.crouching = !!keys.crouch;
         person.leaning = keys.lean ?? 0; person.yaw += (keys.turn ?? 0) * dt;
         input.press('fire', !!keys.fire); input.press('aim', !!keys.aim);
