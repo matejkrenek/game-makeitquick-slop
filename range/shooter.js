@@ -90,7 +90,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     const object = option ? await optic.built.get(option) : null;
     if (optic.at === at) o.gun.attach('sight', option ?? null, object);
   }
-  function nextSight(by = 1, o = set[now]) {
+  function nextSight(by, o) {
     const all = o.kind.sights.length + 1, at = (o.optic.at + by + all) % all;
     chose(o, 'sight', at);
     return putSight(o, at);
@@ -268,7 +268,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
   const balances = person => person.sliding && gun.hands.grips.has('balance') && idle() && busy <= 0 && !stage.input.down('fire') && !stage.input.down('aim') && !person.focus;
   const shooter = {
     sfx, pressed,
-    actions: { fire: ['Mouse0', 'Pad7'], load: ['KeyR', 'Pad2'], slow: ['KeyT', 'Pad1'], unload: ['KeyX', 'Pad13'], table: ['KeyF', 'Pad12'], strip: ['KeyN'], help: ['Space', 'Pad0'], gloves: ['KeyH', 'Pad8'], sight: ['KeyV', 'Pad11'], muzzle: ['KeyK'], inspect: ['KeyI'], mode: ['KeyB', 'Pad14'], next: ['Pad15'], ...Object.fromEntries(first.map((c, i) => ['weapon' + i, ['Digit' + (i + 1)]])) },
+    actions: { fire: ['Mouse0', 'Pad7'], load: ['KeyR', 'Pad2'], slow: ['KeyT', 'Pad1'], unload: ['KeyX', 'Pad13'], table: ['KeyF', 'Pad12'], strip: ['KeyN'], help: ['Space', 'Pad0'], gloves: ['KeyH', 'Pad8'], muzzle: ['KeyK'], inspect: ['KeyI'], mode: ['KeyB', 'Pad14'], next: ['Pad15'], ...Object.fromEntries(first.map((c, i) => ['weapon' + i, ['Digit' + (i + 1)]])) },
     get guns() { return set.map(o => o.gun); }, get idles() { return set.map(o => o.idle); },
     get every() { return [...made.values()].map(o => o.gun); },   // those that are put away too, what they shot stays
     get gun() { return gun; }, get kind() { return kind; }, get bench() { return other().on ? other() : filling; }, get strips() { return !!set[now].work; }, get busy() { return !idle(); }, get clearing() { return stripping; }, get slow() { return slow; },
@@ -427,7 +427,6 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       filling.update(dt, filling.on ? does : {});
       other().update(dt, does);
       if (pressed(s, 'gloves')) gun.skin.next();
-      if (pressed(s, 'sight') && idle()) nextSight().catch(console.error);
       const { end: e } = set[now];
       if (pressed(s, 'muzzle')) shooter.use('muzzle-next');
       if (!fit && e.wanted === e.on) e.wanted = null;
