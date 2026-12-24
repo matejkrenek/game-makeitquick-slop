@@ -1,21 +1,25 @@
 // Music of the whole game: one player for all places, so that a song goes on from the menu to a fight and back. What plays is chosen by the player in ui/player.js, songs are in sound/songs.js and the player adds own ones
-//   music.menu(true) = a menu is open and the song is heard whole, in the game it follows how tense it is: every frame music.feel(tensionOf(...)), music.update(dt)
+//   music.menu(true) = a menu is open and the song is heard whole, music.menu(true, true) = only a pause, in the game it follows how tense it is: every frame music.feel(tensionOf(...), rest), music.update(dt)
+//   rest = between two rounds or waves, music.end(won) = the game ended. Only the main theme (game/theme.js) knows these two: it changes its phases, other songs only their loudness
 // Nothing is downloaded before the first menu is seen, and then only the song that plays
 import { onSound } from 'engine';
 import { SONGS } from '../sound/songs.js';
+import { THEME } from '../sound/theme.js';
 import { settings } from '../ui/settings.js';
 import { createShelf } from './shelf.js';
 import { readTags } from './tags.js';
+import { createTheme, phaseOf } from './theme.js';
 
-const KEY = 'music', LOUD = 0.9, EVEN = -16;   // LOUD at the top of both sliders, EVEN = dB of an own song after it is made as loud as the others
+const KEY = 'music-2', LOUD = 0.9, EVEN = -16;   // LOUD at the top of both sliders, EVEN = dB of an own song after it is made as loud as the others
 const CALM = [0.45, 2600], TENSE = [0.8, 18000];   // how loud and up to how many Hz when nothing happens and at the worst, so that steps are heard over it
+const THEME_IN_GAME = [0.8, 18000], THEME_PAUSED = [0.6, 650];   // the same for the main theme, its phases are quiet by themselves
 const RISE = 1.5, FALL = 7, { exp, max, min, log10, sqrt } = Math;
 
 export function createGameMusic() {
-  const shelf = createShelf(), kept = (() => { try { return JSON.parse(localStorage.getItem(KEY)) ?? {}; } catch { return {}; } })();
-  let own = [], at = null, wanted = !kept.paused, on = false, menu = true, level = 0, goal = 0, heard = -1, wait = 0, note = '', until = 0, failed = 0, loudness = 1;
-  let ctx = null, audio = null, out = null, tone = null, asked = false, off = () => {}, address = '';
-  const list = () => [...own, ...SONGS], find = id => list().find(s => s.id === id), current = () => at ?? SONGS[0];
+  const shelf = createShelf(), kept = (() => { try { const read = key => JSON.parse(localStorage.getItem(key)); return read(KEY) ?? { paused: read('music')?.paused }; } catch { return {}; } })();   // 'music' is from before the main theme: only whether it played is taken from it
+  let own = [], at = null, wanted = !kept.paused, on = false, menu = true, paused = false, level = 0, goal = 0, peak = 0, heard = -1, wait = 0, note = '', until = 0, failed = 0, loudness = 1;
+  let ctx = null, audio = null, out = null, tone = null, asked = false, off = () => {}, address = '', theme = null;
+  const list = () => [THEME, ...own, ...SONGS], find = id => list().find(s => s.id === id), current = () => at ?? THEME, adapts = () => current() === THEME;
   const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({ song: current().id, paused: !wanted })); } catch {} };
   const say = (text, seconds = 6) => { note = text; until = performance.now() + seconds * 1000; };
   const ready = shelf.all().then(songs => { own = songs.map(seen); at ??= find(kept.song) ?? list()[0]; });
@@ -27,6 +31,7 @@ export function createGameMusic() {
     ctx = new AudioContext();
     out = new GainNode(ctx, { gain: 0 }); tone = new BiquadFilterNode(ctx, { type: 'lowpass', frequency: 18000, Q: 0.5 });
     ctx.createMediaElementSource(audio).connect(tone).connect(out).connect(ctx.destination);
+    theme = createTheme(ctx, tone, { onFail() { if (!adapts() || !wanted) return; say(`${THEME.title} did not load`); step(1); } });
     audio.onended = () => step(1);
     audio.onplaying = () => { failed = 0; };
     audio.onpause = () => { if (asked && !audio.ended && !document.hidden) { wanted = false; keep(); } };   // a key of the keyboard or headphones taken off
@@ -36,6 +41,11 @@ export function createGameMusic() {
   const reach = (p, v, seconds) => { p.cancelScheduledValues(0); p.setTargetAtTime(v, ctx.currentTime, seconds); };
   function mix(seconds) {
     if (!ctx) return;
+    if (adapts()) {
+      const [loud, bright] = menu ? paused ? THEME_PAUSED : [1, 18000] : THEME_IN_GAME;
+      reach(out.gain, loudness * loud, seconds); reach(tone.frequency, bright, seconds);
+      return;
+    }
     const [quiet, dull] = CALM, [loud, bright] = TENSE;
     heard = level;
     reach(out.gain, loudness * (current().gain ?? 1) * (menu ? 1 : quiet + (loud - quiet) * level), seconds);
@@ -44,13 +54,16 @@ export function createGameMusic() {
   // Makes what is heard what it should be: the right song, playing or not
   async function go() {
     await ready;
-    if (!on || !wanted || document.hidden) { asked = false; audio?.pause(); return; }
+    if (!on || !wanted || document.hidden) { asked = false; audio?.pause(); theme?.stop(); return; }
     off(); off = onSound(() => {
       if (!on || !wanted || document.hidden) return;
       open();
       ctx.resume().catch(() => {});
+      if (adapts()) { asked = false; audio.pause(); mix(0.02); theme.play(menu && !paused ? 'menu' : theme.wish === 'menu' ? 'calm' : theme.wish); return; }
+      theme.stop();
       const song = current(), url = song.url ?? (song.url = URL.createObjectURL(song.file));
-      if (address !== url) { address = audio.src = url; mix(0.02); }
+      if (address !== url) address = audio.src = url;
+      mix(0.02);
       asked = true;
       audio.play().catch(e => { if (e.name === 'NotAllowedError') { asked = wanted = false; } });   // the button starts it. Others come from onerror or another song
       if (navigator.mediaSession && globalThis.MediaMetadata) navigator.mediaSession.metadata = new MediaMetadata({ title: song.title, artist: song.by });
@@ -73,19 +86,24 @@ export function createGameMusic() {
     return { length: b.length, sampleRate: b.sampleRate, numberOfChannels: b.numberOfChannels, data: Array.from({ length: b.numberOfChannels }, (_, i) => b.getChannelData(i)) };
   }
   const music = {
-    get song() { return current(); }, get playing() { return wanted; }, get note() { return performance.now() < until ? note : ''; },
-    get done() { return audio?.duration > 0 && address && address === current().url ? audio.currentTime / audio.duration : 0; },
-    menu(yes) { menu = yes; if (!yes) goal = 0; mix(0.25); if (!on) { on = true; go(); } },
-    feel(k) { goal = max(0, min(1, k)); },
+    get song() { return current(); }, get playing() { return wanted; }, get phase() { return adapts() ? theme?.phase ?? '' : ''; }, get note() { return performance.now() < until ? note : ''; },
+    get done() { return adapts() ? theme?.done ?? 0 : audio?.duration > 0 && address && address === current().url ? audio.currentTime / audio.duration : 0; },
+    menu(yes, pause = false) { menu = yes; paused = yes && pause; if (!yes) goal = 0; mix(0.25); if (yes && !pause) { peak = 0; theme?.want('menu'); } if (!on) { on = true; go(); } },
+    feel(k, rest = false) {
+      goal = max(0, min(1, k)); peak = rest ? 0 : max(peak, goal);
+      if (!menu) theme?.want(rest ? 'breath' : phaseOf(theme.wish, peak));
+    },
+    end(won) { if (adapts()) theme?.end(won); },
     // Every frame of the game, real seconds
     update(dt) {
+      peak = max(goal, peak + (goal - peak) * (1 - exp(-dt / FALL)));   // up at once, down slowly
       level += (goal - level) * (1 - exp(-dt / (goal > level ? RISE : FALL)));
-      if ((wait -= dt) <= 0 && Math.abs(level - heard) > 0.015) { wait = 0.4; mix(0.3); }
+      if ((wait -= dt) <= 0 && !adapts() && Math.abs(level - heard) > 0.015) { wait = 0.4; mix(0.3); }
     },
     toggle() { wanted = !wanted; keep(); go(); },
     next() { wanted = true; step(1); },
     // As every player does it: back to the beginning, and at the beginning to the song before
-    back() { wanted = true; if (audio && asked && audio.currentTime > 4) { audio.currentTime = 0; keep(); go(); } else step(-1); },
+    back() { wanted = true; if (!adapts() && audio && asked && audio.currentTime > 4) { audio.currentTime = 0; keep(); go(); } else step(-1); },
     // Files of the player. Those that can not be played are left out, the first good one begins
     async add(files) {
       await ready;

@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import { stat } from 'node:fs/promises';
 import { SONGS } from '../../sound/songs.js';
 import { fromName, readTags } from '../../game/tags.js';
+import { BEAT, LEAD, PHASES, THEME } from '../../sound/theme.js';
+import { changeOf, nextBeat, phaseOf } from '../../game/theme.js';
 import { createHeat, tensionOf } from '../../game/tension.js';
 
 test('every song has its file, its author and a licence that lets the game share it', async () => {
@@ -45,4 +47,27 @@ test('tension grows with who is near, with wounds and shots', () => {
   assert.equal(heat.now, 1);
   heat.update(7);
   assert.equal(heat.now, 0);
+});
+test('every phase of the main theme has its file, as long as the game thinks', async () => {
+  assert.ok(THEME.title && THEME.by && THEME.about);
+  for (const [id, { url, long }] of Object.entries(PHASES)) {
+    const seconds = (await stat(new URL(url))).size * 8 / 128000;   // all are mp3 of 128 kb/s
+    assert.ok(seconds > long + 2 * LEAD - 0.01 && seconds < long + 2 * LEAD + 0.15, `${id}: ${seconds} s`);
+  }
+});
+test('phases of the theme follow the tension and do not flicker', () => {
+  assert.deepEqual([0, 0.2, 0.5, 0.9].map(k => phaseOf('calm', k)), ['calm', 'tense', 'fight', 'fury']);
+  assert.equal(phaseOf('fury', 0.6), 'fury');
+  assert.equal(phaseOf('fight', 0.6), 'fight');
+  assert.equal(phaseOf('fury', 0), 'calm');
+  assert.equal(phaseOf('breath', 0.2), 'tense');
+});
+test('a phase takes over on a beat, soon when it gets worse', () => {
+  const origin = 3.1;
+  for (const every of [1, 2, 4]) for (let now = origin; now < 12; now += 0.137) {
+    const at = nextBeat(now, origin, every), beats = (at - origin) / (BEAT * every);
+    assert.ok(Math.abs(beats - Math.round(beats)) < 1e-6 && at > now + 0.05 && at < now + BEAT * every + 0.07);
+  }
+  assert.ok(changeOf('tense', 'fight').every < changeOf('fight', 'tense').every);
+  assert.ok(changeOf('breath', 'tense').blow > 0 && !changeOf('fight', 'breath').blow);
 });
