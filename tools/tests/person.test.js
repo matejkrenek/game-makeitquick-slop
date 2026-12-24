@@ -90,3 +90,15 @@ test('a slide goes under a low beam and a wall ends it', () => {
   const { p: hit } = slider(); hit.solid({ min: [-1, 0, hit.position.z - 3], max: [1, 2, hit.position.z - 1.5] });
   run(hit, 0.4, AHEAD); assert.ok(!hit.sliding);
 });
+test('somebody who is led goes where they are told, with steps, slides and jumps', () => {
+  const p = createPerson(), said = []; let steps = 0;
+  p.onStep = () => steps++; p.onSlide = () => said.push('slide'); p.onSlideEnd = () => said.push('end'); p.onJump = () => said.push('jump'); p.onLand = () => said.push('land');
+  p.solid({ min: [-5, 0, -2], max: [5, 3, -1.8] });
+  const led = p.led = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: -5, crouching: false, leaning: 0, sliding: false, air: false };
+  run(p, 1, AHEAD, true, () => { led.z -= 5 / 60; });
+  assert.ok(steps > 2 && Math.abs(p.position.z + 5) < 0.2, `${steps} ${p.position.z}`);   // through a wall too, whoever leads knows better
+  led.crouching = led.sliding = true; run(p, 0.5, AHEAD, true); led.sliding = led.crouching = false; run(p, 0.5);
+  Object.assign(led, { air: true, vy: 2.5, y: 0.2 }); run(p, 0.2); Object.assign(led, { air: false, vy: 0, y: 0 }); run(p, 0.5);
+  assert.deepEqual(said, ['slide', 'end', 'jump', 'land']);
+  assert.ok(p.height > 1.66);
+});

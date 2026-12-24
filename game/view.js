@@ -1,6 +1,7 @@
 // The game: the main menu over the table of the range, and its modes. Every place is made once, only one of them runs.
 // The arena is made while the player is in the menu, so that it opens at once. The duel is made when it is first wanted,
 // its maps change inside of it
+import { invitation } from 'engine';
 import { createArenaStage } from '../arena/view.js';
 import { createDuelStage } from '../duel/view.js';
 import { createRangeStage } from '../range/view.js';
@@ -12,6 +13,7 @@ export function createGameView(root) {
   note.style.cssText = 'position:absolute;inset:0;display:grid;place-items:center;color:var(--dim)';
   root.append(note);
   const music = createGameMusic();
+  let invited = invitation(), wants = new URLSearchParams(location.search).has('friend');   // the link of a friend, or somebody who came to make a room
   let places = null, now = 'range', screen = 'menu', seen = false, ready = null, waits = false;
   const failed = name => e => { console.error(e); note.textContent = `The ${name} did not load: ${e.message}`; root.append(note); };
 
@@ -56,9 +58,11 @@ export function createGameView(root) {
     if (places.duel) return;
     const el = host();
     try {
-      const stage = createDuelStage(el, { menu, music }), made = stage.start();
+      const stage = createDuelStage(el, { menu, music, invited }), made = stage.start();
       stage.stop();
       await made;
+      if (wants && !invited) stage.invite();
+      invited = ''; wants = false;
       places.duel = { el, stage };
     } catch (e) { el.remove(); throw e; }
   }
@@ -75,6 +79,7 @@ export function createGameView(root) {
         ready = stage.start();
         if (now !== 'arena') stage.stop();   // it is only made, it does not run yet
         ready.then(() => { ready.done = true; }, console.error);
+        if (invited || wants) duel();
       }).catch(failed('game'));
     },
     hide() { seen = false; if (now === 'range') screen = places.range.stage.ui.screen.startsWith('menu') ? 'menu' : 'range-away'; leave(); music.stop(); }

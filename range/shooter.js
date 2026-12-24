@@ -41,6 +41,8 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     balance(false);
     looking = moves === kind.inspect; hurry = false;
     script = timesOf(moves, style);
+    const what = ['reload', 'unload', 'inspect'].find(k => kind[k] === moves);
+    if (what) shooter.onBegin?.(what);
   }
   // Looking at the weapon can be broken off at any moment, everything goes on from where it is
   function stopLooking() {
@@ -121,6 +123,17 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     pumps = !!kind.pump && gun.weapon.state.chamber?.kind === 'case';   // it was put away before it was pumped
     gun.take();
     if (voice) { voice.stop(); voice = createWeaponSound(gun.weapon, sfx); }
+  }
+  // The hands let everything go and hold a loaded weapon
+  function fresh() {
+    balance(false); gun.trigger(false); looking = false; endFit();
+    gun.carried = carry = laid = script = null; stripping = pumps = hurry = false; busy = late = fling = quiet = 0;
+    shooter.refill();   // first, so that no hand has to bring a magazine back
+    stopLooking();
+    script = null;
+    for (const name in gun.extra) gun.ease(name, 0, 0.1);
+    gun.hands.hold('right', 'pistol', { time: 0 }); gun.hands.hold('left', 'support', { time: 0 });
+    gun.root.visible = true;
   }
   function play(weapon, dt) {
     while (script?.length && weapon.state.t >= script[0][0]) {
@@ -282,15 +295,33 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     },
     // Everything at once as at the start, whatever the hands were doing
     renew() {
-      balance(false); gun.trigger(false); looking = false; endFit();
-      gun.carried = carry = laid = script = null; stripping = pumps = hurry = false; busy = late = fling = quiet = 0;
-      shooter.refill();   // first, so that no hand has to bring a magazine back
-      stopLooking();
-      script = null;
-      for (const name in gun.extra) gun.ease(name, 0, 0.1);
-      gun.hands.hold('right', 'pistol', { time: 0 }); gun.hands.hold('left', 'support', { time: 0 });
-      gun.root.visible = true;
+      fresh();
       drops.clear();
+    },
+    // --- A friend in a duel, see duel/friend.js
+    onBegin: null,   // ('reload', 'unload' or 'inspect') the hands began to do it
+    steady: false,   // true = time runs the same for everybody, no slow motion
+    // What is in the hands and on every weapon, wear() gives somebody else the same. on = [[weapon, number of its sight, number of the thing on its muzzle], ...], 0 = its own
+    get kit() { return { weapon: weapons[swap.next ?? picked ?? now].id, gloves: gun.skin.now.id, on: weapons.map((w, i) => [w.id, optics[i].at, ends[i].wanted ?? ends[i].on]) }; },
+    wear({ weapon, gloves, on }) {
+      for (const g of guns) g.skin.only(gloves);
+      for (const [id, sight, end] of on) {
+        const i = weapons.findIndex(w => w.id === id);
+        if (i < 0) continue;
+        if (sight >= 0 && sight <= weapons[i].sights.length && sight !== optics[i].at) nextSight(sight - optics[i].at, i).catch(console.error);
+        if (end >= 0 && end <= (weapons[i].muzzles?.length ?? 0)) ends[i].wanted = end;
+      }
+      const i = weapons.findIndex(w => w.id === weapon);
+      if (i >= 0) picked = i;
+    },
+    // Whatever the hands were doing, now they hold this weapon loaded, with everything on it
+    settle(id = kind.id) {
+      const i = weapons.findIndex(w => w.id === id);
+      endFit(); swap.stop(); picked = null;
+      if (i >= 0 && i !== now) { gun.trigger(false); gun.carried = carry = laid = script = null; hold(i); }
+      fresh();
+      const e = ends[now], n = e.wanted;
+      if (n !== null && n !== e.on && (!n || e.built[n - 1])) { gun.attach('muzzle', n ? kind.muzzles[n - 1] : null, n ? e.built[n - 1] : null); e.on = n; }
     },
     // The weapon falls out of the hands, renew() gives it back. way = its speed, m/s
     letFall(way) {
@@ -334,6 +365,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       if (!fit && e.wanted === e.on) e.wanted = null;
       if (!fit && e.wanted !== null && e.built[(e.on || e.wanted) - 1] && !working()) { if (looking) stopLooking(); if (idle()) startFit(); }   // it waits until the hands are free
       if (pressed(s, 'slow')) slow = slow ? 0 : SLOW[last];
+      if (shooter.steady) slow = 0;
       if (s.input.wheel && slow) { last = Math.max(0, Math.min(SLOW.length - 1, last - Math.sign(s.input.wheel))); slow = SLOW[last]; }
       s.input.wheel = 0;
       // In a hurry the weapon is lowered: a press of the trigger brings it up first and the shot follows

@@ -1,10 +1,10 @@
-// The opponent of a duel: the fighter with the hands, the weapon and the controls of the player, moved by brain.js.
+// The opponent of a duel: the fighter with the hands, the weapon and the controls of the player, moved by brain.js, or by a friend: foe.follow(friend), see friend.js.
 //   const foe = await createOpponent(stage, { surround, ground, room, under, onHit(part, dead, way), onFire() }); foe.start({ x, z, yaw }); foe.update(dt, { x, z, eye, chest, down }, thinks)
 import { createDouble, createFigure } from 'engine';
 import { Vector3 } from 'three';
 import { harmOf } from '../arena/waves.js';
 import { createShooter } from '../range/shooter.js';
-import { settings } from '../ui/settings.js';
+import { LISTS, settings } from '../ui/settings.js';
 import { createBrain } from './brain.js';
 
 const model = name => new URL(`../models/${name}.gltf.json`, import.meta.url);
@@ -12,6 +12,7 @@ const model = name => new URL(`../models/${name}.gltf.json`, import.meta.url);
 export const BODY = { eye: 1.62, low: 1.06, speed: 2.3, runSpeed: 5.6, aimSpeed: 1.2 };
 export const FIGHTER = { model: model('fighter'), parts: model('dummy') };
 const HEALTH = 100, PRESS = 0.09;   // s the finger stays on the trigger
+const BUSY = 0.3, GIVE_UP = 0.9, REST = 0.04, STILL = { x: 0, y: 0 }, AHEAD = { x: 0, y: -1 };   // s the hands may finish what they do before a shot of the friend, s after which it is let be, s the finger is off between two
 
 export async function createOpponent(stage, { player, surround, ground, room, under, onHit = () => {}, onFire = () => {} }) {
   const actor = createDouble(stage, { person: BODY }), { person, input } = actor, place = new Vector3();
@@ -23,25 +24,24 @@ export async function createOpponent(stage, { player, surround, ground, room, un
   const shooter = createShooter({ room, ground: under, from }), brain = createBrain({ flow: ground.flow, solids: ground.sight, spots: ground.spots, level: settings.now.level });
   await shooter.arm(actor, surround);
   const figure = await createFigure(actor, FIGHTER);
-  let health = HEALTH, press = 0;
-  settings.on(now => { figure.paint('hood', now.hood); brain.level = now.level; });
-  shooter.guns.forEach(gun => gun.weapon.on(e => { if (e.name === 'fire') onFire(); }));
+  let health = HEALTH, press = 0, friend = null, worn = null, todo = [], waited = 0, off = 0;
+  settings.on(now => { figure.paint('hood', worn?.hood ?? now.hood); brain.level = now.level; });
+  shooter.guns.forEach(gun => gun.weapon.on(e => { if (e.name !== 'fire') return; onFire(); if (todo[0]?.what === 'fire') { todo.shift(); waited = 0; off = REST; } }));
   figure.onThud = (part, speed) => shooter.sfx.play('dummy-fall', { force: Math.min(1, speed / 6) * (/pelvis|chest|head|thigh/.test(part) ? 1 : 0.55), distance: 1 });
 
   // The bullets of the player hit him
   player.guns.forEach((gun, i) => {
     const { id } = player.list[i], fastest = gun.weapon.spec.bullet.speed / 1000;
-    for (const mesh of figure.targets) gun.target(mesh, 'foam', { marks: 0, onHit: hit => struck(mesh.userData.part, hit, harmOf(id, mesh.userData.part, Math.min(1, hit.speed / fastest))) });
+    for (const mesh of figure.targets) gun.target(mesh, 'foam', { marks: 0, onHit: hit => struck(mesh.userData.part, hit, id, Math.min(1, hit.speed / fastest)) });
   });
-  function struck(part, hit, harm) {
+  function struck(part, hit, id, share) {
     if (figure.limp) { figure.hit(part, hit.way, 1); return; }
     if (!foe.mortal) return;
-    health -= harm;
+    if (friend) { figure.hit(part, hit.way, 0.7); onHit(part, false); friend.claim(part, id, share, hit.way.toArray()); return; }   // the host counts
+    health -= harmOf(id, part, share);
     const dead = health <= 0;
     if (dead) {
-      input.clear();
-      figure.fall({ part, way: hit.way.clone(), power: 1.3 });
-      shooter.letFall(hit.way.clone().multiplyScalar(0.7).setY(0.6));
+      foe.die(part, hit.way);
     } else {
       figure.hit(part, hit.way, 0.7);
       person.look((Math.random() - 0.5) * 60, 20 + 30 * Math.random());   // it hurts, the aim is gone for a moment
@@ -50,10 +50,45 @@ export async function createOpponent(stage, { player, surround, ground, room, un
     onHit(part, dead);
   }
 
+  // Everything the friend does comes as it was done: where they are, then shots and work of the hands in their order
+  function live(dt) {
+    const s = friend.at();
+    todo.push(...friend.due());
+    if (s) { person.yaw = s.yaw; person.pitch = s.pitch; person.led = s; }
+    const [first] = todo;
+    off -= dt;
+    let fire = false;
+    if (first) {
+      waited += dt;
+      const free = !shooter.busy && shooter.kind.id === first.weapon;
+      if (!free && waited > BUSY || free && first.what === 'fire' && waited > BUSY && !shooter.load.chamber) shooter.settle(first.weapon);
+      if (first.what === 'fire') { fire = off <= 0; if (waited > GIVE_UP) { todo.shift(); waited = 0; } }
+      else if (free || waited > BUSY) { shooter.perform(first.what); todo.shift(); waited = 0; }
+    }
+    if (todo.length > 6) todo.splice(0, todo.length - 6);
+    const aim = !!s?.aim, run = !!s?.run;
+    input.press('fire', fire); input.press('aim', aim);
+    person.update(dt, run ? AHEAD : STILL, aim, run);
+  }
+
   const foe = {
     actor, person, shooter, figure, brain,
     mortal: false,   // whether he can be hurt now
     get health() { return health; },
+    // A friend instead of the brain, null = the brain again
+    follow(one) { friend = one; person.led = null; todo = []; waited = 0; input.clear(); if (!one) foe.dress(null); },
+    // What the friend wears: the kit of the shooter and the colour of the hood, null = as this player
+    dress(kit) {
+      const was = worn;
+      worn = kit;
+      figure.paint('hood', kit && kit.hood in LISTS.hood ? kit.hood : settings.now.hood);
+      if (kit) shooter.wear(kit); else if (was) shooter.wear({ weapon: shooter.list[0].id, gloves: null, on: shooter.list.map(w => [w.id, 0, 0]) });
+    },
+    die(part, way) {
+      input.clear(); todo = [];
+      figure.fall({ part, way: way.clone(), power: 1.3 });
+      shooter.letFall(way.clone().multiplyScalar(0.7).setY(0.6));
+    },
     // Another map, after the player came there. surroundings = as shooter.move() takes them, ground = its createGround()
     move(surroundings, ground) {
       person.walls.splice(0, Infinity, ...stage.person.walls);
@@ -61,16 +96,22 @@ export async function createOpponent(stage, { player, surround, ground, room, un
       shooter.move(surroundings);
     },
     start({ x, z, yaw }) {
-      health = HEALTH; press = 0;
+      health = HEALTH; press = waited = off = 0; todo = []; person.led = null;
       input.clear(); brain.reset();
       person.position.set(x, 0, z); person.yaw = yaw; person.pitch = person.leaning = 0; person.crouching = false;
       person.update(0.25); person.update(0.25);
       shooter.renew();
+      if (worn) shooter.settle(worn.weapon);
       figure.rise();
     },
     // other = the player as seen from outside, thinks = false: he only stands there
     update(dt, other, thinks) {
       if (figure.limp) { figure.pose(dt, shooter.gun.hands.arms); shooter.after(dt, actor); figure.draw(dt); return; }
+      if (friend && thinks) {
+        live(dt);
+        finish(dt);
+        return;
+      }
       let move = { x: 0, y: 0 }, aim = false, run = false;
       if (thinks && dt) {
         const { position: p, yaw, pitch } = person, { count, chamber, full } = shooter.load;
@@ -85,11 +126,14 @@ export async function createOpponent(stage, { player, surround, ground, room, un
         input.press('fire', press > 0); input.press('aim', aim); input.press('load', wish.load);
       }
       person.update(dt, move, aim, run);
-      shooter.update(dt, actor);
-      figure.pose(dt, shooter.gun.hands.arms);
-      shooter.after(dt, actor);
-      figure.draw(dt);
+      finish(dt);
     }
   };
+  function finish(dt) {
+    shooter.update(dt, actor);
+    figure.pose(dt, shooter.gun.hands.arms);
+    shooter.after(dt, actor);
+    figure.draw(dt);
+  }
   return foe;
 }

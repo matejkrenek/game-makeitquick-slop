@@ -8,6 +8,8 @@ export function createSwap(person, take) {
   const at = new THREE.Vector3(), turn = new THREE.Quaternion(), yaw = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), tilt = new THREE.Quaternion().setFromEuler(new THREE.Euler(...TURN, 'YXZ'));
   let next = null, k = 0;
   const swap = {
+    get next() { return next; },   // the one that comes up, null = the one in the hand stays
+    stop() { next = null; k = 0; person.lay = null; },   // at once
     get on() { return next !== null || k > 0; },
     to(i) { next = i; },
     update(dt) {
