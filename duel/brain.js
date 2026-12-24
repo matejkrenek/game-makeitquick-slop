@@ -15,17 +15,26 @@ export const LEVELS = {
 
 // Whether nothing stands between two points [x, y, z]. solids = boxes { min, max }
 export function clear(a, b, solids) {
-  for (const s of solids) {
+  let boxes = packed.get(solids);
+  if (!boxes || boxes.length !== solids.length * 8) packed.set(solids, boxes = pack(solids));
+  const [ax, ay, az] = a, dx = b[0] - ax, dy = b[1] - ay, dz = b[2] - az;
+  for (let i = 0; i < boxes.length; i += 8) {
     let from = 0, to = 1;
-    for (const [i, k] of [[0, 'x'], [1, 'y'], [2, 'z']]) {
-      const d = b[i] - a[i];
-      if (abs(d) < 1e-9) { if (a[i] < s.min[k] || a[i] > s.max[k]) { from = 2; break; } continue; }
-      const t0 = (s.min[k] - a[i]) / d, t1 = (s.max[k] - a[i]) / d;
-      from = max(from, min(t0, t1)); to = min(to, max(t0, t1));
-    }
+    if (abs(dx) < 1e-9) { if (ax < boxes[i] || ax > boxes[i + 4]) continue; } else { const s = (boxes[i] - ax) / dx, e = (boxes[i + 4] - ax) / dx; from = max(from, min(s, e)); to = min(to, max(s, e)); }
+    if (from >= to) continue;
+    if (abs(dz) < 1e-9) { if (az < boxes[i + 2] || az > boxes[i + 6]) continue; } else { const s = (boxes[i + 2] - az) / dz, e = (boxes[i + 6] - az) / dz; from = max(from, min(s, e)); to = min(to, max(s, e)); }
+    if (from >= to) continue;
+    if (abs(dy) < 1e-9) { if (ay < boxes[i + 1] || ay > boxes[i + 5]) continue; } else { const s = (boxes[i + 1] - ay) / dy, e = (boxes[i + 5] - ay) / dy; from = max(from, min(s, e)); to = min(to, max(s, e)); }
     if (from < to) return false;
   }
   return true;
+}
+// Asked several times in every frame, so the boxes lie in a row, each in one line of the processor's memory (64 bytes). They do not move
+const packed = new WeakMap();
+function pack(solids) {
+  const out = new Float64Array(solids.length * 8);
+  solids.forEach(({ min, max }, i) => { out.set([min.x, min.y, min.z, 0, max.x, max.y, max.z, 0], i * 8); });
+  return out;
 }
 
 export function createBrain({ flow, solids, level = 'normal', spots = null, half = 10.4, random = Math.random }) {

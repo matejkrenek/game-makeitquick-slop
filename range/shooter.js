@@ -13,6 +13,7 @@ import { putBack } from './inspects.js';
 import { landing, stepForce } from './moves.js';
 import { skins } from '../weapons/glock-19/grips.js';
 import { lookOf, sleeves } from '../duel/wardrobe.js';
+import { graphicsChoices } from '../ui/graphics.js';
 import { LISTS, settings } from '../ui/settings.js';
 
 const CALM = 4;   // seconds after the last shot when there is time to reload without hurry
@@ -23,7 +24,7 @@ export const KEYS = [   // two columns for the screen of controls, a text alone 
     'Game', [['Esc'], 'Menu and loadout'], [['T'], 'Slow motion'], [['Wheel'], 'How slow it is'], [['H'], 'Next gloves']],
   ['Weapon', [['Left button'], 'Shoot'], [['Right button'], 'Aim'], ...Object.values(SLOTS).map((name, i) => [[String(i + 1)], name]), [['R'], 'Load'], [['X'], 'Unload'], ...(carried.some(c => c.modes) ? [[['B'], 'Single or automatic']] : []), ...(carried.some(c => c.muzzles) ? [[['K'], 'Next thing on the muzzle']] : []), [['I'], 'Look at the weapon']]
 ];
-const EFFECTS = ['full', 'mild', 'off'], PICTURES = ['auto', 'high', 'medium', 'low'], NAMES = { full: 'Full', mild: 'Mild', off: 'Off', auto: 'Automatic', high: 'High', medium: 'Medium', low: 'Low' };
+const EFFECTS = ['full', 'mild', 'off'], NAMES = { full: 'Full', mild: 'Mild', off: 'Off' };
 const turned = (list, now, by) => list[(list.indexOf(now) + by + list.length) % list.length];
 
 // room = place from sound/cues.js where it sounds. table = there is a table to work at: magazines are filled there, see bench.js, or the weapon is taken apart, see workbench.js
@@ -31,7 +32,7 @@ const turned = (list, now, by) => list[(list.indexOf(now) + by + list.length) % 
 // weapons = these ones and nothing on them, otherwise those of the loadout. They are loaded by arm() and changed by equip(). sfx = something else that plays sounds, for performance.js
 // from = for somebody else than the player: where his sounds are heard from, see createSampler of the engine. He gets a stage by createDouble
 export function createShooter({ room = 'range', table = false, from = null, ground = 'floor', weapons = null, sfx = createSampler({ room, from }) } = {}) {
-  const before = {}, nothing = { on: false, near: false, take: () => null, update() {}, toggle() {} };
+  const picture = graphicsChoices(() => stage), before = {}, nothing = { on: false, near: false, take: () => null, update() {}, toggle() {} };
   const first = weapons ?? loadout.weapons(), made = new Map(), making = new Map(), told = [];   // weapons that are here by their ids, see load(), those on their way too, who wants to know of every weapon
   let set = [], around = () => {}, asked = 0, stage = null, voice = null, heard = false, now = 0, gun = null, kind = first[0], swap = null, slow = 0, last = 2, script = null, looking = false, carry = null, laid = null, wrist = null, busy = 0, late = 0, drops = null, filling = nothing, stripping = false, picked = null, quiet = 0, fling = 0, balancing = false, sway = 0, pumps = false, hurry = false, spent = false, away = false, dressed = 0, look = null;   // away = the right hand is not on the grip
   // Read every frame, not in the fixed steps, those are rare in slow motion
@@ -287,18 +288,17 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     get load() { const { chamber, magazine } = gun.weapon.state; return { count: magazine?.mag.count ?? 0, chamber: chamber?.kind === 'live' ? 1 : 0, magazine: !!magazine, full: kind.full }; },
     get empty() { return !shooter.rounds && idle(); },
     // What is chosen in the menu, by the names of its rows
-    choices: {
+    choices: Object.defineProperties({
       get sight() { const { kind: { sights }, optic } = set[shooter.shown]; return sights.length ? sights[optic.at - 1]?.name ?? 'Iron sights' : 'Only its own'; },
       get muzzle() { return nameOfEnd(set[shooter.shown]); },
       get gloves() { return gun.skin.now.name; },
       get effects() { return NAMES[stage.senses.level]; },
-      get quality() { return NAMES[stage.quality]; },
       get shape() { return settings.say('shape'); },
       get colour() { return settings.say('colour'); },
       get mask() { return settings.say('mask'); },
       get level() { return settings.say('level'); },
       get map() { return settings.say('map'); }
-    },
+    }, Object.getOwnPropertyDescriptors(picture.say)),
     // The place it belongs to and the settings, all that a menu needs before there are weapons. arm() does it too
     join(s) {
       if (stage) return;
@@ -480,7 +480,8 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       else if (what === 'muzzle') { const o = set[shooter.shown], e = o.end, all = (o.kind.muzzles?.length ?? 0) + 1; e.wanted = ((e.wanted ?? e.on) + by + all) % all; if (all > 1) chose(o, 'muzzle', e.wanted); }   // the hands do it when the game goes on
       else if (what === 'gloves') gun.skin.pick(turned(skins, gun.skin.now, by).id);
       else if (what === 'effects') stage.senses.setLevel(turned(EFFECTS, stage.senses.level, by));
-      else if (what === 'quality') stage.setQuality(turned(PICTURES, stage.quality, by));
+      else if (id === 'graphics') stage.show(stage.ui.screen.replace(/settings$/, id));
+      else if (picture.turn(what, by)) return true;
       else if (LISTS[what]) settings.turn(what, by);
       else return false;
       return true;

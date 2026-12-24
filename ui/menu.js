@@ -72,7 +72,7 @@ const own = {
       const lit = el.of && (state || over(b, pointer)), k = smooth(memory, lit, dt), y = b.y + b.h / 2, right = b.x + b.w;
       backing(g, b, k);
       write(g, el.text, b.x, y, { font: 'menu', color: k > 0.5 ? INK : 'rgba(241,239,233,.7)' });
-      write(g, el.of ? data.shooter.choices[el.of] : data[el.value], right - 10 * k, y, { font: 'menu', color: INK, align: 1 });
+      write(g, el.of ? data.shooter.choices[el.of] : data[el.value] ?? data.shooter.choices[el.value], right - 10 * k, y, { font: 'menu', color: INK, align: 1 });
       if (k) { g.globalAlpha = k; g.strokeStyle = INK; g.lineWidth = 0.9; for (const [x, way] of [[right - 2, 1], [right - 100, -1]]) { g.beginPath(); g.moveTo(x - way * 1.5, y - 3); g.lineTo(x + way * 1.5, y); g.lineTo(x - way * 1.5, y + 3); g.stroke(); } }
     }
   },
@@ -138,7 +138,9 @@ const items = (list, top = 98) => list.map(([text, action, more], i) => ['menu-i
 const PLAYER = ['menu-music', { name: 'Music', ...at(254, 306, WIDE, HIGH) }];
 export const CHOICES = [['Sight', 'sight'], ['Muzzle', 'muzzle'], ['Gloves', 'gloves']];
 // Rows of the settings, null = a gap. A slider is a number from settings.js, the others are in `choices` of range/shooter.js
-export const SETTINGS = [['Volume', 'volume'], ['Music', 'music'], ['Mouse sensitivity', 'sense'], ['Screen shake', 'effects'], ['Picture', 'quality'], null, ['Crosshair', 'shape'], ['Colour', 'colour'], ['Length', 'length'], ['Gap', 'gap']];
+export const SETTINGS = [['Volume', 'volume'], ['Music', 'music'], ['Mouse sensitivity', 'sense'], ['Screen shake', 'effects'], null, ['Crosshair', 'shape'], ['Colour', 'colour'], ['Length', 'length'], ['Gap', 'gap']];
+// The page Graphics of the settings, all in `choices` of range/shooter.js. [text, name, true] is only read
+export const GRAPHICS = [['Fullscreen', 'fullscreen'], ['FPS limit', 'fps'], ['Now', 'drawn', true], null, ['Quality', 'quality'], ['Resolution', 'resolution'], ['Smooth edges', 'edges'], ['Shadows', 'shadows'], ['Shaded corners', 'corners'], ['Glow', 'glow']];
 const PACK = ['Loadout', 'do:loadout'], MORE = [['Settings', 'do:settings'], ['Controls', 'do:controls']], LEAVE = [['Main menu', 'do:menu']];
 // The first screen of the game
 export const mainScreen = (id, name, title) => screen(id, name, [
@@ -173,8 +175,13 @@ export const characterScreen = (id, name, note = '') => screen(id, name, [
   ...items([['Back', 'do:back', { key: 'Esc', loads: 'packing' }]], 334)
 ]);
 export const settingsScreen = (id, name) => screen(id, name, [
-  ['menu-back', {}], ['menu-title', { ...at(50, 48, 300, 30), text: 'Settings' }], ...items([['Back', 'do:back', { key: 'Esc' }]]), ['menu-crosshair', at(50, 186, 130, 82)], ['menu-note', { ...at(50, 330, 300, 12), text: 'Songs: freemusicarchive.org, authors and licences are in the player' }],
-  ...SETTINGS.flatMap((row, i) => row ? [[RANGES[row[1]] ? 'menu-slider' : 'menu-row', { name: row[0], ...at(254, 62 + i * 22 - (i > 5 ? 0 : 6), 336, 21), text: row[0], of: row[1] }]] : [])
+  ['menu-back', {}], ['menu-title', { ...at(50, 48, 300, 30), text: 'Settings' }], ...items([['Graphics', 'do:graphics'], ['Back', 'do:back', { key: 'Esc' }]]), ['menu-crosshair', at(50, 186, 130, 82)], ['menu-note', { ...at(50, 330, 300, 12), text: 'Songs: freemusicarchive.org, authors and licences are in the player' }],
+  ...SETTINGS.flatMap((row, i) => row ? [[RANGES[row[1]] ? 'menu-slider' : 'menu-row', { name: row[0], ...at(254, 62 + i * 22 - (i > 4 ? 0 : 6), 336, 21), text: row[0], of: row[1] }]] : [])
+]);
+export const graphicsScreen = (id, name) => screen(id, name, [
+  ['menu-back', {}], ['menu-title', { ...at(50, 48, 300, 30), text: 'Graphics' }], ...items([['Back', 'do:settings', { key: 'Esc' }]]),
+  ...GRAPHICS.flatMap((row, i) => row ? [['menu-row', { name: row[0], ...at(254, 62 + i * 22 - (i > 3 ? 10 : 6), 336, 21), text: row[0], [row[2] ? 'value' : 'of']: row[1] }]] : []),
+  ['menu-note', { ...at(254, 288, 336, 12), text: 'Never faster than your monitor refreshes, a limit only slows it down' }]
 ]);
 // Before a duel: the fighter stands on the right, what he looks like and who is the opponent on the left
 export const readyScreen = (id, name, title) => screen(id, name, [
@@ -199,5 +206,5 @@ export const overScreen = (id, name, title, rows, list = []) => screen(id, name,
   ['menu-back', {}], ['menu-title', { ...at(50, 48, 300, 30), text: title }], ...items([['Play again', 'do:again'], ...list, ...MORE, ...LEAVE]),
   ...rows.map(([text, value], i) => ['menu-row', { name: text, ...at(254, 98 + i * 22, 336, 21), text, value }])
 ]);
-// The game under a menu is blurred and dark
-export function behind(stage, on) { stage.canvas.style.filter = on ? 'blur(6px) brightness(.42) saturate(.7)' : ''; }
+// The game under a menu is blurred and dark. Only dark under Graphics, so that the player sees what a choice does
+export function behind(stage, on) { stage.canvas.style.filter = !on ? '' : stage.ui.screen.endsWith('-graphics') ? 'brightness(.5)' : 'blur(6px) brightness(.42) saturate(.7)'; }

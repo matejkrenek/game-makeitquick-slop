@@ -45,7 +45,7 @@ https://matejkrenek.github.io/game-makeitquick-slop/ is the game for players: no
 - `index.html` also has the loading page: the Glock in the dark, lit as far as the game has come, until the table of the menu is ready. Its two pictures are inside the page, `node tools/ui/loading.mjs` makes them from the model (Loading page in `engine/README.md`). When the menu needs many more or fewer megabytes, change `data-more` there
 - `game/` the view the game opens with. **What the menu does not show must not delay it**: `build` of the range makes only the room and the table, `arm()` brings the weapons and then the arena is made, both while the player is in the menu. `view.js` the logo of the studio (`studio/` of the engine, it covers the loading), the main menu and going between it, the range and the arena, `table.js` the picture behind the menu
 - `ui/modes.js` the grid after Play in the main menu: name, what it is, how long a game takes and a picture of every mode. A new mode = an entry there, a line in `onUse` of `range/view.js`, a place in `game/view.js` and a picture, `node tools/ui/modes.mjs <id>` takes it from the running game (what is seen in it is in `SHOTS` there). Pictures are downloaded only after the menu is open. The grid has three columns, a second row does not fit under it yet
-- `ui/` what is over the picture: `hud.js` health, rounds, weapons and who fell, `menu.js` the menu, controls and the end of a game, the same in every place, `settings.js` volume, mouse and crosshair, remembered in the browser, `crosshair.js` how it is drawn, `draw.js` fonts, colours and pictures. `pictures/` side pictures of the weapons, made by `tools/ui/silhouettes.mjs`: a new weapon in `range/weapons.js` needs one, then it is in the HUD and in the menu by itself
+- `ui/` what is over the picture: `hud.js` health, rounds, weapons and who fell, `menu.js` the menu, controls and the end of a game, the same in every place, `settings.js` volume, mouse and crosshair, remembered in the browser, `graphics.js` the page Graphics of the settings (fullscreen, limit of frames, details of the picture; `graphics` of the engine keeps them), `crosshair.js` how it is drawn, `draw.js` fonts, colours and pictures. `pictures/` side pictures of the weapons, made by `tools/ui/silhouettes.mjs`: a new weapon in `range/weapons.js` needs one, then it is in the HUD and in the menu by itself
 - `sound/` `songs.js` the playlist (see Music), the rest is how the pistol sounds: `cues.js` the sounds and places, `takes.js` sets of recordings, `flesh.js` hits into a body, `takes/` the files, one for each set, `cuts.js` where each take is in them, `sources.md` where every one is from
 - `handling/` the pistol by sound only: sliders and buttons work the whole weapon, below are its demos at any speed
 - `tools/sound/` makes the recordings, never published
@@ -278,7 +278,15 @@ A hall with four gates. Dummies come in waves, run around the cover to the playe
 - For trying things out `stage.send(5)` starts the fifth wave
 
 ## Frame rate
-The goal is 60 frames per second at medium quality. After 5 seconds of walking at one quality the range saves the frame rate, the slowest frame in ms, the size of the picture and the graphics card to the database as `trial/range-<quality>`. The rate is limited by the screen.
+The goal is a steady 180 frames per second at high quality and 2560 x 1440 on an RTX 4060, so 5.5 ms for a whole frame with a fight in it. Whoever adds something to a fight looks after these limits:
+
+- **Clothes of the figure**: one mesh and one material for a piece, at most 10 000 triangles (boots for both feet, tops 13 000), textures 2048 at most and 1024 where the piece is small on the screen (hat, mask, eyes). Skins of one cut share the model and change only its textures. Nothing under a piece that hides it whole
+- **Hands and gloves** have 29 000 triangles each and are seen from near. That is the most, nothing else on a figure needs it
+- **Weapons**: parts inside do not cast shadows on the world, `3d/firearm.js` finds them by itself. Cases, holes and blood are drawn as instances of one mesh, never one by one
+- **Maps**: still things of one material joined into one mesh, at most one light with a shadow for the whole map and few small ones. A small lamp costs only where it shines, so keep its `distance` short
+- **No stops**: no new material, light or texture during a fight, all of it is made while the map is loading. No new objects in what runs in every frame
+
+After 5 seconds of walking at one quality the range saves the frame rate, the slowest frame in ms, the size of the picture and the graphics card to the database as `trial/range-<quality>`. The rate is limited by the screen and by FPS limit in Settings, Graphics.
 
 | Graphics card | Quality | Picture | Frames per second | Slowest frame |
 | --- | --- | --- | --- | --- |

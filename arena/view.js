@@ -5,7 +5,7 @@ import { KEYS, createShooter } from '../range/shooter.js';
 import { aimAtHip } from '../ui/crosshair.js';
 import { feedLasts } from '../ui/hud.js';
 import { createWounds } from '../ui/wounds.js';
-import { behind, controlsScreen, overScreen, pauseScreen, screen, settingsScreen } from '../ui/menu.js';
+import { behind, controlsScreen, graphicsScreen, overScreen, pauseScreen, screen, settingsScreen } from '../ui/menu.js';
 import { bestScore, keepBest } from './best.js';
 import { buildArena } from './build.js';
 import { createKit } from './kit.js';
@@ -29,6 +29,7 @@ export const screens = () => [
   ]),
   pauseScreen('arena-away', 'Arena', [['Start again', 'do:again', { show: 'begun' }]]),
   settingsScreen('arena-settings', 'Arena, settings'),
+  graphicsScreen('arena-graphics', 'Arena, graphics'),
   controlsScreen('arena-controls', 'Arena, controls', KEYS),
   overScreen('arena-over', 'Arena, over', 'They got you', [['Wave', 'wave'], ['Dummies down', 'kills'], ['Score', 'score'], ['Best score', 'best']])
 ];

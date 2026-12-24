@@ -9,7 +9,7 @@ import { aimAtHip } from '../ui/crosshair.js';
 import { feedLasts } from '../ui/hud.js';
 import { desk } from '../ui/loadout.js';
 import { LISTS, settings } from '../ui/settings.js';
-import { behind, characterScreen, controlsScreen, friendScreen, loadoutScreen, overScreen, pauseScreen, readyScreen, screen, settingsScreen } from '../ui/menu.js';
+import { behind, characterScreen, controlsScreen, friendScreen, graphicsScreen, loadoutScreen, overScreen, pauseScreen, readyScreen, screen, settingsScreen } from '../ui/menu.js';
 import { createWounds } from '../ui/wounds.js';
 import { createFlesh } from '../sound/flesh.js';
 import { clear } from './brain.js';
@@ -42,6 +42,7 @@ export const screens = () => [
   loadoutScreen('duel-loadout', '1 v 1 with a friend, loadout', 'The duel goes on. You get this in the next round'),
   characterScreen('duel-character', '1 v 1 with a friend, character', 'The duel goes on. Your friend sees it at once'),
   settingsScreen('duel-settings', '1 v 1, settings'),
+  graphicsScreen('duel-graphics', '1 v 1, graphics'),
   controlsScreen('duel-controls', '1 v 1, controls', KEYS),
   overScreen('duel-over', '1 v 1, over', '{result}', [['Rounds', 'tally'], ['Shots', 'shots'], ['Hits', 'accuracy'], ['Headshots', 'heads'], ['Opponent', 'against'], ['Map', 'place']], [['Change map', 'do:setup']])
 ];
