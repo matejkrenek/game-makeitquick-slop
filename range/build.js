@@ -1,12 +1,12 @@
 // The covered range: a room 5 x 17 m, a stand with a table, a lane with one paper target at 10 m. The shooter stands at z 0 and shoots to -Z
 import * as THREE from 'three';
-import { box, spring, turned } from 'engine';
+import { box, gradually, spareLamps, spring, turned } from 'engine';
 import { createSurfaces, namesOf } from './surfaces.js';
 import { createTarget } from './target.js';
 
-// shooter = the player with weapons, see shooter.js. Returns { gun: the one in the hand, holes(), newPaper(), update(dt) }
+// shooter = the player with weapons, see shooter.js. The room stands at once, arm() brings the weapons later: the menu does not need them. Returns { arm(), gun: the one in the hand, holes(), newPaper(), update(dt) }
 export async function buildRange(stage, shooter) {
-  const { scene, person } = stage, m = createSurfaces(), things = [];
+  const { scene, person } = stage, m = await gradually(createSurfaces, { spend: 30 }), things = [];
   const names = namesOf(m);
   const add = (geo, mat, x, y, z, solid) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; scene.add(o); things.push(o); if (solid) { o.updateMatrixWorld(); person.solid(o); } return o; };
   // Room: 5 m wide, the shooter stands at z 0 and shoots to -Z
@@ -64,10 +64,12 @@ export async function buildRange(stage, shooter) {
 
   scene.environmentIntensity = 0.85;
 
+  spareLamps(scene, shooter.list.length);
+
   // Weapons, what their bullets hit and what their cases fall on
   const swing = spring(60, 2.2), top = 1.5 + 0.3535;   // paper hangs by its top edge, a bullet swings it
   scene.updateMatrixWorld();
-  await shooter.arm(stage, gun => {
+  const surround = gun => {
     for (const o of things) {
       const surface = names.get(o.material);
       if (!surface) continue;
@@ -76,9 +78,10 @@ export async function buildRange(stage, shooter) {
     }
     gun.solid({ min: [-2.5, 0, -12.8], max: [2.5, 3, -12.62] }, 'rubber');   // the wall of blocks as one
     gun.target(paper, 'paper', { through: 0.98, onHit: () => { swing.v -= 0.25; } });
-  });
+  };
   return {
     paper,
+    arm: () => shooter.arm(stage, surround),
     get gun() { return shooter.gun; },
     holes: () => shooter.every.flatMap(gun => gun.marksOn(paper)),
     newPaper() { for (const gun of shooter.every) gun.marks.get(paper)?.clear(); swing.v += 0.6; },
