@@ -159,7 +159,7 @@ def garment(man, fit, frames=150, say=print):
     q = half(whole)
     d14 = man.distance(whole, 14)
     if fit['over']:                          # the belt and pockets are under it
-        off = np.maximum(off, 24.0 * ease(1050, 1032, whole[:, 1]) * (whole[:, 0] ** 2 < 230 ** 2) * (d14 < 60))
+        off = np.maximum(off, (24.0 + 5 * ease(75, 45, np.abs(whole[:, 0])) * (whole[:, 2] < 0)) * ease(1066, 1040, whole[:, 1]) * (whole[:, 0] ** 2 < 230 ** 2) * (d14 < 60))       # and its buckle
     ends = (q[:, 0] > 260) & (man.down(whole) > man.cuff - cuff - 2)
     top = fit['hem'] + hem - 14 if hem else man.belt + 32                     # held by the ribs or by the belt
     hold = np.maximum.reduce([ease(collar + 14, collar, man.ring.query(whole)[0]), 0.9 * ends * ease(man.cuff - cuff, man.cuff - cuff + 14, man.down(whole)), 0.35 * ease(1450, 1500, whole[:, 1]) * (np.abs(whole[:, 0]) < 130),
