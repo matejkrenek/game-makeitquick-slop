@@ -1,10 +1,11 @@
 // Range view: the player stands at the table, walks, leans, aims and shoots weapons from weapons.js into the paper
-import { createStage3d } from 'engine';
+import { createStage3d, warmFinish } from 'engine';
 import { buildRange } from './build.js';
 import { bestScore } from '../arena/best.js';
 import { FITS } from './loadout.js';
 import { KEYS, createShooter } from './shooter.js';
 import { carried } from './weapons.js';
+import { finishes } from '../weapons/finishes.js';
 import { skins } from '../weapons/glock-19/grips.js';
 import { aimAtHip } from '../ui/crosshair.js';
 import { layTable } from '../game/table.js';
@@ -27,6 +28,7 @@ function stock() {
   const weapons = carried.filter(mine('weapon'));
   closet.add('weapon', weapons.map(({ id, data }) => ({ id, files: [String(data.model)] })), 'weapons');
   closet.add('thing', weapons.flatMap(kind => Object.entries(FITS).flatMap(([what, list]) => (kind[list] ?? []).filter(mine(what)))).map(({ id, files }) => ({ id, files })), 'weapons');
+  closet.add('finish', finishes.filter(mine('finish')).map(f => ({ id: f.id, files: [], go: () => warmFinish(f) })), 'weapons');
 }
 
 // Filling magazines (F) and taking the weapon apart (N) at the table are hidden from the player, they were not fun. true brings both back with their keys and hints

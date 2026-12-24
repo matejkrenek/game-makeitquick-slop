@@ -9,9 +9,10 @@ import { maskOf, masks } from '../duel/masks.js';
 import { topOf, tops } from '../duel/tops.js';
 import { TROUSER_SPOTS, trousers, trousersOf } from '../duel/trousers.js';
 import { coloursOf } from '../duel/wardrobe.js';
-import { FITS } from '../range/loadout.js';
+import { FITS, loadout } from '../range/loadout.js';
 import { carried } from '../range/weapons.js';
 import { settings } from '../ui/settings.js';
+import { finishOf } from '../weapons/finishes.js';
 import { hands, skins } from '../weapons/glock-19/grips.js';
 import { assemble } from './showcase.js';
 
@@ -47,10 +48,11 @@ function near(root) {
 }
 let seen = null;   // the last weapon, its pictures are given back when there is another one
 export async function buildThing({ kind, value, takes }) {
-  if (kind === 'weapon') {
-    seen?.close();
-    seen = await assemble(carried.find(w => w.id === value));
+  if (kind === 'weapon' || kind === 'finish') {   // a finish is seen on the pistol of the player
+    seen?.coat.dispose(); seen?.close();
+    seen = await assemble(kind === 'weapon' ? carried.find(w => w.id === value) : loadout.weapon('pistol'));
     await seen.show();
+    if (kind === 'finish') await seen.coat.put(finishOf(value));
     return seen.root;
   }
   if (FITS[kind]) return near(await carried.find(w => takes.includes(w.id))[FITS[kind]].find(o => o.id === value).build());

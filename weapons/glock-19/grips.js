@@ -185,6 +185,18 @@ export const lean = {
   fingers: { thumb: [-6, 6, 4, 18, 0], index: [-14, 8, 4, 9, 0], middle: [-14, 8, 4, 2, 0], ring: [-13, 9, 5, -6, 0], little: [-12, 10, 6, -15, 0] }
 };
 
+// The left hand that pushes somebody away, see range/shove.js, which moves `shove`: an open palm with its fingers up, and a fist behind the elbow
+export const palm = {
+  id: 'shove-palm', name: 'Pushes somebody away', hand: 'left', part: 'shove', way: [-0.04, 0, 0], show: [],
+  at: [0, 0, 0], turn: [0, 0, 0],
+  fingers: { thumb: [-14, 2, 2, 26, 0], index: [-12, 6, 4, 9, 0], middle: [-13, 5, 4, 2, 0], ring: [-12, 6, 5, -6, 0], little: [-9, 8, 6, -14, 0] }
+};
+export const fist = {
+  id: 'shove-fist', name: 'Fist behind the elbow', hand: 'left', part: 'shove', way: [-0.04, 0, 0], show: [],
+  at: [0, 0, 0], turn: [0, 0, 0],
+  fingers: { thumb: [24, 26, 40, -14, -10], index: [58, 76, 44, 0, 0], middle: [60, 78, 46, 0, 0], ring: [62, 78, 44, 0, 0], little: [64, 74, 40, 0, 0] }
+};
+
 const address = name => new URL(`../../models/${name}.gltf.json`, import.meta.url).href, model = address('arm');
 // Gloves to choose from, made by tools/blender/skins.py. They fit the same grips
 export const skins = [

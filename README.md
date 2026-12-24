@@ -35,6 +35,7 @@ https://matejkrenek.github.io/game-makeitquick-slop/ is the game for players: no
 `project.js` plugs everything into the engine with one `extend({ ... })`. Views of the engine the game does not need yet are hidden there.
 - `trial/` the technical trial: a model, a locked mouse and a sound in the published page. Its results are on the screen and in the database as `trial/last`
 - `tools/blender/` Python scripts that make the models, never published. `models/` what they make, committed
+- `tools/finishes/` the script that makes the pictures of finishes, never published
 - `weapons/` weapons as data: the description of the Glock, its rules and tests, the pump shotgun, the AK-47, the Desert Eagle and the Colt 1911. What any weapon needs goes to the engine
 - `range/` the shooting range. `build.js` the room and its lamps, `surfaces.js` materials computed in code, `target.js` the paper target at 10 m, `view.js` controls and the loop, `moves.js` what hands do and steps of the player as numbers, `reloads.js` ways to reload the Glock, `workbench.js` a weapon taken apart and put together by hand at the table, with its rules, time and mistakes in `stripping.js`, `drops.js` empty magazines that fall and stay on the ground, `bench.js` filling a magazine at the table, `filling.js` its rules for the mouse
 - `range/loadout.js` what the player takes: one long weapon and one pistol with a sight and a thing on the muzzle, `ui/loadout.js` its screen, `game/showcase.js` the weapon in 3D behind it, see Loadout below
@@ -126,6 +127,13 @@ The suppressor, compensator, muzzle brake and match weight are one system for th
 - `weapons/sights/sights.js` says what they are, how high the line of sight is and what mark shines in the glass. `onRail({ parent, at, zero, hide, relief })` makes options for any weapon with a rail, `rail` names the model of a rail for one without, such as `ak-rail`, the saddle for the dust cover of the AK-47 (`akSights`). `glockSights` is what the slide of the Glock, the CZ and the Walther can carry, chosen in the loadout
 - Sights only for pistols (`pistolSights`): iron `fibre`, `night` (looks over a suppressor, shines in the dark) and `ring`, holographic `box`, `round` and `slim`. Shapes are in `pistol_sights_parts.py`, all six are one model `sight-pistol` with one set of pictures, because the page is near its limit of files. `sights.py 512 pistol` is a draft in 10 seconds, the whole one takes 2 minutes
 - The iron ones hide `front_sight` and `rear_sight` of the pistol and need its two dovetails (`seats` in `glock19_parts.py`)
+
+### Finishes, the skins of weapons
+One picture painted over a weapon and over everything that is on it. Every finish fits every weapon, so a crate brings it for all of them at once, and the player chooses one for each weapon in the loadout (Skin). In code they are `finish`, because `skin` is the colour of the player's skin.
+- `weapons/finishes.js` lists them: name, picture, how rough and metallic it is, what shines. `COATS` there says which parts stay bare and how large the pattern is on a kind of weapon. The paint itself is `3d/coat.js` of the engine
+- `python tools/finishes/finishes.py [id ...]` makes `models/finish-<id>.webp`: 192 x 192 mm of a weapon that repeats, all of them in a few minutes, one after another because of memory. Its alpha marks gold or what shines
+- A new one is a function there, an entry in `finishes`, its tier in `collection/tiers.js` and `node tools/ui/gear.mjs` for its card. A new weapon needs `coat` in `range/weapons.js`, things on it are painted by themselves
+- Everybody in a duel sees it: `finish` is in the kit of the weapon (`duel/friend.js`). The computer has a plain Glock
 
 ### The arms
 `python tools/blender/arms.py` makes `arm`: the right arm in a tactical glove and a sleeve, with a skeleton, in about 3 minutes. The engine mirrors it for the left one.
@@ -222,9 +230,9 @@ Taking apart (N at the table, hidden now): the weapon is unloaded first, then th
 - A new thing on the range gets its material in `names` in `build.js`, then bullets and cases know what they hit
 
 ## Loadout
-In the main menu or in a pause the player picks one long weapon (key 1) and one pistol (key 2), a sight and a thing on the muzzle for each. The range, the arena and the duel use them and the browser remembers them. K in the game changes the same choice of what is on the muzzle.
-- Everything on the screen comes from `range/weapons.js`: `slot: 'long'` makes a long weapon, `sights` and `muzzles` are its cards. A weapon added to `IN_GAME` is there by itself
-- `node tools/ui/gear.mjs` makes the pictures on the cards from the models, after a new weapon, sight, thing on the muzzle, gloves, mask, hat or boots and after a change of how one looks. `npm test` says when one is missing
+In the main menu or in a pause the player picks one long weapon (key 1) and one pistol (key 2), a sight, a thing on the muzzle and a skin for each. The range, the arena and the duel use them and the browser remembers them. K in the game changes the same choice of what is on the muzzle.
+- Everything on the screen comes from `range/weapons.js`: `slot: 'long'` makes a long weapon, `sights`, `muzzles` and `finishes` are its cards. A weapon added to `IN_GAME` is there by itself
+- `node tools/ui/gear.mjs` makes the pictures on the cards from the models, after a new weapon, sight, thing on the muzzle, finish, gloves, mask, hat or boots and after a change of how one looks. `npm test` says when one is missing
 - Only the two chosen weapons are loaded. `shooter.equip()` brings the others when the loadout was changed, so whatever has to know of a weapon (targets, listeners) uses `shooter.each((gun, kind) => ...)`, which is called for later ones too. `shooter.guns` are only the two, `shooter.every` also those put away
 - There is one loadout screen, over the range. From the pause of the arena or a duel `game/view.js` goes to it and back (`visit`), that place stands meanwhile. A duel with a friend cannot stand: it has the same cards without the 3D weapon (`duel-loadout`) and the weapons come with the next round
 - `createShooter({ weapons: [kind] })` is somebody without the loadout, such as the opponent, who has the first pistol
@@ -232,7 +240,7 @@ In the main menu or in a pause the player picks one long weapon (key 1) and one 
 ### Brass and crates
 At first the player has the Glock with nothing on it, the first clothes and every colour of skin. The rest comes out of crates for brass, which is earned by playing and never costs real money. Everything is kept in the browser under `collection`.
 - **Brass**: numbers in `collection/rewards.js`. The arena pays for every cleared wave, for the end and for a new best score, the duel for every round won, for the end and for the victory, by the level of the opponent. The range pays nothing. A new mode calls `collection.earn(n)` and adds it to `data.earned`, which `hud-brass` and the last screen show
-- **How rare**: `collection/tiers.js` has six tiers with their odds and colours, the price, and `RARE`: the tier of every weapon, sight, thing on the muzzle and piece of clothes. A colour of clothes is common and a camouflage uncommon by itself. **Whatever new is added to the loadout needs its id in `RARE`**, `npm test` says when it is missing
+- **How rare**: `collection/tiers.js` has six tiers with their odds and colours, the price, and `RARE`: the tier of every weapon, sight, thing on the muzzle, finish and piece of clothes. A colour of clothes is common and a camouflage uncommon by itself. **Whatever new is added to the loadout needs its id in `RARE`**, `npm test` says when it is missing
 - **What comes**: `collection/collection.js` pays and keeps the thing at once, the show comes after it. Nothing comes twice, a sight only when the player has a weapon for it, and epic or better in ten crates at the latest. When a tier is complete, its share goes to the nearest one
 - **Opening**: every crate starts as a common one, is charged and either gets a better colour or opens, so nobody knows in advance where it stops. Times are in `collection/opening.js`, the picture in `game/crate.js`, sounds in `sound/cues.js`, Crates. A click or Space hits the crate and makes it quicker, Esc skips it. Screen shake in Settings calms it down
 - Everything that changes what the player wears or holds asks `collection.owns(kind, id)`. The Objects view shows everything and does not ask. A friend in a duel is seen with what the friend has
@@ -288,8 +296,9 @@ export default {
 - **Large maps for slow, tactical duels**: `sawmill.js` (60 x 44 m, autumn wood), `port.js` (64 x 40 m, rain at night) and `hotel.js` (52 x 36 m, inside). They share `duel/maps/large/`: `kit.js` (merged meshes in squares of 24 m, plain boxes for bullets and people, ground of more layers, sky, lights), `build.js` (walls with holes, boards, frames) and `trees.js`. What works on them: lanes 20 to 30 m long beside narrow ways, cover low enough to vault every few metres, every room with two ways out, a start `apart` 20 m and more, and floors that are heard differently, so that a quiet way is a longer one
 
 ## Strikes
-F kicks, in the duel and in the arena. Where the player looks says which kick it is: the head a high one, the belly a front one, the legs a low one. A second F during a kick or right after it is the spinning back kick. Out of a run and in the air it is the front one. The computer kicks who comes too near, a friend's kicks are seen and felt like his shots.
+F kicks and V pushes away with the hands, in the duel and in the arena. Where the player looks says which kick it is: the head a high one, the belly a front one, the legs a low one. A second F during a kick or right after it is the spinning back kick. Out of a run and in the air it is the front one. The computer kicks who comes too near, a friend's kicks are seen and felt like his shots.
 - `arena/strikes.js`: `STRIKES` = harm, reach and how far each one throws, by its id, and `kickOf` which kick it is
+- V: the open left palm, the left elbow for somebody right at the chest or as the second V, a long weapon across the body in both hands (`shoveOf`). It harms less than a kick and throws as far. It needs free hands: not while they load or change the weapon, and no shot comes until it ends. How the hands go is in `range/shove.js`, once for the player and once as others see it, the body behind them in `3d/moves/shove.js` of the engine
 - The moves are in the engine (`3d/strikes.js`, `3d/moves/kick.js`). `range/shooter.js` starts them (`shooter.strike(id)`, kinds by id in `BLOWS`), finds who was hit in `shooter.melee = { others, onHit }` and makes the sounds `kick` and `kick-hit`
 - A new strike, by hands too: a line in `STRIKES`, its kind in `BLOWS` and its move. Harm, the push, the list of who fell and the network know it by its id. Raise `version` in `duel/friend.js`
 
@@ -364,6 +373,8 @@ The weapon does not make these. Whoever does plays them by `sfx.play` or sends t
 | `bullet-hit` | `distance`, `surface`: also `paper` |
 | `kick` | |
 | `kick-hit` | `force`, `distance` |
+| `shove` | `force`, `kind` |
+| `shove-hit` | `force`, `distance`, `kind` |
 | `body-hit` | `force`, `distance`, `place`: `body` or `head` |
 | `shotgun-pellets-hit` | `pellets` 1 to 9 that hit one surface, `distance`, `surface` as `bullet-hit` |
 
