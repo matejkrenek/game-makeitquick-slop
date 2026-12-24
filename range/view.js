@@ -13,7 +13,7 @@ import { behind, characterScreen, controlsScreen, loadoutScreen, mainScreen, pau
 
 // Filling magazines (F) and taking the weapon apart (N) at the table are hidden from the player, they were not fun. true brings both back with their keys and hints
 const TABLE_WORK = false;
-const CONTROLS = [[...KEYS[0], [['G'], 'New paper']], [...KEYS[1], ...TABLE_WORK ? [[['F'], 'Table: magazine'], [['N'], 'Table: take apart']] : []]];
+const CONTROLS = [[...KEYS[0], [['G'], 'New paper, in the range']], [...KEYS[1], ...TABLE_WORK ? [[['F'], 'Table: magazine'], [['N'], 'Table: take apart']] : []]];
 export const screens = () => [
   mainScreen('menu', 'Main menu', 'MakeItQuick', [['Arena', 'do:arena', '{arena_note}', { loads: 'loading' }], ['1 v 1', 'do:duel', 'The computer or a friend, first to five rounds', { loads: 'duel_loading' }], ['Range', 'do:range', TABLE_WORK ? 'Paper at 10 metres and a table to work at' : 'Paper at 10 metres', { loads: 'range_loading' }]]),
   loadoutScreen('menu-loadout', 'Main menu, loadout'),
@@ -53,14 +53,15 @@ function createMeter() {
 const TAKE = [['Left button', 'Hold to take a round'], ['Space', 'Do it for me'], ['F', 'Stop']];
 const HINTS = { free: TAKE, reach: TAKE, carry: [['', 'Bring it over the magazine']], offer: [['', 'Down to press, then right to slide it in']] };
 
-// The range is also what is seen behind the main menu and the loadout. menu(), arena(), duel() and range() are what the game does when they are asked for, packed() = the loadout was left, see game/view.js
-export function createRangeStage(host, { menu, arena, duel, range: play, packed, music }) {
+// The range is also what is seen behind the main menu and the loadout. menu(), arena(), duel(), range() and loadout() are what the game does when they are asked for, back() = from a screen of the menu, packed() = the loadout was left, see game/view.js.
+// data.visiting = the loadout is open from the pause of some place, its music goes on
+export function createRangeStage(host, { menu, arena, duel, range: play, loadout, back, packed, music }) {
   const meter = createMeter(), heat = createHeat(12), shooter = createShooter({ room: 'range', table: TABLE_WORK });
   let range = null, table = null, showcase = null, portrait = null, seen = 0, out = false, arming = null;   // out = in the main menu
   // The menu is seen before there are weapons, they come while the player is in it
   const arm = () => arming ??= range.arm().then(() => stage.settle());
   const stage = createStage3d(host, {
-    live: ['range'], away: 'range-away', light: [0, 1.5, 0.1], data: { fps: 0, holes: 0, slow: '', hints: [], begun: false, loading: false, duel_loading: false, range_loading: false, arena_note: '', shooter }, person: { x: 0, z: 0.05 },
+    live: ['range'], away: 'range-away', light: [0, 1.5, 0.1], data: { fps: 0, holes: 0, slow: '', hints: [], begun: false, loading: false, duel_loading: false, range_loading: false, packing: false, visiting: false, arena_note: '', shooter }, person: { x: 0, z: 0.05 },
     actions: { ...shooter.actions, paper: ['KeyG', 'Pad3'] },
     async build(s) {
       shooter.join(s);
@@ -98,7 +99,8 @@ export function createRangeStage(host, { menu, arena, duel, range: play, packed,
       const was = out;
       const packing = showcase.on || portrait.on, hangs = id === 'menu-loadout', stands = id === 'menu-character';
       out = id.startsWith('menu');
-      music.enter(out ? 'menu' : 'range'); music.behind(!out && id !== 'range');
+      if (!s.data.visiting) music.enter(out ? 'menu' : 'range');
+      music.behind(s.data.visiting || !out && id !== 'range');
       behind(s, !['range', 'menu', 'menu-loadout', 'menu-character'].includes(id));
       // What goes away first gives back the lamps
       if (showcase.on && !hangs) showcase.show(false);
@@ -117,8 +119,9 @@ export function createRangeStage(host, { menu, arena, duel, range: play, packed,
       else if (id === 'arena') arena();
       else if (id === 'duel') duel();
       else if (id === 'menu') menu();
-      else if (id === 'settings' || id === 'controls' || id === 'loadout') s.show((out ? 'menu-' : 'range-') + id);
-      else if (id === 'back') s.show(out ? 'menu' : 'range-away');
+      else if (id === 'loadout') { if (out) s.show('menu-loadout'); else loadout(); }
+      else if (id === 'settings' || id === 'controls') s.show((out ? 'menu-' : 'range-') + id);
+      else if (id === 'back') { if (out) back(); else s.show('range-away'); }
       else if (id === 'slot-character') s.show('menu-character');
       else if (id.startsWith('slot-')) { desk.open(id.slice(5)); if (s.ui.screen !== 'menu-loadout') s.show('menu-loadout'); }
       else if (id === 'paper') { range.newPaper(); s.enter('range'); }

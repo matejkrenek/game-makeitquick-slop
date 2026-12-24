@@ -1,4 +1,4 @@
-// The loadout screen in the main menu: the long weapon and the pistol on the left, weapons and things for the chosen one at the bottom. The large one in 3D is by game/showcase.js behind it.
+// The loadout screen, in the main menu and from a pause: the long weapon and the pistol on the left, weapons and things for the chosen one at the bottom. The large one in 3D is by game/showcase.js behind it.
 // Lists come from range/loadout.js. Pictures are made from the models by tools/ui/gear.mjs, a thing without one is only written
 import { FITS, SLOTS, loadout } from '../range/loadout.js';
 import { LOOK } from '../duel/wardrobe.js';
@@ -92,6 +92,8 @@ export const elements = {
       });
     }
   },
+  // Instead of the 3D one where the game goes on behind the screen
+  'loadout-picture': { name: 'Picture of the weapon', size: [290, 116], make: {}, props: [], draw(g, b) { picture(g, kindOf().id, b.x, b.y, b.w, b.h); } },
   // Over the weapon: its name, and the mouse turns it
   'loadout-turn': {
     name: 'Weapon of the loadout', size: [370, 160], make: {}, props: [],

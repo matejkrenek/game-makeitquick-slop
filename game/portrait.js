@@ -10,15 +10,15 @@ import { settings } from '../ui/settings.js';
 import { mirror } from '../ui/wardrobe.js';
 
 const { exp, tan, PI } = Math, FOV = 26, PLACE = [0, 0, -5.4], ASIDE = 176, FACING = PI + 0.12;   // degrees, m, how far on the right he is on the screen in game pixels, how he is turned at first
-// What of him is seen, by the piece that was chosen: height of the middle and how much, m
-const WHOLE = [0.93, 2.08], VIEWS = { hood: [1.62, 0.62], hat: [1.68, 0.62], skin: [1.63, 0.5], shirt: [1.28, 1], trousers: [0.68, 1.25], boots: [0.16, 0.62], gloves: [1.3, 0.62] };
+// What of him is seen, by the piece that was chosen: height of the middle and how much, m, and how much more he turns, radians
+const WHOLE = [0.93, 2.08, 0], VIEWS = { hood: [1.6, 0.62, -0.3], hat: [1.64, 0.62, -0.3], skin: [1.6, 0.5, -0.3], shirt: [1.28, 1, 0.3], trousers: [0.62, 1.3, 0.3], boots: [0.2, 0.7, 0.5], gloves: [1.42, 0.7, 0.4] };
 // Two lamps of the lane shine on him meanwhile, as in showcase.js
 const LAMPS = [{ at: [1.5, 2.5, 2.4], power: 62 }, { at: [-1.7, 2.4, -0.9], power: 60 }];
 const nothing = () => {}, silent = { play: nothing, loop: () => ({ set: nothing, stop: nothing }), fade: nothing, prepare: nothing, volume: nothing, ears: nothing, calm: nothing, stop: nothing };
 
 export function createPortrait({ scene, camera, picture }) {
   const root = new THREE.Group(), middle = new THREE.Vector3(PLACE[0], 1, PLACE[2]), now = { y: WHOLE[0], high: WHOLE[1], yaw: FACING }, v = new THREE.Vector3();
-  let on = false, man = null, making = null, held = '';
+  let view = WHOLE, on = false, man = null, making = null, held = '';
   root.visible = false;
   scene.add(root);
   const lamps = scene.children.filter(o => o.isSpotLight && o.position.z < -3).slice(0, LAMPS.length).map((lamp, i) => ({ lamp, ...LAMPS[i], home: [lamp.position.clone(), lamp.target.position.clone(), lamp.intensity] }));
@@ -49,7 +49,7 @@ export function createPortrait({ scene, camera, picture }) {
   }
   function step(dt) {
     const { actor, person, shooter, figure } = man;
-    person.yaw += (FACING + mirror.turn - person.yaw) * (1 - exp(-dt * 10));
+    person.yaw += (FACING + view[2] + mirror.turn - person.yaw) * (1 - exp(-dt * 10));
     person.update(dt); shooter.update(dt, actor);
     figure.pose(dt, shooter.gun.hands.arms);
     shooter.after(dt, actor);
@@ -59,7 +59,8 @@ export function createPortrait({ scene, camera, picture }) {
     get on() { return on; }, get man() { return man; },
     show(yes) { on = yes; if (on) { mirror.turn = 0; mirror.until = 0; Object.assign(now, { y: WHOLE[0], high: WHOLE[1] }); refresh().catch(console.error); } else root.visible = false; light(); },
     look(dt) {
-      const [y, high] = performance.now() < mirror.until && VIEWS[mirror.piece] || WHOLE, k = 1 - exp(-dt * 6);
+      view = performance.now() < mirror.until && VIEWS[mirror.piece] || WHOLE;
+      const [y, high] = view, k = 1 - exp(-dt * 6);
       now.y += (y - now.y) * k; now.high += (high - now.high) * k;
       const far = now.high / 2 / tan(FOV * PI / 360), unit = now.high / 360;
       camera.position.set(PLACE[0] - ASIDE * unit, now.y + 0.1 * now.high, PLACE[2] + far); camera.lookAt(PLACE[0] - ASIDE * unit, now.y, PLACE[2]); camera.fov = FOV;
