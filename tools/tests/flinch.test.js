@@ -40,3 +40,16 @@ test('muscles hold a limp figure for a moment, an edge holds the middle of a lim
   for (let i = 0; i < 40; i++) doll.update(1 / 60);
   assert.ok((doll.points[0].y + doll.points[1].y) / 2 > 0.5);
 });
+test('joints with flesh around them stop swinging, the fall as a whole is not braked', () => {
+  const make = stiff => createRagdoll({ points: [[0, 5, 0], [0, 4.5, 0], [0, 4, 0]].map((at, i) => ({ at, v: [i === 2 ? 3 : 0, 0, 0] })), sticks: [[0, 1], [1, 2]], stiff });
+  const run = doll => { for (let i = 0; i < 24; i++) doll.update(1 / 60); const [a, b, c] = doll.points; return { bent: Math.hypot(a.x - 2 * b.x + c.x, a.y - 2 * b.y + c.y), x: (a.x + b.x + c.x) / 3, y: (a.y + b.y + c.y) / 3 }; };
+  const loose = run(make([])), firm = run(make([[[0, 1, 2], 15]]));
+  assert.ok(firm.bent < loose.bent * 0.5, `${firm.bent} and ${loose.bent}`);
+  assert.ok(Math.abs(firm.x - loose.x) < 0.01 && Math.abs(firm.y - loose.y) < 0.01);
+});
+test('one that starts under the floor or folded too much is not shot up', () => {
+  const doll = createRagdoll({ points: [[0, -0.1, 0], [0.1, 0.05, 0], [0.2, -0.1, 0]].map(at => ({ at })), sticks: [[0, 1], [1, 2]], limits: [[0, 2, 0.34]] });
+  let high = 0;
+  for (let i = 0; i < 120; i++) { doll.update(1 / 60); high = Math.max(high, ...doll.points.map(p => p.y)); }
+  assert.ok(high < 0.3, `it went ${high} m high`);
+});
