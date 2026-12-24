@@ -30,7 +30,7 @@ const turned = (list, now, by) => list[(list.indexOf(now) + by + list.length) % 
 export function createShooter({ room = 'range', table = false, from = null, ground = 'floor', weapons = null, sfx = createSampler({ room, from }) } = {}) {
   const before = {}, nothing = { on: false, near: false, take: () => null, update() {}, toggle() {} };
   const first = weapons ?? loadout.weapons(), made = new Map(), making = new Map(), told = [];   // weapons that are here by their ids, see load(), those on their way too, who wants to know of every weapon
-  let set = [], around = () => {}, asked = 0, stage = null, voice = null, now = 0, gun = null, kind = first[0], swap = null, slow = 0, last = 2, script = null, looking = false, carry = null, laid = null, wrist = null, busy = 0, late = 0, drops = null, filling = nothing, stripping = false, picked = null, quiet = 0, fling = 0, balancing = false, sway = 0, pumps = false, hurry = false, spent = false, away = false;   // away = the right hand is not on the grip
+  let set = [], around = () => {}, asked = 0, stage = null, voice = null, heard = false, now = 0, gun = null, kind = first[0], swap = null, slow = 0, last = 2, script = null, looking = false, carry = null, laid = null, wrist = null, busy = 0, late = 0, drops = null, filling = nothing, stripping = false, picked = null, quiet = 0, fling = 0, balancing = false, sway = 0, pumps = false, hurry = false, spent = false, away = false;   // away = the right hand is not on the grip
   // Read every frame, not in the fixed steps, those are rare in slow motion
   const pressed = (s, action) => { const now = s.input.down(action), was = before[action]; before[action] = now; return now && !was; };
   function timesOf(moves, style) {
@@ -280,9 +280,20 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       get level() { return settings.say('level'); },
       get map() { return settings.say('map'); }
     },
+    // The place it belongs to and the settings, all that a menu needs before there are weapons. arm() does it too
+    join(s) {
+      if (stage) return;
+      stage = s;
+      const { sense } = s.person;
+      settings.on(now => {
+        const loud = now.volume ** 2;   // half of the slider is heard as about half
+        for (const one of [sfx, s.sfx, s.uiSounds]) one.volume(loud);
+        s.person.sense = sense * now.sense;
+      });
+    },
     // Puts loaded weapons into the hands. surround(gun) says what its bullets and cases hit
     async arm(s, surround) {
-      stage = s; around = surround;
+      shooter.join(s); around = surround;
       set = await Promise.all((weapons ?? loadout.weapons()).map((c, i) => make(c, i === 0)));
       ({ gun, kind } = set[0]);
       gun.place();
@@ -295,17 +306,12 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       }
       await Promise.all(set.map(dress));
       sfx.prepare();
-      const { sense } = s.person;
-      settings.on(now => {
-        const loud = now.volume ** 2;   // half of the slider is heard as about half
-        for (const one of [sfx, s.sfx, s.uiSounds]) one.volume(loud);
-        s.person.sense = sense * now.sense;
-      });
       s.person.onStep = (foot, speed) => sfx.play(s.person.crouch > 0.5 ? 'step-low' : 'step', { force: stepForce(speed), ground }, { pan: foot ? 0.15 : -0.15 });
       s.person.onSlide = () => sfx.play('body-slide', {});
       s.person.onSlideEnd = () => sfx.fade('body-slide', 0.2);
       s.person.onJump = () => sfx.play('jump', {});
       s.person.onLand = speed => sfx.play('jump-land', { force: Math.min(1, speed / 4), ground });
+      if (heard) shooter.sound(true);
     },
     // f(gun, kind) for every weapon that is here and for each that comes later by equip(): what it hits, who hears it
     each(f) { told.push(f); for (const { gun, kind } of made.values()) f(gun, kind); },
@@ -429,7 +435,9 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       return true;
     },
     sound(on) {
+      heard = on;
       voice?.stop(); voice = null;
+      if (on && !gun) return;   // arm() turns it on
       if (on) voice = createWeaponSound(gun.weapon, sfx); else sfx.stop();
     }
   };

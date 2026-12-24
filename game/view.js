@@ -1,6 +1,6 @@
 // The game: the main menu over the table of the range, and its modes. Every place is made once, only one of them runs.
-// The arena is made while the player is in the menu, so that it opens at once. The duel is made when it is first wanted,
-// its maps change inside of it. The first time the logo of the studio (engine/studio/) covers it, over that is the loading page (index.html) until the range is made
+// The menu needs only the table: weapons of the range and then the arena are made while the player is in it, so that they open at once. The duel is made when it is first wanted,
+// its maps change inside of it. The first time the logo of the studio (engine/studio/) covers it, over that is the loading page (index.html) until the table is ready
 import { createStudioLogo, loading } from 'engine';
 import { createArenaStage } from '../arena/view.js';
 import { createDuelStage } from '../duel/view.js';
@@ -28,7 +28,7 @@ export function createGameView(root) {
   }
   function leave() { const { stage } = places[now]; stage.sound(false); stage.stop(); }
   const menu = () => { leave(); run('range', 'menu').catch(failed('range')); };
-  // The range is behind the menu, only weapons of a changed loadout may still be on their way
+  // The range is behind the menu, only its weapons may still be on their way
   async function range() {
     const { stage } = places.range, { data } = stage;
     if (waits) return;
@@ -76,8 +76,11 @@ export function createGameView(root) {
     return run(now, now === 'range' && screen === 'menu' ? 'menu' : places[now].stage.home?.() ?? now + '-away').then(() => {
       if (ready || !seen) return;
       const { stage } = places.arena;
-      ready = stage.start();
-      if (now !== 'arena') stage.stop();   // it is only made, it does not run yet
+      ready = places.range.stage.arm().then(() => {
+        const made = stage.start();
+        if (now !== 'arena') stage.stop();   // it is only made, it does not run yet
+        return made;
+      });
       ready.then(() => { ready.done = true; }, console.error);
     }).catch(failed('game'));
   }

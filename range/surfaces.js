@@ -6,7 +6,7 @@ const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), clamp = v => Math.
 const bent = rough('bend', 2, 5, 3), fibres = tiled('fibre', 14, 420), scratches = tiled('scratch', 7, 256), scratches2 = tiled('scratch2', 21, 200);
 const scratch = (x, y) => scratches(x, y) * 0.6 + scratches2(x, y) * 0.4;
 
-// Made once and shared by all places, it takes a few seconds. Do not change them, make a clone
+// Made once (by gradually() of the engine in build.js) and shared by all places, it takes a few seconds. Do not change them, make a clone
 let made = null;
 export const createSurfaces = () => made ??= compute();
 function compute() {
