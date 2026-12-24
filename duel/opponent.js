@@ -14,7 +14,7 @@ export const BODY = { eye: 1.62, low: 1.06, speed: 2.3, runSpeed: 5.6, aimSpeed:
 // tint = the colours of his clothes and skin until somebody changes them by figure.paint(). Four colours are camouflage, see 3d/dye.js of the engine
 const spots = new URL('../models/fighter-spots.webp', import.meta.url);
 export const FIGHTER = {
-  model: model('fighter'), parts: model('dummy'), spots: { shirt: spots, trousers: spots },
+  model: model('fighter'), parts: model('dummy'), spots: { shirt: spots, trousers: spots, sleeve: new URL('../models/arm-spots.webp', import.meta.url) },   // sleeve = arms.paint of first person
   tint: { shirt: '#2f3032', trousers: ['#5d5743', '#3c4430', '#3c3127', '#191917'], boots: '#201e1c', cap: '#3a3c2c', face: '#9b6e59' },
   lift: { face: 0.12, eyes: 0.25 }   // the eyes are seen under the cap in every hall
 };

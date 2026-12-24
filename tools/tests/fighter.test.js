@@ -29,5 +29,5 @@ test('everything that has a colour of its own is a mesh that can be painted, and
   for (const name of ['shirt', 'trousers', 'boots', 'mask', 'cap', 'face', 'eyes']) assert.ok(named(name), name);
   const material = id => gltf.meshes[named(id).mesh].primitives[0].material;
   assert.equal(material('shirt'), material('trousers'));
-  assert.ok(existsSync(new URL('../../models/fighter-spots.webp', import.meta.url)));
+  for (const name of ['fighter-spots', 'arm-spots']) assert.ok(existsSync(new URL(`../../models/${name}.webp`, import.meta.url)));
 });
