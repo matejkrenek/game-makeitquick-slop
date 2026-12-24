@@ -1,5 +1,5 @@
 // The game: the main menu over the table of the range, and its modes. Every place is made once, only one of them runs.
-// The arena is made while the player is in the menu, so that it opens at once. The duel is made when it is first wanted,
+// The menu needs only the table. Weapons of the range and then the arena are made while the player is in it, so that they open at once. The duel is made when it is first wanted,
 // its maps change inside of it
 import { createArenaStage } from '../arena/view.js';
 import { createDuelStage } from '../duel/view.js';
@@ -35,7 +35,7 @@ export function createGameView(root) {
     waits = true; data.loading = late;
     try { await ready; } catch (e) { data.loading = false; waits = false; return failed('arena')(e); }
     data.loading = waits = false;
-    if (!seen || now !== 'range') return;
+    if (!seen || now !== 'range' || !places.range.stage.ui.screen.startsWith('menu')) return;   // the player went elsewhere meanwhile
     leave();
     // The mouse may only be locked right after a click, so after a wait the player starts it once more
     await run('arena', 'arena-away');
@@ -48,7 +48,7 @@ export function createGameView(root) {
     waits = data.duel_loading = true;
     try { await fresh(); } catch (e) { data.duel_loading = waits = false; return failed('duel')(e); }
     data.duel_loading = waits = false;
-    if (!seen || now !== 'range') return;
+    if (!seen || now !== 'range' || !places.range.stage.ui.screen.startsWith('menu')) return;
     leave();
     await run('duel', places.duel.stage.home());
   }
@@ -72,8 +72,11 @@ export function createGameView(root) {
       run(now, now === 'range' && screen === 'menu' ? 'menu' : places[now].stage.home?.() ?? now + '-away').then(() => {
         if (ready) return;
         const { stage } = places.arena;
-        ready = stage.start();
-        if (now !== 'arena') stage.stop();   // it is only made, it does not run yet
+        ready = places.range.stage.arm().then(() => {
+          const made = stage.start();
+          if (now !== 'arena') stage.stop();   // it is only made, it does not run yet
+          return made;
+        });
         ready.then(() => { ready.done = true; }, console.error);
       }).catch(failed('game'));
     },

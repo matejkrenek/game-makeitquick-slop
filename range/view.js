@@ -13,7 +13,7 @@ import { behind, controlsScreen, mainScreen, pauseScreen, screen, settingsScreen
 const TABLE_WORK = false;
 const CONTROLS = [[...KEYS[0], [['G'], 'New paper']], [...KEYS[1], ...TABLE_WORK ? [[['F'], 'Table: magazine'], [['N'], 'Table: take apart']] : []]];
 export const screens = () => [
-  mainScreen('menu', 'Main menu', 'MakeItQuick', [['Arena', 'do:arena', '{arena_note}', { loads: 'loading' }], ['1 v 1', 'do:duel', 'One opponent, first to five rounds', { loads: 'duel_loading' }], ['Range', 'do:range', TABLE_WORK ? 'Paper at 10 metres and a table to work at' : 'Paper at 10 metres']]),
+  mainScreen('menu', 'Main menu', 'MakeItQuick', [['Arena', 'do:arena', '{arena_note}', { loads: 'loading' }], ['1 v 1', 'do:duel', 'One opponent, first to five rounds', { loads: 'duel_loading' }], ['Range', 'do:range', TABLE_WORK ? 'Paper at 10 metres and a table to work at' : 'Paper at 10 metres', { loads: 'range_loading' }]]),
   settingsScreen('menu-settings', 'Main menu, settings'),
   controlsScreen('menu-controls', 'Main menu, controls', CONTROLS),
   screen('range', 'Range', [
@@ -52,15 +52,35 @@ const HINTS = { free: TAKE, reach: TAKE, carry: [['', 'Bring it over the magazin
 // The range is also what is seen behind the main menu. menu(), arena() and duel() are what the game does when they are asked for, see game/view.js
 export function createRangeStage(host, { menu, arena, duel, music }) {
   const meter = createMeter(), heat = createHeat(12), shooter = createShooter({ room: 'range', table: TABLE_WORK });
-  let range = null, table = null, seen = 0, out = false;   // out = in the main menu
+  let range = null, table = null, seen = 0, out = false, arming = null, armed = false;   // out = in the main menu
+  // The menu is seen before there are weapons, they come while the player is in it
+  const arm = () => arming ??= (async () => {
+    await range.arm();
+    for (const gun of shooter.guns) gun.weapon.on(e => { if (e.name === 'fire') heat.add(0.15); });
+    await stage.settle();
+    armed = true;
+  })();
+  async function enter(s) {
+    if (armed) return s.enter('range');
+    const { data } = s;
+    if (data.range_loading) return;
+    data.range_loading = true;
+    try { await arm(); } catch (e) { data.range_loading = false; throw e; }
+    const wanted = data.range_loading && out && s.loop.running;   // not when something else was chosen meanwhile
+    data.range_loading = false;
+    // The mouse may only be locked right after a click, so after a long wait the player starts it once more
+    if (wanted) if (navigator.userActivation?.isActive !== false) s.enter('range'); else s.show('range-away');
+  }
   const stage = createStage3d(host, {
-    live: ['range'], away: 'range-away', light: [0, 1.5, 0.1], data: { fps: 0, holes: 0, slow: '', hints: [], begun: false, loading: false, duel_loading: false, arena_note: '', shooter }, person: { x: 0, z: 0.05 },
+    live: ['range'], away: 'range-away', light: [0, 1.5, 0.1], data: { fps: 0, holes: 0, slow: '', hints: [], begun: false, loading: false, duel_loading: false, range_loading: false, arena_note: '', shooter }, person: { x: 0, z: 0.05 },
     actions: { ...shooter.actions, paper: ['KeyG', 'Pad3'] },
     async build(s) {
+      shooter.join(s);
+      const laid = layTable(s);   // its models are downloaded while the surfaces are computed
+      laid.catch(() => {});       // told below
       range = stage.range = await buildRange(s, shooter);
-      for (const gun of shooter.guns) gun.weapon.on(e => { if (e.name === 'fire') heat.add(0.15); });
       stage.shooter = shooter;
-      table = await layTable(s);
+      table = await laid;
     },
     frame(dt, s) {
       table.glide(dt / s.loop.speed);
@@ -95,7 +115,8 @@ export function createRangeStage(host, { menu, arena, duel, music }) {
     onUse(el, kind, id, s) {
       if (kind !== 'do') return;
       s.uiSounds.use(el);
-      if (id === 'continue' || id === 'range') s.enter('range');
+      if (id === 'arena' || id === 'duel') s.data.range_loading = false;
+      if (id === 'continue' || id === 'range') enter(s).catch(console.error);
       else if (id === 'arena') arena();
       else if (id === 'duel') duel();
       else if (id === 'menu') menu();
@@ -106,5 +127,5 @@ export function createRangeStage(host, { menu, arena, duel, music }) {
       return false;
     }
   });
-  return Object.assign(stage, { sound: shooter.sound });
+  return Object.assign(stage, { sound: shooter.sound, arm });
 }
