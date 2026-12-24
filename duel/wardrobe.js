@@ -3,6 +3,7 @@
 //   sleeves(arms, look)     hands of first person: the cloth of the shirt and the skin
 //   lookOf(settings.now)    only the look of it, goodLook(anything) = the same from another browser, what is not known is as at the start
 // No three.js or DOM here, runs in Node too. Gloves are not here, they belong to the hands: `skins` in weapons/glock-19/grips.js
+import { boots, bootsOf, putBoots } from './boots.js';
 import { maskOf, masks, putMask } from './masks.js';
 
 const PLAIN = { '#1d1e20': 'Black', '#2f3032': 'Graphite', '#6d7278': 'Grey', '#3a3c2c': 'Olive', '#a08a66': 'Sand', '#5d4330': 'Brown', '#f2f2ee': 'White', '#a01c18': 'Red', '#24427c': 'Blue', '#d8691a': 'Orange' };
@@ -18,23 +19,27 @@ export const LOOK = {
   cap: PLAIN,
   shirt: { ...PLAIN, ...CAMOS },
   trousers: { ...CAMOS, ...PLAIN },
+  shoes: Object.fromEntries(boots.map(({ id, name }) => [id, name])),
   boots: { '#1d1e20': 'Black', '#2f3032': 'Graphite', '#5d4330': 'Brown', '#9a7a50': 'Tan', '#4b4f3a': 'Olive', '#f2f2ee': 'White', '#a01c18': 'Red' },
   skin: { '#f0cdb4': 'Porcelain', '#e0ac8c': 'Light', '#c98f6b': 'Warm', '#a86f4b': 'Tan', '#7c4c31': 'Brown', '#4a2d20': 'Dark' }
 };
-export const START = { mask: 'knit', hood: '#1d1e20', hat: 'cap', cap: '#3a3c2c', shirt: '#2f3032', trousers: 'woodland', boots: '#1d1e20', skin: '#c98f6b' };
-// Which mesh of models/fighter.gltf.json a choice paints. The mask is a model of its own, see masks.js
-const MESHES = { cap: 'cap', shirt: 'shirt', trousers: 'trousers', boots: 'boots', skin: 'face' };
+export const START = { mask: 'knit', hood: '#1d1e20', hat: 'cap', cap: '#3a3c2c', shirt: '#2f3032', trousers: 'woodland', shoes: 'combat', boots: '#1d1e20', skin: '#c98f6b' };
+// Which mesh of models/fighter.gltf.json a choice paints. The mask and the boots are models of their own, see masks.js and boots.js
+const MESHES = { cap: 'cap', shirt: 'shirt', trousers: 'trousers', skin: 'face' };
+// Choices that are a thing, not a colour
+export const THINGS = ['mask', 'hat', 'shoes'];
 
 const SPOTS = new URL('../models/arm-spots.webp', import.meta.url);   // where the colours of a camouflage are on the sleeves of first person
 
 export const coloursOf = id => CAMO[id] ?? id;
 // Whether the colour `key` is seen on somebody who wears this
-export const shows = (look, key) => key === 'cap' ? look.hat !== 'none' : key === 'hood' ? maskOf(look.mask).dyed : true;
+export const shows = (look, key) => key === 'cap' ? look.hat !== 'none' : key === 'hood' ? maskOf(look.mask).dyed : key === 'boots' ? bootsOf(look.shoes).dyed : true;
 export const lookOf = from => Object.fromEntries(Object.keys(LOOK).map(key => [key, from[key]]));
 export const goodLook = d => Object.fromEntries(Object.entries(LOOK).map(([key, list]) => [key, typeof d?.[key] === 'string' && Object.hasOwn(list, d[key]) ? d[key] : START[key]]));
 export function wear(figure, look) {
   for (const key in MESHES) figure.paint(MESHES[key], coloursOf(look[key]));
   putMask(figure, look.mask, look.hood).catch(console.error);
+  putBoots(figure, look.shoes, look.boots).catch(console.error);
   figure.body.part('cap').visible = look.hat !== 'none';
 }
 export function sleeves(arms, look) {

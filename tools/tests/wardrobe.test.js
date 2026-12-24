@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { CAMO, LOOK, START, coloursOf, goodLook, lookOf, wear } from '../../duel/wardrobe.js';
+import { CAMO, LOOK, START, THINGS, coloursOf, goodLook, lookOf, wear } from '../../duel/wardrobe.js';
 import { createSettings } from '../../ui/settings.js';
 
 const storage = () => { let kept = null; return { getItem: () => kept, setItem(key, value) { kept = value; } }; };
@@ -12,7 +12,7 @@ test('every choice has a start and real colours', () => {
   assert.deepEqual(Object.keys(START).sort(), Object.keys(LOOK).sort());
   for (const [key, list] of Object.entries(LOOK)) {
     assert.ok(START[key] in list, key);
-    if (!['hat', 'mask'].includes(key)) for (const id in list) for (const c of [coloursOf(id)].flat()) assert.match(c, COLOUR, `${key} ${id}`);
+    if (!THINGS.includes(key)) for (const id in list) for (const c of [coloursOf(id)].flat()) assert.match(c, COLOUR, `${key} ${id}`);
   }
   for (const [id, colours] of Object.entries(CAMO)) assert.equal(colours.length, 4, id);
 });
@@ -28,18 +28,19 @@ test('a look from another browser is made good', () => {
 });
 test('it is put on meshes the model has', () => {
   const gltf = JSON.parse(read('models/fighter.gltf.json')), names = new Set(gltf.nodes.map(n => n.name)), painted = {}, cap = { visible: true };
-  let worn = null;
-  const figure = { paint(name, colour) { assert.ok(names.has(name), name); painted[name] = colour; }, wear: async (name, model, colour) => { worn = [name, colour]; }, body: { part: name => name === 'cap' ? cap : null } };
+  const worn = {};
+  const figure = { paint(name, colour) { assert.ok(names.has(name), name); painted[name] = colour; }, wear: async (name, model, colour) => { worn[name] = colour; }, body: { part: name => name === 'cap' ? cap : null } };
   wear(figure, { ...START, hat: 'none', shirt: 'snow' });
   assert.equal(cap.visible, false); assert.deepEqual(painted.shirt, CAMO.snow); assert.equal(painted.face, START.skin);
   wear(figure, START);
-  assert.ok(cap.visible); assert.deepEqual(worn, ['mask', START.hood]);
-  wear(figure, { ...START, mask: 'skull' });
-  assert.deepEqual(worn, ['mask', null]);
+  assert.ok(cap.visible); assert.equal(worn.mask, START.hood); assert.equal(worn.boots[0], START.boots);
+  wear(figure, { ...START, mask: 'skull', shoes: 'croc' });
+  assert.equal(worn.mask, null); assert.equal(worn.boots, null);
 });
-test('all gloves and masks have a picture', () => {
+test('all gloves, masks and boots have a picture', () => {
   const ids = [...read('weapons/glock-19/grips.js').split('export const skins = ')[1].split('];\n')[0].matchAll(/id: '([^']+)'|\['([a-z]+)', '/g)].map(m => m[1] ?? m[2]), pictures = read('ui/pictures/gear.js');
   assert.ok(ids.length > 5);
   for (const id of ids) assert.ok(pictures.includes(`'glove-${id}'`), id);
   for (const id in LOOK.mask) assert.ok(pictures.includes(`'mask-${id}'`), id);
+  for (const id in LOOK.shoes) assert.ok(pictures.includes(`'boots-${id}'`), id);
 });

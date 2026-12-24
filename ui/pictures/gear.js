@@ -46,5 +46,18 @@ export const CELLS = {
   'mask-woodland': [960, 960, 120, 120],
   'mask-tartan': [1080, 960, 120, 120],
   'mask-nordic': [1200, 960, 120, 120],
-  'mask-reindeer': [1320, 960, 120, 120]
+  'mask-reindeer': [1320, 960, 120, 120],
+  'boots-combat': [0, 1080, 120, 120],
+  'boots-tactical': [120, 1080, 120, 120],
+  'boots-high': [240, 1080, 120, 120],
+  'boots-oxblood': [360, 1080, 120, 120],
+  'boots-croc': [480, 1080, 120, 120],
+  'boots-desert': [600, 1080, 120, 120],
+  'boots-woodland': [720, 1080, 120, 120],
+  'boots-neon': [840, 1080, 120, 120],
+  'boots-checker': [960, 1080, 120, 120],
+  'boots-flames': [1080, 1080, 120, 120],
+  'boots-splash': [1200, 1080, 120, 120],
+  'boots-snow': [1320, 1080, 120, 120],
+  'boots-santa': [0, 1200, 120, 120]
 };

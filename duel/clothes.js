@@ -1,8 +1,9 @@
-// One piece of the clothes of the fighter alone, for the Objects view: it stands on the ground as it is worn. The mask and the gloves have the same choices as in the game
+// One piece of the clothes of the fighter alone, for the Objects view: it stands on the ground as it is worn. The mask, the boots and the gloves have the same choices as in the game
 import { createArms, dye, loadModel } from 'engine';
 import { Box3, Group, Mesh, Quaternion, Vector3 } from 'three';
 import { hands, skins } from '../weapons/glock-19/grips.js';
 import { LISTS, settings } from '../ui/settings.js';
+import { boots, bootsOf, coloursOf } from './boots.js';
 import { colourOf, maskOf, masks } from './masks.js';
 import { FIGHTER } from './opponent.js';
 
@@ -32,34 +33,38 @@ function together(worn) {
   return geometry;
 }
 
-// The mask with all its skins, those that can be dyed in the colour of the player
-async function mask() {
+// A piece with all its skins, those that can be dyed in the colour of the player. list, of(id) and dress(material, skin, colour) = its skins and how one is dyed, key = the colour in the settings, shape(geometry) = how it lies here
+async function skinned({ mesh: name, list, of, dress, key, shape = g => g }) {
   const root = new Group(), stand = new Vector3();
-  let now = masks[0], mesh = null, size = null, turn = 0;
-  const paint = () => dye(mesh.material, colourOf(now, settings.now.hood));
+  let now = list[0], mesh = null, size = null, turn = 0;
+  const paint = () => dress(mesh.material, now, settings.now[key]);
   async function put(id) {
-    now = maskOf(id);
-    const mine = ++turn, { geometry, material } = (await loadModel(now.model)).part('mask');
+    now = of(id);
+    const mine = ++turn, { geometry, material } = (await loadModel(now.model)).part(name);
     if (mine !== turn) return;
     mesh?.removeFromParent(); mesh?.material.dispose();
-    mesh = new Mesh(geometry, material.clone());
+    mesh = new Mesh(shape(geometry), material.clone());
     mesh.castShadow = mesh.receiveShadow = true;
-    if (!size) { const box = new Box3().setFromBufferAttribute(geometry.attributes.position), middle = box.getCenter(stand); stand.set(-middle.x, -box.min.y, -middle.z); size = box.getSize(new Vector3()).multiplyScalar(1.15).toArray(); }
+    if (!size) { const box = new Box3().setFromBufferAttribute(mesh.geometry.attributes.position), middle = box.getCenter(stand); stand.set(-middle.x, -box.min.y, -middle.z); size = box.getSize(new Vector3()).multiplyScalar(1.15).toArray(); }
     mesh.position.copy(stand); root.add(mesh);
     paint();
   }
   await put(now.id);
   settings.on(paint);
   return still(root, size, [
-    { name: 'Skin', options: masks, get: () => now.id, pick: put },
-    { name: 'Colour', options: Object.entries(LISTS.hood).map(([id, name]) => ({ id, name })), get: () => settings.now.hood, pick: id => settings.set('hood', id) }
+    { name: 'Skin', options: list, get: () => now.id, pick: put },
+    { name: 'Colour', options: Object.entries(LISTS[key]).map(([id, name]) => ({ id, name })), get: () => settings.now[key], pick: id => settings.set(key, id) }
   ]);
 }
+const SKINNED = {
+  mask: { mesh: 'mask', list: masks, of: maskOf, key: 'hood', dress: (material, mask, colour) => dye(material, colourOf(mask, colour)) },
+  boots: { mesh: 'boots', list: boots, of: bootsOf, key: 'boots', shape: together, dress: (material, pair, colour) => dye(material, coloursOf(pair, colour), pair.spots) }
+};
 
 export async function createPiece(id) {
   if (id === 'gloves') return gloves();
-  if (id === 'mask') return mask();
-  const root = new Group(), worn = (await loadModel(FIGHTER.model)).part(id), mesh = new Mesh(id === 'boots' ? together(worn.geometry) : worn.geometry, worn.material.clone());   // without the skeleton it keeps the shape in which it was made
+  if (SKINNED[id]) return skinned(SKINNED[id]);
+  const root = new Group(), worn = (await loadModel(FIGHTER.model)).part(id), mesh = new Mesh(worn.geometry, worn.material.clone());   // without the skeleton it keeps the shape in which it was made
   const tint = FIGHTER.tint[id];
   if (tint) dye(mesh.material, tint, FIGHTER.spots[id]);
   mesh.castShadow = mesh.receiveShadow = true;

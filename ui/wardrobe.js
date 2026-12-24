@@ -9,10 +9,10 @@ import { LISTS, settings } from './settings.js';
 const INK = '#f1efe9', LINE = 'rgba(241,239,233,.3)', LABEL = 58, WIDE = 18, SHOWN = 3, { max, min } = Math;   // game pixels, s a piece is looked at after it was chosen
 const gloves = openSkin(skins);
 // Rows of the screen: key of the setting and its name
-export const ROWS = [['mask', 'Mask'], ['hood', 'Mask colour'], ['hat', 'Hat'], ['cap', 'Hat colour'], ['shirt', 'Shirt'], ['trousers', 'Trousers'], ['boots', 'Boots'], ['gloves', 'Gloves'], ['skin', 'Skin']];
+export const ROWS = [['mask', 'Mask'], ['hood', 'Mask colour'], ['hat', 'Hat'], ['cap', 'Hat colour'], ['shirt', 'Shirt'], ['trousers', 'Trousers'], ['shoes', 'Boots'], ['boots', 'Boots colour'], ['gloves', 'Gloves'], ['skin', 'Skin']];
 const listOf = of => of === 'gloves' ? skins.map(({ id, name }) => [id, name]) : Object.entries(LISTS[of]), now = of => of === 'gloves' ? gloves.now.id : settings.now[of];
 
-const PART = { hood: 'mask', cap: 'hat' };   // colours are looked at with their piece
+const PART = { hood: 'mask', cap: 'hat', shoes: 'boots' };   // colours are looked at with their piece
 // The mirror: which piece is looked at and until when, how the player turned him, radians
 export const mirror = { piece: '', until: 0, turn: 0, look(piece) { mirror.piece = piece; mirror.until = performance.now() + SHOWN * 1000; } };
 function choose(of, id) { if (of === 'gloves') gloves.pick(id); else settings.set(of, id); mirror.look(PART[of] ?? of); }
@@ -22,6 +22,7 @@ const layout = (b, of) => { const w = of === 'hat' ? 46 : WIDE; return i => ({ x
 export function swatch(g, of, id, name, { x, y, w, h }) {
   if (of === 'gloves') { g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.fillStyle = '#3b3b38'; g.fillRect(x, y, w, h); picture(g, 'glove-' + id, x - w * 0.7, y - h * 0.95, w * 2.6, h * 2.6); g.restore(); return; }   // the back of the hand
   if (of === 'mask') { g.fillStyle = '#3b3b38'; g.fillRect(x, y, w, h); g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); picture(g, 'mask-' + id, x - w * 0.15, y - h * 0.2, w * 1.3, h * 1.5); g.restore(); return; }
+  if (of === 'shoes') { g.fillStyle = '#6b6b66'; g.fillRect(x, y, w, h); g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); picture(g, 'boots-' + id, x - w * 0.02, y - h * 0.12, w * 1.04, h * 1.2); g.restore(); return; }
   if (of === 'hat') { g.fillStyle = 'rgba(241,239,233,.1)'; g.fillRect(x, y, w, h); small(g, name, x + w / 2, y + h / 2, { align: 0.5, wide: w - 4 }); return; }
   const colours = [coloursOf(id)].flat();
   g.fillStyle = colours[0]; g.fillRect(x, y, w, h);
