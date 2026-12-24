@@ -11,6 +11,7 @@ import { buildArena } from './build.js';
 import { createKit } from './kit.js';
 import { createEnemies } from './enemies.js';
 import { PLAYER, REST, waveOf } from './waves.js';
+import { createOwnBody } from '../game/body.js';
 import { createHeat, tensionOf } from '../game/tension.js';
 
 export const screens = () => [
@@ -37,7 +38,7 @@ export const screens = () => [
 // menu() = back to the main menu, loadout() = opens it and comes back, see game/view.js
 export function createArenaStage(host, { menu, loadout, music }) {
   const heat = createHeat(), shooter = createShooter({ room: 'arena' }), from = new Vector3(), wounds = createWounds(shooter);
-  let arena = null, enemies = null, wave = null, waiting = 2.5, gap = 0, calm = 0, over = false, best = bestScore();
+  let arena = null, enemies = null, body = null, wave = null, waiting = 2.5, gap = 0, calm = 0, over = false, best = bestScore();
   const say = (id, values, at) => {
     const p = from.set(at.x ?? at[0], at.y ?? at[1], at.z ?? at[2]).applyMatrix4(stage.person.camera.matrixWorldInverse), distance = p.length();
     shooter.sfx.play(id, { ...values, distance }, { pan: distance ? 0.8 * p.x / distance : 0 });
@@ -86,7 +87,7 @@ export function createArenaStage(host, { menu, loadout, music }) {
     actions: { ...shooter.actions },
     async build(s) {
       arena = buildArena(s, createKit(s));
-      await shooter.arm(s, arena.surround);
+      [body] = await Promise.all([createOwnBody(s), shooter.arm(s, arena.surround)]);
       shooter.each(gun => gun.weapon.on(e => { if (e.name === 'fire') heat.add(); }));
       enemies = await createEnemies(s, shooter, {
         say, onHurt: hurt,
@@ -103,10 +104,12 @@ export function createArenaStage(host, { menu, loadout, music }) {
     frame(dt, s) {
       const real = dt / s.loop.speed, { data } = s;
       shooter.update(dt, s);
+      body.pose(dt, shooter.gun.hands.arms);
       arena.update(dt);
       send(dt);
       enemies.update(dt, !over);
       shooter.after(dt, s);
+      body.draw(dt);
       calm += dt;
       if (calm > PLAYER.wait) data.hp = Math.min(PLAYER.health, data.hp + PLAYER.heal * dt);
       wounds.update(real);

@@ -1,8 +1,9 @@
 // Duel view: one against one on a map from maps/, alone or with a friend over the internet (friend.js). The opponent looks like the player and can do the same, see opponent.js. Before the first round he stands there and the player picks how both of them look
-import { breath, createBlood, createFigure, createPlace, createRoom, createStage3d, createTrail, gradually, inviteLink, joinRoom } from 'engine';
+import { breath, createBlood, createPlace, createRoom, createStage3d, createTrail, gradually, inviteLink, joinRoom } from 'engine';
 import { Box3, Vector3 } from 'three';
 import { createKit } from '../arena/kit.js';
 import { WEAPONS, harmOf } from '../arena/waves.js';
+import { createOwnBody } from '../game/body.js';
 import { createHeat, tensionOf } from '../game/tension.js';
 import { KEYS, createShooter } from '../range/shooter.js';
 import { aimAtHip } from '../ui/crosshair.js';
@@ -17,7 +18,7 @@ import { PAGE, createFriend } from './friend.js';
 import { createGround } from './ground.js';
 import { MAPS, loadMap } from './maps/list.js';
 import { FIRST_TO, READY, createMatch } from './match.js';
-import { BODY, FIGHTER, createOpponent } from './opponent.js';
+import { BODY, createOpponent } from './opponent.js';
 import { createSheet } from './sheet.js';
 import { createVeil } from './veil.js';
 
@@ -169,10 +170,10 @@ export function createDuelStage(host, { menu, loadout, music, invited = '' }) {
     data.feed.unshift({ weapon, name: friend.on ? 'Friend' : 'Opponent', head: part === 'head', age: 0 });
     data.feed.length = Math.min(4, data.feed.length);
   }
-  // The player has the same body as the opponent: it casts the shadow and bullets hit it, see createFigure of the engine
+  // The player has the same body as the opponent: who looks down sees it, it casts the shadow and bullets hit it, see game/body.js
   let body = null;
   async function buildBody(s) {
-    body = await createFigure(s, { ...FIGHTER, own: true });
+    body = await createOwnBody(s);
     foe.shooter.each(gun => { for (const mesh of body.targets) gun.target(mesh, 'foam', { marks: 0, onHit: hit => hurt(mesh.userData.part, hit) }); });
   }
   function look({ person }) {
