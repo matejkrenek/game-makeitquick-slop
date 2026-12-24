@@ -186,7 +186,7 @@ Taking apart (N at the table, hidden now): the weapon is unloaded first, then th
 ## Loadout
 In the main menu or in a pause the player picks one long weapon (key 1) and one pistol (key 2), a sight and a thing on the muzzle for each. The range, the arena and the duel use them and the browser remembers them. K in the game changes the same choice of what is on the muzzle.
 - Everything on the screen comes from `range/weapons.js`: `slot: 'long'` makes a long weapon, `sights` and `muzzles` are its cards. A weapon added to `IN_GAME` is there by itself
-- `node tools/ui/gear.mjs` makes the pictures on the cards from the models, after a new weapon, sight, thing on the muzzle or gloves and after a change of how one looks. `npm test` says when one is missing
+- `node tools/ui/gear.mjs` makes the pictures on the cards from the models, after a new weapon, sight, thing on the muzzle, gloves or mask and after a change of how one looks. `npm test` says when one is missing
 - Only the two chosen weapons are loaded. `shooter.equip()` brings the others when the loadout was changed, so whatever has to know of a weapon (targets, listeners) uses `shooter.each((gun, kind) => ...)`, which is called for later ones too. `shooter.guns` are only the two, `shooter.every` also those put away
 - There is one loadout screen, over the range. From the pause of the arena or a duel `game/view.js` goes to it and back (`visit`), that place stands meanwhile. A duel with a friend cannot stand: it has the same cards without the 3D weapon (`duel-loadout`) and the weapons come with the next round
 - `createShooter({ weapons: [kind] })` is somebody without the loadout, such as the opponent, who has the first pistol

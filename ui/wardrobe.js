@@ -1,7 +1,7 @@
 // The character screen of the loadout: every piece of the fighter with its colours on the left. The fighter himself stands behind it on the right, see game/portrait.js.
 // Choices are LOOK of duel/wardrobe.js, kept in settings.js, and the gloves, which belong to the hands
 import { openSkin } from 'engine';
-import { coloursOf } from '../duel/wardrobe.js';
+import { coloursOf, shows } from '../duel/wardrobe.js';
 import { skins } from '../weapons/glock-19/grips.js';
 import { picture, small, under } from './cards.js';
 import { LISTS, settings } from './settings.js';
@@ -9,17 +9,19 @@ import { LISTS, settings } from './settings.js';
 const INK = '#f1efe9', LINE = 'rgba(241,239,233,.3)', LABEL = 58, WIDE = 18, SHOWN = 3, { max, min } = Math;   // game pixels, s a piece is looked at after it was chosen
 const gloves = openSkin(skins);
 // Rows of the screen: key of the setting and its name
-export const ROWS = [['hood', 'Mask'], ['hat', 'Hat'], ['cap', 'Hat colour'], ['shirt', 'Shirt'], ['trousers', 'Trousers'], ['boots', 'Boots'], ['gloves', 'Gloves'], ['skin', 'Skin']];
+export const ROWS = [['mask', 'Mask'], ['hood', 'Mask colour'], ['hat', 'Hat'], ['cap', 'Hat colour'], ['shirt', 'Shirt'], ['trousers', 'Trousers'], ['boots', 'Boots'], ['gloves', 'Gloves'], ['skin', 'Skin']];
 const listOf = of => of === 'gloves' ? skins.map(({ id, name }) => [id, name]) : Object.entries(LISTS[of]), now = of => of === 'gloves' ? gloves.now.id : settings.now[of];
 
+const PART = { hood: 'mask', cap: 'hat' };   // colours are looked at with their piece
 // The mirror: which piece is looked at and until when, how the player turned him, radians
 export const mirror = { piece: '', until: 0, turn: 0, look(piece) { mirror.piece = piece; mirror.until = performance.now() + SHOWN * 1000; } };
-function choose(of, id) { if (of === 'gloves') gloves.pick(id); else settings.set(of, id); mirror.look(of === 'cap' ? 'hat' : of); }
+function choose(of, id) { if (of === 'gloves') gloves.pick(id); else settings.set(of, id); mirror.look(PART[of] ?? of); }
 const layout = (b, of) => { const w = of === 'hat' ? 46 : WIDE; return i => ({ x: b.x + LABEL + i * w, y: b.y + 1, w: w - 2, h: b.h - 3 }); };
 
 // One choice in its box: a colour, a camouflage, gloves or only its name
 export function swatch(g, of, id, name, { x, y, w, h }) {
   if (of === 'gloves') { g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.fillStyle = '#3b3b38'; g.fillRect(x, y, w, h); picture(g, 'glove-' + id, x - w * 0.7, y - h * 0.95, w * 2.6, h * 2.6); g.restore(); return; }   // the back of the hand
+  if (of === 'mask') { g.fillStyle = '#3b3b38'; g.fillRect(x, y, w, h); g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); picture(g, 'mask-' + id, x - w * 0.15, y - h * 0.2, w * 1.3, h * 1.5); g.restore(); return; }
   if (of === 'hat') { g.fillStyle = 'rgba(241,239,233,.1)'; g.fillRect(x, y, w, h); small(g, name, x + w / 2, y + h / 2, { align: 0.5, wide: w - 4 }); return; }
   const colours = [coloursOf(id)].flat();
   g.fillStyle = colours[0]; g.fillRect(x, y, w, h);
@@ -32,7 +34,7 @@ export function swatch(g, of, id, name, { x, y, w, h }) {
 export const elements = {
   // A row of choices, of = one of ROWS. Clicks and arrows choose at once
   'look-row': {
-    name: 'Row of the character', size: [360, 17], make: { of: 'hood', text: '' }, props: [],
+    name: 'Row of the character', size: [360, 15], make: { of: 'hood', text: '' }, props: [],
     at(el, b, host, p) { const list = listOf(el.of), i = under(layout(b, el.of), p, list.length); return i < 0 ? null : { key: el.of + i, id: list[i][0] }; },
     press(el, b, host, { id }) { choose(el.of, id); },
     step(el, host, dx) {
@@ -42,8 +44,8 @@ export const elements = {
       return true;
     },
     draw(g, b, el, { state, memory, dt, pointer }) {
-      const list = listOf(el.of), box = layout(b, el.of), chosen = now(el.of), off = el.of === 'cap' && settings.now.hat === 'none', inside = pointer && pointer[1] >= b.y && pointer[1] < b.y + b.h, over = inside ? under(box, pointer, list.length) : -1, y = b.y + b.h / 2;
-      if (inside && mirror.until && mirror.piece === (el.of === 'cap' ? 'hat' : el.of) && performance.now() < mirror.until) mirror.look(mirror.piece);   // he stays near while more is tried
+      const list = listOf(el.of), box = layout(b, el.of), chosen = now(el.of), off = !shows(settings.now, el.of), inside = pointer && pointer[1] >= b.y && pointer[1] < b.y + b.h, over = inside ? under(box, pointer, list.length) : -1, y = b.y + b.h / 2;
+      if (inside && mirror.until && mirror.piece === (PART[el.of] ?? el.of) && performance.now() < mirror.until) mirror.look(mirror.piece);   // he stays near while more is tried
       g.save();
       if (off) g.globalAlpha *= 0.3;
       small(g, el.text, b.x, y, { color: state || inside ? INK : 'rgba(241,239,233,.7)' });

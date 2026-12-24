@@ -1,7 +1,7 @@
 // The loadout screen, in the main menu and from a pause: the long weapon and the pistol on the left, weapons and things for the chosen one at the bottom. The large one in 3D is by game/showcase.js behind it.
 // Lists come from range/loadout.js. Pictures are made from the models by tools/ui/gear.mjs, a thing without one is only written
 import { FITS, SLOTS, loadout } from '../range/loadout.js';
-import { LOOK } from '../duel/wardrobe.js';
+import { LOOK, shows } from '../duel/wardrobe.js';
 import { picture, small, under } from './cards.js';
 import { write } from './draw.js';
 import { settings } from './settings.js';
@@ -57,7 +57,7 @@ export const elements = {
       small(g, `${el.key}  ${man ? 'You' : SLOTS[el.slot]}`, b.x + 8, b.y + 8, { color: 'rgba(241,239,233,.65)' });
       write(g, man ? 'Character' : kind.name, b.x + 8, b.y + 20.5, { font: 'menu-on', color: INK });
       if (man) {
-        const worn = Object.keys(LOOK).filter(key => key !== 'hat' && (key !== 'cap' || settings.now.hat !== 'none'));
+        const worn = Object.keys(LOOK).filter(key => !['hat', 'mask'].includes(key) && shows(settings.now, key));
         worn.forEach((key, i) => swatch(g, key, settings.now[key], '', { x: b.x + 8 + i * 11, y: b.y + b.h - 11, w: 9, h: 6 }));
         return;
       }

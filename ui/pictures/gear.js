@@ -35,5 +35,16 @@ export const CELLS = {
   'glove-street': [1080, 840, 120, 120],
   'glove-wave': [1200, 840, 120, 120],
   'glove-toxic': [1320, 840, 120, 120],
-  'glove-regal': [0, 960, 120, 120]
+  'glove-regal': [0, 960, 120, 120],
+  'mask-knit': [120, 960, 120, 120],
+  'mask-three': [240, 960, 120, 120],
+  'mask-operator': [360, 960, 120, 120],
+  'mask-skull': [480, 960, 120, 120],
+  'mask-shark': [600, 960, 120, 120],
+  'mask-demon': [720, 960, 120, 120],
+  'mask-tiger': [840, 960, 120, 120],
+  'mask-woodland': [960, 960, 120, 120],
+  'mask-tartan': [1080, 960, 120, 120],
+  'mask-nordic': [1200, 960, 120, 120],
+  'mask-reindeer': [1320, 960, 120, 120]
 };
