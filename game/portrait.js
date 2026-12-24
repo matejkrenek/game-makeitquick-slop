@@ -13,7 +13,7 @@ const { exp, tan, PI } = Math, FOV = 26, PLACE = [0, 0, -5.4], ASIDE = 176, FACI
 // What of him is seen, by the piece that was chosen: height of the middle and how much, m, and how much more he turns, radians
 const WHOLE = [0.93, 2.08, 0], VIEWS = { mask: [1.6, 0.62, 0.12], hat: [1.64, 0.62, 0.12], skin: [1.6, 0.5, 0.12], shirt: [1.28, 1, 0.3], trousers: [0.62, 1.3, 0.3], boots: [0.2, 0.7, 0.5], gloves: [1.42, 0.7, 0.4] };
 // Two lamps of the lane shine on him meanwhile, as in showcase.js
-const LAMPS = [{ at: [1.5, 2.5, 2.4], power: 62 }, { at: [-1.7, 2.4, -0.9], power: 60 }];
+const LAMPS = [{ at: [1.5, 2.5, 2.4], power: 36 }, { at: [-1.7, 2.4, -0.9], power: 40 }];
 const nothing = () => {}, silent = { play: nothing, loop: () => ({ set: nothing, stop: nothing }), fade: nothing, prepare: nothing, volume: nothing, ears: nothing, calm: nothing, stop: nothing };
 
 export function createPortrait({ scene, camera, picture }) {
