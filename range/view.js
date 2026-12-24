@@ -9,7 +9,7 @@ import { createHeat } from '../game/tension.js';
 import { createPortrait } from '../game/portrait.js';
 import { createShowcase } from '../game/showcase.js';
 import { desk } from '../ui/loadout.js';
-import { behind, characterScreen, controlsScreen, loadoutScreen, mainScreen, modesScreen, pauseScreen, screen, settingsScreen } from '../ui/menu.js';
+import { behind, characterScreen, controlsScreen, graphicsScreen, loadoutScreen, mainScreen, modesScreen, pauseScreen, screen, settingsScreen } from '../ui/menu.js';
 
 // Filling magazines (F) and taking the weapon apart (N) at the table are hidden from the player, they were not fun. true brings both back with their keys and hints
 const TABLE_WORK = false;
@@ -20,6 +20,7 @@ export const screens = () => [
   loadoutScreen('menu-loadout', 'Main menu, loadout'),
   characterScreen('menu-character', 'Main menu, character'),
   settingsScreen('menu-settings', 'Main menu, settings'),
+  graphicsScreen('menu-graphics', 'Main menu, graphics'),
   controlsScreen('menu-controls', 'Main menu, controls', CONTROLS),
   screen('range', 'Range', [
     ['text', { name: 'Speed', a: 'lt', x: 10, y: 6, w: 60, h: 12, text: '{fps} fps', font: 'small', color: '#9aa097', edge: 'none' }],
@@ -31,6 +32,7 @@ export const screens = () => [
   ]),
   pauseScreen('range-away', 'Range', [['New paper', 'do:paper']]),
   settingsScreen('range-settings', 'Range, settings'),
+  graphicsScreen('range-graphics', 'Range, graphics'),
   controlsScreen('range-controls', 'Range, controls', CONTROLS)
 ];
 
