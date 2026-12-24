@@ -164,7 +164,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     for (const f of told) f(gun, kind);
     return o;
   }
-  const clothe = ({ gun }) => sleeves(gun.hands.arms, look ?? settings.now);
+  const clothe = ({ gun }) => sleeves(gun.hands.arms, look ?? settings.now, !stage.outside);
   function make(kind, held = false) {
     const { id } = kind;
     if (!making.has(id)) making.set(id, load(kind, held).catch(e => { making.delete(id); throw e; }));

@@ -138,10 +138,10 @@ The suppressor, compensator, muzzle brake and match weight are one system for th
 - Grips are in `grips.js` of every weapon. Change them in the Objects view, Hands, where they are saved at once for the range too. Copy gives one for the file
 
 ### The fighter of the duel
-`python tools/blender/sleeve_spots.py` makes the camouflage of the sleeves of first person after `arms.py`, in seconds. `python tools/blender/fighter.py <makehuman data> <targets.npz>` makes `fighter` in about 7 minutes, `512` as the last argument is a draft in 2. `look` only takes pictures of it to `/tmp`, `look boots cap` only of some pieces.
+`python tools/blender/fighter.py <makehuman data> <targets.npz>` makes `fighter` in about 7 minutes, `512` as the last argument is a draft in 2. `look` only takes pictures of it to `/tmp`, `look boots cap` only of some pieces.
 - He wears a long sleeve shirt, army trousers with a belt, army boots, a ski mask and a cap. Each is a mesh of its own (`shirt`, `trousers`, `boots`, `mask`, `cap`, and `face` for what is seen through the mask) and one function in the file. Gloves are the ones of first person with all their skins
 - The skeleton has the names and the tree of HumanIK and Mixamo, so animations made for those can be moved over. `engine/3d/figure.js` moves it by the parts of the dummy, which is inside of him as targets for bullets and for the fall
-- The body under the clothes is the CC0 one of MakeHuman. Shirt and trousers are cloth that falls on it, the rest are distance fields. The cloth of the shirt is in `shirt.py`, the sleeves of first person are made of it too, so change it for both
+- The body under the clothes is the CC0 one of MakeHuman. Shirt and trousers are cloth that falls on it, the rest are distance fields. The cloth of the shirt is in `shirt.py`, the sleeves of first person are made of it too, so change it for both. Both are seen only until the chosen top is loaded, see Tops
 - Blood is `createBlood` of the engine, in the duel and when he is shot in the Objects view. How much of it there is comes from `push` in `arena/waves.js`, so a new weapon needs nothing more
 - He is in the Objects view with all his moves, and so is every piece alone: `duel/pieces.js` lists them, `duel/clothes.js` shows them
 
@@ -165,6 +165,15 @@ The suppressor, compensator, muzzle brake and match weight are one system for th
 - A new skin = an entry in `SKINS` there, a line in `duel/hats.js` and a run of `tools/ui/gear.mjs`. A new cut = a class with its parts as distance fields and the height of its threads
 - Hats have to cover every ski mask. The script reads all `mask-*` and says which of them looks out and where, so run it also after a new cut of a mask
 - `putHat(figure, id, colour)` of `duel/hats.js` puts one on. The Objects view has them all under Character, Hats
+
+### Tops
+`python tools/blender/tops.py <makehuman data> <targets.npz> [cuts or skins]` makes `top-<cut>.gltf.json` and `top-<skin>-colour.webp`, one to two minutes for each cut, cuts can be made side by side; `1024` as the last argument is a draft. It needs no Blender: numpy, scipy, scikit-image, pillow, numba and pyfqmr.
+- Every cut (`knit`, `cable`, `commando`, `hoodie`, `combat`) is one model with two meshes and the same pictures: `shirt` for the fighter (`figure.wear`), about 8,500 triangles, and `sleeve` for the hands of first person (`arms.dress`), 4,500 for each arm. The first skin of a cut is in its model, the others are only one more picture of colours
+- It is made as real clothes are. `tops_shape.py` lays cloth around the body of `tops_body.py`, cuts it along its seams, lets it fall by the simulation in `tops_cloth.py` and lays every piece flat, so threads run along the cloth and stop at its seams. `FITS` there says how long and wide it is and how it folds. `tops_hood.py` adds the hood, cloth that falls as well
+- `tops_skins.py` has the threads and seams of the cuts as heights in mm on the flat pieces, and the paints. Patterns of knitted ones are written by stitches: `yarn(at)` gives the column and the row, `put` a row of motifs
+- A new skin = an entry in `SKINS` there, a line in `duel/tops.js` and its card by `node tools/ui/gear.mjs`. `dyed` ones take the colour or the camouflage of the player, `top-<cut>-spots.webp` says where its four colours are. Colours are dark on purpose, the lamp is right over the sleeves
+- Tops over the trousers end at 945 mm and lie 24 mm from the skin at the belt, the shirt is tucked in, 4.5 mm there. The cuff is at the end of the old sleeve, so all gloves fit
+- `putTop(figure, id, colours)` and `putSleeves(arms, id, colours)` of `duel/tops.js` put one on. The Objects view has them all under Character, Tops
 
 ### Trousers
 `python tools/blender/trousers.py <makehuman data> <targets.npz> [skins]` makes `trousers-<skin>`, all of them in about 2 minutes; `1024` as the last argument is a draft. They fit the fighter instead of his own trousers by `figure.wear('trousers', ...)` of the engine. About 7,700 triangles with the belt and pockets.
@@ -218,9 +227,9 @@ In the main menu or in a pause the player picks one long weapon (key 1) and one 
 - `createShooter({ weapons: [kind] })` is somebody without the loadout, such as the opponent, who has the first pistol
 
 ### Character
-The third part of the loadout, key 3: ski mask, hat, shirt, trousers and their colour, boots, gloves and skin. The fighter stands behind the choices with the first weapon of the loadout, the mouse turns him and the camera goes near to the piece that was chosen.
+The third part of the loadout, key 3: ski mask, hat, top and trousers with their colours, boots, gloves and skin. The fighter stands behind the choices with the first weapon of the loadout, the mouse turns him and the camera goes near to the piece that was chosen.
 - `LOOK` in `duel/wardrobe.js` has the choices, `START` what is worn at first, `CAMO` the camouflages of four colours. The key of a choice is its colour. `ui/settings.js` takes these lists as they are, so they are remembered and checked with the other settings
-- `wear(figure, look)` dresses a figure, `sleeves(arms, look)` the hands of first person. `THINGS` are choices that are no colours. Everybody who makes a figure calls the first one, `range/shooter.js` does the second one for all its weapons
+- `wear(figure, look)` dresses a figure, `sleeves(arms, look)` the hands of first person with the sleeves of the top. `THINGS` are choices that are no colours. Everybody who makes a figure calls the first one, `range/shooter.js` does the second one for all its weapons
 - A new piece: a list in `LOOK`, its start, its mesh in `wear()` and a row in `ROWS` of `ui/wardrobe.js`. The friend in a duel sees it by itself: `look` goes with the weapons in `shooter.kit`, and what the other game does not know is as in `START`
 - Gloves belong to the hands: `skins` in `weapons/glock-19/grips.js`. The computer in a duel wears the same as the player
 
