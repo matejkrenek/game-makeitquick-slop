@@ -36,7 +36,7 @@ export function createKit(stage, materials) {
     // Stops people and bullets. at = the middle of its bottom, surface = what bullets know it as. walk = false: only bullets, shot = false: only people
     solid(w, h, d, [x, y, z], surface = 'wood', { walk = true, shot = true } = {}) {
       const b = new THREE.Box3(new THREE.Vector3(x - w / 2, y, z - d / 2), new THREE.Vector3(x + w / 2, y + h, z + d / 2)).applyMatrix4(frame), limits = { min: b.min.toArray(), max: b.max.toArray() };
-      if (walk) person.solid(limits);
+      if (walk) person.solid(limits, surface);
       if (!shot) return;
       const size = b.getSize(new THREE.Vector3());
       kit.shape(new THREE.BoxGeometry(size.x, size.y, size.z), b.getCenter(new THREE.Vector3()), surface);
