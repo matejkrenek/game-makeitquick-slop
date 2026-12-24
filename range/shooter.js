@@ -293,7 +293,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       get quality() { return NAMES[stage.quality]; },
       get shape() { return settings.say('shape'); },
       get colour() { return settings.say('colour'); },
-      get hood() { return settings.say('hood'); },
+      get mask() { return settings.say('mask'); },
       get level() { return settings.say('level'); },
       get map() { return settings.say('map'); }
     },

@@ -170,7 +170,7 @@ export const settingsScreen = (id, name) => screen(id, name, [
 // Before a duel: the fighter stands on the right, what he looks like and who is the opponent on the left
 export const readyScreen = (id, name, title) => screen(id, name, [
   ['menu-back', {}], ['menu-shade', {}], ['menu-title', { ...at(50, 44, 300, 38), text: title, font: 'menu-name' }], ...items([['Start', 'do:continue', { loads: 'loading' }], ['Play with a friend', 'do:friend'], ...MORE, ...LEAVE], 90),
-  ...[['Map', 'map'], ['Opponent', 'level'], ['Mask', 'hood'], ['Gloves', 'gloves']].map(([text, of], i) => ['menu-row', { name: text, ...at(50, 222 + i * 22, 210, 21), text, of }])
+  ...[['Map', 'map'], ['Opponent', 'level'], ['Mask', 'mask'], ['Gloves', 'gloves']].map(([text, of], i) => ['menu-row', { name: text, ...at(50, 222 + i * 22, 210, 21), text, of }])
 ]);
 // A duel with a friend, see duel/friend.js. The link is a real field over it, see duel/sheet.js
 export const friendScreen = (id, name) => screen(id, name, [
@@ -178,7 +178,7 @@ export const friendScreen = (id, name) => screen(id, name, [
   ['menu-text', { ...at(50, 84, 300, 14), text: '{friend}' }],
   ...[['Copy the link', 'do:copy', { show: 'net_waiting' }], ['Start', 'do:continue', { show: 'net_here', loads: 'loading' }], ['Make a room', 'do:friend', { show: 'net_failed' }]].flatMap(i => items([i], 126)), ...items([...MORE, ['Back', 'do:alone']], 149),
   ['menu-row', { name: 'Map', ...at(50, 236, 210, 21), text: 'Map', of: 'map', show: 'net_host' }], ['menu-row', { name: 'Map of the host', ...at(50, 236, 210, 21), text: 'Map', value: 'place', show: 'net_guest' }],
-  ...[['Mask', 'hood'], ['Gloves', 'gloves']].map(([text, of], i) => ['menu-row', { name: text, ...at(50, 258 + i * 22, 210, 21), text, of }])
+  ...[['Mask', 'mask'], ['Gloves', 'gloves']].map(([text, of], i) => ['menu-row', { name: text, ...at(50, 258 + i * 22, 210, 21), text, of }])
 ]);
 // keys = two columns for menu-keys
 export const controlsScreen = (id, name, keys) => screen(id, name, [
