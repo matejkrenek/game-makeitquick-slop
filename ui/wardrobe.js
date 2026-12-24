@@ -4,7 +4,9 @@ import { openSkin } from 'engine';
 import { closet } from '../duel/closet.js';
 import { coloursOf, shows } from '../duel/wardrobe.js';
 import { skins } from '../weapons/glock-19/grips.js';
+import { collection } from '../collection/own.js';
 import { picture, small, under } from './cards.js';
+import { lock, tierColour, tierName } from './crates.js';
 import { LISTS, settings } from './settings.js';
 
 const INK = '#f1efe9', LINE = 'rgba(241,239,233,.3)', LABEL = 58, WIDE = 18, SHOWN = 3, { max, min } = Math;   // game pixels, s a piece is looked at after it was chosen
@@ -16,7 +18,7 @@ const listOf = of => of === 'gloves' ? skins.map(({ id, name }) => [id, name]) :
 const PART = { hood: 'mask', cap: 'hat', shirt: 'top', legs: 'trousers', shoes: 'boots' };   // colours are looked at with their piece
 // The mirror: which piece is looked at and until when, how the player turned him, radians
 export const mirror = { piece: '', until: 0, turn: 0, look(piece) { mirror.piece = piece; mirror.until = performance.now() + SHOWN * 1000; } };
-function choose(of, id) { if (of === 'gloves') gloves.pick(id); else settings.set(of, id); mirror.look(PART[of] ?? of); }
+function choose(of, id) { if (!collection.owns(of, id)) return; if (of === 'gloves') gloves.pick(id); else settings.set(of, id); mirror.look(PART[of] ?? of); }
 const NAME = 66;   // room for the name behind the choices, long rows are narrower
 const layout = (b, of) => { const w = min(WIDE, (b.w - LABEL - NAME) / listOf(of).length); return i => ({ x: b.x + LABEL + i * w, y: b.y + 1, w: w - 2, h: b.h - 3 }); };
 
@@ -43,7 +45,7 @@ export const elements = {
     press(el, b, host, { id }) { choose(el.of, id); },
     step(el, host, dx) {
       if (!dx) return false;
-      const list = listOf(el.of), i = list.findIndex(([id]) => id === now(el.of)) + dx;
+      const list = listOf(el.of).filter(([id]) => collection.owns(el.of, id)), i = list.findIndex(([id]) => id === now(el.of)) + dx;
       if (list[i]) choose(el.of, list[i][0]);
       return true;
     },
@@ -56,13 +58,15 @@ export const elements = {
       small(g, el.text, b.x, y, { color: state || inside ? INK : 'rgba(241,239,233,.7)' });
       list.forEach(([id, name], i) => {
         const at = box(i), k = (memory[i] ??= { lit: 0 }).lit = max(0, min(1, memory[i].lit + (over === i ? dt * 9 : -dt * 6)));
-        g.save(); g.globalAlpha *= id === chosen ? 1 : 0.86 + 0.14 * k;
+        const mine = collection.owns(el.of, id);
+        g.save(); g.globalAlpha *= id === chosen ? 1 : mine ? 0.86 + 0.14 * k : 0.45 + 0.4 * k;
         swatch(g, el.of, id, name, at);
         g.restore();
+        if (!mine) lock(g, at.x + at.w - 2.6, at.y + at.h - 3, 0.55);
         if (id === chosen) { g.strokeStyle = INK; g.lineWidth = 1; g.strokeRect(at.x - 0.5, at.y - 0.5, at.w + 1, at.h + 1); }
       });
-      const name = (list[over] ?? list.find(([id]) => id === chosen))?.[1] ?? '';
-      small(g, name, box(list.length).x + 5, y, { color: 'rgba(241,239,233,.75)' });
+      const [id, name] = list[over] ?? list.find(([id]) => id === chosen) ?? ['', ''], mine = collection.owns(el.of, id);
+      small(g, mine ? name : `${name}, ${tierName(el.of, id).toLowerCase()}, from crates`, box(list.length).x + 5, y, { color: mine ? 'rgba(241,239,233,.75)' : tierColour(el.of, id) });
       g.fillStyle = LINE; g.fillRect(b.x, b.y + b.h - 0.3, LABEL - 8, 0.3);
       g.restore();
     }

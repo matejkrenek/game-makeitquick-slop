@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 
-// weapons.js needs the engine in a browser, the rules of the loadout need only a list
-registerHooks({ load(url, context, next) { return url.endsWith('/range/weapons.js') ? { format: 'module', shortCircuit: true, source: 'export const carried = [];' } : next(url, context); } });
+// weapons.js and the collection need the engine in a browser, the rules of the loadout need only lists
+registerHooks({ load(url, context, next) { if (url.endsWith('/collection/own.js')) return { format: 'module', shortCircuit: true, source: 'export const collection = { owns: () => true, on() {} };' }; return url.endsWith('/range/weapons.js') ? { format: 'module', shortCircuit: true, source: 'export const carried = [];' } : next(url, context); } });
 const { createLoadout } = await import('../../range/loadout.js');
 
 const o = id => ({ id, name: id }), WEAPONS = [{ id: 'one', sights: [o('dot'), o('ring')], muzzles: [o('quiet')] }, { id: 'two', sights: [] }, { id: 'pump', slot: 'long', sights: [] }, { id: 'rifle', slot: 'long', sights: [o('dot')] }];
@@ -32,6 +32,14 @@ test('it is remembered, every weapon with its own things', () => {
   const again = createLoadout(WEAPONS, store);
   assert.deepEqual(ids(again), ['rifle', 'one']);
   assert.deepEqual([again.fitted('rifle', 'sight'), again.fitted('one', 'muzzle'), again.fitted('one', 'sight')], ['dot', 'quiet', null]);
+});
+test('only what the player has can be taken, and what was chosen comes back with it', () => {
+  const own = new Set(['weapon:one']), store = storage('{"weapons":{"long":"rifle"},"fits":{"one":{"muzzle":"quiet"}}}'), l = createLoadout(WEAPONS, store, (kind, id) => own.has(`${kind}:${id}`));
+  assert.deepEqual(ids(l), ['one']); assert.equal(l.weapon('long'), null); assert.equal(l.fitted('one', 'muzzle'), null);
+  l.pick('long', 'pump'); l.pick('pistol', 'two'); l.fit('one', 'sight', 'dot');
+  assert.deepEqual(ids(l), ['one']); assert.equal(l.fitted('one', 'sight'), null);
+  own.add('weapon:pump'); assert.deepEqual(ids(l), ['pump', 'one']);
+  own.add('weapon:rifle').add('muzzle:quiet'); assert.deepEqual(ids(l), ['rifle', 'one']); assert.equal(l.fitted('one', 'muzzle'), 'quiet');
 });
 test('what is not there any more is forgotten', () => {
   assert.deepEqual(ids(createLoadout(WEAPONS, storage('{"weapons":{"long":"gone","pistol":"rifle"},"fits":{"gone":{"sight":"dot"},"one":{"sight":"gone"}}}'))), ['pump', 'one']);

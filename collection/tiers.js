@@ -1,0 +1,28 @@
+// How rare each thing is that comes out of a crate. Only data, runs in Node. A new weapon, thing for it or piece of clothes needs its id here, `npm test` says when one is missing
+
+// From the most common. odds = how many crates of a hundred, colour = of the crate and of the texts, tint = the same as paint on the crate
+export const TIERS = [
+  { id: 'common', name: 'Common', colour: '#c3c8c1', tint: '#7e8580', odds: 48 },
+  { id: 'uncommon', name: 'Uncommon', colour: '#62d873', tint: '#1f9a3a', odds: 27 },
+  { id: 'rare', name: 'Rare', colour: '#4ea3ff', tint: '#1462d8', odds: 15 },
+  { id: 'epic', name: 'Epic', colour: '#bb6bff', tint: '#a81fc4', odds: 7 },
+  { id: 'legendary', name: 'Legendary', colour: '#ffb731', tint: '#e58a00', odds: 2 },
+  { id: 'mythic', name: 'Mythic', colour: '#ff4a55', tint: '#e0101f', odds: 1 }
+];
+export const PRICE = 100;                     // brass for one crate
+export const SURE = { tier: 3, within: 10 };  // epic or better comes in the tenth crate at the latest
+// Weapons are what one plays with, so they come more often than another colour of the same tier. The others are 1
+export const WEIGHT = { weapon: 6, sight: 2, muzzle: 2, gloves: 2 };
+
+// kind: { tier: ids }. Kinds are SLOTS of the loadout and keys of LOOK in duel/wardrobe.js. A colour is common and a camouflage uncommon, so they are not here
+export const RARE = {
+  weapon: { uncommon: 'cz-p10c', rare: 'walther-pdp pump-shotgun', epic: 'colt-1911 ak-47', legendary: 'desert-eagle' },
+  sight: { uncommon: 'fibre night notch peep drum', rare: 'ring box slim window wide', epic: 'round micro' },
+  muzzle: { uncommon: 'weight', rare: 'compensator brake', epic: 'suppressor' },
+  gloves: { uncommon: 'rubber', rare: 'tartan christmas street', epic: 'cognac wave glacier toxic night', legendary: 'lava regal', mythic: 'viper' },
+  mask: { uncommon: 'three operator woodland tartan nordic', rare: 'reindeer tiger skull', epic: 'shark demon' },
+  hat: { uncommon: 'turned trucker beanie woodland tartan', rare: 'boonie beret desert rat skulls nordic', epic: 'ushanka flames santa' },
+  top: { uncommon: 'knit combat cable argyle highland', rare: 'hoodie nordic reindeer ranger', epic: 'skull tiger dye flames' },
+  legs: { uncommon: 'operator joggers digital hunter jeans', rare: 'ripped track tiger tartan nordic', epic: 'bones flames' },
+  shoes: { uncommon: 'tactical high desert woodland', rare: 'oxblood checker snow neon', epic: 'flames splash santa', legendary: 'croc' }
+};

@@ -1,6 +1,7 @@
 // The menu over the standing game, the same in every place: a list on the left, weapons and choices on the right.
 // Places give it a list of items, `screen` makes the screens and `behind` darkens the game under them
-import { createElement as E, fill, VERSION } from 'engine';
+import { createElement as E, fill, measure, VERSION } from 'engine';
+import { elements as crateElements } from './crates.js';
 import { drawCrosshair } from './crosshair.js';
 import { keycap, silhouette, write } from './draw.js';
 import { elements as loadoutElements } from './loadout.js';
@@ -25,11 +26,12 @@ const own = {
   'menu-back': { name: 'Background', size: [640, 360], full: true, make: { snd: QUIET }, props: [], at: () => ({}), press() {}, draw() {} },
   'menu-title': { name: 'Title', size: [300, 30], make: { text: '', first: '' }, props: [], draw(g, b, el, { data }) { write(g, fill(el.first && !data.begun ? el.first : el.text, data), b.x, b.y + b.h / 2, { font: el.font || 'menu-title', color: INK }); } },
   'menu-item': {
-    name: 'Item', size: [120, 22], make: { text: '', action: '', key: '', loads: '' }, props: [], step: () => false,
+    name: 'Item', size: [120, 22], make: { text: '', action: '', key: '', loads: '', count: '' }, props: [], step: () => false,
     draw(g, b, el, { state, memory, dt, data }) {
       const k = smooth(memory, !!state, dt), text = data[el.loads] ? 'Loading…' : el.text === '{go}' ? data.begun ? 'Continue' : 'Start' : el.text;
       g.globalAlpha = 0.55 + 0.45 * k;
       write(g, text, b.x + 4 * k, b.y + b.h / 2, { font: k > 0.5 ? 'menu-on' : 'menu-item', color: INK });
+      if (data.shooter[el.count]) { g.globalAlpha = 1; write(g, data.shooter[el.count], b.x + 12 + measure(text, 'menu-on'), b.y + b.h / 2, { font: 'menu-on', color: '#ffd46e' }); }   // so many can be opened now
     }
   },
   // The first item of the main menu, larger than the others
@@ -131,7 +133,7 @@ const own = {
     }
   }
 };
-export const elements = { ...own, ...loadoutElements, ...wardrobeElements, ...modeElements, ...playerElements };
+export const elements = { ...own, ...crateElements, ...loadoutElements, ...wardrobeElements, ...modeElements, ...playerElements };
 
 const items = (list, top = 98) => list.map(([text, action, more], i) => ['menu-item', { name: text, ...at(50, top + i * 23, 130, 22), text, action, ...more }]);
 // Music, in the main menu and in every pause at the same place
@@ -141,11 +143,11 @@ export const CHOICES = [['Sight', 'sight'], ['Muzzle', 'muzzle'], ['Gloves', 'gl
 export const SETTINGS = [['Volume', 'volume'], ['Music', 'music'], ['Mouse sensitivity', 'sense'], ['Screen shake', 'effects'], null, ['Crosshair', 'shape'], ['Colour', 'colour'], ['Length', 'length'], ['Gap', 'gap']];
 // The page Graphics of the settings, all in `choices` of range/shooter.js. [text, name, true] is only read
 export const GRAPHICS = [['Fullscreen', 'fullscreen'], ['FPS limit', 'fps'], ['Now', 'drawn', true], null, ['Quality', 'quality'], ['Resolution', 'resolution'], ['Smooth edges', 'edges'], ['Shadows', 'shadows'], ['Shaded corners', 'corners'], ['Glow', 'glow']];
-const PACK = ['Loadout', 'do:loadout'], MORE = [['Settings', 'do:settings'], ['Controls', 'do:controls']], LEAVE = [['Main menu', 'do:menu']];
+const PACK = ['Loadout', 'do:loadout'], CRATES = ['Crates', 'do:crates', { count: 'crates' }], MORE = [['Settings', 'do:settings'], ['Controls', 'do:controls']], LEAVE = [['Main menu', 'do:menu']];
 // The first screen of the game
 export const mainScreen = (id, name, title) => screen(id, name, [
   ['menu-back', {}], ['menu-shade', {}], ['menu-title', { ...at(50, 44, 300, 38), text: title, font: 'menu-name' }],
-  ['menu-play', { name: 'Play', ...at(50, 102, 130, 34), text: 'Play', action: 'do:modes' }], ...items([PACK, ...MORE], 146), PLAYER
+  ['menu-play', { name: 'Play', ...at(50, 102, 130, 34), text: 'Play', action: 'do:modes' }], ...items([PACK, CRATES, ...MORE], 146), ['brass', { ...at(500, 24, 90, 16), right: true }], PLAYER
 ]);
 // Play: what can be played, see modes.js
 export const modesScreen = (id, name) => screen(id, name, [
@@ -159,20 +161,32 @@ export const pauseScreen = (id, name, list, choices = CHOICES, title = 'Paused')
   ...Object.values(SLOTS).map((name, i) => ['menu-weapon', { name, ...at(254 + i * 175, 88, 161, 70), i, action: 'do:weapon-' + i, key: String(i + 1) }]),
   ...choices.map(([text, of], i) => ['menu-row', { name: text, ...at(254, 186 + i * 22, 336, 21), text, of }]), PLAYER
 ]);
+const cratesBeside = y => [['menu-item', { name: 'Crates', ...at(120, y, 130, 22), text: 'Crates', action: 'do:crates', count: 'crates' }], ['brass', at(200, y + 3, 90, 16)]];
 const slots = person => Object.entries({ ...SLOTS, character: 'Character' }).map(([slot, name], i) => ['loadout-slot', { name, ...at(50, 54 + i * 44, 156, 40), slot, person, action: 'do:slot-' + slot, key: String(i + 1) }]);
 // What the player takes into the game, see loadout.js. The weapon itself hangs behind it on the right. note = the game goes on behind it instead, so there is only a picture and this line
 export const loadoutScreen = (id, name, note = '') => screen(id, name, [
   ['menu-back', {}], ['loadout-shade', {}], ['menu-title', { ...at(50, 22, 160, 30), text: 'Loadout' }], ...note ? [['loadout-picture', at(260, 40, 290, 116)], ['menu-text', { ...at(260, 166, 330, 14), text: note }]] : [['loadout-turn', at(220, 24, 370, 160)]],
   ...slots(false),
   ...[['Weapon', 'weapon'], ['Sight', 'sight'], ['Muzzle', 'muzzle']].map(([text, of], i) => ['loadout-row', { name: text, ...at(50, 192 + i * 46, 540, 40), of }]),
-  ...items([['Back', 'do:back', { key: 'Esc', loads: 'packing' }]], 332)
+  ...items([['Back', 'do:back', { key: 'Esc', loads: 'packing' }]], 332), ...note ? [] : cratesBeside(332)
 ]);
 // What the player looks like, see wardrobe.js. The fighter stands behind it on the right, note = the game goes on there instead
 const TALL = Math.min(15.6, 141 / ROWS.length);   // of a row of the character, all fit over Back
 export const characterScreen = (id, name, note = '') => screen(id, name, [
   ['menu-back', {}], ['menu-shade', {}], ['menu-title', { ...at(50, 22, 160, 30), text: 'Loadout' }], note ? ['menu-text', { ...at(260, 60, 330, 14), text: note }] : ['look-turn', at(420, 20, 180, 330)], ...slots(true),
   ...ROWS.map(([of, text], i) => ['look-row', { name: text, ...at(50, 190 + i * TALL, 365, TALL), of, text }]),
-  ...items([['Back', 'do:back', { key: 'Esc', loads: 'packing' }]], 334)
+  ...items([['Back', 'do:back', { key: 'Esc', loads: 'packing' }]], 334), ...note ? [] : cratesBeside(334)
+]);
+// Opening crates, see crates.js. The crate stands behind it on the right. data.crate = '' it waits, 'opening', 'won'
+const shut = { show: 'crate_shut' }, won = { show: 'crate_won' };
+export const cratesScreen = (id, name) => screen(id, name, [
+  ['menu-back', {}], ['menu-shade', shut], ['menu-shade', won], ['brass', { ...at(500, 24, 90, 16), right: true }],
+  ['menu-title', { ...at(50, 44, 300, 30), text: 'Crates', ...shut }],
+  ['crate-open', { name: 'Open', ...at(50, 88, 170, 34), text: 'Open', action: 'do:crate-open', key: ' ', ...shut }], ['crate-note', { ...at(50, 124, 250, 12), ...shut }], ['crate-odds', { ...at(50, 152, 210, 96), ...shut }],
+  ['crate-won', { ...at(50, 88, 250, 84), ...won }], ...[['Use it now', 'do:crate-use', { show: 'crate_new' }], ['In use', '', { show: 'crate_used' }]].flatMap(i => items([i], 186)),
+  ['crate-open', { name: 'Open another', ...at(50, 209, 170, 22), text: 'Open another', font: 'menu-item', action: 'do:crate-open', key: ' ', ...won }], ['crate-note', { ...at(50, 233, 250, 12), ...won }],
+  ...[['Back', 'do:back', { key: 'Esc', loads: 'packing', ...shut }], ['Back', 'do:crate-close', { key: 'Esc', ...won }]].flatMap(i => items([i], 284)),
+  ['crate-knock', { key: ' ', show: 'crate_opening' }], ...items([['Skip', 'do:crate-skip', { key: 'Esc', show: 'crate_opening' }]], 284)
 ]);
 export const settingsScreen = (id, name) => screen(id, name, [
   ['menu-back', {}], ['menu-title', { ...at(50, 48, 300, 30), text: 'Settings' }], ...items([['Graphics', 'do:graphics'], ['Back', 'do:back', { key: 'Esc' }]]), ['menu-crosshair', at(50, 186, 130, 82)], ['menu-note', { ...at(50, 330, 300, 12), text: 'Songs: freemusicarchive.org, authors and licences are in the player' }],
@@ -202,8 +216,9 @@ export const controlsScreen = (id, name, keys) => screen(id, name, [
   ...keys.map((rows, i) => ['menu-keys', { ...at(170 + i * 226, 56, 220, 260), rows }])
 ]);
 // The end of a game: rows = [text, key of the data], list = more items
+export { CRATES };
 export const overScreen = (id, name, title, rows, list = []) => screen(id, name, [
-  ['menu-back', {}], ['menu-title', { ...at(50, 48, 300, 30), text: title }], ...items([['Play again', 'do:again'], ...list, ...MORE, ...LEAVE]),
+  ['menu-back', {}], ['menu-title', { ...at(50, 48, 300, 30), text: title }], ...items([['Play again', 'do:again'], ...list, ...MORE, ...LEAVE]), ['brass', { ...at(500, 24, 90, 16), right: true }],
   ...rows.map(([text, value], i) => ['menu-row', { name: text, ...at(254, 98 + i * 22, 336, 21), text, value }])
 ]);
 // The game under a menu is blurred and dark. Only dark under Graphics, so that the player sees what a choice does

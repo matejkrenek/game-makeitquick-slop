@@ -10,7 +10,9 @@ import { aimAtHip } from '../ui/crosshair.js';
 import { feedLasts } from '../ui/hud.js';
 import { desk } from '../ui/loadout.js';
 import { LISTS, settings } from '../ui/settings.js';
-import { behind, characterScreen, controlsScreen, friendScreen, graphicsScreen, loadoutScreen, overScreen, pauseScreen, readyScreen, screen, settingsScreen } from '../ui/menu.js';
+import { collection } from '../collection/own.js';
+import { forDuel, forRound } from '../collection/rewards.js';
+import { CRATES, behind, characterScreen, controlsScreen, friendScreen, graphicsScreen, loadoutScreen, overScreen, pauseScreen, readyScreen, screen, settingsScreen } from '../ui/menu.js';
 import { createWounds } from '../ui/wounds.js';
 import { createFlesh } from '../sound/flesh.js';
 import { clear } from './brain.js';
@@ -33,6 +35,7 @@ export const screens = () => [
     ['hud-plate', { a: 'ct', x: 0, y: 7, w: 66, h: 40, over: 'Round {round}', value: 'tally', under: `first to ${FIRST_TO}` }],
     ['text', { name: 'Message', a: 'ct', x: 0, y: 66, w: 420, h: 24, text: '{message}', font: 'num', align: 0.5 }],
     ['hud-feed', { a: 'rt', x: -11, y: 8, w: 120, h: 70 }],
+    ['hud-brass', { a: 'lb', x: 11, y: -26, w: 90, h: 14 }],
     ['hud-health', { a: 'cb', x: -76, y: -10, w: 92, h: 30 }],
     ['hud-rounds', { a: 'cb', x: 76, y: -10, w: 92, h: 30 }],
     ['hud-weapons', { a: 'rb', x: -11, y: -8, w: 130, h: 100 }],
@@ -45,7 +48,7 @@ export const screens = () => [
   settingsScreen('duel-settings', '1 v 1, settings'),
   graphicsScreen('duel-graphics', '1 v 1, graphics'),
   controlsScreen('duel-controls', '1 v 1, controls', KEYS),
-  overScreen('duel-over', '1 v 1, over', '{result}', [['Rounds', 'tally'], ['Shots', 'shots'], ['Hits', 'accuracy'], ['Headshots', 'heads'], ['Opponent', 'against'], ['Map', 'place']], [['Change map', 'do:setup']])
+  overScreen('duel-over', '1 v 1, over', '{result}', [['Rounds', 'tally'], ['Shots', 'shots'], ['Hits', 'accuracy'], ['Headshots', 'heads'], ['Opponent', 'against'], ['Map', 'place'], ['Brass', 'earned']], [[CRATES[0], CRATES[1], { ...CRATES[2], show: 'alone' }], ['Change map', 'do:setup']])
 ];
 
 // What of a map bullets and cases hit, asked for once and then given to every weapon
@@ -55,8 +58,8 @@ function surroundOf(surround) {
   return { old: hits.map(([o]) => o), surround(gun) { for (const a of hits) gun.target(...a); for (const a of stops) gun.solid(...a); } };
 }
 
-// invited = code of the room of a friend, '' = none. menu() = back to the main menu, loadout() = opens it and comes back, see game/view.js. It begins on the map from the settings and follows them while its first screen is open: only the map is changed, fighters and weapons stay
-export function createDuelStage(host, { menu, loadout, music, invited = '' }) {
+// invited = code of the room of a friend, '' = none. menu() = back to the main menu, loadout() and crates() = open them and come back, see game/view.js. It begins on the map from the settings and follows them while its first screen is open: only the map is changed, fighters and weapons stay
+export function createDuelStage(host, { menu, loadout, crates, music, invited = '' }) {
   const heat = createHeat(8);
   let met = 0;   // s for which the music still remembers that the player saw him
   const shooter = createShooter({ room: 'arena' }), wounds = createWounds(shooter), veil = createVeil(), places = new Map();
@@ -71,6 +74,7 @@ export function createDuelStage(host, { menu, loadout, music, invited = '' }) {
     onFight() { stage.data.message = ''; foe.mortal = true; },
     onEnd(won) {
       const { data } = stage;
+      pay(forDuel({ won, level: level() }));
       Object.assign(data, { result: won ? 'You won' : 'You lost', accuracy: data.shots ? `${Math.round(100 * hits / data.shots)} %` : 'none', against: friend.on ? 'Your friend' : shooter.choices.level });
       friend.end();
       shooter.letGo();
@@ -106,8 +110,10 @@ export function createDuelStage(host, { menu, loadout, music, invited = '' }) {
   });
   let first = null;   // what the friend wears, when it came before the fighter was made
   function sheets() { const here = stage.ui.screen === 'duel-friend'; sheet.show(here ? friend.link : '', here && friend.status === 'page' ? { href: PAGE + '?friend', text: PAGE.replace(/^https:\/\/|\/$/g, '') } : null); }
-  const blank = () => ({ hp: HEALTH, max_hp: HEALTH, round: 0, tally: '0 : 0', message: '', feed: [], shots: 0, heads: 0, begun: false });
-  const tell = who => { const { data } = stage; data.tally = `${match.me} : ${match.foe}`; data.message = who === 'me' ? 'Round won' : 'Round lost'; foe.mortal = false; };
+  const blank = () => ({ hp: HEALTH, max_hp: HEALTH, round: 0, tally: '0 : 0', message: '', feed: [], shots: 0, heads: 0, earned: 0, begun: false });
+  const level = () => friend.on ? 'normal' : settings.now.level;
+  const pay = n => { stage.data.earned += collection.earn(n); shooter.sfx.play('brass-earned', { much: Math.min(1, n / 60) }); };
+  const tell = who => { const { data } = stage; if (who === 'me') pay(forRound(level())); data.tally = `${match.me} : ${match.foe}`; data.message = who === 'me' ? 'Round won' : 'Round lost'; foe.mortal = false; };
 
   // A new round: both stand somewhere else with everything as it was
   function begins() {
@@ -372,6 +378,7 @@ export function createDuelStage(host, { menu, loadout, music, invited = '' }) {
       else if (id === 'settings' || id === 'controls') s.show('duel-' + id);
       else if (id === 'menu') { if (match.phase === 'done') { match.phase = 'idle'; s.data.begun = false; } if (friend.on) { alone(); match.phase = 'idle'; s.data.begun = showing = false; follow(); } menu(); }
       else if (id === 'back') s.show(stage.home());
+      else if (id === 'crates') crates();
       else shooter.use(id);
       return false;
     }
