@@ -3,6 +3,7 @@ import { createArms, dye, loadModel } from 'engine';
 import { Box3, Group, Mesh, Quaternion, Vector3 } from 'three';
 import { hands, skins } from '../weapons/glock-19/grips.js';
 import { LISTS, settings } from '../ui/settings.js';
+import { colourOf, maskOf, masks } from './masks.js';
 import { FIGHTER } from './opponent.js';
 
 const LYING = { thumb: [6, 8, 6, 0, 0], index: [8, 10, 6, 0, 0], middle: [9, 12, 6, 0, 0], ring: [10, 13, 7, 0, 0], little: [11, 14, 8, 0, 0] };   // fingers of an empty glove
@@ -31,8 +32,33 @@ function together(worn) {
   return geometry;
 }
 
+// The mask with all its skins, those that can be dyed in the colour of the player
+async function mask() {
+  const root = new Group(), stand = new Vector3();
+  let now = masks[0], mesh = null, size = null, turn = 0;
+  const paint = () => dye(mesh.material, colourOf(now, settings.now.hood));
+  async function put(id) {
+    now = maskOf(id);
+    const mine = ++turn, { geometry, material } = (await loadModel(now.model)).part('mask');
+    if (mine !== turn) return;
+    mesh?.removeFromParent(); mesh?.material.dispose();
+    mesh = new Mesh(geometry, material.clone());
+    mesh.castShadow = mesh.receiveShadow = true;
+    if (!size) { const box = new Box3().setFromBufferAttribute(geometry.attributes.position), middle = box.getCenter(stand); stand.set(-middle.x, -box.min.y, -middle.z); size = box.getSize(new Vector3()).multiplyScalar(1.15).toArray(); }
+    mesh.position.copy(stand); root.add(mesh);
+    paint();
+  }
+  await put(now.id);
+  settings.on(paint);
+  return still(root, size, [
+    { name: 'Skin', options: masks, get: () => now.id, pick: put },
+    { name: 'Colour', options: Object.entries(LISTS.hood).map(([id, name]) => ({ id, name })), get: () => settings.now.hood, pick: id => settings.set('hood', id) }
+  ]);
+}
+
 export async function createPiece(id) {
   if (id === 'gloves') return gloves();
+  if (id === 'mask') return mask();
   const root = new Group(), worn = (await loadModel(FIGHTER.model)).part(id), mesh = new Mesh(id === 'boots' ? together(worn.geometry) : worn.geometry, worn.material.clone());   // without the skeleton it keeps the shape in which it was made
   const tint = FIGHTER.tint[id];
   if (tint) dye(mesh.material, tint, FIGHTER.spots[id]);
@@ -40,8 +66,5 @@ export async function createPiece(id) {
   const box = new Box3().setFromBufferAttribute(mesh.geometry.attributes.position), middle = box.getCenter(new Vector3());
   mesh.position.set(-middle.x, -box.min.y, -middle.z);
   root.add(mesh);
-  const size = box.getSize(new Vector3()).multiplyScalar(1.15).toArray();   // with some air around it in the picture
-  if (id !== 'mask') return still(root, size);
-  settings.on(now => dye(mesh.material, now.hood));
-  return still(root, size, [{ name: 'Colour', options: Object.entries(LISTS.hood).map(([id, name]) => ({ id, name })), get: () => settings.now.hood, pick: id => settings.set('hood', id) }]);
+  return still(root, box.getSize(new Vector3()).multiplyScalar(1.15).toArray());   // with some air around it in the picture
 }
