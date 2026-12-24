@@ -6,9 +6,10 @@ import { KEYS, createShooter } from './shooter.js';
 import { aimAtHip } from '../ui/crosshair.js';
 import { layTable } from '../game/table.js';
 import { createHeat } from '../game/tension.js';
+import { createPortrait } from '../game/portrait.js';
 import { createShowcase } from '../game/showcase.js';
 import { desk } from '../ui/loadout.js';
-import { behind, controlsScreen, loadoutScreen, mainScreen, modesScreen, pauseScreen, screen, settingsScreen } from '../ui/menu.js';
+import { behind, characterScreen, controlsScreen, loadoutScreen, mainScreen, modesScreen, pauseScreen, screen, settingsScreen } from '../ui/menu.js';
 
 // Filling magazines (F) and taking the weapon apart (N) at the table are hidden from the player, they were not fun. true brings both back with their keys and hints
 const TABLE_WORK = false;
@@ -17,6 +18,7 @@ export const screens = () => [
   mainScreen('menu', 'Main menu', 'MakeItQuick'),
   modesScreen('menu-modes', 'Main menu, modes'),
   loadoutScreen('menu-loadout', 'Main menu, loadout'),
+  characterScreen('menu-character', 'Main menu, character'),
   settingsScreen('menu-settings', 'Main menu, settings'),
   controlsScreen('menu-controls', 'Main menu, controls', CONTROLS),
   screen('range', 'Range', [
@@ -56,7 +58,7 @@ const HINTS = { free: TAKE, reach: TAKE, carry: [['', 'Bring it over the magazin
 // data.visiting = the loadout is open from the pause of some place, its music goes on
 export function createRangeStage(host, { menu, arena, duel, range: play, loadout, back, packed, music }) {
   const meter = createMeter(), heat = createHeat(12), shooter = createShooter({ room: 'range', table: TABLE_WORK });
-  let range = null, table = null, showcase = null, seen = 0, out = false, arming = null;   // out = in the main menu
+  let range = null, table = null, showcase = null, portrait = null, seen = 0, out = false, arming = null;   // out = in the main menu
   // The menu is seen before there are weapons, they come while the player is in it
   const arm = () => arming ??= range.arm().then(() => stage.settle());
   const stage = createStage3d(host, {
@@ -70,7 +72,7 @@ export function createRangeStage(host, { menu, arena, duel, range: play, loadout
       shooter.each(gun => gun.weapon.on(e => { if (e.name === 'fire') heat.add(0.15); }));
       stage.shooter = shooter;
       table = await laid;
-      showcase = createShowcase(s);
+      showcase = createShowcase(s); portrait = createPortrait(s);
     },
     frame(dt, s) {
       table.glide(dt / s.loop.speed);
@@ -92,15 +94,21 @@ export function createRangeStage(host, { menu, arena, duel, range: play, loadout
     paint(g, w, h, s) {
       if (s.ui.screen === 'range') return aimAtHip(g, w, h, s.person, shooter);
       if (!out) return;
-      const t = performance.now(); (showcase.on ? showcase : table).look(Math.min(0.1, (t - seen) / 1000)); seen = t;
+      const t = performance.now(); (showcase.on ? showcase : portrait.on ? portrait : table).look(Math.min(0.1, (t - seen) / 1000)); seen = t;
     },
     onScreen(id, s) {
       const was = out;
+      const packing = showcase.on || portrait.on, hangs = id === 'menu-loadout', stands = id === 'menu-character';
       out = id.startsWith('menu');
       if (!s.data.visiting) music.enter(out ? 'menu' : 'range');
       music.behind(s.data.visiting || !out && id !== 'range');
-      behind(s, !['range', 'menu', 'menu-loadout'].includes(id));
-      if (showcase.on !== (id === 'menu-loadout')) { showcase.show(!showcase.on); if (!showcase.on) packed(); }
+      behind(s, !['range', 'menu', 'menu-loadout', 'menu-character'].includes(id));
+      // What goes away first gives back the lamps
+      if (showcase.on && !hangs) showcase.show(false);
+      if (portrait.on && !stands) portrait.show(false);
+      if (hangs && !showcase.on) showcase.show(true);
+      if (stands && !portrait.on) portrait.show(true);
+      if (packing && !hangs && !stands) packed();
       if (out && !was) { table.show(true); const best = bestScore(); s.data.arena_best = best ? `Best ${best}` : ''; }
       if (id === 'range') { s.data.begun = true; if (was) table.leave(); } else { shooter.letGo(); if (was && !out) table.show(false); }
     },
@@ -115,7 +123,8 @@ export function createRangeStage(host, { menu, arena, duel, range: play, loadout
       else if (id === 'loadout') { if (out) s.show('menu-loadout'); else loadout(); }
       else if (id === 'settings' || id === 'controls' || id === 'modes') s.show((out ? 'menu-' : 'range-') + id);
       else if (id === 'back') { if (out) back(); else s.show('range-away'); }
-      else if (id.startsWith('slot-')) desk.open(id.slice(5));
+      else if (id === 'slot-character') s.show('menu-character');
+      else if (id.startsWith('slot-')) { desk.open(id.slice(5)); if (s.ui.screen !== 'menu-loadout') s.show('menu-loadout'); }
       else if (id === 'paper') { range.newPaper(); s.enter('range'); }
       else shooter.use(id);
       return false;

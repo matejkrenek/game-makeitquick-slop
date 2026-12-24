@@ -1,8 +1,11 @@
 // The loadout screen, in the main menu and from a pause: the long weapon and the pistol on the left, weapons and things for the chosen one at the bottom. The large one in 3D is by game/showcase.js behind it.
 // Lists come from range/loadout.js. Pictures are made from the models by tools/ui/gear.mjs, a thing without one is only written
 import { FITS, SLOTS, loadout } from '../range/loadout.js';
-import { silhouette, write } from './draw.js';
-import { CELLS } from './pictures/gear.js';
+import { LOOK, shows } from '../duel/wardrobe.js';
+import { picture, small, under } from './cards.js';
+import { write } from './draw.js';
+import { settings } from './settings.js';
+import { swatch } from './wardrobe.js';
 
 const INK = '#f1efe9', LINE = 'rgba(241,239,233,.3)', ROWS = { weapon: 'Weapon', sight: 'Sight', muzzle: 'Muzzle' }, BARE = { sight: 'Its own', muzzle: 'Bare barrel' };
 const LABEL = 56, WIDE = 66, GAP = 5, { min, max } = Math;   // game pixels
@@ -26,22 +29,7 @@ function choose(what, id) {
   desk.open(desk.slot, what);
 }
 const layout = (b, n) => { const w = min(WIDE, (b.w - LABEL) / n - GAP); return i => ({ x: b.x + LABEL + i * (w + GAP), y: b.y, w, h: b.h }); };
-const under = (b, p, n) => { const box = layout(b, n); for (let i = 0; i < n; i++) { const { x, w } = box(i); if (p[0] >= x && p[0] < x + w) return i; } return -1; };
 
-let sheet = null;
-function picture(g, id, x, y, w, h) {
-  if (!sheet) { sheet = new Image(); sheet.src = new URL('./pictures/gear.webp', import.meta.url).href; }
-  const cell = CELLS[id];
-  if (!cell || !sheet.complete || !sheet.naturalWidth) { silhouette(g, id, x + w / 2, y + h / 2, w * 0.9, h * 0.8, 0.5); return; }
-  const [sx, sy, sw, sh] = cell, k = min(w / sw, h / sh);
-  g.imageSmoothingQuality = 'high';
-  g.drawImage(sheet, sx, sy, sw, sh, x + (w - sw * k) / 2, y + (h - sh * k) / 2, sw * k, sh * k);
-}
-function small(g, text, x, y, { color = INK, align = 0, wide = 1e3 } = {}) {
-  g.font = '500 11.5px "Barlow Condensed"';
-  const k = min(0.74, wide / max(1, g.measureText(text).width));
-  g.save(); g.translate(x, y); g.scale(k, k); write(g, text, 0, 0, { font: 'menu', color, align }); g.restore();
-}
 const ease = (m, on, dt) => m.lit = max(0, min(1, (m.lit ?? 0) + (on ? dt * 9 : -dt * 6)));
 
 export const elements = {
@@ -56,26 +44,31 @@ export const elements = {
       }
     }
   },
-  // One of the two weapons with what is on it
+  // One of the two weapons with what is on it, or the character with his colours. person = the character is what is open now
   'loadout-slot': {
-    name: 'Slot of the loadout', size: [150, 60], make: { slot: 'long', action: '' }, props: [], step: () => false,
+    name: 'Slot of the loadout', size: [156, 40], make: { slot: 'long', person: false, action: '' }, props: [], step: () => false,
     draw(g, b, el, { state, memory, dt }) {
-      const kind = loadout.weapon(el.slot), on = desk.slot === el.slot, k = ease(memory, on || !!state, dt);
-      if (!kind) return;
-      const things = Object.keys(FITS).map(what => kind[FITS[what]]?.find(o => o.id === loadout.fitted(kind.id, what))?.name).filter(Boolean);
+      const man = el.slot === 'character', kind = man ? null : loadout.weapon(el.slot), on = el.person ? man : desk.slot === el.slot, k = ease(memory, on || !!state, dt);
+      if (!kind && !man) return;
+      const things = man ? [] : Object.keys(FITS).map(what => kind[FITS[what]]?.find(o => o.id === loadout.fitted(kind.id, what))?.name).filter(Boolean);
       g.fillStyle = `rgba(241,239,233,${0.05 + 0.07 * k})`; g.fillRect(b.x, b.y, b.w, b.h);
       g.fillStyle = INK; if (on) g.fillRect(b.x, b.y, 1.5, b.h);
       g.globalAlpha *= 0.7 + 0.3 * k;
-      picture(g, kind.id, b.x + b.w - 66, b.y + 6, 62, b.h - 24);
-      small(g, `${el.key}  ${SLOTS[el.slot]}`, b.x + 8, b.y + 10, { color: 'rgba(241,239,233,.65)' });
-      write(g, kind.name, b.x + 8, b.y + 27, { font: 'menu-on', color: INK });
-      small(g, things.join(', ') || 'Nothing on it', b.x + 8, b.y + b.h - 10, { color: 'rgba(241,239,233,.75)', wide: b.w - 14 });
+      small(g, `${el.key}  ${man ? 'You' : SLOTS[el.slot]}`, b.x + 8, b.y + 8, { color: 'rgba(241,239,233,.65)' });
+      write(g, man ? 'Character' : kind.name, b.x + 8, b.y + 20.5, { font: 'menu-on', color: INK });
+      if (man) {
+        const worn = Object.keys(LOOK).filter(key => !['hat', 'mask'].includes(key) && shows(settings.now, key));
+        worn.forEach((key, i) => swatch(g, key, settings.now[key], '', { x: b.x + 8 + i * 11, y: b.y + b.h - 11, w: 9, h: 6 }));
+        return;
+      }
+      picture(g, kind.id, b.x + b.w - 66, b.y + 4, 62, b.h - 16);
+      small(g, things.join(', ') || 'Nothing on it', b.x + 8, b.y + b.h - 7, { color: 'rgba(241,239,233,.75)', wide: b.w - 14 });
     }
   },
   // A row of cards, of = weapon, sight or muzzle. Clicks and arrows choose at once
   'loadout-row': {
     name: 'Row of the loadout', size: [540, 44], make: { of: 'weapon' }, props: [],
-    at(el, b, host, p) { const cards = cardsOf(el.of), i = under(b, p, cards.length); return i < 0 ? null : { key: el.of + i, id: cards[i].id }; },
+    at(el, b, host, p) { const cards = cardsOf(el.of), i = under(layout(b, cards.length), p, cards.length); return i < 0 ? null : { key: el.of + i, id: cards[i].id }; },
     press(el, b, host, { id }) { choose(el.of, id); },
     step(el, host, dx) {
       if (!dx) return false;
@@ -84,7 +77,7 @@ export const elements = {
       return true;
     },
     draw(g, b, el, { state, memory, dt, pointer }) {
-      const cards = cardsOf(el.of), now = chosen(el.of), box = layout(b, cards.length), over = pointer && pointer[1] >= b.y && pointer[1] < b.y + b.h ? under(b, pointer, cards.length) : -1;
+      const cards = cardsOf(el.of), now = chosen(el.of), box = layout(b, cards.length), over = pointer && pointer[1] >= b.y && pointer[1] < b.y + b.h ? under(box, pointer, cards.length) : -1;
       write(g, ROWS[el.of], b.x, b.y + b.h / 2, { font: 'menu', color: state ? INK : 'rgba(241,239,233,.7)' });
       cards.forEach((c, i) => {
         const { x, y, w, h } = box(i), on = c.id === now, k = ease(memory[i] ??= {}, on || over === i, dt);
