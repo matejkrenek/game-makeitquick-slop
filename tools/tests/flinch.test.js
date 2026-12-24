@@ -53,3 +53,14 @@ test('one that starts under the floor or folded too much is not shot up', () => 
   for (let i = 0; i < 120; i++) { doll.update(1 / 60); high = Math.max(high, ...doll.points.map(p => p.y)); }
   assert.ok(high < 0.3, `it went ${high} m high`);
 });
+test('a joint with tension holds a light limb, a loose one lets it fall', () => {
+  const arm = hold => { const doll = createRagdoll({ points: [[-2, 1.05, 0], [0, 1.05, 0], [0.3, 1.05, 0]].map((at, i) => ({ at, w: i < 2 ? 0.01 : 1 })), sticks: [[0, 1], [1, 2]], stiff: [[[0, 1, 2], 1, 1, 1, hold]] }, { solids: [{ min: { x: -3, y: 0, z: -1 }, max: { x: 0.02, y: 1, z: 1 } }] }); for (let i = 0; i < 20; i++) doll.update(1 / 60); return doll.points[2].y; };
+  assert.ok(arm(12) > arm(0) + 0.1, `${arm(12)} and ${arm(0)}`);
+});
+test('limits of a limp figure never lift it', () => {
+  const doll = createRagdoll({ points: [[0, 0.05, 0], [0.2, 0.4, 0], [0.05, 0.1, 0]].map(at => ({ at })), sticks: [[0, 1], [1, 2]], limits: [[0, 2, 0.5]] });
+  const middle = () => doll.points.reduce((sum, p) => sum + p.y, 0) / 3;
+  let low = middle(), rise = 0;
+  for (let i = 0; i < 180; i++) { doll.update(1 / 60); low = Math.min(low, middle()); rise = Math.max(rise, middle() - low); }
+  assert.ok(rise < 0.02, `it rose ${rise} m`);
+});
