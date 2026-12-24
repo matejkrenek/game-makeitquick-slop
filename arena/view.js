@@ -35,8 +35,8 @@ export const screens = () => [
   overScreen('arena-over', 'Arena, over', 'They got you', [['Wave', 'wave'], ['Dummies down', 'kills'], ['Score', 'score'], ['Best score', 'best']])
 ];
 
-// menu() = back to the main menu, see game/view.js
-export function createArenaStage(host, { menu, music }) {
+// menu() = back to the main menu, loadout() = opens it and comes back, see game/view.js
+export function createArenaStage(host, { menu, loadout, music }) {
   const heat = createHeat(), shooter = createShooter({ room: 'arena' }), from = new Vector3(), wounds = createWounds(shooter);
   let arena = null, enemies = null, wave = null, waiting = 2.5, gap = 0, calm = 0, over = false, best = bestScore();
   const say = (id, values, at) => {
@@ -131,6 +131,7 @@ export function createArenaStage(host, { menu, music }) {
       if (id === 'continue') s.enter('arena');
       else if (id === 'again') { reset(); s.enter('arena'); }
       else if (id === 'settings' || id === 'controls') s.show('arena-' + id);
+      else if (id === 'loadout') loadout();
       else if (id === 'menu') menu();
       else if (id === 'back') s.show(over ? 'arena-over' : 'arena-away');
       else shooter.use(id);
