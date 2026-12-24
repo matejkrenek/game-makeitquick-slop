@@ -3,7 +3,7 @@
 import { LIME, PALE, RED, WARM, keycap, lift, flat, silhouette, write } from './draw.js';
 
 const DARK = 'rgba(0,0,0,.45)', PLATE = 'rgba(12,15,13,.8)', { max, min, round } = Math;
-const grouped = n => round(n).toLocaleString('en').replace(/,/g, ' ');
+const grouped = n => String(round(n)).replace(/\B(?=(\d{3})+$)/g, ' ');   // toLocaleString() would stop the picture when it is first asked
 const LASTS = 5;   // s a line of the feed is seen
 
 export const elements = {
