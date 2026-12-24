@@ -4,6 +4,7 @@ import { createDouble, createFigure } from 'engine';
 import { Vector3 } from 'three';
 import { harmOf } from '../arena/waves.js';
 import { createShooter } from '../range/shooter.js';
+import { carried } from '../range/weapons.js';
 import { settings } from '../ui/settings.js';
 import { createBrain } from './brain.js';
 
@@ -20,17 +21,17 @@ export async function createOpponent(stage, { player, surround, ground, room, un
     const p = place.copy(person.position).setY(person.position.y + 1.2).applyMatrix4(stage.camera.matrixWorldInverse), far = p.length();
     return { vol: 1 / (1 + (far / 7) ** 1.3), pan: far > 0.01 ? 0.8 * p.x / far : 0 };
   };
-  const shooter = createShooter({ room, ground: under, from }), brain = createBrain({ flow: ground.flow, solids: ground.sight, spots: ground.spots, level: settings.now.level });
+  const shooter = createShooter({ room, ground: under, from, weapons: [carried[0]] }), brain = createBrain({ flow: ground.flow, solids: ground.sight, spots: ground.spots, level: settings.now.level });
   await shooter.arm(actor, surround);
   const figure = await createFigure(actor, FIGHTER);
   let health = HEALTH, press = 0;
   settings.on(now => { figure.paint('mask', now.hood); brain.level = now.level; });
-  shooter.guns.forEach(gun => gun.weapon.on(e => { if (e.name === 'fire') onFire(); }));
+  shooter.each(gun => gun.weapon.on(e => { if (e.name === 'fire') onFire(); }));
   figure.onThud = (part, speed) => shooter.sfx.play('dummy-fall', { force: Math.min(1, speed / 6) * (/pelvis|chest|head|thigh/.test(part) ? 1 : 0.55), distance: 1 });
 
   // The bullets of the player hit him
-  player.guns.forEach((gun, i) => {
-    const { id } = player.list[i], fastest = gun.weapon.spec.bullet.speed / 1000;
+  player.each((gun, { id }) => {
+    const fastest = gun.weapon.spec.bullet.speed / 1000;
     for (const mesh of figure.targets) gun.target(mesh, 'foam', { marks: 0, onHit: hit => struck(mesh.userData.part, hit, harmOf(id, mesh.userData.part, Math.min(1, hit.speed / fastest))) });
   });
   function struck(part, hit, harm) {

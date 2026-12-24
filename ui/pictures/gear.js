@@ -1,0 +1,26 @@
+// Made by tools/ui/gear.mjs: where each picture is in gear.webp, [x, y, width, height]
+export const CELLS = {
+  'glock-19': [0, 0, 480, 200],
+  'cz-p10c': [480, 0, 480, 200],
+  'walther-pdp': [960, 0, 480, 200],
+  'pump-shotgun': [0, 200, 480, 200],
+  'ak-47': [480, 200, 480, 200],
+  'desert-eagle': [960, 200, 480, 200],
+  'colt-1911': [0, 400, 480, 200],
+  'sight-micro': [0, 600, 180, 120],
+  'sight-fibre': [180, 600, 180, 120],
+  'sight-night': [360, 600, 180, 120],
+  'sight-ring': [540, 600, 180, 120],
+  'sight-box': [720, 600, 180, 120],
+  'sight-round': [900, 600, 180, 120],
+  'sight-slim': [1080, 600, 180, 120],
+  'muzzle-suppressor': [1260, 600, 180, 120],
+  'muzzle-compensator': [0, 720, 180, 120],
+  'muzzle-brake': [180, 720, 180, 120],
+  'muzzle-weight': [360, 720, 180, 120],
+  'sight-peep': [540, 720, 180, 120],
+  'sight-notch': [720, 720, 180, 120],
+  'sight-drum': [900, 720, 180, 120],
+  'sight-window': [1080, 720, 180, 120],
+  'sight-wide': [1260, 720, 180, 120]
+};

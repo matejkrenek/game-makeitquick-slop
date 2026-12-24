@@ -1,5 +1,5 @@
 // MakeItQuick Slop: plugs the game's content into the engine. What can be passed is described in engine/extend.js
-import { start, extend } from 'engine';
+import { start, extend, studioSounds } from 'engine';
 import { screens as rangeScreens } from './range/view.js';
 import { screens as arenaScreens } from './arena/view.js';
 import { screens as duelScreens } from './duel/view.js';
@@ -19,8 +19,8 @@ import { ak47, ak47Magazine, firedCase762, round762 } from './weapons/ak-47/part
 import { hands } from './weapons/glock-19/grips.js';
 import { mechanics } from './weapons/glock-19/mechanics.js';
 import { shooting } from './weapons/glock-19/shooting.js';
-import { muzzleObjects, pistolMuzzles } from './weapons/muzzle/muzzles.js';
-import { akSights, deagleSights, glockSights, pistolSightObjects, sightObjects } from './weapons/sights/sights.js';
+import { coltMuzzles, muzzleObjects, pistolMuzzles } from './weapons/muzzle/muzzles.js';
+import { akSights, coltSights, deagleSights, glockSights, pistolSightObjects, sightObjects } from './weapons/sights/sights.js';
 import { mechanics as deagleMechanics } from './weapons/desert-eagle/mechanics.js';
 import { shooting as deagleShooting } from './weapons/desert-eagle/shooting.js';
 import { hands as deagleHands } from './weapons/desert-eagle/grips.js';
@@ -42,7 +42,7 @@ const sight = options => [{ id: 'sight', name: 'Sight', options }], pistol = [..
 
 extend({
   project: { repo: 'matejkrenek/game-makeitquick-slop', hide: ['model', 'story', 'ui', 'world', 'cutscenes'], empty: true, ui: 'smooth' },   // the hidden views of the engine are for pixel art or not needed yet
-  takes, adaptive, rooms, soundFolders, songs, situations,
+  takes, adaptive, rooms, soundFolders: { ...soundFolders, 'Studio': studioSounds }, songs, situations,
   views: [
     { id: 'game', name: 'Game', icon: 'play', root: 'game', load: () => import('./game/view.js').then(m => m.createGameView) },
     { id: 'handling', name: 'Handling', icon: 'sound', root: 'handling', load: () => import('./handling/view.js').then(m => m.createHandlingView) },
@@ -57,7 +57,7 @@ extend({
       { ...pumpShotgun, mechanics: pumpMechanics, shooting: pumpShooting, hands: pumpHands, moves: movesOf('pump-shotgun') },
       { ...ak47, mechanics: akMechanics, shooting: akShooting, hands: akHands, moves: movesOf('ak-47'), attachments: sight(akSights) },
       { ...deagle, mechanics: deagleMechanics, shooting: deagleShooting, hands: deagleHands, moves: movesOf('desert-eagle'), attachments: sight(deagleSights) },
-      { ...colt1911, mechanics: coltMechanics, shooting: coltShooting, hands: coltHands, moves: movesOf('colt-1911') }),
+      { ...colt1911, mechanics: coltMechanics, shooting: coltShooting, hands: coltHands, moves: movesOf('colt-1911'), attachments: [...sight(coltSights), { id: 'muzzle', name: 'Muzzle', options: coltMuzzles }] }),
     ...inFolder('Magazines', magazine, czMagazine, waltherMagazine, ak47Magazine, deagleMagazine, coltMagazine),
     ...inFolder('Ammunition', round, firedCase, round762, firedCase762, round50, firedCase50, round45, firedCase45, shell12, firedShell12),
     ...inFolder('Sights', ...sightObjects, ...pistolSightObjects),

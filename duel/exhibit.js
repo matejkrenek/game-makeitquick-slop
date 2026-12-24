@@ -2,6 +2,7 @@
 import { createDouble, createFigure } from 'engine';
 import { Group, Vector3 } from 'three';
 import { createShooter } from '../range/shooter.js';
+import { carried } from '../range/weapons.js';
 import { skins } from '../weapons/glock-19/grips.js';
 import { LISTS, settings } from '../ui/settings.js';
 import { BODY, FIGHTER } from './opponent.js';
@@ -40,7 +41,7 @@ const MOVES = [
 export async function createExhibit() {
   const root = new Group(), nothing = () => {};
   const sfx = { play: nothing, loop: () => ({ set: nothing, stop: nothing }), fade: nothing, prepare: nothing, volume: nothing, ears: nothing, calm: nothing, stop: nothing };
-  const actor = createDouble({ scene: root, person: { walls: [] }, picture: null, loop: { speed: 1 } }, { person: BODY }), { person, input } = actor, shooter = createShooter({ sfx });
+  const actor = createDouble({ scene: root, person: { walls: [] }, picture: null, loop: { speed: 1 } }, { person: BODY }), { person, input } = actor, shooter = createShooter({ sfx, weapons: [carried[0]] });
   await shooter.arm(actor, nothing);
   const figure = await createFigure(actor, FIGHTER), place = new Vector3();
   settings.on(now => figure.paint('mask', now.hood));

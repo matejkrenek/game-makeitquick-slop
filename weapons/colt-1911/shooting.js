@@ -4,6 +4,7 @@ export const shooting = {
   pose: { sight: [0, 0.0148, 0.0455], relief: 0.42, length: 0.19, hip: [0.085, -0.095, -0.42], turn: [0.03, 0.07, 0], wrist: [0, -0.05, 0.1] },
   muzzle: 'socket_muzzle', port: 'socket_eject',
   zero: 10, spread: 0.0005, drag: 0.0021,
+  body: { mass: 1.25, bullet: 0.0149, powder: 0.00036, wrist: 0.115, hands: 0.02, high: 0.045, arms: 2 },   // kg and metres, for things on the muzzle
   finger: { slack: 140, press: 55 },
   fire: 1.1,
   case: { radius: 0.0061, length: 0.0228, mass: 0.0057, away: [2.4, 2.1, 0.6], spin: [12, -38, 8], vary: 0.28 },
