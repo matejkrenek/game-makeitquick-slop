@@ -28,7 +28,10 @@ export const mechanics = {
     cover: [[37, 1.6], [41, 0]]
   },
   takedown: { from: 200, best: 200, relock: 4, rail: 60 },   // it is not taken apart yet
-  sounds: { fire: 'colt-fire', 'dry-fire': 'hammer-fall', 'trigger-dead': 'hammer-trigger-dead', 'magazine-seat': 'steel-magazine-seat', 'magazine-release': 'steel-magazine-release' },
+  sounds: {
+    fire: 'colt-fire', 'quiet-fire': 'colt-quiet-fire', 'compensator-fire': 'colt-compensator-fire', 'brake-fire': 'colt-brake-fire', 'weight-fire': 'colt-weight-fire',
+    'slide-rear': 'colt-slide-rear', 'slide-front': 'colt-slide-front', 'slide-catch': 'colt-slide-catch', 'dry-fire': 'hammer-fall', 'trigger-dead': 'hammer-trigger-dead', 'magazine-seat': 'steel-magazine-seat', 'magazine-release': 'steel-magazine-release'
+  },
   moves: [
     { part: 'slide', by: 'slide', move: [0, 0, 1], curve: [[0, 0], [TRAVEL, TRAVEL]] },
     // The barrel goes back with the slide while its link swings and pulls its rear down

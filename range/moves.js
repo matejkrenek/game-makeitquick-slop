@@ -18,12 +18,10 @@ const bigger = (moves, { rounds, length, travel, open }) => {
     const t = at + late;
     if (what === 'insert' && value) value = rounds;   // without a number it is the magazine that came out
     if (what === 'push' && value[0] === 110) value = [length, value[1]];
-    if (what === 'drag') { const [to, speed] = [value].flat(), whole = to === 42; late += whole ? 0.05 : 0; value = whole ? speed ? [travel, speed] : travel : [open, 120]; }
+    if (what === 'drag') { const [to, speed] = [value].flat(), whole = to === 42; late += whole ? 0.05 : 0; value = whole ? speed ? [travel, speed] : travel : to === 39.5 ? [open, 120] : value; }   // shorter ones stay as they are
     return [t, what, value, needs];
   });
 };
-export const reloadingColt = (now, random) => timed(COLT_RELOAD, now, random);
-export const unloadingColt = (now, random) => timed(COLT_UNLOAD, now, random);
 export const reloadingRifle = (now, random) => loosely(timed(RIFLE_RELOAD, now, random), random, 0.6);
 export const unloadingRifle = (now, random) => loosely(timed(RIFLE_UNLOAD, now, random), random, 0.5);
 
@@ -46,8 +44,8 @@ const UNLOAD = [
   [5.15, 'hand', ['support', 0.36, true]], [5.17, 'tilt', [0, 0, 0]], [5.17, 'work', false]
 ];
 const EAGLE = { rounds: 7, length: 118, travel: 67, open: 65.1 };
-export const likeEagle = moves => bigger(moves, EAGLE);
-const COLT = { rounds: 7, length: 118, travel: 50, open: 49 }, COLT_RELOAD = bigger(RELOAD, COLT), COLT_UNLOAD = bigger(UNLOAD, COLT);
+const COLT = { rounds: 7, length: 118, travel: 50, open: 49 };
+export const likeEagle = moves => bigger(moves, EAGLE), likeColt = moves => bigger(moves, COLT);
 // The rifle: the left hand rocks the empty magazine out and lets it fall, hooks the front of a full one and pulls its back up. The right hand leaves the grip only to pull the handle, about 3 s with it
 const RIFLE_RELOAD = [
   [0, 'work', true],

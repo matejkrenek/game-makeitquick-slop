@@ -73,6 +73,13 @@ const WALTHER = [
   take('magnum-open', 0.55, { name: 'Roll after the shot', at: 0.04, lp: 3800, pitch: -4, room: 0.1, vary: 0.5, loud: 1, by: [by('open', 'vol', [0, 0.35], [1, 1])] }),
   take('slide-catch', 0.45, { name: 'Slide stays open', at: 0.05, pitch: -4, room: 0.4, when: { last: true } })
 ];
+const COLT = [
+  take('colt', 0.95, { name: 'Boom', pitch: -1, room: 0.8, vary: 0.35, loud: 0.8 }),
+  take('shot', 0.35, { name: 'Crack', pitch: -3, room: 0.7, vary: 0.3, loud: 0.6 }),
+  take('shot-low', 0.8, { name: 'Weight', lp: 600, pitch: -5, room: 0.7, vary: 0.5, loud: 1 }),
+  take('shot-open', 0.5, { name: 'Echo of the land', at: 0.05, pitch: -3, room: 0, vary: 0.5, loud: 1, by: [by('open', 'vol', [0, 0.2], [1, 1])] }),
+  take('slide-catch', 0.4, { name: 'Slide stays open', at: 0.04, pitch: -2, room: 0.4, when: { last: true } })
+];
 
 // The same shots through other things on the muzzle. They must be told apart without looking, and the loudest shots are all squeezed to the same loudness, so each one has another colour and length
 const other = (layers, { pitch = 0, vol = 1, low = 1, hp, lp, room = 1 }) => layers.map(l => l.when ? l : { ...l, pitch: (l.pitch ?? 0) + pitch, vol: l.vol * (l.lp < 1000 ? low : vol), room: (l.room ?? 0) * room, ...(hp && !(l.lp < 1000) && { hp: Math.max(hp, l.hp ?? 0) }), ...(lp && { lp: Math.min(lp, l.lp ?? 20000) }) });
@@ -105,7 +112,8 @@ export const adaptive = {
     quiet('quiet-fire', 'Shot through the suppressor', 0, 'slide-catch'),
     quiet('cz-quiet-fire', 'CZ through the suppressor', 3, 'crisp-close', take('crisp-close', 0.12, { name: 'Light steel', pitch: 4, room: 0.3 })),
     quiet('pdp-quiet-fire', 'Walther through the suppressor', -4, 'slide-catch', take('shot-low', 0.12, { name: 'Weight of the slide', lp: 380, pitch: -6, room: 0.3, loud: 1 })),
-    ...devices('', 'Glock', GLOCK), ...devices('cz-', 'CZ', CZ), ...devices('pdp-', 'Walther', WALTHER),
+    quiet('colt-quiet-fire', 'Colt through the suppressor', -6, 'slide-catch', take('steel', 0.12, { name: 'Steel frame', pitch: -3, room: 0.3, loud: 1 }), take('shot-low', 0.16, { name: 'Weight of the bullet', lp: 320, pitch: -7, room: 0.3, loud: 1 })),
+    ...devices('', 'Glock', GLOCK), ...devices('cz-', 'CZ', CZ), ...devices('pdp-', 'Walther', WALTHER), ...devices('colt-', 'Colt', COLT),
     cue('muzzle-start', 'Thread meets the barrel', {}, take('steel', 0.16, { name: 'Edges', pitch: 3 }), take('click', 0.16, { name: 'First thread', pitch: -5 })),
     cue('muzzle-turn', 'One turn on the thread', { force: 0.5 }, take('slide-rear', 0.1, { name: 'Thread', pitch: 5, lp: 7000, vary: 1.5, by: [by('force', 'pitch', [0, 3], [1, -2])] }), take('glove', 0.12, { name: 'Glove', vary: 1.5 })),
     cue('muzzle-seat', 'Tight on the barrel', {}, take('mag-release', 0.24, { name: 'Steel', pitch: -4 }), take('click', 0.26, { name: 'Stop', pitch: -6 })),
@@ -181,13 +189,14 @@ export const adaptive = {
   ],
   // The Colt 1911: lower and longer than the 9 mm. Its hammer and steel magazine sound as those of the rifle
   'Colt': [
-    { ...cue('colt-fire', 'Heavy pistol shot', { last: false },
-      take('colt', 0.95, { name: 'Boom', pitch: -1, room: 0.8, vary: 0.35, loud: 0.8 }),
-      take('shot', 0.35, { name: 'Crack', pitch: -3, room: 0.7, vary: 0.3, loud: 0.6 }),
-      take('shot-low', 0.8, { name: 'Weight', lp: 600, pitch: -5, room: 0.7, vary: 0.5, loud: 1 }),
-      take('shot-open', 0.5, { name: 'Echo of the land', at: 0.05, pitch: -3, room: 0, vary: 0.5, loud: 1, by: [by('open', 'vol', [0, 0.2], [1, 1])] }),
-      take('slide-catch', 0.4, { name: 'Slide stays open', at: 0.04, pitch: -2, room: 0.4, when: { last: true } })
-    ), bus: 'shot', duck: { to: 0.15, hold: 0.08, back: 0.5 } }
+    { ...cue('colt-fire', 'Heavy pistol shot', { last: false }, ...COLT), bus: 'shot', duck: { to: 0.15, hold: 0.08, back: 0.5 } },
+    cue('colt-slide-rear', 'Steel slide at the back', { force: 0.8 },
+      take('slide-rear', 0.58, { name: 'Steel', pitch: -3, by: HIT }), take('steel', 0.24, { name: 'Steel frame rings', pitch: -2, by: SOFT })),
+    cue('colt-slide-front', 'Steel slide closes', { force: 0.9, fed: true, byHand: true },
+      take('slide-front', 0.64, { name: 'Steel', pitch: -3, by: HIT }), take('hammer', 0.16, { name: 'Lugs lock', pitch: -4, at: 0.004, by: SOFT }),
+      take('steel', 0.2, { name: 'Steel frame rings', pitch: 1, by: SOFT }), take('steel', 0.14, { name: 'Empty chamber rings', pitch: 4, hp: 900, by: SOFT, when: { fed: false } })),
+    cue('colt-slide-catch', 'Steel slide stays open', { force: 0.5, byHand: false },
+      take('slide-catch', 0.6, { name: 'Slide stop', pitch: -2, by: HIT }), take('steel', 0.2, { name: 'Steel frame rings', pitch: -1, by: SOFT }))
   ],
   // The pump shotgun, used by weapons/pump-shotgun: a thick low blast instead of a crack, then the two strokes of the pump. Its forend is the slide of the engine
   'Shotgun': [

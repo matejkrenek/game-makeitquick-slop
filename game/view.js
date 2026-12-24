@@ -1,7 +1,7 @@
 // The game: the main menu over the table of the range, and its modes. Every place is made once, only one of them runs.
 // The menu needs only the table: weapons of the range and then the arena are made while the player is in it, so that they open at once. The duel is made when it is first wanted,
-// its maps change inside of it. The first time the logo of the studio (engine/studio/) covers it while the table is loading
-import { createStudioLogo } from 'engine';
+// its maps change inside of it. The first time the logo of the studio (engine/studio/) covers it, over that is the loading page (index.html) until the table is ready
+import { createStudioLogo, loading } from 'engine';
 import { createArenaStage } from '../arena/view.js';
 import { createDuelStage } from '../duel/view.js';
 import { createRangeStage } from '../range/view.js';
@@ -9,9 +9,8 @@ import { createGameMusic } from './music.js';
 
 export function createGameView(root) {
   const host = () => { const el = document.createElement('div'); el.style.cssText = 'position:absolute;inset:0;visibility:hidden'; root.append(el); return el; };
-  const note = Object.assign(document.createElement('p'), { textContent: 'Loading…' });   // surfaces take a few seconds to compute
+  const note = document.createElement('p');   // says what did not load
   note.style.cssText = 'position:absolute;inset:0;display:grid;place-items:center;color:var(--dim)';
-  root.append(note);
   const music = createGameMusic();
   let places = null, now = 'range', screen = 'menu', seen = false, ready = null, waits = false, logo = null;
   const failed = name => e => { console.error(e); note.textContent = `The ${name} did not load: ${e.message}`; root.append(note); };
@@ -87,8 +86,9 @@ export function createGameView(root) {
   }
   // Nothing else is made or drawn while the logo plays, so that it is smooth
   async function greet() {
-    const { stage } = places.range, mine = logo = createStudioLogo(root, { sfx: stage.uiSounds, font: "600 20px 'Barlow Condensed', sans-serif" }), made = stage.start();
+    const { stage } = places.range, mine = logo = createStudioLogo(root, { sfx: stage.uiSounds, loading: '', font: "600 20px 'Barlow Condensed', sans-serif" }), made = stage.start();
     stage.stop();
+    loading.until(made);
     await mine.play(made);
     if (logo !== mine) return;   // another view was opened meanwhile
     await open();
