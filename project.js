@@ -3,6 +3,7 @@ import { start, extend } from 'engine';
 import { screens as rangeScreens } from './range/view.js';
 import { screens as arenaScreens } from './arena/view.js';
 import { screens as duelScreens } from './duel/view.js';
+import { pieces } from './duel/pieces.js';
 import { fonts } from './ui/draw.js';
 import { elements as hud } from './ui/hud.js';
 import { elements as menu } from './ui/menu.js';
@@ -61,7 +62,9 @@ extend({
     ...inFolder('Ammunition', round, firedCase, round762, firedCase762, round50, firedCase50, round45, firedCase45, shell12, firedShell12),
     ...inFolder('Sights', ...sightObjects, ...pistolSightObjects),
     ...inFolder('Muzzle', ...muzzleObjects),
-    ...inFolder('Other', { id: 'fighter', name: 'Fighter of the duel', live: () => import('./duel/exhibit.js').then(m => m.createExhibit()) }, { id: 'target', name: 'Paper target', side: 'Back', build: createTarget })
+    ...inFolder('Character', { id: 'fighter', name: 'Fighter of the duel', live: () => import('./duel/exhibit.js').then(m => m.createExhibit()) },
+      ...pieces.map(({ id, name }) => ({ id: 'fighter-' + id, name, live: () => import('./duel/clothes.js').then(m => m.createPiece(id)) }))),
+    ...inFolder('Other', { id: 'target', name: 'Paper target', side: 'Back', build: createTarget })
   ],
   fonts, elements: { ...hud, ...menu }, conditions: { begun: ['The game has begun', d => d.begun], fighting: ['A wave has come', d => d.wave > 0] }, sounds: { hover: ['menu-item', 'menu-mode', 'menu-weapon', 'menu-row', 'menu-slider'] },
   screens: () => [...rangeScreens(), ...arenaScreens(), ...duelScreens()]

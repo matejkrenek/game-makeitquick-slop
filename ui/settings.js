@@ -14,7 +14,7 @@ export const RANGES = {
 export const LISTS = {
   shape: { cross: 'Cross', dotted: 'Cross with a dot', dot: 'Dot', circle: 'Circle', off: 'Off' },
   colour: { '#c9ff5e': 'Lime', '#ffffff': 'White', '#4dfff0': 'Cyan', '#ff5ad1': 'Pink', '#ffd23d': 'Yellow', '#ff4a38': 'Red' },
-  // The hood of the fighter, multiplies the light grey of the model
+  // The ski mask of the fighter, multiplies the light grey of the model
   hood: { '#1d1e20': 'Black', '#4b4f3a': 'Olive', '#a08a66': 'Sand', '#6d7278': 'Grey', '#f2f2ee': 'White', '#a01c18': 'Red', '#24427c': 'Blue', '#d8691a': 'Orange' },
   level: { easy: 'Easy', normal: 'Normal', hard: 'Hard' },   // of the opponent, numbers in duel/brain.js
   map: Object.fromEntries(Object.entries(MAPS).map(([id, { name }]) => [id, name]))   // of the duel
