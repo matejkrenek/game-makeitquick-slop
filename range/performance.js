@@ -10,7 +10,7 @@ const SETTLE = 0.8, REST = 0.45, MOST = 12, BATCH = 14;   // s before and after 
 const WHERE = { person: { eye: 1.68, fov: 46, heldFov: 46, zoom: 1, slip: { wide: 0 } }, outside: false };   // one angle of view for all, the thing in the hand is seen among other things there
 const AHEAD = { x: 0, y: -1 }, FULL = { chamber: true };
 
-// One move: { id, name, group, set: how the weapon is loaded, shot: its last round is shot first, so the slide is open, start(shooter, actor), keys(t) = what is held then: { fire, aim, walk, run, jump, duck }, time: s, otherwise until the hands are free }
+// One move: { id, name, group, set: how the weapon is loaded, shot: its last round is shot first, so the slide is open, start(shooter, actor), keys(t) = what is held then: { fire, aim, walk, run, jump, duck }, wall: [m in front, how deep, how high] something to go over, time: s, otherwise until the hands are free }
 function listOf(kind) {
   const list = [], add = (group, id, name, how) => list.push({ group, id, name, ...how }), { full } = kind, does = (what, style) => ({ start: shooter => shooter.perform(what, style) });
   const press = (...times) => t => times.some(from => t >= from && t < from + 0.1);
@@ -34,6 +34,7 @@ function listOf(kind) {
   add('On the way', 'run', 'Run', { time: 3, keys: t => ({ walk: t < 2.3, run: t < 2.3 }) });
   add('On the way', 'slide', 'Slide', { time: 3, keys: t => ({ walk: t < 1.1, run: t < 1.1, duck: t > 1 && t < 1.05 }) });
   add('On the way', 'jump', 'Jump', { time: 1.4, keys: t => ({ jump: t > 0.2 && t < 0.25 }) });
+  add('On the way', 'vault', 'Over a wall', { time: 2, wall: [2.6, 0.3, 0.95], keys: t => ({ walk: true, run: true, jump: t > 0.35 && t < 0.4 }) });
   return list;
 }
 
@@ -49,7 +50,7 @@ export function movesOf(id) {
     await shooter.arm(actor, () => {});
     return { actor, shooter };
   }
-  async function perform({ set, shot, start, keys = () => ({}), time }) {
+  async function perform({ set, shot, start, keys = () => ({}), time, wall }) {
     const { actor, shooter } = await (ready ??= prepare().catch(e => { ready = null; throw e; })), { person, input } = actor, { gun } = shooter;
     let before = {};
     const step = (dt, held = {}) => {
@@ -62,13 +63,14 @@ export function movesOf(id) {
       shooter.after(dt, actor);
     };
     // Everything as at the start, whatever was done before
-    input.clear(); person.crouching = false; person.pitch = 0;
+    input.clear(); person.crouching = false; person.pitch = 0; person.position.set(0, 0, 0); person.walls.length = 0;
     shooter.renew();
     gun.weapon.set({ rounds: kind.full, ...FULL, auto: false, ...set });
     if (shot) for (let t = 0; t < 0.3; t += TAKE_STEP) step(TAKE_STEP, { fire: t < 0.1 });
     for (let t = 0; t < SETTLE; t += 0.01) step(0.01);
     shooter.idles[0].stop();
     const dropped = shooter.dropped.length;
+    if (wall) { const [near, deep, high] = wall, { x, z } = person.position; person.solid({ min: [x - 1, 0, z - near - deep], max: [x + 1, high, z - near] }); }
     take = createTake(gun, { loose: () => shooter.dropped.slice(dropped) });
     try {
       start?.(shooter, actor);
