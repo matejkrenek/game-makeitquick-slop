@@ -1,5 +1,5 @@
 // Weapons the player can choose from, in the order of the menu. Only those in IN_GAME are played, the others are finished and wait: they stay in the Objects view and one more id brings them back
-//   data = what createFirearm of the engine takes, full = rounds in a magazine, reload and unload = moves from moves.js, inspect = from inspects.js, sights = what V puts on it, muzzles = what K screws on its barrel, idle = small moves of the hands from idle.js while the player only stands
+//   data = what createFirearm of the engine takes, full = rounds in a magazine, reload and unload = moves from moves.js, inspect = from inspects.js, sights = what the loadout offers for it, muzzles = what K screws on its barrel, idle = small moves of the hands from idle.js while the player only stands
 //   slot = 'long' for a long weapon, otherwise it is a pistol: the player takes one of each, see loadout.js
 //   from, under = where a new magazine comes from and what it goes through, metres from the place where it goes in. fills = its magazines can be filled at the table, modes = it has a selector for automatic fire,
 //   pump = what the left hand does after every shot, finish = how loading ends, also when the trigger breaks it off between two shells, see pump.js
