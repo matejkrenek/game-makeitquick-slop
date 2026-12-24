@@ -227,7 +227,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
     return places.get(id);
   };
   async function make(id, calm = null) {
-    const map = await loadMap(id), surfaces = map.surfaces && await gradually(map.surfaces, calm ? { calm } : { spend: 12 });   // more at once for somebody who waits
+    const map = await loadMap(id), surfaces = map.surfaces && await gradually(map.surfaces, calm ? { calm, spend: 3 } : { spend: 12 });   // more at once for somebody who waits, hardly anything while the picture has to be smooth
     let kit = null;
     calm ??= breath;
     await calm();
