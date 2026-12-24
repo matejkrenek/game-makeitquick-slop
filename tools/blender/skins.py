@@ -12,8 +12,8 @@ The palm side of fingers must stay as thin as in arms.py, grips were fitted to i
 import numpy as np
 
 from cuts import driver, sport, tactical, wraps
-from finishes import cognac, cloth, glacier, lava, night, regal, skin, street, tartan, toxic, viper, wave
-from hand import FINGERS, across_hand, around_finger, ease, folds, groove, noise3, palm_side, places
+from finishes import cognac, cloth, field, glacier, lava, night, regal, skin, street, tartan, toxic, viper, wave
+from hand import FINGERS, across_hand, around_finger, ease, groove, noise3, palm_side, places
 from surface import attr, make
 
 
@@ -21,33 +21,13 @@ from surface import attr, make
 def rubber_details(v, n, w):
     P = places(v, n, w)
     x, y, z = v.T
-    fingers = np.clip(sum(P[f, 0][4] for f in FINGERS), 0, 1)
-    palm = ease(0.05, 0.35, palm_side(v, n, P)) * ease(-8, -16, z)
-    dorsal = ease(0.1, 0.5, n[:, 1]) * (1 - fingers)
-    low, fine, tips = np.zeros(len(v)), np.zeros(len(v)), np.zeros(len(v))
-    patches = lambda size, seed: ease(0.42, 0.72, noise3(v / size, seed))      # folds come in groups, not everywhere
-    crease = lambda t, sharp=2.5: np.abs(np.sin(t)) ** sharp                   # narrow ridges, wide valleys
+    tips = np.zeros(len(v))
     for f in FINGERS:
-        phi, way = around_finger(P, f)
-        share, length = P[f, 0][4], sum(P[f, k][2] for k in range(3))
         tips = np.maximum(tips, P[f, 2][0] * ease(0.35, 0.8, P[f, 2][1] / P[f, 2][2]))
-        # Rings around the finger, slanted and broken, densest at the joints
-        joints = sum(np.exp(-(P[f, k][1] / 7.0) ** 2) * share for k in (1, 2))
-        slant = way + 1.6 * np.sin(np.radians(phi) + len(f)) + 6.0 * noise3(v * 0.11, 21)
-        fine += 0.25 * crease(slant * 0.85) * share * (0.75 * joints + 0.30 * patches(7, 22)) * ease(length, length * 0.8, way)
-        # Between the fingers it is pulled lengthwise
-        fine += 0.22 * crease(np.radians(phi) * 5 + 2 * noise3(v * 0.1, 23)) * share * np.exp(-((way - 6) / 9) ** 2) * patches(9, 24)
-    # From the root of the thumb over the back of the hand, and across the wrist
-    web = np.exp(-(((x + 30) / 17) ** 2 + ((z + 62) / 22) ** 2)) * (1 - fingers)
-    fine += 0.50 * crease((x * 0.42 - z * 0.24) + 4 * noise3(v * 0.05, 5)) * web
-    fine += 0.26 * crease((x * 0.10 + z * 0.33) + 5 * noise3(v * 0.045, 6)) * dorsal * patches(16, 25)
-    wrist = ease(-30, -10, z)
-    fold = crease(z * 0.36 + 11 * noise3(v * 0.05, 2) + x * 0.09, 2.0) * (0.35 + 0.65 * patches(14, 28))
-    low += 0.55 * fold * wrist
-    fine += 0.40 * crease(z * 0.75 + 13 * noise3(v * 0.06, 3) - x * 0.10, 2.0) * wrist * patches(10, 26)
-    # The hollow of the palm is not touched, there it hangs in soft waves
-    fine += 0.30 * crease((x * 0.30 + z * 0.16) + 5 * noise3(v * 0.05, 8)) * palm * (1 - fingers) * patches(13, 27)
-    return low, fine, {'grip': tips * ease(0.05, 0.35, palm_side(v, n, P)), 'palm': palm}
+    palm = ease(0.1, 0.5, palm_side(v, n, P)) * ease(-8, -16, z)
+    # Here and there it does not touch the hand
+    fine = 0.30 * (noise3(v * 0.13, 21) - 0.5)
+    return np.zeros(len(v)), fine, {'grip': tips * ease(0.05, 0.35, palm_side(v, n, P)), 'palm': palm}
 
 
 # Not quite black, otherwise its folds are lost in the dark
@@ -61,9 +41,13 @@ def rubber_material(name):
         p['colour'] = n.colour(p['colour'], NITRILE_WORN, n.math('MULTIPLY', smudge, 0.6))
         p['rough'] = n.math('ADD', n.math('ADD', p['rough'], n.math('MULTIPLY', smudge, 0.10)), n.math('MULTIPLY', grip, 0.10))
         # Fine grain, on the finger ends pressed in deeper so that they do not slip
-        grain = n.math('MULTIPLY', n.noise(2.4, 2), n.math('ADD', 0.35, grip))
-        p['normal'] = n.bump(grain, 0.11, p['normal'])
-    return make(name, NITRILE, NITRILE, rough=0.33, wear=0, edge=0, smudge=0.04, extra=nitrile)
+        pressed = n.ramp(n.node('ShaderNodeTexVoronoi', 'Distance', Vector=n.at, Scale=1.1), 0.25, 0.55, 1.0, 0.0)
+        grain = n.math('ADD', n.math('MULTIPLY', n.noise(1.7, 3), 0.045), n.math('MULTIPLY', pressed, n.math('MULTIPLY', grip, 0.10)))
+        p['normal'] = n.bump(grain, 1.0, p['normal'])
+        # Powder and dust stay in the folds
+        p['colour'] = n.colour(p['colour'], (0.030, 0.029, 0.027), n.math('MULTIPLY', attr(n, 'hollow'), 0.5))
+        p['kind'] = 0.0
+    return make(name, NITRILE, NITRILE, rough=0.56, wear=0, edge=0, smudge=0.04, extra=nitrile)
 
 
 # --- Christmas: knitted from thick wool, a snowflake on the back, a ribbed cuff of white wool
@@ -120,10 +104,10 @@ def christmas_details(v, n, w):
     rib = 0.5 + 0.5 * np.cos((across / WIDE - 0.5) * np.pi / 2)
     joint = groove(sum(P[f, 0][4] for f in FINGERS) - 0.5, 0.10)
     palm = ease(-0.12, 0.12, palm_side(v, n, P))
-    fine = (0.62 - 0.12 * palm) * (height - 0.6) - 0.25 * joint + 0.5 * folds(v, P, w, 0.45, 0.2)
+    fine = (1.15 - 0.35 * palm) * (height - 0.6) - 0.25 * joint
     fine += 0.5 * (noise3(v * 0.14, 7) - 0.5) + 0.5 * (rib - 0.5) * cuff - 0.5 * groove(z + 10.5, 0.9)
     low = 0.35 * (1 - palm) * (1 - cuff) + 0.9 * (noise3(v * 0.07, 3) - 0.5) * (1 - palm) + (0.4 + 0.9 * rib) * cuff
-    return low, fine, {'white': white, 'green': green, 'yarn': height * (1 - 0.45 * (1 - rib) * cuff)}
+    return low, fine, {'white': white, 'green': green, 'yarn': height * (1 - 0.45 * (1 - rib) * cuff), 'across': across, 'along': z, 'stiff': 0.5 * cuff}
 
 
 RED, WOOL, PINE = (0.120, 0.0055, 0.0065), (0.225, 0.208, 0.174), (0.008, 0.040, 0.017)
@@ -133,20 +117,27 @@ def christmas_material(name):
     def wool(n, p):
         white, green, yarn = (attr(n, a) for a in ('white', 'green', 'yarn'))
         fibre = n.noise(1.9, 4)
+        # Yarn is twisted from thinner threads
+        twist = n.math('ABSOLUTE', n.math('SINE', n.math('ADD', n.math('MULTIPLY', attr(n, 'along'), 4.2), n.math('MULTIPLY', n.math('ABSOLUTE', attr(n, 'across')), 2.6))))
         colour = n.colour(n.colour(p['colour'], WOOL, white), PINE, green)
-        shade = n.math('MULTIPLY', n.math('SUBTRACT', 1.0, yarn), 0.62)
+        shade = n.math('MULTIPLY', n.math('SUBTRACT', 1.0, yarn), 1.15)
         p['colour'] = n.colour(colour, (0.013, 0.004, 0.004), n.math('ADD', shade, n.math('MULTIPLY', n.math('SUBTRACT', fibre, 0.5), 0.35), clamp=True))
+        p['colour'] = n.colour(p['colour'], (0.013, 0.004, 0.004), n.math('MULTIPLY', attr(n, 'hollow'), 0.45))
         p['rough'] = n.math('ADD', 0.90, n.math('MULTIPLY', n.math('SUBTRACT', fibre, 0.5), 0.12))
-        p['normal'] = n.bump(n.math('MULTIPLY', fibre, 0.45), 0.32, p['normal'])
+        p['normal'] = n.bump(n.math('ADD', n.math('MULTIPLY', fibre, 0.16), n.math('MULTIPLY', twist, 0.16)), 1.0, p['normal'])
+        p['kind'] = 1.0
     return make(name, RED, RED, rough=0.9, wear=0, edge=0, smudge=0.02, extra=wool)
 
 
-# The other ten are put together from a cut in cuts.py and a finish in finishes.py
-SPORT, DRIVER, WRAPS, ARMOUR = (sport, 1.0, (1.0, 2.2)), (driver, 0.7, (0.9, 2.0)), (wraps, 0.8, (0.9, 2.0)), (tactical, 1.0, (0.7, 1.6))
+# The others are put together from a cut in cuts.py and a finish in finishes.py.
+# folds = what wrinkles.py needs: how much too long the material is, mm between folds, mm of the deepest one, stiffness. Leather makes few large ones, thin rubber many small ones
+KNITTED, LEATHER, THIN, BOUND, WOOL_ = (0.35, 7, 1.7, 0.02), (0.38, 11, 2.0, 0.06), (0.52, 6, 1.3, 0.01), (0.16, 6, 0.8, 0.02), (0.30, 12, 1.8, 0.06)
+SPORT, DRIVER, WRAPS, ARMOUR = (sport, 1.0, (1.4, 3.2), KNITTED), (driver, 0.8, (1.2, 3.0), LEATHER), (wraps, 0.9, (1.4, 3.2), BOUND), (tactical, 1.0, (1.2, 3.0), KNITTED)
 SKINS = {
-    'rubber': {'melt': 3, 'thick': 0.62, 'details': rubber_details, 'material': rubber_material, 'cage': (0.7, 1.6)},
-    'christmas': {'melt': 7, 'thick': 1.05, 'details': christmas_details, 'material': christmas_material, 'cage': (0.9, 2.0)},
-    **{name: {'melt': 7, 'thick': thick, 'details': skin(cut, finish), 'material': cloth, 'cage': cage} for name, (cut, thick, cage), finish in (
+    'rubber': {'melt': 3, 'thick': 0.62, 'details': rubber_details, 'material': rubber_material, 'cage': (0.9, 2.2), 'folds': THIN},
+    'christmas': {'melt': 7, 'thick': 1.05, 'details': christmas_details, 'material': christmas_material, 'cage': (1.2, 3.0), 'folds': WOOL_},
+    **{name: {'melt': 7, 'thick': thick, 'details': skin(cut, finish), 'material': cloth, 'cage': cage, 'folds': folds} for name, (cut, thick, cage, folds), finish in (
+        ('tactical', ARMOUR, field),             # the one arm.gltf.json comes with
         ('night', SPORT, night), ('glacier', SPORT, glacier), ('lava', SPORT, lava),
         ('viper', DRIVER, viper), ('cognac', DRIVER, cognac), ('tartan', DRIVER, tartan),
         ('street', WRAPS, street), ('wave', WRAPS, wave),

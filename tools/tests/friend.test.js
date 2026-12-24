@@ -29,7 +29,7 @@ function rooms() {
 function player(net) {
   const one = { heard: [], kits: [], maps: [], places: null, hits: [], ended: null };
   one.match = createMatch({ onRound() { if (one.friend.hosting) one.friend.round([{ x: 1, z: 1, yaw: 0 }, { x: 9, z: 9, yaw: 3 }]); one.heard.push(one.match.round); }, onEnd(won) { one.ended = won; one.friend.end(); } });
-  one.friend = createFriend({ net, match: one.match, harm, kit: () => ({ held: 'gun', gloves: 'red', hood: 'black', weapons: [{ id: 'gun', sight: 'dot', muzzle: null }] }), on: { change() { one.match.follows = one.friend.guest; }, left() { one.left = true; }, map(id) { one.maps.push(id); }, kit(k) { one.kits.push(k); }, round(p) { one.places = p; }, hurt(e) { one.hits.push(e); } } });
+  one.friend = createFriend({ net, match: one.match, harm, kit: () => ({ held: 'gun', gloves: 'red', look: { hood: '#f2f2ee', shirt: 'none' }, weapons: [{ id: 'gun', sight: 'dot', muzzle: null }] }), on: { change() { one.match.follows = one.friend.guest; }, left() { one.left = true; }, map(id) { one.maps.push(id); }, kit(k) { one.kits.push(k); }, round(p) { one.places = p; }, hurt(e) { one.hits.push(e); } } });
   return one;
 }
 async function pair() {
@@ -103,7 +103,7 @@ test('no room is said in words', async () => {
 test('nonsense from the other browser is thrown away', async () => {
   for (const d of [null, 5, {}, { ...STATE, x: NaN }, { ...STATE, yaw: '1' }, { ...STATE, z: 1e9 }]) assert.equal(stateOf(d), null);
   assert.equal(stateOf({ ...STATE, aim: 'yes', more: 1 }).aim, false); assert.ok(!('more' in stateOf({ ...STATE, more: 1 })));
-  for (const d of [null, {}, { held: 'gun', gloves: 1, hood: '', weapons: [{ id: 'gun' }] }, { held: 'gun', gloves: '', hood: '', weapons: [] }, { held: 'gun', gloves: '', hood: '', weapons: [{ id: 'gun' }, { id: 'gun' }] }]) assert.equal(kitOf(d), null);
+  for (const d of [null, {}, { held: 'gun', gloves: 1, weapons: [{ id: 'gun' }] }, { held: 'gun', gloves: '', weapons: [] }, { held: 'gun', gloves: '', weapons: [{ id: 'gun' }, { id: 'gun' }] }]) assert.equal(kitOf(d), null);
   const { a, b, pass } = await pair();
   a.friend.ready('hall'); b.friend.ready('hall'); pass(READY + 0.01);
   for (const [part, weapon, share] of [['chest', 'none', 1], ['chest', 'constructor', 1], ['chest', 'gun', NaN], ['chest', 'gun', -5], [{}, 'gun', 1]]) b.friend.claim(part, weapon, share, null);

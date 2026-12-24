@@ -4,7 +4,9 @@
 //   in every picture: friend.tell(dt, state); friend.at() = where the friend is now; friend.due() = what the friend did meanwhile
 // match = createMatch() of match.js, a guest's one follows the host. harm(weapon, part, share) = how much a hit takes, kit() = what this player wears, null = not known yet
 // on = { change(), left(), map(id), kit(kit), round(places), hurt({ me, hp, part, way, weapon, dead }) }
-export const GAME = { game: 'makeitquick', version: 1 };   // raise the version whenever messages change, only the same ones meet
+import { goodLook } from './wardrobe.js';
+
+export const GAME = { game: 'makeitquick', version: 2 };   // raise the version whenever messages change, only the same ones meet
 export const PAGE = 'https://matejkrenek.github.io/game-makeitquick-slop/';   // where the game may connect players, an artifact may not
 const HEALTH = 100, EVERY = 1 / 30, LATE = 0.1, FAR = 500;   // s between two states, s the friend is shown late, m
 const ACTS = ['fire', 'reload', 'unload', 'inspect'], NUMBERS = ['x', 'y', 'z', 'yaw', 'pitch', 'vx', 'vy', 'vz', 'leaning'], FLAGS = ['crouching', 'sliding', 'air', 'aim', 'run'];
@@ -24,9 +26,9 @@ export function stateOf(d) {
   return s;
 }
 export function kitOf(d) {
-  if (!d || ![d.held, d.gloves, d.hood].every(name) || !Array.isArray(d.weapons)) return null;
+  if (!d || ![d.held, d.gloves].every(name) || !Array.isArray(d.weapons)) return null;
   const thing = v => name(v) ? v : null, weapons = d.weapons.slice(0, 2).filter(w => w && name(w.id)).map(w => ({ id: w.id, sight: thing(w.sight), muzzle: thing(w.muzzle) }));
-  return new Set(weapons.map(w => w.id)).size === weapons.length && weapons.length ? { held: d.held, gloves: d.gloves, hood: d.hood, weapons } : null;
+  return new Set(weapons.map(w => w.id)).size === weapons.length && weapons.length ? { held: d.held, gloves: d.gloves, look: goodLook(d.look), weapons } : null;
 }
 const wayOf = d => Array.isArray(d) && d.length === 3 && d.every(good) ? d : [0, 0, -1];
 

@@ -91,18 +91,6 @@ def around_finger(P, f):
     return np.degrees(np.arctan2(s, c)), way / total
 
 
-def folds(v, P, w, inside, outside):
-    """Folds across the joints of the fingers, deep inside them, shallow on their back."""
-    out = np.zeros(len(v))
-    for f in FINGERS:
-        for k in range(3):
-            _, t, _, phi, share = P[f, k]
-            inner = ease(75, 125, np.abs(phi))
-            span = np.exp(-(t / (4.6 if k else 6.0)) ** 2) * share * (0.5 if k == 0 else 1)
-            out += (inside * inner + outside * (1 - inner)) * span * np.sin(t * 1.7 + 0.9 * np.sin(np.radians(phi) * 1.5 + k) + len(f))
-    return out
-
-
 def across_hand(x, y, z):
     """Way around the hand in mm from the middle of its back, as threads go: the same number of stitches in every row."""
     wide, high = np.interp(z, (-105, -80, -30, 0), (43, 43, 33, 27)), np.interp(z, (-105, -30, 0), (13, 17, 18))

@@ -38,6 +38,7 @@ https://matejkrenek.github.io/game-makeitquick-slop/ is the game for players: no
 - `weapons/` weapons as data: the description of the Glock, its rules and tests, the pump shotgun, the AK-47, the Desert Eagle and the Colt 1911. What any weapon needs goes to the engine
 - `range/` the shooting range. `build.js` the room and its lamps, `surfaces.js` materials computed in code, `target.js` the paper target at 10 m, `view.js` controls and the loop, `moves.js` what hands do and steps of the player as numbers, `reloads.js` ways to reload the Glock, `workbench.js` a weapon taken apart and put together by hand at the table, with its rules, time and mistakes in `stripping.js`, `drops.js` empty magazines that fall and stay on the ground, `bench.js` filling a magazine at the table, `filling.js` its rules for the mouse
 - `range/loadout.js` what the player takes: one long weapon and one pistol with a sight and a thing on the muzzle, `ui/loadout.js` its screen, `game/showcase.js` the weapon in 3D behind it, see Loadout below
+- `duel/wardrobe.js` what the fighter may wear and how it is put on, `ui/wardrobe.js` its screen, `game/portrait.js` the fighter behind it, `ui/cards.js` what both screens of the loadout draw, see Character below
 - `range/shooter.js` the player with the weapons, the same on the range and in the arena: keys, loading, changing weapons, sights, slow motion
 - `arena/` waves of dummies: `waves.js` all numbers (kinds, health, harm, waves), `enemies.js` what they do, `build.js` the hall, `kit.js` what places to fight in are built with, `view.js` the game around it and its screens
 - `duel/` one against one, alone or with a friend (see Duel with a friend): `opponent.js` the opponent with the body, hands and weapon of the player, `brain.js` what he wants, `match.js` rounds, `ground.js` what a map means for him, `maps/` the maps, `veil.js` the picture of a map over the stage until it is ready, `exhibit.js` the fighter with all his moves in the Objects view, `pieces.js` and `clothes.js` every piece of his clothes there, `view.js` the game around it and its screens
@@ -45,7 +46,7 @@ https://matejkrenek.github.io/game-makeitquick-slop/ is the game for players: no
 - `game/` the view the game opens with. **What the menu does not show must not delay it**: `build` of the range makes only the room and the table, `arm()` brings the weapons and then the arena is made, both while the player is in the menu. `view.js` the logo of the studio (`studio/` of the engine, it covers the loading), the main menu and going between it, the range and the arena, `table.js` the picture behind the menu
 - `ui/modes.js` the grid after Play in the main menu: name, what it is, how long a game takes and a picture of every mode. A new mode = an entry there, a line in `onUse` of `range/view.js`, a place in `game/view.js` and a picture, `node tools/ui/modes.mjs <id>` takes it from the running game (what is seen in it is in `SHOTS` there). Pictures are downloaded only after the menu is open. The grid has three columns, a second row does not fit under it yet
 - `ui/` what is over the picture: `hud.js` health, rounds, weapons and who fell, `menu.js` the menu, controls and the end of a game, the same in every place, `settings.js` volume, mouse and crosshair, remembered in the browser, `crosshair.js` how it is drawn, `draw.js` fonts, colours and pictures. `pictures/` side pictures of the weapons, made by `tools/ui/silhouettes.mjs`: a new weapon in `range/weapons.js` needs one, then it is in the HUD and in the menu by itself
-- `sound/` `songs.js` the playlist (see Music), the rest is how the pistol sounds: `cues.js` the sounds and places, `takes.js` sets of recordings, `takes/` the files, one for each set, `cuts.js` where each take is in them, `sources.md` where every one is from
+- `sound/` `songs.js` the playlist (see Music), the rest is how the pistol sounds: `cues.js` the sounds and places, `takes.js` sets of recordings, `flesh.js` hits into a body, `takes/` the files, one for each set, `cuts.js` where each take is in them, `sources.md` where every one is from
 - `handling/` the pistol by sound only: sliders and buttons work the whole weapon, below are its demos at any speed
 - `tools/sound/` makes the recordings, never published
 
@@ -127,6 +128,10 @@ The suppressor, compensator, muzzle brake and match weight are one system for th
 ### The arms
 `python tools/blender/arms.py` makes `arm`: the right arm in a tactical glove and a sleeve, with a skeleton, in about 3 minutes. The engine mirrors it for the left one.
 - The hand under the glove is cut from the base of [MakeHuman](http://www.makehumancommunity.org), whose graphic assets are CC0. `hand_base.py` takes it from the packages of MakeHuman into `hand_base.json`, needed only to change the base
+- **Folds** are computed by `wrinkles.py`: the glove is a sheet that is a little too large for the hand and buckles where the fingers bend. Threads, the grain of leather and pores are drawn at their real size by `surface.py`. All of it is baked from a fine shape into the pictures of a light one
+- **What it is made of** is in the alpha of the colour: 0.5 rubber, 0.62 polished leather, 0.75 plain, 1 soft cloth. `3d/fabric.js` of the engine reads it
+- **Holes are real**: `shell.py` cuts them, turns their edge and puts a bare hand under them as another mesh, `skin`, with nails, tendons, veins and pores. It is baked neutral, `arms.paint('skin', '#colour')` colours it, `TONE` is its colour until then
+- `arms.py 2048 glove` makes only the first glove again and puts it into `arm`, the sleeve stays. The number is the size of the pictures, 1024 is a draft
 - `sleeve.py` pushes a cloth tube along the arm by simulation, so the folds are real. Colours are in one place in `arms.py`
 - **Other gloves**: `python tools/blender/arms.py rubber` and `arms.py christmas` make `arm-rubber` and `arm-christmas`, about 1.5 minutes each. They are described in `skins.py`: shape, details and material on the same hand and skeleton, so all grips and moves fit. Ten more (`night`, `glacier`, `lava`, `viper`, `cognac`, `tartan`, `street`, `wave`, `toxic`, `regal`) are a cut from `cuts.py` (sport, driver, wraps or the armoured first glove) with a finish from `finishes.py` (colours, pattern, roughness, metal). They bake in about 2 to 4 minutes each. A new one = an entry in `SKINS` there and in `skins` in `weapons/glock-19/grips.js`. All of them end under the sleeve. In Range H changes them, or the buttons while paused
 - All moves of the hands (shooting, every way to reload, unloading, looking it over, standing still, walking and sliding) can be played in the Objects view, Animations. `range/performance.js` does them with the same shooter as in the game, so a new way in `reloads.js`, `inspects.js` or `idle.js` is there by itself, it only needs a `name`. A new weapon needs `moves: movesOf(id)` in `project.js`
@@ -186,16 +191,23 @@ Taking apart (N at the table, hidden now): the weapon is unloaded first, then th
 ## Loadout
 In the main menu or in a pause the player picks one long weapon (key 1) and one pistol (key 2), a sight and a thing on the muzzle for each. The range, the arena and the duel use them and the browser remembers them. K in the game changes the same choice of what is on the muzzle.
 - Everything on the screen comes from `range/weapons.js`: `slot: 'long'` makes a long weapon, `sights` and `muzzles` are its cards. A weapon added to `IN_GAME` is there by itself
-- `node tools/ui/gear.mjs` makes the pictures on the cards from the models, after a new weapon, sight or thing on the muzzle and after a change of how one looks. `npm test` says when one is missing
+- `node tools/ui/gear.mjs` makes the pictures on the cards from the models, after a new weapon, sight, thing on the muzzle, gloves or mask and after a change of how one looks. `npm test` says when one is missing
 - Only the two chosen weapons are loaded. `shooter.equip()` brings the others when the loadout was changed, so whatever has to know of a weapon (targets, listeners) uses `shooter.each((gun, kind) => ...)`, which is called for later ones too. `shooter.guns` are only the two, `shooter.every` also those put away
 - There is one loadout screen, over the range. From the pause of the arena or a duel `game/view.js` goes to it and back (`visit`), that place stands meanwhile. A duel with a friend cannot stand: it has the same cards without the 3D weapon (`duel-loadout`) and the weapons come with the next round
 - `createShooter({ weapons: [kind] })` is somebody without the loadout, such as the opponent, who has the first pistol
+
+### Character
+The third part of the loadout, key 3: ski mask, hat, shirt, trousers, boots, gloves and skin. The fighter stands behind the choices with the first weapon of the loadout, the mouse turns him and the camera goes near to the piece that was chosen.
+- `LOOK` in `duel/wardrobe.js` has the choices, `START` what is worn at first, `CAMO` the camouflages of four colours. The key of a choice is its colour. `ui/settings.js` takes these lists as they are, so they are remembered and checked with the other settings
+- `wear(figure, look)` dresses a figure, `sleeves(arms, look)` the hands of first person. Everybody who makes a figure calls the first one, `range/shooter.js` does the second one for all its weapons
+- A new piece: a list in `LOOK`, its start, its mesh in `wear()` and a row in `ROWS` of `ui/wardrobe.js`. The friend in a duel sees it by itself: `look` goes with the weapons in `shooter.kit`, and what the other game does not know is as in `START`
+- Gloves belong to the hands: `skins` in `weapons/glock-19/grips.js`. The computer in a duel wears the same as the player
 
 ## Duel
 The opponent is the player once more: the same `createShooter`, only on a stage of his own (`createDouble` of the engine), with a body around the arms. Whatever is changed on the hands, the reload or the gloves is changed on him too. The player has the same body, it is not seen but casts the shadow and is what bullets hit.
 - `duel/brain.js` gets only what he could see and hear and answers what he presses. `LEVELS` has the three opponents: time to react, error of the first aim, how the hands sway. It runs in Node
 - `duel/match.js`: `FIRST_TO` rounds, pauses around them. Harm of bullets is the one of the arena, `arena/waves.js`
-- The colour of the ski mask is `LISTS.hood` in `ui/settings.js`. Its mesh is light grey and the colour multiplies it
+- What he wears is chosen on the character screen, see Character
 - `duel/maps/` has one file for each map, see below. The menu makes the stage again for another map while the old one stays on the screen
 - For music and tests the stage has `match.phase` (`ready`, `fight`, `fallen`, `done`), `data.hp`, `foe.person.position`, `foe.brain.sees`, `foe.brain.known`; shots are `gun.weapon.on(e => e.name === 'fire')` of `shooter.guns` and `foe.shooter.guns`
 
@@ -287,7 +299,10 @@ The weapon does not make these. Whoever does plays them by `sfx.play` or sends t
 | `step`, `step-low` (in a crouch), `jump-land`, `glove-grip` | `force` |
 | `jump`, `body-slide` | |
 | `bullet-hit` | `distance`, `surface`: also `paper` |
+| `body-hit` | `force`, `distance`, `place`: `body` or `head` |
 | `shotgun-pellets-hit` | `pellets` 1 to 9 that hit one surface, `distance`, `surface` as `bullet-hit` |
+
+`body-hit` is played by `sound/flesh.js`: `createFlesh({ play, ear }).follow(figure)` hears every blow from `figure.onHit` and makes one hit out of many pellets. A duel and the fighter in Objects use it. It sounds 35 ms after the shot and on its bus, otherwise the shot would cover it. It should stay a modest knock.
 
 Levels were set by measuring, `npm test` checks that every event has a sound and that force changes it.
 

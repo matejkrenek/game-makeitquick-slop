@@ -1,5 +1,5 @@
-// Pictures of weapons and of things for them on the loadout screen, made from their models: one sheet ui/pictures/gear.webp and ui/pictures/gear.js, where each of them is. Never published.
-// Run it after a change of a model or for a new weapon, sight or thing on the muzzle, it takes all of them from range/weapons.js:
+// Pictures of weapons, of things for them of gloves and of masks on the loadout screen, made from their models: one sheet ui/pictures/gear.webp and ui/pictures/gear.js, where each of them is. Never published.
+// Run it after a change of a model or for a new weapon, sight, thing on the muzzle, gloves or mask, it takes all of them from range/weapons.js and grips.js of the Glock:
 //   npm start                                            in another terminal
 //   node tools/ui/gear.mjs [--three=<folder>]            needs Playwright. --three = an unpacked npm package three, where its CDN cannot be reached
 import { createRequire } from 'node:module';
@@ -18,14 +18,17 @@ await page.route('**/gear.html', async r => {
 });
 await page.goto(HOME + 'gear.html');
 const { url, cells } = await page.evaluate(async () => {
-  const T = await import('three'), { RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js'), { arsenal } = await import('/range/weapons.js'), { FITS } = await import('/range/loadout.js'), { assemble } = await import('/game/showcase.js');
-  // From where it is looked at: weapons and things on the muzzle from their left side, sights from behind
-  const FROM = { weapon: [-1, 0.16, -0.3], sight: [-0.55, 0.42, 1], muzzle: [-1, 0.3, -0.55] }, SIZE = { weapon: [480, 200], sight: [180, 120], muzzle: [180, 120] }, WIDE = 1440, FINE = 2;
+  const T = await import('three'), { RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js'), { arsenal } = await import('/range/weapons.js'), { FITS } = await import('/range/loadout.js'), { assemble } = await import('/game/showcase.js'), { hands, skins } = await import('/weapons/glock-19/grips.js'), { masks } = await import('/duel/masks.js'), { loadModel } = await import('engine');
+  // From where it is looked at: weapons and things on the muzzle from their left side, sights from behind, gloves from above, masks from the front
+  const FROM = { weapon: [-1, 0.16, -0.3], sight: [-0.55, 0.42, 1], muzzle: [-1, 0.3, -0.55], glove: [0.12, 1, 0.25], mask: [0.45, 0.1, -1] }, SIZE = { weapon: [480, 200], sight: [180, 120], muzzle: [180, 120], glove: [120, 120], mask: [120, 120] }, WIDE = 1440, FINE = 2;
   const things = new Map();
   for (const kind of arsenal) {
     things.set(kind.id, ['weapon', async () => (await assemble(kind)).root]);
     for (const what in FITS) for (const option of kind[FITS[what]] ?? []) things.set(`${what}-${option.id}`, [what, option.build]);
   }
+  // Gloves as the model has them: a hand with its back up, without the sleeve
+  for (const { id, model } of skins) things.set('glove-' + id, ['glove', async () => { const { root } = await loadModel(model ?? hands.model); root.traverse(o => { if (o.isSkinnedMesh) o.frustumCulled = false; if (o.name === 'sleeve') o.visible = false; }); return root; }]);
+  for (const { id, model } of masks) things.set('mask-' + id, ['mask', async () => { const { root } = await loadModel(model); root.traverse(o => { if (o.isSkinnedMesh) o.frustumCulled = false; }); return root; }]);
   const renderer = new T.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true }), scene = new T.Scene(), sun = new T.DirectionalLight('#fff3e2', 3.2), camera = new T.PerspectiveCamera(14, 1, 0.01, 50);
   renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.25;
   scene.environment = new T.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.03).texture;

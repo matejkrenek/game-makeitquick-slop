@@ -41,6 +41,7 @@ const SOFT = [by('force', 'vol', [0, 0.35], [0.3, 0.7], [1, 1])];
 const FAR = by('distance', 'vol', [0, 1], [2, 0.8], [10, 0.35], [25, 0.15]);
 const FALL = [by('force', 'vol', [0, 0.05], [0.3, 0.45], [1, 1]), by('force', 'pitch', [0, 1.5], [1, 0]), FAR];
 const SHOT_AT = [FAR, by('distance', 'lp', [0, 14000], [10, 9000], [25, 3500])];
+const BODY_AT = [by('distance', 'vol', [0, 1], [8, 0.8], [20, 0.5], [40, 0.25])], SOFT_AT = [...SOFT, ...BODY_AT];   // it tells the player that he hit, so it carries further than the rest
 const cue = (id, name, test, ...layers) => ({ id, name, test, layers });
 const lasting = (id, name, test, ...layers) => ({ ...cue(id, name, test, ...layers), loop: true });
 
@@ -419,6 +420,13 @@ export const adaptive = {
       take('polymer', 0.6, { name: 'Plastic shell', pitch: -2, by: SHOT_AT, vary: 1.5, when: { surface: 'plastic' } }),
       take('mat', 0.4, { name: 'Weight behind the shell', pitch: -3, by: SHOT_AT, when: { surface: 'plastic' } }),
       take('steel', 0.5, { name: 'Steel', by: SHOT_AT, vary: 1.2, when: { surface: 'metal' } })), bus: 'range' }
+  ],
+  // A bullet in a body, played by sound/flesh.js. Only a short dull knock that says it hit: wet and cracking sounds were tried and sounded like made by a mouth. On the bus of the shots, on another one the shot before would hold it down
+  'Body': [
+    { ...cue('body-hit', 'Bullet in a body', { force: 0.6, distance: 5, place: ['body', 'head'] },
+      take('knee', 0.4, { name: 'Knock through cloth', pitch: 1, room: 0.15, vary: 0.8, by: [...SOFT, ...BODY_AT] }),
+      take('polymer', 0.95, { name: 'Dry tap', pitch: 3, lp: 5000, room: 0.15, vary: 0.8, by: SOFT_AT, when: { place: 'body' } }),
+      take('polymer', 1, { name: 'Dry tap of the head', pitch: 7, lp: 7000, room: 0.15, vary: 0.8, by: SOFT_AT, when: { place: 'head' } })), bus: 'shot' }
   ],
   // The arena calls these: sfx.play('dummy-step', { force, distance }, { pan })
   'Dummies': [
