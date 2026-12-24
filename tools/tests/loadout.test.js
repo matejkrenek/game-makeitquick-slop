@@ -1,8 +1,9 @@
 // What the player takes into the game: one weapon of each kind, things that fit it, and what is remembered
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
+import { finishes } from '../../weapons/finishes.js';
 
 // weapons.js and the collection need the engine in a browser, the rules of the loadout need only lists
 registerHooks({ load(url, context, next) { if (url.endsWith('/collection/own.js')) return { format: 'module', shortCircuit: true, source: 'export const collection = { owns: () => true, on() {} };' }; return url.endsWith('/range/weapons.js') ? { format: 'module', shortCircuit: true, source: 'export const carried = [];' } : next(url, context); } });
@@ -41,15 +42,24 @@ test('only what the player has can be taken, and what was chosen comes back with
   own.add('weapon:pump'); assert.deepEqual(ids(l), ['pump', 'one']);
   own.add('weapon:rifle').add('muzzle:quiet'); assert.deepEqual(ids(l), ['rifle', 'one']); assert.equal(l.fitted('one', 'muzzle'), 'quiet');
 });
+test('every weapon has its own finish, only one the player has', () => {
+  const own = new Set(['weapon:one', 'weapon:two', 'finish:sand']), store = storage(), all = WEAPONS.map(w => ({ ...w, finishes: [o('sand'), o('lava')] })), make = () => createLoadout(all, store, (kind, id) => own.has(`${kind}:${id}`)), l = make();
+  assert.equal(l.fitted('one', 'finish'), null);
+  l.fit('one', 'finish', 'lava'); assert.equal(l.fitted('one', 'finish'), null);
+  l.fit('one', 'finish', 'sand');
+  assert.deepEqual([make().fitted('one', 'finish'), make().fitted('two', 'finish')], ['sand', null]);
+  l.fit('one', 'finish', null); assert.equal(make().fitted('one', 'finish'), null);
+});
 test('what is not there any more is forgotten', () => {
   assert.deepEqual(ids(createLoadout(WEAPONS, storage('{"weapons":{"long":"gone","pistol":"rifle"},"fits":{"gone":{"sight":"dot"},"one":{"sight":"gone"}}}'))), ['pump', 'one']);
   for (const kept of ['broken', '{}', 'null', '{"fits":{"one":null}}']) assert.deepEqual(ids(createLoadout(WEAPONS, storage(kept))), ['pump', 'one'], kept);
   assert.deepEqual(ids(createLoadout(WEAPONS, null)), ['pump', 'one']);
 });
-test('every weapon, sight and thing on the muzzle has its picture', () => {
+test('every weapon, sight, thing on the muzzle and finish has its picture', () => {
   const read = name => readFileSync(new URL('../../' + name, import.meta.url), 'utf8'), pictures = read('ui/pictures/gear.js');
   const all = (text, of) => [...text.matchAll(of)].map(m => m[1]);
   for (const id of all(read('range/weapons.js'), /^    id: '([^']+)'/gm)) assert.ok(pictures.includes(`'${id}'`), id);
   for (const id of all(read('weapons/sights/sights.js'), /^  { id: '([^']+)', name/gm)) assert.ok(pictures.includes(`'sight-${id}'`), id);
+  for (const { id, map } of finishes) { assert.ok(pictures.includes(`'finish-${id}'`), id); assert.ok(existsSync(new URL(map)), map); }
   for (const id of all(read('weapons/muzzle/muzzles.js'), /screwed\({ id: '([^']+)'/g)) assert.ok(pictures.includes(`'muzzle-${id}'`), id);
 });

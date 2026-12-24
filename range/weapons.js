@@ -4,6 +4,7 @@
 //   from, under = where a new magazine comes from and what it goes through, metres from the place where it goes in. fills = its magazines can be filled at the table, modes = it has a selector for automatic fire,
 //   pump = what the left hand does after every shot, finish = how loading ends, also when the trigger breaks it off between two shells, see pump.js
 //   like = its hands are those of another weapon, so changes of grips saved for that one hold for it too. How they move is in ways.js
+//   coat = how it takes the paint of finishes.js, every weapon can have all of them
 //   stripping = where its units are taken and how they lie on the mat, for taking it apart at the table, see workbench.js
 import { glock19 } from '../weapons/glock-19/parts.js';
 import { hands as glockHands } from '../weapons/glock-19/grips.js';
@@ -27,6 +28,7 @@ import { pumpShotgun } from '../weapons/pump-shotgun/parts.js';
 import { hands as pumpHands } from '../weapons/pump-shotgun/grips.js';
 import { mechanics as pumpMechanics } from '../weapons/pump-shotgun/mechanics.js';
 import { shooting as pumpShooting } from '../weapons/pump-shotgun/shooting.js';
+import { COATS, finishes } from '../weapons/finishes.js';
 import { akSights, coltSights, deagleSights, glockSights } from '../weapons/sights/sights.js';
 import { coltMuzzles, pistolMuzzles } from '../weapons/muzzle/muzzles.js';
 import { idlePistol, idleRifle } from './idle.js';
@@ -35,6 +37,7 @@ import { classic, massive, quick, steady } from './ways.js';
 import { finishing, inspectingPump, pumping, reloadingShells, unloadingShells } from './pump.js';
 import { reloading, reloadingRifle, unloading, unloadingRifle } from './moves.js';
 
+const coatOf = { 'ak-47': COATS.long, 'pump-shotgun': COATS.long, 'desert-eagle': COATS.open };
 const IN_GAME = ['glock-19', 'cz-p10c', 'walther-pdp', 'pump-shotgun', 'desert-eagle', 'ak-47', 'colt-1911'];
 export const arsenal = [
   {
@@ -78,5 +81,5 @@ export const arsenal = [
     id: 'colt-1911', name: 'Colt 1911', data: { ...colt1911, mechanics: coltMechanics, shooting: coltShooting, hands: coltHands }, ...classic,
     full: 7, sights: coltSights, muzzles: coltMuzzles, from: [-0.16, -0.34, 0.14], under: [0, -0.14, 0.05]
   }
-];
+].map(kind => ({ ...kind, finishes, data: { ...kind.data, coat: coatOf[kind.id] ?? COATS.pistol } }));
 export const carried = IN_GAME.map(id => arsenal.find(w => w.id === id));
