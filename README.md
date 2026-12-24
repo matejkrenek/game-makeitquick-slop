@@ -159,6 +159,13 @@ The suppressor, compensator, muzzle brake and match weight are one system for th
 - Hats have to cover every ski mask. The script reads all `mask-*` and says which of them looks out and where, so run it also after a new cut of a mask
 - `putHat(figure, id, colour)` of `duel/hats.js` puts one on. The Objects view has them all under Character, Hats
 
+### Trousers
+`python tools/blender/trousers.py <makehuman data> <targets.npz> [skins]` makes `trousers-<skin>`, all of them in about 2 minutes; `1024` as the last argument is a draft. They fit the fighter instead of his own trousers by `figure.wear('trousers', ...)` of the engine. About 7,700 triangles with the belt and pockets.
+- `tools/blender/trouser_skins.py` has the cuts (ripstop field trousers with cargo pockets, work trousers with knee pads, jeans, joggers) and the paints. All skins of a cut share its normals and roughness, `trousers-cut-<cut>-*.webp`, so one more skin is only a picture of colours
+- The folds are cloth that falls on the leg by a simulation in `trousers.py`. `longer`, `drag` and `stiff` of a cut say where and how large they are. A fallen cut is kept in the folder of temporary files, so only a change of its shape takes longer
+- A new skin = an entry in `SKINS` there, a line in `duel/trousers.js` and its card by `node tools/ui/gear.mjs`. `dyed` there means light grey for the colour or the camouflage the player chose. `trousers-spots.webp` says where the four colours of a camouflage are, the same for every cut
+- The hem lies around the shaft of the boot at 186 mm, boots stay inside of the ellipse 48 x 57 mm there. The belt is at 1000 mm, at most 20 mm from the skin: a shirt over it has to be further, one under it closer than 7 mm
+
 ### The dummy of the arena
 `python tools/blender/dummy.py <makehuman data> <targets.npz>` makes `dummy`, a crash test dummy of 15 stiff parts on joints, in about 2.5 minutes (`512` as the last argument is a draft, `look` only takes three pictures of it to `/tmp`). Where the two inputs are from is at the top of the file, it is the same CC0 body of MakeHuman as the hands. `3d/puppet.js` of the engine moves it. Kinds of enemies are the same model with another colour and size
 
@@ -204,7 +211,7 @@ In the main menu or in a pause the player picks one long weapon (key 1) and one 
 - `createShooter({ weapons: [kind] })` is somebody without the loadout, such as the opponent, who has the first pistol
 
 ### Character
-The third part of the loadout, key 3: ski mask, hat, shirt, trousers, boots, gloves and skin. The fighter stands behind the choices with the first weapon of the loadout, the mouse turns him and the camera goes near to the piece that was chosen.
+The third part of the loadout, key 3: ski mask, hat, shirt, trousers and their colour, boots, gloves and skin. The fighter stands behind the choices with the first weapon of the loadout, the mouse turns him and the camera goes near to the piece that was chosen.
 - `LOOK` in `duel/wardrobe.js` has the choices, `START` what is worn at first, `CAMO` the camouflages of four colours. The key of a choice is its colour. `ui/settings.js` takes these lists as they are, so they are remembered and checked with the other settings
 - `wear(figure, look)` dresses a figure, `sleeves(arms, look)` the hands of first person. Everybody who makes a figure calls the first one, `range/shooter.js` does the second one for all its weapons
 - A new piece: a list in `LOOK`, its start, its mesh in `wear()` and a row in `ROWS` of `ui/wardrobe.js`. The friend in a duel sees it by itself: `look` goes with the weapons in `shooter.kit`, and what the other game does not know is as in `START`
