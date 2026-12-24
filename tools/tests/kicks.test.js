@@ -1,0 +1,89 @@
+// Kicks: the person who does them (3d/person.js of the engine), whom they hit (3d/strikes.js), which one it is and what the opponent of a duel does with them. three.js is replaced by the little of it the person needs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { registerHooks } from 'node:module';
+import { KICKS, swell, whomStrikes } from '../../engine/3d/strikes.js';
+import { createFlow } from '../../engine/3d/flow.js';
+import { STRIKES, kickOf } from '../../arena/strikes.js';
+import { KINDS, harmOf, pushOf } from '../../arena/waves.js';
+import { createBrain } from '../../duel/brain.js';
+
+const fake = `
+class V { constructor(x = 0, y = 0, z = 0) { this.x = x; this.y = y; this.z = z; } set(x, y, z) { this.x = x; this.y = y; this.z = z; return this; } copy(o) { return this.set(o.x, o.y, o.z); } add(o) { return this.set(this.x + o.x, this.y + o.y, this.z + o.z); } }
+class Q { copy() { return this; } }
+class R { set() { return this; } }
+class O { constructor() { this.position = new V(); this.rotation = new R(); this.quaternion = new Q(); this.layers = { set() {} }; } add() {} updateProjectionMatrix() {} updateMatrixWorld() {} }
+export { V as Vector3, Q as Quaternion, R as Euler, R as Matrix4, O as Group, O as PerspectiveCamera };
+export class Box3 { constructor(min, max) { this.min = min; this.max = max; } }
+export class Ray { constructor() { this.origin = new V(); this.direction = new V(); } intersectBox() { return null; } }`;
+registerHooks({ resolve: (name, context, next) => name === 'three' ? { url: 'data:text/javascript,' + encodeURIComponent(fake), shortCircuit: true } : next(name, context) });
+const { createPerson } = await import('../../engine/3d/person.js');
+
+const DT = 1 / 60, AHEAD = { x: 0, y: -1 }, NONE = { x: 0, y: 0 };
+const run = (p, seconds, move = NONE, hurry = false) => { for (let t = 0; t < seconds - 1e-9; t += DT) p.update(DT, move, false, hurry); };
+// Somebody who stands there, low = crouches
+const someone = (x, z, low = 0) => ({ position: { x, y: 0, z }, parts: { head: { x, y: 1.45 - low, z }, chest: { x, y: 1.1 - low, z }, pelvis: { x, y: 0.92 - low, z }, thigh_L: { x: x - 0.1, y: 0.9 - low, z }, thigh_R: { x: x + 0.1, y: 0.9 - low, z }, shin_L: { x: x - 0.1, y: 0.5, z }, shin_R: { x: x + 0.1, y: 0.5, z } } });
+const me = { position: { x: 0, y: 0, z: 0 }, yaw: 0 };
+
+test('every kick of the engine has what it does in the game', () => {
+  assert.deepEqual(Object.values(KICKS).map(k => k.id).sort(), Object.keys(STRIKES).sort());
+  for (const k of Object.values(KICKS)) { assert.ok(k.lands < k.free && k.free < k.time); assert.ok(swell(k, 0) === 0 && swell(k, k.lands) === 1 && swell(k, k.time) === 0); }
+  for (const id in STRIKES) { assert.equal(harmOf(id, 'head'), STRIKES[id].harm); assert.ok(pushOf(id) > 0 && harmOf(id, 'chest') < KINDS.walker.health); }
+});
+test('a kick lands once, in its time, and another one waits', () => {
+  const p = createPerson(), said = [];
+  p.onStrike = k => said.push(k.id); p.onStrikeLand = k => said.push('lands ' + k.id);
+  p.crouching = true; run(p, 0.5);
+  assert.ok(p.strike(KICKS.low)); assert.equal(p.crouching, false);
+  assert.equal(p.strike(KICKS.high), false);
+  run(p, KICKS.low.free + DT);
+  assert.ok(p.strike(KICKS.spin), 'the next one may break off the end of the last one');
+  run(p, 1);
+  assert.deepEqual(said, ['kick-low', 'lands kick-low', 'kick-spin', 'lands kick-spin']);
+  assert.equal(p.striking, null); assert.ok(p.position.z < -0.3 && p.position.z > -1.6, `${p.position.z}`);
+});
+test('who is thrown flies away and cannot help it, a wall stops it', () => {
+  const p = createPerson(); let slam = 0;
+  p.onSlam = v => { slam = v; };
+  p.strike(KICKS.front); p.shove(0, 6.8, 0.5);
+  assert.equal(p.striking, null); assert.equal(p.strike(KICKS.front), false);
+  run(p, 0.45, AHEAD, true);
+  assert.ok(p.position.z > 1.4 && p.thrown, `${p.position.z}`);
+  run(p, 1); assert.ok(!p.thrown && p.speed < 0.1 && p.position.z < 3.2 && !slam);
+  p.walls.push({ min: { x: -3, y: 0, z: p.position.z + 0.8 }, max: { x: 3, y: 3, z: p.position.z + 1 } });
+  p.shove(0, 9, 0.6); run(p, 0.6);
+  assert.ok(slam > 4, `${slam}`);
+});
+test('it hits what is in front and near, not over a crouching one and not through a wall', () => {
+  const hit = (id, ...others) => whomStrikes(me, STRIKES[id].reach, others).map(h => h.part);
+  assert.match(hit('kick-front', someone(0, -1.2))[0], /chest|pelvis/);
+  assert.match(hit('kick-low', someone(0, -1))[0], /thigh|shin/);
+  assert.deepEqual(hit('kick-high', someone(0, -1)), ['head']);
+  assert.deepEqual(hit('kick-high', someone(0, -1, 0.5)), []);
+  assert.equal(hit('kick-front', someone(0, -1, 0.35)).length, 1);
+  for (const [x, z] of [[0, 1], [1.2, 0], [0, -2]]) assert.deepEqual(hit('kick-front', someone(x, z)), []);
+  assert.equal(hit('kick-front', someone(0.3, -1), someone(-0.3, -0.9)).length, 1); assert.equal(hit('kick-high', someone(0.3, -1), someone(-0.3, -0.9)).length, 2);
+  assert.deepEqual(whomStrikes(me, STRIKES['kick-front'].reach, [someone(0, -1)], () => false), []);
+  const [{ way }] = whomStrikes({ ...me, yaw: Math.PI / 2 }, STRIKES['kick-spin'].reach, [someone(-1.3, 0)]);
+  assert.ok(way.x < -0.99);
+});
+test('where one looks says which kick it is', () => {
+  const p = { ...me, height: 1.62, speed: 0, airborne: false }, at = [someone(0, -1)];
+  assert.equal(kickOf({ ...p, pitch: -0.05 }, at), 'kick-high');
+  assert.equal(kickOf({ ...p, pitch: -0.45 }, at), 'kick-front');
+  assert.equal(kickOf({ ...p, pitch: -0.85 }, at), 'kick-low');
+  assert.equal(kickOf({ ...p, pitch: 0 }, [someone(0, -1, 0.5)]), 'kick-front');
+  assert.equal(kickOf({ ...p, pitch: 0 }, []), 'kick-front');
+  assert.equal(kickOf({ ...p, pitch: -0.85 }, at, true), 'kick-spin');
+  assert.equal(kickOf({ ...p, pitch: -0.05, speed: 5 }, at, true), 'kick-front');
+});
+test('the opponent kicks somebody who comes too near, and nobody else', () => {
+  const count = far => {
+    const brain = createBrain({ flow: createFlow({ min: [-5, -5], max: [5, 5], solids: [] }), solids: [], level: 'hard', half: 4 }), all = [];
+    for (let t = 0; t < 8; t += DT) { const w = brain.think(DT, { x: 0, z: 0, eye: 1.62, yaw: 0, pitch: 0, aim: 0, rounds: 0, full: 15, busy: true }, { x: 0, z: -far, eye: 1.62, chest: 1.2, down: false }); if (w.kick) all.push(w.kick); }
+    return all;
+  };
+  const near = count(1.1);
+  assert.ok(near.length >= 3 && near.length <= 9 && near.every(id => STRIKES[id]), near.join());
+  assert.equal(count(2.5).length, 0);
+});

@@ -11,7 +11,6 @@ const BAYS = [-11.6, -9, -6.4, -3.8, -1.2, 1.4, 4], WIDE = 2.6, DEEP = 5.1, WEST
 
 export default {
   room: 'garage',
-  floors: [[-8.4, 2.6, 1.05, 0.65], [6.8, -3.2, 1.25, 0.6], [3.4, 4.4, 0.55, 0.55]].map(([x, z, ...r]) => ({ ground: 'puddle', at: [x, z], r })),   // the wet places below
   area: { min: [0.6 - X, 0.6 - Z], max: [X - 0.6, Z - 0.6] }, start: [-12, -3.4], air: 12, apart: 15,
   light: [0, 1.6, 3.4],   // the middle is full
   show: { at: [-4.2, 2.1], yaw: 0.42, eye: [-5.22, 1.35, 5.2], look: [-5.15, 1.0, 2.1], fov: 38 },
@@ -38,7 +37,7 @@ async function buildGarage(stage, { m }, own) {
     if (solid) block(new THREE.Box3().setFromObject(o), o.userData.surface);
     return o;
   };
-  const block = (b, surface) => { person.solid(b, surface); solids.push([b, surface]); };
+  const block = (b, surface) => { person.solid({ min: b.min, max: b.max }); solids.push([b, surface]); };
   const HALFTURN = new THREE.Matrix4().makeRotationY(PI);
   // The same thing here and turned half around the middle. fn(put, side): side 0 is the north half, 1 the south one
   const twice = fn => { for (const side of [0, 1]) fn((geo, mat, x, y, z, o = {}) => add(geo, mat, x, y, z, { ...o, at: side ? HALFTURN.clone().multiply(o.at ?? new THREE.Matrix4()) : o.at }), side); };
