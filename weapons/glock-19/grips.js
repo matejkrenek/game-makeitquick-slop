@@ -172,6 +172,12 @@ export const grips = [
     fingers: { thumb: [-8, 4, 4, 14, 0], index: [4, 12, 8, 8, 0], middle: [8, 14, 9, 1, 0], ring: [10, 16, 10, -6, 0], little: [8, 16, 10, -14, 0] }
   },
   {
+    // The open hand on a thing the player goes over. `ledge` is a point on its top that shooter.js puts there, its front is where the player goes
+    id: 'vault', name: 'On a thing he goes over', hand: 'left', part: 'ledge', way: [-0.03, 0.05, 0], show: [],
+    at: [0, 0.052, 0.082], turn: [-24, 12, 4],
+    fingers: { thumb: [-6, 6, 4, 18, 0], index: [-14, 8, 4, 9, 0], middle: [-14, 8, 4, 2, 0], ring: [-13, 9, 5, -6, 0], little: [-12, 10, 6, -15, 0] }
+  },
+  {
     id: 'pouch', name: 'At the belt', hand: 'left', part: '', show: [],
     at: [-0.2, -0.52, -0.12], turn: [-55, -20, 10],
     fingers: { thumb: [5, 10, 10, 0, 0], index: [15, 25, 12, 0, 0], middle: [20, 30, 15, 0, 0], ring: [25, 32, 16, 0, 0], little: [28, 35, 18, 0, 0] }
