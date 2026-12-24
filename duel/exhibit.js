@@ -1,7 +1,7 @@
 // The fighter in the Objects view: alone in an empty place he does by himself everything the player can, with the same code as in the duel.
 // A click shoots him where he is clicked, with the weapon and by the rules chosen at the side
 import { createBlood, createDouble, createFigure, createGunfire, createSampler, scatter } from 'engine';
-import { Group, Raycaster, Vector3 } from 'three';
+import { BoxGeometry, Group, Mesh, MeshStandardMaterial, Raycaster, Vector3 } from 'three';
 import { WEAPONS, harmOf } from '../arena/waves.js';
 import { createShooter } from '../range/shooter.js';
 import { carried } from '../range/weapons.js';
@@ -19,7 +19,7 @@ const WAYS = [AHEAD, { x: 1, y: 0 }, { x: 0, y: 1 }, { x: -1, y: 0 }];
 const press = (...times) => t => times.some(from => t >= from && t < from + 0.1);
 const at = (part, way, power = 1) => ({ part, way, power });
 
-// keys(t) = what he does then: { move, run, aim, fire, crouch, lean, duck, jump, turn: rad/s to the left }. time: s after which it is done again, none = it goes on and on. start(figure, shooter) at the beginning, busy: it lasts as long as the hands work
+// keys(t) = what he does then: { move, run, aim, fire, crouch, lean, duck, jump, turn: rad/s to the left }. wall: [m in front, how deep, how high] something to go over, time: s after which it is done again, none = it goes on and on. start(figure, shooter) at the beginning, busy: it lasts as long as the hands work
 const shots = press(0.8, 1.25, 1.7), leap = press(0.3), slide = press(1.2);
 const MOVES = [
   ['On the way', 'stand', 'Stand', {}],
@@ -35,6 +35,10 @@ const MOVES = [
   ['On the way', 'slide-on', 'Slide and run on', { time: 3.4, keys: t => ({ move: AHEAD, run: true, duck: slide(t) }) }],
   ['On the way', 'jump', 'Jump', { time: 1.8, keys: t => ({ jump: leap(t) }) }],
   ['On the way', 'leap', 'Jump on the run', { time: 2.6, keys: t => ({ move: t < 2.2 && AHEAD, run: t < 2.2, jump: press(1.1)(t) }) }],
+  ['On the way', 'vault', 'Over a wall on the run', { time: 2.6, wall: [4, 0.3, 1], keys: t => ({ move: t < 2.3 && AHEAD, run: t < 2.3, jump: press(0.65)(t) }) }],
+  ['On the way', 'vault-step', 'Over a crate', { time: 3, wall: [2, 0.9, 0.9], keys: t => ({ move: t < 2.4 && AHEAD, jump: press(0.6)(t) }) }],
+  ['On the way', 'vault-up', 'Up onto a crate', { time: 3, wall: [2, 3, 1.1], keys: t => ({ move: t < 1.5 && AHEAD, jump: press(0.6)(t) }) }],
+  ['On the way', 'vault-slide', 'Over a wall and into a slide', { time: 3.6, wall: [4, 0.3, 1], keys: t => ({ move: AHEAD, run: true, jump: press(0.65)(t), duck: press(0.95)(t) }) }],
   ['On the way', 'crouch', 'Crouch', { keys: () => ({ crouch: true }) }],
   ['On the way', 'low', 'Walk in a crouch', { keys: () => ({ crouch: true, move: AHEAD }) }],
   ['On the way', 'left', 'Lean left', { keys: () => ({ lean: -1, aim: true }) }],
@@ -62,6 +66,8 @@ export async function createExhibit() {
   await shooter.arm(actor, nothing);
   const figure = await createFigure(actor, FIGHTER), place = new Vector3(), dust = createGunfire(root), ray = new Raycaster(), blood = createBlood(root);
   blood.follow(figure);
+  const wall = new Mesh(new BoxGeometry(1, 1, 1), new MeshStandardMaterial({ color: '#77736a', roughness: 0.9 }));
+  wall.castShadow = wall.receiveShadow = true; wall.visible = false; root.add(wall);
   let far = 2;   // m from whoever shoots at him
   const flesh = createFlesh({ play: (...how) => sounds?.play(...how), ear: () => ({ distance: far, pan: 0 }) });
   flesh.follow(figure);
@@ -75,6 +81,11 @@ export async function createExhibit() {
     person.position.set(0, 0, 0); person.yaw = person.pitch = person.leaning = 0; person.crouching = false;
     figure.rise(); shooter.renew(); health = HEALTH; if (shot) { note = CLICK; blood.clear(); } shot = false; lies = 0;
     for (let i = 0; i < 4; i++) person.update(0.25);
+    person.walls.length = 0; wall.visible = !!move.wall;
+    if (move.wall) {
+      const [near, deep, high] = move.wall, { x, z } = person.position;
+      wall.scale.set(1.8, high, deep); wall.position.set(x, high / 2, z - near - deep / 2); person.solid(wall);
+    }
     move.start?.(figure, shooter);
   }
   // Every hit goes through here: hit = { point, normal, way }
@@ -132,7 +143,7 @@ export async function createExhibit() {
       }
       if (!figure.limp) {
         if (keys.jump && !before.jump) person.jump();
-        if (keys.duck && !before.duck) person.duck(); else if (!person.sliding && !move.id.startsWith('slide')) person.crouching = !!keys.crouch;
+        if (keys.duck && !before.duck) person.duck(); else if (!person.sliding && !person.vault && !move.id.includes('slide')) person.crouching = !!keys.crouch;
         person.leaning = keys.lean ?? 0; person.yaw += (keys.turn ?? 0) * dt;
         input.press('fire', !!keys.fire); input.press('aim', !!keys.aim);
         person.update(dt, keys.move || undefined, !!keys.aim, !!keys.run);

@@ -392,6 +392,13 @@ export const adaptive = {
       take('gear', 0.05, { name: 'Trousers', at: 0.05, vary: 1.5, loud: 3, by: SOFT })), bus: 'body' },
     { ...cue('jump', 'Feet leave the ground', {},
       take('step', 0.17, { name: 'Toes', pitch: 1, room: 0.6, vary: 1, loud: 2 }), take('gear', 0.09, { name: 'Trousers', vary: 1.5, loud: 2 })), bus: 'body' },
+    // Over something: a push off the ground, the palm on it, then trousers and the jacket until the feet land with jump-land
+    { ...cue('vault', 'Over a thing in the way', { force: 0.8, hand: [true, false] },
+      take('step', 0.17, { name: 'Toes', pitch: 1, room: 0.6, vary: 1, loud: 2, by: SOFT }),
+      take('glove', 0.3, { name: 'Palm', at: 0.13, pitch: -4, room: 0.5, vary: 1, loud: 2, when: { hand: true }, by: SOFT }),
+      take('mat', 0.16, { name: 'Weight on the palm', at: 0.14, pitch: -2, lp: 1500, room: 0.5, vary: 1, loud: 2, when: { hand: true }, by: SOFT }),
+      take('cloth-rub', 0.16, { name: 'Trousers', at: 0.2, pitch: -2, lp: 4000, room: 0.25, vary: 1, loud: 2, by: SOFT }),
+      take('gear', 0.12, { name: 'Gear', at: 0.1, vary: 1.5, loud: 2, by: SOFT })), bus: 'body' },
     { ...cue('jump-land', 'Feet land after a jump', { force: 0.7, ground: ['floor', 'sand', 'snow'] },
       take('drag', 0.4, { name: 'Sand flies aside', pitch: 1, lp: 3200, room: 0.4, vary: 1, loud: 1.5, when: { ground: 'sand' }, by: SOFT }),
       take('mat', 0.35, { name: 'Weight in the sand', pitch: -5, lp: 1800, room: 0.4, vary: 1, loud: 1.5, when: { ground: 'sand' }, by: SOFT }),

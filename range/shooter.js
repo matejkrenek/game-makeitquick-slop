@@ -11,7 +11,7 @@ import { createDrops } from './drops.js';
 import { fitting, fittingAt } from './fitting.js';
 import { putBack } from './inspects.js';
 import { landing, stepForce } from './moves.js';
-import { grips as pistolGrips, skins } from '../weapons/glock-19/grips.js';
+import { lean as LEAN, skins } from '../weapons/glock-19/grips.js';
 import { lookOf, sleeves } from '../duel/wardrobe.js';
 import { graphicsChoices } from '../ui/graphics.js';
 import { LISTS, settings } from '../ui/settings.js';
@@ -20,7 +20,7 @@ const CALM = 4;   // seconds after the last shot when there is time to reload wi
 const SLOW = [5, 10, 25, 50, 100, 200];   // how many times slower
 const PATIENCE = 8000;   // ms, how long a place waits for its sounds before it opens without them
 export const KEYS = [   // two columns for the screen of controls, a text alone = the name of a group
-  ['Moving', [['Mouse'], 'Look around'], [['W', 'A', 'S', 'D'], 'Walk'], [['Shift'], 'Hurry'], [['Space'], 'Jump'], [['C'], 'Crouch, in a hurry slide'], [['Q', 'E'], 'Lean, again to straighten up'],
+  ['Moving', [['Mouse'], 'Look around'], [['W', 'A', 'S', 'D'], 'Walk'], [['Shift'], 'Hurry'], [['Space'], 'Jump, also over things in the way'], [['C'], 'Crouch, in a hurry slide'], [['Q', 'E'], 'Lean, again to straighten up'],
     'Game', [['Esc'], 'Menu and loadout'], [['T'], 'Slow motion'], [['Wheel'], 'How slow it is'], [['H'], 'Next gloves']],
   ['Weapon', [['Left button'], 'Shoot'], [['Right button'], 'Aim'], ...Object.values(SLOTS).map((name, i) => [[String(i + 1)], name]), [['R'], 'Load'], [['X'], 'Unload'], ...(carried.some(c => c.modes) ? [[['B'], 'Single or automatic']] : []), ...(carried.some(c => c.muzzles) ? [[['K'], 'Next thing on the muzzle']] : []), [['I'], 'Look at the weapon']]
 ];
@@ -75,7 +75,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     if (!on) gun.hands.shift('left', { at: [0, 0, 0], turn: [0, 0, 0], time: 0.2 });
   }
   // Over a thing the left hand leans on it, whoever has it free. A hand that loads the weapon goes on with that
-  const LEAN = pistolGrips.find(g => g.id === 'vault'), ledge = new Object3D(), spot = {}, NEAR = 0.42, LOW = 0.36, ASIDE = 0.46;
+  const ledge = new Object3D(), spot = {}, NEAR = 0.42, LOW = 0.36, ASIDE = 0.46;
   let leaning = false;
   function lean(person) {
     const at = person.vault && idle() ? handOn(person.vault, stage.outside ? 0 : 0.14, spot) : null, { hands } = gun, arm = hands?.arms.left;
@@ -351,6 +351,8 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       s.person.onStep = (foot, speed) => sfx.play(s.person.crouch > 0.5 ? 'step-low' : 'step', { force: stepForce(speed), ground }, { pan: foot ? 0.15 : -0.15 });
       s.person.onSlide = () => sfx.play('body-slide', {});
       s.person.onSlideEnd = () => sfx.fade('body-slide', 0.2);
+      s.person.onVault = plan => sfx.play('vault', { force: 0.4 + 0.1 * Math.min(6, plan.speed), hand: plan.hand });
+      s.person.onVaultEnd = plan => sfx.play('jump-land', { force: Math.min(0.8, 0.3 + 0.3 * Math.max(0, plan.peak - plan.floor)), ground });
       s.person.onJump = () => sfx.play('jump', {});
       s.person.onLand = speed => sfx.play('jump-land', { force: Math.min(1, speed / 4), ground });
       if (heard) shooter.sound(true);
