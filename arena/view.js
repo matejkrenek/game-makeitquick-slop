@@ -5,7 +5,9 @@ import { KEYS, createShooter } from '../range/shooter.js';
 import { aimAtHip } from '../ui/crosshair.js';
 import { feedLasts } from '../ui/hud.js';
 import { createWounds } from '../ui/wounds.js';
-import { behind, controlsScreen, graphicsScreen, overScreen, pauseScreen, screen, settingsScreen } from '../ui/menu.js';
+import { collection } from '../collection/own.js';
+import { forArena, forWave } from '../collection/rewards.js';
+import { CRATES, behind, controlsScreen, graphicsScreen, overScreen, pauseScreen, screen, settingsScreen } from '../ui/menu.js';
 import { bestScore, keepBest } from './best.js';
 import { buildArena } from './build.js';
 import { createKit } from './kit.js';
@@ -22,6 +24,7 @@ export const screens = () => [
     ['text', { name: 'Next wave', a: 'ct', x: 0, y: 90, w: 420, h: 14, text: '{hint}', font: 'text', align: 0.5 }],
     ['hud-feed', { a: 'rt', x: -11, y: 8, w: 120, h: 70 }],
     ['hud-score', { a: 'lb', x: 11, y: -8, w: 120, h: 16 }],
+    ['hud-brass', { a: 'lb', x: 11, y: -54, w: 90, h: 14 }],
     ['hud-health', { a: 'cb', x: -76, y: -10, w: 92, h: 30 }],
     ['hud-rounds', { a: 'cb', x: 76, y: -10, w: 92, h: 30 }],
     ['hud-weapons', { a: 'rb', x: -11, y: -8, w: 130, h: 100 }],
@@ -32,11 +35,11 @@ export const screens = () => [
   settingsScreen('arena-settings', 'Arena, settings'),
   graphicsScreen('arena-graphics', 'Arena, graphics'),
   controlsScreen('arena-controls', 'Arena, controls', KEYS),
-  overScreen('arena-over', 'Arena, over', 'They got you', [['Wave', 'wave'], ['Dummies down', 'kills'], ['Score', 'score'], ['Best score', 'best']])
+  overScreen('arena-over', 'Arena, over', 'They got you', [['Wave', 'wave'], ['Dummies down', 'kills'], ['Score', 'score'], ['Best score', 'best'], ['Brass', 'earned']], [CRATES])
 ];
 
-// menu() = back to the main menu, loadout() = opens it and comes back, see game/view.js
-export function createArenaStage(host, { menu, loadout, music }) {
+// menu() = back to the main menu, loadout() and crates() = open them and come back, see game/view.js
+export function createArenaStage(host, { menu, loadout, crates, music }) {
   const heat = createHeat(), shooter = createShooter({ room: 'arena' }), from = new Vector3(), wounds = createWounds(shooter);
   let arena = null, enemies = null, body = null, wave = null, waiting = 2.5, gap = 0, calm = 0, over = false, best = bestScore();
   const say = (id, values, at) => {
@@ -45,10 +48,11 @@ export function createArenaStage(host, { menu, loadout, music }) {
   };
   function reset() {
     enemies.clear(); wave = null; waiting = 2.5; over = false; wounds.clear(); calm = 0;
-    Object.assign(stage.data, { hp: PLAYER.health, wave: 0, left: 0, kills: 0, score: 0, message: '', hint: '', feed: [] });
+    Object.assign(stage.data, { hp: PLAYER.health, wave: 0, left: 0, kills: 0, score: 0, earned: 0, message: '', hint: '', feed: [] });
     stage.person.position.set(0, 0, 0); stage.person.yaw = stage.person.pitch = 0; stage.person.leaning = 0; stage.person.crouching = false;
     shooter.refill();
   }
+  const pay = n => { stage.data.earned += collection.earn(n); if (n) shooter.sfx.play('brass-earned', { much: Math.min(1, n / 60) }); };
   function hurt(harm, one) {
     if (over) return;
     const { data, person } = stage;
@@ -58,6 +62,7 @@ export function createArenaStage(host, { menu, loadout, music }) {
     over = true;
     const record = data.score > best;
     if (record) { best = data.score; keepBest(best); }
+    pay(forArena({ waves: wave ? data.wave - 1 : data.wave, record }));
     data.best = record ? `${best}, a new one` : best;
     shooter.letGo();
     stage.show('arena-over');
@@ -79,11 +84,11 @@ export function createArenaStage(host, { menu, loadout, music }) {
       const far = arena.gates.filter(g => Math.hypot(g.at[0] - person.position.x, g.at[1] - person.position.z) > 8), gate = far[Math.floor(Math.random() * far.length)];
       if (gate && enemies.add(wave.list[0], gate)) { wave.list.shift(); gate.alarm(); gap = wave.gap * (0.6 + Math.random() * 0.8); }
     }
-    if (!wave.list.length && !enemies.live.length) { wave = null; waiting = REST; data.message = 'Clear'; enemies.sweep(); }
+    if (!wave.list.length && !enemies.live.length) { wave = null; waiting = REST; pay(forWave(data.wave)); data.message = 'Clear'; enemies.sweep(); }
   }
   const stage = createStage3d(host, {
     live: ['arena'], away: 'arena-away', light: [0, 1.6, 0], person: { x: 0, z: 0, speed: 2.3, runSpeed: 5.6, aimSpeed: 1.2 },
-    data: { fps: 0, slow: '', hp: PLAYER.health, max_hp: PLAYER.health, wave: 0, left: 0, kills: 0, score: 0, message: '', hint: '', best: 0, feed: [], begun: false, shooter },
+    data: { fps: 0, slow: '', hp: PLAYER.health, max_hp: PLAYER.health, wave: 0, left: 0, kills: 0, score: 0, earned: 0, message: '', hint: '', best: 0, feed: [], begun: false, shooter },
     actions: { ...shooter.actions },
     async build(s) {
       arena = buildArena(s, createKit(s));
@@ -134,6 +139,7 @@ export function createArenaStage(host, { menu, loadout, music }) {
       else if (id === 'again') { reset(); s.enter('arena'); }
       else if (id === 'settings' || id === 'controls') s.show('arena-' + id);
       else if (id === 'loadout') loadout();
+      else if (id === 'crates') crates();
       else if (id === 'music') music.toggle();
       else if (id === 'menu') menu();
       else if (id === 'back') s.show(over ? 'arena-over' : 'arena-away');
@@ -144,6 +150,7 @@ export function createArenaStage(host, { menu, loadout, music }) {
   return Object.assign(stage, {
     sound: shooter.sound,
     equip: () => shooter.equip(),
+    home: () => over ? 'arena-over' : 'arena-away',
     // From the main menu, right after a click: a new game, or the menu of one that was left in the middle
     play() { if (over) reset(); else if (stage.data.begun) return; stage.enter('arena'); }
   });

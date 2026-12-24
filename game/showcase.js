@@ -56,7 +56,9 @@ export function createShowcase({ scene, camera }) {
   }
   // The weapon and what is on it, as they are chosen now. The old one stays until the new one is here
   async function refresh() {
-    const mine = ++asked, kind = loadout.weapon(desk.slot), next = await once(known, kind.id, () => assemble(kind));
+    const mine = ++asked, kind = loadout.weapon(desk.slot);
+    if (!kind) { inner.clear(); one = null; return; }
+    const next = await once(known, kind.id, () => assemble(kind));
     const wanted = await Promise.all(Object.entries(FITS).map(async ([what, list]) => {
       const option = kind[list]?.find(o => o.id === loadout.fitted(kind.id, what));
       return [what, option, option && await once(built, option, option.build)];

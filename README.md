@@ -38,6 +38,7 @@ https://matejkrenek.github.io/game-makeitquick-slop/ is the game for players: no
 - `weapons/` weapons as data: the description of the Glock, its rules and tests, the pump shotgun, the AK-47, the Desert Eagle and the Colt 1911. What any weapon needs goes to the engine
 - `range/` the shooting range. `build.js` the room and its lamps, `surfaces.js` materials computed in code, `target.js` the paper target at 10 m, `view.js` controls and the loop, `moves.js` what hands do and steps of the player as numbers, `reloads.js` ways to reload the Glock, `workbench.js` a weapon taken apart and put together by hand at the table, with its rules, time and mistakes in `stripping.js`, `drops.js` empty magazines that fall and stay on the ground, `bench.js` filling a magazine at the table, `filling.js` its rules for the mouse
 - `range/loadout.js` what the player takes: one long weapon and one pistol with a sight and a thing on the muzzle, `ui/loadout.js` its screen, `game/showcase.js` the weapon in 3D behind it, see Loadout below
+- `collection/` brass, crates and what the player has, see Brass and crates below. `ui/crates.js` its screen, `game/crate.js` the crate in 3D, `game/thing.js` anything from a crate as a model
 - `game/body.js` the body of the player in every place: the chest, the legs and the shoes seen by looking down, and the shadow
 - `duel/wardrobe.js` what the fighter may wear and how it is put on, `ui/wardrobe.js` its screen, `game/portrait.js` the fighter behind it, `ui/cards.js` what both screens of the loadout draw, see Character below
 - `range/shooter.js` the player with the weapons, the same on the range and in the arena: keys, loading, changing weapons, sights, slow motion
@@ -227,6 +228,15 @@ In the main menu or in a pause the player picks one long weapon (key 1) and one 
 - Only the two chosen weapons are loaded. `shooter.equip()` brings the others when the loadout was changed, so whatever has to know of a weapon (targets, listeners) uses `shooter.each((gun, kind) => ...)`, which is called for later ones too. `shooter.guns` are only the two, `shooter.every` also those put away
 - There is one loadout screen, over the range. From the pause of the arena or a duel `game/view.js` goes to it and back (`visit`), that place stands meanwhile. A duel with a friend cannot stand: it has the same cards without the 3D weapon (`duel-loadout`) and the weapons come with the next round
 - `createShooter({ weapons: [kind] })` is somebody without the loadout, such as the opponent, who has the first pistol
+
+### Brass and crates
+At first the player has the Glock with nothing on it, the first clothes and every colour of skin. The rest comes out of crates for brass, which is earned by playing and never costs real money. Everything is kept in the browser under `collection`.
+- **Brass**: numbers in `collection/rewards.js`. The arena pays for every cleared wave, for the end and for a new best score, the duel for every round won, for the end and for the victory, by the level of the opponent. The range pays nothing. A new mode calls `collection.earn(n)` and adds it to `data.earned`, which `hud-brass` and the last screen show
+- **How rare**: `collection/tiers.js` has six tiers with their odds and colours, the price, and `RARE`: the tier of every weapon, sight, thing on the muzzle and piece of clothes. A colour of clothes is common and a camouflage uncommon by itself. **Whatever new is added to the loadout needs its id in `RARE`**, `npm test` says when it is missing
+- **What comes**: `collection/collection.js` pays and keeps the thing at once, the show comes after it. Nothing comes twice, a sight only when the player has a weapon for it, and epic or better in ten crates at the latest. When a tier is complete, its share goes to the nearest one
+- **Opening**: every crate starts as a common one, is charged and either gets a better colour or opens, so nobody knows in advance where it stops. Times are in `collection/opening.js`, the picture in `game/crate.js`, sounds in `sound/cues.js`, Crates. A click or Space hits the crate and makes it quicker, Esc skips it. Screen shake in Settings calms it down
+- Everything that changes what the player wears or holds asks `collection.owns(kind, id)`. The Objects view shows everything and does not ask. A friend in a duel is seen with what the friend has
+- To try things out, in the console of a page with the modules: `(await import('/collection/own.js')).collection.earn(1000)` or `.give('gloves:viper')`
 
 ### Character
 The third part of the loadout, key 3: ski mask, hat, top and trousers with their colours, boots, gloves and skin. The fighter stands behind the choices with the pistol of the loadout, the mouse turns him and the camera goes near to the piece that was chosen.

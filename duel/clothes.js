@@ -28,7 +28,7 @@ async function gloves() {
 }
 
 // A pair of boots side by side, not as far apart as the feet of somebody who stands
-function together(worn) {
+export function together(worn) {
   const geometry = worn.clone(), at = geometry.attributes.position;
   let inner = Infinity;
   for (let i = 0; i < at.count; i++) inner = Math.min(inner, Math.abs(at.getX(i)));

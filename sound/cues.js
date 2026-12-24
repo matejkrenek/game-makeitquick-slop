@@ -1,7 +1,7 @@
 // How the pistol sounds: layers of recordings and computed sounds that follow the events of the weapon (engine/README.md, Adaptive sounds).
 // The id of a sound is the name of an event, so no code connects them. `force` and `speed` say how hard and fast it was, `load` how full the magazine is
 import { soundParts } from 'engine';
-const { ring, s, thump, tone, hiss } = soundParts;
+const { notes, ring, s, thump, tone, hiss } = soundParts;
 
 // ---- Computed sounds, for what nobody recorded ----
 const CLEAN = { crush: 0, vary: 0 };   // the engine makes sounds pixelated by default
@@ -16,6 +16,13 @@ export const soundFolders = {
     // Gas that rushes out of small holes, and a block of tungsten and brass that was hit
     s('gas-jet', 'Gas through holes', CLEAN, hiss(12000, 5200, 0, 0.26, 1, { hp: 2600 }), hiss(7000, 3000, 0.01, 0.13, 0.6, { hp: 1500 })),
     s('weight-ring', 'Heavy metal rings', CLEAN, ring(1870, 0, 0.42, 0.55), ring(2960, 0, 0.3, 0.4), ring(4630, 0, 0.16, 0.25), thump(260, 150, 0, 0.09, 0.6)),
+    // Opening a crate, see game/crate.js: what rises while it is charged, the bell of a better colour, and three victories
+    s('crate-rise', 'Charge that rises', CLEAN, tone('saw', 82, 330, 0, 1.75, 0.16, { attack: 0.5, fade: 0, lp: 500, lpTo: 4200, res: 0.35, vib: 0.25, vibRate: 11 }), tone('sine', 164, 660, 0, 1.75, 0.3, { attack: 0.6, fade: 0 }), hiss(900, 9000, 0, 1.75, 0.16, { attack: 1.2, fade: 0, hp: 500 })),
+    s('crate-bell', 'Better colour', CLEAN, ring(523, 0, 0.9, 0.3), notes('sine', [523.3, 784], 0.06, 0.9, 0.42, { fade: 3 }), tone('triangle', 1046.5, 1046.5, 0.12, 1, 0.2, { fade: 3 }), hiss(12000, 3000, 0, 0.35, 0.2, { hp: 3000 })),
+    s('crate-boom', 'Push of air', CLEAN, thump(130, 36, 0, 0.75, 1), hiss(1400, 200, 0, 0.4, 0.4)),
+    s('win-small', 'Something common', CLEAN, notes('triangle', [523.3, 659.3], 0.09, 0.5, 0.4, { fade: 3 }), notes('sine', [523.3, 659.3], 0.09, 0.6, 0.3, { fade: 3 })),
+    s('win-good', 'Something rare', CLEAN, notes('triangle', [523.3, 659.3, 784, 1046.5], 0.085, 0.9, 0.34, { fade: 2.6 }), notes('sine', [261.6, 329.6, 392, 523.3], 0.085, 1.1, 0.34, { fade: 2.4 }), ring(1046.5, 0.255, 1.2, 0.16)),
+    s('win-great', 'Something legendary', CLEAN, notes('saw', [130.8, 196, 261.6, 329.6, 392], 0, 2.8, 0.13, { attack: 0.03, fade: 1.6, lp: 3800, lpTo: 500, vib: 0.08, vibRate: 5 }), notes('triangle', [523.3, 659.3, 784, 1046.5, 1318.5, 1568], 0.1, 1.5, 0.28, { fade: 2.2 }), notes('sine', [2093, 2637, 3136, 2637, 3136, 4186], 0.13, 0.7, 0.07, { at: 0.6, fade: 3 }), thump(98, 40, 0, 1.4, 0.8)),
     s('gun-paper', 'Bullet through paper', CLEAN, hiss(9000, 2500, 0, 0.035, 0.9, { hp: 900 }), thump(420, 160, 0, 0.03, 0.5))
   ]
 };
@@ -427,6 +434,21 @@ export const adaptive = {
       take('polymer', 0.6, { name: 'Plastic shell', pitch: -2, by: SHOT_AT, vary: 1.5, when: { surface: 'plastic' } }),
       take('mat', 0.4, { name: 'Weight behind the shell', pitch: -3, by: SHOT_AT, when: { surface: 'plastic' } }),
       take('steel', 0.5, { name: 'Steel', by: SHOT_AT, vary: 1.2, when: { surface: 'metal' } })), bus: 'range' }
+  ],
+  // Opening a crate, game/crate.js. tier = 0 to 5, see collection/tiers.js: every better colour is higher
+  'Crates': [
+    cue('crate-land', 'A crate falls on the ground', { force: 1 }, take('polymer', 0.7, { name: 'Shell', pitch: -8, room: 1 }), take('steel', 0.35, { name: 'Frame', pitch: -9, room: 1 }), take('mat', 0.8, { name: 'Weight', pitch: -8, room: 0.8 }), made('crate-boom', 0.35, { name: 'Push of air', room: 0.6 })),
+    cue('crate-charge', 'It is charged', { tier: 2 }, made('crate-rise', 0.32, { name: 'Rises', vary: 0, loud: 0.3, room: 0.4, by: [by('tier', 'pitch', [0, 0], [5, 12]), by('tier', 'vol', [0, 0.55], [5, 1.3])] })),
+    cue('crate-rattle', 'It rattles', { force: 0.6 }, take('mag-knock', 0.34, { name: 'Lid', pitch: -5, vary: 2, room: 0.5, by: SOFT }), take('polymer', 0.24, { name: 'Shell', pitch: -5, vary: 2, room: 0.5, by: SOFT })),
+    cue('crate-knock', 'The player hits it', { force: 0.7 }, take('polymer', 0.7, { name: 'Shell', pitch: -3, vary: 1.5, room: 0.6, by: SOFT }), take('steel', 0.22, { name: 'Frame', pitch: -4, vary: 1.5, room: 0.6, by: SOFT })),
+    cue('crate-upgrade', 'It becomes better', { tier: 3 }, made('crate-bell', 0.5, { name: 'Bell', vary: 0, loud: 0.3, room: 0.8, by: [by('tier', 'pitch', [1, 0], [2, 3], [3, 5], [4, 8], [5, 12])] }), made('crate-boom', 0.55, { name: 'Push of air', vary: 0.3, loud: 0.5, room: 0.6, by: [by('tier', 'vol', [1, 0.6], [5, 1.5])] }), take('carrier-front', 0.3, { name: 'Lock', pitch: -6, room: 0.8 })),
+    cue('crate-hush', 'Silence before a good one', {}, take('hammer', 0.3, { name: 'Lock clicks', pitch: -5, room: 1.4 })),
+    cue('crate-open', 'It opens', { tier: 3 }, take('carrier-front', 0.5, { name: 'Latches', pitch: -5, room: 0.8 }), take('steel', 0.3, { name: 'Lid', pitch: -7, at: 0.08, room: 0.8 }), made('crate-boom', 0.6, { name: 'Push of air', room: 0.7, vary: 0.3, loud: 0.5, by: [by('tier', 'vol', [0, 0.4], [5, 1.6])] }), take('blast', 0.3, { name: 'Blast', pitch: -4, room: 1.2, when: { tier: [4, 5] } })),
+    cue('crate-win', 'What was in it', { tier: 3 },
+      made('win-small', 0.42, { name: 'Common', at: 0.12, vary: 0, loud: 0.3, room: 0.6, when: { tier: [0, 1] }, by: [by('tier', 'pitch', [0, 0], [1, 3])] }),
+      made('win-good', 0.5, { name: 'Rare', at: 0.12, vary: 0, loud: 0.3, room: 0.8, when: { tier: [2, 3] }, by: [by('tier', 'pitch', [2, 0], [3, 4])] }),
+      made('win-great', 0.62, { name: 'Legendary', at: 0.1, vary: 0, loud: 0.3, room: 1, when: { tier: [4, 5] }, by: [by('tier', 'pitch', [4, 0], [5, 3])] })),
+    { ...cue('brass-earned', 'Brass is added', { much: 0.5 }, take('brass', 0.3, { name: 'Case', pitch: 2, vary: 1, by: [by('much', 'vol', [0, 0.7], [1, 1.2])] }), take('case-metal', 0.24, { name: 'More of them', pitch: 3, at: 0.07, vary: 2, by: [by('much', 'vol', [0, 0.3], [1, 1.2])] })), bus: 'dummies' }
   ],
   // A bullet in a body, played by sound/flesh.js. Only a short dull knock that says it hit: wet and cracking sounds were tried and sounded like made by a mouth. On the bus of the shots, on another one the shot before would hold it down
   'Body': [

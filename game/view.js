@@ -5,6 +5,7 @@ import { createStudioLogo, invitation, loading } from 'engine';
 import { createArenaStage } from '../arena/view.js';
 import { createDuelStage } from '../duel/view.js';
 import { createRangeStage } from '../range/view.js';
+import { undress } from '../collection/own.js';
 import { loadModes } from '../ui/modes.js';
 import { music } from './music.js';
 
@@ -37,14 +38,15 @@ export function createGameView(root) {
     try { await stage.equip(); } catch (e) { return failed('weapon')(e); } finally { data.range_loading = waits = false; }
     if (seen && now === 'range' && stage.ui.screen === 'menu-modes' && navigator.userActivation?.isActive !== false) stage.enter('range');
   }
-  // The loadout from the pause of a place: the one screen for all of them hangs over the range, the place stands meanwhile
-  function loadout() {
+  // The loadout from the pause of a place, or crates from its end: the one screen for all of them hangs over the range, the place stands meanwhile
+  const loadout = () => visitTo('menu-loadout'), crates = () => visitTo('menu-crates');
+  function visitTo(id) {
     visit = now;
     const { stage } = places.range;
     stage.data.visiting = true;
-    if (now === 'range') { stage.show('menu-loadout'); return; }
+    if (now === 'range') { stage.show(id); return; }
     leave();
-    run('range', 'menu-loadout').catch(failed('loadout'));
+    run('range', id).catch(failed('loadout'));
   }
   // From a screen of the main menu, or from the loadout to the place it was opened from, once its weapons are there
   async function back() {
@@ -91,7 +93,7 @@ export function createGameView(root) {
     if (places.duel) return;
     const el = host();
     try {
-      const stage = createDuelStage(el, { menu, loadout, music, invited }), made = stage.start();
+      const stage = createDuelStage(el, { menu, loadout, crates, music, invited }), made = stage.start();
       stage.stop();
       await made;
       if (wants && !invited) stage.invite();
@@ -127,9 +129,10 @@ export function createGameView(root) {
   return {
     show() {
       seen = true;
+      undress();
       if (!places) {
         const a = host(), b = host();
-        places = { range: { el: a, stage: createRangeStage(a, { menu, arena, duel, range, loadout, back, packed, music }) }, arena: { el: b, stage: createArenaStage(b, { menu, loadout, music }) } };
+        places = { range: { el: a, stage: createRangeStage(a, { menu, arena, duel, range, loadout, back, packed, music }) }, arena: { el: b, stage: createArenaStage(b, { menu, loadout, crates, music }) } };
         greet();
         return;
       }

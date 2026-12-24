@@ -5,6 +5,7 @@ import { Euler, Object3D, Quaternion, Vector3 } from 'three';
 import { createBench } from './bench.js';
 import { createWorkbench } from './workbench.js';
 import { createSwap } from './swap.js';
+import { collection } from '../collection/own.js';
 import { FITS, SLOTS, loadout } from './loadout.js';
 import { carried } from './weapons.js';
 import { createDrops } from './drops.js';
@@ -25,7 +26,9 @@ export const KEYS = [   // two columns for the screen of controls, a text alone 
   ['Weapon', [['Left button'], 'Shoot'], [['Right button'], 'Aim'], ...Object.values(SLOTS).map((name, i) => [[String(i + 1)], name]), [['R'], 'Load'], [['X'], 'Unload'], ...(carried.some(c => c.modes) ? [[['B'], 'Single or automatic']] : []), ...(carried.some(c => c.muzzles) ? [[['K'], 'Next thing on the muzzle']] : []), [['I'], 'Look at the weapon']]
 ];
 const EFFECTS = ['full', 'mild', 'off'], NAMES = { full: 'Full', mild: 'Mild', off: 'Off' };
-const turned = (list, now, by) => list[(list.indexOf(now) + by + list.length) % list.length];
+// The next one of a list that may be taken
+function turned(list, now, by, may = () => true) { let i = list.indexOf(now); do i = (i + by + list.length) % list.length; while (list[i] !== now && !may(list[i])); return list[i]; }
+const numbers = n => Array.from({ length: n + 1 }, (_, i) => i);
 
 // room = place from sound/cues.js where it sounds. table = there is a table to work at: magazines are filled there, see bench.js, or the weapon is taken apart, see workbench.js
 // ground = what is under the feet, a value the sounds step, step-low and jump-land get
@@ -114,7 +117,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     if (optic.at === at) o.gun.attach('sight', option ?? null, object);
   }
   function nextSight(by, o) {
-    const all = o.kind.sights.length + 1, at = (o.optic.at + by + all) % all;
+    const at = turned(numbers(o.kind.sights.length), o.optic.at, by, n => !n || loadout.owns('sight', o.kind.sights[n - 1].id));
     chose(o, 'sight', at);
     return putSight(o, at);
   }
@@ -294,10 +297,11 @@ export function createShooter({ room = 'range', table = false, from = null, grou
   const balances = person => person.sliding && !person.vault && gun.hands.grips.has('balance') && idle() && busy <= 0 && !stage.input.down('fire') && !stage.input.down('aim') && !person.focus;
   const shooter = {
     sfx, pressed,
-    actions: { fire: ['Mouse0', 'Pad7'], load: ['KeyR', 'Pad2'], slow: ['KeyT', 'Pad1'], unload: ['KeyX', 'Pad13'], table: ['KeyF', 'Pad12'], strip: ['KeyN'], help: ['Space', 'Pad0'], gloves: ['KeyH', 'Pad8'], muzzle: ['KeyK'], inspect: ['KeyI'], mode: ['KeyB', 'Pad14'], next: ['Pad15'], ...Object.fromEntries(first.map((c, i) => ['weapon' + i, ['Digit' + (i + 1)]])) },
+    actions: { fire: ['Mouse0', 'Pad7'], load: ['KeyR', 'Pad2'], slow: ['KeyT', 'Pad1'], unload: ['KeyX', 'Pad13'], table: ['KeyF', 'Pad12'], strip: ['KeyN'], help: ['Space', 'Pad0'], gloves: ['KeyH', 'Pad8'], muzzle: ['KeyK'], inspect: ['KeyI'], mode: ['KeyB', 'Pad14'], next: ['Pad15'], ...Object.fromEntries((weapons ?? Object.keys(SLOTS)).map((c, i) => ['weapon' + i, ['Digit' + (i + 1)]])) },
     get guns() { return set.map(o => o.gun); }, get idles() { return set.map(o => o.idle); },
     get every() { return [...made.values()].map(o => o.gun); },   // those that are put away too, what they shot stays
     get gun() { return gun; }, get kind() { return kind; }, get bench() { return other().on ? other() : filling; }, get strips() { return !!set[now].work; }, get busy() { return !idle(); }, get clearing() { return stripping; }, get slow() { return slow; },
+    get crates() { return collection.done ? 0 : collection.crates; },   // how many the player can open, for the menu
     // Rounds in the weapon, the one in the chamber too
     get rounds() { const { chamber, magazine } = gun.weapon.state; return (chamber?.kind === 'live' ? 1 : 0) + (magazine?.mag.count ?? 0); },
     // For the screens, see ui/: all weapons, the number of the one in the hand or picked in the menu, how it shoots, what is in it
@@ -459,7 +463,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       const does = { hold: s.input.down('fire'), push: s.input.down('aim'), pull: s.input.down('aim'), help: s.input.down('help') };
       filling.update(dt, filling.on ? does : {});
       other().update(dt, does);
-      if (pressed(s, 'gloves')) gun.skin.next();
+      if (pressed(s, 'gloves')) shooter.use('gloves-next');
       const { end: e } = set[now];
       if (pressed(s, 'muzzle')) shooter.use('muzzle-next');
       if (!fit && e.wanted === e.on) e.wanted = null;
@@ -497,14 +501,14 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     // What the menu asks for: weapon-<number>, or a row of `choices` with -next or -back. true = it was one of them
     use(id) {
       const at = id.indexOf('-'), what = id.slice(0, at), value = id.slice(at + 1), by = value === 'back' ? -1 : 1;
-      if (what === 'weapon') picked = +value;   // it comes up when the game goes on
+      if (what === 'weapon') { if (set[value]) picked = +value; }   // it comes up when the game goes on
       else if (what === 'sight') nextSight(by, set[shooter.shown]).catch(console.error);
-      else if (what === 'muzzle') { const o = set[shooter.shown], e = o.end, all = (o.kind.muzzles?.length ?? 0) + 1; e.wanted = ((e.wanted ?? e.on) + by + all) % all; if (all > 1) chose(o, 'muzzle', e.wanted); }   // the hands do it when the game goes on
-      else if (what === 'gloves') gun.skin.pick(turned(skins, gun.skin.now, by).id);
+      else if (what === 'muzzle') { const o = set[shooter.shown], e = o.end, ends = o.kind.muzzles ?? []; e.wanted = turned(numbers(ends.length), e.wanted ?? e.on, by, n => !n || loadout.owns('muzzle', ends[n - 1].id)); if (ends.length) chose(o, 'muzzle', e.wanted); }   // the hands do it when the game goes on
+      else if (what === 'gloves') gun.skin.pick(turned(skins, gun.skin.now, by, s => collection.owns('gloves', s.id)).id);
       else if (what === 'effects') stage.senses.setLevel(turned(EFFECTS, stage.senses.level, by));
       else if (id === 'graphics') stage.show(stage.ui.screen.replace(/settings$/, id));
       else if (picture.turn(what, by)) return true;
-      else if (LISTS[what]) settings.turn(what, by);
+      else if (LISTS[what]) settings.set(what, turned(Object.keys(LISTS[what]), settings.now[what], by, id => collection.owns(what, id)));
       else return false;
       return true;
     },

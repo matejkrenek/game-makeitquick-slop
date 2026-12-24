@@ -1,0 +1,95 @@
+// Brass and crates: what everybody has, how rare things are, what is paid, and that nothing is lost or comes twice
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import { createCollection } from '../../collection/collection.js';
+import { isPlaced, itemsOf } from '../../collection/items.js';
+import { KNOCK, planOf } from '../../collection/opening.js';
+import { LEVELS, forArena, forDuel, forRound, forWave } from '../../collection/rewards.js';
+import { PRICE, RARE, SURE, TIERS } from '../../collection/tiers.js';
+import { LEVELS as BRAINS } from '../../duel/brain.js';
+import { LOOK, START, THINGS } from '../../duel/wardrobe.js';
+
+const read = name => readFileSync(new URL('../../' + name, import.meta.url), 'utf8'), all = (text, of) => [...text.matchAll(of)].map(m => ({ id: m[1] ?? m[3], name: m[2] ?? m[4] }));
+// Lists from files that need the engine, as text
+const gloves = all(read('weapons/glock-19/grips.js').split('export const skins = ')[1].split('];\n')[0], /id: '([^']+)', name: '([^']+)'|\['([a-z]+)', '([^']+)'\]/g);
+const sights = all(read('weapons/sights/sights.js'), /^  { id: '([^']+)', name: '([^']+)'/gm), muzzles = all(read('weapons/muzzle/muzzles.js'), /screwed\({ id: '([^']+)', name: '([^']+)'/g), ids = all(read('range/weapons.js'), /^    id: '([^']+)'(?:, slot: '\w+')?, name: '([^']+)'/gm);
+const weapons = ids.map(w => ({ ...w, slot: ['ak-47', 'pump-shotgun'].includes(w.id) ? 'long' : undefined, sights: w.id === 'glock-19' || w.id === 'ak-47' ? sights : [], muzzles: w.id === 'glock-19' ? muzzles : [] }));
+const items = itemsOf({ weapons, look: LOOK, start: START, gloves }), storage = (kept = null) => ({ kept, getItem() { return this.kept; }, setItem(key, value) { this.kept = value; } });
+const seeded = (a = 7) => () => (a = (a * 16807) % 2147483647) / 2147483647, tierOf = id => TIERS.findIndex(t => t.id === id);
+
+test('everything has its tier, and tiers name only what is there', () => {
+  assert.ok(weapons.length >= 7 && sights.length >= 12 && muzzles.length >= 4 && gloves.length >= 13);
+  for (const { id, kind, value } of items) if (['weapon', 'sight', 'muzzle', 'gloves', ...THINGS].includes(kind)) assert.ok(isPlaced(kind, value), `${id} is not in collection/tiers.js`);
+  const known = new Set(items.map(i => i.id));
+  for (const [kind, tiers] of Object.entries(RARE)) for (const [tier, list] of Object.entries(tiers)) { assert.ok(tierOf(tier) >= 0, tier); for (const id of list.split(' ')) assert.ok(known.has(`${kind}:${id}`), `${kind} ${id}`); }
+  assert.equal(TIERS.reduce((sum, t) => sum + t.odds, 0), 100);
+});
+test('colours of clothes are the most common, the snake gloves are alone at the top', () => {
+  assert.ok(items.filter(i => i.value.startsWith('#')).every(i => i.tier === 0));
+  assert.deepEqual(items.filter(i => i.tier === TIERS.length - 1).map(i => i.id), ['gloves:viper']);
+});
+test('at first there is the Glock without anything, the first clothes and every skin', () => {
+  const c = createCollection(items, storage());
+  assert.deepEqual(weapons.filter(w => c.owns('weapon', w.id)).map(w => w.id), ['glock-19']);
+  assert.ok(!sights.some(s => c.owns('sight', s.id)) && !muzzles.some(s => c.owns('muzzle', s.id)));
+  assert.deepEqual(gloves.filter(s => c.owns('gloves', s.id)).map(s => s.id), ['tactical']);
+  for (const key in LOOK) for (const id in LOOK[key]) assert.equal(c.owns(key, id), id === START[key] || key === 'skin' || key === 'hat' && id === 'none', key + ' ' + id);
+  assert.equal(c.brass, 0); assert.equal(c.open(), null);
+});
+test('a crate is paid, its thing is kept and nothing comes twice', () => {
+  const store = storage(), c = createCollection(items, store), random = seeded(), seen = new Set();
+  assert.equal(c.earn(PRICE - 1), PRICE - 1); assert.equal(c.open(random), null); assert.equal(c.brass, PRICE - 1);
+  c.earn(1); c.earn(-50); c.earn(NaN);
+  for (let i = 0; i < items.length; i++) {
+    if (i) c.earn(PRICE);
+    const item = c.open(random);
+    assert.ok(item && !seen.has(item.id), `crate ${i + 1}`);
+    assert.ok(!item.takes || item.takes.some(w => c.owns('weapon', w)), item.id);
+    seen.add(item.id);
+    assert.equal(c.brass, 0);
+    assert.ok(createCollection(items, store).owns(item.kind, item.value));
+  }
+  c.earn(PRICE);
+  assert.ok(c.done); assert.equal(c.open(random), null); assert.equal(c.brass, PRICE);
+});
+test('odds are those that are written, and something good comes in time', () => {
+  const random = seeded(11), first = TIERS.map(() => 0), n = 20000;
+  for (let i = 0; i < n; i++) { const c = createCollection(items, storage()); c.earn(PRICE); first[c.open(random).tier]++; }
+  TIERS.forEach((t, i) => assert.ok(Math.abs(first[i] / n * 100 - t.odds) < 1.2, `${t.name} ${first[i] / n * 100}`));
+  for (let i = 0; i < 60; i++) {
+    const c = createCollection(items, storage());
+    let dry = 0;
+    for (let k = 0; k < 40; k++) { c.earn(PRICE); const sure = c.sure, { tier } = c.open(random); dry = tier >= SURE.tier ? 0 : dry + 1; assert.ok(dry < SURE.within); if (sure === 1) assert.ok(tier >= SURE.tier); }
+  }
+});
+test('broken memory is not a problem and what another version knows stays', () => {
+  for (const kept of ['broken', 'null', '5', '{}', '{"brass":"a lot","own":5}']) assert.equal(createCollection(items, storage(kept)).brass, 0, kept);
+  createCollection(items, null).earn(5);
+  const store = storage('{"brass":100,"own":["gloves:later",5]}'), c = createCollection(items, store);
+  c.open(seeded());
+  assert.ok(JSON.parse(store.kept).own.includes('gloves:later'));
+});
+test('two windows of the game share the brass', () => {
+  const store = storage(), a = createCollection(items, store), b = createCollection(items, store);
+  a.earn(60); b.earn(60); assert.equal(b.brass, 120);
+  assert.ok(a.open(seeded())); assert.equal(b.open(seeded()), null); assert.equal(b.brass, 20);
+});
+test('winning pays more than losing, playing on more than giving up', () => {
+  assert.ok(forWave(6) > forWave(1));
+  assert.equal(forArena({ waves: 0, record: true }), 0); assert.ok(forArena({ waves: 3, record: true }) > forArena({ waves: 3 }));
+  assert.deepEqual(Object.keys(LEVELS).sort(), Object.keys(BRAINS).sort());
+  for (const level in LEVELS) assert.ok(forDuel({ won: true, level }) > 2 * forDuel({ won: false, level }) && forRound(level) > 0);
+  assert.ok(forDuel({ won: true, level: 'hard' }) > forDuel({ won: true, level: 'easy' }));
+  assert.ok(!/collection\.earn/.test(read('range/view.js')));
+});
+test('a crate shows one better colour after another and never says in advance where it stops', () => {
+  const plans = TIERS.map((_, i) => planOf(i));
+  plans.forEach((plan, tier) => {
+    assert.deepEqual(plan.filter(e => e.what === 'upgrade').map(e => e.tier), Array.from({ length: tier }, (_, i) => i + 1));
+    assert.ok(plan.every((e, i) => !i || e.at >= plan[i - 1].at)); assert.equal(plan.at(-1).what, 'shown');
+    if (tier) { assert.ok(plan.at(-1).at > plans[tier - 1].at(-1).at); const end = plan.findIndex(e => e.what === 'upgrade' && e.tier === tier); assert.deepEqual(plan.slice(0, end), plans.at(-1).slice(0, end)); }
+    for (const e of plan) if (e.what === 'charge') assert.ok(e.long > KNOCK * 3);
+  });
+  assert.ok(plans[0].at(-1).at < 3 && plans.at(-1).at(-1).at < 14);
+});
