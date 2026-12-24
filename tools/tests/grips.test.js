@@ -8,15 +8,20 @@ import { hands as colt } from '../../weapons/colt-1911/grips.js';
 import { hands as eagle } from '../../weapons/desert-eagle/grips.js';
 import { hands as pump } from '../../weapons/pump-shotgun/grips.js';
 import { finishing, inspectingPump, reloadingShells, unloadingShells } from '../../range/pump.js';
-import { inspecting } from '../../range/inspects.js';
-import { reloading, reloadingBig, reloadingRifle, unloading, unloadingBig, unloadingRifle } from '../../range/moves.js';
-import { classic } from '../../range/ways.js';
+import { inspecting, inspectingRifle } from '../../range/inspects.js';
+import { reloading, reloadingRifle, unloading, unloadingRifle } from '../../range/moves.js';
+import { classic, massive } from '../../range/ways.js';
 
 const model = name => JSON.parse(readFileSync(new URL(`../../models/${name}.gltf.json`, import.meta.url))), nodes = file => new Set(file.nodes.map(n => n.name));
 const FINGERS = ['thumb', 'index', 'middle', 'ring', 'little'], idsOf = ({ grips }) => grips.map(g => g.id);
 // The CZ and the Walther are held and moved as the Glock, see weapons/glock-19/family.js
 const LIKE_GLOCK = ['cz-p10c', 'walther-pdp'];
-const WEAPONS = [...['glock-19', ...LIKE_GLOCK].map(name => [name, glock, [reloading, unloading, inspecting]]), ['ak-47', ak, [reloadingRifle, unloadingRifle]], ['pump-shotgun', pump, [reloadingShells, unloadingShells, inspectingPump, finishing]], ['desert-eagle', eagle, [reloadingBig, unloadingBig]], ['colt-1911', colt, [classic.reload, classic.unload, classic.inspect]]];
+// Every way that may come, not only the one chance picks now
+const waysOf = ({ reload, inspect }) => [
+  ...Object.keys(reload.ways.out).flatMap(out => Object.keys(reload.ways.into).flatMap(into => Object.keys(reload.ways.close).map(close => now => reload({ ...now, style: { out, into, close } })))),
+  ...Object.keys(inspect.ways).map(style => now => inspect({ ...now, style }))
+];
+const WEAPONS = [...['glock-19', ...LIKE_GLOCK].map(name => [name, glock, [reloading, unloading, inspecting]]), ['ak-47', ak, [reloadingRifle, unloadingRifle, inspectingRifle]], ['pump-shotgun', pump, [reloadingShells, unloadingShells, inspectingPump, finishing]], ['desert-eagle', eagle, [...waysOf(massive), massive.unload]], ['colt-1911', colt, [...waysOf(classic), classic.unload]]];
 
 for (const [name, hands] of WEAPONS) test(`${name}: every grip has a place, a turn and five fingers`, () => {
   const { grips } = hands, ids = idsOf(hands);
@@ -61,7 +66,7 @@ for (const [name, hands, moves] of WEAPONS) test(`${name}: hands on the range us
   for (const id of [hands.right, hands.left]) assert.ok(ids.includes(id));
   for (const move of moves) for (const set of [{ had: true, open: true }, { had: false, open: false }, { had: false, open: true }]) {
     const last = { ...hands };
-    for (const [, , [id, , , side = 'left'] = []] of move(set).filter(([, what]) => what === 'hand')) { assert.ok(ids.includes(id), id); last[side] = id; }
+    for (const [, , [id, , , side = 'left'] = []] of move(set).filter(([, what]) => what === 'hand')) { assert.ok(ids.includes(id), id); last[side] = id === 'support-near' ? 'support' : id; }   // the same grip, only reached another way
     assert.deepEqual([last.right, last.left], [hands.right, hands.left]);
   }
 });

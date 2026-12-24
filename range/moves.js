@@ -1,5 +1,5 @@
 // What the body of the player does and how strong it is, for the weapon and for the sound. Only numbers, runs in Node
-import { LEANT, TUGGED, bigger, compose, loosely, reloading, timed } from './reloads.js';
+import { LEANT, TUGGED, compose, loosely, reloading, timed } from './reloads.js';
 
 const { min, max, sqrt } = Math, G = 9.81;
 
@@ -9,12 +9,21 @@ const { min, max, sqrt } = Math, G = 9.81;
 const RELOAD = compose({ out: 'drop', into: 'slap', close: 'pull' });
 // had = a magazine is in the weapon, none = there is not, open = the slide is held open or the chamber is empty, so the hand has to pull it
 export { reloading };
-export const unloadingBy = ({ tempo = 1, held, size } = {}) => (now, random) => loosely(timed(bigger(UNLOAD, size), now, random, tempo), random, 0.7, held);
+export const unloadingBy = ({ tempo = 1, held, fit = moves => moves } = {}) => (now, random) => loosely(timed(fit(UNLOAD), now, random, tempo), random, 0.7, held);
 export const unloading = unloadingBy();
-export const reloadingRifle = (now, random) => timed(RIFLE_RELOAD, now, random);
-export const unloadingRifle = (now, random) => timed(RIFLE_UNLOAD, now, random);
-export const reloadingBig = (now, random) => timed(BIG_RELOAD, now, random);
-export const unloadingBig = (now, random) => timed(BIG_UNLOAD, now, random);
+// The same moves with a bigger pistol: how many rounds, how long its magazine is, how far its slide goes, where the slide stop catches it. A heavy slide goes back with a jerk of the whole hand, so the pulls are a little longer
+const bigger = (moves, { rounds, length, travel, open }) => {
+  let late = 0;
+  return moves.map(([at, what, value, needs]) => {
+    const t = at + late;
+    if (what === 'insert' && value) value = rounds;   // without a number it is the magazine that came out
+    if (what === 'push' && value[0] === 110) value = [length, value[1]];
+    if (what === 'drag') { const [to, speed] = [value].flat(), whole = to === 42; late += whole ? 0.05 : 0; value = whole ? speed ? [travel, speed] : travel : to === 39.5 ? [open, 120] : value; }   // shorter ones stay as they are
+    return [t, what, value, needs];
+  });
+};
+export const reloadingRifle = (now, random) => loosely(timed(RIFLE_RELOAD, now, random), random, 0.6);
+export const unloadingRifle = (now, random) => loosely(timed(RIFLE_UNLOAD, now, random), random, 0.5);
 
 // Unloading: the left palm waits under the grip, takes the magazine, lays it on the table or throws it away. Then it pulls the slide three times, so that nothing stays in the barrel, and the eyes look into the chamber.
 // `lay` = the magazine goes from the grip to the table or aside in that time, `leave` = the fingers let it go. `wrist` = how far the right wrist bends meanwhile, degrees, null = as usual
@@ -34,7 +43,9 @@ const UNLOAD = [
   [4.5, 'tilt', LEANT], [4.5, 'wrist', null], [4.55, 'hand', ['slide-pinch', 0.42]], [5, 'grip', 0.25], [5.01, 'grab'], [5.03, 'tilt', TUGGED], [5.03, 'drag', 42], [5.15, 'let'],
   [5.15, 'hand', ['support', 0.36, true]], [5.17, 'tilt', [0, 0, 0]], [5.17, 'work', false]
 ];
-const EAGLE = { rounds: 7, length: 118, travel: 67, open: 65.1 }, BIG_RELOAD = bigger(RELOAD, EAGLE), BIG_UNLOAD = bigger(UNLOAD, EAGLE);
+const EAGLE = { rounds: 7, length: 118, travel: 67, open: 65.1 };
+const COLT = { rounds: 7, length: 118, travel: 50, open: 49 };
+export const likeEagle = moves => bigger(moves, EAGLE), likeColt = moves => bigger(moves, COLT);
 // The rifle: the left hand rocks the empty magazine out and lets it fall, hooks the front of a full one and pulls its back up. The right hand leaves the grip only to pull the handle, about 3 s with it
 const RIFLE_RELOAD = [
   [0, 'work', true],
