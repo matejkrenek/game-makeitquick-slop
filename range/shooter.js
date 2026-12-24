@@ -6,6 +6,7 @@ import { createBench } from './bench.js';
 import { createWorkbench } from './workbench.js';
 import { createSwap } from './swap.js';
 import { collection } from '../collection/own.js';
+import { groundOf, underfoot } from '../sound/grounds.js';
 import { FITS, SLOTS, loadout } from './loadout.js';
 import { carried } from './weapons.js';
 import { createDrops } from './drops.js';
@@ -34,7 +35,7 @@ const numbers = n => Array.from({ length: n + 1 }, (_, i) => i);
 // ground = what is under the feet, a value the sounds step, step-low and jump-land get
 // weapons = these ones and nothing on them, otherwise those of the loadout. They are loaded by arm() and changed by equip(). sfx = something else that plays sounds, for performance.js
 // from = for somebody else than the player: where his sounds are heard from, see createSampler of the engine. He gets a stage by createDouble
-export function createShooter({ room = 'range', table = false, from = null, ground = 'floor', weapons = null, sfx = createSampler({ room, from }) } = {}) {
+export function createShooter({ room = 'range', table = false, from = null, ground = 'concrete', floors = [], weapons = null, sfx = createSampler({ room, from }) } = {}) {
   const picture = graphicsChoices(() => stage), before = {}, nothing = { on: false, near: false, take: () => null, update() {}, toggle() {} };
   const first = weapons ?? loadout.weapons(), made = new Map(), making = new Map(), told = [];   // weapons that are here by their ids, see load(), those on their way too, who wants to know of every weapon
   let set = [], around = () => {}, asked = 0, stage = null, voice = null, heard = false, now = 0, gun = null, kind = first[0], swap = null, slow = 0, last = 2, script = null, looking = false, carry = null, laid = null, wrist = null, busy = 0, late = 0, drops = null, filling = nothing, stripping = false, picked = null, quiet = 0, fling = 0, balancing = false, sway = 0, pumps = false, hurry = false, spent = false, away = false, dressed = 0, look = null;   // away = the right hand is not on the grip
@@ -352,13 +353,18 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       }
       await Promise.all(set.map(dress));
       await Promise.race([sounds, new Promise(done => setTimeout(done, PATIENCE))]);
-      s.person.onStep = (foot, speed) => sfx.play(s.person.crouch > 0.5 ? 'step-low' : 'step', { force: stepForce(speed), ground }, { pan: foot ? 0.15 : -0.15 });
-      s.person.onSlide = () => sfx.play('body-slide', {});
+      const under = () => underfoot({ ground, floors }, s.person);
+      s.person.onStep = (foot, speed) => sfx.play(s.person.crouch > 0.5 ? 'step-low' : 'step', { force: stepForce(speed), ground: under() }, { pan: foot ? 0.15 : -0.15 });
+      s.person.onSlide = () => sfx.play('body-slide', { ground: under() });
       s.person.onSlideEnd = () => sfx.fade('body-slide', 0.2);
-      s.person.onVault = plan => sfx.play('vault', { force: 0.4 + 0.1 * Math.min(6, plan.speed), hand: plan.hand });
-      s.person.onVaultEnd = plan => sfx.play('jump-land', { force: Math.min(0.8, 0.3 + 0.3 * Math.max(0, plan.peak - plan.floor)), ground });
-      s.person.onJump = () => sfx.play('jump', {});
-      s.person.onLand = speed => sfx.play('jump-land', { force: Math.min(1, speed / 4), ground });
+      s.person.onVault = plan => {
+        const top = plan.thing?.surface ? groundOf(plan.thing.surface) : false;
+        sfx.play('vault', { force: 0.4 + 0.1 * Math.min(6, plan.speed), hand: plan.hand, ground: under(), top });
+        if (top && plan.kind === 'step') sfx.play('step', { force: 0.6, ground: top }, { delay: (plan.at.near + plan.at.far) / 2 });
+      };
+      s.person.onVaultEnd = plan => sfx.play('jump-land', { force: Math.min(0.8, 0.3 + 0.3 * Math.max(0, plan.peak - plan.floor)), ground: under() });
+      s.person.onJump = () => sfx.play('jump', { ground: under() });
+      s.person.onLand = speed => sfx.play('jump-land', { force: Math.min(1, speed / 4), ground: under() });
       if (heard) shooter.sound(true);
     },
     // f(gun, kind) for every weapon that is here and for each that comes later by equip(): what it hits, who hears it
@@ -383,7 +389,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     // One of its moves at once and in this way, not by chance: what = 'reload', 'unload', 'inspect' or 'idle', style = see reloads.js, inspects.js and ids in idle.js
     perform(what, style) { if (what === 'idle') set[now].idle.start(style); else begin(kind[what], style); },
     // Another place: how it sounds there and what is under the feet. surround(gun) as in arm(), old = what bullets hit until now
-    move({ room, ground: under, old, surround }) { sfx.room(room); ground = under; drops.clear(); around = surround; for (const { gun: g } of made.values()) { g.forget(old); surround(g); } },
+    move({ room, ground: under, floors: parts = [], old, surround }) { sfx.room(room); ground = under; floors = parts; drops.clear(); around = surround; for (const { gun: g } of made.values()) { g.forget(old); surround(g); } },
     get dropped() { return drops.list.map(d => d.root); },   // what fell out of the hands
     // Full weapons again, for a new game
     refill() {

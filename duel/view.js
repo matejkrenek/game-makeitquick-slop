@@ -231,10 +231,11 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
     let kit = null;
     calm ??= breath;
     await calm();
-    const place = await createPlace({ room: 'arena', ground: 'floor', ...map, build: s => map.build(s, kit = createKit(s), surfaces) });
+    const place = await createPlace({ room: 'arena', ground: 'concrete', ...map, build: s => map.build(s, kit = createKit(s), surfaces) });
+    place.floors = [...place.floors ?? [], ...place.made?.floors ?? []];
     await calm();
     const { old, surround } = surroundOf(place.made?.surround ?? kit.surround);
-    return Object.assign(place, { old, surround, land: createGround({ ...map, solids: place.walls, veils: kit.veils }) });
+    return Object.assign(place, { old, surround, land: createGround({ ...map, floors: place.floors, solids: place.walls, veils: kit.veils }) });
   }
   // The map from the settings instead of the one that is there. The choice may change again meanwhile, then the last one counts
   async function change() {
@@ -279,12 +280,12 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
       await s.visit(place);
       s.air = place.air;   // degrees: in the cold a bullet is quicker than sound and cracks, see 3d/muzzle-device.js of the engine
       ground = place.land; s.data.place = LISTS.map[place.id];
-      const { surround, room, ground: under, start: [x, z] } = place;
+      const { surround, room, ground: under, floors, start: [x, z] } = place;
       s.person.position.set(x, 0, z);
       await shooter.arm(s, () => {});
       shooter.move({ ...place, old: [] });
       foe = await createOpponent(s, {
-        player: shooter, surround, ground, room, under,
+        player: shooter, surround, ground, room, under, floors,
         onHit(part, dead) {
           // Many pellets are one hit
           if (counted.shot !== s.data.shots) { counted.shot = s.data.shots; counted.head = false; hits++; }
