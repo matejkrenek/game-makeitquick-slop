@@ -132,7 +132,7 @@ The suppressor, compensator, muzzle brake and match weight are one system for th
 - Grips are in `grips.js` of every weapon. Change them in the Objects view, Hands, where they are saved at once for the range too. Copy gives one for the file
 
 ### The fighter of the duel
-`python tools/blender/fighter.py <makehuman data> <targets.npz>` makes `fighter` in about 5 minutes, `512` as the last argument is a draft in 2. `look` only takes pictures of it to `/tmp`, `look boots cap` only of some pieces.
+`python tools/blender/sleeve_spots.py` makes the camouflage of the sleeves of first person after `arms.py`, in seconds. `python tools/blender/fighter.py <makehuman data> <targets.npz>` makes `fighter` in about 7 minutes, `512` as the last argument is a draft in 2. `look` only takes pictures of it to `/tmp`, `look boots cap` only of some pieces.
 - He wears a long sleeve shirt, army trousers with a belt, army boots, a ski mask and a cap. Each is a mesh of its own (`shirt`, `trousers`, `boots`, `mask`, `cap`, and `face` for what is seen through the mask) and one function in the file. Gloves are the ones of first person with all their skins
 - The skeleton has the names and the tree of HumanIK and Mixamo, so animations made for those can be moved over. `engine/3d/figure.js` moves it by the parts of the dummy, which is inside of him as targets for bullets and for the fall
 - The body under the clothes is the CC0 one of MakeHuman. Shirt and trousers are cloth that falls on it, the rest are distance fields. The cloth of the shirt is in `shirt.py`, the sleeves of first person are made of it too, so change it for both

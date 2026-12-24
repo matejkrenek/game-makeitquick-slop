@@ -59,7 +59,9 @@ async function mask() {
 export async function createPiece(id) {
   if (id === 'gloves') return gloves();
   if (id === 'mask') return mask();
-  const root = new Group(), worn = (await loadModel(FIGHTER.model)).part(id), mesh = new Mesh(id === 'boots' ? together(worn.geometry) : worn.geometry, worn.material);   // without the skeleton it keeps the shape in which it was made
+  const root = new Group(), worn = (await loadModel(FIGHTER.model)).part(id), mesh = new Mesh(id === 'boots' ? together(worn.geometry) : worn.geometry, worn.material.clone());   // without the skeleton it keeps the shape in which it was made
+  const tint = FIGHTER.tint[id];
+  if (tint) dye(mesh.material, tint, FIGHTER.spots[id]);
   mesh.castShadow = mesh.receiveShadow = true;
   const box = new Box3().setFromBufferAttribute(mesh.geometry.attributes.position), middle = box.getCenter(new Vector3());
   mesh.position.set(-middle.x, -box.min.y, -middle.z);
