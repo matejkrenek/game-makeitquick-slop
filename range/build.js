@@ -64,7 +64,7 @@ export async function buildRange(stage, shooter) {
 
   scene.environmentIntensity = 0.85;
 
-  spareLamps(scene, 2);   // for a long weapon and a pistol, also when the player has only one of them yet
+  spareLamps(scene, 1);   // the flash of the weapons, they come later
 
   // Weapons, what their bullets hit and what their cases fall on
   const swing = spring(60, 2.2), top = 1.5 + 0.3535;   // paper hangs by its top edge, a bullet swings it

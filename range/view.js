@@ -2,7 +2,10 @@
 import { createStage3d } from 'engine';
 import { buildRange } from './build.js';
 import { bestScore } from '../arena/best.js';
+import { FITS } from './loadout.js';
 import { KEYS, createShooter } from './shooter.js';
+import { carried } from './weapons.js';
+import { skins } from '../weapons/glock-19/grips.js';
 import { aimAtHip } from '../ui/crosshair.js';
 import { layTable } from '../game/table.js';
 import { createOwnBody } from '../game/body.js';
@@ -15,6 +18,16 @@ import { createPortrait } from '../game/portrait.js';
 import { createShowcase } from '../game/showcase.js';
 import { desk } from '../ui/loadout.js';
 import { behind, characterScreen, controlsScreen, cratesScreen, graphicsScreen, loadoutScreen, mainScreen, modesScreen, pauseScreen, screen, settingsScreen } from '../ui/menu.js';
+
+// What the loadout has ready besides clothes, only what the player owns
+function stock() {
+  closet.owns = collection.owns;
+  const mine = what => ({ id }) => collection.owns(what, id);
+  closet.add('gloves', skins.filter(s => s.model).filter(mine('gloves')).map(({ id, model }) => ({ id, files: [String(model)] })), 'character');
+  const weapons = carried.filter(mine('weapon'));
+  closet.add('weapon', weapons.map(({ id, data }) => ({ id, files: [String(data.model)] })), 'weapons');
+  closet.add('thing', weapons.flatMap(kind => Object.entries(FITS).flatMap(([what, list]) => (kind[list] ?? []).filter(mine(what)))).map(({ id, files }) => ({ id, files })), 'weapons');
+}
 
 // Filling magazines (F) and taking the weapon apart (N) at the table are hidden from the player, they were not fun. true brings both back with their keys and hints
 const TABLE_WORK = false;
@@ -121,7 +134,7 @@ export function createRangeStage(host, { menu, arena, duel, range: play, loadout
       if (opens && !crate.on) crate.show(true);
       if (hangs && !showcase.on) showcase.show(true);
       if (stands && !portrait.on) portrait.show(true);
-      if (hangs || stands) { closet.open(); portrait.prepare(); } else closet.rest();   // see duel/closet.js
+      if (hangs || stands) { stock(); closet.open(hangs ? 'weapons' : 'character'); portrait.prepare(); } else closet.rest();   // see duel/closet.js
       if (packing && !hangs && !stands && !opens) packed();
       if (out && !was) { table.show(true); const best = bestScore(); s.data.arena_best = best ? `Best ${best}` : ''; }
       if (id === 'range') { s.data.begun = true; if (was) table.leave(); } else { shooter.letGo(); if (was && !out) table.show(false); }

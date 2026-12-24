@@ -1,10 +1,11 @@
 // Sights to put on weapons: three iron ones and three holographic ones for a rail, the same number for the slide of a pistol. Models by tools/blender/sights.py, the shining mark by 3d/optics.js of the engine.
 // Zero of a sight is the middle of the top of the rail, muzzle to -Z, up +Y. `line` = height of the line of sight over the rail, `glass` = where the pane is along the barrel.
+// `files` of an option = the models it is built from, so that the loadout can have them ready
 // A new weapon: put options from onRail() into its `attachments` (format in engine/3d/weapons.js)
 import { ExtrudeGeometry, Group, Mesh, MeshStandardMaterial, Shape, Vector2 } from 'three';
 import { fitOptic, loadModel } from 'engine';
 
-const load = name => loadModel(new URL(`../../models/sight-${name}.gltf.json`, import.meta.url).href);
+const file = name => new URL(`../../models/sight-${name}.gltf.json`, import.meta.url).href, load = name => loadModel(file(name));
 const RED = '#ff1c0a', GREEN = '#2cff3a', AMBER = '#ff9a12';
 const part = (id, name, note, away, more) => ({ id, name, note, away, group: 'parts', ...more });
 const ends = (n, rear, front) => [part(n + '_rear', 'Rear sight', rear, [0, 0.02, 0]), part(n + '_front', 'Front sight', front, [0, 0.02, 0])];
@@ -50,7 +51,7 @@ async function onItsRail(id, rail) {
 // All sights for a weapon with a rail: parent = its part, at = the middle of the top of the rail from the zero of that part, zero = the zero of that part on the weapon, rail = model of a rail that comes with the sight when the weapon has none
 export const onRail = ({ parent, at, zero = [0, 0, 0], hide = [], relief = 0.3, rail = null }) => sights.map(s => {
   const line = [0, zero[1] + at[1] + s.line, zero[2] + at[2] + (s.glass ?? 0.05)];
-  return { id: s.id, name: s.name, parent, at, hide, build: rail ? () => onItsRail(s.id, rail) : () => buildSight(s.id), pose: { sight: line, relief }, eye: { at: line, far: relief } };
+  return { id: s.id, name: s.name, parent, at, hide, files: [file(s.id), ...rail ? [file(rail)] : []], build: rail ? () => onItsRail(s.id, rail) : () => buildSight(s.id), pose: { sight: line, relief }, eye: { at: line, far: relief } };
 });
 
 // Sights made for pistols: three pairs of iron ones that go into the two dovetails of a slide and three holographic ones that stand on its top.
@@ -106,14 +107,14 @@ const slideSightsOf = on => pistolSights.map(s => {
     if (s.optic) { if (on.under) g.add(on.under()); } else for (const o of g.children) o.position.z += o.name.startsWith(s.id + '_front') ? on.front : on.back;
     return g;
   }
-  return { id: s.id, name: s.name, parent: 'slide', at: s.optic ? on.top : [0, 0, 0], hide: s.optic ? on.hide : ['front_sight', 'rear_sight'], build, pose: { sight: eye.at, relief: eye.far }, eye };
+  return { id: s.id, name: s.name, parent: 'slide', at: s.optic ? on.top : [0, 0, 0], hide: s.optic ? on.hide : ['front_sight', 'rear_sight'], files: [file('pistol')], build, pose: { sight: eye.at, relief: eye.far }, eye };
 });
 export const slideSights = slideSightsOf(GLOCK);
 
 // Pistols with the slide of the Glock carry the micro one just in front of their own rear sight, and all that are made for a slide
 const LINE = [0, 0.0248, 0.0186];
 export const glockSights = [{
-  id: 'micro', name: 'Micro holo sight', parent: 'slide', at: TOP, build: () => buildSight('micro', { bare: true }), pose: { sight: LINE, relief: 0.44 }, eye: { at: LINE, far: 0.44 }
+  id: 'micro', name: 'Micro holo sight', parent: 'slide', at: TOP, files: [file('micro')], build: () => buildSight('micro', { bare: true }), pose: { sight: LINE, relief: 0.44 }, eye: { at: LINE, far: 0.44 }
 }, ...slideSights];
 
 // The slide of the Colt is round on its top, so the holographic ones stand on a saddle in the place of its rear sight. Its dovetails are further forward
@@ -127,7 +128,7 @@ function saddle() {
 const COLT = { top: [0, 0.0128, 0.0332], rear: 0.0493, eye: 0.4655, eyeOptic: 0.4655, front: -0.0258, back: -0.017, under: saddle, hide: ['rear_sight'] }, COLT_LINE = [0, COLT.top[1] + 0.0142, COLT.top[2] - 0.0144];
 async function microOnColt() { const root = await buildSight('micro', { bare: true }); root.add(saddle()); return root; }
 export const coltSights = [{
-  id: 'micro', name: 'Micro holo sight', parent: 'slide', at: COLT.top, hide: COLT.hide, build: microOnColt, pose: { sight: COLT_LINE, relief: COLT.eye - COLT_LINE[2] }, eye: { at: COLT_LINE, far: COLT.eye - COLT_LINE[2] }
+  id: 'micro', name: 'Micro holo sight', parent: 'slide', at: COLT.top, hide: COLT.hide, files: [file('micro')], build: microOnColt, pose: { sight: COLT_LINE, relief: COLT.eye - COLT_LINE[2] }, eye: { at: COLT_LINE, far: COLT.eye - COLT_LINE[2] }
 }, ...slideSightsOf(COLT)];
 
 // The AK-47 has a rail over its dust cover, 9.5 mm above the place for sights. Its own sights stay, all lines of sight go over them
