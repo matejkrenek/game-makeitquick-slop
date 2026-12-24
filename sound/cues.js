@@ -423,6 +423,17 @@ export const adaptive = {
       take('cloth-rub', 0.24, { name: 'Trousers', at: 0.04, pitch: -4, lp: 3200, room: 0.25, vary: 0.8, loud: 1.5 }),
       take('cloth-rub', 0.19, { name: 'Trousers, slower', at: 0.34, pitch: -5, lp: 2600, room: 0.25, vary: 0.8, loud: 1.5 }),
       take('cloth-rub', 0.11, { name: 'Trousers, at the end', at: 0.62, pitch: -6, lp: 2000, room: 0.25, vary: 0.8, loud: 1.5 })), bus: 'body' },
+    // Pushing somebody away: the sleeve and the gear of who does it, then the blow. A palm slaps, an elbow is a short dull knock, a weapon across the body knocks with its wood
+    { ...cue('shove', 'Arms push somebody away', { force: 0.7, kind: ['palm', 'elbow', 'bar'] },
+      take('cloth-rub', 0.3, { name: 'Sleeve', pitch: 3, lp: 5000, room: 0.25, vary: 1.5, loud: 2, by: SOFT }),
+      take('gear', 0.2, { name: 'Gear', at: 0.03, vary: 1.5, loud: 2, by: SOFT }),
+      take('polymer', 0.1, { name: 'Weapon in the hands', at: 0.05, pitch: -3, lp: 4000, vary: 1.5, loud: 2, when: { kind: 'bar' }, by: SOFT })), bus: 'body' },
+    { ...cue('shove-hit', 'The push lands', { force: 0.7, distance: 1, kind: ['palm', 'elbow', 'bar'] },
+      take('glove', 0.55, { name: 'Palm', pitch: -3, room: 0.4, vary: 1, loud: 1.5, when: { kind: 'palm' }, by: [...SOFT, ...BODY_AT] }),
+      take('knee', 0.5, { name: 'Weight', pitch: -2, room: 0.4, vary: 0.8, loud: 1.5, by: [...SOFT, ...BODY_AT] }),
+      take('knee', 0.35, { name: 'Bone', pitch: 4, room: 0.3, vary: 0.8, loud: 1.5, when: { kind: 'elbow' }, by: [...SOFT, ...BODY_AT] }),
+      take('polymer', 0.5, { name: 'Weapon', pitch: -6, lp: 3500, room: 0.4, vary: 1, loud: 1.5, when: { kind: 'bar' }, by: SOFT_AT }),
+      take('cloth-rub', 0.2, { name: 'Clothes', at: 0.02, pitch: 1, lp: 4000, room: 0.3, vary: 1, loud: 2, by: [...SOFT, ...BODY_AT] })), bus: 'body' },
     { ...cue('glove-grip', 'Hand takes something', { force: 0.4 }, take('glove', 0.24, { name: 'Glove', by: SOFT }), take('gear', 0.12, { name: 'Sleeve', by: SOFT })), bus: 'body' }
   ],
   'Target': [

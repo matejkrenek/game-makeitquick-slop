@@ -4,6 +4,7 @@ import { glide, createFirearm, createIdle, createSampler, createWeaponSound, han
 import { Euler, Object3D, Quaternion, Vector3 } from 'three';
 import { createBench } from './bench.js';
 import { createWorkbench } from './workbench.js';
+import { createShove } from './shove.js';
 import { createSwap } from './swap.js';
 import { collection } from '../collection/own.js';
 import { FITS, SLOTS, loadout } from './loadout.js';
@@ -37,7 +38,7 @@ const numbers = n => Array.from({ length: n + 1 }, (_, i) => i);
 export function createShooter({ room = 'range', table = false, from = null, ground = 'floor', weapons = null, sfx = createSampler({ room, from }) } = {}) {
   const picture = graphicsChoices(() => stage), before = {}, nothing = { on: false, near: false, take: () => null, update() {}, toggle() {} };
   const first = weapons ?? loadout.weapons(), made = new Map(), making = new Map(), told = [];   // weapons that are here by their ids, see load(), those on their way too, who wants to know of every weapon
-  let set = [], around = () => {}, asked = 0, stage = null, voice = null, heard = false, now = 0, gun = null, kind = first[0], swap = null, slow = 0, last = 2, script = null, looking = false, carry = null, laid = null, wrist = null, busy = 0, late = 0, drops = null, filling = nothing, stripping = false, picked = null, quiet = 0, fling = 0, balancing = false, sway = 0, pumps = false, hurry = false, spent = false, away = false, dressed = 0, look = null;   // away = the right hand is not on the grip
+  let set = [], around = () => {}, asked = 0, stage = null, voice = null, heard = false, now = 0, gun = null, kind = first[0], swap = null, shove = null, slow = 0, last = 2, script = null, looking = false, carry = null, laid = null, wrist = null, busy = 0, late = 0, drops = null, filling = nothing, stripping = false, picked = null, quiet = 0, fling = 0, balancing = false, sway = 0, pumps = false, hurry = false, spent = false, away = false, dressed = 0, look = null;   // away = the right hand is not on the grip
   // Read every frame, not in the fixed steps, those are rare in slow motion
   const pressed = (s, action) => { const now = s.input.down(action), was = before[action]; before[action] = now; return now && !was; };
   function timesOf(moves, style) {
@@ -293,7 +294,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
   // Two kinds of work at the table: filling magazines and taking the weapon apart, never both at once
   const other = () => set[now]?.work || nothing, working = () => filling.on || other().on;
   const empty = () => { const { magazine, chamber, slide, stop } = gun.weapon.state; return !magazine && !chamber && !stop.held && slide.x === 0; };
-  const idle = () => !script && !carry && !working() && !swap.on;
+  const idle = () => !script && !carry && !working() && !swap.on && !shove.on;
   const balances = person => person.sliding && !person.vault && gun.hands.grips.has('balance') && idle() && busy <= 0 && !stage.input.down('fire') && !stage.input.down('aim') && !person.focus;
   const shooter = {
     sfx, pressed,
@@ -343,7 +344,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       set = await Promise.all((weapons ?? loadout.weapons()).map((c, i) => make(c, i === 0)));
       ({ gun, kind } = set[0]);
       gun.place();
-      swap = createSwap(s.person, hold);
+      swap = createSwap(s.person, hold); shove = createShove(s, () => gun);
       drops = createDrops(s, gun.bodies.solids);
       if (table) {
         const onGrip = force => sfx.play('glove-grip', { force });
@@ -438,6 +439,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     },
     // Once a picture: first this, then the place moves what is its own, then after()
     update(dt, s) {
+      shove.update(s.person.striking);
       balance(balances(s.person)); lean(s.person);
       if (balancing) {   // it shakes with the ground and rises as the slide slows down
         sway += dt;
