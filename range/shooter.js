@@ -417,6 +417,8 @@ export function createShooter({ room = 'range', table = false, from = null, grou
         if (at < 0) hold(0); else now = at;
       }
       await Promise.all(set.map(dress));
+      // Other gloves and sights may have been chosen while this place was not drawn
+      for (const { gun: { root, hands } } of set) for (const o of [root, hands.arms.root]) await stage.picture?.upload(o);
     },
     // Loads the weapons of the loadout and changes nothing yet, the game may go on. Returns them for equip()
     async fetch(list = loadout.weapons()) { await Promise.all(list.map(c => make(c))); return list; },
