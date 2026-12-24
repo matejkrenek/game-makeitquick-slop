@@ -20,7 +20,7 @@ import surface
 from cuts import tactical
 from hand import FINGERS, base, ease, frame, groove, unit
 from save import save
-from shirt import shirt_material
+from shirt import TINT, shirt_material
 from skins import SKINS
 from surface import attr, bake, final, make, unwrap, weave
 
@@ -263,5 +263,5 @@ if not LOOK:
         o.parent = skeleton
         o.modifiers.new('arm', 'ARMATURE').object = skeleton
     # Already in the axes of the game, so the exporter must not turn it
-    save('arm-' + SKIN if SKIN else 'arm', export_yup=False, export_image_format='WEBP', export_image_quality=90, export_animations=False, export_tangents=False, export_attributes=False)
+    save('arm-' + SKIN if SKIN else 'arm', {'sleeve': TINT}, export_yup=False, export_image_format='WEBP', export_image_quality=90, export_animations=False, export_tangents=False, export_attributes=False)
     say('saved')

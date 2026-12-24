@@ -1,5 +1,5 @@
 // One piece of the clothes of the fighter alone, for the Objects view: it stands on the ground as it is worn. The mask and the gloves have the same choices as in the game
-import { createArms, loadModel } from 'engine';
+import { createArms, dye, loadModel } from 'engine';
 import { Box3, Group, Mesh, Quaternion, Vector3 } from 'three';
 import { hands, skins } from '../weapons/glock-19/grips.js';
 import { LISTS, settings } from '../ui/settings.js';
@@ -33,13 +33,15 @@ function together(worn) {
 
 export async function createPiece(id) {
   if (id === 'gloves') return gloves();
-  const root = new Group(), worn = (await loadModel(FIGHTER.model)).part(id), mesh = new Mesh(id === 'boots' ? together(worn.geometry) : worn.geometry, id === 'mask' ? worn.material.clone() : worn.material);   // without the skeleton it keeps the shape in which it was made
+  const root = new Group(), worn = (await loadModel(FIGHTER.model)).part(id), mesh = new Mesh(id === 'boots' ? together(worn.geometry) : worn.geometry, worn.material.clone());   // without the skeleton it keeps the shape in which it was made
+  const tint = FIGHTER.tint[id];
+  if (tint) dye(mesh.material, tint, FIGHTER.spots[id]);
   mesh.castShadow = mesh.receiveShadow = true;
   const box = new Box3().setFromBufferAttribute(mesh.geometry.attributes.position), middle = box.getCenter(new Vector3());
   mesh.position.set(-middle.x, -box.min.y, -middle.z);
   root.add(mesh);
   const size = box.getSize(new Vector3()).multiplyScalar(1.15).toArray();   // with some air around it in the picture
   if (id !== 'mask') return still(root, size);
-  settings.on(now => mesh.material.color.set(now.hood));
+  settings.on(now => dye(mesh.material, now.hood));
   return still(root, size, [{ name: 'Colour', options: Object.entries(LISTS.hood).map(([id, name]) => ({ id, name })), get: () => settings.now.hood, pick: id => settings.set('hood', id) }]);
 }

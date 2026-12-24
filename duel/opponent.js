@@ -11,11 +11,16 @@ import { createBrain } from './brain.js';
 const model = name => new URL(`../models/${name}.gltf.json`, import.meta.url);
 // Both of them: how high the eyes are and how quickly they go
 export const BODY = { eye: 1.62, low: 1.06, speed: 2.3, runSpeed: 5.6, aimSpeed: 1.2 };
-export const FIGHTER = { model: model('fighter'), parts: model('dummy') };
+// tint = the colours of his clothes and skin until somebody changes them by figure.paint(). Four colours are camouflage, see 3d/dye.js of the engine
+const spots = new URL('../models/fighter-spots.webp', import.meta.url);
+export const FIGHTER = {
+  model: model('fighter'), parts: model('dummy'), spots: { shirt: spots, trousers: spots },
+  tint: { shirt: '#3a3b3d', trousers: ['#5d5743', '#3c4430', '#3c3127', '#191917'], boots: '#201e1c', cap: '#3a3c2c', face: '#9b6e59' }
+};
 const HEALTH = 100, PRESS = 0.09;   // s the finger stays on the trigger
 
 export async function createOpponent(stage, { player, surround, ground, room, under, onHit = () => {}, onFire = () => {} }) {
-  const actor = createDouble(stage, { person: BODY }), { person, input } = actor, place = new Vector3();
+  const actor = createDouble(stage, { person: BODY }), { person, input } = actor, place = new Vector3(), gaze = new Vector3();
   // Where he is heard from: quieter in the distance and from his side
   const from = () => {
     const p = place.copy(person.position).setY(person.position.y + 1.2).applyMatrix4(stage.camera.matrixWorldInverse), far = p.length();
@@ -27,6 +32,7 @@ export async function createOpponent(stage, { player, surround, ground, room, un
   let health = HEALTH, press = 0;
   settings.on(now => { figure.paint('mask', now.hood); brain.level = now.level; });
   shooter.each(gun => gun.weapon.on(e => { if (e.name === 'fire') onFire(); }));
+  shooter.each(gun => gun.weapon.on(e => { if (e.name === 'fire') figure.eyes?.flinch(0.4); }));
   figure.onThud = (part, speed) => shooter.sfx.play('dummy-fall', { force: Math.min(1, speed / 6) * (/pelvis|chest|head|thigh/.test(part) ? 1 : 0.55), distance: 1 });
 
   // The bullets of the player hit him
@@ -85,6 +91,7 @@ export async function createOpponent(stage, { player, surround, ground, room, un
         press = wish.fire ? PRESS : press - dt;
         input.press('fire', press > 0); input.press('aim', aim); input.press('load', wish.load);
       }
+      figure.eyes?.look(gaze.set(other.x, other.eye, other.z), thinks && brain.sees);
       person.update(dt, move, aim, run);
       shooter.update(dt, actor);
       figure.pose(dt, shooter.gun.hands.arms);

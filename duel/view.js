@@ -131,6 +131,7 @@ export function createDuelStage(host, { menu, music }) {
   function show(dt) {
     const { camera, person } = stage, { show: SHOW } = place;
     if (!showing) { showing = true; person.hand.visible = false; body.show(false); foe.mortal = false; foe.start({ x: SHOW.at[0], z: SHOW.at[1], yaw: Math.PI + SHOW.yaw }); }
+    Object.assign(other, { x: SHOW.eye[0], eye: SHOW.eye[1], z: SHOW.eye[2] });   // he looks at the one who chooses
     foe.update(dt, other, false);
     camera.position.set(...SHOW.eye); camera.fov = SHOW.fov;
     camera.lookAt(...SHOW.look);
