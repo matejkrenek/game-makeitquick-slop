@@ -120,32 +120,26 @@ test('events keep their distances inside a frame and slow motion spreads them', 
     assert.ok(Math.abs(gap(real, 'fire', 'slide-rear') * slow - gap(at, 'fire', 'slide-rear')) < 0.0005, 'slow ' + slow);
   }
 });
-test('a hit into a body: every part has its sound, a bone cracks where there is one, more power is louder', () => {
-  const uses = (id, place) => new Set(plan(cue(id), { force: 0.8, distance: 3, place }).map(p => p.take));
-  for (const id of ['body-hit', 'body-break', 'own-hit']) for (const place of cue(id).test.place) {
-    assert.ok(uses(id, place).has('flesh-wet') || uses(id, place).has('flesh-blow'), `${id} ${place}`);
-    if (id !== 'body-break') assert.equal(uses(id, place).has('bone-snap'), place !== 'belly', `${id} ${place}`);
-    assert.ok(loud(id, { place, distance: 3, force: 1 }) > loud(id, { place, distance: 3, force: 0.3 }) * 1.2, id);
+test('a hit into a body is a quiet knock: the head is another one, more power is louder, far away is quieter', () => {
+  const at = (place, force, distance) => loud('body-hit', { place, force, distance });
+  for (const place of ['body', 'head']) {
+    assert.ok(at(place, 1, 3) > at(place, 0.3, 3) * 1.2);
+    assert.ok(at(place, 0.8, 25) < at(place, 0.8, 2) * 0.6);
+    assert.ok(at(place, 1, 0) < loud('fire', { last: false }) * 0.7);
   }
-  assert.ok(loud('body-hit', { place: 'chest', force: 0.8, distance: 25 }) < loud('body-hit', { place: 'chest', force: 0.8, distance: 2 }) * 0.6);
 });
 test('a hit into a body is told once, whatever flew into it', () => {
-  const heard = [], at = { clone: () => at }, flesh = createFlesh({ play: (id, v) => heard.push([id, v.place, v.force]), ear: () => ({ distance: 5, pan: 0 }) }), figure = { onHit: null, one: { parts: {} } }, me = { onHit: null, one: { parts: {} } };
-  const blow = (part, more) => figure.onHit({ part, power: 1, at, deadly: false, ...more }), wait = s => { for (let i = 0; i < s * 60; i++) flesh.update(1 / 60); return heard.splice(0); };
+  const heard = [], at = { clone: () => at }, flesh = createFlesh({ play: (id, v) => heard.push([id, v.place, v.force]), ear: () => ({ distance: 5, pan: 0 }) });
   let before = 0;
-  figure.onHit = () => before++;
-  flesh.follow(figure); flesh.follow(me, { own: true });
+  const figure = { onHit: () => before++ }, blow = (part, more) => figure.onHit({ part, power: 1, at, ...more }), wait = s => { for (let i = 0; i < s * 60; i++) flesh.update(1 / 60); return heard.splice(0); };
+  flesh.follow(figure);
   for (const part of ['arm_L', 'chest', 'head', 'arm_R']) blow(part, { power: 0.4 });   // pellets of one shell
-  let got = wait(1);
+  const got = wait(1);
   assert.deepEqual(got.map(h => h[1]), ['head']);
   assert.ok(got[0][2] > forceOf(0.4));
   assert.equal(before, 4);
   blow('thigh_L'); flesh.update(1 / 60); blow('chest');   // a pellet that comes a frame later
-  assert.deepEqual(wait(1).map(h => h[1]), ['limb']);
-  blow('chest', { deadly: true });
-  assert.deepEqual(wait(1).map(h => h[0]), ['body-hit', 'body-break']);
-  blow('pelvis'); got = wait(0.1); blow('pelvis', { deadly: true, at: null });   // the friend says later that it was the last one
-  assert.deepEqual([...got, ...wait(1)].map(h => h[0]), ['body-hit', 'body-break']);
-  me.onHit({ part: 'chest', power: 1, at, deadly: false });
-  assert.deepEqual(wait(1).map(h => h[0]), ['own-hit']);
+  assert.deepEqual(wait(1).map(h => h[1]), ['body']);
+  blow('chest', { at: null, deadly: true });
+  assert.deepEqual(wait(1), []);
 });
