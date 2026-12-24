@@ -30,7 +30,7 @@ const MOVES = [
   ['Weapon', 'reload', 'Reload', { busy: true, start: (figure, shooter) => shooter.perform('reload') }],
   ['Weapon', 'inspect', 'Look it over', { busy: true, start: (figure, shooter) => shooter.perform('inspect') }],
   ['Weapon', 'unload', 'Unload', { busy: true, start: (figure, shooter) => shooter.perform('unload') }],
-  ...[['twice', 'Blink'], ['brows', 'Raise the brows'], ['narrow', 'Narrow the eyes'], ['aside', 'Look aside'], ['wide', 'Open wide']].map(([id, name]) => ['Eyes', id, name, { time: 2.4, start: figure => figure.eyes.do(id) }]),
+  ...[['twice', 'Blink'], ['brows', 'Raise the brows'], ['narrow', 'Narrow the eyes'], ['aside', 'Look aside'], ['wide', 'Open wide']].map(([id, name]) => ['Eyes', 'eyes-' + id, name, { time: 2.4, start: figure => figure.eyes.do(id) }]),
   ['When he is hit', 'chest', 'Chest', { time: 1.6, hurt: at('chest', [0, 0, 1], 0.7) }],
   ['When he is hit', 'arm', 'Shoulder', { time: 1.6, hurt: at('arm_R', [0, 0, 1], 0.7) }],
   ['When he is hit', 'leg', 'Leg', { time: 1.6, hurt: at('thigh_L', [0, 0, 1], 0.7) }],
