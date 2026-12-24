@@ -45,8 +45,14 @@ function near(root) {
   if (front.length && rear.length) { const by = reach(rear).min.z - reach(front).max.z - 0.004; for (const o of front) o.position.z += by; }
   return root;
 }
+let seen = null;   // the last weapon, its pictures are given back when there is another one
 export async function buildThing({ kind, value, takes }) {
-  if (kind === 'weapon') return (await assemble(carried.find(w => w.id === value))).root;
+  if (kind === 'weapon') {
+    seen?.close();
+    seen = await assemble(carried.find(w => w.id === value));
+    await seen.show();
+    return seen.root;
+  }
   if (FITS[kind]) return near(await carried.find(w => takes.includes(w.id))[FITS[kind]].find(o => o.id === value).build());
   if (kind === 'gloves') return glove(value);
   if (PIECES[kind]) return clothes(kind, value, settings.now[PIECES[kind].colour]);

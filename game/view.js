@@ -63,8 +63,8 @@ export function createGameView(root) {
     run(name, places[name].stage.home?.() ?? name + '-away').catch(failed(name));
   }
   function left() { visit = ''; places.range.stage.data.visiting = false; }
-  // The loadout was left: weapons for all places are loaded while the player is still in the menu
-  function packed() { for (const { stage } of Object.values(places)) stage.equip().catch(console.error); }
+  // The loadout was left: weapons for all places are loaded while the player is still in the menu, one place after another
+  async function packed() { for (const { stage } of Object.values(places)) await stage.equip().catch(console.error); }
   async function arena() {
     const { stage } = places.arena, { data } = places.range.stage;
     if (waits) return;

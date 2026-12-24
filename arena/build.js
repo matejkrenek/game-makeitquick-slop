@@ -52,14 +52,14 @@ export function buildArena(stage, kit) {
   const crate = (x, z, s, turn, y = 0) => {
     const o = add(box(s, s, s, 0.008), m.wood, x, y + s / 2, z, { turn });
     for (const a of [-1, 1]) for (const b of [-1, 1]) { add(box(0.06, s + 0.02, 0.06, 0.004), m.black, a * (s / 2 - 0.02), 0, b * (s / 2 - 0.02), { parent: o }); }
-    if (!y) { const r = s / 2 * (Math.abs(Math.cos(turn)) + Math.abs(Math.sin(turn))); person.solid({ min: [x - r, 0, z - r], max: [x + r, s, z + r] }); }
+    if (!y) { const r = s / 2 * (Math.abs(Math.cos(turn)) + Math.abs(Math.sin(turn))); person.solid({ min: [x - r, 0, z - r], max: [x + r, s, z + r], surface: 'wood' }); }
   };
   crate(-8.9, -8.8, 1.1, 0.08); crate(-7.6, -9.1, 0.9, -0.12); crate(-8.8, -8.9, 0.8, 0.3, 1.1);
   crate(8.8, 8.9, 1.1, -0.06); crate(9.0, 7.6, 0.85, 0.2); crate(8.9, -8.9, 1.0, 0.12);
   const drum = [[0, 0], [0, 0.29], [0.28, 0.29], [0.29, 0.3], [0.31, 0.3], [0.32, 0.29], [0.57, 0.29], [0.58, 0.3], [0.6, 0.3], [0.61, 0.29], [0.88, 0.29], [0.88, 0.27], [0.86, 0.27], [0.86, 0]];
   for (const [x, z] of [[-9.1, 8.9], [-8.4, 9.3], [-9.4, 8.2], [9.3, -7.7]]) {
     add(turned(drum, { bevel: 0.004, seg: 40 }), m.paint, x, 0, z).rotation.x = -Math.PI / 2;
-    person.solid({ min: [x - 0.29, 0, z - 0.29], max: [x + 0.29, 0.88, z + 0.29] });
+    person.solid({ min: [x - 0.29, 0, z - 0.29], max: [x + 0.29, 0.88, z + 0.29], surface: 'metal' });
   }
 
   // Lamps hang above the four quarters

@@ -215,6 +215,7 @@ export function createCrate({ scene, camera, picture, senses }, { play = () => {
       buildThing(item).then(async object => {
         if (mine !== asked) return;
         place(object, item.kind);
+        await picture.upload(object);
         await picture.compile(pivot, camera, scene);
       }).catch(console.error).finally(() => { if (mine === asked) waits = false; });   // without its model at least its name is seen
     },
