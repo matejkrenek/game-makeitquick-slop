@@ -295,8 +295,9 @@ export default {
 - `sand.js` is a map with many small things: all of one material in a quarter of the yard is one mesh, so its `surround` is its own. `twice` in it builds a thing and the same one on the other side, so both halves are equal
 
 ## Strikes
-F kicks, in the duel and in the arena. Where the player looks says which kick it is: the head a high one, the belly a front one, the legs a low one. A second F during a kick or right after it is the spinning back kick. Out of a run and in the air it is the front one. The computer kicks who comes too near, a friend's kicks are seen and felt like his shots.
+F kicks and V pushes away with the hands, in the duel and in the arena. Where the player looks says which kick it is: the head a high one, the belly a front one, the legs a low one. A second F during a kick or right after it is the spinning back kick. Out of a run and in the air it is the front one. The computer kicks who comes too near, a friend's kicks are seen and felt like his shots.
 - `arena/strikes.js`: `STRIKES` = harm, reach and how far each one throws, by its id, and `kickOf` which kick it is
+- V: the open left palm, the left elbow for somebody right at the chest or as the second V, a long weapon across the body in both hands (`shoveOf`). It harms less than a kick and throws as far. It needs free hands: not while they load or change the weapon, and no shot comes until it ends. How the hands go is in `range/shove.js`, once for the player and once as others see it, the body behind them in `3d/moves/shove.js` of the engine
 - The moves are in the engine (`3d/strikes.js`, `3d/moves/kick.js`). `range/shooter.js` starts them (`shooter.strike(id)`, kinds by id in `BLOWS`), finds who was hit in `shooter.melee = { others, onHit }` and makes the sounds `kick` and `kick-hit`
 - A new strike, by hands too: a line in `STRIKES`, its kind in `BLOWS` and its move. Harm, the push, the list of who fell and the network know it by its id. Raise `version` in `duel/friend.js`
 
@@ -373,6 +374,8 @@ The weapon does not make these. Whoever does plays them by `sfx.play` or sends t
 | `bullet-hit` | `distance`, `surface`: also `paper` |
 | `kick` | |
 | `kick-hit` | `force`, `distance` |
+| `shove` | `force`, `kind` |
+| `shove-hit` | `force`, `distance`, `kind` |
 | `body-hit` | `force`, `distance`, `place`: `body` or `head` |
 | `shotgun-pellets-hit` | `pellets` 1 to 9 that hit one surface, `distance`, `surface` as `bullet-hit` |
 

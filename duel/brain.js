@@ -7,7 +7,7 @@ const { abs, min, max, hypot, atan2, sin, cos, exp, sqrt, PI } = Math;
 export const round = a => a - Math.round(a / (2 * PI)) * 2 * PI;
 
 // react: s from seeing to doing, first: how far the first aim is off (rad), settle: s in which that gets smaller, wander: how much the hands sway (rad), late: s the aim is behind somebody who moves, turn: the quickest look (rad/s), gap: s between shots, still: how long it stays at one place in a fight, s, kick: s between two kicks when the other one is that near
-const CLOSE = 1.35, KICKS = [['kick-front', 0.4], ['kick-low', 0.7], ['kick-high', 0.85], ['kick-spin', 1]];   // m to somebody who can be kicked, which one by chance
+const CLOSE = 1.35, KICKS = [['kick-front', 0.4], ['kick-low', 0.7], ['kick-high', 0.85], ['kick-spin', 1]], SHOVED = 0.45, CHEST = 0.95;   // m to somebody who can be kicked, which one by chance, how often somebody is pushed by the hands instead, when they are free, m from which it is the elbow
 const SAVES = 0.3, ASIDE = [0, 0.4, -0.4], AFTER = [0, 1.2, 2.6], RETREAT = 0.35, NEAR = 4.5;   // m of the way that a jump over something has to save, ways it tries from the straight one (rad), m of a run before it, how often it goes backwards over a thing right behind it when the other one is nearer than NEAR (m)
 export const LEVELS = {
   easy: { react: 0.6, first: 0.13, settle: 0.8, wander: 0.045, late: 0.3, turn: 3.2, gap: [0.5, 1], still: [0.8, 1.8], kick: [3, 6] },
@@ -162,8 +162,8 @@ export function createBrain({ flow, solids, level = 'normal', spots = null, half
       wish.yaw = me.yaw + vy * dt; wish.pitch = max(-1.2, min(1.2, me.pitch + vp * dt));
 
       wish.jump = !!hop?.now && !me.vaulting && abs(left) < 0.7 || leap && !!flee;
-      // Somebody right in front of it is kicked, also while the hands load
-      if (fight && sees && far < CLOSE && side < 0.5 && rested <= 0 && !me.vaulting && !flee && !me.striking) { const r = random(); wish.kick = KICKS.find(([, k]) => r < k)[0]; rested = between(L.kick); }
+      // Somebody right in front of it is kicked, also while the hands load, or pushed away
+      if (fight && sees && far < CLOSE && side < 0.5 && rested <= 0 && !me.vaulting && !flee && !me.striking) { const r = random(); wish.kick = !me.busy && random() < SHOVED ? far < CHEST ? 'shove-elbow' : 'shove-palm' : KICKS.find(([, k]) => r < k)[0]; rested = between(L.kick); }
       if (fight && sees && !empty && !me.busy && me.aim > 0.9 && shot <= 0) {
         const wide = 0.2 / far + 0.004 + 0.6 * L.wander;   // it shoots when it believes to be right: it does not know its own error
         if (abs(left) < wide && abs(up) < wide * 1.5) { wish.fire = true; shot = between(L.gap) * (far < 4 ? 0.7 : 1); }
