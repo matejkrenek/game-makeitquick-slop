@@ -15,7 +15,7 @@ export const BODY = { eye: 1.62, low: 1.06, speed: 2.3, runSpeed: 5.6, aimSpeed:
 const spots = new URL('../models/fighter-spots.webp', import.meta.url);
 export const FIGHTER = {
   model: model('fighter'), parts: model('dummy'), spots: { shirt: spots, trousers: spots },
-  tint: { shirt: '#3a3b3d', trousers: ['#5d5743', '#3c4430', '#3c3127', '#191917'], boots: '#201e1c', cap: '#3a3c2c', face: '#9b6e59' }
+  tint: { shirt: '#2f3032', trousers: ['#5d5743', '#3c4430', '#3c3127', '#191917'], boots: '#201e1c', cap: '#3a3c2c', face: '#9b6e59' }
 };
 const HEALTH = 100, PRESS = 0.09;   // s the finger stays on the trigger
 const BUSY = 0.3, GIVE_UP = 0.9, REST = 0.04, STILL = { x: 0, y: 0 }, AHEAD = { x: 0, y: -1 };   // s the hands may finish what they do before a shot of the friend, s after which it is let be, s the finger is off between two
