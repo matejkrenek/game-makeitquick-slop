@@ -2,7 +2,7 @@
 import { breath, createFigure, createPlace, createRoom, createStage3d, createTrail, gradually, inviteLink, joinRoom } from 'engine';
 import { Box3, Vector3 } from 'three';
 import { createKit } from '../arena/kit.js';
-import { harmOf } from '../arena/waves.js';
+import { WEAPONS, harmOf } from '../arena/waves.js';
 import { createHeat, tensionOf } from '../game/tension.js';
 import { KEYS, createShooter } from '../range/shooter.js';
 import { aimAtHip } from '../ui/crosshair.js';
@@ -89,10 +89,10 @@ export function createDuelStage(host, { menu, music, invited = '' }) {
       round(places) { given = places; },
       hurt(e) {
         const way = new Vector3(...e.way);
-        if (e.me) { suffer(e.part, way, e.hp); return; }
+        if (e.me) { suffer(e.part, way, e.hp, WEAPONS[e.weapon]?.push); return; }
         wounds.mark(e.dead);
         if (!e.dead) return;
-        foe.die(e.part, way);
+        foe.die(e.part, way, WEAPONS[e.weapon]?.push);
         fell(e.weapon, e.part);
       }
     }
@@ -132,15 +132,15 @@ export function createDuelStage(host, { menu, music, invited = '' }) {
   function hurt(part, hit) {
     if (down || friend.on || match.phase !== 'fight') return;   // a friend says it, the bullets seen here are only a picture
     const { id } = foe.shooter.kind, harm = harmOf(id, part, Math.min(1, hit.speed * 1000 / foe.shooter.gun.weapon.spec.bullet.speed));
-    if (suffer(part, hit.way, Math.max(0, stage.data.hp - harm)) && match.won('foe')) tell('foe');
+    if (suffer(part, hit.way, Math.max(0, stage.data.hp - harm), WEAPONS[id].push, { at: hit.point, normal: hit.normal }) && match.won('foe')) tell('foe');
   }
   // The player has `hp` left after a hit, true = none
-  function suffer(part, way, hp) {
+  function suffer(part, way, hp, power = 1, place = {}) {
     const { data, person } = stage, harm = Math.max(0, data.hp - hp);
     if (down) return false;
     data.hp = hp;
     wounds.hurt(stage, foe.person.position, harm);
-    body.hit(part, way, 0.7);
+    body.hit(part, way, power, place);
     if (data.hp > 0) return false;
     // The head falls to the side of the floor and looks at who did it
     down = true;
