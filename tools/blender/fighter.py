@@ -281,8 +281,8 @@ solid.modifiers.new('c', 'COLLISION')
 solid.collision.thickness_outer, solid.collision.cloth_friction = 0.02, 12
 
 
-def cloth(name, keep, away, melt, grow, pinned, straight, details, frames=46, stiff=1.2, gravity=1.0, rim=3.0, after=None):
-    """away = mm from the skin and pinned = 0 to 1, both functions of points, straight(p) = points of an edge moved to where it should be, grow = how much longer the cloth is than what it covers,
+def cloth(name, count, keep, away, melt, grow, pinned, straight, details, frames=46, stiff=1.2, gravity=1.0, rim=3.0, after=None):
+    """away = mm from the skin and pinned = 0 to 1, both functions of points, straight(p) = points of an edge moved to where it should be, grow = how much longer the cloth is than what it covers, count = triangles for the game,
     details(p, n) = height of seams and the like, and masks for the material"""
     faces, used = cut(keep)
     points = body[used]
@@ -301,9 +301,6 @@ def cloth(name, keep, away, melt, grow, pinned, straight, details, frames=46, st
     o = add(name, points, faces)
     o = modified(o, 'SUBSURF', levels=1, render_levels=1)
     coarse = polygons(o)
-    count = len(o.data.vertices)
-    if SIZE > 600:
-        o = modified(o, 'SUBSURF', levels=1, render_levels=1)
     p, _ = arrays(o)
     noise = np.random.default_rng(5).normal(size=p.shape)
     move(o, (p + noise * 0.4) * SCALE)
@@ -328,10 +325,9 @@ def cloth(name, keep, away, melt, grow, pinned, straight, details, frames=46, st
     scene.frame_set(1)
     o.vertex_groups.clear()
     p = arrays(o)[0] / SCALE
-    fine = polygons(o)
-    p = smoothed(p, fine, 2)
+    p = smoothed(p, coarse, 2)
     if after:
-        p = after(p, fine)
+        p = after(p, coarse)
     bpy.data.objects.remove(o)
     say(name, 'fell', len(p))
 
@@ -356,9 +352,9 @@ def cloth(name, keep, away, melt, grow, pinned, straight, details, frames=46, st
             previous = new
         return np.concatenate(rows), np.concatenate(out)
 
-    s = add(name, *hemmed(p[:count], coarse))
-    o = add(name + '_detailed', *hemmed(p, fine))
-    o = modified(o, 'SUBSURF', levels=1 if SIZE > 600 else 2, render_levels=2)
+    s = add(name, *hemmed(p, coarse))
+    o = add(name + '_detailed', *hemmed(p, coarse))
+    o = modified(o, 'SUBSURF', levels=3 if SIZE > 600 else 2, render_levels=3)
     p, n = arrays(o)
     height, masks = details(p, n)
     move(o, p + n * height[:, None])
@@ -367,8 +363,11 @@ def cloth(name, keep, away, melt, grow, pinned, straight, details, frames=46, st
     q, m_ = arrays(s)
     height, _ = details(q, m_)
     move(s, q + m_ * np.clip(height, 0, 4)[:, None])
+    s = modified(s, 'TRIANGULATE')
+    s = modified(s, 'DECIMATE', ratio=min(1, count / len(s.data.polygons)), use_collapse_triangulate=True)
+    s.name = name
     simple[name], detailed[name] = s, o
-    say(name, len(s.data.polygons) * 2, 'of', len(o.data.polygons) * 2)
+    say(name, len(s.data.polygons), 'of', len(o.data.polygons) * 2)
 
 
 unit_rows = lambda a: a / (np.linalg.norm(a, axis=1, keepdims=True) + 1e-9)
@@ -451,7 +450,12 @@ def shirt():
     tiny = body[chest[np.argmin(np.linalg.norm(body[chest[:, 0]] - body[chest[:, 2]], axis=1))][0]]
     say('chest', tiny.round())
     calm = lambda p: ease(48, 26, np.hypot(np.abs(p[:, 0]) - abs(tiny[0]), p[:, 1] - tiny[1])) * (p[:, 2] < 0)
-    cloth('shirt', keep, away, 12, 0.10, pinned, straight, details, stiff=0.7, rim=2.4, after=lambda p, f: smoothed(p, f, 60, 1 - calm(p)))
+    # Under the arm it would be crushed into a fold that goes through itself
+    parts = body[(on_arm > 0.3) & (on_arm < 0.7) & (body[:, 0] > 0)]
+    pit = parts[np.argmin(parts[:, 1])]
+    say('under the arm', pit.round())
+    loose = lambda p: ease(85, 40, np.linalg.norm(half(p) - pit, axis=1))
+    cloth('shirt', 13000, keep, away, 12, 0.10, pinned, straight, details, stiff=0.7, rim=2.4, after=lambda p, f: smoothed(p, f, 60, 1 - np.maximum(calm(p), loose(p))))
 
 
 SHAFT = np.array([ANKLE[0] - 1, 0, ANKLE[2] + 8])                # the middle of the boot, seen from above
@@ -517,7 +521,7 @@ def trousers():
         d = distance(p, 14)
         hold_ = ease(BELT - 40, BELT - 20, p[:, 1])
         return p + outwards(p, 14) * ((np.clip(d, 7, 8.5) - d) * hold_)[:, None]
-    cloth('trousers', keep, away, 14, 0.10, lambda p: np.maximum(ease(BELT - 34, BELT - 20, p[:, 1]), ease(HEM + 16, HEM + 6, p[:, 1])), straight, details, stiff=2.0, after=held)
+    cloth('trousers', 9500, keep, away, 14, 0.10, lambda p: np.maximum(ease(BELT - 34, BELT - 20, p[:, 1]), ease(HEM + 16, HEM + 6, p[:, 1])), straight, details, stiff=2.0, after=held)
 
     # The belt, webbing with a flat buckle, and loops of the trousers around it
     q = Field((-215, 215), (BELT - 40, BELT + 40), (-190, 190), 14, 1.6 if SIZE > 600 else 3)
@@ -597,7 +601,7 @@ def boots():
     from scipy.interpolate import RegularGridInterpolator
     axes_ = (q.x[:, 0, 0], q.y[0, :, 0], q.z[0, 0])
     near = lambda f: (lambda p, n, g=RegularGridInterpolator(axes_, f.astype(np.float32), bounds_error=False, fill_value=50): g(p))
-    finished('boot', q.mesh('boot', boot), 6500, rubber=lambda p, n: ease(0.8, 0.2, near(sole)(p, n)), lace=lambda p, n: ease(0.7, 0.2, near(np.minimum(lace, pull))(p, n)), metal=lambda p, n: ease(0.7, 0.2, near(eye)(p, n)))
+    finished('boot', q.mesh('boot', boot), 5000, rubber=lambda p, n: ease(0.8, 0.2, near(sole)(p, n)), lace=lambda p, n: np.maximum(ease(0.7, 0.2, near(np.minimum(lace, pull))(p, n)), ease(0.5, 0.8, n[:, 1]) * ease(212, 216, p[:, 1])), metal=lambda p, n: ease(0.7, 0.2, near(eye)(p, n)))
 
 
 EYES = middle(at('eye.R') + at('eye.L')) / 2                     # all of the face is measured from them
@@ -623,7 +627,7 @@ def mask():
     hood = both(hood + seam, -np.maximum(hole, -front - 30), k=2.5)
     # Inside it is empty, so that one looks at the face through the hole
     hood = np.maximum(hood, -np.maximum(skin + 3.5 * under - 0.8, np.maximum(hole - 26, -front - 34)))
-    finished('mask', q.mesh('mask', hood), 5200, hem=lambda p, n: within(opening_of(p[:, 0], p[:, 1] - EYES[1]), 1, 11, 1) * (p[:, 2] < EYES[2] + 30))
+    finished('mask', q.mesh('mask', hood), 4000, hem=lambda p, n: within(opening_of(p[:, 0], p[:, 1] - EYES[1]), 1, 11, 1) * (p[:, 2] < EYES[2] + 30))
 
 
 def cap():
@@ -659,7 +663,7 @@ def cap():
     plan = (plan - 1) * 84
     peak = both((np.abs(q.y - dome) - 2.6) * 0.85, plan, q.z - zf - 48, -(ball + 2.0), k=1.6)
     peak = peak + sum(groove(plan + 5 + 7.5 * i, 0.8, 0.45) for i in range(6)) + groove(plan + 1.5, 0.8, 0.5)
-    finished('cap', q.mesh('cap', np.minimum.reduce([shell, strap, peak, button])), 6500,
+    finished('cap', q.mesh('cap', np.minimum.reduce([shell, strap, peak, button])), 5200,
              patch=lambda p, n: ease(1, 0, np.maximum(np.abs(p[:, 0]) - 36, np.abs(p[:, 1] - (EYES[1] + 33 - 0.10 * (p[:, 2] - zf)) - 34) - 19)) * (n[:, 2] < 0) * (p[:, 2] < zc) * (p[:, 1] > EYES[1] + 44))
 
 
@@ -676,9 +680,8 @@ def face():
     p[:, 2] -= 0.7 * ease(15, 9, r)
     p -= _ * (2.4 * ease(1, 8, opening_of(p[:, 0], p[:, 1] - EYES[1])))[:, None]        # under the mask it stays away from it
     move(o, p)
-    o = modified(o, 'SUBSURF', levels=1, render_levels=1)
     fine = o.copy(); fine.data = o.data.copy(); scene.collection.objects.link(fine)
-    fine = modified(fine, 'SUBSURF', levels=2, render_levels=2)
+    fine = modified(fine, 'SUBSURF', levels=3, render_levels=3)
     fine.name, o.name = 'face_detailed', 'face'
     p, n = arrays(fine)
     x, rise, z = np.abs(p[:, 0]), p[:, 1] - EYES[1], p[:, 2]
@@ -690,7 +693,7 @@ def face():
     attributes(fine, {'brow': brow, 'lash': ease(1.9, 0.6, lid) * (np.abs(rise) < 12), 'socket': np.exp(-((x - 31) / 19) ** 2 - ((rise + 2) / 13) ** 2)})
     simple['face'], detailed['face'] = o, fine
     # Eyes
-    rows, around = 14, 22
+    rows, around = 10, 18
     for name, mirror in (('eye_R', 1), ('eye_L', -1)):
         t, u = np.meshgrid(np.linspace(0.0, 1.9, rows), np.arange(around) / around * 2 * math.pi, indexing='ij')
         bulge = 1 + 0.035 * np.exp(-(t / 0.36) ** 4)
@@ -766,6 +769,7 @@ def webbing(n, p):
 
 
 def leather(n, p):
+    # what is on top of the shaft is dark as the inside, seen only without the trousers: it goes with the laces
     rubber, lace, metal = attr(n, 'rubber'), attr(n, 'lace'), attr(n, 'metal')
     dirt = n.ramp(n.noise(0.05, 5), 0.40, 0.75)
     p['colour'] = n.colour(p['colour'], (0.012, 0.012, 0.012), rubber)
