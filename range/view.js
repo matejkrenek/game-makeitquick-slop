@@ -5,7 +5,9 @@ import { bestScore } from '../arena/best.js';
 import { KEYS, createShooter } from './shooter.js';
 import { aimAtHip } from '../ui/crosshair.js';
 import { layTable } from '../game/table.js';
+import { createOwnBody } from '../game/body.js';
 import { createHeat } from '../game/tension.js';
+import { closet } from '../duel/closet.js';
 import { createPortrait } from '../game/portrait.js';
 import { createShowcase } from '../game/showcase.js';
 import { desk } from '../ui/loadout.js';
@@ -60,9 +62,9 @@ const HINTS = { free: TAKE, reach: TAKE, carry: [['', 'Bring it over the magazin
 // data.visiting = the loadout is open from the pause of some place
 export function createRangeStage(host, { menu, arena, duel, range: play, loadout, back, packed, music }) {
   const meter = createMeter(), heat = createHeat(12), shooter = createShooter({ room: 'range', table: TABLE_WORK });
-  let range = null, table = null, showcase = null, portrait = null, seen = 0, out = false, arming = null;   // out = in the main menu
+  let range = null, table = null, showcase = null, portrait = null, body = null, seen = 0, out = false, arming = null;   // out = in the main menu
   // The menu is seen before there are weapons, they come while the player is in it
-  const arm = () => arming ??= range.arm().then(() => stage.settle());
+  const arm = () => arming ??= Promise.all([range.arm(), createOwnBody(stage).then(made => { body = made; body.show(!out); })]).then(() => stage.settle());
   const stage = createStage3d(host, {
     live: ['range'], away: 'range-away', light: [0, 1.5, 0.1], data: { fps: 0, holes: 0, slow: '', hints: [], begun: false, loading: false, duel_loading: false, range_loading: false, packing: false, visiting: false, arena_best: '', shooter }, person: { x: 0, z: 0.05 },
     actions: { ...shooter.actions, paper: ['KeyG', 'Pad3'] },
@@ -80,9 +82,11 @@ export function createRangeStage(host, { menu, arena, duel, range: play, loadout
       table.glide(dt / s.loop.speed);
       meter(dt / s.loop.speed, s);
       shooter.update(dt, s);
+      body?.pose(dt, shooter.gun.hands.arms);
       if (shooter.pressed(s, 'paper')) range.newPaper();
       range.update(dt);
       shooter.after(dt, s);
+      body?.draw(dt);
       const real = dt / s.loop.speed;
       heat.update(real); music.feel(heat.now); music.update(real);
       const { bench, kind, slow } = shooter;
@@ -102,6 +106,7 @@ export function createRangeStage(host, { menu, arena, duel, range: play, loadout
       const was = out;
       const packing = showcase.on || portrait.on, hangs = id === 'menu-loadout', stands = id === 'menu-character';
       out = id.startsWith('menu');
+      body?.show(!out);   // nobody stands at the table behind the menu
       music.menu(id !== 'range');
       behind(s, !['range', 'menu', 'menu-loadout', 'menu-character'].includes(id));
       // What goes away first gives back the lamps
@@ -109,6 +114,7 @@ export function createRangeStage(host, { menu, arena, duel, range: play, loadout
       if (portrait.on && !stands) portrait.show(false);
       if (hangs && !showcase.on) showcase.show(true);
       if (stands && !portrait.on) portrait.show(true);
+      if (hangs || stands) { closet.open(); portrait.prepare(); } else closet.rest();   // see duel/closet.js
       if (packing && !hangs && !stands) packed();
       if (out && !was) { table.show(true); const best = bestScore(); s.data.arena_best = best ? `Best ${best}` : ''; }
       if (id === 'range') { s.data.begun = true; if (was) table.leave(); } else { shooter.letGo(); if (was && !out) table.show(false); }

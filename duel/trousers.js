@@ -1,13 +1,14 @@
-// Trousers of the fighter: models/trousers-<id>.gltf.json, made by tools/blender/trousers.py. dyed = light grey, the colour or camouflage the player chose is given to it. The others have colours of their own.
+// Trousers of the fighter: models/trousers-cut-<cut>.gltf.json with the colours trousers-<id>-colour.webp, made by tools/blender/trousers.py. Skins of a cut share its model. dyed = light grey, the colour or camouflage the player chose is given to it. The others have colours of their own.
 //   putTrousers(figure, 'jeans', '#1d1e20')    at any time, the old ones are worn until the new ones are loaded. Four colours = camouflage
 const kinds = {
-  cargo: ['Combat', true], operator: ['Operator', true], joggers: ['Joggers', true],
-  digital: ['Digital camo'], tiger: ['Tiger stripe'], hunter: ['Hunter'], jeans: ['Jeans'], ripped: ['Ripped jeans'], track: ['Tracksuit'], bones: ['Skeleton'], flames: ['Flames'], tartan: ['Tartan'], nordic: ['Nordic']
+  cargo: ['Combat', 'cargo', true], operator: ['Operator', 'operator', true], joggers: ['Joggers', 'joggers', true],
+  digital: ['Digital camo', 'cargo'], tiger: ['Tiger stripe', 'cargo'], hunter: ['Hunter', 'operator'], jeans: ['Jeans', 'denim'], ripped: ['Ripped jeans', 'denim'], track: ['Tracksuit', 'joggers'], bones: ['Skeleton', 'joggers'], flames: ['Flames', 'joggers'], tartan: ['Tartan', 'joggers'], nordic: ['Nordic', 'joggers']
 };
-export const trousers = Object.entries(kinds).map(([id, [name, dyed = false]]) => ({ id, name, dyed, model: new URL(`../models/trousers-${id}.gltf.json`, import.meta.url) }));
-export const TROUSER_SPOTS = new URL('../models/trousers-spots.webp', import.meta.url);   // where the colours of a camouflage are, the same for all of them
+const file = name => new URL(`../models/trousers-${name}`, import.meta.url);
+export const trousers = Object.entries(kinds).map(([id, [name, cut, dyed = false]]) => ({ id, name, cut, dyed, piece: { model: file(`cut-${cut}.gltf.json`), map: file(id + '-colour.webp') } }));
+export const TROUSER_SPOTS = file('spots.webp');   // where the colours of a camouflage are, the same for all of them
 export const trousersOf = id => trousers.find(t => t.id === id) ?? trousers[0];
 export function putTrousers(figure, id, colour) {
-  const { model, dyed } = trousersOf(id);
-  return figure.wear('trousers', model, dyed ? colour : null, TROUSER_SPOTS);
+  const { piece, dyed } = trousersOf(id);
+  return figure.wear('trousers', piece, dyed ? colour : null, TROUSER_SPOTS);
 }

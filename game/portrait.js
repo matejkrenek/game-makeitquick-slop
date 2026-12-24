@@ -1,5 +1,5 @@
 // The fighter of the character screen (ui/wardrobe.js): he stands in the lane of the range as he is dressed now, with the first weapon of the loadout, and can be turned by the mouse.
-//   const portrait = createPortrait(stage); portrait.show(true); portrait.look(dt) every picture of that screen
+//   const portrait = createPortrait(stage); portrait.show(true); portrait.look(dt) every picture of that screen; portrait.prepare() before it
 import { createDouble, createFigure } from 'engine';
 import * as THREE from 'three';
 import { BODY, FIGHTER } from '../duel/opponent.js';
@@ -29,13 +29,15 @@ export function createPortrait({ scene, camera, picture }) {
   async function make() {
     const actor = createDouble({ scene: root, person: { walls: [] }, picture: null, loop: { speed: 1 } }, { person: BODY }), { person } = actor, shooter = createShooter({ sfx: silent, weapons: [loadout.weapons()[0]] });
     await shooter.arm(actor, nothing);
-    const figure = await createFigure(actor, FIGHTER);
+    const figure = await createFigure(actor, { ...FIGHTER, picture });
     person.position.set(...PLACE); person.yaw = FACING;
     for (let i = 0; i < 4; i++) person.update(0.25);
     figure.rise();
     // He never shoots, and one more lamp would make all materials of the range again
     shooter.each(() => root.traverse(o => { if (o.isPointLight) o.visible = false; }));
-    settings.on(now => wear(figure, now));
+    let dressed = null;
+    settings.on(now => { dressed = wear(figure, now); });
+    await dressed;   // he is never seen half dressed
     return { actor, person, shooter, figure };
   }
   async function refresh() {
@@ -56,6 +58,8 @@ export function createPortrait({ scene, camera, picture }) {
     figure.draw(dt);
   }
   return {
+    // He is made while the player is still elsewhere in the loadout
+    prepare() { (making ??= make().catch(e => { making = null; throw e; })).catch(console.error); },
     get on() { return on; }, get man() { return man; },
     show(yes) { on = yes; if (on) { mirror.turn = 0; mirror.until = 0; Object.assign(now, { y: WHOLE[0], high: WHOLE[1] }); refresh().catch(console.error); } else root.visible = false; light(); },
     look(dt) {

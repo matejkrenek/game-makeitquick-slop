@@ -22,10 +22,10 @@ test('every skin has its pictures, unknown ones are the first', () => {
   for (const { id, piece, spots } of tops) for (const url of [piece.map, spots]) if (url) assert.ok(statSync(url).size > 5000, id);
   assert.equal(topOf('gone'), tops[0]);
 });
-test('a new colour does not load the top again', async () => {
+test('it is light grey only until the first one is there, only dyed ones take a colour', async () => {
   const done = [], figure = { paint: (name, colour) => done.push(['paint', name, colour]), wear: async (name, piece, colour) => { done.push(['wear', name, colour]); return true; } };
   await putTop(figure, 'knit', '#a01c18'); await putTop(figure, 'knit', '#24427c'); await putTop(figure, 'nordic', '#24427c');
-  assert.deepEqual(done, [['paint', 'shirt', '#a01c18'], ['wear', 'shirt', '#a01c18'], ['paint', 'shirt', '#24427c'], ['wear', 'shirt', null]]);
+  assert.deepEqual(done, [['paint', 'shirt', '#a01c18'], ['wear', 'shirt', '#a01c18'], ['wear', 'shirt', '#24427c'], ['wear', 'shirt', null]]);
   const arms = { paint() {}, dress: async (name, piece, colour) => { assert.deepEqual([name, colour], ['sleeve', null]); return true; } };
   assert.equal(await putSleeves(arms, 'nordic', '#24427c'), true);
 });
