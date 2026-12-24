@@ -8,6 +8,7 @@
     "setup": "git submodule update --init",
     "start": "npx --yes http-server -c-1 -p 8080 .",
     "files": "node engine/tools/pack.mjs .",
+    "export": "node engine/export/export.mjs .",
     "test": "node --test tools/tests/*.test.js"
   }
 }

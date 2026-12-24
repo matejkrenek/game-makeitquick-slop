@@ -5,7 +5,8 @@ import { existsSync } from 'node:fs';
 import { AUTHOR, FIGHTS, situations, songs } from '../../sound/music.js';
 import { createHeat, createTurns, tensionOf } from '../../game/tension.js';
 
-globalThis.location ??= { hostname: '' };   // the storage of the engine asks where the page is
+globalThis.location ??= { hostname: '' };   // the storage of the engine asks where the page is and what it is called
+globalThis.document ??= { documentElement: { dataset: {} } };
 const { mixAt } = await import('../../engine/sound/score.js');
 
 test('every song has its files, its author and mixes only its own layers', () => {
