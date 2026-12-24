@@ -13,12 +13,11 @@ export const tops = Object.entries(kinds).map(([id, [name, cut, dyed = false]]) 
   return { id, name, cut, dyed, piece: { model: file(cut + '.gltf.json'), map: first ? null : file(id + '-colour.webp') }, spots: dyed ? file(cut + '-spots.webp') : null };
 });
 export const topOf = id => tops.find(t => t.id === id) ?? tops[0];
-const worn = new WeakMap();   // what each figure and each pair of arms has on
-async function put(on, name, id, colours, how) {
+const started = new WeakSet();
+function put(on, name, id, colours, how) {
   const top = topOf(id), colour = top.dyed ? colours : null;
-  if (worn.get(on) === top) { on.paint(name, colour, top.spots); return true; }
-  if (!worn.has(on)) on.paint(name, [colour ?? '#2f3032'].flat()[0]);   // what it has at first is light grey, and seen until the first is loaded
-  return how(top, colour).then(done => { if (done) worn.set(on, top); return done; });
+  if (!started.has(on)) { started.add(on); on.paint(name, [colour ?? '#2f3032'].flat()[0]); }   // what it has at first is light grey, and seen until the first is loaded
+  return how(top, colour);
 }
 export const putTop = (figure, id, colours) => put(figure, 'shirt', id, colours, (top, colour) => figure.wear('shirt', top.piece, colour, top.spots));
 export const putSleeves = (arms, id, colours) => put(arms, 'sleeve', id, colours, (top, colour) => arms.dress('sleeve', top.piece, colour, top.spots));

@@ -166,6 +166,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     for (const f of told) f(gun, kind);
     return o;
   }
+  let dressing = 0;
   const clothe = ({ gun }) => sleeves(gun.hands.arms, look ?? settings.now, !stage.outside);
   function make(kind, held = false) {
     const { id } = kind;
@@ -307,7 +308,8 @@ export function createShooter({ room = 'range', table = false, from = null, grou
         const loud = now.volume ** 2;   // half of the slider is heard as about half
         for (const one of [sfx, s.sfx, s.uiSounds]) one.volume(loud);
         s.person.sense = sense * now.sense;
-        for (const o of made.values()) clothe(o);
+        clearTimeout(dressing);
+        dressing = setTimeout(() => { for (const o of made.values()) clothe(o); }, 400);   // nobody sees the hands while clothes are chosen, and trying more of them on goes on smoothly
       });
     },
     // Puts loaded weapons into the hands. surround(gun) says what its bullets and cases hit

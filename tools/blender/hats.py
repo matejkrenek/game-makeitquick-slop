@@ -1,4 +1,4 @@
-"""Makes the hats of the fighter, models/hat-<skin>.gltf.json with a picture of colours. Normals and occlusion + roughness + metal are pictures of the cut, shared by all its skins.
+"""Makes the hats of the fighter, models/hat-cut-<cut>.gltf.json, and hat-<skin>-colour.webp, a picture of colours for every skin. Normals and occlusion + roughness + metal are pictures of the cut, shared by all its skins.
 python tools/blender/hats.py <folder data of makehuman-data 1.1.1 from Ubuntu> <targets.npz of the package makehuman 1.3.2 from PyPI> [skins] [texture size]     no skin = all of them, about half a minute each; `768` a quick draft
 Every model is one mesh `cap` on the bone Head of fighter.gltf.json, figure.wear('cap', model) of the engine puts it on instead of the one of the fighter. They are worn over every ski mask of masks.py, at the end it says when one would look out.
 Shapes and patterns are in hat_skins.py, the way from them to a mesh and pictures is the one of masks.py. A hat has no inside: its lower edge is folded in and the rest is hidden by the mask.

@@ -6,6 +6,7 @@ import { KEYS, createShooter } from './shooter.js';
 import { aimAtHip } from '../ui/crosshair.js';
 import { layTable } from '../game/table.js';
 import { createHeat } from '../game/tension.js';
+import { closet } from '../duel/closet.js';
 import { createPortrait } from '../game/portrait.js';
 import { createShowcase } from '../game/showcase.js';
 import { desk } from '../ui/loadout.js';
@@ -109,6 +110,7 @@ export function createRangeStage(host, { menu, arena, duel, range: play, loadout
       if (portrait.on && !stands) portrait.show(false);
       if (hangs && !showcase.on) showcase.show(true);
       if (stands && !portrait.on) portrait.show(true);
+      if (hangs || stands) { closet.open(); portrait.prepare(); } else closet.rest();   // see duel/closet.js
       if (packing && !hangs && !stands) packed();
       if (out && !was) { table.show(true); const best = bestScore(); s.data.arena_best = best ? `Best ${best}` : ''; }
       if (id === 'range') { s.data.begun = true; if (was) table.leave(); } else { shooter.letGo(); if (was && !out) table.show(false); }

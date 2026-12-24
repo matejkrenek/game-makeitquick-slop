@@ -28,7 +28,7 @@ const { url, cells } = await page.evaluate(async () => {
   }
   // Gloves as the model has them: a hand with its back up, without the sleeve
   for (const { id, model } of skins) things.set('glove-' + id, ['glove', async () => { const { root } = await loadModel(model ?? hands.model); root.traverse(o => { if (o.isSkinnedMesh) o.frustumCulled = false; if (o.name === 'sleeve') o.visible = false; }); return root; }]);
-  for (const [kind, list] of [['mask', masks], ['hat', hats], ['legs', trousers]]) for (const { id, model } of list) things.set(`${kind}-${id}`, [kind, async () => { const { root } = await loadModel(model); root.traverse(o => { if (o.isSkinnedMesh) o.frustumCulled = false; }); return root; }]);
+  for (const [kind, list] of [['mask', masks], ['hat', hats], ['legs', trousers]]) for (const { id, piece } of list) things.set(`${kind}-${id}`, [kind, async () => { const { root } = await loadModel(piece.model), map = await loadPicture(piece.map); root.traverse(o => { if (o.isSkinnedMesh) { o.frustumCulled = false; o.material = o.material.clone(); o.material.map = map; } }); return root; }]);
   for (const { id, piece, dyed } of tops) things.set('top-' + id, ['top', async () => {
     const { geometry, material } = (await loadModel(piece.model)).part('shirt'), mesh = new T.Mesh(geometry, material.clone());
     if (piece.map) mesh.material.map = await loadPicture(piece.map);
@@ -37,7 +37,7 @@ const { url, cells } = await page.evaluate(async () => {
   }]);
   // The right one, without the shaft that is always under the trousers
   for (const pair of boots) things.set('boots-' + pair.id, ['boots', async () => {
-    const { geometry, material } = (await loadModel(pair.model)).part('boots'), one = geometry.clone(), mesh = new T.Mesh(one, material.clone()), at = one.attributes.position, corners = [...one.index.array], seen = [];
+    const { geometry, material } = (await loadModel(pair.piece.model)).part('boots'), one = geometry.clone(), mesh = new T.Mesh(one, Object.assign(material.clone(), { map: await loadPicture(pair.piece.map) })), at = one.attributes.position, corners = [...one.index.array], seen = [];
     for (let i = 0; i < corners.length; i += 3) { const c = corners.slice(i, i + 3); if (c.every(k => at.getX(k) > 0 && at.getY(k) < 0.19)) seen.push(...c); }
     one.setIndex(seen); dye(mesh.material, bootColours(pair, '#55585b'), pair.spots); mesh.material.side = T.DoubleSide;
     const own = one.toNonIndexed(); own.computeBoundingBox(); mesh.geometry = own;

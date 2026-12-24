@@ -36,7 +36,7 @@ function together(worn) {
   return geometry;
 }
 
-// What has models of its own with skins, those that can be dyed in the colour of the player: list = { id, name, dyed, model } or { piece: { model, map } } with another picture of colours, part = its mesh, key = the setting with the colour, size = room for the largest one, m.
+// What has models of its own with skins, those that can be dyed in the colour of the player: list = { id, name, dyed, piece: { model, map } }, map = another picture of colours, part = its mesh, key = the setting with the colour, size = room for the largest one, m.
 // spots = its picture of camouflage, shape(geometry) = how it lies here, dress(material, skin, colour) = how it is dyed when that is not all
 async function skinned(list, part, key, size, { spots, shape = g => g, dress = (material, skin, colour) => dye(material, skin.dyed ? coloursOf(colour) : null, spots) } = {}) {
   const root = new Group();
@@ -44,7 +44,7 @@ async function skinned(list, part, key, size, { spots, shape = g => g, dress = (
   const paint = () => dress(mesh.material, now, settings.now[key]);
   async function put(id) {
     now = list.find(o => o.id === id) ?? list[0];
-    const mine = ++turn, { geometry, material } = (await loadModel(now.model ?? now.piece.model)).part(part), map = now.piece?.map && await loadPicture(now.piece.map);
+    const mine = ++turn, { geometry, material } = (await loadModel(now.piece.model)).part(part), map = now.piece.map && await loadPicture(now.piece.map);
     if (mine !== turn) return;
     mesh?.removeFromParent(); mesh?.material.dispose();
     mesh = new Mesh(shape(geometry), material.clone());

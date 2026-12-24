@@ -1,4 +1,4 @@
-"""Makes the trousers of the fighter, models/trousers-<skin>.gltf.json with a picture of colours. Normals and occlusion + roughness + metal are pictures of the cut, shared by all its skins.
+"""Makes the trousers of the fighter, models/trousers-cut-<cut>.gltf.json, and trousers-<skin>-colour.webp, a picture of colours for every skin. Normals and occlusion + roughness + metal are pictures of the cut, shared by all its skins.
 python tools/blender/trousers.py <folder data of makehuman-data 1.1.1 from Ubuntu> <targets.npz of the package makehuman 1.3.2 from PyPI> [skins] [texture size]     no skin = all of them; `1024` a quick draft
 `spots` makes only models/trousers-spots.webp, where the colours of a camouflage are, the same for every cut. It is made with all skins too.
 Every model is one mesh `trousers` on the bones Hips, UpLeg and Leg of fighter.gltf.json, figure.wear('trousers', model) of the engine puts it on instead of the one of the fighter.
@@ -497,6 +497,7 @@ class Shape:
             self.known[slot] = made
         name = 'cut-' + self.cut.name
         self.pictures = {'normal': press('normal', name, self.bleed(normal), 86), 'packed': press('packed', name, np.asarray(Image.fromarray(self.bleed(packed)).resize((SIZE // 2,) * 2, Image.BOX)), 80)}
+        write(name, self, self.pictures)     # skins of the cut share it, each has only its colours
 
     def bleed(self, sheet):
         """Colours go on over the edges of the slots"""
@@ -513,7 +514,7 @@ class Shape:
             c = np.clip(skin.paint(q, self.known[slot]), 0, 1)
             c = np.where(c < 0.0031308, c * 12.92, 1.055 * c ** (1 / 2.4) - 0.055)
             sheet[y:y + h, x:x + w] = np.round(c * 255).reshape(h, w, 3)
-        write(name, self, {**self.pictures, 'colour': press('colour', name, self.bleed(sheet), 84)})
+        press('colour', name, self.bleed(sheet), 84)
 
 
 def press(what, name, sheet, quality):
@@ -548,8 +549,8 @@ def write(name, s, pictures):
         'skins': [{'joints': [0, 1, 2, 3, 4], 'inverseBindMatrices': 6, 'skeleton': 0}],
         'meshes': [{'name': 'trousers', 'primitives': [{'attributes': {'POSITION': 0, 'NORMAL': 1, 'TEXCOORD_0': 2, 'JOINTS_0': 3, 'WEIGHTS_0': 4}, 'indices': 5, 'material': 0}]}],
         'materials': [{'name': 'trousers', 'doubleSided': True, 'normalTexture': {'index': order.index('normal')}, 'occlusionTexture': {'index': order.index('packed')},
-                       'pbrMetallicRoughness': {'baseColorTexture': {'index': order.index('colour')}, 'metallicRoughnessTexture': {'index': order.index('packed')}}}],
-        'textures': [{'sampler': 0, 'extensions': {'EXT_texture_webp': {'source': i}}} for i in range(3)], 'samplers': [{'magFilter': 9729, 'minFilter': 9987}],
+                       'pbrMetallicRoughness': {'metallicRoughnessTexture': {'index': order.index('packed')}}}],
+        'textures': [{'sampler': 0, 'extensions': {'EXT_texture_webp': {'source': i}}} for i in range(len(order))], 'samplers': [{'magFilter': 9729, 'minFilter': 9987}],
         'images': [{'mimeType': 'image/webp', 'name': what, 'uri': pictures[what]} for what in order],
         'accessors': accessors, 'bufferViews': views, 'buffers': [{'byteLength': len(data), 'uri': 'data:application/octet-stream;base64,' + base64.b64encode(data).decode()}],
     }
