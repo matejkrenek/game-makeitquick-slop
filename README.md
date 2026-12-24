@@ -228,7 +228,7 @@ In the main menu or in a pause the player picks one long weapon (key 1) and one 
 - `createShooter({ weapons: [kind] })` is somebody without the loadout, such as the opponent, who has the first pistol
 
 ### Character
-The third part of the loadout, key 3: ski mask, hat, top and trousers with their colours, boots, gloves and skin. The fighter stands behind the choices with the first weapon of the loadout, the mouse turns him and the camera goes near to the piece that was chosen.
+The third part of the loadout, key 3: ski mask, hat, top and trousers with their colours, boots, gloves and skin. The fighter stands behind the choices with the pistol of the loadout, the mouse turns him and the camera goes near to the piece that was chosen.
 - `LOOK` in `duel/wardrobe.js` has the choices, `START` what is worn at first, `CAMO` the camouflages of four colours. The key of a choice is its colour. `ui/settings.js` takes these lists as they are, so they are remembered and checked with the other settings
 - `wear(figure, look)` dresses a figure, `sleeves(arms, look)` the hands of first person with the sleeves of the top. `THINGS` are choices that are no colours. Everybody who makes a figure calls the first one, `range/shooter.js` does the second one for all its weapons, a moment after the last change
 - A new piece: a list in `LOOK`, its start, its mesh in `wear()` and a row in `ROWS` of `ui/wardrobe.js`. The friend in a duel sees it by itself: `look` goes with the weapons in `shooter.kit`, and what the other game does not know is as in `START`
