@@ -17,10 +17,10 @@ export function createKit(stage) {
       o.position.set(x, y, z); o.rotation.y = turn; o.castShadow = cast; o.receiveShadow = true;
       parent.add(o); o.updateWorldMatrix(true, false);
       if (hit) things.push(o);
-      if (solid) person.solid(o);
+      if (solid) person.solid(o, names.get(mat));
       return o;
     },
-    // Stops people without a thing of its own: { min: [x, y, z], max: [x, y, z] }
+    // Stops people without a thing of its own: { min: [x, y, z], max: [x, y, z], surface: 'metal' }, surface = what steps on it sound like
     solid(b) { person.solid(b); },
     // Only hides from the opponent, such as branches of a tree. Without it he sees through everything that is not solid
     hide(b) { veils.push(vectors(b)); },
