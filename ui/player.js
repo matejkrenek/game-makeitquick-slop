@@ -22,7 +22,7 @@ function pick() {
   }
   field.click();
 }
-const DOES = { page: () => { const { song } = music; if (song.own) music.remove(); else open(song.page, '_blank', 'noopener'); }, back: () => music.back(), play: () => music.toggle(), next: () => music.next(), add: pick };
+const DOES = { page: () => { const { song } = music; if (song.own) music.remove(); else if (song.page) open(song.page, '_blank', 'noopener'); }, back: () => music.back(), play: () => music.toggle(), next: () => music.next(), add: pick };
 // Files dropped anywhere on the page
 const files = e => [...e.dataTransfer?.types ?? []].includes('Files');
 globalThis.document?.addEventListener('dragover', e => { if (files(e)) e.preventDefault(); });
@@ -64,7 +64,7 @@ export const elements = {
       const line = (text, y, font, alpha) => { g.globalAlpha = alpha * m.fresh; write(g, fitText(text, font, 114), b.x + 52, b.y + y, { font, color: INK }); };
       line(song.title, 11, 'menu-on', 1);
       line(song.by || 'Unknown author', 24.5, 'menu', 0.75);
-      line(note || (song.own ? 'Remove' : `${song.licence}, song page`), 37.5, 'menu-small', note ? 0.9 : over === 'page' ? 1 : 0.5);
+      line(note || (song.own ? 'Remove' : song.about ?? `${song.licence}, song page`), 37.5, 'menu-small', note ? 0.9 : over === 'page' && !song.about ? 1 : 0.5);
       g.fillStyle = g.strokeStyle = INK;
       const lit = key => { g.globalAlpha = over === key ? 1 : 0.7; }, middle = key => { const [x, y, w, h] = SPOTS[key]; return [b.x + x + w / 2, b.y + y + h / 2]; };
       for (const key of Object.keys(ICONS)) { lit(key); ICONS[key](g, ...middle(key)); }

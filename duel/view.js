@@ -80,6 +80,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
       friend.end();
       shooter.letGo();
       stage.show('duel-over');
+      music.end(won);
     }
   });
   const sheet = createSheet(host), chosen = () => friend.map ?? settings.now.map;
@@ -203,7 +204,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
     const seen = clear(camera.position.toArray(), at.toArray(), ground.sight), p = at.applyMatrix4(camera.matrixWorldInverse);
     met = seen && p.z < 0 && Math.abs(p.x) < -p.z * 1.2 ? 4 : Math.max(0, met - dt);
     heat.update(dt);
-    music.feel(match.phase !== 'fight' ? 0 : tensionOf({ on: true, health: data.hp / HEALTH, heat: heat.now, foes: met ? [{ far: Math.min(6, Math.hypot(his.x - person.position.x, his.z - person.position.z)), weight: 1.8 * Math.min(1, met / 2) }] : [] }));
+    music.feel(match.phase !== 'fight' ? 0 : tensionOf({ on: true, health: data.hp / HEALTH, heat: heat.now, foes: met ? [{ far: Math.min(6, Math.hypot(his.x - person.position.x, his.z - person.position.z)), weight: 1.8 * Math.min(1, met / 2) }] : [] }), match.phase === 'ready' || match.phase === 'fallen');
     music.update(dt);
   }
   // How far from the player and from which side
@@ -368,7 +369,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
       const clear = ['duel', 'duel-ready', 'duel-friend'].includes(id);
       if (before === 'duel-loadout' && id !== before) pack();
       before = id;
-      music.menu(id !== 'duel');
+      music.menu(id !== 'duel', s.data.begun && match.phase !== 'done');
       behind(s, !clear);
       sheets();
       // With a friend nothing stops under a menu
