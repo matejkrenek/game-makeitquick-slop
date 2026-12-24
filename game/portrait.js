@@ -1,4 +1,4 @@
-// The fighter of the character screen (ui/wardrobe.js): he stands in the lane of the range as he is dressed now, with the first weapon of the loadout, and can be turned by the mouse.
+// The fighter of the character screen (ui/wardrobe.js): he stands in the lane of the range as he is dressed now, with the pistol of the loadout, and can be turned by the mouse.
 //   const portrait = createPortrait(stage); portrait.show(true); portrait.look(dt) every picture of that screen; portrait.prepare() before it
 import { createDouble, createFigure } from 'engine';
 import * as THREE from 'three';
@@ -11,7 +11,7 @@ import { mirror } from '../ui/wardrobe.js';
 
 const { exp, tan, PI } = Math, FOV = 26, PLACE = [0, 0, -5.4], ASIDE = 176, FACING = PI + 0.12;   // degrees, m, how far on the right he is on the screen in game pixels, how he is turned at first
 // What of him is seen, by the piece that was chosen: height of the middle and how much, m, and how much more he turns, radians
-const WHOLE = [0.93, 2.08, 0], VIEWS = { mask: [1.6, 0.62, 0.12], hat: [1.64, 0.62, 0.12], skin: [1.6, 0.5, 0.12], top: [1.26, 1, 0.3], trousers: [0.62, 1.3, 0.3], boots: [0.2, 0.82, 0.5], gloves: [1.42, 0.7, 0.4] };
+const WHOLE = [0.93, 2.08, 0], VIEWS = { mask: [1.6, 0.62, 0.12], hat: [1.64, 0.62, 0.12], skin: [1.6, 0.5, 0.12], top: [1.26, 1, 0.3], trousers: [0.62, 1.3, 0.3], boots: [0.2, 0.82, 0.5], gloves: [1.42, 0.7, 0] };
 // Two lamps of the lane shine on him meanwhile, as in showcase.js
 const LAMPS = [{ at: [1.5, 2.5, 2.4], power: 36 }, { at: [-1.7, 2.4, -0.9], power: 40 }];
 const nothing = () => {}, silent = { play: nothing, loop: () => ({ set: nothing, stop: nothing }), fade: nothing, prepare: nothing, volume: nothing, ears: nothing, calm: nothing, stop: nothing };
@@ -27,7 +27,7 @@ export function createPortrait({ scene, camera, picture }) {
   }
   // He is made when he is first wanted
   async function make() {
-    const actor = createDouble({ scene: root, person: { walls: [] }, picture: null, loop: { speed: 1 } }, { person: BODY }), { person } = actor, shooter = createShooter({ sfx: silent, weapons: [loadout.weapons()[0]] });
+    const actor = createDouble({ scene: root, person: { walls: [] }, picture: null, loop: { speed: 1 } }, { person: BODY }), { person } = actor, shooter = createShooter({ sfx: silent, weapons: [loadout.weapon('pistol')] });
     await shooter.arm(actor, nothing);
     const figure = await createFigure(actor, { ...FIGHTER, picture });
     person.position.set(...PLACE); person.yaw = FACING;
@@ -42,7 +42,7 @@ export function createPortrait({ scene, camera, picture }) {
   }
   async function refresh() {
     man = await (making ??= make().catch(e => { making = null; throw e; }));
-    const kind = loadout.weapons()[0], fitted = Object.fromEntries(Object.keys(FITS).map(what => [what, loadout.fitted(kind.id, what)])), wanted = JSON.stringify([kind.id, fitted]);
+    const kind = loadout.weapon('pistol'), fitted = Object.fromEntries(Object.keys(FITS).map(what => [what, loadout.fitted(kind.id, what)])), wanted = JSON.stringify([kind.id, fitted]);
     if (held !== wanted) { held = wanted; await man.shooter.wear({ held: kind.id, gloves: null, weapons: [{ id: kind.id, ...fitted }] }); man.shooter.settle(kind.id); }
     if (!on || root.visible) return;
     step(0.05); step(0.05);
