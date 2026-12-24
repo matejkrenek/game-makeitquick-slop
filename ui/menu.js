@@ -7,6 +7,7 @@ import { keycap, silhouette, write } from './draw.js';
 import { elements as loadoutElements } from './loadout.js';
 import { RANGES, settings } from './settings.js';
 import { SLOTS } from '../range/loadout.js';
+import { ROWS, elements as wardrobeElements } from './wardrobe.js';
 
 const INK = '#f1efe9', DIM = 'rgba(241,239,233,.5)', LINE = 'rgba(241,239,233,.3)', QUIET = { press: '', hover: '' };
 export const screen = (id, name, els) => ({ id, name, under: '', pan: 0, music: '', v: VERSION, els: els.map(([type, el], i) => ({ id: `${id}-${i}`, ...E(type, el) })) });
@@ -121,7 +122,7 @@ const own = {
     }
   }
 };
-export const elements = { ...own, ...loadoutElements };
+export const elements = { ...own, ...loadoutElements, ...wardrobeElements };
 
 const items = (list, top = 98) => list.map(([text, action, more], i) => ['menu-item', { name: text, ...at(50, top + i * 23, 130, 22), text, action, ...more }]);
 export const CHOICES = [['Sight', 'sight'], ['Muzzle', 'muzzle'], ['Gloves', 'gloves']];
@@ -139,12 +140,19 @@ export const pauseScreen = (id, name, list, choices = CHOICES, title = 'Paused')
   ...Object.values(SLOTS).map((name, i) => ['menu-weapon', { name, ...at(254 + i * 175, 88, 161, 70), i, action: 'do:weapon-' + i, key: String(i + 1) }]),
   ...choices.map(([text, of], i) => ['menu-row', { name: text, ...at(254, 186 + i * 22, 336, 21), text, of }])
 ]);
+const slots = person => Object.entries({ ...SLOTS, character: 'Character' }).map(([slot, name], i) => ['loadout-slot', { name, ...at(50, 54 + i * 44, 156, 40), slot, person, action: 'do:slot-' + slot, key: String(i + 1) }]);
 // What the player takes into the game, see loadout.js. The weapon itself hangs behind it on the right
 export const loadoutScreen = (id, name) => screen(id, name, [
   ['menu-back', {}], ['loadout-shade', {}], ['menu-title', { ...at(50, 22, 160, 30), text: 'Loadout' }], ['loadout-turn', at(220, 24, 370, 160)],
-  ...Object.entries(SLOTS).map(([slot, name], i) => ['loadout-slot', { name, ...at(50, 60 + i * 64, 156, 58), slot, action: 'do:slot-' + slot, key: String(i + 1) }]),
+  ...slots(false),
   ...[['Weapon', 'weapon'], ['Sight', 'sight'], ['Muzzle', 'muzzle']].map(([text, of], i) => ['loadout-row', { name: text, ...at(50, 192 + i * 46, 540, 40), of }]),
   ...items([['Back', 'do:back', { key: 'Esc' }]], 332)
+]);
+// What the player looks like, see wardrobe.js. The fighter stands behind it on the right
+export const characterScreen = (id, name) => screen(id, name, [
+  ['menu-back', {}], ['menu-shade', {}], ['menu-title', { ...at(50, 22, 160, 30), text: 'Loadout' }], ['look-turn', at(420, 20, 180, 330)], ...slots(true),
+  ...ROWS.map(([of, text], i) => ['look-row', { name: text, ...at(50, 192 + i * 17, 365, 17), of, text }]),
+  ...items([['Back', 'do:back', { key: 'Esc' }]], 334)
 ]);
 export const settingsScreen = (id, name) => screen(id, name, [
   ['menu-back', {}], ['menu-title', { ...at(50, 48, 300, 30), text: 'Settings' }], ...items([['Back', 'do:back', { key: 'Esc' }]]), ['menu-crosshair', at(50, 186, 130, 82)], ['menu-note', { ...at(50, 330, 300, 12), text: `Music: ${AUTHOR}, ${LICENCE}, freemusicarchive.org` }],

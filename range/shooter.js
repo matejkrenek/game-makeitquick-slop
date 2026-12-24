@@ -12,6 +12,7 @@ import { fitting, fittingAt } from './fitting.js';
 import { putBack } from './inspects.js';
 import { landing, stepForce } from './moves.js';
 import { skins } from '../weapons/glock-19/grips.js';
+import { lookOf, sleeves } from '../duel/wardrobe.js';
 import { LISTS, settings } from '../ui/settings.js';
 
 const CALM = 4;   // seconds after the last shot when there is time to reload without hurry
@@ -30,7 +31,7 @@ const turned = (list, now, by) => list[(list.indexOf(now) + by + list.length) % 
 export function createShooter({ room = 'range', table = false, from = null, ground = 'floor', weapons = null, sfx = createSampler({ room, from }) } = {}) {
   const before = {}, nothing = { on: false, near: false, take: () => null, update() {}, toggle() {} };
   const first = weapons ?? loadout.weapons(), made = new Map(), making = new Map(), told = [];   // weapons that are here by their ids, see load(), those on their way too, who wants to know of every weapon
-  let set = [], around = () => {}, asked = 0, stage = null, voice = null, heard = false, now = 0, gun = null, kind = first[0], swap = null, slow = 0, last = 2, script = null, looking = false, carry = null, laid = null, wrist = null, busy = 0, late = 0, drops = null, filling = nothing, stripping = false, picked = null, quiet = 0, fling = 0, balancing = false, sway = 0, pumps = false, hurry = false, spent = false, away = false, dressed = 0;   // away = the right hand is not on the grip
+  let set = [], around = () => {}, asked = 0, stage = null, voice = null, heard = false, now = 0, gun = null, kind = first[0], swap = null, slow = 0, last = 2, script = null, looking = false, carry = null, laid = null, wrist = null, busy = 0, late = 0, drops = null, filling = nothing, stripping = false, picked = null, quiet = 0, fling = 0, balancing = false, sway = 0, pumps = false, hurry = false, spent = false, away = false, dressed = 0, look = null;   // away = the right hand is not on the grip
   // Read every frame, not in the fixed steps, those are rare in slow motion
   const pressed = (s, action) => { const now = s.input.down(action), was = before[action]; before[action] = now; return now && !was; };
   function timesOf(moves, style) {
@@ -155,12 +156,14 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       gun.carried = carry = { magazine: e.magazine, at: [0, 0, 0] };   // the hand has it now
     });
     fill(o);
+    clothe(o);
     around(gun);
     o.end.ready = loadEnds(o);
     made.set(id, o);
     for (const f of told) f(gun, kind);
     return o;
   }
+  const clothe = ({ gun }) => sleeves(gun.hands.arms, look ?? settings.now);
   function make(kind, held = false) {
     const { id } = kind;
     if (!making.has(id)) making.set(id, load(kind, held).catch(e => { making.delete(id); throw e; }));
@@ -302,6 +305,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
         const loud = now.volume ** 2;   // half of the slider is heard as about half
         for (const one of [sfx, s.sfx, s.uiSounds]) one.volume(loud);
         s.person.sense = sense * now.sense;
+        for (const o of made.values()) clothe(o);
       });
     },
     // Puts loaded weapons into the hands. surround(gun) says what its bullets and cases hit
@@ -360,12 +364,14 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     // --- A friend in a duel, see duel/friend.js
     onBegin: null,   // ('reload', 'unload' or 'inspect') the hands began to do it
     steady: false,   // true = time runs the same for everybody, no slow motion
-    // What this player has, wear() gives the same to somebody else. held = the one in the hand, sight and muzzle = ids of what is on a weapon, null = nothing
+    // What this player has, wear() gives the same to somebody else. held = the one in the hand, look = the clothes, see duel/wardrobe.js, without it those of this player. sight and muzzle = ids of what is on a weapon, null = nothing
     get kit() {
       const idOf = (kind, what, n) => kind[FITS[what]]?.[n - 1]?.id ?? null;
-      return { held: set[swap.next ?? picked ?? now].kind.id, gloves: gun.skin.now.id, weapons: set.map(({ kind, end, optic }) => ({ id: kind.id, sight: idOf(kind, 'sight', optic.at), muzzle: idOf(kind, 'muzzle', end.wanted ?? end.on) })) };
+      return { held: set[swap.next ?? picked ?? now].kind.id, gloves: gun.skin.now.id, look: look ?? lookOf(settings.now), weapons: set.map(({ kind, end, optic }) => ({ id: kind.id, sight: idOf(kind, 'sight', optic.at), muzzle: idOf(kind, 'muzzle', end.wanted ?? end.on) })) };
     },
-    async wear({ held, gloves, weapons: list }) {
+    async wear({ held, gloves, look: worn = null, weapons: list }) {
+      look = worn;
+      for (const o of made.values()) clothe(o);
       const mine = ++dressed, kinds = list.map(w => carried.find(c => c.id === w.id)).filter(Boolean);
       if (!kinds.length) return;
       await shooter.equip(kinds);

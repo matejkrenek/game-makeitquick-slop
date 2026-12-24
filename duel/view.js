@@ -72,7 +72,7 @@ export function createDuelStage(host, { menu, music, invited = '' }) {
   });
   const sheet = createSheet(host), chosen = () => friend.map ?? settings.now.map;
   const friend = createFriend({
-    net: { createRoom, joinRoom, inviteLink, createTrail }, match, harm: harmOf, kit: () => foe && { ...shooter.kit, hood: settings.now.hood },   // the weapons may still be loading
+    net: { createRoom, joinRoom, inviteLink, createTrail }, match, harm: harmOf, kit: () => foe && shooter.kit,   // the weapons may still be loading
     on: {
       change() {
         const { data } = stage, { status } = friend;

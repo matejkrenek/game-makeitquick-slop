@@ -22,5 +22,18 @@ export const CELLS = {
   'sight-notch': [720, 720, 180, 120],
   'sight-drum': [900, 720, 180, 120],
   'sight-window': [1080, 720, 180, 120],
-  'sight-wide': [1260, 720, 180, 120]
+  'sight-wide': [1260, 720, 180, 120],
+  'glove-tactical': [0, 840, 120, 120],
+  'glove-rubber': [120, 840, 120, 120],
+  'glove-christmas': [240, 840, 120, 120],
+  'glove-night': [360, 840, 120, 120],
+  'glove-glacier': [480, 840, 120, 120],
+  'glove-lava': [600, 840, 120, 120],
+  'glove-viper': [720, 840, 120, 120],
+  'glove-cognac': [840, 840, 120, 120],
+  'glove-tartan': [960, 840, 120, 120],
+  'glove-street': [1080, 840, 120, 120],
+  'glove-wave': [1200, 840, 120, 120],
+  'glove-toxic': [1320, 840, 120, 120],
+  'glove-regal': [0, 960, 120, 120]
 };

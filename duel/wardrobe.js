@@ -1,0 +1,35 @@
+// What the fighter may look like, every piece with its choices, and how it is put on. Kept in ui/settings.js by the same keys, chosen on the character screen of the loadout (ui/wardrobe.js).
+//   wear(figure, look)      a figure of the engine made from FIGHTER: the opponent, a friend, the man on the character screen
+//   sleeves(arms, look)     hands of first person: the cloth of the shirt and the skin
+//   lookOf(settings.now)    only the look of it, goodLook(anything) = the same from another browser, what is not known is as at the start
+// No three.js or DOM here, runs in Node too. Gloves are not here, they belong to the hands: `skins` in weapons/glock-19/grips.js
+const PLAIN = { '#1d1e20': 'Black', '#3a3d42': 'Graphite', '#6d7278': 'Grey', '#4b4f3a': 'Olive', '#a08a66': 'Sand', '#5d4330': 'Brown', '#f2f2ee': 'White', '#a01c18': 'Red', '#24427c': 'Blue', '#d8691a': 'Orange' };
+// Four colours of the cloth: the ground, the second, the third and the darkest one
+export const CAMO = {
+  woodland: ['#6e6a4c', '#454b2f', '#4a3626', '#1d1c18'], desert: ['#b89f77', '#957850', '#cdbb96', '#6b5236'], urban: ['#8d9196', '#5b5f65', '#b9bcbf', '#26282b'], night: ['#23283a', '#161a28', '#39415a', '#0c0e15'], snow: ['#e4e6e6', '#b4bbc0', '#ffffff', '#71797f']
+};
+const CAMOS = { woodland: 'Woodland', desert: 'Desert', urban: 'Urban', night: 'Night', snow: 'Snow' };
+export const LOOK = {
+  hood: { '#1d1e20': 'Black', '#4b4f3a': 'Olive', '#a08a66': 'Sand', '#6d7278': 'Grey', '#f2f2ee': 'White', '#a01c18': 'Red', '#24427c': 'Blue', '#d8691a': 'Orange' },
+  hat: { cap: 'Cap', none: 'No hat' },
+  cap: PLAIN,
+  shirt: { ...PLAIN, ...CAMOS },
+  trousers: { ...CAMOS, ...PLAIN },
+  boots: { '#1d1e20': 'Black', '#3a3d42': 'Graphite', '#5d4330': 'Brown', '#9a7a50': 'Tan', '#4b4f3a': 'Olive', '#f2f2ee': 'White', '#a01c18': 'Red' },
+  skin: { '#f0cdb4': 'Porcelain', '#e0ac8c': 'Light', '#c98f6b': 'Warm', '#a86f4b': 'Tan', '#7c4c31': 'Brown', '#4a2d20': 'Dark' }
+};
+export const START = { hood: '#1d1e20', hat: 'cap', cap: '#4b4f3a', shirt: '#3a3d42', trousers: 'woodland', boots: '#1d1e20', skin: '#e0ac8c' };
+// Which mesh of models/fighter.gltf.json a choice paints
+const MESHES = { hood: 'mask', cap: 'cap', shirt: 'shirt', trousers: 'trousers', boots: 'boots', skin: 'face' };
+
+export const coloursOf = id => CAMO[id] ?? id;
+export const lookOf = from => Object.fromEntries(Object.keys(LOOK).map(key => [key, from[key]]));
+export const goodLook = d => Object.fromEntries(Object.entries(LOOK).map(([key, list]) => [key, typeof d?.[key] === 'string' && Object.hasOwn(list, d[key]) ? d[key] : START[key]]));
+export function wear(figure, look) {
+  for (const key in MESHES) figure.paint(MESHES[key], coloursOf(look[key]));
+  figure.body.part('cap').visible = look.hat !== 'none';
+}
+export function sleeves(arms, look) {
+  arms.paint('sleeve', coloursOf(look.shirt));
+  arms.paint('skin', look.skin);   // only some gloves show it
+}

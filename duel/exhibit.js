@@ -6,6 +6,7 @@ import { carried } from '../range/weapons.js';
 import { skins } from '../weapons/glock-19/grips.js';
 import { LISTS, settings } from '../ui/settings.js';
 import { BODY, FIGHTER } from './opponent.js';
+import { wear } from './wardrobe.js';
 
 const AHEAD = { x: 0, y: -1 }, REST = 0.8, still = {};   // s of standing before a move is done again
 const press = (...times) => t => times.some(from => t >= from && t < from + 0.1);
@@ -44,7 +45,7 @@ export async function createExhibit() {
   const actor = createDouble({ scene: root, person: { walls: [] }, picture: null, loop: { speed: 1 } }, { person: BODY }), { person, input } = actor, shooter = createShooter({ sfx, weapons: [carried[0]] });
   await shooter.arm(actor, nothing);
   const figure = await createFigure(actor, FIGHTER), place = new Vector3();
-  settings.on(now => figure.paint('mask', now.hood));
+  settings.on(now => wear(figure, now));
   let move = MOVES[0], t = 0, free = 0, done = false, before = still;
 
   function begin() {
