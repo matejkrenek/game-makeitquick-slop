@@ -12,13 +12,19 @@ import { wear } from './wardrobe.js';
 const model = name => new URL(`../models/${name}.gltf.json`, import.meta.url);
 // Both of them: how high the eyes are and how quickly they go
 export const BODY = { eye: 1.62, low: 1.06, speed: 2.3, runSpeed: 5.6, aimSpeed: 1.2 };
-export const FIGHTER = { model: model('fighter'), parts: model('dummy') };
+// tint = the colours of his clothes and skin until somebody changes them by figure.paint(). Four colours are camouflage, see 3d/dye.js of the engine
+const spots = new URL('../models/fighter-spots.webp', import.meta.url);
+export const FIGHTER = {
+  model: model('fighter'), parts: model('dummy'), spots: { shirt: spots, trousers: spots, sleeve: new URL('../models/arm-spots.webp', import.meta.url) },   // sleeve = arms.paint of first person
+  tint: { shirt: '#2f3032', trousers: ['#5d5743', '#3c4430', '#3c3127', '#191917'], boots: '#201e1c', cap: '#3a3c2c', face: '#9b6e59' },
+  lift: { face: 0.12, eyes: 0.25 }   // the eyes are seen under the cap in every hall
+};
 export const HEALTH = 100;
 const PRESS = 0.09;   // s the finger stays on the trigger
 const BUSY = 0.3, GIVE_UP = 0.9, REST = 0.04, STILL = { x: 0, y: 0 }, AHEAD = { x: 0, y: -1 };   // s the hands may finish what they do before a shot of the friend, s after which it is let be, s the finger is off between two
 
 export async function createOpponent(stage, { player, surround, ground, room, under, onHit = () => {}, onFire = () => {} }) {
-  const actor = createDouble(stage, { person: BODY }), { person, input } = actor, place = new Vector3();
+  const actor = createDouble(stage, { person: BODY }), { person, input } = actor, place = new Vector3(), gaze = new Vector3();
   // Where he is heard from: quieter in the distance and from his side
   const from = () => {
     const p = place.copy(person.position).setY(person.position.y + 1.2).applyMatrix4(stage.camera.matrixWorldInverse), far = p.length();
@@ -32,6 +38,7 @@ export async function createOpponent(stage, { player, surround, ground, room, un
   const look = () => wear(figure, worn?.look ?? settings.now);
   settings.on(now => { look(); brain.level = now.level; });
   shooter.each(gun => gun.weapon.on(e => { if (e.name !== 'fire') return; onFire(); if (todo[0]?.what === 'fire') { todo.shift(); waited = 0; settled = false; off = REST; } }));
+  shooter.each(gun => gun.weapon.on(e => { if (e.name === 'fire') figure.eyes?.flinch(0.4); }));
   figure.onThud = (part, speed) => shooter.sfx.play('dummy-fall', { force: Math.min(1, speed / 6) * (/pelvis|chest|head|thigh/.test(part) ? 1 : 0.55), distance: 1 });
 
   // The bullets of the player hit him
@@ -114,6 +121,7 @@ export async function createOpponent(stage, { player, surround, ground, room, un
     // other = the player as seen from outside, thinks = false: he only stands there
     update(dt, other, thinks) {
       if (figure.limp) { figure.pose(dt, shooter.gun.hands.arms); shooter.after(dt, actor); figure.draw(dt); return; }
+      figure.eyes?.look(gaze.set(other.x, other.eye, other.z), thinks && brain.sees);
       if (friend && thinks) {
         live(dt);
         finish(dt);

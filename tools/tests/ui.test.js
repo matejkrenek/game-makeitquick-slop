@@ -9,6 +9,11 @@ test('every weapon of the range has a silhouette, made by tools/ui/silhouettes.m
   assert.ok(ids.length);
   for (const id of ids) assert.ok((await stat(new URL(`../../ui/pictures/${id}.png`, import.meta.url))).size > 1000, id);
 });
+test('every mode in the menu has a picture, made by tools/ui/modes.mjs', async () => {
+  const text = await readFile(new URL('../../ui/modes.js', import.meta.url), 'utf8'), ids = [...text.matchAll(/^  { id: '([^']+)'/gm)].map(m => m[1]);
+  assert.ok(ids.length >= 3);
+  for (const id of ids) assert.ok((await stat(new URL(`../../ui/modes/${id}.webp`, import.meta.url))).size > 1000, id);
+});
 test('settings keep to their values and are remembered', () => {
   const kept = {}, store = { getItem: k => kept[k] ?? null, setItem(k, v) { kept[k] = v; } }, one = createSettings(store);
   let heard = 0;

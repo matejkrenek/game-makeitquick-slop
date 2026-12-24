@@ -9,13 +9,14 @@ import { createHeat } from '../game/tension.js';
 import { createPortrait } from '../game/portrait.js';
 import { createShowcase } from '../game/showcase.js';
 import { desk } from '../ui/loadout.js';
-import { behind, characterScreen, controlsScreen, loadoutScreen, mainScreen, pauseScreen, screen, settingsScreen } from '../ui/menu.js';
+import { behind, characterScreen, controlsScreen, loadoutScreen, mainScreen, modesScreen, pauseScreen, screen, settingsScreen } from '../ui/menu.js';
 
 // Filling magazines (F) and taking the weapon apart (N) at the table are hidden from the player, they were not fun. true brings both back with their keys and hints
 const TABLE_WORK = false;
 const CONTROLS = [[...KEYS[0], [['G'], 'New paper, in the range']], [...KEYS[1], ...TABLE_WORK ? [[['F'], 'Table: magazine'], [['N'], 'Table: take apart']] : []]];
 export const screens = () => [
-  mainScreen('menu', 'Main menu', 'MakeItQuick', [['Arena', 'do:arena', '{arena_note}', { loads: 'loading' }], ['1 v 1', 'do:duel', 'The computer or a friend, first to five rounds', { loads: 'duel_loading' }], ['Range', 'do:range', TABLE_WORK ? 'Paper at 10 metres and a table to work at' : 'Paper at 10 metres', { loads: 'range_loading' }]]),
+  mainScreen('menu', 'Main menu', 'MakeItQuick'),
+  modesScreen('menu-modes', 'Main menu, modes'),
   loadoutScreen('menu-loadout', 'Main menu, loadout'),
   characterScreen('menu-character', 'Main menu, character'),
   settingsScreen('menu-settings', 'Main menu, settings'),
@@ -61,7 +62,7 @@ export function createRangeStage(host, { menu, arena, duel, range: play, loadout
   // The menu is seen before there are weapons, they come while the player is in it
   const arm = () => arming ??= range.arm().then(() => stage.settle());
   const stage = createStage3d(host, {
-    live: ['range'], away: 'range-away', light: [0, 1.5, 0.1], data: { fps: 0, holes: 0, slow: '', hints: [], begun: false, loading: false, duel_loading: false, range_loading: false, packing: false, visiting: false, arena_note: '', shooter }, person: { x: 0, z: 0.05 },
+    live: ['range'], away: 'range-away', light: [0, 1.5, 0.1], data: { fps: 0, holes: 0, slow: '', hints: [], begun: false, loading: false, duel_loading: false, range_loading: false, packing: false, visiting: false, arena_best: '', shooter }, person: { x: 0, z: 0.05 },
     actions: { ...shooter.actions, paper: ['KeyG', 'Pad3'] },
     async build(s) {
       shooter.join(s);
@@ -108,7 +109,7 @@ export function createRangeStage(host, { menu, arena, duel, range: play, loadout
       if (hangs && !showcase.on) showcase.show(true);
       if (stands && !portrait.on) portrait.show(true);
       if (packing && !hangs && !stands) packed();
-      if (out && !was) { table.show(true); const best = bestScore(); s.data.arena_note = best ? `Waves of dummies, best score ${best}` : 'Waves of dummies run at you'; }
+      if (out && !was) { table.show(true); const best = bestScore(); s.data.arena_best = best ? `Best ${best}` : ''; }
       if (id === 'range') { s.data.begun = true; if (was) table.leave(); } else { shooter.letGo(); if (was && !out) table.show(false); }
     },
     onUse(el, kind, id, s) {
@@ -120,7 +121,7 @@ export function createRangeStage(host, { menu, arena, duel, range: play, loadout
       else if (id === 'duel') duel();
       else if (id === 'menu') menu();
       else if (id === 'loadout') { if (out) s.show('menu-loadout'); else loadout(); }
-      else if (id === 'settings' || id === 'controls') s.show((out ? 'menu-' : 'range-') + id);
+      else if (id === 'settings' || id === 'controls' || id === 'modes') s.show((out ? 'menu-' : 'range-') + id);
       else if (id === 'back') { if (out) back(); else s.show('range-away'); }
       else if (id === 'slot-character') s.show('menu-character');
       else if (id.startsWith('slot-')) { desk.open(id.slice(5)); if (s.ui.screen !== 'menu-loadout') s.show('menu-loadout'); }

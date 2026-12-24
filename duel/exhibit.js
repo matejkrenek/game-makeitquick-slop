@@ -36,6 +36,7 @@ const MOVES = [
   ['Weapon', 'reload', 'Reload', { busy: true, start: (figure, shooter) => shooter.perform('reload') }],
   ['Weapon', 'inspect', 'Look it over', { busy: true, start: (figure, shooter) => shooter.perform('inspect') }],
   ['Weapon', 'unload', 'Unload', { busy: true, start: (figure, shooter) => shooter.perform('unload') }],
+  ...[['twice', 'Blink'], ['brows', 'Raise the brows'], ['narrow', 'Narrow the eyes'], ['aside', 'Look aside'], ['wide', 'Open wide']].map(([id, name]) => ['Eyes', 'eyes-' + id, name, { time: 2.4, start: figure => figure.eyes.do(id) }]),
   ['When he is hit', 'head', 'Head', { time: 1.8, hurt: at('head', [0, 0, 1]) }],
   ['When he is hit', 'chest', 'Chest', { time: 1.6, hurt: at('chest', [0, 0, 1]) }],
   ['When he is hit', 'arm', 'Shoulder', { time: 1.6, hurt: at('arm_R', [0, 0, 1]) }],
@@ -55,6 +56,7 @@ export async function createExhibit() {
   blood.follow(figure);
   let weapon = carried[0], rule = 'duel', health = HEALTH, shot = false, lies = 0, note = CLICK, sounds = null;   // shot = he fell because of a click
   settings.on(now => wear(figure, now));
+  shooter.each(gun => gun.weapon.on(e => { if (e.name === 'fire') figure.eyes.flinch(0.4); }));
   let move = MOVES[0], t = 0, free = 0, done = false, before = still;
 
   function begin() {
@@ -103,7 +105,9 @@ export async function createExhibit() {
       { name: 'Gloves', options: skins, get: () => shooter.gun.skin.now.id, pick: id => shooter.gun.skin.pick(id) }
     ],
     play(id) { blood.clear(); move = MOVES.find(m => m.id === id); begin(); },
-    update(dt) {
+    // camera = the one who looks at him, he looks back now and then
+    update(dt, camera = null) {
+      figure.eyes.look(camera?.position ?? null);
       dust.update(dt);
       if (shot) { lies += dt; if (lies > LIES) begin(); } else t += dt;
       free = move.busy && !shooter.busy ? free + dt : 0;
