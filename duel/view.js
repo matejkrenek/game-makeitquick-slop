@@ -18,7 +18,7 @@ import { BODY, FIGHTER, createOpponent } from './opponent.js';
 import { createVeil } from './veil.js';
 
 const HEALTH = 100, FADE = 0.35, REST = 250;   // s, ms for which the choice of a map has to rest before it is made ready
-const CHOICES = [['Opponent', 'level'], ['Hood', 'hood'], ['Gloves', 'gloves'], ['Sight', 'sight'], ['Muzzle', 'muzzle']];
+const CHOICES = [['Opponent', 'level'], ['Mask', 'hood'], ['Gloves', 'gloves'], ['Sight', 'sight'], ['Muzzle', 'muzzle']];
 
 export const screens = () => [
   readyScreen('duel-ready', 'Duel, before it begins', '1 v 1'),

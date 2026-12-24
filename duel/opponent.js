@@ -25,7 +25,7 @@ export async function createOpponent(stage, { player, surround, ground, room, un
   await shooter.arm(actor, surround);
   const figure = await createFigure(actor, FIGHTER);
   let health = HEALTH, press = 0;
-  settings.on(now => { figure.paint('hood', now.hood); brain.level = now.level; });
+  settings.on(now => { figure.paint('mask', now.hood); brain.level = now.level; });
   shooter.each(gun => gun.weapon.on(e => { if (e.name === 'fire') onFire(); }));
   figure.onThud = (part, speed) => shooter.sfx.play('dummy-fall', { force: Math.min(1, speed / 6) * (/pelvis|chest|head|thigh/.test(part) ? 1 : 0.55), distance: 1 });
 

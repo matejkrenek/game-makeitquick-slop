@@ -20,6 +20,7 @@ import surface
 from cuts import tactical
 from hand import FINGERS, base, ease, frame, groove, unit
 from save import save
+from shirt import shirt_material
 from skins import SKINS
 from surface import attr, bake, final, make, unwrap, weave
 
@@ -176,18 +177,18 @@ cloth.name = 'sleeve'
 v, n, _ = arrays(sleeve_detailed)
 along = np.empty(len(v), np.float32)
 sleeve_detailed.data.attributes['along'].data.foreach_get('value', along)
-stitch = np.maximum.reduce([groove(along - a, 0.6) for a in (HEM + 17, HEM + 20.5)])
+CUFFED = 46                          # length of the ribbed cuff
 turn = np.arctan2(v[:, 1], v[:, 0])
-line = groove((turn + 1.9) * 38, 0.7)
-move(sleeve_detailed, v + n * (-0.55 * np.maximum(stitch, line) + 0.7 * ease(HEM + 18, HEM + 16.5, along) * ease(HEM - 2, HEM + 1, along))[:, None])
-attributes(sleeve_detailed, {'stitch': np.maximum(stitch, line)})
+seam = np.maximum.reduce([groove(along - HEM - CUFFED, 0.9), 0.5 * groove(along - HEM - CUFFED - 5, 0.6), groove((turn + 1.9) * 38, 0.7)])
+cuff = ease(HEM + CUFFED, HEM + CUFFED - 1.5, along) * ease(HEM - 2, HEM + 1, along)
+move(sleeve_detailed, v + n * (-0.7 * seam + (0.7 + 0.4 * np.sin(turn * 66)) * cuff)[:, None])
+attributes(sleeve_detailed, {'seam': np.clip(seam, 0, 1), 'ribs': cuff})
 say('sleeve', len(cloth.data.polygons), len(sleeve_detailed.data.polygons))
 
 
 # --- Materials
 # Colours of the kit in one place. Dark, because the hands are right under the lamps
 KNIT, PALM, RUBBER, STRAP = (0.050, 0.042, 0.029), (0.025, 0.022, 0.018), (0.015, 0.015, 0.016), (0.034, 0.029, 0.021)
-JACKET, JACKET_WORN = (0.016, 0.018, 0.0135), (0.031, 0.033, 0.026)
 
 
 def glove_cloth(n, p):
@@ -215,22 +216,8 @@ def glove_cloth(n, p):
     p['normal'] = n.bump(n.math('ADD', n.math('ADD', cloth_height, grain), n.math('ADD', dots, bead)), 0.17, p['normal'])
 
 
-def ripstop(n, p):
-    stitch = attr(n, 'stitch')
-    fine = weave(n, 0.9)
-    x, y, z = (n.node('ShaderNodeSeparateXYZ', i, Vector=n.at) for i in range(3))
-    along = attr(n, 'along')
-    turn = n.math('MULTIPLY', n.math('ARCTAN2', y, x), 42.0)
-    far = [n.math('ABSOLUTE', n.math('SUBTRACT', n.math('FRACT', n.math('DIVIDE', v, 6.0)), 0.5)) for v in (along, turn)]
-    grid = n.ramp(n.math('MAXIMUM', *far), 0.452, 0.482)
-    p['colour'] = n.colour(p['colour'], tuple(c * 0.7 for c in JACKET), n.math('MULTIPLY', n.math('SUBTRACT', 1.0, fine), 0.5))
-    p['colour'] = n.colour(p['colour'], tuple(c * 1.25 for c in JACKET), n.math('MULTIPLY', grid, 0.5))
-    p['colour'] = n.colour(p['colour'], tuple(c * 0.45 for c in JACKET), n.math('MULTIPLY', stitch, 0.7))
-    p['normal'] = n.bump(n.math('ADD', n.math('MULTIPLY', fine, 0.7), grid), 0.16, p['normal'])
-
-
 glove_material = SKINS[SKIN]['material']('glove') if SKIN else make('glove', KNIT, KNIT, rough=0.9, wear=0.8, edge=0, smudge=0.02, extra=glove_cloth)
-sleeve_material = make('jacket', JACKET, JACKET_WORN, rough=0.86, wear=0.5, edge=0, smudge=0.04, worn_rough=0.9, extra=ripstop)
+sleeve_material = shirt_material()
 detailed.data.materials.append(glove_material)
 sleeve_detailed.data.materials.append(sleeve_material)
 if not LOOK:
