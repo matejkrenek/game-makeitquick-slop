@@ -1,6 +1,7 @@
 // The character screen of the loadout: every piece of the fighter with its colours on the left. The fighter himself stands behind it on the right, see game/portrait.js.
 // Choices are LOOK of duel/wardrobe.js, kept in settings.js, and the gloves, which belong to the hands
 import { openSkin } from 'engine';
+import { closet } from '../duel/closet.js';
 import { coloursOf, shows } from '../duel/wardrobe.js';
 import { skins } from '../weapons/glock-19/grips.js';
 import { picture, small, under } from './cards.js';
@@ -49,6 +50,7 @@ export const elements = {
     draw(g, b, el, { state, memory, dt, pointer }) {
       const list = listOf(el.of), box = layout(b, el.of), chosen = now(el.of), off = !shows(settings.now, el.of), inside = pointer && pointer[1] >= b.y && pointer[1] < b.y + b.h, over = inside ? under(box, pointer, list.length) : -1, y = b.y + b.h / 2;
       if (inside && mirror.until && mirror.piece === (PART[el.of] ?? el.of) && performance.now() < mirror.until) mirror.look(mirror.piece);   // he stays near while more is tried
+      if (over !== (memory.over ?? -1)) { memory.over = over; closet.want(over < 0 ? '' : el.of, list[over]?.[0]); }   // it is ready before the click
       g.save();
       if (off) g.globalAlpha *= 0.3;
       small(g, el.text, b.x, y, { color: state || inside ? INK : 'rgba(241,239,233,.7)' });

@@ -1,4 +1,4 @@
-"""Makes the ski masks of the fighter, models/mask-<skin>.gltf.json with a picture of colours. Normals and occlusion + roughness are pictures of the cut, shared by all its skins.
+"""Makes the ski masks of the fighter, models/mask-cut-<cut>.gltf.json, and mask-<skin>-colour.webp, a picture of colours for every skin. Normals and occlusion + roughness are pictures of the cut, shared by all its skins.
 python tools/blender/masks.py <folder data of makehuman-data 1.1.1 from Ubuntu> <targets.npz of the package makehuman 1.3.2 from PyPI> [skins] [texture size]     no skin = all of them, about half a minute each; `1024` a quick draft
 Every model is one mesh `mask` on the bones Spine2, Neck and Head of fighter.gltf.json, figure.wear('mask', model) of the engine puts it on instead of the one of the fighter.
 Shapes and patterns are in mask_skins.py: a cut (a distance field and the height of its threads and seams in mm) and a paint. Here they become a mesh and pictures: every point of a picture is found on the fine shape and asked for its height and colour,
@@ -244,6 +244,7 @@ class Shape:
         deep = self.shade * (0.62 + 0.38 * ease(-0.5, 0.45, h))
         name = 'cut-' + self.cut.name
         self.pictures = {'normal': self.press('normal', name, local * 0.5 + 0.5, 76), 'packed': self.press('packed', name, np.stack([deep, np.broadcast_to(self.cut.rough(self.at), h.shape), self.metal()], 1), 78)}
+        write(name, self, self.pictures)     # skins of the cut share it, each has only its colours
 
     def metal(self):
         return np.zeros(len(self.h))
@@ -259,7 +260,7 @@ class Shape:
     def bake(self, name, skin):
         colour = np.clip(skin.paint(self.at, self.h), 0, 1)
         colour = np.where(colour < 0.0031308, colour * 12.92, 1.055 * colour ** (1 / 2.4) - 0.055)
-        write(name, self, {**self.pictures, 'colour': self.press('colour', name, colour, 86)})
+        self.press('colour', name, colour, 86)
 
 
 def write(name, shape_, pictures):
@@ -287,8 +288,8 @@ def write(name, shape_, pictures):
         'skins': [{'joints': [0, 1, 2], 'inverseBindMatrices': 6, 'skeleton': 0}],
         'meshes': [{'name': mesh, 'primitives': [{'attributes': {'POSITION': 0, 'NORMAL': 1, 'TEXCOORD_0': 2, 'JOINTS_0': 3, 'WEIGHTS_0': 4}, 'indices': 5, 'material': 0}]}],
         'materials': [{'name': mesh, 'doubleSided': True, 'normalTexture': {'index': order.index('normal')}, 'occlusionTexture': {'index': order.index('packed')},
-                       'pbrMetallicRoughness': {'baseColorTexture': {'index': order.index('colour')}, 'metallicRoughnessTexture': {'index': order.index('packed')}, 'metallicFactor': int(shape_.metal().any())}}],
-        'textures': [{'sampler': 0, 'extensions': {'EXT_texture_webp': {'source': i}}} for i in range(3)], 'samplers': [{'magFilter': 9729, 'minFilter': 9987}],
+                       'pbrMetallicRoughness': {'metallicRoughnessTexture': {'index': order.index('packed')}, 'metallicFactor': int(shape_.metal().any())}}],
+        'textures': [{'sampler': 0, 'extensions': {'EXT_texture_webp': {'source': i}}} for i in range(len(order))], 'samplers': [{'magFilter': 9729, 'minFilter': 9987}],
         'images': [{'mimeType': 'image/webp', 'name': what, 'uri': pictures[what]} for what in order],
         'accessors': accessors, 'bufferViews': views, 'buffers': [{'byteLength': len(data), 'uri': 'data:application/octet-stream;base64,' + base64.b64encode(data).decode()}],
     }

@@ -39,13 +39,16 @@ export const coloursOf = id => CAMO[id] ?? id;
 export const shows = (look, key) => key === 'cap' ? !!hatOf(look.hat)?.dyed : key === 'hood' ? maskOf(look.mask).dyed : key === 'shirt' ? topOf(look.top).dyed : key === 'trousers' ? trousersOf(look.legs).dyed : key === 'boots' ? bootsOf(look.shoes).dyed : true;
 export const lookOf = from => Object.fromEntries(Object.keys(LOOK).map(key => [key, from[key]]));
 export const goodLook = d => Object.fromEntries(Object.entries(LOOK).map(([key, list]) => [key, typeof d?.[key] === 'string' && Object.hasOwn(list, d[key]) ? d[key] : START[key]]));
+// Ends when all of it is there, or could not be loaded
 export function wear(figure, look) {
   for (const key in MESHES) figure.paint(MESHES[key], coloursOf(look[key]));
-  putMask(figure, look.mask, look.hood).catch(console.error);
-  putHat(figure, look.hat, look.cap).catch(console.error);
-  putBoots(figure, look.shoes, look.boots).catch(console.error);
-  putTop(figure, look.top, coloursOf(look.shirt)).catch(console.error);
-  putTrousers(figure, look.legs, coloursOf(look.trousers)).catch(console.error);
+  return Promise.all([
+    putMask(figure, look.mask, look.hood),
+    putHat(figure, look.hat, look.cap),
+    putBoots(figure, look.shoes, look.boots),
+    putTop(figure, look.top, coloursOf(look.shirt)),
+    putTrousers(figure, look.legs, coloursOf(look.trousers))
+  ].map(put => put.catch(console.error)));
 }
 export function sleeves(arms, look, seen = true) {
   if (seen) putSleeves(arms, look.top, coloursOf(look.shirt)).catch(console.error);

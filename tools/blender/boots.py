@@ -1,4 +1,4 @@
-"""Makes the boots of the fighter, models/boots-<skin>.gltf.json with a picture of colours. Normals and occlusion + roughness + metal are pictures of the cut, shared by all its skins.
+"""Makes the boots of the fighter, models/boots-cut-<cut>.gltf.json, and boots-<skin>-colour.webp, a picture of colours for every skin. Normals and occlusion + roughness + metal are pictures of the cut, shared by all its skins.
 python tools/blender/boots.py [skins] [texture size]     no skin = all of them, about a minute for every cut; `768` a quick draft. Needs bpy, numpy, scipy, scikit-image and pillow, nothing else
 Every model is one mesh `boots`, the right boot and its mirror with the same places in the pictures, on the bones Leg, Foot and ToeBase of fighter.gltf.json. figure.wear('boots', model) of the engine puts it on.
 Shapes and patterns are in boot_skins.py: a cut (a distance field, the height of its seams and leather in mm, what is what) and a paint. As in masks.py every point of a picture is found on the fine shape and asked for its height and colour, nothing is rendered.
@@ -145,6 +145,7 @@ class Shape:
         rough, metal = self.cut.matter(self.at, h)
         name = 'cut-' + self.cut.name
         self.pictures = {'normal': self.press('normal', name, local * 0.5 + 0.5, 78), 'packed': self.press('packed', name, np.stack([deep, rough, metal], 1), 78)}
+        write(name, self, self.pictures)     # skins of the cut share it, each has only its colours
         if any(s.cut is self.cut and s.dyed for s in SKINS.values()):
             self.press(SPOTS, name, self.cut.spots(self.at), 80, SIZE // 2)
         say('woven')
@@ -152,7 +153,7 @@ class Shape:
     def bake(self, name, skin):
         colour = np.clip(skin.paint(self.at, self.h), 0, 1)
         colour = np.where(colour < 0.0031308, colour * 12.92, 1.055 * colour ** (1 / 2.4) - 0.055)
-        write(name, self, {**self.pictures, 'colour': self.press('colour', name, colour, 84)})
+        self.press('colour', name, colour, 84)
 
 
 def write(name, shape_, pictures):
@@ -187,8 +188,8 @@ def write(name, shape_, pictures):
         'skins': [{'joints': list(range(6)), 'inverseBindMatrices': 6}],
         'meshes': [{'name': 'boots', 'primitives': [{'attributes': {'POSITION': 0, 'NORMAL': 1, 'TEXCOORD_0': 2, 'JOINTS_0': 3, 'WEIGHTS_0': 4}, 'indices': 5, 'material': 0}]}],
         'materials': [{'name': 'boots', 'normalTexture': {'index': order.index('normal')}, 'occlusionTexture': {'index': order.index('packed')},
-                       'pbrMetallicRoughness': {'baseColorTexture': {'index': order.index('colour')}, 'metallicRoughnessTexture': {'index': order.index('packed')}}}],
-        'textures': [{'sampler': 0, 'extensions': {'EXT_texture_webp': {'source': i}}} for i in range(3)], 'samplers': [{'magFilter': 9729, 'minFilter': 9987}],
+                       'pbrMetallicRoughness': {'metallicRoughnessTexture': {'index': order.index('packed')}}}],
+        'textures': [{'sampler': 0, 'extensions': {'EXT_texture_webp': {'source': i}}} for i in range(len(order))], 'samplers': [{'magFilter': 9729, 'minFilter': 9987}],
         'images': [{'mimeType': 'image/webp', 'name': what, 'uri': pictures[what]} for what in order],
         'accessors': accessors, 'bufferViews': views, 'buffers': [{'byteLength': len(data), 'uri': 'data:application/octet-stream;base64,' + base64.b64encode(data).decode()}],
     }

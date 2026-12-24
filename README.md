@@ -146,22 +146,22 @@ The suppressor, compensator, muzzle brake and match weight are one system for th
 - He is in the Objects view with all his moves, and so is every piece alone: `duel/pieces.js` lists them, `duel/clothes.js` shows them
 
 ### Ski masks
-`python tools/blender/masks.py <makehuman data> <targets.npz> [skins]` makes `mask-<skin>`, all of them in about 4 minutes; `1024` as the last argument is a draft. They fit the fighter instead of his own mask by `figure.wear('mask', ...)` of the engine.
-- `tools/blender/mask_skins.py` has the cuts (knitted, knitted with a hole for each eye, fleece with flat seams, the same with a panel of mesh) and the paints. All skins of a cut share its normals and roughness, `mask-cut-<cut>-*.webp`, so one more skin is only a picture of colours
-- A new skin = an entry in `SKINS` there and a line in `duel/masks.js`. `dyed` there means light grey for the colour the player chose, the others have colours of their own
+`python tools/blender/masks.py <makehuman data> <targets.npz> [skins]` makes `mask-cut-<cut>.gltf.json` and `mask-<skin>-colour.webp`, all of them in about 4 minutes; `1024` as the last argument is a draft. They fit the fighter instead of his own mask by `figure.wear('mask', ...)` of the engine.
+- `tools/blender/mask_skins.py` has the cuts (knitted, knitted with a hole for each eye, fleece with flat seams, the same with a panel of mesh) and the paints. All skins of a cut share its model, normals and roughness, `mask-cut-<cut>-*.webp`, so one more skin is only a picture of colours
+- A new skin = an entry in `SKINS` there and a line in `duel/masks.js` with its cut, then `node tools/ui/gear.mjs`. `dyed` there means light grey for the colour the player chose, the others have colours of their own
 - Patterns of knitted masks are written as letters, one for every stitch. Drawings on fleece are `Sheet`: shapes and strokes in mm around the head and over the eyes
 - `putMask(figure, id, colour)` of `duel/masks.js` puts one on. The Objects view has them all under Character, Ski mask
 
 ### Boots
-`python tools/blender/boots.py [skins]` makes `boots-<skin>`, about two minutes for each cut, cuts can be made side by side; `768` as the last argument is a draft. They fit the fighter instead of his own by `figure.wear('boots', ...)` of the engine. It needs no MakeHuman.
-- `tools/blender/boot_skins.py` has the cuts (combat, the same of crocodile leather, light with a zip, high canvas shoes with a sock, winter with a rubber shell and fur) and the paints. All skins of a cut share its normals and roughness, `boots-cut-<cut>-*.webp`, so one more skin is only a picture of colours
+`python tools/blender/boots.py [skins]` makes `boots-cut-<cut>.gltf.json` and `boots-<skin>-colour.webp`, about two minutes for each cut, cuts can be made side by side; `768` as the last argument is a draft. They fit the fighter instead of his own by `figure.wear('boots', ...)` of the engine. It needs no MakeHuman.
+- `tools/blender/boot_skins.py` has the cuts (combat, the same of crocodile leather, light with a zip, high canvas shoes with a sock, winter with a rubber shell and fur) and the paints. All skins of a cut share its model, normals and roughness, `boots-cut-<cut>-*.webp`, so one more skin is only a picture of colours
 - A new skin = an entry in `SKINS` there and a line in `duel/boots.js`, then `node tools/ui/gear.mjs`. `dyed` ones take the colour of the player on their leather only: `boots-cut-<cut>-spots.webp` says where rubber, laces and metal are, their colours are in `duel/boots.js`
 - Seams are `Curve`: a few points on the boot, laid on it as a smooth line. Panels, stitches and the zip follow it
 - Both boots together are 8400 triangles, the left one is the mirror of the right one with the same pictures. From 180 mm up a boot has to stay inside of the trousers, `npm test` checks that
 
 ### Hats
-`python tools/blender/hats.py <makehuman data> <targets.npz> [skins]` makes `hat-<skin>`, about a minute for each cut; `768` as the last argument is a draft. It uses the way of `masks.py` from fields to a mesh and pictures.
-- `tools/blender/hat_skins.py` has the cuts (cap, cap backwards, trucker cap, beanie, the same with a pompom, boonie hat, beret, ushanka, Santa) and the paints. As with the masks, skins of a cut share its normals, `hat-cut-<cut>-*.webp`
+`python tools/blender/hats.py <makehuman data> <targets.npz> [skins]` makes `hat-cut-<cut>.gltf.json` and `hat-<skin>-colour.webp`, about a minute for each cut; `768` as the last argument is a draft. It uses the way of `masks.py` from fields to a mesh and pictures.
+- `tools/blender/hat_skins.py` has the cuts (cap, cap backwards, trucker cap, beanie, the same with a pompom, boonie hat, beret, ushanka, Santa) and the paints. As with the masks, skins of a cut share its model and normals, `hat-cut-<cut>-*.webp`
 - A new skin = an entry in `SKINS` there, a line in `duel/hats.js` and a run of `tools/ui/gear.mjs`. A new cut = a class with its parts as distance fields and the height of its threads
 - Hats have to cover every ski mask. The script reads all `mask-*` and says which of them looks out and where, so run it also after a new cut of a mask
 - `putHat(figure, id, colour)` of `duel/hats.js` puts one on. The Objects view has them all under Character, Hats
@@ -176,8 +176,8 @@ The suppressor, compensator, muzzle brake and match weight are one system for th
 - `putTop(figure, id, colours)` and `putSleeves(arms, id, colours)` of `duel/tops.js` put one on. The Objects view has them all under Character, Tops
 
 ### Trousers
-`python tools/blender/trousers.py <makehuman data> <targets.npz> [skins]` makes `trousers-<skin>`, all of them in about 2 minutes; `1024` as the last argument is a draft. They fit the fighter instead of his own trousers by `figure.wear('trousers', ...)` of the engine. About 7,700 triangles with the belt and pockets.
-- `tools/blender/trouser_skins.py` has the cuts (ripstop field trousers with cargo pockets, work trousers with knee pads, jeans, joggers) and the paints. All skins of a cut share its normals and roughness, `trousers-cut-<cut>-*.webp`, so one more skin is only a picture of colours
+`python tools/blender/trousers.py <makehuman data> <targets.npz> [skins]` makes `trousers-cut-<cut>.gltf.json` and `trousers-<skin>-colour.webp`, all of them in about 2 minutes; `1024` as the last argument is a draft. They fit the fighter instead of his own trousers by `figure.wear('trousers', ...)` of the engine. About 7,700 triangles with the belt and pockets.
+- `tools/blender/trouser_skins.py` has the cuts (ripstop field trousers with cargo pockets, work trousers with knee pads, jeans, joggers) and the paints. All skins of a cut share its model, normals and roughness, `trousers-cut-<cut>-*.webp`, so one more skin is only a picture of colours
 - The folds are cloth that falls on the leg by a simulation in `trousers.py`. `longer`, `drag` and `stiff` of a cut say where and how large they are. A fallen cut is kept in the folder of temporary files, so only a change of its shape takes longer
 - A new skin = an entry in `SKINS` there, a line in `duel/trousers.js` and its card by `node tools/ui/gear.mjs`. `dyed` there means light grey for the colour or the camouflage the player chose. `trousers-spots.webp` says where the four colours of a camouflage are, the same for every cut
 - The hem lies around the shaft of the boot at 186 mm, boots stay inside of the ellipse 48 x 57 mm there. The belt is at 1000 mm, at most 20 mm from the skin: a shirt over it has to be further, one under it closer than 7 mm
@@ -229,8 +229,9 @@ In the main menu or in a pause the player picks one long weapon (key 1) and one 
 ### Character
 The third part of the loadout, key 3: ski mask, hat, top and trousers with their colours, boots, gloves and skin. The fighter stands behind the choices with the first weapon of the loadout, the mouse turns him and the camera goes near to the piece that was chosen.
 - `LOOK` in `duel/wardrobe.js` has the choices, `START` what is worn at first, `CAMO` the camouflages of four colours. The key of a choice is its colour. `ui/settings.js` takes these lists as they are, so they are remembered and checked with the other settings
-- `wear(figure, look)` dresses a figure, `sleeves(arms, look)` the hands of first person with the sleeves of the top. `THINGS` are choices that are no colours. Everybody who makes a figure calls the first one, `range/shooter.js` does the second one for all its weapons
+- `wear(figure, look)` dresses a figure, `sleeves(arms, look)` the hands of first person with the sleeves of the top. `THINGS` are choices that are no colours. Everybody who makes a figure calls the first one, `range/shooter.js` does the second one for all its weapons, a moment after the last change
 - A new piece: a list in `LOOK`, its start, its mesh in `wear()` and a row in `ROWS` of `ui/wardrobe.js`. The friend in a duel sees it by itself: `look` goes with the weapons in `shooter.kit`, and what the other game does not know is as in `START`
+- Clothes change at once: `duel/closet.js` starts with the first screen of the loadout and brings `models/drafts.webp` first, a small copy of every picture that is worn until the real one is there, then the shapes and then the pictures, still packed. The piece under the mouse is unpacked before the click. Elsewhere it downloads nothing, so neither the start nor the game wait for it. After a new skin or a change of a picture run `python3 tools/ui/drafts.py`, `npm test` says when a picture is missing there
 - Gloves belong to the hands: `skins` in `weapons/glock-19/grips.js`. The computer in a duel wears the same as the player
 
 ## Duel
