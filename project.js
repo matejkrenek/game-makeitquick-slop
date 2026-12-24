@@ -1,5 +1,5 @@
 // MakeItQuick Slop: plugs the game's content into the engine. What can be passed is described in engine/extend.js
-import { start, extend } from 'engine';
+import { start, extend, studioSounds } from 'engine';
 import { screens as rangeScreens } from './range/view.js';
 import { screens as arenaScreens } from './arena/view.js';
 import { screens as duelScreens } from './duel/view.js';
@@ -41,7 +41,7 @@ const sight = options => [{ id: 'sight', name: 'Sight', options }], pistol = [..
 
 extend({
   project: { repo: 'matejkrenek/game-makeitquick-slop', hide: ['model', 'story', 'ui', 'world', 'cutscenes'], empty: true, ui: 'smooth' },   // the hidden views of the engine are for pixel art or not needed yet
-  takes, adaptive, rooms, soundFolders, songs, situations,
+  takes, adaptive, rooms, soundFolders: { ...soundFolders, 'Studio': studioSounds }, songs, situations,
   views: [
     { id: 'game', name: 'Game', icon: 'play', root: 'game', load: () => import('./game/view.js').then(m => m.createGameView) },
     { id: 'handling', name: 'Handling', icon: 'sound', root: 'handling', load: () => import('./handling/view.js').then(m => m.createHandlingView) },

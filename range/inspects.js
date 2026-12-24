@@ -64,18 +64,36 @@ export const LOOK = {
   ] }
 };
 
-// Looking a pistol over in its own way: often = { id: how often } instead of the numbers above, held = see loosely() in reloads.js.
-// `style` in now chooses it instead of chance. open = the slide is held open or the chamber is empty. `ways` = what may come, for the Objects view
-export function inspectingBy({ often = {}, tempo = 1, held } = {}) {
+// The rifle is long and its stock is at the shoulder, so it turns less. The right hand leaves the grip only to pull the handle
+const done = at => [[at, 'pose', [N, N, 0.6]], [at + 0.1, 'work', false]];
+export const LOOK_RIFLE = {
+  // The left hand turns it by the handguard: first its left side, then it is rolled over and the right one is up
+  sides: { name: 'Both sides', often: 2, moves: [
+    [0, 'work', true], [0.02, 'pose', [[0.04, 0.3, 0.45], [0.02, 0, 0.04], 0.8]], [0.85, 'pose', [[0.08, 0.42, 0.7], [0.03, 0.01, 0.06], 1.3]],
+    [2.1, 'grip', 0.25], [2.1, 'pose', [[0.04, 0.1, 0.7], [0, 0, 0.04], 0.6]], [2.5, 'pose', [[0.08, 0.12, 1.5], [-0.02, 0, 0.05], 0.8]], [3.2, 'pose', [[0.14, 0.3, 2.1], [-0.02, 0.01, 0.07], 1.2]],
+    ...done(4.3)
+  ] },
+  // Rolled so that the handle is up, the right hand pulls it back a little: brass in the chamber
+  chamber: { name: 'Round in the chamber', often: 3, needs: ['closed'], moves: [
+    [0, 'work', true], [0.02, 'pose', [[0, -0.1, 0.55], [0, 0, 0.03], 0.5]], [0.3, 'hand', ['handle', 0.38, false, 'right']],
+    [0.72, 'grip', 0.3], [0.74, 'grab'], [0.76, 'drag', [40, 170]], [0.86, 'pose', [[0.08, 0.2, 2], [0, 0.01, 0.08], 0.75]], [1.7, 'pose', [[0.12, 0.3, 2.2], [0, 0.015, 0.1], 0.8]],
+    [2.3, 'drag', [0, 420]], [2.42, 'let'], [2.5, 'hand', ['pistol', 0.34, true, 'right']], [2.52, 'pose', [[0, -0.05, 0.3], [0, 0, 0.03], 0.4]],
+    ...done(2.86)
+  ] }
+};
+
+// Looking a pistol over in its own way: often = { id: how often } instead of the numbers above, held = see loosely() and fit = see reloadingBy() in reloads.js.
+// `style` in now chooses it instead of chance. looks = its ways. open = the slide is held open or the chamber is empty. `ways` = what may come, for the Objects view
+export function inspectingBy({ looks = LOOK, often = {}, tempo = 1, held, fit = moves => moves } = {}) {
   let last = '';
   const look = (now, random = Math.random) => {
     const has = { closed: !now.open, had: now.had };
-    last = now.style ?? pick(LOOK, last, random, l => (l.needs ?? []).every(n => has[n]), often);
-    return loosely(timed(LOOK[last].moves, now, random, tempo), random, 0.6, held);
+    last = now.style ?? pick(looks, last, random, l => (l.needs ?? []).every(n => has[n]), often);
+    return loosely(timed(fit(looks[last].moves), now, random, tempo), random, 0.6, held);
   };
-  return Object.assign(look, { ways: Object.fromEntries(Object.entries(LOOK).filter(([id, l]) => often[id] ?? l.often)) });
+  return Object.assign(look, { ways: Object.fromEntries(Object.entries(looks).filter(([id, l]) => often[id] ?? l.often)) });
 }
-export const inspecting = inspectingBy();
+export const inspecting = inspectingBy(), inspectingRifle = inspectingBy({ looks: LOOK_RIFLE });
 // Broken off with the magazine out of the weapon: straight back with it. `out` = the hand still has it, otherwise it is only pulled down a little
 export const putBack = out => [
   [0, 'catch', false], [0, 'ease', ['latch', 0, 0.2]],

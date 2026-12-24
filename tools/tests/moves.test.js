@@ -9,11 +9,11 @@ import { mechanics as colt } from '../../weapons/colt-1911/mechanics.js';
 import { mechanics as eagle } from '../../weapons/desert-eagle/mechanics.js';
 import { idlePistol, idleRifle } from '../../range/idle.js';
 import { CLOSE, INTO, OUT, loosely, styleOf } from '../../range/reloads.js';
-import { LOOK, inspecting, putBack } from '../../range/inspects.js';
+import { LOOK, LOOK_RIFLE, inspecting, inspectingRifle, putBack } from '../../range/inspects.js';
 import { mechanics as cz, shooting as czShooting } from '../../weapons/cz-p10c/feel.js';
 import { mechanics as pdp, shooting as pdpShooting } from '../../weapons/walther-pdp/feel.js';
-import { quick, steady } from '../../range/ways.js';
-import { landing, reloading, reloadingBig, reloadingColt, reloadingRifle, stepForce, unloading, unloadingBig, unloadingColt, unloadingRifle } from '../../range/moves.js';
+import { massive, quick, steady } from '../../range/ways.js';
+import { landing, reloading, reloadingColt, reloadingRifle, stepForce, unloading, unloadingColt, unloadingRifle } from '../../range/moves.js';
 
 function reload(set, moves = reloading, spec = mechanics, more = {}) {
   const weapon = createPistol(spec), said = [];
@@ -86,16 +86,25 @@ test('the rifle: the right hand pulls the handle only when the chamber is empty,
   assert.ok(!state.magazine && !state.chamber && state.slide.x < 0.5);
   assert.equal(said.some(e => e.name === 'refused'), false);
 });
-test('the Desert Eagle is loaded and unloaded by the same moves', () => {
-  const full = reload({ rounds: 0, chamber: true, open: true }, reloadingBig, eagle);
-  assert.ok(full.state.chamber && !full.state.stop.held && full.state.magazine.seated);
-  assert.equal(full.state.magazine.mag.count, 6);
-  assert.equal(full.said.some(e => e.name === 'refused'), false);
-  assert.equal(reload({ rounds: 3, chamber: true }, reloadingBig, eagle).state.magazine.mag.count, 7);
-  const { state, said } = reload({ rounds: 3, chamber: true }, unloadingBig, eagle);
+test('the Desert Eagle is loaded, unloaded and looked over in all its ways', () => {
+  const { out, into, close } = massive.reload.ways;
+  for (const o in out) for (const i in into) for (const c in close) for (const set of [{ rounds: 0, chamber: true, open: true }, { rounds: 3, chamber: true }]) {
+    if (o === 'keep' && set.open) continue;
+    const { state, said, at } = reload(set, massive.reload, eagle, { style: { out: o, into: i, close: c } }), name = [o, i, c, !!set.open].join(' ');
+    assert.ok(state.chamber && !state.stop.held && !state.slide.hand && state.slide.x < 0.5 && state.magazine.seated && !state.latch.press, name);
+    assert.equal(state.magazine.mag.count, set.open ? 6 : 7, name);
+    assert.equal(said.some(e => e.name === 'refused'), false, name);
+    assert.ok(at(set.open ? 'slide-front' : 'magazine-seat') < 3.4, name);
+  }
+  assert.deepEqual(Object.keys(massive.inspect.ways).sort(), ['along', 'magazine', 'seated', 'sides']);
+  for (const style in massive.inspect.ways) {
+    const { state, said } = reload({ rounds: 3, chamber: true }, massive.inspect, eagle, { style });
+    assert.ok(state.chamber?.kind === 'live' && state.slide.x < 0.01 && state.magazine.seated && state.magazine.mag.count === 3 && !said.some(e => e.name === 'refused'), style);
+  }
+  const { state, said } = reload({ rounds: 3, chamber: true }, massive.unload, eagle);
   assert.ok(!state.magazine && !state.chamber && !state.stop.held && state.slide.x < 0.5);
   assert.equal(said.filter(e => e.name === 'slide-grab').length, 4);
-  assert.equal(said.filter(e => e.name === 'slide-catch').length > 0, true);
+  assert.equal(said.some(e => e.name === 'slide-catch'), true);
   assert.equal(said.some(e => e.name === 'refused'), false);
 });
 test('the Colt loads seven rounds after the last one and all of them go out again', () => {
@@ -134,6 +143,15 @@ test('every way to look at the weapon leaves it as it was', () => {
   }
   for (let i = 0; i < 100; i++) assert.ok(inspecting({ had: false, open: true }).every(m => !/^(grab|catch|insert)$/.test(m[1])));
 });
+test('looking at the rifle leaves it as it was, only its handle is pulled a little', () => {
+  for (const style in LOOK_RIFLE) {
+    const { state, said } = reload({ rounds: 12, chamber: true }, inspectingRifle, rifle, { style });
+    assert.ok(state.chamber?.kind === 'live' && !state.slide.hand && state.slide.x < 0.01 && state.striker.set, style);
+    assert.equal(state.magazine.mag.count, 12);
+    assert.equal(said.some(e => /^(eject|refused|round-strip)/.test(e.name)), false, style);
+    assert.equal(said.some(e => e.name === 'slide-grab'), style === 'chamber');
+  }
+});
 test('a magazine that is out goes back in when looking is broken off', () => {
   for (const [stop, out] of [[0.55, false], [2.5, true]]) {
     const moves = now => [...inspecting({ ...now, style: 'magazine' }, () => 0.5).filter(m => m[0] < stop), ...putBack(out).map(([t, ...m]) => [t + stop, ...m])];
@@ -143,7 +161,7 @@ test('a magazine that is out goes back in when looking is broken off', () => {
   }
 });
 test('every way has a name for the Objects view and a part of a style can be chosen alone', () => {
-  for (const set of [OUT, INTO, CLOSE, LOOK]) for (const id in set) assert.ok(set[id].name, id);
+  for (const set of [OUT, INTO, CLOSE, LOOK, LOOK_RIFLE]) for (const id in set) assert.ok(set[id].name, id);
   for (const { id, name } of [...idlePistol, ...idleRifle]) assert.ok(name, id);
   for (let i = 0; i < 20; i++) assert.ok(reloading({ had: true, open: true, held: true, rounds: 0, style: { out: 'flick' } }).some(([, what]) => what === 'fling'));
 });

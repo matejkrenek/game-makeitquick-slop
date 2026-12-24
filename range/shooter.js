@@ -30,7 +30,7 @@ const turned = (list, now, by) => list[(list.indexOf(now) + by + list.length) % 
 export function createShooter({ room = 'range', table = false, from = null, ground = 'floor', weapons = null, sfx = createSampler({ room, from }) } = {}) {
   const before = {}, nothing = { on: false, near: false, take: () => null, update() {}, toggle() {} };
   const first = weapons ?? loadout.weapons(), made = new Map(), making = new Map(), told = [];   // weapons that are here by their ids, see load(), those on their way too, who wants to know of every weapon
-  let set = [], around = () => {}, asked = 0, stage = null, voice = null, now = 0, gun = null, kind = first[0], swap = null, slow = 0, last = 2, script = null, looking = false, carry = null, laid = null, wrist = null, busy = 0, late = 0, drops = null, filling = nothing, stripping = false, picked = null, quiet = 0, fling = 0, balancing = false, sway = 0, pumps = false, hurry = false, spent = false;
+  let set = [], around = () => {}, asked = 0, stage = null, voice = null, now = 0, gun = null, kind = first[0], swap = null, slow = 0, last = 2, script = null, looking = false, carry = null, laid = null, wrist = null, busy = 0, late = 0, drops = null, filling = nothing, stripping = false, picked = null, quiet = 0, fling = 0, balancing = false, sway = 0, pumps = false, hurry = false, spent = false, away = false;   // away = the right hand is not on the grip
   // Read every frame, not in the fixed steps, those are rare in slow motion
   const pressed = (s, action) => { const now = s.input.down(action), was = before[action]; before[action] = now; return now && !was; };
   function timesOf(moves, style) {
@@ -55,6 +55,8 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     if (carry || weapon.state.magazine && !weapon.state.magazine.seated) { script = putBack(!weapon.state.magazine).map(([t, ...rest]) => [weapon.state.t + t, ...rest]); return; }
     stage.person.working = false;
     hands.hold('left', 'support', { time: 0.3 });
+    // The right hand is not on the grip: it goes back and no shot comes before it is there
+    if (away) { const { t } = weapon.state; script = [[t, 'hand', ['pistol', 0.2, true, 'right']], [t + 0.2, 'grip', 0.3]]; }
     // Nothing brings the forend of a pump back by itself
     if (kind.pump && weapon.state.slide.x > 0) { const { t } = weapon.state; script = [[t, 'grab'], [t, 'drag', [0, 600]], [t + weapon.state.slide.x / 600 + 0.02, 'let']]; }
   }
@@ -179,7 +181,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       else if (what === 'fit') { fit.from = weapon.state.t; if (value === 'off') gun.attach('muzzle', { ...fit.option, on: false, pose: {} }, fit.root); }
       else if (what === 'tilt') stage.person.tilt = value;
       else if (what === 'grip') sfx.play('glove-grip', { force: value });
-      else if (what === 'hand') { const [grip, time, free, side = 'left'] = value; gun.hands.hold(side, grip, { time, free }); }
+      else if (what === 'hand') { const [grip, time, free, side = 'left'] = value; if (side === 'right') away = grip !== 'pistol'; gun.hands.hold(side, grip, { time, free }); }
       else if (what === 'shift') stage.person.shift(value);
       else if (what === 'settle') gun.hands.shift(value.side, value);
       else if (what === 'fling') fling = value;
@@ -334,7 +336,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     // Everything at once as at the start, whatever the hands were doing
     renew() {
       balance(false); gun.trigger(false); looking = false; endFit();
-      gun.carried = carry = laid = script = null; stripping = pumps = hurry = false; busy = late = fling = quiet = 0;
+      gun.carried = carry = laid = script = null; stripping = pumps = hurry = away = false; busy = late = fling = quiet = 0;
       shooter.refill();   // first, so that no hand has to bring a magazine back
       stopLooking();
       script = null;
@@ -346,7 +348,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     // The weapon falls out of the hands, renew() gives it back. way = its speed, m/s
     letFall(way) {
       endFit();
-      gun.trigger(false); script = null; looking = pumps = false; gun.carried = carry = laid = null;
+      gun.trigger(false); script = null; looking = pumps = away = false; gun.carried = carry = laid = null;
       if (!gun.root.visible) return;
       fall(gun.root, way, new Vector3(4 * Math.random() - 2, 3 * Math.random(), 5 + 3 * Math.random()), kind.full);
       gun.root.visible = false;

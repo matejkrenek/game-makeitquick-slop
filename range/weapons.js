@@ -30,12 +30,12 @@ import { shooting as pumpShooting } from '../weapons/pump-shotgun/shooting.js';
 import { akSights, deagleSights, glockSights } from '../weapons/sights/sights.js';
 import { pistolMuzzles } from '../weapons/muzzle/muzzles.js';
 import { idlePistol, idleRifle } from './idle.js';
-import { inspecting } from './inspects.js';
-import { quick, steady } from './ways.js';
+import { inspecting, inspectingRifle } from './inspects.js';
+import { massive, quick, steady } from './ways.js';
 import { finishing, inspectingPump, pumping, reloadingShells, unloadingShells } from './pump.js';
-import { reloading, reloadingBig, reloadingColt, reloadingRifle, unloading, unloadingBig, unloadingColt, unloadingRifle } from './moves.js';
+import { reloading, reloadingColt, reloadingRifle, unloading, unloadingColt, unloadingRifle } from './moves.js';
 
-const IN_GAME = ['glock-19', 'cz-p10c', 'walther-pdp', 'pump-shotgun'];
+const IN_GAME = ['glock-19', 'cz-p10c', 'walther-pdp', 'pump-shotgun', 'desert-eagle', 'ak-47'];
 export const arsenal = [
   {
     id: 'glock-19', name: 'Glock 19', data: { ...glock19, mechanics: glockMechanics, shooting: glockShooting, hands: glockHands },
@@ -61,11 +61,12 @@ export const arsenal = [
   },
   {
     id: 'ak-47', slot: 'long', name: 'AK-47', data: { ...ak47, mechanics: akMechanics, shooting: akShooting, hands: akHands },
-    full: 30, reload: reloadingRifle, unload: unloadingRifle, sights: akSights, idle: idleRifle, from: [-0.18, -0.3, 0.2], under: [-0.02, -0.12, -0.04], modes: true
+    full: 30, reload: reloadingRifle, unload: unloadingRifle, inspect: inspectingRifle, sights: akSights, idle: idleRifle, from: [-0.18, -0.3, 0.2], under: [-0.02, -0.12, -0.04], modes: true
   },
   {
     id: 'desert-eagle', name: 'Desert Eagle', data: { ...deagle, mechanics: deagleMechanics, shooting: deagleShooting, hands: deagleHands },
-    full: 7, reload: reloadingBig, unload: unloadingBig, sights: deagleSights, idle: idlePistol, from: [-0.16, -0.36, 0.14], under: [0, -0.16, 0.04],
+    ...massive,
+    full: 7, sights: deagleSights, from: [-0.16, -0.36, 0.14], under: [0, -0.16, 0.04],
     stripping: {
       lock: [-0.012, -0.0145, -0.009],
       barrel: { grip: [0, 0.005, -0.07], lies: [0.02, -1.06], turn: [0, Math.PI / 2 - 0.1, 0], high: 0.0257, way: [0, 0.06, -0.012], first: 0.2 },
@@ -78,4 +79,4 @@ export const arsenal = [
     full: 7, reload: reloadingColt, unload: unloadingColt, sights: [], idle: idlePistol, from: [-0.16, -0.34, 0.14], under: [0, -0.14, 0.05]
   }
 ];
-export const carried = arsenal.filter(w => IN_GAME.includes(w.id));
+export const carried = IN_GAME.map(id => arsenal.find(w => w.id === id));

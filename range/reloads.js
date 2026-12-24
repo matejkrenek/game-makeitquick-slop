@@ -157,14 +157,14 @@ export function loosely(moves, random = Math.random, strength = 1, { at: heldAt 
   return out.sort((a, b) => a[0] - b[0]);
 }
 
-// Reloading in the way of one pistol. often = { out, into, close } how often its ways come, tempo = how long it takes compared to the Glock, held = see loosely().
+// Reloading in the way of one pistol. often = { out, into, close } how often its ways come, tempo = how long it takes compared to the Glock, held = see loosely(), fit = makes the moves right for another size, see bigger() in moves.js.
 // `style` in now chooses the whole of it or some of its parts instead of chance. `ways` = what may come, for the Objects view
-export function reloadingBy({ often = {}, tempo = 1, held } = {}) {
+export function reloadingBy({ often = {}, tempo = 1, held, fit = moves => moves } = {}) {
   let last = {};
   const some = (from, of = {}) => Object.fromEntries(Object.entries(from).filter(([id, w]) => (of[id] ?? w.often) || id === 'keep'));
   const reload = (now, random = Math.random) => {
     last = { ...styleOf(now, last, random, often), ...now.style };
-    return loosely(timed(compose(last), now, random, tempo), random, 1, held);
+    return loosely(timed(fit(compose(last)), now, random, tempo), random, 1, held);
   };
   return Object.assign(reload, { ways: { out: some(OUT, often.out), into: some(INTO, often.into), close: some(CLOSE, often.close) } });
 }
