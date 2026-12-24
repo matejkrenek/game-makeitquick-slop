@@ -268,6 +268,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
   // Two kinds of work at the table: filling magazines and taking the weapon apart, never both at once
   const other = () => set[now]?.work || nothing, working = () => filling.on || other().on;
   const empty = () => { const { magazine, chamber, slide, stop } = gun.weapon.state; return !magazine && !chamber && !stop.held && slide.x === 0; };
+  const recordings = () => Promise.resolve(sfx.prepare?.()).catch(console.error);   // a figure that is only looked at has nothing to prepare
   const idle = () => !script && !carry && !working() && !swap.on;
   const balances = person => person.sliding && gun.hands.grips.has('balance') && idle() && busy <= 0 && !stage.input.down('fire') && !stage.input.down('aim') && !person.focus;
   const shooter = {
@@ -313,7 +314,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     // Puts loaded weapons into the hands. surround(gun) says what its bullets and cases hit
     async arm(s, surround) {
       shooter.join(s); around = surround;
-      const sounds = sfx.prepare().catch(console.error);   // on their way with the models, so that the first shot is heard
+      const sounds = recordings();   // on their way with the models, so that the first shot is heard
       set = await Promise.all((weapons ?? loadout.weapons()).map((c, i) => make(c, i === 0)));
       ({ gun, kind } = set[0]);
       gun.place();
@@ -487,7 +488,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       heard = on;
       voice?.stop(); voice = null;
       if (on && !gun) return;   // arm() turns it on
-      if (on) { voice = createWeaponSound(gun.weapon, sfx); sfx.prepare().catch(console.error); }   // recordings that did not arrive are asked for once more
+      if (on) { voice = createWeaponSound(gun.weapon, sfx); recordings(); }   // recordings that did not arrive are asked for once more
       else sfx.stop();
     }
   };
