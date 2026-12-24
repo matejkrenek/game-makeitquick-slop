@@ -8,7 +8,7 @@ import { hands as colt } from '../../weapons/colt-1911/grips.js';
 import { hands as eagle } from '../../weapons/desert-eagle/grips.js';
 import { hands as pump } from '../../weapons/pump-shotgun/grips.js';
 import { finishing, inspectingPump, reloadingShells, unloadingShells } from '../../range/pump.js';
-import { inspecting } from '../../range/inspects.js';
+import { inspecting, inspectingRifle } from '../../range/inspects.js';
 import { reloading, reloadingColt, reloadingRifle, unloading, unloadingColt, unloadingRifle } from '../../range/moves.js';
 import { massive } from '../../range/ways.js';
 
@@ -21,7 +21,7 @@ const waysOf = ({ reload, inspect }) => [
   ...Object.keys(reload.ways.out).flatMap(out => Object.keys(reload.ways.into).flatMap(into => Object.keys(reload.ways.close).map(close => now => reload({ ...now, style: { out, into, close } })))),
   ...Object.keys(inspect.ways).map(style => now => inspect({ ...now, style }))
 ];
-const WEAPONS = [...['glock-19', ...LIKE_GLOCK].map(name => [name, glock, [reloading, unloading, inspecting]]), ['ak-47', ak, [reloadingRifle, unloadingRifle]], ['pump-shotgun', pump, [reloadingShells, unloadingShells, inspectingPump, finishing]], ['desert-eagle', eagle, [...waysOf(massive), massive.unload]], ['colt-1911', colt, [reloadingColt, unloadingColt]]];
+const WEAPONS = [...['glock-19', ...LIKE_GLOCK].map(name => [name, glock, [reloading, unloading, inspecting]]), ['ak-47', ak, [reloadingRifle, unloadingRifle, inspectingRifle]], ['pump-shotgun', pump, [reloadingShells, unloadingShells, inspectingPump, finishing]], ['desert-eagle', eagle, [...waysOf(massive), massive.unload]], ['colt-1911', colt, [reloadingColt, unloadingColt]]];
 
 for (const [name, hands] of WEAPONS) test(`${name}: every grip has a place, a turn and five fingers`, () => {
   const { grips } = hands, ids = idsOf(hands);

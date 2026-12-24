@@ -24,8 +24,8 @@ const bigger = (moves, { rounds, length, travel, open }) => {
 };
 export const reloadingColt = (now, random) => timed(COLT_RELOAD, now, random);
 export const unloadingColt = (now, random) => timed(COLT_UNLOAD, now, random);
-export const reloadingRifle = (now, random) => timed(RIFLE_RELOAD, now, random);
-export const unloadingRifle = (now, random) => timed(RIFLE_UNLOAD, now, random);
+export const reloadingRifle = (now, random) => loosely(timed(RIFLE_RELOAD, now, random), random, 0.6);
+export const unloadingRifle = (now, random) => loosely(timed(RIFLE_UNLOAD, now, random), random, 0.5);
 
 // Unloading: the left palm waits under the grip, takes the magazine, lays it on the table or throws it away. Then it pulls the slide three times, so that nothing stays in the barrel, and the eyes look into the chamber.
 // `lay` = the magazine goes from the grip to the table or aside in that time, `leave` = the fingers let it go. `wrist` = how far the right wrist bends meanwhile, degrees, null = as usual
