@@ -1,0 +1,26 @@
+# Sends the game to a branch of Steam. Started by hand: Actions, Steam, Run workflow
+# The work is done by the workflow of the engine, it needs ids of Steam in export/export.json and two secrets, see Export in engine/README.md
+name: Steam
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: Branch of Steam, it has to exist already
+        type: string
+        default: beta
+      preview:
+        description: Only try the upload out
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  steam:
+    uses: matejkrenek/game-slopforge-engine/.github/workflows/steam.yml@main
+    with:
+      branch: ${{ inputs.branch }}
+      preview: ${{ inputs.preview }}
+    secrets: inherit
