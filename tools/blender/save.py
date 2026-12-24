@@ -14,8 +14,8 @@ import bpy
 MODELS = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'models'))
 
 
-def save(name, **options):
-    """options = more arguments of bpy.ops.export_scene.gltf"""
+def save(name, tint={}, **options):
+    """options = more arguments of bpy.ops.export_scene.gltf, tint = by the name of a material the colour that multiplies its picture, linear"""
     with tempfile.TemporaryDirectory() as folder:
         bpy.ops.export_scene.gltf(**{'filepath': os.path.join(folder, name + '.gltf'), 'export_format': 'GLTF_SEPARATE', 'export_apply': True, 'export_tangents': True, **options})
         with open(os.path.join(folder, name + '.gltf')) as f:
@@ -24,9 +24,52 @@ def save(name, **options):
             with open(os.path.join(folder, buffer['uri']), 'rb') as f:
                 buffer['uri'] = 'data:application/octet-stream;base64,' + base64.b64encode(f.read()).decode()
         os.makedirs(MODELS, exist_ok=True)
+        for m in gltf.get('materials', []):
+            if m['name'].split('.')[0] in tint:
+                m['pbrMetallicRoughness']['baseColorFactor'] = [*tint[m['name'].split('.')[0]], 1]
         for image in gltf.get('images', []):
             served = name + '-' + image['uri']
             shutil.copy(os.path.join(folder, image['uri']), os.path.join(MODELS, served))
             image['uri'] = served
         with open(os.path.join(MODELS, name + '.gltf.json'), 'w') as f:
             json.dump(gltf, f, separators=(',', ':'))
+
+
+def replace_mesh(name, other, node):
+    """Puts the mesh of a node of the model `other` instead of the same one of the model `name`, which keeps the names of its pictures, and removes `other`. Both have the same skeleton."""
+    path = lambda n: os.path.join(MODELS, n + '.gltf.json')
+    old, new = (json.load(open(path(n))) for n in (name, other))
+    data = [base64.b64decode(g['buffers'][0]['uri'].split(',')[1]) for g in (old, new)]
+    bones = [[g['nodes'][j]['name'] for j in g['skins'][0]['joints']] for g in (old, new)]
+    if bones[0] != bones[1]:
+        raise ValueError('The skeletons differ')
+    at = lambda g: next(n for n in g['nodes'] if n['name'] == node)['mesh']
+    old_mesh, new_mesh = old['meshes'][at(old)], new['meshes'][at(new)]
+    numbers = lambda m: [i for p in m['primitives'] for i in (*p['attributes'].values(), p['indices'])]
+    gone, moved = set(numbers(old_mesh)), {}
+    accessors, views, out = [], [], b''
+    for g, bin_, wanted in ((old, data[0], [i for i in range(len(old['accessors'])) if i not in gone]), (new, data[1], numbers(new_mesh))):
+        for i in wanted:
+            a = dict(g['accessors'][i])
+            v = dict(g['bufferViews'][a['bufferView']])
+            start = v.get('byteOffset', 0)
+            piece = bin_[start:start + v['byteLength']]
+            v['byteOffset'], a['bufferView'] = len(out), len(views)
+            out += piece + bytes(-len(piece) % 4)
+            moved[g is new, i] = len(accessors)
+            views.append(v)
+            accessors.append(a)
+    for m in old['meshes']:
+        fresh = m is old_mesh
+        for p, q in zip(m['primitives'], new_mesh['primitives'] if fresh else m['primitives']):
+            p['attributes'] = {k: moved[fresh, i] for k, i in q['attributes'].items()}
+            p['indices'] = moved[fresh, q['indices']]
+    for s in old['skins']:
+        s['inverseBindMatrices'] = moved[False, s['inverseBindMatrices']]
+    old['accessors'], old['bufferViews'] = accessors, views
+    old['buffers'] = [{'byteLength': len(out), 'uri': 'data:application/octet-stream;base64,' + base64.b64encode(out).decode()}]
+    with open(path(name), 'w') as f:
+        json.dump(old, f, separators=(',', ':'))
+    for image in new['images']:
+        os.replace(os.path.join(MODELS, image['uri']), os.path.join(MODELS, image['uri'].replace(other, name, 1)))
+    os.remove(path(other))
