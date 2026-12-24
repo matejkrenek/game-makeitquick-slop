@@ -8,7 +8,9 @@ export const masks = Object.entries(kinds).map(([id, [name, dyed = false]]) => (
 export const maskOf = id => masks.find(m => m.id === id) ?? masks[0];
 // The colour for paint(): null = only its own
 export const colourOf = (mask, colour) => mask.dyed ? colour : null;
+const masked = new WeakSet();
 export function putMask(figure, id, colour) {
   const mask = maskOf(id);
+  if (!masked.has(figure)) { masked.add(figure); figure.paint('mask', colour); }   // the one of the fighter is white, and seen until the first is loaded
   return figure.wear('mask', mask.model, colourOf(mask, colour));
 }
