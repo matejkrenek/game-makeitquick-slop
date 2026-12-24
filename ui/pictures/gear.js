@@ -74,5 +74,18 @@ export const CELLS = {
   'legs-bones': [0, 1320, 120, 120],
   'legs-flames': [120, 1320, 120, 120],
   'legs-tartan': [240, 1320, 120, 120],
-  'legs-nordic': [360, 1320, 120, 120]
+  'legs-nordic': [360, 1320, 120, 120],
+  'boots-combat': [480, 1320, 120, 120],
+  'boots-tactical': [600, 1320, 120, 120],
+  'boots-high': [720, 1320, 120, 120],
+  'boots-oxblood': [840, 1320, 120, 120],
+  'boots-croc': [960, 1320, 120, 120],
+  'boots-desert': [1080, 1320, 120, 120],
+  'boots-woodland': [1200, 1320, 120, 120],
+  'boots-neon': [1320, 1320, 120, 120],
+  'boots-checker': [0, 1440, 120, 120],
+  'boots-flames': [120, 1440, 120, 120],
+  'boots-splash': [240, 1440, 120, 120],
+  'boots-snow': [360, 1440, 120, 120],
+  'boots-santa': [480, 1440, 120, 120]
 };

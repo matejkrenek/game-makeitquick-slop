@@ -5,5 +5,5 @@ export const pieces = [
   { id: 'mask', name: 'Ski mask' },
   { id: 'cap', name: 'Hats' },
   { id: 'trousers', name: 'Trousers' },
-  { id: 'boots', name: 'Army boots' }
+  { id: 'boots', name: 'Boots' }
 ];
