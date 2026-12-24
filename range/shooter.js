@@ -366,6 +366,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     },
     // --- A friend in a duel, see duel/friend.js
     onBegin: null,   // ('reload', 'unload' or 'inspect') the hands began to do it
+    prompt: false,   // true = his shots were already fired in the other game, so the finger takes no time
     steady: false,   // true = time runs the same for everybody, no slow motion
     // What this player has, wear() gives the same to somebody else. held = the one in the hand, look = the clothes, see duel/wardrobe.js, without it those of this player. sight and muzzle = ids of what is on a weapon, null = nothing
     get kit() {
@@ -447,8 +448,8 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       const wanted = s.input.down('fire') && !spent && idle(), up = s.person.carry < 0.12 && s.person.work < 0.1;
       if (wanted && !up) late = 0.12; else if (up) late -= dt;
       const fire = up && (wanted || late > 0) && idle();
-      s.person.ready = wanted || late > 0 || busy > 0 || !!script || swap.on;
-      gun.trigger(fire || !!other().trigger);
+      s.person.ready = wanted || late > 0 || busy > 0 || !!script || swap.on || !!s.person.led?.ready;
+      gun.trigger(fire || !!other().trigger, shooter.prompt);
       busy = fire ? 0.6 : busy - dt;
       quiet = fire ? 0 : quiet + dt;
       gun.hands.finger = idle() ? busy > 0 || s.person.aim > 0.3 : !!other().trigger;   // otherwise straight along the frame
