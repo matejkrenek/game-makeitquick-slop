@@ -1,6 +1,7 @@
 // How the pistol sounds: layers of recordings and computed sounds that follow the events of the weapon (engine/README.md, Adaptive sounds).
 // The id of a sound is the name of an event, so no code connects them. `force` and `speed` say how hard and fast it was, `load` how full the magazine is
 import { soundParts } from 'engine';
+import { GROUNDS, groundLayers } from './grounds.js';
 const { notes, ring, s, thump, tone, hiss } = soundParts;
 
 // ---- Computed sounds, for what nobody recorded ----
@@ -11,8 +12,6 @@ export const soundFolders = {
     s('gun-spring-pop', 'Spring let go', CLEAN, tone('metal', 620, 940, 0, 0.3, 0.5, { fade: 3, vib: 2.5, vibRate: 24, name: 'Coils' })),
     s('gun-hollow', 'Hollow magazine', CLEAN, tone('triangle', 510, 470, 0, 0.07, 0.8, { fade: 4, name: 'Tube' }), ring(1240, 0, 0.09, 0.25)),
     s('gun-mag-spring', 'Magazine spring', CLEAN, tone('metal', 430, 560, 0, 0.13, 0.45, { attack: 0.02, fade: 2, vib: 0.8, vibRate: 34, name: 'Coils' })),
-    // A shoe in snow: many small breaks close together, then it is pressed firm
-    s('snow-crunch', 'Snow under a shoe', { crush: 0, vary: 0.5 }, ...[0, 0.018, 0.031, 0.049, 0.062, 0.083, 0.098, 0.121, 0.143].map((at, i) => hiss(3400 - i * 210, 1500 - i * 80, at, 0.028 + (i % 3) * 0.011, [0.5, 0.9, 0.65, 1, 0.7, 0.85, 0.5, 0.6, 0.3][i], { hp: 420 + (i % 4) * 160 })), thump(150, 70, 0.02, 0.09, 0.35)),
     // Gas that rushes out of small holes, and a block of tungsten and brass that was hit
     s('gas-jet', 'Gas through holes', CLEAN, hiss(12000, 5200, 0, 0.26, 1, { hp: 2600 }), hiss(7000, 3000, 0.01, 0.13, 0.6, { hp: 1500 })),
     s('weight-ring', 'Heavy metal rings', CLEAN, ring(1870, 0, 0.42, 0.55), ring(2960, 0, 0.3, 0.4), ring(4630, 0, 0.16, 0.25), thump(260, 150, 0, 0.09, 0.6)),
@@ -380,49 +379,44 @@ export const adaptive = {
       take('polymer', 0.4, { name: 'Polymer', pitch: -2, by: SOFT, when: { part: ['frame', 'magazine'] } })),
     cue('refused', 'It does not go now', {}, take('polymer', 0.2, { pitch: -5, lp: 1800 }), take('glove', 0.06, { lp: 2500 }))
   ],
-  // For the hands and the player, called by the game: sfx.play('step', { force, speed }) and so on
+  // For the hands and the player, called by the game: sfx.play('step', { force, speed }) and so on. Here is how concrete sounds, all other grounds are in grounds.js
   'Movement': [
-    { ...cue('step', 'Step', { force: 0.5, speed: 1.5, ground: ['floor', 'sand', 'snow'] },
-      take('drag', 0.3, { name: 'Sand under the sole', pitch: 2, lp: 3800, room: 0.4, vary: 2, loud: 2.5, when: { ground: 'sand' }, by: SOFT }),
-      take('mat', 0.12, { name: 'Weight in the sand', pitch: -4, lp: 1600, room: 0.4, vary: 1.5, loud: 2, when: { ground: 'sand' }, by: SOFT }),
-      take('step', 0.17, { name: 'Sole', when: { ground: ['floor', false] }, pitch: -1, room: 0.7, vary: 1, loud: 2.5, by: [...SOFT, by('force', 'lp', [0, 1800], [0.5, 6000], [1, 14000])] }),
-      take('step-floor', 0.13, { name: 'Weight', when: { ground: ['floor', false] }, room: 0.7, vary: 1, loud: 2, by: SOFT }),
-      made('snow-crunch', 0.3, { name: 'Snow', room: 0.3, vary: 2, loud: 2.5, when: { ground: 'snow' }, by: [...SOFT, by('force', 'lp', [0, 2600], [0.5, 6500], [1, 11000])] }),
+    { ...cue('step', 'Step', { force: 0.5, speed: 1.5, ground: GROUNDS },
+      take('step', 0.17, { name: 'Sole', when: { ground: ['concrete', false] }, pitch: -1, room: 0.7, vary: 1, loud: 2.5, by: [...SOFT, by('force', 'lp', [0, 1800], [0.5, 6000], [1, 14000])] }),
+      take('step-floor', 0.13, { name: 'Weight', when: { ground: ['concrete', false] }, room: 0.7, vary: 1, loud: 2, by: SOFT }),
+      ...groundLayers.step,
       take('gear', 0.06, { name: 'Trousers', at: 0.12, vary: 1.5, loud: 3, by: SOFT }),
       take('cloth', 0.03, { name: 'Jacket', at: 0.02, vary: 1.5, loud: 4, by: SOFT })), bus: 'body' },
     // In a crouch the foot is laid down slowly from the heel to the toe: no knock, only the sole
-    { ...cue('step-low', 'Step in a crouch', { force: 0.35, ground: ['floor', 'sand', 'snow'] },
-      take('drag', 0.16, { name: 'Sand under the sole', pitch: 1, lp: 2600, room: 0.3, vary: 2, loud: 2.5, when: { ground: 'sand' }, by: SOFT }),
-      take('step', 0.12, { name: 'Heel', when: { ground: ['floor', false] }, pitch: -4, room: 0.4, vary: 1, loud: 2.5, by: [...SOFT, by('force', 'lp', [0, 900], [1, 3000])] }),
-      take('step', 0.08, { name: 'Toe', when: { ground: ['floor', false] }, pitch: -2, at: 0.11, room: 0.4, vary: 1, loud: 2.5, by: [...SOFT, by('force', 'lp', [0, 1300], [1, 4000])] }),
-      made('snow-crunch', 0.14, { name: 'Snow', pitch: -3, room: 0.2, vary: 2, loud: 2.5, when: { ground: 'snow' }, by: [...SOFT, by('force', 'lp', [0, 1500], [1, 4500])] }),
+    { ...cue('step-low', 'Step in a crouch', { force: 0.35, ground: GROUNDS },
+      take('step', 0.12, { name: 'Heel', when: { ground: ['concrete', false] }, pitch: -4, room: 0.4, vary: 1, loud: 2.5, by: [...SOFT, by('force', 'lp', [0, 900], [1, 3000])] }),
+      take('step', 0.08, { name: 'Toe', when: { ground: ['concrete', false] }, pitch: -2, at: 0.11, room: 0.4, vary: 1, loud: 2.5, by: [...SOFT, by('force', 'lp', [0, 1300], [1, 4000])] }),
+      ...groundLayers.low,
       take('gear', 0.05, { name: 'Trousers', at: 0.05, vary: 1.5, loud: 3, by: SOFT })), bus: 'body' },
-    { ...cue('jump', 'Feet leave the ground', {},
-      take('step', 0.17, { name: 'Toes', pitch: 1, room: 0.6, vary: 1, loud: 2 }), take('gear', 0.09, { name: 'Trousers', vary: 1.5, loud: 2 })), bus: 'body' },
+    { ...cue('jump', 'Feet leave the ground', { ground: GROUNDS }, ...groundLayers.jump,
+      take('step', 0.17, { name: 'Toes', when: { ground: ['concrete', false] }, pitch: 1, room: 0.6, vary: 1, loud: 2 }), take('gear', 0.09, { name: 'Trousers', vary: 1.5, loud: 2 })), bus: 'body' },
     // Over something: a push off the ground, the palm on it, then trousers and the jacket until the feet land with jump-land
-    { ...cue('vault', 'Over a thing in the way', { force: 0.8, hand: [true, false] },
-      take('step', 0.17, { name: 'Toes', pitch: 1, room: 0.6, vary: 1, loud: 2, by: SOFT }),
+    { ...cue('vault', 'Over a thing in the way', { force: 0.8, hand: [true, false], ground: GROUNDS, top: [false, ...GROUNDS] }, ...groundLayers.push, ...groundLayers.palm,
+      take('step', 0.17, { name: 'Toes', when: { ground: ['concrete', false] }, pitch: 1, room: 0.6, vary: 1, loud: 2, by: SOFT }),
       take('glove', 0.3, { name: 'Palm', at: 0.13, pitch: -4, room: 0.5, vary: 1, loud: 2, when: { hand: true }, by: SOFT }),
       take('mat', 0.16, { name: 'Weight on the palm', at: 0.14, pitch: -2, lp: 1500, room: 0.5, vary: 1, loud: 2, when: { hand: true }, by: SOFT }),
       take('cloth-rub', 0.16, { name: 'Trousers', at: 0.2, pitch: -2, lp: 4000, room: 0.25, vary: 1, loud: 2, by: SOFT }),
       take('gear', 0.12, { name: 'Gear', at: 0.1, vary: 1.5, loud: 2, by: SOFT })), bus: 'body' },
-    { ...cue('jump-land', 'Feet land after a jump', { force: 0.7, ground: ['floor', 'sand', 'snow'] },
-      take('drag', 0.4, { name: 'Sand flies aside', pitch: 1, lp: 3200, room: 0.4, vary: 1, loud: 1.5, when: { ground: 'sand' }, by: SOFT }),
-      take('mat', 0.35, { name: 'Weight in the sand', pitch: -5, lp: 1800, room: 0.4, vary: 1, loud: 1.5, when: { ground: 'sand' }, by: SOFT }),
-      take('step-floor', 0.3, { name: 'Weight', when: { ground: ['floor', false] }, pitch: -3, room: 0.8, vary: 0.8, loud: 1.5, by: SOFT }),
-      take('step', 0.24, { name: 'First foot', when: { ground: ['floor', false] }, pitch: -2, room: 0.7, vary: 1, loud: 2, by: SOFT }),
-      take('step', 0.18, { name: 'Second foot', when: { ground: ['floor', false] }, at: 0.035, pitch: -1, room: 0.7, vary: 1, loud: 2, by: SOFT }),
-      made('snow-crunch', 0.5, { name: 'Snow, first foot', pitch: -3, room: 0.4, vary: 1.5, loud: 1.5, when: { ground: 'snow' }, by: SOFT }), made('snow-crunch', 0.36, { name: 'Snow, second foot', pitch: -1, at: 0.04, room: 0.4, vary: 1.5, loud: 1.5, when: { ground: 'snow' }, by: SOFT }),
+    { ...cue('jump-land', 'Feet land after a jump', { force: 0.7, ground: GROUNDS },
+      take('step-floor', 0.3, { name: 'Weight', when: { ground: ['concrete', false] }, pitch: -3, room: 0.8, vary: 0.8, loud: 1.5, by: SOFT }),
+      take('step', 0.24, { name: 'First foot', when: { ground: ['concrete', false] }, pitch: -2, room: 0.7, vary: 1, loud: 2, by: SOFT }),
+      take('step', 0.18, { name: 'Second foot', when: { ground: ['concrete', false] }, at: 0.035, pitch: -1, room: 0.7, vary: 1, loud: 2, by: SOFT }),
+      ...groundLayers.land,
       take('gear', 0.1, { name: 'Trousers and gear', at: 0.03, vary: 1.5, loud: 2, by: SOFT })), bus: 'body' },
     // A slide on the knees after a run: both knees land dully, then trousers rub on the concrete. No soles and little treble, those sound like shoes on tiles.
     // Whole recordings that die out by themselves, because a loop with a pitch that falls with the speed sounded like a flying saucer. sfx.fade() ends them when the slide is broken off
-    { ...cue('body-slide', 'Slide on the knees', {},
-      take('knee', 0.42, { name: 'First knee', room: 0.6, vary: 0.8, loud: 1.5 }), take('knee', 0.3, { name: 'Second knee', at: 0.07, pitch: -1.5, room: 0.6, vary: 0.8, loud: 1.5 }),
+    { ...cue('body-slide', 'Slide on the knees', { ground: GROUNDS }, ...groundLayers.slide,
+      take('knee', 0.42, { name: 'First knee', when: { ground: ['concrete', false] }, room: 0.6, vary: 0.8, loud: 1.5 }), take('knee', 0.3, { name: 'Second knee', when: { ground: ['concrete', false] }, at: 0.07, pitch: -1.5, room: 0.6, vary: 0.8, loud: 1.5 }),
       take('gear', 0.18, { name: 'Gear', at: 0.02, vary: 1, loud: 2 }),
-      take('drag', 0.14, { name: 'Weight on the concrete', at: 0.05, pitch: -3, lp: 900, room: 0.3, vary: 0.6, loud: 1.5 }),
-      take('cloth-rub', 0.24, { name: 'Trousers', at: 0.04, pitch: -4, lp: 3200, room: 0.25, vary: 0.8, loud: 1.5 }),
-      take('cloth-rub', 0.19, { name: 'Trousers, slower', at: 0.34, pitch: -5, lp: 2600, room: 0.25, vary: 0.8, loud: 1.5 }),
-      take('cloth-rub', 0.11, { name: 'Trousers, at the end', at: 0.62, pitch: -6, lp: 2000, room: 0.25, vary: 0.8, loud: 1.5 })), bus: 'body' },
+      take('drag', 0.14, { name: 'Weight on the concrete', when: { ground: ['concrete', false] }, at: 0.05, pitch: -3, lp: 900, room: 0.3, vary: 0.6, loud: 1.5 }),
+      take('cloth-rub', 0.24, { name: 'Trousers', when: { ground: ['concrete', false] }, at: 0.04, pitch: -4, lp: 3200, room: 0.25, vary: 0.8, loud: 1.5 }),
+      take('cloth-rub', 0.19, { name: 'Trousers, slower', when: { ground: ['concrete', false] }, at: 0.34, pitch: -5, lp: 2600, room: 0.25, vary: 0.8, loud: 1.5 }),
+      take('cloth-rub', 0.11, { name: 'Trousers, at the end', when: { ground: ['concrete', false] }, at: 0.62, pitch: -6, lp: 2000, room: 0.25, vary: 0.8, loud: 1.5 })), bus: 'body' },
     { ...cue('glove-grip', 'Hand takes something', { force: 0.4 }, take('glove', 0.24, { name: 'Glove', by: SOFT }), take('gear', 0.12, { name: 'Sleeve', by: SOFT })), bus: 'body' }
   ],
   'Target': [
@@ -456,6 +450,18 @@ export const adaptive = {
       take('knee', 0.4, { name: 'Knock through cloth', pitch: 1, room: 0.15, vary: 0.8, by: [...SOFT, ...BODY_AT] }),
       take('polymer', 0.95, { name: 'Dry tap', pitch: 3, lp: 5000, room: 0.15, vary: 0.8, by: SOFT_AT, when: { place: 'body' } }),
       take('polymer', 1, { name: 'Dry tap of the head', pitch: 7, lp: 7000, room: 0.15, vary: 0.8, by: SOFT_AT, when: { place: 'head' } })), bus: 'shot' }
+  ],
+  // Kicks, played by range/shooter.js: the leg goes through the air, then a sole or a shin hits. Dull and dry like a bag that is kicked, without anything wet
+  'Kicks': [
+    { ...cue('kick', 'Leg through the air', { force: 0.8 },
+      take('step', 0.14, { name: 'Push off the ground', pitch: -1, room: 0.4, vary: 1, loud: 2, by: SOFT }),
+      take('cloth', 0.62, { name: 'Air', at: 0.08, pitch: -3, room: 0.3, vary: 1.5, loud: 1.5, by: SOFT }),
+      take('gear', 0.14, { name: 'Trousers', at: 0.03, vary: 1.5, loud: 2, by: SOFT })), bus: 'body' },
+    { ...cue('kick-hit', 'Kick lands', { force: 0.8, place: ['body', 'head'] },
+      take('mat', 1, { name: 'Weight', pitch: -5, room: 0.5, vary: 1, loud: 1.5, by: SOFT }),
+      take('knee', 0.8, { name: 'Boot on cloth', pitch: -2, room: 0.4, vary: 1, loud: 1.5, by: SOFT }),
+      take('polymer', 0.55, { name: 'Dry knock of the head', pitch: 2, lp: 5000, room: 0.3, vary: 1, when: { place: 'head' }, by: SOFT }),
+      take('gear', 0.25, { name: 'Clothes', at: 0.01, vary: 1.5, loud: 2, by: SOFT })), bus: 'shot' }
   ],
   // The arena calls these: sfx.play('dummy-step', { force, distance }, { pan })
   'Dummies': [

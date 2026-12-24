@@ -3,12 +3,13 @@
 //   const ground = createGround({ area: { min: [-10, -10], max: [10, 10] }, start: [0, 8], solids: person.walls }); const [mine, his] = ground.pair();
 import { createFlow } from '../engine/3d/flow.js';
 import { clear } from './brain.js';
+import { floorProblems } from '../sound/grounds.js';
 
 const { min, max, hypot, atan2, floor } = Math, RADIUS = 0.36, EYES = 1.6;
 
 // area = where the opponent goes, start = [x, z] a place in it from which everything else is reached, veils = boxes that hide but do not stop,
-// spawns = [[x, z], ...] places where a round begins, without them any place will do, apart = m between the two at the beginning
-export function createGround({ area, start = [0, 0], solids, veils = [], spawns = null, apart = 13, random = Math.random }) {
+// spawns = [[x, z], ...] places where a round begins, without them any place will do, apart = m between the two at the beginning, ground and floors = what it is made of, only checked here
+export function createGround({ area, start = [0, 0], solids, veils = [], spawns = null, apart = 13, ground, floors, random = Math.random }) {
   const flow = createFlow({ ...area, solids, radius: RADIUS }), sight = [...solids, ...veils];
   flow.aim(...start);
   const reached = (x, z) => flow.free(x, z) && flow.distance(x, z) < Infinity;
@@ -38,7 +39,7 @@ export function createGround({ area, start = [0, 0], solids, veils = [], spawns 
     },
     // What is wrong with the map, in words, [] = nothing. For whoever makes one
     problems() {
-      const list = [], wide = 6;
+      const list = floorProblems({ ground, floors }), wide = 6;
       if (!flow.free(...start)) list.push('nobody fits at `start`');
       if (spots.length < 30) list.push(`only ${spots.length} places to go to`);
       if (spawns && starts.length < spawns.length) list.push(`${spawns.length - starts.length} of the spawns are in a wall or closed off`);

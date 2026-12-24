@@ -16,7 +16,8 @@ const heard = new Set();
 export const desk = {
   slot: Object.keys(SLOTS).find(slot => loadout.weapon(slot)), what: 'weapon', turn: [0, 0],
   open(slot, what = 'weapon') { if (slot === desk.slot && what === desk.what) return; Object.assign(desk, { slot, what }); for (const f of heard) f(); },
-  on(f) { heard.add(f); }
+  on(f) { heard.add(f); },
+  onNear: null   // (what, id) the mouse came over a card, id = null: over none, see game/showcase.js
 };
 const kindOf = () => loadout.weapon(desk.slot);   // null = the player has none yet
 const has = (what, id) => id === null || loadout.owns(what, id);
@@ -82,6 +83,7 @@ export const elements = {
     draw(g, b, el, { state, memory, dt, pointer }) {
       const cards = cardsOf(el.of), now = chosen(el.of), box = layout(b, cards.length), over = pointer && pointer[1] >= b.y && pointer[1] < b.y + b.h ? under(box, pointer, cards.length) : -1;
       if (!cards.length) return;
+      if (over !== (memory.over ?? -1)) { memory.over = over; desk.onNear?.(el.of, cards[over] && has(el.of, cards[over].id) ? cards[over].id : null); }
       write(g, ROWS[el.of], b.x, b.y + b.h / 2, { font: 'menu', color: state ? INK : 'rgba(241,239,233,.7)' });
       cards.forEach((c, i) => {
         const { x, y, w, h } = box(i), on = c.id === now, k = ease(memory[i] ??= {}, on || over === i, dt), mine = has(el.of, c.id);

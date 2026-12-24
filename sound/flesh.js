@@ -15,7 +15,7 @@ export function createFlesh({ play, ear = () => ({ distance: 2, pan: 0 }) }) {
       all.push(one);
       figure.onHit = e => {
         before?.(e);
-        if (!e.at) return;   // a friend says that somebody died of the hit that was heard already
+        if (e.blunt || !e.at) return;   // a kick has its own sound, a friend says that somebody died of the hit that was heard already
         const now = one.now ??= { place: 'body', power: 0, at: e.at.clone() };
         if (e.part === 'head') now.place = 'head';
         now.power += e.power;
