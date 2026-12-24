@@ -9,7 +9,7 @@ import { createShooter } from '../range/shooter.js';
 import { settings } from '../ui/settings.js';
 import { mirror } from '../ui/wardrobe.js';
 
-const { exp, tan, PI } = Math, FOV = 26, PLACE = [0, 0, -5.4], ASIDE = 176, FACING = PI + 0.35;   // degrees, m, how far on the right he is on the screen in game pixels, how he is turned at first
+const { exp, tan, PI } = Math, FOV = 26, PLACE = [0, 0, -5.4], ASIDE = 176, FACING = PI + 0.12;   // degrees, m, how far on the right he is on the screen in game pixels, how he is turned at first
 // What of him is seen, by the piece that was chosen: height of the middle and how much, m
 const WHOLE = [0.93, 2.08], VIEWS = { hood: [1.62, 0.62], hat: [1.68, 0.62], skin: [1.63, 0.5], shirt: [1.28, 1], trousers: [0.68, 1.25], boots: [0.16, 0.62], gloves: [1.3, 0.62] };
 // Two lamps of the lane shine on him meanwhile, as in showcase.js

@@ -19,7 +19,7 @@ const layout = (b, of) => { const w = of === 'hat' ? 46 : WIDE; return i => ({ x
 
 // One choice in its box: a colour, a camouflage, gloves or only its name
 export function swatch(g, of, id, name, { x, y, w, h }) {
-  if (of === 'gloves') { g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.fillStyle = '#3b3b38'; g.fillRect(x, y, w, h); picture(g, 'glove-' + id, x - w * 0.7, y - h * 0.95, w * 2.6, h * 2.6); g.restore(); return;   // the back of the hand }
+  if (of === 'gloves') { g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.fillStyle = '#3b3b38'; g.fillRect(x, y, w, h); picture(g, 'glove-' + id, x - w * 0.7, y - h * 0.95, w * 2.6, h * 2.6); g.restore(); return; }   // the back of the hand
   if (of === 'hat') { g.fillStyle = 'rgba(241,239,233,.1)'; g.fillRect(x, y, w, h); small(g, name, x + w / 2, y + h / 2, { align: 0.5, wide: w - 4 }); return; }
   const colours = [coloursOf(id)].flat();
   g.fillStyle = colours[0]; g.fillRect(x, y, w, h);

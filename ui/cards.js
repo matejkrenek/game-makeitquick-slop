@@ -10,7 +10,8 @@ let sheet = null;
 export function picture(g, id, x, y, w, h) {
   if (!sheet) { sheet = new Image(); sheet.src = new URL('./pictures/gear.webp', import.meta.url).href; }
   const cell = CELLS[id];
-  if (!cell || !sheet.complete || !sheet.naturalWidth) { silhouette(g, id, x + w / 2, y + h / 2, w * 0.9, h * 0.8, 0.5); return; }
+  if (!cell) return silhouette(g, id, x + w / 2, y + h / 2, w * 0.9, h * 0.8, 0.5);
+  if (!sheet.complete || !sheet.naturalWidth) return;
   const [sx, sy, sw, sh] = cell, k = min(w / sw, h / sh);
   g.imageSmoothingQuality = 'high';
   g.drawImage(sheet, sx, sy, sw, sh, x + (w - sw * k) / 2, y + (h - sh * k) / 2, sw * k, sh * k);
