@@ -24,8 +24,8 @@ const bigger = (moves, { rounds, length, travel, open }) => {
 };
 export const reloadingColt = (now, random) => timed(COLT_RELOAD, now, random);
 export const unloadingColt = (now, random) => timed(COLT_UNLOAD, now, random);
-export const reloadingRifle = (now, random) => timed(RIFLE_RELOAD, now, random);
-export const unloadingRifle = (now, random) => timed(RIFLE_UNLOAD, now, random);
+export const reloadingRifle = (now, random) => loosely(timed(RIFLE_RELOAD, now, random), random, 0.6);
+export const unloadingRifle = (now, random) => loosely(timed(RIFLE_UNLOAD, now, random), random, 0.5);
 export const reloadingBig = (now, random) => timed(BIG_RELOAD, now, random);
 export const unloadingBig = (now, random) => timed(BIG_UNLOAD, now, random);
 

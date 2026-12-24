@@ -29,12 +29,12 @@ import { shooting as pumpShooting } from '../weapons/pump-shotgun/shooting.js';
 import { akSights, deagleSights, glockSights } from '../weapons/sights/sights.js';
 import { pistolMuzzles } from '../weapons/muzzle/muzzles.js';
 import { idlePistol, idleRifle } from './idle.js';
-import { inspecting } from './inspects.js';
+import { inspecting, inspectingRifle } from './inspects.js';
 import { quick, steady } from './ways.js';
 import { finishing, inspectingPump, pumping, reloadingShells, unloadingShells } from './pump.js';
 import { reloading, reloadingBig, reloadingColt, reloadingRifle, unloading, unloadingBig, unloadingColt, unloadingRifle } from './moves.js';
 
-const IN_GAME = ['glock-19', 'cz-p10c', 'walther-pdp', 'pump-shotgun'];
+const IN_GAME = ['glock-19', 'cz-p10c', 'walther-pdp', 'pump-shotgun', 'ak-47'];
 export const arsenal = [
   {
     id: 'glock-19', name: 'Glock 19', data: { ...glock19, mechanics: glockMechanics, shooting: glockShooting, hands: glockHands },
@@ -60,7 +60,7 @@ export const arsenal = [
   },
   {
     id: 'ak-47', name: 'AK-47', data: { ...ak47, mechanics: akMechanics, shooting: akShooting, hands: akHands },
-    full: 30, reload: reloadingRifle, unload: unloadingRifle, sights: akSights, idle: idleRifle, from: [-0.18, -0.3, 0.2], under: [-0.02, -0.12, -0.04], modes: true
+    full: 30, reload: reloadingRifle, unload: unloadingRifle, inspect: inspectingRifle, sights: akSights, idle: idleRifle, from: [-0.18, -0.3, 0.2], under: [-0.02, -0.12, -0.04], modes: true
   },
   {
     id: 'desert-eagle', name: 'Desert Eagle', data: { ...deagle, mechanics: deagleMechanics, shooting: deagleShooting, hands: deagleHands },
