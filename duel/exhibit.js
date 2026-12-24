@@ -9,6 +9,7 @@ import { skins } from '../weapons/glock-19/grips.js';
 import { createFlesh } from '../sound/flesh.js';
 import { LISTS, settings } from '../ui/settings.js';
 import { BODY, FIGHTER, HEALTH } from './opponent.js';
+import { wear } from './wardrobe.js';
 
 const AHEAD = { x: 0, y: -1 }, REST = 0.8, LIES = 8, still = {};   // s of standing before a move is done again, s before he gets up when he was shot
 const CLICK = 'Click him to shoot';
@@ -58,7 +59,7 @@ export async function createExhibit() {
   const flesh = createFlesh({ play: (...how) => sounds?.play(...how), ear: () => ({ distance: far, pan: 0 }) });
   flesh.follow(figure);
   let weapon = carried[0], rule = 'duel', health = HEALTH, shot = false, lies = 0, note = CLICK, sounds = null;   // shot = he fell because of a click
-  settings.on(now => figure.paint('mask', now.hood));
+  settings.on(now => wear(figure, now));
   shooter.each(gun => gun.weapon.on(e => { if (e.name === 'fire') figure.eyes.flinch(0.4); }));
   let move = MOVES[0], t = 0, free = 0, done = false, before = still;
 

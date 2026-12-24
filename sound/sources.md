@@ -300,38 +300,6 @@ Made by `tools/sound/takes.py`, do not edit. `arms` is the npm package `@adatech
 | knee-2 | arms:impactos/fabric_hit_light_02.ogg | JonasTisell | CC0 1.0 | https://freesound.org/people/JonasTisell/sounds/496187/ |
 | knee-3 | arms:impactos/fabric_hit_medium_01.ogg | KoimeMatsuchiya | CC0 1.0 | https://freesound.org/people/KoimeMatsuchiya/sounds/872227/ |
 | knee-4 | arms:impactos/fabric_hit_heavy_01.ogg | trinitrotoluenedev | CC0 1.0 | https://freesound.org/people/trinitrotoluenedev/sounds/728541/ |
-| flesh-blow-1 | arms:personagem/punch_hit_face_01.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
-| flesh-blow-2 | arms:personagem/punch_hit_face_02.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
-| flesh-blow-3 | arms:personagem/punch_hit_face_03.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
-| flesh-blow-4 | arms:personagem/punch_hit_face_04.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
-| flesh-blow-5 | arms:personagem/punch_hit_face_05.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
-| flesh-blow-6 | arms:personagem/punch_hit_body_03.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
-| flesh-blow-7 | arms:personagem/punch_hit_body_05.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
-| flesh-blow-8 | arms:personagem/punch_hit_body_06.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
-| flesh-cut-1 | kenney:opengameart/chop_food-1.mp3 | an author on OpenGameArt, the package does not say which | CC0 1.0 | https://www.npmjs.com/package/game-sound-effects |
-| flesh-cut-2 | kenney:opengameart/chop_food-3.mp3 | an author on OpenGameArt, the package does not say which | CC0 1.0 | https://www.npmjs.com/package/game-sound-effects |
-| flesh-cut-3 | arms:personagem/slap_01.ogg | OwlishMedia | CC0 1.0 | https://opengameart.org/content/sound-effects-pack |
-| flesh-wet-1 | arms:impactos/flesh_fruit_splat_close_01.ogg | OwlishMedia | CC0 1.0 | https://opengameart.org/content/sound-effects-pack |
-| flesh-wet-2 | arms:impactos/flesh_fruit_splat_close_02.ogg | OwlishMedia | CC0 1.0 | https://opengameart.org/content/sound-effects-pack |
-| flesh-wet-3 | arms:impactos/flesh_fruit_splat_close_03.ogg | OwlishMedia | CC0 1.0 | https://opengameart.org/content/sound-effects-pack |
-| flesh-wet-4 | kenney:opengameart/squish-1.mp3 | an author on OpenGameArt, the package does not say which | CC0 1.0 | https://www.npmjs.com/package/game-sound-effects |
-| flesh-wet-5 | kenney:opengameart/squish-3.mp3 | an author on OpenGameArt, the package does not say which | CC0 1.0 | https://www.npmjs.com/package/game-sound-effects |
-| flesh-wet-6 | kenney:opengameart/squish-4.mp3 | an author on OpenGameArt, the package does not say which | CC0 1.0 | https://www.npmjs.com/package/game-sound-effects |
-| flesh-wet-7 | kenney:opengameart/squish-5.mp3 | an author on OpenGameArt, the package does not say which | CC0 1.0 | https://www.npmjs.com/package/game-sound-effects |
-| bone-snap-1 | arms:impactos/crack_close_02.ogg | rubberduck | CC0 1.0 | https://opengameart.org/content/100-cc0-metal-and-wood-sfx |
-| bone-snap-2 | arms:impactos/crack_close_04.ogg | rubberduck | CC0 1.0 | https://opengameart.org/content/100-cc0-metal-and-wood-sfx |
-| bone-snap-3 | arms:impactos/crack_close_05.ogg | rubberduck | CC0 1.0 | https://opengameart.org/content/100-cc0-metal-and-wood-sfx |
-| bone-snap-4 | arms:impactos/crack_close_08.ogg | rubberduck | CC0 1.0 | https://opengameart.org/content/cc0-audio-uploader-rubberduck |
-| bone-snap-5 | arms:impactos/crack_close_09.ogg | rubberduck | CC0 1.0 | https://opengameart.org/content/cc0-audio-uploader-rubberduck |
-| bone-snap-6 | arms:impactos/crack_close_10.ogg | rubberduck | CC0 1.0 | https://opengameart.org/content/cc0-audio-uploader-rubberduck |
-| bone-snap-7 | arms:impactos/wood_splinter_light_01.ogg | alegemaate | CC0 1.0 | https://freesound.org/people/alegemaate/sounds/364699/ |
-| bone-snap-8 | arms:impactos/wood_splinter_light_03.ogg | qubodup | CC0 1.0 | https://freesound.org/people/qubodup/sounds/822567/ |
-| bone-crush-1 | arms:impactos/crumble_close_04.ogg | rubberduck | CC0 1.0 | https://opengameart.org/content/cc0-audio-uploader-rubberduck |
-| bone-crush-2 | arms:impactos/crumble_close_05.ogg | rubberduck | CC0 1.0 | https://opengameart.org/content/cc0-audio-uploader-rubberduck |
-| bone-crush-3 | arms:impactos/crack_close_03.ogg | rubberduck | CC0 1.0 | https://opengameart.org/content/100-cc0-metal-and-wood-sfx |
-| bone-crush-4 | arms:impactos/wood_splinter_heavy_03.ogg | DeltaCode | CC0 1.0 | https://freesound.org/people/DeltaCode/sounds/667653/ |
-| bone-crush-5 | arms:impactos/wood_splinter_heavy_04.ogg | Veridiansunrise | CC0 1.0 | https://freesound.org/people/Veridiansunrise/sounds/177045/ |
-| bone-crush-6 | arms:impactos/wood_splinter_medium_02.ogg | utsuru | CC0 1.0 | https://freesound.org/people/utsuru/sounds/183453/ |
 | case-concrete-1 | arms:armas/casing_drop_concreto_01.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
 | case-concrete-2 | arms:armas/casing_drop_concreto_01.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
 | case-concrete-3 | arms:armas/casing_drop_concreto_02.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |

@@ -8,6 +8,7 @@ import { elements as loadoutElements } from './loadout.js';
 import { MODES, cellOf, elements as modeElements } from './modes.js';
 import { RANGES, settings } from './settings.js';
 import { SLOTS } from '../range/loadout.js';
+import { ROWS, elements as wardrobeElements } from './wardrobe.js';
 
 const INK = '#f1efe9', DIM = 'rgba(241,239,233,.5)', LINE = 'rgba(241,239,233,.3)', QUIET = { press: '', hover: '' };
 export const screen = (id, name, els) => ({ id, name, under: '', pan: 0, music: '', v: VERSION, els: els.map(([type, el], i) => ({ id: `${id}-${i}`, ...E(type, el) })) });
@@ -130,7 +131,7 @@ const own = {
     }
   }
 };
-export const elements = { ...own, ...loadoutElements, ...modeElements };
+export const elements = { ...own, ...loadoutElements, ...wardrobeElements, ...modeElements };
 
 const items = (list, top = 98) => list.map(([text, action, more], i) => ['menu-item', { name: text, ...at(50, top + i * 23, 130, 22), text, action, ...more }]);
 export const CHOICES = [['Sight', 'sight'], ['Muzzle', 'muzzle'], ['Gloves', 'gloves']];
@@ -154,12 +155,19 @@ export const pauseScreen = (id, name, list, choices = CHOICES, title = 'Paused')
   ...Object.values(SLOTS).map((name, i) => ['menu-weapon', { name, ...at(254 + i * 175, 88, 161, 70), i, action: 'do:weapon-' + i, key: String(i + 1) }]),
   ...choices.map(([text, of], i) => ['menu-row', { name: text, ...at(254, 186 + i * 22, 336, 21), text, of }])
 ]);
+const slots = person => Object.entries({ ...SLOTS, character: 'Character' }).map(([slot, name], i) => ['loadout-slot', { name, ...at(50, 54 + i * 44, 156, 40), slot, person, action: 'do:slot-' + slot, key: String(i + 1) }]);
 // What the player takes into the game, see loadout.js. The weapon itself hangs behind it on the right. note = the game goes on behind it instead, so there is only a picture and this line
 export const loadoutScreen = (id, name, note = '') => screen(id, name, [
   ['menu-back', {}], ['loadout-shade', {}], ['menu-title', { ...at(50, 22, 160, 30), text: 'Loadout' }], ...note ? [['loadout-picture', at(260, 40, 290, 116)], ['menu-text', { ...at(260, 166, 330, 14), text: note }]] : [['loadout-turn', at(220, 24, 370, 160)]],
-  ...Object.entries(SLOTS).map(([slot, name], i) => ['loadout-slot', { name, ...at(50, 60 + i * 64, 156, 58), slot, action: 'do:slot-' + slot, key: String(i + 1) }]),
+  ...slots(false),
   ...[['Weapon', 'weapon'], ['Sight', 'sight'], ['Muzzle', 'muzzle']].map(([text, of], i) => ['loadout-row', { name: text, ...at(50, 192 + i * 46, 540, 40), of }]),
   ...items([['Back', 'do:back', { key: 'Esc', loads: 'packing' }]], 332)
+]);
+// What the player looks like, see wardrobe.js. The fighter stands behind it on the right, note = the game goes on there instead
+export const characterScreen = (id, name, note = '') => screen(id, name, [
+  ['menu-back', {}], ['menu-shade', {}], ['menu-title', { ...at(50, 22, 160, 30), text: 'Loadout' }], note ? ['menu-text', { ...at(260, 60, 330, 14), text: note }] : ['look-turn', at(420, 20, 180, 330)], ...slots(true),
+  ...ROWS.map(([of, text], i) => ['look-row', { name: text, ...at(50, 190 + i * 15.6, 365, 15.6), of, text }]),
+  ...items([['Back', 'do:back', { key: 'Esc', loads: 'packing' }]], 334)
 ]);
 export const settingsScreen = (id, name) => screen(id, name, [
   ['menu-back', {}], ['menu-title', { ...at(50, 48, 300, 30), text: 'Settings' }], ...items([['Back', 'do:back', { key: 'Esc' }]]), ['menu-crosshair', at(50, 186, 130, 82)], ['menu-note', { ...at(50, 330, 300, 12), text: `Music: ${AUTHOR}, ${LICENCE}, freemusicarchive.org` }],
@@ -168,7 +176,7 @@ export const settingsScreen = (id, name) => screen(id, name, [
 // Before a duel: the fighter stands on the right, what he looks like and who is the opponent on the left
 export const readyScreen = (id, name, title) => screen(id, name, [
   ['menu-back', {}], ['menu-shade', {}], ['menu-title', { ...at(50, 44, 300, 38), text: title, font: 'menu-name' }], ...items([['Start', 'do:continue', { loads: 'loading' }], ['Play with a friend', 'do:friend'], ...MORE, ...LEAVE], 90),
-  ...[['Map', 'map'], ['Opponent', 'level'], ['Mask', 'hood'], ['Gloves', 'gloves']].map(([text, of], i) => ['menu-row', { name: text, ...at(50, 222 + i * 22, 210, 21), text, of }])
+  ...[['Map', 'map'], ['Opponent', 'level'], ['Mask', 'mask'], ['Gloves', 'gloves']].map(([text, of], i) => ['menu-row', { name: text, ...at(50, 222 + i * 22, 210, 21), text, of }])
 ]);
 // A duel with a friend, see duel/friend.js. The link is a real field over it, see duel/sheet.js
 export const friendScreen = (id, name) => screen(id, name, [
@@ -176,7 +184,7 @@ export const friendScreen = (id, name) => screen(id, name, [
   ['menu-text', { ...at(50, 84, 300, 14), text: '{friend}' }],
   ...[['Copy the link', 'do:copy', { show: 'net_waiting' }], ['Start', 'do:continue', { show: 'net_here', loads: 'loading' }], ['Make a room', 'do:friend', { show: 'net_failed' }]].flatMap(i => items([i], 126)), ...items([...MORE, ['Back', 'do:alone']], 149),
   ['menu-row', { name: 'Map', ...at(50, 236, 210, 21), text: 'Map', of: 'map', show: 'net_host' }], ['menu-row', { name: 'Map of the host', ...at(50, 236, 210, 21), text: 'Map', value: 'place', show: 'net_guest' }],
-  ...[['Mask', 'hood'], ['Gloves', 'gloves']].map(([text, of], i) => ['menu-row', { name: text, ...at(50, 258 + i * 22, 210, 21), text, of }])
+  ...[['Mask', 'mask'], ['Gloves', 'gloves']].map(([text, of], i) => ['menu-row', { name: text, ...at(50, 258 + i * 22, 210, 21), text, of }])
 ]);
 // keys = two columns for menu-keys
 export const controlsScreen = (id, name, keys) => screen(id, name, [

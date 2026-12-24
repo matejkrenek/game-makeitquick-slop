@@ -5,8 +5,9 @@ import { Vector3 } from 'three';
 import { WEAPONS, harmOf } from '../arena/waves.js';
 import { createShooter } from '../range/shooter.js';
 import { carried } from '../range/weapons.js';
-import { LISTS, settings } from '../ui/settings.js';
+import { settings } from '../ui/settings.js';
 import { createBrain } from './brain.js';
+import { wear } from './wardrobe.js';
 
 const model = name => new URL(`../models/${name}.gltf.json`, import.meta.url);
 // Both of them: how high the eyes are and how quickly they go
@@ -33,7 +34,9 @@ export async function createOpponent(stage, { player, surround, ground, room, un
   await shooter.arm(actor, surround);
   const figure = await createFigure(actor, FIGHTER);
   let health = HEALTH, press = 0, friend = null, worn = null, todo = [], waited = 0, settled = false, off = 0;
-  settings.on(now => { figure.paint('mask', worn?.hood ?? now.hood); brain.level = now.level; });
+  // The clothes of the friend, or those of this player
+  const look = () => wear(figure, worn?.look ?? settings.now);
+  settings.on(now => { look(); brain.level = now.level; });
   shooter.each(gun => gun.weapon.on(e => { if (e.name !== 'fire') return; onFire(); if (todo[0]?.what === 'fire') { todo.shift(); waited = 0; settled = false; off = REST; } }));
   shooter.each(gun => gun.weapon.on(e => { if (e.name === 'fire') figure.eyes?.flinch(0.4); }));
   figure.onThud = (part, speed) => shooter.sfx.play('dummy-fall', { force: Math.min(1, speed / 6) * (/pelvis|chest|head|thigh/.test(part) ? 1 : 0.55), distance: 1 });
@@ -87,11 +90,11 @@ export async function createOpponent(stage, { player, surround, ground, room, un
     get health() { return health; },
     // A friend instead of the brain, null = the brain again
     follow(one) { friend = one; person.led = null; todo = []; waited = 0; settled = false; input.clear(); if (!one) foe.dress(null); },
-    // What the friend wears: the kit of the shooter and the colour of the hood, null = as this player
+    // What the friend wears: the kit of the shooter and the look of wardrobe.js, null = as this player
     dress(kit) {
       const was = worn;
       worn = kit;
-      figure.paint('mask', kit && kit.hood in LISTS.hood ? kit.hood : settings.now.hood);
+      look();
       if (kit || was) shooter.wear(kit ?? { held: carried[0].id, gloves: null, weapons: [{ id: carried[0].id, sight: null, muzzle: null }] }).catch(console.error);
     },
     // place = { at, normal } where the bullet came in, none = only the part is known
