@@ -277,7 +277,15 @@ A hall with four gates. Dummies come in waves, run around the cover to the playe
 - For trying things out `stage.send(5)` starts the fifth wave
 
 ## Frame rate
-The goal is 60 frames per second at medium quality. After 5 seconds of walking at one quality the range saves the frame rate, the slowest frame in ms, the size of the picture and the graphics card to the database as `trial/range-<quality>`. The rate is limited by the screen.
+The goal is a steady 180 frames per second at high quality and 2560 x 1440 on an RTX 4060, so 5.5 ms for a whole frame with a fight in it. Whoever adds something to a fight looks after these limits:
+
+- **Clothes of the figure**: one mesh and one material for a piece, at most 10 000 triangles (boots for both feet, tops 13 000), textures 2048 at most and 1024 where the piece is small on the screen (hat, mask, eyes). Skins of one cut share the model and change only its textures. Nothing under a piece that hides it whole
+- **Hands and gloves** have 29 000 triangles each and are seen from near. That is the most, nothing else on a figure needs it
+- **Weapons**: parts inside do not cast shadows on the world, `3d/firearm.js` finds them by itself. Cases, holes and blood are drawn as instances of one mesh, never one by one
+- **Maps**: still things of one material joined into one mesh, at most one light with a shadow for the whole map and few small ones. A small lamp costs only where it shines, so keep its `distance` short
+- **No stops**: no new material, light or texture during a fight, all of it is made while the map is loading. No new objects in what runs in every frame
+
+After 5 seconds of walking at one quality the range saves the frame rate, the slowest frame in ms, the size of the picture and the graphics card to the database as `trial/range-<quality>`. The rate is limited by the screen.
 
 | Graphics card | Quality | Picture | Frames per second | Slowest frame |
 | --- | --- | --- | --- | --- |
