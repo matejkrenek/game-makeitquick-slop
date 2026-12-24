@@ -1,37 +1,37 @@
-// Rules of the music, run by `npm test`: every layer has its file, and it follows how tense it is
+// Rules of the music, run by `npm test`: every song has its file and says whose it is, own songs are read right, and it follows how tense it is
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
-import { AUTHOR, FIGHTS, situations, songs } from '../../sound/music.js';
-import { createHeat, createTurns, tensionOf } from '../../game/tension.js';
+import { stat } from 'node:fs/promises';
+import { SONGS } from '../../sound/songs.js';
+import { fromName, readTags } from '../../game/tags.js';
+import { createHeat, tensionOf } from '../../game/tension.js';
 
-globalThis.location ??= { hostname: '' };   // the storage of the engine asks where the page is and what it is called
-globalThis.document ??= { documentElement: { dataset: {} } };
-const { mixAt } = await import('../../engine/sound/score.js');
-
-test('every song has its files, its author and mixes only its own layers', () => {
-  for (const s of songs) assert.ok(s.credit.includes(AUTHOR) && /CC(0| BY)/.test(s.credit), s.id);
-  for (const s of songs) for (const x of s.stems) assert.ok(existsSync(new URL(`${s.file}${x.id}.ogg`, s.dir)), s.file + x.id);
-  for (const { id, mix } of situations) {
-    const song = songs.find(s => s.id === mix.song);
-    for (const [key, v] of Object.entries(mix)) if (!['song', 'tone', 'pixel'].includes(key) && v) assert.ok(song.stems.some(x => x.id === key), `${id}: ${key}`);
+test('every song has its file, its author and a licence that lets the game share it', async () => {
+  assert.equal(new Set(SONGS.map(s => s.id)).size, SONGS.length);
+  for (const s of SONGS) {
+    assert.ok((await stat(new URL(s.url))).size > 1e6, s.id);
+    assert.ok(s.title && s.by && /^CC(0| BY) \d\.\d$/.test(s.licence) && s.page.startsWith('https://freemusicarchive.org/music/'), s.id);
   }
-  for (const id of FIGHTS) assert.deepEqual(situations.filter(s => s.mix.song === id).map(s => s.level), [0, 0.5, 1]);
 });
-test('between two levels it is mixed from both and never jumps', () => {
-  for (const id of FIGHTS) {
-    let last = mixAt(id, 0, situations);
-    assert.equal(last.voice, 0);
-    for (let k = 0.01; k <= 1.001; k += 0.01) {
-      const now = mixAt(id, Math.min(1, k), situations);
-      for (const key of Object.keys(now)) if (key !== 'song') assert.ok(key === 'tone' ? Math.abs(Math.log2(now.tone / last.tone)) < 0.06 : Math.abs(now[key] - last[key]) < 0.03, `${id} ${key} at ${k}`);
-      last = now;
-    }
-    assert.equal(last.voice, 1);
-  }
-  assert.equal(mixAt('holizna', 0.7, situations).voice, 1);
-  assert.equal(mixAt('ptsd', 1, situations, { 'ptsd-close': { voice: 0.2 } }).voice, 0.2);
-  assert.equal(mixAt('nothing', 0, situations), null);
+const bytes = (...parts) => new Uint8Array(parts.flatMap(p => typeof p === 'string' ? [...Buffer.from(p, 'latin1')] : [...p]));
+const four = n => [n >>> 24, n >>> 16 & 255, n >>> 8 & 255, n & 255], seven = n => [n >>> 21 & 127, n >>> 14 & 127, n >>> 7 & 127, n & 127];
+const tagged = (version, name, frames, flags = 0) => { const size = version === 4 ? seven : version === 3 ? four : n => four(n).slice(1), all = bytes(...frames.map(([id, data]) => bytes(id, size(data.length), version === 2 ? [] : [0, 0], data)), new Uint8Array(20)); return new File([bytes('ID3', [version, 0, flags], seven(all.length)), all, new Uint8Array(500)], name); };
+const jpeg = new Uint8Array(300).fill(7); jpeg.set([0xff, 0xd8, 0xff]);
+test('title, author and picture of an own song are read from the file', async () => {
+  const wide = t => bytes([1, 0xff, 0xfe], new Uint8Array(new Uint16Array([...t].map(c => c.charCodeAt(0))).buffer));
+  const three = await readTags(tagged(3, 'x.mp3', [['TIT2', wide('Žluťoučký kůň')], ['TPE1', bytes([0], 'Somebody')], ['APIC', bytes([0], 'image/jpeg', [0, 3], 'front', [0], jpeg)]]));
+  assert.deepEqual([three.title, three.by, three.picture.type], ['Žluťoučký kůň', 'Somebody', 'image/jpeg']);
+  assert.deepEqual(new Uint8Array(await three.picture.arrayBuffer()), jpeg);
+  const last = await readTags(tagged(4, 'x.mp3', [['TIT2', bytes([3], Buffer.from('Čau').toString('latin1'), [0])], ['APIC', bytes([1], 'image/jpeg', [0, 0, 0xff, 0xfe, 65, 0, 0, 0], jpeg)]]));
+  assert.deepEqual([last.title, last.by, last.picture.size], ['Čau', '', 300]);
+  const old = await readTags(tagged(2, 'x.mp3', [['TT2', bytes([0], 'Old')], ['TP1', bytes([0], 'One')], ['PIC', bytes([0], 'JPG', [3, 0], jpeg)]]));
+  assert.deepEqual([old.title, old.by, old.picture.size], ['Old', 'One', 300]);
+});
+test('a file without tags is called by its name, a broken one does no harm', async () => {
+  assert.deepEqual(fromName('03 - Some One - The Song.mp3'), { by: 'Some One', title: 'The Song' });
+  assert.deepEqual(fromName('99_problems.mp3'), { by: '', title: '99 problems' });
+  assert.deepEqual(fromName('1999.mp3'), { by: '', title: '1999' });
+  for (const f of [new File([], 'A - B.mp3'), new File([bytes('ID3', [3, 0, 0], seven(5000), 'TIT2', four(1e6), [0, 0, 0])], 'A - B.mp3'), new File([new Uint8Array(50)], 'A - B.wav')]) assert.deepEqual(await readTags(f), { by: 'A', title: 'B', picture: null });
 });
 test('tension grows with who is near, with wounds and shots', () => {
   const at = (...far) => tensionOf({ on: true, foes: far.map(far => ({ far })) });
@@ -45,9 +45,4 @@ test('tension grows with who is near, with wounds and shots', () => {
   assert.equal(heat.now, 1);
   heat.update(7);
   assert.equal(heat.now, 0);
-});
-test('all songs are heard before one of them comes again, and never twice in a row', () => {
-  const turns = createTurns(FIGHTS), heard = Array.from({ length: 41 }, () => { const { next } = turns, id = turns.take(); assert.equal(id, next); return id; });
-  heard.slice(1).forEach((id, i) => assert.notEqual(id, heard[i]));
-  assert.equal(new Set(heard.slice(0, FIGHTS.length)).size, FIGHTS.length);
 });

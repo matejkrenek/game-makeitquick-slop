@@ -1,5 +1,5 @@
-// Pictures of weapons, of things for them of gloves, masks and boots on the loadout screen, made from their models: one sheet ui/pictures/gear.webp and ui/pictures/gear.js, where each of them is. Never published.
-// Run it after a change of a model or for a new weapon, sight, thing on the muzzle, gloves, mask or boots, it takes all of them from range/weapons.js and grips.js of the Glock:
+// Pictures of weapons, of things for them of gloves, of masks, hats and boots on the loadout screen, made from their models: one sheet ui/pictures/gear.webp and ui/pictures/gear.js, where each of them is. Never published.
+// Run it after a change of a model or for a new weapon, sight, thing on the muzzle, gloves, mask, hat or boots, it takes all of them from range/weapons.js and grips.js of the Glock:
 //   npm start                                            in another terminal
 //   node tools/ui/gear.mjs [--three=<folder>]            needs Playwright. --three = an unpacked npm package three, where its CDN cannot be reached
 import { createRequire } from 'node:module';
@@ -18,9 +18,9 @@ await page.route('**/gear.html', async r => {
 });
 await page.goto(HOME + 'gear.html');
 const { url, cells } = await page.evaluate(async () => {
-  const T = await import('three'), { RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js'), { arsenal } = await import('/range/weapons.js'), { FITS } = await import('/range/loadout.js'), { assemble } = await import('/game/showcase.js'), { hands, skins } = await import('/weapons/glock-19/grips.js'), { masks } = await import('/duel/masks.js'), { boots, coloursOf } = await import('/duel/boots.js'), { dye, loadModel } = await import('engine');
-  // From where it is looked at: weapons and things on the muzzle from their left side, sights from behind, gloves from above, masks from the front, boots from their outer side
-  const FROM = { weapon: [-1, 0.16, -0.3], sight: [-0.55, 0.42, 1], muzzle: [-1, 0.3, -0.55], glove: [0.12, 1, 0.25], mask: [0.45, 0.1, -1], boots: [1, 0.42, -0.62] }, SIZE = { weapon: [480, 200], sight: [180, 120], muzzle: [180, 120], glove: [120, 120], mask: [120, 120], boots: [120, 120] }, WIDE = 1440, FINE = 2;
+  const T = await import('three'), { RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js'), { arsenal } = await import('/range/weapons.js'), { FITS } = await import('/range/loadout.js'), { assemble } = await import('/game/showcase.js'), { hands, skins } = await import('/weapons/glock-19/grips.js'), { masks } = await import('/duel/masks.js'), { hats } = await import('/duel/hats.js'), { boots, coloursOf } = await import('/duel/boots.js'), { dye, loadModel } = await import('engine');
+  // From where it is looked at: weapons and things on the muzzle from their left side, sights from behind, gloves from above, masks and hats from the front, boots from their outer side
+  const FROM = { weapon: [-1, 0.16, -0.3], sight: [-0.55, 0.42, 1], muzzle: [-1, 0.3, -0.55], glove: [0.12, 1, 0.25], mask: [0.45, 0.1, -1], hat: [-0.7, 0.3, -1], boots: [1, 0.42, -0.62] }, SIZE = { weapon: [480, 200], sight: [180, 120], muzzle: [180, 120], glove: [120, 120], mask: [120, 120], hat: [120, 120], boots: [120, 120] }, WIDE = 1440, FINE = 2;
   const things = new Map();
   for (const kind of arsenal) {
     things.set(kind.id, ['weapon', async () => (await assemble(kind)).root]);
@@ -28,7 +28,7 @@ const { url, cells } = await page.evaluate(async () => {
   }
   // Gloves as the model has them: a hand with its back up, without the sleeve
   for (const { id, model } of skins) things.set('glove-' + id, ['glove', async () => { const { root } = await loadModel(model ?? hands.model); root.traverse(o => { if (o.isSkinnedMesh) o.frustumCulled = false; if (o.name === 'sleeve') o.visible = false; }); return root; }]);
-  for (const { id, model } of masks) things.set('mask-' + id, ['mask', async () => { const { root } = await loadModel(model); root.traverse(o => { if (o.isSkinnedMesh) o.frustumCulled = false; }); return root; }]);
+  for (const [kind, list] of [['mask', masks], ['hat', hats]]) for (const { id, model } of list) things.set(`${kind}-${id}`, [kind, async () => { const { root } = await loadModel(model); root.traverse(o => { if (o.isSkinnedMesh) o.frustumCulled = false; }); return root; }]);
   // The right one, without the shaft that is always under the trousers
   for (const pair of boots) things.set('boots-' + pair.id, ['boots', async () => {
     const { geometry, material } = (await loadModel(pair.model)).part('boots'), one = geometry.clone(), mesh = new T.Mesh(one, material.clone()), at = one.attributes.position, corners = [...one.index.array], seen = [];

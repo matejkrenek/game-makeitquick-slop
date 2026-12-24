@@ -28,7 +28,7 @@ export const screens = () => [
   readyScreen('duel-ready', 'Duel, before it begins', '1 v 1'),
   friendScreen('duel-friend', 'Duel with a friend, before it begins'),
   screen('duel', 'Duel', [
-    ['text', { name: 'Speed', a: 'lt', x: 10, y: 6, w: 60, h: 12, text: '{fps} fps', font: 'small', color: '#9aa097', edge: 'none' }],
+    ['text', { name: 'Speed', a: 'lt', x: 10, y: 6, w: 90, h: 12, text: '{fps} fps  {ping}', font: 'small', color: '#9aa097', edge: 'none' }],
     ['hud-plate', { a: 'ct', x: 0, y: 7, w: 66, h: 40, over: 'Round {round}', value: 'tally', under: `first to ${FIRST_TO}` }],
     ['text', { name: 'Message', a: 'ct', x: 0, y: 66, w: 420, h: 24, text: '{message}', font: 'num', align: 0.5 }],
     ['hud-feed', { a: 'rt', x: -11, y: 8, w: 120, h: 70 }],
@@ -65,7 +65,7 @@ export function createDuelStage(host, { menu, loadout, music, invited = '' }) {
   let given = null;   // places of the next round, from the host
   const other = { x: 0, z: 0, eye: 1.6, chest: 1.2, down: false };
   const match = createMatch({
-    onRound(n) { if (n === 1) { Object.assign(stage.data, blank(), { begun: true }); hits = counted.shot = 0; } if (n > 1 && n % 2) music.next(); else music.ready(); met = 0; heat.reset(); stage.data.message = `Round ${n}`; begins(); },
+    onRound(n) { if (n === 1) { Object.assign(stage.data, blank(), { begun: true }); hits = counted.shot = 0; } met = 0; heat.reset(); stage.data.message = `Round ${n}`; begins(); },
     onFight() { stage.data.message = ''; foe.mortal = true; },
     onEnd(won) {
       const { data } = stage;
@@ -263,7 +263,7 @@ export function createDuelStage(host, { menu, loadout, music, invited = '' }) {
 
   const stage = createStage3d(host, {
     live: ['duel'], away: 'duel-away', person: BODY,
-    data: { fps: 0, slow: '', ...blank(), result: '', accuracy: '', against: '', place: '', loading: false, packing: false, net: '', friend: '', guest: false, standing: 'Paused', shooter },
+    data: { fps: 0, ping: '', slow: '', ...blank(), result: '', accuracy: '', against: '', place: '', loading: false, packing: false, net: '', friend: '', guest: false, standing: 'Paused', shooter },
     actions: { ...shooter.actions },
     async build(s) {
       if (invited) await Promise.race([friend.join(invited), new Promise(done => setTimeout(done, 6000))]);   // so that the map of the host is the first one made
@@ -314,7 +314,7 @@ export function createDuelStage(host, { menu, loadout, music, invited = '' }) {
       if (s.person.speed > 3.5 && !s.person.airborne && s.person.position.distanceTo(foe.person.position) < 9 && Math.random() < dt) foe.brain.hear(s.person.position.x, s.person.position.z);
       const now = s.person.position, { gait } = s.person;
       if (dt) { step.vy = (now.y - step.y) / dt; step.y = now.y; }
-      if (friend.on && !down) friend.tell(real, { x: now.x, y: now.y, z: now.z, yaw: s.person.yaw, pitch: s.person.pitch, vx: gait.vx, vy: step.vy, vz: gait.vz, leaning: s.person.leaning, crouching: s.person.crouching, sliding: s.person.sliding, air: s.person.airborne, aim: s.input.down('aim'), run: s.input.down('run') && s.person.speed > 0.5 });
+      if (friend.on && !down) friend.tell(real, { x: now.x, y: now.y, z: now.z, yaw: s.person.yaw, pitch: s.person.pitch, vx: gait.vx, vy: step.vy, vz: gait.vz, leaning: s.person.leaning, crouching: s.person.crouching, sliding: s.person.sliding, air: s.person.airborne, aim: s.input.down('aim'), run: s.input.down('run') && s.person.speed > 0.5, ready: s.person.ready });
       foe.update(dt, other, friend.on ? match.phase !== 'idle' : match.phase === 'fight' || match.phase === 'fallen');
       shooter.after(dt, s);
       if (!down) body.draw(dt);
@@ -325,6 +325,7 @@ export function createDuelStage(host, { menu, loadout, music, invited = '' }) {
       while (data.feed.at(-1)?.age > feedLasts) data.feed.pop();
       data.slow = shooter.slow ? `Time runs ${shooter.slow} times slower` : '';
       data.fps = s.loop.fps;
+      data.ping = friend.status === 'here' ? `${Math.round(friend.ping * 1000)} ms` : '';
     },
     paint(g, w, h, s) {
       const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000), { screen } = s.ui;
@@ -345,7 +346,7 @@ export function createDuelStage(host, { menu, loadout, music, invited = '' }) {
       const clear = ['duel', 'duel-ready', 'duel-friend'].includes(id);
       if (before === 'duel-loadout' && id !== before) pack();
       before = id;
-      music.enter('fight'); music.behind(!clear);
+      music.menu(id !== 'duel');
       behind(s, !clear);
       sheets();
       // With a friend nothing stops under a menu
@@ -360,6 +361,7 @@ export function createDuelStage(host, { menu, loadout, music, invited = '' }) {
       else if (id === 'again') { s.data.begun = false; s.enter('duel'); }
       else if (id === 'setup') { match.phase = 'idle'; s.data.begun = showing = false; friend.ready(null); s.show(stage.home()); }
       else if (id === 'friend') { friend.host(settings.now.map); s.show('duel-friend'); }
+      else if (id === 'music') music.toggle();
       else if (id === 'copy') sheet.copy().then(ok => { s.data.friend = ok ? 'Copied. Send it to a friend and wait here' : 'Press Ctrl + C, then send it to a friend'; });
       else if (id === 'alone') { alone(); follow(); s.show('duel-ready'); }
       else if (id === 'loadout') { if (friend.on) s.show('duel-loadout'); else loadout(); }

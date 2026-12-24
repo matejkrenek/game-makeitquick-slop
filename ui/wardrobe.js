@@ -16,14 +16,14 @@ const PART = { hood: 'mask', cap: 'hat', shoes: 'boots' };   // colours are look
 // The mirror: which piece is looked at and until when, how the player turned him, radians
 export const mirror = { piece: '', until: 0, turn: 0, look(piece) { mirror.piece = piece; mirror.until = performance.now() + SHOWN * 1000; } };
 function choose(of, id) { if (of === 'gloves') gloves.pick(id); else settings.set(of, id); mirror.look(PART[of] ?? of); }
-const layout = (b, of) => { const w = of === 'hat' ? 46 : WIDE; return i => ({ x: b.x + LABEL + i * w, y: b.y + 1, w: w - 2, h: b.h - 3 }); };
+const NAME = 66;   // room for the name behind the choices, long rows are narrower
+const layout = (b, of) => { const w = min(WIDE, (b.w - LABEL - NAME) / listOf(of).length); return i => ({ x: b.x + LABEL + i * w, y: b.y + 1, w: w - 2, h: b.h - 3 }); };
 
-// One choice in its box: a colour, a camouflage, gloves or only its name
+// One choice in its box: a colour, a camouflage, or a picture of the gloves, the mask, the hat or the boots
 export function swatch(g, of, id, name, { x, y, w, h }) {
   if (of === 'gloves') { g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.fillStyle = '#3b3b38'; g.fillRect(x, y, w, h); picture(g, 'glove-' + id, x - w * 0.7, y - h * 0.95, w * 2.6, h * 2.6); g.restore(); return; }   // the back of the hand
-  if (of === 'mask') { g.fillStyle = '#3b3b38'; g.fillRect(x, y, w, h); g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); picture(g, 'mask-' + id, x - w * 0.15, y - h * 0.2, w * 1.3, h * 1.5); g.restore(); return; }
+  if (of === 'mask' || of === 'hat') { g.fillStyle = '#3b3b38'; g.fillRect(x, y, w, h); g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); if (of === 'mask') picture(g, 'mask-' + id, x - w * 0.15, y - h * 0.2, w * 1.3, h * 1.5); else if (id === 'none') { g.strokeStyle = LINE; g.lineWidth = 0.8; g.beginPath(); g.moveTo(x + w * 0.3, y + h * 0.75); g.lineTo(x + w * 0.7, y + h * 0.25); g.stroke(); } else picture(g, 'hat-' + id, x + (w - h * 1.15) / 2, y - h * 0.07, h * 1.15, h * 1.15); g.restore(); return; }
   if (of === 'shoes') { g.fillStyle = '#6b6b66'; g.fillRect(x, y, w, h); g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); picture(g, 'boots-' + id, x - w * 0.02, y - h * 0.12, w * 1.04, h * 1.2); g.restore(); return; }
-  if (of === 'hat') { g.fillStyle = 'rgba(241,239,233,.1)'; g.fillRect(x, y, w, h); small(g, name, x + w / 2, y + h / 2, { align: 0.5, wide: w - 4 }); return; }
   const colours = [coloursOf(id)].flat();
   g.fillStyle = colours[0]; g.fillRect(x, y, w, h);
   g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
@@ -58,7 +58,7 @@ export const elements = {
         if (id === chosen) { g.strokeStyle = INK; g.lineWidth = 1; g.strokeRect(at.x - 0.5, at.y - 0.5, at.w + 1, at.h + 1); }
       });
       const name = (list[over] ?? list.find(([id]) => id === chosen))?.[1] ?? '';
-      if (el.of !== 'hat') small(g, name, box(list.length).x + 5, y, { color: 'rgba(241,239,233,.75)' });
+      small(g, name, box(list.length).x + 5, y, { color: 'rgba(241,239,233,.75)' });
       g.fillStyle = LINE; g.fillRect(b.x, b.y + b.h - 0.3, LABEL - 8, 0.3);
       g.restore();
     }

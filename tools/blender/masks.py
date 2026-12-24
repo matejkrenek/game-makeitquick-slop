@@ -73,9 +73,9 @@ field = (ndimage.distance_transform_edt(~inside) - ndimage.distance_transform_ed
 
 class Box:
     """The space around the head as a grid, and what cuts may ask of it."""
-    def __init__(self):
-        self.low = np.array([-125.0, 1425, -200])
-        self.x, self.y, self.z = np.meshgrid(*[np.arange(a, b, FINE) for a, b in zip(self.low, (125, 1790, 130))], indexing='ij')
+    def __init__(self, low=(-125.0, 1425, -200), high=(125, 1790, 130)):
+        self.low = np.array(low, float)
+        self.x, self.y, self.z = np.meshgrid(*[np.arange(a, b, FINE) for a, b in zip(self.low, high)], indexing='ij')
         self.rise, self.front = self.y - EYES[1], -(self.z - EYES[2])
         self.collar = self.y - 0.55 * (self.z - NECK[2]) - LINE       # mm over the neckline
         self.melted = {}
@@ -122,20 +122,22 @@ class Way:
         return turn, ndimage.map_coordinates(self.path, place, order=1, mode='nearest'), np.interp(p[:, 1], self.y, self.wide)
 
 
-def simple(box, d):
-    """The mesh for the game: points, triangles, and the places of their corners in the pictures."""
+def simple(box, d, count=TRIANGLES, seen=None):
+    """The mesh for the game: points, triangles, and the places of their corners in the pictures. seen(points) = which of them are ever seen, all if it is left out"""
     points, faces, _, _ = marching_cubes(np.pad(d, 1, constant_values=50).astype(np.float32), 0.0, spacing=(FINE,) * 3)
     points = points + box.low - FINE
     # Crumbs that belong to nothing
     _, piece = connected_components(coo_matrix((np.ones(len(faces) * 2), (faces[:, [0, 1]].ravel(), faces[:, [1, 2]].ravel())), shape=(len(points),) * 2), directed=False)
     faces = faces[piece[faces[:, 0]] == np.bincount(piece).argmax()]
+    if seen:
+        faces = faces[seen(points[faces].mean(1))]
     bpy.ops.wm.read_factory_settings(use_empty=True)
     mesh = bpy.data.meshes.new('mask')
     mesh.from_pydata(points.tolist(), [], faces.tolist())
     o = bpy.data.objects.new('mask', mesh)
     bpy.context.scene.collection.objects.link(o)
     m = o.modifiers.new('m', 'DECIMATE')
-    m.ratio, m.use_collapse_triangulate = TRIANGLES / len(faces), True
+    m.ratio, m.use_collapse_triangulate = count / len(faces), True
     o.data = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()))
     o.modifiers.clear()
     o.data.validate()
@@ -177,12 +179,19 @@ def drawn(uv, size):
 
 
 class Shape:
-    """A cut as a mesh with everything its paints need, made once for all skins of that cut."""
-    def __init__(self, cut):
+    """A cut as a mesh with everything its paints need, made once for all skins of that cut. Hats are made with it too, see hats.py"""
+    KIND = MESH = 'mask'                     # the names of the files and of the mesh
+
+    def form(self, cut):
+        """The space, the field, and the mesh for the game"""
         box = Box()
         whole, d = cut.shape(box)
-        self.cut, self.way = cut, Way(box, whole)
-        self.points, self.faces, self.uv = simple(box, d)
+        self.way = Way(box, whole)
+        return box, d, simple(box, d)
+
+    def __init__(self, cut):
+        self.cut = cut
+        box, d, (self.points, self.faces, self.uv) = self.form(cut)
         self.normals = box.slope(d, self.points, 2.5)
         say(cut.name, len(self.faces), 'triangles')
         rows, columns, owner, shares = drawn(self.uv, SIZE)
@@ -218,7 +227,7 @@ class Shape:
             self.near = tuple(ndimage.distance_transform_edt(empty, return_distances=False, return_indices=True))
         sheet = np.zeros((size, size, 3), np.uint8)
         sheet[self.place] = np.round(np.clip(values, 0, 1) * 255).astype(np.uint8)
-        file = f'mask-{name}-{what}.webp'
+        file = f'{self.KIND}-{name}-{what}.webp'
         Image.fromarray(sheet[self.near]).save(os.path.join(MODELS, file), 'WEBP', quality=quality, method=5)
         say(file, os.path.getsize(os.path.join(MODELS, file)) // 1024, 'kB')
         return file
@@ -234,7 +243,18 @@ class Shape:
         local = unit(np.stack([(n * right).sum(1), (n * up).sum(1), np.maximum((n * flat).sum(1), 0.15)], 1))
         deep = self.shade * (0.62 + 0.38 * ease(-0.5, 0.45, h))
         name = 'cut-' + self.cut.name
-        self.pictures = {'normal': self.press('normal', name, local * 0.5 + 0.5, 76), 'packed': self.press('packed', name, np.stack([deep, np.broadcast_to(self.cut.rough(self.at), h.shape), np.zeros(len(h))], 1), 78)}
+        self.pictures = {'normal': self.press('normal', name, local * 0.5 + 0.5, 76), 'packed': self.press('packed', name, np.stack([deep, np.broadcast_to(self.cut.rough(self.at), h.shape), self.metal()], 1), 78)}
+
+    def metal(self):
+        return np.zeros(len(self.h))
+
+    def bones(self, p):
+        """How much points go with Spine2, Neck and Head"""
+        near, i = cKDTree(body).query(p, k=14)
+        share = 1 / (near + 6) ** 2
+        w = (weight[i] * share[..., None]).sum(1) / share.sum(1)[:, None]
+        up = ease(HEAD[1] - 55, HEAD[1] + 20, p[:, 1])[:, None]
+        return w * (1 - up) + np.array([0, 0, 1.0]) * up
 
     def bake(self, name, skin):
         colour = np.clip(skin.paint(self.at, self.h), 0, 1)
@@ -248,11 +268,7 @@ def write(name, shape_, pictures):
     _, first, index = np.unique(corners, axis=0, return_index=True, return_inverse=True)
     who, uv = shape_.faces.reshape(-1)[first], shape_.uv.reshape(-1, 2)[first]
     p, n = shape_.points[who], shape_.normals[who]
-    near, i = cKDTree(body).query(p, k=14)
-    share = 1 / (near + 6) ** 2
-    w = (weight[i] * share[..., None]).sum(1) / share.sum(1)[:, None]
-    up = ease(HEAD[1] - 55, HEAD[1] + 20, p[:, 1])[:, None]
-    w = w * (1 - up) + np.array([0, 0, 1.0]) * up
+    w, files, mesh = shape_.bones(p), shape_.KIND, shape_.MESH
     joints = np.tile(np.array([0, 1, 2, 0], np.uint8), (len(p), 1))
     places = np.stack([CHEST, NECK, HEAD]) / 1000
     back = np.tile(np.eye(4), (3, 1, 1)); back[:, 3, :3] = -places                    # matrices are written by columns
@@ -265,25 +281,26 @@ def write(name, shape_, pictures):
         data += values.tobytes() + b'\0' * (-values.nbytes % 4)
     order = list(pictures)
     gltf = {
-        'asset': {'version': '2.0', 'generator': 'tools/blender/masks.py'}, 'scene': 0, 'scenes': [{'nodes': [4]}], 'extensionsUsed': ['EXT_texture_webp'],
+        'asset': {'version': '2.0', 'generator': f'tools/blender/{files}s.py'}, 'scene': 0, 'scenes': [{'nodes': [4]}], 'extensionsUsed': ['EXT_texture_webp'],
         'nodes': [{'name': 'Spine2', 'children': [1], 'translation': places[0].tolist()}, {'name': 'Neck', 'children': [2], 'translation': (places[1] - places[0]).tolist()}, {'name': 'Head', 'translation': (places[2] - places[1]).tolist()},
-                  {'name': 'mask', 'mesh': 0, 'skin': 0}, {'name': 'mask-' + name, 'children': [0, 3]}],
+                  {'name': mesh, 'mesh': 0, 'skin': 0}, {'name': f'{files}-{name}', 'children': [0, 3]}],
         'skins': [{'joints': [0, 1, 2], 'inverseBindMatrices': 6, 'skeleton': 0}],
-        'meshes': [{'name': 'mask', 'primitives': [{'attributes': {'POSITION': 0, 'NORMAL': 1, 'TEXCOORD_0': 2, 'JOINTS_0': 3, 'WEIGHTS_0': 4}, 'indices': 5, 'material': 0}]}],
-        'materials': [{'name': 'mask', 'doubleSided': True, 'normalTexture': {'index': order.index('normal')}, 'occlusionTexture': {'index': order.index('packed')},
-                       'pbrMetallicRoughness': {'baseColorTexture': {'index': order.index('colour')}, 'metallicRoughnessTexture': {'index': order.index('packed')}, 'metallicFactor': 0}}],
+        'meshes': [{'name': mesh, 'primitives': [{'attributes': {'POSITION': 0, 'NORMAL': 1, 'TEXCOORD_0': 2, 'JOINTS_0': 3, 'WEIGHTS_0': 4}, 'indices': 5, 'material': 0}]}],
+        'materials': [{'name': mesh, 'doubleSided': True, 'normalTexture': {'index': order.index('normal')}, 'occlusionTexture': {'index': order.index('packed')},
+                       'pbrMetallicRoughness': {'baseColorTexture': {'index': order.index('colour')}, 'metallicRoughnessTexture': {'index': order.index('packed')}, 'metallicFactor': int(shape_.metal().any())}}],
         'textures': [{'sampler': 0, 'extensions': {'EXT_texture_webp': {'source': i}}} for i in range(3)], 'samplers': [{'magFilter': 9729, 'minFilter': 9987}],
         'images': [{'mimeType': 'image/webp', 'name': what, 'uri': pictures[what]} for what in order],
         'accessors': accessors, 'bufferViews': views, 'buffers': [{'byteLength': len(data), 'uri': 'data:application/octet-stream;base64,' + base64.b64encode(data).decode()}],
     }
-    with open(os.path.join(MODELS, f'mask-{name}.gltf.json'), 'w') as f:
+    with open(os.path.join(MODELS, f'{files}-{name}.gltf.json'), 'w') as f:
         json.dump(gltf, f, separators=(',', ':'))
 
 
-for cut in dict.fromkeys(SKINS[k].cut for k in WANTED):
-    made = Shape(cut)
-    made.weave()
-    for k in WANTED:
-        if SKINS[k].cut is cut:
-            made.bake(k, SKINS[k])
-say('saved')
+if __name__ == '__main__':
+    for cut in dict.fromkeys(SKINS[k].cut for k in WANTED):
+        made = Shape(cut)
+        made.weave()
+        for k in WANTED:
+            if SKINS[k].cut is cut:
+                made.bake(k, SKINS[k])
+    say('saved')

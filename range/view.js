@@ -55,7 +55,7 @@ const TAKE = [['Left button', 'Hold to take a round'], ['Space', 'Do it for me']
 const HINTS = { free: TAKE, reach: TAKE, carry: [['', 'Bring it over the magazine']], offer: [['', 'Down to press, then right to slide it in']] };
 
 // The range is also what is seen behind the main menu and the loadout. menu(), arena(), duel(), range() and loadout() are what the game does when they are asked for, back() = from a screen of the menu, packed() = the loadout was left, see game/view.js.
-// data.visiting = the loadout is open from the pause of some place, its music goes on
+// data.visiting = the loadout is open from the pause of some place
 export function createRangeStage(host, { menu, arena, duel, range: play, loadout, back, packed, music }) {
   const meter = createMeter(), heat = createHeat(12), shooter = createShooter({ room: 'range', table: TABLE_WORK });
   let range = null, table = null, showcase = null, portrait = null, seen = 0, out = false, arming = null;   // out = in the main menu
@@ -100,8 +100,7 @@ export function createRangeStage(host, { menu, arena, duel, range: play, loadout
       const was = out;
       const packing = showcase.on || portrait.on, hangs = id === 'menu-loadout', stands = id === 'menu-character';
       out = id.startsWith('menu');
-      if (!s.data.visiting) music.enter(out ? 'menu' : 'range');
-      music.behind(s.data.visiting || !out && id !== 'range');
+      music.menu(id !== 'range');
       behind(s, !['range', 'menu', 'menu-loadout', 'menu-character'].includes(id));
       // What goes away first gives back the lamps
       if (showcase.on && !hangs) showcase.show(false);
@@ -125,6 +124,7 @@ export function createRangeStage(host, { menu, arena, duel, range: play, loadout
       else if (id === 'back') { if (out) back(); else s.show('range-away'); }
       else if (id === 'slot-character') s.show('menu-character');
       else if (id.startsWith('slot-')) { desk.open(id.slice(5)); if (s.ui.screen !== 'menu-loadout') s.show('menu-loadout'); }
+      else if (id === 'music') music.toggle();
       else if (id === 'paper') { range.newPaper(); s.enter('range'); }
       else shooter.use(id);
       return false;
