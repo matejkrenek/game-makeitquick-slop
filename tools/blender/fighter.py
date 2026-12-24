@@ -4,10 +4,11 @@ python tools/blender/fighter.py <folder data of makehuman-data 1.1.1 from Ubuntu
 The body is the base mesh of MakeHuman (CC0, see hand_base.py), the same as in dummy.py, only stronger, so the parts of the dummy lie inside of him and bullets are tested against them.
 Shirt and trousers are cloth larger than the body, laid on it by simulation, so the folds are real. Boots, mask, cap and belt are distance fields.
 
-Every piece is a mesh of its own: shirt, trousers, boots, mask, cap, face. Hands are the gloves of the model `arm`, so every skin of them fits (3d/figure.js of the engine puts them together).
+Every piece is a mesh of its own: shirt, trousers, boots, mask, cap, face, eyes. Hands are the gloves of the model `arm`, so every skin of them fits (3d/figure.js of the engine puts them together).
 The skeleton has the names and the tree of HumanIK and Mixamo: Hips > Spine > Spine1 > Spine2 > Neck > Head; Spine2 > RightShoulder > RightArm > RightForeArm > RightForeArmRoll > RightHand;
 Hips > RightUpLeg > RightLeg > RightFoot > RightToeBase, and the same with Left. +Y of a bone runs to its end. Bones of the arms have the axes of those in `arm`. Millimetres here, metres in the file.
-Materials: `cloth` for the shirt, trousers and belt, `gear` for boots, cap and face, `mask` light grey, so that the game can give it any colour.
+The face has eight bones more, children of Head, moved by 3d/eyes.js of the engine: RightEye, RightEyelidUpper, RightEyelidLower (all three turn around the middle of the eyeball), RightBrow, and the same with Left. An eye is shut when the bones of its lids have turned by LID degrees to each other.
+Materials: `cloth` for the shirt, trousers and belt, `gear` for boots and cap, `face` for the skin and eyes, `mask`. All but the eyes are light and grey, the game gives them their colours. `models/fighter-spots.webp` is camouflage for the shirt and trousers, with the places of `cloth`.
 """
 import json
 import math
@@ -26,7 +27,7 @@ from skimage.measure import marching_cubes
 import surface
 from save import save
 from sdf import blend
-from shirt import shirt_material
+from shirt import shirt_material, spots
 from surface import attr, bake, final, make, unwrap, weave
 
 DATA, TARGETS = sys.argv[1:3]
@@ -64,6 +65,12 @@ HIP, KNEE, ANKLE, BALL = at('upperleg01.R'), at('lowerleg01.R'), at('foot.R'), a
 BALL = np.array([ANKLE[0] + 6, 26, BALL[2] + 8])
 NECK, HEAD = middle(at('neck01') + at('neck02')) / 2, middle(at('head'))
 UP, BACK = np.array([0, 1.0, 0]), np.array([0, 0, 1.0])
+# The eyeball: the helper of MakeHuman, a rough ball
+helper = np.unique([q for q, g in zip(base['fvert'], base['group']) if q.min() >= BODY and g == 129])
+eye = v[helper].mean(0) * [1, 1, 1]
+eye[0] = abs(eye[0])
+ball_r = np.linalg.norm(v[helper] - v[helper].mean(0), axis=1).max()
+BROW = eye + [2, 14, -20]
 
 
 def turned(vector, axis, angle):
@@ -83,7 +90,8 @@ if roll < -0.75 * math.pi:
     roll += 2 * math.pi
 RIGHT = [('Shoulder', 'Spine2', at('clavicle.R'), unit(S - at('clavicle.R')), BACK), ('Arm', 'Shoulder', S, upper, turned(across(inner, upper), upper, roll * 0.5)),
          ('ForeArm', 'Arm', E, fore, turned(flat, fore, roll * 0.75)), ('ForeArmRoll', 'ForeArm', (E + W) / 2, fore, over), ('Hand', 'ForeArmRoll', W, -wrist_back, dorsal),
-         ('UpLeg', 'Hips', HIP, unit(KNEE - HIP), BACK), ('Leg', 'UpLeg', KNEE, unit(ANKLE - KNEE), BACK), ('Foot', 'Leg', ANKLE, unit(BALL - ANKLE), UP), ('ToeBase', 'Foot', BALL, -BACK, UP)]
+         ('UpLeg', 'Hips', HIP, unit(KNEE - HIP), BACK), ('Leg', 'UpLeg', KNEE, unit(ANKLE - KNEE), BACK), ('Foot', 'Leg', ANKLE, unit(BALL - ANKLE), UP), ('ToeBase', 'Foot', BALL, -BACK, UP),
+         *((n, 'Head', eye, -BACK, UP) for n in ('Eye', 'EyelidUpper', 'EyelidLower')), ('Brow', 'Head', BROW, -BACK, UP)]
 SKELETON = [('Hips', None, middle((HIP + KNEE * 0) * 1.0), UP, BACK), ('Spine', 'Hips', middle(at('spine04')) * [0, 1, 0.5], UP, BACK), ('Spine1', 'Spine', middle(at('spine03')), UP, BACK), ('Spine2', 'Spine1', middle(at('spine02') * 0.4 + at('spine01') * 0.6), UP, BACK),
             ('Neck', 'Spine2', NECK, UP, BACK), ('Head', 'Neck', HEAD, UP, BACK)]
 CENTRE = {n for n, *_ in SKELETON}
@@ -667,6 +675,49 @@ def cap():
              patch=lambda p, n: ease(1, 0, np.maximum(np.abs(p[:, 0]) - 36, np.abs(p[:, 1] - (EYES[1] + 33 - 0.10 * (p[:, 2] - zf)) - 34) - 19)) * (n[:, 2] < 0) * (p[:, 2] < zc) * (p[:, 1] > EYES[1] + 44))
 
 
+LID = 30                                     # degrees
+gaps = {}
+
+
+def turned_up(p):
+    """Points around either eye: mm to the side from its middle, degrees up around it, 0 is ahead"""
+    return np.abs(p[:, 0]) - eye[0], np.degrees(np.arctan2(p[:, 1] - eye[1], -(p[:, 2] - eye[2])))
+
+
+def lids(o):
+    """Between which angles the right eye is open, for each mm to the side: there a ray from its inside does not meet the skin"""
+    from mathutils.bvhtree import BVHTree
+    p, _ = arrays(o)
+    tree_ = BVHTree.FromPolygons([tuple(x) for x in p], [tuple(f.vertices) for f in o.data.polygons])
+    side, angles = np.arange(-20, 20.5, 0.5), np.arange(-50, 50.5, 0.5)
+    low_, high_ = [], []
+    for x in side:
+        free = [tree_.ray_cast(Vector(eye + [x, 0, 0]), Vector((0, math.sin(a), -math.cos(a))), 40)[0] is None for a in np.radians(angles)]
+        label, count = ndimage.label(free)
+        best = max(range(1, count + 1), key=lambda i: (label == i).sum(), default=0) if count and abs(x) < ball_r else 0
+        on = angles[label == best] if best else np.array([0.0])
+        low_.append(on.min()); high_.append(on.max())
+    low_, high_ = np.array(low_), np.array(high_)
+    wide = high_ - low_
+    say('eyes open', wide.max(), 'degrees,', side[wide > 2].min(), side[wide > 2].max(), 'mm')
+    bare = wide < 1                          # beyond the corners the line goes on from them
+    for a in (low_, high_):
+        a[bare] = np.interp(side[bare], side[~bare], (low_ + high_)[~bare] / 2)
+        a[:] = ndimage.gaussian_filter1d(a, 1.2)
+    gaps.update(side=side, low=low_, high=high_)
+
+
+def lid_weights(p):
+    """How much of a turn by LID degrees points of the face take with the upper and with the lower lid, so that they meet all along the eye"""
+    x, up = turned_up(p)
+    low_, high_ = (np.interp(x, gaps['side'], gaps[k]) for k in ('low', 'high'))
+    meet = low_ + 0.2 * (high_ - low_)
+    near = ease(ball_r + 13, ball_r + 5, np.linalg.norm(half(p) - eye, axis=1)) * (p[:, 2] < eye[2] - 2)
+    upper_ = np.where(up > meet, (high_ - meet + 1.5 * ease(1, 6, high_ - low_)) / LID * ease(high_ + 34, high_ + 7, up), 0) * near
+    lower_ = np.where(up <= meet, (meet - low_) / LID * ease(low_ - 30, low_ - 5, up), 0) * near
+    return np.clip(upper_, 0, 1), np.clip(lower_, 0, 1)
+
+
 def face():
     """What is seen through the hole of the mask."""
     rise = body[:, 1] - EYES[1]
@@ -676,13 +727,20 @@ def face():
     o = add('face', body[used], faces)
     p, _ = arrays(o)
     r = np.sqrt((np.abs(p[:, 0]) - eye[0]) ** 2 + (p[:, 1] - eye[1]) ** 2)
-    p[:, 1] += np.where(p[:, 1] > eye[1], -1.7, 0.6) * ease(17, 9, r) * ease(0.4, 2.0, np.abs(p[:, 1] - eye[1]))      # narrowed eyes
+    p[:, 1] += np.where(p[:, 1] > eye[1], -1.1, 0.4) * ease(17, 9, r) * ease(0.4, 2.0, np.abs(p[:, 1] - eye[1]))      # narrowed eyes
     p[:, 2] -= 0.7 * ease(15, 9, r)
+    # Lids lie on the eyeball and stay out of it when they move
+    middle_ = eye * np.stack([np.sign(p[:, 0]), np.ones(len(p)), np.ones(len(p))], 1)
+    way = p - middle_
+    far = np.linalg.norm(way, axis=1)
+    outer = (way[:, 2] < 0) & ((_ * way).sum(1) > 0.3 * far)
+    p += way / far[:, None] * (np.maximum(ball_r + 0.9 - far, 0) * outer)[:, None]
     p -= _ * (2.4 * ease(1, 8, opening_of(p[:, 0], p[:, 1] - EYES[1])))[:, None]        # under the mask it stays away from it
     move(o, p)
     fine = o.copy(); fine.data = o.data.copy(); scene.collection.objects.link(fine)
     fine = modified(fine, 'SUBSURF', levels=3, render_levels=3)
     fine.name, o.name = 'face_detailed', 'face'
+    lids(fine)
     p, n = arrays(fine)
     x, rise, z = np.abs(p[:, 0]), p[:, 1] - EYES[1], p[:, 2]
     line = 11.5 + 5.0 * np.sin(np.clip((x - 10) / 48, 0, 1) * 2.3)       # the brows
@@ -706,65 +764,45 @@ def face():
         hp, _ = arrays(h)
         r = np.hypot(hp[:, 0] - eye[0] * mirror, hp[:, 1] - eye[1])
         a_ = np.arctan2(hp[:, 1] - eye[1], hp[:, 0] - eye[0] * mirror)
-        attributes(h, {'iris': ease(5.9, 5.4, r), 'pupil': ease(2.3, 1.9, r), 'rays': 0.5 + 0.5 * np.sin(a_ * 34) * np.sin(a_ * 13 + 1), 'rim': np.exp(-((r - 5.4) / 0.7) ** 2)})
+        attributes(h, {'iris': ease(5.9, 5.4, r), 'pupil': ease(2.3, 1.9, r), 'rays': 0.5 + 0.5 * np.sin(a_ * 34) * np.sin(a_ * 13 + 1), 'rim': np.exp(-((r - 5.4) / 0.7) ** 2), 'under': ease(1.5, 7.5, hp[:, 1] - eye[1]) + 0.6 * ease(8, 14, np.abs(hp[:, 0] - eye[0] * mirror))})
         simple[name], detailed[name] = s, h
     say('face', len(o.data.polygons) * 2)
 
 
-# The eyeball: the helper of MakeHuman, a rough ball
-helper = np.unique([q for q, g in zip(base['fvert'], base['group']) if q.min() >= BODY and g == 129])
-eye = v[helper].mean(0) * [1, 1, 1]
-eye[0] = abs(eye[0])
-ball_r = np.linalg.norm(v[helper] - v[helper].mean(0), axis=1).max()
 say('eye', eye.round(1), round(ball_r, 1), 'arm', round(UPPER), round(LOWER))
 
 for piece in WANTED:
     globals()[piece]()
 
 # --- Materials
-CAMO = (0.088, 0.078, 0.048), (0.040, 0.050, 0.024), (0.040, 0.027, 0.016), (0.009, 0.009, 0.008)      # sand, green, brown, black
-OLIVE = (0.036, 0.038, 0.022)
-LEATHER = (0.014, 0.0125, 0.011)
+# Clothes and skin are light and have no colour of their own: the game multiplies them by one. CLOTH is what comes out exactly as that colour, darker things are parts of it
+CLOTH = 0.60
+grey = lambda k: (CLOTH * k,) * 3
 
 
-def threads(n, p, base, period, deep, share=0.5):
+def threads(n, p, period, deep, share=0.5):
     fine = weave(n, period)
-    p['colour'] = n.colour(p['colour'], tuple(c * 0.6 for c in base), n.math('MULTIPLY', n.math('SUBTRACT', 1.0, fine), share))
+    p['colour'] = n.colour(p['colour'], grey(0.6), n.math('MULTIPLY', n.math('SUBTRACT', 1.0, fine), share))
     p['normal'] = n.bump(fine, deep, p['normal'])
 
 
 def dusty(n, p, much):
     dirt = n.ramp(n.noise(0.011, 5), 0.45, 0.75)
-    p['colour'] = n.colour(p['colour'], (0.085, 0.072, 0.054), n.math('MULTIPLY', dirt, much))
+    p['colour'] = n.colour(p['colour'], grey(1.35), n.math('MULTIPLY', dirt, much))
 
 
-def sewn(n, p, dark):
-    p['colour'] = n.colour(p['colour'], dark, n.math('MULTIPLY', attr(n, 'seam'), 0.6))
-
-
-def woodland(n, p):
-    """Large spots lying across, one colour over another, our own drawing."""
-    wavy = n.node('ShaderNodeVectorMath', settings={'operation': 'ADD'}, _0=n.at, _1=n.node('ShaderNodeVectorMath', settings={'operation': 'SCALE'}, _0=n.node('ShaderNodeTexNoise', 'Color', Vector=n.at, Scale=0.035, Detail=3.0), Scale=34.0))
-    def spots(scale, from_, shift):
-        place = n.node('ShaderNodeMapping', Vector=wavy, Scale=(0.75, 1.25, 0.75), Location=(shift, shift * 0.7, -shift))
-        return n.ramp(n.noise(scale, 1.6, place), from_, from_ + 0.018)
-    sand, green, brown, black = CAMO
-    colour = n.colour(p['colour'], green, spots(0.0125, 0.47, 0))
-    colour = n.colour(colour, brown, spots(0.0135, 0.545, 311))
-    colour = n.colour(colour, black, spots(0.0165, 0.60, 733))
-    p['colour'] = n.colour(colour, (0.110, 0.100, 0.072), n.math('MULTIPLY', p['rub'], 0.22))
-    fine = weave(n, 1.9)
-    p['colour'] = n.colour(p['colour'], (0.012, 0.012, 0.009), n.math('MULTIPLY', n.math('SUBTRACT', 1.0, fine), 0.28))
-    p['normal'] = n.bump(fine, 0.14, p['normal'])
-    sewn(n, p, (0.010, 0.010, 0.007))
-    p['colour'] = n.colour(p['colour'], (0.020, 0.020, 0.012), n.math('MINIMUM', attr(n, 'button'), 1.0))
+def twill(n, p):
+    p['colour'] = n.colour(p['colour'], grey(1.3), n.math('MULTIPLY', p['rub'], 0.35))
+    threads(n, p, 1.9, 0.14, 0.40)
+    p['colour'] = n.colour(p['colour'], grey(0.35), n.math('MULTIPLY', attr(n, 'seam'), 0.6))
+    p['colour'] = n.colour(p['colour'], grey(0.40), n.math('MINIMUM', attr(n, 'button'), 1.0))
     p['rough'] = n.node('ShaderNodeMix', _0=n.math('MINIMUM', attr(n, 'button'), 1.0), _2=p['rough'], _3=0.45)
-    dusty(n, p, 0.08)
+    dusty(n, p, 0.12)
 
 
 def webbing(n, p):
-    threads(n, p, OLIVE, 2.4, 0.3)
-    p['colour'] = n.colour(p['colour'], (0.012, 0.012, 0.012), attr(n, 'metal'))
+    threads(n, p, 2.4, 0.3)
+    p['colour'] = n.colour(p['colour'], grey(0.14), attr(n, 'metal'))
     p['rough'] = n.node('ShaderNodeMix', _0=attr(n, 'metal'), _2=p['rough'], _3=0.38)
 
 
@@ -772,10 +810,10 @@ def leather(n, p):
     # what is on top of the shaft is dark as the inside, seen only without the trousers: it goes with the laces
     rubber, lace, metal = attr(n, 'rubber'), attr(n, 'lace'), attr(n, 'metal')
     dirt = n.ramp(n.noise(0.05, 5), 0.40, 0.75)
-    p['colour'] = n.colour(p['colour'], (0.012, 0.012, 0.012), rubber)
-    p['colour'] = n.colour(p['colour'], (0.075, 0.063, 0.047), n.math('MULTIPLY', n.math('ADD', n.math('MULTIPLY', rubber, 0.5), 0.16), dirt))
-    p['colour'] = n.colour(p['colour'], (0.011, 0.011, 0.010), lace)
-    p['colour'] = n.colour(p['colour'], (0.05, 0.048, 0.044), metal)
+    p['colour'] = n.colour(p['colour'], grey(0.45), rubber)
+    p['colour'] = n.colour(p['colour'], grey(1.5), n.math('MULTIPLY', n.math('ADD', n.math('MULTIPLY', rubber, 0.25), 0.12), dirt))
+    p['colour'] = n.colour(p['colour'], grey(0.40), lace)
+    p['colour'] = n.colour(p['colour'], grey(1.5), metal)
     rough = n.node('ShaderNodeMix', _0=n.math('MAXIMUM', rubber, lace), _2=p['rough'], _3=0.85)
     p['rough'] = n.node('ShaderNodeMix', _0=metal, _2=rough, _3=0.35)
     creases = n.noise(0.16, 4, n.node('ShaderNodeMapping', Vector=n.at, Scale=(0.5, 1.6, 1.6)))
@@ -783,12 +821,12 @@ def leather(n, p):
 
 
 def ripstop(n, p):
-    threads(n, p, OLIVE, 1.7, 0.18)
+    threads(n, p, 1.7, 0.18)
     loops = n.noise(0.9, 3)
     patch = attr(n, 'patch')
-    p['colour'] = n.colour(p['colour'], n.colour((0.016, 0.017, 0.011), (0.034, 0.035, 0.024), loops), patch)
+    p['colour'] = n.colour(p['colour'], n.colour(grey(0.40), grey(0.85), loops), patch)
     p['normal'] = n.bump(n.math('MULTIPLY', loops, patch), 0.9, p['normal'])
-    dusty(n, p, 0.07)
+    dusty(n, p, 0.10)
 
 
 def knitted(n, p):
@@ -800,29 +838,31 @@ def knitted(n, p):
 
 
 def skin(n, p):
+    """The game gives it the colour of the skin. Here it is only where it is redder, darker or has hair."""
     red = n.ramp(n.noise(0.06, 4), 0.35, 0.7)
-    p['colour'] = n.colour(p['colour'], (0.30, 0.11, 0.07), n.math('MULTIPLY', red, 0.35))
-    p['colour'] = n.colour(p['colour'], (0.12, 0.043, 0.030), n.math('MULTIPLY', attr(n, 'socket'), 0.6))
-    p['colour'] = n.colour(p['colour'], (0.022, 0.014, 0.010), attr(n, 'brow'))
-    p['colour'] = n.colour(p['colour'], (0.020, 0.012, 0.010), n.math('MULTIPLY', attr(n, 'lash'), 0.9))
+    p['colour'] = n.colour(p['colour'], (CLOTH, CLOTH * 0.80, CLOTH * 0.76), n.math('MULTIPLY', red, 0.45))
+    p['colour'] = n.colour(p['colour'], (CLOTH * 0.52, CLOTH * 0.36, CLOTH * 0.36), n.math('MULTIPLY', attr(n, 'socket'), 0.6))
+    p['colour'] = n.colour(p['colour'], (CLOTH * 0.09, CLOTH * 0.10, CLOTH * 0.11), attr(n, 'brow'))
+    p['colour'] = n.colour(p['colour'], (CLOTH * 0.07, CLOTH * 0.08, CLOTH * 0.10), n.math('MULTIPLY', attr(n, 'lash'), 0.9))
     p['normal'] = n.bump(n.noise(1.1, 3), 0.12, p['normal'])
 
 
 def eyeball(n, p):
-    iris = n.colour((0.022, 0.018, 0.012), (0.085, 0.062, 0.036), attr(n, 'rays'))
+    iris = n.colour((0.040, 0.030, 0.016), (0.15, 0.105, 0.055), attr(n, 'rays'))
     p['colour'] = n.colour(p['colour'], iris, attr(n, 'iris'))
     p['colour'] = n.colour(p['colour'], (0.010, 0.012, 0.014), n.math('MULTIPLY', attr(n, 'rim'), 0.85))
     p['colour'] = n.colour(p['colour'], (0.001, 0.001, 0.001), attr(n, 'pupil'))
+    p['colour'] = n.colour(p['colour'], (0.05, 0.03, 0.025), n.math('MULTIPLY', attr(n, 'under'), 0.75))      # the shade of the lid
 
 
 cloths = {
     'shirt': shirt_material(),
-    'trousers': make('trousers', CAMO[0], CAMO[0], rough=0.86, wear=0.5, edge=0, smudge=0.04, worn_rough=0.9, extra=woodland),
-    'belt': make('webbing', OLIVE, tuple(c * 1.5 for c in OLIVE), rough=0.82, wear=0.4, edge=0, smudge=0.05, worn_rough=0.85, extra=webbing),
-    'boot': make('leather', LEATHER, (0.040, 0.034, 0.028), rough=0.50, wear=0.4, edge=0, grain=(0.10, 0.5), smudge=0.10, worn_rough=0.62, extra=leather),
-    'cap': make('ripstop', OLIVE, tuple(c * 1.6 for c in OLIVE), rough=0.88, wear=0.45, edge=0, smudge=0.03, worn_rough=0.9, extra=ripstop),
+    'trousers': make('trousers', grey(1), grey(1), rough=0.86, wear=0.5, edge=0, smudge=0.04, worn_rough=0.9, extra=twill),
+    'belt': make('webbing', grey(0.65), grey(1), rough=0.82, wear=0.4, edge=0, smudge=0.05, worn_rough=0.85, extra=webbing),
+    'boot': make('leather', grey(1), grey(1.45), rough=0.50, wear=0.4, edge=0, grain=(0.10, 0.5), smudge=0.10, worn_rough=0.62, extra=leather),
+    'cap': make('ripstop', grey(1), grey(1.4), rough=0.88, wear=0.45, edge=0, smudge=0.03, worn_rough=0.9, extra=ripstop),
     'mask': make('knit', (0.62, 0.62, 0.62), rough=0.93, wear=0.0, edge=0, smudge=0.02, extra=knitted),
-    'face': make('skin', (0.33, 0.155, 0.10), rough=0.55, wear=0.0, edge=0, smudge=0.05, extra=skin),
+    'face': make('skin', grey(1), rough=0.55, wear=0.0, edge=0, smudge=0.05, extra=skin),
     'eye': make('eyeball', (0.36, 0.32, 0.295), rough=0.10, wear=0.0, edge=0, smudge=0.0, extra=eyeball),
 }
 for k, o in detailed.items():
@@ -873,14 +913,35 @@ if LOOK:
 bpy.data.objects.remove(solid)
 
 # --- Textures
+def pattern(objects, high):
+    """The camouflage on the same places as other textures of the clothes, a picture of its own"""
+    kept = []
+    for m, outputs, out, target in surface.MADE.values():
+        n = surface.Nodes(m.node_tree)
+        n.at = n.node('ShaderNodeTexCoord', 'Object')
+        kept.append((outputs, outputs['colour']))
+        outputs['colour'] = n.node('ShaderNodeEmission', Color=spots(n))
+    size = SIZE // 2
+    was, surface.SAMPLES = surface.SAMPLES, dict(surface.SAMPLES, packed=1, normal=1)
+    image = bake('spots', objects, size, high)['colour']
+    surface.SAMPLES = was
+    for outputs, before in kept:
+        outputs['colour'] = before
+    scene.view_settings.view_transform = 'Standard'
+    scene.render.image_settings.file_format, scene.render.image_settings.quality = 'WEBP', 85
+    image.save_render(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'models', 'fighter-spots.webp'), scene=scene)
+
+
 surface.SAMPLES.update(colour=4, packed=8, normal=4)
-groups = {'cloth': ['shirt', 'trousers', 'belt'], 'gear': ['boot', 'cap', 'face', 'eye_R', 'eye_L'], 'mask': ['mask']}
+groups = {'cloth': ['shirt', 'trousers', 'belt'], 'gear': ['boot', 'cap'], 'face': ['face', 'eye_R', 'eye_L'], 'mask': ['mask']}
 for group, names in groups.items():
-    size = SIZE // 2 if group == 'mask' else SIZE
+    size = SIZE // 2 if group in ('mask', 'face') else SIZE
     objects = [simple[k] for k in names]
     surface.CAGE = (6.0, 13.0) if group == 'cloth' else (3.0, 7.0)
     unwrap(objects, 4 / size)
     images = bake(group, objects, size, {k: detailed[k] for k in names})
+    if group == 'cloth':
+        pattern(objects, {k: detailed[k] for k in names})
     done = final(group, images)
     done.use_backface_culling = False
     for o in objects:
@@ -899,8 +960,18 @@ N = {b: i for i, b in enumerate(BONES)}
 def weights(k, o):
     p, _ = arrays(o)
     w = np.zeros((len(p), len(BONES)))
-    if k in ('cap', 'face', 'eye_R', 'eye_L'):
+    if k == 'cap':
         w[:, N['Head']] = 1
+    elif k in ('eye_R', 'eye_L'):
+        w[:, N['RightEye' if k == 'eye_R' else 'LeftEye']] = 1
+    elif k == 'face':
+        upper_, lower_ = lid_weights(p)
+        q = half(p) - BROW
+        brow = 0.9 * np.exp(-(q[:, 0] / 20) ** 2 - ((q[:, 1] - 2) / 9) ** 2) * (1 - np.clip(upper_ + lower_, 0, 1))
+        for side, there in (('Right', p[:, 0] > 0), ('Left', p[:, 0] <= 0)):
+            for bone, share in (('EyelidUpper', upper_), ('EyelidLower', lower_), ('Brow', brow)):
+                w[:, N[side + bone]] = share * there
+        w[:, N['Head']] = 1 - w.sum(1)
     elif k == 'belt':
         w[:, N['Hips']] = 1
     elif k == 'mask':
@@ -947,7 +1018,7 @@ for name, parent, joint, way, back in SKELETON:
     e.align_roll(Vector(back))
     e.parent = skeleton.data.edit_bones.get(parent) if parent else None
 bpy.ops.object.mode_set(mode='OBJECT')
-MESHES = {'shirt': ['shirt'], 'trousers': ['trousers', 'belt'], 'boots': ['boot', 'boot_L'], 'mask': ['mask'], 'cap': ['cap'], 'face': ['face', 'eye_R', 'eye_L']}
+MESHES = {'shirt': ['shirt'], 'trousers': ['trousers', 'belt'], 'boots': ['boot', 'boot_L'], 'mask': ['mask'], 'cap': ['cap'], 'face': ['face'], 'eyes': ['eye_R', 'eye_L']}
 for mesh, names in MESHES.items():
     for k in names:
         o = simple[k]
