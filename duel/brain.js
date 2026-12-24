@@ -1,13 +1,13 @@
 // What the opponent wants: where to go, where to look, when to shoot. It has the same body, weapon and controls as the player and gets only what it could see and hear.
 // Only numbers, no three.js, runs in Node.
 //   const brain = createBrain({ flow, solids: ground.sight, spots: ground.spots, level: 'normal' }); const wish = brain.think(dt, me, foe); brain.hear(x, z, wide);
-// me = { x, z, eye: height of the eyes, yaw, pitch, aim: 0 to 1, rounds, full, busy: the hands do something, over(dx, dz, after) = the plan of a jump over what is that way or null, after = m it runs before, vaulting: it is over it now }, foe = { x, z, eye, chest: heights of the eyes and the chest, down }
+// me = { x, z, eye: height of the eyes, yaw, pitch, aim: 0 to 1, rounds, full, busy: the hands do something, over(dx, dz, after, back) = the plan of a jump over what is that way or null, after = m it runs before, back = backwards, vaulting: it is over it now }, foe = { x, z, eye, chest: heights of the eyes and the chest, down }
 // wish = { x, z: way to go in the world, run, aim, fire, load, jump: over the thing in front, crouch, lean, yaw, pitch: where to look now }
 const { abs, min, max, hypot, atan2, sin, cos, exp, sqrt, PI } = Math;
 export const round = a => a - Math.round(a / (2 * PI)) * 2 * PI;
 
 // react: s from seeing to doing, first: how far the first aim is off (rad), settle: s in which that gets smaller, wander: how much the hands sway (rad), late: s the aim is behind somebody who moves, turn: the quickest look (rad/s), gap: s between shots, still: how long it stays at one place in a fight, s
-const SAVES = 0.3, ASIDE = [0, 0.4, -0.4], AFTER = [0, 1.2, 2.6];   // m of the way that a jump over something has to save, ways it tries from the straight one (rad), m of a run before it
+const SAVES = 0.3, ASIDE = [0, 0.4, -0.4], AFTER = [0, 1.2, 2.6], RETREAT = 0.35, CLOSE = 4.5;   // m of the way that a jump over something has to save, ways it tries from the straight one (rad), m of a run before it, how often it goes backwards over a thing right behind it when the other one is nearer than CLOSE (m)
 export const LEVELS = {
   easy: { react: 0.6, first: 0.13, settle: 0.8, wander: 0.045, late: 0.3, turn: 3.2, gap: [0.5, 1], still: [0.8, 1.8] },
   normal: { react: 0.38, first: 0.085, settle: 0.5, wander: 0.026, late: 0.17, turn: 5, gap: [0.3, 0.6], still: [0.5, 1.3] },
@@ -44,9 +44,9 @@ export function createBrain({ flow, solids, level = 'normal', spots = null, half
   let high = tall(solids);
   // Places to run to, a metre and a half apart: those of the map, see ground.js, or a square
   if (!spots) { spots = []; for (let x = -half; x <= half; x += 1.5) for (let z = -half; z <= half; z += 1.5) if (flow.free(x, z)) spots.push([x, z]); }
-  let L = LEVELS[level], seen = 0, unseen = 9, known = null, aimed = null, off = [0, 0], shot = 0, strafe = 1, change = 0, low = false, lean = 0, goal = null, time = 0, vy = 0, vp = 0, press = 0, stuck = 0, last = null, to = null, hop = null, tried = 0;
+  let L = LEVELS[level], seen = 0, unseen = 9, known = null, aimed = null, off = [0, 0], shot = 0, strafe = 1, change = 0, low = false, lean = 0, goal = null, time = 0, vy = 0, vp = 0, press = 0, stuck = 0, last = null, to = null, hop = null, flee = null, tried = 0;
 
-  function reset() { seen = 0; unseen = 9; known = aimed = null; off = [0, 0]; shot = 0.3; change = 0; low = false; lean = 0; goal = null; vy = vp = press = stuck = 0; last = to = hop = null; }
+  function reset() { seen = 0; unseen = 9; known = aimed = null; off = [0, 0]; shot = 0.3; change = 0; low = false; lean = 0; goal = null; vy = vp = press = stuck = 0; last = to = hop = flee = null; }
   // The nearest place that the other one does not see
   function cover(me, foe) {
     let best = null, least = Infinity;
@@ -73,6 +73,12 @@ export function createBrain({ flow, solids, level = 'normal', spots = null, half
       }
     }
     return null;
+  }
+
+  // Something right behind it that it gets over with its eyes on the other one, { x, z } = which way. Then it stands between them
+  function retreat(me, x, z) {
+    const plan = random() < RETREAT ? me.over(x, z, 0, true) : null;
+    return plan && plan.kind !== 'climb' && flow.free(me.x + x * plan.land, me.z + z * plan.land) ? { x, z } : null;
   }
 
   return {
@@ -112,7 +118,7 @@ export function createBrain({ flow, solids, level = 'normal', spots = null, half
         goal = null;
         if (change <= 0) { change = between(L.still); const r = random(); strafe = r < 0.4 ? -strafe : r < 0.6 ? 0 : strafe || 1; low = far > 4 && random() < 0.25; lean = !strafe && random() < 0.5 ? (random() < 0.5 ? -1 : 1) : 0; }
         // Aside, and not too near and not too far
-        const near = far < 4.5 ? -0.8 : far > 10 ? 0.7 : 0, x = dx / far, z = dz / far;
+        const near = far < CLOSE ? -0.8 : far > 10 ? 0.7 : 0, x = dx / far, z = dz / far;
         wish.x = -z * strafe + x * near; wish.z = x * strafe + z * near;
         if (!flow.free(me.x + wish.x * 0.6, me.z + wish.z * 0.6)) { strafe = -strafe; wish.x = wish.z = 0; }
         wish.crouch = low; wish.lean = lean; wish.aim = true;
@@ -135,8 +141,10 @@ export function createBrain({ flow, solids, level = 'normal', spots = null, half
       // Pressed against something for a while: another way
       if (last && (wish.x || wish.z) && hypot(me.x - last[0], me.z - last[1]) < 0.15 * dt) { if ((stuck += dt) > 0.7) { stuck = 0; strafe = -strafe || 1; goal = { why: 'look', at: spots[Math.floor(random() * spots.length)] }; if (!sees) known = null; } } else stuck = 0;
       last = [me.x, me.z];
-      if (!me.vaulting && (tried -= dt) <= 0) { tried = 0.2; hop = me.over && to && (wish.x || wish.z) ? shortcut(me) : null; }
+      const leap = !!flee && !me.vaulting;   // asked for in the last frame, so it goes that way already
+      if (!me.vaulting && (tried -= dt) <= 0) { tried = 0.2; flee = me.over && fight && sees && far < CLOSE ? retreat(me, -dx / far, -dz / far) : null; hop = me.over && to && (wish.x || wish.z) ? shortcut(me) : null; }
       if (hop) { Object.assign(wish, { x: hop.x, z: hop.z, run: true, aim: false, crouch: false, lean: 0 }); look = null; }
+      if (flee) Object.assign(wish, { x: flee.x, z: flee.z, crouch: false, lean: 0 });
 
       // Where to look: at the one it sees with an error that gets smaller, at the place where he was, or where it goes
       const k = exp(-dt / L.settle);
@@ -152,7 +160,7 @@ export function createBrain({ flow, solids, level = 'normal', spots = null, half
       vy = max(-L.turn, min(L.turn, vy)); vp = max(-L.turn, min(L.turn, vp));
       wish.yaw = me.yaw + vy * dt; wish.pitch = max(-1.2, min(1.2, me.pitch + vp * dt));
 
-      wish.jump = !!hop?.now && !me.vaulting && abs(left) < 0.7;
+      wish.jump = !!hop?.now && !me.vaulting && abs(left) < 0.7 || leap && !!flee;
       if (fight && sees && !empty && !me.busy && me.aim > 0.9 && shot <= 0) {
         const wide = 0.2 / far + 0.004 + 0.6 * L.wander;   // it shoots when it believes to be right: it does not know its own error
         if (abs(left) < wide && abs(up) < wide * 1.5) { wish.fire = true; shot = between(L.gap) * (far < 4 ? 0.7 : 1); }
