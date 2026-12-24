@@ -1,7 +1,6 @@
 // The dummies of the arena: they come out of the gates, run to the player around everything, strike, and fall where they were shot
 import * as THREE from 'three';
 import { createFlow, createPuppets, loadModel } from 'engine';
-import { carried } from '../range/weapons.js';
 import { KINDS, WEAPONS, harmOf } from './waves.js';
 import { SIZE } from './build.js';
 
@@ -22,10 +21,12 @@ export async function createEnemies(stage, shooter, { say, onHurt, onHit, onKill
     },
     onThud(one, part, speed, at) { say('dummy-fall', { force: min(1, speed / 6) * (/pelvis|chest|head|thigh/.test(part) ? 1 : 0.55) }, at); }
   });
-  puppets.prepare(MOST, one => shooter.guns.forEach((gun, i) => {
-    const { id } = carried[i], { through } = WEAPONS[id], fastest = gun.weapon.spec.bullet.speed / 1000;
-    for (const o of one.targets) gun.target(o, 'plastic', { through, marks: 14, onHit: hit => struck(one, o.userData.part, hit, id, min(1, hit.speed / fastest)) });
-  }));
+  const all = [];
+  puppets.prepare(MOST, one => all.push(one));
+  shooter.each((gun, { id }) => {
+    const { through } = WEAPONS[id], fastest = gun.weapon.spec.bullet.speed / 1000;
+    for (const one of all) for (const o of one.targets) gun.target(o, 'plastic', { through, marks: 14, onHit: hit => struck(one, o.userData.part, hit, id, min(1, hit.speed / fastest)) });
+  });
 
   function struck(one, part, hit, weapon, slowed) {
     const d = one.data, { push, off } = WEAPONS[weapon], power = push * slowed;
@@ -45,7 +46,7 @@ export async function createEnemies(stage, shooter, { say, onHurt, onHit, onKill
   }
   function clean(one) {
     puppets.remove(one);
-    for (const gun of shooter.guns) for (const o of one.targets) gun.marks.get(o)?.clear();
+    for (const gun of shooter.every) for (const o of one.targets) gun.marks.get(o)?.clear();
   }
   return {
     live, dead, flow, puppets,
