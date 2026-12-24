@@ -152,6 +152,13 @@ The suppressor, compensator, muzzle brake and match weight are one system for th
 - Patterns of knitted masks are written as letters, one for every stitch. Drawings on fleece are `Sheet`: shapes and strokes in mm around the head and over the eyes
 - `putMask(figure, id, colour)` of `duel/masks.js` puts one on. The Objects view has them all under Character, Ski mask
 
+### Boots
+`python tools/blender/boots.py [skins]` makes `boots-<skin>`, about two minutes for each cut, cuts can be made side by side; `768` as the last argument is a draft. They fit the fighter instead of his own by `figure.wear('boots', ...)` of the engine. It needs no MakeHuman.
+- `tools/blender/boot_skins.py` has the cuts (combat, the same of crocodile leather, light with a zip, high canvas shoes with a sock, winter with a rubber shell and fur) and the paints. All skins of a cut share its normals and roughness, `boots-cut-<cut>-*.webp`, so one more skin is only a picture of colours
+- A new skin = an entry in `SKINS` there and a line in `duel/boots.js`, then `node tools/ui/gear.mjs`. `dyed` ones take the colour of the player on their leather only: `boots-cut-<cut>-spots.webp` says where rubber, laces and metal are, their colours are in `duel/boots.js`
+- Seams are `Curve`: a few points on the boot, laid on it as a smooth line. Panels, stitches and the zip follow it
+- Both boots together are 8400 triangles, the left one is the mirror of the right one with the same pictures. From 180 mm up a boot has to stay inside of the trousers, `npm test` checks that
+
 ### Hats
 `python tools/blender/hats.py <makehuman data> <targets.npz> [skins]` makes `hat-<skin>`, about a minute for each cut; `768` as the last argument is a draft. It uses the way of `masks.py` from fields to a mesh and pictures.
 - `tools/blender/hat_skins.py` has the cuts (cap, cap backwards, trucker cap, beanie, the same with a pompom, boonie hat, beret, ushanka, Santa) and the paints. As with the masks, skins of a cut share its normals, `hat-cut-<cut>-*.webp`
@@ -205,7 +212,7 @@ Taking apart (N at the table, hidden now): the weapon is unloaded first, then th
 ## Loadout
 In the main menu or in a pause the player picks one long weapon (key 1) and one pistol (key 2), a sight and a thing on the muzzle for each. The range, the arena and the duel use them and the browser remembers them. K in the game changes the same choice of what is on the muzzle.
 - Everything on the screen comes from `range/weapons.js`: `slot: 'long'` makes a long weapon, `sights` and `muzzles` are its cards. A weapon added to `IN_GAME` is there by itself
-- `node tools/ui/gear.mjs` makes the pictures on the cards from the models, after a new weapon, sight, thing on the muzzle, gloves, mask or hat and after a change of how one looks. `npm test` says when one is missing
+- `node tools/ui/gear.mjs` makes the pictures on the cards from the models, after a new weapon, sight, thing on the muzzle, gloves, mask, hat or boots and after a change of how one looks. `npm test` says when one is missing
 - Only the two chosen weapons are loaded. `shooter.equip()` brings the others when the loadout was changed, so whatever has to know of a weapon (targets, listeners) uses `shooter.each((gun, kind) => ...)`, which is called for later ones too. `shooter.guns` are only the two, `shooter.every` also those put away
 - There is one loadout screen, over the range. From the pause of the arena or a duel `game/view.js` goes to it and back (`visit`), that place stands meanwhile. A duel with a friend cannot stand: it has the same cards without the 3D weapon (`duel-loadout`) and the weapons come with the next round
 - `createShooter({ weapons: [kind] })` is somebody without the loadout, such as the opponent, who has the first pistol
@@ -213,7 +220,7 @@ In the main menu or in a pause the player picks one long weapon (key 1) and one 
 ### Character
 The third part of the loadout, key 3: ski mask, hat, shirt, trousers and their colour, boots, gloves and skin. The fighter stands behind the choices with the first weapon of the loadout, the mouse turns him and the camera goes near to the piece that was chosen.
 - `LOOK` in `duel/wardrobe.js` has the choices, `START` what is worn at first, `CAMO` the camouflages of four colours. The key of a choice is its colour. `ui/settings.js` takes these lists as they are, so they are remembered and checked with the other settings
-- `wear(figure, look)` dresses a figure, `sleeves(arms, look)` the hands of first person. Everybody who makes a figure calls the first one, `range/shooter.js` does the second one for all its weapons
+- `wear(figure, look)` dresses a figure, `sleeves(arms, look)` the hands of first person. `THINGS` are choices that are no colours. Everybody who makes a figure calls the first one, `range/shooter.js` does the second one for all its weapons
 - A new piece: a list in `LOOK`, its start, its mesh in `wear()` and a row in `ROWS` of `ui/wardrobe.js`. The friend in a duel sees it by itself: `look` goes with the weapons in `shooter.kit`, and what the other game does not know is as in `START`
 - Gloves belong to the hands: `skins` in `weapons/glock-19/grips.js`. The computer in a duel wears the same as the player
 
