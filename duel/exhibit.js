@@ -1,13 +1,18 @@
-// The fighter in the Objects view: alone in an empty place he does by himself everything the player can, with the same code as in the duel
-import { createDouble, createFigure } from 'engine';
-import { Group, Vector3 } from 'three';
+// The fighter in the Objects view: alone in an empty place he does by himself everything the player can, with the same code as in the duel.
+// A click shoots him where he is clicked, with the weapon and by the rules chosen at the side
+import { createBlood, createDouble, createFigure, createGunfire, createSampler, scatter } from 'engine';
+import { Group, Raycaster, Vector3 } from 'three';
+import { WEAPONS, harmOf } from '../arena/waves.js';
 import { createShooter } from '../range/shooter.js';
 import { carried } from '../range/weapons.js';
 import { skins } from '../weapons/glock-19/grips.js';
 import { LISTS, settings } from '../ui/settings.js';
-import { BODY, FIGHTER } from './opponent.js';
+import { BODY, FIGHTER, HEALTH } from './opponent.js';
 
-const AHEAD = { x: 0, y: -1 }, REST = 0.8, still = {};   // s of standing before a move is done again
+const AHEAD = { x: 0, y: -1 }, REST = 0.8, LIES = 8, still = {};   // s of standing before a move is done again, s before he gets up when he was shot
+const CLICK = 'Click him to shoot';
+const RULES = { duel: 'As in a duel', never: 'Never', first: 'The first one' };   // which hit is deadly
+const PLACES = { pelvis: 'Hips', chest: 'Chest', head: 'Head', arm: 'Upper arm', fore: 'Forearm', hand: 'Hand', thigh: 'Thigh', shin: 'Shin', foot: 'Foot' };
 const press = (...times) => t => times.some(from => t >= from && t < from + 0.1);
 const at = (part, way, power = 1) => ({ part, way, power });
 
@@ -30,9 +35,11 @@ const MOVES = [
   ['Weapon', 'reload', 'Reload', { busy: true, start: (figure, shooter) => shooter.perform('reload') }],
   ['Weapon', 'inspect', 'Look it over', { busy: true, start: (figure, shooter) => shooter.perform('inspect') }],
   ['Weapon', 'unload', 'Unload', { busy: true, start: (figure, shooter) => shooter.perform('unload') }],
-  ['When he is hit', 'chest', 'Chest', { time: 1.6, hurt: at('chest', [0, 0, 1], 0.7) }],
-  ['When he is hit', 'arm', 'Shoulder', { time: 1.6, hurt: at('arm_R', [0, 0, 1], 0.7) }],
-  ['When he is hit', 'leg', 'Leg', { time: 1.6, hurt: at('thigh_L', [0, 0, 1], 0.7) }],
+  ['When he is hit', 'head', 'Head', { time: 1.8, hurt: at('head', [0, 0, 1]) }],
+  ['When he is hit', 'chest', 'Chest', { time: 1.6, hurt: at('chest', [0, 0, 1]) }],
+  ['When he is hit', 'arm', 'Shoulder', { time: 1.6, hurt: at('arm_R', [0, 0, 1]) }],
+  ['When he is hit', 'leg', 'Leg', { time: 2, hurt: at('thigh_L', [0, 0, 1]) }],
+  ['When he is hit', 'back', 'From behind', { time: 1.8, hurt: at('chest', [0.2, 0, -1]) }],
   ['When he falls', 'fall', 'Hit in the chest', { time: 4, fall: at('chest', [0, 0, 1], 1.3) }],
   ['When he falls', 'fall-head', 'Hit in the head', { time: 4, fall: at('head', [0.3, 0, 1], 1.3) }],
   ['When he falls', 'fall-run', 'On the run', { time: 4.5, keys: t => t < 1.2 ? { move: AHEAD, run: true } : still, fall: at('thigh_L', [0, 0, 1], 1.3), late: 1.2 }]
@@ -43,33 +50,68 @@ export async function createExhibit() {
   const sfx = { play: nothing, loop: () => ({ set: nothing, stop: nothing }), fade: nothing, prepare: nothing, volume: nothing, ears: nothing, calm: nothing, stop: nothing };
   const actor = createDouble({ scene: root, person: { walls: [] }, picture: null, loop: { speed: 1 } }, { person: BODY }), { person, input } = actor, shooter = createShooter({ sfx, weapons: [carried[0]] });
   await shooter.arm(actor, nothing);
-  const figure = await createFigure(actor, FIGHTER), place = new Vector3();
+  const figure = await createFigure(actor, FIGHTER), place = new Vector3(), dust = createGunfire(root), ray = new Raycaster(), blood = createBlood(root);
+  blood.follow(figure);
+  let weapon = carried[0], rule = 'duel', health = HEALTH, shot = false, lies = 0, note = CLICK, sounds = null;   // shot = he fell because of a click
   settings.on(now => figure.paint('mask', now.hood));
   let move = MOVES[0], t = 0, free = 0, done = false, before = still;
 
   function begin() {
     input.clear(); before = still; t = free = 0; done = false;
     person.position.set(0, 0, 0); person.yaw = person.pitch = person.leaning = 0; person.crouching = false;
-    figure.rise(); shooter.renew();
+    figure.rise(); shooter.renew(); health = HEALTH; if (shot) { note = CLICK; blood.clear(); } shot = false; lies = 0;
     for (let i = 0; i < 4; i++) person.update(0.25);
     move.start?.(figure, shooter);
   }
+  // Every hit goes through here: hit = { point, normal, way }
+  function struck(part, hit, power, deadly) {
+    const { way, point: at = null, normal = null } = hit;
+    if (deadly && !figure.limp) { input.clear(); figure.fall({ part, way, power: power * 1.3, at, normal }); shooter.letFall(way.clone().multiplyScalar(0.7).setY(0.6)); } else figure.hit(part, way, power, { at, normal });
+  }
+  // A shot from the eye of whoever looks at him
+  function shoot(from, way) {
+    const { id, name, data: { mechanics, shooting: { pellets } } } = weapon, speed = mechanics.bullet.speed / 1000, right = new Vector3(0, 1, 0).cross(way).normalize().negate(), up = right.clone().cross(way);
+    if (!sounds) { sounds = createSampler({ room: 'range' }); sounds.prepare(); }
+    sounds.play(mechanics.sounds?.fire ?? 'fire', {});
+    const parts = new Set(), was = figure.limp;
+    let harm = 0, last = null;
+    for (const [x, y] of pellets ? scatter(pellets.count, pellets.spread) : [[0, 0]]) {
+      ray.set(from, way.clone().addScaledVector(right, x).addScaledVector(up, y).normalize());
+      const [found] = ray.intersectObjects(figure.targets, false);
+      if (!found) continue;
+      const { part } = found.object.userData, normal = found.face.normal.clone().transformDirection(found.object.matrixWorld), hit = { point: found.point.clone(), normal, way: ray.ray.direction.clone(), speed };
+      dust.hit({ ...hit, surface: 'cloth' });
+      parts.add(part.split('_')[0]); harm += harmOf(id, part); last = part;
+      const left = health - harm, deadly = rule === 'first' || rule === 'duel' && left <= 0;
+      struck(part, hit, WEAPONS[id].push, deadly);
+    }
+    if (!last) { note = `${name}: missed`; return; }
+    lies = 0;
+    if (was) { note = `${name}: ${[...parts].map(p => PLACES[p]).join(', ')}`; return; }
+    if (rule === 'duel') health = Math.max(0, health - harm);
+    shot = figure.limp;
+    note = `${name}: ${[...parts].map(p => PLACES[p]).join(', ')}, harm ${Math.round(harm)}${rule === 'duel' ? `, health ${Math.round(health)}` : ''}`;
+  }
+  figure.onThud = (part, speed) => sounds?.play('dummy-fall', { force: Math.min(1, speed / 6) * (/pelvis|chest|head|thigh/.test(part) ? 1 : 0.55), distance: 1 });
   return {
-    root, size: [1, 1.8, 1], at: place, moves: MOVES.map(({ id, name, group }) => ({ id, name, group })),
+    root, figure, blood, shoot, get note() { return note; }, size: [1, 1.8, 1], at: place, moves: MOVES.map(({ id, name, group }) => ({ id, name, group })),
     choices: [
+      { name: 'Shoot him with', first: true, options: carried.map(({ id, name }) => ({ id, name })), get: () => weapon.id, pick(id) { weapon = carried.find(w => w.id === id); } },
+      { name: 'Deadly hit', first: true, options: Object.entries(RULES).map(([id, name]) => ({ id, name })), get: () => rule, pick(id) { rule = id; health = HEALTH; } },
       { name: 'Ski mask', options: Object.entries(LISTS.hood).map(([id, name]) => ({ id, name })), get: () => settings.now.hood, pick: id => settings.set('hood', id) },
       { name: 'Gloves', options: skins, get: () => shooter.gun.skin.now.id, pick: id => shooter.gun.skin.pick(id) }
     ],
-    play(id) { move = MOVES.find(m => m.id === id); begin(); },
+    play(id) { blood.clear(); move = MOVES.find(m => m.id === id); begin(); },
     update(dt) {
-      t += dt;
+      dust.update(dt);
+      if (shot) { lies += dt; if (lies > LIES) begin(); } else t += dt;
       free = move.busy && !shooter.busy ? free + dt : 0;
-      if (move.time && t > move.time || free > REST) begin();
+      if (!shot && !figure.one.given && (move.time && t > move.time || free > REST)) begin();   // a blow is finished first
       const keys = move.keys?.(t) ?? still, hit = move.hurt ?? move.fall;
-      if (hit && !done && t > (move.late ?? 0.6)) {
+      if (hit && !done && !figure.limp && t > (move.late ?? 0.6)) {
         const way = new Vector3(...hit.way).normalize();
         done = true;
-        if (move.fall) { input.clear(); figure.fall({ ...hit, way }); shooter.letFall(way.clone().multiplyScalar(0.7).setY(0.6)); } else figure.hit(hit.part, way, hit.power);
+        struck(hit.part, { way }, hit.power, !!move.fall);
       }
       if (!figure.limp) {
         if (keys.jump && !before.jump) person.jump();
@@ -83,6 +125,7 @@ export async function createExhibit() {
       figure.pose(dt, shooter.gun.hands.arms);
       shooter.after(dt, actor);
       figure.draw(dt);
+      dust.draw(); blood.update(dt);
       place.copy(person.position);
     }
   };

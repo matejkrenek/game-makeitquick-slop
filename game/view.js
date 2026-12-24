@@ -14,7 +14,7 @@ export function createGameView(root) {
   note.style.cssText = 'position:absolute;inset:0;display:grid;place-items:center;color:var(--dim)';
   const music = createGameMusic();
   let invited = invitation(), wants = new URLSearchParams(location.search).has('friend');   // the link of a friend, or somebody who came to make a room
-  let places = null, now = 'range', screen = 'menu', seen = false, ready = null, waits = false, logo = null;
+  let places = null, now = 'range', screen = 'menu', visit = '', seen = false, ready = null, waits = false, logo = null;
   const failed = name => e => { console.error(e); note.textContent = `The ${name} did not load: ${e.message}`; root.append(note); };
 
   function run(name, open) {
@@ -36,8 +36,32 @@ export function createGameView(root) {
     if (waits) return;
     waits = data.range_loading = true;
     try { await stage.equip(); } catch (e) { return failed('weapon')(e); } finally { data.range_loading = waits = false; }
-    if (seen && now === 'range' && stage.ui.screen.startsWith('menu') && navigator.userActivation?.isActive !== false) stage.enter('range');
+    if (seen && now === 'range' && stage.ui.screen === 'menu-modes' && navigator.userActivation?.isActive !== false) stage.enter('range');
   }
+  // The loadout from the pause of a place: the one screen for all of them hangs over the range, the place stands meanwhile
+  function loadout() {
+    visit = now;
+    const { stage } = places.range;
+    stage.data.visiting = true;
+    if (now === 'range') { stage.show('menu-loadout'); return; }
+    leave();
+    run('range', 'menu-loadout').catch(failed('loadout'));
+  }
+  // From a screen of the main menu, or from the loadout to the place it was opened from, once its weapons are there
+  async function back() {
+    const { stage } = places.range, { data } = stage, name = visit;
+    if (!name) { stage.show('menu'); return; }
+    if (waits) return;
+    waits = data.packing = true;
+    try { await places[name].stage.equip(); } catch (e) { console.error(e); }   // it goes on with the old ones
+    data.packing = waits = false;
+    if (!seen || visit !== name) return;
+    left();
+    if (name === 'range') { stage.show('range-away'); return; }
+    leave();
+    run(name, places[name].stage.home?.() ?? name + '-away').catch(failed(name));
+  }
+  function left() { visit = ''; places.range.stage.data.visiting = false; }
   // The loadout was left: weapons for all places are loaded while the player is still in the menu
   function packed() { for (const { stage } of Object.values(places)) stage.equip().catch(console.error); }
   async function arena() {
@@ -68,7 +92,7 @@ export function createGameView(root) {
     if (places.duel) return;
     const el = host();
     try {
-      const stage = createDuelStage(el, { menu, music, invited }), made = stage.start();
+      const stage = createDuelStage(el, { menu, loadout, music, invited }), made = stage.start();
       stage.stop();
       await made;
       if (wants && !invited) stage.invite();
@@ -77,6 +101,7 @@ export function createGameView(root) {
     } catch (e) { el.remove(); throw e; }
   }
   function open() {
+    left();
     return run(now, now === 'range' && screen === 'menu' ? 'menu' : places[now].stage.home?.() ?? now + '-away').then(() => {
       loadModes();
       if (ready || !seen) return;
@@ -105,7 +130,7 @@ export function createGameView(root) {
       seen = true;
       if (!places) {
         const a = host(), b = host();
-        places = { range: { el: a, stage: createRangeStage(a, { menu, arena, duel, range, packed, music }) }, arena: { el: b, stage: createArenaStage(b, { menu, music }) } };
+        places = { range: { el: a, stage: createRangeStage(a, { menu, arena, duel, range, loadout, back, packed, music }) }, arena: { el: b, stage: createArenaStage(b, { menu, loadout, music }) } };
         greet();
         return;
       }

@@ -30,17 +30,17 @@ export async function createEnemies(stage, shooter, { say, onHurt, onHit, onKill
 
   function struck(one, part, hit, weapon, slowed) {
     const d = one.data, { push, off } = WEAPONS[weapon], power = push * slowed;
-    if (one.limp) { one.hit(part, hit.way, power); return; }
+    if (one.limp) { one.hit(part, hit.way, power, hit.point); return; }
     d.health -= harmOf(weapon, part, slowed);
     if (d.health > 0) {
-      one.hit(part, hit.way, power * d.kind.stagger);
+      one.hit(part, hit.way, power * d.kind.stagger, hit.point);
       d.slow = min(0.85, d.slow + 0.45 * power * d.kind.stagger * (/thigh|shin|foot/.test(part) ? 1.5 : 1));
       onHit(one, part, false);
       return;
     }
     live.splice(live.indexOf(one), 1); dead.push(one);
     way.copy(hit.way);
-    one.fall({ part, way, power: power * 1.5, off: part === 'head' && Math.random() < off });
+    one.fall({ part, way, power: power * 1.5, at: hit.point, off: part === 'head' && Math.random() < off });
     onHit(one, part, true);
     onKill(one, part);
   }
