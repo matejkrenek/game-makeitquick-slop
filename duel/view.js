@@ -63,7 +63,7 @@ export function createDuelStage(host, { menu, loadout, music, invited = '' }) {
   let given = null;   // places of the next round, from the host
   const other = { x: 0, z: 0, eye: 1.6, chest: 1.2, down: false };
   const match = createMatch({
-    onRound(n) { if (n === 1) { Object.assign(stage.data, blank(), { begun: true }); hits = counted.shot = 0; } if (n > 1 && n % 2) music.next(); else music.ready(); met = 0; heat.reset(); stage.data.message = `Round ${n}`; begins(); },
+    onRound(n) { if (n === 1) { Object.assign(stage.data, blank(), { begun: true }); hits = counted.shot = 0; } met = 0; heat.reset(); stage.data.message = `Round ${n}`; begins(); },
     onFight() { stage.data.message = ''; foe.mortal = true; },
     onEnd(won) {
       const { data } = stage;
@@ -336,7 +336,7 @@ export function createDuelStage(host, { menu, loadout, music, invited = '' }) {
       const clear = ['duel', 'duel-ready', 'duel-friend'].includes(id);
       if (before === 'duel-loadout' && id !== before) pack();
       before = id;
-      music.enter('fight'); music.behind(!clear);
+      music.menu(id !== 'duel');
       behind(s, !clear);
       sheets();
       // With a friend nothing stops under a menu
@@ -351,6 +351,7 @@ export function createDuelStage(host, { menu, loadout, music, invited = '' }) {
       else if (id === 'again') { s.data.begun = false; s.enter('duel'); }
       else if (id === 'setup') { match.phase = 'idle'; s.data.begun = showing = false; friend.ready(null); s.show(stage.home()); }
       else if (id === 'friend') { friend.host(settings.now.map); s.show('duel-friend'); }
+      else if (id === 'music') music.toggle();
       else if (id === 'copy') sheet.copy().then(ok => { s.data.friend = ok ? 'Copied. Send it to a friend and wait here' : 'Press Ctrl + C, then send it to a friend'; });
       else if (id === 'alone') { alone(); follow(); s.show('duel-ready'); }
       else if (id === 'loadout') { if (friend.on) s.show('duel-loadout'); else loadout(); }

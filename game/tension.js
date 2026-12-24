@@ -13,10 +13,3 @@ export function createHeat(cools = 6) {
   let now = 0;
   return { get now() { return now; }, add(k = 0.2) { now = min(1, now + k); }, update(dt) { now = max(0, now - dt / cools); }, reset() { now = 0; } };
 }
-// Songs take turns by chance, none is heard again before the others
-export function createTurns(ids, random = Math.random) {
-  let left = [], last = null;
-  const draw = () => { if (!left.length) left = ids.filter(id => id !== last || ids.length === 1); return left.splice(Math.floor(random() * left.length), 1)[0]; };
-  let next = draw();
-  return { get next() { return next; }, take() { last = next; next = draw(); return last; } };
-}

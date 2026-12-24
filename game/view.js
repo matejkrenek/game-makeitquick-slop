@@ -6,13 +6,12 @@ import { createArenaStage } from '../arena/view.js';
 import { createDuelStage } from '../duel/view.js';
 import { createRangeStage } from '../range/view.js';
 import { loadModes } from '../ui/modes.js';
-import { createGameMusic } from './music.js';
+import { music } from './music.js';
 
 export function createGameView(root) {
   const host = () => { const el = document.createElement('div'); el.style.cssText = 'position:absolute;inset:0;visibility:hidden'; root.append(el); return el; };
   const note = document.createElement('p');   // says what did not load
   note.style.cssText = 'position:absolute;inset:0;display:grid;place-items:center;color:var(--dim)';
-  const music = createGameMusic();
   let invited = invitation(), wants = new URLSearchParams(location.search).has('friend');   // the link of a friend, or somebody who came to make a room
   let places = null, now = 'range', screen = 'menu', visit = '', seen = false, ready = null, waits = false, logo = null;
   const failed = name => e => { console.error(e); note.textContent = `The ${name} did not load: ${e.message}`; root.append(note); };
