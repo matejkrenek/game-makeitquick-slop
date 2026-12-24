@@ -5,6 +5,7 @@ import { Euler, Quaternion, Vector3 } from 'three';
 import { createBench } from './bench.js';
 import { createWorkbench } from './workbench.js';
 import { createSwap } from './swap.js';
+import { FITS, SLOTS, loadout } from './loadout.js';
 import { carried } from './weapons.js';
 import { createDrops } from './drops.js';
 import { fitting, fittingAt } from './fitting.js';
@@ -17,18 +18,19 @@ const CALM = 4;   // seconds after the last shot when there is time to reload wi
 const SLOW = [5, 10, 25, 50, 100, 200];   // how many times slower
 export const KEYS = [   // two columns for the screen of controls
   [[['W', 'A', 'S', 'D'], 'Walk'], [['Shift'], 'Hurry'], [['Space'], 'Jump'], [['C'], 'Crouch, in a hurry slide'], [['Q', 'E'], 'Lean'], [['Left button'], 'Shoot'], [['Right button'], 'Aim']],
-  [...(carried.length > 1 ? [[carried.map((c, i) => String(i + 1)), 'Weapons']] : []), [['R'], 'Load'], [['X'], 'Unload'], ...(carried.some(c => c.modes) ? [[['B'], 'Single or automatic']] : []), [['V'], 'Next sight'], ...(carried.some(c => c.muzzles) ? [[['K'], 'Next thing on the muzzle']] : []), [['H'], 'Next gloves'], [['I'], 'Look at the weapon'], [['T'], 'Slow motion, wheel changes it']]
+  [[Object.keys(SLOTS).map((c, i) => String(i + 1)), 'Weapons'], [['R'], 'Load'], [['X'], 'Unload'], ...(carried.some(c => c.modes) ? [[['B'], 'Single or automatic']] : []), [['V'], 'Next sight'], ...(carried.some(c => c.muzzles) ? [[['K'], 'Next thing on the muzzle']] : []), [['H'], 'Next gloves'], [['I'], 'Look at the weapon'], [['T'], 'Slow motion, wheel changes it']]
 ];
 const EFFECTS = ['full', 'mild', 'off'], PICTURES = ['auto', 'high', 'medium', 'low'], NAMES = { full: 'Full', mild: 'Mild', off: 'Off', auto: 'Automatic', high: 'High', medium: 'Medium', low: 'Low' };
 const turned = (list, now, by) => list[(list.indexOf(now) + by + list.length) % list.length];
 
 // room = place from sound/cues.js where it sounds. table = there is a table to work at: magazines are filled there, see bench.js, or the weapon is taken apart, see workbench.js
 // ground = what is under the feet, a value the sounds step, step-low and jump-land get
-// weapons = other ones than those of the game, sfx = something else that plays sounds, for performance.js
+// weapons = these ones and nothing on them, otherwise those of the loadout. They are loaded by arm() and changed by equip(). sfx = something else that plays sounds, for performance.js
 // from = for somebody else than the player: where his sounds are heard from, see createSampler of the engine. He gets a stage by createDouble
-export function createShooter({ room = 'range', table = false, from = null, ground = 'floor', weapons = carried, sfx = createSampler({ room, from }) } = {}) {
+export function createShooter({ room = 'range', table = false, from = null, ground = 'floor', weapons = null, sfx = createSampler({ room, from }) } = {}) {
   const before = {}, nothing = { on: false, near: false, take: () => null, update() {}, toggle() {} };
-  let stage = null, guns = [], voice = null, now = 0, gun = null, kind = weapons[0], swap = null, slow = 0, last = 2, script = null, looking = false, carry = null, laid = null, wrist = null, busy = 0, late = 0, drops = null, filling = nothing, works = [], stripping = false, idles = [], picked = null, quiet = 0, fling = 0, balancing = false, sway = 0, pumps = false, hurry = false, spent = false;
+  const first = weapons ?? loadout.weapons(), made = new Map(), making = new Map(), told = [];   // weapons that are here by their ids, see load(), those on their way too, who wants to know of every weapon
+  let set = [], around = () => {}, asked = 0, stage = null, voice = null, now = 0, gun = null, kind = first[0], swap = null, slow = 0, last = 2, script = null, looking = false, carry = null, laid = null, wrist = null, busy = 0, late = 0, drops = null, filling = nothing, stripping = false, picked = null, quiet = 0, fling = 0, balancing = false, sway = 0, pumps = false, hurry = false, spent = false;
   // Read every frame, not in the fixed steps, those are rare in slow motion
   const pressed = (s, action) => { const now = s.input.down(action), was = before[action]; before[action] = now; return now && !was; };
   function timesOf(moves, style) {
@@ -74,22 +76,40 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     const p = place(-0.42, 0.34);
     return { at: new Vector3(p[0], person.position.y + person.height - 0.56, p[2]), turn: new Quaternion().setFromEuler(new Euler(0.5, person.yaw + 0.7, 0.6, 'YXZ')), table: false, way: new Vector3(-1.5 * c - 0.5 * s, 0.9, 1.5 * s - 0.5 * c) };
   }
-  // Sights of every weapon one after another, the first one is its own. They are loaded when they are first wanted
-  const optics = weapons.map(() => ({ at: 0, built: new Map() }));
-  async function nextSight(by = 1, i = now) {
-    const o = optics[i], { sights } = weapons[i], target = guns[i], at = o.at = (o.at + by + sights.length + 1) % (sights.length + 1), option = sights[at - 1];
-    if (option && !o.built.has(option)) o.built.set(option, option.build());
-    const object = option ? await o.built.get(option) : null;
-    if (o.at === at) target.attach('sight', option ?? null, object);
+  // Sights of a weapon one after another, 0 = its own. They are loaded when they are first wanted
+  const chose = (o, what, n) => { if (!weapons) loadout.fit(o.kind.id, what, o.kind[FITS[what]][n - 1]?.id ?? null); };
+  const chosen = (o, what) => (o.kind[FITS[what]] ?? []).findIndex(x => x.id === loadout.fitted(o.kind.id, what)) + 1;
+  async function putSight(o, at) {
+    const { optic } = o, option = o.kind.sights[(optic.at = at) - 1];
+    if (option && !optic.built.has(option)) optic.built.set(option, option.build());
+    const object = option ? await optic.built.get(option) : null;
+    if (optic.at === at) o.gun.attach('sight', option ?? null, object);
   }
-  // What is on the muzzle of every weapon: { built: what `muzzles` offers, on: number of the one that is there, wanted: the one the menu asks for }, 0 = the bare barrel. The left hand screws it on and off, see fitting.js
-  const ends = weapons.map(() => ({ built: [], on: 0, wanted: null }));
+  function nextSight(by = 1, o = set[now]) {
+    const all = o.kind.sights.length + 1, at = (o.optic.at + by + all) % all;
+    chose(o, 'sight', at);
+    return putSight(o, at);
+  }
+  // What is on the muzzle of a weapon, `end`: { built: what `muzzles` offers, on: number of the one that is there, wanted: the one the menu asks for }, 0 = the bare barrel. The left hand screws it on and off, see fitting.js
   let fit = null;   // while it goes: { way, option, root, from: time of the weapon when it began, null = not yet }
-  const loadEnds = i => (weapons[i].muzzles ?? []).forEach((o, n) => o.build().then(root => { ends[i].built[n] = root; }).catch(console.error));
-  const nameOfEnd = i => { const { on, wanted } = ends[i]; return weapons[i].muzzles?.[(wanted ?? on) - 1]?.name ?? 'Bare barrel'; };
+  const loadEnds = ({ kind, end }) => Promise.all((kind.muzzles ?? []).map((option, n) => option.build().then(root => { end.built[n] = root; }).catch(console.error)));
+  const nameOfEnd = ({ kind, end: { on, wanted } }) => kind.muzzles?.[(wanted ?? on) - 1]?.name ?? 'Bare barrel';
+  // As it is in the loadout, at once and without the hands
+  async function dress(o) {
+    if (weapons) return;
+    const { end, kind, gun } = o, at = chosen(o, 'sight');
+    if (at !== o.optic.at) await putSight(o, at).catch(console.error);
+    const n = chosen(o, 'muzzle');
+    if (n) await end.ready;
+    if (o === set[now]) endFit();
+    end.wanted = null;
+    if (n === end.on || n && !end.built[n - 1]) return;
+    end.on = n;
+    gun.attach('muzzle', n ? kind.muzzles[n - 1] : null, end.built[n - 1]);
+  }
   // Towards what is wanted: first off with the old one, then on with the new one
   function startFit() {
-    const e = ends[now], way = e.on ? 'off' : 'on', n = (e.on || e.wanted) - 1, option = kind.muzzles[n], root = e.built[n];
+    const e = set[now].end, way = e.on ? 'off' : 'on', n = (e.on || e.wanted) - 1, option = kind.muzzles[n], root = e.built[n];
     fit = { way, option, root, to: way === 'on' ? n + 1 : 0, from: null };
     if (way === 'on') { gun.attach('muzzle', { ...option, on: false, pose: {} }, root); root.getObjectByName('body').visible = false; }
     gun.nodes.muzzle_hand = root.getObjectByName('muzzle_hand');
@@ -109,15 +129,43 @@ export function createShooter({ room = 'range', table = false, from = null, grou
   function endFit() {
     if (!fit) return;
     const { root, option, to } = fit, body = root.getObjectByName('body');
-    ends[now].on = to; fit = null;
+    set[now].end.on = to; fit = null;
     body.visible = true; body.position.set(0, 0, 0); body.rotation.set(0, 0, 0);
     gun.extra.open = 0;
     gun.attach('muzzle', to ? option : null, root);
   }
+  const fill = ({ gun, kind }) => gun.weapon.set({ rounds: kind.full, chamber: true, auto: !!kind.modes });
+  // Everything about one weapon: { kind = its entry in weapons.js, gun, optic, end, idle, work = taking it apart }. It is loaded once and kept
+  async function load(kind, held) {
+    const { id, like, data } = kind, { hands: { grips } } = data, gun = await createFirearm(stage, data, { held }), stores = [];
+    const o = { kind, gun, optic: { at: 0, built: new Map() }, end: { built: [], on: 0, wanted: null }, work: null };
+    o.idle = createIdle(kind.idle ?? [], { person: stage.person, hands: gun.hands, onGrip: force => sfx.play('glove-grip', { force }) });
+    // Grips as they were changed in the Objects view. One like another weapon takes the changes of that one first
+    const fresh = () => grips.forEach((grip, n) => { const store = stores.find(s => s.changed(grip)); gun.hands.add(store ? store.list()[n] : grip); });
+    for (const of of [id, like]) if (of) stores.push(openGrips(of, grips, () => fresh()));
+    fresh();
+    gun.weapon.on(e => {
+      if (e.name === 'fire' && kind.pump) pumps = spent = true;
+      if (e.name !== 'magazine-out') return;
+      if (!e.byHand) return drop(gun, e);
+      gun.carried = carry = { magazine: e.magazine, at: [0, 0, 0] };   // the hand has it now
+    });
+    fill(o);
+    around(gun);
+    o.end.ready = loadEnds(o);
+    made.set(id, o);
+    for (const f of told) f(gun, kind);
+    return o;
+  }
+  function make(kind, held = false) {
+    const { id } = kind;
+    if (!making.has(id)) making.set(id, load(kind, held).catch(e => { making.delete(id); throw e; }));
+    return making.get(id);
+  }
   // Another weapon into the hand. The sound follows the one that is held
   function hold(i) {
     balance(false);
-    now = i; kind = weapons[i]; gun = guns[i]; stripping = false;
+    now = i; ({ kind, gun } = set[i]); stripping = false;
     pumps = !!kind.pump && gun.weapon.state.chamber?.kind === 'case';   // it was put away before it was pumped
     gun.take();
     if (voice) { voice.stop(); voice = createWeaponSound(gun.weapon, sfx); }
@@ -198,27 +246,29 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     });
   }
   // Two kinds of work at the table: filling magazines and taking the weapon apart, never both at once
-  const other = () => works[now] || nothing, working = () => filling.on || other().on;
+  const other = () => set[now]?.work || nothing, working = () => filling.on || other().on;
   const empty = () => { const { magazine, chamber, slide, stop } = gun.weapon.state; return !magazine && !chamber && !stop.held && slide.x === 0; };
   const idle = () => !script && !carry && !working() && !swap.on;
   const balances = person => person.sliding && gun.hands.grips.has('balance') && idle() && busy <= 0 && !stage.input.down('fire') && !stage.input.down('aim') && !person.focus;
   const shooter = {
     sfx, pressed,
-    actions: { fire: ['Mouse0', 'Pad7'], load: ['KeyR', 'Pad2'], slow: ['KeyT', 'Pad1'], unload: ['KeyX', 'Pad13'], table: ['KeyF', 'Pad12'], strip: ['KeyN'], help: ['Space', 'Pad0'], gloves: ['KeyH', 'Pad8'], sight: ['KeyV', 'Pad11'], muzzle: ['KeyK'], inspect: ['KeyI'], mode: ['KeyB', 'Pad14'], next: ['Pad15'], ...Object.fromEntries(weapons.map((c, i) => ['weapon' + i, ['Digit' + (i + 1)]])) },
-    get guns() { return guns; }, get gun() { return gun; }, get kind() { return kind; }, get bench() { return other().on ? other() : filling; }, get strips() { return !!works[now]; }, get busy() { return !idle(); }, get clearing() { return stripping; }, get slow() { return slow; },
+    actions: { fire: ['Mouse0', 'Pad7'], load: ['KeyR', 'Pad2'], slow: ['KeyT', 'Pad1'], unload: ['KeyX', 'Pad13'], table: ['KeyF', 'Pad12'], strip: ['KeyN'], help: ['Space', 'Pad0'], gloves: ['KeyH', 'Pad8'], sight: ['KeyV', 'Pad11'], muzzle: ['KeyK'], inspect: ['KeyI'], mode: ['KeyB', 'Pad14'], next: ['Pad15'], ...Object.fromEntries(first.map((c, i) => ['weapon' + i, ['Digit' + (i + 1)]])) },
+    get guns() { return set.map(o => o.gun); }, get idles() { return set.map(o => o.idle); },
+    get every() { return [...made.values()].map(o => o.gun); },   // those that are put away too, what they shot stays
+    get gun() { return gun; }, get kind() { return kind; }, get bench() { return other().on ? other() : filling; }, get strips() { return !!set[now].work; }, get busy() { return !idle(); }, get clearing() { return stripping; }, get slow() { return slow; },
     // Rounds in the weapon, the one in the chamber too
     get rounds() { const { chamber, magazine } = gun.weapon.state; return (chamber?.kind === 'live' ? 1 : 0) + (magazine?.mag.count ?? 0); },
     // For the screens, see ui/: all weapons, the number of the one in the hand or picked in the menu, how it shoots, what is in it
-    list: weapons,
-    get end() { return kind.muzzles?.[ends[now].on - 1] ?? null; },   // what is on the muzzle
+    get list() { return set.length ? set.map(o => o.kind) : first; },
+    get end() { return kind.muzzles?.[set[now].end.on - 1] ?? null; },   // what is on the muzzle
     get shown() { return picked ?? now; },
     get mode() { return kind.modes && shooter.shown === now ? gun.weapon.state.auto ? 'Automatic' : 'Single shots' : ''; },
     get load() { const { chamber, magazine } = gun.weapon.state; return { count: magazine?.mag.count ?? 0, chamber: chamber?.kind === 'live' ? 1 : 0, magazine: !!magazine, full: kind.full }; },
     get empty() { return !shooter.rounds && idle(); },
     // What is chosen in the menu, by the names of its rows
     choices: {
-      get sight() { const i = shooter.shown, { sights } = weapons[i]; return sights.length ? sights[optics[i].at - 1]?.name ?? 'Iron sights' : 'Only its own'; },
-      get muzzle() { const i = shooter.shown; return nameOfEnd(i); },
+      get sight() { const { kind: { sights }, optic } = set[shooter.shown]; return sights.length ? sights[optic.at - 1]?.name ?? 'Iron sights' : 'Only its own'; },
+      get muzzle() { return nameOfEnd(set[shooter.shown]); },
       get gloves() { return gun.skin.now.name; },
       get effects() { return NAMES[stage.senses.level]; },
       get quality() { return NAMES[stage.quality]; },
@@ -228,21 +278,20 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       get level() { return settings.say('level'); },
       get map() { return settings.say('map'); }
     },
-    // Puts loaded weapons into the hands. surround(gun, i) says what its bullets and cases hit
+    // Puts loaded weapons into the hands. surround(gun) says what its bullets and cases hit
     async arm(s, surround) {
-      stage = s;
-      guns = await Promise.all(weapons.map((c, i) => createFirearm(s, c.data, { held: i === 0 })));
-      gun = guns[0];
-      guns.forEach((g, i) => { g.weapon.set({ rounds: weapons[i].full, chamber: true, auto: !!weapons[i].modes }); surround(g, i); });
+      stage = s; around = surround;
+      set = await Promise.all((weapons ?? loadout.weapons()).map((c, i) => make(c, i === 0)));
+      ({ gun, kind } = set[0]);
       gun.place();
-      weapons.forEach((w, i) => loadEnds(i));
       swap = createSwap(s.person, hold);
       drops = createDrops(s, gun.bodies.solids);
       if (table) {
         const onGrip = force => sfx.play('glove-grip', { force });
-        filling = await createBench(s, gun, { onGrip });
-        works = guns.map((g, i) => weapons[i].stripping && createWorkbench(s, g, { id: weapons[i].id, places: weapons[i].stripping, onGrip, onTidy: filling.tidy, onLand: (part, force) => sfx.play('part-land', { part, force }) }));
+        filling = await createBench(s, (set.find(o => o.kind.fills) ?? set[0]).gun, { onGrip });
+        for (const o of made.values()) if (o.kind.stripping) o.work = createWorkbench(s, o.gun, { id: o.kind.id, places: o.kind.stripping, onGrip, onTidy: filling.tidy, onLand: (part, force) => sfx.play('part-land', { part, force }) });
       }
+      await Promise.all(set.map(dress));
       sfx.prepare();
       const { sense } = s.person;
       settings.on(now => {
@@ -250,35 +299,37 @@ export function createShooter({ room = 'range', table = false, from = null, grou
         for (const one of [sfx, s.sfx, s.uiSounds]) one.volume(loud);
         s.person.sense = sense * now.sense;
       });
-      idles = shooter.idles = guns.map((g, i) => createIdle(weapons[i].idle ?? [], { person: s.person, hands: g.hands, onGrip: force => sfx.play('glove-grip', { force }) }));
-      guns.forEach((g, i) => {
-        // As they were changed in the Objects view. One like another weapon takes the changes of that one first
-        const { id, like, data: { hands: { grips } } } = weapons[i], stores = [], fresh = () => grips.forEach((grip, n) => { const store = stores.find(s => s.changed(grip)); g.hands.add(store ? store.list()[n] : grip); });
-        for (const of of [id, like]) if (of) stores.push(openGrips(of, grips, () => fresh()));
-        fresh();
-        g.weapon.on(e => {
-          if (e.name === 'fire' && weapons[i].pump) pumps = spent = true;
-          if (e.name !== 'magazine-out') return;
-          if (!e.byHand) return drop(g, e);
-          g.carried = carry = { magazine: e.magazine, at: [0, 0, 0] };   // the hand has it now
-        });
-      });
       s.person.onStep = (foot, speed) => sfx.play(s.person.crouch > 0.5 ? 'step-low' : 'step', { force: stepForce(speed), ground }, { pan: foot ? 0.15 : -0.15 });
       s.person.onSlide = () => sfx.play('body-slide', {});
       s.person.onSlideEnd = () => sfx.fade('body-slide', 0.2);
       s.person.onJump = () => sfx.play('jump', {});
       s.person.onLand = speed => sfx.play('jump-land', { force: Math.min(1, speed / 4), ground });
     },
+    // f(gun, kind) for every weapon that is here and for each that comes later by equip(): what it hits, who hears it
+    each(f) { told.push(f); for (const { gun, kind } of made.values()) f(gun, kind); },
+    // The weapons and the things on them as they are in the loadout now. The game has to stand. Those that were not here yet are loaded, so wait for it before the game goes on
+    async equip(list = weapons ?? loadout.weapons()) {
+      if (!set.length) return;   // arm() takes them
+      const mine = ++asked, wanted = await Promise.all(list.map(c => make(c)));
+      if (mine !== asked) return;
+      const held = set[now], at = wanted.indexOf(held);
+      if (wanted.some((o, i) => o !== set[i])) {
+        if (at < 0) { swap.to(null); shooter.renew(); }   // whatever the hands were doing with it
+        picked = null; set = wanted;
+        if (at < 0) hold(0); else now = at;
+      }
+      await Promise.all(set.map(dress));
+    },
     // One of its moves at once and in this way, not by chance: what = 'reload', 'unload', 'inspect' or 'idle', style = see reloads.js, inspects.js and ids in idle.js
-    perform(what, style) { if (what === 'idle') idles[now].start(style); else begin(kind[what], style); },
+    perform(what, style) { if (what === 'idle') set[now].idle.start(style); else begin(kind[what], style); },
     // Another place: how it sounds there and what is under the feet. surround(gun) as in arm(), old = what bullets hit until now
-    move({ room, ground: under, old, surround }) { sfx.room(room); ground = under; drops.clear(); for (const g of guns) { g.forget(old); surround(g); } },
+    move({ room, ground: under, old, surround }) { sfx.room(room); ground = under; drops.clear(); around = surround; for (const { gun: g } of made.values()) { g.forget(old); surround(g); } },
     get dropped() { return drops.list.map(d => d.root); },   // what fell out of the hands
     // Full weapons again, for a new game
     refill() {
       if (looking) stopLooking();
       if (script || carry) return;   // the hands finish what they do, that ends with a full magazine too
-      guns.forEach((g, i) => g.weapon.set({ rounds: weapons[i].full, chamber: true, auto: !!weapons[i].modes }));
+      for (const o of made.values()) fill(o);
     },
     // Everything at once as at the start, whatever the hands were doing
     renew() {
@@ -309,16 +360,16 @@ export function createShooter({ room = 'range', table = false, from = null, grou
         gun.hands.shift('left', { at: [Math.sin(sway * 7) * 0.005, 0.03 * slower - 0.012 + Math.sin(sway * 13) * 0.004, 0.02 * slower], turn: [12 * slower + Math.sin(sway * 9) * 3, 0, -8 * slower + Math.sin(sway * 11) * 3], time: 0.12 });
       }
       if (looking && (s.input.down('fire') || s.input.down('aim'))) stopLooking();
-      weapons.forEach((c, i) => { if (pressed(s, 'weapon' + i) && i !== now) { if (looking) stopLooking(); if (idle()) swap.to(i); } });
+      set.forEach((c, i) => { if (pressed(s, 'weapon' + i) && i !== now) { if (looking) stopLooking(); if (idle()) swap.to(i); } });
       if (picked !== null && idle()) { if (picked !== now) swap.to(picked); picked = null; }
-      if (pressed(s, 'next') && weapons.length > 1 && idle()) swap.to((now + 1) % weapons.length);
+      if (pressed(s, 'next') && set.length > 1 && idle()) swap.to((now + 1) % set.length);
       swap.update(dt);
       if (pressed(s, 'mode') && kind.modes && idle()) { gun.weapon.state.auto = !gun.weapon.state.auto; sfx.play('selector', {}); }
       if (pressed(s, 'load') && !working() && !swap.on) begin(kind.reload);
       if (pressed(s, 'unload') && !working() && !swap.on) begin(kind.unload);
       if (pressed(s, 'inspect') && kind.inspect && !working() && !swap.on) begin(kind.inspect);
       if (table && pressed(s, 'table') && kind.fills && !other().on && !swap.on) { if (looking) stopLooking(); if (!script) filling.toggle(); }
-      if (pressed(s, 'strip') && works[now] && !filling.on && !swap.on) {
+      if (pressed(s, 'strip') && set[now].work && !filling.on && !swap.on) {
         if (looking) stopLooking();
         // A weapon must be empty before it is taken apart, so it is unloaded first
         if (!script) { if (!other().on && other().near && !empty()) { stripping = true; begin(kind.unload); } else other().toggle(); }
@@ -329,7 +380,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       other().update(dt, does);
       if (pressed(s, 'gloves')) gun.skin.next();
       if (pressed(s, 'sight') && idle()) nextSight().catch(console.error);
-      const e = ends[now];
+      const { end: e } = set[now];
       if (pressed(s, 'muzzle')) shooter.use('muzzle-next');
       if (!fit && e.wanted === e.on) e.wanted = null;
       if (!fit && e.wanted !== null && e.built[(e.on || e.wanted) - 1] && !working()) { if (looking) stopLooking(); if (idle()) startFit(); }   // it waits until the hands are free
@@ -352,10 +403,10 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       play(gun.weapon, dt);
       // A firmer hold now and then, when nothing else goes on
       const { person } = s, needed = !idle() || busy > 0 || wanted || person.aim > 0.02 || person.carry > 0.1 || person.airborne || person.sliding || balancing;
-      idles[now].update(dt, person.speed < 0.3, needed);
+      set[now].idle.update(dt, person.speed < 0.3, needed);
     },
     after(dt, s) {
-      for (const g of guns) g.update(dt);
+      for (const o of set) o.gun.update(dt);
       drops.update(dt);
       voice?.update(dt / s.loop.speed);
       if (voice) sfx.ears(s.senses.ears, s.senses.ringing);
@@ -366,8 +417,8 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     use(id) {
       const at = id.indexOf('-'), what = id.slice(0, at), value = id.slice(at + 1), by = value === 'back' ? -1 : 1;
       if (what === 'weapon') picked = +value;   // it comes up when the game goes on
-      else if (what === 'sight') nextSight(by, shooter.shown).catch(console.error);
-      else if (what === 'muzzle') { const i = shooter.shown, e = ends[i], all = (weapons[i].muzzles?.length ?? 0) + 1; e.wanted = ((e.wanted ?? e.on) + by + all) % all; }   // the hands do it when the game goes on
+      else if (what === 'sight') nextSight(by, set[shooter.shown]).catch(console.error);
+      else if (what === 'muzzle') { const o = set[shooter.shown], e = o.end, all = (o.kind.muzzles?.length ?? 0) + 1; e.wanted = ((e.wanted ?? e.on) + by + all) % all; if (all > 1) chose(o, 'muzzle', e.wanted); }   // the hands do it when the game goes on
       else if (what === 'gloves') gun.skin.pick(turned(skins, gun.skin.now, by).id);
       else if (what === 'effects') stage.senses.setLevel(turned(EFFECTS, stage.senses.level, by));
       else if (what === 'quality') stage.setQuality(turned(PICTURES, stage.quality, by));

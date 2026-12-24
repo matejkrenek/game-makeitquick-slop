@@ -28,12 +28,22 @@ export function createGameView(root) {
   }
   function leave() { const { stage } = places[now]; stage.sound(false); stage.stop(); }
   const menu = () => { leave(); run('range', 'menu').catch(failed('range')); };
+  // The range is behind the menu, only weapons of a changed loadout may still be on their way
+  async function range() {
+    const { stage } = places.range, { data } = stage;
+    if (waits) return;
+    waits = data.range_loading = true;
+    try { await stage.equip(); } catch (e) { return failed('weapon')(e); } finally { data.range_loading = waits = false; }
+    if (seen && now === 'range' && stage.ui.screen === 'menu' && navigator.userActivation?.isActive !== false) stage.enter('range');
+  }
+  // The loadout was left: weapons for all places are loaded while the player is still in the menu
+  function packed() { for (const { stage } of Object.values(places)) stage.equip().catch(console.error); }
   async function arena() {
     const { stage } = places.arena, { data } = places.range.stage;
     if (waits) return;
     const late = !ready.done;
     waits = true; data.loading = late;
-    try { await ready; } catch (e) { data.loading = false; waits = false; return failed('arena')(e); }
+    try { await ready; await stage.equip(); } catch (e) { data.loading = false; waits = false; return failed('arena')(e); }
     data.loading = waits = false;
     if (!seen || now !== 'range') return;
     leave();
@@ -46,7 +56,7 @@ export function createGameView(root) {
     const { data } = places.range.stage;
     if (waits) return;
     waits = data.duel_loading = true;
-    try { await fresh(); } catch (e) { data.duel_loading = waits = false; return failed('duel')(e); }
+    try { await fresh(); await places.duel.stage.equip(); } catch (e) { data.duel_loading = waits = false; return failed('duel')(e); }
     data.duel_loading = waits = false;
     if (!seen || now !== 'range') return;
     leave();
@@ -67,7 +77,7 @@ export function createGameView(root) {
       seen = true;
       if (!places) {
         const a = host(), b = host();
-        places = { range: { el: a, stage: createRangeStage(a, { menu, arena, duel, music }) }, arena: { el: b, stage: createArenaStage(b, { menu, music }) } };
+        places = { range: { el: a, stage: createRangeStage(a, { menu, arena, duel, range, packed, music }) }, arena: { el: b, stage: createArenaStage(b, { menu, music }) } };
       }
       run(now, now === 'range' && screen === 'menu' ? 'menu' : places[now].stage.home?.() ?? now + '-away').then(() => {
         if (ready) return;
