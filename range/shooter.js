@@ -1,7 +1,7 @@
 // The player with weapons from weapons.js in the hands: shooting, loading, changing weapons, sights and gloves, slow motion, and all their sounds. Used by every place where one shoots.
 //   const shooter = createShooter({ room: 'range' }); createStage3d(host, { actions: { ...shooter.actions }, build: s => shooter.arm(s), frame(dt, s) { shooter.update(dt, s); ... shooter.after(dt, s); } })
-import { glide, createFirearm, createIdle, createSampler, createWeaponSound, openGrips } from 'engine';
-import { Euler, Quaternion, Vector3 } from 'three';
+import { glide, createFirearm, createIdle, createSampler, createWeaponSound, handOn, openGrips } from 'engine';
+import { Euler, Object3D, Quaternion, Vector3 } from 'three';
 import { createBench } from './bench.js';
 import { createWorkbench } from './workbench.js';
 import { createSwap } from './swap.js';
@@ -11,7 +11,7 @@ import { createDrops } from './drops.js';
 import { fitting, fittingAt } from './fitting.js';
 import { putBack } from './inspects.js';
 import { landing, stepForce } from './moves.js';
-import { skins } from '../weapons/glock-19/grips.js';
+import { lean as LEAN, skins } from '../weapons/glock-19/grips.js';
 import { lookOf, sleeves } from '../duel/wardrobe.js';
 import { graphicsChoices } from '../ui/graphics.js';
 import { LISTS, settings } from '../ui/settings.js';
@@ -20,7 +20,7 @@ const CALM = 4;   // seconds after the last shot when there is time to reload wi
 const SLOW = [5, 10, 25, 50, 100, 200];   // how many times slower
 const PATIENCE = 8000;   // ms, how long a place waits for its sounds before it opens without them
 export const KEYS = [   // two columns for the screen of controls, a text alone = the name of a group
-  ['Moving', [['Mouse'], 'Look around'], [['W', 'A', 'S', 'D'], 'Walk'], [['Shift'], 'Hurry'], [['Space'], 'Jump'], [['C'], 'Crouch, in a hurry slide'], [['Q', 'E'], 'Lean, again to straighten up'],
+  ['Moving', [['Mouse'], 'Look around'], [['W', 'A', 'S', 'D'], 'Walk'], [['Shift'], 'Hurry'], [['Space'], 'Jump, also over things in the way'], [['C'], 'Crouch, in a hurry slide'], [['Q', 'E'], 'Lean, again to straighten up'],
     'Game', [['Esc'], 'Menu and loadout'], [['T'], 'Slow motion'], [['Wheel'], 'How slow it is'], [['H'], 'Next gloves']],
   ['Weapon', [['Left button'], 'Shoot'], [['Right button'], 'Aim'], ...Object.values(SLOTS).map((name, i) => [[String(i + 1)], name]), [['R'], 'Load'], [['X'], 'Unload'], ...(carried.some(c => c.modes) ? [[['B'], 'Single or automatic']] : []), ...(carried.some(c => c.muzzles) ? [[['K'], 'Next thing on the muzzle']] : []), [['I'], 'Look at the weapon']]
 ];
@@ -42,6 +42,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     return moves({ had: !!state.magazine, open: state.stop.held || !state.chamber, held: state.stop.held, calm: quiet > CALM, rounds: state.magazine?.mag.count ?? 0, style }).map(([t, ...rest]) => [state.t + t, ...rest]);
   }
   function begin(moves, style) {
+    if (leaning) lean({ vault: null });
     if (looking && moves !== kind.inspect) stopLooking();
     if (script) return;
     balance(false);
@@ -72,6 +73,25 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     balancing = on;
     gun.hands.hold('left', on ? 'balance' : 'support', { time: on ? 0.26 : 0.2 });
     if (!on) gun.hands.shift('left', { at: [0, 0, 0], turn: [0, 0, 0], time: 0.2 });
+  }
+  // Over a thing the left hand leans on it, whoever has it free. A hand that loads the weapon goes on with that
+  const ledge = new Object3D(), spot = {}, NEAR = 0.42, LOW = 0.36, ASIDE = 0.46;
+  let leaning = false;
+  function lean(person) {
+    const at = person.vault && idle() ? handOn(person.vault, stage.outside ? 0 : 0.14, spot) : null, { hands } = gun, arm = hands?.arms.left;
+    if (at) {
+      const { position } = ledge;
+      person.seen(position.set(at.x, at.y, at.z));
+      if (!stage.outside) {   // the player has to see the hand push, the real place is mostly below the picture
+        const { camera } = person;
+        position.applyMatrix4(camera.matrixWorldInverse);
+        position.z = Math.min(position.z, -NEAR); position.y = Math.max(position.y, position.z * LOW); position.x = Math.max(position.x, position.z * ASIDE);
+        position.applyMatrix4(camera.matrixWorld);
+      }
+      ledge.rotation.y = Math.atan2(-person.vault.plan.dx, -person.vault.plan.dz); ledge.updateMatrixWorld();
+      if (!leaning) { balance(false); hands.add(LEAN); gun.instead.ledge = ledge; hands.hold('left', 'vault', { time: 0.15, free: true }); arm.free = arm.wrist; arm.wrist = [62, 30]; }
+    } else if (leaning) { arm.wrist = arm.free; if (hands.gripOf('left') === 'vault') hands.hold('left', 'support', { time: 0.24, free: true }); }
+    leaning = !!at;
   }
   function bend(to) { const arm = gun.hands.arms.right; wrist ??= arm.wrist; arm.wrist = to ?? wrist; }
   // Where the magazine goes after unloading: onto the table in front of the player, otherwise it is thrown aside
@@ -175,7 +195,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
   }
   // Another weapon into the hand. The sound follows the one that is held
   function hold(i) {
-    balance(false);
+    balance(false); if (leaning) lean({ vault: null });
     now = i; ({ kind, gun } = set[i]); stripping = false;
     pumps = !!kind.pump && gun.weapon.state.chamber?.kind === 'case';   // it was put away before it was pumped
     gun.take();
@@ -183,7 +203,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
   }
   // The hands let everything go and hold a loaded weapon
   function fresh() {
-    balance(false); gun.trigger(false); looking = false; endFit();
+    balance(false); if (leaning) lean({ vault: null }); gun.trigger(false); looking = false; endFit();
     gun.carried = carry = laid = script = null; stripping = pumps = hurry = away = false; busy = late = fling = quiet = 0;
     shooter.refill();   // first, so that no hand has to bring a magazine back
     stopLooking();
@@ -271,7 +291,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
   const other = () => set[now]?.work || nothing, working = () => filling.on || other().on;
   const empty = () => { const { magazine, chamber, slide, stop } = gun.weapon.state; return !magazine && !chamber && !stop.held && slide.x === 0; };
   const idle = () => !script && !carry && !working() && !swap.on;
-  const balances = person => person.sliding && gun.hands.grips.has('balance') && idle() && busy <= 0 && !stage.input.down('fire') && !stage.input.down('aim') && !person.focus;
+  const balances = person => person.sliding && !person.vault && gun.hands.grips.has('balance') && idle() && busy <= 0 && !stage.input.down('fire') && !stage.input.down('aim') && !person.focus;
   const shooter = {
     sfx, pressed,
     actions: { fire: ['Mouse0', 'Pad7'], load: ['KeyR', 'Pad2'], slow: ['KeyT', 'Pad1'], unload: ['KeyX', 'Pad13'], table: ['KeyF', 'Pad12'], strip: ['KeyN'], help: ['Space', 'Pad0'], gloves: ['KeyH', 'Pad8'], muzzle: ['KeyK'], inspect: ['KeyI'], mode: ['KeyB', 'Pad14'], next: ['Pad15'], ...Object.fromEntries(first.map((c, i) => ['weapon' + i, ['Digit' + (i + 1)]])) },
@@ -331,6 +351,8 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       s.person.onStep = (foot, speed) => sfx.play(s.person.crouch > 0.5 ? 'step-low' : 'step', { force: stepForce(speed), ground }, { pan: foot ? 0.15 : -0.15 });
       s.person.onSlide = () => sfx.play('body-slide', {});
       s.person.onSlideEnd = () => sfx.fade('body-slide', 0.2);
+      s.person.onVault = plan => sfx.play('vault', { force: 0.4 + 0.1 * Math.min(6, plan.speed), hand: plan.hand });
+      s.person.onVaultEnd = plan => sfx.play('jump-land', { force: Math.min(0.8, 0.3 + 0.3 * Math.max(0, plan.peak - plan.floor)), ground });
       s.person.onJump = () => sfx.play('jump', {});
       s.person.onLand = speed => sfx.play('jump-land', { force: Math.min(1, speed / 4), ground });
       if (heard) shooter.sound(true);
@@ -412,7 +434,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     },
     // Once a picture: first this, then the place moves what is its own, then after()
     update(dt, s) {
-      balance(balances(s.person));
+      balance(balances(s.person)); lean(s.person);
       if (balancing) {   // it shakes with the ground and rises as the slide slows down
         sway += dt;
         const slower = Math.max(0, 1 - s.person.speed / 6);
@@ -461,7 +483,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       if (pumps && idle()) { pumps = false; begin(kind.pump); }
       play(gun.weapon, dt);
       // A firmer hold now and then, when nothing else goes on
-      const { person } = s, needed = !idle() || busy > 0 || wanted || person.aim > 0.02 || person.carry > 0.1 || person.airborne || person.sliding || balancing;
+      const { person } = s, needed = !idle() || busy > 0 || wanted || person.aim > 0.02 || person.carry > 0.1 || person.airborne || person.sliding || balancing || person.vaulting > 0.02;
       set[now].idle.update(dt, person.speed < 0.3, needed);
     },
     after(dt, s) {

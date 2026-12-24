@@ -178,6 +178,13 @@ export const grips = [
   }
 ];
 
+// The left hand on a thing the player goes over, with any weapon. `ledge` is a point on its top that shooter.js puts there, its front is where the player goes
+export const lean = {
+  id: 'vault', name: 'On a thing he goes over', hand: 'left', part: 'ledge', way: [-0.03, 0.05, 0], show: [],
+  at: [0, 0.052, 0.082], turn: [-24, 12, 4],
+  fingers: { thumb: [-6, 6, 4, 18, 0], index: [-14, 8, 4, 9, 0], middle: [-14, 8, 4, 2, 0], ring: [-13, 9, 5, -6, 0], little: [-12, 10, 6, -15, 0] }
+};
+
 const address = name => new URL(`../../models/${name}.gltf.json`, import.meta.url).href, model = address('arm');
 // Gloves to choose from, made by tools/blender/skins.py. They fit the same grips
 export const skins = [

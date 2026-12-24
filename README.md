@@ -209,6 +209,7 @@ Taking apart (N at the table, hidden now): the weapon is unloaded first, then th
 
 - The Glock, the CZ P-10 C, the Walther PDP, the pump shotgun, the Desert Eagle, the AK-47 and the Colt 1911 can be chosen now. `IN_GAME` in `range/weapons.js` says which, one that is not there stays only in the Objects view
 - Weapons of the range are listed in `range/weapons.js`, keys 1 and 2 change the two of the loadout (`range/swap.js`), B changes single shots and automatic fire of the AK-47, K what is on the muzzle. A new weapon is one more entry there: mechanics, shooting with `pose`, grips and moves for loading
+- Space towards a wall or a crate goes over it or onto it, see Over things in the way in `engine/README.md`. In every place, with every weapon and without losing speed; shooting, aiming and loading go on. The left hand leans on it (`lean` in `weapons/glock-19/grips.js`, `lean()` in `range/shooter.js`) unless it is loading. From the inside it is held where the player sees it, the real place is mostly below the picture. In Objects: Fighter of the duel, and Over a wall of any weapon
 - Reloading the Glock is put together by chance from three parts in `range/reloads.js`: how the empty magazine goes out (`OUT`: falls, is flicked away, falls while the hand is already at the belt, is kept), how the full one goes in (`INTO`: the palm drives it home, along the index finger in one push, a second tap, it catches on the edge first) and how the slide closes (`CLOSE`: pulled by thumb and index finger, or the left thumb presses the slide stop). Slow ways come only 4 s after the last shot. A new way = an entry there, `npm test` tries all combinations
 - C in a hurry is a slide: about 0.9 s and 3 to 4 m, quicker than the run at first. Shooting, aiming and loading work in it, C or a jump ends it. The left hand keeps balance over the ground (grip `balance`, `balance()` in `range/shooter.js`) and comes back to the weapon at once when it is needed. A weapon without that grip is held in both hands
 - `loosely` in the same file makes no two times alike: the weapon is held up to 6 cm higher or lower and drifts, the left hand takes things elsewhere, comes from another side and pushes harder or softer. Unloading and looking the Glock over go through it too. For trying one way out add `style: { out, into, close }` to what `reloading` gets
@@ -237,7 +238,7 @@ The third part of the loadout, key 3: ski mask, hat, top and trousers with their
 
 ## Duel
 The opponent is the player once more: the same `createShooter`, only on a stage of his own (`createDouble` of the engine), with a body around the arms. Whatever is changed on the hands, the reload or the gloves is changed on him too. The player has the same body, it is not seen but casts the shadow and is what bullets hit.
-- `duel/brain.js` gets only what he could see and hear and answers what he presses. `LEVELS` has the three opponents: time to react, error of the first aim, how the hands sway. It runs in Node
+- `duel/brain.js` gets only what he could see and hear and answers what he presses. `LEVELS` has the three opponents: time to react, error of the first aim, how the hands sway. It runs in Node. He jumps over things too when that is shorter than the way around (`shortcut`)
 - `duel/match.js`: `FIRST_TO` rounds, pauses around them. Harm of bullets is the one of the arena, `arena/waves.js`
 - What he wears is chosen on the character screen, see Character
 - `duel/maps/` has one file for each map, see below. The menu makes the stage again for another map while the old one stays on the screen
@@ -337,7 +338,7 @@ The weapon does not make these. Whoever does plays them by `sfx.play` or sends t
 | `magazine-land` | `force`, `load`, `surface`: `concrete`, `clay`, `wood`, `mat`, `rubber`, `sand` or `cloth`, `distance` |
 | `part-land` | `force`, `part` |
 | `step`, `step-low` (in a crouch), `jump-land`, `glove-grip` | `force` |
-| `jump`, `body-slide` | |
+| `jump`, `vault`, `body-slide` | |
 | `bullet-hit` | `distance`, `surface`: also `paper` |
 | `body-hit` | `force`, `distance`, `place`: `body` or `head` |
 | `shotgun-pellets-hit` | `pellets` 1 to 9 that hit one surface, `distance`, `surface` as `bullet-hit` |
