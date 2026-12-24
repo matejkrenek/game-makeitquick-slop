@@ -1,11 +1,11 @@
 // Everything a crate can hold, made from the lists the game already has. No DOM or three.js here.
 //   itemsOf({ weapons, look, start, gloves })   // [{ id: 'gloves:viper', kind, value, name, of, tier, takes }]
-// of = what it is in words, tier = number in TIERS, takes = ids of weapons a sight or a thing on the muzzle fits. What everybody has from the start is not in the list: START of duel/wardrobe.js, the first pistol, the first gloves, no hat and every skin
+// of = what it is in words, tier = number in TIERS, takes = ids of weapons a sight, a thing on the muzzle or a finish fits. What everybody has from the start is not in the list: START of duel/wardrobe.js, the first pistol, the first gloves, no hat and every skin
 import { RARE, TIERS } from './tiers.js';
 
-const NAMES = { mask: 'Ski mask', hood: 'Mask colour', hat: 'Hat', cap: 'Hat colour', top: 'Top', shirt: 'Top colour', legs: 'Trousers', trousers: 'Trouser colour', shoes: 'Boots', boots: 'Boots colour', gloves: 'Gloves', sight: 'Sight', muzzle: 'Muzzle', weapon: 'Pistol' };
+const NAMES = { mask: 'Ski mask', hood: 'Mask colour', hat: 'Hat', cap: 'Hat colour', top: 'Top', shirt: 'Top colour', legs: 'Trousers', trousers: 'Trouser colour', shoes: 'Boots', boots: 'Boots colour', gloves: 'Gloves', sight: 'Sight', muzzle: 'Muzzle', finish: 'Weapon skin', weapon: 'Pistol' };
 const FREE = ['hat:none'], OWN = ['skin'];   // the skin is who the player is, not a prize
-const LISTS = { sight: 'sights', muzzle: 'muzzles' };
+const LISTS = { sight: 'sights', muzzle: 'muzzles', finish: 'finishes' };
 export const idOf = (kind, value) => `${kind}:${value}`;
 
 const placed = new Map(Object.entries(RARE).flatMap(([kind, tiers]) => Object.entries(tiers).flatMap(([tier, ids]) => ids.split(' ').map(id => [idOf(kind, id), TIERS.findIndex(t => t.id === tier)]))));

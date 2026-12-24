@@ -167,7 +167,7 @@ const slots = person => Object.entries({ ...SLOTS, character: 'Character' }).map
 export const loadoutScreen = (id, name, note = '') => screen(id, name, [
   ['menu-back', {}], ['loadout-shade', {}], ['menu-title', { ...at(50, 22, 160, 30), text: 'Loadout' }], ...note ? [['loadout-picture', at(260, 40, 290, 116)], ['menu-text', { ...at(260, 166, 330, 14), text: note }]] : [['loadout-turn', at(220, 24, 370, 160)]],
   ...slots(false),
-  ...[['Weapon', 'weapon'], ['Sight', 'sight'], ['Muzzle', 'muzzle']].map(([text, of], i) => ['loadout-row', { name: text, ...at(50, 192 + i * 46, 540, 40), of }]),
+  ...[['Weapon', 'weapon'], ['Sight', 'sight'], ['Muzzle', 'muzzle'], ['Skin', 'finish']].map(([text, of], i) => ['loadout-row', { name: text, ...at(50, 188 + i * 36, 540, 32), of }]),
   ...items([['Back', 'do:back', { key: 'Esc', loads: 'packing' }]], 332), ...note ? [] : cratesBeside(332)
 ]);
 // What the player looks like, see wardrobe.js. The fighter stands behind it on the right, note = the game goes on there instead

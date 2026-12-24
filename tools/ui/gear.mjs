@@ -1,5 +1,5 @@
 // Pictures of weapons, of things for them of gloves, of masks, hats, tops, trousers and boots on the loadout screen, made from their models: one sheet ui/pictures/gear.webp and ui/pictures/gear.js, where each of them is. Never published.
-// Run it after a change of a model or for a new weapon, sight, thing on the muzzle, gloves, mask, hat, top, trousers or boots, it takes all of them from range/weapons.js and grips.js of the Glock:
+// Run it after a change of a model or for a new weapon, sight, thing on the muzzle, finish, gloves, mask, hat, top, trousers or boots, it takes all of them from range/weapons.js grips.js of the Glock and finishes.js:
 //   npm start                                            in another terminal
 //   node tools/ui/gear.mjs [--three=<folder>]            needs Playwright. --three = an unpacked npm package three, where its CDN cannot be reached
 import { createRequire } from 'node:module';
@@ -18,14 +18,21 @@ await page.route('**/gear.html', async r => {
 });
 await page.goto(HOME + 'gear.html');
 const { url, cells } = await page.evaluate(async () => {
-  const T = await import('three'), { RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js'), { arsenal } = await import('/range/weapons.js'), { FITS } = await import('/range/loadout.js'), { assemble } = await import('/game/showcase.js'), { hands, skins } = await import('/weapons/glock-19/grips.js'), { masks } = await import('/duel/masks.js'), { hats } = await import('/duel/hats.js'), { tops } = await import('/duel/tops.js'), { trousers } = await import('/duel/trousers.js'), { bootColours, boots } = await import('/duel/boots.js'), { dye, loadModel, loadPicture } = await import('engine');
+  const T = await import('three'), { RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js'), { arsenal } = await import('/range/weapons.js'), { FITS } = await import('/range/loadout.js'), { assemble } = await import('/game/showcase.js'), { hands, skins } = await import('/weapons/glock-19/grips.js'), { masks } = await import('/duel/masks.js'), { hats } = await import('/duel/hats.js'), { tops } = await import('/duel/tops.js'), { trousers } = await import('/duel/trousers.js'), { bootColours, boots } = await import('/duel/boots.js'), { finishes } = await import('/weapons/finishes.js'), { box: block, createCoat, dye, loadModel, loadPicture } = await import('engine');
   // From where it is looked at: weapons and things on the muzzle from their left side, sights from behind, gloves from above, masks and hats from the front, boots from their outer side
-  const FROM = { weapon: [-1, 0.16, -0.3], sight: [-0.55, 0.42, 1], muzzle: [-1, 0.3, -0.55], glove: [0.12, 1, 0.25], mask: [0.45, 0.1, -1], hat: [-0.7, 0.3, -1], top: [0.35, 0.1, -1], legs: [0.45, 0.1, -1], boots: [1, 0.42, -0.62] }, SIZE = { weapon: [480, 200], sight: [180, 120], muzzle: [180, 120], glove: [120, 120], mask: [120, 120], hat: [120, 120], top: [120, 120], legs: [120, 120], boots: [120, 120] }, WIDE = 1440, FINE = 2;
+  const FROM = { weapon: [-1, 0.16, -0.3], sight: [-0.55, 0.42, 1], muzzle: [-1, 0.3, -0.55], glove: [0.12, 1, 0.25], mask: [0.45, 0.1, -1], hat: [-0.7, 0.3, -1], top: [0.35, 0.1, -1], legs: [0.45, 0.1, -1], boots: [1, 0.42, -0.62], finish: [-1, 0.22, -0.2] }, SIZE = { weapon: [480, 200], sight: [180, 120], muzzle: [180, 120], glove: [120, 120], mask: [120, 120], hat: [120, 120], top: [120, 120], legs: [120, 120], boots: [120, 120], finish: [120, 90] }, WIDE = 1440, FINE = 2;
   const things = new Map();
   for (const kind of arsenal) {
     things.set(kind.id, ['weapon', async () => (await assemble(kind)).root]);
     for (const what in FITS) for (const option of kind[FITS[what]] ?? []) things.set(`${what}-${option.id}`, [what, option.build]);
   }
+  // A finish on a small plate
+  for (const finish of finishes) things.set('finish-' + finish.id, ['finish', async () => {
+    const plain = new T.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1), root = new T.Group().add(new T.Mesh(block(0.012, 0.042, 0.058, 0.004, 4), new T.MeshStandardMaterial({ map: plain })));
+    plain.needsUpdate = true;
+    await createCoat(root).put(finish);
+    return root;
+  }]);
   // Gloves as the model has them: a hand with its back up, without the sleeve
   for (const { id, model } of skins) things.set('glove-' + id, ['glove', async () => { const { root } = await loadModel(model ?? hands.model); root.traverse(o => { if (o.isSkinnedMesh) o.frustumCulled = false; if (o.name === 'sleeve') o.visible = false; }); return root; }]);
   for (const [kind, list] of [['mask', masks], ['hat', hats], ['legs', trousers]]) for (const { id, piece } of list) things.set(`${kind}-${id}`, [kind, async () => { const { root } = await loadModel(piece.model), map = await loadPicture(piece.map); root.traverse(o => { if (o.isSkinnedMesh) { o.frustumCulled = false; o.material = o.material.clone(); o.material.map = map; } }); return root; }]);

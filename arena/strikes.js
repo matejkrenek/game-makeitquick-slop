@@ -7,7 +7,7 @@ export const STRIKES = {
   'kick-spin': { name: 'Back kick', harm: 35, reach: { far: 1.6, high: 1.1, wide: 0.6 }, throws: 9, stun: 0.65, push: 2.2, fells: 4.6 },
   'shove-palm': { name: 'Push', harm: 5, reach: { far: 1.35, high: 1.3, wide: 0.6 }, throws: 6, stun: 0.5, push: 1.1, fells: 3.2 },
   'shove-elbow': { name: 'Elbow', harm: 20, reach: { far: 1.1, high: 1.4, wide: 0.8 }, throws: 4.2, stun: 0.55, push: 1.5, fells: 3 },
-  'shove-bar': { name: 'Weapon push', harm: 10, reach: { far: 1.35, high: 1.3, wide: 0.7 }, throws: 7, stun: 0.55, push: 1.4, fells: 3.8 }
+  'shove-bar': { name: 'Gun push', harm: 10, reach: { far: 1.35, high: 1.3, wide: 0.7 }, throws: 7, stun: 0.55, push: 1.4, fells: 3.8 }
 };
 const CHEST = 0.95;   // m between the middles of both, nearer there is no room to stretch an arm
 
