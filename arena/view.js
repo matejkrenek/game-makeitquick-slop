@@ -66,6 +66,7 @@ export function createArenaStage(host, { menu, loadout, crates, music }) {
     data.best = record ? `${best}, a new one` : best;
     shooter.letGo();
     stage.show('arena-over');
+    music.end(record);
   }
   // Who comes next and from where: not from a gate the player stands in front of
   function send(dt) {
@@ -120,7 +121,7 @@ export function createArenaStage(host, { menu, loadout, crates, music }) {
       if (calm > PLAYER.wait) data.hp = Math.min(PLAYER.health, data.hp + PLAYER.heal * dt);
       wounds.update(real);
       heat.update(real);
-      music.feel(tensionOf({ on: !!wave, health: data.hp / PLAYER.health, heat: heat.now, foes: enemies.live.map(({ position: p, data: { kind } }) => ({ far: Math.hypot(p.x - s.person.position.x, p.z - s.person.position.z), weight: kind.harm / 12 })) }));
+      music.feel(tensionOf({ on: !!wave, health: data.hp / PLAYER.health, heat: heat.now, foes: enemies.live.map(({ position: p, data: { kind } }) => ({ far: Math.hypot(p.x - s.person.position.x, p.z - s.person.position.z), weight: kind.harm / 12 })) }), !wave);
       music.update(real);
       for (const f of data.feed) f.age += real;
       while (data.feed.at(-1)?.age > feedLasts) data.feed.pop();
@@ -132,7 +133,7 @@ export function createArenaStage(host, { menu, loadout, crates, music }) {
       if (s.ui.screen !== 'arena') return;
       wounds.paint(g, w, h, s.data.hp, () => aimAtHip(g, w, h, s.person, shooter));
     },
-    onScreen(id, s) { music.menu(id !== 'arena'); behind(s, id !== 'arena'); if (id === 'arena') s.data.begun = true; else shooter.letGo(); },
+    onScreen(id, s) { music.menu(id !== 'arena', s.data.begun && !over); behind(s, id !== 'arena'); if (id === 'arena') s.data.begun = true; else shooter.letGo(); },
     onUse(el, kind, id, s) {
       if (kind !== 'do') return;
       s.uiSounds.use(el);

@@ -300,6 +300,7 @@ export default {
 - `build` makes only the map. Weapons, both fighters and the rules are added after it. Sky, fog and lamps are its own: `scene.background`, `scene.fog`, lights with `userData.detail` as their share of the largest shadow map
 - `christmas.js` is a map with its own kit and folder: everything of one material is merged into one mesh, bullets and people meet plain boxes instead (`christmas/kit.js`). `four` and `two` repeat a thing on all or on opposite sides. Its props and surfaces are functions that other maps may use
 - `sand.js` is a map with many small things: all of one material in a quarter of the yard is one mesh, so its `surround` is its own. `twice` in it builds a thing and the same one on the other side, so both halves are equal
+- **Large maps for slow, tactical duels**: `sawmill.js` (60 x 44 m, autumn wood), `port.js` (64 x 40 m, rain at night) and `hotel.js` (52 x 36 m, inside). They share `duel/maps/large/`: `kit.js` (merged meshes in squares of 24 m, plain boxes for bullets and people, ground of more layers, sky, lights), `build.js` (walls with holes, boards, frames) and `trees.js`. What works on them: lanes 20 to 30 m long beside narrow ways, cover low enough to vault every few metres, every room with two ways out, a start `apart` 20 m and more, and floors that are heard differently, so that a quiet way is a longer one
 
 ## Strikes
 F kicks and V pushes away with the hands, in the duel and in the arena. Where the player looks says which kick it is: the head a high one, the belly a front one, the legs a low one. A second F during a kick or right after it is the spinning back kick. Out of a run and in the air it is the front one. The computer kicks who comes too near, a friend's kicks are seen and felt like his shots.
@@ -330,15 +331,17 @@ After 5 seconds of walking at one quality the range saves the frame rate, the sl
 | NVIDIA GeForce RTX 4060 | High | 1583 x 1305 | 177 | 40 ms |
 
 ## Music
-Whole pop and rap songs, chosen by the player: `ui/player.js` in the main menu and in every pause shows the picture, title and author and has back, play, next, loudness and own songs. One player for the whole game (`game/music.js`), so a song goes on from the menu to a fight and back.
+The main theme, and whole pop and rap songs the player may choose instead: `ui/player.js` in the main menu and in every pause shows the picture, title and author and has back, play, next, loudness and own songs. One player for the whole game (`game/music.js`), so a song goes on from the menu to a fight and back.
 - `sound/songs.js` is the playlist, `python tools/sound/songs.py [id]` downloads the songs and makes them equally loud. **Only songs that may be shared belong there**: this repository and the page are public. A new song = a line in both, look also at what the file says about itself, some are stricter than their page
 - **Own songs**: + Song or files dropped on the page. They are kept in the browser of the player (`game/shelf.js`, IndexedDB) and sent nowhere. Title, author and picture are read from the file (`game/tags.js`), without them the name of the file is used
 - Pictures of the other songs are drawn from their names (`ui/cover.js`), because the licence of a song does not cover its picture
-- In a menu the song is heard whole. In the game `game/tension.js` says from 0 to 1 how tense it is (how near and how dangerous the dummies are, shots, health): when nothing happens the song is quieter and duller, so that steps are heard, at the worst it opens. It grows in about 2 s and calms down in about 7 s. In the duel it follows only what the player can know, so that it does not give the opponent away
-- Another mode: `music.menu(id !== 'mine')` in `onScreen`, `music.feel(tensionOf({ foes, on, health, heat }))` and `music.update(dt)` every frame, `music.toggle()` for `do:music` in `onUse`
+- **The main theme** plays until the player picks something else. It is the music of the teaser, 128 beats a minute, computed by `python tools/sound/theme.py [phase]` without any recording, so it is the game's own. It has phases (`sound/theme.js`) and `game/theme.js` changes them exactly on a beat: `menu` (the whole song), `calm`, `tense`, `fight` and `fury` by how tense it is, `breath` between two rounds or waves, `hit` over the change when a fight begins, `won` and `lost` at the end. Worse comes within a second, calmer only after a while. In a pause the phase stays and is heard as if behind a wall
+- Only the first phase is downloaded with the menu, the others two seconds after it plays
+- The other songs: in a menu the song is heard whole. In the game `game/tension.js` says from 0 to 1 how tense it is (how near and how dangerous the dummies are, shots, health): when nothing happens the song is quieter and duller, so that steps are heard, at the worst it opens. It grows in about 2 s and calms down in about 7 s. In the duel it follows only what the player can know, so that it does not give the opponent away
+- Another mode: `music.menu(id !== 'mine', begun)` in `onScreen` (the second one = it is only a pause), `music.end(won)` at the end, `music.feel(tensionOf({ foes, on, health, heat }), rest)` and `music.update(dt)` every frame, `music.toggle()` for `do:music` in `onUse`
 - Nothing is downloaded before the main menu is seen, and then only the song that plays
 
-Songs are from the [Free Music Archive](https://freemusicarchive.org/), made equally loud and smaller, otherwise unchanged. The player shows the author, the licence and a link to the page of the song, that must stay there.
+The songs except the main theme are from the [Free Music Archive](https://freemusicarchive.org/), made equally loud and smaller, otherwise unchanged. The player shows the author, the licence and a link to the page of the song, that must stay there.
 
 | Song | Author | Licence |
 | --- | --- | --- |

@@ -127,7 +127,7 @@ export function createRangeStage(host, { menu, arena, duel, range: play, loadout
       const packing = showcase.on || portrait.on || crate.on, opens = id === 'menu-crates', hangs = id === 'menu-loadout', stands = id === 'menu-character';
       out = id.startsWith('menu');
       body?.show(!out);   // nobody stands at the table behind the menu
-      music.menu(id !== 'range');
+      music.menu(id !== 'range', !out);
       behind(s, !['range', 'menu', 'menu-loadout', 'menu-character', 'menu-crates'].includes(id));
       // What goes away first gives back the lamps
       if (showcase.on && !hangs) showcase.show(false);
