@@ -87,6 +87,12 @@ HITS = {
     'drag': (1000, many('impactos/concrete_block_drag_close', 1, 2, 3, 4), {'whole': True, 'skip': 130, 'hp': 120}),
     'cloth-rub': (700, many('personagem/cloth_rustle', 3, 4, 5, 7, 8), {'whole': True, 'skip': 130, 'hp': 120}),
     'knee': (260, many('impactos/fabric_hit_light', 1, 2) + many('impactos/fabric_hit_medium', 1) + many('impactos/fabric_hit_heavy', 1), {}),
+    # A bullet in a body, see `Body` in sound/cues.js: the blow, flesh cut through, wet flesh that closes behind it, one bone that snaps and one that is crushed into pieces
+    'flesh-blow': (240, many('personagem/punch_hit_face', 1, 2, 3, 4, 5) + many('personagem/punch_hit_body', 3, 5, 6), {'hp': 90, 'die': 70}),
+    'flesh-cut': (170, ['kenney:opengameart/chop_food-1.mp3', 'kenney:opengameart/chop_food-3.mp3', *many('personagem/slap', 1)], {'hp': 120}),
+    'flesh-wet': (300, many('impactos/flesh_fruit_splat_close', 1, 2, 3) + [f'kenney:opengameart/squish-{n}.mp3' for n in (1, 3, 4, 5)], {'edge': True, 'hp': 300}),
+    'bone-snap': (170, many('impactos/crack_close', 2, 4, 5, 8, 9, 10) + many('impactos/wood_splinter_light', 1, 3), {'hp': 250}),
+    'bone-crush': (420, many('impactos/crumble_close', 4, 5) + many('impactos/crack_close', 3) + many('impactos/wood_splinter_heavy', 3, 4) + many('impactos/wood_splinter_medium', 2), {'edge': True, 'hp': 300, 'die': 170}),
     'case-concrete': (170, [(s, k) for s in many('armas/casing_drop_concreto', 1, 2, 3) for k in (0, 1)], {'hp': 700}),
     'case-metal': (220, [(s, k) for s in many('armas/casing_drop_metal', 1, 2, 3) for k in (0, 1)], {'hp': 700}),
 }
@@ -218,6 +224,8 @@ def main():
 
     def credit(source):
         key, path = source.split(':', 1)
+        if path.startswith('opengameart/'):
+            return 'an author on OpenGameArt, the package does not say which', 'CC0 1.0', 'https://www.npmjs.com/package/game-sound-effects'
         if key == 'kenney':
             return 'Kenney', 'CC0 1.0', f'https://kenney.nl/assets/{path.split("/")[0]}'
         author, licence, url = credits[path]
