@@ -41,6 +41,7 @@ const SOFT = [by('force', 'vol', [0, 0.35], [0.3, 0.7], [1, 1])];
 const FAR = by('distance', 'vol', [0, 1], [2, 0.8], [10, 0.35], [25, 0.15]);
 const FALL = [by('force', 'vol', [0, 0.05], [0.3, 0.45], [1, 1]), by('force', 'pitch', [0, 1.5], [1, 0]), FAR];
 const SHOT_AT = [FAR, by('distance', 'lp', [0, 14000], [10, 9000], [25, 3500])];
+const BODY_AT = [by('distance', 'vol', [0, 1], [8, 0.8], [20, 0.5], [40, 0.25]), by('distance', 'lp', [0, 20000], [10, 11000], [30, 4500])];   // it tells the player that he hit, so it carries further than the rest
 const cue = (id, name, test, ...layers) => ({ id, name, test, layers });
 const lasting = (id, name, test, ...layers) => ({ ...cue(id, name, test, ...layers), loop: true });
 
@@ -419,6 +420,29 @@ export const adaptive = {
       take('polymer', 0.6, { name: 'Plastic shell', pitch: -2, by: SHOT_AT, vary: 1.5, when: { surface: 'plastic' } }),
       take('mat', 0.4, { name: 'Weight behind the shell', pitch: -3, by: SHOT_AT, when: { surface: 'plastic' } }),
       take('steel', 0.5, { name: 'Steel', by: SHOT_AT, vary: 1.2, when: { surface: 'metal' } })), bus: 'range' }
+  ],
+  // A bullet in a body, played by sound/flesh.js. place = what is under the skin there. They are on the bus of the shots, on another one the shot before would hold them down
+  'Body': [
+    { ...cue('body-hit', 'Bullet in a body', { force: 0.6, distance: 5, place: ['chest', 'head', 'limb', 'belly'] },
+      take('flesh-blow', 0.9, { name: 'Blow', pitch: -1, room: 0.25, vary: 1, by: [...SOFT, ...BODY_AT] }),
+      take('flesh-cut', 0.75, { name: 'Flesh cut through', pitch: -2, room: 0.25, vary: 1.2, by: [...SOFT, ...BODY_AT] }),
+      take('flesh-wet', 0.5, { name: 'Wet flesh', at: 0.025, pitch: -3, room: 0.2, vary: 1.5, by: [...SOFT, ...BODY_AT], when: { place: ['chest', 'limb'] } }),
+      take('flesh-wet', 0.85, { name: 'Soft belly', at: 0.02, pitch: -5, room: 0.2, vary: 1.5, by: [...SOFT, ...BODY_AT], when: { place: 'belly' } }),
+      take('bone-snap', 0.85, { name: 'Rib', at: 0.012, pitch: -6, room: 0.3, vary: 1.5, by: [...SOFT, ...BODY_AT], when: { place: 'chest' } }),
+      take('bone-snap', 1, { name: 'Bone of a limb', at: 0.01, pitch: -4, room: 0.3, vary: 1.5, by: [...SOFT, ...BODY_AT], when: { place: 'limb' } }),
+      take('bone-snap', 1.1, { name: 'Skull', at: 0.004, pitch: -7, room: 0.35, vary: 1, by: [...SOFT, ...BODY_AT], when: { place: 'head' } }),
+      take('bone-crush', 0.8, { name: 'Skull gives way', at: 0.03, pitch: -5, room: 0.3, vary: 1.2, by: [...SOFT, ...BODY_AT], when: { place: 'head' } }),
+      take('flesh-wet', 0.8, { name: 'Splash', at: 0.045, pitch: -1, room: 0.3, vary: 1.5, by: [...SOFT, ...BODY_AT], when: { place: 'head' } })), bus: 'shot' },
+    // On top of the last hit
+    { ...cue('body-break', 'The hit that kills', { force: 0.8, distance: 5, place: ['chest', 'head', 'limb', 'belly'] },
+      take('bone-crush', 0.95, { name: 'Bones crushed', at: 0.06, pitch: -6, room: 0.35, vary: 1.2, by: [...SOFT, ...BODY_AT] }),
+      take('bone-snap', 0.8, { name: 'Second crack', at: 0.13, pitch: -8, room: 0.35, vary: 1.5, by: [...SOFT, ...BODY_AT] }),
+      take('flesh-wet', 0.7, { name: 'Wet end', at: 0.17, pitch: -6, room: 0.3, vary: 1.5, by: [...SOFT, ...BODY_AT] })), bus: 'shot' },
+    // The player hears it through his own bones: dull and without the room
+    { ...cue('own-hit', 'Bullet in the player', { force: 0.6, place: ['chest', 'head', 'limb', 'belly'] },
+      take('flesh-blow', 1, { name: 'Blow', pitch: -3, lp: 1600, room: 0, by: SOFT }),
+      take('flesh-wet', 0.4, { name: 'Wet flesh', at: 0.02, pitch: -6, lp: 1800, room: 0, by: SOFT }),
+      take('bone-snap', 0.8, { name: 'Bone', at: 0.008, pitch: -8, lp: 2600, room: 0, by: SOFT, when: { place: ['chest', 'head', 'limb'] } })), bus: 'shot' }
   ],
   // The arena calls these: sfx.play('dummy-step', { force, distance }, { pan })
   'Dummies': [
