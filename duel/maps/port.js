@@ -78,6 +78,7 @@ async function build(stage, base, m) {
   sunlight(scene, '#c6dcff', 2.5, MAST, [X + 1, Z + 1], { high: 8 });
   scene.add(new THREE.HemisphereLight('#6b88b2', '#55555d', 1.15));
   for (const [x, z] of [[-18.6, -1.9], [-8.4, -12.6], [12.6, -13], [1.4, -6.4], [21, -9.6]]) for (const s of [-1, 1]) lamp(scene, new THREE.Vector3(s * x, 3.6, s * z), '#ff9a3c', 34, 11);
+  for (const s of [-1, 1]) lamp(scene, new THREE.Vector3(s * -22.4, 3, s * 3.2), '#cfe0ff', 16, 7);
   for (const { at: [x, z], open } of BOXES) if (open) for (const s of [-1, 1]) lamp(scene, new THREE.Vector3(s * x, 2.2, s * z), '#bfe0ff', 5, 5);
   scene.fog = new THREE.FogExp2('#1c2738', 0.013);
   scene.environmentIntensity = 1.5;
