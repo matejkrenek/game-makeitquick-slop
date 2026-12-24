@@ -152,6 +152,13 @@ The suppressor, compensator, muzzle brake and match weight are one system for th
 - Patterns of knitted masks are written as letters, one for every stitch. Drawings on fleece are `Sheet`: shapes and strokes in mm around the head and over the eyes
 - `putMask(figure, id, colour)` of `duel/masks.js` puts one on. The Objects view has them all under Character, Ski mask
 
+### Hats
+`python tools/blender/hats.py <makehuman data> <targets.npz> [skins]` makes `hat-<skin>`, about a minute for each cut; `768` as the last argument is a draft. It uses the way of `masks.py` from fields to a mesh and pictures.
+- `tools/blender/hat_skins.py` has the cuts (cap, cap backwards, trucker cap, beanie, the same with a pompom, boonie hat, beret, ushanka, Santa) and the paints. As with the masks, skins of a cut share its normals, `hat-cut-<cut>-*.webp`
+- A new skin = an entry in `SKINS` there, a line in `duel/hats.js` and a run of `tools/ui/gear.mjs`. A new cut = a class with its parts as distance fields and the height of its threads
+- Hats have to cover every ski mask. The script reads all `mask-*` and says which of them looks out and where, so run it also after a new cut of a mask
+- `putHat(figure, id, colour)` of `duel/hats.js` puts one on. The Objects view has them all under Character, Hats
+
 ### The dummy of the arena
 `python tools/blender/dummy.py <makehuman data> <targets.npz>` makes `dummy`, a crash test dummy of 15 stiff parts on joints, in about 2.5 minutes (`512` as the last argument is a draft, `look` only takes three pictures of it to `/tmp`). Where the two inputs are from is at the top of the file, it is the same CC0 body of MakeHuman as the hands. `3d/puppet.js` of the engine moves it. Kinds of enemies are the same model with another colour and size
 
@@ -191,7 +198,7 @@ Taking apart (N at the table, hidden now): the weapon is unloaded first, then th
 ## Loadout
 In the main menu or in a pause the player picks one long weapon (key 1) and one pistol (key 2), a sight and a thing on the muzzle for each. The range, the arena and the duel use them and the browser remembers them. K in the game changes the same choice of what is on the muzzle.
 - Everything on the screen comes from `range/weapons.js`: `slot: 'long'` makes a long weapon, `sights` and `muzzles` are its cards. A weapon added to `IN_GAME` is there by itself
-- `node tools/ui/gear.mjs` makes the pictures on the cards from the models, after a new weapon, sight, thing on the muzzle, gloves or mask and after a change of how one looks. `npm test` says when one is missing
+- `node tools/ui/gear.mjs` makes the pictures on the cards from the models, after a new weapon, sight, thing on the muzzle, gloves, mask or hat and after a change of how one looks. `npm test` says when one is missing
 - Only the two chosen weapons are loaded. `shooter.equip()` brings the others when the loadout was changed, so whatever has to know of a weapon (targets, listeners) uses `shooter.each((gun, kind) => ...)`, which is called for later ones too. `shooter.guns` are only the two, `shooter.every` also those put away
 - There is one loadout screen, over the range. From the pause of the arena or a duel `game/view.js` goes to it and back (`visit`), that place stands meanwhile. A duel with a friend cannot stand: it has the same cards without the 3D weapon (`duel-loadout`) and the weapons come with the next round
 - `createShooter({ weapons: [kind] })` is somebody without the loadout, such as the opponent, who has the first pistol
