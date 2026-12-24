@@ -30,7 +30,7 @@ const inside = ({ at, turn, long }) => spread(at, turn ? WIDE : long, turn ? lon
 export default {
   area: { min: [0.5 - X, 0.5 - Z], max: [X - 0.5, Z - 0.5] }, start: [-20, 0], air: 5, apart: 22,
   light: [-21, 2.4, 0.4],
-  show: { at: [-6.4, 0.6], yaw: 0.42, eye: [-7.42, 1.35, 3.7], look: [-7.35, 1.0, 0.6], fov: 38 },
+  show: { at: [-21.1, 1.65], yaw: -0.38, eye: [-24, 1.35, 3], look: [-21.7, 1.05, 0.77], fov: 38 },
   room: 'yard', ground: 'asphalt',
   floors: both([
     ...POOLS.map(([x, z, a, b]) => ({ ground: 'puddle', at: [x, z], r: [a * 0.85, b * 0.85] })),
