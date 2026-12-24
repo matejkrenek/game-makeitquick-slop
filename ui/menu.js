@@ -1,11 +1,11 @@
 // The menu over the standing game, the same in every place: a list on the left, weapons and choices on the right.
 // Places give it a list of items, `screen` makes the screens and `behind` darkens the game under them
 import { createElement as E, fill, VERSION } from 'engine';
-import { AUTHOR, LICENCE } from '../sound/music.js';
 import { drawCrosshair } from './crosshair.js';
 import { keycap, silhouette, write } from './draw.js';
 import { elements as loadoutElements } from './loadout.js';
 import { MODES, cellOf, elements as modeElements } from './modes.js';
+import { HIGH, WIDE, elements as playerElements } from './player.js';
 import { RANGES, settings } from './settings.js';
 import { SLOTS } from '../range/loadout.js';
 import { ROWS, elements as wardrobeElements } from './wardrobe.js';
@@ -131,9 +131,11 @@ const own = {
     }
   }
 };
-export const elements = { ...own, ...loadoutElements, ...wardrobeElements, ...modeElements };
+export const elements = { ...own, ...loadoutElements, ...wardrobeElements, ...modeElements, ...playerElements };
 
 const items = (list, top = 98) => list.map(([text, action, more], i) => ['menu-item', { name: text, ...at(50, top + i * 23, 130, 22), text, action, ...more }]);
+// Music, in the main menu and in every pause at the same place
+const PLAYER = ['menu-music', { name: 'Music', ...at(254, 306, WIDE, HIGH) }];
 export const CHOICES = [['Sight', 'sight'], ['Muzzle', 'muzzle'], ['Gloves', 'gloves']];
 // Rows of the settings, null = a gap. A slider is a number from settings.js, the others are in `choices` of range/shooter.js
 export const SETTINGS = [['Volume', 'volume'], ['Music', 'music'], ['Mouse sensitivity', 'sense'], ['Screen shake', 'effects'], ['Picture', 'quality'], null, ['Crosshair', 'shape'], ['Colour', 'colour'], ['Length', 'length'], ['Gap', 'gap']];
@@ -141,7 +143,7 @@ const PACK = ['Loadout', 'do:loadout'], MORE = [['Settings', 'do:settings'], ['C
 // The first screen of the game
 export const mainScreen = (id, name, title) => screen(id, name, [
   ['menu-back', {}], ['menu-shade', {}], ['menu-title', { ...at(50, 44, 300, 38), text: title, font: 'menu-name' }],
-  ['menu-play', { name: 'Play', ...at(50, 102, 130, 34), text: 'Play', action: 'do:modes' }], ...items([PACK, ...MORE], 146)
+  ['menu-play', { name: 'Play', ...at(50, 102, 130, 34), text: 'Play', action: 'do:modes' }], ...items([PACK, ...MORE], 146), PLAYER
 ]);
 // Play: what can be played, see modes.js
 export const modesScreen = (id, name) => screen(id, name, [
@@ -153,7 +155,7 @@ export const modesScreen = (id, name) => screen(id, name, [
 export const pauseScreen = (id, name, list, choices = CHOICES, title = 'Paused') => screen(id, name + ', paused', [
   ['menu-back', {}], ['menu-title', { ...at(50, 48, 300, 30), text: title, first: name }], ...items([['{go}', 'do:continue'], PACK, ...MORE, ...list, ...LEAVE]),
   ...Object.values(SLOTS).map((name, i) => ['menu-weapon', { name, ...at(254 + i * 175, 88, 161, 70), i, action: 'do:weapon-' + i, key: String(i + 1) }]),
-  ...choices.map(([text, of], i) => ['menu-row', { name: text, ...at(254, 186 + i * 22, 336, 21), text, of }])
+  ...choices.map(([text, of], i) => ['menu-row', { name: text, ...at(254, 186 + i * 22, 336, 21), text, of }]), PLAYER
 ]);
 const slots = person => Object.entries({ ...SLOTS, character: 'Character' }).map(([slot, name], i) => ['loadout-slot', { name, ...at(50, 54 + i * 44, 156, 40), slot, person, action: 'do:slot-' + slot, key: String(i + 1) }]);
 // What the player takes into the game, see loadout.js. The weapon itself hangs behind it on the right. note = the game goes on behind it instead, so there is only a picture and this line
@@ -170,7 +172,7 @@ export const characterScreen = (id, name, note = '') => screen(id, name, [
   ...items([['Back', 'do:back', { key: 'Esc', loads: 'packing' }]], 334)
 ]);
 export const settingsScreen = (id, name) => screen(id, name, [
-  ['menu-back', {}], ['menu-title', { ...at(50, 48, 300, 30), text: 'Settings' }], ...items([['Back', 'do:back', { key: 'Esc' }]]), ['menu-crosshair', at(50, 186, 130, 82)], ['menu-note', { ...at(50, 330, 300, 12), text: `Music: ${AUTHOR}, ${LICENCE}, freemusicarchive.org` }],
+  ['menu-back', {}], ['menu-title', { ...at(50, 48, 300, 30), text: 'Settings' }], ...items([['Back', 'do:back', { key: 'Esc' }]]), ['menu-crosshair', at(50, 186, 130, 82)], ['menu-note', { ...at(50, 330, 300, 12), text: 'Songs: freemusicarchive.org, authors and licences are in the player' }],
   ...SETTINGS.flatMap((row, i) => row ? [[RANGES[row[1]] ? 'menu-slider' : 'menu-row', { name: row[0], ...at(254, 62 + i * 22 - (i > 5 ? 0 : 6), 336, 21), text: row[0], of: row[1] }]] : [])
 ]);
 // Before a duel: the fighter stands on the right, what he looks like and who is the opponent on the left

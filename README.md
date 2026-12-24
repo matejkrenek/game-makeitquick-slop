@@ -46,14 +46,14 @@ https://matejkrenek.github.io/game-makeitquick-slop/ is the game for players: no
 - `game/` the view the game opens with. **What the menu does not show must not delay it**: `build` of the range makes only the room and the table, `arm()` brings the weapons and then the arena is made, both while the player is in the menu. `view.js` the logo of the studio (`studio/` of the engine, it covers the loading), the main menu and going between it, the range and the arena, `table.js` the picture behind the menu
 - `ui/modes.js` the grid after Play in the main menu: name, what it is, how long a game takes and a picture of every mode. A new mode = an entry there, a line in `onUse` of `range/view.js`, a place in `game/view.js` and a picture, `node tools/ui/modes.mjs <id>` takes it from the running game (what is seen in it is in `SHOTS` there). Pictures are downloaded only after the menu is open. The grid has three columns, a second row does not fit under it yet
 - `ui/` what is over the picture: `hud.js` health, rounds, weapons and who fell, `menu.js` the menu, controls and the end of a game, the same in every place, `settings.js` volume, mouse and crosshair, remembered in the browser, `crosshair.js` how it is drawn, `draw.js` fonts, colours and pictures. `pictures/` side pictures of the weapons, made by `tools/ui/silhouettes.mjs`: a new weapon in `range/weapons.js` needs one, then it is in the HUD and in the menu by itself
-- `sound/` how the pistol sounds: `cues.js` the sounds and places, `takes.js` sets of recordings, `flesh.js` hits into a body, `takes/` the files, one for each set, `cuts.js` where each take is in them, `sources.md` where every one is from
+- `sound/` `songs.js` the playlist (see Music), the rest is how the pistol sounds: `cues.js` the sounds and places, `takes.js` sets of recordings, `flesh.js` hits into a body, `takes/` the files, one for each set, `cuts.js` where each take is in them, `sources.md` where every one is from
 - `handling/` the pistol by sound only: sliders and buttons work the whole weapon, below are its demos at any speed
 - `tools/sound/` makes the recordings, never published
 
 ## Duel with a friend
 1 v 1, Play with a friend makes a room on `net/` of the engine and shows its link, the friend opens it and both press Start. `duel/friend.js` is all of it that goes over the network, without a picture, tested by `tools/tests/friend.test.js`.
 - Everybody moves their own fighter and says what their bullets hit. The host alone counts health and rounds, a guest's `match.js` follows (`match.follows`)
-- The friend is the opponent of `opponent.js` with `foe.follow(friend)` instead of the brain: 30 times a second where they are, and shots, reloads and what they wear as messages, by ids. What a player does with the hands and another one should see goes to `ACTS` and `shooter.onBegin`
+- The friend is the opponent of `opponent.js` with `foe.follow(friend)` instead of the brain: in every picture, up to 120 times a second, where they are, and shots, reloads and what they wear as messages, by ids. He is shown `friend.late` seconds back, as little as the connection allows (`createTrail` of the engine). Shots and hits go as `urgent`, so they may come in another order: they carry their time, the number of the round and the health that is left. His weapon fires without the way of the finger (`shooter.prompt`) and comes up when the friend's does (`ready`). What a player does with the hands and another one should see goes to `ACTS` and `shooter.onBegin`
 - Raise `version` in `GAME` whenever messages change. Nothing from the other browser is used before `stateOf` and `kitOf` looked at it
 - A menu does not stop the game and there is no slow motion. `?friend` in the address makes a room at once
 - An artifact may not connect anywhere, so there the screen links to the public page (`PAGE`)
@@ -261,25 +261,33 @@ The goal is 60 frames per second at medium quality. After 5 seconds of walking a
 | NVIDIA GeForce RTX 4060 | High | 1583 x 1305 | 177 | 40 ms |
 
 ## Music
-Rap songs, one player for the whole game (`game/music.js`), so the music goes from the menu to the range and the arena without a break. The menu and the range have a song each, six songs take turns in the arena, another one after every second wave, and in the duel after every second round. In the duel it follows only what the player can know, so that it does not give the opponent away.
-- A song is a loop of three layers: melody, drums with the bass, and the rapper. `game/tension.js` says from 0 to 1 how tense it is (how near and how dangerous the dummies are, shots, health) and the layers are mixed by that. When nothing happens there is only a muffled beat, then it opens and the rapper comes in, at the worst the whole song plays. It grows in about 2 s and calms down in about 7 s. Behind a paused screen it loses its treble
-- Mixes for every song and level are in `sound/music.js`. Try and change them in Sounds, tab Music, changes apply in the game at once
-- Another mode with a fight: `music.enter('fight')` when its screen opens, `music.feel(tensionOf({ foes, on, health, heat }))` and `music.update(dt)` every frame, `music.next()` for another song
-- `python tools/sound/music.py ptsd` cuts one song (`pip install numpy scipy`, `ffmpeg`), it downloads both versions, with vocals and instrumental, and separates the rapper by their difference. A new song needs both versions: a line in `SONGS` there, a line in `songs`, and its id in `FIGHTS`
-- The player sets it by Music in the settings, 0 is off
+Whole pop and rap songs, chosen by the player: `ui/player.js` in the main menu and in every pause shows the picture, title and author and has back, play, next, loudness and own songs. One player for the whole game (`game/music.js`), so a song goes on from the menu to a fight and back.
+- `sound/songs.js` is the playlist, `python tools/sound/songs.py [id]` downloads the songs and makes them equally loud. **Only songs that may be shared belong there**: this repository and the page are public. A new song = a line in both, look also at what the file says about itself, some are stricter than their page
+- **Own songs**: + Song or files dropped on the page. They are kept in the browser of the player (`game/shelf.js`, IndexedDB) and sent nowhere. Title, author and picture are read from the file (`game/tags.js`), without them the name of the file is used
+- Pictures of the other songs are drawn from their names (`ui/cover.js`), because the licence of a song does not cover its picture
+- In a menu the song is heard whole. In the game `game/tension.js` says from 0 to 1 how tense it is (how near and how dangerous the dummies are, shots, health): when nothing happens the song is quieter and duller, so that steps are heard, at the worst it opens. It grows in about 2 s and calms down in about 7 s. In the duel it follows only what the player can know, so that it does not give the opponent away
+- Another mode: `music.menu(id !== 'mine')` in `onScreen`, `music.feel(tensionOf({ foes, on, health, heat }))` and `music.update(dt)` every frame, `music.toggle()` for `do:music` in `onUse`
+- Nothing is downloaded before the main menu is seen, and then only the song that plays
 
-All songs are by **HoliznaRAPS** from the [Free Music Archive](https://freemusicarchive.org/music/holiznaraps/), cut into loops and layers. The author is also named in the settings of the game and must stay there.
+Songs are from the [Free Music Archive](https://freemusicarchive.org/), made equally loud and smaller, otherwise unchanged. The player shows the author, the licence and a link to the page of the song, that must stay there.
 
-| Song | Heard | Licence |
+| Song | Author | Licence |
 | --- | --- | --- |
-| [H O L I Z N A](https://freemusicarchive.org/music/holiznaraps/h-o-l-i-z-n-a) | Main menu | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
-| [Phases](https://freemusicarchive.org/music/holiznaraps/phases) | Range | CC BY 4.0 |
-| [PTSD](https://freemusicarchive.org/music/holiznaraps/ptsd) | Fights | CC BY 4.0 |
-| [Flat Lining](https://freemusicarchive.org/music/holiznaraps/flat-lining) | Fights | CC BY 4.0 |
-| [When You See Me Now](https://freemusicarchive.org/music/holiznaraps/when-you-see-me-now) | Fights | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
-| [Peaking Through The Curtain](https://freemusicarchive.org/music/holiznaraps/peaking-through-the-curtain) | Fights | CC BY 4.0 |
-| [Pastries Behind The Glass](https://freemusicarchive.org/music/holiznaraps/pastries-behind-the-glass) | Fights | CC BY 4.0 |
-| [Good Kids](https://freemusicarchive.org/music/holiznaraps/good-kids) | Fights | CC BY 4.0 |
+| [Party Girls](https://freemusicarchive.org/music/superare/rich-party-people/party-girls/) | SUPERARE | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| [Don't Go](https://freemusicarchive.org/music/Jay_Kirk/FrostClick_FrostWire_Creative_Commons_Mixtape_Vol_5_/02_KIRK_Dont_Go_Soul_Hop_FROSTCLICK_FROSTWIRE_CREATIVE_COMMONS_MIXTAPE_VOL_5/) | K.I.R.K. | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [Got a Feeling](https://freemusicarchive.org/music/zane-little/-2/got-a-feeling/) | Zane Little | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| [New Mercedes](https://freemusicarchive.org/music/Luce/MUZM_SZN/New_Mercedes/) | Luce Lutu | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [Never Let Go](https://freemusicarchive.org/music/amarent/free-soft-pop/never-let-go/) | Amarent | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [All of me](https://freemusicarchive.org/music/SK/none_given_1671/SK_-_All_of_me/) | SK | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [We Do](https://freemusicarchive.org/music/superare/rich-party-people/we-do/) | SUPERARE | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| [In the Dark](https://freemusicarchive.org/music/BrokeMC/Seeing_Things/In_the_Dark/) | BrokeMC | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/us/) |
+| [Lost Without You](https://freemusicarchive.org/music/anthem-of-rain/freedom/lost-without-you/) | Anthem of Rain | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [Moonlove Funk](https://freemusicarchive.org/music/MC_Cullah/Cullahsus/01%20-%20Moonlove_Funk/) | Cullah | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [Ill-Fated Fantasy](https://freemusicarchive.org/music/zane-little/-2/ill-fated-fantasy/) | Zane Little | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| [Seeing You Out](https://freemusicarchive.org/music/BrokeMC/Seeing_Things/Seeing_You_Out/) | BrokeMC | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/us/) |
+| [Motor On](https://freemusicarchive.org/music/troigo/the-medicine-ep/motor-on/) | Troigo | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [Caught in the Middle](https://freemusicarchive.org/music/amarent/free-soft-pop/caught-in-the-middle/) | Amarent | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [Northern Lights](https://freemusicarchive.org/music/nature-connection/the-art-of-overthinking/northern-lights-1/) | Nature Connection | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 
 ## Sounds
 The weapon plays by itself: the id of a sound in `sound/cues.js` is the name of an event of the weapon, and force, speed and how full the magazine is move its layers. No sound has a time of its own. Try and change them in Sounds, tab Adaptive, changes are saved in the database as `adaptive`. The format is in `engine/README.md`, Adaptive sounds.
