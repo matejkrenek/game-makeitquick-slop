@@ -7,7 +7,7 @@ import { createShooter } from './shooter.js';
 import { arsenal } from './weapons.js';
 
 const SETTLE = 0.8, REST = 0.45, MOST = 12, BATCH = 14;   // s before and after a move, the longest one, ms of work before the browser may do something else
-const WHERE = { person: { eye: 1.68, fov: 46, heldFov: 46, zoom: 1, slip: { wide: 0 } }, outside: false };   // one angle of view for all, the thing in the hand is seen among other things there
+const WHERE = { person: { eye: 1.68, fov: 46, heldFov: 46, zoom: 1, scopes: false, slip: { wide: 0 } }, outside: false };   // one angle of view for all, the thing in the hand is seen among other things there
 const AHEAD = { x: 0, y: -1 }, FULL = { chamber: true };
 
 // One move: { id, name, group, set: how the weapon is loaded, shot: its last round is shot first, so the slide is open, start(shooter, actor), keys(t) = what is held then: { fire, aim, walk, run, jump, duck }, wall: [m in front, how deep, how high] something to go over, time: s, otherwise until the hands are free }

@@ -23,7 +23,7 @@ const PATIENCE = 8000;   // ms, how long a place waits for its sounds before it 
 export const KEYS = [   // two columns for the screen of controls, a text alone = the name of a group
   ['Moving', [['Mouse'], 'Look around'], [['W', 'A', 'S', 'D'], 'Walk'], [['Shift'], 'Hurry'], [['Space'], 'Jump, also over things in the way'], [['C'], 'Crouch, in a hurry slide'], [['Q', 'E'], 'Lean, again to straighten up'],
     'Game', [['Esc'], 'Menu and loadout'], [['T'], 'Slow motion'], [['Wheel'], 'How slow it is'], [['H'], 'Next gloves']],
-  ['Weapon', [['Left button'], 'Shoot'], [['Right button'], 'Aim'], ...Object.values(SLOTS).map((name, i) => [[String(i + 1)], name]), [['R'], 'Load'], [['X'], 'Unload'], ...(carried.some(c => c.modes) ? [[['B'], 'Single or automatic']] : []), ...(carried.some(c => c.muzzles) ? [[['K'], 'Next thing on the muzzle']] : []), [['I'], 'Look at the weapon']]
+  ['Weapon', [['Left button'], 'Shoot'], [['Right button'], 'Aim'], ...(carried.some(c => c.data.shooting.pose.scope) ? [[['Wheel'], 'Closer in a scope']] : []), ...Object.values(SLOTS).map((name, i) => [[String(i + 1)], name]), [['R'], 'Load'], [['X'], 'Unload'], ...(carried.some(c => c.modes) ? [[['B'], 'Single or automatic']] : []), ...(carried.some(c => c.muzzles) ? [[['K'], 'Next thing on the muzzle']] : []), [['I'], 'Look at the weapon']]
 ];
 const EFFECTS = ['full', 'mild', 'off'], NAMES = { full: 'Full', mild: 'Mild', off: 'Off' };
 // The next one of a list that may be taken
@@ -66,9 +66,15 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     stage.person.working = false;
     hands.hold('left', 'support', { time: 0.3 });
     // The right hand is not on the grip: it goes back and no shot comes before it is there
-    if (away) { const { t } = weapon.state; script = [[t, 'hand', ['pistol', 0.2, true, 'right']], [t + 0.2, 'grip', 0.3]]; }
-    // Nothing brings the forend of a pump back by itself
-    if (kind.pump && weapon.state.slide.x > 0) { const { t } = weapon.state; script = [[t, 'grab'], [t, 'drag', [0, 600]], [t + weapon.state.slide.x / 600 + 0.02, 'let']]; }
+    const back = [];
+    let { t, slide: { x } } = weapon.state;
+    // Nothing brings the forend of a pump or a bolt back by itself. The end, where it locks, goes slower
+    if (kind.pump && x > 0) {
+      const { unlock } = weapon.spec.slide, rest = Math.min(x, unlock), way = (x - rest) / 600;
+      back.push([t, 'grab'], [t, 'drag', [rest, 600]], [t + way + 0.01, 'drag', [0, 250]], [t += way + rest / 250 + 0.03, 'let']);
+    }
+    if (away) back.push([t, 'hand', ['pistol', 0.2, true, 'right']], [t + 0.2, 'grip', 0.3]);
+    if (back.length) script = back;
   }
   // In a slide the left hand leaves the weapon and keeps balance over the ground, until the weapon needs both hands
   function balance(on) {
@@ -470,7 +476,8 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       if (!fit && e.wanted !== null && e.built[(e.on || e.wanted) - 1] && !working()) { if (looking) stopLooking(); if (idle()) startFit(); }   // it waits until the hands are free
       if (pressed(s, 'slow')) slow = slow ? 0 : SLOW[last];
       if (shooter.steady) slow = 0;
-      if (s.input.wheel && slow) { last = Math.max(0, Math.min(SLOW.length - 1, last - Math.sign(s.input.wheel))); slow = SLOW[last]; }
+      if (s.input.wheel && s.person.scoped) { if (s.person.magnify(-Math.sign(s.input.wheel))) sfx.play('scope-zoom', {}); }
+      else if (s.input.wheel && slow) { last = Math.max(0, Math.min(SLOW.length - 1, last - Math.sign(s.input.wheel))); slow = SLOW[last]; }
       s.input.wheel = 0;
       // In a hurry the weapon is lowered: a press of the trigger brings it up first and the shot follows
       const fresh = pressed(s, 'fire');

@@ -18,7 +18,8 @@ export const WEAPONS = {
   'pump-shotgun': { harm: 17, pellets: 9, push: 0.4, through: 0, off: 0.7 },   // every one of its pellets
   'ak-47': { harm: 52, push: 1.7, through: 0.55, off: 1 },
   'desert-eagle': { harm: 115, push: 2.3, through: 0.4, off: 1 },
-  'colt-1911': { harm: 48, push: 1.5, through: 0, off: 0.6 }
+  'colt-1911': { harm: 48, push: 1.5, through: 0, off: 0.6 },
+  'ssg10': { harm: 150, push: 2.8, through: 0.65, off: 1 }
 };
 export const REST = 6;                                 // s between waves
 export const PLAYER = { health: 100, heal: 14, wait: 4 };   // heals this much a second after so many seconds without a hit

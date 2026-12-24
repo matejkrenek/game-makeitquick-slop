@@ -18,6 +18,7 @@ export function drawCrosshair(g, x, y, { shape, colour, length, gap } = settings
   g.restore();
 }
 export function aimAtHip(g, w, h, person, shooter) {
+  if (shooter.kind.data.shooting?.pose.scope) return;   // a rifle with a scope is not aimed from the hip
   if (person.aim >= 0.35 || person.carry >= 0.3 || person.work >= 0.2 || shooter.busy) return;
   const { from, way } = person.sightLine(), p = from.addScaledVector(way, 10).project(person.camera);
   g.globalAlpha = 1 - person.aim / 0.35;

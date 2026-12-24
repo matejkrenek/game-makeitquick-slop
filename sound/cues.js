@@ -206,6 +206,38 @@ export const adaptive = {
     cue('colt-slide-catch', 'Steel slide stays open', { force: 0.5, byHand: false },
       take('slide-catch', 0.6, { name: 'Slide stop', pitch: -2, by: HIT }), take('steel', 0.2, { name: 'Steel frame rings', pitch: -1, by: SOFT }))
   ],
+  // The SSG 10, a bolt action rifle: the hardest crack of all and a roll that goes on for long, then the four sounds of the bolt: up, back, home, down
+  'Sniper': [
+    { ...cue('sniper-fire', 'Sniper rifle shot', { last: false },
+      take('crisp', 0.6, { name: 'Edge', pitch: -5, room: 0.5, vary: 0.3, loud: 0.5 }),
+      take('magnum-body', 1.2, { name: 'Boom', lp: 2600, pitch: -3, room: 0.6, vary: 0.35, loud: 0.7 }),
+      take('rifle-body', 0.8, { name: 'Body', lp: 1500, pitch: -7, room: 0.5, vary: 0.4, loud: 0.8 }),
+      take('boom', 0.55, { name: 'Push', lp: 240, room: 0.35, vary: 0.5, loud: 0.8 }),
+      take('rifle-open', 0.95, { name: 'Roll after the shot', at: 0.04, lp: 4200, pitch: -6, room: 0.3, vary: 0.5, loud: 0.8, by: [by('open', 'vol', [0, 0.6], [1, 1])] })
+    ), bus: 'shot', duck: { to: 0.12, hold: 0.16, back: 0.6 } },
+    cue('sniper-sear-break', 'Sniper trigger breaks', { force: 0.3 }, take('click', 0.16, { pitch: -2, by: SOFT })),
+    cue('sniper-dry-fire', 'Striker without a shot', { force: 0.7, on: ['empty', 'case'] },
+      take('striker', 0.6, { name: 'Striker', pitch: -4, by: SOFT }), take('hammer', 0.34, { name: 'Bolt', pitch: 1, by: SOFT }), take('steel', 0.12, { name: 'Empty chamber rings', pitch: 3, by: SOFT, when: { on: 'empty' } })),
+    cue('sniper-trigger-dead', 'Sniper trigger before the bolt', { on: ['open', 'uncocked'] }, take('click', 0.32, { name: 'Trigger', pitch: -3 }), take('polymer', 0.1, { name: 'Chassis', pitch: 3 })),
+    cue('sniper-bolt-grab', 'Hand on the bolt', {}, take('glove', 0.16, { name: 'Glove' }), take('click', 0.07, { name: 'Loose handle', pitch: -5, lp: 5000 })),
+    cue('sniper-bolt-unlock', 'Handle up, bolt unlocks', { force: 0.4 },
+      take('mag-click', 0.5, { name: 'Lugs out', pitch: -4, by: SOFT }), take('hammer', 0.3, { name: 'Striker cocked', pitch: -1, lp: 7000, by: SOFT })),
+    cue('sniper-extract', 'Case pulled out', { force: 0.6 }, take('brass', 0.07, { name: 'Case', pitch: -5, by: SOFT })),
+    cue('sniper-bolt-rear', 'Bolt at the back', { force: 0.8 },
+      take('pump-rear', 0.42, { name: 'Bolt stop', pitch: 3, by: HIT }), take('slide-rear', 0.42, { name: 'Steel', pitch: -4, by: HIT }), take('steel', 0.14, { name: 'Receiver rings', pitch: 1, by: SOFT })),
+    cue('sniper-eject', 'Case thrown out', { force: 0.8, live: false }, take('brass', 0.12, { name: 'Case', pitch: -4, by: SOFT })),
+    cue('sniper-round-strip', 'Round taken from the magazine', { force: 0.6, load: 0.5 }, take('mag-click', 0.26, { name: 'Lips of the magazine', pitch: 1, by: SOFT }), take('brass', 0.06, { name: 'Round', pitch: -7, by: SOFT })),
+    cue('sniper-bolt-home', 'Bolt at the front', { force: 0.8 },
+      take('heavy-close', 0.5, { name: 'Steel', pitch: 1, by: HIT }), take('round-seat', 0.22, { name: 'Round goes in', pitch: -4, by: SOFT })),
+    cue('sniper-bolt-lock', 'Handle down, bolt locks', { force: 0.4, fed: true },
+      take('carrier-front', 0.46, { name: 'Lugs in', pitch: 1, by: SOFT }), take('mag-knock', 0.24, { name: 'Weight', pitch: -5, lp: 2600, by: SOFT }), take('steel', 0.12, { name: 'Empty chamber rings', pitch: 3, hp: 900, by: SOFT, when: { fed: false } })),
+    lasting('sniper-bolt-move', 'Bolt moving', { speed: 0.5, tension: 0 },
+      take('rub-steel', 0.2, { name: 'Bolt in the receiver', by: [by('speed', 'vol', [0, 0], [0.02, 0.15], [0.3, 0.65], [1, 1]), by('speed', 'pitch', [0, -5], [0.3, -2], [1, 1]), by('speed', 'lp', [0, 1000], [0.3, 6000], [1, 12000])] })),
+    cue('sniper-magazine-seat', 'Sniper magazine clicks in', { force: 0.6, load: 1 },
+      take('heavy-seat', 0.6, { name: 'Pushed home', by: HIT }), take('steel', 0.14, { name: 'Steel box', pitch: -2, lp: 7000, at: 0.02, by: SOFT })),
+    cue('sniper-magazine-release', 'Sniper magazine catch', { force: 0.4, load: 0.5 }, take('heavy-out', 0.44, { name: 'Lever, magazine slides out', pitch: 1 })),
+    cue('scope-zoom', 'Zoom ring of a scope', {}, take('click', 0.16, { name: 'Click', pitch: -4, lp: 6000 }), take('rub-mag', 0.05, { name: 'Ring', pitch: 4 }))
+  ],
   // The pump shotgun, used by weapons/pump-shotgun: a thick low blast instead of a crack, then the two strokes of the pump. Its forend is the slide of the engine
   'Shotgun': [
     { ...cue('shotgun-fire', 'Shotgun shot', { last: false },

@@ -196,7 +196,7 @@ def bake(group, objects, size, high=None, kind=False):
             m.node_tree.links.new(outputs[what], out.inputs['Surface'])
             target.image = image
             m.node_tree.nodes.active = target
-        kind = 'NORMAL' if what == 'normal' else 'EMIT'
+        pass_type = 'NORMAL' if what == 'normal' else 'EMIT'
         clear = True
         for own in (solid, *[[o] for o in objects if o.name in high]):
             if not own:
@@ -210,7 +210,7 @@ def bake(group, objects, size, high=None, kind=False):
             detailed = high.get(own[0].name)
             if detailed:
                 detailed.select_set(True)
-            bpy.ops.object.bake(type=kind, use_clear=clear, margin=max(4, size // 256), use_selected_to_active=bool(detailed), cage_extrusion=CAGE[0], max_ray_distance=CAGE[1])
+            bpy.ops.object.bake(type=pass_type, use_clear=clear, margin=max(4, size // 256), use_selected_to_active=bool(detailed), cage_extrusion=CAGE[0], max_ray_distance=CAGE[1])
             clear = False
         image.pack()
     if kind:
