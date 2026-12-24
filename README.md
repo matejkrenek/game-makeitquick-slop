@@ -139,6 +139,13 @@ The suppressor, compensator, muzzle brake and match weight are one system for th
 - Blood is `createBlood` of the engine, in the duel and when he is shot in the Objects view. How much of it there is comes from `push` in `arena/waves.js`, so a new weapon needs nothing more
 - He is in the Objects view with all his moves, and so is every piece alone: `duel/pieces.js` lists them, `duel/clothes.js` shows them
 
+### Ski masks
+`python tools/blender/masks.py <makehuman data> <targets.npz> [skins]` makes `mask-<skin>`, all of them in about 4 minutes; `1024` as the last argument is a draft. They fit the fighter instead of his own mask by `figure.wear('mask', ...)` of the engine.
+- `tools/blender/mask_skins.py` has the cuts (knitted, knitted with a hole for each eye, fleece with flat seams, the same with a panel of mesh) and the paints. All skins of a cut share its normals and roughness, `mask-cut-<cut>-*.webp`, so one more skin is only a picture of colours
+- A new skin = an entry in `SKINS` there and a line in `duel/masks.js`. `dyed` there means light grey for the colour the player chose, the others have colours of their own
+- Patterns of knitted masks are written as letters, one for every stitch. Drawings on fleece are `Sheet`: shapes and strokes in mm around the head and over the eyes
+- `putMask(figure, id, colour)` of `duel/masks.js` puts one on. The Objects view has them all under Character, Ski mask
+
 ### The dummy of the arena
 `python tools/blender/dummy.py <makehuman data> <targets.npz>` makes `dummy`, a crash test dummy of 15 stiff parts on joints, in about 2.5 minutes (`512` as the last argument is a draft, `look` only takes three pictures of it to `/tmp`). Where the two inputs are from is at the top of the file, it is the same CC0 body of MakeHuman as the hands. `3d/puppet.js` of the engine moves it. Kinds of enemies are the same model with another colour and size
 
