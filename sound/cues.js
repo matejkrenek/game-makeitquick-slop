@@ -457,6 +457,18 @@ export const adaptive = {
       take('polymer', 0.95, { name: 'Dry tap', pitch: 3, lp: 5000, room: 0.15, vary: 0.8, by: SOFT_AT, when: { place: 'body' } }),
       take('polymer', 1, { name: 'Dry tap of the head', pitch: 7, lp: 7000, room: 0.15, vary: 0.8, by: SOFT_AT, when: { place: 'head' } })), bus: 'shot' }
   ],
+  // Kicks, played by range/shooter.js: the leg goes through the air, then a sole or a shin hits. Dull and dry like a bag that is kicked, without anything wet
+  'Kicks': [
+    { ...cue('kick', 'Leg through the air', { force: 0.8 },
+      take('step', 0.14, { name: 'Push off the ground', pitch: -1, room: 0.4, vary: 1, loud: 2, by: SOFT }),
+      take('cloth', 0.62, { name: 'Air', at: 0.08, pitch: -3, room: 0.3, vary: 1.5, loud: 1.5, by: SOFT }),
+      take('gear', 0.14, { name: 'Trousers', at: 0.03, vary: 1.5, loud: 2, by: SOFT })), bus: 'body' },
+    { ...cue('kick-hit', 'Kick lands', { force: 0.8, place: ['body', 'head'] },
+      take('mat', 1, { name: 'Weight', pitch: -5, room: 0.5, vary: 1, loud: 1.5, by: SOFT }),
+      take('knee', 0.8, { name: 'Boot on cloth', pitch: -2, room: 0.4, vary: 1, loud: 1.5, by: SOFT }),
+      take('polymer', 0.55, { name: 'Dry knock of the head', pitch: 2, lp: 5000, room: 0.3, vary: 1, when: { place: 'head' }, by: SOFT }),
+      take('gear', 0.25, { name: 'Clothes', at: 0.01, vary: 1.5, loud: 2, by: SOFT })), bus: 'shot' }
+  ],
   // The arena calls these: sfx.play('dummy-step', { force, distance }, { pan })
   'Dummies': [
     { ...cue('dummy-step', 'Step of a dummy', { force: 0.6, distance: 3 },

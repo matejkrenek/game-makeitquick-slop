@@ -202,9 +202,9 @@ The suppressor, compensator, muzzle brake and match weight are one system for th
 - `/tools/rough/` after `npm start` plays the whole mechanics on plain boxes, cut open, without the model
 
 ## Shooting
-In Range: left button shoots, right one aims, R loads in about 2 s, every time another way (see below), X unloads (Glock: the left hand lays the magazine on the table, or throws it away when there is none in reach, pulls the slide three times and shows the open chamber), I looks the weapon over, every time another way (`range/inspects.js`: both sides, the round in the chamber, the magazine out and back, a new hold of the grip). A shot or aiming breaks it off, a magazine that is out goes back in first, F at the table (hidden now, see below) fills a magazine round by round (the mouse is the left hand, the right one holds the magazine: hold the left button over a round, bring it over the magazine, down to press, right to slide it in; right button pushes the top round out, Space does it alone) and the next R takes that magazine, G hangs a new paper, T slows the time down and the wheel changes how much, 5 to 200 times. Holes are counted in the corner, places of all of them are in `stage.range.holes()`, metres from the middle of the paper.
+In Range: left button shoots, right one aims, R loads in about 2 s, every time another way (see below), X unloads (Glock: the left hand lays the magazine on the table, or throws it away when there is none in reach, pulls the slide three times and shows the open chamber), I looks the weapon over, every time another way (`range/inspects.js`: both sides, the round in the chamber, the magazine out and back, a new hold of the grip). A shot or aiming breaks it off, a magazine that is out goes back in first, U at the table (hidden now, see below) fills a magazine round by round (the mouse is the left hand, the right one holds the magazine: hold the left button over a round, bring it over the magazine, down to press, right to slide it in; right button pushes the top round out, Space does it alone) and the next R takes that magazine, G hangs a new paper, T slows the time down and the wheel changes how much, 5 to 200 times. Holes are counted in the corner, places of all of them are in `stage.range.holes()`, metres from the middle of the paper.
 
-Work at the table, filling magazines (F) and taking apart (N), is hidden from the player: `TABLE_WORK` in `range/view.js` set to `true` brings both back.
+Work at the table, filling magazines (U) and taking apart (N), is hidden from the player: `TABLE_WORK` in `range/view.js` set to `true` brings both back.
 
 Taking apart (N at the table, hidden now): the weapon is unloaded first, then the right hand holds it and the mouse is the left one. Hold the left button on a thing and move. The Glock in the real order: pull the trigger (right button), the slide lock down, the slide to the left, the spring up out of it, the barrel up, and the same back in the opposite order. At the end pull the slide and the trigger. Space does it alone, but that is no record. A wrong thing is refused and counts as a mistake. Another weapon needs `stripping` in `range/weapons.js`, the grips `strip-*`, `strip` and `takedown` in `mechanics.js`: with `takedown.frees` the lock is a lever that frees that unit (Desert Eagle, its barrel), without it a catch of the slide (Glock)
 
@@ -250,6 +250,7 @@ The third part of the loadout, key 3: ski mask, hat, top and trousers with their
 The opponent is the player once more: the same `createShooter`, only on a stage of his own (`createDouble` of the engine), with a body around the arms. Whatever is changed on the hands, the reload or the gloves is changed on him too. The player has the same body, it is not seen but casts the shadow and is what bullets hit.
 - `duel/brain.js` gets only what he could see and hear and answers what he presses. `LEVELS` has the three opponents: time to react, error of the first aim, how the hands sway. It runs in Node. He jumps over things too when that is shorter than the way around (`shortcut`)
 - `duel/match.js`: `FIRST_TO` rounds, pauses around them. Harm of bullets is the one of the arena, `arena/waves.js`
+- Bullets are not all: see Strikes
 - What he wears is chosen on the character screen, see Character
 - `duel/maps/` has one file for each map, see below. The menu makes the stage again for another map while the old one stays on the screen
 - For music and tests the stage has `match.phase` (`ready`, `fight`, `fallen`, `done`), `data.hp`, `foe.person.position`, `foe.brain.sees`, `foe.brain.known`; shots are `gun.weapon.on(e => e.name === 'fire')` of `shooter.guns` and `foe.shooter.guns`
@@ -282,6 +283,12 @@ export default {
 - `build` makes only the map. Weapons, both fighters and the rules are added after it. Sky, fog and lamps are its own: `scene.background`, `scene.fog`, lights with `userData.detail` as their share of the largest shadow map
 - `christmas.js` is a map with its own kit and folder: everything of one material is merged into one mesh, bullets and people meet plain boxes instead (`christmas/kit.js`). `four` and `two` repeat a thing on all or on opposite sides. Its props and surfaces are functions that other maps may use
 - `sand.js` is a map with many small things: all of one material in a quarter of the yard is one mesh, so its `surround` is its own. `twice` in it builds a thing and the same one on the other side, so both halves are equal
+
+## Strikes
+F kicks, in the duel and in the arena. Where the player looks says which kick it is: the head a high one, the belly a front one, the legs a low one. A second F during a kick or right after it is the spinning back kick. Out of a run and in the air it is the front one. The computer kicks who comes too near, a friend's kicks are seen and felt like his shots.
+- `arena/strikes.js`: `STRIKES` = harm, reach and how far each one throws, by its id, and `kickOf` which kick it is
+- The moves are in the engine (`3d/strikes.js`, `3d/moves/kick.js`). `range/shooter.js` starts them (`shooter.strike(id)`, kinds by id in `BLOWS`), finds who was hit in `shooter.melee = { others, onHit }` and makes the sounds `kick` and `kick-hit`
+- A new strike, by hands too: a line in `STRIKES`, its kind in `BLOWS` and its move. Harm, the push, the list of who fell and the network know it by its id. Raise `version` in `duel/friend.js`
 
 ## Arena
 A hall with four gates. Dummies come in waves, run around the cover to the player and strike. Health comes back after 4 s without a hit, after falling it starts from the first wave. The best score stays in the browser.
@@ -350,6 +357,8 @@ The weapon does not make these. Whoever does plays them by `sfx.play` or sends t
 | `step`, `step-low` (in a crouch), `jump-land`, `glove-grip` | `force` |
 | `jump`, `vault`, `body-slide` | |
 | `bullet-hit` | `distance`, `surface`: also `paper` |
+| `kick` | |
+| `kick-hit` | `force`, `distance` |
 | `body-hit` | `force`, `distance`, `place`: `body` or `head` |
 | `shotgun-pellets-hit` | `pellets` 1 to 9 that hit one surface, `distance`, `surface` as `bullet-hit` |
 

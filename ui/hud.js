@@ -1,5 +1,6 @@
 // Kinds of elements over the running game: health and rounds at the bottom, the wave at the top, who fell, weapons.
 // They read data.shooter (range/shooter.js) and plain values of the place: hp, max_hp, wave, left, score, feed, plate
+import { STRIKES } from '../arena/strikes.js';
 import { LIME, PALE, RED, WARM, keycap, lift, flat, silhouette, write } from './draw.js';
 
 const DARK = 'rgba(0,0,0,.45)', PLATE = 'rgba(12,15,13,.8)', { max, min, round } = Math;
@@ -69,7 +70,7 @@ export const elements = {
     name: 'Who fell', size: [120, 70], make: {}, props: [],
     draw(g, b, el, { data }) {
       data.feed.forEach(({ weapon, name, head, age }, i) => {
-        const y = b.y + i * 14.5 + 6.5, right = b.x + b.w, long = 12 + (head ? 9 : 0) + 26 + 34;
+        const y = b.y + i * 14.5 + 6.5, right = b.x + b.w, strike = STRIKES[weapon]?.name, long = 12 + (head ? 9 : 0) + (strike ? 36 : 26) + 34;
         g.save();
         g.globalAlpha *= max(0, min(1, (LASTS - age) / 0.6));
         g.fillStyle = PLATE; g.fillRect(right - long, y - 6.5, long, 13);
@@ -79,7 +80,7 @@ export const elements = {
           g.strokeStyle = RED; g.lineWidth = 0.8;
           g.beginPath(); g.arc(x, y, 2, 0, 7); for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { g.moveTo(x + i * 1.6, y + j * 1.6); g.lineTo(x + i * 3.6, y + j * 3.6); } g.stroke();
         }
-        silhouette(g, weapon, right - long + 5, y, 26, 9, 0);
+        if (strike) write(g, strike, right - long + 5, y, { shadow: false }); else silhouette(g, weapon, right - long + 5, y, 26, 9, 0);
         g.restore();
       });
     }

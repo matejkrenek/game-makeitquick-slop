@@ -97,13 +97,14 @@ export function createArenaStage(host, { menu, loadout, crates, music }) {
       enemies = await createEnemies(s, shooter, {
         say, onHurt: hurt,
         onHit(one, part, dead) { wounds.mark(dead); },
-        onKill(one, part) {
+        onKill(one, part, strike = null) {
           const { kind } = one.data, head = part === 'head';
           s.data.kills++; s.data.score += Math.round(kind.points * (head ? 1.5 : 1));
-          s.data.feed.unshift({ weapon: shooter.kind.id, name: kind.name, head, age: 0 });
+          s.data.feed.unshift({ weapon: strike ?? shooter.kind.id, name: kind.name, head, age: 0 });
           s.data.feed.length = Math.min(4, s.data.feed.length);
         }
       });
+      shooter.melee = { others: () => enemies.live, onHit: enemies.strike };
       Object.assign(stage, { arena, enemies, shooter, reset, send: n => { stage.data.wave = n - 1; wave = null; waiting = 0; } });   // for tests
     },
     frame(dt, s) {

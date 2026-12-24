@@ -1,6 +1,6 @@
 // The player with weapons from weapons.js in the hands: shooting, loading, changing weapons, sights and gloves, slow motion, and all their sounds. Used by every place where one shoots.
 //   const shooter = createShooter({ room: 'range' }); createStage3d(host, { actions: { ...shooter.actions }, build: s => shooter.arm(s), frame(dt, s) { shooter.update(dt, s); ... shooter.after(dt, s); } })
-import { glide, createFirearm, createIdle, createSampler, createWeaponSound, handOn, openGrips } from 'engine';
+import { KICKS, glide, whomStrikes, createFirearm, createIdle, createSampler, createWeaponSound, handOn, openGrips } from 'engine';
 import { Euler, Object3D, Quaternion, Vector3 } from 'three';
 import { createBench } from './bench.js';
 import { createWorkbench } from './workbench.js';
@@ -9,6 +9,8 @@ import { collection } from '../collection/own.js';
 import { FITS, SLOTS, loadout } from './loadout.js';
 import { carried } from './weapons.js';
 import { createDrops } from './drops.js';
+import { STRIKES, kickOf } from '../arena/strikes.js';
+import { clear } from '../duel/brain.js';
 import { fitting, fittingAt } from './fitting.js';
 import { putBack } from './inspects.js';
 import { landing, stepForce } from './moves.js';
@@ -19,9 +21,11 @@ import { LISTS, settings } from '../ui/settings.js';
 
 const CALM = 4;   // seconds after the last shot when there is time to reload without hurry
 const SLOW = [5, 10, 25, 50, 100, 200];   // how many times slower
+const BLOWS = Object.fromEntries(Object.values(KICKS).map(k => [k.id, k]));   // strikes from near by their ids, a new one needs a line in arena/strikes.js too
+const AGAIN = 0.35;   // s after a kick when another press is still the second one
 const PATIENCE = 8000;   // ms, how long a place waits for its sounds before it opens without them
 export const KEYS = [   // two columns for the screen of controls, a text alone = the name of a group
-  ['Moving', [['Mouse'], 'Look around'], [['W', 'A', 'S', 'D'], 'Walk'], [['Shift'], 'Hurry'], [['Space'], 'Jump, also over things in the way or behind you'], [['C'], 'Crouch, in a hurry slide'], [['Q', 'E'], 'Lean, again to straighten up'],
+  ['Moving', [['Mouse'], 'Look around'], [['W', 'A', 'S', 'D'], 'Walk'], [['Shift'], 'Hurry'], [['Space'], 'Jump, also over things in the way or behind you'], [['C'], 'Crouch, in a hurry slide'], [['Q', 'E'], 'Lean, again to straighten up'], [['F'], 'Kick where you look, in a hurry push away'], [['F', 'F'], 'And a spinning back kick'],
     'Game', [['Esc'], 'Menu and loadout'], [['T'], 'Slow motion'], [['Wheel'], 'How slow it is'], [['H'], 'Next gloves']],
   ['Weapon', [['Left button'], 'Shoot'], [['Right button'], 'Aim'], ...Object.values(SLOTS).map((name, i) => [[String(i + 1)], name]), [['R'], 'Load'], [['X'], 'Unload'], ...(carried.some(c => c.modes) ? [[['B'], 'Single or automatic']] : []), ...(carried.some(c => c.muzzles) ? [[['K'], 'Next thing on the muzzle']] : []), [['I'], 'Look at the weapon']]
 ];
@@ -80,6 +84,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
   // Over a thing the left hand leans on it, whoever has it free. A hand that loads the weapon goes on with that
   const ledge = new Object3D(), spot = {}, NEAR = 0.42, LOW = 0.36, ASIDE = 0.46;
   let leaning = false;
+  let kicks = false, since = 9, lastKick = '';   // another kick is wanted, s since the last one ended, which one it was
   function lean(person) {
     const at = person.vault && idle() ? handOn(person.vault, stage.outside ? 0 : 0.14, spot) : null, { hands } = gun, arm = hands?.arms.left;
     if (at) {
@@ -295,9 +300,37 @@ export function createShooter({ room = 'range', table = false, from = null, grou
   const empty = () => { const { magazine, chamber, slide, stop } = gun.weapon.state; return !magazine && !chamber && !stop.held && slide.x === 0; };
   const idle = () => !script && !carry && !working() && !swap.on;
   const balances = person => person.sliding && !person.vault && gun.hands.grips.has('balance') && idle() && busy <= 0 && !stage.input.down('fire') && !stage.input.down('aim') && !person.focus;
+  // F: a press during a kick waits for its end
+  function kick(dt, wanted) {
+    const { person } = stage, now = person.striking;
+    if (now) since = 0; else since += dt;
+    if (wanted) kicks = true;
+    if (!kicks || now && now.t < now.kind.free) return;
+    kicks = false;
+    shooter.strike(kickOf(person, shooter.melee?.others() ?? [], since < AGAIN && lastKick !== 'kick-spin'));
+  }
+  function lands({ id }) {
+    const { melee } = shooter, { person } = stage, { reach, push } = STRIKES[id];
+    if (!melee) return;
+    const all = whomStrikes(person, reach, melee.others(), (a, b) => clear(a, b, person.walls));
+    for (const hit of all) melee.onHit(hit, id);
+    if (!all.length) return;
+    sfx.play('kick-hit', { force: Math.min(1, push / 2), place: all[0].part === 'head' ? 'head' : 'body' });
+    stage.senses.feel({ shake: [0.35, 0.2, 0.4], punch: 0.5 }, 0.6);
+  }
   const shooter = {
+    // Strikes from near. melee = { others: () => puppets or `one` of figures that may be hit, onHit({ one, part, at, way }, id) }, set by the place, null = it hits nobody. What it does to them is up to the place, see arena/strikes.js
+    melee: null,
+    onStrike: null,   // (id) one began
+    strike(id) {
+      if (!BLOWS[id] || !stage.person.strike(BLOWS[id])) return false;
+      if (looking) stopLooking();
+      lastKick = id;
+      shooter.onStrike?.(id);
+      return true;
+    },
     sfx, pressed,
-    actions: { fire: ['Mouse0', 'Pad7'], load: ['KeyR', 'Pad2'], slow: ['KeyT', 'Pad1'], unload: ['KeyX', 'Pad13'], table: ['KeyF', 'Pad12'], strip: ['KeyN'], help: ['Space', 'Pad0'], gloves: ['KeyH', 'Pad8'], muzzle: ['KeyK'], inspect: ['KeyI'], mode: ['KeyB', 'Pad14'], next: ['Pad15'], ...Object.fromEntries((weapons ?? Object.keys(SLOTS)).map((c, i) => ['weapon' + i, ['Digit' + (i + 1)]])) },
+    actions: { kick: ['KeyF', 'Pad11'], fire: ['Mouse0', 'Pad7'], load: ['KeyR', 'Pad2'], slow: ['KeyT', 'Pad1'], unload: ['KeyX', 'Pad13'], table: ['KeyU', 'Pad12'], strip: ['KeyN'], help: ['Space', 'Pad0'], gloves: ['KeyH', 'Pad8'], muzzle: ['KeyK'], inspect: ['KeyI'], mode: ['KeyB', 'Pad14'], next: ['Pad15'], ...Object.fromEntries((weapons ?? Object.keys(SLOTS)).map((c, i) => ['weapon' + i, ['Digit' + (i + 1)]])) },
     get guns() { return set.map(o => o.gun); }, get idles() { return set.map(o => o.idle); },
     get every() { return [...made.values()].map(o => o.gun); },   // those that are put away too, what they shot stays
     get gun() { return gun; }, get kind() { return kind; }, get bench() { return other().on ? other() : filling; }, get strips() { return !!set[now].work; }, get busy() { return !idle(); }, get clearing() { return stripping; }, get slow() { return slow; },
@@ -357,6 +390,9 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       s.person.onSlideEnd = () => sfx.fade('body-slide', 0.2);
       s.person.onVault = plan => sfx.play('vault', { force: 0.4 + 0.1 * Math.min(6, plan.speed), hand: plan.hand });
       s.person.onVaultEnd = plan => sfx.play('jump-land', { force: Math.min(0.8, 0.3 + 0.3 * Math.max(0, plan.peak - plan.floor)), ground });
+      s.person.onStrike = ({ id }) => sfx.play('kick', { force: Math.min(1, 0.35 + STRIKES[id].push / 3) });
+      s.person.onStrikeLand = lands;
+      s.person.onSlam = speed => sfx.play('kick-hit', { force: Math.min(0.8, speed / 9), place: 'body' });
       s.person.onJump = () => sfx.play('jump', {});
       s.person.onLand = speed => sfx.play('jump-land', { force: Math.min(1, speed / 4), ground });
       if (heard) shooter.sound(true);
@@ -439,6 +475,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     // Once a picture: first this, then the place moves what is its own, then after()
     update(dt, s) {
       balance(balances(s.person)); lean(s.person);
+      kick(dt, !working() && pressed(s, 'kick'));
       if (balancing) {   // it shakes with the ground and rises as the slide slows down
         sway += dt;
         const slower = Math.max(0, 1 - s.person.speed / 6);
@@ -487,7 +524,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       if (pumps && idle()) { pumps = false; begin(kind.pump); }
       play(gun.weapon, dt);
       // A firmer hold now and then, when nothing else goes on
-      const { person } = s, needed = !idle() || busy > 0 || wanted || person.aim > 0.02 || person.carry > 0.1 || person.airborne || person.sliding || balancing || person.vaulting > 0.02;
+      const { person } = s, needed = !idle() || busy > 0 || wanted || person.aim > 0.02 || person.carry > 0.1 || person.airborne || person.sliding || person.striking || balancing || person.vaulting > 0.02;
       set[now].idle.update(dt, person.speed < 0.3, needed);
     },
     after(dt, s) {

@@ -2,6 +2,7 @@
 // A click shoots him where he is clicked, with the weapon and by the rules chosen at the side
 import { createBlood, createDouble, createFigure, createGunfire, createSampler, scatter } from 'engine';
 import { BoxGeometry, Group, Mesh, MeshStandardMaterial, Raycaster, Vector3 } from 'three';
+import { STRIKES } from '../arena/strikes.js';
 import { WEAPONS, harmOf } from '../arena/waves.js';
 import { createShooter } from '../range/shooter.js';
 import { carried } from '../range/weapons.js';
@@ -46,6 +47,11 @@ const MOVES = [
   ['On the way', 'low', 'Walk in a crouch', { keys: () => ({ crouch: true, move: AHEAD }) }],
   ['On the way', 'left', 'Lean left', { keys: () => ({ lean: -1, aim: true }) }],
   ['On the way', 'right', 'Lean right', { keys: () => ({ lean: 1, aim: true }) }],
+  ...Object.entries(STRIKES).map(([id, { name }]) => ['Kicks', id, name, { time: 1.7, keys: t => ({ kick: t > 0.4 && t < 0.5 && id }) }]),
+  ['Kicks', 'kick-run', 'Front kick on the run', { time: 2.4, keys: t => ({ move: AHEAD, run: true, kick: t > 1.1 && t < 1.2 && 'kick-front' }) }],
+  ['Kicks', 'kick-fly', 'Front kick in a jump', { time: 2.6, keys: t => ({ move: AHEAD, run: true, jump: press(1.1)(t), kick: t > 1.25 && t < 1.35 && 'kick-front' }) }],
+  ['Kicks', 'kick-three', 'Low, high and back', { time: 3, keys: t => ({ kick: t > 0.4 && t < 0.5 ? 'kick-low' : t > 0.8 && t < 0.9 ? 'kick-high' : t > 1.34 && t < 1.44 && 'kick-spin' }) }],
+  ...Object.entries(STRIKES).map(([id, { name }]) => ['Kicked', 'by-' + id, name, { time: 2.2, kicked: id }]),
   ['Weapon', 'aim', 'Aim', { keys: () => ({ aim: true }) }],
   ['Weapon', 'shoot', 'Shoot', { time: 2.8, keys: t => ({ aim: t > 0.2 && t < 2.2, fire: shots(t) }) }],
   ['Weapon', 'reload', 'Reload', { busy: true, start: (figure, shooter) => shooter.perform('reload') }],
@@ -146,6 +152,8 @@ export async function createExhibit() {
       }
       if (!figure.limp) {
         if (keys.jump && !before.jump) person.jump();
+        if (keys.kick && !before.kick) shooter.strike(keys.kick);
+        if (move.kicked && !done && t > 0.6) { done = true; const { push, throws, stun } = STRIKES[move.kicked]; figure.hit({ 'kick-high': 'head', 'kick-low': 'thigh_L' }[move.kicked] ?? 'chest', new Vector3(0, 0, 1), push, { blunt: true }); person.shove(0, throws, stun); }
         if (keys.duck && !before.duck) person.duck(); else if (!person.sliding && !person.vault && !move.id.includes('slide')) person.crouching = !!keys.crouch;
         person.leaning = keys.lean ?? 0; person.yaw += (keys.turn ?? 0) * dt;
         input.press('fire', !!keys.fire); input.press('aim', !!keys.aim);
