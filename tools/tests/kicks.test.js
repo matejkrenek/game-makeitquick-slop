@@ -1,10 +1,10 @@
-// Kicks: the person who does them (3d/person.js of the engine), whom they hit (3d/strikes.js), which one it is and what the opponent of a duel does with them. three.js is replaced by the little of it the person needs
+// Kicks and pushes: the person who does them (3d/person.js of the engine), whom they hit (3d/strikes.js), which one it is and what the opponent of a duel does with them. three.js is replaced by the little of it the person needs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
-import { KICKS, swell, whomStrikes } from '../../engine/3d/strikes.js';
+import { KICKS, SHOVES, swell, whomStrikes } from '../../engine/3d/strikes.js';
 import { createFlow } from '../../engine/3d/flow.js';
-import { STRIKES, kickOf } from '../../arena/strikes.js';
+import { STRIKES, kickOf, shoveOf } from '../../arena/strikes.js';
 import { KINDS, harmOf, pushOf } from '../../arena/waves.js';
 import { createBrain } from '../../duel/brain.js';
 
@@ -26,8 +26,9 @@ const someone = (x, z, low = 0) => ({ position: { x, y: 0, z }, parts: { head: {
 const me = { position: { x: 0, y: 0, z: 0 }, yaw: 0 };
 
 test('every kick of the engine has what it does in the game', () => {
-  assert.deepEqual(Object.values(KICKS).map(k => k.id).sort(), Object.keys(STRIKES).sort());
-  for (const k of Object.values(KICKS)) { assert.ok(k.lands < k.free && k.free < k.time); assert.ok(swell(k, 0) === 0 && swell(k, k.lands) === 1 && swell(k, k.time) === 0); }
+  const all = [...Object.values(KICKS), ...Object.values(SHOVES)];
+  assert.deepEqual(all.map(k => k.id).sort(), Object.keys(STRIKES).sort());
+  for (const k of all) { assert.ok(k.lands < k.free && k.free < k.time); assert.ok(swell(k, 0) === 0 && swell(k, k.lands) === 1 && swell(k, k.time) === 0); }
   for (const id in STRIKES) { assert.equal(harmOf(id, 'head'), STRIKES[id].harm); assert.ok(pushOf(id) > 0 && harmOf(id, 'chest') < KINDS.walker.health); }
 });
 test('a kick lands once, in its time, and another one waits', () => {
@@ -67,6 +68,15 @@ test('it hits what is in front and near, not over a crouching one and not throug
   const [{ way }] = whomStrikes({ ...me, yaw: Math.PI / 2 }, STRIKES['kick-spin'].reach, [someone(-1.3, 0)]);
   assert.ok(way.x < -0.99);
 });
+test('a push hits the chest, up close it is the elbow and a long weapon pushes by itself', () => {
+  const p = { ...me, height: 1.62, speed: 0 };
+  assert.equal(shoveOf(p, [someone(0, -1.2)]), 'shove-palm'); assert.equal(shoveOf(p, []), 'shove-palm');
+  assert.equal(shoveOf(p, [someone(0, -1.2)], { long: true }), 'shove-bar');
+  assert.equal(shoveOf(p, [someone(0, -0.7)], { long: true }), 'shove-elbow');
+  assert.equal(shoveOf(p, [someone(0, -1)], { again: true }), 'shove-elbow'); assert.equal(shoveOf(p, [someone(0, -1.3)], { again: true }), 'shove-palm');
+  assert.equal(shoveOf(p, [someone(0, 0.7)]), 'shove-palm');
+  for (const [id, far] of [['shove-palm', 1.2], ['shove-elbow', 0.8], ['shove-bar', 1.2]]) assert.match(whomStrikes(me, STRIKES[id].reach, [someone(0, -far)]).map(h => h.part).join(), /^(chest|head)$/);
+});
 test('where one looks says which kick it is', () => {
   const p = { ...me, height: 1.62, speed: 0, airborne: false }, at = [someone(0, -1)];
   assert.equal(kickOf({ ...p, pitch: -0.05 }, at), 'kick-high');
@@ -78,12 +88,13 @@ test('where one looks says which kick it is', () => {
   assert.equal(kickOf({ ...p, pitch: -0.05, speed: 5 }, at, true), 'kick-front');
 });
 test('the opponent kicks somebody who comes too near, and nobody else', () => {
-  const count = far => {
+  const count = (far, busy = true) => {
     const brain = createBrain({ flow: createFlow({ min: [-5, -5], max: [5, 5], solids: [] }), solids: [], level: 'hard', half: 4 }), all = [];
-    for (let t = 0; t < 8; t += DT) { const w = brain.think(DT, { x: 0, z: 0, eye: 1.62, yaw: 0, pitch: 0, aim: 0, rounds: 0, full: 15, busy: true }, { x: 0, z: -far, eye: 1.62, chest: 1.2, down: false }); if (w.kick) all.push(w.kick); }
+    for (let t = 0; t < 8; t += DT) { const w = brain.think(DT, { x: 0, z: 0, eye: 1.62, yaw: 0, pitch: 0, aim: 0, rounds: 0, full: 15, busy }, { x: 0, z: -far, eye: 1.62, chest: 1.2, down: false }); if (w.kick) all.push(w.kick); }
     return all;
   };
   const near = count(1.1);
-  assert.ok(near.length >= 3 && near.length <= 9 && near.every(id => STRIKES[id]), near.join());
+  assert.ok(near.length >= 3 && near.length <= 9 && near.every(id => id.startsWith('kick')), near.join());
   assert.equal(count(2.5).length, 0);
+  const free = [1, 2, 3].flatMap(() => count(0.8, false)); assert.ok(free.every(id => STRIKES[id] && id !== 'shove-palm'), free.join());   // the hands are free, right at the chest it is the elbow
 });
