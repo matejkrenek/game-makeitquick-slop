@@ -22,14 +22,24 @@ async function gloves() {
   return still(root, [0.36, 0.08, 0.3], [{ name: 'Gloves', options: skins, get: () => now.id, pick(id) { now = skins.find(s => s.id === id); arms.wear(now.model).then(lie); } }]);
 }
 
+// A pair of boots side by side, not as far apart as the feet of somebody who stands
+function together(worn) {
+  const geometry = worn.clone(), at = geometry.attributes.position;
+  let inner = Infinity;
+  for (let i = 0; i < at.count; i++) inner = Math.min(inner, Math.abs(at.getX(i)));
+  for (let i = 0; i < at.count; i++) at.setX(i, at.getX(i) - Math.sign(at.getX(i)) * (inner - 0.015));
+  return geometry;
+}
+
 export async function createPiece(id) {
   if (id === 'gloves') return gloves();
-  const root = new Group(), worn = (await loadModel(FIGHTER.model)).part(id), mesh = new Mesh(worn.geometry, id === 'mask' ? worn.material.clone() : worn.material);   // without the skeleton it keeps the shape in which it was made
+  const root = new Group(), worn = (await loadModel(FIGHTER.model)).part(id), mesh = new Mesh(id === 'boots' ? together(worn.geometry) : worn.geometry, id === 'mask' ? worn.material.clone() : worn.material);   // without the skeleton it keeps the shape in which it was made
   mesh.castShadow = mesh.receiveShadow = true;
   const box = new Box3().setFromBufferAttribute(mesh.geometry.attributes.position), middle = box.getCenter(new Vector3());
   mesh.position.set(-middle.x, -box.min.y, -middle.z);
   root.add(mesh);
-  if (id !== 'mask') return still(root, box.getSize(new Vector3()).toArray());
+  const size = box.getSize(new Vector3()).multiplyScalar(1.15).toArray();   // with some air around it in the picture
+  if (id !== 'mask') return still(root, size);
   settings.on(now => mesh.material.color.set(now.hood));
-  return still(root, box.getSize(new Vector3()).toArray(), [{ name: 'Colour', options: Object.entries(LISTS.hood).map(([id, name]) => ({ id, name })), get: () => settings.now.hood, pick: id => settings.set('hood', id) }]);
+  return still(root, size, [{ name: 'Colour', options: Object.entries(LISTS.hood).map(([id, name]) => ({ id, name })), get: () => settings.now.hood, pick: id => settings.set('hood', id) }]);
 }
