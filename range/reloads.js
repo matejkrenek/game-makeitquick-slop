@@ -97,6 +97,22 @@ export function timed(moves, { had, open }, random = Math.random, tempo = 1) {
   return list.map(([at, what, value]) => { t += (at - before) * tempo * (0.92 + 0.16 * random()); before = at; return [t, what, value]; });
 }
 
+// The same moves with a pistol of another size: how many rounds, how long its magazine is, how far its slide goes, where the slide stop catches it. A heavy slide goes back with a jerk of the whole hand, so the pulls are a little longer
+export function bigger(moves, { rounds, length, travel, open } = {}) {
+  if (!rounds) return moves;
+  let late = 0;
+  return moves.map(([at, what, value, needs]) => {
+    const t = at + late;
+    if (what === 'insert' && value) value = rounds;
+    if (what === 'push' && value[0] === 110) value = [length, value[1]];
+    if (what === 'drag') {
+      const [to, ...speed] = [value].flat();
+      if (to === 42) { late += 0.05; value = speed.length ? [travel, ...speed] : travel; } else if (to === 39.5) value = [open, ...speed];
+    }
+    return [t, what, value, needs];
+  });
+}
+
 // By chance, the last one comes again only rarely. often = { id: how often } instead of the numbers of the Glock
 export function pick(from, last, random, fits = () => true, often = {}) {
   const of = id => often[id] ?? from[id].often, list = Object.keys(from).filter(id => of(id) && fits(from[id])).map(id => [id, of(id) * (id === last ? 0.25 : 1)]);
@@ -157,14 +173,14 @@ export function loosely(moves, random = Math.random, strength = 1, { at: heldAt 
   return out.sort((a, b) => a[0] - b[0]);
 }
 
-// Reloading in the way of one pistol. often = { out, into, close } how often its ways come, tempo = how long it takes compared to the Glock, held = see loosely().
+// Reloading in the way of one pistol. often = { out, into, close } how often its ways come, tempo = how long it takes compared to the Glock, held = see loosely(), size = see bigger().
 // `style` in now chooses the whole of it or some of its parts instead of chance. `ways` = what may come, for the Objects view
-export function reloadingBy({ often = {}, tempo = 1, held } = {}) {
+export function reloadingBy({ often = {}, tempo = 1, held, size } = {}) {
   let last = {};
   const some = (from, of = {}) => Object.fromEntries(Object.entries(from).filter(([id, w]) => (of[id] ?? w.often) || id === 'keep'));
   const reload = (now, random = Math.random) => {
     last = { ...styleOf(now, last, random, often), ...now.style };
-    return loosely(timed(compose(last), now, random, tempo), random, 1, held);
+    return loosely(timed(bigger(compose(last), size), now, random, tempo), random, 1, held);
   };
   return Object.assign(reload, { ways: { out: some(OUT, often.out), into: some(INTO, often.into), close: some(CLOSE, often.close) } });
 }

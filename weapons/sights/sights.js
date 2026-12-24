@@ -1,7 +1,7 @@
 // Sights to put on weapons: three iron ones and three holographic ones for a rail, the same number for the slide of a pistol. Models by tools/blender/sights.py, the shining mark by 3d/optics.js of the engine.
 // Zero of a sight is the middle of the top of the rail, muzzle to -Z, up +Y. `line` = height of the line of sight over the rail, `glass` = where the pane is along the barrel.
 // A new weapon: put options from onRail() into its `attachments` (format in engine/3d/weapons.js)
-import { Group } from 'three';
+import { ExtrudeGeometry, Group, Mesh, MeshStandardMaterial, Shape, Vector2 } from 'three';
 import { fitOptic, loadModel } from 'engine';
 
 const load = name => loadModel(new URL(`../../models/sight-${name}.gltf.json`, import.meta.url).href);
@@ -54,7 +54,7 @@ export const onRail = ({ parent, at, zero = [0, 0, 0], hide = [], relief = 0.3, 
 });
 
 // Sights made for pistols: three pairs of iron ones that go into the two dovetails of a slide and three holographic ones that stand on its top.
-// Models by tools/blender/pistol_sights_parts.py, all in one file with one set of pictures: models/sight-pistol. They fit any slide with the inside of the Glock (Glock 19, CZ P-10 C, Walther PDP).
+// Models by tools/blender/pistol_sights_parts.py, all in one file with one set of pictures: models/sight-pistol. They fit any slide with the inside of the Glock (Glock 19, CZ P-10 C, Walther PDP), others say where they go, see slideSightsOf().
 // `line` = height of the line of sight in metres, over the axis of the bore for the iron ones, over the top of the slide for the holographic ones
 const UP = [0, 0.02, 0], TOP = [0, 0.0106, 0.033];   // the middle of the bottom of a holographic one, just in front of the rear sight of the slide
 export const pistolSights = [
@@ -93,20 +93,42 @@ async function buildForSlide(s, stand = false) {
   if (s.optic) fitOptic(g, s.optic);
   return g;
 }
-const REAR = 0.0663;   // where the notches are along the slide
-const lineOf = s => s.optic ? { at: [0, TOP[1] + s.line, TOP[2] + s.glass], far: 0.4597 - TOP[2] - s.glass } : { at: [0, s.line, REAR], far: 0.4 };
+// Where they are on the Glock. top = the middle of the bottom of a holographic one, rear = where the notches are along the slide, front, back = how far both iron ones stand from their place on the Glock along the slide,
+// eye = the eye behind the zero of the slide, metres, under = builds what a holographic one stands on, hide = parts that make room for a holographic one
+const GLOCK = { top: TOP, rear: 0.0663, eye: 0.4663, eyeOptic: 0.4597, front: 0, back: 0, under: null, hide: [] };
+const lineOf = (s, on = GLOCK) => s.optic ? { at: [0, on.top[1] + s.line, on.top[2] + s.glass], far: on.eyeOptic - on.top[2] - s.glass } : { at: [0, s.line, on.rear], far: on.eye - on.rear };
 
 // Options for `attachments` and for `sights` in range/weapons.js. The iron ones take the place of those of the pistol, the holographic ones leave them there
-export const slideSights = pistolSights.map(s => {
-  const eye = lineOf(s);
-  return { id: s.id, name: s.name, parent: 'slide', at: s.optic ? TOP : [0, 0, 0], hide: s.optic ? [] : ['front_sight', 'rear_sight'], build: () => buildForSlide(s), pose: { sight: eye.at, relief: eye.far }, eye };
+const slideSightsOf = on => pistolSights.map(s => {
+  const eye = lineOf(s, on);
+  async function build() {
+    const g = await buildForSlide(s);
+    if (s.optic) { if (on.under) g.add(on.under()); } else for (const o of g.children) o.position.z += o.name.startsWith(s.id + '_front') ? on.front : on.back;
+    return g;
+  }
+  return { id: s.id, name: s.name, parent: 'slide', at: s.optic ? on.top : [0, 0, 0], hide: s.optic ? on.hide : ['front_sight', 'rear_sight'], build, pose: { sight: eye.at, relief: eye.far }, eye };
 });
+export const slideSights = slideSightsOf(GLOCK);
 
 // Pistols with the slide of the Glock carry the micro one just in front of their own rear sight, and all that are made for a slide
 const LINE = [0, 0.0248, 0.0186];
 export const glockSights = [{
   id: 'micro', name: 'Micro holo sight', parent: 'slide', at: TOP, build: () => buildSight('micro', { bare: true }), pose: { sight: LINE, relief: 0.44 }, eye: { at: LINE, far: 0.44 }
 }, ...slideSights];
+
+// The slide of the Colt is round on its top, so the holographic ones stand on a saddle in the place of its rear sight. Its dovetails are further forward
+function saddle() {
+  const shape = new Shape([[-12.4, -7.2], [-12.4, -1.4], [-11, 0], [11, 0], [12.4, -1.4], [12.4, -7.2]].map(([x, y]) => new Vector2(x / 1000, y / 1000))), long = 0.0444, edge = 0.0004;
+  const geometry = new ExtrudeGeometry(shape, { depth: long - 2 * edge, bevelThickness: edge, bevelSize: edge, bevelOffset: -edge, bevelSegments: 2 }).translate(0, 0, edge - 0.0217);
+  const mesh = new Mesh(geometry, new MeshStandardMaterial({ color: '#36383b', metalness: 0.35, roughness: 0.5 }));
+  mesh.name = 'saddle'; mesh.castShadow = mesh.receiveShadow = true;
+  return mesh;
+}
+const COLT = { top: [0, 0.0128, 0.0332], rear: 0.0493, eye: 0.4655, eyeOptic: 0.4655, front: -0.0258, back: -0.017, under: saddle, hide: ['rear_sight'] }, COLT_LINE = [0, COLT.top[1] + 0.0142, COLT.top[2] - 0.0144];
+async function microOnColt() { const root = await buildSight('micro', { bare: true }); root.add(saddle()); return root; }
+export const coltSights = [{
+  id: 'micro', name: 'Micro holo sight', parent: 'slide', at: COLT.top, hide: COLT.hide, build: microOnColt, pose: { sight: COLT_LINE, relief: COLT.eye - COLT_LINE[2] }, eye: { at: COLT_LINE, far: COLT.eye - COLT_LINE[2] }
+}, ...slideSightsOf(COLT)];
 
 // The AK-47 has a rail over its dust cover, 9.5 mm above the place for sights. Its own sights stay, all lines of sight go over them
 export const akSights = onRail({ parent: 'dust_cover', at: [0, 0.0433, 0.0773], relief: 0.24, rail: 'ak-rail' });

@@ -9,13 +9,14 @@ import { hands as eagle } from '../../weapons/desert-eagle/grips.js';
 import { hands as pump } from '../../weapons/pump-shotgun/grips.js';
 import { finishing, inspectingPump, reloadingShells, unloadingShells } from '../../range/pump.js';
 import { inspecting } from '../../range/inspects.js';
-import { reloading, reloadingBig, reloadingColt, reloadingRifle, unloading, unloadingBig, unloadingColt, unloadingRifle } from '../../range/moves.js';
+import { reloading, reloadingBig, reloadingRifle, unloading, unloadingBig, unloadingRifle } from '../../range/moves.js';
+import { classic } from '../../range/ways.js';
 
 const model = name => JSON.parse(readFileSync(new URL(`../../models/${name}.gltf.json`, import.meta.url))), nodes = file => new Set(file.nodes.map(n => n.name));
 const FINGERS = ['thumb', 'index', 'middle', 'ring', 'little'], idsOf = ({ grips }) => grips.map(g => g.id);
 // The CZ and the Walther are held and moved as the Glock, see weapons/glock-19/family.js
 const LIKE_GLOCK = ['cz-p10c', 'walther-pdp'];
-const WEAPONS = [...['glock-19', ...LIKE_GLOCK].map(name => [name, glock, [reloading, unloading, inspecting]]), ['ak-47', ak, [reloadingRifle, unloadingRifle]], ['pump-shotgun', pump, [reloadingShells, unloadingShells, inspectingPump, finishing]], ['desert-eagle', eagle, [reloadingBig, unloadingBig]], ['colt-1911', colt, [reloadingColt, unloadingColt]]];
+const WEAPONS = [...['glock-19', ...LIKE_GLOCK].map(name => [name, glock, [reloading, unloading, inspecting]]), ['ak-47', ak, [reloadingRifle, unloadingRifle]], ['pump-shotgun', pump, [reloadingShells, unloadingShells, inspectingPump, finishing]], ['desert-eagle', eagle, [reloadingBig, unloadingBig]], ['colt-1911', colt, [classic.reload, classic.unload, classic.inspect]]];
 
 for (const [name, hands] of WEAPONS) test(`${name}: every grip has a place, a turn and five fingers`, () => {
   const { grips } = hands, ids = idsOf(hands);

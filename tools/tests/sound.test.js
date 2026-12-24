@@ -41,7 +41,7 @@ test('every event of the weapon has its sound', () => {
   for (const d of mechanics.demos) for (const e of demo(d.id)) if (!silent.includes(e.name)) assert.ok(plan(cue(e.name), { ...ROOMS.range, ...soundValues(e, mechanics) }).length, `${d.id}: ${e.name}`);
 });
 for (const [name, own] of [['the rifle', rifle], ['the Desert Eagle', eagle], ['the Colt', colt], ['the shotgun', pump]]) test(name + ' has its own sounds and every event is heard', () => {
-  for (const [event, id] of Object.entries(own.sounds)) { assert.ok(EVENTS[event] || LASTING.includes(event), event); assert.ok(cue(id), id); }
+  for (const [event, id] of Object.entries(own.sounds)) { assert.ok(EVENTS[event] || LASTING.includes(event) || /^(quiet|compensator|brake|weight)-fire$/.test(event), event); assert.ok(cue(id), id); }
   for (const d of own.demos) for (const e of record(own, d).events) if (!['bullet-exit', 'barrel-lock', 'function-check'].includes(e.name)) assert.ok(plan(cue(soundName(own, e.name)), { ...ROOMS.range, ...soundValues(e, own) }).length, `${d.id}: ${e.name}`);
 });
 test('every take is a piece of the file of its set', () => {

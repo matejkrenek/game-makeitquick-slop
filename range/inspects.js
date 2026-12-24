@@ -1,7 +1,7 @@
 // Ways to look the Glock over, one is picked by chance. Only numbers, runs in Node. The format of the moves is described in moves.js.
 // The weapon goes by `pose` = [how it is turned: up, left, roll in radians, where it is: right, up, back in metres, how long it takes]: slow, never quite still, and both hands have something to do.
 // Everything can be broken off at any moment by a shot, see stopLooking() in shooter.js
-import { loosely, pick, timed } from './reloads.js';
+import { bigger, loosely, pick, timed } from './reloads.js';
 
 const N = [0, 0, 0], start = [[0, 'work', true], [0, 'wrist', [42, 34]]];
 const end = at => [[at, 'hand', ['support', 0.46]], [at + 0.06, 'pose', [N, N, 0.6]], [at + 0.1, 'wrist', null], [at + 0.14, 'work', false]];
@@ -64,14 +64,14 @@ export const LOOK = {
   ] }
 };
 
-// Looking a pistol over in its own way: often = { id: how often } instead of the numbers above, held = see loosely() in reloads.js.
+// Looking a pistol over in its own way: often = { id: how often } instead of the numbers above, held and size = see loosely() and bigger() in reloads.js.
 // `style` in now chooses it instead of chance. open = the slide is held open or the chamber is empty. `ways` = what may come, for the Objects view
-export function inspectingBy({ often = {}, tempo = 1, held } = {}) {
+export function inspectingBy({ often = {}, tempo = 1, held, size } = {}) {
   let last = '';
   const look = (now, random = Math.random) => {
     const has = { closed: !now.open, had: now.had };
     last = now.style ?? pick(LOOK, last, random, l => (l.needs ?? []).every(n => has[n]), often);
-    return loosely(timed(LOOK[last].moves, now, random, tempo), random, 0.6, held);
+    return loosely(timed(bigger(LOOK[last].moves, size), now, random, tempo), random, 0.6, held);
   };
   return Object.assign(look, { ways: Object.fromEntries(Object.entries(LOOK).filter(([id, l]) => often[id] ?? l.often)) });
 }

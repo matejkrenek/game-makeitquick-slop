@@ -26,15 +26,15 @@ import { pumpShotgun } from '../weapons/pump-shotgun/parts.js';
 import { hands as pumpHands } from '../weapons/pump-shotgun/grips.js';
 import { mechanics as pumpMechanics } from '../weapons/pump-shotgun/mechanics.js';
 import { shooting as pumpShooting } from '../weapons/pump-shotgun/shooting.js';
-import { akSights, deagleSights, glockSights } from '../weapons/sights/sights.js';
-import { pistolMuzzles } from '../weapons/muzzle/muzzles.js';
+import { akSights, coltSights, deagleSights, glockSights } from '../weapons/sights/sights.js';
+import { coltMuzzles, pistolMuzzles } from '../weapons/muzzle/muzzles.js';
 import { idlePistol, idleRifle } from './idle.js';
 import { inspecting } from './inspects.js';
-import { quick, steady } from './ways.js';
+import { classic, quick, steady } from './ways.js';
 import { finishing, inspectingPump, pumping, reloadingShells, unloadingShells } from './pump.js';
-import { reloading, reloadingBig, reloadingColt, reloadingRifle, unloading, unloadingBig, unloadingColt, unloadingRifle } from './moves.js';
+import { reloading, reloadingBig, reloadingRifle, unloading, unloadingBig, unloadingRifle } from './moves.js';
 
-const IN_GAME = ['glock-19', 'cz-p10c', 'walther-pdp', 'pump-shotgun'];
+const IN_GAME = ['glock-19', 'cz-p10c', 'walther-pdp', 'pump-shotgun', 'colt-1911'];
 export const arsenal = [
   {
     id: 'glock-19', name: 'Glock 19', data: { ...glock19, mechanics: glockMechanics, shooting: glockShooting, hands: glockHands },
@@ -73,8 +73,8 @@ export const arsenal = [
     }
   },
   {
-    id: 'colt-1911', name: 'Colt 1911', data: { ...colt1911, mechanics: coltMechanics, shooting: coltShooting, hands: coltHands },
-    full: 7, reload: reloadingColt, unload: unloadingColt, sights: [], idle: idlePistol, from: [-0.16, -0.34, 0.14], under: [0, -0.14, 0.05]
+    id: 'colt-1911', name: 'Colt 1911', data: { ...colt1911, mechanics: coltMechanics, shooting: coltShooting, hands: coltHands }, ...classic,
+    full: 7, sights: coltSights, muzzles: coltMuzzles, from: [-0.16, -0.34, 0.14], under: [0, -0.14, 0.05]
   }
 ];
 export const carried = arsenal.filter(w => IN_GAME.includes(w.id));
