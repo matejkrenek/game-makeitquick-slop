@@ -4,6 +4,10 @@ export default [
   { version: '0.24.0', date: '2026-12-26', changes: [
     ['The game speaks Czech too, the language is in the settings', 'Hra umí i česky, jazyk se přepíná v nastavení']
   ] },
+  { version: '0.23.1', date: '2026-12-26', changes: [
+    ['Wall jumps, wall runs and flips no longer throw you through a wall when you hit the ceiling', 'Odraz od zdi, běh po zdi ani salto tě už neprohodí zdí, když narazíš do stropu'],
+    ['Up on something close under the ceiling you stay crouched', 'Na věci těsně pod stropem zůstaneš v dřepu']
+  ] },
   { version: '0.23.0', date: '2026-12-26', changes: [
     ['Three grips under the handguard of the AK-47, Dragunov and SSG 10, the left hand holds them', 'Tři přední rukojeti na AK-47, Dragunov a SSG 10, levá ruka je drží'],
     ['With a grip the rifle kicks less, find them in crates and put them on in the loadout', 'S rukojetí puška míň kope, padají z beden a nasazují se ve výbavě']
