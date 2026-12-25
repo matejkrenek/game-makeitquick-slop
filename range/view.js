@@ -25,7 +25,7 @@ import { createPortrait } from '../game/portrait.js';
 import { createShowcase } from '../game/showcase.js';
 import { FIRST } from '../ui/keys.js';
 import { achieve, claim, claimAll } from '../achievements/own.js';
-import { achievementsScreen, behind, characterScreen, controlsScreen, cratesScreen, creditsScreen, graphicsScreen, keysScreen, loadoutScreen, mainScreen, modesScreen, packs, pauseScreen, screen, settingsScreen } from '../ui/menu.js';
+import { achievementsScreen, behind, changesScreen, characterScreen, controlsScreen, cratesScreen, creditsScreen, graphicsScreen, keysScreen, loadoutScreen, mainScreen, modesScreen, packs, pauseScreen, screen, settingsScreen } from '../ui/menu.js';
 
 // What the loadout has ready besides clothes, only what the player owns
 function stock() {
@@ -48,6 +48,7 @@ export const screens = () => [
   characterScreen('menu-character', 'Main menu, character'),
   cratesScreen('menu-crates', 'Main menu, crates'),
   achievementsScreen('menu-achievements', 'Main menu, achievements'),
+  changesScreen('menu-changes', 'Main menu, changes'),
   settingsScreen('menu-settings', 'Main menu, settings'),
   graphicsScreen('menu-graphics', 'Main menu, graphics'),
   keysScreen('menu-keys', 'Main menu, keys'),
@@ -89,7 +90,7 @@ const TAKE = [['Left button', 'Hold to take a round'], ['Space', 'Do it for me']
 const HINTS = { free: TAKE, reach: TAKE, carry: [['', 'Bring it over the magazine']], offer: [['', 'Down to press, then right to slide it in']] };
 
 // Screens of the main menu with a flight through the maps behind them, the others show something on the table
-const FLOWN = ['menu', 'menu-modes', 'menu-achievements', 'menu-settings', 'menu-graphics', 'menu-keys', 'menu-controls', 'menu-credits'];
+const FLOWN = ['menu', 'menu-modes', 'menu-achievements', 'menu-changes', 'menu-settings', 'menu-graphics', 'menu-keys', 'menu-controls', 'menu-credits'];
 
 // The range is also what is seen behind the loadout and the crates, and it has the main menu. menu(), arena(), free(), teams(), join(code), assembly(), range() and loadout() are what the game does when they are asked for, back() = from a screen of the menu, packed() = the loadout was left, onMenu(yes) = the main menu is seen or not, see game/view.js.
 // data.visiting = the loadout is open from the pause of some place
@@ -188,7 +189,7 @@ export function createRangeStage(host, { menu, arena, free, teams, join, assembl
       else if (id === 'menu') menu();
       else if (id === 'loadout') { if (out) s.show('menu-loadout'); else loadout(); }
       else if (id === 'settings' || id === 'controls' || id === 'modes' || id === 'achievements') s.show((out ? 'menu-' : 'range-') + id);
-      else if (id === 'credits') s.show('menu-credits');
+      else if (id === 'credits' || id === 'changes') s.show('menu-' + id);
       else if (id === 'crates') { before = s.ui.screen; s.show('menu-crates'); }
       else if (id === 'crate-use') { use(s.data.won); s.data.used = true; }
       else if (id === 'crate-skip') crate.skip();
