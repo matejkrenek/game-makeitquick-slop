@@ -7,7 +7,7 @@ import { screens as assemblyScreens } from './assembly/view.js';
 import { pieces } from './duel/pieces.js';
 import { fonts } from './ui/draw.js';
 import { elements as hud } from './ui/hud.js';
-import { FILMS, elements as menu } from './ui/menu.js';
+import { elements as menu } from './ui/menu.js';
 import { movesOf } from './range/performance.js';
 import { createTarget } from './range/target.js';
 import { firedCase, glock19, magazine, round } from './weapons/glock-19/parts.js';
@@ -79,11 +79,11 @@ extend({
   ],
   fonts, elements: { ...hud, ...menu }, conditions: {
     alone: ['The game has begun, without a friend', d => d.begun && !d.net], net_waiting: ['The link waits for a friend', d => d.net === 'waiting'], net_here: ['The friend is here', d => d.net === 'here'], net_failed: ['It did not connect', d => d.net === 'failed'], net_host: ['This player is the host', d => !d.guest], net_guest: ['The friend is the host', d => d.guest],
-    film: ['The duel has a montage', d => !!d.film], one: ['A replay can be saved', d => !!d.one], ...Object.fromEntries(FILMS.map(([id, i]) => [id, [`There is replay ${i}`, d => !!d.films?.[i]]])),
+    film: ['The duel has replays', d => d.films?.length > 0],
     rounds: ['Rounds are counted, it is no training with a dummy', d => !d.dummy], testing: ['Assembly: the player fires the test shots', d => d.testing], begun: ['The game has begun', d => d.begun], fighting: ['A wave has come', d => d.wave > 0],
     crate_shut: ['Crates: it waits', d => d.crate === ''], crate_opening: ['Crates: it opens', d => d.crate === 'opening'], crate_won: ['Crates: something came out', d => d.crate === 'won'],
     crate_new: ['Crates: what came out can be used', d => d.crate === 'won' && !d.used], crate_used: ['Crates: what came out is used', d => d.crate === 'won' && d.used]
-  }, sounds: { hover: ['menu-item', 'menu-film', 'menu-play', 'menu-mode', 'assembly-weapon', 'menu-weapon', 'menu-row', 'menu-slider', 'menu-music', 'crate-open'] },
+  }, sounds: { hover: ['menu-item', 'menu-films', 'menu-play', 'menu-mode', 'assembly-weapon', 'menu-weapon', 'menu-row', 'menu-slider', 'menu-music', 'crate-open'] },
   screens: () => [...rangeScreens(), ...arenaScreens(), ...duelScreens(), ...assemblyScreens()]
 });
 start({ first: 'game', play: 'game' });

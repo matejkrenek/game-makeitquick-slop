@@ -36,7 +36,7 @@ export function createFilm(stage, { shooter, foe, body, blood, sight, friend }) 
     return { began: last?.who === won && last.ago > 0 ? replay.before(t, last.ago) : null, eyes: !self && replay.rolled(won, t - EYES, t) < 0.35 };
   }
   // short = as in the montage, single = after the match, where nobody has to agree with skipping it
-  function show({ t, won, self, last, began, eyes, friendly = friend.on }, { short = false, single = false } = {}) {
+  function show({ t, won, self, last, began, eyes, friendly = friend.on }, { short = false, single = false, still = false } = {}) {
     const other = won === 'me' ? 'foe' : 'me';
     who = won; now = real = 0; pressed = true; want = { me: false, foe: false }; alone = single;
     cuts = cutOf({ end: t, began, since: replay.since + 0.05, until: replay.until, eyes, short });
@@ -53,7 +53,7 @@ export function createFilm(stage, { shooter, foe, body, blood, sight, friend }) 
     });
     long = lengthOf(cuts, t);
     names = [self ? 'Own bullet' : won === 'me' ? 'You' : friendly ? 'Your friend' : 'Opponent', last?.who === won && (last.ago > 0 || last.head) ? [last.ago > 0 && `×${+(+last.times).toFixed(1)}`, last.head && 'Headshot', `+${last.points}`].filter(Boolean).join('   ') : ''];
-    if (!replay.play(cuts[0].from)) return false;
+    if (!replay.play(still ? min(cuts.at(-1).from + 0.3, cuts.at(-1).to) : cuts[0].from)) return false;
     blood.clear(); foe.figure.stains?.clear(); body.stains?.clear();
     for (const gun of guns) gun.gunfire.clear();
     stage.bare = true; stage.pace = 0;
@@ -81,6 +81,8 @@ export function createFilm(stage, { shooter, foe, body, blood, sight, friend }) 
     },
     start() { replay.use(); return known() && show({ ...end, ...about() }); },
     open(scene, short = true) { film.stop(); replay.use(scene.clip); end = scene; return show(scene, { short, single: true }); },
+    // Only one moment of it, the other one falls and the winner is behind them. stage.eyes sees it until stop()
+    still(scene) { film.stop(); replay.use(scene.clip); end = scene; return show(scene, { single: true, still: true }); },
     get left() { return replay.on ? max(0, long - real) : 0; },   // s until it ends
     stop() {
       if (!replay.on) return;
