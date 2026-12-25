@@ -562,11 +562,11 @@ export const adaptive = {
   ],
   // Every move of a combo is a step higher, `note` = half tones. A kill takes it, the more it was worth the higher and longer
   'Combos': [
-    { ...cue('combo-step', 'A move of a combo', { note: 7, much: 0.5, big: false }, made('combo-pluck', 0.34, { name: 'Note', vary: 0, loud: 0.3, room: 0.25, by: [by('note', 'pitch', [0, 0], [26, 26]), by('much', 'vol', [0, 0.75], [1, 1.1])] }), made('combo-spark', 0.24, { name: 'Of a flip', vary: 0, loud: 0.3, room: 0.5, when: { big: true } })), bus: 'dummies' },
-    { ...cue('combo-lost', 'A combo ended', {}, made('combo-fall', 0.16, { name: 'Down', vary: 0, loud: 0.3, room: 0.3 })), bus: 'dummies' },
+    { ...cue('combo-step', 'A move of a combo', { note: 7, much: 0.5, big: false }, made('combo-pluck', 0.68, { name: 'Note', vary: 0, loud: 0.3, room: 0.25, by: [by('note', 'pitch', [0, 0], [26, 26]), by('much', 'vol', [0, 0.75], [1, 1.1]), by('note', 'vol', [0, 1], [14, 1.2], [26, 1.9])] }), made('combo-spark', 0.4, { name: 'Of a flip', vary: 0, loud: 0.3, room: 0.5, when: { big: true } })), bus: 'dummies' },
+    { ...cue('combo-lost', 'A combo ended', {}, made('combo-fall', 0.24, { name: 'Down', vary: 0, loud: 0.3, room: 0.3 })), bus: 'dummies' },
     { ...cue('combo-warn', 'One more of the same ends it', {}, made('combo-tick', 0.3, { name: 'Ticks', at: 0.12, vary: 0, loud: 0.3 })), bus: 'dummies' },
     { ...cue('combo-void', 'A combo ended by repeating', {}, made('combo-buzz', 0.34, { name: 'Down', vary: 0, loud: 0.3, room: 0.3 })), bus: 'dummies' },
-    { ...cue('combo-pays', 'Points for a kill', { much: 0.5 }, made('combo-chord', 0.42, { name: 'Chord', vary: 0, loud: 0.3, room: 0.6, by: [by('much', 'pitch', [0, 0], [0.33, 4], [0.66, 7], [1, 12]), by('much', 'vol', [0, 0.6], [1, 1.25])] }), made('combo-drop', 0.55, { name: 'Weight', vary: 0, loud: 0.3, by: [by('much', 'vol', [0, 0.3], [1, 1.2])] })), bus: 'dummies' }
+    { ...cue('combo-pays', 'Points for a kill', { much: 0.5 }, made('combo-chord', 0.42, { name: 'Chord', vary: 0, loud: 0.3, room: 0.6, by: [by('much', 'pitch', [0, 0], [0.33, 4], [0.66, 7], [1, 12]), by('much', 'vol', [0, 0.6], [1, 1.25])] }), made('combo-drop', 0.42, { name: 'Weight', vary: 0, loud: 0.3, by: [by('much', 'vol', [0, 0.3], [1, 1.2])] })), bus: 'dummies' }
   ],
   // A bullet in a body, played by sound/flesh.js. Only a short dull knock that says it hit: wet and cracking sounds were tried and sounded like made by a mouth. On the bus of the shots, on another one the shot before would hold it down
   'Body': [
