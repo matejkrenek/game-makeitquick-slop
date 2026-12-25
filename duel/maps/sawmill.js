@@ -81,8 +81,8 @@ async function build(stage, base, m) {
   const TINTS = [['#d9a52a', '#e3b93c', '#c98a1c'], ['#c4571b', '#d97a25', '#a83c14'], ['#b9a531', '#d0b63a', '#8f8f2c']], PINE = ['#54744a', '#5f8250', '#476a42'];
   for (const [i, [x, z, hue]] of strays.map(([x, z], i) => [i, [x, z, STRAY[floor(i / 2)][2]]])) {
     const birch = hue !== 1, high = 7.5 + (i * 37 % 10) * 0.25;
-    kit.within([x, 0, z], i * 1.7, () => tree(kit, { names: { bark: birch ? 'birch' : 'bark', leaves: 'leaf' }, high, thick: birch ? 0.15 : 0.2, from: 0.36, wide: birch ? 1.9 : 2.5, n: 130, size: 1.25, tints: TINTS[hue], seed: 30 + i }));
-    kit.within([x, 0, z], 0, () => { kit.solid(0.36, 5, 0.36, [0, 0, 0], 'wood', { shot: false }); kit.shape(new THREE.CylinderGeometry(0.13, birch ? 0.16 : 0.21, 6, 10), [0, 3, 0], 'wood'); });
+    kit.within([x, 0, z], i * 1.7, () => tree(kit, { names: { bark: birch ? 'birch' : 'bark', leaves: 'leaf' }, high, thick: birch ? 0.15 : 0.2, from: 0.36, wide: birch ? 1.9 : 2.5, n: 130, size: 1.25, tints: TINTS[hue], seed: 30 + i, hit: 'wood' }));
+    kit.within([x, 0, z], 0, () => { kit.solid(0.36, 5, 0.36, [0, 0, 0], 'wood', { shot: false }); });
     if (!(i % 3)) await rest();
   }
   const rnd = dice(77);
@@ -102,7 +102,7 @@ async function build(stage, base, m) {
     rail(2 * Z, (u, h, tint) => { if (abs(u) > 3.1) kit.box('plank', 0.035, h, 0.155, [-X, 0, u], { edge: 0, uv: 'grain', tint }); });
     for (const y of [0.5, 1.9]) kit.box('plank', 0.06, 0.12, 2 * Z, [-X - 0.05, y, 0], { edge: 0, uv: 'grain', tint: '#7d6b58' });
     kit.solid(0.6, 5, 2 * Z + 1, [-X - 0.26, 0, 0], 'wood', { shot: false }); kit.shape(new THREE.BoxGeometry(0.06, 2.4, 2 * Z), [-X, 1.2, 0], 'wood');
-    for (const s of [-1, 1]) { kit.put('bark', new THREE.CylinderGeometry(0.17, 0.2, 3.4, 12), [-X, 1.7, s * 3.2], { uv: 'own' }); for (let k = 0; k < 9; k++) kit.box('plank', 0.05, 2.3, 0.33, [-X, 0.08, s * (0.2 + k * 0.345)], { edge: 0.006, uv: 'grain', tint: '#b09573' }); for (const y of [0.4, 1.9]) kit.box('plank', 0.05, 0.16, 3, [-X + 0.05, y, s * 1.6], { edge: 0.006, uv: 'grain', tint: '#a18563' }); }
+    for (const s of [-1, 1]) { kit.put('bark', new THREE.CylinderGeometry(0.17, 0.2, 3.4, 12), [-X, 1.7, s * 3.2], { uv: 'own', hit: 'wood' }); for (let k = 0; k < 9; k++) kit.box('plank', 0.05, 2.3, 0.33, [-X, 0.08, s * (0.2 + k * 0.345)], { edge: 0.006, uv: 'grain', tint: '#b09573' }); for (const y of [0.4, 1.9]) kit.box('plank', 0.05, 0.16, 3, [-X + 0.05, y, s * 1.6], { edge: 0.006, uv: 'grain', tint: '#a18563' }); }
   });
   await rest();
   await kit.finish();
@@ -137,8 +137,8 @@ function shed(kit) {
   // Floor of thick boards
   for (let i = 0; i < 24; i++) kit.box('plank', 2 * W, 0.03, 2 * D / 24 - 0.008, [0, 0, -D + (i + 0.5) * 2 * D / 24], { edge: 0, uv: 'grain', tint: i % 3 ? '#a38f78' : '#93806a' });
   kit.twice(() => {
-    for (let i = 0; i < 5; i++) { const x = -W + 0.15 + i * (2 * W - 0.3) / 4; kit.block('beam', 0.24, H, 0.24, [x, 0, -D + 0.12], 'wood', { uv: 'grain', tint: '#a08d76' }); if (i < 4) for (const s of [-1, 1]) kit.put('beam', new THREE.BoxGeometry(0.1, 1.1, 0.1), [x + (s > 0 ? 0.42 : (2 * W - 0.3) / 4 - 0.42), H - 0.45, -D + 0.12], { turn: [0, 0, -s * PI / 4], uv: 'grain', tint: '#a08d76' }); }
-    kit.box('beam', 2 * W + 0.4, 0.28, 0.24, [0, H, -D + 0.12], { uv: 'grain', tint: '#a08d76' });
+    for (let i = 0; i < 5; i++) { const x = -W + 0.15 + i * (2 * W - 0.3) / 4; kit.block('beam', 0.24, H, 0.24, [x, 0, -D + 0.12], 'wood', { uv: 'grain', tint: '#a08d76' }); if (i < 4) for (const s of [-1, 1]) kit.put('beam', new THREE.BoxGeometry(0.1, 1.1, 0.1), [x + (s > 0 ? 0.42 : (2 * W - 0.3) / 4 - 0.42), H - 0.45, -D + 0.12], { turn: [0, 0, -s * PI / 4], uv: 'grain', tint: '#a08d76', hit: 'wood' }); }
+    kit.box('beam', 2 * W + 0.4, 0.28, 0.24, [0, H, -D + 0.12], { uv: 'grain', tint: '#a08d76', hit: 'wood' });
     // Boards on the western half of the north side, with a long window to shoot from, and on a part of the end
     const planks = (x0, x1, y0, y1, turn, z) => { for (let u = x0; u < x1 - 0.01; u += 0.2) { const w = min(0.2, x1 - u) - 0.008, t = kit.rnd.pick(['#a08a72', '#b19a80', '#8f7a63']); if (turn) kit.box('plank', 0.04, y1 - y0, w, [z, y0, u + w / 2], { edge: 0, uv: 'grain', tint: t }); else kit.box('plank', w, y1 - y0, 0.04, [u + w / 2, y0, z], { edge: 0, uv: 'grain', tint: t }); } };
     const side = -D + 0.03, end = -W + 0.03;
@@ -152,28 +152,28 @@ function shed(kit) {
     for (let i = 0; i < 18; i++) kit.put('sheet', new THREE.BoxGeometry(1.02, 0.03, long + 0.2), [-W + (i - 0.5) * 1.02 + 0.33, H + 0.42 + up / 2 + (i % 2) * 0.012, -wide / 2], { turn: [-slope, 0, 0], tint: kit.rnd.pick(['#9b8878', '#8a6a55', '#a59a90', '#7d5f4c']) });
     kit.shape(new THREE.BoxGeometry(2 * W + 1, 0.06, long + 0.2).rotateX(-slope), [0, H + 0.42 + up / 2, -wide / 2], 'metal');
     // Gable of the end
-    kit.put('plank', new THREE.ExtrudeGeometry(new THREE.Shape([new THREE.Vector2(-D, 0), new THREE.Vector2(D, 0), new THREE.Vector2(0, up * D / wide)]), { depth: 0.05, bevelEnabled: false }).rotateY(PI / 2), [-W + 0.02, H + 0.28, 0], { tint: '#94806a' });
+    kit.put('plank', new THREE.ExtrudeGeometry(new THREE.Shape([new THREE.Vector2(-D, 0), new THREE.Vector2(D, 0), new THREE.Vector2(0, up * D / wide)]), { depth: 0.05, bevelEnabled: false }).rotateY(PI / 2), [-W + 0.02, H + 0.28, 0], { tint: '#94806a', hit: 'wood' });
     // The track: rails, rollers and a log on them, low enough to jump over
-    for (const z of [-0.5, 0.5]) kit.box('steel', 4.6, 0.12, 0.09, [-5.1, 0.62, z], { tint: '#6b5a50' });
-    for (let i = 0; i < 4; i++) for (const z of [-0.5, 0.5]) kit.box('beam', 0.14, 0.62, 0.14, [-7.1 + i * 1.35, 0, z], { uv: 'grain', tint: '#7e684f' });
-    for (let i = 0; i < 8; i++) kit.put('steel', new THREE.CylinderGeometry(0.07, 0.07, 0.95, 12).rotateX(PI / 2), [-7.2 + i * 0.6, 0.74, 0], { uv: 'own', tint: '#8d8984' });
+    for (const z of [-0.5, 0.5]) kit.box('steel', 4.6, 0.12, 0.09, [-5.1, 0.62, z], { tint: '#6b5a50', hit: 'metal' });
+    for (let i = 0; i < 4; i++) for (const z of [-0.5, 0.5]) kit.box('beam', 0.14, 0.62, 0.14, [-7.1 + i * 1.35, 0, z], { uv: 'grain', tint: '#7e684f', hit: 'wood' });
+    for (let i = 0; i < 8; i++) kit.put('steel', new THREE.CylinderGeometry(0.07, 0.07, 0.95, 12).rotateX(PI / 2), [-7.2 + i * 0.6, 0.74, 0], { uv: 'own', tint: '#8d8984', hit: 'metal' });
     oneLog(kit, 0.24, 3.6, [-4.6, 1.05, 0], 0, 3);
-    kit.solid(4.7, 1.25, 1.15, [-5.1, 0, 0], 'wood', {});
+    kit.solid(4.7, 1.25, 1.15, [-5.1, 0, 0], 'wood', { shot: false, cases: true });
     // Tools and offcuts by the wall
-    kit.block('plank', 2.2, 0.06, 0.7, [-6.2, 0.86, -D + 0.6], 'wood', { uv: 'grain', tint: '#a08468', walk: false }); for (const x of [-7.2, -5.2]) kit.box('beam', 0.09, 0.86, 0.6, [x, 0, -D + 0.6], { uv: 'grain', tint: '#7e684f' }); kit.solid(2.2, 0.92, 0.7, [-6.2, 0, -D + 0.6], 'wood', { shot: false });
+    kit.block('plank', 2.2, 0.06, 0.7, [-6.2, 0.86, -D + 0.6], 'wood', { uv: 'grain', tint: '#a08468', walk: false }); for (const x of [-7.2, -5.2]) kit.box('beam', 0.09, 0.86, 0.6, [x, 0, -D + 0.6], { uv: 'grain', tint: '#7e684f', hit: 'wood' }); kit.solid(2.2, 0.92, 0.7, [-6.2, 0, -D + 0.6], 'wood', { shot: false });
     kit.box('steel', 0.34, 0.16, 0.2, [-6.7, 0.92, -D + 0.55], { tint: '#3c5a46', turn: 0.3 }); kit.put('blade2', new THREE.CylinderGeometry(0.34, 0.34, 0.006, 40).rotateX(PI / 2 - 0.12), [-5.5, 1.27, -D + 0.24], { uv: 'own' });
     for (let i = 0; i < 9; i++) kit.box('fresh', kit.rnd.of(0.5, 1.6), 0.035, 0.12, [5.6 + kit.rnd.of(-0.4, 0.4), 0.03 + i * 0.03, -D + 0.75 + kit.rnd.of(-0.25, 0.25)], { turn: kit.rnd.of(-0.4, 0.4), edge: 0, uv: 'grain' });
     kit.box('steel', 0.16, 0.05, 0.16, [-4.2, H - 0.62, -1.4], { tint: '#2d2d2b' }); kit.put('steel', upright([[0, 0.24], [0.02, 0.23], [0.16, 0.06], [0.2, 0.05]], 20), [-4.2, H - 0.86, -1.4], { tint: '#38483c' }); kit.put('glow', new THREE.SphereGeometry(0.06, 10, 8), [-4.2, H - 0.86, -1.4], { uv: 'own' }); kit.box('steel', 0.015, 0.9, 0.015, [-4.2, H - 0.62, -1.4], { edge: 0, tint: '#222' });
   });
   // The frame saw: two posts, the frame with blades, flywheels and the motor
   const green = '#3d6a52', dark = '#2c2c2a';
-  for (const z of [-0.85, 0.85]) { kit.box('steel', 0.7, 2.9, 0.34, [0, 0, z], { tint: green, edge: 0.03 }); kit.box('steel', 0.9, 0.16, 0.5, [0, 0, z], { tint: dark }); }
-  kit.box('steel', 0.78, 0.42, 2.1, [0, 2.7, 0], { tint: green, edge: 0.04 }); kit.box('steel', 0.6, 0.5, 1.4, [0, 0, 0], { tint: green, edge: 0.03 });
-  for (let i = 0; i < 9; i++) kit.box('blade2', 0.13, 2.1, 0.006, [0, 0.55, -0.4 + i * 0.1], { edge: 0 });
-  for (const y of [0.62, 1.95]) kit.box('steel', 0.24, 0.14, 1.3, [0, y, 0], { tint: '#77736c' });
-  for (const s of [-1, 1]) { kit.put('steel', new THREE.TorusGeometry(0.62, 0.07, 8, 36), [0, 0.95, s * 1.22], { tint: '#6d2a20', uv: 'own' }); for (let k = 0; k < 3; k++) kit.box('steel', 0.09, 1.2, 0.06, [0, 0.35, s * 1.22], { tint: '#6d2a20', turn: [0, 0, 0], edge: 0 }); }
+  for (const z of [-0.85, 0.85]) { kit.box('steel', 0.7, 2.9, 0.34, [0, 0, z], { tint: green, edge: 0.03, hit: 'metal' }); kit.box('steel', 0.9, 0.16, 0.5, [0, 0, z], { tint: dark, hit: 'metal' }); }
+  kit.box('steel', 0.78, 0.42, 2.1, [0, 2.7, 0], { tint: green, edge: 0.04, hit: 'metal' }); kit.box('steel', 0.6, 0.5, 1.4, [0, 0, 0], { tint: green, edge: 0.03, hit: 'metal' });
+  for (let i = 0; i < 9; i++) kit.box('blade2', 0.13, 2.1, 0.006, [0, 0.55, -0.4 + i * 0.1], { edge: 0, hit: 'metal' });
+  for (const y of [0.62, 1.95]) kit.box('steel', 0.24, 0.14, 1.3, [0, y, 0], { tint: '#77736c', hit: 'metal' });
+  for (const s of [-1, 1]) { kit.put('steel', new THREE.TorusGeometry(0.62, 0.07, 8, 36), [0, 0.95, s * 1.22], { tint: '#6d2a20', uv: 'own', hit: 'metal' }); for (let k = 0; k < 3; k++) kit.box('steel', 0.09, 1.2, 0.06, [0, 0.35, s * 1.22], { tint: '#6d2a20', turn: [0, 0, 0], edge: 0, hit: 'metal' }); }
   kit.block('steel', 1.1, 0.75, 0.8, [0, 0, 1.95], 'metal', { tint: green, edge: 0.05 }); kit.block('steel', 1.1, 0.75, 0.8, [0, 0, -1.95], 'metal', { tint: green, edge: 0.05 });
-  kit.solid(0.9, 3.1, 2.7, [0, 0, 0], 'metal');
+  kit.solid(0.9, 3.1, 2.7, [0, 0, 0], 'metal', { shot: false, cases: true });
 }
 
 // ---- Things ----
@@ -182,8 +182,8 @@ function oneLog(kit, r, long, at, turn = 0, seed = 1) {
   kit.within(at, turn, () => {
     const g = new THREE.CylinderGeometry(r * 0.94, r, long, 14, 1, true).rotateZ(PI / 2), uv = g.attributes.uv;
     for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 2 * PI * r + seed * 0.37, uv.getY(i) * long + seed * 0.71);
-    kit.put('bark', g, [0, 0, 0], { uv: 'own', turn: [seed * 1.3, 0, 0], tint: ['#fff', '#dcd2c6', '#f2e6d6'][seed % 3] });
-    for (const s of [-1, 1]) kit.put('rings', rings, [s * long / 2, 0, 0], { uv: 'own', turn: [0, s * PI / 2, 0], scale: r * (s > 0 ? 0.94 : 1), tint: ['#fff', '#e6d8c4', '#f4e6d0'][(seed + 1) % 3] });
+    kit.put('bark', g, [0, 0, 0], { uv: 'own', turn: [seed * 1.3, 0, 0], tint: ['#fff', '#dcd2c6', '#f2e6d6'][seed % 3], hit: 'wood' });
+    for (const s of [-1, 1]) kit.put('rings', rings, [s * long / 2, 0, 0], { uv: 'own', turn: [0, s * PI / 2, 0], scale: r * (s > 0 ? 0.94 : 1), tint: ['#fff', '#e6d8c4', '#f4e6d0'][(seed + 1) % 3], hit: 'wood' });
   });
 }
 // A pile along x, `wide` logs at the bottom, held by stakes
@@ -191,26 +191,26 @@ function logs(kit, { long, rows, wide, seed }) {
   const rnd = dice(seed * 101), r = 0.235, h = (rows - 1) * r * 1.74 + 2 * r;
   for (let j = 0; j < rows; j++) for (let i = 0; i < wide - (j % 2); i++) { const q = r * rnd.of(0.86, 1.04); oneLog(kit, q, long + rnd.of(-0.35, 0.25), [rnd.of(-0.15, 0.15), r + j * r * 1.74, (i - (wide - 1 - (j % 2)) / 2) * r * 2], 0, seed + i * 3 + j * 7); }
   const W = wide * r * 2;
-  for (const s of [-1, 1]) for (const x of [-long * 0.32, long * 0.32]) kit.put('beam', new THREE.CylinderGeometry(0.06, 0.07, h + 0.35, 8), [x, (h + 0.35) / 2, s * (W / 2 + 0.05)], { tint: '#8a745c' });
-  kit.solid(long, h - 0.05, W, [0, 0, 0], 'wood');
+  for (const s of [-1, 1]) for (const x of [-long * 0.32, long * 0.32]) kit.put('beam', new THREE.CylinderGeometry(0.06, 0.07, h + 0.35, 8), [x, (h + 0.35) / 2, s * (W / 2 + 0.05)], { tint: '#8a745c', hit: 'wood' });
+  kit.solid(long, h - 0.05, W, [0, 0, 0], 'wood', { shot: false, cases: true });
 }
 // Boards in layers with laths between them
 function timber(kit, w, d, high, seed) {
-  const rnd = dice(seed * 37 + 11), step = 0.075, n = floor((high - 0.12) / step);
+  const rnd = dice(seed * 37 + 11), step = 0.075, n = floor((high - 0.12) / step), top = 0.095 + n * step;   // top of the last board
   for (const x of [-w * 0.36, 0, w * 0.36]) kit.box('beam', 0.12, 0.12, d, [x, 0, 0], { edge: 0, uv: 'grain', tint: '#8f7a60' });
   for (let j = 0; j < n; j++) {
     const y = 0.12 + j * step;
     kit.box('fresh', w + rnd.of(-0.06, 0.05), 0.05, d - 0.02, [rnd.of(-0.03, 0.03), y, 0], { edge: j === n - 1 ? 0.006 : 0, uv: 'grain', tint: rnd.pick(['#fff', '#f0dfc4', '#e2cba6', '#d8c4a4']) });
     if (j < n - 1) for (const x of [-w * 0.4, 0, w * 0.4]) kit.box('beam', 0.035, 0.025, d, [x, y + 0.05, 0], { edge: 0, uv: 'grain', tint: '#a98f70' });
   }
-  if (high > 1.5) { for (const s of [-1, 1]) kit.box('sheet', w * 0.55, 0.012, d + 0.24, [s * w * 0.27, high + 0.005 + (s + 1) * 0.006, 0], { edge: 0, tint: '#a28f80' }); for (const x of [-w * 0.3, w * 0.34]) kit.box('stone', 0.3, 0.18, 0.24, [x, high + 0.02, 0.1], { turn: x, edge: 0.05, tint: '#8c8880' }); }
-  kit.solid(w, high, d, [0, 0, 0], 'wood');
+  if (high > 1.5) { for (const s of [-1, 1]) kit.box('sheet', w * 0.55, 0.012, d + 0.24, [s * w * 0.27, top + (s + 1) * 0.006, 0], { edge: 0, tint: '#a28f80' }); for (const x of [-w * 0.3, w * 0.34]) kit.box('stone', 0.3, 0.18, 0.24, [x, top + 0.015, 0.1], { turn: x, edge: 0.05, tint: '#8c8880' }); }
+  kit.solid(w, top, d, [0, 0, 0], 'wood');
 }
 function rack(kit, side) {
   kit.within([18.9, 0, -17], 0, () => {
     const W = 8.4, D = 4.2, H = 2.9;
     for (const x of [-W / 2, 0, W / 2]) for (const [z, h] of [[-D / 2, H - 0.35], [D / 2, H]]) kit.block('beam', 0.18, h, 0.18, [x, 0, z], 'wood', { uv: 'grain', tint: '#a08d76' });
-    for (const [z, h] of [[-D / 2, H - 0.35], [D / 2, H]]) kit.box('beam', W + 0.5, 0.2, 0.16, [0, h, z], { uv: 'grain', tint: '#a08d76' });
+    for (const [z, h] of [[-D / 2, H - 0.35], [D / 2, H]]) kit.box('beam', W + 0.5, 0.2, 0.16, [0, h, z], { uv: 'grain', tint: '#a08d76', hit: 'wood' });
     const slope = Math.atan2(0.35, D);
     for (let i = 0; i < 9; i++) kit.put('sheet', new THREE.BoxGeometry(1.03, 0.03, D + 1), [-W / 2 + i * 1.05, H + 0.06 + (i % 2) * 0.012, 0], { turn: [-slope, 0, 0], tint: kit.rnd.pick(['#9b8878', '#8a6a55', '#a59a90']) });
     kit.shape(new THREE.BoxGeometry(W + 0.8, 0.05, D + 1).rotateX(-slope), [0, H + 0.06, 0], 'metal');
@@ -221,21 +221,20 @@ function rack(kit, side) {
 function wagon(kit) {
   const tint = '#7c3a28';
   kit.within([0, 0, 0], PI / 2, () => {
-    for (const z of [-0.5, 0.5]) kit.box('steel', 7, 0.2, 0.12, [0, 0.78, z], { tint });
-    for (const x of [-2.9, 0, 2.9]) { kit.box('steel', 0.16, 0.18, 2.3, [x, 0.96, 0], { tint }); for (const s of [-1, 1]) kit.box('steel', 0.1, 1.5, 0.1, [x, 1.0, s * 1.12], { tint }); }
-    for (const x of [-2.6, -1.4, 2.5]) for (const s of [-1, 1]) { kit.put('rubber', new THREE.CylinderGeometry(0.46, 0.46, 0.28, 28).rotateX(PI / 2), [x, 0.46, s * 0.92], { uv: 'own', tint: '#2a2826' }); kit.put('steel', new THREE.CylinderGeometry(0.25, 0.25, 0.3, 18).rotateX(PI / 2), [x, 0.46, s * 0.92], { uv: 'own', tint: '#8b8378' }); kit.put('steel', new THREE.CylinderGeometry(0.09, 0.09, 0.36, 12).rotateX(PI / 2), [x, 0.46, s * 0.92], { uv: 'own', tint }); }
+    for (const z of [-0.5, 0.5]) kit.box('steel', 7, 0.2, 0.12, [0, 0.78, z], { tint, hit: 'metal' });
+    for (const x of [-2.9, 0, 2.9]) { kit.box('steel', 0.16, 0.18, 2.3, [x, 0.96, 0], { tint, hit: 'metal' }); for (const s of [-1, 1]) kit.box('steel', 0.1, 1.5, 0.1, [x, 1.0, s * 1.12], { tint, hit: 'metal' }); }
+    for (const x of [-2.6, -1.4, 2.5]) for (const s of [-1, 1]) { kit.put('rubber', new THREE.CylinderGeometry(0.46, 0.46, 0.28, 28).rotateX(PI / 2), [x, 0.46, s * 0.92], { uv: 'own', tint: '#2a2826', hit: 'rubber' }); kit.put('steel', new THREE.CylinderGeometry(0.25, 0.25, 0.3, 18).rotateX(PI / 2), [x, 0.46, s * 0.92], { uv: 'own', tint: '#8b8378' }); kit.put('steel', new THREE.CylinderGeometry(0.09, 0.09, 0.36, 12).rotateX(PI / 2), [x, 0.46, s * 0.92], { uv: 'own', tint }); }
     for (let j = 0; j < 3; j++) for (let i = 0; i < 4 - (j % 2); i++) oneLog(kit, 0.26, 6.6 + (i * 7 % 3) * 0.15, [0.1 * (i - 1), 1.4 + j * 0.45, (i - (3 - (j % 2)) / 2) * 0.54], 0, i + j * 5);
-    kit.box('steel', 1.3, 0.12, 0.12, [4.1, 0.6, 0], { tint });
+    kit.box('steel', 1.3, 0.12, 0.12, [4.1, 0.6, 0], { tint, hit: 'metal' });
     // One can shoot under it
-    kit.solid(7, 2.6, 2.3, [0, 0, 0], 'wood', { shot: false }); kit.solid(7, 1.65, 2.2, [0, 0.95, 0], 'wood', { walk: false });
-    for (const x of [-2.6, -1.4, 2.5]) kit.shape(new THREE.CylinderGeometry(0.46, 0.46, 2.1, 16).rotateX(PI / 2), [x, 0.46, 0], 'rubber');
+    kit.solid(7, 2.6, 2.3, [0, 0, 0], 'wood', { shot: false });
   });
 }
 function cabin(kit, side) {
   const { w: W, d: D, high: H } = CABIN, doors = { south: { at: 1.9, w: 1.5, y1: 2.15 }, west: { at: 0.9, w: 1.5, y1: 2.15 } }, panes = [{ at: -1.7, w: 1.5, y0: 1, y1: 1.95 }];
   for (let i = 0; i < 16; i++) kit.box('plank', W, 0.03, D / 16 - 0.008, [0, 0, -D / 2 + (i + 0.5) * D / 16], { edge: 0, uv: 'grain', tint: i % 3 ? '#a38f78' : '#8f7c66' });
   const skin = (turn, z) => (a, b, y0, y1) => { for (let y = y0; y < y1 - 0.01; y += 0.2) { const h = min(0.2, y1 - y) - 0.012, tint = ['#b06c56', '#bb7760', '#a5634e'][floor(y * 5) % 3], size = turn ? [0.14, h, b - a] : [b - a, h, 0.14], at = turn ? [z, y, (a + b) / 2] : [(a + b) / 2, y, z]; kit.box('plank', ...size, at, { edge: 0.012, uv: 'grain', tint }); } };
-  const put = (x0, x1, z, holes, turn) => { wall(kit, 'plank', { x0, x1, z, high: H, thick: 0.16, surface: 'wood', holes, turn, skin: skin(turn, z) }); for (const h of holes) frame(kit, 'beam', { ...h, y0: h.y0 ?? 0, z, thick: 0.16, turn, tint: '#d9cdb8' }); };
+  const put = (x0, x1, z, holes, turn) => { wall(kit, 'plank', { x0, x1, z, high: H, thick: 0.16, surface: 'wood', holes, turn, skin: skin(turn, z) }); for (const h of holes) frame(kit, 'beam', { ...h, y0: h.y0 ?? 0, z, thick: 0.16, turn, tint: '#d9cdb8', hit: 'wood' }); };
   put(-W / 2, W / 2, D / 2, [doors.south, ...panes], false);
   put(-W / 2, W / 2, -D / 2, [{ at: 1.2, w: 1.6, y0: 1, y1: 1.95 }], false);
   put(-D / 2, D / 2, W / 2, [{ at: 0.2, w: 1.5, y1: 2.15 }], true);
@@ -245,31 +244,28 @@ function cabin(kit, side) {
   for (const s of [-1, 1]) {
     for (let i = 0; i < 8; i++) kit.put('sheet', new THREE.BoxGeometry(1.06, 0.03, long + 0.1), [-W / 2 - 0.35 + (i + 0.5) * 1.02, H + 0.06 + up / 2 + (i % 2) * 0.012, s * wide / 2], { turn: [s * slope, 0, 0], tint: kit.rnd.pick(['#5d6a5e', '#667266', '#56614f']) });
     kit.shape(new THREE.BoxGeometry(W + 0.8, 0.05, long).rotateX(s * slope), [0, H + 0.06 + up / 2, s * wide / 2], 'metal');
-    kit.put('plank', new THREE.ExtrudeGeometry(new THREE.Shape([new THREE.Vector2(-D / 2, 0), new THREE.Vector2(D / 2, 0), new THREE.Vector2(0, up * D / 2 / wide)]), { depth: 0.08, bevelEnabled: false }).rotateY(PI / 2), [s * (W / 2 - 0.04) - 0.04, H, 0], { tint: '#b06c56' });
+    kit.put('plank', new THREE.ExtrudeGeometry(new THREE.Shape([new THREE.Vector2(-D / 2, 0), new THREE.Vector2(D / 2, 0), new THREE.Vector2(0, up * D / 2 / wide)]), { depth: 0.08, bevelEnabled: false }).rotateY(PI / 2), [s * (W / 2 - 0.04) - 0.04, H, 0], { tint: '#b06c56', hit: 'wood' });
   }
   kit.put('steel', upright([[0, 0.2], [0.02, 0.19], [0.13, 0.05]], 18), [0, H - 0.3, 0], { tint: '#38483c' }); kit.put('glow', new THREE.SphereGeometry(0.055, 10, 8), [0, H - 0.3, 0], { uv: 'own' }); kit.box('steel', 0.012, 0.2, 0.012, [0, H - 0.2, 0], { edge: 0, tint: '#222' });
-  kit.box('plank', W, 0.05, D, [0, H, 0], { edge: 0, tint: '#8a7864' });
+  kit.box('plank', W, 0.05, D, [0, H, 0], { edge: 0, tint: '#8a7864', hit: 'wood' });
   // A desk, a stove, a locker and papers
-  kit.block('plank', 1.9, 0.06, 0.8, [-2.1, 0.72, 1.9], 'wood', { uv: 'grain', tint: '#9c7a55', walk: false }); for (const x of [-2.95, -1.25]) kit.box('plank', 0.06, 0.72, 0.7, [x, 0, 1.9], { uv: 'grain', tint: '#86684a' }); kit.solid(1.9, 0.78, 0.8, [-2.1, 0, 1.9], 'wood', { shot: false });
+  kit.block('plank', 1.9, 0.06, 0.8, [-2.1, 0.72, 1.9], 'wood', { uv: 'grain', tint: '#9c7a55', walk: false }); for (const x of [-2.95, -1.25]) kit.box('plank', 0.06, 0.72, 0.7, [x, 0, 1.9], { uv: 'grain', tint: '#86684a', hit: 'wood' }); kit.solid(1.9, 0.78, 0.8, [-2.1, 0, 1.9], 'wood', { shot: false });
   kit.box('paper', 0.3, 0.004, 0.21, [-2.3, 0.781, 1.9], { edge: 0, turn: 0.2 }); kit.box('paper', 0.21, 0.02, 0.3, [-1.7, 0.781, 1.95], { edge: 0, turn: -0.3, tint: '#c9b48a' });
   kit.block('steel', 0.9, 1.95, 0.5, [-0.4, 0, -D / 2 + 0.36], 'metal', { tint: '#58695c' }); kit.box('steel', 0.01, 1.7, 0.02, [-0.4, 0.12, -D / 2 + 0.615], { edge: 0, tint: '#111' });
-  kit.block('steel', 0.6, 0.85, 0.6, [-W / 2 + 0.62, 0.0, -D / 2 + 0.6], 'metal', { tint: '#2b2927', edge: 0.03 }); kit.put('steel', new THREE.CylinderGeometry(0.075, 0.075, 3.6, 12), [-W / 2 + 0.62, 2.6, -D / 2 + 0.6], { tint: '#2b2927' });
-  kit.box('beam', 1.2, 0.05, 0.45, [2.2, 0.45, -D / 2 + 0.4], { uv: 'grain' }); for (const x of [1.7, 2.7]) kit.box('beam', 0.06, 0.45, 0.4, [x, 0, -D / 2 + 0.4], { uv: 'grain' });
+  kit.block('steel', 0.6, 0.85, 0.6, [-W / 2 + 0.62, 0.0, -D / 2 + 0.6], 'metal', { tint: '#2b2927', edge: 0.03 }); kit.put('steel', new THREE.CylinderGeometry(0.075, 0.075, 3.6, 12), [-W / 2 + 0.62, 2.6, -D / 2 + 0.6], { tint: '#2b2927', hit: 'metal' });
+  kit.box('beam', 1.2, 0.05, 0.45, [2.2, 0.45, -D / 2 + 0.4], { uv: 'grain', hit: 'wood' }); for (const x of [1.7, 2.7]) kit.box('beam', 0.06, 0.45, 0.4, [x, 0, -D / 2 + 0.4], { uv: 'grain', hit: 'wood' });
 }
 function heap(kit, r, h) {
   const g = new THREE.CylinderGeometry(0.001, 1, 1, 40, 14, true), p = g.attributes.position;
   for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), k = hypot(x, z), a = Math.atan2(z, x), q = r * (1 + 0.1 * sin(a * 3 + 1) + 0.05 * sin(a * 7)); p.setXYZ(i, x * q, h * (cos(min(1, k) * PI) * 0.5 + 0.5) ** 0.8 * (1 + 0.04 * sin(a * 5 + k * 9)) - (k > 0.98 ? 0.02 : 0), z * q); }
   g.computeVertexNormals();
-  kit.put('dust2', g, [0, 0, 0]);
-  kit.solid(2.6, 0.95, 2.6, [0, 0, 0], 'sand'); kit.solid(1.4, 0.5, 1.4, [0, 0.95, 0], 'sand'); kit.solid(3.7, 0.5, 3.7, [0, 0, 0], 'sand', { shot: false });
+  kit.shaped('dust2', g, [0, 0, 0], 'sand', { high: h, levels: [0, 0.33, 0.65, 0.95] });
 }
 function rock(kit, r, h, seed) {
   const g = new THREE.IcosahedronGeometry(1, 3), p = g.attributes.position, v = new THREE.Vector3(), s = seed * 1.7;
   for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const f = 1 + 0.16 * sin(v.x * 2.3 + s) * cos(v.z * 2.7 + s) + 0.1 * sin(v.y * 4.1 + v.x * 3 + s) + 0.05 * sin(v.x * 9 + v.z * 7 + s), c = 0.86; const q = v.clone().multiplyScalar(f); q.x = max(-c, min(c, q.x)); q.z = max(-c, min(c, q.z)); q.y = min(0.9, q.y); p.setXYZ(i, q.x * r, q.y * h / 0.9, q.z * r); }
   g.computeVertexNormals();
-  kit.put('stone', g, [0, 0, 0], { tint: ['#a7a49a', '#97968f', '#aca291'][seed % 3] });
-  kit.solid(r * 1.55, h * 0.93, r * 1.55, [0, 0, 0], 'concrete', { walk: false });
-  kit.within([0, 0, 0], 0, () => kit.solid(r * 1.3, h * 0.93, r * 1.3, [0, 0, 0], 'concrete', { shot: false }));
+  kit.shaped('stone', g, [0, 0, 0], 'concrete', { high: h, tint: ['#a7a49a', '#97968f', '#aca291'][seed % 3] });
 }
 function barrel(kit) {
   const tint = kit.rnd.pick(['#3d5f74', '#7a3324', '#4d5b3c']);
@@ -283,11 +279,11 @@ function pallet(kit, n = 3) {
 function stump(kit, r) {
   const g = new THREE.CylinderGeometry(r, r * 1.3, 0.42, 18, 1, true), uv = g.attributes.uv;
   for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 6 * r, uv.getY(i) * 0.4);
-  kit.put('bark', g, [0, 0.21, 0], { uv: 'own' }); kit.put('rings', rings, [0, 0.42, 0], { uv: 'own', turn: [-PI / 2, 0, 0], scale: r, tint: '#c9b79c' });
-  kit.solid(r * 1.8, 0.42, r * 1.8, [0, 0, 0], 'wood');
+  kit.put('bark', g, [0, 0.21, 0], { uv: 'own', hit: 'wood' }); kit.put('rings', rings, [0, 0.42, 0], { uv: 'own', turn: [-PI / 2, 0, 0], scale: r, tint: '#c9b79c', hit: 'wood' });
+  kit.solid(r * 1.8, 0.42, r * 1.8, [0, 0, 0], 'wood', { shot: false, cases: true });
 }
 function post(kit) {
-  kit.put('beam', new THREE.CylinderGeometry(0.09, 0.13, 5.6, 10), [0, 2.8, 0], { tint: '#8a7660' }); kit.solid(0.24, 5, 0.24, [0, 0, 0], 'wood');
+  kit.put('beam', new THREE.CylinderGeometry(0.09, 0.13, 5.6, 10), [0, 2.8, 0], { tint: '#8a7660', hit: 'wood' }); kit.solid(0.24, 5, 0.24, [0, 0, 0], 'wood', { shot: false, cases: true });
   kit.box('steel', 0.7, 0.05, 0.05, [0.35, 5.2, 0], { tint: '#333' }); kit.put('steel', upright([[0, 0.2], [0.02, 0.19], [0.14, 0.05]], 18), [0.68, 5.05, 0], { tint: '#38483c' });
 }
 
