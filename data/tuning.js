@@ -9,6 +9,7 @@ import { LEVELS } from '../duel/brain.js';
 import { MAPS } from '../duel/maps/list.js';
 import { FIGHTERS } from '../range/fighters.js';
 import { carried } from '../range/weapons.js';
+import { STATS, STAT_NAMES } from '../weapons/stats.js';
 import { stateOf } from './shown.js';
 
 const title = label => ({ type: 'title', label }), range = (k, label, at, min, max, step, more = {}) => ({ k, label, at, type: 'range', min, max, step, ...more });
@@ -73,6 +74,13 @@ const weapons = tuned({
     range('heavy', 'Weight in the hand', 'shooting.pose.heavy', 0.4, 3, 0.05, { or: 1, hint: 'More = the sights come up later and the weapon stays behind the eyes' }),
     range('flash', 'Flash and smoke', 'shooting.fire', 0, 4, 0.05)
   ]
+});
+
+const left = (k, label, hint) => range(k, label, k, 0, 200, 1, { times: 100, or: 1, hint });
+const attachments = tuned({
+  id: 'attachments', name: 'Attachments', one: 'Attachment', note: '100 = as without it, less is better. Several on one weapon are multiplied. Things on the muzzle also have their weight and gas, that comes on top. Sights are only looks.',
+  things: Object.entries(STATS).map(([id, of]) => ({ id, name: STAT_NAMES[id] ?? id, of })),
+  fields: [left('rise', 'Climb left (%)', 'How far a shot throws the weapon and the aim up'), left('side', 'Aside left (%)'), left('shove', 'Push back left (%)'), left('spread', 'Spread left (%)', 'Of all bullets'), left('hip', 'Spread from the hip left (%)', 'Only what comes on top when not aiming')]
 });
 
 const maps = tuned({
@@ -149,4 +157,4 @@ const brass = tuned({
   ]
 });
 
-export const tables = [weapons, maps, people, body, bots, dummies, strikes, crates, brass];
+export const tables = [weapons, attachments, maps, people, body, bots, dummies, strikes, crates, brass];

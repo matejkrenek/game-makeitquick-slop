@@ -181,6 +181,9 @@ python tools/blender/trial_block.py
 - It is a long weapon in the loadout (`slot: 'long'`), but it has no stock: `small` in `range/weapons.js` says that hands hold it and push with it as with a pistol, and its pose has no `butt`
 - `macMuzzles` says where its barrel ends, it takes everything a pistol does
 
+### What attachments do
+`weapons/stats.js` is the one place for it: shares of recoil (`rise`, `side`, `shove`) and spread (`spread`, `hip`) that are left with each thing. Muzzles lower spread or recoil, grips recoil, sights are only looks. A new one = a line in `STATS` and in `STAT_NAMES`, and `stats: STATS[id]` in its option. The engine multiplies all that is on the weapon (`gun.help`), the loadout writes it beside the name and the Database view has it in Attachments
+
 ### Things on the muzzle
 The suppressor, compensator, muzzle brake and match weight are one system for the Glock, the CZ, the Walther, the Colt and the MAC-10. K or Muzzle in the menu goes through them, the hand screws the old one off and the new one on.
 - `weapons/muzzle/devices.js` says what each weighs and does with gas, the engine works out the rest (`3d/muzzle-device.js`): `quiet` = a suppressor, `up` = a compensator, `keeps` = a brake, `spread` and `steady` = bullets closer together. `felt` and `jet` make it stronger than it really is, so that everyone is known at the first shot

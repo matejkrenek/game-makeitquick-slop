@@ -1,6 +1,7 @@
 // The weapons of the loadout, in the main menu and from a pause: a grid of weapons, then a grid of sights, things on the muzzle or skins for the chosen one. The large weapon in 3D on the right is by game/showcase.js behind it, it comes near to what is being chosen.
 // Lists come from range/loadout.js. Pictures are made from the models by tools/ui/gear.mjs, a thing without one is only written
 import { KEPT, SLOTS, loadout } from '../range/loadout.js';
+import { sayEffect } from '../weapons/stats.js';
 import { LOOK, THINGS, shows } from '../duel/wardrobe.js';
 import { cardGrid, headOf, picture, small, tabs } from './cards.js';
 import { lock, tierColour, tierName } from './crates.js';
@@ -29,7 +30,7 @@ function cardsOf(what) {
   const card = (id, name, pic) => { const mine = id === null || loadout.owns(what, id); return { id, name, mine, ...!mine && { tier: tierName(what, id), colour: tierColour(what, id) }, paint: pic ? (g, ...box) => picture(g, pic, ...box) : dash }; };
   if (what === 'weapon') return loadout.list(desk.slot).map(({ id, name }) => card(id, name, id));
   if (!kindOf()) return [];
-  return [card(null, BARE[what]), ...(kindOf()[KEPT[what]] ?? []).map(({ id, name }) => card(id, name.replace(/ sights?$/, ''), `${what}-${id}`))];
+  return [card(null, BARE[what]), ...(kindOf()[KEPT[what]] ?? []).map(o => ({ ...card(o.id, o.name.replace(/ sights?$/, ''), `${what}-${o.id}`), note: what === 'finish' ? '' : sayEffect(o, kindOf().data) }))];
 }
 
 const ease = (m, on, dt) => m.lit = max(0, min(1, (m.lit ?? 0) + (on ? dt * 9 : -dt * 6)));
