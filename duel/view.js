@@ -131,8 +131,8 @@ export function createDuelStage(host, { menu, loadout, crates, music }) {
     finale.back = screen;
     stage.enter('duel');
   }
-  // What the match is fought with, see arms.js. drawn = what this player chose or drew for the next round, the one of a host counts more. armed = the weapon everybody has now, null = their own ones
-  let drawn = draw(settings.now.arms), armed = null, arming = null;
+  // What the match is fought with, see arms.js. drawn = what this player chose or drew for the next round, the one of a host counts more. armed = the weapon everybody has now, null = their own ones, late = the one of this round is still on its way
+  let drawn = draw(settings.now.arms), armed = null, arming = null, late = null;
   const arms = () => friend.arms ?? drawn, only = id => id ? [carried.find(w => w.id === id)] : undefined;
   const bot = f => !friend.on || friend.mine(f.id);   // this game says what they have
   // Before a match, it waits for the weapons
@@ -166,7 +166,10 @@ export function createDuelStage(host, { menu, loadout, crates, music }) {
         Object.assign(data, { net: status, again: friend.waits ? many ? 'Your friends want to play again' : friend.say('Your friend wants to play again') : '', friend: friend.waits && !many ? friend.say('Your friend is ready') : friend.text, whom: whom(), code: friend.code, guest: friend.guest, goal: goal(), arms: ARMS[arms().rule], standing: status ? 'The duel goes on' + (many && friend.code ? `  ·  code ${friend.code}` : '') : 'Paused' });
         match.follows = friend.guest;
         if (friend.hosting) friend.arm(drawn);   // it may have changed while the room was made
+        data.trades = friend.trades;
         if (status !== 'here') clad.clear();
+        // A bot does not go on in the clothes of a friend who had its place
+        if (friend.hosting) for (const f of fighters()) if (clad.has(f.id) && !friend.taken(f.id)) { clad.delete(f.id); film.after(() => { if (!clad.has(f.id)) wear([f.dress(f.kit = handed(f.kit ?? disguise(), armed))]); }); }
         lead();
         if (data.begun && match.phase === 'idle' && status) data.message = waiting();
         sheets();
@@ -277,7 +280,7 @@ export function createDuelStage(host, { menu, loadout, crates, music }) {
     lead();   // who came during the last round has a place now
     rise(places);
     const { weapon } = arms();
-    if (weapon !== armed) give(weapon); else if (next) shooter.equip(next).catch(console.error);
+    if (weapon !== armed) { const mine = late = give(weapon).then(() => { if (late === mine) late = null; }); } else if (next) shooter.equip(next).catch(console.error);
     next = null;
     if (!friend.guest) { drawn = draw(drawn.rule, drawn); friend.arm(drawn); }
     warm();
@@ -597,7 +600,7 @@ export function createDuelStage(host, { menu, loadout, crates, music }) {
   const stage = createStage3d(host, {
     look: LOOK,
     live: ['duel'], guard: true, away: 'duel-away', person: BODY,
-    data: { fps: 0, ping: '', ...blank(), result: '', accuracy: '', against: '', place: '', loading: false, packing: false, net: '', friend: '', whom: '', search: '', seek: 'Search for an opponent', code: '', goal: goal(), arms: '', guest: false, standing: 'Paused', title: '1 v 1', many: false, shooter },
+    data: { fps: 0, ping: '', ...blank(), result: '', accuracy: '', against: '', place: '', loading: false, packing: false, net: '', friend: '', whom: '', trades: false, search: '', seek: 'Search for an opponent', code: '', goal: goal(), arms: '', guest: false, standing: 'Paused', title: '1 v 1', many: false, shooter },
     actions: { ...shooter.actions, ...watch.actions },
     async build(s) {
       random = settings.now.map === 'random';
@@ -636,7 +639,7 @@ export function createDuelStage(host, { menu, loadout, crates, music }) {
     },
     frame(dt, s) {
       const real = dt / s.loop.speed, mine = dt * s.pace, his = dt * foe.actor.pace, { data } = s;
-      match.update(dt);
+      match.update(late && !friend.on && match.phase === 'ready' ? 0 : dt);   // against the computer a round waits for its weapon
       if (match.phase === 'done') {
         if (!finale.on) return;
         finale.hold(s.input.down('jump') || s.input.down('fire'));
@@ -684,7 +687,7 @@ export function createDuelStage(host, { menu, loadout, crates, music }) {
       last = now;
       if (!s.data.begun && foe && (screen === 'duel-ready' || screen === 'duel-friend')) {
         if (!s.arriving && !s.still) show(dt);
-        lobby.paint(g, w, h, fighters().map(f => nameOf(f.id)));
+        lobby.paint(g, w, h, fighters().map(f => f.id === 'mate' && friend.on && !friend.human('mate') ? 'Teammate, a bot' : nameOf(f.id)));
         veil.paint(g, w, h, dt, chosen(), !s.data.loading);
         s.still = s.data.loading && veil.covers;   // all the time for the new map
         return;
@@ -732,6 +735,7 @@ export function createDuelStage(host, { menu, loadout, crates, music }) {
       else if (id === 'setup') { film.reset(); finale.forget(); friend.ready(null); fresh(); s.show(stage.home()); }
       else if (id === 'friend') { stage.invite(); s.show('duel-friend'); }
       else if (id === 'search') { if (search.on) search.stop(); else { if (friend.on) alone(); search.start({ map: own(), to: +settings.now.points, arms: drawn }); s.show('duel-ready'); } }
+      else if (id === 'trade') friend.trade();
       else if (id === 'music') music.toggle();
       else if (id === 'copy') navigator.clipboard.writeText(friend.code).then(() => 'Copied. Send it to your friend and wait here', () => 'It cannot be copied here, tell it to your friend').then(said => { if (friend.code) s.data.friend = said; });
       else if (id === 'alone') { alone(); s.show('duel-ready'); }
