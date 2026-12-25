@@ -1,6 +1,10 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.22.1', date: '2026-12-26', changes: [
+    ['Wall jumps, wall runs and flips no longer throw you through a wall when you hit the ceiling', 'Odraz od zdi, běh po zdi ani salto tě už neprohodí zdí, když narazíš do stropu'],
+    ['Up on something close under the ceiling you stay crouched', 'Na věci těsně pod stropem zůstaneš v dřepu']
+  ] },
   { version: '0.22.0', date: '2026-12-26', changes: [
     ['Skins go on the body, the barrel or slide, and the attachments each on its own', 'Skiny jdou nanést zvlášť na tělo zbraně, na hlaveň nebo závěr a na doplňky'],
     ['The skins you had chosen stay on the whole weapon', 'Skiny, které máš vybrané, zůstávají na celé zbrani']

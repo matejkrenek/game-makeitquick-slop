@@ -106,3 +106,24 @@ test('the feet stay on their places on the wall while the body goes past, soles 
     for (const f of feet) { const far = 0.45 + p[f].x * nx + p[f].z * nz; assert.ok(far > 0.05 && far < 0.18, `${kind.id} ${f} ${far}`); assert.ok(Math.abs((p[f].x - q[f].x) * tx + (p[f].z - q[f].z) * tz - 0.1) < 0.02, `${kind.id} ${f}`); }
   }
 });
+
+test('nothing leads out of a room with a low ceiling, whatever is pressed in it', () => {
+  const box = (x0, y0, z0, x1, y1, z1) => ({ min: { x: x0, y: y0, z: z0 }, max: { x: x1, y: y1, z: z1 } }), { random } = Math;
+  let seed = 5;
+  Math.random = () => (seed = seed * 1664525 + 1013904223 >>> 0) / 2 ** 32;
+  try {
+    // As the range: 5 x 17 m, the ceiling at 2.85 m, so a push off a wall takes the head to it
+    const p = someone(box(-2.5, 2.85, -14, 2.5, 3.05, 3), box(-2.7, -0.1, -14, -2.5, 2.9, 3), box(2.5, -0.1, -14, 2.7, 2.9, 3), box(-2.7, -0.1, 3, 2.7, 2.9, 3.2), box(-2.7, -0.1, -14.2, 2.7, 2.9, -14));
+    let move = AHEAD, hurry = true, wait = 0, pushes = 0, high = 0;
+    p.onStunt = ({ kind }) => { pushes += kind.of === 'wall'; };
+    for (let i = 0; i < 60 * 240; i++) {
+      if (Math.random() < 0.03) { const a = Math.floor(Math.random() * 8) * Math.PI / 4; move = { x: Math.sin(a), y: -Math.cos(a) }; hurry = Math.random() < 0.7; p.yaw += Math.random() - 0.5; }
+      if ((wait -= 1 / 60) < 0) { wait = 0.15 + Math.random() * 0.5; p.wallJump(move) || p.flip(move) || p.jump(); }
+      p.update(1 / 60, move, false, hurry);
+      const { x, y, z } = p.position;
+      high = Math.max(high, y);
+      assert.ok(Math.abs(x) < 2.5 && z < 3 && z > -14 && y < 1.8, `out at ${x.toFixed(2)} ${y.toFixed(2)} ${z.toFixed(2)}`);
+    }
+    assert.ok(pushes > 50 && high > 1.1, `${pushes} pushes, up to ${high}`);
+  } finally { Math.random = random; }
+});
