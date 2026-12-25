@@ -443,12 +443,13 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       if (stage) return;
       stage = s;
       const { sense } = s.person;
-      keys.join(s.input);
+      const mine = !!s.input.actions;   // an opponent has nothing to press
+      if (mine) keys.join(s.input);
       settings.on(now => {
         const loud = now.volume ** 2;   // half of the slider is heard as about half
         for (const one of [sfx, s.sfx, s.uiSounds]) one.volume(loud);
         s.person.sense = sense * now.sense; s.person.around = now.around === 'on'; s.person.truth = now.eyes !== 'free'; s.person.calm = now.eyes === 'calm';
-        for (const [action, how] of [['aim', now.aiming], ['run', now.sprint]]) if (how === 'toggle') s.input.toggles.add(action); else s.input.toggles.delete(action);
+        if (mine) for (const [action, how] of [['aim', now.aiming], ['run', now.sprint]]) if (how === 'toggle') s.input.toggles.add(action); else s.input.toggles.delete(action);
         clearTimeout(dressing);
         dressing = setTimeout(() => { for (const o of made.values()) clothe(o); }, 400);   // nobody sees the hands while clothes are chosen, and trying more of them on goes on smoothly
       });
