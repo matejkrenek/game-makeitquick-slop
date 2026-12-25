@@ -1,7 +1,7 @@
 // The opponent of a duel: the fighter with the hands, the weapon and the controls of the player, moved by brain.js, or by another game: foe.follow({ led: true, human, at, due, counts, claim }), see friend.js. led = the other game says where he is and what he does, a friend or a bot of the host. The host's own bots have led: false: the brain moves them, but friend.js counts what hits them. human = a player, not a bot
 //   const foe = await createOpponent(stage, { surround, ground, room, under, floors, onHit(part, dead, id of a strike, health before), onFire(), sfx: something else that plays his sounds }); foe.start({ x, z, yaw }); foe.update(dt, { x, z, eye, chest, down }, thinks)
 // Bullets of the player hit him by themselves, those of anybody else after foe.meets(them) and strikes by foe.strike(hit, id, them), them = { shooter, person, side }. onHit gets it as the last one
-import { STUNTS, createDouble, createFigure } from 'engine';
+import { STUNTS, WALLRUNS, createDouble, createFigure } from 'engine';
 import { Vector3 } from 'three';
 import { createCombo, moving } from '../arena/combo.js';
 import { STRIKES, toss } from '../arena/strikes.js';
@@ -89,7 +89,7 @@ export async function createOpponent(stage, { player, surround, ground, room, un
   // Everything the friend or a bot of the host does comes as it was done: where they are, then shots and work of the hands in their order
   function live(dt) {
     const s = friend.at();
-    for (const act of friend.due()) if (STRIKES[act.what]) shooter.strike(act.what, act.seed); else if (STUNTS[act.what]) person.stunt(act.what, { seed: act.seed ?? 0 }); else todo.push(act);   // legs do not wait for the hands
+    for (const act of friend.due()) if (STRIKES[act.what]) shooter.strike(act.what, act.seed); else if (STUNTS[act.what]) person.stunt(act.what, { seed: act.seed ?? 0 }); else if (WALLRUNS[act.what]) person.wallRun(act.what, { seed: act.seed ?? 0 }); else todo.push(act);   // legs do not wait for the hands
     if (s) { person.yaw = s.yaw; person.pitch = s.pitch; person.led = s; person.magnified = s.zoom ?? 0; }
     const [first] = todo;
     off -= dt;
@@ -158,7 +158,7 @@ export async function createOpponent(stage, { player, surround, ground, room, un
       let move = { x: 0, y: 0 }, aim = false, run = false;
       if (thinks && dt) {
         const { position: p, yaw, pitch } = person, { count, chamber, full } = shooter.load;
-        const wish = brain.think(dt, { x: p.x, y: p.y, z: p.z, eye: p.y + person.height, yaw, pitch, aim: person.aim, rounds: count + chamber, full, busy: shooter.busy, over: person.overThere, vaulting: !!person.vault, speed: person.speed, sliding: person.sliding, dodging: person.dodging, lying: !!person.lying, rising: !!person.lying && !person.lying.on, thrown: person.thrown, striking: !!person.striking, down: !!person.tumble, air: person.airborne, stunting: !!person.stunting }, other);
+        const wish = brain.think(dt, { x: p.x, y: p.y, z: p.z, eye: p.y + person.height, yaw, pitch, aim: person.aim, rounds: count + chamber, full, busy: shooter.busy, over: person.overThere, beside: person.wallThere, walling: !!person.wallrun, vaulting: !!person.vault, speed: person.speed, sliding: person.sliding, dodging: person.dodging, lying: !!person.lying, rising: !!person.lying && !person.lying.on, thrown: person.thrown, striking: !!person.striking, down: !!person.tumble, air: person.airborne, stunting: !!person.stunting }, other);
         const s = Math.sin(yaw), c = Math.cos(yaw), k = person.sense / (1 + (person.zoom - 1) * person.aim);
         move = { x: wish.x * c - wish.z * s, y: wish.x * s + wish.z * c };
         ({ aim, run } = wish);

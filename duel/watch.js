@@ -16,7 +16,7 @@ export const VIEWS = { own: 'Own eyes', behind: 'From behind', front: 'From the 
 
 const TURN = { behind: 0, front: Math.PI, side: Math.PI / 2 }, FAR = { behind: 2.6, front: 3, side: 3.4, still: 4.5 }, LEAST = 1.2, MOST = 9, LOST = 9, ROOM = 1.7, AHEAD = 0.5, ASIDE = [0, 0.5, -0.5, 1, -1, 1.5, -1.5, 2.1, -2.1];   // rad and m the camera is from the player, m the wheel goes to, m from which the standing camera comes nearer, m under which a wall is too near behind the camera and it goes aside, rad where it tries to, m in front of the player that is the middle of the view from the side
 const LIES = 2.5, HEALS = 4, FLIES = 1.4;   // s the dummy lies, s after a hit it is healthy again, s for which it is measured how far a hit threw it
-const NAMES = { walk: 'Walk', run: 'Run', rush: 'Start, stop', crouch: 'Crouch', lean: 'Lean', jump: 'Jump', dodge: 'Dodge', slide: 'Slide', lie: 'Lie', stagger: 'Stagger', shove: 'Push', kick: 'Kick', vault: 'Vault', floor: 'Fall', aim: 'Aim', hands: 'Hands busy' };
+const NAMES = { walk: 'Walk', run: 'Run', rush: 'Start, stop', crouch: 'Crouch', lean: 'Lean', jump: 'Jump', dodge: 'Dodge', slide: 'Slide', lie: 'Lie', stagger: 'Stagger', shove: 'Push', kick: 'Kick', vault: 'Vault', wallrun: 'Wall run', floor: 'Fall', aim: 'Aim', hands: 'Hands busy' };
 const PARTS = { pelvis: 'hips', chest: 'chest', head: 'head', arm: 'upper arm', fore: 'forearm', hand: 'hand', thigh: 'thigh', shin: 'shin', foot: 'foot' };
 const FULL = 2.5;   // of the trace of a move (3d/moves/body.js of the engine) that fills its row
 

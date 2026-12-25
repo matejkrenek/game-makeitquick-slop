@@ -1,6 +1,6 @@
 // The fighter in the Objects view: alone in an empty place he does by himself everything the player can, with the same code as in the duel.
 // A click shoots him where he is clicked, with the weapon and by the rules chosen at the side
-import { CLIMBS, STUNTS, createBlood, createDouble, createFigure, createGunfire, createSampler, scatter } from 'engine';
+import { CLIMBS, STUNTS, WALLRUNS, createBlood, createDouble, createFigure, createGunfire, createSampler, scatter } from 'engine';
 import { BoxGeometry, Group, Mesh, MeshStandardMaterial, Raycaster, Vector3 } from 'three';
 import { STRIKES, toss } from '../arena/strikes.js';
 import { WEAPONS, harmOf } from '../arena/waves.js';
@@ -22,7 +22,7 @@ const WAYS = [AHEAD, { x: 1, y: 0 }, { x: 0, y: 1 }, { x: -1, y: 0 }];
 const press = (...times) => t => times.some(from => t >= from && t < from + 0.1);
 const at = (part, way, power = 1) => ({ part, way, power });
 
-// keys(t) = what he does then: { move, run, aim, fire, crouch, lean, duck, lie, dodge, jump, space: the key of the jump as the player has it, so a flip in the air, stunt: id of one of stunts.js, turn: rad/s to the left, look: rad he looks up }. wall: [m in front, less than 0 = behind him, how deep, how high] something to go over, time: s after which it is done again, none = it goes on and on. start(figure, shooter) at the beginning, clumsy: what goes wrong in it, see person.js, busy: it lasts as long as the hands work
+// keys(t) = what he does then: { move, run, aim, fire, crouch, lean, duck, lie, dodge, jump, space: the key of the jump as the player has it, so a flip in the air, stunt: id of one of stunts.js, turn: rad/s to the left, look: rad he looks up }. wall: [m in front, less than 0 = behind him, how deep, how high] something to go over, beside: a wall along the way, 1 = on the right, -1 = on the left, wallrun: id of one of wallrun.js, time: s after which it is done again, none = it goes on and on. start(figure, shooter) at the beginning, clumsy: what goes wrong in it, see person.js, busy: it lasts as long as the hands work
 const shots = press(0.8, 1.25, 1.7), leap = press(0.3), slide = press(1.2);
 const MOVES = [
   ['On the way', 'stand', 'Stand', {}],
@@ -45,6 +45,8 @@ const MOVES = [
   ...Object.values(STUNTS).flatMap(({ id, name, of, way, time = 1.4 }) => [[id, name, { time: time + 0.9, keys: t => ({ stunt: press(0.4)(t) && id }) }], [id + '-run', name + ' on the run', { time: time + 2.1, keys: t => ({ move: way === 'back' ? BACK : way === 'aside' ? WAYS[3] : AHEAD, run: way !== 'back', jump: of === 'flip' && press(1.1)(t), stunt: press(of === 'flip' ? 1.18 : 1.1)(t) && id }) }]]).map(([id, name, how]) => ['Rolls and flips', id, name, how]),
   ...[['roll-front', 'over a crate', [0.9, 0.9, 0.9]], ['roll-front', 'up onto a crate', [0.9, 3, 0.9]], ['roll-tuck', 'over a low wall', [0.6, 0.35, 0.6]], ['roll-dive', 'over a wall', [3.4, 0.35, 1.05]], ['roll-back', 'over a crate', [-0.6, 0.9, 0.9]], ['roll-back-tuck', 'over a low wall', [-0.6, 0.35, 0.6]], ['roll-back', 'up onto a crate', [-0.6, 3, 0.8]]]
     .map(([id, where, wall]) => ['Rolls and flips', `${id}-${where.split(' ').join('-')}`, `${STUNTS[id].name}, ${where}`, { time: 2.9, wall, keys: t => id === 'roll-dive' ? { move: t < 2.4 && AHEAD, run: t < 2.4, stunt: press(0.65)(t) && id } : { stunt: press(0.4)(t) && id } }]),
+  // Along a wall, every way of it, those that go on both sides on both
+  ...Object.values(WALLRUNS).flatMap(({ id, name, hand }) => [1, -1].filter(side => hand === 'wall' ? side < 0 : hand === 'out' ? side > 0 : true).map(side => ['Along a wall', id + (side < 0 && hand !== 'wall' ? '-left' : ''), name + (hand ? '' : side > 0 ? ', on the right' : ', on the left'), { time: 3.4, beside: side, keys: t => ({ move: t < 2.9 && AHEAD, run: t < 2.9, jump: press(1)(t), wallrun: press(1.06)(t) && id }) }])),
   // What goes wrong now and then, he gets up by himself after a while
   ...[['flip-front', 'back', AHEAD], ['flip-front', 'belly', AHEAD], ['flip-back', 'belly', BACK], ['flip-back', 'back', BACK], ['flip-side', 'side', WAYS[1]]].map(([id, onto, move]) => ['Falls', `${id}-${onto}`, `${STUNTS[id].name} onto ${onto === 'side' ? 'a' : 'the'} ${onto}`, { time: 4.2, clumsy: { flip: 1, onto: onto === 'side' ? 'back' : onto }, keys: t => ({ move: t < 0.5 && t > 0.3 && move, stunt: press(0.4)(t) && id, lie: press(2.8)(t) }) }]),
   ...[['vault-belly', 'Over a wall onto the belly', 'belly', [4, 0.3, 1], AHEAD, true], ['vault-slip', 'Over a wall onto the back', 'back', [4, 0.3, 1], AHEAD, true], ['vault-back-fall', 'Backwards over a wall onto the back', 'back', [-2, 0.35, 0.95], BACK, false]].map(([id, name, onto, wall, move, run]) => ['Falls', id, name, { time: 4.6, wall, clumsy: { vault: 1, onto }, keys: t => ({ move: t < 1.3 && move, run: run && t < 1.3, jump: press(0.65)(t), lie: press(3.2)(t) }) }]),
@@ -119,11 +121,12 @@ export async function createExhibit() {
     person.position.set(0, 0, 0); person.yaw = person.pitch = person.leaning = 0; person.crouching = false; person.stand(); person.clumsy = move.clumsy ?? {};
     figure.rise(); shooter.renew(); health = FIGHTERS.bot.health; if (shot) { note = CLICK; blood.clear(); } shot = false; lies = 0;
     for (let i = 0; i < 4; i++) person.update(0.25);
-    person.walls.length = 0; wall.visible = !!move.wall; person.climbs = move.climb ? {} : null; person.climbAs = move.climb ?? null;
+    person.walls.length = 0; wall.visible = !!(move.wall || move.beside); person.climbs = move.climb ? {} : null; person.climbAs = move.climb ?? null;
     if (move.wall) {
       const [near, deep, high, thick = high] = move.wall, { x, z } = person.position;
       wall.scale.set(1.8, thick, deep); wall.position.set(x, high - thick / 2, z - near - Math.sign(near) * deep / 2); person.solid(wall);
     }
+    if (move.beside) { const { x, z } = person.position; wall.scale.set(0.3, 3, 24); wall.position.set(x + move.beside * 0.75, 1.5, z - 11); person.solid(wall); }
     move.start?.(figure, shooter);
   }
   // Every hit goes through here: hit = { point, normal, way }
@@ -189,6 +192,7 @@ export async function createExhibit() {
         if (keys.lie && !before.lie) person.lie();
         if (keys.dodge && !before.dodge) person.dodge(keys.move || undefined);
         if (keys.stunt && !before.stunt) person.stunt(keys.stunt, { move: keys.move || undefined });
+        if (keys.wallrun && !person.wallrun) person.wallRun(keys.wallrun);
         if (keys.duck && !before.duck) person.duck(); else if (!person.sliding && !person.vault && !person.stunting && !person.lying && !move.id.includes('slide')) person.crouching = !!keys.crouch;
         person.leaning = keys.lean ?? 0; person.yaw += (keys.turn ?? 0) * dt; person.pitch = keys.look ?? 0;
         input.press('fire', !!keys.fire); input.press('aim', !!keys.aim);
