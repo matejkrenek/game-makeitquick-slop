@@ -6,6 +6,7 @@ import { SONGS } from '../../sound/songs.js';
 import { fromName, readTags } from '../../game/tags.js';
 import { BEAT, LEAD, PHASES, THEME } from '../../sound/theme.js';
 import { changeOf, nextBeat, phaseOf } from '../../game/theme.js';
+import { mayChange, pick } from '../../game/shuffle.js';
 import { createHeat, tensionOf } from '../../game/tension.js';
 
 test('every song has its file, its author and a licence that lets the game share it', async () => {
@@ -70,4 +71,24 @@ test('a phase takes over on a beat, soon when it gets worse', () => {
   }
   assert.ok(changeOf('tense', 'fight').every < changeOf('fight', 'tense').every);
   assert.ok(changeOf('breath', 'tense').blow > 0 && !changeOf('fight', 'breath').blow);
+});
+test('no song comes again until all others were heard, and never twice in a row', () => {
+  const ids = ['a', 'b', 'c', 'd', 'e'];
+  let now = 'a', heard = [];
+  for (let turn = 0; turn < 40; turn++) {
+    const all = [now];
+    while (all.length < ids.length) { const [id, past] = pick(ids, heard, now); assert.ok(!all.includes(id)); all.push(now = id); heard = past; }
+    const [id, past] = pick(ids, heard, now);
+    assert.notEqual(id, now); assert.deepEqual(past, [now, id]);
+    now = id; heard = [now];
+  }
+  assert.equal(pick(['a', 'b', 'new'], ['a', 'b'], 'b')[0], 'new');   // an own song that was just added
+  assert.equal(pick(['a'], [], 'a')[0], 'a');
+});
+test('songs change between rounds or when nothing happens, not in a fight or in a pause', () => {
+  const theme = { played: 200, endless: true }, song = { played: 100, endless: false };
+  assert.ok(mayChange({ ...song, rest: true }) && !mayChange({ ...song, rest: true, played: 40 }) && !mayChange(song) && !mayChange({ ...song, menu: true }));
+  assert.ok(mayChange({ ...theme, menu: true }) && mayChange({ ...theme, level: 0.1 }) && !mayChange({ ...theme, level: 0.6 }));
+  assert.ok(!mayChange({ ...theme, paused: true }) && !mayChange({ ...theme, menu: true, busy: true }));
+  assert.ok(!mayChange({ ...song, rest: true, picked: true }) && !mayChange({ ...theme, rest: true, picked: true }));
 });
