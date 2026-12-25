@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { createBlood } from '../../engine/3d/blood.js';
 import { createBodies } from '../../engine/3d/bodies.js';
+import { createPanes } from '../../engine/3d/panes.js';
 import { lighten, lighter } from '../../engine/3d/lighten.js';
 import { marksOf, wipeMarks } from '../../engine/3d/marks.js';
 
@@ -53,4 +54,22 @@ test('a thing on the ground gets fewer triangles and stays where it was', () => 
   let step; while (!(step = work.next()).done);
   assert.equal(step.value.children.length, 1); assert.equal(count(step.value.children[0].geometry), 2 * count(light));
   box.setFromObject(step.value); assert.ok(Math.abs(box.max.x - 0.13) < 0.004 && Math.abs(box.min.x + 0.03) < 0.004);
+});
+test('glass stays broken until a new match, a replay shows it whole until the moment it broke', () => {
+  const panes = createPanes(new THREE.Scene()), bite = i => ({ i, p: [i * 3, 1, 0], w: [0, 0, 1], k: 3 }), fly = () => { for (let i = 0; i < 300; i++) panes.update(1 / 60); };
+  for (let i = 0; i < 40; i++) panes.add({ size: [2, 2.4, 0.012], frame: new THREE.Matrix4().makeTranslation(i * 3, 1.2, 0), target: new THREE.Mesh(), wall: new THREE.Box3(V(i * 3 - 1, 0, -0.01), V(i * 3 + 1, 2.4, 0.01)) });
+  panes.now = 1; panes.apply(bite(0)); fly();
+  const first = panes.mesh.count; assert.ok(first > 50);
+  panes.now = 2; panes.apply(bite(1)); panes.now = 3; panes.apply(bite(2)); fly();
+  const all = panes.mesh.count, was = panes.mesh.instanceMatrix.array.slice(0, all * 16);
+  panes.rewind(1); assert.deepEqual([panes.broken, panes.mesh.count], [[0], first]);
+  assert.equal(panes.list[1].wall.max.y, 2.4, 'it stands there again');
+  panes.apply(bite(1)); fly(); assert.deepEqual(panes.broken, [0, 1]);
+  panes.resume(); assert.deepEqual([panes.broken, panes.mesh.count], [[0, 1, 2], all]);
+  assert.deepEqual(panes.mesh.instanceMatrix.array.slice(0, all * 16), was);
+  panes.rewind(2); assert.deepEqual(panes.broken, [0, 1]); panes.resume();   // the next film
+  for (let i = 3; i < 40; i++) { panes.now = i + 1; panes.apply(bite(i)); }
+  fly(); assert.equal(panes.mesh.count, 4000, 'the oldest pieces make room');
+  panes.rewind(39); assert.ok(panes.mesh.count > 3000 && panes.mesh.count < 4000 && !panes.broken.includes(39)); panes.resume();
+  panes.clear(); assert.deepEqual([panes.broken, panes.mesh.count], [[], 0]);
 });
