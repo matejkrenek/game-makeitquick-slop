@@ -1,10 +1,11 @@
-// The debug menu over the main menu: gifts of brass, crates and every single thing, how good the next crates are, and the way back to what the player really had.
+// The debug menu over the main menu: training with a dummy where the player sees themselves (duel/watch.js), gifts of brass, crates and every single thing, how good the next crates are, and the way back to what the player really had.
 // Players never get it, debug.players.js is in their page instead of this file. It is there only with the editors (developer mode of the engine) and only over screens of the main menu, because places take weapons when they are entered from there.
-//   const debug = createDebug(root); debug.show(true)   // the button Debug in the right bottom corner, or the key under Esc
+//   const debug = createDebug(root, { train() { opens the duel } }); debug.show(true)   // the button Debug in the right bottom corner, or the key under Esc
 // Create it before the stages, so that it gets its keys first
 import { dev } from 'engine';
 import { collection, undress } from '../collection/own.js';
 import { PRICE, TIERS } from '../collection/tiers.js';
+import { training } from '../duel/watch.js';
 
 const REAL = 'collection-real';   // what the player had before the first gift, in this browser
 const GIFTS = [1, 5, 20];         // crates by one click
@@ -15,6 +16,7 @@ const STYLE = `
 .debug h2{display:flex;align-items:center;gap:8px;margin:14px 0 6px;font:600 15px 'Barlow Condensed',system-ui,sans-serif}
 .debug h2:first-child{margin-top:0}
 .debug h2 span{margin-right:auto;font-weight:500;opacity:.6}
+.debug p{margin:6px 0 0;opacity:.7}
 .debug .gifts{display:flex;flex-wrap:wrap;gap:4px}
 .debug button{padding:4px 8px;border:1px solid #f1efe933;border-radius:4px;background:#2a2a27;color:inherit;font:inherit;cursor:pointer}
 .debug button:hover{background:#3b3b37}
@@ -24,7 +26,7 @@ const STYLE = `
 .debug button[aria-pressed=true]{border-color:var(--tier,#ffd46e);background:color-mix(in srgb,var(--tier,#ffd46e) 26%,#1c1c1a);opacity:1}
 .debug i{display:inline-block;width:11px;height:11px;margin-right:5px;border-radius:2px;vertical-align:-1px;box-shadow:0 0 0 1px #f1efe955}`;
 
-export function createDebug(root) {
+export function createDebug(root, { train }) {
   const el = (tag, more, ...inside) => { const e = Object.assign(document.createElement(tag), more); e.append(...inside); return e; };
   const button = (text, click, more) => { const b = el('button', { type: 'button', ...more }, text); b.addEventListener('click', click); return b; };
   let wanted = false, luck = -1;   // over the main menu, tier of the next crates or -1 = by chance
@@ -71,6 +73,9 @@ export function createDebug(root) {
   const chances = [[-1, 'By chance'], ...TIERS.map((t, n) => [n, t.name])].map(([n, name]) => { const b = button(name, () => { luck = n; refresh(); }); if (n >= 0) { b.style.setProperty('--tier', TIERS[n].colour); b.style.color = TIERS[n].colour; } return [n, b]; });
   const restore = button('Back to what I really had', back);
   const body = el('div', { className: 'body', hidden: true },
+    el('h2', {}, 'See yourself'),
+    el('div', { className: 'gifts' }, button('Train with a dummy in 1 v 1', () => { Object.assign(training, { dummy: true, view: 'behind', chain: true }); unfold(false); train(); })),
+    el('p', {}, 'Keys in every 1 v 1: P view, O dummy, J dummy in front of me, L chain of moves, T slow motion'),
     el('h2', {}, 'Crates', brass),
     el('div', { className: 'gifts' }, ...GIFTS.map(n => button(n === 1 ? '+1 crate' : `+${n} crates`, () => crates(n))), button('No brass', () => put({ brass: 0 }))),
     el('h2', {}, 'What the next crates give'), el('div', { className: 'gifts' }, ...chances.map(([, b]) => b)),

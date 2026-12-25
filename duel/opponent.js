@@ -1,5 +1,5 @@
 // The opponent of a duel: the fighter with the hands, the weapon and the controls of the player, moved by brain.js, or by a friend: foe.follow(friend), see friend.js.
-//   const foe = await createOpponent(stage, { surround, ground, room, under, floors, onHit(part, dead, id of a strike), onFire() }); foe.start({ x, z, yaw }); foe.update(dt, { x, z, eye, chest, down }, thinks)
+//   const foe = await createOpponent(stage, { surround, ground, room, under, floors, onHit(part, dead, id of a strike, health before), onFire(), sfx: something else that plays his sounds }); foe.start({ x, z, yaw }); foe.update(dt, { x, z, eye, chest, down }, thinks)
 import { createDouble, createFigure } from 'engine';
 import { Vector3 } from 'three';
 import { STRIKES, toss } from '../arena/strikes.js';
@@ -24,14 +24,14 @@ export const HEALTH = 100;
 const PRESS = 0.09;   // s the finger stays on the trigger
 const BUSY = 0.3, GIVE_UP = 0.9, REST = 0.04, STILL = { x: 0, y: 0 }, AHEAD = { x: 0, y: -1 };   // s the hands may finish what they do before a shot of the friend, s after which it is let be, s the finger is off between two
 
-export async function createOpponent(stage, { player, surround, ground, room, under, floors, onHit = () => {}, onFire = () => {} }) {
+export async function createOpponent(stage, { player, surround, ground, room, under, floors, sfx, onHit = () => {}, onFire = () => {} }) {
   const actor = createDouble(stage, { person: BODY }), { person, input } = actor, place = new Vector3(), gaze = new Vector3();
   // Where he is heard from: quieter in the distance and from his side
   const from = () => {
     const p = place.copy(person.position).setY(person.position.y + 1.2).applyMatrix4(stage.camera.matrixWorldInverse), far = p.length();
     return { vol: 1 / (1 + (far / 7) ** 1.3), pan: far > 0.01 ? 0.8 * p.x / far : 0 };
   };
-  const shooter = createShooter({ room, ground: under, floors, from, weapons: [carried[0]] }), brain = createBrain({ flow: ground.flow, solids: ground.sight, spots: ground.spots, level: settings.now.level });
+  const shooter = createShooter({ room, ground: under, floors, from, sfx, weapons: [carried[0]] }), brain = createBrain({ flow: ground.flow, solids: ground.sight, spots: ground.spots, level: settings.now.level });
   await shooter.arm(actor, surround);
   const figure = await createFigure(actor, FIGHTER);
   let health = HEALTH, press = 0, friend = null, worn = null, todo = [], waited = 0, settled = false, off = 0;
@@ -51,6 +51,7 @@ export async function createOpponent(stage, { player, surround, ground, room, un
     const power = WEAPONS[id].push * share, place = { at: hit.point, normal: hit.normal };
     if (figure.limp) { figure.hit(part, hit.way, power, place); return; }
     if (!foe.mortal) return;
+    const was = health;
     if (friend) { figure.hit(part, hit.way, power, place); onHit(part, false); friend.claim(part, id, share, hit.way.toArray()); return; }   // the host counts
     health -= harmOf(id, part, share);
     const dead = health <= 0;
@@ -61,7 +62,7 @@ export async function createOpponent(stage, { player, surround, ground, room, un
       person.look((Math.random() - 0.5) * 60, 20 + 30 * Math.random());   // it hurts, the aim is gone for a moment
       const at = stage.person.position; brain.hear(at.x, at.z);
     }
-    onHit(part, dead);
+    onHit(part, dead, null, was);
   }
 
   // A strike from near, hit = as whomStrikes() of the engine gives it. A friend is thrown by the own game
@@ -69,11 +70,12 @@ export async function createOpponent(stage, { player, surround, ground, room, un
     const { push, fells } = STRIKES[id], to = new Vector3(way.x, way.y, way.z).normalize(), place = { at: new Vector3(...at), normal: to.clone().negate(), blunt: true };
     if (!foe.mortal || figure.limp) return;
     if (friend) { figure.hit(part, to, push, place); onHit(part, false, id); friend.claim(part, id, 1, to.toArray()); return; }
+    const was = health;
     health -= harmOf(id, part);
     const dead = health <= 0;
     if (dead) foe.die(part, to, fells, place);
     else { figure.hit(part, to, push, place); toss(person, way, STRIKES[id]); const p = stage.person.position; brain.hear(p.x, p.z); }
-    onHit(part, dead, id);
+    onHit(part, dead, id, was);
   }
 
   // Everything the friend does comes as it was done: where they are, then shots and work of the hands in their order
@@ -101,14 +103,15 @@ export async function createOpponent(stage, { player, surround, ground, room, un
     actor, person, shooter, figure, brain, strike,
     mortal: false,   // whether he can be hurt now
     get health() { return health; },
+    heal() { health = HEALTH; },
     // A friend instead of the brain, null = the brain again
     follow(one) { friend = one; shooter.prompt = !!one; person.led = null; todo = []; waited = 0; settled = false; input.clear(); if (!one) foe.dress(null); },
-    // What the friend wears: the kit of the shooter and the look of wardrobe.js, null = as this player
+    // What the friend wears: the kit of the shooter and the look of wardrobe.js, null = as this player. Wait for it to have the weapons there
     dress(kit) {
       const was = worn;
       worn = kit;
       look();
-      if (kit || was) shooter.wear(kit ?? { held: carried[0].id, gloves: null, weapons: [{ id: carried[0].id, sight: null, muzzle: null }] }).catch(console.error);
+      return kit || was ? shooter.wear(kit ?? { held: carried[0].id, gloves: null, weapons: [{ id: carried[0].id, sight: null, muzzle: null }] }).catch(console.error) : null;
     },
     // place = { at, normal } where the bullet came in, none = only the part is known
     die(part, way, power = 1, place = {}) {
