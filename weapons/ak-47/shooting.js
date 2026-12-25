@@ -4,6 +4,7 @@ export const shooting = {
   // At the hip it is far in front, as is usual in games: the magazine and both hands are seen and the stock leaves the picture in the corner.
   // sight = the top of its rear notch, wrist = the shoulder, it turns around it. For work the magazine is turned to the left, where it is seen
   pose: {
+    butt: [0, -0.07, 0.452], blade: 0.5,
     sight: [0, 0.0457, -0.021], relief: 0.4, length: 0.42, hip: [0.135, -0.125, -0.6], turn: [0.04, 0.1, -0.07], wrist: [0, -0.04, 0.36],
     run: { at: [-0.1, 0, 0.04], turn: [-0.16, 0.57, 0.37] }, work: { at: [-0.07, 0.08, 0.07], turn: [0.26, 0.15, -0.48] }
   },

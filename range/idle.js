@@ -51,13 +51,13 @@ const HEAVE = {
     [1.82, 'thing', { at: [0, -0.005, 0], turn: [-0.018, 0.004, 0.015], time: 0.28 }], [2.1, 'thing', { at: [0, 0.001, 0], turn: [0.004, 0, 0], time: 0.3 }]
   ]
 };
-// The left hand lets the handguard lie on the palm, slides along it and holds again
+// The left hand lets the handguard lie on the palm, slides forward along it and comes back. Not the other way, there is the magazine
 const HANDGUARD = {
   id: 'handguard', name: 'Along the handguard', often: 3, home: 0.7,
   steps: [
     [0, 'left', { fingers: { little: open(20, 16, 8), thumb: open(8, 14, 6) }, time: 0.24 }], [0.06, 'left', { fingers: { ring: open(20, 16, 8) }, time: 0.24 }], [0.12, 'left', { fingers: { middle: open(20, 16, 8) }, time: 0.24 }], [0.18, 'left', { fingers: { index: open(18, 14, 8) }, time: 0.24 }],
-    [0.2, 'left', { at: [-0.002, -0.004, 0.026], turn: [0, -4, 0], time: 0.42 }], [0.18, 'thing', { at: [0.002, -0.006, 0], turn: [-0.03, 0.01, 0.03], time: 0.5 }],
-    [0.66, 'left', { at: [0, 0, 0.004], turn: [0, 2, 0], time: 0.36 }],
+    [0.2, 'left', { at: [-0.002, -0.004, -0.024], turn: [0, 4, 0], time: 0.42 }], [0.18, 'thing', { at: [0.002, -0.006, 0], turn: [-0.03, 0.01, 0.03], time: 0.5 }],
+    [0.66, 'left', { at: [0, 0, -0.004], turn: [0, -2, 0], time: 0.36 }],
     [0.84, 'left', { fingers: { index: [2, 3, 2], thumb: [2, 2, 2] }, time: 0.16 }], [0.9, 'left', { fingers: { middle: [2, 3, 2] }, time: 0.16 }], [0.92, 'grip', 0.32], [0.96, 'left', { fingers: { ring: [3, 3, 2] }, time: 0.16 }], [1.02, 'left', { fingers: { little: [3, 3, 2] }, time: 0.16 }],
     [0.92, 'thing', { at: [-0.001, 0.006, 0.005], turn: [0.024, -0.008, -0.03], time: 0.28 }], [1.25, 'thing', { at: [0, -0.001, 0], turn: [-0.006, 0, 0], time: 0.3 }]
   ]

@@ -8,6 +8,9 @@ import { hands as colt } from '../../weapons/colt-1911/grips.js';
 import { hands as eagle } from '../../weapons/desert-eagle/grips.js';
 import { hands as pump } from '../../weapons/pump-shotgun/grips.js';
 import { hands as sniper } from '../../weapons/ssg10/grips.js';
+import { shooting as akShooting } from '../../weapons/ak-47/shooting.js';
+import { shooting as pumpShooting } from '../../weapons/pump-shotgun/shooting.js';
+import { shooting as ssgShooting } from '../../weapons/ssg10/shooting.js';
 import { bolting, inspectingBolt, reloadingBolt, unloadingBolt } from '../../range/bolt.js';
 import { finishing, inspectingPump, reloadingShells, unloadingShells } from '../../range/pump.js';
 import { inspecting, inspectingRifle } from '../../range/inspects.js';
@@ -72,4 +75,19 @@ for (const [name, hands, moves] of WEAPONS) test(`${name}: hands on the range us
     for (const [, , [id, , , side = 'left'] = []] of move(set).filter(([, what]) => what === 'hand')) { assert.ok(ids.includes(id), id); last[side] = id === 'support-near' ? 'support' : id; }   // the same grip, only reached another way
     assert.deepEqual([last.right, last.left], [hands.right, hands.left]);
   }
+});
+
+// Seen from the outside a long weapon is at the shoulder and the body stands sideways behind it, see hold() in engine/3d/person.js. The arm is 0.52 m long and a hand further than that pulls the shoulder after it. This counts the shoulder without its own reach forward, about 7 cm too little
+const REACH = 0.45, SHOULDERS = 0.32;
+const LONG = [['ak-47', ak, akShooting], ['pump-shotgun', pump, pumpShooting], ['ssg10', sniper, ssgShooting]];
+test('every long weapon has its end of the stock and its hands are tested', () => {
+  const ids = [...readFileSync(new URL('../../range/weapons.js', import.meta.url), 'utf8').matchAll(/id: '([^']+)', slot: 'long'/g)].map(m => m[1]);
+  assert.deepEqual(ids.sort(), LONG.map(([name]) => name).sort());
+  for (const [name, , { pose }] of LONG) assert.ok(pose.butt?.length === 3 && pose.blade > 0.3 && pose.blade < 0.9, name);
+});
+for (const [name, hands, { pose }] of LONG) test(`${name}: the left hand reaches it with a bent arm`, () => {
+  const { nodes: all } = model(name), { part, at } = hands.grips.find(g => g.id === hands.left), place = [...at];
+  for (let i = all.findIndex(n => n.name === part); i >= 0; i = all.findIndex(n => n.children?.includes(i))) all[i].translation?.forEach((v, k) => { place[k] += v; });
+  const [x, y, z] = place.map((v, i) => v - pose.butt[i]), far = Math.hypot(x + SHOULDERS * Math.cos(pose.blade), y, z + SHOULDERS * Math.sin(pose.blade));
+  assert.ok(far < REACH, `${far.toFixed(3)} m from the left shoulder: move the hand closer to the magazine, or turn the body more by blade`);
 });
