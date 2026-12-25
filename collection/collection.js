@@ -7,7 +7,8 @@ import { AGAIN, CRATE, SURE, TIERS, WEIGHT } from './tiers.js';
 
 const KEY = 'collection', whole = n => Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
 
-export function createCollection(items, store = globalThis.localStorage) {
+// shown(id of a weapon) = false: no crate has it, nor what fits only such weapons. Who has it keeps it
+export function createCollection(items, store = globalThis.localStorage, shown = () => true) {
   const known = new Map(items.map(i => [i.id, i])), heard = new Set();
   let brass = 0, opened = 0, dry = 0, own = new Set();   // dry = crates since the last epic or better one
   // Before every change too: the game may be open twice
@@ -22,7 +23,7 @@ export function createCollection(items, store = globalThis.localStorage) {
   read();
 
   // What may come now: nothing for a weapon the player does not have. waiting = what of it is new
-  const has = id => !known.has(id) || own.has(id), coming = () => items.filter(i => !i.takes || i.takes.some(w => has(idOf('weapon', w)))), waiting = () => coming().filter(i => !own.has(i.id));
+  const has = id => !known.has(id) || own.has(id), offered = i => i.takes ? i.takes.some(shown) : i.kind !== 'weapon' || shown(i.value), coming = () => items.filter(i => offered(i) && (!i.takes || i.takes.some(w => shown(w) && has(idOf('weapon', w))))), waiting = () => coming().filter(i => !own.has(i.id));
   // A tier by its odds. One with nothing in it gives its share to the nearest one, rather to the better. null = the player has everything, so a crate would only cost brass
   function draw(random) {
     if (!waiting().length) return null;
@@ -44,8 +45,8 @@ export function createCollection(items, store = globalThis.localStorage) {
     item: (kind, value) => known.get(idOf(kind, value)) ?? null,
     // What no crate holds everybody has
     owns: (kind, value) => has(idOf(kind, value)),
-    // How many of a tier: [has, all]
-    count(tier) { const all = items.filter(i => i.tier === tier); return [all.filter(i => own.has(i.id)).length, all.length]; },
+    // How many of a tier: [has, all], without what is hidden
+    count(tier) { const all = items.filter(i => i.tier === tier && offered(i)); return [all.filter(i => own.has(i.id)).length, all.length]; },
     earn(n) { if (!(n = whole(n))) return 0; read(); brass += n; changed(); return n; },
     // What came: an item and again = the player already had it, back = brass that was paid for it then
     open(random = Math.random) {

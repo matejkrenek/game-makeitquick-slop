@@ -2,6 +2,7 @@
 import { createStage3d } from 'engine';
 import { LOOK } from '../game/look.js';
 import { buildRange } from '../range/build.js';
+import { isShown } from '../data/shown.js';
 import { loadout } from '../range/loadout.js';
 import { createShooter } from '../range/shooter.js';
 import { carried } from '../range/weapons.js';
@@ -17,7 +18,7 @@ import * as colt from './colt-1911.js';
 import * as deagle from './desert-eagle.js';
 import * as glock19 from './glock-19.js';
 
-// Weapons that can be chosen, by their ids in range/weapons.js. Another one = its routine here and its grips in grips.js
+// Weapons that can be chosen, by their ids in range/weapons.js. Another one = its routine here, its id in BUILT of achievements/list.js, `pick_` in project.js and its grips in grips.js
 export const ROUTINES = { 'glock-19': glock19, 'cz-p10c': glock19, 'walther-pdp': glock19, 'desert-eagle': deagle, 'colt-1911': colt };
 const FAST = 2.4, STEP = 1 / 45, RISE = 0.5, STAY = 1.3;   // Space; the longest step of the hands, s; from the table to the eyes, s; after the last shot, s
 const KEYS = [[[['@fire'], 'Hold and move the mouse: do it'], [['Space'], 'Hold: the hands do it alone'], [['@slow'], 'Slow motion'], [['Wheel'], 'How slow'], [['Mouse'], 'Look around a little']], [[['@fire'], 'Test shot'], [['@aim'], 'Aim'], [['@up', '@left', '@down', '@right'], 'Walk'], [['Esc'], 'Pause']]];
@@ -35,7 +36,7 @@ function keepBest(id, took) {
 }
 
 export const screens = () => [
-  pickScreen('assembly-pick', 'Assembly', 'Assembly', Object.keys(ROUTINES)),
+  pickScreen('assembly-pick', 'Assembly', 'Assembly', Object.keys(ROUTINES).length),
   screen('assembly', 'Assembly', [
     ['text', { name: 'Speed', a: 'lt', x: 10, y: 6, w: 60, h: 12, text: '{fps} fps', font: 'small', color: '#9aa097', edge: 'none' }],
     ['assembly-steps', { a: 'ct', x: 0, y: 10, w: 220, h: 26 }],
@@ -55,7 +56,7 @@ export const screens = () => [
 
 // menu() = back to the main menu, or to the screen of it that is given, loadout() = open it and come back, see game/view.js
 export function createAssemblyStage(host, { menu, loadout: pack, music }) {
-  const list = carried.filter(({ id }) => ROUTINES[id]), heat = createHeat(12), works = new Map();
+  const list = carried.filter(({ id }) => ROUTINES[id] && isShown('weapons', id)), heat = createHeat(12), works = new Map();
   const shooter = createShooter({ room: 'range', weapons: list, work: async (s, gun, kind) => {
     const work = await createHandwork(s, gun, { round: kind.data.round, rounds: ROUNDS, spring: ROUTINES[kind.id].spring, holds: ROUTINES[kind.id].holds, sound: (id, values) => shooter.sfx.play(id, values), onCue: what => { if (what === 'ready') rise = RISE; } });
     works.set(kind.id, work);
@@ -96,7 +97,7 @@ export function createAssemblyStage(host, { menu, loadout: pack, music }) {
   const stage = createStage3d(host, {
     look: LOOK,
     live: ['assembly'], guard: true, away: 'assembly-away', light: [0, 1.5, 0.1], person: { x: 0, z: -0.31 },
-    data: { fps: 0, slow: '', hints: [], chapter: '', at: 0, length: 1, steps: [], testing: false, working: true, act: null, best: '', begun: false, over: false, loading: false, packing: false, weapon: '', took: '', hits: '', shooter },
+    data: { fps: 0, slow: '', hints: [], chapter: '', at: 0, length: 1, steps: [], testing: false, working: true, act: null, best: '', begun: false, over: false, loading: false, packing: false, picks: list.map(w => w.id), weapon: '', took: '', hits: '', shooter },
     actions: Object.fromEntries(Object.entries(shooter.actions).map(([id, keys]) => [id, KEPT.includes(id) ? keys : []])),
     async build(s) {
       shooter.join(s);
@@ -134,7 +135,7 @@ export function createAssemblyStage(host, { menu, loadout: pack, music }) {
       if (id === 'continue') s.enter('assembly');
       else if (id === 'again') { reset(); s.enter('assembly'); }
       else if (id === 'pick') { reset(); s.show('assembly-pick'); }
-      else if (id.startsWith('take-')) begin(id.slice(5));
+      else if (id.startsWith('take-')) begin(list[id.slice(5)].id);
       else if (id === 'settings' || id === 'controls') s.show('assembly-' + id);
       else if (id === 'loadout') pack();
       else if (id === 'music') music.toggle();

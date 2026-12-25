@@ -7,6 +7,7 @@ import * as machines from '../../engine/weapon/index.js';
 import { createRecoil } from '../../engine/3d/recoil.js';
 import { WEAPONS, harmOf, PLACES } from '../../arena/waves.js';
 import { TIERS, shareOf } from '../../collection/tiers.js';
+import { isShown } from '../../data/shown.js';
 import { FIGHTERS } from '../../range/fighters.js';
 import { at as tempo } from '../../range/tempo.js';
 
@@ -23,6 +24,7 @@ const change = (id, row, values) => table(id).apply({ id: row, ...values }), bac
 test('every row has values within the limits of its fields', () => {
   for (const { id, rows, fields, about } of tables) for (const row of rows) for (const f of fields) {
     if (f.type === 'title' || !f.when(row)) continue;
+    if (f.type === 'check') { assert.equal(typeof row[f.k], 'boolean', `${id} ${row.id} ${f.k}`); continue; }
     const end = typeof f.max === 'function' ? f.max(row) : f.max;
     assert.ok(row[f.k] >= f.min && row[f.k] <= end, `${id} ${row.id} ${f.k} ${row[f.k]}`);
     if (about) assert.equal(typeof about(row), 'string');
@@ -47,6 +49,11 @@ test('what is changed is what the game reads', () => {
   change('weapons', 'glock-19', { harm: 1e9 }); assert.equal(WEAPONS['glock-19'].harm, 300);
   change('weapons', 'glock-19', { harm: 'x' }); assert.equal(WEAPONS['glock-19'].harm, 32);
   back('body', 'head'); back('characters', 'player'); back('crates', 'mythic');
+});
+test('a map and a weapon can be hidden and shown, the first pistol always stays', () => {
+  for (const [id, row, of] of [['maps', 'mall', 'maps'], ['weapons', 'svd', 'weapons']]) { change(id, row, { shown: false }); assert.equal(isShown(of, row), false); back(id, row); assert.ok(isShown(of, row)); }
+  change('weapons', 'colt-1911', { shown: true }); assert.ok(isShown('weapons', 'colt-1911')); back('weapons', 'colt-1911');
+  assert.ok(!table('weapons').fields.find(f => f.k === 'shown').when(table('weapons').rows[0]));
 });
 test('recoil of a weapon that is already in the hand changes', () => {
   const r = createRecoil(kind('glock-19').data.shooting.recoil, { random: () => 0.5 }), most = () => { let m = 0; r.reset(); r.kick('fire'); for (let i = 0; i < 300; i++) { r.update(0.001); m = Math.max(m, r.turn[0]); } return m; };

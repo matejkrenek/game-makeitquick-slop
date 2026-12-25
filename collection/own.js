@@ -1,5 +1,6 @@
 // The collection of this player. Putting its things on is in use.js
 import { openSkin } from 'engine';
+import { isShown } from '../data/shown.js';
 import { LOOK, START } from '../duel/wardrobe.js';
 import { carried } from '../range/weapons.js';
 import { settings } from '../ui/settings.js';
@@ -7,7 +8,7 @@ import { skins } from '../weapons/glock-19/grips.js';
 import { createCollection } from './collection.js';
 import { itemsOf } from './items.js';
 
-export const collection = createCollection(itemsOf({ weapons: carried, look: LOOK, start: START, gloves: skins }));
+export const collection = createCollection(itemsOf({ weapons: carried, look: LOOK, start: START, gloves: skins }), globalThis.localStorage, id => isShown('weapons', id));
 const gloves = openSkin(skins);
 // Clothes and gloves chosen when they were free, or in the Objects view, go back to those from the start. The loadout does the same with weapons by itself
 export function undress() {

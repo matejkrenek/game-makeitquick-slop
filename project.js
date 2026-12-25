@@ -98,6 +98,7 @@ extend({
     pair: ['The duel has two fighters', d => !d.many], many: ['The duel has more than two fighters', d => d.many],
     film: ['The duel has replays', d => d.films?.length > 0],
     rounds: ['Rounds of two are counted, it is no training with a dummy', d => !d.dummy && !d.many], stands: ['The player does not only watch the others', d => !d.watching], watches: ['The player fell and watches somebody', d => d.watching], testing: ['Assembly: the player fires the test shots', d => d.testing], begun: ['The game has begun', d => d.begun], prizes: ['Some achievement was not paid yet', d => d.shooter.prizes > 0], fighting: ['A wave has come', d => d.wave > 0],
+    ...Object.fromEntries([0, 1, 2, 3, 4].map(i => ['pick_' + i, [`Assembly: there are more than ${i} weapons`, d => d.picks?.length > i]])),
     crate_shut: ['Crates: it waits', d => d.crate === ''], crate_opening: ['Crates: it opens', d => d.crate === 'opening'], crate_won: ['Crates: something came out', d => d.crate === 'won'],
     crate_new: ['Crates: what came out can be used', d => d.crate === 'won' && !d.used], crate_used: ['Crates: what came out is used', d => d.crate === 'won' && d.used]
   }, sounds: { hover: ['menu-item', 'menu-films', 'menu-play', 'menu-mode', 'assembly-weapon', 'feats', 'menu-weapon', 'menu-row', 'menu-slider', 'menu-music', 'crate-open'] },

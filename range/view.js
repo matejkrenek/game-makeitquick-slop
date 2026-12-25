@@ -3,6 +3,7 @@ import { createBlood, createStage3d, warmFinish } from 'engine';
 import { LOOK } from '../game/look.js';
 import { buildRange } from './build.js';
 import { bestScore } from '../arena/best.js';
+import { isShown } from '../data/shown.js';
 import { FITS } from './loadout.js';
 import { KEYS, createShooter } from './shooter.js';
 import { carried } from './weapons.js';
@@ -31,7 +32,7 @@ function stock() {
   closet.owns = collection.owns;
   const mine = what => ({ id }) => collection.owns(what, id);
   closet.add('gloves', skins.filter(s => s.model).filter(mine('gloves')).map(({ id, model }) => ({ id, files: [String(model)] })), 'character');
-  const weapons = carried.filter(mine('weapon'));
+  const weapons = carried.filter(mine('weapon')).filter(({ id }) => isShown('weapons', id));
   closet.add('weapon', weapons.map(({ id, data }) => ({ id, files: [String(data.model)] })), 'weapons');
   closet.add('thing', weapons.flatMap(kind => Object.entries(FITS).flatMap(([what, list]) => (kind[list] ?? []).filter(mine(what)))).map(({ id, files }) => ({ id, files })), 'weapons');
   closet.add('finish', finishes.filter(mine('finish')).map(f => ({ id: f.id, files: [], go: () => warmFinish(f) })), 'weapons');

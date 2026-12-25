@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { isShown } from '../../data/shown.js';
 import { ARMS, KINDS, OWN, armsOf, draw, handed } from '../../duel/arms.js';
 
 test('every weapon of the game can be chosen, under its name and in its kind', () => {
@@ -9,11 +10,11 @@ test('every weapon of the game can be chosen, under its name and in its kind', (
   assert.deepEqual(Object.keys({ ...KINDS.pistol, ...KINDS.long }).sort(), [...ids].sort());
   for (const [, id, long, name] of text.matchAll(/^    id: '([^']+)',( slot: 'long',)? name: '([^']+)'/gm)) if (ids.includes(id)) assert.equal(KINDS[long ? 'long' : 'pistol'][id], name);
 });
-test('by chance all of a kind come, never one twice in a row', () => {
+test('by chance all of a kind that are shown come, never one twice in a row', () => {
   for (const rule in KINDS) {
     const seen = new Set();
     for (let i = 0, last = null; i < 300; i++) { const next = draw(rule, last); assert.notEqual(next.weapon, last?.weapon); seen.add(next.weapon); last = next; }
-    assert.deepEqual([...seen].sort(), Object.keys(KINDS[rule]).sort());
+    assert.deepEqual([...seen].sort(), Object.keys(KINDS[rule]).filter(id => isShown('weapons', id)).sort());
   }
   assert.equal(draw('own'), OWN);
   assert.deepEqual(draw('svd', draw('svd')), { rule: 'svd', weapon: 'svd' });

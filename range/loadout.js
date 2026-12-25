@@ -3,6 +3,7 @@
 //   loadout.on(() => ...)   // after every change
 // Weapons and what fits them come from weapons.js, so a new one is there by itself. Only what the player has can be taken, see collection/: at first that is one pistol, so the long weapon may be null. No DOM here
 import { collection } from '../collection/own.js';
+import { isShown, onShown } from '../data/shown.js';
 import { carried } from './weapons.js';
 
 const KEY = 'loadout';
@@ -11,9 +12,9 @@ export const FITS = { sight: 'sights', muzzle: 'muzzles' };   // what can be put
 export const KEPT = { ...FITS, finish: 'finishes' };           // all that is chosen for each weapon on its own, its paint too
 export const slotOf = kind => kind.slot ?? 'pistol';
 
-export function createLoadout(all = carried, store = globalThis.localStorage, owns = () => true) {
+export function createLoadout(all = carried, store = globalThis.localStorage, owns = () => true, shown = () => true) {
   const heard = new Set(), lists = Object.fromEntries(Object.keys(SLOTS).map(slot => [slot, all.filter(w => slotOf(w) === slot)])), find = id => all.find(w => w.id === id);
-  const mine = slot => lists[slot].filter(w => owns('weapon', w.id));
+  const list = slot => lists[slot].filter(w => shown(w.id)), mine = slot => list(slot).filter(w => owns('weapon', w.id));   // a hidden weapon (data/shown.js) is not taken, but the choice of it stays
   const now = { weapons: {}, fits: {} };   // { slot: id of the weapon }, { id of a weapon: { sight, muzzle, finish: id of the option } }, what is missing is as the weapon was made
   const fits = (id, what, option) => !!find(id)?.[KEPT[what]]?.some(o => o.id === option);
   // What was kept may name a weapon or a thing that is not there any more
@@ -24,7 +25,7 @@ export function createLoadout(all = carried, store = globalThis.localStorage, ow
   } catch {}
   const changed = () => { try { store.setItem(KEY, JSON.stringify(now)); } catch {} for (const f of heard) f(); };
   const loadout = {
-    list: slot => lists[slot], owns,
+    list, owns,
     weapon: slot => mine(slot).find(w => w.id === now.weapons[slot]) ?? mine(slot)[0] ?? null,
     weapons: () => Object.keys(SLOTS).map(loadout.weapon).filter(Boolean),
     pick(slot, id) {
@@ -42,5 +43,6 @@ export function createLoadout(all = carried, store = globalThis.localStorage, ow
   };
   return loadout;
 }
-export const loadout = createLoadout(carried, globalThis.localStorage, collection.owns);
+export const loadout = createLoadout(carried, globalThis.localStorage, collection.owns, id => isShown('weapons', id));
+onShown(() => loadout.changed());
 collection.on(() => loadout.changed());   // the first long weapon is taken at once

@@ -5,6 +5,7 @@
 // The menu does not wait for any map: until one is ready there is its still picture. Where 3D is too slow there are only still pictures
 import { breath } from 'engine';
 import { PerspectiveCamera } from 'three';
+import { shownOf } from '../data/shown.js';
 import { pictureOf } from '../duel/maps/list.js';
 import { makeMap } from '../duel/maps/make.js';
 import { FLIGHTS, pathOf } from './flights.js';
@@ -24,7 +25,7 @@ function shuffled(list) {
 }
 
 export function createFlyover(stage) {
-  const ids = shuffled(Object.keys(FLIGHTS)).slice(0, MOST).sort((a, b) => (b === HEAVY) - (a === HEAVY)), maps = [], left = [], pictures = new Map(), camera = new PerspectiveCamera(44, 1, 0.05, 250), eye = [], look = [];
+  const ids = shuffled(shownOf('maps', Object.keys(FLIGHTS))).slice(0, MOST).sort((a, b) => (b === HEAVY) - (a === HEAVY)), maps = [], left = [], pictures = new Map(), camera = new PerspectiveCamera(44, 1, 0.05, 250), eye = [], look = [];
   let on = false, shot = null, time = 0, veil = 1, card = 0, age = 0, late = 0, seen = 0, then = 0, poor = false, making = false, away = false, let_ = () => {};   // veil = how much of the still picture is seen, card = which one, poor = too slow for 3D, away = the maps are off the card
   const picture = id => {
     if (!pictures.has(id)) { const p = new Image(); p.src = pictureOf(id); pictures.set(id, { p, ready: p.decode().then(() => true, () => false).then(ok => pictures.get(id).ok = ok) }); }
