@@ -38,7 +38,7 @@ function rooms() {
 }
 function player(net, called = {}) {
   const one = { heard: [], kits: [], maps: [], places: null, hits: [], bites: [], ended: null, slow: [], skips: 0 };
-  one.match = createMatch({ onRound() { if (one.friend.hosting) one.friend.round([{ x: 1, z: 1, yaw: 0 }, ...[9, 7, 5].map(x => ({ x, z: 9, yaw: 3 }))]); one.heard.push(one.match.round); }, onEnd(won) { one.ended = won; one.friend.end(); } });
+  one.match = createMatch({ onRound() { if (one.friend.hosting) one.friend.round([{ x: 1, z: 1, yaw: 0 }, ...[9, 7, 5, 3].map(x => ({ x, z: 9, yaw: 3 }))]); one.heard.push(one.match.round); }, onEnd(won) { one.ended = won; one.friend.end(); } });
   one.friend = createFriend({ net, match: one.match, harm, names: () => ({ me: '', mine: 'Vipers', theirs: 'Wolves', ...called }), kit: () => ({ held: 'gun', gloves: 'red', look: { hood: '#f2f2ee', shirt: 'none' }, weapons: [{ id: 'gun', sight: 'dot', muzzle: null, finish: 'lava' }] }), on: { change() { one.match.follows = one.friend.guest; }, left() { one.left = true; }, skip() { one.skips++; }, map(id) { one.maps.push(id); }, kit(k) { one.kits.push(k); }, round(p) { one.places = p; }, chip(bite) { one.bites.push(bite); }, glass(bite) { one.bites.push(bite); }, hurt(e) { one.hits.push({ ...e, me: e.who === 'me' }); }, focus(e) { one.slow.push({ ...e, me: e.who === 'me' }); }, game(g) { one.game = g; } } });
   return one;
 }
@@ -332,6 +332,35 @@ test('three friends: each sees the other two, the host counts and all have the s
   // Moves of a guest come to the other one through the host
   b.friend.tell(1, { ...STATE, x: 5 }); b.friend.did('fire', 'gun'); world.pass(0.3);
   assert.deepEqual([a.friend.at('foe').x, c.friend.at('rival').x, c.friend.due('rival')[0]?.what, c.friend.due('foe').length], [5, 5, 'fire', 0]);
+});
+test('five: each sees the other four in the order of their seats, and the last one can win a round', async () => {
+  const { all, pass, world } = await party('five', 4), ids = ['foe', 'rival', 'third', 'fourth'], [a, , , , e] = all;
+  assert.deepEqual(all.slice(1).map(o => o.places.length), Array(4).fill(5));
+  assert.equal(a.friend.code, '');
+  pass(READY + 0.01);
+  for (const who of ids) for (let i = 0; i < 2; i++) e.friend.claim('chest', 'gun', 1, [0, 0, 1], undefined, { who });
+  assert.deepEqual(all.map(o => [o.match.phase, o.match.men.me.deaths]), [...Array(4).fill(['fallen', 1]), ['fallen', 0]]);
+  assert.deepEqual([e.match.me, ...all.slice(0, 4).map(o => o.match.fourth)], Array(5).fill(4 * KILL));
+  a.friend.tell(1, { ...STATE, x: 3 }); e.friend.tell(1, { ...STATE, x: 7 }); world.pass(0.3);
+  assert.deepEqual([a.friend.at('fourth').x, all[3].friend.at('fourth').x, all[3].friend.at('foe').x], [7, 7, 3]);
+});
+test('the host changes how many play while friends are here, the code stays, and whoever does not fit is told', async () => {
+  const world = rooms(), [a, b, c, d] = Array.from({ length: 4 }, () => player(world.net));
+  await a.friend.host('hall', 500, 'five');
+  const { code } = a.friend;
+  await b.friend.join('abc234'); await c.friend.join('abc234');
+  assert.equal(a.friend.fits(2), false);
+  a.friend.play('duel'); assert.equal(a.friend.game, 'five', 'nobody is sent away');
+  a.friend.play('trio');
+  assert.deepEqual([a, b, c].map(o => o.friend.game), ['trio', 'trio', 'trio']);
+  assert.equal(a.friend.code, '');
+  await d.friend.join('abc234');
+  assert.deepEqual([d.friend.status, d.friend.text], ['failed', 'Somebody else already plays there']);
+  a.friend.play('four'); assert.equal(a.friend.code, code);
+  for (const one of [b, c, a]) one.friend.ready('hall');
+  assert.deepEqual([a, b, c].map(o => o.match.phase), Array(3).fill('ready')); assert.deepEqual([b, c].map(o => o.places.length), [4, 4]);
+  assert.deepEqual([a.friend.human('foe'), a.friend.human('rival'), a.friend.human('third')], [true, true, false]);
+  a.friend.play('five'); assert.equal(b.friend.game, 'four', 'not in a match');
 });
 test('two teams: the first friend plays with the host, nobody hurts a teammate, bots have the other places', async () => {
   const { all: [a, b], pass, world } = await party('teams', 1);

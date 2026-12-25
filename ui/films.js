@@ -69,17 +69,22 @@ export const elements = {
       if (!score) return;
       const most = Math.max(...score), two = score.length < 3;
       g.fillStyle = PLATE; g.fillRect(b.x, b.y, b.w, b.h);
-      for (const [i, points] of score.entries()) {
+      const list = score.length > 3, low = list ? 14 : 0;   // more than three are under each other, who has the most first
+      if (list) score.map((points, i) => ({ points, name: names[i] ?? '', me: !i })).sort((a, b) => b.points - a.points).forEach(({ points, name, me }, i) => {
+        const y = b.y + 14 + i * 14.5;
+        write(g, fitText(name, 'menu', b.w - 80), b.x + 14, y, { font: 'menu', color: me ? INK : DIM, shadow: false });
+        write(g, String(points), b.x + b.w - 14, y, { font: 'menu', color: points === most ? LIME : INK, align: 1, shadow: false });
+      }); else for (const [i, points] of score.entries()) {
         const name = fitText(names[i] ?? '', 'menu', third * (two ? 1.3 : 1) - 8), wins = points === most, x = two ? mid + (i ? 14 : -14) : b.x + (i + 0.5) * third, align = two ? 1 - i : 0.5;
         write(g, name, x, b.y + 18, { font: 'menu', color: DIM, align, shadow: false });
         write(g, String(points), x, b.y + 40, { font: two ? 'menu-name' : 'menu-title', color: wins ? LIME : INK, align, shadow: false });
       }
       if (two) write(g, ':', mid, b.y + 39, { font: 'menu-title', color: DIM, align: 0.5, shadow: false });
       const rule = y => { g.fillStyle = LINE; g.fillRect(b.x + 14, y, b.w - 28, 0.6); };
-      rule(b.y + 66);
+      rule(b.y + 66 + low);
       [['Kills', data.kills], ['Best combo', data.combo], ['Headshots', data.heads], ['Shots', data.shots], ['Hits', data.accuracy], ['Brass', `+${data.earned}`]].forEach(([name, value], i) => {
-        const x = b.x + (i % 3 + 0.5) * third, y = b.y + (i < 3 ? 88 : 138);
-        write(g, String(value), x, y, { font: !two && !i ? 'menu-on' : 'menu-play', color: INK, align: 0.5, shadow: false });
+        const x = b.x + (i % 3 + 0.5) * third, y = b.y + (i < 3 ? 88 + low : 138 + low * 0.5);
+        write(g, String(value), x, y, { font: !two && !list && !i ? 'menu-on' : 'menu-play', color: INK, align: 0.5, shadow: false });
         write(g, name, x, y + 18, { font: 'menu', color: DIM, align: 0.5, shadow: false });
       });
       rule(b.y + 178);

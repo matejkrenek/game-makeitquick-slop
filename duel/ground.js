@@ -1,6 +1,6 @@
 // What the opponent knows about a map: where one can stand, how to get anywhere, who sees whom. All of it comes from the boxes of the map, nothing is written by hand.
 // Seen from above in metres, the ground is flat at y 0. No three.js, runs in Node
-//   const ground = createGround({ area: { min: [-10, -10], max: [10, 10] }, start: [0, 8], solids: person.walls }); const [mine, his] = ground.pair(); const [mine, his, third] = ground.three(); const [mine, his, theirs, mates] = ground.teams();
+//   const ground = createGround({ area: { min: [-10, -10], max: [10, 10] }, start: [0, 8], solids: person.walls }); const [mine, his] = ground.pair(); const [mine, his, third] = ground.several(3); const [mine, his, theirs, mates] = ground.teams();
 import { createFlow } from '../engine/3d/flow.js';
 import { clear } from './brain.js';
 import { floorProblems } from '../sound/grounds.js';
@@ -30,7 +30,7 @@ export function createGround({ area, start = [0, 0], solids, veils = [], spawns 
     }
     return null;
   }
-  // The same for one more. A small map has not enough beginnings for three, then the third one stands anywhere else, and if nothing helps, a little nearer
+  // The same for one more, or for more of them. A small map has not enough beginnings for three, then the third one stands anywhere else, and if nothing helps, a little nearer
   function findThree() {
     const behind = (a, b) => !clear([a[0], EYES, a[1]], [b[0], EYES, b[1]], sight);   // a step aside may be enough to be seen, better than nothing
     for (const [k, unseen] of [[1, hidden], [0.8, hidden], [0.65, hidden], [0.5, hidden], [0.8, behind], [0.5, behind]]) for (const places of [starts, spots]) for (let i = 0; i < 25; i++) {
@@ -40,6 +40,19 @@ export function createGround({ area, start = [0, 0], solids, veils = [], spawns 
     }
     const two = find() ?? [starts[0], starts.at(-1)], far = c => min(...two.map(o => hypot(o[0] - c[0], o[1] - c[1])));
     return [...two, spots.reduce((a, b) => far(b) > far(a) ? b : a)];
+  }
+  // Whoever is more than three stands where they fit best: far from everybody and seen by as few as possible
+  function findSeveral(n) {
+    const all = findThree();
+    while (all.length < n) {
+      let best = null;
+      for (let i = 0; i < 150; i++) {
+        const places = i % 2 ? spots : starts, c = places[floor(random() * places.length)], far = min(...all.map(o => hypot(o[0] - c[0], o[1] - c[1]))), score = min(far, apart) - apart * 0.5 * all.filter(o => clear([o[0], EYES, o[1]], [c[0], EYES, c[1]], sight)).length;
+        if (!best || score > best.score) best = { c, score };
+      }
+      all.push(best.c);
+    }
+    return all;
   }
   // Two teams, each together: [mine, his, the one beside him, the one beside me]. Whoever joins stands a few steps away, seen by the friend and if possible by nobody of the others
   function findTeams() {
@@ -63,8 +76,8 @@ export function createGround({ area, start = [0, 0], solids, veils = [], spawns 
     pair() {
       return (find() ?? [starts[0], starts.at(-1)]).map(facing);
     },
-    // Three of them, in any order
-    three() { const all = findThree(); for (let i = 2; i > 0; i--) { const k = floor(random() * (i + 1)); [all[i], all[k]] = [all[k], all[i]]; } return all.map(facing); },
+    // From three to five of them, in any order
+    several(n) { const all = findSeveral(n); for (let i = n - 1; i > 0; i--) { const k = floor(random() * (i + 1)); [all[i], all[k]] = [all[k], all[i]]; } return all.map(facing); },
     teams: () => findTeams().map(facing),
     // What is wrong with the map, in words, [] = nothing. For whoever makes one
     problems() {
