@@ -33,23 +33,24 @@ export function createKit(stage, materials) {
       piles.get(name).push(g);
     },
     box(name, w, h, d, at, { edge = 0.01, ...o } = {}) { kit.put(name, box(w, h, d, edge, 1), at, o); },
-    // Stops people and bullets. at = the middle of its bottom, surface = what bullets know it as. walk = false: only bullets, shot = false: only people
-    solid(w, h, d, [x, y, z], surface = 'wood', { walk = true, shot = true } = {}) {
+    // Stops people and bullets. at = the middle of its bottom, surface = what bullets know it as. walk = false: only bullets, shot = false: only people, hollow = m, thickness of its walls when bullets may go through
+    solid(w, h, d, [x, y, z], surface = 'wood', { walk = true, shot = true, hollow } = {}) {
       const b = new THREE.Box3(new THREE.Vector3(x - w / 2, y, z - d / 2), new THREE.Vector3(x + w / 2, y + h, z + d / 2)).applyMatrix4(frame), limits = { min: b.min.toArray(), max: b.max.toArray() };
       if (walk) person.solid(limits, surface);
       if (!shot) return;
       const size = b.getSize(new THREE.Vector3());
-      kit.shape(new THREE.BoxGeometry(size.x, size.y, size.z), b.getCenter(new THREE.Vector3()), surface);
+      if (hollow) kit.shape(new THREE.BoxGeometry(w, h, d).translate(x, y + h / 2, z).applyMatrix4(frame), new THREE.Vector3(), surface, 0, { hollow });   // exactly as it is drawn, so that holes are where the thing is
+      else kit.shape(new THREE.BoxGeometry(size.x, size.y, size.z), b.getCenter(new THREE.Vector3()), surface);
       if (b.min.y < 3) solids.push([limits, surface]);
     },
     // Another shape that bullets hit, `at` in the world
-    shape(geo, at, surface, turn = 0) {
+    shape(geo, at, surface, turn = 0, how = {}) {
       const o = new THREE.Mesh(geo, HIDDEN);
       o.position.copy(at); o.rotation.y = turn;
       scene.add(o); o.updateMatrixWorld();
-      blocks.push([o, surface]);
+      blocks.push([o, surface, how]);
     },
-    surround(gun) { for (const [o, surface] of blocks) gun.target(o, surface); for (const [limits, surface] of solids) gun.solid(limits, surface); },
+    surround(gun) { for (const b of blocks) gun.target(...b); for (const [limits, surface] of solids) gun.solid(limits, surface); },
     // Merges it all. quiet = materials that cast no shadow
     async finish(quiet = []) {
       const rest = pace();

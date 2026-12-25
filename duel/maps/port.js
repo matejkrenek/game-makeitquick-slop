@@ -105,7 +105,7 @@ function container(kit, long, hue, y = 0, { open = false, seed = 1 } = {}) {
   for (const z of [-1, 1]) { kit.put('sign', kit.materials.sign.userData.board(seed % 5), [z * (long > 7 ? 2.6 : open ? 0 : 0.9), y + 1.75, z * (W + 0.004)], { uv: 'own', turn: z > 0 ? 0 : PI, tint: hue === 'white' || hue === 'grey' ? '#27374a' : '#e8e6dc' }); }
   if (open) {
     kit.box('plywood', long - 0.1, 0.035, WIDE - 0.14, [0, y, 0], { edge: 0, uv: 'grain' });
-    for (const z of [-1, 1]) kit.solid(long, H - 0.02, 0.12, [0, y, z * (W - 0.06)], 'metal');
+    for (const z of [-1, 1]) kit.solid(long, H - 0.02, 0.12, [0, y, z * (W - 0.06)], 'metal', { hollow: 0.001 });   // a thin sheet: pistols are stopped by its second side, rifles go through
     kit.solid(long, 0.1, WIDE, [0, y + H - 0.1, 0], 'metal');
     // Doors turned to the sides
     for (const x of [-1, 1]) for (const z of [-1, 1]) { kit.box('steel', 1.14, H - 0.24, 0.05, [x * (L - 0.6), y + 0.12, z * (W + 0.05)], { tint }); for (const u of [-0.25, 0.25]) kit.put('steel', new THREE.CylinderGeometry(0.017, 0.017, H - 0.3, 8), [x * (L - 0.6) + u, y + H / 2, z * (W + 0.1)], { tint: '#9a9da0' }); }

@@ -36,12 +36,12 @@ export function present(kit, w, h, d, at, turn, paper, ribbon) {
 const PAIRS = [['red', 'gold'], ['green', 'red'], ['cream', 'red'], ['blue', 'silver'], ['gold', 'wine'], ['wine', 'cream'], ['silver', 'blue'], ['green', 'gold']];
 // A pile high enough to stand behind
 export function presents(kit) {
-  const put = (w, h, d, x, y, z, turn, i) => { present(kit, w, h, d, [x, y, z], turn, ...PAIRS[i]); };
+  const put = (w, h, d, x, y, z, turn, i) => { present(kit, w, h, d, [x, y, z], turn, ...PAIRS[i]); kit.within([x, y, z], turn, () => kit.solid(w, h, d, [0, 0, 0], 'paper', { walk: false, hollow: 0.005 })); };
   put(0.82, 0.8, 0.82, -0.44, 0, -0.42, 0.04, 0); put(0.8, 0.62, 0.84, 0.44, 0, -0.42, -0.05, 1); put(0.84, 0.7, 0.8, 0.42, 0, 0.44, 0.03, 4); put(0.8, 0.86, 0.8, -0.44, 0, 0.44, -0.03, 3);
   put(0.7, 0.62, 0.7, -0.4, 0.8, -0.4, 0.14, 2); put(0.72, 0.72, 0.68, 0.38, 0.62, -0.4, -0.1, 5); put(0.7, 0.6, 0.66, 0.4, 0.7, 0.4, 0.2, 7); put(0.62, 0.5, 0.64, -0.42, 0.86, 0.42, -0.16, 0);
   put(0.55, 0.42, 0.55, -0.05, 1.42, -0.05, 0.4, 6);
   put(0.34, 0.26, 0.3, 1.1, 0, 0.5, 0.5, 2); put(0.26, 0.3, 0.26, -1.08, 0, -0.25, 0.9, 1);
-  kit.solid(1.68, 1.32, 1.68, [0, 0, 0], 'paper'); kit.solid(1.3, 0.35, 1.3, [0, 1.32, 0], 'paper');
+  kit.solid(1.68, 1.32, 1.68, [0, 0, 0], 'paper', { shot: false }); kit.solid(1.3, 0.35, 1.3, [0, 1.32, 0], 'paper', { shot: false });
 }
 
 // ---- Firs ----
