@@ -197,7 +197,7 @@ python tools/blender/trial_block.py
 - `macMuzzles` says where its barrel ends, it takes everything a pistol does
 
 ### What attachments do
-`weapons/stats.js` is the one place for it: shares of recoil (`rise`, `side`, `shove`) and spread (`spread`, `hip`) that are left with each thing. Muzzles lower spread or recoil, grips recoil, sights are only looks. A new one = a line in `STATS` and `stats: STATS[id]` in its option. The engine multiplies all that is on the weapon (`gun.help`), the loadout writes it beside the name and the Database view has it in Attachments
+`weapons/stats.js` is the one place for it: shares of recoil (`rise`, `side`, `shove`) and spread (`spread`, `hip`) that are left with each thing. Muzzles lower spread or recoil, grips recoil, the laser spread from the hip, sights are only looks. A new one = a line in `STATS` and `stats: STATS[id]` in its option. The engine multiplies all that is on the weapon (`gun.help`), the loadout writes it beside the name and the Database view has it in Attachments
 
 ### Things on the muzzle
 The suppressor, compensator, muzzle brake and match weight are one system for the Glock, the CZ, the Walther, the Colt and the MAC-10. K or Muzzle in the menu goes through them, the hand screws the old one off and the new one on.
@@ -220,6 +220,14 @@ Three foregrips for the rifles, the AK-47, the Dragunov and the SSG 10: `stubby`
 - `weapons/sights/sights.js` says what they are, how high the line of sight is and what mark shines in the glass. `onRail({ parent, at, zero, hide, relief })` makes options for any weapon with a rail, `rail` names the model of a rail for one without, such as `ak-rail`, the saddle for the dust cover of the AK-47 (`akSights`). `glockSights` is what the slide of the Glock, the CZ and the Walther can carry, chosen in the loadout
 - Sights only for pistols (`pistolSights`): iron `fibre`, `night` (looks over a suppressor, shines in the dark) and `ring`, holographic `box`, `round` and `slim`. Shapes are in `pistol_sights_parts.py`, all six are one model `sight-pistol` with one set of pictures, because the page is near its limit of files. `sights.py 512 pistol` is a draft in 10 seconds, the whole one takes 2 minutes
 - The iron ones hide `front_sight` and `rear_sight` of the pistol and need its two dovetails (`seats` in `glock19_parts.py`)
+
+### The laser and the light
+A green laser and a white light for every weapon (`weapons/rail/`), kind `rail`. Pistols and the MAC-10 have it under the barrel, long weapons on the left side of the barrel on a ring made in code, where the player sees it. L switches it on and off, everybody else in the game sees it too, also a friend (`beam` in `duel/friend.js`).
+- **Laser**: the dot lies where the shot goes, and `STATS` leaves 45 % of the spread that is added at the hip. Over the sights it changes nothing
+- **Light**: nothing for the shot. It lights dark places, and an opponent on the computer who looks into it from up to 14 m aims worse for a moment: `DAZZLE` and `dazzled()` in `weapons/rail/beams.js`, `DAZED` in `duel/brain.js`. A player sees the glare. Opponents on the computer do not carry any
+- How they shine: `3d/beams.js` of the engine, its numbers are `BEAMS` in `weapons/rail/beams.js`
+- `RAILS` in `weapons/rail/rails.js` says where they are on each weapon. A new weapon needs a line there, `barrel: { high, r }` gives it the ring
+- `python tools/blender/rail.py` makes both models with one set of textures
 
 ### Finishes, the skins of weapons
 One picture painted over a weapon and over everything that is on it. Every finish fits every weapon, so a crate brings it for all of them at once and for any area. The player chooses them for each weapon in the loadout (Skin), one for all of it or another one for its body, barrel and attachments. In code they are `finish`, because `skin` is the colour of the player's skin.
@@ -353,11 +361,11 @@ The arena and the duel are won by points, and points come only for a kill. Diffe
 - `match.last` is the last kill: `who`, `points`, `times` of the combo, `by` = `head`, `melee` or nothing, `ago` = s before it when its combo began, `moves`
 
 ## Loadout
-In the main menu or in a pause the player picks one long weapon (key 1) and one pistol (key 2), a sight, a thing on the muzzle, a grip under the handguard and skins for each. The range, the zombies and the duel use them and the browser remembers them. K in the game changes the same choice of what is on the muzzle.
-- The screen is a grid of weapons, and a click on one takes it and goes on to grids of what can be put on it: tabs over them say Weapon, Sight, Muzzle, Grip, Skin, only those the weapon has. `desk` in `ui/loadout.js` is where the player is, `game/showcase.js` turns the 3D weapon and brings it near by it. Back and Esc go from a part to the weapons first, `packs()` in `ui/menu.js` does it for every place
+In the main menu or in a pause the player picks one long weapon (key 1) and one pistol (key 2), a sight, a thing on the muzzle, a grip under the handguard, a laser or a light and skins for each. The range, the zombies and the duel use them and the browser remembers them. K in the game changes the same choice of what is on the muzzle, L switches the laser or the light on and off.
+- The screen is a grid of weapons, and a click on one takes it and goes on to grids of what can be put on it: tabs over them say Weapon, Sight, Muzzle, Grip, Laser & light, Skin, only those the weapon has. `desk` in `ui/loadout.js` is where the player is, `game/showcase.js` turns the 3D weapon and brings it near by it. Back and Esc go from a part to the weapons first, `packs()` in `ui/menu.js` does it for every place
 - **Skin** has a second line of tabs: Whole weapon, Body, Barrel and Attachments (`desk.area`). Whole weapon paints all of them at once, and Attachments is there only for a weapon that can carry something or has a scope of its own. `loadout.paint(id, finish, area)` and `loadout.painted(id)` keep them. What was chosen when there was one skin for all of it stays on all areas
 - Grids and tabs of both parts of the loadout are `cardGrid()` and `tabs()` in `ui/cards.js`. What does not fit is scrolled by the wheel, so lists may grow without a change of the screen
-- Everything on the screen comes from `range/weapons.js`: `slot: 'long'` makes a long weapon, `sights`, `muzzles`, `grips` and `finishes` are its cards. A weapon added to `IN_GAME` is there by itself
+- Everything on the screen comes from `range/weapons.js`: `slot: 'long'` makes a long weapon, `sights`, `muzzles`, `grips`, `rails` and `finishes` are its cards. A weapon added to `IN_GAME` is there by itself
 - `node tools/ui/gear.mjs` makes the pictures on the cards from the models, after a new weapon, sight, thing on the muzzle, foregrip, finish, gloves, mask, hat or boots and after a change of how one looks. `npm test` says when one is missing
 - Only the two chosen weapons are loaded. `shooter.equip()` brings the others when the loadout was changed, so whatever has to know of a weapon (targets, listeners) uses `shooter.each((gun, kind) => ...)`, which is called for later ones too. `shooter.guns` are only the two, `shooter.every` also those put away
 - There is one loadout screen, over the range. From the pause of the arena or a duel `game/view.js` goes to it and back (`visit`), that place stands meanwhile. A duel with a friend cannot stand: it has the same cards without the 3D weapon (`duel-loadout`) and the weapons come with the next round
@@ -425,7 +433,7 @@ For tuning of moves: the button Train with a dummy in the debug menu, or the key
 - The player sees out of the own body (`person.truth` of the engine), Settings > First person: in the body, in the body with steadier eyes, or the classic view with hands of their own. `range/shooter.js` applies it
 - P changes the view: own eyes, from behind, from the front, from the side, a standing camera. The wheel = how far it is. The player aims and moves as always
 - O turns the dummy on and off, J puts it in front of the player. It takes every shot, kick and push, says how much it hurt and how far it was thrown, gets up after 2.5 s and is healthy again after 4 s. No rounds and no brass
-- L shows the chain: how much each move of the body (`3d/moves/` of the engine) changes the posture in the last 6 s, so it is seen how they go over into each other, shots (white) and hits (red) in it, and what was done with its time. T slows the time down, the chain counts the time of the game
+- U shows the chain: how much each move of the body (`3d/moves/` of the engine) changes the posture in the last 6 s, so it is seen how they go over into each other, shots (white) and hits (red) in it, and what was done with its time. T slows the time down, the chain counts the time of the game
 - `duel/watch.js`: who is seen is a second fighter led by the player as a friend is over the internet, so it looks as a friend sees it. Chances of the hands are thrown again, so a reload may be another one than in first person. `duel/chain.js` is the chain, `stage.eyes` and `body.trace` are in the engine
 
 ### Show impacts, for trying hitboxes

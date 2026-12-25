@@ -18,7 +18,9 @@ export const CREDITS = [
   { name: 'MakeItQuick', rows: [
     row('Creative director', 'Matěj “RATOS” Křenek'),
     row('Technical realization', 'Claude, AI by Anthropic'),
-    row('Special thanks', 'AI, I could not have made this without it'),
+    row('Special thanks', '(: Honzíg :), Lexiik, Mrkvička'),
+    row('', 'for playtesting and ideas for improvements'),
+    row('', 'AI, I could not have made this without it'),
     row('Main theme, models and maps', 'Original, made with AI'),
     row('Inspired by', 'The Matrix, John Wick and STRAFTAT')
   ] },

@@ -147,7 +147,7 @@ const crates = tuned({
   fields: [range('odds', 'Chance', 'odds', 0, 100, 0.5)]
 });
 
-const KIND = { weapon: 'Weapons', sight: 'Sights', muzzle: 'Things on the muzzle', grip: 'Grips', finish: 'Skins of weapons', gloves: 'Gloves', mask: 'Masks', hat: 'Hats', top: 'Tops', legs: 'Trousers', shoes: 'Boots' };
+const KIND = { weapon: 'Weapons', sight: 'Sights', muzzle: 'Things on the muzzle', grip: 'Grips', rail: 'Lasers and lights', finish: 'Skins of weapons', gloves: 'Gloves', mask: 'Masks', hat: 'Hats', top: 'Tops', legs: 'Trousers', shoes: 'Boots' };
 const brass = tuned({
   id: 'brass', name: 'Brass and rewards', one: 'Rule', things: [{ id: 'all', name: 'Brass', of: { crate: CRATE, again: AGAIN, sure: SURE, weight: WEIGHT, pays: PAYS, prizes: PRIZES } }],
   fields: [

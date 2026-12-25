@@ -161,7 +161,7 @@ export const elements = { ...own, ...achievementElements, ...assemblyElements, .
 const items = (list, top = 98) => list.map(([text, action, more], i) => ['menu-item', { name: text, ...at(50, top + i * 23, 130, 22), text, action, ...more }]);
 // Music, in the main menu and in every pause at the same place
 const PLAYER = ['menu-music', { name: 'Music', ...at(254, 306, WIDE, HIGH) }];
-export const CHOICES = [['Sight', 'sight'], ['Muzzle', 'muzzle'], ['Gloves', 'gloves']];
+export const CHOICES = [['Sight', 'sight'], ['Muzzle', 'muzzle'], ['Laser & light', 'rail'], ['Gloves', 'gloves']];
 // Rows of the settings. A slider is a number from settings.js, the others are in `choices` of range/shooter.js
 export const SETTINGS = [['Volume', 'volume'], ['Music', 'music'], ['Mouse sensitivity', 'sense'], ['Aim', 'aiming'], ['Sprint', 'sprint'], ['Screen shake', 'effects'], ['First person', 'eyes'], ['View in rolls and flips', 'around'], ['Language', 'language']];
 // The page Graphics of the settings, all in `choices` of range/shooter.js. [text, name, true] is only read
@@ -243,7 +243,7 @@ export const settingsScreen = (id, name) => screen(id, name, [
 // The page Keys of the settings: two columns of actions from keys.js
 export const BINDS = [
   [['Forward', 'up'], ['Back|walk', 'down'], ['Left', 'left'], ['Right', 'right'], ['Sprint', 'run'], ['Jump', 'jump'], ['Crouch, slide', 'crouch'], ['Lie down', 'lie'], ['Dodge', 'dodge'], ['Lean left', 'leanLeft'], ['Lean right', 'leanRight'], ['Kick', 'kick'], ['Push away', 'shove']],
-  [['Shoot', 'fire'], ['Aim', 'aim'], ...Object.values(SLOTS).map((name, i) => [name, 'weapon' + i]), ['Load', 'load'], ['Unload', 'unload'], ['Single or automatic', 'mode'], ['Next muzzle', 'muzzle'], ['Look at the weapon', 'inspect'], ['Focus', 'slow'], ['Next gloves', 'gloves'], ['New paper', 'paper'], ['Scoreboard', 'board']]
+  [['Shoot', 'fire'], ['Aim', 'aim'], ...Object.values(SLOTS).map((name, i) => [name, 'weapon' + i]), ['Load', 'load'], ['Unload', 'unload'], ['Single or automatic', 'mode'], ['Next muzzle', 'muzzle'], ['Laser or light on, off', 'beam'], ['Look at the weapon', 'inspect'], ['Focus', 'slow'], ['Next gloves', 'gloves'], ['New paper', 'paper'], ['Scoreboard', 'board']]
 ];
 export const keysScreen = (id, name) => screen(id, name, [
   ['menu-back', {}], ['menu-title', { ...at(50, 48, 180, 30), text: 'Keys' }], ...items([['Default keys', 'do:keys-reset'], ['Back', 'do:settings', { key: 'Esc' }]]),

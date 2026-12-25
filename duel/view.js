@@ -50,7 +50,7 @@ import { createWatch } from './watch.js';
 import { createShowing } from './impacts.js';
 
 const FADE = 0.35, REST = 250, PATIENCE = 3000, LIES = 1.7, SAID = 2.2, CALLS = 4, ALONE = 6;   // s, ms for which the choice of a map has to rest before it is made ready, ms a match waits for the clothes of the opponent, s the player sees who shot them before they watch the other two, s a message stays while the fight goes on, s after which they know again where the others are, s for which friends who all fell watch the bots
-const CHOICES = [['Opponent', 'level'], ['Mask', 'mask'], ['Gloves', 'gloves'], ['Sight', 'sight'], ['Muzzle', 'muzzle']];
+const CHOICES = [['Opponent', 'level'], ['Mask', 'mask'], ['Gloves', 'gloves'], ['Sight', 'sight'], ['Muzzle', 'muzzle'], ['Laser & light', 'rail']];
 
 export const screens = () => [
   readyScreen('duel-ready', 'Duel, before it begins', '{title}'),
@@ -416,8 +416,8 @@ export function createDuelStage(host, { menu, loadout, crates, music }) {
   function meetsPlayer(by) { by.shooter.each(gun => { for (const mesh of body.targets) gun.target(mesh, 'foam', { marks: 0, onHit: hit => hurt(mesh.userData.part, hit, by) }); }); }
   function look({ person }) {
     const head = person.camera.position, { chest } = body.one.parts;
-    Object.assign(other, { x: chest.x, z: chest.z, eye: head.y, chest: chest.y, down });
-    if (many) for (const f of fighters()) { const { chest, head } = f.figure.one.parts; Object.assign(outside[f.id], { x: chest.x, z: chest.z, eye: head.y + 0.08, chest: chest.y, down: f.figure.limp }); }
+    Object.assign(other, { x: chest.x, z: chest.z, eye: head.y, chest: chest.y, down, beam: shooter.gun.beam.shines });
+    if (many) for (const f of fighters()) { const { chest, head } = f.figure.one.parts; Object.assign(outside[f.id], { x: chest.x, z: chest.z, eye: head.y + 0.08, chest: chest.y, down: f.figure.limp, beam: f.shooter.gun.beam.shines }); }
   }
   // --- Opponents
   const owners = new WeakMap();   // whose a weapon or a person is, the ones of this player are not there
@@ -520,9 +520,9 @@ export function createDuelStage(host, { menu, loadout, crates, music }) {
     return { distance, pan: distance > 0.01 ? 0.8 * p.x / distance : 0 };
   }
   // Where somebody is and what they do, as friends are told: of = this stage or the one of a bot, vy = how quickly they rise
-  function stateOf({ person, input }, vy) {
+  function stateOf({ person, input }, vy, beam = true) {
     const { position: { x, y, z }, gait, lying, tumble } = person;
-    return { x, y, z, yaw: person.yaw, pitch: person.pitch, vx: gait.vx, vy, vz: gait.vz, leaning: person.leaning, crouching: person.crouching, sliding: person.sliding, dodging: !!person.dodging, air: person.airborne, aim: input.down('aim'), run: input.down('run') && person.speed > 0.5, ready: person.ready, vaulting: !!person.vault, walling: !!person.wallrun, thrown: person.thrown, falls: !!tumble, onBack: !!tumble && tumble.name !== 'front', lying: !!lying?.on, axis: lying?.axis ?? 0, spin: lying?.spin ?? 0, zoom: person.magnified, climb: person.climbing?.plan.seed ?? '' };
+    return { x, y, z, yaw: person.yaw, pitch: person.pitch, vx: gait.vx, vy, vz: gait.vz, leaning: person.leaning, crouching: person.crouching, sliding: person.sliding, dodging: !!person.dodging, air: person.airborne, aim: input.down('aim'), beam: beam !== false, run: input.down('run') && person.speed > 0.5, ready: person.ready, vaulting: !!person.vault, walling: !!person.wallrun, thrown: person.thrown, falls: !!tumble, onBack: !!tumble && tumble.name !== 'front', lying: !!lying?.on, axis: lying?.axis ?? 0, spin: lying?.spin ?? 0, zoom: person.magnified, climb: person.climbing?.plan.seed ?? '' };
   }
   const risen = {};
   function riseOf({ id, person: { position: { y } } }, dt) { const one = risen[id] ??= { y, vy: 0 }; if (dt) { one.vy = (y - one.y) / dt; one.y = y; } return one.vy; }
@@ -752,7 +752,7 @@ export function createDuelStage(host, { menu, loadout, crates, music }) {
       if (s.person.speed > 3.5 && !s.person.airborne && Math.random() < dt) for (const f of against('me')) if (s.person.position.distanceTo(f.person.position) < 9) f.brain.hear(s.person.position.x, s.person.position.z);
       const now = s.person.position;
       if (mine) { step.vy = (now.y - step.y) / mine; step.y = now.y; }
-      const state = !friend.on && !watch.on ? null : stateOf(s, step.vy);
+      const state = !friend.on && !watch.on ? null : stateOf(s, step.vy, shooter.lit);
       if (friend.on) friend.tell(real, down ? null : state, many && friend.hosting ? Object.fromEntries(fighters().filter(f => !f.led && !f.figure.limp).map(f => [f.id, stateOf(f.actor, riseOf(f, his))])) : undefined);
       if (many) turn++;
       if (many) for (const [i, f] of fighters().entries()) {
