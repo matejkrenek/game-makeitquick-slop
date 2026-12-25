@@ -1,0 +1,107 @@
+// Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
+// Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
+export default [
+  { version: '0.21.0', date: '2026-12-26', changes: [
+    ['The main menu shows the version of the game, a click opens the list of all changes', 'Hlavní menu ukazuje verzi hry a po kliknutí seznam všech změn']
+  ] },
+  { version: '0.20.0', date: '2026-12-26', changes: [
+    ['Run along walls and jump off them', 'Běhej po zdech a odrážej se od nich'],
+    ['Climb up onto higher things', 'Vylez i na vyšší věci'],
+    ['Your opponents do both too', 'Obojí umí i soupeři'],
+    ['Four maps, eight weapons and seven attachments for now, the others come back later', 'Zatím čtyři mapy, osm zbraní a sedm doplňků, ostatní se vrátí později']
+  ] },
+  { version: '0.19.0', date: '2026-12-25', changes: [
+    ['Achievements that pay brass, in the main menu', 'Achievementy v hlavním menu, vyplácejí mosaz'],
+    ['Names of players and teams, and a scoreboard on Tab', 'Jména hráčů a týmů a tabulka výsledků na Tab'],
+    ['After you fall you can watch the others, also through their eyes', 'Když padneš, můžeš sledovat ostatní, i jejich očima'],
+    ['The loadout is easier to look through', 'Ve výbavě se líp hledá']
+  ] },
+  { version: '0.18.0', date: '2026-12-25', changes: [
+    ['Free for all of 2 to 5 players and 2 v 2, with friends or against the computer', 'Každý proti každému pro 2 až 5 hráčů a 2 na 2, s kamarády i proti počítači'],
+    ['Search for an opponent online', 'Hledání soupeře online'],
+    ['Choose the weapons of a match: own loadout, only pistols, only long ones or a single one', 'Vyber zbraně zápasu: vlastní výbava, jen pistole, jen dlouhé, nebo jedna pro všechny'],
+    ['New weapons: MAC-10 and Dragunov SVD', 'Nové zbraně: MAC-10 a Dragunov SVD']
+  ] },
+  { version: '0.17.0', date: '2026-12-25', changes: [
+    ['Keys can be changed in the settings, aim and sprint can be held or switched', 'Klávesy jdou změnit v nastavení, míření a sprint můžeš držet nebo přepínat'],
+    ['The camera flies through maps behind the main menu', 'Za hlavním menu prolétá kamera mapami'],
+    ['Shortcuts of the browser no longer end a game', 'Zkratky prohlížeče už neukončí hru'],
+    ['Ten phonk songs', 'Deset phonkových písniček']
+  ] },
+  { version: '0.16.0', date: '2026-12-25', changes: [
+    ['A match is won by points and tricks before a kill multiply them', 'Zápas se vyhrává na body a triky před zásahem je násobí'],
+    ['Every round once more as a film, after a match a montage you can save', 'Každé kolo znovu jako film, po zápase sestřih, který si můžeš uložit'],
+    ['New maps made for moves: Rooftop, Park and Mall', 'Nové mapy pro pohyb: Rooftop, Park a Mall'],
+    ['Cases, holes and broken glass stay until the end of a match', 'Nábojnice, díry a rozbité sklo zůstávají až do konce zápasu']
+  ] },
+  { version: '0.15.0', date: '2026-12-25', changes: [
+    ['You look out of the eyes of your fighter, so you feel every move', 'Díváš se přímo očima své postavy, takže cítíš každý pohyb'],
+    ['Bullets go through thin things and break pieces off walls', 'Kulky prolétnou tenkými věcmi a ulamují kusy zdí'],
+    ['Fighters move with the whole body and fall like real people', 'Postavy se hýbou celým tělem a padají jako skuteční lidé']
+  ] },
+  { version: '0.14.0', date: '2026-12-25', changes: [
+    ['Dodge, rolls and flips to all sides, lying down', 'Úhyb, kotouly a salta do všech stran, ležení'],
+    ['Slides chain with jumps and keep their speed', 'Skluzy navazují na skoky a drží rychlost'],
+    ['Focus: style fills it, T slows the time down', 'Focus: plní se stylem a T zpomalí čas'],
+    ['The opponent slides, jumps and dodges too', 'Soupeř také klouže, skáče a uhýbá']
+  ] },
+  { version: '0.13.0', date: '2026-12-25', changes: [
+    ['Assembly, a mode where you take a pistol apart and put it together by hand', 'Assembly, mód, ve kterém rukama rozebereš a složíš pistoli'],
+    ['A new weapon: R8 revolver', 'Nová zbraň: revolver R8'],
+    ['Maps have surfaces made from photos', 'Mapy mají povrchy z fotek'],
+    ['Ten new songs', 'Deset nových písniček']
+  ] },
+  { version: '0.12.0', date: '2026-12-25', changes: [
+    ['Kicks, pushes and blows with the pistol', 'Kopy, odstrčení a údery pistolí'],
+    ['A sniper rifle with a scope: SSG 10', 'Odstřelovačka se zaměřovačem: SSG 10'],
+    ['Three large maps: Sawmill, Night port and Grand hotel', 'Tři velké mapy: Sawmill, Night port a Grand hotel']
+  ] },
+  { version: '0.11.0', date: '2026-12-25', changes: [
+    ['Brass for playing, crates and things to unlock', 'Mosaz za hraní, bedny a věci k odemčení'],
+    ['Skins for weapons and everything on them', 'Skiny na zbraně a všechno, co je na nich'],
+    ['Steps sound by what is under your feet', 'Kroky znějí podle toho, po čem jdeš']
+  ] },
+  { version: '0.10.0', date: '2026-12-24', changes: [
+    ['You see your own body, shoes and shadow', 'Vidíš vlastní tělo, boty a stín'],
+    ['Jump over walls and crates', 'Přeskakuj zídky a bedny'],
+    ['Graphics in the settings: fullscreen, FPS limit and details', 'Grafika v nastavení: celá obrazovka, limit FPS a detaily']
+  ] },
+  { version: '0.9.0', date: '2026-12-24', changes: [
+    ['Dress your character: masks, hats, tops, trousers, boots and gloves', 'Obleč si postavu: kukly, čepice, svetry, kalhoty, boty a rukavice'],
+    ['A music player in the menu, with your own songs too', 'Přehrávač hudby v menu, i s vlastními písničkami'],
+    ['Play opens pictures of all modes', 'Po Play vybíráš mód z obrázků']
+  ] },
+  { version: '0.8.0', date: '2026-12-24', changes: [
+    ['1 v 1 with a friend', '1 na 1 s kamarádem'],
+    ['A new fighter who reacts to hits', 'Nová postava, která reaguje na zásahy']
+  ] },
+  { version: '0.7.0', date: '2026-12-24', changes: [
+    ['Loadout: choose weapons and what is on them, in 3D', 'Výbava: vyber si zbraně a co na nich je, ve 3D'],
+    ['AK-47, Desert Eagle and Colt 1911', 'AK-47, Desert Eagle a Colt 1911']
+  ] },
+  { version: '0.6.0', date: '2026-12-23', changes: [
+    ['New weapons: pump shotgun, CZ P-10 C and Walther PDP', 'Nové zbraně: pumpovací brokovnice, CZ P-10 C a Walther PDP'],
+    ['Suppressor, compensator, muzzle brake and new sights', 'Tlumič, kompenzátor, úsťová brzda a nová mířidla']
+  ] },
+  { version: '0.5.0', date: '2026-12-23', changes: [
+    ['1 v 1 against the computer', '1 na 1 proti počítači'],
+    ['Maps Desert town, Garage and Christmas square', 'Mapy Desert town, Garage a Christmas square'],
+    ['Songs that follow how tense it is', 'Písničky podle toho, jak je to napínavé']
+  ] },
+  { version: '0.4.0', date: '2026-12-23', changes: [
+    ['Main menu, settings and a new look of everything over the picture', 'Hlavní menu, nastavení a nový vzhled všeho na obrazovce'],
+    ['Slide out of a run', 'Skluz z běhu'],
+    ['More ways to reload the Glock and to look it over', 'Víc způsobů, jak Glock přebít a prohlédnout si ho']
+  ] },
+  { version: '0.3.0', date: '2026-12-23', changes: [
+    ['Arena: waves of crash test dummies', 'Aréna: vlny testovacích figurín'],
+    ['Crouch and jump', 'Dřep a skok']
+  ] },
+  { version: '0.2.0', date: '2026-12-23', changes: [
+    ['Two hands hold the weapon and reload it', 'Zbraň drží a přebíjejí dvě ruce'],
+    ['Gloves and sights to choose from', 'Rukavice a mířidla na výběr']
+  ] },
+  { version: '0.1.0', date: '2026-12-23', changes: [
+    ['A shooting range with the Glock 19', 'Střelnice s Glockem 19']
+  ] }
+];
