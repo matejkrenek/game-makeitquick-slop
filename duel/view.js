@@ -2,7 +2,7 @@
 import { breath, createBlood, createPlace, createRoom, createStage3d, createTrail, gradually, inviteLink, joinRoom } from 'engine';
 import { LOOK } from '../game/look.js';
 import { Box3, Vector3 } from 'three';
-import { isHead } from '../arena/combo.js';
+import { FINISH, finishOf } from '../arena/combo.js';
 import { createKit } from '../arena/kit.js';
 import { STRIKES, toss } from '../arena/strikes.js';
 import { WEAPONS, harmOf, pushOf } from '../arena/waves.js';
@@ -65,7 +65,8 @@ export const screens = () => [
 function surroundOf(surround) {
   const hits = [], stops = [];
   surround({ target(...a) { hits.push(a); return a[0]; }, solid(o, surface) { stops.push([o.isObject3D ? new Box3().setFromObject(o) : o, surface]); return o; } });
-  return { old: hits.map(([o]) => o), surround(gun) { for (const a of hits) gun.target(...a); for (const a of stops) gun.solid(...a); } };
+  // Nothing in a map moves unless it says so, so marks on all of it are drawn at once
+  return { old: hits.map(([o]) => o), surround(gun) { for (const [o, surface, options] of hits) gun.target(o, surface, { still: true, ...options }); for (const a of stops) gun.solid(...a); } };
 }
 
 // invited = code of the room of a friend, '' = none. menu() = back to the main menu, loadout() and crates() = open them and come back, see game/view.js. It begins on the map from the settings and follows them while its first screen is open: only the map is changed, fighters and weapons stay
@@ -81,7 +82,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
   let given = null;   // places of the next round, from the host
   const other = { x: 0, z: 0, eye: 1.6, chest: 1.2, down: false };
   const match = createMatch({
-    onRound(n) { if (n === 1) { film.reset(); finale.forget(); gone = false; place.crumble.clear(); Object.assign(stage.data, blank(), { begun: true }); hits = counted.shot = 0; focus.reset(); combo.reset(); } met = 0; heat.reset(); stage.data.message = `Round ${n}`; begins(); },
+    onRound(n) { if (n === 1) { film.reset(); finale.forget(); gone = false; tidy(); Object.assign(stage.data, blank(), { begun: true }); hits = counted.shot = 0; focus.reset(); combo.reset(); } met = 0; heat.reset(); stage.data.message = `Round ${n}`; begins(); },
     onFight() { stage.data.message = ''; foe.mortal = true; },
     onFallen: () => { watch.rest(); let on = false; try { on = film.start(); } catch (e) { console.error(e); film.stop(); } if (on) { stage.data.message = ''; shooter.letGo(); } return on; },
     onEnd(won) {
@@ -146,7 +147,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
   const blank = () => ({ hp: HEALTH, max_hp: HEALTH, round: 0, tally: '0 : 0', message: '', dummy: false, shots: 0, heads: 0, earned: 0, begun: false, film: '', one: '', films: [], filmnote: '', again: '' });
   const level = () => friend.on ? 'normal' : settings.now.level;
   const pay = n => { stage.data.earned += collection.earn(n); shooter.sfx.play('brass-earned', { much: Math.min(1, n / 60) }); };
-  const tell = (who, self = false) => { const { data } = stage; film.killed(who, { self, last: match.last }); const { points, times, head } = match.last, by = (times > 1 ? `  ×${times.toFixed(1)}` : '') + (head ? '  headshot' : ''); if (who === 'me') { pay(forRound(level(), points)); combo.pays(points, match.last); } data.tally = `${match.me} : ${match.foe}`; data.message = who === 'me' ? 'Round won' : `Round lost   +${points} for them${by}`; foe.mortal = false; };
+  const tell = (who, self = false) => { const { data } = stage; film.killed(who, { self, last: match.last }); const { points, times, by } = match.last, how = (times > 1 ? `  ×${times.toFixed(1)}` : '') + (by ? '  ' + FINISH[by].short : ''); if (who === 'me') { pay(forRound(level(), points)); combo.pays(points, match.last); } data.tally = `${match.me} : ${match.foe}`; data.message = who === 'me' ? 'Round won' : `Round lost   +${points} for them${how}`; foe.mortal = false; };
 
   // A new round: both stand somewhere else with everything as it was
   function begins() {
@@ -160,15 +161,17 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
     foe.mortal = false;
     data.hp = HEALTH; data.round = match.round;
   }
+  // What a match left in the map is gone: blood, holes, broken walls, cases, magazines and weapons on the ground. Only a new match begins like this, between rounds just the bodies go and the mess grows
+  function tidy() { blood.clear(); place.crumble.clear(); place.panes.clear(); shooter.tidy(); foe.shooter.tidy(); }
   // Both on their feet, healthy and with everything in their hands
   function rise(mine, his) {
     const { person } = stage;
     foe.figure.show(true);
-    down = false; wounds.clear(); blood.clear(); focus.fresh(); combo.clear();
+    down = false; wounds.clear(); blood.settle(); focus.fresh(); combo.clear();
     person.stand(); person.focus = null; person.hand.visible = true; body.rise(); body.show(true);
     person.position.set(mine.x, 0, mine.z); person.yaw = mine.yaw; person.pitch = person.leaning = 0; person.crouching = false;
     for (let i = 0; i < 4; i++) person.update(0.25);   // up from the floor, nobody sees it
-    shooter.renew();
+    shooter.renew({ keep: true });
     foe.mortal = false; foe.start(his);
   }
   // With a friend the game does not stand, so other weapons come only between rounds
@@ -184,7 +187,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
     film.reset(); finale.forget();
     match.phase = 'idle';
     stage.data.message = 'Waiting for your friend';
-    down = false; wounds.clear(); blood.clear(); body.rise(); foe.start({ x: 0, z: 0, yaw: 0 }); foe.figure.show(false); foe.mortal = false;
+    down = false; wounds.clear(); tidy(); body.rise(); foe.start({ x: 0, z: 0, yaw: 0 }); foe.figure.show(false); foe.mortal = false;
     const [{ x, z, yaw }] = ground.pair();
     Object.assign(stage.person, { focus: null, yaw, pitch: 0 }); stage.person.position.set(x, 0, z); stage.person.hand.visible = true; body.show(true);
     shooter.renew();
@@ -193,6 +196,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
   // No rounds, the opponent only stands there and can be hit, see watch.js
   function practice() {
     match.phase = 'idle';
+    tidy();
     begins();
     Object.assign(stage.data, { begun: true, dummy: true });
     watch.dummy();
@@ -200,7 +204,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
   function hurt(part, hit) {
     if (down || friend.on || match.phase !== 'fight') return;   // a friend says it, the bullets seen here are only a picture
     const { id } = foe.shooter.kind, harm = harmOf(id, part, Math.min(1, hit.speed * 1000 / foe.shooter.gun.weapon.spec.bullet.speed));
-    if (suffer(part, hit.way, Math.max(0, stage.data.hp - harm), WEAPONS[id].push, { at: hit.point, normal: hit.normal }) && match.won('foe', foe.combo.play(), isHead(part))) tell('foe');
+    if (suffer(part, hit.way, Math.max(0, stage.data.hp - harm), WEAPONS[id].push, { at: hit.point, normal: hit.normal }) && match.won('foe', foe.combo.play(), finishOf(id, part))) tell('foe');
   }
   // The player shot the own body. With a friend the host counts it, `wound` waits here for the answer
   let wound = null;
@@ -214,7 +218,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
     if (down || friend.on || match.phase !== 'fight') return;
     const to = new Vector3(way.x, way.y, way.z).normalize();
     const hp = Math.max(0, stage.data.hp - harmOf(id, part));
-    if (suffer(part, to, hp, pushOf(id, !hp), { at: new Vector3(...at), normal: to.clone().negate(), blunt: true })) { if (match.won('foe', foe.combo.play(), isHead(part))) tell('foe'); } else thrown(to, id);
+    if (suffer(part, to, hp, pushOf(id, !hp), { at: new Vector3(...at), normal: to.clone().negate(), blunt: true })) { if (match.won('foe', foe.combo.play(), finishOf(id, part))) tell('foe'); } else thrown(to, id);
   }
   function thrown(way, id) { const s = STRIKES[id]; if (s && !down) toss(stage.person, way, s); }
   // The player has `hp` left after a hit, true = none. self = nobody else did it
@@ -275,7 +279,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
   function show(dt) {
     const { camera, person } = stage, { show: SHOW } = place;
     watch.rest();
-    if (!showing) { showing = true; blood.clear(); place.crumble.clear(); place.panes.clear(); person.hand.visible = false; body.show(false); foe.mortal = false; foe.figure.show(true); foe.start({ x: SHOW.at[0], z: SHOW.at[1], yaw: Math.PI + SHOW.yaw }); }
+    if (!showing) { showing = true; tidy(); person.hand.visible = false; body.show(false); foe.mortal = false; foe.figure.show(true); foe.start({ x: SHOW.at[0], z: SHOW.at[1], yaw: Math.PI + SHOW.yaw }); }
     Object.assign(other, { x: SHOW.eye[0], eye: SHOW.eye[1], z: SHOW.eye[2] });   // he looks at the one who chooses
     foe.update(dt, other, false);
     camera.position.set(...SHOW.eye); camera.fov = SHOW.fov;
@@ -359,12 +363,12 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
           watch.hit(part, dead, strike, was);
           const a = s.person.position, b = foe.person.position;
           focus.hit(harmOf(strike ?? shooter.kind.id, part), { part, far: Math.hypot(a.x - b.x, a.z - b.z), strike });
-          if (strike) { wounds.mark(dead); if (dead && match.won('me', combo.play(), isHead(part))) tell('me'); return; }   // no shot, so it does not count as one
+          if (strike) { wounds.mark(dead); if (dead && match.won('me', combo.play(), finishOf(strike, part))) tell('me'); return; }   // no shot, so it does not count as one
           // Many pellets are one hit
           if (counted.shot !== s.data.shots) { counted.shot = s.data.shots; counted.head = false; hits++; }
           if (part === 'head' && !counted.head) { counted.head = true; s.data.heads++; }
           wounds.mark(dead);
-          if (dead && match.won('me', combo.play(), isHead(part))) tell('me');
+          if (dead && match.won('me', combo.play(), finishOf(shooter.kind.id, part))) tell('me');
         }
       });
       await buildBody(s);

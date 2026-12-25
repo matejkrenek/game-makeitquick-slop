@@ -9,7 +9,8 @@ export const MAPS = {
   port: { name: 'Night port', load: () => import('./port.js') },
   hotel: { name: 'Grand hotel', load: () => import('./hotel.js') },
   rooftop: { name: 'Rooftop', load: () => import('./rooftop.js') },
-  mall: { name: 'Mall', load: () => import('./mall.js') }
+  mall: { name: 'Mall', load: () => import('./mall.js') },
+  park: { name: 'Park', load: () => import('./park.js') }
 };
 // What the menu shows before the map is ready, taken by tools/ui/maps.mjs from where the eyes of `show` are, without the fighter
 export const pictureOf = id => new URL(`./pictures/${id}.jpg`, import.meta.url).href;
