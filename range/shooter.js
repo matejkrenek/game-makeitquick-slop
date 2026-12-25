@@ -448,7 +448,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       s.person.onStrike = ({ id }) => sfx.play(soundOf(id) ? 'shove' : 'kick', { force: Math.min(1, 0.35 + STRIKES[id].push / 3), ...soundOf(id) });
       s.person.onStrikeLand = lands;
       s.person.onSlam = speed => sfx.play('kick-hit', { force: Math.min(0.8, speed / 9), place: 'body' });
-      s.person.onFall = () => { sfx.play('jump-land', { force: 0.9, ground: under() }); sfx.play('kick-hit', { force: 0.45, place: 'body' }); s.senses?.feel({ shake: [0.5, 0.25, 0.5], punch: 0.6 }, 0.8); };
+      s.person.onFall = name => { sfx.play('body-fall', { force: name === 'crash' ? 1 : 0.85, ground: under() }); s.senses?.feel({ shake: [0.5, 0.25, 0.5], punch: 0.6 }, 0.8); };
       if (heard) shooter.sound(true);
     },
     // f(gun, kind) for every weapon that is here and for each that comes later by equip(): what it hits, who hears it

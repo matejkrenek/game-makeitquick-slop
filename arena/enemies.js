@@ -1,6 +1,7 @@
 // The dummies of the arena: they come out of the gates, run to the player around everything, strike, and fall where they were shot
 import * as THREE from 'three';
 import { createFlow, createPuppets, loadModel } from 'engine';
+import { createFall } from '../sound/fall.js';
 import { STRIKES } from './strikes.js';
 import { KINDS, WEAPONS, harmOf } from './waves.js';
 import { SIZE } from './build.js';
@@ -21,7 +22,7 @@ export async function createEnemies(stage, shooter, { say, onHurt, onHit, onKill
       const p = person.position, dx = p.x - one.position.x, dz = p.z - one.position.z;
       if (hypot(dx, dz) < REACH * one.scale && Math.abs(turnTo(one.yaw, atan2(-dx, -dz))) < 1) onHurt(one.data.kind.harm, one);
     },
-    onThud(one, part, speed, at) { say('dummy-fall', { force: min(1, speed / 6) * (/pelvis|chest|head|thigh/.test(part) ? 1 : 0.55) }, at); }
+    onThud(one, part, speed, at) { one.data.fall.thud(part, speed, at); }
   });
   const all = [];
   puppets.prepare(MOST, one => all.push(one));
@@ -67,7 +68,7 @@ export async function createEnemies(stage, shooter, { say, onHurt, onHit, onKill
       const K = KINDS[kind], [x, z] = gate.at, [dx, dz] = gate.way, side = (Math.random() * 2 - 1) * 0.8;
       const one = puppets.add({ x: x + dz * side, z: z + dx * side, yaw: atan2(-dx, -dz), scale: K.scale * (0.97 + Math.random() * 0.06), color: K.color });
       if (!one) return null;
-      one.data = { kind: K, health: K.health, slow: 0, thrown: 0, wait: 0, pace: 0.9 + Math.random() * 0.2, wander: Math.random() * 6 };
+      one.data = { kind: K, health: K.health, slow: 0, thrown: 0, wait: 0, pace: 0.9 + Math.random() * 0.2, wander: Math.random() * 6, fall: createFall(say) };
       live.push(one);
       return one;
     },
@@ -109,6 +110,7 @@ export async function createEnemies(stage, shooter, { say, onHurt, onHit, onKill
       // Those who lie longest sink into the floor when there are too many
       dead.forEach((one, i) => { if (dead.length - i > LIE || one.sunk) one.sunk += dt * 0.35; });
       while (dead[0]?.sunk > 0.5) clean(dead.shift());
+      for (const list of [live, dead]) for (const one of list) one.data.fall.update(dt);
       puppets.update(dt);
     },
     // Everybody who lies there goes away

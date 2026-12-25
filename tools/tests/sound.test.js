@@ -6,6 +6,7 @@ import { registerHooks } from 'node:module';
 import { CUES, ROOMS, TAKES, TARGETS, addAdaptive, createBag, plan, settle } from '../../engine/sound/adaptive.js';
 import { EVENTS, createPistol, createWeaponSound, record } from '../../engine/weapon/index.js';
 import { LASTING, soundName, soundValues } from '../../engine/weapon/sound.js';
+import { createFall } from '../../sound/fall.js';
 import { createFlesh, forceOf } from '../../sound/flesh.js';
 import { mechanics } from '../../weapons/glock-19/mechanics.js';
 import { mechanics as colt } from '../../weapons/colt-1911/mechanics.js';
@@ -144,4 +145,25 @@ test('a hit into a body is told once, whatever flew into it', () => {
   assert.deepEqual(wait(1).map(h => h[1]), ['body']);
   blow('chest', { at: null, deadly: true });
   assert.deepEqual(wait(1), []);
+});
+test('a body that falls lands once or twice with its weight, not with every joint', () => {
+  // Parts of the fighter as his ragdoll touched the ground after a shot in the chest: seconds, part, m/s
+  const touches = [[0.45, 'foot_R', 0.9], [0.5, 'thigh_L', 3.34], [0.517, 'thigh_R', 1.65], [0.533, 'hand_L', 3.94], [0.55, 'hand_R', 3.93], [0.583, 'hand_L', 1.99], [0.633, 'shin_L', 1.61], [0.817, 'fore_L', 1.31], [0.9, 'foot_R', 2.19], [1.033, 'arm_L', 1.9], [1.083, 'head', 3.8], [1.15, 'fore_R', 1.98], [1.2, 'arm_R', 1.33], [1.233, 'hand_L', 2.38], [1.45, 'foot_R', 1.05]];
+  const heard = [], fall = createFall((id, values) => heard.push({ id, ...values }));
+  let time = 0;
+  for (const [t, part, speed] of touches) { fall.update(t - time); time = t; fall.thud(part, speed); }
+  const heavy = heard.filter(h => h.id === 'body-fall');
+  assert.equal(heavy.length, 2);
+  assert.ok(heavy[0].force >= 0.75 && heard.length <= 6, `${heard.length} sounds`);
+  for (const { id, ...values } of heard) assert.ok(loud(id, values) > 0, id);
+  assert.ok(loud('body-fall', heavy[0]) > 2.5 * loud('limb-fall', { force: 0.5 }));
+});
+test('nothing hard is heard in a falling body', () => {
+  for (const id of ['body-fall', 'limb-fall', 'lie', 'roll']) for (const l of cue(id).layers) assert.ok(!['polymer', 'mag-knock', 'steel'].includes(l.take), `${id}: ${l.take}`);
+});
+test('one that sinks down from a crouch is heard too', () => {
+  const heard = [], fall = createFall(id => heard.push(id));
+  fall.update(0.4); fall.thud('hand_L', 3.4); fall.thud('foot_L', 8);
+  for (let i = 0; i < 60; i++) fall.update(1 / 60);
+  assert.deepEqual(heard, ['limb-fall', 'body-fall']);
 });
