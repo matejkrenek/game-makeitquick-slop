@@ -420,7 +420,7 @@ The goal is a steady 180 frames per second at high quality and 2560 x 1440 on an
 
 - **Clothes of the figure**: one mesh and one material for a piece, at most 10 000 triangles (boots for both feet, tops 13 000), textures 2048 at most and 1024 where the piece is small on the screen (hat, mask, eyes). Skins of one cut share the model and change only its textures. Nothing under a piece that hides it whole
 - **Hands and gloves** have 29 000 triangles each and are seen from near. That is the most, nothing else on a figure needs it
-- **Weapons**: parts inside do not cast shadows on the world, `3d/firearm.js` finds them by itself. Cases, holes and blood are drawn as instances of one mesh, never one by one
+- **Weapons**: parts inside do not cast shadows on the world, `3d/firearm.js` finds them by itself. Cases, holes and blood are drawn as instances of one mesh, never one by one. What is inside of a closed weapon is not drawn at all: after a change of its model or mechanics run `node tools/inside.mjs <id>`, it measures again what can be seen and writes `weapons/inside.js`
 - **Maps**: still things of one material joined into one mesh, at most one light with a shadow for the whole map and few small ones. A small lamp costs only where it shines, so keep its `distance` short
 - **No stops**: no new material, light or texture during a fight, all of it is made while the map is loading. No new objects in what runs in every frame
 
