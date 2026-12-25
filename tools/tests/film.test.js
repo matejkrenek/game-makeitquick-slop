@@ -1,7 +1,8 @@
 // The film after a round: how it is cut and how fast it runs (duel/cut.js), and where its camera is (3d/cameraman.js of the engine)
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cutOf, paceOf } from '../../duel/cut.js';
+import { bestOf, cutOf, lengthOf, paceOf } from '../../duel/cut.js';
+import { pairOf } from '../../duel/pair.js';
 import { createCameraman, free, sees, smooth } from '../../engine/3d/cameraman.js';
 
 const box = (x, y, z, X, Y, Z) => ({ min: { x, y, z }, max: { x: X, y: Y, z: Z } }), STEP = 1 / 30;
@@ -55,4 +56,29 @@ test('what is free and what is seen', () => {
   assert.equal(free(walls, [0, 1, 0], [-1, 0, 0], 9), 9);
   assert.ok(!sees(walls, [0, 1, 0], [5, 1, 0]) && sees(walls, [0, 2.5, 0], [5, 2.5, 0]));
   assert.deepEqual(smooth([1, 1, 1, 1], STEP, 0.2).map(v => +v.toFixed(9)), [1, 1, 1, 1]);
+});
+
+test('a montage has the last kill and those with the most points, in their order', () => {
+  const list = [75, 300, 75, 150, 225, 113, 75].map((points, i) => ({ i, points })), best = bestOf(list, 4);
+  assert.deepEqual(best.map(k => k.i), [1, 3, 4, 6]);
+  assert.deepEqual(bestOf(list.slice(0, 2), 4), list.slice(0, 2));
+  assert.deepEqual(bestOf([], 4), []);
+});
+test('a kill in a montage is shorter than alone, and its length is known', () => {
+  const how = { end: 20, began: 15, until: 23 }, long = lengthOf(cutOf(how), 20), short = lengthOf(cutOf({ ...how, short: true }), 20);
+  assert.ok(short < long && short < 6 && short > 2);
+  const cuts = cutOf({ ...how, short: true }); let real = 0;
+  for (let t = cuts[0].from; t < cuts.at(-1).to; t += 0.001) real += 0.001 / paceOf(t, 20);
+  assert.ok(Math.abs(real - short) < 0.1);
+});
+test('both stand side by side in the open, the camera sees them and the player is on the left', () => {
+  const show = { at: [0, 0], eye: [0, 1.4, 4], look: [0, 1, 0] };
+  for (const walls of [[], [box(0.3, 0, -1, 1, 2, 1)], [box(-3, 0, 1.2, 3, 3, 1.4)], [box(-9, 0, -2, 9, 3, -1), box(-9, 0, 2.6, 9, 3, 3)]]) {
+    const { left, right, eye, look } = pairOf({ show, walls });
+    assert.ok(Math.abs(Math.hypot(left[0] - right[0], left[1] - right[1]) - 1) < 1e-6);
+    for (const [x, z] of [left, right]) { assert.ok(!walls.some(w => inside(w, [x, 1, z]))); assert.ok(sees(walls, eye, [x, 1.7, z])); }
+    // left of the middle as the camera looks
+    const way = [look[0] - eye[0], look[2] - eye[2]], side = x => (x[0] - eye[0]) * -way[1] + (x[1] - eye[2]) * way[0];
+    assert.ok(side(left) < 0 && side(right) > 0);
+  }
 });

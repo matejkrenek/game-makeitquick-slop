@@ -311,6 +311,12 @@ The opponent is the player once more: the same `createShooter`, only on a stage 
 - Whoever fell is a limp body like the opponent, hidden from their own eyes, so that the replay can show it
 - Through somebody's eyes it is not shown when the view rolled in that moment, such as in a flip
 
+### The end of a match
+Both fighters side by side with the score, the winner stands and the loser kneels, then a montage of up to five kills, then the results. Space, the trigger or Esc skips it, each player for themselves. In the results the player saves the montage as a video, sees any round again under Replays and saves that too, or plays again. With a friend a new match begins when both want it, the other one reads that in the results.
+- `duel/finale.js` is all of it, `duel/pair.js` finds where they stand from `show` of the map, `bestOf()` in `duel/cut.js` chooses the kills: the last one always, then those with the most points. `film.keep()` puts every round aside, 23 at most, about 3 MB each
+- A video is made while it plays (`lib/video.js` of the engine), so a match itself costs nothing and a skipped one has to be played once more. 1280 x 720, under 10 MB. Where the browser or the page cannot save it, the results say so
+- The music in it is always the main theme (`game/theme.js`), which belongs to the game. Songs of the player or of others may not be in a video somebody shares. The other music is silent meanwhile, `music.hush()`
+
 ### Training with a dummy, seen from the outside
 For tuning of moves: the button Train with a dummy in 1 v 1 in the debug menu, or the keys in any 1 v 1 without a friend. Only with the editors, `duel/watch.players.js` stands in for it in the page for players.
 - The player sees out of the own body (`person.truth` of the engine), Settings > First person: in the body, in the body with steadier eyes, or the classic view with hands of their own. `range/shooter.js` applies it
