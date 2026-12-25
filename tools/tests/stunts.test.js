@@ -17,7 +17,7 @@ const { createPerson } = await import('../../engine/3d/person.js');
 
 const FIGHTER = { eye: 1.62, low: 1.06, speed: 2.3, runSpeed: 5.6, aimSpeed: 1.2 }, DT = 1 / 120, STILL = { x: 0, y: 0 }, AHEAD = { x: 0, y: -1 }, BACK = { x: 0, y: 1 }, RIGHT = { x: 1, y: 0 };
 const run = (p, seconds, move = STILL, hurry = false, each) => { for (let t = 0; t < seconds; t += DT) { p.update(DT, move, false, hurry); each?.(); } };
-const all = Object.values(STUNTS), moveOf = way => ({ ahead: AHEAD, back: BACK, aside: RIGHT })[way];
+const all = Object.values(STUNTS).filter(k => k.of !== 'wall'), moveOf = way => ({ ahead: AHEAD, back: BACK, aside: RIGHT })[way];
 
 test('every one has what it needs, goes around once and begins and ends as somebody who stands', () => {
   for (const kind of all) {

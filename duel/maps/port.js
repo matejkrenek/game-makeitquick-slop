@@ -202,7 +202,7 @@ function crane(kit) {
 function edge(kit, side) {
   const wallTint = side ? '#6d7f8a' : '#8a6f62';
   kit.put('steel', ribs(2 * X, 7.2, 0.05), [0, 0.9, -Z], { tint: wallTint }); kit.box('concrete', 2 * X, 0.9, 0.24, [0, 0, -Z - 0.06], { edge: 0.01 });
-  kit.solid(2 * X + 2, 8, 1, [0, 0, -Z - 0.5], 'metal');
+  kit.solid(2 * X + 2, 12, 1, [0, 0, -Z - 0.5], 'metal');
   for (const x of [-24, -8, 8, 24]) {
     // Rolling gates with a lamp over them
     kit.box('steel', 4.6, 3.6, 0.1, [x, 0, -Z + 0.07], { tint: '#5c6469' }); for (let i = 0; i < 17; i++) kit.box('steel', 4.4, 0.03, 0.04, [x, 0.15 + i * 0.2, -Z + 0.13], { edge: 0, tint: '#474e53' });
@@ -212,7 +212,7 @@ function edge(kit, side) {
   }
   for (const x of [-16, 0, 16]) for (let i = 0; i < 5; i++) kit.box('steel', 1.2, 0.9, 0.04, [x - 2.8 + i * 1.4, 5.6, -Z + 0.05], { edge: 0, tint: i % 2 ? '#1a2530' : '#223140' });
   // Short side: wall of concrete, a fence on it, piles of containers behind
-  const breaks = { edge: 0.02, closed: [true, false, true, false, true, true] }; kit.box('concrete', 0.3, 1.2, 2 * Z, [-X, 0, 0], { edge: 0.02, breaks }); kit.solid(0.8, 8, 2 * Z + 1, [-X - 0.24, 0, 0], 'metal', { shot: false }); breaks.target = kit.shape(new THREE.BoxGeometry(0.3, 1.2, 2 * Z), [-X, 0.6, 0], 'concrete'); kit.breaking(breaks.target);
+  const breaks = { edge: 0.02, closed: [true, false, true, false, true, true] }; kit.box('concrete', 0.3, 1.2, 2 * Z, [-X, 0, 0], { edge: 0.02, breaks }); kit.solid(0.8, 12, 2 * Z + 1, [-X - 0.24, 0, 0], 'metal', { shot: false }); breaks.target = kit.shape(new THREE.BoxGeometry(0.3, 1.2, 2 * Z), [-X, 0.6, 0], 'concrete'); kit.breaking(breaks.target);
   for (let i = 0; i <= 13; i++) kit.put('steel', new THREE.CylinderGeometry(0.03, 0.03, 2, 8), [-X, 2.1, -Z + i * 2 * Z / 13], { tint: '#8d9294' });
   const mesh = new THREE.PlaneGeometry(2 * Z, 1.8), uv = mesh.attributes.uv; for (let i = 0; i < 4; i++) uv.setXY(i, uv.getX(i) * 2 * Z, uv.getY(i) * 1.8);
   kit.put('fence', mesh, [-X, 2.1, 0], { uv: 'own', turn: PI / 2, tint: '#a3a8aa' });

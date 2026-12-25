@@ -22,7 +22,7 @@ const WAYS = [AHEAD, { x: 1, y: 0 }, { x: 0, y: 1 }, { x: -1, y: 0 }];
 const press = (...times) => t => times.some(from => t >= from && t < from + 0.1);
 const at = (part, way, power = 1) => ({ part, way, power });
 
-// keys(t) = what he does then: { move, run, aim, fire, crouch, lean, duck, lie, dodge, jump, space: the key of the jump as the player has it, so a flip in the air, stunt: id of one of stunts.js, turn: rad/s to the left, look: rad he looks up }. wall: [m in front, less than 0 = behind him, how deep, how high] something to go over, time: s after which it is done again, none = it goes on and on. start(figure, shooter) at the beginning, clumsy: what goes wrong in it, see person.js, busy: it lasts as long as the hands work
+// keys(t) = what he does then: { move, run, aim, fire, crouch, lean, duck, lie, dodge, jump, space: the key of the jump as the player has it, so a flip in the air, stunt: id of one of stunts.js, turn: rad/s to the left, look: rad he looks up }. wall: [m in front, less than 0 = behind him, how deep, how high] something to go over, with 1 or -1 as the fourth one it is a long wall at his right or left, time: s after which it is done again, none = it goes on and on. start(figure, shooter) at the beginning, clumsy: what goes wrong in it, see person.js, busy: it lasts as long as the hands work
 const shots = press(0.8, 1.25, 1.7), leap = press(0.3), slide = press(1.2);
 const MOVES = [
   ['On the way', 'stand', 'Stand', {}],
@@ -42,9 +42,14 @@ const MOVES = [
   ['On the way', 'dodge-run', 'Dodge on the run', { time: 2.6, keys: t => ({ move: t > 1 && t < 1.35 ? WAYS[1] : t < 2.2 && AHEAD, run: t < 2.2, dodge: press(1.02)(t) }) }],
   ['On the way', 'dodge-slide', 'Dodge, slide and run on', { time: 3, keys: t => ({ move: AHEAD, run: true, dodge: press(0.8)(t), duck: press(1)(t) }) }],
   // From where they stand and on the run, those to a side both ways
-  ...Object.values(STUNTS).flatMap(({ id, name, of, way, time = 1.4 }) => [[id, name, { time: time + 0.9, keys: t => ({ stunt: press(0.4)(t) && id }) }], [id + '-run', name + ' on the run', { time: time + 2.1, keys: t => ({ move: way === 'back' ? BACK : way === 'aside' ? WAYS[3] : AHEAD, run: way !== 'back', jump: of === 'flip' && press(1.1)(t), stunt: press(of === 'flip' ? 1.18 : 1.1)(t) && id }) }]]).map(([id, name, how]) => ['Rolls and flips', id, name, how]),
+  ...Object.values(STUNTS).filter(({ of }) => of !== 'wall').flatMap(({ id, name, of, way, time = 1.4 }) => [[id, name, { time: time + 0.9, keys: t => ({ stunt: press(0.4)(t) && id }) }], [id + '-run', name + ' on the run', { time: time + 2.1, keys: t => ({ move: way === 'back' ? BACK : way === 'aside' ? WAYS[3] : AHEAD, run: way !== 'back', jump: of === 'flip' && press(1.1)(t), stunt: press(of === 'flip' ? 1.18 : 1.1)(t) && id }) }]]).map(([id, name, how]) => ['Rolls and flips', id, name, how]),
   ...[['roll-front', 'over a crate', [0.9, 0.9, 0.9]], ['roll-front', 'up onto a crate', [0.9, 3, 0.9]], ['roll-tuck', 'over a low wall', [0.6, 0.35, 0.6]], ['roll-dive', 'over a wall', [3.4, 0.35, 1.05]], ['roll-back', 'over a crate', [-0.6, 0.9, 0.9]], ['roll-back-tuck', 'over a low wall', [-0.6, 0.35, 0.6]], ['roll-back', 'up onto a crate', [-0.6, 3, 0.8]]]
     .map(([id, where, wall]) => ['Rolls and flips', `${id}-${where.split(' ').join('-')}`, `${STUNTS[id].name}, ${where}`, { time: 2.9, wall, keys: t => id === 'roll-dive' ? { move: t < 2.4 && AHEAD, run: t < 2.4, stunt: press(0.65)(t) && id } : { stunt: press(0.4)(t) && id } }]),
+  // Off a wall beside him on the run or from the spot, in front of him, and behind him
+  ...Object.values(STUNTS).filter(({ of }) => of === 'wall').map(({ id, name, way, flips }) => ['Off a wall', id, name, way === 'aside'
+    ? id === 'wall-side' ? { time: 2.4, wall: [0.9, 0.3, 3, 1], keys: t => ({ move: t > 0.3 && t < 1 && WAYS[1], jump: press(0.65)(t), stunt: press(0.92)(t) && id }) } : { time: 2.8, wall: [0.75, 0.3, 3, 1], keys: t => ({ move: t < 2.2 && { x: t < 1.05 ? 0.12 : 0, y: -1 }, run: t < 2.2, jump: press(0.8)(t), stunt: press(1)(t) && id }) }
+    : way === 'back' ? { time: 2.6, wall: [3.5, 0.3, 3], keys: t => ({ move: t < 0.74 && (flips && t > 0.7 ? BACK : AHEAD), run: t < 0.74, jump: press(0.5)(t), stunt: press(0.72)(t) && id }) }
+      : { time: 2.4, wall: [-1.5, 0.3, 3], keys: t => ({ move: t < 0.8 && BACK, jump: press(0.5)(t), stunt: press(0.75)(t) && id }) }]),
   // What goes wrong now and then, he gets up by himself after a while
   ...[['flip-front', 'back', AHEAD], ['flip-front', 'belly', AHEAD], ['flip-back', 'belly', BACK], ['flip-back', 'back', BACK], ['flip-side', 'side', WAYS[1]]].map(([id, onto, move]) => ['Falls', `${id}-${onto}`, `${STUNTS[id].name} onto ${onto === 'side' ? 'a' : 'the'} ${onto}`, { time: 4.2, clumsy: { flip: 1, onto: onto === 'side' ? 'back' : onto }, keys: t => ({ move: t < 0.5 && t > 0.3 && move, stunt: press(0.4)(t) && id, lie: press(2.8)(t) }) }]),
   ...[['vault-belly', 'Over a wall onto the belly', 'belly', [4, 0.3, 1], AHEAD, true], ['vault-slip', 'Over a wall onto the back', 'back', [4, 0.3, 1], AHEAD, true], ['vault-back-fall', 'Backwards over a wall onto the back', 'back', [-2, 0.35, 0.95], BACK, false]].map(([id, name, onto, wall, move, run]) => ['Falls', id, name, { time: 4.6, wall, clumsy: { vault: 1, onto }, keys: t => ({ move: t < 1.3 && move, run: run && t < 1.3, jump: press(0.65)(t), lie: press(3.2)(t) }) }]),
@@ -120,8 +125,8 @@ export async function createExhibit() {
     for (let i = 0; i < 4; i++) person.update(0.25);
     person.walls.length = 0; wall.visible = !!move.wall;
     if (move.wall) {
-      const [near, deep, high] = move.wall, { x, z } = person.position;
-      wall.scale.set(1.8, high, deep); wall.position.set(x, high / 2, z - near - Math.sign(near) * deep / 2); person.solid(wall);
+      const [near, deep, high, side] = move.wall, { x, z } = person.position;
+      wall.scale.set(side ? deep : 1.8, high, side ? 16 : deep); wall.position.set(side ? x + side * (near + deep / 2) : x, high / 2, side ? z - 6 : z - near - Math.sign(near) * deep / 2); person.solid(wall);
     }
     move.start?.(figure, shooter);
   }
@@ -182,7 +187,7 @@ export async function createExhibit() {
       }
       if (!figure.limp) {
         if (keys.jump && !before.jump) person.jump();
-        if (keys.space && !before.space) person.flip(keys.move || undefined) || person.jump();
+        if (keys.space && !before.space) person.wallJump(keys.move || undefined) || person.flip(keys.move || undefined) || person.jump();
         if (keys.kick && !before.kick) shooter.strike(keys.kick);
         if (move.kicked && !done && t > 0.6) { done = true; const how = STRIKES[move.kicked], way = new Vector3(0, 0, move.behind ? -1 : 1); figure.hit({ 'kick-high': 'head', 'kick-axe': 'head', 'kick-low': 'thigh_L', 'kick-sweep': 'shin_L' }[move.kicked] ?? 'chest', way, how.push, { blunt: true }); toss(person, way, how); }
         if (keys.lie && !before.lie) person.lie();

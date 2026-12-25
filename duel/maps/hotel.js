@@ -98,6 +98,8 @@ function walls(kit, side) {
   // Outer walls
   put({ x0: -X, x1: -HALL.x, z: -Z, faces: [null, STYLES.ball] }); put({ x0: -HALL.x, x1: HALL.x, z: -Z, faces: [null, STYLES.lounge] }); put({ x0: HALL.x, x1: X, z: -Z, faces: [null, STYLES.bath] });
   put({ x0: -Z, x1: -2, z: -X, turn: true, faces: [null, STYLES.ball] }); put({ x0: -2, x1: Z, z: -X, turn: true, faces: [null, STYLES.bath] });
+  // Nobody jumps off the walls through a ceiling
+  kit.solid(2 * X, 0.3, Z - HALL.z, [0, HIGH, -(Z + HALL.z) / 2], 'concrete', { shot: false }); kit.solid(X - HALL.x, 0.3, 2 * HALL.z, [-(X + HALL.x) / 2, HIGH, 0], 'concrete', { shot: false }); kit.solid(HALL.x, 0.3, 2 * HALL.z, [-HALL.x / 2, TOP, 0], 'concrete', { shot: false });
   kit.solid(2 * X + 2, HIGH, 0.6, [0, 0, -Z - 0.3], 'concrete', { shot: false }); kit.solid(0.6, HIGH, 2 * Z + 2, [-X - 0.3, 0, 0], 'concrete', { shot: false });
   // Windows with curtains, only light is behind them
   for (const x of [-22.4, -18.6, -14.8]) window_(kit, x, -Z + T / 2, '#8a2c30'); for (const x of [-7.4, 0, 7.4]) window_(kit, x, -Z + T / 2, '#3d7060');
