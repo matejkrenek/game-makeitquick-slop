@@ -59,7 +59,7 @@ https://matejkrenek.github.io/game-makeitquick-slop/ is the game for players: no
 - Everybody moves their own fighter and says what their bullets hit. The host alone counts health and rounds, a guest's `match.js` follows (`match.follows`)
 - The friend is the opponent of `opponent.js` with `foe.follow(friend)` instead of the brain: in every picture, up to 120 times a second, where they are, and shots, reloads and what they wear as messages, by ids. He is shown `friend.late` seconds back, as little as the connection allows (`createTrail` of the engine). Shots and hits go as `urgent`, so they may come in another order: they carry their time, the number of the round and the health that is left. His weapon fires without the way of the finger (`shooter.prompt`) and comes up when the friend's does (`ready`). What a player does with the hands and another one should see goes to `ACTS` and `shooter.onBegin`
 - Raise `version` in `GAME` whenever messages change. Nothing from the other browser is used before `stateOf` and `kitOf` looked at it
-- A menu does not stop the game and there is no slow motion. `?friend` in the address makes a room at once
+- A menu does not stop the game. Focus slows the time of both: a press asks the host, who says one moment on the clock of the room (`focus`), and both count the same curve from it. `?friend` in the address makes a room at once
 - An artifact may not connect anywhere, so there the screen links to the public page (`PAGE`)
 - Try it alone: open the link in another window beside the first one. A hidden tab stands
 
@@ -247,6 +247,13 @@ Taking apart (N at the table, hidden now): the weapon is unloaded first, then th
 - The trigger takes about 45 ms from rest and 25 ms from the reset, so a click must last that long. That is on purpose, it is the way of a real trigger
 - Sights are right at 10 m. Chance adds 0.4 milliradians, 4 mm at that distance
 - A new thing on the range gets its material in `names` in `build.js`, then bullets and cases know what they hit
+
+## Focus
+T in the arena and in a duel slows time down for 1.4 s, about one of it in full: the world runs at 28 %, the player who spent it at 55 %. Looking around and the sights stay as quick as ever. It needs a full bar and takes all of it. The bar begins half full, goes over from round to round and is filled only by style. On the range and in Assembly T is free slow motion as before, the opponent on the computer has no Focus yet.
+- `arena/style.js` says what is worth how much (`STYLES`): a hit pays by the health it takes, more from near, into the head, out of a slide, the air or a dodge and after a kick. Of moves at once only the best one counts. A plain hit is worth little, so standing and shooting takes about five opponents for one Focus, a stylish one hardly more than one
+- **A new move** (a roll, a flip) = a line in `STYLES` and `shooter.focus?.did('frontflip')` when it begins, in `range/shooter.js` beside the other `s.person.on...`. A hit soon after it then pays, the move alone only a little and not again for 4 s
+- `range/focus.js` puts it together: the bar, what is said on the screen, sounds, and `apply()`, which gives the time to the stage. A place that wants it sets `shooter.focus`, gives the player `dt * stage.pace` and calls `hit()`. The numbers of the slow time are in `createFocus` of `3d/focus.js` of the engine
+- `hud-focus` in `ui/hud.js` is the bar between health and rounds, with the key once it is full
 
 ## Loadout
 In the main menu or in a pause the player picks one long weapon (key 1) and one pistol (key 2), a sight, a thing on the muzzle and a skin for each. The range, the arena and the duel use them and the browser remembers them. K in the game changes the same choice of what is on the muzzle.

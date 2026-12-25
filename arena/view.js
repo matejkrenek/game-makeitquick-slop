@@ -2,9 +2,10 @@
 import { createStage3d } from 'engine';
 import { LOOK } from '../game/look.js';
 import { Vector3 } from 'three';
+import { createFocusing } from '../range/focus.js';
 import { KEYS, createShooter } from '../range/shooter.js';
 import { aimAtHip } from '../ui/crosshair.js';
-import { feedLasts } from '../ui/hud.js';
+import { feedLasts, slowed } from '../ui/hud.js';
 import { createWounds } from '../ui/wounds.js';
 import { collection } from '../collection/own.js';
 import { forArena, forWave } from '../collection/rewards.js';
@@ -13,7 +14,7 @@ import { bestScore, keepBest } from './best.js';
 import { buildArena } from './build.js';
 import { createKit } from './kit.js';
 import { createEnemies } from './enemies.js';
-import { PLAYER, REST, waveOf } from './waves.js';
+import { PLAYER, REST, harmOf, waveOf } from './waves.js';
 import { createOwnBody } from '../game/body.js';
 import { createHeat, tensionOf } from '../game/tension.js';
 
@@ -29,7 +30,7 @@ export const screens = () => [
     ['hud-health', { a: 'cb', x: -76, y: -10, w: 92, h: 30 }],
     ['hud-rounds', { a: 'cb', x: 76, y: -10, w: 92, h: 30 }],
     ['hud-weapons', { a: 'rb', x: -11, y: -8, w: 130, h: 100 }],
-    ['text', { name: 'Slow motion', a: 'lb', x: 11, y: -38, w: 200, h: 14, text: '{slow}', font: 'small' }],
+    ['hud-focus', { a: 'cb', x: 0, y: -10, w: 44, h: 30 }],
     ['hud-hints', { a: 'cb', x: 0, y: -52, w: 300, h: 14 }]
   ]),
   pauseScreen('arena-away', 'Arena', [['Start again', 'do:again', { show: 'begun' }]]),
@@ -43,6 +44,7 @@ export const screens = () => [
 export function createArenaStage(host, { menu, loadout, crates, music }) {
   const heat = createHeat(), shooter = createShooter({ room: 'arena' }), from = new Vector3(), wounds = createWounds(shooter);
   let arena = null, enemies = null, body = null, wave = null, waiting = 2.5, gap = 0, calm = 0, over = false, best = bestScore();
+  const focus = shooter.focus = createFocusing(shooter, { may: () => !over, pays: 0.35 });   // there is always somebody to hit
   const say = (id, values, at) => {
     const p = from.set(at.x ?? at[0], at.y ?? at[1], at.z ?? at[2]).applyMatrix4(stage.person.camera.matrixWorldInverse), distance = p.length();
     shooter.sfx.play(id, { ...values, distance }, { pan: distance ? 0.8 * p.x / distance : 0 });
@@ -51,7 +53,7 @@ export function createArenaStage(host, { menu, loadout, crates, music }) {
     enemies.clear(); wave = null; waiting = 2.5; over = false; wounds.clear(); calm = 0;
     Object.assign(stage.data, { hp: PLAYER.health, wave: 0, left: 0, kills: 0, score: 0, earned: 0, message: '', hint: '', feed: [] });
     stage.person.position.set(0, 0, 0); stage.person.yaw = stage.person.pitch = 0; stage.person.leaning = 0; stage.person.crouching = false;
-    shooter.refill();
+    shooter.refill(); focus.reset();
   }
   const pay = n => { stage.data.earned += collection.earn(n); if (n) shooter.sfx.play('brass-earned', { much: Math.min(1, n / 60) }); };
   function hurt(harm, one) {
@@ -91,7 +93,7 @@ export function createArenaStage(host, { menu, loadout, crates, music }) {
   const stage = createStage3d(host, {
     look: LOOK,
     live: ['arena'], away: 'arena-away', light: [0, 1.6, 0], person: { x: 0, z: 0, speed: 2.3, runSpeed: 5.6, aimSpeed: 1.2 },
-    data: { fps: 0, slow: '', hp: PLAYER.health, max_hp: PLAYER.health, wave: 0, left: 0, kills: 0, score: 0, earned: 0, message: '', hint: '', best: 0, feed: [], begun: false, shooter },
+    data: { fps: 0, hp: PLAYER.health, max_hp: PLAYER.health, wave: 0, left: 0, kills: 0, score: 0, earned: 0, message: '', hint: '', best: 0, feed: [], begun: false, shooter },
     actions: { ...shooter.actions },
     async build(s) {
       arena = buildArena(s, createKit(s));
@@ -99,7 +101,7 @@ export function createArenaStage(host, { menu, loadout, crates, music }) {
       shooter.each(gun => gun.weapon.on(e => { if (e.name === 'fire') heat.add(); }));
       enemies = await createEnemies(s, shooter, {
         say, onHurt: hurt,
-        onHit(one, part, dead) { wounds.mark(dead); },
+        onHit(one, part, dead, strike = null) { wounds.mark(dead); focus.hit(harmOf(strike ?? shooter.kind.id, part), { part, far: Math.hypot(one.position.x - s.person.position.x, one.position.z - s.person.position.z), strike }); },
         onKill(one, part, strike = null) {
           const { kind } = one.data, head = part === 'head';
           s.data.kills++; s.data.score += Math.round(kind.points * (head ? 1.5 : 1));
@@ -111,14 +113,16 @@ export function createArenaStage(host, { menu, loadout, crates, music }) {
       Object.assign(stage, { arena, enemies, shooter, reset, send: n => { stage.data.wave = n - 1; wave = null; waiting = 0; } });   // for tests
     },
     frame(dt, s) {
-      const real = dt / s.loop.speed, { data } = s;
-      shooter.update(dt, s);
-      body.pose(dt, shooter.gun.hands.arms);
+      const real = dt / s.loop.speed, mine = dt * s.pace, { data } = s;
+      focus.update(real, mine, s.person);
+      shooter.update(mine, s);
+      body.pose(mine, shooter.gun.hands.arms);
       arena.update(dt);
       send(dt);
       enemies.update(dt, !over);
-      shooter.after(dt, s);
-      body.draw(dt);
+      shooter.after(mine, s);
+      body.draw(mine);
+      focus.apply(s);
       calm += dt;
       if (calm > PLAYER.wait) data.hp = Math.min(PLAYER.health, data.hp + PLAYER.heal * dt);
       wounds.update(real);
@@ -128,11 +132,11 @@ export function createArenaStage(host, { menu, loadout, crates, music }) {
       for (const f of data.feed) f.age += real;
       while (data.feed.at(-1)?.age > feedLasts) data.feed.pop();
       data.left = enemies.live.length + (wave?.list.length ?? 0);
-      data.slow = shooter.slow ? `Time runs ${shooter.slow} times slower` : '';
       data.fps = s.loop.fps;
     },
     paint(g, w, h, s) {
       if (s.ui.screen !== 'arena') return;
+      slowed(g, w, h, focus.deep);
       wounds.paint(g, w, h, s.data.hp, () => aimAtHip(g, w, h, s.person, shooter));
     },
     onScreen(id, s) { music.menu(id !== 'arena', s.data.begun && !over); behind(s, id !== 'arena'); if (id === 'arena') s.data.begun = true; else shooter.letGo(); },

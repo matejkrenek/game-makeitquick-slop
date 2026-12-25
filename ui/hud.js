@@ -34,6 +34,29 @@ export const elements = {
       for (let i = 0; i < full; i++) { g.fillStyle = i < count ? color : DARK; g.fillRect(b.x + 6 + i * (w + gap), b.y + 25, w, 1.8); }
     }
   },
+  // Focus between health and rounds: how full it is, the key when it can be used, and over it what has just paid
+  'hud-focus': {
+    name: 'Focus', size: [44, 30], make: {}, props: [],
+    draw(g, b, el, { data, memory: m, dt }) {
+      const { focus } = data.shooter, mid = b.x + b.w / 2;
+      if (!focus) return;
+      const { full, who, left, said } = focus, own = who === 'me', now = own ? left : focus.energy;
+      m.seen = own ? now : (m.seen ?? now) + (now - (m.seen ?? now)) * min(1, dt * 9);
+      if (own || full) {
+        const wide = measure('Focus', 'small'), x = mid - (wide + (own ? 0 : 14)) / 2;
+        if (!own) keycap(g, 'T', x, b.y + 13);
+        write(g, 'Focus', x + (own ? 0 : 14), b.y + 13, { color: LIME });
+      } else write(g, 'Focus', mid, b.y + 13, { align: 0.5, color: 'rgba(233,239,230,.85)' });
+      g.fillStyle = DARK; g.fillRect(b.x, b.y + 25, b.w, 1.8);
+      g.fillStyle = own || full ? LIME : PALE; g.fillRect(b.x, b.y + 25, b.w * m.seen, 1.8);
+      said.forEach(({ text, age }, i) => {
+        g.save();
+        g.globalAlpha *= min(1, (1 - age) / 0.35) * (i ? 0.55 : 1);
+        write(g, text, mid, b.y - 34 - i * 11 - 5 * min(1, age * 5), { align: 0.5, font: 'text', color: LIME });
+        g.restore();
+      });
+    }
+  },
   // All weapons with their keys, the one in the hand is bright
   'hud-weapons': {
     name: 'Weapons', size: [130, 100], make: {}, props: [],
@@ -110,3 +133,10 @@ export const elements = {
   }
 };
 export const feedLasts = LASTS;
+// Edges of the picture while the time runs slower, deep = 0 to 1
+export function slowed(g, w, h, deep) {
+  if (deep < 0.01) return;
+  const f = g.createRadialGradient(w / 2, h / 2, h * 0.38, w / 2, h / 2, w * 0.62);
+  f.addColorStop(0, 'rgba(6,16,14,0)'); f.addColorStop(1, `rgba(6,16,14,${(0.62 * deep).toFixed(3)})`);
+  g.fillStyle = f; g.fillRect(0, 0, w, h);
+}
