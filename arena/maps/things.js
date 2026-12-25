@@ -14,6 +14,12 @@ export function doorGate({ at, turn, side = 1 }) {
   const [x, z] = turned2([-side * 1.6, -ROOM.deep / 2 - 0.25], turn), [u, v] = turned2([side, 0], turn);
   return { kind: 'door', at: [tidy(at[0] + x), tidy(at[1] + z)], way: [tidy(u), tidy(v)], wide: 0.45 };
 }
+// A gate of kind 'window': they stand outside and climb in over the sill. at and turn as above, the wall and the hole are of the map, for the player it stays shut
+export const SILL = 0.95;
+export function windowGate({ at, turn }) {
+  const [x, z] = turned2([0, -0.55], turn), [u, v] = turned2([0, 1], turn);
+  return { kind: 'window', at: [tidy(at[0] + x), tidy(at[1] + z)], way: [tidy(u), tidy(v)], wide: 0.35, into: 1.3 };
+}
 // The rectangle on the ground that such a room takes: [x0, z0, x1, z1, top], for sheltered() and for the area
 export function roomOf({ at, turn }) {
   const a = turned2([-ROOM.wide / 2, 0], turn), b = turned2([ROOM.wide / 2, -ROOM.deep - 0.3], turn);
@@ -57,6 +63,13 @@ export function flicker(list, { seed = 1, glow = null } = {}) {
     list.forEach((l, i) => { l.intensity = full[i] * k; });
     if (glow) glow.color.copy(color).multiplyScalar(k);
   };
+}
+
+// Lamps of an alarm: they swell and fade, each a bit later than the one before
+export function pulse(list, { every = 2.2 } = {}) {
+  const full = list.map(l => l.intensity);
+  let time = 0;
+  return dt => { time += dt; list.forEach((l, i) => { const k = 0.5 + 0.5 * sin(time * 2 * PI / every + i * 1.3); l.intensity = full[i] * (0.12 + 0.88 * k * k); }); };
 }
 
 // ---- Shapes ----

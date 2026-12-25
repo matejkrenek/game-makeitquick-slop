@@ -46,9 +46,9 @@ export const pushOf = (weapon, deadly = false) => { const it = STRIKES[weapon] ?
 
 // Wave n from 1: { list: kinds in the order they come, alive: the most at once, gap: s between two of them, haste: how many times quicker they are }
 // Each kind has the wave where it is met first, one alone, and then its share
-const COMES = { runner: [2, 0.12, 0.03, 0.34], crawler: [3, 0.1, 0.01, 0.16], spitter: [4, 0.06, 0.012, 0.16], bloater: [6, 0.05, 0.01, 0.13] };
+const COMES = { crawler: [1, 0.08, 0.01, 0.14], runner: [2, 0.1, 0.025, 0.34], spitter: [3, 0.05, 0.012, 0.15], bloater: [4, 0.04, 0.01, 0.12] };
 export function waveOf(n, random = Math.random) {
-  const count = min(64, 4 + 3 * n), brutes = n < 5 ? 0 : max(n % 5 ? 0 : 1, floor((n - 3) / 3)), list = [];
+  const count = min(90, 16 + 4 * n), brutes = n < 5 ? 0 : max(n % 5 ? 0 : 1, floor((n - 3) / 3)), list = [];
   for (let i = 0; i < count - brutes; i++) {
     let r = random(), kind = 'walker';
     for (const [id, [first, share, more, most]] of Object.entries(COMES)) { if (n <= first) continue; const part = min(most, share + more * (n - first)); if (r < part) { kind = id; break; } r -= part; }
@@ -56,5 +56,5 @@ export function waveOf(n, random = Math.random) {
   }
   for (const [id, [first]] of Object.entries(COMES)) if (n === first) list[floor(list.length / 2)] = id;
   for (let i = 0; i < brutes; i++) list.splice(round(list.length * (i + 1) / (brutes + 1)), 0, 'brute');
-  return { list, alive: min(24, 5 + 2 * n), gap: max(0.35, 1.6 - 0.12 * n), haste: min(1.9, 1 + 0.07 * (n - 1)) };
+  return { list, alive: min(28, 10 + 2 * n), gap: max(0.35, 1.1 - 0.08 * n), haste: min(1.9, 1 + 0.07 * (n - 1)) };
 }

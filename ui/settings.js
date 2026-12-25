@@ -28,7 +28,7 @@ export const LISTS = {
   points: { 500: '500', 1000: '1000', 1500: '1500', 2000: '2000', 3000: '3000' },   // that win a duel
   get arms() { return offeredArms(); }   // what a duel is fought with
 };
-const FIRST = { volume: 1, music: 0.8, sense: 1, ...START, eyes: 'body', around: 'on', aiming: 'hold', sprint: 'hold', language: 'en', level: 'normal', map: 'hall', undead: 'cemetery', players: '3', points: '1000', arms: 'own' };
+const FIRST = { volume: 1, music: 0.8, sense: 1, ...START, eyes: 'body', around: 'on', aiming: 'hold', sprint: 'hold', language: 'en', level: 'normal', map: 'hall', undead: 'hospital', players: '3', points: '1000', arms: 'own' };
 // What is chosen may be hidden (data/shown.js): then this counts instead, and the choice is still kept for when it comes back
 const INSTEAD = { map: () => Object.keys(LISTS.map)[1], undead: () => Object.keys(LISTS.undead)[0], arms: () => 'own' };
 

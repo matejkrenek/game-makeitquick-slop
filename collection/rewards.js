@@ -1,7 +1,7 @@
 // How much brass a game brings. Only numbers, runs in Node. A crate is a victory and a defeat in a duel of 1000 points on `normal`, see CRATE in tiers.js. The range pays nothing: nobody there shoots back
 const { round } = Math;
 // won, lost: a duel to 1000 points on `normal`, trio, four, five = a victory in a match of so many players. wave = every wave of zombies, later = more for each one before it, end = the end of that, record = a new best score there
-export const PAYS = { won: 75, lost: 25, trio: 110, four: 140, five: 170, wave: 10, later: 5, end: 20, record: 50 };
+export const PAYS = { won: 75, lost: 25, trio: 110, four: 140, five: 170, wave: 20, later: 5, end: 20, record: 50 };
 // An achievement, by its rank in achievements/list.js. Each is paid once, when the player takes it
 export const PRIZES = { bronze: 25, silver: 50, gold: 100, platinum: 250 };
 export const LEVELS = { easy: 0.7, normal: 1, hard: 1.5 };   // of the opponent in a duel, a friend is `normal`
