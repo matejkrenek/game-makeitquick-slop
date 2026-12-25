@@ -51,7 +51,7 @@ export async function createEnemies(stage, shooter, { say, onHurt, onHit, onKill
     const d = one.data, { push, fells, throws, stun, floors } = STRIKES[id], heavy = Math.max(0.35, d.kind.stagger) / one.scale, place = new THREE.Vector3(...at);
     way.set(x, y, z).normalize();
     d.health -= harmOf(id, part);
-    if (d.health > 0) { one.hit(part, way, push * heavy, place); one.vx = x * throws * heavy; one.vz = z * throws * heavy; d.thrown = stun; if (floors) one.knock(one.vx, one.vz, [0, 0, 0].map(() => Math.random() * 2 - 1)); onHit(one, part, false); return; }
+    if (d.health > 0) { one.hit(part, way, push * heavy, place); one.vx = x * throws * heavy; one.vz = z * throws * heavy; d.thrown = stun; if (floors) one.knock(one.vx, one.vz, [0, 0, 0].map(() => Math.random() * 2 - 1)); onHit(one, part, false, id); return; }
     live.splice(live.indexOf(one), 1); dead.push(one);
     one.fall({ part, way, power: fells * 1.3, at: place });
     onHit(one, part, true, id);

@@ -3,11 +3,12 @@
 //   const friend = createFriend({ net, match, harm, kit, on }); friend.host(map); friend.join(code); friend.ready(map); friend.leave();
 //   in every picture: friend.tell(dt, state); friend.at() = where the friend is now; friend.due() = what the friend did meanwhile
 // match = createMatch() of match.js, a guest's one follows the host. harm(weapon, part, share) = how much a hit takes, kit() = what this player wears, null = not known yet
-// on = { change(), left(), map(id), kit(kit), round(places), hurt({ me, hp, part, way, weapon, dead }) }
+// on = { change(), left(), map(id), kit(kit), round(places), hurt({ me, hp, part, way, weapon, dead }), focus({ me, from }) }
+// Focus slows the time of both. The host alone says when one begins, `from` = that moment on the clock of the room, lasts = s in which another one cannot
 import { STRIKES } from '../arena/strikes.js';
 import { goodLook } from './wardrobe.js';
 
-export const GAME = { game: 'makeitquick', version: 11 };   // raise the version whenever messages change, only the same ones meet
+export const GAME = { game: 'makeitquick', version: 12 };   // raise the version whenever messages change, only the same ones meet
 export const PAGE = 'https://matejkrenek.github.io/game-makeitquick-slop/';   // where the game may connect players, an artifact may not
 const HEALTH = 100, EVERY = 1 / 120, FAR = 500;   // least s between two states, m
 const ACTS = ['fire', 'reload', 'unload', 'inspect', ...Object.keys(STRIKES)], NUMBERS = ['x', 'y', 'z', 'yaw', 'pitch', 'vx', 'vy', 'vz', 'leaning'], FLAGS = ['crouching', 'sliding', 'dodging', 'air', 'aim', 'run', 'ready', 'vaulting', 'thrown', 'falls'];
@@ -34,11 +35,11 @@ export function kitOf(d) {
 }
 const wayOf = d => Array.isArray(d) && d.length === 3 && d.every(good) ? d : [0, 0, -1];
 
-export function createFriend({ net, match, harm, kit, on }) {
+export function createFriend({ net, match, harm, kit, on, lasts = 1.5 }) {
   const trail = net.createTrail({ angles: ['yaw'] });
-  let room = null, turn = 0, status = '', text = '', map = null, mine = null, his = null, hp = null, acts = [], wait = 0, look = 0, worn = '';
+  let room = null, turn = 0, status = '', text = '', map = null, mine = null, his = null, hp = null, acts = [], wait = 0, look = 0, worn = '', slowed = -Infinity;
   const set = (s, t) => { status = s; text = t; on.change(); };
-  const fresh = () => { mine = his = null; hp = { me: HEALTH, foe: HEALTH }; acts = []; trail.clear(); };
+  const fresh = () => { slowed = -Infinity; mine = his = null; hp = { me: HEALTH, foe: HEALTH }; acts = []; trail.clear(); };
   const harmed = (weapon, part, share) => { try { const h = harm(weapon, part, share); return h > 0 && Number.isFinite(h) ? h : 0; } catch { return 0; } };
   const sayKit = () => { const now = kit(), s = JSON.stringify(now); if (now && s !== worn) { worn = s; room.send('kit', now); } };
 
@@ -61,7 +62,7 @@ export function createFriend({ net, match, harm, kit, on }) {
     ready(id) { if (!room) return; mine = id; sayKit(); if (room.hosting) begin(); else room.send('ready', id); },
     get waits() { return his !== null; },
     // For the host: a round begins. places = [mine, the friend's]
-    round([a, b]) { hp = { me: HEALTH, foe: HEALTH }; acts = []; trail.clear(); room.send('round', { n: match.round, me: match.foe, foe: match.me, places: [b, a] }); },
+    round([a, b]) { slowed = -Infinity; hp = { me: HEALTH, foe: HEALTH }; acts = []; trail.clear(); room.send('round', { n: match.round, me: match.foe, foe: match.me, places: [b, a] }); },
     end() { mine = his = null; if (room?.hosting) room.send('end'); },
     // Where this player is, as often as it is worth it
     tell(dt, state) {
@@ -76,6 +77,9 @@ export function createFriend({ net, match, harm, kit, on }) {
     },
     // seed = the number that says how a push looked, see range/shove.js
     did(what, weapon, seed) { if (room && status === 'here') room.send('act', { t: room.time(), n: match.round, what, weapon, seed }, { urgent: true }); },
+    get now() { return room ? room.time() : null; },   // s, the same moment for both
+    // This player spends Focus. It begins when on.focus() says so
+    slow() { if (!room || status !== 'here') return; if (room.hosting) focus(true); else room.send('slow', { n: match.round }, { urgent: true }); },
     at: () => room && trail.at(room.time()),
     due() { const now = room ? room.time() - trail.delay : 0, list = acts.filter(a => a.t <= now); if (list.length) acts = acts.filter(a => a.t > now); return list; },
     // A bullet or a strike of this player hit the friend, weapon = its id. share = how much of its speed is left
@@ -124,6 +128,15 @@ export function createFriend({ net, match, harm, kit, on }) {
     on.hurt({ me: who === 'me', hp: hp[who], part, way, weapon, dead });
   }
 
+  // Only the host comes here, mine = the host spends it
+  function focus(mine) {
+    const from = room.time();
+    if (match.phase !== 'fight' || from < slowed) return;
+    slowed = from + lasts;
+    room.send('focus', { n: match.round, me: !mine, from }, { urgent: true });
+    on.focus({ me: mine, from });
+  }
+
   function listen(room) {
     const hear = (type, fn) => room.on(type, d => { if (friend.on) fn(d); });
     hear('me', d => { const s = stateOf(d); if (s && d.n === match.round) trail.add(d.t, s, room.time()); });
@@ -132,6 +145,7 @@ export function createFriend({ net, match, harm, kit, on }) {
     if (room.hosting) {
       hear('ready', id => { his = name(id) ? id : null; begin(); on.change(); });
       hear('hit', d => { if (d && d.n === match.round && name(d.part) && name(d.weapon) && good(d.share)) strike('me', d.part, d.weapon, d.share, wayOf(d.way)); });
+      hear('slow', d => { if (d && d.n === match.round) focus(false); });
       hear('join', () => { fresh(); worn = ''; sayKit(); set('here', 'Your friend is here'); });
       hear('leave', () => { fresh(); set('waiting', 'Your friend has left. The link still works'); on.left(); });
     } else {
@@ -149,6 +163,11 @@ export function createFriend({ net, match, harm, kit, on }) {
         hp[who] = d.hp;
         if (d.dead && Array.isArray(d.score) && d.score.every(Number.isInteger)) match.fell(d.score[0], d.score[1]);
         on.hurt({ me: d.me === true, hp: d.hp, part: d.part, way: wayOf(d.way), weapon: d.weapon, dead: d.dead === true });
+      });
+      hear('focus', d => {
+        if (!d || d.n !== match.round || !Number.isFinite(d.from)) return;
+        const now = room.time();
+        on.focus({ me: d.me === true, from: Math.max(now - 1, Math.min(now, d.from)) });   // it can only have begun a moment ago
       });
       hear('end', () => match.finish());
     }

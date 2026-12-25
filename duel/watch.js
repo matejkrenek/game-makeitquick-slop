@@ -133,6 +133,7 @@ export function createWatch({ shooter, begin }) {
     actions: { watchView: ['KeyP'], watchDummy: ['KeyO'], watchHere: ['KeyJ'], watchChain: ['KeyL'] },
     get training() { return dev.on && training.dummy; },
     get on() { return dev.on && !!stage; },
+    get tunes() { return dev.on && (training.dummy || training.chain || training.view !== 'own'); },   // moves are looked at: T is free slow motion then, not Focus
     get double() { return double; },   // for tests
     chain, camera,
     // Once everything of the duel is there. place = the map

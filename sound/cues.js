@@ -22,6 +22,10 @@ export const soundFolders = {
     s('win-small', 'Something common', CLEAN, notes('triangle', [523.3, 659.3], 0.09, 0.5, 0.4, { fade: 3 }), notes('sine', [523.3, 659.3], 0.09, 0.6, 0.3, { fade: 3 })),
     s('win-good', 'Something rare', CLEAN, notes('triangle', [523.3, 659.3, 784, 1046.5], 0.085, 0.9, 0.34, { fade: 2.6 }), notes('sine', [261.6, 329.6, 392, 523.3], 0.085, 1.1, 0.34, { fade: 2.4 }), ring(1046.5, 0.255, 1.2, 0.16)),
     s('win-great', 'Something legendary', CLEAN, notes('saw', [130.8, 196, 261.6, 329.6, 392], 0, 2.8, 0.13, { attack: 0.03, fade: 1.6, lp: 3800, lpTo: 500, vib: 0.08, vibRate: 5 }), notes('triangle', [523.3, 659.3, 784, 1046.5, 1318.5, 1568], 0.1, 1.5, 0.28, { fade: 2.2 }), notes('sine', [2093, 2637, 3136, 2637, 3136, 4186], 0.13, 0.7, 0.07, { at: 0.6, fade: 3 }), thump(98, 40, 0, 1.4, 0.8)),
+    // Focus, see range/focus.js: time that slows down, that comes back, and a bar that is full
+    s('focus-down', 'Time slows down', CLEAN, tone('sine', 220, 46, 0, 0.95, 0.8, { attack: 0.01, fade: 2 }), hiss(5200, 260, 0, 0.7, 0.3, { attack: 0.02, fade: 2 }), thump(90, 34, 0, 0.6, 0.8)),
+    s('focus-up', 'Time comes back', CLEAN, tone('sine', 60, 230, 0, 0.36, 0.5, { attack: 0.22, fade: 1 }), hiss(400, 6000, 0, 0.36, 0.3, { attack: 0.26, fade: 1 })),
+    s('focus-bell', 'Focus is full', CLEAN, notes('sine', [659.3, 987.8], 0.07, 0.55, 0.4, { fade: 3 }), ring(1975, 0.07, 0.5, 0.12)),
     s('gun-paper', 'Bullet through paper', CLEAN, hiss(9000, 2500, 0, 0.035, 0.9, { hp: 900 }), thump(420, 160, 0, 0.03, 0.5))
   ]
 };
@@ -509,6 +513,12 @@ export const adaptive = {
       made('win-good', 0.5, { name: 'Rare', at: 0.12, vary: 0, loud: 0.3, room: 0.8, when: { tier: [2, 3] }, by: [by('tier', 'pitch', [2, 0], [3, 4])] }),
       made('win-great', 0.62, { name: 'Legendary', at: 0.1, vary: 0, loud: 0.3, room: 1, when: { tier: [4, 5] }, by: [by('tier', 'pitch', [4, 0], [5, 3])] })),
     { ...cue('brass-earned', 'Brass is added', { much: 0.5 }, take('brass', 0.3, { name: 'Case', pitch: 2, vary: 1, by: [by('much', 'vol', [0, 0.7], [1, 1.2])] }), take('case-metal', 0.24, { name: 'More of them', pitch: 3, at: 0.07, vary: 2, by: [by('much', 'vol', [0, 0.3], [1, 1.2])] })), bus: 'dummies' }
+  ],
+  'Focus': [
+    { ...cue('focus-on', 'Time slows down', { mine: true }, made('focus-down', 0.6, { name: 'Down', vary: 0.2, loud: 0.3, room: 0.5, when: { mine: true } }), made('focus-down', 0.5, { name: 'Of the other one', pitch: -4, vary: 0.2, loud: 0.3, room: 0.8, when: { mine: false } })), bus: 'dummies' },
+    { ...cue('focus-off', 'Time comes back', {}, made('focus-up', 0.4, { name: 'Up', vary: 0.2, loud: 0.3, room: 0.3 })), bus: 'dummies' },
+    { ...cue('focus-full', 'Focus is full', {}, made('focus-bell', 0.24, { name: 'Bell', vary: 0, loud: 0.3, room: 0.2 })), bus: 'dummies' },
+    { ...cue('focus-none', 'Focus is not full yet', {}, take('click', 0.12, { name: 'Click', pitch: -7, lp: 4000 })), bus: 'dummies' }
   ],
   // A bullet in a body, played by sound/flesh.js. Only a short dull knock that says it hit: wet and cracking sounds were tried and sounded like made by a mouth. On the bus of the shots, on another one the shot before would hold it down
   'Body': [
