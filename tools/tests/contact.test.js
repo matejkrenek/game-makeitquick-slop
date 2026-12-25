@@ -92,3 +92,39 @@ test('nothing goes under the ground', () => {
   contact.ground = -Infinity;
   assert.ok(contact.deepest(V(1, 0.02, 0), 0.05) < 0);
 });
+
+// A thin wall right in front of somebody who stands at zero
+const box = (min, max) => ({ min: V(...min), max: V(...max) }), WALL = box([-2, 0, -0.45], [2, 3, -0.35]), chest = V(0, 1.2, 0);
+function room(...walls) { const contact = createContact(); contact.near(walls, V(0, 0, 0), 0, DT); return contact; }
+
+test('a hand that went through a thin wall comes back to the side where the body is', () => {
+  const contact = room(WALL), out = V();
+  assert.ok(Math.abs(contact.behind(V(0, 1.2, -0.7), 0.04, chest, out) - 0.39) < 1e-9, 'right through it');
+  assert.deepEqual([out.x, out.y, out.z], [0, 0, 1]);
+  assert.ok(contact.behind(V(0, 1.2, -0.3), 0.04, chest) <= 0, 'in front of it');
+  const to = contact.free([{ at: V(0, 1.2, -0.7), r: 0.04 }, { at: V(0.1, 1.2, -0.5), r: 0.04 }], chest, V());
+  assert.ok(Math.abs(to.z - 0.39) < 1e-6 && !to.x && !to.y);
+});
+
+test('what goes past the edge of a wall is free, also far behind it', () => {
+  const contact = room(box([0.3, 0, -0.45], [2, 3, -0.35]));
+  assert.ok(contact.behind(V(0, 1.2, -0.8), 0.04, chest) < 0);
+  assert.ok(contact.behind(V(0.6, 1.2, -0.8), 0.04, chest) > 0);
+});
+
+test('the ground under the feet is no wall, a foot in a low step goes up on it', () => {
+  assert.equal(room(box([-1, -0.2, -1], [1, 0, 1])).walls.length, 0);
+  const contact = room(box([-1, 0, -1], [1, 0.1, -0.2])), out = V();
+  assert.ok(contact.behind(V(0, 0.07, -0.5), 0.02, V(0, 0.9, 0), out) > 0);
+  assert.equal(out.y, 1);
+});
+
+test('a knee goes around to where there is room, the leg keeps its length and nothing jumps', () => {
+  const contact = room(box([-2, 0, -0.35], [2, 3, -0.25])), hip = V(0.1, 0.9, 0), foot = V(0.1, 0.35, 0), knee = V(0.1, 0.62, -0.33), still = new Quaternion(), d = [knee.distanceTo(hip), knee.distanceTo(foot)];
+  assert.ok(contact.behind(knee, 0.05, hip) > 0);
+  contact.knee('R', hip, knee.clone(), foot, 0, still);
+  let at, last = null, most = 0;
+  for (let t = 0; t < 1; t += DT) { at = contact.knee('R', hip, knee.clone(), foot, DT, still); if (last) most = Math.max(most, at.distanceTo(last)); last = at.clone(); }
+  assert.ok(contact.behind(at, 0.05, hip) < 0.01, `${contact.behind(at, 0.05, hip)}`);
+  assert.ok(Math.abs(at.distanceTo(hip) - d[0]) < 1e-6 && Math.abs(at.distanceTo(foot) - d[1]) < 1e-6 && most < 0.06);
+});
