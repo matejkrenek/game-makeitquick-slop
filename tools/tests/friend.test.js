@@ -166,3 +166,20 @@ test('Focus begins for both at one moment, the host decides and only one goes on
   world.toGuest('focus', { n: b.match.round, me: true, from: 1e9 }); assert.equal(b.slow[2].from, b.friend.now);
   world.toGuest('focus', { n: b.match.round, me: true, from: 'x' }); assert.equal(b.slow.length, 3);
 });
+test('a bullet into the own leg: the host counts it for both and the other one wins the round', async () => {
+  const { a, b, pass } = await pair();
+  a.friend.ready('hall'); b.friend.ready('hall');
+  b.friend.own('foot_L', 'gun', 1, [0, -1, 0]);
+  assert.equal(b.hits.length, 0, 'nobody is hurt before the round');
+  for (const [who, other] of [[a, b], [b, a]]) {
+    pass(READY + 0.01);
+    const mine = other.match.me;
+    who.friend.own('thigh_R', 'gun', 1, [0, -1, 0]);
+    assert.deepEqual([who, other].map(({ hits }) => { const { me, hp, dead, self, part } = hits.at(-1); return [me, hp, dead, self, part]; }), [[true, 40, false, true, 'thigh_R'], [false, 40, false, true, 'thigh_R']]);
+    who.friend.own('thigh_R', 'gun', 1, [0, -1, 0]);
+    assert.ok(who.hits.at(-1).me && who.hits.at(-1).dead && other.hits.at(-1).dead);
+    assert.equal(other.match.me, mine + 1);
+    assert.deepEqual([a.match.me, a.match.foe], [b.match.foe, b.match.me]);
+    pass(AFTER + 0.01);
+  }
+});

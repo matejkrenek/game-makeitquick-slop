@@ -1,5 +1,5 @@
 // Range view: the player stands at the table, walks, leans, aims and shoots weapons from weapons.js into the paper
-import { createStage3d, warmFinish } from 'engine';
+import { createBlood, createStage3d, warmFinish } from 'engine';
 import { LOOK } from '../game/look.js';
 import { buildRange } from './build.js';
 import { bestScore } from '../arena/best.js';
@@ -10,7 +10,9 @@ import { finishes } from '../weapons/finishes.js';
 import { skins } from '../weapons/glock-19/grips.js';
 import { aimAtHip } from '../ui/crosshair.js';
 import { layTable } from '../game/table.js';
-import { createOwnBody } from '../game/body.js';
+import { WEAPONS, harmOf } from '../arena/waves.js';
+import { createOwnBody, shootsSelf } from '../game/body.js';
+import { createWounds } from '../ui/wounds.js';
 import { createHeat } from '../game/tension.js';
 import { closet } from '../duel/closet.js';
 import { collection } from '../collection/own.js';
@@ -81,10 +83,15 @@ const HINTS = { free: TAKE, reach: TAKE, carry: [['', 'Bring it over the magazin
 // The range is also what is seen behind the main menu and the loadout. menu(), arena(), duel(), assembly(), range() and loadout() are what the game does when they are asked for, back() = from a screen of the menu, packed() = the loadout was left, onMenu(yes) = the main menu is seen or not, see game/view.js.
 // data.visiting = the loadout is open from the pause of some place
 export function createRangeStage(host, { menu, arena, duel, assembly, range: play, loadout, back, packed, music, onMenu = () => {} }) {
-  const meter = createMeter(), heat = createHeat(12), shooter = createShooter({ room: 'range', table: TABLE_WORK, clumsy: CLUMSY });
-  let range = null, table = null, showcase = null, portrait = null, crate = null, before = '', since = 0, body = null, seen = 0, out = false, arming = null;   // out = in the main menu
+  const meter = createMeter(), heat = createHeat(12), shooter = createShooter({ room: 'range', table: TABLE_WORK, clumsy: CLUMSY }), wounds = createWounds(shooter);
+  let range = null, table = null, showcase = null, portrait = null, crate = null, before = '', since = 0, body = null, blood = null, seen = 0, out = false, arming = null;   // out = in the main menu
   // The menu is seen before there are weapons, they come while the player is in it
-  const arm = () => arming ??= Promise.all([range.arm(), createOwnBody(stage).then(made => { body = made; body.show(!out); })]).then(() => stage.settle());
+  const arm = () => arming ??= Promise.all([range.arm(), createOwnBody(stage).then(made => { body = made; body.show(!out); })]).then(bleeds).then(() => stage.settle());
+  // Nobody dies here, but who shoots their own leg feels it
+  function bleeds() {
+    blood = createBlood(stage.scene); blood.follow(body);
+    shootsSelf(shooter, body, ({ part, id, share, way, place }) => { body.hit(part, way, WEAPONS[id].push, place); wounds.hurt(stage, stage.person.position, harmOf(id, part, share)); });
+  }
   const stage = createStage3d(host, {
     look: LOOK,
     live: ['range'], away: 'range-away', light: [0, 1.5, 0.1], data: { fps: 0, holes: 0, slow: '', hints: [], begun: false, loading: false, duel_loading: false, range_loading: false, assembly_loading: false, packing: false, visiting: false, arena_best: '', crate: '', won: null, used: false, shooter }, person: { x: 0, z: 0.05 },
@@ -110,6 +117,7 @@ export function createRangeStage(host, { menu, arena, duel, assembly, range: pla
       shooter.after(dt, s);
       body?.draw(dt);
       const real = dt / s.loop.speed;
+      blood?.update(dt); wounds.update(real);
       heat.update(real); music.feel(heat.now); music.update(real);
       const { bench, kind, slow } = shooter;
       s.data.holes = range.holes().length;
@@ -120,7 +128,7 @@ export function createRangeStage(host, { menu, arena, duel, assembly, range: pla
       s.data.fps = s.loop.fps;
     },
     paint(g, w, h, s) {
-      if (s.ui.screen === 'range') return aimAtHip(g, w, h, s.person, shooter);
+      if (s.ui.screen === 'range') return wounds.paint(g, w, h, 100, () => aimAtHip(g, w, h, s.person, shooter));
       if (!out) return;
       const t = performance.now(); (showcase.on ? showcase : portrait.on ? portrait : crate.on ? crate : table).look(Math.min(0.1, (t - seen) / 1000)); seen = t;
     },
