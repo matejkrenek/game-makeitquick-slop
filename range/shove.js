@@ -145,7 +145,7 @@ export function createShove(stage, gunOf, others = () => [], long = () => null) 
   function meet(blow) {
     const { t, kind } = blow, { part, high, thick, at, reach, sweep } = MEETS[kind.id], one = blow.landed ? null : whom();
     if (one && t > 0.05) one.brushed = { yaw: sweep[0], pitch: sweep[1] };
-    if (!stage.outside) return;
+    if (!bodied()) return;
     blow.room = roomOf();
     if (!blow.landed) meets.wall = 0;
     if (one?.parts[part]) {
@@ -158,6 +158,7 @@ export function createShove(stage, gunOf, others = () => [], long = () => null) 
     // A wall is hit as if somebody stood there
     if (!blow.landed && blow.room < min(1.3, blow.far ?? 9)) { blow.far = blow.room; meets.z = 0; meets.wall = max(0, min(WALL, reach - LESS - blow.far)); }
   }
+  const bodied = () => !!stage.outside || person.embodied;   // the hands belong to a body: somebody who is seen, or true first person
   const shove = {
     get on() { return !!now; },
     stop() { if (!now) return; free(); person.shift(null); now = 0; },
@@ -168,13 +169,13 @@ export function createShove(stage, gunOf, others = () => [], long = () => null) 
       if (now !== blow.n) {
         shove.stop();
         now = blow.n; gun = gunOf(); how = styleOf(blow.kind.id, blow.kind.seed ?? 0);
-        if (stage.outside) { person.hand.updateWorldMatrix(true, false); person.hand.worldToLocal(gun.hands.arms.right.bones.hand.getWorldPosition(grip)); }
+        if (bodied()) { person.hand.updateWorldMatrix(true, false); person.hand.worldToLocal(gun.hands.arms.right.bones.hand.getWorldPosition(grip)); }
         if (how.hand) {
           const { hands } = gun, arm = hands.arms.left;
           hands.add(how.grip); gun.instead.shove = node;
           was = { wrist: arm.wrist };
           arm.wrist = how.wrist;
-          if (stage.outside) { was.elbow = arm.elbow; arm.elbow = arm.elbow.clone().set(...how.elbow); }
+          if (bodied()) { was.elbow = arm.elbow; arm.elbow = arm.elbow.clone().set(...how.elbow); }
           place(t);
           hands.hold('left', how.grip.id, { time: 0.09, free: true });
           held = true;
@@ -182,7 +183,7 @@ export function createShove(stage, gunOf, others = () => [], long = () => null) 
       }
       if (held) { place(t); if (t >= how.back) free(); }
       // tight = less of it with a long weapon right at a wall, which has turned it aside already
-      const k = near(t), right = how.hand && !how.strikes ? 0 : k, tight = stage.outside && long() ? 0.35 + 0.65 * soft((blow.room - 0.4) / 0.25) : 1, [x, y, z, up, left, roll] = how.thing(t).map(v => v * tight), raised = how.raise && stage.outside ? soft(t / 0.08) * (1 - soft((t - 0.28) / 0.24)) * soft((blow.room - 0.4) / 0.18) : 0, size = long() ? 1 : 0, low = stage.outside ? how.low ?? 0 : 0;
+      const k = near(t), right = how.hand && !how.strikes ? 0 : k, tight = bodied() && long() ? 0.35 + 0.65 * soft((blow.room - 0.4) / 0.25) : 1, [x, y, z, up, left, roll] = how.thing(t).map(v => v * tight), raised = how.raise && bodied() ? soft(t / 0.08) * (1 - soft((t - 0.28) / 0.24)) * soft((blow.room - 0.4) / 0.18) : 0, size = long() ? 1 : 0, low = bodied() ? how.low ?? 0 : 0;
       const sinks = -person.pitch * LEVEL * level(t), yaw = left - (how.aside?.[size] ?? 0) * raised;
       moved.set(x + meets.x * right + 0.04 * size * raised, y - low * max(Math.abs(left), Math.abs(roll)) + meets.y * right, z + meets.z * right + meets.wall * (how.short ? 0.6 * stays(t) : right) + (how.short ? how.short - (long()?.slim ?? 0) / 2 : 0) * k + (how.tuck?.[size] ?? 0) * raised);
       if (sinks) moved.add(grip).applyAxisAngle(ACROSS, sinks).sub(grip);
@@ -190,14 +191,14 @@ export function createShove(stage, gunOf, others = () => [], long = () => null) 
     }
   };
   // How much of the way to the other one there is: all of it when it hits, nothing at both ends
-  const near = t => stage.outside ? soft((t - 0.04) / 0.11) * (1 - soft((t - 0.24) / 0.16)) : 0;
+  const near = t => bodied() ? soft((t - 0.04) / 0.11) * (1 - soft((t - 0.24) / 0.16)) : 0;
   // The same for a wall, which is still there when the hand comes back
-  const stays = t => stage.outside ? soft((t - 0.04) / 0.11) * (1 - soft((t - 0.4) / 0.14)) : 0;
+  const stays = t => bodied() ? soft((t - 0.04) / 0.11) * (1 - soft((t - 0.4) / 0.14)) : 0;
   // Those who are seen strike straight ahead, wherever they look: how much of that there is
-  const level = t => stage.outside ? soft(t / 0.1) * (1 - soft((t - 0.28) / 0.24)) : 0;
+  const level = t => bodied() ? soft(t / 0.1) * (1 - soft((t - 0.28) / 0.24)) : 0;
   // From the eyes, as the weapon in the hand
   function place(t) {
-    const [x, y, z, up, left, roll, lean] = (stage.outside ? how.seen : how.hand)(t), k = how.strikes ? 0 : near(t);
+    const [x, y, z, up, left, roll, lean] = (bodied() ? how.seen : how.hand)(t), k = how.strikes ? 0 : near(t);
     node.position.set(x + meets.x * k, y + meets.y * k, z + meets.z * k + meets.wall * stays(t)); node.rotation.set(up * RAD, left * RAD, roll * RAD);
     node.quaternion.premultiply(leans.setFromAxisAngle(AHEAD, lean * RAD));
     const sinks = -person.pitch * LEVEL * level(t);
