@@ -368,7 +368,8 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     get end() { return kind.muzzles?.[set[now].end.on - 1] ?? null; },   // what is on the muzzle
     get shown() { return picked ?? now; },
     get mode() { return shooter.shown !== now ? '' : kind.modes ? gun.weapon.state.auto ? 'Automatic' : 'Single shots' : kind.cocks ? gun.weapon.state.hammer.cocked ? 'Hammer cocked' : 'Double action' : ''; },
-    get load() { const { chamber, magazine } = gun.weapon.state; return { count: magazine?.mag.count ?? 0, chamber: chamber?.kind === 'live' ? 1 : 0, magazine: !!magazine, full: kind.full }; },
+    // drum = the rounds are in a cylinder, none of them is in a chamber of its own. loaded = the next pull may shoot
+    get load() { const { chamber, magazine } = gun.weapon.state, drum = !!gun.weapon.spec.cylinder, live = chamber?.kind === 'live'; return { count: magazine?.mag.count ?? 0, chamber: live ? 1 : 0, magazine: !!magazine, full: kind.full, drum, loaded: drum ? gun.weapon.ready : live }; },
     get empty() { return !shooter.rounds && idle(); },
     // What is chosen in the menu, by the names of its rows
     choices: Object.defineProperties({
