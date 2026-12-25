@@ -1,6 +1,7 @@
 // Surfaces of the Christmas square, computed in code. All of them take the colour of a vertex on top, so one plaster is enough for every house
 import * as THREE from 'three';
 import { makeSurface, rough, tiled } from 'engine';
+import { photo } from '../surfaces/photo.js';
 
 const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), clamp = v => Math.max(0, Math.min(1, v)), step = (a, b, v) => { const k = clamp((v - a) / (b - a)); return k * k * (3 - 2 * k); };
 
@@ -13,33 +14,16 @@ export function createMaterials() {
     p.height = l * 0.03 + c * 0.02 + grit(x, y) * 0.0035;
     p.rough = 0.88 - shine * 0.5;   // single crystals
   } });
-  const cobble = make({ metres: 1.6, close: 0.8, size: 1024, paint(p, x, y) {
-    // Rows of stones, every other one shifted, no two the same
-    const ny = y * 16 + (lump(x, y) - 0.5) * 0.7, row = Math.floor(ny), u = x * 13 + (row % 2) * 0.5 + (lump(y, x) - 0.5) * 0.9, col = Math.floor(u) % 13, a = u - Math.floor(u) - 0.5, b = ny - row - 0.5, size = 1 + ((col * 7 + row * 11) % 5) * 0.03, r = (Math.hypot(a, b) * 0.5 + Math.max(Math.abs(a), Math.abs(b)) * 1.3) * size;
-    const stone = 1 - step(0.72, 0.88, r + (grit(x, y) - 0.5) * 0.16), tone = ((col * 37 + row * 91) % 17) / 17, ice = step(0.5, 0.75, cloud(x, y));
-    p.color = mix(mix(mix([0.13, 0.135, 0.15], [0.62, 0.66, 0.72], step(0.5, 0.7, lump(x, y))), [0.3, 0.305, 0.32].map(v => v * (0.62 + tone * 0.75)), stone), [0.72, 0.76, 0.82], ice * 0.3);
-    p.height = stone * 0.014 * (1 - r * 0.5) + grit(x, y) * 0.002;
-    p.rough = 0.85 - stone * 0.35;   // wet from melted snow
-  } });
+  const cobble = photo('cobble', { vertexColors: true, tone: [0.36, 0.375, 0.4], close: 0.5, roughness: 0.8 });
   const stone = make({ metres: 1.4, close: 1, paint(p, x, y) {
     const row = Math.floor(y * 4), u = x * 3 + (row % 2) * 0.5, a = Math.abs(u - Math.floor(u) - 0.5), b = Math.abs(y * 4 - row - 0.5), joint = Math.max(step(0.47, 0.495, a), step(0.44, 0.49, b)), tone = ((Math.floor(u) % 3 * 5 + row * 7) % 11) / 11, g = grit(x, y);
     p.color = mix([0.36, 0.36, 0.37], [0.5, 0.49, 0.48], g * 0.6 + tone * 0.4).map(v => v * (1 - joint * 0.5));
     p.height = g * 0.004 - joint * 0.012; p.rough = 0.9;
   } });
-  const plaster = make({ metres: 2.6, close: 0.8, paint(p, x, y) {
-    const c = cloud(x, y), g = grit(x, y);
-    p.color = [1, 1, 1].map(v => v * (0.8 + c * 0.2)); p.height = g * 0.003 + c * 0.004; p.rough = 0.92;
-  } });
+  const plaster = photo('plaster', { vertexColors: true, tone: [0.9, 0.9, 0.9], close: 0.7 });
   // Boards 14 cm wide along X
-  const boards = make({ metres: 1.12, close: 0.6, along: [0.12, 1], size: 1024, paint(p, x, y) {
-    const n = y * 8, i = Math.floor(n), v = n - i, gap = 1 - step(0.02, 0.05, Math.min(v, 1 - v)), hair = fibre(y + i * 0.13, x) * 0.5 + fibre(y * 1.7 % 1, x + 0.4) * 0.5, ring = Math.sin((v * 3 + bend(x, y) * 4 + i) * 6.28) * 0.5 + 0.5, tone = (i * 5 % 8) / 8;
-    p.color = mix([0.46, 0.38, 0.3], [0.62, 0.53, 0.43], ring * 0.4 + hair * 0.35 + tone * 0.25).map(c => c * (1 - gap * 0.75));
-    p.height = -gap * 0.006 + hair * 0.0006 + ring * 0.0003; p.rough = 0.78 + hair * 0.15;
-  } });
-  const bark = make({ metres: 0.6, paint(p, x, y) {
-    const h = fibre(y, x), g = grit(x, y), k = clamp(h * 0.7 + g * 0.5 - 0.1);
-    p.color = mix([0.16, 0.12, 0.09], [0.42, 0.33, 0.25], k); p.height = k * 0.012; p.rough = 0.95;
-  } });
+  const boards = photo('planks', { vertexColors: true, tone: [0.54, 0.455, 0.365], close: 0.5, along: [0.12, 1] });
+  const bark = photo('bark', { vertexColors: true, tone: [0.3, 0.23, 0.18] });
   const metal = make({ metres: 0.5, size: 256, paint(p, x, y) { const g = grit(x, y); p.color = [0.075, 0.085, 0.085].map(v => v + g * 0.03); p.height = g * 0.0004; p.rough = 0.5 + g * 0.2; } });
   const plain = o => new THREE.MeshPhysicalMaterial({ vertexColors: true, ...o });
   return {

@@ -3,6 +3,7 @@
 // Steps are heard far on marble and tiles, on carpets hardly at all
 import * as THREE from 'three';
 import { createMotes, makeSurface, pace, rough, tiled } from 'engine';
+import { photo } from './surfaces/photo.js';
 import { blend, canvasTexture, clamp, createKit, dice, lamp, many, sky, soft, sunlight, upright } from './large/kit.js';
 import { cells, frame, wall } from './large/build.js';
 
@@ -330,10 +331,7 @@ function createMaterials() {
   const marble2 = make({ metres: 1.9, paint(p, x, y) { const l = max(lines(vein, y, x, 0.02), lines(vein2, x, y, 0.014) * 0.6); p.color = blend(blend([0.68, 0.64, 0.58], [0.82, 0.785, 0.735], cloud(x, y)), [0.5, 0.45, 0.4], l * 0.55); p.rough = 0.2 + l * 0.1 + grit(x, y) * 0.06; } });
   const black = make({ metres: 1.4, paint(p, x, y) { const l = max(lines(vein, y, x, 0.008), lines(vein2, y, x, 0.006) * 0.6); p.color = blend([0.085, 0.083, 0.085], [0.75, 0.7, 0.6], l * 0.8); p.rough = 0.13 + grit(x, y) * 0.05; } });
   // Herringbone would need two ways of grain: here pairs of short boards, every other square turned
-  const parquet = make({ metres: 1.6, close: 0.35, size: 1024, sharp: 16, paint(p, x, y) {
-    const n = 4, i = floor(x * n), j = floor(y * n), turn = (i + j) % 2, u = turn ? y * n - j : x * n - i, v = turn ? x * n - i : y * n - j, row = floor(v * 5), q = v * 5 - row, joint = 1 - soft(0.012, 0.035, min(q, 1 - q, u * 5, (1 - u) * 5)), id = ((i * 7 + j * 13 + row * 5) % 11) / 11, a = (u / n + id) % 1, b = (v / n + id * 0.7) % 1, h = hair(a, b), ring = sin((b * 26 + bend(a, b) * 5) * 2 * PI) * 0.5 + 0.5;
-    p.color = blend([0.42, 0.26, 0.145], [0.68, 0.46, 0.28], clamp(id * 0.45 + h * 0.3 + ring * 0.25)).map(c => c * (1 - joint * 0.6)); p.height = -joint * 0.0009 + h * 0.0001; p.rough = 0.24 + h * 0.12 + joint * 0.3 + cloud(x, y) * 0.08;
-  } });
+  const parquet = photo('parquet', { vertexColors: true, tone: [0.54, 0.36, 0.215], sharp: 16, close: 0.3, roughness: 2.6 });
   // A thick carpet: a trellis with flowers in it
   const pile = (x, y) => fine(x, y) * 0.6 + grit(x, y) * 0.4;
   const carpet = make({ metres: 1.8, close: 0.5, size: 1024, sharp: 16, paint(p, x, y) {
@@ -349,12 +347,12 @@ function createMaterials() {
   } });
   const tiles2 = make({ metres: 1.2, paint: grid(8, [0.84, 0.86, 0.85], [0.97, 0.98, 0.97], [0.6, 0.62, 0.61], 0.13) });
   const mosaic = make({ metres: 0.6, paint: grid(20, [0.55, 0.62, 0.62], [1, 1, 1], [0.45, 0.47, 0.47], 0.16, 0.09) });
-  const walnut = make({ metres: 1, close: 0.4, along: [0.12, 1], paint(p, x, y) { const h = hair(x, y), r = sin((y * 11 + bend(x, y) * 7) * 2 * PI) * 0.5 + 0.5; p.color = blend([0.6, 0.5, 0.41], [0.9, 0.79, 0.67], r * 0.45 + h * 0.55); p.height = h * 0.0001; p.rough = 0.3 + h * 0.14; } });
+  const walnut = photo('rosewood', { metres: 1.6, vertexColors: true, tone: [0.76, 0.65, 0.55], close: 0.3, along: [0.12, 1] });
   // Wallpaper with a pattern a tone lighter
   const paper = make({ metres: 0.72, close: 0.25, paint(p, x, y) { const n = 2, i = floor(x * n), u = x * n - i - 0.5, v = ((y * n + (i % 2) * 0.5) % 1) - 0.5, r = hypot(u * 1.25, v), t = Math.atan2(v, u * 1.25), k = max(soft(0.02, -0.01, abs(r - 0.3 - 0.07 * cos(t * 6)) - 0.016), soft(0.02, -0.005, r - 0.12 - 0.05 * cos(t * 4 + PI))), g = fine(x, y); p.color = blend([0.62, 0.62, 0.62], [0.95, 0.88, 0.74], k * 0.75).map(c => c * (0.93 + 0.09 * g)); p.height = k * 0.0003 + g * 0.0001; p.rough = 0.78 - k * 0.25; } });
-  const plaster = make({ metres: 2, close: 0.35, size: 256, paint(p, x, y) { const c = cloud(x, y), g = grit(x, y); p.color = [1, 1, 1].map(v => v * (0.9 + 0.1 * c)); p.height = g * 0.0004; p.rough = 0.72 + g * 0.1; } });
+  const plaster = photo('plaster', { vertexColors: true, tone: [0.95, 0.95, 0.95], close: 0.35, roughness: 0.85 });
   const cloth = make({ metres: 0.4, size: 256, side: THREE.DoubleSide, paint(p, x, y) { const w = (abs(sin(x * 60 * PI)) + abs(sin(y * 60 * PI))) / 2; p.color = [1, 1, 1].map(v => v * (0.84 + 0.16 * w)); p.height = w * 0.0003; p.rough = 0.9; } });
-  const leather = make({ metres: 0.2, size: 256, paint(p, x, y) { const c = pore(x, y), k = soft(0, 0.18, c.next - c.near); p.color = [1, 1, 1].map(v => v * (0.72 + 0.28 * k)); p.height = k * 0.0007; p.rough = 0.42 + (1 - k) * 0.25; } });
+  const leather = photo('leather', { metres: 0.5, vertexColors: true, roughness: 0.95 });
   const ripples = make({ metres: 2.6, size: 256, paint(p, x, y) { p.height = vein(x, y) * 0.05 + vein2(y, x) * 0.02; } });
   const plain = o => new THREE.MeshStandardMaterial({ vertexColors: true, ...o }), shine = (r, g, b) => new THREE.MeshBasicMaterial({ color: new THREE.Color(r, g, b) });
   const night = canvasTexture(64, 256, (g, w, h) => { const s = g.createLinearGradient(0, 0, 0, h); s.addColorStop(0, '#101a34'); s.addColorStop(0.7, '#25365c'); s.addColorStop(1, '#3b4c70'); g.fillStyle = s; g.fillRect(0, 0, w, h); });
