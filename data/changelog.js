@@ -2,7 +2,8 @@
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
   { version: '0.21.0', date: '2026-12-26', changes: [
-    ['The main menu shows the version of the game, a click opens the list of all changes', 'Hlavní menu ukazuje verzi hry a po kliknutí seznam všech změn']
+    ['The main menu shows the version of the game, a click opens the list of all changes', 'Hlavní menu ukazuje verzi hry a po kliknutí seznam všech změn'],
+    ['Credits in the main menu: who made the game, music, sounds and licences', 'Titulky v hlavním menu: kdo hru udělal, hudba, zvuky a licence']
   ] },
   { version: '0.20.0', date: '2026-12-26', changes: [
     ['Run along walls and jump off them', 'Běhej po zdech a odrážej se od nich'],

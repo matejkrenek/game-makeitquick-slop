@@ -5,8 +5,8 @@ export const DEVICES = {
   suppressor: { long: 0.138, mass: 0.23, reach: 0.275, quiet: 30, keeps: 0.7, gain: 0.01, sag: 0.0006, back: 2.2, warm: 40 },
   // Fire and gas go up and hold the muzzle down: it hardly climbs and is back at once, but the fire is right in front of the sights
   compensator: { long: 0.037, mass: 0.075, reach: 0.225, up: 0.55, quiet: -2, flash: 0.6, smoke: 0.8, jet: 1.7, felt: { rise: 0.45, shove: 1.1, pace: 1.25 } },
-  // Gas hits its walls and goes to the sides, so the weapon is pushed forward: hardly any push back, but it still climbs. The loudest of all
-  brake: { long: 0.046, mass: 0.09, reach: 0.23, keeps: 1.35, up: 0.06, side: 0.7, quiet: -9, flash: 0.45, smoke: 0.6, jet: 2, felt: { rise: 1.15, shove: 0.4 } },
+  // Gas hits its walls and goes to the sides, so the weapon is pushed forward: hardly any push back, and it climbs a little less. The loudest of all
+  brake: { long: 0.046, mass: 0.09, reach: 0.23, keeps: 1.35, up: 0.06, side: 0.7, quiet: -9, flash: 0.45, smoke: 0.6, jet: 2, felt: { rise: 0.9, shove: 0.4 } },
   // Heavy metal and nothing else: the hands are calm and bullets go closer together. It swings up and back slowly and comes up to the eyes late
   weight: { long: 0.058, mass: 0.32, reach: 0.235, spread: 0.25, steady: 0.15, felt: { shove: 0.8, pace: 0.6 } }
 };

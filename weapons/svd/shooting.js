@@ -10,11 +10,13 @@ export const shooting = {
   },
   muzzle: 'socket_muzzle', port: 'socket_eject',
   // It is exact only through the scope, from the hip a little better than a bolt action rifle
-  zero: 30, spread: 0.0004, loose: 0.022, drag: 0.0008,
+  zero: 30, spread: 0.0004, loose: 0.022, bloom: 0.012, drag: 0.0008,
   bullet: { mass: 0.0096, radius: 0.0039 },   // kg and m, says what it flies through
   finger: { slack: 380, press: 150 },
   fire: 1.7,
   case: { radius: 0.0058, length: 0.0486, mass: 0.011, away: [4.6, 2, -1.8], spin: [8, 46, 12], vary: 0.22 },
+  // The aim itself goes up with every shot and most of it comes back, quick shots add up
+  climb: { up: 0.02, side: -0.0025, chance: 0.004, sway: 0.002, keeps: 0.8, by: 5, back: 0.6, rest: 0.16, time: 0.28 },
   felt: {
     fire: { shake: [0.95, 0.9, 0.8], punch: 1.35, daze: 0.5, strain: 0.26, ring: 0.3 },
     'slide-rear': { shake: [0.24, -0.34, 0.32] },

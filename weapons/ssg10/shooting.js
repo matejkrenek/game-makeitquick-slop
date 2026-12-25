@@ -14,6 +14,8 @@ export const shooting = {
   finger: { slack: 300, press: 110 },
   fire: 2,
   case: { radius: 0.0067, length: 0.0665, mass: 0.016, away: [2.6, 1.7, 0.9], spin: [5, 26, 8], vary: 0.25 },
+  // The aim itself goes up with every shot and most of it comes back, quick shots add up
+  climb: { up: 0.03, side: -0.002, chance: 0.004, sway: 0, keeps: 1, by: 5, back: 0.8, rest: 0.2, time: 0.34 },
   felt: {
     fire: { shake: [1.1, 1, 0.9], punch: 1.6, daze: 0.6, strain: 0.4, ring: 0.5 },
     'slide-rear': { shake: [0.06, -0.16, 0.14] },
