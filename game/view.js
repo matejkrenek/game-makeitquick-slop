@@ -23,6 +23,7 @@ export function createGameView(root) {
   function run(name, open) {
     const { stage } = places[now = name];
     screen = open;
+    if (name !== 'range') places.range.stage.flyover?.leave();   // the graphics card has the room for the mode
     return stage.start(open).then(() => {
       if (!seen || now !== name) return;
       for (const [id, p] of Object.entries(places)) p.el.style.visibility = id === name ? '' : 'hidden';

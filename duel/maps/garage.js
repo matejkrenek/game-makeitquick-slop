@@ -48,7 +48,8 @@ async function buildGarage(stage, { m, crumble }, own) {
   const block = (b, surface) => { person.solid(b, surface); solids.push([b, surface]); };
   const HALFTURN = new THREE.Matrix4().makeRotationY(PI);
   // The same thing here and turned half around the middle. fn(put, side): side 0 is the north half, 1 the south one
-  const twice = fn => { for (const side of [0, 1]) fn((geo, mat, x, y, z, o = {}) => add(geo, mat, x, y, z, { ...o, at: side ? HALFTURN.clone().multiply(o.at ?? new THREE.Matrix4()) : o.at }), side); };
+  const onSide = side => (geo, mat, x, y, z, o = {}) => add(geo, mat, x, y, z, { ...o, at: side ? HALFTURN.clone().multiply(o.at ?? new THREE.Matrix4()) : o.at });
+  const twice = fn => { for (const side of [0, 1]) fn(onSide(side), side); };
   const flat = (w, d) => new THREE.PlaneGeometry(w, d).rotateX(-PI / 2), metric = (geo, w, h) => { const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w, uv.getY(i) * h); return geo; };
   const ground = (w, d, mat, x, z, o = {}) => ({ geo: metric(flat(w, d), w, d), mat, x, y: 0.003, z, o: { ...o, hit: false, shade: false } });
   const lay = (put, q) => put(q.geo, q.mat, q.x, q.y, q.z, q.o);
@@ -133,7 +134,8 @@ async function buildGarage(stage, { m, crumble }, own) {
   };
   for (const kind of ['sedan', 'van', 'hatch']) { carShape(kind); await rest(); }   // the longest part, they are kept
   const paints = [['sedan', '#5c0d14', 0.3], ['sedan', '#0d1a33', 0.45], ['van', '#dfe0dc', 0], ['van', '#20343a', 0.2], ['hatch', '#8f969c', 0.5]].map(([k, c, metallic]) => { const p = carPaint(carShape(k), c, { metallic }); names.set(p, 'metal'); return p; });
-  twice((put, side) => {
+  for (const side of [0, 1]) {   // twice() with rests
+    const put = onSide(side);
     for (let i = 0; i <= BAYS.length; i++) lay(put, ground(0.1, DEEP, own.line, BAYS[0] - WIDE / 2 + i * WIDE, -Z + DEEP / 2));
     lay(put, ground(BAYS.length * WIDE + 0.1, 0.1, own.line, -3.8, -Z + DEEP));
     BAYS.forEach((x, i) => {
@@ -141,9 +143,13 @@ async function buildGarage(stage, { m, crumble }, own) {
       for (const s of [-1, 1]) put(box(0.16, 0.104, 0.154, 0.03), own.yellow, x + s * 0.5, 0.05, -Z + 0.62, { hit: false });
       put(sheet.plane(0.62, 0.42, (g, w, h) => { g.fillStyle = 'rgba(226,226,218,0.8)'; type(g, String(101 + i + side * 100), w / 2, h / 2, h * 0.85); }), sheet.paper, x, 0.004, -Z + DEEP - 0.45, { tip: -PI / 2, hit: false });
     });
+    await rest();
     park(put, side, carShape('sedan'), paints[side], -9, -Z + 3.0, side ? PI : 0);
+    await rest();
     park(put, side, carShape('van'), paints[2 + side], -3.8, -Z + 3.12, PI);
+    await rest();
     if (side) park(put, side, coveredCar('hatch'), own.cloth, 1.45, -Z + 2.75, 0); else park(put, side, carShape('hatch'), paints[4], 1.45, -Z + 2.75, PI);
+    await rest();
     // Charger on the wall at an empty bay
     put(box(0.3, 0.46, 0.14, 0.03, 3), mats.white, 4, 1.3, -Z + 0.08); put(box(0.2, 0.012, 0.01, 0), own.glow, 4, 1.44, -Z + 0.152, { hit: false }); put(box(0.1, 0.14, 0.09, 0.02), mats.trim, 4, 1.2, -Z + 0.17);
     put(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[4, 1.13, -Z + 0.18], [4.02, 0.7, -Z + 0.22], [4.2, 0.34, -Z + 0.17], [4.42, 0.5, -Z + 0.14], [4.4, 1.0, -Z + 0.09]].map(p => new THREE.Vector3(...p))), 40, 0.013, 8), mats.trim, 0, 0, 0);
@@ -157,6 +163,7 @@ async function buildGarage(stage, { m, crumble }, own) {
       const long = max(w, d), t = w > d ? 0 : PI / 2;
       for (const s of [-1, 1]) put(box(long - 0.12, 0.13, 0.008, 0), own.stripes, x + (t ? s * (w / 2 + 0.002) : 0), 0.8, z + (t ? 0 : s * (d / 2 + 0.002)), { turn: t, hit: false, breaks: thin });
     }
+    await rest();
     // Things that people left here
     const stack = (x, z, n) => { for (let i = 0; i < n; i++) put(turned([[0, 0.19], [0.01, 0.29], [0.05, 0.325], [0.15, 0.325], [0.19, 0.29], [0.2, 0.19], [0.17, 0.18], [0.03, 0.18], [0, 0.19]], { bevel: 0.012, seg: 44 }), mats.tyre, x + sin(i * 9.1) * 0.025, i * 0.205, z + sin(i * 5.3) * 0.025, { tip: -PI / 2 }); const c = new THREE.Vector3(x, n * 0.1, z); if (side) c.applyMatrix4(HALFTURN); block(new THREE.Box3().setFromCenterAndSize(c, new THREE.Vector3(0.6, n * 0.205, 0.6)), 'rubber'); };
     stack(-13.45, -10.4, 4); stack(-13.4, -9.7, 2);
@@ -171,7 +178,7 @@ async function buildGarage(stage, { m, crumble }, own) {
     put(box(0.18, 0.72, 0.72, 0.012), mats.red, -X + 0.1, 1.35, 5.2); put(sheet.plane(0.3, 0.3, (g, w, h) => { board(g, w, h, '#a80f12', 'H', 0.7); }), sheet.paper, -X + 0.195, 1.42, 5.2, { turn: PI / 2, hit: false });
     put(turned([[0, 0], [0, 0.075], [0.42, 0.075], [0.48, 0.03], [0.55, 0.026], [0.55, 0]], { bevel: 0.012, seg: 28 }), mats.red, -X + 0.13, 0.75, 6.0, { tip: -PI / 2 }); put(box(0.05, 0.05, 0.16, 0.01), mats.black, -X + 0.13, 1.32, 6.0);
     put(sheet.plane(2.6, 1.5, (g, w, h) => { g.fillStyle = 'rgba(32,38,43,0.88)'; type(g, side ? 'EAST' : 'WEST', w / 2, h / 2, h * 0.6); }), sheet.paper, -X + 0.012, 2.05, 0, { turn: PI / 2, hit: false });
-  });
+  }
 
   await rest();
   // --- Pipes, air and cables under the ceiling
