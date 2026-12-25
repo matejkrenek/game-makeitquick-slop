@@ -9,7 +9,7 @@ export const STRIKES = {
   'kick-knee': { name: 'Knee', harm: 24, reach: { far: 1.05, high: 0.95, wide: 0.8 }, throws: 3, stun: 0.55, push: 1.7, fells: 2.8 },
   'kick-axe': { name: 'Axe kick', harm: 45, reach: { far: 1.25, high: 1.5, wide: 0.5 }, throws: 1.2, stun: 0.75, push: 1.8, fells: 2.6 },
   'kick-sweep': { name: 'Leg sweep', harm: 8, reach: { far: 1.4, high: 0.3, wide: 0.9, many: true }, throws: 1.6, stun: 0.4, push: 1, fells: 2.3, floors: true },
-  'kick-drop': { name: 'Dropkick', harm: 45, reach: { far: 1.75, high: 1.15, wide: 0.6 }, throws: 6.5, stun: 0.6, push: 2, fells: 5, floors: true },
+  'kick-drop': { name: 'Dropkick', harm: 45, reach: { far: 1.75, high: 0.95, wide: 0.6 }, throws: 6.5, stun: 0.6, push: 2, fells: 5, floors: true },
   'shove-palm': { name: 'Push', harm: 5, reach: { far: 1.35, high: 1.3, wide: 0.6 }, throws: 6, stun: 0.5, push: 1.1, fells: 3.2 },
   'shove-elbow': { name: 'Elbow', harm: 20, reach: { far: 1.1, high: 1.4, wide: 0.8 }, throws: 4.2, stun: 0.55, push: 1.5, fells: 3 },
   'shove-bar': { name: 'Gun push', harm: 10, reach: { far: 1.35, high: 1.3, wide: 0.7 }, throws: 7, stun: 0.55, push: 1.4, fells: 3.8 },
@@ -47,17 +47,17 @@ export function shoveOf(person, others, { long = false, again = false, last = ''
 
 // Kicks for a height, and how often each comes. Never the same one twice while there is another
 const KICKS = { high: [['kick-high', 0.65], ['kick-axe', 0.35]], middle: [['kick-front', 0.55], ['kick-side', 0.45]], near: [['kick-knee', 0.75], ['kick-front', 0.25]], low: [['kick-low', 0.7], ['kick-sweep', 0.3]] };
-const DROP = { chance: 0.25, speed: 4.4, from: 1.5, to: 3.3 }, KNEE = 0.9;   // out of a sprint at somebody so many m away, m: nearer a knee is the best
+const SPRINT = 4.4, KNEE = 0.9;   // m/s: a kick in a jump that goes so fast is a dropkick, m: nearer a knee is the best
 function draw(all, last, random) {
   const some = all.filter(([id]) => id !== last), list = some.length ? some : all;
   let left = random() * list.reduce((sum, [, k]) => sum + k, 0);
   return (list.find(([, k]) => (left -= k) < 0) ?? list[0])[0];
 }
-// Which kick: where the player looks says how high, what comes there is chance. On the run and in the air it is the one that pushes, in a sprint at somebody now and then a dropkick, and one right after another (`again`) turns around.
-// others = as in whomStrikes() of the engine, last = the kick before, open(one) = nothing low is in the way to them
-export function kickOf(person, others, { again = false, last = '', open = () => true, random = Math.random } = {}) {
-  const { position: p, pitch, height, speed, airborne } = person, { one: near, far } = ahead(person, others, DROP.to) ?? {};
-  if (!airborne && speed > DROP.speed && near && far > DROP.from && last !== 'kick-drop' && open(near) && random() < DROP.chance) return 'kick-drop';
+// Which kick: where the player looks says how high, what comes there is chance. A jump out of a sprint makes it a dropkick, always. Otherwise on the run and in the air it is the one that pushes, and one right after another (`again`) turns around.
+// others = as in whomStrikes() of the engine, last = the kick before
+export function kickOf(person, others, { again = false, last = '', random = Math.random } = {}) {
+  const { position: p, pitch, height, speed, airborne } = person, { one: near, far } = ahead(person, others) ?? {};
+  if (airborne && speed > SPRINT) return 'kick-drop';
   if (airborne || speed > 3.6) return 'kick-front';
   if (again) return 'kick-spin';
   const of = height => draw(KICKS[height], last, random);

@@ -14,7 +14,7 @@ class Q { copy() { return this; } }
 class R { set() { return this; } }
 class O { constructor() { this.position = new V(); this.rotation = new R(); this.quaternion = new Q(); this.layers = { set() {} }; } add() {} updateProjectionMatrix() {} updateMatrixWorld() {} }
 export { V as Vector3, Q as Quaternion, R as Euler, R as Matrix4, O as Group, O as Object3D, O as PerspectiveCamera };
-export class Box3 { constructor(min, max) { this.min = min; this.max = max; } }
+export class Box3 { constructor(min, max) { this.min = min; this.max = max; } copy() { return this; } expandByScalar() { return this; } }
 export class Ray { constructor() { this.origin = new V(); this.direction = new V(); } intersectBox() { return null; } }`;
 registerHooks({ resolve: (name, context, next) => name === 'three' ? { url: 'data:text/javascript,' + encodeURIComponent(fake), shortCircuit: true } : next(name, context) });
 const { createPerson } = await import('../../engine/3d/person.js');
@@ -100,12 +100,16 @@ test('where one looks says which kicks it can be, and it is not the same one twi
   assert.ok(!many({ pitch: -0.85 }, at, { last: 'kick-low' }).includes('kick-low'));
   assert.deepEqual(many({ pitch: -0.85 }, at, { again: true }), ['kick-spin']);
 });
-test('both feet fly only sometimes, out of a sprint and at somebody who is far enough', () => {
-  const p = { ...me, height: 1.62, pitch: 0, speed: 5, airborne: false }, far = [someone(0, -2.4)];
-  const share = (person, others, how) => Array.from({ length: 100 }, (_, i) => kickOf({ ...p, ...person }, others, { random: () => i / 100, ...how })).filter(id => id === 'kick-drop').length;
-  assert.ok(share({}, far) > 10 && share({}, far) < 40, `${share({}, far)}`);
-  assert.equal(share({}, far, { last: 'kick-drop' }), 0); assert.equal(share({ speed: 3 }, far), 0); assert.equal(share({}, far, { open: () => false }), 0);
-  assert.equal(share({}, []), 0); assert.equal(share({}, [someone(0, -1)]), 0);
+test('a kick in a jump out of a sprint is always a dropkick, and nothing else is', () => {
+  const p = { ...me, height: 1.62, pitch: 0, speed: 5, airborne: true }, far = [someone(0, -2.4)];
+  for (const others of [far, [], [someone(0, -1)]]) for (const last of ['', 'kick-drop']) for (const again of [false, true]) assert.equal(kickOf(p, others, { last, again }), 'kick-drop');
+  assert.equal(kickOf({ ...p, airborne: false }, far), 'kick-front'); assert.equal(kickOf({ ...p, speed: 3 }, far), 'kick-front');
+});
+test('a dropkick from a height lies down only on the ground', () => {
+  const p = createPerson(), ledge = { min: { x: -1, y: 0, z: -1 }, max: { x: 1, y: 2.4, z: 1 } }; let fell = null, at = 9;
+  p.walls.push(ledge); p.position.y = 2.4; p.onFall = () => { fell = p.airborne; at = p.position.y; };
+  run(p, 0.3, AHEAD, true); p.jump(); run(p, 0.1, AHEAD, true); assert.ok(p.airborne && p.strike(KICKS.drop));
+  run(p, 3); assert.equal(fell, false); assert.ok(at < 0.1 && !p.tumble && p.height > 1.5, `${at}`);
 });
 test('who jumps in with both feet falls too, but is up sooner than whom it hit', () => {
   const p = createPerson(), foe = createPerson(), falls = [];
@@ -129,8 +133,8 @@ test('the opponent kicks somebody who comes too near, and nobody else', () => {
   assert.equal(count(2.5).length, 0);
   let charged = 0;
   for (let i = 0; i < 60 && !charged; i++) {
-    const brain = createBrain({ flow: createFlow({ min: [-9, -9], max: [9, 9], solids: [] }), solids: [], level: 'hard', half: 8 }), it = { x: 0, z: 0, eye: 1.62, yaw: 0, pitch: 0, aim: 0, rounds: 9, full: 15, busy: false };
-    for (let t = 0; t < 8; t += DT) { const w = brain.think(DT, it, { x: 0, z: -4.5, eye: 1.62, chest: 1.2, down: false }); if (w.run) { it.z = Math.max(-3.4, it.z - 5 * DT); it.yaw = w.yaw; } else { it.x = it.z = 0; it.yaw = w.yaw; } if (w.kick === 'kick-drop') charged++; }
+    const brain = createBrain({ flow: createFlow({ min: [-9, -9], max: [9, 9], solids: [] }), solids: [], level: 'hard', half: 8 }), it = { x: 0, z: 0, eye: 1.62, yaw: 0, pitch: 0, aim: 0, rounds: 9, full: 15, busy: false, air: false };
+    for (let t = 0; t < 8; t += DT) { const w = brain.think(DT, it, { x: 0, z: -4.5, eye: 1.62, chest: 1.2, down: false }); if (w.run) { it.z = Math.max(-3.4, it.z - 5 * DT); it.yaw = w.yaw; if (w.jump) it.air = true; } else { it.x = it.z = 0; it.yaw = w.yaw; it.air = false; } if (w.kick === 'kick-drop') { assert.ok(it.air); charged++; } }
   }
   assert.ok(charged, 'now and then it runs in and jumps with both feet');
   const free = [1, 2, 3].flatMap(() => count(0.8, false)); assert.ok(free.every(id => STRIKES[id] && (id.startsWith('kick') || shovesAt(0.8).includes(id))), free.join());   // the hands are free, right at the chest it is the elbow or the pistol

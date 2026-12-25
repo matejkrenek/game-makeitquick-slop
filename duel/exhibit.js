@@ -47,7 +47,7 @@ const MOVES = [
   ['On the way', 'low', 'Walk in a crouch', { keys: () => ({ crouch: true, move: AHEAD }) }],
   ['On the way', 'left', 'Lean left', { keys: () => ({ lean: -1, aim: true }) }],
   ['On the way', 'right', 'Lean right', { keys: () => ({ lean: 1, aim: true }) }],
-  ...Object.entries(STRIKES).map(([id, { name }]) => [id.startsWith('kick') ? 'Kicks' : 'Pushes', id, name, id === 'kick-drop' ? { time: 3.6, keys: t => ({ move: t < 1.4 ? AHEAD : null, run: true, kick: t > 1.1 && t < 1.2 && id }) } : { time: 1.7, keys: t => ({ kick: t > 0.4 && t < 0.5 && id }) }]),
+  ...Object.entries(STRIKES).map(([id, { name }]) => [id.startsWith('kick') ? 'Kicks' : 'Pushes', id, name, id === 'kick-drop' ? { time: 3.6, keys: t => ({ move: t < 1.4 ? AHEAD : null, run: true, jump: press(1.1)(t), kick: t > 1.2 && t < 1.3 && id }) } : { time: 1.7, keys: t => ({ kick: t > 0.4 && t < 0.5 && id }) }]),
   ['Kicks', 'kick-run', 'Front kick on the run', { time: 2.4, keys: t => ({ move: AHEAD, run: true, kick: t > 1.1 && t < 1.2 && 'kick-front' }) }],
   ['Kicks', 'kick-fly', 'Front kick in a jump', { time: 2.6, keys: t => ({ move: AHEAD, run: true, jump: press(1.1)(t), kick: t > 1.25 && t < 1.35 && 'kick-front' }) }],
   ['Kicks', 'kick-three', 'Low, high and back', { time: 3, keys: t => ({ kick: t > 0.4 && t < 0.5 ? 'kick-low' : t > 0.8 && t < 0.9 ? 'kick-high' : t > 1.34 && t < 1.44 && 'kick-spin' }) }],
