@@ -31,6 +31,11 @@ const SHOTS = {
     s.shooter.use('weapon-1'); step(90);
     s.person.position.set(0.1, 0, -6.6); look(0.25, 1.5, -10); step(40);
     s.input.press('Mouse0'); step(3); s.input.release('Mouse0');
+  },
+  // Everything is taken apart and the hands rest
+  async assembly({ step, open }) {
+    const s = await open('/assembly/view.js', 'createAssemblyStage', 'assembly'), { t } = s.work.score.chapters.find(c => !c.name);
+    while (s.work.t < t + 2) step(1);
   }
 };
 
