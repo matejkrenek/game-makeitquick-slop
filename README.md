@@ -320,9 +320,9 @@ Holes, blood, broken walls and glass, cases, magazines and weapons of those who 
 - Through somebody's eyes it is not shown when the view rolled in that moment, such as in a flip
 
 ### The end of a match
-Both fighters side by side with the score, the winner stands and the loser kneels, then a montage of up to five kills, then the results. Space, the trigger or Esc skips it, each player for themselves. In the results the player saves the montage as a video, sees any round again under Replays and saves that too, or plays again. With a friend a new match begins when both want it, the other one reads that in the results.
+Both fighters side by side with the score, the winner stands and the loser kneels, then a montage of up to five kills, then the results. Space, the trigger or Esc skips it, each player for themselves. The results say how it went (`ui/films.js`) and lead to Replays: the whole match and every round as pictures. A click watches one, the arrow in its corner downloads its video, which is made behind the menu while the player goes on. With a friend a new match begins when both want it, the other one reads that in the results.
 - `duel/finale.js` is all of it, `duel/pair.js` finds where they stand from `show` of the map, `bestOf()` in `duel/cut.js` chooses the kills: the last one always, then those with the most points. `film.keep()` puts every round aside, 23 at most, about 3 MB each
-- A video is made while it plays (`lib/video.js` of the engine), so a match itself costs nothing and a skipped one has to be played once more. 1280 x 720, under 10 MB. Where the browser or the page cannot save it, the results say so
+- A video is made while it plays (`lib/video.js` of the engine), for the player or behind the menu without a sound (`finale.tend()`), so a match itself costs nothing and a download takes as long as the replay, unless it was watched before. Several wait for one another. Leaving for another menu begins the one again that was being made, a new match forgets all. 1280 x 720, under 10 MB. Where the browser or the page cannot save it, Replays says so
 - The music in it is always the main theme (`game/theme.js`), which belongs to the game. Songs of the player or of others may not be in a video somebody shares. The other music is silent meanwhile, `music.hush()`
 
 ### Training with a dummy, seen from the outside
