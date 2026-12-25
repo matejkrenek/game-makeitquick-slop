@@ -28,9 +28,9 @@ const BLOWS = Object.fromEntries([...Object.values(KICKS), ...Object.values(SHOV
 const AGAIN = 0.35;   // s after a strike when another press is still the second one
 const PATIENCE = 8000;   // ms, how long a place waits for its sounds before it opens without them
 export const KEYS = [   // two columns for the screen of controls, a text alone = the name of a group
-  ['Moving', [['Mouse'], 'Look around'], [['W', 'A', 'S', 'D'], 'Walk'], [['Shift'], 'Hurry'], [['Space'], 'Jump, also over things in the way or behind you'], [['C'], 'Crouch, in a hurry slide'], [['Q', 'E'], 'Lean, again to straighten up'], [['F'], 'Kick where you look, in a hurry push away'], [['F', 'F'], 'And a spinning back kick'], [['Shift', 'Space', 'F'], 'Kick in a jump, now and then with both feet and both of you fall'], [['V'], 'Push away with the hands or strike with the pistol, every time another way'],
-    'Game', [['Esc'], 'Menu and loadout'], [['T'], 'Slow motion'], [['Wheel'], 'How slow it is'], [['H'], 'Next gloves']],
-  ['Weapon', [['Left button'], 'Shoot'], [['Right button'], 'Aim'], ...(carried.some(c => c.data.shooting.pose.scope) ? [[['Wheel'], 'Closer in a scope']] : []), ...Object.values(SLOTS).map((name, i) => [[String(i + 1)], name]), [['R'], 'Load'], [['X'], 'Unload'], ...(carried.some(c => c.modes) ? [[['B'], carried.some(c => c.cocks) ? 'Single or automatic, cock a revolver' : 'Single or automatic']] : []), ...(carried.some(c => c.muzzles) ? [[['K'], 'Next thing on the muzzle']] : []), [['I'], 'Look at the weapon']]
+  ['Moving', [['Mouse'], 'Look around'], [['W', 'A', 'S', 'D'], 'Walk'], [['Shift'], 'Hurry'], [['Space'], 'Jump, also over things in the way or behind you'], [['C'], 'Crouch, in a hurry slide'], [['Caps Lock'], 'Dodge, or the side button of the mouse'], [['Q', 'E'], 'Lean, again to straighten up'], [['F'], 'Kick where you look, in a hurry push away'], [['F', 'F'], 'And a spinning back kick'], [['Shift', 'Space', 'F'], 'Kick in a jump, now and then with both feet and both of you fall'], [['V'], 'Push away with the hands or strike with the pistol, every time another way']],
+  ['Weapon', [['Left button'], 'Shoot'], [['Right button'], 'Aim'], ...(carried.some(c => c.data.shooting.pose.scope) ? [[['Wheel'], 'Closer in a scope']] : []), ...Object.values(SLOTS).map((name, i) => [[String(i + 1)], name]), [['R'], 'Load'], [['X'], 'Unload'], ...(carried.some(c => c.modes) ? [[['B'], carried.some(c => c.cocks) ? 'Single or automatic, cock a revolver' : 'Single or automatic']] : []), ...(carried.some(c => c.muzzles) ? [[['K'], 'Next thing on the muzzle']] : []), [['I'], 'Look at the weapon'],
+    'Game', [['Esc'], 'Menu and loadout'], [['T'], 'Slow motion'], [['Wheel'], 'How slow it is'], [['H'], 'Next gloves']]
 ];
 const EFFECTS = ['full', 'mild', 'off'], NAMES = { full: 'Full', mild: 'Mild', off: 'Off' };
 // The next one of a list that may be taken
@@ -415,6 +415,8 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       await Promise.race([sounds, new Promise(done => setTimeout(done, PATIENCE))]);
       const under = () => underfoot({ ground, floors }, s.person);
       s.person.onStep = (foot, speed) => sfx.play(s.person.crouch > 0.5 ? 'step-low' : 'step', { force: stepForce(speed), ground: under() }, { pan: foot ? 0.15 : -0.15 });
+      s.person.onDodge = () => sfx.play('dodge', { ground: under() });
+      s.person.onDodgeEnd = whole => { if (whole) sfx.play('step', { force: 0.8, ground: under() }); };   // the foot that stops it
       s.person.onSlide = () => sfx.play('body-slide', { ground: under() });
       s.person.onSlideEnd = () => sfx.fade('body-slide', 0.2);
       s.person.onVault = plan => {
@@ -567,7 +569,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       if (pumps && idle()) { pumps = false; begin(kind.pump); }
       play(gun.weapon, dt);
       // A firmer hold now and then, when nothing else goes on
-      const { person } = s, needed = !idle() || busy > 0 || wanted || person.aim > 0.02 || person.carry > 0.1 || person.airborne || person.sliding || person.striking || balancing || person.vaulting > 0.02;
+      const { person } = s, needed = !idle() || busy > 0 || wanted || person.aim > 0.02 || person.carry > 0.1 || person.airborne || person.sliding || person.dodging || person.striking || balancing || person.vaulting > 0.02;
       set[now].idle.update(dt, person.speed < 0.3, needed);
     },
     after(dt, s) {

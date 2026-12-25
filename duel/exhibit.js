@@ -20,7 +20,7 @@ const WAYS = [AHEAD, { x: 1, y: 0 }, { x: 0, y: 1 }, { x: -1, y: 0 }];
 const press = (...times) => t => times.some(from => t >= from && t < from + 0.1);
 const at = (part, way, power = 1) => ({ part, way, power });
 
-// keys(t) = what he does then: { move, run, aim, fire, crouch, lean, duck, jump, turn: rad/s to the left }. wall: [m in front, less than 0 = behind him, how deep, how high] something to go over, time: s after which it is done again, none = it goes on and on. start(figure, shooter) at the beginning, busy: it lasts as long as the hands work
+// keys(t) = what he does then: { move, run, aim, fire, crouch, lean, duck, dodge, jump, turn: rad/s to the left }. wall: [m in front, less than 0 = behind him, how deep, how high] something to go over, time: s after which it is done again, none = it goes on and on. start(figure, shooter) at the beginning, busy: it lasts as long as the hands work
 const shots = press(0.8, 1.25, 1.7), leap = press(0.3), slide = press(1.2);
 const MOVES = [
   ['On the way', 'stand', 'Stand', {}],
@@ -36,6 +36,9 @@ const MOVES = [
   ['On the way', 'slide-on', 'Slide and run on', { time: 3.4, keys: t => ({ move: AHEAD, run: true, duck: slide(t) }) }],
   ['On the way', 'slide-aside', 'Slide aside', { time: 3.4, keys: t => ({ move: { x: 1, y: 0 }, run: true, duck: slide(t) }) }],
   ['On the way', 'slide-chain', 'Slide, jump, slide', { time: 4.2, keys: t => ({ move: AHEAD, run: true, duck: press(1.2, 1.85)(t), jump: press(1.6)(t) }) }],
+  ...[['right', 'to the right', WAYS[1]], ['left', 'to the left', WAYS[3]], ['ahead', 'ahead', AHEAD], ['behind', 'back', BACK]].map(([id, name, move]) => ['On the way', 'dodge-' + id, 'Dodge ' + name, { time: 1.7, keys: t => ({ move: t > 0.45 && t < 0.8 && move, dodge: press(0.5)(t) }) }]),
+  ['On the way', 'dodge-run', 'Dodge on the run', { time: 2.6, keys: t => ({ move: t > 1 && t < 1.35 ? WAYS[1] : t < 2.2 && AHEAD, run: t < 2.2, dodge: press(1.02)(t) }) }],
+  ['On the way', 'dodge-slide', 'Dodge, slide and run on', { time: 3, keys: t => ({ move: AHEAD, run: true, dodge: press(0.8)(t), duck: press(1)(t) }) }],
   ['On the way', 'jump', 'Jump', { time: 1.8, keys: t => ({ jump: leap(t) }) }],
   ['On the way', 'leap', 'Jump on the run', { time: 2.6, keys: t => ({ move: t < 2.2 && AHEAD, run: t < 2.2, jump: press(1.1)(t) }) }],
   ['On the way', 'vault', 'Over a wall on the run', { time: 2.6, wall: [4, 0.3, 1], keys: t => ({ move: t < 2.3 && AHEAD, run: t < 2.3, jump: press(0.65)(t) }) }],
@@ -157,6 +160,7 @@ export async function createExhibit() {
         if (keys.jump && !before.jump) person.jump();
         if (keys.kick && !before.kick) shooter.strike(keys.kick);
         if (move.kicked && !done && t > 0.6) { done = true; const how = STRIKES[move.kicked], way = new Vector3(0, 0, move.behind ? -1 : 1); figure.hit({ 'kick-high': 'head', 'kick-axe': 'head', 'kick-low': 'thigh_L', 'kick-sweep': 'shin_L' }[move.kicked] ?? 'chest', way, how.push, { blunt: true }); toss(person, way, how); }
+        if (keys.dodge && !before.dodge) person.dodge(keys.move || undefined);
         if (keys.duck && !before.duck) person.duck(); else if (!person.sliding && !person.vault && !move.id.includes('slide')) person.crouching = !!keys.crouch;
         person.leaning = keys.lean ?? 0; person.yaw += (keys.turn ?? 0) * dt;
         input.press('fire', !!keys.fire); input.press('aim', !!keys.aim);
