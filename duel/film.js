@@ -6,6 +6,7 @@
 // Everything comes from what this browser saw (3d/replay.js of the engine), so nothing goes over the network but the wish to skip it. How a film is cut is in cut.js
 import { createCameraman, createReplay } from 'engine';
 import { PerspectiveCamera } from 'three';
+import { finishName } from '../arena/combo.js';
 import { LIME, PALE, keycap, write } from '../ui/draw.js';
 import { EYES, MOST, ROUNDS, SCENES, bestOf, cutOf, lengthOf, paceOf } from './cut.js';
 
@@ -52,7 +53,7 @@ export function createFilm(stage, { shooter, foe, body, blood, sight, friend }) 
       return shot;
     });
     long = lengthOf(cuts, t);
-    names = [self ? 'Own bullet' : won === 'me' ? 'You' : friendly ? 'Your friend' : 'Opponent', last?.who === won && (last.ago > 0 || last.head) ? [last.ago > 0 && `×${+(+last.times).toFixed(1)}`, last.head && 'Headshot', `+${last.points}`].filter(Boolean).join('   ') : ''];
+    names = [self ? 'Own bullet' : won === 'me' ? 'You' : friendly ? 'Your friend' : 'Opponent', last?.who === won && (last.ago > 0 || last.by) ? [last.ago > 0 && `×${+(+last.times).toFixed(1)}`, finishName(last), `+${last.points}`].filter(Boolean).join('   ') : ''];
     if (!replay.play(cuts[0].from)) return false;
     blood.clear(); foe.figure.stains?.clear(); body.stains?.clear();
     for (const gun of guns) gun.gunfire.clear();

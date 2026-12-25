@@ -1,7 +1,7 @@
 // Kinds of elements over the running game: health and rounds at the bottom, the wave at the top, weapons.
 // They read data.shooter (range/shooter.js) and plain values of the place: hp, max_hp, wave, left, score, plate
 import { measure } from 'engine';
-import { HEAD, trickOf } from '../arena/combo.js';
+import { FINISH, trickOf } from '../arena/combo.js';
 import { LIME, PALE, RED, WARM, keycap, lift, flat, silhouette, write } from './draw.js';
 
 const DARK = 'rgba(0,0,0,.45)', PLATE = 'rgba(12,15,13,.8)', { max, min, round } = Math;
@@ -70,7 +70,7 @@ export const elements = {
         const { age, points, kills } = paid;
         g.save(); g.globalAlpha *= min(1, (1 - age) / 0.25);
         large(g, `+${points}`, b.x, b.y + 12, 1.5 * pop(age * 2.2), LIME);
-        const under = [kills > 1 && `${kills} kills`, paid.times > 1 && `combo ×${paid.times.toFixed(1)}`, paid.heads > 0 && (paid.heads > 1 ? `${paid.heads} headshots` : `headshot ×${HEAD}`)].filter(Boolean).join('   ');
+        const under = [kills > 1 && `${kills} kills`, paid.times > 1 && `combo ×${paid.times.toFixed(1)}`, ...Object.entries(paid.by).map(([by, n]) => n > 1 ? `${n} ${FINISH[by].many}` : `${FINISH[by].short} ×${FINISH[by].times}`)].filter(Boolean).join('   ');
         if (under) write(g, under, b.x, b.y + 32, { font: 'text' });
         g.restore();
         if (!data.wave) return;   // nothing else goes on after a kill in a duel

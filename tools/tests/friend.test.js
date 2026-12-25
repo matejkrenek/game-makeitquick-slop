@@ -3,11 +3,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createTrail } from '../../engine/net/trail.js';
 import { createFriend, kitOf, stateOf } from '../../duel/friend.js';
-import { HEAD, KILL, pointsOf } from '../../arena/combo.js';
+import { FINISH, KILL, pointsOf } from '../../arena/combo.js';
 import { AFTER, FIRST_TO, READY, createMatch } from '../../duel/match.js';
 
 const tick = () => new Promise(done => setImmediate(done));
-const HARM = { gun: 60, 'kick-spin': 35 }, harm = (weapon, part, share) => HARM[weapon] * (part === 'head' ? 2 : 1) * share;
+const HARM = { gun: 60, 'kick-spin': 35, 'shove-whip': 20 }, harm = (weapon, part, share) => HARM[weapon] * (part === 'head' ? 2 : 1) * share;
 const STATE = { x: 1, y: 0, z: 2, yaw: 0, pitch: 0, vx: 0, vy: 0, vz: 0, leaning: 0, axis: 0, spin: 0, crouching: false, sliding: false, air: false, aim: false, run: false, ready: false, vaulting: false };
 
 // Both ends of a room like those of the engine. What one sends the other hears at once, as a copy
@@ -192,8 +192,8 @@ test('a combo of either one gives both the same points, and nonsense from the ot
   for (const [who, other] of [[b, a], [a, b]]) {
     pass(READY + 0.01);
     who.friend.claim('head', 'gun', 1, [0, 0, 1], play);
-    assert.deepEqual(who.match.last, { who: 'me', points: pointsOf(2.5, { head: true }), head: true, ...play });
-    assert.deepEqual(other.match.last, { who: 'foe', points: pointsOf(2.5, { head: true }), head: true, ...play });
+    assert.deepEqual(who.match.last, { who: 'me', points: pointsOf(2.5, { by: 'head' }), by: 'head', ...play });
+    assert.deepEqual(other.match.last, { who: 'foe', points: pointsOf(2.5, { by: 'head' }), by: 'head', ...play });
     assert.deepEqual([a.match.me, a.match.foe, a.match.kills.me], [b.match.foe, b.match.me, b.match.kills.foe]);
     pass(AFTER + 0.01);
   }
@@ -201,8 +201,19 @@ test('a combo of either one gives both the same points, and nonsense from the ot
     pass(READY + 0.01);
     const was = a.match.foe;
     b.friend.claim('head', 'gun', 1, [0, 0, 1], play);
-    assert.equal(a.match.foe - was, Math.round(KILL * HEAD * times)); assert.equal(b.match.me, a.match.foe);
+    assert.equal(a.match.foe - was, Math.round(KILL * FINISH.head.times * times)); assert.equal(b.match.me, a.match.foe);
     if (times === 5) assert.deepEqual(a.match.last.moves, ['slide']);
+    pass(AFTER + 0.01);
+  }
+});
+test('a kick or a blow that kills brings more for both, whatever part it hits', async () => {
+  const { a, b, pass } = await pair();
+  a.friend.ready('hall'); b.friend.ready('hall');
+  for (const [weapon, part] of [['kick-spin', 'head'], ['shove-whip', 'chest']]) {
+    pass(READY + 0.01);
+    for (let i = 0; i < 9 && a.match.phase === 'fight'; i++) b.friend.claim(part, weapon, 1, [0, 0, 1]);
+    for (const { match } of [a, b]) assert.deepEqual([match.last.points, match.last.by], [KILL * FINISH.melee.times, 'melee']);
+    assert.equal(b.match.me, a.match.foe);
     pass(AFTER + 0.01);
   }
 });

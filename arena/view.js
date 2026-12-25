@@ -11,7 +11,7 @@ import { collection } from '../collection/own.js';
 import { forArena, forWave } from '../collection/rewards.js';
 import { CRATES, behind, controlsScreen, graphicsScreen, overScreen, pauseScreen, screen, settingsScreen, startScreen } from '../ui/menu.js';
 import { bestScore, keepBest } from './best.js';
-import { isHead, pointsOf } from './combo.js';
+import { finishOf, pointsOf } from './combo.js';
 import { buildArena } from './build.js';
 import { createKit } from './kit.js';
 import { createEnemies } from './enemies.js';
@@ -111,9 +111,9 @@ export function createArenaStage(host, { menu, loadout, crates, music }) {
       enemies = await createEnemies(s, shooter, {
         say, onHurt: hurt,
         onHit(one, part, dead, strike = null) { wounds.mark(dead); focus.hit(harmOf(strike ?? shooter.kind.id, part), { part, far: Math.hypot(one.position.x - s.person.position.x, one.position.z - s.person.position.z), strike }); },
-        onKill(one, part) {
-          const play = combo.play(), head = isHead(part), points = pointsOf(play.times, { head, base: one.data.kind.points });
-          s.data.kills++; s.data.score += points; combo.pays(points, { ...play, head });
+        onKill(one, part, strike = null) {
+          const play = combo.play(), by = finishOf(strike ?? shooter.kind.id, part), points = pointsOf(play.times, { by, base: one.data.kind.points });
+          s.data.kills++; s.data.score += points; combo.pays(points, { ...play, by });
         }
       });
       shooter.melee = { others: () => enemies.live, onHit: enemies.strike };

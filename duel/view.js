@@ -2,7 +2,7 @@
 import { breath, createBlood, createPlace, createRoom, createStage3d, createTrail, gradually, joinRoom } from 'engine';
 import { LOOK } from '../game/look.js';
 import { Box3, Vector3 } from 'three';
-import { isHead } from '../arena/combo.js';
+import { FINISH, finishOf } from '../arena/combo.js';
 import { createKit } from '../arena/kit.js';
 import { STRIKES, toss } from '../arena/strikes.js';
 import { WEAPONS, harmOf, pushOf } from '../arena/waves.js';
@@ -147,7 +147,7 @@ export function createDuelStage(host, { menu, loadout, crates, music }) {
   const blank = () => ({ hp: HEALTH, max_hp: HEALTH, round: 0, tally: '0 : 0', message: '', dummy: false, shots: 0, heads: 0, earned: 0, begun: false, film: '', one: '', films: [], filmnote: '', again: '' });
   const level = () => friend.on ? 'normal' : settings.now.level;
   const pay = n => { stage.data.earned += collection.earn(n); shooter.sfx.play('brass-earned', { much: Math.min(1, n / 60) }); };
-  const tell = (who, self = false) => { const { data } = stage; film.killed(who, { self, last: match.last }); const { points, times, head } = match.last, by = (times > 1 ? `  ×${times.toFixed(1)}` : '') + (head ? '  headshot' : ''); if (who === 'me') { pay(forRound(level(), points)); combo.pays(points, match.last); } data.tally = `${match.me} : ${match.foe}`; data.message = who === 'me' ? 'Round won' : `Round lost   +${points} for them${by}`; foe.mortal = false; };
+  const tell = (who, self = false) => { const { data } = stage; film.killed(who, { self, last: match.last }); const { points, times, by } = match.last, how = (times > 1 ? `  ×${times.toFixed(1)}` : '') + (by ? '  ' + FINISH[by].short : ''); if (who === 'me') { pay(forRound(level(), points)); combo.pays(points, match.last); } data.tally = `${match.me} : ${match.foe}`; data.message = who === 'me' ? 'Round won' : `Round lost   +${points} for them${how}`; foe.mortal = false; };
 
   function dress(kit) {
     const mine = dressing = Promise.race([foe.dress(kit), new Promise(done => setTimeout(done, PATIENCE))]).catch(console.error).then(() => { if (dressing === mine) { dressing = null; go(); } });
@@ -215,7 +215,7 @@ export function createDuelStage(host, { menu, loadout, crates, music }) {
   function hurt(part, hit) {
     if (down || friend.on || match.phase !== 'fight') return;   // a friend says it, the bullets seen here are only a picture
     const { id } = foe.shooter.kind, harm = harmOf(id, part, Math.min(1, hit.speed * 1000 / foe.shooter.gun.weapon.spec.bullet.speed));
-    if (suffer(part, hit.way, Math.max(0, stage.data.hp - harm), WEAPONS[id].push, { at: hit.point, normal: hit.normal }) && match.won('foe', foe.combo.play(), isHead(part))) tell('foe');
+    if (suffer(part, hit.way, Math.max(0, stage.data.hp - harm), WEAPONS[id].push, { at: hit.point, normal: hit.normal }) && match.won('foe', foe.combo.play(), finishOf(id, part))) tell('foe');
   }
   // The player shot the own body. With a friend the host counts it, `wound` waits here for the answer
   let wound = null;
@@ -229,7 +229,7 @@ export function createDuelStage(host, { menu, loadout, crates, music }) {
     if (down || friend.on || match.phase !== 'fight') return;
     const to = new Vector3(way.x, way.y, way.z).normalize();
     const hp = Math.max(0, stage.data.hp - harmOf(id, part));
-    if (suffer(part, to, hp, pushOf(id, !hp), { at: new Vector3(...at), normal: to.clone().negate(), blunt: true })) { if (match.won('foe', foe.combo.play(), isHead(part))) tell('foe'); } else thrown(to, id);
+    if (suffer(part, to, hp, pushOf(id, !hp), { at: new Vector3(...at), normal: to.clone().negate(), blunt: true })) { if (match.won('foe', foe.combo.play(), finishOf(id, part))) tell('foe'); } else thrown(to, id);
   }
   function thrown(way, id) { const s = STRIKES[id]; if (s && !down) toss(stage.person, way, s); }
   // The player has `hp` left after a hit, true = none. self = nobody else did it
@@ -375,12 +375,12 @@ export function createDuelStage(host, { menu, loadout, crates, music }) {
           watch.hit(part, dead, strike, was);
           const a = s.person.position, b = foe.person.position;
           focus.hit(harmOf(strike ?? shooter.kind.id, part), { part, far: Math.hypot(a.x - b.x, a.z - b.z), strike });
-          if (strike) { wounds.mark(dead); if (dead && match.won('me', combo.play(), isHead(part))) tell('me'); return; }   // no shot, so it does not count as one
+          if (strike) { wounds.mark(dead); if (dead && match.won('me', combo.play(), finishOf(strike, part))) tell('me'); return; }   // no shot, so it does not count as one
           // Many pellets are one hit
           if (counted.shot !== s.data.shots) { counted.shot = s.data.shots; counted.head = false; hits++; }
           if (part === 'head' && !counted.head) { counted.head = true; s.data.heads++; }
           wounds.mark(dead);
-          if (dead && match.won('me', combo.play(), isHead(part))) tell('me');
+          if (dead && match.won('me', combo.play(), finishOf(shooter.kind.id, part))) tell('me');
         }
       });
       await buildBody(s);

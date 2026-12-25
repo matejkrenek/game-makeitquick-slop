@@ -7,6 +7,7 @@
 import { canSave, createVideo, saveFile, sharedAudio, videoKind } from 'engine';
 import { PerspectiveCamera } from 'three';
 import { createTheme } from '../game/theme.js';
+import { finishName } from '../arena/combo.js';
 import { LIME, PALE, keycap, write } from '../ui/draw.js';
 import { settings } from '../ui/settings.js';
 import { pairOf } from './pair.js';
@@ -23,7 +24,7 @@ export function createFinale(stage, { film, foe, body, shooter, rise, place, fri
   let whole = null, one = null, playing = null;   // what can be saved: { blob, name, busy, scene }, scene = one round, none = the montage. The last round that was seen, the one that plays now
   canSave().then(yes => { may = yes; tell(); });
   const kind = videoKind(), able = () => !!kind && may !== false;
-  const title = ({ won, self, last, friendly }) => `${self ? 'Own bullet' : won === 'me' ? 'You' : friendly ? 'Your friend' : 'Opponent'}  ${last?.head ? 'Headshot  ' : ''}+${last?.points ?? 0}`;
+  const title = ({ won, self, last, friendly }) => `${self ? 'Own bullet' : won === 'me' ? 'You' : friendly ? 'Your friend' : 'Opponent'}  ${last?.by ? finishName(last) + '  ' : ''}+${last?.points ?? 0}`;
   function tell(said = note) {
     note = said;
     const some = result && film.scenes.length, says = it => it.busy ? 'Saving…' : 'Save ' + (it.scene ? `round ${it.scene.round}` : 'the montage');
