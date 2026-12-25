@@ -355,6 +355,30 @@ test('four friends: everybody has another seat and the same enemies as the teamm
   assert.deepEqual([a, b, c, d].map(o => [o.match.me, o.match.foe]), [[0, KILL], [0, KILL], [KILL, 0], [KILL, 0]]);
   assert.equal(a.friend.code, '', 'the room is full');
 });
+test('teams of two change before a match: a bot goes away sooner than a player, and everybody knows who wears what', async () => {
+  const { all: [a, b, c], pass } = await party('teams', 2, false), mates = () => [a, b, c].map(o => o.friend.human('mate'));
+  assert.deepEqual(mates(), [true, true, false]);   // a and b against c and a bot
+  b.kits.length = c.kits.length = 0;
+  b.friend.trade();   // b goes to c, in place of the bot
+  assert.deepEqual([mates(), a.friend.human('foe'), a.friend.human('rival')], [[false, true, true], true, true]);
+  assert.ok(b.kits.length >= 2 && c.kits.length >= 2);
+  c.friend.trade(); assert.deepEqual(mates(), [true, false, true]);   // c goes to a
+  a.friend.trade(); assert.deepEqual(mates(), [false, true, true]);   // the host: each friend, then a bot
+  a.friend.trade(); assert.deepEqual(mates(), [true, true, false]);
+  a.friend.trade(); assert.deepEqual(mates(), [true, false, true]);
+  for (const o of [b, c, a]) o.friend.ready('hall');
+  pass(READY + 0.01);
+  for (const o of [a, b]) o.friend.trade();   // not in the middle of a match
+  assert.deepEqual([mates(), a.friend.trades], [[true, false, true], false]);
+  c.friend.claim('head', 'gun', 1, [0, 0, 1], undefined, { who: 'mate' }); assert.equal(a.hits.length, 0);
+  b.friend.claim('head', 'gun', 1, [0, 0, 1], undefined, { who: 'foe' }); assert.equal(a.hits.at(-1).who, 'me');
+  const full = await party('teams', 3, false), [one, two] = full.others; one.friend.trade();   // four players: the second one comes instead
+  for (const o of [...full.others, full.host]) o.friend.ready('hall');
+  full.pass(READY + 0.01);
+  two.friend.claim('head', 'gun', 1, [0, 0, 1], undefined, { who: 'mate' }); assert.equal(full.host.hits.length, 0);
+  one.friend.claim('head', 'gun', 1, [0, 0, 1], undefined, { who: 'foe' }); assert.equal(full.host.hits.at(-1).who, 'me');
+  assert.equal((await party('trio', 2, false)).host.friend.trades, false);
+});
 test('who comes in the middle of a match gets the place of a bot in the next round, and leaves it to a bot', async () => {
   const { all: [a], pass, world } = await party('trio', 0);
   assert.equal(a.match.phase, 'ready', 'the host may begin with bots');
