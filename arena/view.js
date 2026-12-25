@@ -3,7 +3,7 @@ import { createStage3d } from 'engine';
 import { LOOK } from '../game/look.js';
 import { Vector3 } from 'three';
 import { createFocusing } from '../range/focus.js';
-import { KEYS, createShooter } from '../range/shooter.js';
+import { CLUMSY, KEYS, createShooter } from '../range/shooter.js';
 import { aimAtHip } from '../ui/crosshair.js';
 import { feedLasts, slowed } from '../ui/hud.js';
 import { createWounds } from '../ui/wounds.js';
@@ -42,7 +42,7 @@ export const screens = () => [
 
 // menu() = back to the main menu, loadout() and crates() = open them and come back, see game/view.js
 export function createArenaStage(host, { menu, loadout, crates, music }) {
-  const heat = createHeat(), shooter = createShooter({ room: 'arena' }), from = new Vector3(), wounds = createWounds(shooter);
+  const heat = createHeat(), shooter = createShooter({ room: 'arena', clumsy: CLUMSY }), from = new Vector3(), wounds = createWounds(shooter);
   let arena = null, enemies = null, body = null, wave = null, waiting = 2.5, gap = 0, calm = 0, over = false, best = bestScore();
   const focus = shooter.focus = createFocusing(shooter, { may: () => !over, pays: 0.35 });   // there is always somebody to hit
   const say = (id, values, at) => {

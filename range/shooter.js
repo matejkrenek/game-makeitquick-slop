@@ -39,12 +39,16 @@ const EFFECTS = ['full', 'mild', 'off'], NAMES = { full: 'Full', mild: 'Mild', o
 function turned(list, now, by, may = () => true) { let i = list.indexOf(now); do i = (i + by + list.length) % list.length; while (list[i] !== now && !may(list[i])); return list[i]; }
 const numbers = n => Array.from({ length: n + 1 }, (_, i) => i);
 
+// How often a flip and a way over a thing go wrong: the player, and the opponent too, comes down flat and stays lying, see `clumsy` in 3d/person.js of the engine. Never twice in a row
+export const CLUMSY = { flip: 0.15, vault: 0.08 };
+
+// clumsy = such numbers for this person, null = nothing ever goes wrong
 // room = place from sound/cues.js where it sounds. table = there is a table to work at: magazines are filled there, see bench.js, or the weapon is taken apart, see workbench.js
 // ground = what is under the feet, a value the sounds step, step-low and jump-land get
 // weapons = these ones and nothing on them, otherwise those of the loadout. They are loaded by arm() and changed by equip(). sfx = something else that plays sounds, for performance.js
 // work = async (stage, gun, kind) => work: something else that the hands do with the weapon, in the place of taking it apart, with the same { on, near, trigger, toggle, update }, see assembly/hands.js
 // from = for somebody else than the player: where his sounds are heard from, see createSampler of the engine. He gets a stage by createDouble
-export function createShooter({ room = 'range', table = false, from = null, ground = 'concrete', floors = [], weapons = null, work = null, sfx = createSampler({ room, from }) } = {}) {
+export function createShooter({ room = 'range', table = false, from = null, ground = 'concrete', floors = [], weapons = null, work = null, clumsy = null, sfx = createSampler({ room, from }) } = {}) {
   const picture = graphicsChoices(() => stage), before = {}, nothing = { on: false, near: false, take: () => null, update() {}, toggle() {} };
   const first = weapons ?? loadout.weapons(), made = new Map(), making = new Map(), told = [];   // weapons that are here by their ids, see load(), those on their way too, who wants to know of every weapon
   let set = [], around = () => {}, asked = 0, stage = null, voice = null, heard = false, now = 0, gun = null, kind = first[0], swap = null, shove = null, slow = 0, last = 2, script = null, looking = false, carry = null, laid = null, wrist = null, busy = 0, late = 0, drops = null, filling = nothing, stripping = false, picked = null, quiet = 0, fling = 0, balancing = false, sway = 0, pumps = false, hurry = false, spent = false, away = false, dressed = 0, look = null;   // away = the right hand is not on the grip
@@ -417,11 +421,12 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       if (work) for (const o of made.values()) o.work = await work(s, o.gun, o.kind);
       await Promise.all(set.map(dress));
       await Promise.race([sounds, new Promise(done => setTimeout(done, PATIENCE))]);
+      if (clumsy) s.person.clumsy = clumsy;
       const under = () => underfoot({ ground, floors }, s.person);
       s.person.onStep = (foot, speed) => sfx.play(s.person.crouch > 0.5 ? 'step-low' : 'step', { force: stepForce(speed), ground: under() }, { pan: foot ? 0.15 : -0.15 });
       s.person.onDodge = () => sfx.play('dodge', { ground: under() });
       s.person.onDodgeEnd = whole => { if (whole) sfx.play('step', { force: 0.8, ground: under() }); };   // the foot that stops it
-      s.person.onStunt = ({ kind, id, seed }) => { sfx.play('dodge', { ground: under() }); if (kind.of === 'roll' && looking) stopLooking(); shooter.focus?.did(STYLE[kind.of][kind.way]); shooter.onStunt?.(id, seed); };
+      s.person.onStunt = ({ kind, id, seed, fails }) => { sfx.play('dodge', { ground: under() }); if (kind.of === 'roll' && looking) stopLooking(); if (!fails) shooter.focus?.did(STYLE[kind.of][kind.way]); shooter.onStunt?.(id, seed); };
       s.person.onStuntDown = () => { sfx.play('roll', { ground: under() }); s.senses?.feel({ shake: [0.25, 0.15, 0.3], punch: 0.25 }, 0.6); };
       s.person.onStuntLand = (kind, speed) => { if (speed > 1) sfx.play('jump-land', { force: Math.min(0.8, speed / 6), ground: under() }); };
       s.person.onStuntEnd = ({ of }, whole) => { if (whole && of === 'roll') sfx.play('step', { force: 0.7, ground: under() }); };
