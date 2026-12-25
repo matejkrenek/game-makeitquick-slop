@@ -1,7 +1,7 @@
 // Combos: different tricks right after each other multiply the points of a kill, the same ones again and again end it
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { COMBO, createCombo, pointsOf, repeats } from '../../arena/combo.js';
+import { COMBO, HEAD, KILL, createCombo, pointsOf, repeats } from '../../arena/combo.js';
 import { STYLES } from '../../arena/style.js';
 
 function make() {
@@ -11,9 +11,10 @@ function make() {
 
 test('moves alone bring no points, they multiply those of a kill', () => {
   const { c, all } = make();
-  assert.equal(pointsOf(c.play().times), 100);
+  assert.equal(pointsOf(c.play().times), KILL);
   assert.equal(all('slide', 'roll-forward', 'frontflip'), 3);
-  assert.equal(pointsOf(c.play().times), 300);
+  assert.equal(pointsOf(c.play().times), 3 * KILL);
+  assert.equal(pointsOf(3, { head: true }), Math.round(3 * KILL * HEAD)); assert.equal(pointsOf(2, { head: true, base: 10 }), 30);
   assert.deepEqual(c.play(), { times: 3, ago: 1.5, moves: ['slide', 'roll-forward', 'frontflip'] });
   assert.equal(all('vault', 'dodge', 'dive', 'kick', 'push', 'jump'), COMBO.most);
 });

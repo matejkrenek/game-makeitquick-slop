@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createTrail } from '../../engine/net/trail.js';
 import { createFriend, kitOf, stateOf } from '../../duel/friend.js';
-import { KILL } from '../../arena/combo.js';
+import { HEAD, KILL, pointsOf } from '../../arena/combo.js';
 import { AFTER, FIRST_TO, READY, createMatch } from '../../duel/match.js';
 
 const tick = () => new Promise(done => setImmediate(done));
@@ -72,7 +72,8 @@ test('the host counts, both have the same score up to the end', async () => {
   a.friend.ready('hall'); b.friend.ready('hall');
   b.friend.claim('head', 'gun', 1, [0, 0, 1]);
   assert.equal(b.hits.length, 0, 'nobody is hurt before the round');
-  for (let i = 0; i < FIRST_TO / KILL + 1; i++) {
+  const rounds = Math.ceil(FIRST_TO / KILL);
+  for (let i = 0; i < rounds + 1; i++) {
     pass(READY + 0.01);
     const [who, other] = i === 1 ? [a, b] : [b, a];
     who.friend.claim('chest', 'gun', 1, [0, 0, 1]);
@@ -82,7 +83,7 @@ test('the host counts, both have the same score up to the end', async () => {
     assert.deepEqual([a.match.me, a.match.foe], [b.match.foe, b.match.me]);
     pass(AFTER + 0.01);
   }
-  assert.deepEqual([a.ended, b.ended, b.match.me, b.match.foe], [false, true, FIRST_TO, KILL]);
+  assert.deepEqual([a.ended, b.ended, b.match.me, b.match.foe], [false, true, rounds * KILL, KILL]);
   a.friend.ready('hall'); b.friend.ready('hall');
   assert.deepEqual([a.match.round, b.match.round, b.match.me], [1, 1, 0]);
 });
@@ -181,17 +182,17 @@ test('a combo of either one gives both the same points, and nonsense from the ot
   for (const [who, other] of [[b, a], [a, b]]) {
     pass(READY + 0.01);
     who.friend.claim('head', 'gun', 1, [0, 0, 1], play);
-    assert.deepEqual(who.match.last, { who: 'me', points: 250, ...play });
-    assert.deepEqual(other.match.last, { who: 'foe', points: 250, ...play });
+    assert.deepEqual(who.match.last, { who: 'me', points: pointsOf(2.5, { head: true }), head: true, ...play });
+    assert.deepEqual(other.match.last, { who: 'foe', points: pointsOf(2.5, { head: true }), head: true, ...play });
     assert.deepEqual([a.match.me, a.match.foe, a.match.kills.me], [b.match.foe, b.match.me, b.match.kills.foe]);
     pass(AFTER + 0.01);
   }
-  for (const [play, points] of [[{ times: 900, ago: 1, moves: ['x', 5, 'constructor', 'slide'] }, 500], [{ times: 'a' }, 100], [null, 100]]) {
+  for (const [play, times] of [[{ times: 900, ago: 1, moves: ['x', 5, 'constructor', 'slide'] }, 5], [{ times: 'a' }, 1], [null, 1]]) {
     pass(READY + 0.01);
     const was = a.match.foe;
     b.friend.claim('head', 'gun', 1, [0, 0, 1], play);
-    assert.equal(a.match.foe - was, points); assert.equal(b.match.me, a.match.foe);
-    if (points === 500) assert.deepEqual(a.match.last.moves, ['slide']);
+    assert.equal(a.match.foe - was, Math.round(KILL * HEAD * times)); assert.equal(b.match.me, a.match.foe);
+    if (times === 5) assert.deepEqual(a.match.last.moves, ['slide']);
     pass(AFTER + 0.01);
   }
 });

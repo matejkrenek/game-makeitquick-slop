@@ -54,7 +54,7 @@ export function createFilm(stage, { shooter, foe, body, blood, sight, friend }) 
         return shot;
       });
       long = 0; for (let x = cuts[0].from; x < cuts.at(-1).to; x += 1 / 120) long += 1 / 120 / paceOf(x, t);
-      names = [self ? 'Own bullet' : won === 'me' ? 'You' : friend.on ? 'Your friend' : 'Opponent', combo ? `×${+(+last.times).toFixed(1)}   +${last.points}` : ''];
+      names = [self ? 'Own bullet' : won === 'me' ? 'You' : friend.on ? 'Your friend' : 'Opponent', combo || last?.head ? [combo && `×${+(+last.times).toFixed(1)}`, last.head && 'Headshot', `+${last.points}`].filter(Boolean).join('   ') : ''];
       if (!replay.play(cuts[0].from)) return false;
       blood.clear(); foe.figure.stains?.clear();
       for (const gun of guns) gun.gunfire.clear();

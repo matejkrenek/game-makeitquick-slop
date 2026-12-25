@@ -263,12 +263,12 @@ T in the arena and in a duel slows time down for 1.4 s, about one of it in full:
 - `hud-focus` in `ui/hud.js` is the bar between health and rounds, with the key once it is full
 
 ## Points and combos
-The arena and the duel are won by points, and points come only for a kill. Different tricks right after each other multiply it: slide, jump, frontflip and a shot is ×2.8. A duel goes to 1000 (`FIRST_TO` in `duel/match.js`), a plain kill is 100, so whoever has all the kills always wins, and with about as many the one with better combos does.
+The arena and the duel are won by points, and points come only for a kill. Different tricks right after each other multiply it: slide, jump, frontflip and a shot is ×2.8. A duel goes to 1000 (`FIRST_TO` in `duel/match.js`), a plain kill is 75 (`KILL`) and one by a hit in the head brings ×1.5 on top of the combo (`HEAD` in `arena/combo.js`), in the arena too, so whoever has all the kills always wins, and with about as many the one with better combos does.
 - `combo` in `STYLES` of `arena/style.js` is what a trick adds, in the same table as Focus. `follows` = it goes on with a combo and never begins one (a jump), `kind` = tricks that are the same when they repeat (all flips, all rolls)
 - `arena/combo.js` has the rules and numbers (`COMBO`): 3 s from the end of a trick to the next one or to the kill, five times at most, the same kind again adds half and leaves less time. **Repeating ends it**: the third of one kind in a row, or a sequence of two or three right after itself (flip, roll, flip, roll). A fall and a flip that went wrong end it too. A kill does not, so in the arena several may come out of one combo
 - `range/combo.js` adds sounds (`combo-` in `sound/cues.js`: every new kind is a note higher, a tick warns that one more of the same would end it) and what `hud-combo` in `ui/hud.js` shows. A place sets `shooter.combo`, calls `update()` and gives `play()` to whatever counts the kill
 - The opponent on the computer has the same rules (`foe.combo`). With a friend everybody counts their own combo and says it with the hit, the host adds up the points
-- `match.last` is the last kill: `who`, `points`, `times`, `ago` = s before it when its combo began, `moves`
+- `match.last` is the last kill: `who`, `points`, `times` of the combo, `head`, `ago` = s before it when its combo began, `moves`
 
 ## Loadout
 In the main menu or in a pause the player picks one long weapon (key 1) and one pistol (key 2), a sight, a thing on the muzzle and a skin for each. The range, the arena and the duel use them and the browser remembers them. K in the game changes the same choice of what is on the muzzle.
