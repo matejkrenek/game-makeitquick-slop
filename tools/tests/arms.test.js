@@ -24,7 +24,7 @@ test('only what makes sense is taken from another browser', () => {
   for (const bad of [null, 5, {}, { rule: 'pistol', weapon: 'svd' }, { rule: 'svd', weapon: 'ak-47' }, { rule: 'toString', weapon: 'toString' }, { rule: 'long', weapon: null }]) assert.equal(armsOf(bad), OWN);
 });
 test('a kit with another weapon keeps the clothes and the paint', () => {
-  const kit = { held: 'glock-19', gloves: 'red', look: { cap: 'none' }, weapons: [{ id: 'glock-19', sight: 'dot', muzzle: null, finish: 'lava' }] };
-  assert.deepEqual(handed(kit, 'svd'), { ...kit, held: 'svd', weapons: [{ id: 'svd', sight: null, muzzle: null, grip: null, finish: 'lava' }] });
+  const kit = { held: 'glock-19', gloves: 'red', look: { cap: 'none' }, weapons: [{ id: 'glock-19', sight: 'dot', muzzle: null, finish: { body: 'lava', barrel: 'sand', things: null } }] };
+  assert.deepEqual(handed(kit, 'svd'), { ...kit, held: 'svd', weapons: [{ id: 'svd', sight: null, muzzle: null, grip: null, finish: { body: 'lava', barrel: 'sand', things: null } }] });
   assert.equal(handed(kit, null).held, 'glock-19');
 });

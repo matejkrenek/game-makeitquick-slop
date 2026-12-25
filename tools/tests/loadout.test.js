@@ -42,13 +42,25 @@ test('only what the player has can be taken, and what was chosen comes back with
   own.add('weapon:pump'); assert.deepEqual(ids(l), ['pump', 'one']);
   own.add('weapon:rifle').add('muzzle:quiet'); assert.deepEqual(ids(l), ['rifle', 'one']); assert.equal(l.fitted('one', 'muzzle'), 'quiet');
 });
-test('every weapon has its own finish, only one the player has', () => {
-  const own = new Set(['weapon:one', 'weapon:two', 'finish:sand']), store = storage(), all = WEAPONS.map(w => ({ ...w, finishes: [o('sand'), o('lava')] })), make = () => createLoadout(all, store, (kind, id) => own.has(`${kind}:${id}`)), l = make();
-  assert.equal(l.fitted('one', 'finish'), null);
-  l.fit('one', 'finish', 'lava'); assert.equal(l.fitted('one', 'finish'), null);
-  l.fit('one', 'finish', 'sand');
-  assert.deepEqual([make().fitted('one', 'finish'), make().fitted('two', 'finish')], ['sand', null]);
-  l.fit('one', 'finish', null); assert.equal(make().fitted('one', 'finish'), null);
+const painted = WEAPONS.map(w => ({ ...w, finishes: [o('sand'), o('lava')] })), PLAIN = { body: null, barrel: null, things: null };
+test('every weapon has its own finishes, one for all of it or for one area, only those the player has', () => {
+  const own = new Set(['weapon:one', 'weapon:two', 'finish:sand']), store = storage(), make = () => createLoadout(painted, store, (kind, id) => own.has(`${kind}:${id}`)), l = make();
+  let heard = 0;
+  l.on(() => heard++);
+  l.paint('one', 'lava'); l.paint('one', 'gone'); l.paint('one', 'sand', 'wheels'); assert.deepEqual([l.painted('one'), heard], [PLAIN, 0]);
+  l.paint('one', 'sand'); l.paint('one', 'sand'); assert.equal(heard, 1);
+  assert.deepEqual([make().painted('one'), make().painted('two')], [{ body: 'sand', barrel: 'sand', things: 'sand' }, PLAIN]);
+  own.add('finish:lava'); l.paint('one', 'lava', 'barrel'); l.paint('one', null, 'things');
+  assert.deepEqual(make().painted('one'), { body: 'sand', barrel: 'lava', things: null });
+  own.delete('finish:lava'); assert.equal(l.painted('one').barrel, null);
+  l.paint('one', null); own.add('finish:lava'); assert.deepEqual(make().painted('one'), PLAIN);
+});
+test('a finish chosen before there were areas stays on all of the weapon', () => {
+  const store = storage('{"weapons":{"pistol":"two"},"fits":{"one":{"sight":"dot","finish":"lava"},"two":{"finish":"gone"}}}'), l = createLoadout(painted, store);
+  assert.deepEqual([l.painted('one'), l.painted('two'), l.fitted('one', 'sight')], [{ body: 'lava', barrel: 'lava', things: 'lava' }, PLAIN, 'dot']);
+  l.paint('one', null, 'barrel');
+  assert.deepEqual([createLoadout(painted, store).painted('one'), createLoadout(painted, store).fitted('one', 'sight')], [{ body: 'lava', barrel: null, things: 'lava' }, 'dot']);
+  l.paint('one', null); assert.deepEqual(createLoadout(painted, store).painted('one'), PLAIN);
 });
 test('what is not there any more is forgotten', () => {
   assert.deepEqual(ids(createLoadout(WEAPONS, storage('{"weapons":{"long":"gone","pistol":"rifle"},"fits":{"gone":{"sight":"dot"},"one":{"sight":"gone"}}}'))), ['pump', 'one']);
