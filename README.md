@@ -70,7 +70,7 @@ Every mode has `guard: true` in its stage: going into it opens the whole screen,
 - `sideOf(id)` says on whose side somebody is. Only another side can be hurt, a bullet into a teammate does nothing, and a bot does not shoot while one stands before its weapon (`foe.holds`)
 - Points as in the duel, in 2 v 2 they belong to the side. A kill pays at once and the round goes on until one side is left (`goesOn` of `won()` in `duel/match.js`), nobody gets anything for an own bullet. Who has enough points and more than the others at the end of a round wins
 - Whom a bot fights is in `duel/aims.js`: the nearest one it sees, the player is nothing special
-- When the player falls first, `duel/spectate.js` is the camera behind the teammate or one of the others, Space goes to the next round
+- When the player falls first, `duel/spectate.js` is the camera behind the teammate or one of the others, Space goes to the next round. The key of Push away (V), which nobody needs on the floor, changes between that camera and the eyes of whom it follows, and the choice stays for the next rounds. Their name and health are at the bottom (`hud-watched`)
 - `fighters()` in `duel/view.js` are those who play besides the player, `against(id)` those of them on another side, `every()` those who were made. Whatever is done to `foe` has to be done to all of them
 - Teams begin together, `ground.teams()`. The teammate has a sign over the head, also behind a wall
 - With friends too, the computer takes the places that are left, see Duel with a friend
@@ -361,6 +361,7 @@ Holes, blood, broken walls and glass, cases, magazines and weapons of those who 
 - `duel/cut.js` says which views follow one another and how fast time runs, `duel/film.js` puts it on the screen. Recording and the camera are `3d/replay.js` and `3d/cameraman.js` of the engine
 - A new sound or effect of a fighter that should be heard or seen in it too goes through `replay.tap()` there. Those of a weapon, of `shooter.sfx` and blood already do, `QUIET` are the sounds that belong to the game and not to the fight
 - Whoever fell is a limp body like the opponent, hidden from their own eyes, so that the replay can show it
+- The health of everybody is in the black stripe at the top, as it was in that moment: `lives` in `duel/film.js`, one line for each time it changed. Replays after a match and their videos have it too
 - Through somebody's eyes it is not shown when the view rolled in that moment, such as in a flip
 
 ### The end of a match

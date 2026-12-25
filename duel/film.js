@@ -1,5 +1,5 @@
 // After every round of a duel the end of it once more, as in a film: the one who won from the outside while they work towards it, then through their eyes up to the shot, then the other one falls slowly. Only the last seconds, from where the combo began.
-//   const film = createFilm(stage, { shooter, foes: [foe, another one], among: () => those of them who play, body, blood, sight: () => boxes, panes: () => glass of the map, friend, nameOf: who => 'Opponent' });
+//   const film = createFilm(stage, { shooter, foes: [foe, another one], among: () => those of them who play, body, blood, sight: () => boxes, panes: () => glass of the map, friend, nameOf: who => 'Opponent', lifeOf: who => ({ hp, whole, ours: whether on the side of the player }) });
 //   film.record(dt, real) every frame of a fight; film.killed('me', { self, last: match.last, whom: 'foe' }) when somebody falls, the last one counts; film.start() = false when there is nothing to show;
 //   film.keep() after it puts the round aside for the end of the match, film.reset() = another match, film.scenes = all of them, film.best = those of the montage, film.open(scene, short) shows one of them like start()
 //   while film.on: film.frame(real) instead of the game, false = it is over; film.paint(g, w, h); film.hold(whether the key that skips it is down)
@@ -8,14 +8,16 @@ import { createCameraman, createReplay } from 'engine';
 import { PerspectiveCamera } from 'three';
 import { finishName } from '../arena/combo.js';
 import { LIME, PALE, capWidth, keycap, write } from '../ui/draw.js';
+import { life } from '../ui/hud.js';
 import { keys } from '../ui/keys.js';
-import { EYES, MOST, ROUNDS, SCENES, bestOf, cutOf, lengthOf, paceOf } from './cut.js';
+import { EYES, MOST, ROUNDS, SCENES, bestOf, cutOf, lengthOf, livesAt, paceOf } from './cut.js';
+import { FACE } from './outside.js';
 
 const { min, max } = Math, soft = x => { const k = max(0, min(1, x)); return k * k * (3 - 2 * k); };
-const FACE = ['cap', 'mask', 'face', 'eyes'], QUIET = /^(player-hurt|brass|focus|combo|menu|crate)/;   // sounds that belong to the game and not to what happened
-const STEP = 1 / 30, FADE = 0.22, BAR = 0.09;
+const QUIET = /^(player-hurt|brass|focus|combo|menu|crate)/;   // sounds that belong to the game and not to what happened
+const STEP = 1 / 30, FADE = 0.22, BAR = 0.09, LOST = 0.45;   // LOST = s of the round for which health that was just lost is still seen
 
-export function createFilm(stage, { shooter, foes, among, body, blood, sight, panes = () => null, friend, nameOf }) {
+export function createFilm(stage, { shooter, foes, among, body, blood, sight, panes = () => null, friend, nameOf, lifeOf }) {
   const { person } = stage, all = [shooter, ...foes.map(f => f.shooter)], guns = new Set(), camera = new PerspectiveCamera(46, 1, 0.04, 200), held = new PerspectiveCamera(46, 1, 0.01, 6);
   held.layers.set(1);
   const replay = createReplay({
@@ -32,17 +34,24 @@ export function createFilm(stage, { shooter, foes, among, body, blood, sight, pa
   for (const figure of [body, ...foes.map(f => f.figure)]) replay.tap(figure, 'onHit');   // blood and the sound of it
 
   let end = null, cuts = [], shots = [], now = 0, real = 0, long = 0, who = 'me', pressed = true, want = { me: false, foe: false }, later = [], names = [], scenes = [], alone = false;
+  let lives = null, shown = null;   // health in this round and in the one that is seen: { all: [{ name, whole, ours }], track: see livesAt() }
   const glassy = new WeakSet();
   const known = () => !!end && replay.until - replay.since >= 1 && end.t > replay.since;
+  function live() {
+    const ids = ['me', ...among().map(f => f.id)], hp = ids.map(id => lifeOf(id).hp);
+    lives ??= { all: ids.map(id => { const { whole, ours } = lifeOf(id); return { name: nameOf(id), whole, ours }; }), track: [] };
+    const last = lives.track.at(-1);
+    if (!last || hp.some((v, i) => v !== last.hp[i])) lives.track.push({ t: replay.time, hp });
+  }
   // When the combo of the kill began in the time of the recording, and whether the eyes of the winner are calm enough
   function about() {
     const { t, won, self, last } = end;
     return { began: last?.who === won && last.ago > 0 ? replay.before(t, last.ago) : null, eyes: !self && replay.rolled(won, t - EYES, t) < 0.35 };
   }
   // short = as in the montage, single = after the match, where nobody has to agree with skipping it
-  function show({ t, won, self, last, whom, began, eyes, name = nameOf(won) }, { short = false, single = false, still = false } = {}) {
+  function show({ t, won, self, last, whom, began, eyes, name = nameOf(won), lives: healths = lives }, { short = false, single = false, still = false } = {}) {
     const other = whom ?? (won === 'me' ? 'foe' : 'me');
-    who = won; now = real = 0; pressed = true; want = { me: false, foe: false }; alone = single;
+    shown = healths; who = won; now = real = 0; pressed = true; want = { me: false, foe: false }; alone = single;
     cuts = cutOf({ end: t, began, since: replay.since + 0.05, until: replay.until, eyes, short });
     const cameraman = createCameraman({ walls: sight() }), wide = person.camera.aspect;
     let avoid = null;
@@ -70,8 +79,8 @@ export function createFilm(stage, { shooter, foes, among, body, blood, sight, pa
     get on() { return replay.on; }, replay,
     get cuts() { return cuts; }, get shots() { return shots; }, camera,    // for tests
     get scenes() { return scenes; }, get best() { return bestOf(scenes, SCENES); },
-    record(dt, real) { const glass = panes(); if (glass && !glassy.has(glass)) { glassy.add(glass); replay.tap(glass, 'burst'); } replay.record(dt, real); for (const what of strewn()) what.now = replay.time; },
-    clear() { film.stop(); replay.clear(); end = null; },
+    record(dt, real) { const glass = panes(); if (glass && !glassy.has(glass)) { glassy.add(glass); replay.tap(glass, 'burst'); } replay.record(dt, real); live(); for (const what of strewn()) what.now = replay.time; },
+    clear() { film.stop(); replay.clear(); end = lives = null; },
     reset() { film.clear(); for (const s of scenes.splice(0)) replay.free(s.clip); },
     // won = 'me', 'foe' or 'rival', self = the other one did it to themselves, last = match.last, whom = who fell
     killed(won, { self = false, last = null, whom } = {}) { end = { t: replay.time, won, self, last, whom }; },
@@ -80,7 +89,7 @@ export function createFilm(stage, { shooter, foes, among, body, blood, sight, pa
       film.stop();
       if (!known()) return;
       const { t, won, self, last, whom } = end, { began, eyes } = about(), of = { end: t, began, since: replay.since + 0.05, until: replay.until, eyes }, cuts = cutOf(of);
-      const scene = { t, won, self, last, whom, began, eyes, round, name: nameOf(won), long: lengthOf(cutOf({ ...of, short: true }), t), whole: lengthOf(cuts, t), points: last?.points, moves: last?.moves }, stay = bestOf([...scenes, scene], ROUNDS);
+      const scene = { t, won, self, last, whom, began, eyes, round, lives, name: nameOf(won), long: lengthOf(cutOf({ ...of, short: true }), t), whole: lengthOf(cuts, t), points: last?.points, moves: last?.moves }, stay = bestOf([...scenes, scene], ROUNDS);
       for (const s of scenes) if (!stay.includes(s)) replay.free(s.clip);
       scene.clip = replay.cut(cuts[0].from - 0.1, cuts.at(-1).to + 0.1, { every: 2 });
       scenes = stay; end = null;
@@ -138,6 +147,16 @@ export function createFilm(stage, { shooter, foes, among, body, blood, sight, pa
       if (dark > 0) { g.fillStyle = `rgba(0,0,0,${min(1, dark).toFixed(3)})`; g.fillRect(0, 0, w, h); }
       const y = h - h * BAR / 2, [name, combo] = names;
       write(g, name, 14, y, { font: 'text', shadow: false });
+      // Everybody's health over the picture, as it was in that moment: the side of the player on the left, the others on the right, the middle stays free
+      if (shown) {
+        const { all, track } = shown, now = livesAt(track, replay.at), before = livesAt(track, replay.at - LOST), room = w * 0.32, places = { true: 0, false: 0 };
+        g.save(); g.globalAlpha *= soft(real / 0.35);
+        all.forEach(({ name, whole, ours }, i) => {
+          const n = all.filter(o => o.ours === ours).length, wide = min(120, (room + 12) / n - 12), nth = places[ours]++, from = 14 + (ours ? nth : n - 1 - nth) * (wide + 12);
+          life(g, { name, hp: now[i], whole, lost: before[i] }, ours ? from : w - from - wide, h * BAR / 2, wide);
+        });
+        g.restore();
+      }
       if (combo) write(g, combo, w / 2, y, { font: 'text', align: 0.5, color: LIME, shadow: false });
       if (clean) return;
       const text = !friend.on || alone ? 'Skip' : want.me ? among().length > 1 ? friend.say('Waiting for your friends') : friend.say('Waiting for your friend') : want.foe ? among().length > 1 ? 'The others want to skip' : friend.say('Your friend wants to skip') : 'Skip', k = 0.8;

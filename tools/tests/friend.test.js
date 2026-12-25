@@ -344,6 +344,7 @@ test('two teams: the first friend plays with the host, nobody hurts a teammate, 
   // A bot of the host hits the guest
   a.friend.claim('chest', 'gun', 1, [0, 0, 1], undefined, { who: 'mate', by: 'foe' });
   assert.deepEqual([b.hits.at(-1).who, b.hits.at(-1).by, b.hits.at(-1).hp], ['me', 'foe', 40]);
+  assert.deepEqual([a, b].map(p => ['me', 'foe', 'rival', 'mate'].map(id => p.friend.health(id))), [[100, 100, 0, 40], [40, 100, 0, 100]]);   // who watches them sees it
   a.friend.tell(1, STATE, { foe: { ...STATE, x: 7 } }); world.pass(0.3);
   assert.deepEqual([b.friend.at('foe').x, b.friend.at('mate').x], [7, 1]);
 });

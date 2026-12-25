@@ -156,6 +156,7 @@ export function createFriend({ net, match, harm, kit, on, lasts = 1.5, names = (
     get arms() { return friend.guest ? arms : null; },   // what the next round is fought with, of the host too
     late: (id = 'foe') => seen[seatOf(id)].trail.delay,   // s they are shown late, as little as the connection allows
     get ping() { return room?.hosting ? Math.max(0, ...[...room.players.values()].filter(p => p !== room.me).map(p => p.ping ?? 0)) : room?.players.get('host')?.ping ?? 0; },
+    health: id => hp[seatOf(id)] ?? 0,   // as the host counts it
     human: id => !!men[seatOf(id)],      // whether a player moves them, false = a bot of the host
     taken: id => !!room?.hosting && [...guests.values()].some(g => g.seat === seatOf(id)),   // for the host: a guest has this place, or gets it in the next round
     get trades() { return game === 'teams' && status === 'here' && (!room?.hosting || !!guests.size); },   // whether players may change the teams, in a match it happens with the next round
