@@ -7,7 +7,9 @@ export const STRIKES = {
   'kick-spin': { name: 'Back kick', harm: 35, reach: { far: 1.6, high: 1.1, wide: 0.6 }, throws: 9, stun: 0.65, push: 2.2, fells: 4.6 },
   'shove-palm': { name: 'Push', harm: 5, reach: { far: 1.35, high: 1.3, wide: 0.6 }, throws: 6, stun: 0.5, push: 1.1, fells: 3.2 },
   'shove-elbow': { name: 'Elbow', harm: 20, reach: { far: 1.1, high: 1.4, wide: 0.8 }, throws: 4.2, stun: 0.55, push: 1.5, fells: 3 },
-  'shove-bar': { name: 'Gun push', harm: 10, reach: { far: 1.35, high: 1.3, wide: 0.7 }, throws: 7, stun: 0.55, push: 1.4, fells: 3.8 }
+  'shove-bar': { name: 'Gun push', harm: 10, reach: { far: 1.35, high: 1.3, wide: 0.7 }, throws: 7, stun: 0.55, push: 1.4, fells: 3.8 },
+  'shove-whip': { name: 'Pistol whip', harm: 20, reach: { far: 1.2, high: 1.5, wide: 0.85 }, throws: 4.2, stun: 0.55, push: 1.5, fells: 3 },
+  'shove-jab': { name: 'Pistol jab', harm: 12, reach: { far: 1.35, high: 1.3, wide: 0.6 }, throws: 5.5, stun: 0.5, push: 1.3, fells: 3.2 }
 };
 const CHEST = 0.95;   // m between the middles of both, nearer there is no room to stretch an arm
 
@@ -20,10 +22,17 @@ function ahead({ position: p, yaw }, others, least = 2.4) {
   }
   return near && { one: near, far: least };
 }
-// Which push: the elbow for somebody right at the chest and as the second one of two (`again`), a long weapon pushes with both hands
-export function shoveOf(person, others, { long = false, again = false } = {}) {
-  const near = ahead(person, others);
-  return near?.far < CHEST || again && (!near || near.far < STRIKES['shove-elbow'].reach.far) ? 'shove-elbow' : long ? 'shove-bar' : 'shove-palm';
+// Pushes that fit somebody `far` m away, the hands take turns in them
+const RIGHT = ['shove-whip', 'shove-jab'];
+export function shovesAt(far, long = false) {
+  if (long) return far < CHEST ? ['shove-elbow', 'shove-bar'] : ['shove-bar'];
+  return far < CHEST ? ['shove-elbow', 'shove-whip'] : far < STRIKES['shove-whip'].reach.far || far === Infinity ? ['shove-palm', 'shove-jab', 'shove-whip'] : ['shove-palm', 'shove-jab'];
+}
+// Which push, by chance and never the same one twice while there is another: the elbow only for somebody right at the chest, a long weapon pushes with both hands.
+// last = the one before, again = this one comes right after it, so the other hand does it
+export function shoveOf(person, others, { long = false, again = false, last = '', random = Math.random } = {}) {
+  const all = shovesAt(ahead(person, others)?.far ?? Infinity, long), other = all.filter(id => id !== last), hand = again ? other.filter(id => RIGHT.includes(id) !== RIGHT.includes(last)) : [], from = hand.length ? hand : other.length ? other : all;
+  return from[Math.min(from.length - 1, Math.floor(random() * from.length))];
 }
 
 // Which kick: where the player looks says how high, on the run and in the air it is the one that pushes, and one right after another (`again`) turns around.

@@ -4,7 +4,7 @@ import { KICKS, SHOVES, glide, whomStrikes, createFirearm, createIdle, createSam
 import { Euler, Object3D, Quaternion, Vector3 } from 'three';
 import { createBench } from './bench.js';
 import { createWorkbench } from './workbench.js';
-import { createShove } from './shove.js';
+import { createShove, varyOf } from './shove.js';
 import { createSwap } from './swap.js';
 import { collection } from '../collection/own.js';
 import { groundOf, underfoot } from '../sound/grounds.js';
@@ -28,7 +28,7 @@ const BLOWS = Object.fromEntries([...Object.values(KICKS), ...Object.values(SHOV
 const AGAIN = 0.35;   // s after a strike when another press is still the second one
 const PATIENCE = 8000;   // ms, how long a place waits for its sounds before it opens without them
 export const KEYS = [   // two columns for the screen of controls, a text alone = the name of a group
-  ['Moving', [['Mouse'], 'Look around'], [['W', 'A', 'S', 'D'], 'Walk'], [['Shift'], 'Hurry'], [['Space'], 'Jump, also over things in the way or behind you'], [['C'], 'Crouch, in a hurry slide'], [['Q', 'E'], 'Lean, again to straighten up'], [['F'], 'Kick where you look, in a hurry push away'], [['F', 'F'], 'And a spinning back kick'], [['V'], 'Push away with the hands, up close with the elbow'],
+  ['Moving', [['Mouse'], 'Look around'], [['W', 'A', 'S', 'D'], 'Walk'], [['Shift'], 'Hurry'], [['Space'], 'Jump, also over things in the way or behind you'], [['C'], 'Crouch, in a hurry slide'], [['Q', 'E'], 'Lean, again to straighten up'], [['F'], 'Kick where you look, in a hurry push away'], [['F', 'F'], 'And a spinning back kick'], [['V'], 'Push away with the hands or strike with the pistol, every time another way'],
     'Game', [['Esc'], 'Menu and loadout'], [['T'], 'Slow motion'], [['Wheel'], 'How slow it is'], [['H'], 'Next gloves']],
   ['Weapon', [['Left button'], 'Shoot'], [['Right button'], 'Aim'], ...(carried.some(c => c.data.shooting.pose.scope) ? [[['Wheel'], 'Closer in a scope']] : []), ...Object.values(SLOTS).map((name, i) => [[String(i + 1)], name]), [['R'], 'Load'], [['X'], 'Unload'], ...(carried.some(c => c.modes) ? [[['B'], 'Single or automatic']] : []), ...(carried.some(c => c.muzzles) ? [[['K'], 'Next thing on the muzzle']] : []), [['I'], 'Look at the weapon']]
 ];
@@ -93,7 +93,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
   // Over a thing the left hand leans on it, whoever has it free. A hand that loads the weapon goes on with that
   const ledge = new Object3D(), spot = {}, NEAR = 0.42, LOW = 0.36, ASIDE = 0.46;
   let leaning = false;
-  let asks = null, since = 9, lastStrike = '';   // 'kick' or 'shove' that is wanted, s since the last one ended, which one it was
+  let asks = null, since = 9, lastStrike = '', lastPush = '';   // 'kick' or 'shove' that is wanted, s since the last one ended, which one it was, the last one by the hands
   function lean(person) {
     const at = person.vault && idle() ? handOn(person.vault, stage.outside ? 0 : 0.14, spot) : null, { hands } = gun, arm = hands?.arms.left;
     if (at) {
@@ -319,7 +319,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     if (wanted) asks = wanted;
     if (!asks || now && now.t < now.kind.free) return;
     const others = shooter.melee?.others() ?? [], again = since < AGAIN;
-    shooter.strike(asks === 'kick' ? kickOf(person, others, again && lastStrike.startsWith('kick') && lastStrike !== 'kick-spin') : shoveOf(person, others, { long: kind.slot === 'long', again: again && lastStrike.startsWith('shove') && lastStrike !== 'shove-elbow' }));
+    shooter.strike(asks === 'kick' ? kickOf(person, others, again && lastStrike.startsWith('kick') && lastStrike !== 'kick-spin') : shoveOf(person, others, { long: kind.slot === 'long', again: again && lastStrike.startsWith('shove'), last: lastPush }));
     asks = null;
   }
   const soundOf = id => id.startsWith('shove-') ? { kind: id.slice(6) } : null;
@@ -336,15 +336,17 @@ export function createShooter({ room = 'range', table = false, from = null, grou
   const shooter = {
     // Strikes from near. melee = { others: () => puppets or `one` of figures that may be hit, onHit({ one, part, at, way }, id) }, set by the place, null = it hits nobody. What it does to them is up to the place, see arena/strikes.js
     melee: null,
-    onStrike: null,   // (id) one began
-    strike(id) {
+    onStrike: null,   // (id, seed) one began
+    // seed = any number, the same one makes a push look the same again
+    strike(id, seed = Math.random()) {
       const how = BLOWS[id], { person } = stage;
       // Hands that load or change the weapon have no time for it. One who is led did it already in the other game
       if (!how || how.hands && !person.led && !(idle() || looking || shove.on)) return false;
-      if (!person.strike(how)) return false;
+      if (!person.strike(how.hands ? { ...how, ...varyOf(how, seed) } : how)) return false;
       if (looking) stopLooking();
       lastStrike = id;
-      shooter.onStrike?.(id);
+      if (how.hands) lastPush = id;
+      shooter.onStrike?.(id, seed);
       return true;
     },
     sfx, pressed,

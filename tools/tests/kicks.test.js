@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
 import { KICKS, SHOVES, swell, whomStrikes } from '../../engine/3d/strikes.js';
 import { createFlow } from '../../engine/3d/flow.js';
-import { STRIKES, kickOf, shoveOf } from '../../arena/strikes.js';
+import { STRIKES, kickOf, shoveOf, shovesAt } from '../../arena/strikes.js';
 import { KINDS, harmOf, pushOf } from '../../arena/waves.js';
 import { createBrain } from '../../duel/brain.js';
 
@@ -13,11 +13,12 @@ class V { constructor(x = 0, y = 0, z = 0) { this.x = x; this.y = y; this.z = z;
 class Q { copy() { return this; } }
 class R { set() { return this; } }
 class O { constructor() { this.position = new V(); this.rotation = new R(); this.quaternion = new Q(); this.layers = { set() {} }; } add() {} updateProjectionMatrix() {} updateMatrixWorld() {} }
-export { V as Vector3, Q as Quaternion, R as Euler, R as Matrix4, O as Group, O as PerspectiveCamera };
+export { V as Vector3, Q as Quaternion, R as Euler, R as Matrix4, O as Group, O as Object3D, O as PerspectiveCamera };
 export class Box3 { constructor(min, max) { this.min = min; this.max = max; } }
 export class Ray { constructor() { this.origin = new V(); this.direction = new V(); } intersectBox() { return null; } }`;
 registerHooks({ resolve: (name, context, next) => name === 'three' ? { url: 'data:text/javascript,' + encodeURIComponent(fake), shortCircuit: true } : next(name, context) });
 const { createPerson } = await import('../../engine/3d/person.js');
+const { MOVES, styleOf, varyOf } = await import('../../range/shove.js');
 
 const DT = 1 / 60, AHEAD = { x: 0, y: -1 }, NONE = { x: 0, y: 0 };
 const run = (p, seconds, move = NONE, hurry = false) => { for (let t = 0; t < seconds - 1e-9; t += DT) p.update(DT, move, false, hurry); };
@@ -68,14 +69,25 @@ test('it hits what is in front and near, not over a crouching one and not throug
   const [{ way }] = whomStrikes({ ...me, yaw: Math.PI / 2 }, STRIKES['kick-spin'].reach, [someone(-1.3, 0)]);
   assert.ok(way.x < -0.99);
 });
-test('a push hits the chest, up close it is the elbow and a long weapon pushes by itself', () => {
-  const p = { ...me, height: 1.62, speed: 0 };
-  assert.equal(shoveOf(p, [someone(0, -1.2)]), 'shove-palm'); assert.equal(shoveOf(p, []), 'shove-palm');
-  assert.equal(shoveOf(p, [someone(0, -1.2)], { long: true }), 'shove-bar');
-  assert.equal(shoveOf(p, [someone(0, -0.7)], { long: true }), 'shove-elbow');
-  assert.equal(shoveOf(p, [someone(0, -1)], { again: true }), 'shove-elbow'); assert.equal(shoveOf(p, [someone(0, -1.3)], { again: true }), 'shove-palm');
-  assert.equal(shoveOf(p, [someone(0, 0.7)]), 'shove-palm');
-  for (const [id, far] of [['shove-palm', 1.2], ['shove-elbow', 0.8], ['shove-bar', 1.2]]) assert.match(whomStrikes(me, STRIKES[id].reach, [someone(0, -far)]).map(h => h.part).join(), /^(chest|head)$/);
+test('a push hits the chest or the head, which one comes by chance and never the same twice', () => {
+  const p = { ...me, height: 1.62, speed: 0 }, many = (z, how) => [...new Set(Array.from({ length: 60 }, (_, i) => shoveOf(p, z ? [someone(0, z)] : [], { random: () => i / 60, ...how })))].sort().join();
+  assert.equal(many(-1.3), 'shove-jab,shove-palm'); assert.equal(many(-1.1), 'shove-jab,shove-palm,shove-whip'); assert.equal(many(0), many(-1.1)); assert.equal(many(0.7), many(0), 'one behind is not there');
+  assert.equal(many(-0.7), 'shove-elbow,shove-whip'); assert.equal(many(-1.2, { long: true }), 'shove-bar'); assert.equal(many(-0.7, { long: true }), 'shove-bar,shove-elbow');
+  assert.equal(many(-1.3, { last: 'shove-palm' }), 'shove-jab'); assert.equal(many(-1.2, { long: true, last: 'shove-bar' }), 'shove-bar');
+  assert.equal(many(-1.1, { again: true, last: 'shove-whip' }), 'shove-palm', 'right after the right hand comes the left one'); assert.equal(many(-1.1, { again: true, last: 'shove-palm' }), 'shove-jab,shove-whip');
+  for (const long of [false, true]) for (const far of [0.7, 1, 1.19, 1.34]) for (const id of shovesAt(far, long)) assert.match(whomStrikes(me, STRIKES[id].reach, [someone(0, -far)]).map(h => h.part).join(), /^(chest|head)$/, `${id} ${far}`);
+});
+test('no two pushes look the same, but the same seed gives the same one', () => {
+  for (const { id, view, lands, time } of Object.values(SHOVES)) {
+    const now = seed => { const s = styleOf(id, seed); return JSON.stringify([s.thing(lands), s.hand?.(lands), s.grip?.fingers]); }, seeds = [0, 0.1, 0.25, 0.5, 0.9, 0.99];
+    assert.equal(new Set(seeds.map(now)).size, seeds.length); assert.equal(now(0.3), now(0.3)); assert.deepEqual(varyOf({ view }, 0.3), varyOf({ view }, 0.3));
+    for (const seed of [...seeds, -3, 1e300]) {
+      const { thing, hand, grip } = styleOf(id, seed), all = [thing(lands), hand?.(lands) ?? [], Object.values(grip?.fingers ?? {})].flat(2);
+      assert.ok(all.every(Number.isFinite) && varyOf({ view }, seed).vary.every(v => Math.abs(v) <= 1));
+      for (const t of [0, time + 0.15]) assert.ok(thing(t).every(v => Math.abs(v) < 1e-9), 'the weapon starts and ends at its place');
+      if (hand) for (const [i, v] of hand(lands).slice(0, 3).entries()) assert.ok(Math.abs(v - MOVES[id].hand(lands)[i]) < 0.06);
+    }
+  }
 });
 test('where one looks says which kick it is', () => {
   const p = { ...me, height: 1.62, speed: 0, airborne: false }, at = [someone(0, -1)];
@@ -96,5 +108,5 @@ test('the opponent kicks somebody who comes too near, and nobody else', () => {
   const near = count(1.1);
   assert.ok(near.length >= 3 && near.length <= 9 && near.every(id => id.startsWith('kick')), near.join());
   assert.equal(count(2.5).length, 0);
-  const free = [1, 2, 3].flatMap(() => count(0.8, false)); assert.ok(free.every(id => STRIKES[id] && id !== 'shove-palm'), free.join());   // the hands are free, right at the chest it is the elbow
+  const free = [1, 2, 3].flatMap(() => count(0.8, false)); assert.ok(free.every(id => STRIKES[id] && (id.startsWith('kick') || shovesAt(0.8).includes(id))), free.join());   // the hands are free, right at the chest it is the elbow or the pistol
 });
