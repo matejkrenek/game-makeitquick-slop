@@ -34,7 +34,7 @@ export const pistolMuzzles = muzzlesOf(), coltMuzzles = muzzlesOf({ at: [0, 0.01
 
 // The Objects view
 const part = (id, name, note, away, more) => ({ id, name, note, away, group: 'parts', ...more });
-const alone = (id, name, parts) => ({ id, name, model: MODEL, only: id, width: 0.0145, side: 'Left', groups: { parts: 'Parts' }, parts });
+const alone = (id, name, parts) => ({ id, name, row: { table: 'attachments', id: 'muzzle-' + id }, model: MODEL, only: id, width: 0.0145, side: 'Left', groups: { parts: 'Parts' }, parts });
 const writing = id => part('markings_' + id, 'Writing', '', undefined, { layer: 'markings' });
 export const muzzleObjects = [
   alone('suppressor', 'Suppressor', [
