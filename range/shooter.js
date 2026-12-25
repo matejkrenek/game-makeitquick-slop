@@ -422,6 +422,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       s.person.onDodgeEnd = whole => { if (whole) sfx.play('step', { force: 0.8, ground: under() }); };   // the foot that stops it
       s.person.onStunt = ({ kind, id, seed }) => { sfx.play('dodge', { ground: under() }); if (kind.of === 'roll' && looking) stopLooking(); shooter.focus?.did(STYLE[kind.of][kind.way]); shooter.onStunt?.(id, seed); };
       s.person.onStuntDown = () => { sfx.play('roll', { ground: under() }); s.senses?.feel({ shake: [0.25, 0.15, 0.3], punch: 0.25 }, 0.6); };
+      s.person.onStuntLand = (kind, speed) => { if (speed > 1) sfx.play('jump-land', { force: Math.min(0.8, speed / 6), ground: under() }); };
       s.person.onStuntEnd = ({ of }, whole) => { if (whole && of === 'roll') sfx.play('step', { force: 0.7, ground: under() }); };
       s.person.onSlide = () => sfx.play('body-slide', { ground: under() });
       s.person.onSlideEnd = () => sfx.fade('body-slide', 0.2);
