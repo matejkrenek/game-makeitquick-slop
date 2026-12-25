@@ -16,7 +16,7 @@ const blind = k => k.scope && !k.scoped;   // a rifle with a scope and nobody lo
 const one = (group, rank, id, icon, name, note, more) => ({ id, group, rank, icon, name, note, on: 'kill', ...more, get pays() { return PRIZES[rank]; } });
 export const LIST = [
   one('near', 'bronze', 'boot', 'boot', 'Get the boot', 'Kill somebody with a kick', { when: kicks }),
-  one('near', 'bronze', 'slap', 'hand', 'Slapped', 'Kill somebody with a push, an elbow or a blow with the weapon', { when: k => k.strike?.startsWith('shove-') }),
+  one('near', 'bronze', 'slap', 'hand', 'Slapped', 'Kill with a push, an elbow or the weapon itself', { when: k => k.strike?.startsWith('shove-') }),
   one('near', 'gold', 'palm', 'hand', 'Talk to the hand', 'Kill somebody with an open palm', { when: k => k.strike === 'shove-palm' }),
   one('near', 'silver', 'whip', 'pistol', 'Pistol whipped', 'Kill somebody with the pistol, but do not shoot it', { when: k => ['shove-whip', 'shove-jab'].includes(k.strike) }),
   one('near', 'silver', 'headkick', 'head', 'Boot to the head', 'Kill somebody with a kick into the head', { when: k => kicks(k) && k.part === 'head' }),
@@ -30,8 +30,8 @@ export const LIST = [
   one('guns', 'silver', 'heads', 'head', 'Headhunter', 'Kill 10 times by a shot into the head', { goal: 10, when: k => !k.strike && k.part === 'head' }),
   one('guns', 'platinum', 'surgeon', 'head', 'Brain surgeon', 'Kill 100 times by a shot into the head', { goal: 100, when: k => !k.strike && k.part === 'head' }),
   one('guns', 'gold', 'noscope', 'noscope', 'No scope', 'Kill with a sniper rifle and do not look through its scope', { when: blind }),
-  one('guns', 'platinum', 'noscope-spin', 'spin', '360 no scope', 'The same, right after a full turn', { when: k => blind(k) && k.spin >= FULL_TURN }),
-  one('guns', 'platinum', 'noscope-air', 'noscope', 'Show-off', 'The same, in the air', { when: k => blind(k) && k.air }),
+  one('guns', 'platinum', 'noscope-spin', 'spin', '360 no scope', 'No scope, right after a full turn', { when: k => blind(k) && k.spin >= FULL_TURN }),
+  one('guns', 'platinum', 'noscope-air', 'noscope', 'Show-off', 'No scope, while you are in the air', { when: k => blind(k) && k.air }),
   one('guns', 'silver', 'far', 'far', 'Long distance', `Kill somebody ${FAR} metres away`, { when: k => !k.strike && k.far >= FAR }),
   one('guns', 'silver', 'last-round', 'round', 'Last round', 'Kill with the last round in the weapon', { when: k => k.last }),
   one('guns', 'silver', 'double', 'two', 'Two for one', 'Two kills within two seconds', { when: k => k.row >= 2 }),

@@ -168,7 +168,7 @@ export function createRangeStage(host, { menu, arena, free, teams, join, assembl
     onUse(el, kind, id, s) {
       if (kind !== 'do') return;
       if (id.startsWith('claim')) {
-        const much = id === 'claim-all' ? claimAll() : claim(id === 'claim' ? s.screens.find(o => o.id === 'menu-achievements').els.find(o => o.type === 'feats').now : id.slice(6));
+        const much = id === 'claim-all' ? claimAll() : claim(id === 'claim' ? el.now : id.slice(6));
         s.uiSounds.use(el, much > 0);
         if (much) shooter.sfx.play('brass-earned', { much: Math.min(1, much / 60) });
         return false;

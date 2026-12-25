@@ -89,6 +89,7 @@ export const elements = {
         const { x, y, w, h } = box(i), { done, claimed, goal, now } = item, take = done && !claimed;
         if (y >= b.y + b.h || y + h <= b.y) return;
         const lit = take && over === i;
+        g.fillStyle = 'rgba(12,15,13,.5)'; g.fillRect(x, y, w, h);   // the map behind is sometimes bright
         g.fillStyle = take ? `rgba(255,212,110,${lit ? 0.3 : 0.17})` : `rgba(241,239,233,${done ? 0.1 : 0.06})`; g.fillRect(x, y, w, h);
         medal(g, item, x + 21, y + h / 2, 14, done);
         const left = x + 42, counts = goal > 1 && !done, right = x + w - 8, room = w - 42 - (take ? BUTTON + 10 : 40);
