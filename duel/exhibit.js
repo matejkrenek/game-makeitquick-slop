@@ -1,6 +1,6 @@
 // The fighter in the Objects view: alone in an empty place he does by himself everything the player can, with the same code as in the duel.
 // A click shoots him where he is clicked, with the weapon and by the rules chosen at the side
-import { createBlood, createDouble, createFigure, createGunfire, createSampler, scatter } from 'engine';
+import { STUNTS, createBlood, createDouble, createFigure, createGunfire, createSampler, scatter } from 'engine';
 import { BoxGeometry, Group, Mesh, MeshStandardMaterial, Raycaster, Vector3 } from 'three';
 import { STRIKES, toss } from '../arena/strikes.js';
 import { WEAPONS, harmOf } from '../arena/waves.js';
@@ -20,7 +20,7 @@ const WAYS = [AHEAD, { x: 1, y: 0 }, { x: 0, y: 1 }, { x: -1, y: 0 }];
 const press = (...times) => t => times.some(from => t >= from && t < from + 0.1);
 const at = (part, way, power = 1) => ({ part, way, power });
 
-// keys(t) = what he does then: { move, run, aim, fire, crouch, lean, duck, dodge, jump, turn: rad/s to the left }. wall: [m in front, less than 0 = behind him, how deep, how high] something to go over, time: s after which it is done again, none = it goes on and on. start(figure, shooter) at the beginning, busy: it lasts as long as the hands work
+// keys(t) = what he does then: { move, run, aim, fire, crouch, lean, duck, dodge, jump, stunt: id of one of stunts.js, turn: rad/s to the left }. wall: [m in front, less than 0 = behind him, how deep, how high] something to go over, time: s after which it is done again, none = it goes on and on. start(figure, shooter) at the beginning, busy: it lasts as long as the hands work
 const shots = press(0.8, 1.25, 1.7), leap = press(0.3), slide = press(1.2);
 const MOVES = [
   ['On the way', 'stand', 'Stand', {}],
@@ -39,6 +39,8 @@ const MOVES = [
   ...[['right', 'to the right', WAYS[1]], ['left', 'to the left', WAYS[3]], ['ahead', 'ahead', AHEAD], ['behind', 'back', BACK]].map(([id, name, move]) => ['On the way', 'dodge-' + id, 'Dodge ' + name, { time: 1.7, keys: t => ({ move: t > 0.45 && t < 0.8 && move, dodge: press(0.5)(t) }) }]),
   ['On the way', 'dodge-run', 'Dodge on the run', { time: 2.6, keys: t => ({ move: t > 1 && t < 1.35 ? WAYS[1] : t < 2.2 && AHEAD, run: t < 2.2, dodge: press(1.02)(t) }) }],
   ['On the way', 'dodge-slide', 'Dodge, slide and run on', { time: 3, keys: t => ({ move: AHEAD, run: true, dodge: press(0.8)(t), duck: press(1)(t) }) }],
+  // From where they stand and on the run, those to a side both ways
+  ...Object.values(STUNTS).flatMap(({ id, name, of, way, time = 1.4 }) => [[id, name, { time: time + 0.9, keys: t => ({ stunt: press(0.4)(t) && id }) }], [id + '-run', name + ' on the run', { time: time + 2.1, keys: t => ({ move: way === 'back' ? BACK : way === 'aside' ? WAYS[3] : AHEAD, run: way !== 'back', jump: of === 'flip' && press(1.1)(t), stunt: press(of === 'flip' ? 1.18 : 1.1)(t) && id }) }]]).map(([id, name, how]) => ['Rolls and flips', id, name, how]),
   ['On the way', 'jump', 'Jump', { time: 1.8, keys: t => ({ jump: leap(t) }) }],
   ['On the way', 'leap', 'Jump on the run', { time: 2.6, keys: t => ({ move: t < 2.2 && AHEAD, run: t < 2.2, jump: press(1.1)(t) }) }],
   ['On the way', 'vault', 'Over a wall on the run', { time: 2.6, wall: [4, 0.3, 1], keys: t => ({ move: t < 2.3 && AHEAD, run: t < 2.3, jump: press(0.65)(t) }) }],
@@ -161,7 +163,8 @@ export async function createExhibit() {
         if (keys.kick && !before.kick) shooter.strike(keys.kick);
         if (move.kicked && !done && t > 0.6) { done = true; const how = STRIKES[move.kicked], way = new Vector3(0, 0, move.behind ? -1 : 1); figure.hit({ 'kick-high': 'head', 'kick-axe': 'head', 'kick-low': 'thigh_L', 'kick-sweep': 'shin_L' }[move.kicked] ?? 'chest', way, how.push, { blunt: true }); toss(person, way, how); }
         if (keys.dodge && !before.dodge) person.dodge(keys.move || undefined);
-        if (keys.duck && !before.duck) person.duck(); else if (!person.sliding && !person.vault && !move.id.includes('slide')) person.crouching = !!keys.crouch;
+        if (keys.stunt && !before.stunt) person.stunt(keys.stunt, { move: keys.move || undefined });
+        if (keys.duck && !before.duck) person.duck(); else if (!person.sliding && !person.vault && !person.stunting && !move.id.includes('slide')) person.crouching = !!keys.crouch;
         person.leaning = keys.lean ?? 0; person.yaw += (keys.turn ?? 0) * dt;
         input.press('fire', !!keys.fire); input.press('aim', !!keys.aim);
         person.update(dt, keys.move || undefined, !!keys.aim, !!keys.run);

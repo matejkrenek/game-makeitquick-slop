@@ -4,13 +4,14 @@
 //   in every picture: friend.tell(dt, state); friend.at() = where the friend is now; friend.due() = what the friend did meanwhile
 // match = createMatch() of match.js, a guest's one follows the host. harm(weapon, part, share) = how much a hit takes, kit() = what this player wears, null = not known yet
 // on = { change(), left(), map(id), kit(kit), round(places), hurt({ me, hp, part, way, weapon, dead }) }
+import { STUNTS } from '../engine/3d/stunts.js';
 import { STRIKES } from '../arena/strikes.js';
 import { goodLook } from './wardrobe.js';
 
-export const GAME = { game: 'makeitquick', version: 11 };   // raise the version whenever messages change, only the same ones meet
+export const GAME = { game: 'makeitquick', version: 12 };   // raise the version whenever messages change, only the same ones meet
 export const PAGE = 'https://matejkrenek.github.io/game-makeitquick-slop/';   // where the game may connect players, an artifact may not
 const HEALTH = 100, EVERY = 1 / 120, FAR = 500;   // least s between two states, m
-const ACTS = ['fire', 'reload', 'unload', 'inspect', ...Object.keys(STRIKES)], NUMBERS = ['x', 'y', 'z', 'yaw', 'pitch', 'vx', 'vy', 'vz', 'leaning'], FLAGS = ['crouching', 'sliding', 'dodging', 'air', 'aim', 'run', 'ready', 'vaulting', 'thrown', 'falls'];
+const ACTS = ['fire', 'reload', 'unload', 'inspect', ...Object.keys(STRIKES), ...Object.keys(STUNTS)], NUMBERS = ['x', 'y', 'z', 'yaw', 'pitch', 'vx', 'vy', 'vz', 'leaning'], FLAGS = ['crouching', 'sliding', 'dodging', 'air', 'aim', 'run', 'ready', 'vaulting', 'thrown', 'falls'];
 const round = v => Math.round(v * 1e4) / 1e4;   // short numbers are quicker on the way
 const SAID = {
   missing: 'This room is gone. Ask for a new link', full: 'Somebody else already plays there', version: 'One of you has an older game. Both reload the page',
@@ -74,7 +75,7 @@ export function createFriend({ net, match, harm, kit, on }) {
       for (const k of FLAGS) if (state[k]) said[k] = true;
       room.send('me', said, { fast: true });
     },
-    // seed = the number that says how a push looked, see range/shove.js
+    // seed = the number that says how a push looked, see range/shove.js, or how and where a roll or a flip went, see 3d/stunts.js of the engine
     did(what, weapon, seed) { if (room && status === 'here') room.send('act', { t: room.time(), n: match.round, what, weapon, seed }, { urgent: true }); },
     at: () => room && trail.at(room.time()),
     due() { const now = room ? room.time() - trail.delay : 0, list = acts.filter(a => a.t <= now); if (list.length) acts = acts.filter(a => a.t > now); return list; },

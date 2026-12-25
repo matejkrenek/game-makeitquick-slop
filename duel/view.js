@@ -311,6 +311,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
       shooter.melee = { others: () => down ? [] : [foe.figure.one], onHit: foe.strike };
       foe.shooter.melee = { others: () => down ? [] : [body.one], onHit: kicked };
       shooter.onStrike = (id, seed) => friend.did(id, shooter.kind.id, seed);
+      shooter.onStunt = (id, seed) => friend.did(id, shooter.kind.id, seed);
       blood = createBlood(s.scene);
       blood.surround({ things: [...place.old, ...place.made?.seen ?? []], walls: place.walls });
       blood.follow(foe.figure); blood.follow(body);

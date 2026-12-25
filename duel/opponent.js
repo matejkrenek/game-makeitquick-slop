@@ -1,6 +1,6 @@
 // The opponent of a duel: the fighter with the hands, the weapon and the controls of the player, moved by brain.js, or by a friend: foe.follow(friend), see friend.js.
 //   const foe = await createOpponent(stage, { surround, ground, room, under, floors, onHit(part, dead, id of a strike), onFire() }); foe.start({ x, z, yaw }); foe.update(dt, { x, z, eye, chest, down }, thinks)
-import { createDouble, createFigure } from 'engine';
+import { STUNTS, createDouble, createFigure } from 'engine';
 import { Vector3 } from 'three';
 import { STRIKES, toss } from '../arena/strikes.js';
 import { WEAPONS, harmOf } from '../arena/waves.js';
@@ -79,7 +79,7 @@ export async function createOpponent(stage, { player, surround, ground, room, un
   // Everything the friend does comes as it was done: where they are, then shots and work of the hands in their order
   function live(dt) {
     const s = friend.at();
-    for (const act of friend.due()) if (STRIKES[act.what]) shooter.strike(act.what, act.seed); else todo.push(act);   // legs do not wait for the hands
+    for (const act of friend.due()) if (STRIKES[act.what]) shooter.strike(act.what, act.seed); else if (STUNTS[act.what]) person.stunt(act.what, { seed: act.seed ?? 0 }); else todo.push(act);   // legs do not wait for the hands
     if (s) { person.yaw = s.yaw; person.pitch = s.pitch; person.led = s; }
     const [first] = todo;
     off -= dt;
