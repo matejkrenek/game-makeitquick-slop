@@ -48,7 +48,7 @@ export function createAssemblyStage(host, { menu, loadout: pack, music }) {
   function reset() {
     const { START, routine } = ROUTINES[shooter.kind.id], { person, data } = stage, one = work();
     if (one.on) one.leave();
-    shooter.renew(); range.newPaper();
+    shooter.renew(); range.newPaper(); shooter.gun.bodies.clear();
     rise = empty = took = 0;
     person.yaw = person.pitch = person.leaning = 0; person.crouching = false;
     one.play(routine({ chance: Math.random }), START);

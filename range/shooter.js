@@ -28,7 +28,7 @@ const BLOWS = Object.fromEntries([...Object.values(KICKS), ...Object.values(SHOV
 const AGAIN = 0.35;   // s after a strike when another press is still the second one
 const PATIENCE = 8000;   // ms, how long a place waits for its sounds before it opens without them
 export const KEYS = [   // two columns for the screen of controls, a text alone = the name of a group
-  ['Moving', [['Mouse'], 'Look around'], [['W', 'A', 'S', 'D'], 'Walk'], [['Shift'], 'Hurry'], [['Space'], 'Jump, also over things in the way or behind you'], [['C'], 'Crouch, in a hurry slide'], [['Q', 'E'], 'Lean, again to straighten up'], [['F'], 'Kick where you look, in a hurry push away'], [['F', 'F'], 'And a spinning back kick'], [['V'], 'Push away with the hands or strike with the pistol, every time another way'],
+  ['Moving', [['Mouse'], 'Look around'], [['W', 'A', 'S', 'D'], 'Walk'], [['Shift'], 'Hurry'], [['Space'], 'Jump, also over things in the way or behind you'], [['C'], 'Crouch, in a hurry slide'], [['Q', 'E'], 'Lean, again to straighten up'], [['F'], 'Kick where you look, in a hurry push away'], [['F', 'F'], 'And a spinning back kick'], [['Shift', 'Space', 'F'], 'Kick in a jump, now and then with both feet and both of you fall'], [['V'], 'Push away with the hands or strike with the pistol, every time another way'],
     'Game', [['Esc'], 'Menu and loadout'], [['T'], 'Slow motion'], [['Wheel'], 'How slow it is'], [['H'], 'Next gloves']],
   ['Weapon', [['Left button'], 'Shoot'], [['Right button'], 'Aim'], ...(carried.some(c => c.data.shooting.pose.scope) ? [[['Wheel'], 'Closer in a scope']] : []), ...Object.values(SLOTS).map((name, i) => [[String(i + 1)], name]), [['R'], 'Load'], [['X'], 'Unload'], ...(carried.some(c => c.modes) ? [[['B'], 'Single or automatic']] : []), ...(carried.some(c => c.muzzles) ? [[['K'], 'Next thing on the muzzle']] : []), [['I'], 'Look at the weapon']]
 ];
@@ -94,7 +94,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
   // Over a thing the left hand leans on it, whoever has it free. A hand that loads the weapon goes on with that
   const ledge = new Object3D(), spot = {}, NEAR = 0.42, LOW = 0.36, ASIDE = 0.46;
   let leaning = false;
-  let asks = null, since = 9, lastStrike = '', lastPush = '';   // 'kick' or 'shove' that is wanted, s since the last one ended, which one it was, the last one by the hands
+  let asks = null, since = 9, lastStrike = '', lastPush = '', lastKick = '';   // 'kick' or 'shove' that is wanted, s since the last one ended, which one it was, the last one by the hands and by the legs
   function lean(person) {
     const at = person.vault && idle() ? handOn(person.vault, stage.outside ? 0 : 0.14, spot) : null, { hands } = gun, arm = hands?.arms.left;
     if (at) {
@@ -321,7 +321,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     if (wanted) asks = wanted;
     if (!asks || now && now.t < now.kind.free) return;
     const others = shooter.melee?.others() ?? [], again = since < AGAIN;
-    shooter.strike(asks === 'kick' ? kickOf(person, others, again && lastStrike.startsWith('kick') && lastStrike !== 'kick-spin') : shoveOf(person, others, { long: kind.slot === 'long', again: again && lastStrike.startsWith('shove'), last: lastPush }));
+    shooter.strike(asks === 'kick' ? kickOf(person, others, { again: again && lastStrike.startsWith('kick') && lastStrike !== 'kick-spin', last: lastKick }) : shoveOf(person, others, { long: kind.slot === 'long', again: again && lastStrike.startsWith('shove'), last: lastPush }));
     asks = null;
   }
   const soundOf = id => id.startsWith('shove-') ? { kind: id.slice(6) } : null;
@@ -330,24 +330,25 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     if (!melee) return;
     const all = whomStrikes(person, reach, melee.others(), (a, b) => clear(a, b, person.walls));
     for (const hit of all) melee.onHit(hit, id);
-    if (!all.length) return;
+    if (!all.length) return false;
     const how = soundOf(id);
     sfx.play(how ? 'shove-hit' : 'kick-hit', { force: Math.min(1, push / (how ? 1.5 : 2)), ...how ?? { place: all[0].part === 'head' ? 'head' : 'body' } });
     stage.senses.feel({ shake: [0.35, 0.2, 0.4], punch: 0.5 }, 0.6);
+    return true;
   }
   const shooter = {
     // Strikes from near. melee = { others: () => puppets or `one` of figures that may be hit, onHit({ one, part, at, way }, id) }, set by the place, null = it hits nobody. What it does to them is up to the place, see arena/strikes.js
     melee: null,
     onStrike: null,   // (id, seed) one began
-    // seed = any number, the same one makes a push look the same again
+    // seed = any number, the same one makes a strike look the same again
     strike(id, seed = Math.random()) {
       const how = BLOWS[id], { person } = stage;
       // Hands that load or change the weapon have no time for it. One who is led did it already in the other game
       if (!how || how.hands && !person.led && !(idle() || looking || shove.on)) return false;
-      if (!person.strike(how.hands ? { ...how, ...varyOf(how, seed) } : how)) return false;
+      if (!person.strike({ ...how, ...varyOf(how, seed) })) return false;
       if (looking) stopLooking();
       lastStrike = id;
-      if (how.hands) lastPush = id;
+      if (how.hands) lastPush = id; else lastKick = id;
       shooter.onStrike?.(id, seed);
       return true;
     },
@@ -423,6 +424,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       s.person.onStrike = ({ id }) => sfx.play(soundOf(id) ? 'shove' : 'kick', { force: Math.min(1, 0.35 + STRIKES[id].push / 3), ...soundOf(id) });
       s.person.onStrikeLand = lands;
       s.person.onSlam = speed => sfx.play('kick-hit', { force: Math.min(0.8, speed / 9), place: 'body' });
+      s.person.onFall = () => { sfx.play('jump-land', { force: 0.9, ground: under() }); sfx.play('kick-hit', { force: 0.45, place: 'body' }); s.senses?.feel({ shake: [0.5, 0.25, 0.5], punch: 0.6 }, 0.8); };
       if (heard) shooter.sound(true);
     },
     // f(gun, kind) for every weapon that is here and for each that comes later by equip(): what it hits, who hears it
