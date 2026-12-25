@@ -26,6 +26,14 @@ export const soundFolders = {
     s('focus-down', 'Time slows down', CLEAN, tone('sine', 220, 46, 0, 0.95, 0.8, { attack: 0.01, fade: 2 }), hiss(5200, 260, 0, 0.7, 0.3, { attack: 0.02, fade: 2 }), thump(90, 34, 0, 0.6, 0.8)),
     s('focus-up', 'Time comes back', CLEAN, tone('sine', 60, 230, 0, 0.36, 0.5, { attack: 0.22, fade: 1 }), hiss(400, 6000, 0, 0.36, 0.3, { attack: 0.26, fade: 1 })),
     s('focus-bell', 'Focus is full', CLEAN, notes('sine', [659.3, 987.8], 0.07, 0.55, 0.4, { fade: 3 }), ring(1975, 0.07, 0.5, 0.12)),
+    // Combos, see range/combo.js: one move, a combo that ended, and a kill that takes it
+    s('combo-pluck', 'One move of a combo', CLEAN, tone('sine', 523.3, 523.3, 0, 0.34, 0.6, { fade: 4 }), tone('triangle', 1046.5, 1046.5, 0, 0.16, 0.26, { fade: 4 }), hiss(9000, 5000, 0, 0.018, 0.22, { hp: 3000 })),
+    s('combo-spark', 'A big move', CLEAN, notes('sine', [1046.5, 1568, 2093], 0.035, 0.4, 0.2, { fade: 3.5 })),
+    s('combo-fall', 'A combo that ended', CLEAN, tone('sine', 392, 262, 0, 0.26, 0.4, { attack: 0.01, fade: 2.5 })),
+    s('combo-tick', 'Careful', CLEAN, notes('triangle', [311, 311], 0.09, 0.07, 0.5, { fade: 3, lp: 1800 })),
+    s('combo-buzz', 'A combo ended by repeating', CLEAN, tone('saw', 165, 98, 0, 0.34, 0.34, { attack: 0.005, fade: 1.6, lp: 900 }), tone('triangle', 116, 69, 0, 0.36, 0.5, { fade: 1.6 })),
+    s('combo-chord', 'Points for a kill', CLEAN, notes('triangle', [523.3, 659.3, 784, 1046.5], 0.045, 0.7, 0.3, { fade: 3 }), notes('sine', [261.6, 392], 0, 0.6, 0.36, { fade: 2.5 }), ring(2093, 0.14, 0.6, 0.12)),
+    s('combo-drop', 'Weight under the points', CLEAN, thump(150, 44, 0, 0.38, 1)),
     s('gun-paper', 'Bullet through paper', CLEAN, hiss(9000, 2500, 0, 0.035, 0.9, { hp: 900 }), thump(420, 160, 0, 0.03, 0.5))
   ]
 };
@@ -551,6 +559,14 @@ export const adaptive = {
     { ...cue('focus-off', 'Time comes back', {}, made('focus-up', 0.4, { name: 'Up', vary: 0.2, loud: 0.3, room: 0.3 })), bus: 'dummies' },
     { ...cue('focus-full', 'Focus is full', {}, made('focus-bell', 0.24, { name: 'Bell', vary: 0, loud: 0.3, room: 0.2 })), bus: 'dummies' },
     { ...cue('focus-none', 'Focus is not full yet', {}, take('click', 0.12, { name: 'Click', pitch: -7, lp: 4000 })), bus: 'dummies' }
+  ],
+  // Every move of a combo is a step higher, `note` = half tones. A kill takes it, the more it was worth the higher and longer
+  'Combos': [
+    { ...cue('combo-step', 'A move of a combo', { note: 7, much: 0.5, big: false }, made('combo-pluck', 0.34, { name: 'Note', vary: 0, loud: 0.3, room: 0.25, by: [by('note', 'pitch', [0, 0], [26, 26]), by('much', 'vol', [0, 0.75], [1, 1.1])] }), made('combo-spark', 0.24, { name: 'Of a flip', vary: 0, loud: 0.3, room: 0.5, when: { big: true } })), bus: 'dummies' },
+    { ...cue('combo-lost', 'A combo ended', {}, made('combo-fall', 0.16, { name: 'Down', vary: 0, loud: 0.3, room: 0.3 })), bus: 'dummies' },
+    { ...cue('combo-warn', 'One more of the same ends it', {}, made('combo-tick', 0.3, { name: 'Ticks', at: 0.12, vary: 0, loud: 0.3 })), bus: 'dummies' },
+    { ...cue('combo-void', 'A combo ended by repeating', {}, made('combo-buzz', 0.34, { name: 'Down', vary: 0, loud: 0.3, room: 0.3 })), bus: 'dummies' },
+    { ...cue('combo-pays', 'Points for a kill', { much: 0.5 }, made('combo-chord', 0.42, { name: 'Chord', vary: 0, loud: 0.3, room: 0.6, by: [by('much', 'pitch', [0, 0], [0.33, 4], [0.66, 7], [1, 12]), by('much', 'vol', [0, 0.6], [1, 1.25])] }), made('combo-drop', 0.55, { name: 'Weight', vary: 0, loud: 0.3, by: [by('much', 'vol', [0, 0.3], [1, 1.2])] })), bus: 'dummies' }
   ],
   // A bullet in a body, played by sound/flesh.js. Only a short dull knock that says it hit: wet and cracking sounds were tried and sounded like made by a mouth. On the bus of the shots, on another one the shot before would hold it down
   'Body': [

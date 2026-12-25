@@ -2,6 +2,7 @@
 import { createBlood, createStage3d } from 'engine';
 import { LOOK } from '../game/look.js';
 import { Vector3 } from 'three';
+import { createComboing } from '../range/combo.js';
 import { createFocusing } from '../range/focus.js';
 import { CLUMSY, KEYS, createShooter } from '../range/shooter.js';
 import { aimAtHip } from '../ui/crosshair.js';
@@ -11,6 +12,7 @@ import { collection } from '../collection/own.js';
 import { forArena, forWave } from '../collection/rewards.js';
 import { CRATES, behind, controlsScreen, graphicsScreen, overScreen, pauseScreen, screen, settingsScreen } from '../ui/menu.js';
 import { bestScore, keepBest } from './best.js';
+import { pointsOf } from './combo.js';
 import { buildArena } from './build.js';
 import { createKit } from './kit.js';
 import { createEnemies } from './enemies.js';
@@ -31,13 +33,14 @@ export const screens = () => [
     ['hud-rounds', { a: 'cb', x: 76, y: -10, w: 92, h: 30 }],
     ['hud-weapons', { a: 'rb', x: -11, y: -8, w: 130, h: 100 }],
     ['hud-focus', { a: 'cb', x: 0, y: -10, w: 44, h: 30 }],
+    ['hud-combo', { a: 'cc', x: 150, y: 24, w: 120, h: 72 }],
     ['hud-hints', { a: 'cb', x: 0, y: -52, w: 300, h: 14 }]
   ]),
   pauseScreen('arena-away', 'Arena', [['Start again', 'do:again', { show: 'begun' }]]),
   settingsScreen('arena-settings', 'Arena, settings'),
   graphicsScreen('arena-graphics', 'Arena, graphics'),
   controlsScreen('arena-controls', 'Arena, controls', KEYS),
-  overScreen('arena-over', 'Arena, over', '{result}', [['Wave', 'wave'], ['Dummies down', 'kills'], ['Score', 'score'], ['Best score', 'best'], ['Brass', 'earned']], [CRATES])
+  overScreen('arena-over', 'Arena, over', '{result}', [['Wave', 'wave'], ['Dummies down', 'kills'], ['Score', 'score'], ['Best score', 'best'], ['Best combo', 'combo'], ['Brass', 'earned']], [CRATES])
 ];
 
 // menu() = back to the main menu, loadout() and crates() = open them and come back, see game/view.js
@@ -45,6 +48,7 @@ export function createArenaStage(host, { menu, loadout, crates, music }) {
   const heat = createHeat(), shooter = createShooter({ room: 'arena', clumsy: CLUMSY }), from = new Vector3(), wounds = createWounds(shooter);
   let arena = null, walls = null, enemies = null, body = null, blood = null, wave = null, waiting = 2.5, gap = 0, calm = 0, over = false, best = bestScore();
   const focus = shooter.focus = createFocusing(shooter, { may: () => !over, pays: 0.35 });   // there is always somebody to hit
+  const combo = shooter.combo = createComboing(shooter, { may: () => !over });
   const say = (id, values, at) => {
     const p = from.set(at.x ?? at[0], at.y ?? at[1], at.z ?? at[2]).applyMatrix4(stage.person.camera.matrixWorldInverse), distance = p.length();
     shooter.sfx.play(id, { ...values, distance }, { pan: distance ? 0.8 * p.x / distance : 0 });
@@ -53,7 +57,7 @@ export function createArenaStage(host, { menu, loadout, crates, music }) {
     enemies.clear(); wave = null; waiting = 2.5; over = false; wounds.clear(); blood.clear(); calm = 0;
     Object.assign(stage.data, { hp: PLAYER.health, wave: 0, left: 0, kills: 0, score: 0, earned: 0, message: '', hint: '', feed: [] });
     stage.person.position.set(0, 0, 0); stage.person.yaw = stage.person.pitch = 0; stage.person.leaning = 0; stage.person.crouching = false;
-    shooter.refill(); walls?.clear(); focus.reset();
+    shooter.refill(); walls?.clear(); focus.reset(); combo.reset();
   }
   const pay = n => { stage.data.earned += collection.earn(n); if (n) shooter.sfx.play('brass-earned', { much: Math.min(1, n / 60) }); };
   // one = who did it, null = the player
@@ -68,6 +72,7 @@ export function createArenaStage(host, { menu, loadout, crates, music }) {
     if (record) { best = data.score; keepBest(best); }
     pay(forArena({ waves: wave ? data.wave - 1 : data.wave, record }));
     data.result = one ? 'They got you' : 'You shot yourself';
+    data.combo = combo.best > 1 ? `×${combo.best.toFixed(1)}` : 'none';
     data.best = record ? `${best}, a new one` : best;
     shooter.letGo();
     stage.show('arena-over');
@@ -109,7 +114,8 @@ export function createArenaStage(host, { menu, loadout, crates, music }) {
         onHit(one, part, dead, strike = null) { wounds.mark(dead); focus.hit(harmOf(strike ?? shooter.kind.id, part), { part, far: Math.hypot(one.position.x - s.person.position.x, one.position.z - s.person.position.z), strike }); },
         onKill(one, part, strike = null) {
           const { kind } = one.data, head = part === 'head';
-          s.data.kills++; s.data.score += Math.round(kind.points * (head ? 1.5 : 1));
+          const play = combo.play(), points = pointsOf(play.times, kind.points * (head ? 1.5 : 1));
+          s.data.kills++; s.data.score += points; combo.pays(points, play);
           s.data.feed.unshift({ weapon: strike ?? shooter.kind.id, name: kind.name, head, age: 0 });
           s.data.feed.length = Math.min(4, s.data.feed.length);
         }
@@ -119,7 +125,7 @@ export function createArenaStage(host, { menu, loadout, crates, music }) {
     },
     frame(dt, s) {
       const real = dt / s.loop.speed, mine = dt * s.pace, { data } = s;
-      focus.update(real, mine, s.person);
+      focus.update(real, mine, s.person); combo.update(real, mine, s.person);
       shooter.update(mine, s);
       body.pose(mine, shooter.gun.hands.arms);
       arena.update(dt); walls.update(dt);

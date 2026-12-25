@@ -56,7 +56,7 @@ https://matejkrenek.github.io/game-makeitquick-slop/ is the game for players: no
 
 ## Duel with a friend
 1 v 1, Play with a friend makes a room on `net/` of the engine and shows its link, the friend opens it and both press Start. `duel/friend.js` is all of it that goes over the network, without a picture, tested by `tools/tests/friend.test.js`.
-- Everybody moves their own fighter and says what their bullets hit. The host alone counts health and rounds, a guest's `match.js` follows (`match.follows`)
+- Everybody moves their own fighter and says what their bullets hit. The host alone counts health and points, a guest's `match.js` follows (`match.follows`)
 - The friend is the opponent of `opponent.js` with `foe.follow(friend)` instead of the brain: in every picture, up to 120 times a second, where they are, and shots, reloads and what they wear as messages, by ids. He is shown `friend.late` seconds back, as little as the connection allows (`createTrail` of the engine). Shots and hits go as `urgent`, so they may come in another order: they carry their time, the number of the round and the health that is left. His weapon fires without the way of the finger (`shooter.prompt`) and comes up when the friend's does (`ready`). What a player does with the hands and another one should see goes to `ACTS` and `shooter.onBegin`
 - Raise `version` in `GAME` whenever messages change. Nothing from the other browser is used before `stateOf` and `kitOf` looked at it
 - A menu does not stop the game. Focus slows the time of both: a press asks the host, who says one moment on the clock of the room (`focus`), and both count the same curve from it. `?friend` in the address makes a room at once
@@ -257,9 +257,17 @@ Taking apart (N at the table, hidden now): the weapon is unloaded first, then th
 ## Focus
 T in the arena and in a duel slows time down for 1.4 s, about one of it in full: the world runs at 28 %, the player who spent it at 55 %. Looking around and the sights stay as quick as ever. It needs a full bar and takes all of it. The bar begins half full, goes over from round to round and is filled only by style. On the range, in Assembly and in training with a dummy (or seen from the outside, or with the chain) T is free slow motion as before, the opponent on the computer has no Focus yet.
 - `arena/style.js` says what is worth how much (`STYLES`): a hit pays by the health it takes, more from near, into the head, out of a slide, the air or a dodge and after a kick. Of moves at once only the best one counts. A plain hit is worth little, so standing and shooting takes about five opponents for one Focus, a stylish one hardly more than one
-- **A new move** (a roll, a flip) = a line in `STYLES` and `shooter.focus?.did('frontflip')` when it begins, in `range/shooter.js` beside the other `s.person.on...`. A hit soon after it then pays, the move alone only a little and not again for 4 s
+- **A new move** (a roll, a flip) = a line in `STYLES` and `did('frontflip')` when it begins, in `range/shooter.js` beside the other `s.person.on...`. A hit soon after it then pays, the move alone only a little and not again for 4 s
 - `range/focus.js` puts it together: the bar, what is said on the screen, sounds, and `apply()`, which gives the time to the stage. A place that wants it sets `shooter.focus`, gives the player `dt * stage.pace` and calls `hit()`. The numbers of the slow time are in `createFocus` of `3d/focus.js` of the engine
 - `hud-focus` in `ui/hud.js` is the bar between health and rounds, with the key once it is full
+
+## Points and combos
+The arena and the duel are won by points, and points come only for a kill. Different tricks right after each other multiply it: slide, jump, frontflip and a shot is ×2.8. A duel goes to 1000 (`FIRST_TO` in `duel/match.js`), a plain kill is 100, so whoever has all the kills always wins, and with about as many the one with better combos does.
+- `combo` in `STYLES` of `arena/style.js` is what a trick adds, in the same table as Focus. `follows` = it goes on with a combo and never begins one (a jump), `kind` = tricks that are the same when they repeat (all flips, all rolls)
+- `arena/combo.js` has the rules and numbers (`COMBO`): 3 s from the end of a trick to the next one or to the kill, five times at most, the same kind again adds half and leaves less time. **Repeating ends it**: the third of one kind in a row, or a sequence of two or three right after itself (flip, roll, flip, roll). A fall and a flip that went wrong end it too. A kill does not, so in the arena several may come out of one combo
+- `range/combo.js` adds sounds (`combo-` in `sound/cues.js`: every new kind is a note higher, a tick warns that one more of the same would end it) and what `hud-combo` in `ui/hud.js` shows. A place sets `shooter.combo`, calls `update()` and gives `play()` to whatever counts the kill
+- The opponent on the computer has the same rules (`foe.combo`). With a friend everybody counts their own combo and says it with the hit, the host adds up the points
+- `match.last` is the last kill: `who`, `points`, `times`, `ago` = s before it when its combo began, `moves`
 
 ## Loadout
 In the main menu or in a pause the player picks one long weapon (key 1) and one pistol (key 2), a sight, a thing on the muzzle and a skin for each. The range, the arena and the duel use them and the browser remembers them. K in the game changes the same choice of what is on the muzzle.
@@ -289,7 +297,7 @@ The third part of the loadout, key 3: ski mask, hat, top and trousers with their
 ## Duel
 The opponent is the player once more: the same `createShooter`, only on a stage of his own (`createDouble` of the engine), with a body around the arms. Whatever is changed on the hands, the reload or the gloves is changed on him too. The player has the same body, it is not seen but casts the shadow and is what bullets hit.
 - `duel/brain.js` gets only what he could see and hear and answers what he presses. `LEVELS` has the three opponents: time to react, error of the first aim, how the hands sway. It runs in Node. He jumps over things too when that is shorter than the way around (`shortcut`)
-- `duel/match.js`: `FIRST_TO` rounds, pauses around them. Harm of bullets is the one of the arena, `arena/waves.js`
+- `duel/match.js`: rounds until somebody has `FIRST_TO` points, pauses around them. Harm of bullets is the one of the arena, `arena/waves.js`
 - Bullets are not all: see Strikes
 - What he wears is chosen on the character screen, see Character
 - `duel/maps/` has one file for each map, see below. The menu makes the stage again for another map while the old one stays on the screen

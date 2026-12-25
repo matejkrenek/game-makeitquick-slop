@@ -6,6 +6,7 @@ import { createFlow } from '../../engine/3d/flow.js';
 import { LEVELS, clear, createBrain, round } from '../../duel/brain.js';
 import { createGround } from '../../duel/ground.js';
 import { MAPS, pictureOf } from '../../duel/maps/list.js';
+import { KILL } from '../../arena/combo.js';
 import { AFTER, FIRST_TO, READY, createMatch } from '../../duel/match.js';
 
 const box = (x0, z0, x1, z1, high) => ({ min: { x: x0, y: 0, z: z0 }, max: { x: x1, y: high, z: z1 } });
@@ -99,11 +100,12 @@ test('In a fight it slides past the other one, better ones more often, and aims 
   assert.ok(many.easy < many.normal && many.normal < many.hard, JSON.stringify(many));
 });
 
-test('Rounds: nobody is hurt before and after them, the first with enough wins', () => {
+test('Rounds: nobody is hurt before and after them, the first with enough points', () => {
   const heard = [], match = createMatch({ onRound: n => heard.push(n), onEnd: won => heard.push(won) });
   match.start();
   assert.equal(match.won('me'), false);
-  for (let i = 0; i < FIRST_TO; i++) {
+  const rounds = FIRST_TO / KILL;
+  for (let i = 0; i < rounds; i++) {
     match.update(READY + 0.01);
     assert.equal(match.phase, 'fight');
     assert.equal(match.won('foe'), true);
@@ -111,7 +113,17 @@ test('Rounds: nobody is hurt before and after them, the first with enough wins',
     match.update(AFTER + 0.01);
   }
   assert.deepEqual([match.me, match.foe, match.phase], [0, FIRST_TO, 'done']);
-  assert.deepEqual(heard, [1, 2, 3, 4, 5, false]);
+  assert.deepEqual(heard, [...Array.from({ length: rounds }, (_, i) => i + 1), false]);
+});
+test('Points: a combo multiplies a kill, so fewer kills may win, but none never do', () => {
+  const match = createMatch(), next = (...how) => { match.update(READY + 0.01); match.won(...how); };
+  match.start();
+  for (const _ of [1, 2, 3]) { next('foe'); match.update(AFTER + 0.01); }
+  next('me', { times: 4, ago: 2.5, moves: ['slide', 'frontflip'] });
+  assert.deepEqual([match.me, match.foe, match.kills], [400, 300, { me: 1, foe: 3 }]);
+  assert.deepEqual(match.last, { who: 'me', points: 400, times: 4, ago: 2.5, moves: ['slide', 'frontflip'] });
+  match.update(AFTER + 0.01);
+  assert.equal(match.last, null);
 });
 
 // A room 20 x 14 m with a wall in the middle and a closed cupboard in a corner
