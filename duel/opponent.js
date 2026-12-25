@@ -1,4 +1,4 @@
-// The opponent of a duel: the fighter with the hands, the weapon and the controls of the player, moved by brain.js, or by a friend: foe.follow({ led: true, at, due, counts, claim }), see friend.js. In a game with friends the bots of the host have one too, with led: false: the brain moves them, but friend.js counts what hits them.
+// The opponent of a duel: the fighter with the hands, the weapon and the controls of the player, moved by brain.js, or by another game: foe.follow({ led: true, human, at, due, counts, claim }), see friend.js. led = the other game says where he is and what he does, a friend or a bot of the host. The host's own bots have led: false: the brain moves them, but friend.js counts what hits them. human = a player, not a bot
 //   const foe = await createOpponent(stage, { surround, ground, room, under, floors, onHit(part, dead, id of a strike, health before), onFire(), sfx: something else that plays his sounds }); foe.start({ x, z, yaw }); foe.update(dt, { x, z, eye, chest, down }, thinks)
 // Bullets of the player hit him by themselves, those of anybody else after foe.meets(them) and strikes by foe.strike(hit, id, them), them = { shooter, person, side }. onHit gets it as the last one
 import { STUNTS, createDouble, createFigure } from 'engine';
@@ -39,8 +39,8 @@ export async function createOpponent(stage, { player, surround, ground, room, un
   const combo = shooter.combo = createCombo();
   await shooter.arm(actor, surround);
   const figure = await createFigure(actor, FIGHTER);
-  const whole = () => FIGHTERS[led ? 'player' : 'bot'].health;   // a friend is a player
-  let led = false, health = whole(), press = 0, friend = null, worn = null, todo = [], waited = 0, settled = false, off = 0;
+  const whole = () => FIGHTERS[friend?.human ? 'player' : 'bot'].health;   // a friend is a player
+  let friend = null, led = false, health = whole(), press = 0, worn = null, todo = [], waited = 0, settled = false, off = 0;
   // The clothes somebody gave him by dress(), or those of this player
   const look = () => wear(figure, worn?.look ?? settings.now);
   settings.on(now => { look(); brain.level = now.level; });
@@ -85,7 +85,7 @@ export async function createOpponent(stage, { player, surround, ground, room, un
     onHit(part, dead, id, was, by);
   }
 
-  // Everything the friend does comes as it was done: where they are, then shots and work of the hands in their order
+  // Everything the friend or a bot of the host does comes as it was done: where they are, then shots and work of the hands in their order
   function live(dt) {
     const s = friend.at();
     for (const act of friend.due()) if (STRIKES[act.what]) shooter.strike(act.what, act.seed); else if (STUNTS[act.what]) person.stunt(act.what, { seed: act.seed ?? 0 }); else todo.push(act);   // legs do not wait for the hands
@@ -115,7 +115,7 @@ export async function createOpponent(stage, { player, surround, ground, room, un
     heal() { health = whole(); }, get whole() { return whole(); },
     // A friend instead of the brain, null = the brain again
     follow(one) { const was = led; friend = one; led = !!one?.led; if (one && was === led) return; shooter.prompt = led; person.led = null; todo = []; waited = 0; settled = false; input.clear(); if (!led) { person.magnified = 0; brain.reset(); } },
-    get led() { return led; },
+    get led() { return led; }, get human() { return !!friend?.human; },
     get worn() { return worn; },
     // It was hit, as friend.js says it
     startle(way, id, by) { if (led || figure.limp) return; if (STRIKES[id]) toss(person, way, STRIKES[id]); else person.look((Math.random() - 0.5) * 60, 20 + 30 * Math.random()); brain.hear(by.x, by.z); },

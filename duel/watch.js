@@ -28,7 +28,7 @@ export function createWatch({ shooter, begin }) {
   const camera = new PerspectiveCamera(55, 1, 0.05, 250), chain = createChain(), box = new Box3(), ray = new Ray(), hit = new Vector3();
   const middle = new Vector3(), at = new Vector3(), side = new Vector3(), way = new Vector3(), spot = new Vector3(), from = new Vector3();
   let stage = null, foe = null, body = null, ground = null, room = null, double = null, making = null, worn = '', wait = 0, now = null, acts = [], shown = false, turn = 0, stands = false, aside = 0, wants = 0, hidden = 0, marks = [], blow = null, note = null, lies = 0, calm = 0, zoom = 1;
-  const mirror = { at: () => now, due: () => acts.splice(0), counts: () => true, claim: nothing, led: true };
+  const mirror = { at: () => now, due: () => acts.splice(0), counts: () => true, claim: nothing, led: true, human: true };
 
   // The second fighter is made when it is first wanted
   async function make() {
