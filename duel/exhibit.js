@@ -34,6 +34,8 @@ const MOVES = [
   ['On the way', 'run', 'Run', { keys: () => ({ move: AHEAD, run: true }) }],
   ['On the way', 'slide', 'Slide', { time: 3.4, keys: t => ({ move: t < 1.3 && AHEAD, run: t < 1.3, duck: slide(t) }) }],
   ['On the way', 'slide-on', 'Slide and run on', { time: 3.4, keys: t => ({ move: AHEAD, run: true, duck: slide(t) }) }],
+  ['On the way', 'slide-aside', 'Slide aside', { time: 3.4, keys: t => ({ move: { x: 1, y: 0 }, run: true, duck: slide(t) }) }],
+  ['On the way', 'slide-chain', 'Slide, jump, slide', { time: 4.2, keys: t => ({ move: AHEAD, run: true, duck: press(1.2, 1.85)(t), jump: press(1.6)(t) }) }],
   ...[['right', 'to the right', WAYS[1]], ['left', 'to the left', WAYS[3]], ['ahead', 'ahead', AHEAD], ['behind', 'back', BACK]].map(([id, name, move]) => ['On the way', 'dodge-' + id, 'Dodge ' + name, { time: 1.7, keys: t => ({ move: t > 0.45 && t < 0.8 && move, dodge: press(0.5)(t) }) }]),
   ['On the way', 'dodge-run', 'Dodge on the run', { time: 2.6, keys: t => ({ move: t > 1 && t < 1.35 ? WAYS[1] : t < 2.2 && AHEAD, run: t < 2.2, dodge: press(1.02)(t) }) }],
   ['On the way', 'dodge-slide', 'Dodge, slide and run on', { time: 3, keys: t => ({ move: AHEAD, run: true, dodge: press(0.8)(t), duck: press(1)(t) }) }],
