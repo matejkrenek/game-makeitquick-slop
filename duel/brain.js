@@ -1,7 +1,7 @@
 // What the opponent wants: where to go, where to look, when to shoot. It has the same body, weapon and controls as the player and gets only what it could see and hear.
 // Only numbers, no three.js, runs in Node.
 //   const brain = createBrain({ flow, solids: ground.sight, spots: ground.spots, level: 'normal' }); const wish = brain.think(dt, me, foe); brain.hear(x, z, wide); brain.alarm() = somebody shoots;
-// me = { x, y: of the feet, z, eye: height of the eyes, yaw, pitch, aim: 0 to 1, rounds, full, busy: the hands do something, over(dx, dz, after, back) = the plan of a jump over what is that way or null, after = m it runs before, back = backwards, vaulting: it is over it now, speed: m/s over the ground, sliding: it is in a slide, lying: it is on the ground, dodging: null or its dodge { t: s since the beginning }, thrown: it has no control now, striking: it kicks, air: it is in a jump, stunting: it is in a roll or a flip }, foe = { x, z, eye, chest: heights of the eyes and the chest, down }
+// me = { x, y: of the feet, z, eye: height of the eyes, yaw, pitch, aim: 0 to 1, rounds, full, busy: the hands do something, over(dx, dz, after, back) = the plan of a jump over what is that way or null, after = m it runs before, back = backwards, beside(dx, dz, reach, long) = a wall it could run along or null, walling: it does, vaulting: it is over it now, speed: m/s over the ground, sliding: it is in a slide, lying: it is on the ground, dodging: null or its dodge { t: s since the beginning }, thrown: it has no control now, striking: it kicks, air: it is in a jump, stunting: it is in a roll or a flip }, foe = { x, z, eye, chest: heights of the eyes and the chest, down }
 // wish = { x, z: way to go in the world, run, aim, fire, load, jump: over the thing in front, slide: down into a slide out of this run, or after this jump, dodge: { x, z } a quick step that way or null, flip, roll: { x, z } a flip out of this jump or a roll that way or null, wall: { x, z } off a wall in this jump, if there is one beside it, or null, lie: down on the ground, or up again, kick: id of a strike or null, crouch, lean, yaw, pitch: where to look now }
 import { shovesAt } from '../arena/strikes.js';
 import { createRunner } from './lines.js';
@@ -9,7 +9,7 @@ import { createRunner } from './lines.js';
 const { abs, min, max, hypot, atan2, sin, cos, exp, sqrt, PI } = Math;
 export const round = a => a - Math.round(a / (2 * PI)) * 2 * PI;
 
-// react: s from seeing to doing, first: how far the first aim is off (rad), settle: s in which that gets smaller, wander: how much the hands sway (rad), late: s the aim is behind somebody who moves, turn: the quickest look (rad/s), gap: s between shots, still: how long it stays at one place in a fight, s, slide: how often it slides when it changes its mind in a fight, twice as often when it has to get out of sight or meets somebody on the run, chain: how often it jumps out of a slide into the next one, or slides out of a dodge, dodge: how often it dodges when somebody shoots at it, lie: how often it lies down when it changes its mind in a fight, rest: s between two of these, kick: s between two kicks when the other one is that near, line: how often it takes a line of the map when it changes its mind in a fight, commit: how often it stays on one when it sees somebody, wall: how often it pushes off a wall that it jumps along or at
+// react: s from seeing to doing, first: how far the first aim is off (rad), settle: s in which that gets smaller, wander: how much the hands sway (rad), late: s the aim is behind somebody who moves, turn: the quickest look (rad/s), gap: s between shots, still: how long it stays at one place in a fight, s, slide: how often it slides when it changes its mind in a fight, twice as often when it has to get out of sight or meets somebody on the run, chain: how often it jumps out of a slide into the next one, or slides out of a dodge, dodge: how often it dodges when somebody shoots at it, lie: how often it lies down when it changes its mind in a fight, rest: s between two of these, kick: s between two kicks when the other one is that near, line: how often it takes a line of the map when it changes its mind in a fight, commit: how often it stays on one when it sees somebody, wall: how often it runs along a wall that it passes, and pushes off one that it jumps at
 const CLOSE = 1.35, KICKS = [['kick-front', 0.22], ['kick-side', 0.4], ['kick-low', 0.56], ['kick-knee', 0.68], ['kick-sweep', 0.76], ['kick-high', 0.86], ['kick-axe', 0.92], ['kick-spin', 1]], SHOVED = 0.45;   // m to somebody who can be kicked, a knee only when they are nearer than 0.95, which one by chance, how often somebody is pushed by the hands instead, when they are free
 const CHARGE = { chance: 0.05, from: 3, to: 6.5, time: 1.3, leap: 3.5, legs: 0.1 };   // now and then it runs at somebody, jumps and goes into them with both feet: how often when it changes its mind in a fight, m, s it runs at most, m it jumps from, s after it the legs go
 const kickAt = (far, r) => { const [id] = KICKS.find(([, k]) => r < k); return id === 'kick-knee' && far > 0.95 ? 'kick-front' : id; };
@@ -19,12 +19,14 @@ const SAVES = 0.3, ASIDE = [0, 0.4, -0.4], AFTER = [0, 1.2, 2.6], RETREAT = 0.35
 const SLIDE = { at: 4.6, run: 1, way: 5, wide: [0.55, 0.85, 1.15], room: 1.3, rest: 2.5, hop: 0.4, on: 6, bend: [0, 0.3, -0.3] };
 // A dodge answers a shot of somebody it sees, never the first moment: after = share of the time to react, way = m that have to be free, slide = m for a dodge that goes over into a slide (`chain`), down = s after which it does
 const DODGE = { after: 0.6, way: 2.2, slide: 5.5, down: 0.14, ways: [PI / 2, PI / 2 + 0.35, PI / 2 - 0.35] };
+// Along a wall: every = s between two looks for one, rest = s after one, reach = m to it, long = m of it, along = how much of its way goes along it at least, jumps = m it is from it then, press = how much of its way goes into the wall, time = s for all of it
+const WALL = { every: 0.5, rest: 4, reach: 1.1, long: 4.5, along: 0.85, jumps: 0.5, press: 0.3, time: 2.6 };
 // It lies down only far away and where it sees the other one from the ground too, m, and gets up when somebody comes near, after a while (s) or when there is nobody to see, s
 const LIE = { from: 6, near: 4, stays: [1.6, 3.5], gone: 0.8, eye: 0.35, rest: 6 };
 export const LEVELS = {
   easy: { react: 0.6, first: 0.13, settle: 0.8, wander: 0.045, late: 0.3, turn: 3.2, gap: [0.5, 1], still: [0.8, 1.8], slide: 0.1, chain: 0, dodge: 0.05, lie: 0.03, rest: [3, 5], kick: [3, 6], line: 0.06, commit: 0.2, wall: 0.1 },
-  normal: { react: 0.38, first: 0.085, settle: 0.5, wander: 0.026, late: 0.17, turn: 5, gap: [0.3, 0.6], still: [0.5, 1.3], slide: 0.35, chain: 0.3, dodge: 0.3, lie: 0.07, rest: [1.6, 3], kick: [1.8, 3.6], line: 0.15, commit: 0.35, wall: 0.4 },
-  hard: { react: 0.23, first: 0.05, settle: 0.3, wander: 0.013, late: 0.08, turn: 8, gap: [0.18, 0.34], still: [0.35, 0.9], slide: 0.6, chain: 0.6, dodge: 0.55, lie: 0.1, rest: [0.9, 1.8], kick: [1, 2.2], line: 0.25, commit: 0.6, wall: 0.7 }
+  normal: { react: 0.38, first: 0.085, settle: 0.5, wander: 0.026, late: 0.17, turn: 5, gap: [0.3, 0.6], still: [0.5, 1.3], slide: 0.35, chain: 0.3, dodge: 0.3, lie: 0.07, rest: [1.6, 3], kick: [1.8, 3.6], line: 0.15, commit: 0.35, wall: 0.35 },
+  hard: { react: 0.23, first: 0.05, settle: 0.3, wander: 0.013, late: 0.08, turn: 8, gap: [0.18, 0.34], still: [0.35, 0.9], slide: 0.6, chain: 0.6, dodge: 0.55, lie: 0.1, rest: [0.9, 1.8], kick: [1, 2.2], line: 0.25, commit: 0.6, wall: 0.6 }
 };
 
 // On a map with lines (lines.js) it runs them: tours = how often instead of walking to a place, for = m to where the other one was, from which on a line may be a way there, more = m that way may be longer, near = m to the beginning of one that it takes in a fight, perch = s it stays up on something to shoot
@@ -60,9 +62,9 @@ export function createBrain({ flow, solids, level = 'normal', spots = null, line
   let high = tall(solids), every = solids;
   // Places to run to, a metre and a half apart: those of the map, see ground.js, or a square
   if (!spots) { spots = []; for (let x = -half; x <= half; x += 1.5) for (let z = -half; z <= half; z += 1.5) if (flow.free(x, z)) spots.push([x, z]); }
-  let L = LEVELS[level], seen = 0, unseen = 9, known = null, aimed = null, off = [0, 0], shot = 0, strafe = 1, change = 0, low = false, lean = 0, goal = null, time = 0, vy = 0, vp = 0, press = 0, stuck = 0, last = null, to = null, hop = null, flee = null, tried = 0, rested = 0, pushed = null, charge = 0, flown = 0, dash = null, slid = 0, ran = null, evade = 0, fresh = 0, laid = 0, runner = createRunner(lines), entry = null, asked = 0, perch = 0, ledge = null, pushes = false;   // pushes = it wants to push off a wall in this jump, entry = a line whose beginning it goes to
+  let L = LEVELS[level], seen = 0, unseen = 9, known = null, aimed = null, off = [0, 0], shot = 0, strafe = 1, change = 0, low = false, lean = 0, goal = null, time = 0, vy = 0, vp = 0, press = 0, stuck = 0, last = null, to = null, hop = null, flee = null, tried = 0, rested = 0, pushed = null, charge = 0, flown = 0, dash = null, slid = 0, ran = null, evade = 0, fresh = 0, laid = 0, runner = createRunner(lines), entry = null, asked = 0, perch = 0, ledge = null, strip = null, sought = 0, pushes = false;   // pushes = it wants to push off a wall in this jump, strip = the wall it runs along, sought = s until it looks for one,  entry = a line whose beginning it goes to
 
-  function reset() { seen = 0; unseen = 9; known = aimed = null; off = [0, 0]; shot = 0.3; change = 0; low = false; lean = 0; goal = null; vy = vp = press = stuck = charge = 0; last = to = hop = flee = dash = ran = null; slid = evade = fresh = laid = asked = perch = 0; entry = ledge = null; runner.stop(); }
+  function reset() { seen = 0; unseen = 9; known = aimed = null; off = [0, 0]; shot = 0.3; change = 0; low = false; lean = 0; goal = null; vy = vp = press = stuck = charge = 0; last = to = hop = flee = dash = ran = null; slid = evade = fresh = laid = asked = perch = 0; entry = ledge = strip = null; sought = 0; runner.stop(); }
   // The nearest place that the other one does not see
   function cover(me, foe) {
     let best = null, least = Infinity;
@@ -261,7 +263,22 @@ export function createBrain({ flow, solids, level = 'normal', spots = null, line
           if (dash.left <= dash.till) { dash.till = -1; if (me.air !== undefined && onward(me)) { dash.hop = 1; dash.left = 1.2; wish.jump = true; } }
         } else if (!dash.down) wish.slide = me.dodging ? me.dodging.t > DODGE.down : me.speed > SLIDE.at && abs(round(atan2(-dash.x, -dash.z) - me.yaw)) < 1.6;
       }
-      if (evade > 0 && (evade -= dt) <= 0 && sees && me.dodging === null && !dash && !hop && !flee && charge <= 0 && !me.vaulting && !me.sliding && !me.air && !me.down && !me.thrown && !me.striking) {
+      // Along a wall on its way: to it, a jump, and on it the weapon is free. It ends by itself
+      if (strip && (line || dash || hop || flee || me.vaulting || me.down || me.lying || me.striking || me.thrown || (strip.left -= dt) <= 0 || strip.on && !me.walling)) { strip = null; sought = WALL.rest; }
+      if (!strip && (sought -= dt) <= 0 && me.beside && wish.run && !line && !dash && !hop && !flee && charge <= 0 && !me.air && !me.sliding && !me.vaulting && me.speed > SLIDE.at) {
+        sought = WALL.every;
+        const long = hypot(wish.x, wish.z) || 1, wall = random() < L.wall ? me.beside(wish.x / long, wish.z / long, WALL.reach, WALL.long) : null;
+        if (wall && (wall.x * wish.x + wall.z * wish.z) / long > WALL.along) strip = { ...wall, left: WALL.time, on: false };
+      }
+      if (strip) {
+        if (me.walling) strip.on = true;
+        const { x, z, nx, nz, on } = strip, near = on ? null : me.beside(x, z, WALL.reach, 1), p = on ? 0 : WALL.press;
+        if (!on && !near && !me.air) { strip = null; sought = WALL.rest; } else {
+          Object.assign(wish, { x: x - nx * p, z: z - nz * p, run: true, aim: on && sees && !me.busy && !empty, crouch: false, lean: 0, slide: false, jump: !me.air && near?.d < WALL.jumps });
+          look = on && sees ? foe : null;
+        }
+      }
+      if (evade > 0 && (evade -= dt) <= 0 && sees && me.dodging === null && !dash && !strip && !hop && !flee && charge <= 0 && !me.vaulting && !me.sliding && !me.air && !me.down && !me.thrown && !me.striking) {
         wish.dodge = dodgeWay(me, foe);
         if (wish.dodge) { fresh = between(L.rest); low = false; }
       }
@@ -293,7 +310,7 @@ export function createBrain({ flow, solids, level = 'normal', spots = null, line
 
       wish.jump ||= !line && !!hop?.now && !me.vaulting && abs(left) < 0.7 || leap && !!flee;
       // Off a wall that happens to be there, never on a line or on the way over something: those jumps have to end where they were meant to
-      if (!me.air) pushes = random() < L.wall; else if (me.stunting) pushes = false; else if (pushes && !line && !entry && !hop && !flee && !ledge && charge <= 0 && !me.vaulting && (wish.x || wish.z)) wish.wall = { x: wish.x, z: wish.z };
+      if (!me.air) pushes = random() < L.wall; else if (me.stunting) pushes = false; else if (pushes && !strip && !line && !entry && !hop && !flee && !ledge && charge <= 0 && !me.vaulting && (wish.x || wish.z)) wish.wall = { x: wish.x, z: wish.z };
       // Somebody right in front of it is kicked, also while the hands load, or pushed away
       if (fight && sees && far < CLOSE && side < 0.5 && rested <= 0 && !me.lying && !me.vaulting && !flee && !me.striking) {
         const r = random(), pushes = shovesAt(far).filter(id => id !== pushed);

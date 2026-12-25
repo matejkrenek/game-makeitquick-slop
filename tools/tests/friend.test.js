@@ -9,7 +9,7 @@ import { AFTER, FIRST_TO, READY, createMatch } from '../../duel/match.js';
 
 const tick = () => new Promise(done => setImmediate(done));
 const HARM = { gun: 60, 'kick-spin': 35, 'shove-whip': 20 }, harm = (weapon, part, share) => HARM[weapon] * (part === 'head' ? 2 : 1) * share;
-const STATE = { x: 1, y: 0, z: 2, yaw: 0, pitch: 0, vx: 0, vy: 0, vz: 0, leaning: 0, axis: 0, spin: 0, crouching: false, sliding: false, air: false, aim: false, run: false, ready: false, vaulting: false };
+const STATE = { x: 1, y: 0, z: 2, yaw: 0, pitch: 0, vx: 0, vy: 0, vz: 0, leaning: 0, axis: 0, spin: 0, crouching: false, sliding: false, air: false, aim: false, run: false, ready: false, vaulting: false, walling: false };
 
 // All ends of a room like those of the engine. What one sends the others hear at once, as a copy. world.toGuest() speaks to the last one who came, world.toHost() for them
 function rooms() {

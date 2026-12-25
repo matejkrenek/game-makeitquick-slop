@@ -16,6 +16,7 @@ export const STYLES = {
   kick: { name: 'After a kick', hit: 0.5, after: 1.2, combo: 0.5, trick: 'Kick' },
   jump: { name: 'Jump', combo: 0.3, follows: true },
   vault: { name: 'Vault', combo: 0.5 },
+  wallrun: { name: 'Wall run', hit: 0.65, after: 0.5, does: 0.05, combo: 0.5 },
   'wall-jump': { name: 'Wall jump', hit: 0.7, after: 1.2, does: 0.05, combo: 0.5 },
   push: { name: 'Push', combo: 0.3 },
   'roll-forward': { name: 'Roll', hit: 0.6, after: 1.1, does: 0.05, combo: 0.5, kind: 'roll' },
@@ -41,12 +42,13 @@ export function createStyle() {
       return s.does;
     },
     // dt = time of the player. Moves the player is in are seen here, nobody has to say them
-    update(dt, { sliding, airborne, dodging }) {
+    update(dt, { sliding, airborne, dodging, wallrun }) {
       for (const id in left) left[id] -= dt;
       for (const id in rests) rests[id] -= dt;
       if (sliding) left.slide = STYLES.slide.after;
       if (airborne) left.air = STYLES.air.after;
       if (dodging) left.dodge = STYLES.dodge.after;
+      if (wallrun) left.wallrun = STYLES.wallrun.after;
     },
     // harm out of 100, far = m to who was hit. Of moves that go on at once only the best one counts
     hit({ harm, head = false, far = Infinity }) {
