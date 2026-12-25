@@ -55,6 +55,7 @@ https://matejkrenek.github.io/game-makeitquick-slop/ is the game for players: no
 - `sound/` `songs.js` the playlist (see Music), the rest is how the pistol sounds: `cues.js` the sounds and places, `takes.js` sets of recordings, `flesh.js` hits into a body, `fall.js` a body that falls, `takes/` the files, one for each set, `cuts.js` where each take is in them, `sources.md` where every one is from
 - `handling/` the pistol by sound only: sliders and buttons work the whole weapon, below are its demos at any speed
 - `tools/sound/` makes the recordings, never published
+- `data/credits.js` the screen Credits of the main menu, drawn by `ui/credits.js`. Songs get there by themselves, **anything else made by somebody else needs a row**, `npm test` checks authors of recordings. The studio and the engine are left out on purpose
 
 ## Tuning
 The **Database** view (after `npm start`, or in the artifact) changes numbers of the game without the code: weapons (damage, recoil, accuracy, rate of fire, magazine, speed of loading), the player and the opponent (health, speeds, slide, dodge, how often flips and vaults go wrong), body parts, bots by level, dummies, kicks, odds of crates, brass. Players do not have it.
