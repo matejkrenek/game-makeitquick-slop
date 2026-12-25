@@ -109,3 +109,11 @@ test('a roll ahead is the one that fits what comes before it, and there is one f
   assert.equal(ids({ low: true }), 'roll-low');
   assert.equal(ids({ high: 1.5 }), 'roll-land');
 });
+test('a roll back comes in several ways, and in the one with the weapon up on the back the player can shoot', () => {
+  const back = all.filter(k => k.of === 'roll' && k.way === 'back'); assert.ok(back.length >= 4);
+  for (const kind of back) {
+    const p = createPerson(FIGHTER); run(p, 1); p.stunt(kind.id, { move: BACK });
+    let ready = 0; run(p, kind.time, STILL, false, () => { if (p.stunting && p.tucked < 0.3 && p.height < 0.8) ready += DT; });
+    assert.ok(kind.aims ? ready > 0.25 : ready < 0.15, `${kind.id} ${ready}`);
+  }
+});
