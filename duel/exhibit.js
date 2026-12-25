@@ -158,6 +158,7 @@ export async function createExhibit() {
   const fall = createFall((id, values) => sounds?.play(id, { ...values, distance: far }));
   figure.onThud = fall.thud;
   return {
+    targets: figure.targets, partOf: part => ({ name: PLACES[part.split('_')[0]], note: `${Math.round(harmOf(weapon.id, part))}${weapon.data.shooting.pellets ? ' a pellet' : ''} of ${FIGHTERS.bot.health}` }),   // what bullets meet and how much they take there
     root, figure, blood, shoot, get note() { return note; }, size: [1, 1.8, 1], at: place, moves: MOVES.map(({ id, name, group }) => ({ id, name, group })),
     choices: [
       { name: 'Shoot him with', first: true, options: carried.map(({ id, name }) => ({ id, name })), get: () => weapon.id, pick(id) { weapon = carried.find(w => w.id === id); } },

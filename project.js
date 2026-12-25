@@ -55,6 +55,7 @@ import { deagle, deagleMagazine, firedCase50, round50 } from './weapons/desert-e
 import { adaptive, rooms, soundFolders } from './sound/cues.js';
 import { takes } from './sound/takes.js';
 import { tables } from './data/tuning.js';
+import { maps } from './duel/maps/shown.js';
 
 const inFolder = (folder, ...things) => things.map(t => ({ ...t, folder }));
 const sight = options => [{ id: 'sight', name: 'Sight', options }], pistol = [...sight(glockSights), { id: 'muzzle', name: 'Muzzle', options: pistolMuzzles }];
@@ -68,6 +69,7 @@ extend({
     { id: 'handling', name: 'Handling', icon: 'sound', root: 'handling', load: () => import('./handling/view.js').then(m => m.createHandlingView) },
     { id: 'trial', name: 'Trial', icon: 'cube', root: 'trial', load: () => import('./trial/view.js').then(m => m.createTrialView) }
   ],
+  maps,   // for the Maps view, a new one is only a line in duel/maps/list.js
   // The Objects view. A new weapon goes to Weapons, its magazine, round and fired case to the folders below
   weapons: [
     ...inFolder('Weapons',
