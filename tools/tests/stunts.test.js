@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
-import { STUNTS, eyesOf, pickStunt, seedOf, seeded, startStunt, wayOf } from '../../engine/3d/stunts.js';
+import { STUNTS, eyesOf, clockOf, pickStunt, seedOf, seeded, startStunt, wayOf } from '../../engine/3d/stunts.js';
 
 const fake = `
 class V { constructor(x = 0, y = 0, z = 0) { this.x = x; this.y = y; this.z = z; } set(x, y, z) { this.x = x; this.y = y; this.z = z; return this; } copy(o) { return this.set(o.x, o.y, o.z); } add(o) { return this.set(this.x + o.x, this.y + o.y, this.z + o.z); } }
@@ -115,5 +115,39 @@ test('a roll back comes in several ways, and in the one with the weapon up on th
     const p = createPerson(FIGHTER); run(p, 1); p.stunt(kind.id, { move: BACK });
     let ready = 0; run(p, kind.time, STILL, false, () => { if (p.stunting && p.tucked < 0.3 && p.height < 0.8) ready += DT; });
     assert.ok(kind.aims ? ready > 0.25 : ready < 0.15, `${kind.id} ${ready}`);
+  }
+});
+
+// A wall right before the person, ahead or behind: from = m to it, deep, high
+const wallAt = (p, way, from, deep, high) => { const o = way === 'back' ? 1 : -1, a = o * from, b = o * (from + deep); return p.solid({ min: [-2, 0, Math.min(a, b)], max: [2, high, Math.max(a, b)] }); };
+test('a roll goes over what is in the way or up onto it, and the feet are down behind it', () => {
+  for (const kind of all.filter(k => k.over)) for (const [from, deep, high] of [[0.3, 0.2, 0.3], [0.3, 0.3, 1], [0.6, 0.9, 0.9], [0.9, 1.4, 0.5], [0.4, 5, 0.9]]) {
+    const p = createPerson(FIGHTER), move = moveOf(kind.way), name = `${kind.id} ${from} ${deep} ${high}`; let whole = null, was = 1.62, jump = 0, step = 0, z = 0, low = 9, landed = 0; p.onStuntEnd = (k, w) => whole = w; p.onStuntLand = () => landed++;
+    wallAt(p, kind.way, from, deep, high); assert.ok(p.stunt(kind.id, { move }), name); assert.ok(p.stunting.plan && !p.strike({ id: 'x', time: 1, lands: 0.5 }), name);
+    run(p, 3, STILL, false, () => { const { x, y, z: now } = p.position, eye = y + p.height, far = Math.abs(now); jump = Math.max(jump, Math.abs(eye - was)); step = Math.max(step, Math.abs(now - z)); was = eye; z = now; if (far > from + 0.05 && far < from + deep - 0.05) low = Math.min(low, eye - high); });
+    const far = Math.abs(p.position.z), up = deep > 2;
+    assert.ok(whole && landed === 1 && !p.stunting && Math.abs(p.height - 1.62) < 0.02, name); assert.ok(up ? Math.abs(p.position.y - high) < 0.01 && far > from + 0.3 : p.position.y === 0 && far > from + deep + 0.25 && far < from + deep + 2, `${name} ends at ${far} ${p.position.y}`);
+    assert.ok(jump < 0.09 && step < 0.07 && low > 0.05, `${name} jumps ${jump}, ${step}, eyes ${low} over it`);
+  }
+});
+test('no roll over what is too high or has no room behind it, the key is a vault then where one can be', () => {
+  const p = createPerson(FIGHTER); wallAt(p, 'ahead', 0.5, 0.3, 1.35); assert.equal(p.stunt('roll-front', { move: AHEAD }), false);
+  const q = createPerson(FIGHTER); wallAt(q, 'ahead', 0.5, 0.3, 0.9); q.solid({ min: [-2, 0, -4], max: [2, 3, -1] }); assert.equal(q.stunt('roll-front', { move: AHEAD }), false);
+  const v = createPerson(FIGHTER); wallAt(v, 'ahead', 1.2, 0.3, 1.35); v.dodge(AHEAD); run(v, 0.15, AHEAD); assert.ok(v.roll(AHEAD) && v.vault && !v.stunting);
+});
+test('the key pressed twice at a wall rolls over it, from wherever it is', () => {
+  for (const from of [0.29, 0.5, 1, 1.6, 2.2]) for (const back of [false, true]) {
+    const p = createPerson(FIGHTER), move = back ? BACK : AHEAD; wallAt(p, back ? 'back' : 'ahead', from, 0.4, 0.8); run(p, 0.3); p.dodge(move); run(p, 0.12, move); assert.ok(p.roll(move), `${from} ${back}`);
+    let over = false; run(p, 2.5, STILL, false, () => { over ||= !!p.stunting?.plan; }); assert.ok(over && Math.abs(p.position.z) > from + 0.6 && p.position.y === 0, `${from} ${back} ${p.position.z}`);
+  }
+});
+test('a push does not stop a roll over a thing, a slide waits for the feet, and another game sees it in the same time', () => {
+  const p = createPerson(FIGHTER); wallAt(p, 'ahead', 0.5, 0.4, 0.9); p.stunt('roll-front', { move: AHEAD }); run(p, 0.5); p.shove(0, 4); assert.ok(p.stunting?.plan); p.duck(); run(p, 0.1); assert.ok(p.stunting?.plan); run(p, 2); assert.ok(Math.abs(p.position.z) > 1);
+  assert.deepEqual(clockOf(seedOf(AHEAD, 0.3)), null); clockOf(seedOf(AHEAD, 0.3, [0.4, 0.5, 0.45])).forEach((s, i) => assert.ok(s >= [0.4, 0.5, 0.45][i] - 1e-3 && s < [0.4, 0.5, 0.45][i] + 0.041));
+  for (const kind of all.filter(k => k.over)) {
+    const a = createPerson(FIGHTER), b = createPerson({ ...FIGHTER, outside: true }), led = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, crouching: false, leaning: 0, air: false }; let seed, most = 0; a.onStunt = s => { seed = s.seed; };
+    for (const p of [a, b]) wallAt(p, kind.way, 0.5, 0.6, 1); a.stunt(kind.id, { move: moveOf(kind.way) }); b.led = led; b.stunt(kind.id, { seed });
+    for (let t = 0; t < 2.6; t += DT) { a.update(DT, STILL); const g = a.gait; Object.assign(led, { x: a.position.x, y: a.position.y, z: a.position.z, vx: g.vx, vy: a.vy, vz: g.vz, air: a.airborne }); b.update(DT, STILL); if (a.stunting && b.stunting) most = Math.max(most, Math.abs(a.stunting.t - b.stunting.t)); }
+    assert.ok(!b.stunting && most < 0.03, `${kind.id} ${most}`);
   }
 });
