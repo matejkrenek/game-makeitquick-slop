@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createIdle } from '../../engine/3d/idle.js';
-import { idlePistol, idleRifle } from '../../range/idle.js';
+import { idleGrip, idlePistol, idleRifle } from '../../range/idle.js';
 
 function setUp(moves) {
   const now = { thing: {}, right: {}, left: {} }, note = side => v => Object.assign(now[side], structuredClone(v), { fingers: { ...now[side].fingers, ...v.fingers } });
@@ -12,7 +12,7 @@ function setUp(moves) {
   const home = () => Object.values(now).every(v => [v.at, v.turn, ...Object.values(v.fingers)].every(list => !list || list.every(x => x === 0)));
   return { idle, now, grips, home };
 }
-for (const [name, moves] of [['pistol', idlePistol], ['rifle', idleRifle]]) test(`${name}: moves come at random times and leave the hands where they were`, () => {
+for (const [name, moves] of [['pistol', idlePistol], ['rifle', idleRifle], ['foregrip', idleGrip]]) test(`${name}: moves come at random times and leave the hands where they were`, () => {
   const { idle, grips, home } = setUp(moves), starts = [];
   let last = null;
   for (let t = 0; t < 600; t += 1 / 60) {

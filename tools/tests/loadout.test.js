@@ -67,11 +67,12 @@ test('what is not there any more is forgotten', () => {
   for (const kept of ['broken', '{}', 'null', '{"fits":{"one":null}}']) assert.deepEqual(ids(createLoadout(WEAPONS, storage(kept))), ['pump', 'one'], kept);
   assert.deepEqual(ids(createLoadout(WEAPONS, null)), ['pump', 'one']);
 });
-test('every weapon, sight, thing on the muzzle and finish has its picture', () => {
+test('every weapon, sight, thing on the muzzle, grip and finish has its picture', () => {
   const read = name => readFileSync(new URL('../../' + name, import.meta.url), 'utf8'), pictures = read('ui/pictures/gear.js');
   const all = (text, of) => [...text.matchAll(of)].map(m => m[1]);
   for (const id of all(read('range/weapons.js'), /^    id: '([^']+)'/gm)) assert.ok(pictures.includes(`'${id}'`), id);
   for (const id of all(read('weapons/sights/sights.js'), /^  { id: '([^']+)', name/gm)) assert.ok(pictures.includes(`'sight-${id}'`), id);
   for (const { id, map } of finishes) { assert.ok(pictures.includes(`'finish-${id}'`), id); assert.ok(existsSync(new URL(map)), map); }
   for (const id of all(read('weapons/muzzle/muzzles.js'), /screwed\({ id: '([^']+)'/g)) assert.ok(pictures.includes(`'muzzle-${id}'`), id);
+  for (const id of all(read('weapons/foregrips/foregrips.js'), /^  under\('([^']+)'/gm)) assert.ok(pictures.includes(`'grip-${id}'`), id);
 });

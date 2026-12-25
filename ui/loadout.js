@@ -10,7 +10,7 @@ import { settings } from './settings.js';
 import { AREAS } from '../weapons/finishes.js';
 import { swatch } from './wardrobe.js';
 
-const INK = '#f1efe9', LINE = 'rgba(241,239,233,.3)', NAMES = { sight: 'Sight', muzzle: 'Muzzle', rail: 'Laser & light', finish: 'Skin' }, BARE = { sight: 'Its own', muzzle: 'Bare barrel', rail: 'None', finish: 'Factory' }, { max, min } = Math;
+const INK = '#f1efe9', LINE = 'rgba(241,239,233,.3)', NAMES = { sight: 'Sight', muzzle: 'Muzzle', grip: 'Grip', rail: 'Laser & light', finish: 'Skin' }, BARE = { sight: 'Its own', muzzle: 'Bare barrel', grip: 'No grip', rail: 'None', finish: 'Factory' }, { max, min } = Math;
 
 // What is being chosen: slot = which weapon, what = 'weapon' or a key of KEPT for it, area = what a skin goes on, '' = all of the weapon, turn = how the player turned the weapon, radians
 const heard = new Set();
@@ -37,7 +37,7 @@ function cardsOf(what) {
   const card = (id, name, pic) => { const mine = id === null || loadout.owns(what, id); return { id, name, mine, ...!mine && { tier: tierName(what, id), colour: tierColour(what, id) }, paint: pic ? (g, ...box) => picture(g, pic, ...box) : dash }; };
   if (what === 'weapon') return loadout.list(desk.slot).map(({ id, name }) => card(id, name, id));
   if (!kindOf()) return [];
-  return [card(null, BARE[what]), ...loadout.options(kindOf().id, what).map(o => ({ ...card(o.id, o.name.replace(/ sights?$/, ''), `${what}-${o.id}`), note: what === 'finish' ? '' : sayEffect(o, kindOf().data) }))];
+  return [card(null, BARE[what]), ...loadout.options(kindOf().id, what).map(o => ({ ...card(o.id, o.name.replace(/ (sights?|grip)$/, ''), `${what}-${o.id}`), note: what === 'finish' ? '' : sayEffect(o, kindOf().data) }))];
 }
 
 const ease = (m, on, dt) => m.lit = max(0, min(1, (m.lit ?? 0) + (on ? dt * 9 : -dt * 6)));

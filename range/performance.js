@@ -54,7 +54,7 @@ export function movesOf(id) {
     await shooter.arm(actor, () => {});
     return { actor, shooter };
   }
-  async function perform({ set, shot, start, keys = () => ({}), time, wall }) {
+  async function perform({ set, shot, start, keys = () => ({}), time, wall }, { grip = null } = {}) {
     const { actor, shooter } = await (ready ??= prepare().catch(e => { ready = null; throw e; })), { person, input } = actor, { gun } = shooter;
     let before = {};
     const step = (dt, held = {}) => {
@@ -71,6 +71,7 @@ export function movesOf(id) {
     // Everything as at the start, whatever was done before
     input.clear(); person.stand(); person.crouching = false; person.pitch = 0; person.position.set(0, 0, 0); person.walls.length = 0;
     shooter.renew();
+    await shooter.grip(grip?.id);   // the hand holds the one that is on the weapon in the view
     gun.weapon.set({ rounds: kind.full, ...FULL, auto: false, ...set });
     if (shot) for (let t = 0; t < 0.3; t += TAKE_STEP) step(TAKE_STEP, { fire: t < 0.1 });
     for (let t = 0; t < SETTLE; t += 0.01) step(0.01);
@@ -94,6 +95,7 @@ export function movesOf(id) {
   return {
     list: list.map(({ id, name, group }) => ({ id, name, group })),
     // One after another, they share the hands
-    play(wanted) { const move = list.find(m => m.id === wanted); return last = last.catch(() => {}).then(() => perform(move)); }
+    // on = { slot: option } on the weapon there
+    play(wanted, on) { const move = list.find(m => m.id === wanted); return last = last.catch(() => {}).then(() => perform(move, on)); }
   };
 }

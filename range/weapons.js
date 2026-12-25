@@ -1,5 +1,5 @@
 // Weapons the player can choose from, in the order of the menu. Only those in IN_GAME are played, and of them data/shown.js may hide some from the player
-//   data = what createFirearm of the engine takes, full = rounds in a magazine, reload and unload = moves from moves.js, inspect = from inspects.js, sights = what the loadout offers for it, muzzles = what K screws on its barrel, rails = the laser and the light it can carry, L switches them, idle = small moves of the hands from idle.js while the player only stands
+//   data = what createFirearm of the engine takes, full = rounds in a magazine, reload and unload = moves from moves.js, inspect = from inspects.js, sights = what the loadout offers for it, muzzles = what K screws on its barrel, grips = what is under its handguard for the left hand, rails = the laser and the light it can carry, L switches them, idle = small moves of the hands from idle.js while the player only stands
 //   slot = 'long' for a long weapon, otherwise it is a pistol: the player takes one of each, see loadout.js
 //   small = it takes the place of a long weapon but hands hold it as a pistol: it has no stock and nobody is pushed away with it across the body
 //   slim = m a long weapon stays further from somebody it is pushed against than an AK does, others see it, see shove.js
@@ -53,6 +53,7 @@ import { inside } from '../weapons/inside.js';
 import { akSights, coltSights, deagleSights, glockSights } from '../weapons/sights/sights.js';
 import { RAILS } from '../weapons/rail/rails.js';
 import { coltMuzzles, macMuzzles, pistolMuzzles } from '../weapons/muzzle/muzzles.js';
+import { akGrips, ssgGrips, svdGrips } from '../weapons/foregrips/foregrips.js';
 import { bolting, inspectingBolt, reloadingBolt, unloadingBolt } from './bolt.js';
 import { idlePistol, idleRifle } from './idle.js';
 import { inspecting, inspectingRifle } from './inspects.js';
@@ -89,7 +90,7 @@ export const arsenal = [
   },
   {
     id: 'ak-47', slot: 'long', name: 'AK-47', data: { ...ak47, mechanics: akMechanics, shooting: akShooting, hands: akHands },
-    full: 30, reload: reloadingRifle, unload: unloadingRifle, inspect: inspectingRifle, sights: akSights, idle: idleRifle, from: [-0.18, -0.3, 0.2], under: [-0.02, -0.12, -0.04], modes: true
+    full: 30, reload: reloadingRifle, unload: unloadingRifle, inspect: inspectingRifle, sights: akSights, grips: akGrips, idle: idleRifle, from: [-0.18, -0.3, 0.2], under: [-0.02, -0.12, -0.04], modes: true
   },
   {
     id: 'desert-eagle', name: 'Desert Eagle', data: { ...deagle, mechanics: deagleMechanics, shooting: deagleShooting, hands: deagleHands },
@@ -112,11 +113,11 @@ export const arsenal = [
   },
   {
     id: 'ssg10', slot: 'long', name: 'SSG 10', data: { ...ssg10, mechanics: ssgMechanics, shooting: ssgShooting, hands: ssgHands },
-    full: 5, reload: reloadingBolt, unload: unloadingBolt, inspect: inspectingBolt, pump: bolting, sights: [], idle: idleRifle, from: [-0.18, -0.3, 0.2], under: [-0.01, -0.12, 0], slim: 0.18
+    full: 5, reload: reloadingBolt, unload: unloadingBolt, inspect: inspectingBolt, pump: bolting, sights: [], grips: ssgGrips, idle: idleRifle, from: [-0.18, -0.3, 0.2], under: [-0.01, -0.12, 0], slim: 0.18
   },
   {
     id: 'svd', slot: 'long', name: 'Dragunov SVD', data: { ...svd, mechanics: svdMechanics, shooting: svdShooting, hands: svdHands },
-    full: 10, reload: reloadingMarksman, unload: unloadingRifle, inspect: inspectingRifle, sights: [], idle: idleRifle, from: [-0.18, -0.3, 0.2], under: [-0.02, -0.12, -0.02]
+    full: 10, reload: reloadingMarksman, unload: unloadingRifle, inspect: inspectingRifle, sights: [], grips: svdGrips, idle: idleRifle, from: [-0.18, -0.3, 0.2], under: [-0.02, -0.12, -0.02]
   },
   {
     id: 'mac-10', slot: 'long', name: 'MAC-10', small: true, data: { ...mac10, mechanics: macMechanics, shooting: macShooting, hands: macHands }, ...openBolt,

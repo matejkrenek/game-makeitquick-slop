@@ -1,10 +1,14 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
-  { version: '0.23.0', date: '2026-12-26', changes: [
+  { version: '0.24.0', date: '2026-12-26', changes: [
     ['Green laser for every weapon: the dot shows where the shot goes, and shooting from the hip is more accurate', 'Zelený laser na každou zbraň: tečka ukazuje, kam střela půjde, a střelba od boku je přesnější'],
     ['Weapon light for every weapon: it lights dark places and dazzles opponents who look into it', 'Světlo na každou zbraň: posvítí do tmy a oslní soupeře, který se do něj dívá'],
     ['Both come from crates, L switches them on and off', 'Obojí padá z beden, L je zapíná a vypíná']
+  ] },
+  { version: '0.23.0', date: '2026-12-26', changes: [
+    ['Three grips under the handguard of the AK-47, Dragunov and SSG 10, the left hand holds them', 'Tři přední rukojeti na AK-47, Dragunov a SSG 10, levá ruka je drží'],
+    ['With a grip the rifle kicks less, find them in crates and put them on in the loadout', 'S rukojetí puška míň kope, padají z beden a nasazují se ve výbavě']
   ] },
   { version: '0.22.0', date: '2026-12-26', changes: [
     ['Skins go on the body, the barrel or slide, and the attachments each on its own', 'Skiny jdou nanést zvlášť na tělo zbraně, na hlaveň nebo závěr a na doplňky'],

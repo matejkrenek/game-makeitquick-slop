@@ -13,6 +13,10 @@ export const STATS = {
   compensator: { side: 0.6 },
   brake: { side: 0.8 },
   weight: {},
+  // Grips under the handguard, only against recoil: a little of everything, mostly aside, mostly up
+  'grip-stubby': { rise: 0.9, side: 0.9, shove: 0.95 },
+  'grip-angled': { rise: 0.88, side: 0.6 },
+  'grip-vertical': { rise: 0.75, side: 0.9, shove: 0.92 },
   // The dot shows where the weapon points without its sights. A light is not here, it only helps to see and dazzles, see rail/beams.js
   laser: { hip: 0.45 }
 };
@@ -22,8 +26,8 @@ export function effectOf(option, { shooting, mechanics }) {
   const can = option.device && createMuzzleDevice(option.device, { body: shooting.body, speed: mechanics.bullet.speed / 1000 });
   return helpOf([can && { rise: can.rise, side: can.rise, shove: can.shove, spread: can.spread }, option.stats]);
 }
-// The same as words for the loadout, '' = only looks: 'recoil -57 %, spread -25 %'
+// The same as words for the loadout, '' = only looks: 'recoil -57 %, spread -25 %'. What keeps a weapon mostly from jumping aside says that too
 export function sayEffect(option, data) {
   const e = effectOf(option, data), part = (name, share) => Math.abs(share - 1) < 0.005 ? null : `${name} ${share < 1 ? '-' : '+'}${Math.round(Math.abs(share - 1) * 100)} %`;
-  return [part('recoil', e.rise) ?? part('push', e.shove), part('spread', e.spread), part('from the hip', e.hip)].filter(Boolean).join(', ');
+  return [part('recoil', e.rise) ?? part('push', e.shove), !option.device && e.side < e.rise - 0.05 && part('aside', e.side), part('spread', e.spread), part('from the hip', e.hip)].filter(Boolean).join(', ');
 }

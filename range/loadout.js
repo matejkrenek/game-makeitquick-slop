@@ -1,4 +1,4 @@
-// What the player takes into the game: one long weapon and one pistol, each with its sight, a thing on the muzzle and finishes, the skins of its areas. Chosen in the menu (ui/loadout.js), remembered in this browser and the same in every place.
+// What the player takes into the game: one long weapon and one pistol, each with its sight, a thing on the muzzle, a grip under the handguard and finishes, the skins of its areas. Chosen in the menu (ui/loadout.js), remembered in this browser and the same in every place.
 //   loadout.pick('pistol', 'cz-p10c'); loadout.fit('cz-p10c', 'muzzle', 'suppressor'); loadout.paint('cz-p10c', 'lava', 'barrel'); loadout.weapons()   // [the long one, the pistol], in the order of the keys 1 and 2
 //   loadout.on(() => ...)   // after every change
 // Weapons and what fits them come from weapons.js, so a new one is there by itself. Only what the player has can be taken, see collection/: at first that is one pistol, so the long weapon may be null. No DOM here
@@ -9,14 +9,14 @@ import { carried } from './weapons.js';
 
 const KEY = 'loadout';
 export const SLOTS = { long: 'Long weapon', pistol: 'Pistol' };
-export const FITS = { sight: 'sights', muzzle: 'muzzles', rail: 'rails' };   // what can be put on a weapon: the list of it in weapons.js
+export const FITS = { sight: 'sights', muzzle: 'muzzles', grip: 'grips', rail: 'rails' };   // what can be put on a weapon: the list of it in weapons.js
 export const KEPT = { ...FITS, finish: 'finishes' };           // all that is chosen for each weapon on its own, its paint too, which has an own one for every area
 export const slotOf = kind => kind.slot ?? 'pistol';
 
 export function createLoadout(all = carried, store = globalThis.localStorage, owns = () => true, shown = () => true) {
   const heard = new Set(), lists = Object.fromEntries(Object.keys(SLOTS).map(slot => [slot, all.filter(w => slotOf(w) === slot)])), find = id => all.find(w => w.id === id);
   const list = slot => lists[slot].filter(w => shown('weapon', w.id)), mine = slot => list(slot).filter(w => owns('weapon', w.id));   // a hidden weapon or attachment (data/shown.js) is not taken, but the choice of it stays
-  const now = { weapons: {}, fits: {}, paints: {} };   // { slot: id of the weapon }, { id of a weapon: { sight, muzzle, rail: id of the option } }, { id of a weapon: { body, barrel, things: id of the finish } }, what is missing is as the weapon was made
+  const now = { weapons: {}, fits: {}, paints: {} };   // { slot: id of the weapon }, { id of a weapon: { sight, muzzle, grip, rail: id of the option } }, { id of a weapon: { body, barrel, things: id of the finish } }, what is missing is as the weapon was made
   const fits = (id, what, option) => !!find(id)?.[KEPT[what]]?.some(o => o.id === option);
   // What was kept may name a weapon or a thing that is not there any more
   try {
