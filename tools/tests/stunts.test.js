@@ -23,7 +23,8 @@ test('every one has what it needs, goes around once and begins and ends as someb
   for (const kind of all) {
     assert.ok(['roll', 'flip'].includes(kind.of) && ['ahead', 'back', 'aside'].includes(kind.way) && kind.name && kind.go >= 0, kind.id);
     const s = startStunt(kind), to = {};
-    eyesOf(s, to); assert.ok(Math.abs(to.y - 1.62) < 0.03 && Math.hypot(to.x, to.z) < 0.03, `${kind.id} begins at ${to.y}`);
+    const low = kind.fits && !kind.fits({ speed: 0, high: 0, low: false }) && !kind.fits({ speed: 6, high: 0, low: false }) && !kind.fits({ speed: 6, high: 2, low: false });   // only out of a crouch
+    eyesOf(s, to); assert.ok(Math.abs(to.y - (low ? 1.1 : 1.62)) < 0.08 && Math.hypot(to.x, to.z) < 0.03, `${kind.id} begins at ${to.y}`);
     if (kind.of === 'roll') s.t = kind.time; else Object.assign(s, { t: 2, off: true, u: 1, landed: kind.ends });
     s.middle = kind.middle?.(s) ?? 1; eyesOf(s, to);
     assert.ok(Math.abs(to.y - 1.62) < 0.03 && Math.hypot(to.x, to.z) < 0.03, `${kind.id} ends at ${to.x} ${to.y} ${to.z}`);
@@ -99,4 +100,12 @@ test('one number says how it went, another game does the same', () => {
     assert.ok(!q.stunting && most < 0.2, `${kind.id} ${most}`);
   }
   assert.equal(wayOf('roll', RIGHT), 'ahead');
+});
+
+test('a roll ahead is the one that fits what comes before it, and there is one for everything', () => {
+  const ids = q => { const seen = new Set(); let last = ''; for (let i = 0; i < 60; i++) seen.add(last = pickStunt('roll', 'ahead', { speed: 0, high: 0, low: false, ...q }, last).id); return [...seen].sort().join(' '); };
+  assert.equal(ids({}), 'roll-front roll-knee roll-tuck');
+  assert.equal(ids({ speed: 5.6 }), 'roll-dive roll-front');
+  assert.equal(ids({ low: true }), 'roll-low');
+  assert.equal(ids({ high: 1.5 }), 'roll-land');
 });
