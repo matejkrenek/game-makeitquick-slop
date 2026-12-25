@@ -25,10 +25,11 @@ import { LISTS, settings } from '../ui/settings.js';
 const CALM = 4;   // seconds after the last shot when there is time to reload without hurry
 const SLOW = [5, 10, 25, 50, 100, 200];   // how many times slower
 const BLOWS = Object.fromEntries([...Object.values(KICKS), ...Object.values(SHOVES)].map(k => [k.id, k]));   // strikes from near by their ids, a new one needs a line in arena/strikes.js too
+const STYLE = { roll: { ahead: 'roll-forward', back: 'roll-back' }, flip: { ahead: 'frontflip', aside: 'sideflip', back: 'backflip' } };   // what they are in arena/style.js
 const AGAIN = 0.35;   // s after a strike when another press is still the second one
 const PATIENCE = 8000;   // ms, how long a place waits for its sounds before it opens without them
 export const KEYS = [   // two columns for the screen of controls, a text alone = the name of a group
-  ['Moving', [['Mouse'], 'Look around'], [['W', 'A', 'S', 'D'], 'Walk'], [['Shift'], 'Hurry'], [['Space'], 'Jump, also over things in the way or behind you'], [['C'], 'Crouch, in a hurry slide'], [['Caps Lock'], 'Dodge, or the side button of the mouse'], [['Q', 'E'], 'Lean, again to straighten up'], [['F'], 'Kick where you look, in a hurry push away'], [['F', 'F'], 'And a spinning back kick'], [['Shift', 'Space', 'F'], 'Kick in a jump, now and then with both feet and both of you fall'], [['V'], 'Push away with the hands or strike with the pistol, every time another way']],
+  ['Moving', [['Mouse'], 'Look around'], [['W', 'A', 'S', 'D'], 'Walk'], [['Shift'], 'Hurry'], [['Space'], 'Jump, also over things in the way or behind you'], [['C'], 'Crouch, in a hurry slide'], [['Caps Lock'], 'Dodge, or the side button of the mouse'], [['Caps Lock', 'Caps Lock'], 'Roll the way you go'], [['Space', 'Space'], 'Flip the way you go, back if you stand'], [['Q', 'E'], 'Lean, again to straighten up'], [['F'], 'Kick where you look, in a hurry push away'], [['F', 'F'], 'And a spinning back kick'], [['Shift', 'Space', 'F'], 'Kick in a jump, now and then with both feet and both of you fall'], [['V'], 'Push away with the hands or strike with the pistol, every time another way']],
   ['Weapon', [['Left button'], 'Shoot'], [['Right button'], 'Aim'], ...(carried.some(c => c.data.shooting.pose.scope) ? [[['Wheel'], 'Closer in a scope']] : []), ...Object.values(SLOTS).map((name, i) => [[String(i + 1)], name]), [['R'], 'Load'], [['X'], 'Unload'], ...(carried.some(c => c.modes) ? [[['B'], carried.some(c => c.cocks) ? 'Single or automatic, cock a revolver' : 'Single or automatic']] : []), ...(carried.some(c => c.muzzles) ? [[['K'], 'Next thing on the muzzle']] : []), [['I'], 'Look at the weapon'],
     'Game', [['Esc'], 'Menu and loadout'], [['T'], 'Focus: slow time, style fills it'], [['H'], 'Next gloves']]
 ];
@@ -344,6 +345,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     melee: null,
     focus: null,   // the slow motion that has to be earned, see focus.js, set by the place. null = T is free, as on the range
     onStrike: null,   // (id, seed) one began
+    onStunt: null,    // (id, seed) a roll or a flip began
     // seed = any number, the same one makes a strike look the same again
     strike(id, seed = Math.random()) {
       const how = BLOWS[id], { person } = stage;
@@ -392,7 +394,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       settings.on(now => {
         const loud = now.volume ** 2;   // half of the slider is heard as about half
         for (const one of [sfx, s.sfx, s.uiSounds]) one.volume(loud);
-        s.person.sense = sense * now.sense;
+        s.person.sense = sense * now.sense; s.person.around = now.around === 'on';
         clearTimeout(dressing);
         dressing = setTimeout(() => { for (const o of made.values()) clothe(o); }, 400);   // nobody sees the hands while clothes are chosen, and trying more of them on goes on smoothly
       });
@@ -418,6 +420,9 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       s.person.onStep = (foot, speed) => sfx.play(s.person.crouch > 0.5 ? 'step-low' : 'step', { force: stepForce(speed), ground: under() }, { pan: foot ? 0.15 : -0.15 });
       s.person.onDodge = () => sfx.play('dodge', { ground: under() });
       s.person.onDodgeEnd = whole => { if (whole) sfx.play('step', { force: 0.8, ground: under() }); };   // the foot that stops it
+      s.person.onStunt = ({ kind, id, seed }) => { sfx.play('dodge', { ground: under() }); if (kind.of === 'roll' && looking) stopLooking(); shooter.focus?.did(STYLE[kind.of][kind.way]); shooter.onStunt?.(id, seed); };
+      s.person.onStuntDown = () => { sfx.play('roll', { ground: under() }); s.senses?.feel({ shake: [0.25, 0.15, 0.3], punch: 0.25 }, 0.6); };
+      s.person.onStuntEnd = ({ of }, whole) => { if (whole && of === 'roll') sfx.play('step', { force: 0.7, ground: under() }); };
       s.person.onSlide = () => sfx.play('body-slide', { ground: under() });
       s.person.onSlideEnd = () => sfx.fade('body-slide', 0.2);
       s.person.onVault = plan => {
@@ -557,7 +562,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       // In a hurry the weapon is lowered: a press of the trigger brings it up first and the shot follows
       const fresh = pressed(s, 'fire');
       if (!s.input.down('fire')) spent = false;   // after pumping the finger must let go before the next shot
-      const wanted = s.input.down('fire') && !spent && idle(), up = s.person.carry < 0.12 && s.person.work < 0.1;
+      const wanted = s.input.down('fire') && !spent && idle(), up = s.person.carry < 0.12 && s.person.work < 0.1 && s.person.tucked < 0.3;
       if (wanted && !up) late = 0.12; else if (up) late -= dt;
       if (kind.pull && fresh && wanted && up) late = Math.max(late, kind.pull);   // a short click pulls it through too
       const fire = up && (wanted || late > 0) && idle();
@@ -570,7 +575,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       if (pumps && idle()) { pumps = false; begin(kind.pump); }
       play(gun.weapon, dt);
       // A firmer hold now and then, when nothing else goes on
-      const { person } = s, needed = !idle() || busy > 0 || wanted || person.aim > 0.02 || person.carry > 0.1 || person.airborne || person.sliding || person.dodging || person.striking || balancing || person.vaulting > 0.02;
+      const { person } = s, needed = !idle() || busy > 0 || wanted || person.aim > 0.02 || person.carry > 0.1 || person.airborne || person.sliding || person.dodging || person.stunting || person.striking || balancing || person.vaulting > 0.02;
       set[now].idle.update(dt, person.speed < 0.3, needed);
     },
     after(dt, s) {

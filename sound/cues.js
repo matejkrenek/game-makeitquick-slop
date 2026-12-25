@@ -465,6 +465,11 @@ export const adaptive = {
     { ...cue('dodge', 'Dodge', { ground: GROUNDS }, ...groundLayers.jump,
       take('step', 0.2, { name: 'Push off the ground', when: { ground: ['concrete', false] }, pitch: 0, room: 0.6, vary: 1, loud: 2 }),
       take('cloth', 0.34, { name: 'Air', at: 0.02, pitch: -2, room: 0.25, vary: 1.5, loud: 1.5 }), take('gear', 0.12, { name: 'Gear', at: 0.02, vary: 1.5, loud: 2 })), bus: 'body' },
+    // The back on the ground in a roll: a dull weight and clothes that go over it
+    { ...cue('roll', 'Roll over the back', { ground: GROUNDS }, ...groundLayers.low,
+      take('mat', 0.26, { name: 'Back on the ground', pitch: -3, lp: 1400, room: 0.5, vary: 1, loud: 2 }),
+      take('cloth-rub', 0.24, { name: 'Jacket', at: 0.03, pitch: -3, lp: 4000, room: 0.25, vary: 1, loud: 2 }),
+      take('mat', 0.13, { name: 'Hips', at: 0.17, pitch: -1, lp: 1200, room: 0.5, vary: 1, loud: 2 }), take('gear', 0.13, { name: 'Gear', at: 0.06, vary: 1.5, loud: 2 })), bus: 'body' },
     // Over something: a push off the ground, the palm on it, then trousers and the jacket until the feet land with jump-land
     { ...cue('vault', 'Over a thing in the way', { force: 0.8, hand: [true, false], ground: GROUNDS, top: [false, ...GROUNDS] }, ...groundLayers.push, ...groundLayers.palm,
       take('step', 0.17, { name: 'Toes', when: { ground: ['concrete', false] }, pitch: 1, room: 0.6, vary: 1, loud: 2, by: SOFT }),
