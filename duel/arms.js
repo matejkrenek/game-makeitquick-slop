@@ -27,4 +27,4 @@ export function armsOf(d) {
   return (Object.hasOwn(KINDS, rule) ? Object.hasOwn(KINDS[rule], weapon) : rule === weapon) ? { rule, weapon } : OWN;
 }
 // A kit, see kitOf() in friend.js, with only this weapon, painted as the one before. null = with the first pistol, as bots have it
-export const handed = (kit, weapon) => { const id = weapon ?? 'glock-19'; return { ...kit, held: id, weapons: [{ id, sight: null, muzzle: null, finish: kit.weapons[0]?.finish ?? null }] }; };
+export const handed = (kit, weapon) => { const id = weapon ?? 'glock-19'; return { ...kit, held: id, weapons: [{ id, sight: null, muzzle: null, grip: null, finish: kit.weapons[0]?.finish ?? null }] }; };

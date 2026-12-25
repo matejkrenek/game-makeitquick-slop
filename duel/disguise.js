@@ -9,6 +9,6 @@ export function disguise(random = Math.random) {
   return {
     held: pistol.id, gloves: one(skins).id,
     look: Object.fromEntries(Object.entries(LOOK).map(([key, list]) => [key, one(Object.keys(list))])),
-    weapons: [{ id: pistol.id, sight: null, muzzle: null, finish: one(pistol.finishes).id }]
+    weapons: [{ id: pistol.id, sight: null, muzzle: null, grip: null, finish: one(pistol.finishes).id }]
   };
 }
