@@ -230,14 +230,14 @@ export const startScreen = (id, name, title) => screen(id, name + ', before it b
 ]);
 // Before a duel: the opponent stands on the right
 export const readyScreen = (id, name, title) => screen(id, name, [
-  ['menu-back', {}], ['menu-shade', {}], ['menu-title', { ...at(50, 44, 300, 38), text: title, font: 'menu-name' }], play(94, 'do:continue', { loads: 'loading' }), ...items([['Play with a friend', 'do:friend', { show: 'pair' }]], 130),
+  ['menu-back', {}], ['menu-shade', {}], ['menu-title', { ...at(50, 44, 300, 38), text: title, font: 'menu-name' }], play(94, 'do:continue', { loads: 'loading' }), ...items([['Play with a friend', 'do:friend', { show: 'pair' }]], 130), ...items([['Play with friends', 'do:friend', { show: 'many' }]], 130),
   ...rows([['Map', 'map'], ['Opponent difficulty', 'level'], ['Points to win', 'points']], 174), ...backTo('do:modes', 254)
 ]);
 // A duel with a friend, see duel/friend.js. One tells the code to the other, who writes it into a real field over it, see duel/sheet.js. Only the host chooses
 export const friendScreen = (id, name) => screen(id, name, [
-  ['menu-back', {}], ['menu-shade', {}], ['menu-title', { ...at(50, 44, 300, 38), text: 'With a friend', font: 'menu-name' }], ['menu-text', { ...at(50, 84, 300, 14), text: '{friend}' }],
-  play(104, 'do:continue', { show: 'net_here', loads: 'loading' }), ['menu-title', { name: 'Code', ...at(50, 104, 200, 34), text: '{code}', font: 'menu-name', show: 'net_waiting' }],
-  ...[['Copy the code', 'do:copy', { show: 'net_waiting' }], ['Get a new code', 'do:friend', { show: 'net_failed' }]].flatMap(i => items([i], 140)),
+  ['menu-back', {}], ['menu-shade', {}], ['menu-title', { ...at(50, 44, 300, 38), text: '{company}', font: 'menu-name' }], ['menu-text', { ...at(50, 84, 300, 14), text: '{friend}' }],
+  play(104, 'do:continue', { show: 'net_full', loads: 'loading' }), play(104, 'do:continue', { show: 'net_open', loads: 'loading', ...at(176, 104, 100, 34) }), ['menu-title', { name: 'Code', ...at(50, 104, 120, 34), text: '{code}', font: 'menu-name', show: 'net_code' }],
+  ...[['Copy the code', 'do:copy', { show: 'net_code' }], ['Get a new code', 'do:friend', { show: 'net_failed' }]].flatMap(i => items([i], 140)),
   ['menu-text', { ...at(50, 174, 300, 14), text: 'Or write the code of your friend', show: 'net_alone' }],
   ...rows([['Map', 'map', { show: 'net_host' }], ['Points to win', 'points', { show: 'net_host' }]], 230), ...rows([['Map', '', { value: 'place', show: 'net_guest' }], ['Points to win', '', { value: 'goal', show: 'net_guest' }]], 230),
   ...backTo('do:alone', 286)

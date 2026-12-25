@@ -58,7 +58,7 @@ const wayOf = d => Array.isArray(d) && d.length === 3 && d.every(good) ? d : [0,
 export function createFriend({ net, match, harm, kit, on, lasts = 1.5 }) {
   let room = null, turn = 0, status = '', text = '', map = null, to = FIRST_TO, game = 'duel', wait = 0, look = 0, slowed = -Infinity, patience = null;
   let seat = 0, bout = 0, goes = false;   // of this player; which match it is, so that late damage of walls does not come into the next one; the host is in the middle of one
-  let men = [], hp = [], seen = [], worn = [], wishes = new Set();   // by seats: whether a player moves them, health, { trail, acts }, what was said about clothes; who has seen enough of a replay
+  let men = [], hp = [], seen = [], worn = [], wishes = new Set(), told = new Set();   // by seats: whether a player moves them, health, { trail, acts }, what was said about clothes; who has seen enough of a replay, who knows that all the others have
   let mine = null;                        // the map on which this player waits for the beginning
   const guests = new Map();               // for the host: id in the room to { seat, ready: map or null, plays, greeted }
   let hostReady = false;                  // for a guest
@@ -72,7 +72,7 @@ export function createFriend({ net, match, harm, kit, on, lasts = 1.5 }) {
   };
   const seatOf = id => seats().find(n => localOf(n) === id), localSide = side => side === sideOf(seat) ? 'me' : sides().filter(o => o !== sideOf(seat)).indexOf(side) ? 'rival' : 'foe';
   const scores = () => sides().map(side => match[localSide(side)]), scored = list => Object.fromEntries(sides().map((side, i) => [localSide(side), list[i]]));
-  const calm = () => { hp = seats().map(() => HEALTH); wishes = new Set(); slowed = -Infinity; for (const n of seats()) { seen[n] ??= { trail: net.createTrail({ angles: ['yaw', 'axis', 'spin'] }), acts: [] }; seen[n].trail.clear(); seen[n].acts = []; } };
+  const calm = () => { hp = seats().map(() => HEALTH); wishes = new Set(); told = new Set(); slowed = -Infinity; for (const n of seats()) { seen[n] ??= { trail: net.createTrail({ angles: ['yaw', 'axis', 'spin'] }), acts: [] }; seen[n].trail.clear(); seen[n].acts = []; } };
   const fresh = () => { mine = null; hostReady = goes = false; seat = 0; worn = []; guests.clear(); clearTimeout(patience); calm(); seated(); };
   const harmed = (weapon, part, share) => { try { const h = harm(weapon, part, share); return h > 0 && Number.isFinite(h) ? h : 0; } catch { return 0; } };
   const inside = n => Number.isInteger(n) && n >= 0 && n < people();
@@ -90,7 +90,7 @@ export function createFriend({ net, match, harm, kit, on, lasts = 1.5 }) {
       if (now && s !== worn[n]) { worn[n] = s; room.send('kit', { seat: n, ...now }); }
     }
   }
-  const here = () => { const n = guests.size, ready = [...guests.values()].filter(g => g.ready !== null).length; return game === 'duel' ? 'Your friend is here' : `${n === 1 ? 'A friend is' : `${n} friends are`} here${ready ? `, ${ready === n ? 'ready' : `${ready} ready`}` : n < people() - 1 ? ', bots take the other places' : ''}`; };
+  const here = () => { const n = guests.size, ready = [...guests.values()].filter(g => g.ready !== null).length; return game === 'duel' ? 'Your friend is here' : goes ? 'The match goes on' : `${n === 1 ? 'A friend is' : `${n} friends are`} here${ready ? `, ${ready === n ? 'ready' : `${ready} ready`}` : n < people() - 1 ? ', bots take the other places' : ''}`; };
 
   const friend = {
     get on() { return !!status; },
@@ -130,7 +130,7 @@ export function createFriend({ net, match, harm, kit, on, lasts = 1.5 }) {
       if (match.round === 1) bout++;
       goes = true;
       for (const g of guests.values()) if (g.ready === map) { g.plays = true; g.ready = null; }
-      calm(); crew();
+      calm(); crew(); text = here();
       const bySeat = seats().map(n => places[IDS[game].indexOf(localOf(n))]);
       cast('round', { n: match.round, match: bout, score: scores(), places: bySeat });
     },
@@ -139,7 +139,7 @@ export function createFriend({ net, match, harm, kit, on, lasts = 1.5 }) {
       if (!room?.hosting) return;
       cast('end');
       for (const g of guests.values()) g.plays = false;
-      crew();
+      crew(); if (status === 'here') set(guests.size || game === 'duel' ? 'here' : 'waiting', guests.size ? here() : text);
     },
     // For the host: nobody of the players stands any more, so nobody has to watch the bots
     over() { if (!room?.hosting) return; cast('over', { n: match.round }); match.leave(); },
@@ -238,12 +238,13 @@ export function createFriend({ net, match, harm, kit, on, lasts = 1.5 }) {
   function settle() {
     const all = [[null, 0], ...[...guests].filter(([, g]) => g.plays).map(([id, g]) => [id, g.seat])];
     if (!wishes.size) return;
-    for (const [id, n] of all) if (all.every(([, o]) => o === n || wishes.has(o))) if (id === null) on.skip?.(); else room.send('skip', { n: match.round }, { to: id });
+    for (const [id, n] of all) if (!told.has(n) && all.every(([, o]) => o === n || wishes.has(o))) { told.add(n); if (id === null) on.skip?.(); else room.send('skip', { n: match.round }, { to: id }); }
   }
 
   function listen(room) {
+    const since = turn, live = () => !!status && turn === since;   // not a room that was left
     // from = the seat of who said it, of a guest who plays or null
-    const hear = (type, fn) => room.on(type, (d, p) => { if (friend.on) fn(d, room.hosting ? guests.get(p?.id) : null, p?.id); });
+    const hear = (type, fn) => room.on(type, (d, p) => { if (live()) fn(d, room.hosting ? guests.get(p?.id) : null, p?.id); });
     const arrived = (n, d) => { const s = stateOf(d); if (!s || d.n !== match.round || !Number.isFinite(d.t)) return null; seen[n].trail.add(d.t, s, room.time()); return s; };
     const act = (n, d) => {
       if (!d || d.n !== match.round || !Number.isFinite(d.t) || !ACTS.includes(d.what) || !name(d.weapon) || !inside(n) || n === seat || seen[n].acts.length >= 50) return null;
@@ -275,17 +276,17 @@ export function createFriend({ net, match, harm, kit, on, lasts = 1.5 }) {
       hear('hit', (d, g) => { if (g?.plays && d && d.n === match.round && inside(d.who) && name(d.part) && name(d.weapon) && good(d.share)) strike(d.who, g.seat, d.part, d.weapon, d.share, wayOf(d.way), playOf(d.play)); });
       hear('slow', (d, g) => { if (g?.plays && d && d.n === match.round) focus(g.seat); });
       room.on('join', p => {
-        if (!friend.on) return;
+        if (!live()) return;
+        if (game === 'duel') fresh();
         const taken = [...guests.values()].map(g => g.seat), free = FIRST[game].find(n => !taken.includes(n));
         if (free === undefined) return;
-        if (game === 'duel') { fresh(); goes = false; }
         guests.set(p?.id, { seat: free, ready: null, plays: false, greeted: false, kit: null });
         crew(); worn = []; sayKits(); set('here', here());
       });
       room.on('leave', p => {
-        if (!friend.on || !guests.has(p?.id)) return;
+        if (!live() || !guests.has(p?.id)) return;
         const { seat: n } = guests.get(p.id);
-        guests.delete(p.id); wishes.delete(n);
+        guests.delete(p.id); wishes.delete(n); told.delete(n);
         if (game === 'duel') { fresh(); set('waiting', 'Your friend has left. The code still works'); on.left(); return; }
         crew();   // from now on a bot has the place, where the friend stood
         if (guests.size) set('here', here()); else set(goes ? 'here' : 'waiting', 'Your friends have left. The code still works');
@@ -323,7 +324,7 @@ export function createFriend({ net, match, harm, kit, on, lasts = 1.5 }) {
       hear('over', d => { if (d && d.n === match.round) match.leave(); });
       hear('end', () => { goes = false; match.finish(); });
     }
-    room.on('close', why => { if (friend.on && !room.hosting && why) { fail(why); on.left(); } });
+    room.on('close', why => { if (live() && !room.hosting && why) { fail(why); on.left(); } });
   }
   const scoreOf = list => Array.isArray(list) && list.length === sides().length && list.every(Number.isInteger);
   function fail(why) { turn++; room = null; map = null; fresh(); set('failed', SAID[why] ?? SAID.lost); }
