@@ -180,9 +180,10 @@ export const modesScreen = (id, name) => screen(id, name, [
   ...items([['Back', 'do:back', { key: 'Esc' }]], 302)
 ]);
 // Weapon assembly: one of the weapons is chosen, it lies on the table behind it
-export const pickScreen = (id, name, title, weapons) => screen(id, name + ', choice of a weapon', [
+// most = how many weapons there are at most, data.picks says which ones
+export const pickScreen = (id, name, title, most) => screen(id, name + ', choice of a weapon', [
   ['menu-back', {}], ['menu-shade', {}], ['menu-title', { ...at(50, 44, 300, 38), text: title, font: 'menu-name' }], ['menu-text', { ...at(50, 84, 300, 14), text: 'Choose a weapon' }],
-  ...weapons.map((of, i) => ['assembly-weapon', { name: of, ...at(254 + i % 2 * 175, 48 + Math.floor(i / 2) * 94, 161, 84), of, action: 'do:take-' + of }]),
+  ...Array.from({ length: most }, (_, i) => ['assembly-weapon', { name: 'Weapon ' + (i + 1), ...at(254 + i % 2 * 175, 48 + Math.floor(i / 2) * 94, 161, 84), of: i, action: 'do:take-' + i, show: 'pick_' + i }]),
   ...backTo('do:modes', 112)
 ]);
 // The game stands: list = items of the place, [text, action], instead = those in the place of the first of them when that one is not shown, note = a line under the title

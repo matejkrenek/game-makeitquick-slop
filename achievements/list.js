@@ -5,15 +5,19 @@ import { FINISH, kindOf } from '../arena/combo.js';
 import { STRIKES } from '../arena/strikes.js';
 import { WEAPONS } from '../arena/waves.js';
 import { PRIZES } from '../collection/rewards.js';
+import { isShown } from '../data/shown.js';
 
 export const GROUPS = { near: 'Up close', guns: 'Weapons', style: 'Style', wins: 'Victories', rest: 'Odd jobs' };
 export const PISTOLS = ['glock-19', 'cz-p10c', 'walther-pdp', 'desert-eagle', 'colt-1911', 'r8-revolver'];
+export const BUILT = ['glock-19', 'cz-p10c', 'walther-pdp', 'desert-eagle', 'colt-1911'];   // in Assembly, see ROUTINES in assembly/view.js
 export const FAR = 30, FULL_TURN = 340, LOW = 0.1;   // m, degrees before the shot, share of the health
 const KICKED = Object.keys(STRIKES).filter(id => id.startsWith('kick-')), COMBO = [2, 3, 5];
 const kicks = k => k.strike?.startsWith('kick-'), has = (k, kind) => k.moves.some(id => kindOf(id) === kind), kinds = k => new Set(k.moves.map(kindOf)).size;
 const blind = k => k.scope && !k.scoped;   // a rifle with a scope and nobody looked through it
 
-const one = (group, rank, id, icon, name, note, more) => ({ id, group, rank, icon, name, note, on: 'kill', ...more, get pays() { return PRIZES[rank]; } });
+const one = (group, rank, id, icon, name, note, more) => Object.defineProperties({ id, group, rank, icon, name, note, on: 'kill', get pays() { return PRIZES[rank]; } }, Object.getOwnPropertyDescriptors(more));
+// With every one of these weapons. Hidden ones (data/shown.js) are neither needed nor counted
+const still = id => isShown('weapons', id), every = (ids, on = 'kill') => ({ on, get goal() { return ids.filter(still).length; }, each: ({ weapon }) => ids.includes(weapon) && weapon, still });
 export const LIST = [
   one('near', 'bronze', 'boot', 'boot', 'Get the boot', 'Kill somebody with a kick', { when: kicks }),
   one('near', 'bronze', 'slap', 'hand', 'Slapped', 'Kill with a push, an elbow or the weapon itself', { when: k => k.strike?.startsWith('shove-') }),
@@ -36,8 +40,8 @@ export const LIST = [
   one('guns', 'silver', 'last-round', 'round', 'Last round', 'Kill with the last round in the weapon', { when: k => k.last }),
   one('guns', 'silver', 'double', 'two', 'Two for one', 'Two kills within two seconds', { when: k => k.row >= 2 }),
   one('guns', 'gold', 'triple', 'three', 'Hat trick', 'Three kills within four seconds', { when: k => k.row3 }),
-  one('guns', 'gold', 'pistols', 'pistol', 'Sidearms', 'Kill with every pistol', { goal: PISTOLS.length, each: k => PISTOLS.includes(k.weapon) && k.weapon }),
-  one('guns', 'platinum', 'arsenal', 'rifle', 'Full arsenal', 'Kill with every weapon in the game', { goal: Object.keys(WEAPONS).length, each: k => Object.hasOwn(WEAPONS, k.weapon) && k.weapon }),
+  one('guns', 'gold', 'pistols', 'pistol', 'Sidearms', 'Kill with every pistol', every(PISTOLS)),
+  one('guns', 'platinum', 'arsenal', 'rifle', 'Full arsenal', 'Kill with every weapon in the game', every(Object.keys(WEAPONS))),
 
   one('style', 'bronze', 'air', 'jump', 'Airborne', 'Kill with a shot in the air', { when: k => !k.strike && k.air }),
   one('style', 'bronze', 'slide', 'slide', 'Smooth', 'Kill with a shot in a slide', { when: k => !k.strike && k.sliding }),
@@ -71,7 +75,7 @@ export const LIST = [
   one('rest', 'gold', 'crates', 'crate', 'Addicted', 'Open 25 crates', { on: 'crate', goal: 25 }),
   one('rest', 'silver', 'lucky', 'star', 'Lucky', 'Get something legendary or mythic out of a crate', { on: 'crate', when: c => c.tier >= 4 }),
   one('rest', 'silver', 'steady', 'wrench', 'Steady hands', 'Put a pistol together without help', { on: 'build', when: b => !b.helped }),
-  one('rest', 'gold', 'gunsmith', 'wrench', 'Gunsmith', 'Put five different pistols together', { on: 'build', goal: 5, each: b => b.weapon }),
+  one('rest', 'gold', 'gunsmith', 'wrench', 'Gunsmith', 'Put every pistol of Assembly together', every(BUILT, 'build')),
   one('rest', 'bronze', 'crash', 'crash', 'Gravity wins', 'Do a flip and do not land it', { on: 'crash' }),
   one('rest', 'bronze', 'own', 'skull', 'Own goal', 'Kill yourself with your own bullet', { on: 'own' })
 ];
