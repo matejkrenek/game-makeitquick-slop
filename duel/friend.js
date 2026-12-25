@@ -17,6 +17,7 @@ import { FIGHTERS } from '../range/fighters.js';
 import { STRIKES } from '../arena/strikes.js';
 import { OWN, armsOf } from './arms.js';
 import { FIRST_TO, OTHERS, SIDES } from './match.js';
+import { tr } from '../lang/index.js';
 import { TEAMS, cleaned } from '../ui/names.js';
 import { goodLook } from './wardrobe.js';
 import { RELAY } from './relay.js';
@@ -68,6 +69,8 @@ export function kitOf(d) {
 const goal = v => Number.isInteger(v) && v > 0 && v < 1e5 ? v : FIRST_TO;
 const wayOf = d => Array.isArray(d) && d.length === 3 && d.every(good) ? d : [0, 0, -1];
 
+// The same text about somebody the player does not know, one = there is only one of them
+export const strangers = (text, one) => one ? text.replace(/friend/g, 'opponent') : text.replace(/your friends?/g, 'the others').replace(/Your friends?/g, 'The others').replace(/friend/g, 'player');
 export function createFriend({ net, match, harm, kit, on, lasts = 1.5, names = () => ({ me: '', mine: TEAMS[0], theirs: TEAMS[1] }) }) {
   let room = null, turn = 0, status = '', text = '', map = null, to = FIRST_TO, arms = OWN, game = 'duel', wait = 0, look = 0, slowed = -Infinity, patience = null;
   let seat = 0, bout = 0, goes = false;   // of this player; which match it is, so that late damage of walls does not come into the next one; the host is in the middle of one
@@ -77,7 +80,7 @@ export function createFriend({ net, match, harm, kit, on, lasts = 1.5, names = (
   const guests = new Map();               // for the host: id in the room to { seat, ready: map or null, plays, greeted }
   let hostReady = false;                  // for a guest
   let unknown = false;                    // the other one is not a friend
-  const say = text => !unknown ? text : game === 'duel' ? text.replace(/friend/g, 'opponent') : text.replace(/your friends?/g, 'the others').replace(/Your friends?/g, 'The others').replace(/friend/g, 'player');
+  const say = text => unknown ? strangers(text, game === 'duel') : text;
   const set = (s, t) => { status = s; text = say(t); on.change(); };
   const people = () => PEOPLE[game], seats = () => Array.from({ length: people() }, (_, i) => i), sideOf = n => game === 'teams' ? n % 2 : n, sides = () => [...new Set(seats().map(sideOf))];
   // Seats and sides as this player calls them, and back
@@ -145,7 +148,7 @@ export function createFriend({ net, match, harm, kit, on, lasts = 1.5, names = (
     crew(); on.change();
   }
   const reason = code => unknown && game !== 'duel' && GONE[code] || SAID[code];
-  const here = () => { const n = guests.size, ready = [...guests.values()].filter(g => g.ready !== null).length; return say(game === 'duel' ? 'Your friend is here' : goes ? 'The match goes on' : `${n === 1 ? 'A friend is' : `${n} friends are`} here${ready ? `, ${ready === n ? 'ready' : `${ready} ready`}` : n < people() - 1 ? ', bots take the other places' : ''}`); };
+  const here = () => { const n = guests.size, ready = [...guests.values()].filter(g => g.ready !== null).length; return game === 'duel' ? say('Your friend is here') : goes ? 'The match goes on' : tr(say(n === 1 ? 'A friend is here' : '{0} friends are here'), n) + (ready ? ready === n ? tr(', ready') : tr(', {0} ready', ready) : n < people() - 1 ? tr(', bots take the other places') : ''); };
 
   const inGame = () => game === 'duel' ? 'Your friend is here' : unknown ? 'You are in a game with others' : 'You are in the game of your friend';
   const invited = () => game === 'duel' ? 'Tell this code to your friend and wait here' : 'Tell this code to your friends, bots take the other places';

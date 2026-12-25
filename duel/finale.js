@@ -8,7 +8,8 @@ import { canSave, createVideo, saveFile, sharedAudio, videoKind } from 'engine';
 import { PerspectiveCamera } from 'three';
 import { createTheme } from '../game/theme.js';
 import { finishName } from '../arena/combo.js';
-import { LIME, PALE, capWidth, keycap, write } from '../ui/draw.js';
+import { tr } from '../lang/index.js';
+import { LIME, PALE, capWidth, keycap, measure, write } from '../ui/draw.js';
 import { keys } from '../ui/keys.js';
 import { settings } from '../ui/settings.js';
 import { OTHERS } from './match.js';
@@ -28,12 +29,12 @@ export function createFinale(stage, { film, foes, body, shooter, rise, place, fr
   let jobs = [], behind = false, making = false, total = 0;   // scenes that wait to be saved, one of them plays behind the menu without a sound, the end of its video is being written
   canSave().then(yes => { may = yes; tell(); });
   const kind = videoKind(), able = () => !!kind && may !== false;
-  const title = ({ self, last, name }) => `${self ? 'Own bullet' : name}  ${last?.by ? finishName(last) + '  ' : ''}+${last?.points ?? 0}`;
+  const title = ({ self, last, name }) => `${self ? tr('Own bullet') : name}  ${last?.by ? tr(finishName(last)) + '  ' : ''}+${last?.points ?? 0}`;
   const voices = () => [shooter.sfx, ...foes().map(f => f.shooter.sfx)], scoreOf = ({ points }) => Object.values(points);
   function tell(said = note) {
     note = said;
     const some = result && film.scenes.length, one = (scene, title, note, picture) => { const busy = jobs.includes(scene) || !!videos.get(scene)?.busy; return { title, note, picture, busy, done: behind && playing === scene ? min(1, real / total) : 0, save: !able() ? '' : 'Download' }; };
-    data.films = !some ? [] : [one(null, 'Whole match', `The best of it  ${scoreOf(result).join(' : ')}`, result.picture), ...film.scenes.map(s => one(s, `Round ${s.round}`, title(s), s.picture))];
+    data.films = !some ? [] : [one(null, 'Whole match', `${tr('The best of it')}  ${scoreOf(result).join(' : ')}`, result.picture), ...film.scenes.map(s => one(s, tr('Round {0}', s.round), title(s), s.picture))];
     data.filmnote = note || (some && !able() ? NOTE[kind ? 'page' : 'none'] : '');
   }
 
@@ -222,16 +223,16 @@ export function createFinale(stage, { film, foes, body, shooter, rise, place, fr
     if (!each) write(g, scoreOf(result).join(' : '), w / 2, y - 4, { font: 'num', align: 0.5 });
     // Names under those who stand there, as wide as the camera sees them
     const far = Math.hypot(spots.eye[0] - spots.look[0], spots.eye[2] - spots.look[2]), wide = Math.tan(spots.fov * Math.PI / 360), teams = names.length > 1 && Object.keys(result.points).length < 3, broadly = max(names[1] ? 104 : 86, 0.5 / far / wide * h / 2 * 1.1);
-    const how = (wins, side) => (wins ? 'Winner' : 'Lost') + (each ? `   ${result.points[side]}` : '');
+    const how = (wins, side) => tr(wins ? 'Winner' : 'Lost') + (each ? `   ${result.points[side]}` : '');
     for (const [who, wins, x, align, side] of [[teams ? sides[0] : me, won, w / 2 - broadly, 0.5, 'me'], [teams ? sides[1] : names[0], first === 'foe', w / 2 + broadly, 0.5, 'foe']]) {
-      write(g, who, x, y, { font: 'big', align });
+      write(g, who, x, y, { font: 'big', align, raw: true });
       write(g, how(wins, side), x, y - 14, { font: 'text', align, color: wins ? LIME : PALE });
     }
     // Those behind have their names over the heads, with teams all of them
     const { eye, look, left, right, back } = spots, across = [right[0] - left[0], right[1] - left[1]], broad = Math.hypot(...across);
     const over = (name, [x, z], up = 0) => {
       const u = x - eye[0], v = z - eye[2], ahead = (u * (look[0] - eye[0]) + v * (look[2] - eye[2])) / far, aside = (u * across[0] + v * across[1]) / broad, k = h / 2 / ahead / wide, at = [w / 2 + aside * k, max(bar + 24, h / 2 - (1.98 - look[1]) * k - up)];
-      write(g, name, ...at, { font: names.length > 2 ? 'text' : 'big', align: 0.5 });
+      write(g, name, ...at, { font: names.length > 2 ? 'text' : 'big', align: 0.5, raw: true });
       return at;
     };
     if (teams) { over(me, left); over(names[0], right); }
@@ -245,7 +246,7 @@ export function createFinale(stage, { film, foes, body, shooter, rise, place, fr
   function hint(g, w, h) {
     const y = h - h * 0.045;
     g.save(); g.globalAlpha = 0.8;
-    write(g, 'Skip', w - 14, y, { align: 1, shadow: false }); const key = keys.name('jump'); keycap(g, key, w - 14 - 4 - 16.4 - capWidth(key), y);
+    write(g, 'Skip', w - 14, y, { align: 1, shadow: false }); const key = keys.name('jump'); keycap(g, key, w - 14 - 4 - measure('Skip', 'small') - capWidth(key), y);
     g.restore();
   }
   return finale;

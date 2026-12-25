@@ -5,6 +5,7 @@ import { Vector3 } from 'three';
 import { createComboing } from '../range/combo.js';
 import { createFocusing } from '../range/focus.js';
 import { KEYS, createShooter } from '../range/shooter.js';
+import { tr } from '../lang/index.js';
 import { slowed } from '../ui/hud.js';
 import { createWounds } from '../ui/wounds.js';
 import { achieve } from '../achievements/own.js';
@@ -76,8 +77,8 @@ export function createArenaStage(host, { menu, loadout, crates, music }) {
     if (!one) tell('own');
     pay(forArena({ waves: wave ? data.wave - 1 : data.wave, record }));
     data.result = one ? 'They got you' : 'You shot yourself';
-    data.combo = combo.best > 1 ? `×${combo.best.toFixed(1)}` : 'none';
-    data.best = record ? `${best}, a new one` : best;
+    data.combo = combo.best > 1 ? `×${combo.best.toFixed(1)}` : tr('none');
+    data.best = record ? tr('{0}, a new one', best) : best;
     shooter.letGo();
     stage.show('arena-over');
     music.end(record);
@@ -87,10 +88,10 @@ export function createArenaStage(host, { menu, loadout, crates, music }) {
     const { data, person } = stage;
     if (!wave) {
       waiting -= dt;
-      data.hint = data.wave ? `Next one in ${Math.max(1, Math.ceil(waiting))}` : '';
+      data.hint = data.wave ? tr('Next one in {0}', Math.max(1, Math.ceil(waiting))) : '';
       if (waiting > 0) return;
       wave = waveOf(++data.wave); gap = 0; wave.shown = 2.4; witness.fresh();
-      data.message = `Wave ${data.wave}`; data.hint = '';
+      data.message = tr('Wave {0}', data.wave); data.hint = '';
       shooter.sfx.play('wave-start', { force: 1 });
     }
     if ((wave.shown -= dt) < 0) data.message = '';
@@ -99,7 +100,7 @@ export function createArenaStage(host, { menu, loadout, crates, music }) {
       const far = arena.gates.filter(g => Math.hypot(g.at[0] - person.position.x, g.at[1] - person.position.z) > 8), gate = far[Math.floor(Math.random() * far.length)];
       if (gate && enemies.add(wave.list[0], gate)) { wave.list.shift(); gate.alarm(); gap = wave.gap * (0.6 + Math.random() * 0.8); }
     }
-    if (!wave.list.length && !enemies.live.length) { wave = null; waiting = REST; pay(forWave(data.wave)); tell('wave', { n: data.wave, shots: witness.shots }); data.message = 'Clear'; enemies.sweep(); }
+    if (!wave.list.length && !enemies.live.length) { wave = null; waiting = REST; pay(forWave(data.wave)); tell('wave', { n: data.wave, shots: witness.shots }); data.message = tr('Clear'); enemies.sweep(); }
   }
   const stage = createStage3d(host, {
     look: LOOK,

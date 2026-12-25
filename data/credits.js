@@ -1,17 +1,17 @@
 // The screen Credits of the main menu, drawn by ui/credits.js: groups from the top down, each { name, rows: [{ what, who, note, page }] }.
-// what = on the left, note = the licence on the right, page = a click opens it. Neither the studio nor the engine is named here, that is on purpose.
+// what = on the left, note = the licence on the right, page = a click opens it, raw = names, the same in every language. Neither the studio nor the engine is named here, that is on purpose.
 // Songs come from sound/songs.js by themselves. Any other thing made by somebody else needs a row here, and one under CC BY must never lose it (tools/tests/credits.test.js)
 import { SONGS } from '../sound/songs.js';
 
 const row = (what, who, note = '', page = '') => ({ what, who, note, page });
 const CC = 'https://creativecommons.org/', BY4 = CC + 'licenses/by/4.0/', BY3 = CC + 'licenses/by/3.0/', FREE = 'CC0 1.0', OFL = 'OFL 1.1';
-const freesound = (name, note = FREE) => row('', name, note, `https://freesound.org/people/${name}/`);
+const freesound = (name, note = FREE) => ({ ...row('', name, note, `https://freesound.org/people/${name}/`), raw: true });
 
 // The author is written only at the first of their songs
 function music() {
   const by = new Map();
   for (const song of SONGS.filter(s => s.page)) by.set(song.by, [...by.get(song.by) ?? [], song]);
-  return [...by].flatMap(([author, songs]) => songs.map((s, i) => row(i ? '' : author, s.title, s.licence, s.page)));
+  return [...by].flatMap(([author, songs]) => songs.map((s, i) => ({ ...row(i ? '' : author, s.title, s.licence, s.page), raw: true })));
 }
 
 export const CREDITS = [
@@ -30,7 +30,7 @@ export const CREDITS = [
     row('Knocks and steps', 'Kenney', FREE, 'https://kenney.nl'),
     row('Blasts and steel', 'rubberduck', FREE, 'https://opengameart.org/users/rubberduck'),
     row('Glass', 'Pixel-boy, Sparklin Labs', FREE),
-    { ...freesound('InspectorJ', 'CC BY 3.0'), what: 'From freesound.org' }, freesound('n_audioman', 'CC BY 3.0'),
+    { ...freesound('InspectorJ', 'CC BY 3.0'), what: 'From freesound.org', raw: false }, freesound('n_audioman', 'CC BY 3.0'),
     ...['Adam_N', 'aust_paul', 'barryshamir', 'CeebFrack', 'GiocoSound', 'gobbe57', 'JonasTisell', 'KoimeMatsuchiya', 'LilMati', 'markbolden', 'modusmogulus', 'Ñado', 'qubodup', 'ragamuffin', 'SpliceSound', 'trinitrotoluenedev', 'TylerAM', 'xFromarge1'].map(name => freesound(name))
   ] },
   { name: 'Pictures and tools', rows: [

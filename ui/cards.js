@@ -1,8 +1,8 @@
 // What both screens of the loadout are made of: grids of cards, tabs over them, pictures made from the models by tools/ui/gear.mjs and small texts.
 //   cardGrid({ cards, shape, chosen, choose, ... })   an element of the UI, see there. More rows than fit are scrolled by the wheel, so a list may grow
 //   tabs({ list, now, open })                          another one
-import { measure } from 'engine';
-import { silhouette, write } from './draw.js';
+import { tr } from '../lang/index.js';
+import { measure, silhouette, write } from './draw.js';
 import { CELLS } from './pictures/gear.js';
 
 const INK = '#f1efe9', LINE = 'rgba(241,239,233,.3)', { ceil, exp, floor, max, min } = Math;
@@ -17,10 +17,11 @@ export function picture(g, id, x, y, w, h) {
   g.imageSmoothingQuality = 'high';
   g.drawImage(sheet, sx, sy, sw, sh, x + (w - sw * k) / 2, y + (h - sh * k) / 2, sw * k, sh * k);
 }
-export function small(g, text, x, y, { color = INK, align = 0, wide = 1e3 } = {}) {
+export function small(g, text, x, y, { color = INK, align = 0, wide = 1e3, raw = false } = {}) {   // raw = a name, not translated
+  if (!raw) text = tr(text);
   g.font = '500 11.5px "Barlow Condensed"';
   const k = min(SMALL, wide / max(1, g.measureText(text).width));
-  g.save(); g.translate(x, y); g.scale(k, k); write(g, text, 0, 0, { font: 'menu', color, align }); g.restore();
+  g.save(); g.translate(x, y); g.scale(k, k); write(g, text, 0, 0, { font: 'menu', color, align, raw: true }); g.restore();
 }
 
 const HEAD = 13, GAP = 5, BAR = 7, SMALL = 0.74;   // game pixels: the line over a grid, between two cards, room for the bar of scrolling
@@ -94,7 +95,7 @@ export function cardGrid({ name, size, make = {}, cards, shape, chosen, choose, 
   };
 }
 // The line over a grid: where a hovered or the chosen card comes from. all = cards the grid has
-export const headOf = (text, all, card) => [all.some(c => !c.mine) ? `${text}   ${all.filter(c => c.mine).length} / ${all.length}` : text, !card ? '' : card.mine ? (card.name || card.say) + (card.note ? `, ${card.note}` : '') : `${card.name || card.say}, ${card.tier.toLowerCase()}, ${card.note || 'from crates'}`, card?.colour];
+export const headOf = (text, all, card) => [all.some(c => !c.mine) ? `${tr(text)}   ${all.filter(c => c.mine).length} / ${all.length}` : text, !card ? '' : card.mine ? tr(card.name || card.say) + (card.note ? `, ${tr(card.note)}` : '') : `${tr(card.name || card.say)}, ${tr(card.tier).toLowerCase()}, ${card.note ? tr(card.note) : tr('from crates')}`, card?.colour];
 
 // Names in a line, one of them is open: list(el) = [{ id, name }]
 export function tabs({ name, size, list, now, open }) {

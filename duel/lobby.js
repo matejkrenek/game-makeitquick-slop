@@ -47,8 +47,8 @@ export function createLobby(stage, { foes, body, shooter, rise, place }) {
     // Names at their feet, of those behind over their heads
     paint(g, w, h, names, me = 'You') {
       if (!spots || stage.eyes !== camera) return;
-      for (const [who, [x, z]] of [[me, spots.left], ...both ? [[names[0], spots.right]] : []]) { at.set(x, 0, z).project(camera); write(g, who, (at.x + 1) / 2 * w, Math.min(h - 9, (1 - at.y) / 2 * h + 16), { font: 'big', align: 0.5 }); }
-      if (both) for (const [i, [x, z]] of spots.back.entries()) { at.set(x, OVER, z).project(camera); write(g, names[i + 1], (at.x + 1) / 2 * w, (1 - at.y) / 2 * h, { font: names.length > 2 ? 'text' : 'big', align: 0.5 }); }
+      for (const [who, [x, z]] of [[me, spots.left], ...both ? [[names[0], spots.right]] : []]) { at.set(x, 0, z).project(camera); write(g, who, (at.x + 1) / 2 * w, Math.min(h - 9, (1 - at.y) / 2 * h + 16), { font: 'big', align: 0.5, raw: true }); }
+      if (both) for (const [i, [x, z]] of spots.back.entries()) { at.set(x, OVER, z).project(camera); write(g, names[i + 1], (at.x + 1) / 2 * w, (1 - at.y) / 2 * h, { font: names.length > 2 ? 'text' : 'big', align: 0.5, raw: true }); }
     },
     leave() { outside(false); if (stage.eyes === camera) stage.eyes = null; }
   };

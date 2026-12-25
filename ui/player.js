@@ -1,4 +1,5 @@
 // The player of music in the main menu and in every pause: picture, title and author of the song, back, play, next, whether songs change by themselves, loudness and own songs from the disk. What it does is in game/music.js
+import { tr } from '../lang/index.js';
 import { fitText, write } from './draw.js';
 import { coverOf } from './cover.js';
 import { music } from '../game/music.js';
@@ -71,10 +72,10 @@ export const elements = {
       g.drawImage(p, (w - cut) / 2, (h - cut) / 2, cut, cut, b.x, b.y, 45, 45);
       g.fillStyle = 'rgba(241,239,233,.18)'; g.fillRect(b.x, b.y + b.h - 1, b.w, 1);
       g.fillStyle = INK; g.fillRect(b.x, b.y + b.h - 1, b.w * done, 1);
-      const line = (text, y, font, alpha) => { g.globalAlpha = alpha * m.fresh; write(g, fitText(text, font, 100), b.x + 52, b.y + y, { font, color: INK }); };
+      const line = (text, y, font, alpha) => { g.globalAlpha = alpha * m.fresh; write(g, fitText(text, font, 100), b.x + 52, b.y + y, { font, color: INK, raw: true }); };
       line(song.title, 11, 'menu-on', 1);
-      line(song.by || 'Unknown author', 24.5, 'menu', 0.75);
-      line(note || (song.own ? 'Remove' : song.about ?? `${song.licence}, song page`), 37.5, 'menu-small', note ? 0.9 : over === 'page' && !song.about ? 1 : 0.5);
+      line(song.by || tr('Unknown author'), 24.5, 'menu', 0.75);
+      line(tr(note) || (song.own ? tr('Remove') : tr(song.about) ?? tr('{0}, song page', song.licence)), 37.5, 'menu-small', note ? 0.9 : over === 'page' && !song.about ? 1 : 0.5);
       g.fillStyle = g.strokeStyle = INK;
       const lit = key => { g.globalAlpha = over === key ? 1 : 0.7; }, middle = key => { const [x, y, w, h] = SPOTS[key]; return [b.x + x + w / 2, b.y + y + h / 2]; };
       for (const key of Object.keys(ICONS)) { lit(key); ICONS[key](g, ...middle(key)); }

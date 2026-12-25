@@ -2,6 +2,9 @@
 
 Read `README.md` first: how the game is built, where things are, publishing.
 
+## Texts
+Every text for the player is written in English in the code and in Czech in `lang/cs.js` in the same change, see Languages in `README.md`. `npm run lang` has to pass.
+
 ## Every change has a version
 The main menu shows the version of the game and opens the list of all changes. It is kept by hand, so **every pull request that a player can notice** (something new, changed, faster or repaired) also:
 
