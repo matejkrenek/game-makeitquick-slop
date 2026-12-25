@@ -17,7 +17,6 @@ export async function createOwnBody(stage) {
 // id = the weapon, share = of its speed at the muzzle that is left. place and way = what body.hit() and blood want
 export function shootsSelf(shooter, body, onHit) {
   shooter.each((gun, { id }) => {
-    const fastest = gun.weapon.spec.bullet.speed / 1000;
-    gun.itself = { find: body.meet, through: WEAPONS[id].through, onHit: ({ part, speed, way, point, normal }) => onHit({ part, id, share: Math.min(1, speed / fastest), way, place: { at: point, normal } }) };
+    gun.itself = { find: body.meet, get through() { return WEAPONS[id].through; }, onHit: ({ part, speed, way, point, normal }) => onHit({ part, id, share: Math.min(1, speed * 1000 / gun.weapon.spec.bullet.speed), way, place: { at: point, normal } }) };
   });
 }

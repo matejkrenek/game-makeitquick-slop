@@ -4,7 +4,7 @@
 // Create it before the stages, so that it gets its keys first
 import { dev } from 'engine';
 import { collection, undress } from '../collection/own.js';
-import { PRICE, TIERS } from '../collection/tiers.js';
+import { CRATE, TIERS, shareOf } from '../collection/tiers.js';
 import { training } from '../duel/watch.js';
 
 const REAL = 'collection-real';   // what the player had before the first gift, in this browser
@@ -39,7 +39,7 @@ export function createDebug(root, { train }) {
     undress();
   }
   const have = (ids, yes) => { const own = new Set(collection.all.own); for (const id of ids) if (yes) own.add(id); else own.delete(id); put({ own: [...own] }); };
-  const crates = n => put({ brass: collection.brass + n * PRICE });
+  const crates = n => put({ brass: collection.brass + n * CRATE.price });
   function back() {
     const kept = real();
     if (!kept) return;
@@ -52,9 +52,9 @@ export function createDebug(root, { train }) {
   collection.open = random => {
     if (luck < 0 || !dev.on) return open(random);
     put({ dry: 0 });   // otherwise the promise of something epic would change the odds
-    const below = TIERS.slice(0, luck).reduce((sum, t) => sum + t.odds, 0);
+    const below = TIERS.slice(0, luck).reduce((sum, t) => sum + shareOf(t), 0);
     let first = true;
-    return open(() => { if (!first) return Math.random(); first = false; return (below + TIERS[luck].odds / 2) / 100; });
+    return open(() => { if (!first) return Math.random(); first = false; return below + shareOf(TIERS[luck]) / 2; });
   };
 
   // --- What is seen

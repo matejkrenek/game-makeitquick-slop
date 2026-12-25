@@ -1,6 +1,6 @@
 // The player with weapons from weapons.js in the hands: shooting, loading, changing weapons, sights and gloves, slow motion, and all their sounds. Used by every place where one shoots.
 //   const shooter = createShooter({ room: 'range' }); createStage3d(host, { actions: { ...shooter.actions }, build: s => shooter.arm(s), frame(dt, s) { shooter.update(dt, s); ... shooter.after(dt, s); } })
-import { KICKS, SHOVES, glide, whomStrikes, createFirearm, createIdle, createSampler, createWeaponSound, handOn, openGrips } from 'engine';
+import { KICKS, SHOVES, glide, onTable, whomStrikes, createFirearm, createIdle, createSampler, createWeaponSound, handOn, openGrips } from 'engine';
 import { Euler, Matrix4, Object3D, Quaternion, Vector3 } from 'three';
 import { createBench } from './bench.js';
 import { createWorkbench } from './workbench.js';
@@ -11,6 +11,8 @@ import { groundOf, underfoot } from '../sound/grounds.js';
 import { FITS, SLOTS, loadout } from './loadout.js';
 import { carried } from './weapons.js';
 import { createDrops } from './drops.js';
+import { FIGHTERS } from './fighters.js';
+import { at as tempo } from './tempo.js';
 import { STRIKES, kickOf, shoveOf } from '../arena/strikes.js';
 import { clear } from '../duel/brain.js';
 import { fitting, fittingAt } from './fitting.js';
@@ -40,26 +42,30 @@ const EFFECTS = ['full', 'mild', 'off'], NAMES = { full: 'Full', mild: 'Mild', o
 function turned(list, now, by, may = () => true) { let i = list.indexOf(now); do i = (i + by + list.length) % list.length; while (list[i] !== now && !may(list[i])); return list[i]; }
 const numbers = n => Array.from({ length: n + 1 }, (_, i) => i);
 
-// How often a flip and a way over a thing go wrong: the player, and the opponent too, comes down flat and stays lying, see `clumsy` in 3d/person.js of the engine. Never twice in a row
-export const CLUMSY = { flip: 0.15, vault: 0.08 };
+let changes = 0;   // of numbers in the Database view
+onTable(() => { changes++; });
 
-// clumsy = such numbers for this person, null = nothing ever goes wrong
+// fighter = 'player' or 'bot': he has the speeds and the clumsiness of FIGHTERS in fighters.js, null = those his person was made with
+// clumsy = how often moves of this person go wrong, see fighters.js, null = nothing ever goes wrong
 // room = place from sound/cues.js where it sounds. table = there is a table to work at: magazines are filled there, see bench.js, or the weapon is taken apart, see workbench.js
 // ground = what is under the feet, a value the sounds step, step-low and jump-land get
 // weapons = these ones and nothing on them, otherwise those of the loadout. They are loaded by arm() and changed by equip(). sfx = something else that plays sounds, for performance.js
 // work = async (stage, gun, kind) => work: something else that the hands do with the weapon, in the place of taking it apart, with the same { on, near, trigger, toggle, update }, see assembly/hands.js
 // from = for somebody else than the player: where his sounds are heard from, see createSampler of the engine. He gets a stage by createDouble
-export function createShooter({ room = 'range', table = false, from = null, ground = 'concrete', floors = [], weapons = null, work = null, clumsy = null, sfx = createSampler({ room, from }) } = {}) {
+export function createShooter({ room = 'range', table = false, from = null, ground = 'concrete', floors = [], weapons = null, work = null, fighter = null, clumsy = FIGHTERS[fighter]?.clumsy ?? null, sfx = createSampler({ room, from }) } = {}) {
   const picture = graphicsChoices(() => stage), before = {}, nothing = { on: false, near: false, take: () => null, update() {}, toggle() {} };
   const first = weapons ?? loadout.weapons(), made = new Map(), making = new Map(), told = [];   // weapons that are here by their ids, see load(), those on their way too, who wants to know of every weapon
   let set = [], around = () => {}, asked = 0, stage = null, voice = null, heard = false, now = 0, gun = null, kind = first[0], swap = null, shove = null, slow = 0, last = 2, script = null, looking = false, carry = null, laid = null, wrist = null, busy = 0, late = 0, drops = null, filling = nothing, stripping = false, picked = null, quiet = 0, fling = 0, balancing = false, sway = 0, pumps = false, hurry = false, spent = false, away = false, dressed = 0, look = null;   // away = the right hand is not on the grip
   const bodied = () => !!stage.outside || stage.person.embodied;   // the hands belong to a body: somebody who is seen, or true first person
   // Read every frame, not in the fixed steps, those are rare in slow motion
   const pressed = (s, action) => { const now = s.input.down(action), was = before[action]; before[action] = now; return now && !was; };
+  // Moves from now on, as quick as this weapon is tuned
+  const quickened = (moves, k = 1) => tempo(moves, k, gun.weapon.spec).map(([t, ...rest]) => [gun.weapon.state.t + t, ...rest]);
   function timesOf(moves, style) {
     const { state, spec, charged } = gun.weapon, rounds = state.magazine?.mag.count ?? 0;
     const open = spec.slide?.sear ? !charged && (!rounds || state.slide.x === 0) : state.stop.held || !state.chamber;   // a bolt that waits at its sear is ready, one on its way with rounds under it gets there
-    return moves({ had: !!state.magazine, open, held: state.stop.held, calm: quiet > CALM, rounds, filled: !!state.chambers?.some(Boolean), cocked: !!state.hammer?.cocked, style }).map(([t, ...rest]) => [state.t + t, ...rest]);
+    const { reload, work: pump } = kind.paces, k = moves === kind.pump ? pump : moves === kind.reload || moves === kind.unload || moves === kind.finish ? reload : 1;
+    return quickened(moves({ had: !!state.magazine, open, held: state.stop.held, calm: quiet > CALM, rounds, filled: !!state.chambers?.some(Boolean), cocked: !!state.hammer?.cocked, style }), k);
   }
   function begin(moves, style) {
     if (leaning) lean({ vault: null });
@@ -255,7 +261,8 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     for (const f of told) f(gun, kind);
     return o;
   }
-  let dressing = 0;
+  let dressing = 0, tuned = 0, stale = false;   // tuned = the change of numbers this shooter knows, stale = they changed since the weapon was taken
+  const tune = () => { tuned = changes; stale = true; if (fighter) stage.person.tune(FIGHTERS[fighter]); };
   const clothe = ({ gun }) => sleeves(gun.hands.arms, look ?? settings.now, !stage.outside);
   function make(kind, held = false) {
     const { id } = kind;
@@ -438,12 +445,14 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       get mask() { return settings.say('mask'); },
       get level() { return settings.say('level'); },
       get map() { return settings.say('map'); },
-      get points() { return settings.say('points'); }
+      get points() { return settings.say('points'); },
+      get arms() { return settings.say('arms'); }
     }, Object.getOwnPropertyDescriptors(picture.say)),
     // The place it belongs to and the settings, all that a menu needs before there are weapons. arm() does it too
     join(s) {
       if (stage) return;
       stage = s;
+      tune();
       const { sense } = s.person;
       const mine = !!s.input.actions;   // an opponent has nothing to press
       if (mine) keys.join(s.input);
@@ -585,6 +594,8 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     },
     // dt = time of the player: that of frame() times stage.pace. Once a picture: first this, then the place moves what is its own, then after()
     update(dt, s) {
+      if (tuned !== changes) tune();
+      if (stale && idle() && gun.held) { stale = false; gun.take(); }   // how it lies in the hand
       shove.update(script || carry || swap.on || working() ? null : s.person.striking);
       balance(balances(s.person)); lean(s.person);
       const kicks = pressed(s, 'kick'), shoves = pressed(s, 'shove');
@@ -598,7 +609,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       set.forEach((c, i) => { if (pressed(s, 'weapon' + i) && i !== now) { if (looking) stopLooking(); if (idle()) swap.to(i); } });
       if (picked !== null && idle()) { if (picked !== now) swap.to(picked); picked = null; }
       if (pressed(s, 'next') && set.length > 1 && idle()) swap.to((now + 1) % set.length);
-      swap.update(dt);
+      swap.update(dt * kind.paces.draw);
       const mode = pressed(s, 'mode');
       if (mode && kind.cocks && idle()) begin(kind.cocks);
       if (mode && kind.modes && idle()) { gun.weapon.state.auto = !gun.weapon.state.auto; sfx.play('selector', {}); }

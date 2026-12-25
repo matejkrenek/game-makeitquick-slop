@@ -3,7 +3,7 @@
 //   collection.on(() => ...)   // after every change
 // A crate is paid and its thing is kept at once, before anything is shown, so nothing is lost when the page is closed meanwhile. Nothing comes twice
 import { idOf } from './items.js';
-import { PRICE, SURE, TIERS, WEIGHT } from './tiers.js';
+import { CRATE, SURE, TIERS, WEIGHT } from './tiers.js';
 
 const KEY = 'collection', whole = n => Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
 
@@ -36,9 +36,9 @@ export function createCollection(items, store = globalThis.localStorage) {
     return list.find(i => (at -= weight(i)) < 0) ?? list.at(-1);
   }
   return {
-    items, price: PRICE,
+    items, get price() { return CRATE.price; },
     get brass() { return brass; }, get opened() { return opened; },
-    get crates() { return Math.floor(brass / PRICE); },   // for how many there is brass
+    get crates() { return Math.floor(brass / CRATE.price); },   // for how many there is brass
     get sure() { return Math.max(1, SURE.within - dry); },   // in how many crates epic or better comes at the latest
     get done() { return !waiting().length; },
     item: (kind, value) => known.get(idOf(kind, value)) ?? null,
@@ -49,9 +49,9 @@ export function createCollection(items, store = globalThis.localStorage) {
     earn(n) { if (!(n = whole(n))) return 0; read(); brass += n; changed(); return n; },
     open(random = Math.random) {
       read();
-      const item = brass >= PRICE ? draw(random) : null;
+      const item = brass >= CRATE.price ? draw(random) : null;
       if (!item) return null;
-      brass -= PRICE; opened++; dry = item.tier >= SURE.tier ? 0 : dry + 1; own.add(item.id);
+      brass -= CRATE.price; opened++; dry = item.tier >= SURE.tier ? 0 : dry + 1; own.add(item.id);
       changed();
       return item;
     },

@@ -1,4 +1,5 @@
 // What comes and when, as numbers. Only data and arithmetic, runs in Node
+import { FIGHTERS } from '../range/fighters.js';
 import { STRIKES } from './strikes.js';
 
 const { min, max, round } = Math;
@@ -27,7 +28,7 @@ export const WEAPONS = {
   'mac-10': { harm: 30, push: 1.1, through: 0, off: 0.45 }   // eighteen of them a second
 };
 export const REST = 6;                                 // s between waves
-export const PLAYER = { health: 100, heal: 14, wait: 4 };   // heals this much a second after so many seconds without a hit
+export const PLAYER = { get health() { return FIGHTERS.player.health; }, heal: 14, wait: 4 };   // heals this much a second after so many seconds without a hit
 
 // weapon = also the id of a strike from near, which takes the same wherever it hits
 export const harmOf = (weapon, part, slowed = 1) => STRIKES[weapon] ? STRIKES[weapon].harm * slowed : WEAPONS[weapon].harm * PLACES[part.split('_')[0]] * slowed;

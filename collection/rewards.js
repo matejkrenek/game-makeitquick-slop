@@ -1,9 +1,11 @@
-// How much brass a game brings. Only numbers, runs in Node. A crate is a victory and a defeat in a duel of 1000 points on `normal`, see PRICE in tiers.js. The range pays nothing: nobody there shoots back
+// How much brass a game brings. Only numbers, runs in Node. A crate is a victory and a defeat in a duel of 1000 points on `normal`, see CRATE in tiers.js. The range pays nothing: nobody there shoots back
 const { round } = Math;
+// won, lost: a duel to 1000 points on `normal`, trio = a victory over two. wave = every wave of the arena, later = more for each one before it, end = the end of the arena, record = a new best score there
+export const PAYS = { won: 75, lost: 25, trio: 110, wave: 10, later: 5, end: 20, record: 50 };
 export const LEVELS = { easy: 0.7, normal: 1, hard: 1.5 };   // of the opponent in a duel, a friend is `normal`
 
 // The arena: every wave that is cleared, later ones more. At the end something for playing until it, and for a new best score
-export const forWave = n => 5 + 5 * n;
-export const forArena = ({ waves, record }) => waves ? 20 + (record ? 50 : 0) : 0;   // waves = how many were cleared
+export const forWave = n => PAYS.wave + PAYS.later * (n - 1);
+export const forArena = ({ waves, record }) => waves ? PAYS.end + (record ? PAYS.record : 0) : 0;   // waves = how many were cleared
 // The duel: only its end pays, the rounds nothing. to = points that win it, a short match pays less. three = with two opponents, where a victory is more rare
-export const forDuel = ({ won, level, to = 1000, three = false }) => round((won ? three ? 110 : 75 : 25) * LEVELS[level] * to / 1000);
+export const forDuel = ({ won, level, to = 1000, three = false }) => round((won ? three ? PAYS.trio : PAYS.won : PAYS.lost) * LEVELS[level] * to / 1000);
