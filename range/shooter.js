@@ -19,7 +19,7 @@ import { clear } from '../duel/brain.js';
 import { fitting, fittingAt } from './fitting.js';
 import { putBack } from './inspects.js';
 import { landing, stepForce } from './moves.js';
-import { lean as LEAN, skins } from '../weapons/glock-19/grips.js';
+import { hang as HANG, lean as LEAN, skins } from '../weapons/glock-19/grips.js';
 import { finishOf } from '../weapons/finishes.js';
 import { lookOf, sleeves } from '../duel/wardrobe.js';
 import { graphicsChoices } from '../ui/graphics.js';
@@ -34,7 +34,7 @@ const DIVE = 2.5;     // m/s from which lying down is a dive
 const AGAIN = 0.35;   // s after a strike when another press is still the second one
 const PATIENCE = 8000;   // ms, how long a place waits for its sounds before it opens without them
 export const KEYS = [   // two columns for the screen of controls, a text alone = the name of a group, @action = its key by ui/keys.js
-  ['Moving', [['Mouse'], 'Look around'], [['@up', '@left', '@down', '@right'], 'Walk'], [['@run'], 'Hurry'], [['@jump'], 'Jump, also over things in the way'], [['@run', '@jump'], 'Along a wall runs on it'], [['@crouch'], 'Crouch, in a hurry slide'], [['@lie'], 'Lie down, again to get up'], [['@dodge'], 'Dodge'], [['2× @dodge'], 'Roll the way you go'], [['@jump', '@jump'], 'Flip, back if you stand'], [['@jump', '@jump'], 'By a wall: push off it'], [['@leanLeft', '@leanRight'], 'Lean, again to straighten up'], [['@kick'], 'Kick where you look'], [['@kick', '@kick'], 'And a spinning back kick'], [['@run', '@jump', '@kick'], 'Kick in a jump, maybe both feet'], [['@shove'], 'Push away or strike with the pistol']],
+  ['Moving', [['Mouse'], 'Look around'], [['@up', '@left', '@down', '@right'], 'Walk'], [['@run'], 'Hurry'], [['@jump'], 'Jump, also over things in the way and up onto higher ones'], [['@run', '@jump'], 'Along a wall runs on it'], [['@crouch'], 'Crouch, in a hurry slide'], [['@lie'], 'Lie down, again to get up'], [['@dodge'], 'Dodge'], [['2× @dodge'], 'Roll the way you go'], [['@jump', '@jump'], 'Flip, back if you stand'], [['@jump', '@jump'], 'By a wall: push off it'], [['@leanLeft', '@leanRight'], 'Lean, again to straighten up'], [['@kick'], 'Kick where you look'], [['@kick', '@kick'], 'And a spinning back kick'], [['@run', '@jump', '@kick'], 'Kick in a jump, maybe both feet'], [['@shove'], 'Push away or strike with the pistol']],
   ['Weapon', [['@fire'], 'Shoot'], [['@aim'], 'Aim'], ...(carried.some(c => c.data.shooting.pose.scope) ? [[['Wheel'], 'Closer in a scope']] : []), ...Object.values(SLOTS).map((name, i) => [['@weapon' + i], name]), [['@load'], 'Load'], [['@unload'], 'Unload'], ...(carried.some(c => c.modes) ? [[['@mode'], carried.some(c => c.cocks) ? 'Single or automatic, cock a revolver' : 'Single or automatic']] : []), ...(carried.some(c => c.muzzles) ? [[['@muzzle'], 'Next thing on the muzzle']] : []), [['@inspect'], 'Look at the weapon'],
     'Game', [['Esc'], 'Menu and loadout'], [['@slow'], 'Focus: slow time, style fills it'], [['@gloves'], 'Next gloves'], [['@board'], 'Scoreboard of a duel']]
 ];
@@ -117,22 +117,27 @@ export function createShooter({ room = 'range', table = false, from = null, grou
   // `spot` is where it should be, the place of the ledge itself is found after the body moved, see touch()
   const FLAT = { ...LEAN, at: [0, 0.07, 0.1], turn: [-10, 12, 4], way: [-0.24, 0.02, -0.04] }, BEHIND = { ...FLAT, way: [-0.5, -0.05, 0.02] }, OFF = [-0.16, 0.16, 0.04], LONG = 0.97, LOSES = 0.035;
   const pole = new Vector3(), shifted = new Matrix4(), hung = new Vector3(), reach = new Vector3();
+  let hooked = false, loads = false, rungs = [];   // the fingers hang on the edge; what is heard on the way up: [s of the climb, () => it]
   const SLIDES = { ...FLAT, turn: [4, 0, 0] }, up = new Vector3(), side = new Vector3(), ahead = new Vector3(), basis = new Matrix4(), CLIMBS = 0.5;   // on a wall he runs along, the fingers look ahead and up by this
   let landed = false, left = null, over = null;   // left = the plan or the run along a wall whose hand has already let go, over = the one it leans for
   function leanSeen(person) {
     const { vault, wallrun } = person, on = vault?.plan ?? wallrun, free = on && on !== left && idle(), { hands } = gun, arm = hands?.arms.left;
     const at = !free ? null : vault ? handOn(vault, 0, spot, true) : calm() ? handOnWall(wallrun, person.position, person.height, spot) : null;
     if (!on) left = null;
+    if (leaning && on && on !== over) letGo();   // from the wall straight to an edge
     if (at && !leaning) {
       balance(false); hands.add(on.back ? BEHIND : vault ? FLAT : SLIDES); gun.instead.ledge = ledge; over = on; landed = false;
       arm.free = { wrist: arm.wrist, elbow: arm.elbow }; arm.wrist = [80, 40]; arm.elbow = pole.set(...(on.back ? [-0.8, -0.1, 0.6] : vault ? [-0.8, -0.2, 0.6] : [-0.35, -0.8, 0.4]));
       leaning = true; touch();
-      hands.hold('left', 'vault', { time: on.back ? 0.26 : 0.2, free: true });
-    } else if (!at && leaning) letGo();
+      hooked = at.hooked > 0.5; if (hooked) hands.add(HANG);
+      hands.hold('left', hooked ? 'climb' : 'vault', { time: on.back ? 0.26 : 0.2, free: true });
+    } else if (at && hooked && at.hooked < 0.5) { hooked = false; hands.add({ ...FLAT, way: [0, 0.03, 0.02] }); hands.hold('left', 'vault', { time: 0.18, free: true }); }   // over the edge the palm pushes
+    else if (!at && leaning) letGo();
   }
   function letGo() {
     const { hands } = gun, arm = hands.arms.left;
     Object.assign(arm, arm.free); leaning = false; left = over;
+    if (hooked) { hooked = false; hands.hold('left', 'support', { time: 0.24, free: true }); }
     if (hands.gripOf('left') === 'vault') hands.add({ ...FLAT, way: OFF });   // up first, the fingers do not go through what they leave
     if (hands.gripOf('left') === 'vault') hands.hold('left', 'support', { time: over.back ? 0.36 : 0.3, free: true });
   }
@@ -145,7 +150,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     shifted.copy(stage.moved?.() ?? shifted.identity()).invert().multiply(ledge.matrix).decompose(ledge.position, ledge.quaternion, ledge.scale);
     root.updateWorldMatrix(true, false);
     hung.copy(arm.shoulder).applyMatrix4(root.matrixWorld);
-    reach.set(...FLAT.at).applyQuaternion(ledge.quaternion).add(ledge.position).sub(hung);
+    reach.set(...(hooked ? HANG : FLAT).at).applyQuaternion(ledge.quaternion).add(ledge.position).sub(hung);
     const far = reach.length(), long = arm.length * LONG;
     if (far > long) ledge.position.addScaledVector(reach, long / far - 1); else landed = true;
     ledge.updateMatrixWorld();
@@ -167,6 +172,12 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       if (!leaning) { balance(false); hands.add(LEAN); gun.instead.ledge = ledge; hands.hold('left', 'vault', { time: 0.15, free: true }); arm.free = arm.wrist; arm.wrist = [62, 30]; }
     } else if (leaning) { arm.wrist = arm.free; if (hands.gripOf('left') === 'vault') hands.hold('left', 'support', { time: 0.24, free: true }); }
     leaning = !!at;
+  }
+  // Up onto something high: the palm and the toes hit it, boots and trousers scrape up the wall, then one foot after the other stands on it
+  function ladder({ at, bare, speed, time }, top) {
+    const ground = top || 'concrete', foot = (t, force) => [t, () => sfx.play('step', { force, ground })], rub = (t, force) => [t, () => sfx.play('crawl', { force, ground })];
+    const wall = bare > 0.6 ? [foot(at.catch + 0.06, 0.45), rub(at.catch + 0.14, 0.7), foot(at.pull, 0.3)] : [rub(at.catch + 0.14, 0.4)];
+    return [[Math.max(0, at.catch - 0.12), () => sfx.play('vault', { force: 0.5 + 0.08 * Math.min(6, speed), hand: true, ground, top })], ...wall, [at.over, () => did('climb')], rub(at.over + 0.03, 0.55), foot(at.step, 0.6), foot((at.step + time) / 2, 0.45)].sort((a, b) => a[0] - b[0]);
   }
   function bend(to) { const arm = gun.hands.arms.right; wrist ??= arm.wrist; arm.wrist = to ?? wrist; }
   // Where the magazine goes after unloading: onto the table in front of the player, otherwise it is thrown aside
@@ -372,6 +383,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
   const other = () => set[now]?.work || nothing, working = () => filling.on || other().on;
   const long = () => kind.slot === 'long' && !kind.small ? kind : null;   // what both hands may push somebody with
   const empty = () => { const { magazine, chamber, slide, stop } = gun.weapon.state; return !magazine && !chamber && !stop.held && slide.x === 0; };
+  const hangs = () => !!stage.person.climbing;   // both hands are on the edge, whatever needs them waits
   const idle = () => !script && !carry && !working() && !swap.on && !shove.on;
   const calm = () => idle() && busy <= 0 && !stage.input.down('fire') && !stage.input.down('aim');
   const balances = person => (person.sliding || person.wallrun?.kind.hand === 'out') && !person.vault && gun.hands.grips.has('balance') && calm() && !person.focus;
@@ -513,11 +525,13 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       };
       s.person.onCrawl = ({ pace }) => sfx.play('crawl', { force: 0.25 + 0.35 * pace, ground: under() }, { pan: Math.random() * 0.3 - 0.15 });
       s.person.onVault = plan => {
-        did('vault');
         const top = plan.thing?.surface ? groundOf(plan.thing.surface) : false;
+        if (plan.climb) { rungs = ladder(plan, top); if (!plan.air) sfx.play('jump', { ground: under() }); return; }
+        did('vault');
         sfx.play('vault', { force: 0.4 + 0.1 * Math.min(6, plan.speed), hand: plan.hand, ground: under(), top });
         if (top && plan.kind === 'step') sfx.play('step', { force: 0.6, ground: top }, { delay: (plan.at.near + plan.at.far) / 2 });
       };
+      s.person.onLetGo = () => sfx.play('crawl', { force: 0.6, ground: under() });
       s.person.onVaultEnd = plan => plan.falls || sfx.play('jump-land', { force: Math.min(0.8, 0.3 + 0.3 * Math.max(0, plan.peak - plan.floor)), ground: under() });
       s.person.onJump = () => { sfx.play('jump', { ground: under() }); if (!s.person.stunting) did('jump'); };   // a flip out of the ground is one move
       s.person.onLand = speed => sfx.play('jump-land', { force: Math.min(1, speed / 4), ground: under() });
@@ -614,6 +628,8 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       if (stale && idle() && gun.held) { stale = false; gun.take(); }   // how it lies in the hand
       shove.update(script || carry || swap.on || working() ? null : s.person.striking);
       balance(balances(s.person)); lean(s.person);
+      const { climbing } = s.person;
+      if (!climbing) rungs = []; else while (rungs.length && climbing.t >= rungs[0][0]) rungs.shift()[1]();
       const kicks = pressed(s, 'kick'), shoves = pressed(s, 'shove');
       strikes(dt, !working() && (kicks ? 'kick' : shoves && (idle() || looking || shove.on) ? 'shove' : null));
       if (balancing) {   // it shakes with the ground and rises as the slide slows down
@@ -622,16 +638,17 @@ export function createShooter({ room = 'range', table = false, from = null, grou
         gun.hands.shift('left', { at: [Math.sin(sway * 7) * 0.005, 0.03 * slower - 0.012 + Math.sin(sway * 13) * 0.004, 0.02 * slower], turn: [12 * slower + Math.sin(sway * 9) * 3, 0, -8 * slower + Math.sin(sway * 11) * 3], time: 0.12 });
       }
       if (looking && (s.input.down('fire') || s.input.down('aim'))) stopLooking();
-      set.forEach((c, i) => { if (pressed(s, 'weapon' + i) && i !== now) { if (looking) stopLooking(); if (idle()) swap.to(i); } });
-      if (picked !== null && idle()) { if (picked !== now) swap.to(picked); picked = null; }
-      if (pressed(s, 'next') && set.length > 1 && idle()) swap.to((now + 1) % set.length);
+      set.forEach((c, i) => { if (pressed(s, 'weapon' + i) && i !== now) { if (looking) stopLooking(); if (idle()) picked = i; } });
+      if (pressed(s, 'next') && set.length > 1 && idle()) picked = (now + 1) % set.length;
+      if (picked !== null && idle() && !hangs()) { if (picked !== now) swap.to(picked); picked = null; }
       swap.update(dt * kind.paces.draw);
       const mode = pressed(s, 'mode');
-      if (mode && kind.cocks && idle()) begin(kind.cocks);
+      if (mode && kind.cocks && idle() && !hangs()) begin(kind.cocks);
       if (mode && kind.modes && idle()) { gun.weapon.state.auto = !gun.weapon.state.auto; sfx.play('selector', {}); }
-      if (pressed(s, 'load') && !working() && !swap.on) begin(kind.reload);
-      if (pressed(s, 'unload') && !working() && !swap.on) begin(kind.unload);
-      if (pressed(s, 'inspect') && kind.inspect && !working() && !swap.on) begin(kind.inspect);
+      if (pressed(s, 'load')) loads = true; else if (!hangs()) loads = false;   // asked for on the way up it comes when the hands are free
+      if (loads && !hangs() && !working() && !swap.on) { loads = false; begin(kind.reload); }
+      if (pressed(s, 'unload') && !hangs() && !working() && !swap.on) begin(kind.unload);
+      if (pressed(s, 'inspect') && kind.inspect && !hangs() && !working() && !swap.on) begin(kind.inspect);
       if (table && pressed(s, 'table') && kind.fills && !other().on && !swap.on) { if (looking) stopLooking(); if (!script) filling.toggle(); }
       if (pressed(s, 'strip') && set[now].work && !filling.on && !swap.on) {
         if (looking) stopLooking();
@@ -646,7 +663,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       const { end: e } = set[now];
       if (pressed(s, 'muzzle')) shooter.use('muzzle-next');
       if (!fit && e.wanted === e.on) e.wanted = null;
-      if (!fit && e.wanted !== null && e.built[(e.on || e.wanted) - 1] && !working()) { if (looking) stopLooking(); if (idle()) startFit(); }   // it waits until the hands are free
+      if (!fit && e.wanted !== null && e.built[(e.on || e.wanted) - 1] && !hangs() && !working()) { if (looking) stopLooking(); if (idle()) startFit(); }   // it waits until the hands are free
       const free = !shooter.focus || shooter.focus.free;
       if (pressed(s, 'slow')) { if (free) slow = slow ? 0 : SLOW[last]; else shooter.focus.press(); }
       if (!free) slow = 0;
@@ -666,7 +683,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       quiet = fire ? 0 : quiet + dt;
       gun.hands.finger = idle() ? busy > 0 || s.person.aim > 0.3 : !!other().trigger;   // otherwise straight along the frame
       if (kind.finish && script && fresh && shooter.load.count) hurry = true;   // no more shells, there is something to shoot at
-      if (pumps && idle()) { pumps = false; begin(kind.pump); }
+      if (pumps && idle() && !hangs()) { pumps = false; begin(kind.pump); }
       play(gun.weapon, dt);
       // A firmer hold now and then, when nothing else goes on
       const { person } = s, needed = !idle() || busy > 0 || wanted || person.aim > 0.02 || person.carry > 0.1 || person.airborne || person.sliding || person.dodging || person.stunting || person.striking || person.lying?.pace > 0.1 || balancing || person.vaulting > 0.02;

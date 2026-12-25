@@ -527,7 +527,7 @@ export function createDuelStage(host, { menu, loadout, crates, music }) {
   // Where somebody is and what they do, as friends are told: of = this stage or the one of a bot, vy = how quickly they rise
   function stateOf({ person, input }, vy) {
     const { position: { x, y, z }, gait, lying, tumble } = person;
-    return { x, y, z, yaw: person.yaw, pitch: person.pitch, vx: gait.vx, vy, vz: gait.vz, leaning: person.leaning, crouching: person.crouching, sliding: person.sliding, dodging: !!person.dodging, air: person.airborne, aim: input.down('aim'), run: input.down('run') && person.speed > 0.5, ready: person.ready, vaulting: !!person.vault, walling: !!person.wallrun, thrown: person.thrown, falls: !!tumble, onBack: !!tumble && tumble.name !== 'front', lying: !!lying?.on, axis: lying?.axis ?? 0, spin: lying?.spin ?? 0, zoom: person.magnified };
+    return { x, y, z, yaw: person.yaw, pitch: person.pitch, vx: gait.vx, vy, vz: gait.vz, leaning: person.leaning, crouching: person.crouching, sliding: person.sliding, dodging: !!person.dodging, air: person.airborne, aim: input.down('aim'), run: input.down('run') && person.speed > 0.5, ready: person.ready, vaulting: !!person.vault, walling: !!person.wallrun, thrown: person.thrown, falls: !!tumble, onBack: !!tumble && tumble.name !== 'front', lying: !!lying?.on, axis: lying?.axis ?? 0, spin: lying?.spin ?? 0, zoom: person.magnified, climb: person.climbing?.plan.seed ?? '' };
   }
   const risen = {};
   function riseOf({ id, person: { position: { y } } }, dt) { const one = risen[id] ??= { y, vy: 0 }; if (dt) { one.vy = (y - one.y) / dt; one.y = y; } return one.vy; }
@@ -633,7 +633,7 @@ export function createDuelStage(host, { menu, loadout, crates, music }) {
     place.floors = [...place.floors ?? [], ...place.made?.floors ?? []];
     await calm();
     const { old, surround } = surroundOf(place.made?.surround ?? kit.surround);
-    return Object.assign(place, { old, surround, land: createGround({ ...map, floors: place.floors, solids: place.walls, veils: kit.veils }) });
+    return Object.assign(place, { area: map.area, old, surround, land: createGround({ ...map, floors: place.floors, solids: place.walls, veils: kit.veils }) });
   }
   // The map from the settings instead of the one that is there. The choice may change again meanwhile, then the last one counts
   async function change() {
@@ -642,6 +642,7 @@ export function createDuelStage(host, { menu, loadout, crates, music }) {
       if (chosen() !== id) continue;
       const { old } = place, surroundings = { ...next, old };
       const there = stage.visit(next);
+      stage.person.climbs = { within: next.area };
       place = stage.map = next; stage.air = next.air; ground = stage.ground = next.land;
       shooter.move(surroundings); for (const f of every()) { f.move(surroundings, ground); aims[f.id].move(ground.sight); } watch.move(place, ground); impacts.moved(); blood.surround({ things: [...place.old.filter(o => !o.userData.pane), ...place.made?.seen ?? []], walls: place.walls });
       stage.data.place = MAPS[id].name; showing = false;
@@ -692,6 +693,7 @@ export function createDuelStage(host, { menu, loadout, crates, music }) {
       place = await prepare(chosen());
       await s.visit(place);
       s.air = place.air;   // degrees: in the cold a bullet is quicker than sound and cracks, see 3d/muzzle-device.js of the engine
+      s.person.climbs = { within: place.area };   // up onto everything that is not too high, but never out of the map
       ground = place.land; s.data.place = MAPS[place.id].name;
       const { surround, room, ground: under, floors, start: [x, z] } = place;
       s.person.position.set(x, 0, z);
