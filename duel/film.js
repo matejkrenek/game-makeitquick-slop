@@ -103,6 +103,7 @@ export function createFilm(stage, { shooter, foes, among, body, blood, sight, pa
     stop() {
       if (!replay.on) return;
       replay.end();
+      for (const s of all) s.regrip();   // a friend may have changed the weapon meanwhile
       stage.eyes = null; stage.bare = false; stage.pace = 1;
       for (const s of all) { s.sfx.pace(1); s.sfx.calm?.(); }
       for (const what of strewn()) what.resume();

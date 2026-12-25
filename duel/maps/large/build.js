@@ -25,9 +25,9 @@ export function wall(kit, name, { x0, x1, z = 0, high, thick = 0.2, y = 0, holes
   }
   piece(x, x1, y, high);
 }
-// A frame around a hole of a wall
-export function frame(kit, name, { at, w, y0 = 0, y1, z = 0, thick = 0.2, turn = false, wide = 0.1, out = 0.03, tint }) {
-  const put = (sx, sy, along, y) => { const d = thick + 2 * out; kit.box(name, turn ? d : sx, sy, turn ? sx : d, turn ? [z, y, along] : [along, y, z], { tint, edge: 0.01 }); };
+// A frame around a hole of a wall, hit = what bullets know it as, without it they fly through
+export function frame(kit, name, { at, w, y0 = 0, y1, z = 0, thick = 0.2, turn = false, wide = 0.1, out = 0.03, tint, hit = null }) {
+  const put = (sx, sy, along, y) => { const d = thick + 2 * out; kit.box(name, turn ? d : sx, sy, turn ? sx : d, turn ? [z, y, along] : [along, y, z], { tint, edge: 0.01, hit }); };
   for (const s of [-1, 1]) put(wide, y1 - y0, at + s * (w / 2 - wide / 2 + 0.01), y0);
   put(w + 0.1, wide, at, y1 - wide + 0.01);
   if (y0) put(w + 0.14, 0.05, at, y0 - 0.03);

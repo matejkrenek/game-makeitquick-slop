@@ -1,10 +1,11 @@
 // What the large maps are put together with. Everything that never moves is merged by material and by squares of the ground, so what is behind the back or behind the fog is not drawn.
-// Bullets, cases and people meet plain boxes, not the drawn shapes, that is what solid() makes. Materials take the colour of a vertex on top (vertexColors), so one steel is enough for containers of all colours
+// Bullets, cases and people meet plain boxes, not the drawn shapes, that is what solid() makes. What is round or open is drawn with `hit`, then bullets meet just what is seen, and shaped() cuts boxes for people out of it. Materials take the colour of a vertex on top (vertexColors), so one steel is enough for containers of all colours
 //   const kit = createKit(stage, materials, base); kit.twice(() => kit.block('wood', 2, 1, 1, [4, 0, -3], 'wood')); await kit.finish(); return { surround: kit.surround };
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { pace, turned } from 'engine';
 import { breakMerged, breaksOf } from '../../../arena/kit.js';
+import { slabsOf } from './slabs.js';
 
 const HIDDEN = new THREE.MeshBasicMaterial({ visible: false }), { PI, abs, max, min, floor, sin, cos } = Math, ONE = new THREE.Vector3(1, 1, 1);
 
@@ -36,7 +37,7 @@ export function chamfer(w, h, d, e = 0.01) {
 
 // base = the kit of the arena, for what hides but does not stop. cell = side of a square that is one mesh, m
 export function createKit(stage, materials, base = null, { cell = 24, quiet = [] } = {}) {
-  const { scene, person } = stage, piles = new Map(), shapes = [], stops = [], color = new THREE.Color(), rnd = dice(4711), p = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), n = new THREE.Vector3();
+  const { scene, person } = stage, piles = new Map(), hits = new Map(), shapes = [], stops = [], color = new THREE.Color(), rnd = dice(4711), p = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), n = new THREE.Vector3();
   let frame = new THREE.Matrix4();
   const matrix = ([x, y, z], turn = 0, scale = 1) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(Array.isArray(turn) ? new THREE.Euler(...turn, 'YXZ') : new THREE.Euler(0, turn, 0)), Array.isArray(scale) ? new THREE.Vector3(...scale) : ONE.clone().multiplyScalar(scale));
   // uv in metres by the way each triangle faces, for wood along its longest side
@@ -61,8 +62,9 @@ export function createKit(stage, materials, base = null, { cell = 24, quiet = []
     twice(fn) { for (let i = 0; i < 2; i++) kit.within([0, 0, 0], i * PI, () => fn(i)); },
     place: (x, y, z) => new THREE.Vector3(x, y, z).applyMatrix4(frame),
     // breaks = it is something hard that breaks where it is shot, see crumble.add() of the engine. Only a box, or with a `form`. { shred: true } = a thin thing on it
+    // hit = a surface: bullets meet what is drawn, joined with everything else of that surface in the same square, so it costs them next to nothing. Only for closed shapes, how thick it is they find on it. Not together with solid() that stops bullets too
     // uv: 'metres' as it lies in the world, 'grain' along the thing, 'own' as the shape has it. far = nobody gets there: no shadow
-    put(name, geo, at = [0, 0, 0], { turn = 0, tint, scale = 1, uv = 'metres', far = false, breaks = null, pane = null } = {}) {
+    put(name, geo, at = [0, 0, 0], { turn = 0, tint, scale = 1, uv = 'metres', far = false, breaks = null, pane = null, hit = null } = {}) {
       const g = geo.index ? geo.toNonIndexed() : geo.clone();
       for (const key of Object.keys(g.attributes)) if (!['position', 'normal', 'uv', 'color'].includes(key)) g.deleteAttribute(key);
       g.clearGroups();
@@ -81,19 +83,33 @@ export function createKit(stage, materials, base = null, { cell = 24, quiet = []
       const side = far ? 2 * cell : cell, key = [name, far, floor(p.x / side), floor(p.z / side)].join();
       if (!piles.has(key)) piles.set(key, { name, far, list: [] });
       piles.get(key).list.push(g);
+      if (hit) {
+        const key = [hit, floor(p.x / cell), floor(p.z / cell)].join();
+        if (!hits.has(key)) hits.set(key, { surface: hit, list: [] });
+        hits.get(key).list.push(g.attributes.position.array);
+      }
+      return g;
+    },
+    // Something round that stands on the ground, `high` m: bullets meet what is seen, people and cases boxes cut out of it, see slabs.js. levels = shares of the height between which they lie, rows = into how many parts the widest is cut
+    shaped(name, geo, at, surface, { high, levels = [0, 0.3, 0.58, 0.82, 1], rows = 4, ...o }) {
+      const y = kit.place(...at).y;
+      for (const { min, max } of slabsOf(kit.put(name, geo, at, { ...o, hit: surface }).attributes.position.array, { cuts: levels.map(k => y + k * high), rows })) {
+        person.solid({ min, max }).surface = surface;
+        stops.push([new THREE.Box3(new THREE.Vector3(...min), new THREE.Vector3(...max)), surface]);
+      }
     },
     // `at` of a box is the middle of its bottom. edge = m that is cut off its edges, 0 for walls and small things
     box(name, w, h, d, [x, y, z], { edge = 0.012, ...o } = {}) { kit.put(name, edge ? chamfer(w, h, d, edge) : new THREE.BoxGeometry(w, h, d), [x, y + h / 2, z], o); },
-    // Stops people and bullets, `at` = the middle of its bottom, surface = what bullets and feet know it as. walk = false: only bullets, shot = false: only people.
+    // Stops people and bullets, `at` = the middle of its bottom, surface = what bullets and feet know it as. walk = false: only bullets, shot = false: only people, with cases: true cases still fall on it.
     // cut = into how many parts along x it is cut for people, for long things that stand askew: what stops them lies along the axes.
     // hollow = m, thickness of the sheet it is made of: strong bullets go through both of its sides
-    solid(w, h, d, [x, y, z], surface = 'wood', { walk = true, shot = true, cut = 1, hollow } = {}) {
+    solid(w, h, d, [x, y, z], surface = 'wood', { walk = true, shot = true, cases = shot, cut = 1, hollow } = {}) {
       const walls = [];
       if (walk) for (let i = 0; i < cut; i++) {
         const part = new THREE.Box3(new THREE.Vector3(x - w / 2 + w * i / cut, y, z - d / 2), new THREE.Vector3(x - w / 2 + w * (i + 1) / cut, y + h, z + d / 2)).applyMatrix4(frame);
         const wall = person.solid({ min: part.min.toArray(), max: part.max.toArray() });
         wall.surface = surface; walls.push(wall);
-        if (shot && part.min.y < 3) stops.push([part, surface]);
+        if (cases && part.min.y < 3) stops.push([part, surface]);
       }
       return { walls, target: shot ? kit.shape(new THREE.BoxGeometry(w, h, d), [x, y + h / 2, z], surface, 0, { hollow }) : null };
     },
@@ -140,6 +156,14 @@ export function createKit(stage, materials, base = null, { cell = 24, quiet = []
         for (const g of list) g.dispose();
       }
       piles.clear();
+      for (const { surface, list } of hits.values()) {
+        const all = new Float32Array(list.reduce((n, a) => n + a.length, 0)), o = new THREE.Mesh(new THREE.BufferGeometry(), HIDDEN);
+        let from = 0;
+        for (const a of list) { all.set(a, from); from += a.length; }
+        o.geometry.setAttribute('position', new THREE.BufferAttribute(all, 3)); o.matrixAutoUpdate = false;
+        shapes.push([o, surface, {}]);
+      }
+      hits.clear();
       return count;
     }
   };
