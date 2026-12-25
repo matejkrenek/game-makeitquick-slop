@@ -80,6 +80,7 @@ export function createAssemblyStage(host, { menu, loadout: pack, music }) {
     async build(s) {
       shooter.join(s);
       range = await buildRange(s, shooter);
+      s.scene.traverse(o => { if (o.isLight && o.castShadow) o.shadow.intensity = 0.72; });   // the arms are between the lamp and the hands, which have to be seen
       [body] = await Promise.all([createOwnBody(s), range.arm()]);
       shooter.each(gun => gun.weapon.on(e => { if (e.name === 'fire') heat.add(0.15); }));
       await paint();
