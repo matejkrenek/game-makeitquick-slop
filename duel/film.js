@@ -82,7 +82,7 @@ export function createFilm(stage, { shooter, foes, among, body, blood, sight, pa
     record(dt, real) { const glass = panes(); if (glass && !glassy.has(glass)) { glassy.add(glass); replay.tap(glass, 'burst'); } replay.record(dt, real); live(); for (const what of strewn()) what.now = replay.time; },
     clear() { film.stop(); replay.clear(); end = lives = null; },
     reset() { film.clear(); for (const s of scenes.splice(0)) replay.free(s.clip); },
-    // won = 'me', 'foe' or 'rival', self = the other one did it to themselves, last = match.last, whom = who fell
+    // won = who did it, self = the other one did it to themselves, last = match.last, whom = who fell
     killed(won, { self = false, last = null, whom } = {}) { end = { t: replay.time, won, self, last, whom }; },
     // { won, last, round, long: s in the montage, whole: s alone, clip }
     keep(round = 0) {
@@ -149,11 +149,11 @@ export function createFilm(stage, { shooter, foes, among, body, blood, sight, pa
       write(g, name, 14, y, { font: 'text', shadow: false });
       // Everybody's health over the picture, as it was in that moment: the side of the player on the left, the others on the right, the middle stays free
       if (shown) {
-        const { all, track } = shown, now = livesAt(track, replay.at), before = livesAt(track, replay.at - LOST), room = w * 0.32, places = { true: 0, false: 0 };
+        const { all, track } = shown, now = livesAt(track, replay.at), before = livesAt(track, replay.at - LOST), room = w * (all.length > 4 ? 0.385 : 0.32), places = { true: 0, false: 0 };
         g.save(); g.globalAlpha *= soft(real / 0.35);
         all.forEach(({ name, whole, ours }, i) => {
           const n = all.filter(o => o.ours === ours).length, wide = min(120, (room + 12) / n - 12), nth = places[ours]++, from = 14 + (ours ? nth : n - 1 - nth) * (wide + 12);
-          life(g, { name, hp: now[i], whole, lost: before[i] }, ours ? from : w - from - wide, h * BAR / 2, wide);
+          life(g, { name: wide < 60 ? name.replace(/^Opponent (?=\d)/, 'Opp. ') : name, hp: now[i], whole, lost: before[i] }, ours ? from : w - from - wide, h * BAR / 2, wide);
         });
         g.restore();
       }

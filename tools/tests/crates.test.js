@@ -94,6 +94,7 @@ test('winning pays more than losing, playing on more than giving up', () => {
   for (const level in LEVELS) assert.ok(forDuel({ won: true, level }) > 2 * forDuel({ won: false, level }));
   assert.equal(forDuel({ won: true, level: 'normal' }), 75); assert.equal(forDuel({ won: false, level: 'normal' }), 25);
   assert.equal(forDuel({ won: true, level: 'normal', to: 2000 }), 2 * forDuel({ won: true, level: 'normal' }));
+  for (const people of [3, 4, 5]) assert.ok(forDuel({ won: true, level: 'normal', people }) > forDuel({ won: true, level: 'normal', people: people - 1 }));
   assert.ok(forDuel({ won: true, level: 'hard' }) > forDuel({ won: true, level: 'easy' }));
   assert.ok(!/collection\.earn/.test(read('range/view.js')));
 });

@@ -1,5 +1,5 @@
 // Before a duel: the player and the opponent side by side beside the menu, both as they will come. Who waits for a friend stands there alone.
-// With three the third one stands behind the two, in the gap between them, with two teams each has one more behind.
+// With three the third one stands behind the two, in the gap between them, with four or two teams each has one more behind, with five both.
 //   const lobby = createLobby(stage, { foes: () => [foe], body, shooter, rise, place: () => place });
 //   lobby.stand() on a map; lobby.live(dt, whether the opponents are there) in every picture while the game stands; lobby.paint(g, w, h, names of the opponents, of the player); lobby.leave() = the player is behind the own eyes again
 import { PerspectiveCamera, Vector3 } from 'three';
@@ -20,7 +20,7 @@ export function createLobby(stage, { foes, body, shooter, rise, place }) {
     stand() {
       lobby.leave();
       const { eye, left, right, back } = spots = pairOf({ show: place().show, walls: place().walls, fighters: foes().length + 1 });
-      rise([left, right, ...back].map(([x, z], i) => ({ x, z, yaw: Math.atan2(x - eye[0], z - eye[2]) + (back.length > 1 ? [TURN, -TURN, -TURN, TURN] : [TURN, -TURN, 0])[i] })));
+      rise([left, right, ...back].map(([x, z], i) => ({ x, z, yaw: Math.atan2(x - eye[0], z - eye[2]) + (back.length > 1 ? [TURN, -TURN, -TURN, TURN, 0] : [TURN, -TURN, 0])[i] })));
       both = true;
       for (let i = 0; i < 20; i++) lobby.live(1 / 30);
     },

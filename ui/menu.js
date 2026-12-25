@@ -245,7 +245,7 @@ export const startScreen = (id, name, title) => screen(id, name + ', before it b
 // Before a duel: the opponent stands on the right
 export const readyScreen = (id, name, title) => screen(id, name, [
   ['menu-back', {}], ['menu-shade', {}], ['menu-title', { ...at(50, 44, 300, 38), text: title, font: 'menu-name' }], ['menu-text', { ...at(50, 78, 300, 14), text: '{search}' }], play(94, 'do:continue', { loads: 'loading' }), ...items([['{seek}', 'do:search'], ['Play with a friend', 'do:friend', { show: 'pair' }]], 130), ...items([['Play with friends', 'do:friend', { show: 'many' }]], 153),
-  ...rows([['Map', 'map'], ['Opponent difficulty', 'level'], ['Points to win', 'points'], ['Weapons', 'arms']], 188), ...backTo('do:modes', 303), ...items([['Names', 'do:names']], 280)
+  ...rows([['Players', 'players', { show: 'free' }], ['Map', 'map'], ['Opponent difficulty', 'level'], ['Points to win', 'points'], ['Weapons', 'arms']], 180), ...backTo('do:modes', 317), ...items([['Names', 'do:names']], 294)
 ]);
 // A duel with a friend, see duel/friend.js. One tells the code to the other, who writes it into a real field over it, see duel/sheet.js. Only the host chooses
 export const friendScreen = (id, name) => screen(id, name, [
@@ -254,8 +254,8 @@ export const friendScreen = (id, name) => screen(id, name, [
   ...[['Copy the code', 'do:copy', { show: 'net_code' }], ['Get a new code', 'do:friend', { show: 'net_failed' }], ['Search again', 'do:search', { show: 'net_left' }]].flatMap(i => items([i], 140)),
   ...items([['{swap}', 'do:trade', { show: 'net_teams' }]], 163),
   ['menu-text', { ...at(50, 174, 300, 14), text: 'Or write the code of your friend', show: 'net_alone' }],
-  ...rows([['Map', 'map', { show: 'net_host' }], ['Points to win', 'points', { show: 'net_host' }], ['Weapons', 'arms', { show: 'net_host' }]], 220), ...rows([['Map', '', { value: 'place', show: 'net_guest' }], ['Points to win', '', { value: 'goal', show: 'net_guest' }], ['Weapons', '', { value: 'arms', show: 'net_guest' }]], 220),
-  ...items([['Names', 'do:names']], 290), ...backTo('do:alone', 313)
+  ...rows([['Map', 'map', { show: 'net_host' }], ['Points to win', 'points', { show: 'net_host' }], ['Weapons', 'arms', { show: 'net_host' }]], 242), ...rows([['Players', 'players', { show: 'net_sizes' }]], 220), ...rows([['Players', '', { value: 'size', show: 'net_sized' }]], 220), ...rows([['Map', '', { value: 'place', show: 'net_guest' }], ['Points to win', '', { value: 'goal', show: 'net_guest' }], ['Weapons', '', { value: 'arms', show: 'net_guest' }]], 242),
+  ...items([['Names', 'do:names']], 309), ...backTo('do:alone', 332)
 ]);
 // How the player and the teams are called, also while a match goes on. See ui/names.js
 export const NAMED = { me: 122, mine: 144, theirs: 166 };   // where the fields are

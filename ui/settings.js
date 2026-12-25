@@ -19,10 +19,11 @@ export const LISTS = {
   sprint: { hold: 'Hold', toggle: 'Toggle' },
   level: { easy: 'Easy', normal: 'Normal', hard: 'Hard' },   // of the opponent, numbers in duel/brain.js
   map: { random: 'Random', ...Object.fromEntries(Object.entries(MAPS).map(([id, { name }]) => [id, name])) },   // of the duel, random = another one for every match
+  players: { 2: '2', 3: '3', 4: '4', 5: '5' },   // of Free for all
   points: { 500: '500', 1000: '1000', 1500: '1500', 2000: '2000', 3000: '3000' },   // that win a duel
   arms: ARMS   // what a duel is fought with
 };
-const FIRST = { volume: 1, music: 0.8, sense: 1, ...START, eyes: 'body', around: 'on', aiming: 'hold', sprint: 'hold', level: 'normal', map: 'hall', points: '1000', arms: 'own' };
+const FIRST = { volume: 1, music: 0.8, sense: 1, ...START, eyes: 'body', around: 'on', aiming: 'hold', sprint: 'hold', level: 'normal', map: 'hall', players: '3', points: '1000', arms: 'own' };
 
 // Anything that is not a value of `key` gives null
 export function valid(key, value) {

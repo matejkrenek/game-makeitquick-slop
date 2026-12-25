@@ -1,11 +1,11 @@
 // Where both fighters stand side by side after a match, and the camera in front of them. Only arithmetic, runs in Node.
-// show = the place of the fighter in the menu of the map (maps/), walls = boxes { min, max }. Gives { left, right, back, eye, look, fov }, left and right = [x, z] as they are in the picture, back = places of the others behind them: with 3 `fighters` one in the gap between the two, with 4 one behind the right and one behind the left
+// show = the place of the fighter in the menu of the map (maps/), walls = boxes { min, max }. Gives { left, right, back, eye, look, fov }, left and right = [x, z] as they are in the picture, back = places of the others behind them: with 3 `fighters` one in the gap between the two, with 4 one behind the right and one behind the left, with 5 one in the gap too
 import { free, sees } from '../engine/3d/cameraman.js';
 
 const BESIDE = 0.5, NEAR = 0.34, AWAY = 3.1, FOV = 40, { sin, cos, atan2, PI } = Math;   // m from the middle to each of them, m a body needs, m of the camera
 const BACK = [0.75, 0.6, 0.45], CLOSER = 0.42, OUT = 0.98;   // m behind the two; with four m from the middle to the two in front and to those behind
 const stands = (walls, x, z) => !walls.some(({ min: a, max: b }) => b.y > 0.15 && a.y < 1.8 && x > a.x - NEAR && x < b.x + NEAR && z > a.z - NEAR && z < b.z + NEAR);
-const behind = (fighters, [x, z], w, side, d) => (fighters < 3 ? [] : fighters < 4 ? [0] : [OUT, -OUT]).map(o => [x - w[0] * d + side[0] * o, z - w[2] * d + side[1] * o]);
+const behind = (fighters, [x, z], w, side, d) => (fighters < 3 ? [] : fighters < 4 ? [0] : [OUT, -OUT, 0].slice(0, fighters - 2)).map(o => [x - w[0] * d + side[0] * o, z - w[2] * d + side[1] * o]);
 export function pairOf({ show, walls, fighters = 2 }) {
   const APART = fighters > 3 ? CLOSER : BESIDE;
   const [X, Z] = show.at, toward = atan2(show.eye[0] - X, show.eye[2] - Z);   // from the fighter to the camera of the menu

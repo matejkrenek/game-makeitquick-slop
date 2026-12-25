@@ -1,9 +1,9 @@
 // A duel with friends over the internet: the room, what the games say to each other, and who decides. No three.js here, `net` = { createRoom, joinRoom, createTrail } of the engine, so it runs in Node too.
 // Everybody moves their own fighter and sees what their own bullets hit. The host alone counts health and points, so all always have the same score
-//   const friend = createFriend({ net, match, harm, kit, on }); friend.host(map, points to win, 'duel', 'trio' or 'teams', arms); friend.join(code); friend.ready(map); friend.leave();
+//   const friend = createFriend({ net, match, harm, kit, on }); friend.host(map, points to win, game, arms), game = a key of PEOPLE; friend.join(code); friend.ready(map); friend.leave();
 //   in every picture: friend.tell(dt, state, states of the bots); friend.at('foe') = where they are now; friend.due('foe') = what they did meanwhile
-//   friend.meet(promise of a room, 'duel', 'trio' or 'teams') = somebody unknown instead of a friend, found by search.js. When one of two leaves, or all but the host, the room is over
-// Fighters are called as this player sees them: 'me', 'foe', and with more of them 'rival' and 'mate'. In messages everybody has a seat, 0 is the host. Where nobody sits the host moves a bot, and whoever comes later gets such a place in the next round.
+//   friend.meet(promise of a room, game) = somebody unknown instead of a friend, found by search.js. When one of two leaves, or all but the host, the room is over
+// Fighters are called as this player sees them: 'me', 'foe', and with more of them the others of OTHERS in match.js, a teammate is 'mate'. In messages everybody has a seat, 0 is the host. Where nobody sits the host moves a bot, and whoever comes later gets such a place in the next round.
 // All guests are connected to the host only, who passes on what others should see
 // match = createMatch() of match.js, a guest's one follows the host. harm(weapon, part, share) = how much a hit takes, kit(id) = what this player or a bot of this game wears, null = not known yet
 // arms = what the next round is fought with, see arms.js. The host draws it and says it right after a round began, so that all have the weapon ready when the next one does
@@ -15,18 +15,19 @@ import { PLAIN, finishOf, playOf } from '../arena/combo.js';
 import { FIGHTERS } from '../range/fighters.js';
 import { STRIKES } from '../arena/strikes.js';
 import { OWN, armsOf } from './arms.js';
-import { FIRST_TO } from './match.js';
+import { FIRST_TO, OTHERS, SIDES } from './match.js';
 import { TEAMS, cleaned } from '../ui/names.js';
 import { goodLook } from './wardrobe.js';
 import { RELAY } from './relay.js';
 
-export const GAME = { game: 'makeitquick', version: 32 };   // raise the version whenever messages change, only the same ones meet
+export const GAME = { game: 'makeitquick', version: 33 };   // raise the version whenever messages change, only the same ones meet
 export const CODE = 6;   // letters of the code that brings a friend
 export const PAGE = 'https://matejkrenek.github.io/game-makeitquick-slop/';   // where the game may connect players, an artifact may not
 const FAR = 500, PATIENCE = 15, STRANGER = 45;   // m, s the host of more than two waits for friends who are here but not ready, s a player who wants to begin waits for somebody unknown
-export const PEOPLE = { duel: 2, trio: 3, teams: 4 }, EVERY = { duel: 1 / 120, trio: 1 / 60, teams: 1 / 60 };   // seats, least s between two states: the host sends those of everybody to everybody
-const FIRST = { duel: [1], trio: [1, 2], teams: [2, 1, 3] };   // who comes gets the first free one. In teams 0 and 2 are together, so the first friend plays with the host
-const IDS = { duel: ['me', 'foe'], trio: ['me', 'foe', 'rival'], teams: ['me', 'foe', 'rival', 'mate'] };   // the order in which places are given, as in fighters() of view.js
+export const FREE = { 2: 'duel', 3: 'trio', 4: 'four', 5: 'five' };   // everybody against everybody by the number of players
+export const PEOPLE = { duel: 2, trio: 3, four: 4, five: 5, teams: 4 }, EVERY = { duel: 1 / 120, trio: 1 / 60, four: 1 / 50, five: 1 / 40, teams: 1 / 60 };   // seats, least s between two states: the host sends those of everybody to everybody
+const FIRST = { duel: [1], trio: [1, 2], four: [1, 2, 3], five: [1, 2, 3, 4], teams: [2, 1, 3] };   // who comes gets the first free one. In teams 0 and 2 are together, so the first friend plays with the host
+const IDS = { ...Object.fromEntries(Object.entries(FREE).map(([n, game]) => [game, SIDES.slice(0, n)])), teams: ['me', 'foe', 'rival', 'mate'] };   // the order in which places are given, as in fighters() of view.js
 const ACTS = ['fire', 'reload', 'unload', 'inspect', ...Object.keys(STRIKES), ...Object.keys(STUNTS)], NUMBERS = ['x', 'y', 'z', 'yaw', 'pitch', 'vx', 'vy', 'vz', 'leaning', 'axis', 'spin'], FLAGS = ['crouching', 'sliding', 'dodging', 'air', 'aim', 'run', 'ready', 'vaulting', 'thrown', 'falls', 'onBack', 'lying'];
 const round = v => Math.round(v * 1e4) / 1e4;   // short numbers are quicker on the way
 const SAID = {
@@ -78,9 +79,9 @@ export function createFriend({ net, match, harm, kit, on, lasts = 1.5, names = (
   const localOf = n => {
     if (n === seat) return 'me';
     if (game === 'teams' && sideOf(n) === sideOf(seat)) return 'mate';
-    return seats().filter(o => sideOf(o) !== sideOf(seat)).indexOf(n) ? 'rival' : 'foe';
+    return OTHERS[seats().filter(o => sideOf(o) !== sideOf(seat)).indexOf(n)];
   };
-  const seatOf = id => seats().find(n => localOf(n) === id), localSide = side => side === sideOf(seat) ? 'me' : sides().filter(o => o !== sideOf(seat)).indexOf(side) ? 'rival' : 'foe';
+  const seatOf = id => seats().find(n => localOf(n) === id), localSide = side => side === sideOf(seat) ? 'me' : OTHERS[sides().filter(o => o !== sideOf(seat)).indexOf(side)];
   const scores = () => sides().map(side => match[localSide(side)]), scored = list => Object.fromEntries(sides().map((side, i) => [localSide(side), list[i]]));
   const calm = () => { hp = seats().map(n => FIGHTERS[men[n] === false ? 'bot' : 'player'].health); wishes = new Set(); told = new Set(); slowed = -Infinity; for (const n of seats()) { seen[n] ??= { trail: net.createTrail({ angles: ['yaw', 'axis', 'spin'] }), acts: [] }; seen[n].trail.clear(); seen[n].acts = []; } };
   const fresh = () => { mine = null; hostReady = goes = false; asked = false; seat = 0; worn = []; called = []; pings = []; guests.clear(); clearTimeout(patience); calm(); seated(); };
@@ -96,6 +97,7 @@ export function createFriend({ net, match, harm, kit, on, lasts = 1.5, names = (
   // Clothes of everybody this game moves, when they are other than before
   function sayKits() {
     for (const n of seats()) {
+      if (!room) return;
       if (n !== seat && (!room.hosting || men[n])) continue;
       const now = kit(localOf(n)), more = n === seat ? { name: cleaned(names().me) } : {}, s = JSON.stringify([now, more]);
       if (now && s !== worn[n]) { worn[n] = s; room.send('kit', { seat: n, ...now, ...more }); }
@@ -140,6 +142,9 @@ export function createFriend({ net, match, harm, kit, on, lasts = 1.5, names = (
   const reason = code => unknown && game !== 'duel' && GONE[code] || SAID[code];
   const here = () => { const n = guests.size, ready = [...guests.values()].filter(g => g.ready !== null).length; return say(game === 'duel' ? 'Your friend is here' : goes ? 'The match goes on' : `${n === 1 ? 'A friend is' : `${n} friends are`} here${ready ? `, ${ready === n ? 'ready' : `${ready} ready`}` : n < people() - 1 ? ', bots take the other places' : ''}`); };
 
+  const inGame = () => game === 'duel' ? 'Your friend is here' : unknown ? 'You are in a game with others' : 'You are in the game of your friend';
+  const invited = () => game === 'duel' ? 'Tell this code to your friend and wait here' : 'Tell this code to your friends, bots take the other places';
+
   const friend = {
     get on() { return !!status; },
     get status() { return status; },   // '' = no friend, making, waiting = somebody may come by the code, joining, here, failed, left = there is nobody unknown any more, page = this page may not
@@ -174,10 +179,23 @@ export function createFriend({ net, match, harm, kit, on, lasts = 1.5, names = (
     // This player goes to the other team
     trade() { if (!friend.trades) return; if (room.hosting) trade(0); else { if (goes) { asked = !asked; on.change(); } room.send('trade', goes ? match.round : 0); } },
     mine: id => id === 'me' || !!room?.hosting && !men[seatOf(id)],   // whether this game moves them and says what they hit
-    host(id, points = FIRST_TO, kind = 'duel', weapons = OWN) { map = id; to = points; arms = weapons; return open('making', 'Getting a code…', () => net.createRoom({ ...GAME, relay: RELAY, max: PEOPLE[kind], letters: CODE, data: { map: id, to, arms, game: kind } }), kind); },
+    host(id, points = FIRST_TO, kind = 'duel', weapons = OWN) { map = id; to = points; arms = weapons; return open('making', 'Getting a code…', () => net.createRoom({ ...GAME, relay: RELAY, max: kind === 'teams' ? PEOPLE.teams : PEOPLE.five, letters: CODE, data: { map: id, to, arms, game: kind } }), kind); },
     join(code) { return open('joining', 'Joining your friend…', () => net.joinRoom(code, { ...GAME, relay: RELAY })); },
     meet(found, kind = 'duel') { return open('joining', 'Joining your friend…', () => found, kind, true); },
     leave() { turn++; const r = room; room = null; map = null; if (r) r.leave(); fresh(); status = text = ''; unknown = false; on.change(); },
+    // Everybody against everybody with another number of players: how many are here already may play, and nobody does yet. The code stays
+    fits: n => !goes && !unknown && guests.size < n,
+    play(kind) {
+      if (kind === game || game === 'teams' || kind === 'teams' || !friend.fits(PEOPLE[kind])) return;
+      game = kind;
+      if (!room?.hosting) return;
+      room.data.game = game; calm();
+      [...guests.values()].forEach((g, i) => { g.seat = FIRST[game][i]; g.ready = null; });   // nobody sits beyond the last seat
+      room.send('game', game); crew();
+      worn = []; sayKits();
+      for (const [id, g] of guests) if (g.kit) { wears(id, g); on.kit(g.kit, localOf(g.seat)); }
+      if (guests.size) set('here', here()); else set('waiting', invited());
+    },
     // The host plays on another map or to other points
     pick(id, points = to) {
       if (!room?.hosting) return;
@@ -278,13 +296,15 @@ export function createFriend({ net, match, harm, kit, on, lasts = 1.5, names = (
     room = made;
     // Somebody unknown is already there, a friend comes later
     if (room.hosting && unknown) { listen(room); ({ map, to } = room.data); arms = armsOf(room.data.arms); for (const p of room.players.values()) if (p !== room.me) came(p); if (!guests.size) over('closed'); return; }
-    if (room.hosting) { listen(room); set('waiting', game === 'duel' ? 'Tell this code to your friend and wait here' : 'Tell this code to your friends, bots take the other places'); return; }
+    if (room.hosting) { listen(room); set('waiting', invited()); return; }
     if (!unknown) game = PEOPLE[room.data?.game] ? room.data.game : 'duel';   // who searched knows it
     fresh();
     seat = FIRST[game][0]; men = seats().map(n => n === 0 || n === seat);   // until the host says it
     listen(room);
     map = name(room.data?.map) ? room.data.map : null; to = goal(room.data?.to); arms = armsOf(room.data?.arms);
-    on.game?.(game); on.map(map); on.arms?.(); sayKits(); set('here', game === 'duel' ? 'Your friend is here' : unknown ? 'You are in a game with others' : 'You are in the game of your friend');
+    on.game?.(game); on.map(map); on.arms?.(); sayKits();
+    if (now !== turn) return;   // there was no place
+    set('here', inGame());
   }
   // true = it has begun. late = without those who are not ready
   function begin(late = false) {
@@ -326,9 +346,9 @@ export function createFriend({ net, match, harm, kit, on, lasts = 1.5, names = (
 
   // Somebody is in the room of this host
   function came(p) {
-    if (game === 'duel') fresh();
+    if (game === 'duel' && (!guests.size || guests.has(p?.id))) fresh();
     const taken = [...guests.values()].map(g => g.seat), free = FIRST[game].find(n => !taken.includes(n));
-    if (free === undefined) return;
+    if (free === undefined) return;   // the room itself may have more places, see play(). Who has none is told when they speak
     guests.set(p?.id, { seat: free, ready: null, plays: false, greeted: false, kit: null, name: '', asks: undefined });
     crew(); worn = []; sayKits(); set('here', here());
   }
@@ -359,7 +379,7 @@ export function createFriend({ net, match, harm, kit, on, lasts = 1.5, names = (
       hear('act', (d, g, id) => { const one = g?.plays && act(g.seat, d); if (one) cast('act', { n: d.n, seat: g.seat, ...one }, { urgent: true }, id); });
       hear('skip', (d, g) => { if (g?.plays && d && d.n === match.round) { wishes.add(g.seat); settle(); } });
       hear('kit', (d, g, id) => {
-        if (!g) return;
+        if (!g) { room.send('full', null, { to: id }); return; }
         const k = kitOf(d);
         // Now the guest surely listens, what was said at the door may be lost
         if (!g.greeted) { g.greeted = true; worn = []; sayKits(); room.send('crew', crewOf(g), { to: id }); for (const [o, other] of guests) if (o !== id && other.kit) room.send('kit', { seat: other.seat, ...other.kit }, { to: id }); }
@@ -387,7 +407,9 @@ export function createFriend({ net, match, harm, kit, on, lasts = 1.5, names = (
         begin();
       });
     } else {
-      for (let n = 0; n < people(); n++) hear('at' + n, d => { if (n !== seat) arrived(n, d); });
+      for (let n = 0; n < Math.max(...Object.values(PEOPLE)); n++) hear('at' + n, d => { if (n !== seat && inside(n)) arrived(n, d); });
+      hear('game', d => { if (d === game || !Object.values(FREE).includes(d) || game === 'teams') return; game = d; mine = null; hostReady = false; calm(); on.game?.(game); set('here', inGame()); });   // who sits where comes right after it
+      hear('full', () => over('full'));
       hear('act', d => { act(d?.seat, d); });
       hear('skip', d => { if (d && d.n === match.round) on.skip?.(); });
       hear('kit', d => { const k = kitOf(d); if (k && inside(d.seat) && d.seat !== seat) on.kit(k, localOf(d.seat)); });

@@ -18,18 +18,9 @@ const SHOTS = {
     s.shooter.use('weapon-0'); step(90); s.send(3);   // without the quickest ones, they would come alone
     for (let i = 0; i < 1200 && !s.enemies.live.some(e => e.position.distanceTo(p) < 3.3); i++) { s.data.hp = 100; step(1); }
   },
-  async duel({ step, look, open }) {
-    const s = await open('/duel/view.js', 'createDuelStage', 'duel'), { eye: [x, , z], at: [u, v] } = s.map.show, f = s.foe.person.position;
-    while (s.match.phase === 'idle') await new Promise(done => setTimeout(done, 50));   // the clothes of the opponent
-    step(110);   // the round has begun
-    s.foe.mortal = false; s.person.fov = 42;
-    s.person.position.set(x, 0, z); s.foe.start({ x: u, z: v, yaw: Math.atan2(u - x, v - z) });
-    // He sees the player and aims at once
-    for (let i = 0; i < 34; i++) { s.data.hp = 100; look(f.x + 0.3, 1.25, f.z); step(1); }
-  },
-  // Both opponents before the player
-  async trio({ step, look, open }) {
-    const s = await open('/duel/view.js', 'createDuelStage', 'duel-ready', s => s.among('trio')), { eye: [x, , z], at: [u, v] } = s.map.show;
+  // Two opponents before the player
+  async free({ step, look, open }) {
+    const s = await open('/duel/view.js', 'createDuelStage', 'duel-ready', s => s.among('free')), { eye: [x, , z], at: [u, v] } = s.map.show;
     s.show('duel');
     while (s.match.phase === 'idle') await new Promise(done => setTimeout(done, 50));
     step(110);
@@ -76,7 +67,7 @@ await Promise.all((named.length ? named : Object.keys(SHOTS)).map(async id => {
   await page.route('**/only-project.js', async r => r.fulfill({ contentType: 'text/javascript', body: (await (await fetch(HOME + 'project.js')).text()).replace(/^start\(.*$/m, '') }));
   // Time goes only by tick()
   await page.addInitScript(() => {
-    localStorage.setItem('quality3d', 'high'); localStorage.setItem('settings', JSON.stringify({ map: 'sand' })); localStorage.setItem('collection', JSON.stringify({ own: ['weapon:pump-shotgun'] }));
+    localStorage.setItem('quality3d', 'high'); localStorage.setItem('settings', JSON.stringify({ map: 'sand', players: '3' })); localStorage.setItem('collection', JSON.stringify({ own: ['weapon:pump-shotgun'] }));
     let asked = [], now = 1000;
     window.requestAnimationFrame = f => asked.push(f);
     window.cancelAnimationFrame = () => {};
