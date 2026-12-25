@@ -4,6 +4,7 @@ import { createElement as E, fill, measure, VERSION } from 'engine';
 import { elements as achievementElements } from './achievements.js';
 import { elements as assemblyElements } from './assembly.js';
 import { elements as crateElements } from './crates.js';
+import { elements as creditElements } from './credits.js';
 import { capWidth, keycap, silhouette, write } from './draw.js';
 import { desk, elements as loadoutElements } from './loadout.js';
 import { elements as filmElements } from './films.js';
@@ -154,7 +155,7 @@ const own = {
     }
   }
 };
-export const elements = { ...own, ...achievementElements, ...assemblyElements, ...crateElements, ...filmElements, ...loadoutElements, ...wardrobeElements, ...modeElements, ...playerElements };
+export const elements = { ...own, ...achievementElements, ...assemblyElements, ...crateElements, ...creditElements, ...filmElements, ...loadoutElements, ...wardrobeElements, ...modeElements, ...playerElements };
 
 const items = (list, top = 98) => list.map(([text, action, more], i) => ['menu-item', { name: text, ...at(50, top + i * 23, 130, 22), text, action, ...more }]);
 // Music, in the main menu and in every pause at the same place
@@ -171,7 +172,7 @@ const rows = (list, y) => list.map(([text, of, more], i) => ['menu-row', { name:
 // The first screen of the game
 export const mainScreen = (id, name, title) => screen(id, name, [
   ['menu-back', {}], ['menu-shade', {}], ['menu-title', { ...at(50, 44, 300, 38), text: title, font: 'menu-name' }],
-  play(102, 'do:modes'), ...items([PACK, CRATES, FEATS, ...MORE], 146), ['brass', { ...at(500, 24, 90, 16), right: true }], PLAYER
+  play(102, 'do:modes'), ...items([PACK, CRATES, FEATS, ...MORE, ['Credits', 'do:credits']], 146), ['brass', { ...at(500, 24, 90, 16), right: true }], PLAYER
 ]);
 // Play: what can be played, see modes.js
 export const modesScreen = (id, name) => screen(id, name, [
@@ -278,6 +279,10 @@ export const namesScreen = (id, name) => screen(id, name, [
 export const controlsScreen = (id, name, keys) => screen(id, name, [
   ['menu-back', {}], ['menu-title', { ...at(50, 48, 300, 30), text: 'Controls' }], ...items([['Back', 'do:back', { key: 'Esc' }]]),
   ...keys.map((rows, i) => ['menu-keys', { ...at(170 + i * 226, 56, 220, 260), rows }])
+]);
+// Who made the game and whose things are in it, from data/credits.js
+export const creditsScreen = (id, name) => screen(id, name, [
+  ['menu-back', {}], ['menu-shade', {}], ['menu-title', { ...at(50, 48, 130, 30), text: 'Credits' }], ['credits', at(190, 40, 400, 290)], ...items([['Back', 'do:back', { key: 'Esc' }]])
 ]);
 // The end of a game: rows = [text, key of the data], list = more items
 export { CRATES };

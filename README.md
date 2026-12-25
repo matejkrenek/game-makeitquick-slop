@@ -55,6 +55,7 @@ https://matejkrenek.github.io/game-makeitquick-slop/ is the game for players: no
 - `sound/` `songs.js` the playlist (see Music), the rest is how the pistol sounds: `cues.js` the sounds and places, `takes.js` sets of recordings, `flesh.js` hits into a body, `fall.js` a body that falls, `takes/` the files, one for each set, `cuts.js` where each take is in them, `sources.md` where every one is from
 - `handling/` the pistol by sound only: sliders and buttons work the whole weapon, below are its demos at any speed
 - `tools/sound/` makes the recordings, never published
+- `data/credits.js` the screen Credits of the main menu, drawn by `ui/credits.js`. Songs get there by themselves, **anything else made by somebody else needs a row**, `npm test` checks authors of recordings. The studio and the engine are left out on purpose
 
 ## Tuning
 The **Database** view (after `npm start`, or in the artifact) changes numbers of the game without the code: weapons (damage, recoil, accuracy, rate of fire, magazine, speed of loading), the player and the opponent (health, speeds, slide, dodge, how often flips and vaults go wrong), body parts, bots by level, dummies, kicks, odds of crates, brass. Players do not have it.
@@ -182,6 +183,9 @@ python tools/blender/trial_block.py
 - It is a long weapon in the loadout (`slot: 'long'`), but it has no stock: `small` in `range/weapons.js` says that hands hold it and push with it as with a pistol, and its pose has no `butt`
 - `macMuzzles` says where its barrel ends, it takes everything a pistol does
 
+### What attachments do
+`weapons/stats.js` is the one place for it: shares of recoil (`rise`, `side`, `shove`) and spread (`spread`, `hip`) that are left with each thing. Muzzles lower spread or recoil, grips recoil, sights are only looks. A new one = a line in `STATS` and `stats: STATS[id]` in its option. The engine multiplies all that is on the weapon (`gun.help`), the loadout writes it beside the name and the Database view has it in Attachments
+
 ### Things on the muzzle
 The suppressor, compensator, muzzle brake and match weight are one system for the Glock, the CZ, the Walther, the Colt and the MAC-10. K or Muzzle in the menu goes through them, the hand screws the old one off and the new one on.
 - `weapons/muzzle/devices.js` says what each weighs and does with gas, the engine works out the rest (`3d/muzzle-device.js`): `quiet` = a suppressor, `up` = a compensator, `keeps` = a brake, `spread` and `steady` = bullets closer together. `felt` and `jet` make it stronger than it really is, so that everyone is known at the first shot
@@ -305,7 +309,8 @@ Taking apart (N at the table, hidden now): the weapon is unloaded first, then th
 - `weapons/glock-19/shooting.js` is the feel of the Glock as data: how it is held, recoil, flash, how cases fly. The rest is `createFirearm` of the engine
 - `felt` in the same file is what the player feels on the whole screen: shake, a jump closer, blurred and dark edges, ringing ears (`engine/3d/senses.js`). It adds up while shooting quickly and never moves the aim. The paused screen has a choice of off, mild and full
 - The trigger takes about 45 ms from rest and 25 ms from the reset, so a click must last that long. That is on purpose, it is the way of a real trigger
-- Sights are right at 10 m. Chance adds 0.4 milliradians, 4 mm at that distance
+- Sights are right at 10 m. Chance adds 0.4 milliradians, 4 mm at that distance. From the hip `loose` adds about 10 cm there, more on the run, less in a crouch or lying, and `bloom` more after quick shots. Slides, jumps and flips cost no accuracy, the game wants them
+- `recoil` moves the weapon and it comes back by itself. `climb` moves the aim: the mouse has to pull it down, a part comes back alone. The AK-47 and the MAC-10 also go from side to side, always in the same order (`engine/3d/afterkick.js`). A new weapon needs `climb`, `loose` and `bloom` too, `tools/tests/afterkick.test.js` says so
 - A new thing on the range gets its material in `names` in `build.js`, then bullets and cases know what they hit
 - Bullets go through paper, cloth, planks up to 25 cm and thin sheets and are slower and less harmful behind them, for the player, the opponent and a friend alike (Shooting in `engine/README.md`, `matter.js`). Whoever shot says what was hit, so nothing about it goes over the network
 - Concrete, stone, marble, tile and clay lose pieces: a pit in the middle, a real piece from an edge or a corner. It lasts for the whole match and is the same for a friend (`chip` in `duel/friend.js`). A core stays, so a cover is always a cover. In a map it is `breaks` of `kit.add`, `kit.box` and `kit.block`, what lies on such a thing gets `breaks: { core: false }` or `{ shred: true }`, how it works is `3d/crumble.js` of the engine
@@ -469,6 +474,8 @@ F kicks and V pushes away with the hands, in the duel and in the arena. Where th
 ## Arena
 A hall with four gates. Dummies come in waves, run around the cover to the player and strike. Health comes back after 4 s without a hit, after falling it starts from the first wave. The best score stays in the browser.
 - **Maps with zombies** are in `arena/maps/`, one file and a line in `arena/maps/list.js`. They are written like Maps of the duel, only without `spawns` and `lines`, and say two things more: `yaw`, where the player looks at `start`, and `gates: [{ at: [x, z], way: [x, z], wide, kind: 'door' | 'ground' }]`, where zombies come from. `way` is a unit vector into the map, `wide` how far to the sides of `at` they may appear. From a 'door' they walk out of the dark, so `at` is not seen from where the player usually is; at a 'ground' they climb out of the earth. `build` may put `alarm(s)` on a gate, it is called when somebody comes from there. At least three gates are always more than 10 m from the player, every way is 1.6 m wide or more and there are no dead ends. Zombies walk only on the ground, so whatever the player can stand on is low and small enough to be reached
+- `cemetery.js` (a graveyard at night, five graves are 'ground'), `hospital.js` (all inside) and `station.js` (a petrol station at dusk) share `arena/maps/things.js`: `doorGate` and `darkRoom` for a gate with the dark room behind it, `signals` for its warning light, `edges` and `above` so that nobody jumps from wall to wall over the edge or onto a roof, `stands` for the box that stops people around something whose shape stops bullets
+- After a change of such a map run `node tools/ui/zombie-maps.mjs`: it goes from every gate to the start, says what is wrong and takes the picture for the menu. The Maps view shows these maps too, in the folder Zombies
 - Numbers are in `arena/waves.js`: `KINDS` (speed, health, harm, size, colour), `PLACES` (a head counts four times, a hand a third), `WEAPONS` (what their bullets do, a new weapon of the range needs a line there), `waveOf(n)`. A new kind = an entry in `KINDS` and its share in `waveOf`
 - Cover is in `arena/build.js`, everything `solid` there stops the player, falling dummies and the way of the others at once
 - For trying things out `stage.send(5)` starts the fifth wave

@@ -7,13 +7,15 @@ export const shooting = {
     run: { at: [-0.1, 0, 0.04], turn: [-0.16, 0.57, 0.37] }, work: { at: [-0.05, 0.1, 0.03], turn: [0.3, 0.2, -1] }
   },
   muzzle: 'socket_muzzle', port: 'socket_eject',
-  zero: 12, spread: 0.002, drag: 0.006,
+  zero: 12, spread: 0.002, loose: 0.009, drag: 0.006,
   bullet: { mass: 0.0035, radius: 0.0042 },   // kg and m, says what it flies through
   // Nine balls, 36 cm to each side at 9 m: wider than a real open barrel, so that it is felt indoors. The holes are drawn larger too
   pellets: { count: 9, radius: 0.0042, spread: 0.04, mark: 0.011 },
   finger: { slack: 420, press: 200 },
   fire: 1.9,
   case: { radius: 0.0103, length: 0.0688, mass: 0.011, away: [3.4, 1.5, 0.7], spin: [6, 30, 9], vary: 0.25 },
+  // The aim itself goes up with every shot and most of it comes back, quick shots add up
+  climb: { up: 0.034, side: -0.003, chance: 0.005, sway: 0, keeps: 1, by: 5, back: 0.7, rest: 0.16, time: 0.28 },
   felt: {
     fire: { shake: [1.15, 0.9, 0.9], punch: 1.7, daze: 0.75, strain: 0.34, ring: 0 },   // a low blast makes the ears dull, it does not ring
     'slide-rear': { shake: [0.1, -0.22, 0.2] },

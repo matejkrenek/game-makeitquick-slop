@@ -9,11 +9,13 @@ export const shooting = {
     run: { at: [-0.1, 0, 0.04], turn: [-0.16, 0.57, 0.37] }, work: { at: [-0.07, 0.08, 0.07], turn: [0.26, 0.15, -0.48] }
   },
   muzzle: 'socket_muzzle', port: 'socket_eject',
-  zero: 10, spread: 0.0007, drag: 0.0012,
+  zero: 10, spread: 0.0007, loose: 0.017, bloom: 0.02, drag: 0.0012,
   bullet: { mass: 0.0079, radius: 0.0039 },   // kg and m, says what it flies through
   finger: { slack: 420, press: 200 },
   fire: 1.35,
   case: { radius: 0.0057, length: 0.0386, mass: 0.007, away: [5.2, 1.7, -2.6], spin: [10, 58, 14], vary: 0.22 },
+  // The aim itself climbs hard for the first shots, then the shoulder holds it and it goes to the right and to the left, always in the same order: pull down, then against it
+  climb: { up: 0.0125, side: -0.0012, chance: 0.0024, sway: 0.0052, keeps: 0.34, by: 7, back: 0.5, rest: 0.14, time: 0.24 },
   // On the whole screen: shots come ten times per second, so they add up. The view already jumps up in `recoil.head`, here it mostly rattles
   felt: {
     fire: { shake: [0.65, 0.75, 0.7], punch: 1, daze: 0.45, strain: 0.13 },
