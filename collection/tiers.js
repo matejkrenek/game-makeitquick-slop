@@ -14,13 +14,14 @@ export const CRATE = { price: 100 };          // brass for one crate
 export const AGAIN = { pays: 50, odds: 0.5 };   // a thing the player already has: brass for it, and how often it comes against a new one of the same tier
 export const SURE = { tier: 3, within: 10 };  // epic or better comes in the tenth crate at the latest
 // Weapons are what one plays with, so they come more often than another colour of the same tier. The others are 1
-export const WEIGHT = { weapon: 6, sight: 2, muzzle: 2, gloves: 2, finish: 2 };
+export const WEIGHT = { weapon: 6, sight: 2, muzzle: 2, grip: 2, gloves: 2, finish: 2 };
 
 // kind: { tier: ids }. Kinds are SLOTS of the loadout and keys of LOOK in duel/wardrobe.js. A colour is common and a camouflage uncommon, so they are not here
 export const RARE = {
   weapon: { uncommon: 'cz-p10c', rare: 'walther-pdp pump-shotgun', epic: 'colt-1911 ak-47 r8-revolver mac-10', legendary: 'desert-eagle ssg10 svd' },
   sight: { uncommon: 'fibre night notch peep drum', rare: 'ring box slim window wide', epic: 'round micro' },
   muzzle: { uncommon: 'weight', rare: 'compensator brake', epic: 'suppressor' },
+  grip: { uncommon: 'stubby', rare: 'angled', epic: 'vertical' },
   finish: { uncommon: 'sand woodland', rare: 'arctic carbon tiger', epic: 'wave night christmas', legendary: 'lava regal viper' },
   gloves: { uncommon: 'rubber', rare: 'tartan christmas street', epic: 'cognac wave glacier toxic night', legendary: 'lava regal', mythic: 'viper' },
   mask: { uncommon: 'three operator woodland tartan nordic', rare: 'reindeer tiger skull', epic: 'shark demon' },
