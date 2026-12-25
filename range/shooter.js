@@ -502,7 +502,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       if (mine !== asked) return;
       const held = set[now], at = wanted.indexOf(held);
       if (wanted.some((o, i) => o !== set[i])) {
-        if (at < 0) { swap.to(null); shooter.renew(); }   // whatever the hands were doing with it
+        if (at < 0) { swap.to(null); shooter.renew({ keep: true }); }   // whatever the hands were doing with it
         picked = null; set = wanted;
         if (at < 0) hold(0); else now = at;
       }
@@ -523,11 +523,13 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       if (script || carry) return;   // the hands finish what they do, that ends with a full magazine too
       for (const o of made.values()) fill(o);
     },
-    // Everything at once as at the start, whatever the hands were doing
-    renew() {
+    // Everything at once as at the start, whatever the hands were doing. keep = what fell out of them stays on the ground
+    renew({ keep = false } = {}) {
       fresh();
-      drops.clear();
+      if (!keep) drops.clear();
     },
+    // What this one left behind is gone: things on the ground, cases, and all holes, also those of others
+    tidy() { drops.clear(); for (const { gun } of made.values()) gun.tidy(); },
     // --- A friend in a duel, see duel/friend.js
     onBegin: null,   // ('reload', 'unload' or 'inspect') the hands began to do it
     prompt: false,   // true = his shots were already fired in the other game, so the finger takes no time

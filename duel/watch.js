@@ -109,6 +109,7 @@ export function createWatch({ shooter, begin }) {
   }
 
   // --- The dummy
+  const clean = () => { stage.blood?.clear(); foe.shooter.tidy(); };
   function dummy() {
     const { person } = stage, p = person.position, eye = [p.x, 1.2, p.z];
     let to = null;
@@ -118,7 +119,7 @@ export function createWatch({ shooter, begin }) {
     }
     to ??= { x: p.x, z: p.z };
     foe.start({ ...to, yaw: facing(to, p) }); foe.mortal = true;
-    note = null; lies = calm = 0; stage.blood?.clear();
+    note = null; lies = calm = 0; clean();
   }
   function tend(dt) {
     calm += dt;
@@ -126,7 +127,7 @@ export function createWatch({ shooter, begin }) {
     if (foe.figure.limp) {
       if ((lies += dt) < LIES) return;
       const { x, z } = foe.person.position;
-      foe.start({ x, z, yaw: facing({ x, z }, stage.person.position) }); foe.mortal = true; lies = 0; stage.blood?.clear();
+      foe.start({ x, z, yaw: facing({ x, z }, stage.person.position) }); foe.mortal = true; lies = 0; clean();
     } else if (calm > HEALS && foe.health < 100) foe.heal();
   }
 

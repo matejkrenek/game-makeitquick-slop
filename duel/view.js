@@ -65,7 +65,8 @@ export const screens = () => [
 function surroundOf(surround) {
   const hits = [], stops = [];
   surround({ target(...a) { hits.push(a); return a[0]; }, solid(o, surface) { stops.push([o.isObject3D ? new Box3().setFromObject(o) : o, surface]); return o; } });
-  return { old: hits.map(([o]) => o), surround(gun) { for (const a of hits) gun.target(...a); for (const a of stops) gun.solid(...a); } };
+  // Nothing in a map moves unless it says so, so marks on all of it are drawn at once
+  return { old: hits.map(([o]) => o), surround(gun) { for (const [o, surface, options] of hits) gun.target(o, surface, { still: true, ...options }); for (const a of stops) gun.solid(...a); } };
 }
 
 // invited = code of the room of a friend, '' = none. menu() = back to the main menu, loadout() and crates() = open them and come back, see game/view.js. It begins on the map from the settings and follows them while its first screen is open: only the map is changed, fighters and weapons stay
@@ -81,7 +82,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
   let given = null;   // places of the next round, from the host
   const other = { x: 0, z: 0, eye: 1.6, chest: 1.2, down: false };
   const match = createMatch({
-    onRound(n) { if (n === 1) { film.reset(); finale.forget(); gone = false; place.crumble.clear(); Object.assign(stage.data, blank(), { begun: true }); hits = counted.shot = 0; focus.reset(); combo.reset(); } met = 0; heat.reset(); stage.data.message = `Round ${n}`; begins(); },
+    onRound(n) { if (n === 1) { film.reset(); finale.forget(); gone = false; tidy(); Object.assign(stage.data, blank(), { begun: true }); hits = counted.shot = 0; focus.reset(); combo.reset(); } met = 0; heat.reset(); stage.data.message = `Round ${n}`; begins(); },
     onFight() { stage.data.message = ''; foe.mortal = true; },
     onFallen: () => { watch.rest(); let on = false; try { on = film.start(); } catch (e) { console.error(e); film.stop(); } if (on) { stage.data.message = ''; shooter.letGo(); } return on; },
     onEnd(won) {
@@ -158,15 +159,17 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
     foe.mortal = false;
     data.hp = HEALTH; data.round = match.round;
   }
+  // What a match left in the map is gone: blood, holes, broken walls, cases, magazines and weapons on the ground. Only a new match begins like this, between rounds just the bodies go and the mess grows
+  function tidy() { blood.clear(); place.crumble.clear(); shooter.tidy(); foe.shooter.tidy(); }
   // Both on their feet, healthy and with everything in their hands
   function rise(mine, his) {
     const { person } = stage;
     foe.figure.show(true);
-    down = false; wounds.clear(); blood.clear(); focus.fresh(); combo.clear();
+    down = false; wounds.clear(); blood.settle(); focus.fresh(); combo.clear();
     person.stand(); person.focus = null; person.hand.visible = true; body.rise(); body.show(true);
     person.position.set(mine.x, 0, mine.z); person.yaw = mine.yaw; person.pitch = person.leaning = 0; person.crouching = false;
     for (let i = 0; i < 4; i++) person.update(0.25);   // up from the floor, nobody sees it
-    shooter.renew();
+    shooter.renew({ keep: true });
     foe.mortal = false; foe.start(his);
   }
   // With a friend the game does not stand, so other weapons come only between rounds
@@ -182,7 +185,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
     film.reset(); finale.forget();
     match.phase = 'idle';
     stage.data.message = 'Waiting for your friend';
-    down = false; wounds.clear(); blood.clear(); body.rise(); foe.start({ x: 0, z: 0, yaw: 0 }); foe.figure.show(false); foe.mortal = false;
+    down = false; wounds.clear(); tidy(); body.rise(); foe.start({ x: 0, z: 0, yaw: 0 }); foe.figure.show(false); foe.mortal = false;
     const [{ x, z, yaw }] = ground.pair();
     Object.assign(stage.person, { focus: null, yaw, pitch: 0 }); stage.person.position.set(x, 0, z); stage.person.hand.visible = true; body.show(true);
     shooter.renew();
@@ -191,6 +194,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
   // No rounds, the opponent only stands there and can be hit, see watch.js
   function practice() {
     match.phase = 'idle';
+    tidy();
     begins();
     Object.assign(stage.data, { begun: true, dummy: true });
     watch.dummy();
@@ -273,7 +277,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
   function show(dt) {
     const { camera, person } = stage, { show: SHOW } = place;
     watch.rest();
-    if (!showing) { showing = true; blood.clear(); place.crumble.clear(); person.hand.visible = false; body.show(false); foe.mortal = false; foe.figure.show(true); foe.start({ x: SHOW.at[0], z: SHOW.at[1], yaw: Math.PI + SHOW.yaw }); }
+    if (!showing) { showing = true; tidy(); person.hand.visible = false; body.show(false); foe.mortal = false; foe.figure.show(true); foe.start({ x: SHOW.at[0], z: SHOW.at[1], yaw: Math.PI + SHOW.yaw }); }
     Object.assign(other, { x: SHOW.eye[0], eye: SHOW.eye[1], z: SHOW.eye[2] });   // he looks at the one who chooses
     foe.update(dt, other, false);
     camera.position.set(...SHOW.eye); camera.fov = SHOW.fov;

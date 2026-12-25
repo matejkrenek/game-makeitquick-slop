@@ -304,6 +304,12 @@ The opponent is the player once more: the same `createShooter`, only on a stage 
 - `duel/maps/` has one file for each map, see below. The menu makes the stage again for another map while the old one stays on the screen
 - For music and tests the stage has `match.phase` (`ready`, `fight`, `fallen`, `replay`, `done`), `data.hp`, `foe.person.position`, `foe.brain.sees`, `foe.brain.known`; shots are `gun.weapon.on(e => e.name === 'fire')` of `shooter.guns` and `foe.shooter.guns`
 
+### What a fight leaves in the map
+Holes, blood, broken walls, cases, magazines and weapons of those who fell stay for the whole match, so the place looks worse with every round. Between rounds only the bodies go. A new match, another map and the menu begin clean: `tidy()` in `duel/view.js`.
+- Whatever new a fight leaves behind belongs into `tidy()`. When it can be told from the time it came, give it `now`, `rewind(t)` and `resume()` like `createBlood` and `createBodies` of the engine have and add it to `strewn()` in `duel/film.js`: a replay then shows the map as it was in that moment
+- The most of everything: 4000 marks of blood, 1500 holes of one surface, 500 holes right through, 400 cases of one weapon, 600 pieces of walls, 40 magazines and weapons of one fighter. Then the oldest one goes
+- Nothing that lies there stops anybody. Magazines and weapons get a lighter shape once they lie, see `range/drops.js`
+
 ### The replay after a round
 1.5 s after somebody fell the end of the round is shown once more as a film, whoever won: the winner from the outside, then through their eyes up to the shot, then the fall in slow motion. It begins 0.5 s before the combo of the kill did, or 2.4 s before a kill without one, at most 6 s. Space or the trigger skips it.
 - `duel/cut.js` says which views follow one another and how fast time runs, `duel/film.js` puts it on the screen. Recording and the camera are `3d/replay.js` and `3d/cameraman.js` of the engine
