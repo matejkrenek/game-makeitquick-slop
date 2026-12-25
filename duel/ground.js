@@ -8,8 +8,8 @@ import { floorProblems } from '../sound/grounds.js';
 const { min, max, hypot, atan2, floor } = Math, RADIUS = 0.36, EYES = 1.6;
 
 // area = where the opponent goes, start = [x, z] a place in it from which everything else is reached, veils = boxes that hide but do not stop,
-// spawns = [[x, z], ...] places where a round begins, without them any place will do, apart = m between the two at the beginning, ground and floors = what it is made of, only checked here
-export function createGround({ area, start = [0, 0], solids, veils = [], spawns = null, apart = 13, ground, floors, random = Math.random }) {
+// spawns = [[x, z], ...] places where a round begins, without them any place will do, apart = m between the two at the beginning, ground and floors = what it is made of, only checked here, lines = ways to chain moves, see lines.js
+export function createGround({ area, start = [0, 0], solids, veils = [], spawns = null, apart = 13, ground, floors, lines = [], random = Math.random }) {
   const flow = createFlow({ ...area, solids, radius: RADIUS }), sight = [...solids, ...veils];
   flow.aim(...start);
   const reached = (x, z) => flow.free(x, z) && flow.distance(x, z) < Infinity;
@@ -31,7 +31,7 @@ export function createGround({ area, start = [0, 0], solids, veils = [], spawns 
     return null;
   }
   return {
-    flow, spots, sight,
+    flow, spots, sight, lines,
     // Two places far apart that do not see each other, both look to the middle
     pair() {
       const two = find() ?? [starts[0], starts.at(-1)];
@@ -43,6 +43,7 @@ export function createGround({ area, start = [0, 0], solids, veils = [], spawns 
       if (!flow.free(...start)) list.push('nobody fits at `start`');
       if (spots.length < 30) list.push(`only ${spots.length} places to go to`);
       if (spawns && starts.length < spawns.length) list.push(`${spawns.length - starts.length} of the spawns are in a wall or closed off`);
+      for (const [i, line] of lines.entries()) if (!reached(...line[0])) list.push(`line ${i} begins where one cannot walk to`);
       if (!find()) list.push(`no two places ${apart} m apart that do not see each other`);
       // Out through a hole in the walls
       const lo = area.min.map(v => v - wide), hi = area.max.map(v => v + wide), out = createFlow({ min: lo, max: hi, solids, radius: 0.3 });
