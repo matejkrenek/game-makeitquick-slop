@@ -1,6 +1,9 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.24.1', date: '2026-12-26', changes: [
+    ['A match starts again on the web, it stopped with "The duel did not load"', 'Zápas na webu se zase spustí, končil hláškou „The duel did not load“']
+  ] },
   { version: '0.24.0', date: '2026-12-26', changes: [
     ['The game speaks Czech too, the language is in the settings', 'Hra umí i česky, jazyk se přepíná v nastavení']
   ] },
