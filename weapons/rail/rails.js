@@ -2,12 +2,11 @@
 // Both are in one file by tools/blender/rail.py, one group for each. Zero is the middle of the top of the clamp, muzzle to -Z, up +Y, so on a pistol they hang from the frame. Beside a barrel they lie on their side, turned by `roll`
 import { Group, Mesh, MeshStandardMaterial, Shape, Path, ExtrudeGeometry } from 'three';
 import { loadModel } from 'engine';
+import { STATS } from '../stats.js';
 import { BEAMS } from './beams.js';
 
 const MODEL = new URL('../../models/rail.gltf.json', import.meta.url).href;
 export const NAMES = { laser: 'Green laser', light: 'Weapon light' };
-// Shares of the recoil and spread that are left with it, see helpOf() in 3d/afterkick.js of the engine. The dot shows where the weapon points at the hip, the light helps only by what it does to eyes
-const STATS = { laser: { hip: 0.45 } };
 
 // A weapon without a place for them has a ring around its barrel and a foot on it. high = m from the clamp up to the middle of the barrel, r = its radius
 function ring({ high, r }) {

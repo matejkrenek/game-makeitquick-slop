@@ -12,7 +12,9 @@ export const STATS = {
   // Against recoil
   compensator: { side: 0.6 },
   brake: { side: 0.8 },
-  weight: {}
+  weight: {},
+  // The dot shows where the weapon points without its sights. A light is not here, it only helps to see and dazzles, see rail/beams.js
+  laser: { hip: 0.45 }
 };
 
 // All of it for one thing on one weapon, with what the engine works out: { rise, side, shove, spread, hip }
