@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createTrail } from '../../engine/net/trail.js';
 import { createFriend, kitOf, stateOf } from '../../duel/friend.js';
+import { createSearch } from '../../duel/search.js';
 import { FINISH, KILL, pointsOf } from '../../arena/combo.js';
 import { AFTER, FIRST_TO, READY, createMatch } from '../../duel/match.js';
 
@@ -167,6 +168,50 @@ test('who leaves is said to the other one, the code of the host still works', as
   assert.equal(a.friend.status, 'here');
   a.friend.leave();
   assert.ok(b.left); assert.equal(b.friend.status, 'failed'); assert.match(b.friend.text, /left/);
+});
+// As findRoom of the engine gives them: a room each, with both already in it
+async function strangers() {
+  const world = rooms(), a = player(world.net), b = player(world.net), host = await world.net.createRoom({ data: { map: 'garage', to: 500 } });
+  host.players.set('guest-1', { id: 'guest-1', ping: 0 });
+  const guest = await world.net.joinRoom();
+  await Promise.all([a.friend.meet(host), b.friend.meet(guest)]);
+  await tick();
+  return { world, a, b, pass(s) { world.pass(s); a.match.update(s); b.match.update(s); } };
+}
+test('somebody unknown is an opponent like a friend, on the map and to the points of the host', async () => {
+  const { a, b, pass } = await strangers();
+  assert.deepEqual([a.friend.status, b.friend.status, a.friend.text, b.friend.map, b.friend.to], ['here', 'here', 'Your opponent is here', 'garage', 500]);
+  a.friend.ready('garage'); b.friend.ready('garage'); pass(READY + 0.01);
+  b.friend.claim('chest', 'gun', 1, [0, 0, 1]);
+  assert.equal(a.hits.at(-1).hp, 40);
+});
+test('who leaves an unknown opponent ends the room for both', async () => {
+  for (const first of ['a', 'b']) {
+    const both = await strangers(), stays = both[first === 'a' ? 'b' : 'a'];
+    both[first].friend.leave();
+    assert.deepEqual([stays.left, stays.friend.status, stays.friend.text], [true, 'left', 'Your opponent has left']);
+    stays.friend.leave(); assert.equal(stays.friend.unknown, false);
+  }
+});
+test('nobody waits forever for an unknown opponent who does not come', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const world = rooms(), a = player(world.net), b = player(world.net), host = await world.net.createRoom({ data: { map: 'hall', to: 500 } }); host.players.set('guest-1', { id: 'guest-1', ping: 0 }); const guest = await world.net.joinRoom();
+  await Promise.all([a.friend.meet(host), b.friend.meet(guest)]); await tick();
+  a.friend.ready('hall'); t.mock.timers.tick(44e3); assert.equal(a.friend.status, 'here');
+  t.mock.timers.tick(2e3);
+  assert.deepEqual([a.friend.status, a.friend.text, b.friend.status], ['left', 'Your opponent did not come', 'left']);
+});
+test('a search can be called off, changes what it offers and gives what it found once', async () => {
+  let found, asked, left = 0;
+  const done = [], search = createSearch({ find(o) { asked = o; return new Promise((yes, no) => { found = yes; o.signal.onabort = () => no(new Error('closed')); }); }, change() {}, done(room) { done.push(room); } });
+  search.start({ map: 'hall' }); search.offer({ map: 'park' });
+  assert.deepEqual([search.on, asked.data.map], [true, 'park']);
+  search.stop(); await tick();
+  assert.ok(!search.on && asked.signal.aborted && !done.length);
+  search.start({ map: 'hall' }); found({ leave() { left++; } }); search.stop(); await tick();
+  assert.deepEqual([left, done.length], [1, 0]);
+  search.start({ map: 'hall' }); const room = { leave() { left++; } }; found(room); await tick();
+  assert.deepEqual([left, done.length, await done[0], search.on], [1, 1, room, false]);
 });
 test('no room is said in words', async () => {
   const one = player(rooms().net);
