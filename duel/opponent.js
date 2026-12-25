@@ -1,4 +1,4 @@
-// The opponent of a duel: the fighter with the hands, the weapon and the controls of the player, moved by brain.js, or by a friend: foe.follow(friend), see friend.js.
+// The opponent of a duel: the fighter with the hands, the weapon and the controls of the player, moved by brain.js, or by a friend: foe.follow({ led: true, at, due, counts, claim }), see friend.js. In a game with friends the bots of the host have one too, with led: false: the brain moves them, but friend.js counts what hits them.
 //   const foe = await createOpponent(stage, { surround, ground, room, under, floors, onHit(part, dead, id of a strike, health before), onFire(), sfx: something else that plays his sounds }); foe.start({ x, z, yaw }); foe.update(dt, { x, z, eye, chest, down }, thinks)
 // Bullets of the player hit him by themselves, those of anybody else after foe.meets(them) and strikes by foe.strike(hit, id, them), them = { shooter, person, side }. onHit gets it as the last one
 import { STUNTS, createDouble, createFigure } from 'engine';
@@ -39,7 +39,7 @@ export async function createOpponent(stage, { player, surround, ground, room, un
   const combo = shooter.combo = createCombo();
   await shooter.arm(actor, surround);
   const figure = await createFigure(actor, FIGHTER);
-  let health = HEALTH, press = 0, friend = null, worn = null, todo = [], waited = 0, settled = false, off = 0;
+  let health = HEALTH, press = 0, friend = null, led = false, worn = null, todo = [], waited = 0, settled = false, off = 0;
   // The clothes somebody gave him by dress(), or those of this player
   const look = () => wear(figure, worn?.look ?? settings.now);
   settings.on(now => { look(); brain.level = now.level; });
@@ -49,7 +49,7 @@ export async function createOpponent(stage, { player, surround, ground, room, un
   figure.onThud = fall.thud;
 
   // Whose bullets hit him
-  const first = { shooter: player, person: stage.person, side: 'me' }, meets = by => by.shooter.each((gun, { id }) => {
+  const first = { shooter: player, person: stage.person, side: 'me', get combo() { return player.combo; } }, meets = by => by.shooter.each((gun, { id }) => {
     const fastest = gun.weapon.spec.bullet.speed / 1000;
     for (const mesh of figure.targets) gun.target(mesh, 'foam', { marks: 0, onHit: hit => struck(mesh.userData.part, hit, id, Math.min(1, hit.speed / fastest), by) });
   });
@@ -59,7 +59,7 @@ export async function createOpponent(stage, { player, surround, ground, room, un
     if (figure.limp) { figure.hit(part, hit.way, power, place); return; }
     if (!foe.mortal || by.side === foe.side) return;
     const was = health;
-    if (friend) { figure.hit(part, hit.way, power, place); onHit(part, false); friend.claim(part, id, share, hit.way.toArray(), player.combo?.play()); return; }   // the host counts
+    if (friend) { if (!friend.counts(by)) return; figure.hit(part, hit.way, power, place); onHit(part, false, null, was, by); friend.claim(part, id, share, hit.way.toArray(), by.combo?.play(), by); return; }   // the host counts, of others here is only a picture
     health -= harmOf(id, part, share);
     const dead = health <= 0;
     if (dead) {
@@ -76,8 +76,8 @@ export async function createOpponent(stage, { player, surround, ground, room, un
   function strike({ part, at, way }, id, by = first) {
     const { push, fells } = STRIKES[id], to = new Vector3(way.x, way.y, way.z).normalize(), place = { at: new Vector3(...at), normal: to.clone().negate(), blunt: true };
     if (!foe.mortal || figure.limp || by.side === foe.side) return;
-    if (friend) { figure.hit(part, to, push, place); onHit(part, false, id); friend.claim(part, id, 1, to.toArray(), player.combo?.play()); return; }
     const was = health;
+    if (friend) { if (!friend.counts(by)) return; figure.hit(part, to, push, place); onHit(part, false, id, was, by); friend.claim(part, id, 1, to.toArray(), by.combo?.play(), by); return; }
     health -= harmOf(id, part);
     const dead = health <= 0;
     if (dead) foe.die(part, to, fells, place);
@@ -114,7 +114,10 @@ export async function createOpponent(stage, { player, surround, ground, room, un
     get health() { return health; },
     heal() { health = HEALTH; },
     // A friend instead of the brain, null = the brain again
-    follow(one) { friend = one; shooter.prompt = !!one; person.led = null; todo = []; waited = 0; settled = false; input.clear(); },
+    follow(one) { const was = led; friend = one; led = !!one?.led; if (one && was === led) return; shooter.prompt = led; person.led = null; todo = []; waited = 0; settled = false; input.clear(); if (!led) brain.reset(); },
+    get led() { return led; },
+    // It was hit, as friend.js says it
+    startle(way, id, by) { if (led || figure.limp) return; if (STRIKES[id]) toss(person, way, STRIKES[id]); else person.look((Math.random() - 0.5) * 60, 20 + 30 * Math.random()); brain.hear(by.x, by.z); },
     // What he wears: the kit of a friend, or disguise.js. Until the first one he looks as this player. Ends when all of it is on him
     dress(kit) { worn = kit; return Promise.all([look(), shooter.wear(kit).catch(console.error)]); },
     // place = { at, normal } where the bullet came in, none = only the part is known
@@ -145,7 +148,7 @@ export async function createOpponent(stage, { player, surround, ground, room, un
     update(dt, other, thinks) {
       if (figure.limp) { figure.pose(dt, shooter.gun.hands.arms); shooter.after(dt, actor); figure.draw(dt); return; }
       figure.eyes?.look(gaze.set(other.x, other.eye, other.z), thinks && brain.sees);
-      if (friend && thinks) {
+      if (led && thinks) {
         live(dt);
         finish(dt);
         return;
@@ -169,7 +172,7 @@ export async function createOpponent(stage, { player, surround, ground, room, un
         if (wish.kick) shooter.strike(wish.kick);
         person.leaning = wish.lean;
         press = wish.fire && !foe.holds() ? PRESS : press - dt;
-        input.press('fire', press > 0); input.press('aim', aim); input.press('load', wish.load);
+        input.press('fire', press > 0); input.press('aim', aim); input.press('run', run); input.press('load', wish.load);
       }
       person.update(dt, move, aim, run);
       finish(dt);

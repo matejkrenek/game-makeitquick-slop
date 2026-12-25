@@ -2,7 +2,7 @@
 //   const match = createMatch(); match.update(dt); match.won('me' | 'foe', combo.play(), by); match.phase
 // With `onFallen` the next round can wait while something else is shown, such as the end once more (film.js): it returns true and match.go() goes on, phase is 'replay' meanwhile
 // With three there is one more, 'rival', everybody against everybody: a kill pays at once and the round goes on until one is left, won(who, play, by, true). who = null: nobody gets anything for it. In teams 'me' and 'foe' are the sides, and the last value of won() is who of them did it. leave() ends a round in which nobody else has to fall
-// With `follows` somebody else decides, the host of a duel with a friend: take() a round, fell() when somebody did, finish() at the end
+// With `follows` somebody else decides, the host of a duel with friends: take(n, points) a round, fell(points, who, play, by, goesOn, hand) when somebody did, as won() has it, finish() at the end. onRound(n, whether it is the first one here), points = { me, foe, rival }
 import { PLAIN, pointsOf } from '../arena/combo.js';
 
 export const FIRST_TO = 1000, READY = 1.6, AFTER = 1.5;   // points to win unless the player chose others, s before a round starts, s after somebody fell
@@ -27,8 +27,8 @@ export function createMatch({ onRound = () => {}, onFight = () => {}, onEnd = ()
       return true;
     },
     leave() { if (match.phase === 'fight') { match.phase = 'fallen'; left = 0; } },
-    take(round, me, foe) { Object.assign(match, { round, me, foe }); ready(); },
-    fell(me, foe, play = PLAIN, by = '') { const who = me > match.me ? 'me' : 'foe', points = Math.max(me - match.me, foe - match.foe); Object.assign(match, { me, foe }); fallen(who, points, play, by); },
+    take(round, points) { const first = round === 1 || match.phase === 'idle' || match.phase === 'done'; Object.assign(match, { round, me: 0, foe: 0, rival: 0, ...points }); ready(first); },
+    fell(points, who, play = PLAIN, by = '', goesOn = false, hand = who) { const more = who ? Math.max(0, points[who] - match[who]) : 0; Object.assign(match, points); fallen(who, more, play, by, goesOn, hand); },
     finish() { match.phase = 'done'; onEnd(match.first === 'me'); },
     update(dt) {
       if (match.phase !== 'ready' && match.phase !== 'fallen') return;
@@ -44,7 +44,7 @@ export function createMatch({ onRound = () => {}, onFight = () => {}, onEnd = ()
     }
   };
   function fallen(who, points, play, by, goesOn = false, hand = who) { if (who) match.kills[who]++; match.last = { who: hand, points, by, ...play }; if (goesOn) return; match.phase = 'fallen'; left = AFTER; }
-  function ready() { if (match.round === 1) match.kills = { me: 0, foe: 0, rival: 0 }; match.last = null; match.phase = 'ready'; left = READY; onRound(match.round); }
+  function ready(first = match.round === 1) { if (first) match.kills = { me: 0, foe: 0, rival: 0 }; match.last = null; match.phase = 'ready'; left = READY; onRound(match.round, first); }
   function next() { match.round++; ready(); }
   return match;
 }
