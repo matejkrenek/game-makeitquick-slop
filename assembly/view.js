@@ -10,6 +10,7 @@ import { wrap } from '../weapons/finishes.js';
 import { createOwnBody } from '../game/body.js';
 import { createHeat } from '../game/tension.js';
 import { achieve } from '../achievements/own.js';
+import { tr } from '../lang/index.js';
 import { keys } from '../ui/keys.js';
 import { behind, controlsScreen, graphicsScreen, keysScreen, overScreen, pauseScreen, pickScreen, screen, settingsScreen } from '../ui/menu.js';
 import { createHandwork } from './hands.js';
@@ -82,8 +83,8 @@ export function createAssemblyStage(host, { menu, loadout: pack, music }) {
     const one = work(), { data } = stage;
     data.chapter = one.on ? one.chapter : ''; data.at = one.on ? one.t : data.length;
     data.hints = !one.on ? [['', data.testing ? 'Test it on the paper' : '']] : rise ? [] : [['Space', 'Do it for me'], [keys.name('slow'), 'Slow motion']];
-    data.act = one.act && Object.assign(data.act ?? {}, { text: one.act.text, way: one.act.way, k: one.k, held: one.held });
-    data.slow = shooter.slow ? `Time runs ${shooter.slow} times slower` : '';
+    data.act = one.act && Object.assign(data.act ?? {}, { text: tr(one.act.text, ...one.act.with), way: one.act.way, k: one.k, held: one.held });
+    data.slow = shooter.slow ? tr('Time runs {0} times slower', shooter.slow) : '';
   }
   // From the table to the eyes: the weapon is the player's again
   function raise(dt) {
@@ -124,7 +125,7 @@ export function createAssemblyStage(host, { menu, loadout: pack, music }) {
       if (!data.testing || shooter.rounds) return;
       if ((empty += real) < STAY) return;
       const holes = range.holes().length, best = keepBest(shooter.kind.id, helped ? 0 : took);
-      Object.assign(data, { over: true, weapon: shooter.kind.name, took: `${took.toFixed(1)} s${helped ? ', with help' : ''}`, best: best ? `${best.toFixed(1)} s` : 'None yet', hits: `${holes} of ${ROUNDS}` });
+      Object.assign(data, { over: true, weapon: shooter.kind.name, took: helped ? tr('{0} s, with help', took.toFixed(1)) : `${took.toFixed(1)} s`, best: best ? `${best.toFixed(1)} s` : 'None yet', hits: tr('{0} of {1}', holes, ROUNDS) });
       achieve(shooter.sfx)('build', { weapon: shooter.kind.id, helped });
       s.show('assembly-over');
     },

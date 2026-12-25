@@ -14,7 +14,7 @@ const gloves = openSkin(skins);
 // Parts of the character: style and colour = keys of the settings, one of them may be missing. picture = how its pictures begin in pictures/gear.js
 export const PARTS = [
   { id: 'mask', name: 'Mask', style: 'mask', colour: 'hood', picture: 'mask-' }, { id: 'hat', name: 'Hat', style: 'hat', colour: 'cap', picture: 'hat-' }, { id: 'top', name: 'Top', style: 'top', colour: 'shirt', picture: 'top-' },
-  { id: 'trousers', name: 'Trousers', style: 'legs', colour: 'trousers', picture: 'legs-' }, { id: 'boots', name: 'Boots', style: 'shoes', colour: 'boots', picture: 'boots-' }, { id: 'gloves', name: 'Gloves', style: 'gloves', picture: 'glove-' }, { id: 'skin', name: 'Skin', colour: 'skin' }
+  { id: 'trousers', name: 'Trousers', style: 'legs', colour: 'trousers', picture: 'legs-' }, { id: 'boots', name: 'Boots', style: 'shoes', colour: 'boots', picture: 'boots-' }, { id: 'gloves', name: 'Gloves', style: 'gloves', picture: 'glove-' }, { id: 'skin', name: 'Skin|body', colour: 'skin' }
 ];
 const listOf = of => of === 'gloves' ? skins.map(({ id, name }) => [id, name]) : Object.entries(LISTS[of]), now = of => of === 'gloves' ? gloves.now.id : settings.now[of];
 function choose(of, id) { if (!collection.owns(of, id)) return; if (of === 'gloves') gloves.pick(id); else settings.set(of, id); }

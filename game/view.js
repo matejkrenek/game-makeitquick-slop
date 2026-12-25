@@ -7,6 +7,7 @@ import { createAssemblyStage } from '../assembly/view.js';
 import { createDuelStage } from '../duel/view.js';
 import { createRangeStage } from '../range/view.js';
 import { undress } from '../collection/own.js';
+import { tr } from '../lang/index.js';
 import { loadModes } from '../ui/modes.js';
 import { settings } from '../ui/settings.js';
 import { createDebug } from './debug.js';
@@ -19,7 +20,7 @@ export function createGameView(root) {
   let wants = new URLSearchParams(location.search).has('friend');   // somebody came to play with a friend
   let places = null, now = 'range', screen = 'menu', visit = '', seen = false, ready = null, waits = false, logo = null;
   const debug = createDebug(root, { train() { places.range.stage.show('menu-modes'); settings.set('players', '2'); duel(); } });   // gifts, not in the page for players
-  const failed = name => e => { console.error(e); note.textContent = `The ${name} did not load: ${e.message}`; root.append(note); };
+  const failed = name => e => { console.error(e); note.textContent = tr('This did not load: {0}', e.message); root.append(note); };
 
   function run(name, open) {
     const { stage } = places[now = name];

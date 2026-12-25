@@ -7,7 +7,8 @@
 import { createCameraman, createReplay } from 'engine';
 import { PerspectiveCamera } from 'three';
 import { finishName } from '../arena/combo.js';
-import { LIME, PALE, capWidth, keycap, write } from '../ui/draw.js';
+import { tr } from '../lang/index.js';
+import { LIME, PALE, capWidth, keycap, measure, write } from '../ui/draw.js';
 import { life } from '../ui/hud.js';
 import { keys } from '../ui/keys.js';
 import { EYES, MOST, ROUNDS, SCENES, bestOf, cutOf, lengthOf, livesAt, paceOf } from './cut.js';
@@ -66,7 +67,7 @@ export function createFilm(stage, { shooter, foes, among, body, blood, sight, pa
     });
     long = lengthOf(cuts, t);
     const from = still ? min(cuts.at(-1).from + 0.3, cuts.at(-1).to) : cuts[0].from;
-    names = [self ? 'Own bullet' : name, last?.who === won && (last.ago > 0 || last.by) ? [last.ago > 0 && `×${+(+last.times).toFixed(1)}`, finishName(last), `+${last.points}`].filter(Boolean).join('   ') : ''];
+    names = [self ? tr('Own bullet') : name, last?.who === won && (last.ago > 0 || last.by) ? [last.ago > 0 && `×${+(+last.times).toFixed(1)}`, tr(finishName(last)), `+${last.points}`].filter(Boolean).join('   ') : ''];
     if (!replay.play(from)) return false;
     for (const what of strewn()) what.rewind(from);
     for (const foe of foes) foe.figure.stains?.clear(); body.stains?.clear();
@@ -147,14 +148,14 @@ export function createFilm(stage, { shooter, foes, among, body, blood, sight, pa
       g.fillStyle = '#000'; g.fillRect(0, 0, w, bar); g.fillRect(0, h - bar, w, bar);
       if (dark > 0) { g.fillStyle = `rgba(0,0,0,${min(1, dark).toFixed(3)})`; g.fillRect(0, 0, w, h); }
       const y = h - h * BAR / 2, [name, combo] = names;
-      write(g, name, 14, y, { font: 'text', shadow: false });
+      write(g, name, 14, y, { font: 'text', shadow: false, raw: true });
       // Everybody's health over the picture, as it was in that moment: the side of the player on the left, the others on the right, the middle stays free
       if (shown) {
         const { all, track } = shown, now = livesAt(track, replay.at), before = livesAt(track, replay.at - LOST), room = w * (all.length > 4 ? 0.385 : 0.32), places = { true: 0, false: 0 };
         g.save(); g.globalAlpha *= soft(real / 0.35);
         all.forEach(({ name, whole, ours }, i) => {
           const n = all.filter(o => o.ours === ours).length, wide = min(120, (room + 12) / n - 12), nth = places[ours]++, from = 14 + (ours ? nth : n - 1 - nth) * (wide + 12);
-          life(g, { name: wide < 60 ? name.replace(/^Opponent (?=\d)/, 'Opp. ') : name, hp: now[i], whole, lost: before[i] }, ours ? from : w - from - wide, h * BAR / 2, wide);
+          life(g, { name: wide < 60 ? name.replace(new RegExp(`^${tr('Opponent')} (?=\\d)`), tr('Opp. ')) : name, hp: now[i], whole, lost: before[i] }, ours ? from : w - from - wide, h * BAR / 2, wide);
         });
         g.restore();
       }
@@ -164,7 +165,7 @@ export function createFilm(stage, { shooter, foes, among, body, blood, sight, pa
       g.save(); g.globalAlpha *= k;
       write(g, text, w - 14, y, { align: 1, color: PALE, shadow: false });
       const key = keys.name('jump');
-      if (!want.me) keycap(g, key, w - 14 - 4 - text.length * 4.1 - capWidth(key), y);
+      if (!want.me) keycap(g, key, w - 14 - 4 - measure(text, 'small') - capWidth(key), y);
       g.restore();
     }
   };

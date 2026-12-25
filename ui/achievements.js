@@ -1,11 +1,11 @@
 // Achievements on the screen: a note about a new one, over every screen of the game, and the page in the main menu where the player takes what they pay
-import { measure } from 'engine';
 import { GROUPS } from '../achievements/list.js';
 import { achievements, fresh } from '../achievements/own.js';
 import { small, tabs } from './cards.js';
 import { brassIcon } from './crates.js';
-import { write } from './draw.js';
+import { measure, write } from './draw.js';
 import { medal } from './medals.js';
+import { tr } from '../lang/index.js';
 
 const INK = '#f1efe9', DIM = 'rgba(241,239,233,.65)', GOLD = '#ffdf94', LINE = 'rgba(241,239,233,.3)', { ceil, exp, floor, max, min } = Math;
 const SHOWN = 4.2, HURRY = 2.4, MOVE = 0.28;   // s a note stays, s when others wait after it, s it comes and goes
@@ -48,7 +48,7 @@ export const elements = {
       small(g, 'Achievement', x + 40, b.y + 7.5, { color: DIM });
       small(g, pays, right, b.y + 7.5, { color: GOLD, align: 1 }); brassIcon(g, right - measure(pays, 'menu') * 0.74 - 6, b.y + 7, 7);
       g.save(); g.translate(x + 40, b.y + 18.5); const s = min(0.86, room / measure(item.name, 'menu-on')); g.scale(s, s); write(g, item.name, 0, 0, { font: 'menu-on', color: INK }); g.restore();
-      small(g, item.note, x + 40, b.y + 30, { color: DIM, wide: room });
+      small(g, tr(item.note, ...item.with ?? []), x + 40, b.y + 30, { color: DIM, wide: room });
       g.restore();
     }
   },
@@ -64,7 +64,7 @@ export const elements = {
   },
   'feats-tabs': tabs({
     name: 'Kinds of achievements', size: [540, 16], now: () => page, open(id) { page = id; },
-    list: () => Object.entries(GROUPS).map(([id, name]) => { const n = waits(id); return { id, name: n ? `${name} (${n})` : name }; })
+    list: () => Object.entries(GROUPS).map(([id, name]) => { const n = waits(id); return { id, name: n ? `${tr(name)} (${n})` : name }; })
   }),
   // One kind of them. A click on one that is finished takes what it pays, by arrows and Enter it goes too: do:claim is the one that el.now says
   'feats': {
@@ -94,7 +94,7 @@ export const elements = {
         medal(g, item, x + 21, y + h / 2, 14, done);
         const left = x + 42, counts = goal > 1 && !done, right = x + w - 8, room = w - 42 - (take ? BUTTON + 10 : 40);
         g.save(); g.translate(left, y + (counts ? 10 : 14)); const s = min(0.86, room / measure(item.name, 'menu-on')); g.scale(s, s); write(g, item.name, 0, 0, { font: 'menu-on', color: done ? INK : 'rgba(241,239,233,.8)' }); g.restore();
-        small(g, item.note, left, y + (counts ? 22 : 28), { color: DIM, wide: counts ? w - 50 : room });
+        small(g, tr(item.note, ...item.with ?? []), left, y + (counts ? 22 : 28), { color: DIM, wide: counts ? w - 50 : room });
         if (counts) {
           const text = `${now} / ${goal}`, wide = w - 42 - 44;
           g.fillStyle = LINE; g.fillRect(left, y + 33, wide, 1.6);
