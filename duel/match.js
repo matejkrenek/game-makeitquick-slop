@@ -4,12 +4,13 @@
 // With `follows` somebody else decides, the host of a duel with a friend: take() a round, fell() when somebody did, finish() at the end
 import { PLAIN, pointsOf } from '../arena/combo.js';
 
-export const FIRST_TO = 1000, READY = 1.6, AFTER = 1.5;   // points to win, s before a round starts, s after somebody fell
+export const FIRST_TO = 1000, READY = 1.6, AFTER = 1.5;   // points to win unless the player chose others, s before a round starts, s after somebody fell
 
-export function createMatch({ to = FIRST_TO, onRound = () => {}, onFight = () => {}, onEnd = () => {}, onFallen = () => false } = {}) {
+export function createMatch({ onRound = () => {}, onFight = () => {}, onEnd = () => {}, onFallen = () => false } = {}) {
   let left = 0;
   const match = {
     phase: 'idle',   // idle, ready = both stand and wait, fight, fallen = somebody lies there, replay = it is shown once more, done
+    to: FIRST_TO,    // points that win
     round: 0, me: 0, foe: 0, kills: { me: 0, foe: 0 }, follows: false,   // me, foe = points
     last: null,      // the last kill: { who: 'me' or 'foe', points, times: what the combo multiplied them by, head: it was a hit in the head, ago: s before it when its combo began, moves: ids of STYLES in arena/style.js }
     get left() { return left; },
@@ -34,7 +35,7 @@ export function createMatch({ to = FIRST_TO, onRound = () => {}, onFight = () =>
     go() {
       if (match.phase !== 'fallen' && match.phase !== 'replay') return;
       if (match.follows) { match.phase = 'replay'; return; }
-      if (Math.max(match.me, match.foe) >= to) match.finish(); else next();
+      if (Math.max(match.me, match.foe) >= match.to) match.finish(); else next();
     }
   };
   function fallen(who, points, play, head) { match.kills[who]++; match.last = { who, points, head, ...play }; match.phase = 'fallen'; left = AFTER; }

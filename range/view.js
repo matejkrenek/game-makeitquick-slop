@@ -8,7 +8,6 @@ import { CLUMSY, KEYS, createShooter } from './shooter.js';
 import { carried } from './weapons.js';
 import { finishes } from '../weapons/finishes.js';
 import { skins } from '../weapons/glock-19/grips.js';
-import { aimAtHip } from '../ui/crosshair.js';
 import { layTable } from '../game/table.js';
 import { WEAPONS, harmOf } from '../arena/waves.js';
 import { createOwnBody, shootsSelf } from '../game/body.js';
@@ -128,7 +127,7 @@ export function createRangeStage(host, { menu, arena, duel, assembly, range: pla
       s.data.fps = s.loop.fps;
     },
     paint(g, w, h, s) {
-      if (s.ui.screen === 'range') return wounds.paint(g, w, h, 100, () => aimAtHip(g, w, h, s.person, shooter));
+      if (s.ui.screen === 'range') return wounds.paint(g, w, h, 100);
       if (!out) return;
       const t = performance.now(); (showcase.on ? showcase : portrait.on ? portrait : crate.on ? crate : table).look(Math.min(0.1, (t - seen) / 1000)); seen = t;
     },

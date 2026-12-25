@@ -426,11 +426,12 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       get muzzle() { return nameOfEnd(set[shooter.shown]); },
       get gloves() { return gun.skin.now.name; },
       get effects() { return NAMES[stage.senses.level]; },
-      get shape() { return settings.say('shape'); },
-      get colour() { return settings.say('colour'); },
+      get eyes() { return settings.say('eyes'); },
+      get around() { return settings.say('around'); },
       get mask() { return settings.say('mask'); },
       get level() { return settings.say('level'); },
-      get map() { return settings.say('map'); }
+      get map() { return settings.say('map'); },
+      get points() { return settings.say('points'); }
     }, Object.getOwnPropertyDescriptors(picture.say)),
     // The place it belongs to and the settings, all that a menu needs before there are weapons. arm() does it too
     join(s) {

@@ -1,5 +1,5 @@
 // What the player sees of blows: red from the side they came from and all around when little health is left, and a cross in the middle when a shot of the player hit.
-//   const wounds = createWounds(shooter); wounds.hurt(stage, position of who did it, harm); wounds.mark(killed); wounds.update(real dt); wounds.paint(g, w, h, health, aim)
+//   const wounds = createWounds(shooter); wounds.hurt(stage, position of who did it, harm); wounds.mark(killed); wounds.update(real dt); wounds.paint(g, w, h, health)
 const LASTS = 0.9;   // s
 
 export function createWounds({ sfx }) {
@@ -21,13 +21,11 @@ export function createWounds({ sfx }) {
       for (const h of hurts) h.age += real;
       while (hurts[0]?.age > LASTS) hurts.shift();
     },
-    // aim() draws the crosshair, over the red and under the mark
-    paint(g, w, h, health, aim) {
+    paint(g, w, h, health) {
       const low = Math.max(0, 1 - health / 45) * (0.55 + 0.12 * Math.sin(performance.now() / 210));
       const red = (x, y, r0, r1, k) => { const f = g.createRadialGradient(x, y, r0, x, y, r1); f.addColorStop(0, 'rgba(130,8,8,0)'); f.addColorStop(1, `rgba(130,8,8,${k.toFixed(3)})`); g.fillStyle = f; g.fillRect(0, 0, w, h); };
       if (low > 0.01) red(w / 2, h / 2, h * 0.35, h * 0.95, low);
       for (const { side, age, power } of hurts) red(w / 2 - Math.sin(side) * w * 0.3, h / 2 + Math.cos(side) * h * 0.25, h * 0.4, h * 1.15, 0.6 * power * (1 - age / LASTS) ** 1.5);
-      aim();
       if (mark <= 0) return;
       const r = killed ? 9 : 6.5;
       g.globalAlpha = Math.min(1, mark / 0.08); g.strokeStyle = killed ? '#ff4a38' : '#ffffff'; g.lineWidth = killed ? 1.8 : 1.2;

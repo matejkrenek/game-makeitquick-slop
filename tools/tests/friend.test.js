@@ -14,7 +14,7 @@ const STATE = { x: 1, y: 0, z: 2, yaw: 0, pitch: 0, vx: 0, vy: 0, vz: 0, leaning
 function rooms() {
   let time = 10, host = null, guest = null;
   const make = (hosting, data) => {
-    const ears = {}, room = { hosting, code: 'abcdefghjk', data, players: new Map([['host', { ping: 0 }]]), time: () => time, on(e, fn) { (ears[e] ??= []).push(fn); }, tell(e, ...v) { for (const fn of ears[e] ?? []) fn(...v); },
+    const ears = {}, room = { hosting, code: 'abc234', data, players: new Map([['host', { ping: 0 }]]), time: () => time, on(e, fn) { (ears[e] ??= []).push(fn); }, tell(e, ...v) { for (const fn of ears[e] ?? []) fn(...v); },
       send(type, value = null) { const to = hosting ? guest : host; to?.tell(type, JSON.parse(JSON.stringify(value))); }, leave() { if (hosting) guest?.tell('close', 'closed'); else host.tell('leave'); if (!hosting) guest = null; } };
     return room;
   };
@@ -22,7 +22,7 @@ function rooms() {
     pass(s) { time += s; },
     toGuest(type, value) { guest.tell(type, value); },
     net: {
-      createTrail, inviteLink: (code, page = 'https://here/') => `${page}?join=${code}`,
+      createTrail,
       createRoom: async o => host = make(true, o.data),
       joinRoom: async () => { if (!host) throw Object.assign(new Error('none'), { code: 'missing' }); guest = make(false, structuredClone(host.data)); setImmediate(() => host.tell('join')); return guest; }
     }
@@ -36,17 +36,20 @@ function player(net) {
 }
 async function pair() {
   const world = rooms(), a = player(world.net), b = player(world.net);
-  await a.friend.host('hall'); await b.friend.join('abcdefghjk'); await tick(); await tick();
+  await a.friend.host('hall'); await b.friend.join('abc234'); await tick(); await tick();
   return { world, a, b, pass(s) { world.pass(s); a.match.update(s); b.match.update(s); } };
 }
 
-test('a room, its link and the map of the host', async () => {
+test('a room, its code, the map and the points of the host', async () => {
   const world = rooms(), a = player(world.net), b = player(world.net);
-  await a.friend.host('hall');
-  assert.equal(a.friend.status, 'waiting'); assert.match(a.friend.link, /join=abcdefghjk/);
+  await a.friend.host('hall', 500);
+  assert.equal(a.friend.status, 'waiting'); assert.equal(a.friend.code, 'ABC 234');
   a.friend.pick('garage');   // before anybody came
-  await b.friend.join('abcdefghjk'); await tick();
+  await b.friend.join('abc234'); await tick();
   assert.deepEqual([a.friend.status, b.friend.status, b.friend.map, a.friend.map, b.friend.guest], ['here', 'here', 'garage', null, true]);
+  assert.deepEqual([a.friend.to, b.friend.to, a.friend.code], [null, 500, '']);
+  a.friend.pick('garage', 2000); assert.equal(b.friend.to, 2000); assert.equal(b.friend.map, 'garage');
+  for (const bad of ['5', -1, 1.5, 1e9, null]) { world.toGuest('to', bad); assert.equal(b.friend.to, FIRST_TO); }
   assert.equal(b.kits.at(-1).gloves, 'red'); assert.equal(a.kits.at(-1).gloves, 'red');
 });
 test('a round begins when both are ready on the same map', async () => {
@@ -129,19 +132,26 @@ test('an older message that comes later changes nothing', async () => {
   world.toGuest('act', { t: 5.2, n: 1, what: 'reload', weapon: 'gun' }); world.toGuest('act', { t: 5.1, n: 1, what: 'fire', weapon: 'gun' });
   assert.deepEqual(b.friend.due().map(d => d.what), ['fire', 'reload']);
 });
-test('who leaves is said to the other one, the link of the host still works', async () => {
+test('who leaves is said to the other one, the code of the host still works', async () => {
   const { a, b } = await pair();
   b.friend.leave();
   assert.ok(a.left && a.friend.status === 'waiting' && !b.friend.on);
-  await b.friend.join('abcdefghjk'); await tick();
+  await b.friend.join('abc234'); await tick();
   assert.equal(a.friend.status, 'here');
   a.friend.leave();
   assert.ok(b.left); assert.equal(b.friend.status, 'failed'); assert.match(b.friend.text, /left/);
 });
 test('no room is said in words', async () => {
   const one = player(rooms().net);
-  await one.friend.join('abcdefghjk');
-  assert.equal(one.friend.status, 'failed'); assert.match(one.friend.text, /gone/);
+  await one.friend.join('abc234');
+  assert.equal(one.friend.status, 'failed'); assert.match(one.friend.text, /code/);
+});
+test('who has a code and writes the one of a friend leaves the own room', async () => {
+  const { net } = rooms();
+  let left = 0;
+  const one = player({ ...net, createRoom: async o => Object.assign(await net.createRoom(o), { leave() { left++; } }) });
+  await one.friend.host('hall'); await one.friend.join('abc234'); await tick();
+  assert.deepEqual([left, one.friend.status, one.friend.guest], [1, 'here', true]);
 });
 test('nonsense from the other browser is thrown away', async () => {
   for (const d of [null, 5, {}, { ...STATE, x: NaN }, { ...STATE, yaw: '1' }, { ...STATE, z: 1e9 }]) assert.equal(stateOf(d), null);
