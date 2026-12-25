@@ -22,6 +22,7 @@ const DODGE = { after: 0.6, way: 2.2, slide: 5.5, down: 0.14, ways: [PI / 2, PI 
 // Along a wall: every = s between two looks for one, rest = s after one, reach = m to it, long = m of it, along = how much of its way goes along it at least, jumps = m it is from it then, press = how much of its way goes into the wall, time = s for all of it
 const WALL = { every: 0.5, rest: 4, reach: 1.1, long: 4.5, along: 0.85, jumps: 0.5, press: 0.3, time: 2.6 };
 // It lies down only far away and where it sees the other one from the ground too, m, and gets up when somebody comes near, after a while (s) or when there is nobody to see, s
+const DAZED = { lasts: 0.6, sway: 0.06 };   // s, rad the aim wanders more with a light in the eyes
 const LIE = { from: 6, near: 4, stays: [1.6, 3.5], gone: 0.8, eye: 0.35, rest: 6 };
 export const LEVELS = {
   easy: { react: 0.6, first: 0.13, settle: 0.8, wander: 0.045, late: 0.3, turn: 3.2, gap: [0.5, 1], still: [0.8, 1.8], slide: 0.1, chain: 0, dodge: 0.05, lie: 0.03, rest: [3, 5], kick: [3, 6], line: 0.06, commit: 0.2, wall: 0.1 },
@@ -62,9 +63,9 @@ export function createBrain({ flow, solids, level = 'normal', spots = null, line
   let high = tall(solids), every = solids;
   // Places to run to, a metre and a half apart: those of the map, see ground.js, or a square
   if (!spots) { spots = []; for (let x = -half; x <= half; x += 1.5) for (let z = -half; z <= half; z += 1.5) if (flow.free(x, z)) spots.push([x, z]); }
-  let L = LEVELS[level], seen = 0, unseen = 9, known = null, aimed = null, off = [0, 0], shot = 0, strafe = 1, change = 0, low = false, lean = 0, goal = null, time = 0, vy = 0, vp = 0, press = 0, stuck = 0, last = null, to = null, hop = null, flee = null, tried = 0, rested = 0, pushed = null, charge = 0, flown = 0, dash = null, slid = 0, ran = null, evade = 0, fresh = 0, laid = 0, runner = createRunner(lines), entry = null, asked = 0, perch = 0, ledge = null, strip = null, sought = 0, pushes = false, bounce = 0, bounced = false;   // pushes = it wants to push off a wall in this jump, bounce = s until it looks for one, bounced = it jumps because of one, strip = the wall it runs along, sought = s until it looks for one,  entry = a line whose beginning it goes to
+  let L = LEVELS[level], seen = 0, unseen = 9, known = null, aimed = null, off = [0, 0], shot = 0, strafe = 1, change = 0, low = false, lean = 0, goal = null, time = 0, vy = 0, vp = 0, blind = 0, press = 0, stuck = 0, last = null, to = null, hop = null, flee = null, tried = 0, rested = 0, pushed = null, charge = 0, flown = 0, dash = null, slid = 0, ran = null, evade = 0, fresh = 0, laid = 0, runner = createRunner(lines), entry = null, asked = 0, perch = 0, ledge = null, strip = null, sought = 0, pushes = false, bounce = 0, bounced = false;   // pushes = it wants to push off a wall in this jump, bounce = s until it looks for one, bounced = it jumps because of one, strip = the wall it runs along, sought = s until it looks for one,  entry = a line whose beginning it goes to
 
-  function reset() { seen = 0; unseen = 9; known = aimed = null; off = [0, 0]; shot = 0.3; change = 0; low = false; lean = 0; goal = null; vy = vp = press = stuck = charge = 0; last = to = hop = flee = dash = ran = null; slid = evade = fresh = laid = asked = perch = 0; entry = ledge = strip = null; sought = bounce = 0; pushes = bounced = false; runner.stop(); }
+  function reset() { seen = 0; unseen = 9; known = aimed = null; off = [0, 0]; shot = 0.3; change = 0; low = false; lean = 0; goal = null; vy = vp = blind = press = stuck = charge = 0; last = to = hop = flee = dash = ran = null; slid = evade = fresh = laid = asked = perch = 0; entry = ledge = strip = null; sought = bounce = 0; pushes = bounced = false; runner.stop(); }
   // The nearest place that the other one does not see
   function cover(me, foe) {
     let best = null, least = Infinity;
@@ -297,9 +298,11 @@ export function createBrain({ flow, solids, level = 'normal', spots = null, line
       // Where to look: at the one it sees with an error that gets smaller, at the place where he was, or where it goes
       const k = exp(-dt / L.settle);
       off = [off[0] * k, off[1] * k];
+      // A light in its eyes: the aim is gone at once and comes back slowly
+      blind = max(blind * exp(-dt / DAZED.lasts), sees ? me.dazed ?? 0 : 0);
       let yaw = me.yaw, pitch = 0;
       if (look && (look !== foe || sees)) {
-        const at = look === foe ? aimed : look, x = at.x - me.x, z = at.z - me.z, d = max(0.5, hypot(x, z)), high = look === foe ? (chest ? foe.chest + 0.1 : foe.eye) : 1.3, sway = L.wander * (look === foe ? 1 : 0);
+        const at = look === foe ? aimed : look, x = at.x - me.x, z = at.z - me.z, d = max(0.5, hypot(x, z)), high = look === foe ? (chest ? foe.chest + 0.1 : foe.eye) : 1.3, sway = (L.wander + DAZED.sway * blind) * (look === foe ? 1 : 0);
         yaw = atan2(-x, -z) + off[0] + sway * (sin(time * 1.9) + 0.7 * sin(time * 3.7 + 1)); pitch = atan2(high - me.eye, d) + off[1] + sway * 0.7 * (sin(time * 2.3 + 2) + 0.6 * sin(time * 4.1));
       } else if (wish.x || wish.z) yaw = atan2(-wish.x, -wish.z) + (wish.run ? 0 : 0.5 * sin(time * 1.3));
       // The head has weight: it speeds up and slows down

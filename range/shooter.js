@@ -202,7 +202,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     if (optic.at === at) o.gun.attach(slot, option ?? null, object);
   }
   function nextOn(slot, by, o) {
-    const list = o.kind[FITS[slot]], at = turned(numbers(list.length), o[slot === 'sight' ? 'optic' : slot].at, by, n => !n || loadout.owns(slot, list[n - 1].id));
+    const list = o.kind[FITS[slot]], at = turned(numbers(list.length), o[slot === 'sight' ? 'optic' : slot].at, by, n => !n || loadout.may(slot, list[n - 1].id));
     chose(o, slot, at);
     return putOn(o, slot, at);
   }
@@ -713,7 +713,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       else if (id === 'keys-reset') keys.reset();
       else if (what === 'weapon') { if (set[value]) picked = +value; }   // it comes up when the game goes on
       else if (what === 'sight' || what === 'rail') nextOn(what, by, set[shooter.shown]).catch(console.error);
-      else if (what === 'muzzle') { const o = set[shooter.shown], e = o.end, ends = o.kind.muzzles ?? []; e.wanted = turned(numbers(ends.length), e.wanted ?? e.on, by, n => !n || loadout.owns('muzzle', ends[n - 1].id)); if (ends.length) chose(o, 'muzzle', e.wanted); }   // the hands do it when the game goes on
+      else if (what === 'muzzle') { const o = set[shooter.shown], e = o.end, ends = o.kind.muzzles ?? []; e.wanted = turned(numbers(ends.length), e.wanted ?? e.on, by, n => !n || loadout.may('muzzle', ends[n - 1].id)); if (ends.length) chose(o, 'muzzle', e.wanted); }   // the hands do it when the game goes on
       else if (what === 'gloves') gun.skin.pick(turned(skins, gun.skin.now, by, s => collection.owns('gloves', s.id)).id);
       else if (what === 'effects') stage.senses.setLevel(turned(EFFECTS, stage.senses.level, by));
       else if (id === 'graphics' || id === 'keys') stage.show(stage.ui.screen.replace(/settings$/, id));

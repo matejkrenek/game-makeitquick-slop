@@ -7,7 +7,7 @@ import { AGAIN, CRATE, SURE, TIERS, WEIGHT } from './tiers.js';
 
 const KEY = 'collection', whole = n => Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
 
-// shown(id of a weapon) = false: no crate has it, nor what fits only such weapons. Who has it keeps it
+// shown(kind, value) = false for a weapon or an attachment: no crate has it, nor what fits only hidden weapons. Who has it keeps it
 export function createCollection(items, store = globalThis.localStorage, shown = () => true) {
   const known = new Map(items.map(i => [i.id, i])), heard = new Set();
   let brass = 0, opened = 0, dry = 0, own = new Set();   // dry = crates since the last epic or better one
@@ -23,7 +23,7 @@ export function createCollection(items, store = globalThis.localStorage, shown =
   read();
 
   // What may come now: nothing for a weapon the player does not have. waiting = what of it is new
-  const has = id => !known.has(id) || own.has(id), offered = i => i.takes ? i.takes.some(shown) : i.kind !== 'weapon' || shown(i.value), coming = () => items.filter(i => offered(i) && (!i.takes || i.takes.some(w => shown(w) && has(idOf('weapon', w))))), waiting = () => coming().filter(i => !own.has(i.id));
+  const has = id => !known.has(id) || own.has(id), offered = i => shown(i.kind, i.value) && (!i.takes || i.takes.some(w => shown('weapon', w))), coming = () => items.filter(i => offered(i) && (!i.takes || i.takes.some(w => shown('weapon', w) && has(idOf('weapon', w))))), waiting = () => coming().filter(i => !own.has(i.id));
   // A tier by its odds. One with nothing in it gives its share to the nearest one, rather to the better. null = the player has everything, so a crate would only cost brass
   function draw(random) {
     if (!waiting().length) return null;

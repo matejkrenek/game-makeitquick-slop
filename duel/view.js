@@ -421,8 +421,8 @@ export function createDuelStage(host, { menu, loadout, crates, music }) {
   function meetsPlayer(by) { by.shooter.each(gun => { for (const mesh of body.targets) gun.target(mesh, 'foam', { marks: 0, onHit: hit => hurt(mesh.userData.part, hit, by) }); }); }
   function look({ person }) {
     const head = person.camera.position, { chest } = body.one.parts;
-    Object.assign(other, { x: chest.x, z: chest.z, eye: head.y, chest: chest.y, down });
-    if (many) for (const f of fighters()) { const { chest, head } = f.figure.one.parts; Object.assign(outside[f.id], { x: chest.x, z: chest.z, eye: head.y + 0.08, chest: chest.y, down: f.figure.limp }); }
+    Object.assign(other, { x: chest.x, z: chest.z, eye: head.y, chest: chest.y, down, beam: shooter.gun.beam.shines });
+    if (many) for (const f of fighters()) { const { chest, head } = f.figure.one.parts; Object.assign(outside[f.id], { x: chest.x, z: chest.z, eye: head.y + 0.08, chest: chest.y, down: f.figure.limp, beam: f.shooter.gun.beam.shines }); }
   }
   // --- Opponents
   const owners = new WeakMap();   // whose a weapon or a person is, the ones of this player are not there
@@ -756,7 +756,7 @@ export function createDuelStage(host, { menu, loadout, crates, music }) {
       if (s.person.speed > 3.5 && !s.person.airborne && Math.random() < dt) for (const f of against('me')) if (s.person.position.distanceTo(f.person.position) < 9) f.brain.hear(s.person.position.x, s.person.position.z);
       const now = s.person.position;
       if (mine) { step.vy = (now.y - step.y) / mine; step.y = now.y; }
-      const state = !friend.on && !watch.on ? null : stateOf(s, step.vy);
+      const state = !friend.on && !watch.on ? null : stateOf(s, step.vy, shooter.lit);
       if (friend.on) friend.tell(real, down ? null : state, many && friend.hosting ? Object.fromEntries(fighters().filter(f => !f.led && !f.figure.limp).map(f => [f.id, stateOf(f.actor, riseOf(f, his))])) : undefined);
       if (many) turn++;
       if (many) for (const [i, f] of fighters().entries()) {

@@ -23,13 +23,13 @@ export const desk = {
   onNear: null   // (what, id) the mouse came over a card, id = null: over none, see game/showcase.js
 };
 const kindOf = () => loadout.weapon(desk.slot);   // null = the player has none yet
-const partsOf = kind => Object.keys(NAMES).filter(what => kind?.[KEPT[what]]?.length);
+const partsOf = kind => Object.keys(NAMES).filter(what => kind && loadout.options(kind.id, what).length);
 const dash = (g, x, y, w, h) => { g.strokeStyle = LINE; g.lineWidth = 0.9; g.beginPath(); g.moveTo(x + w / 2 - 6, y + h / 2); g.lineTo(x + w / 2 + 6, y + h / 2); g.stroke(); };
 function cardsOf(what) {
   const card = (id, name, pic) => { const mine = id === null || loadout.owns(what, id); return { id, name, mine, ...!mine && { tier: tierName(what, id), colour: tierColour(what, id) }, paint: pic ? (g, ...box) => picture(g, pic, ...box) : dash }; };
   if (what === 'weapon') return loadout.list(desk.slot).map(({ id, name }) => card(id, name, id));
   if (!kindOf()) return [];
-  return [card(null, BARE[what]), ...(kindOf()[KEPT[what]] ?? []).map(({ id, name }) => card(id, name.replace(/ sights?$/, ''), `${what}-${id}`))];
+  return [card(null, BARE[what]), ...loadout.options(kindOf().id, what).map(({ id, name }) => card(id, name.replace(/ sights?$/, ''), `${what}-${id}`))];
 }
 
 const ease = (m, on, dt) => m.lit = max(0, min(1, (m.lit ?? 0) + (on ? dt * 9 : -dt * 6)));

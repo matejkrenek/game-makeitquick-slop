@@ -13,6 +13,7 @@ import { createFall } from '../sound/fall.js';
 import { underfoot } from '../sound/grounds.js';
 import { settings } from '../ui/settings.js';
 import { createBrain } from './brain.js';
+import { dazzled } from '../weapons/rail/beams.js';
 import { wear } from './wardrobe.js';
 
 const model = name => new URL(`../models/${name}.gltf.json`, import.meta.url);
@@ -41,9 +42,11 @@ export async function createOpponent(stage, { player, surround, ground, room, un
   await shooter.arm(actor, surround);
   const figure = await createFigure(actor, FIGHTER);
   const whole = () => FIGHTERS[friend?.human ? 'player' : 'bot'].health;   // a friend is a player
-  let friend = null, led = false, dazed = 0, health = whole(), press = 0, worn = null, todo = [], waited = 0, settled = false, off = 0;
+  let friend = null, led = false, health = whole(), press = 0, worn = null, todo = [], waited = 0, settled = false, off = 0;
   // The clothes somebody gave him by dress(), or those of this player
   const look = () => wear(figure, worn?.look ?? settings.now);
+  // How much the light of the other one blinds him, `beam` = gun.beam.shines of that one
+  const dazedBy = beam => beam?.kind === 'light' ? dazzled(beam.at.toArray(), beam.way.toArray(), [person.position.x, person.position.y + person.height, person.position.z], [-Math.sin(person.yaw) * Math.cos(person.pitch), Math.sin(person.pitch), -Math.cos(person.yaw) * Math.cos(person.pitch)]) : 0;
   settings.on(now => { look(); brain.level = now.level; });
   shooter.each(gun => gun.weapon.on(e => { if (e.name !== 'fire') return; onFire(); if (todo[0]?.what === 'fire') { todo.shift(); waited = 0; settled = false; off = REST; } }));
   shooter.each(gun => gun.weapon.on(e => { if (e.name === 'fire') figure.eyes?.flinch(0.4); }));
@@ -158,7 +161,7 @@ export async function createOpponent(stage, { player, surround, ground, room, un
       let move = { x: 0, y: 0 }, aim = false, run = false;
       if (thinks && dt) {
         const { position: p, yaw, pitch } = person, { count, chamber, full } = shooter.load;
-        const wish = brain.think(dt, { x: p.x, y: p.y, z: p.z, eye: p.y + person.height, yaw, pitch, aim: person.aim, rounds: count + chamber, full, busy: shooter.busy, over: person.overThere, beside: person.wallThere, walling: !!person.wallrun, vaulting: !!person.vault, speed: person.speed, sliding: person.sliding, dodging: person.dodging, lying: !!person.lying, rising: !!person.lying && !person.lying.on, thrown: person.thrown, striking: !!person.striking, down: !!person.tumble, air: person.airborne, stunting: !!person.stunting }, other);
+        const wish = brain.think(dt, { x: p.x, y: p.y, z: p.z, eye: p.y + person.height, yaw, pitch, aim: person.aim, rounds: count + chamber, full, busy: shooter.busy, over: person.overThere, beside: person.wallThere, walling: !!person.wallrun, vaulting: !!person.vault, speed: person.speed, sliding: person.sliding, dodging: person.dodging, lying: !!person.lying, rising: !!person.lying && !person.lying.on, thrown: person.thrown, striking: !!person.striking, down: !!person.tumble, air: person.airborne, stunting: !!person.stunting, dazed: dazedBy(other.beam) }, other);
         const s = Math.sin(yaw), c = Math.cos(yaw), k = person.sense / (1 + (person.zoom - 1) * person.aim);
         move = { x: wish.x * c - wish.z * s, y: wish.x * s + wish.z * c };
         ({ aim, run } = wish);
