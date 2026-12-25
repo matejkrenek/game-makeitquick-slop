@@ -365,6 +365,7 @@ Holes, blood, broken walls and glass, cases, magazines and weapons of those who 
 - A new sound or effect of a fighter that should be heard or seen in it too goes through `replay.tap()` there. Those of a weapon, of `shooter.sfx` and blood already do, `QUIET` are the sounds that belong to the game and not to the fight
 - Whoever fell is a limp body like the opponent, hidden from their own eyes, so that the replay can show it
 - The health of everybody is in the black stripe at the top, as it was in that moment: `lives` in `duel/film.js`, one line for each time it changed. Replays after a match and their videos have it too
+- Who aimed through a scope is seen through it too, with the same magnification, also a bot or a friend (`zoom` in what the games tell each other). The same goes for watching somebody after a fall (`person.see` of the engine)
 - Through somebody's eyes it is not shown when the view rolled in that moment, such as in a flip
 
 ### The end of a match

@@ -506,7 +506,7 @@ export function createDuelStage(host, { menu, loadout, crates, music }) {
   // Where somebody is and what they do, as friends are told: of = this stage or the one of a bot, vy = how quickly they rise
   function stateOf({ person, input }, vy) {
     const { position: { x, y, z }, gait, lying, tumble } = person;
-    return { x, y, z, yaw: person.yaw, pitch: person.pitch, vx: gait.vx, vy, vz: gait.vz, leaning: person.leaning, crouching: person.crouching, sliding: person.sliding, dodging: !!person.dodging, air: person.airborne, aim: input.down('aim'), run: input.down('run') && person.speed > 0.5, ready: person.ready, vaulting: !!person.vault, thrown: person.thrown, falls: !!tumble, onBack: !!tumble && tumble.name !== 'front', lying: !!lying?.on, axis: lying?.axis ?? 0, spin: lying?.spin ?? 0 };
+    return { x, y, z, yaw: person.yaw, pitch: person.pitch, vx: gait.vx, vy, vz: gait.vz, leaning: person.leaning, crouching: person.crouching, sliding: person.sliding, dodging: !!person.dodging, air: person.airborne, aim: input.down('aim'), run: input.down('run') && person.speed > 0.5, ready: person.ready, vaulting: !!person.vault, thrown: person.thrown, falls: !!tumble, onBack: !!tumble && tumble.name !== 'front', lying: !!lying?.on, axis: lying?.axis ?? 0, spin: lying?.spin ?? 0, zoom: person.magnified };
   }
   const risen = {};
   function riseOf({ id, person: { position: { y } } }, dt) { const one = risen[id] ??= { y, vy: 0 }; if (dt) { one.vy = (y - one.y) / dt; one.y = y; } return one.vy; }

@@ -89,7 +89,7 @@ export async function createOpponent(stage, { player, surround, ground, room, un
   function live(dt) {
     const s = friend.at();
     for (const act of friend.due()) if (STRIKES[act.what]) shooter.strike(act.what, act.seed); else if (STUNTS[act.what]) person.stunt(act.what, { seed: act.seed ?? 0 }); else todo.push(act);   // legs do not wait for the hands
-    if (s) { person.yaw = s.yaw; person.pitch = s.pitch; person.led = s; }
+    if (s) { person.yaw = s.yaw; person.pitch = s.pitch; person.led = s; person.magnified = s.zoom ?? 0; }
     const [first] = todo;
     off -= dt;
     let fire = false;
@@ -114,7 +114,7 @@ export async function createOpponent(stage, { player, surround, ground, room, un
     get health() { return health; },
     heal() { health = whole(); }, get whole() { return whole(); },
     // A friend instead of the brain, null = the brain again
-    follow(one) { const was = led; friend = one; led = !!one?.led; if (one && was === led) return; shooter.prompt = led; person.led = null; todo = []; waited = 0; settled = false; input.clear(); if (!led) brain.reset(); },
+    follow(one) { const was = led; friend = one; led = !!one?.led; if (one && was === led) return; shooter.prompt = led; person.led = null; todo = []; waited = 0; settled = false; input.clear(); if (!led) { person.magnified = 0; brain.reset(); } },
     get led() { return led; },
     get worn() { return worn; },
     // It was hit, as friend.js says it
