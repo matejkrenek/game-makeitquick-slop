@@ -16,11 +16,12 @@ export const LISTS = {
   shape: { cross: 'Cross', dotted: 'Cross with a dot', dot: 'Dot', circle: 'Circle', off: 'Off' },
   colour: { '#c9ff5e': 'Lime', '#ffffff': 'White', '#4dfff0': 'Cyan', '#ff5ad1': 'Pink', '#ffd23d': 'Yellow', '#ff4a38': 'Red' },
   ...LOOK,   // what the fighter wears
+  eyes: { body: 'In the body', calm: 'In the body, steady', free: 'Classic' },   // where the player sees from, see person.truth in the engine
   around: { on: 'Goes around', off: 'Stays level' },   // what the player sees in rolls and flips
   level: { easy: 'Easy', normal: 'Normal', hard: 'Hard' },   // of the opponent, numbers in duel/brain.js
   map: Object.fromEntries(Object.entries(MAPS).map(([id, { name }]) => [id, name]))   // of the duel
 };
-const FIRST = { volume: 1, music: 0.8, sense: 1, length: 3, gap: 2, shape: 'cross', colour: '#c9ff5e', ...START, around: 'on', level: 'normal', map: 'hall' };
+const FIRST = { volume: 1, music: 0.8, sense: 1, length: 3, gap: 2, shape: 'cross', colour: '#c9ff5e', ...START, eyes: 'body', around: 'on', level: 'normal', map: 'hall' };
 
 // Anything that is not a value of `key` gives null
 export function valid(key, value) {
