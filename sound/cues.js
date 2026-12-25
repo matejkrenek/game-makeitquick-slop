@@ -599,7 +599,8 @@ export const adaptive = {
       made('win-small', 0.42, { name: 'Common', at: 0.12, vary: 0, loud: 0.3, room: 0.6, when: { tier: [0, 1] }, by: [by('tier', 'pitch', [0, 0], [1, 3])] }),
       made('win-good', 0.5, { name: 'Rare', at: 0.12, vary: 0, loud: 0.3, room: 0.8, when: { tier: [2, 3] }, by: [by('tier', 'pitch', [2, 0], [3, 4])] }),
       made('win-great', 0.62, { name: 'Legendary', at: 0.1, vary: 0, loud: 0.3, room: 1, when: { tier: [4, 5] }, by: [by('tier', 'pitch', [4, 0], [5, 3])] })),
-    { ...cue('brass-earned', 'Brass is added', { much: 0.5 }, take('brass', 0.3, { name: 'Case', pitch: 2, vary: 1, by: [by('much', 'vol', [0, 0.7], [1, 1.2])] }), take('case-metal', 0.24, { name: 'More of them', pitch: 3, at: 0.07, vary: 2, by: [by('much', 'vol', [0, 0.3], [1, 1.2])] })), bus: 'dummies' }
+    { ...cue('brass-earned', 'Brass is added', { much: 0.5 }, take('brass', 0.3, { name: 'Case', pitch: 2, vary: 1, by: [by('much', 'vol', [0, 0.7], [1, 1.2])] }), take('case-metal', 0.24, { name: 'More of them', pitch: 3, at: 0.07, vary: 2, by: [by('much', 'vol', [0, 0.3], [1, 1.2])] })), bus: 'dummies' },
+    { ...cue('achievement', 'A new achievement', {}, made('win-good', 0.42, { name: 'Notes', vary: 0, loud: 0.3, room: 0.6 }), made('focus-bell', 0.2, { name: 'Bell', at: 0.3, pitch: 5, vary: 0, loud: 0.3, room: 0.6 })), bus: 'dummies' }
   ],
   'Focus': [
     { ...cue('focus-on', 'Time slows down', { mine: true }, made('focus-down', 0.6, { name: 'Down', vary: 0.2, loud: 0.3, room: 0.5, when: { mine: true } }), made('focus-down', 0.5, { name: 'Of the other one', pitch: -4, vary: 0.2, loud: 0.3, room: 0.8, when: { mine: false } })), bus: 'dummies' },

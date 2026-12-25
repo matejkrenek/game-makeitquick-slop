@@ -3,7 +3,7 @@
 import { tuned } from '../engine/lib/tuning.js';
 import { KINDS, PLACES, PLAYER, WEAPONS } from '../arena/waves.js';
 import { STRIKES } from '../arena/strikes.js';
-import { PAYS } from '../collection/rewards.js';
+import { PAYS, PRIZES } from '../collection/rewards.js';
 import { AGAIN, CRATE, SURE, TIERS, WEIGHT } from '../collection/tiers.js';
 import { LEVELS } from '../duel/brain.js';
 import { FIGHTERS } from '../range/fighters.js';
@@ -121,12 +121,13 @@ const crates = tuned({
 
 const KIND = { weapon: 'Weapons', sight: 'Sights', muzzle: 'Things on the muzzle', finish: 'Skins of weapons', gloves: 'Gloves', mask: 'Masks', hat: 'Hats', top: 'Tops', legs: 'Trousers', shoes: 'Boots' };
 const brass = tuned({
-  id: 'brass', name: 'Brass and rewards', one: 'Rule', things: [{ id: 'all', name: 'Brass', of: { crate: CRATE, again: AGAIN, sure: SURE, weight: WEIGHT, pays: PAYS } }],
+  id: 'brass', name: 'Brass and rewards', one: 'Rule', things: [{ id: 'all', name: 'Brass', of: { crate: CRATE, again: AGAIN, sure: SURE, weight: WEIGHT, pays: PAYS, prizes: PRIZES } }],
   fields: [
     title('Crates'), range('price', 'Price of a crate', 'crate.price', 5, 1000, 5), range('within', 'Epic or better at the latest in crate', 'sure.within', 1, 100, 1), range('again', 'Brass back for a duplicate', 'again.pays', 0, 1000, 5), range('twice', 'How often a duplicate comes, 1 = as often as a new thing', 'again.odds', 0.05, 5, 0.05),
     title('How often a thing comes within its rarity'), ...Object.entries(KIND).map(([k, label]) => range(k, label, 'weight.' + k, 0.5, 20, 0.5, { or: 1 })),
     title('Pay for a duel to 1000 points on Normal'), range('won', 'Victory', 'pays.won', 0, 1000, 5), range('trio', 'Victory over two opponents', 'pays.trio', 0, 1000, 5), range('four', 'Victory over three opponents', 'pays.four', 0, 1000, 5), range('five', 'Victory over four opponents', 'pays.five', 0, 1000, 5), range('lost', 'Defeat', 'pays.lost', 0, 1000, 5),
-    title('Pay in the arena'), range('wave', 'Every wave', 'pays.wave', 0, 200, 1), range('later', 'More for each wave before it', 'pays.later', 0, 100, 1), range('end', 'At the end', 'pays.end', 0, 500, 5), range('record', 'New best score', 'pays.record', 0, 1000, 5)
+    title('Pay in the arena'), range('wave', 'Every wave', 'pays.wave', 0, 200, 1), range('later', 'More for each wave before it', 'pays.later', 0, 100, 1), range('end', 'At the end', 'pays.end', 0, 500, 5), range('record', 'New best score', 'pays.record', 0, 1000, 5),
+    title('Pay for an achievement'), ...Object.keys(PRIZES).map(k => range(k, k[0].toUpperCase() + k.slice(1), 'prizes.' + k, 0, 2000, 5))
   ]
 });
 

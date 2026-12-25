@@ -1,6 +1,7 @@
 // The menu over the standing game, the same in every place: a list on the left, weapons and choices on the right.
 // Places give it a list of items, `screen` makes the screens and `behind` darkens the game under them
 import { createElement as E, fill, measure, VERSION } from 'engine';
+import { elements as achievementElements } from './achievements.js';
 import { elements as assemblyElements } from './assembly.js';
 import { elements as crateElements } from './crates.js';
 import { capWidth, keycap, silhouette, write } from './draw.js';
@@ -14,7 +15,8 @@ import { SLOTS } from '../range/loadout.js';
 import { elements as wardrobeElements, mirror } from './wardrobe.js';
 
 const INK = '#f1efe9', DIM = 'rgba(241,239,233,.5)', LINE = 'rgba(241,239,233,.3)', QUIET = { press: '', hover: '' };
-export const screen = (id, name, els) => ({ id, name, under: '', pan: 0, music: '', v: VERSION, els: els.map(([type, el], i) => ({ id: `${id}-${i}`, ...E(type, el) })) });
+// Over each of them comes a note about a new achievement
+export const screen = (id, name, els) => ({ id, name, under: '', pan: 0, music: '', v: VERSION, els: [...els, ['achieved', { name: 'A new achievement', a: 'rt', x: -10, y: 44, w: 190, h: 38 }]].map(([type, el], i) => ({ id: `${id}-${i}`, ...E(type, el) })) });
 // From the left top corner of a picture 640 x 360. It is kept in the middle of a wider or a narrower one
 const at = (x, y, w, h) => ({ a: 'cc', x: x + w / 2 - 320, y: y + h / 2 - 180, w, h });
 const smooth = (m, on, dt) => m.lit = Math.max(0, Math.min(1, (m.lit ?? 0) + (on ? dt * 9 : -dt * 6)));
@@ -152,7 +154,7 @@ const own = {
     }
   }
 };
-export const elements = { ...own, ...assemblyElements, ...crateElements, ...filmElements, ...loadoutElements, ...wardrobeElements, ...modeElements, ...playerElements };
+export const elements = { ...own, ...achievementElements, ...assemblyElements, ...crateElements, ...filmElements, ...loadoutElements, ...wardrobeElements, ...modeElements, ...playerElements };
 
 const items = (list, top = 98) => list.map(([text, action, more], i) => ['menu-item', { name: text, ...at(50, top + i * 23, 130, 22), text, action, ...more }]);
 // Music, in the main menu and in every pause at the same place
@@ -162,14 +164,14 @@ export const CHOICES = [['Sight', 'sight'], ['Muzzle', 'muzzle'], ['Gloves', 'gl
 export const SETTINGS = [['Volume', 'volume'], ['Music', 'music'], ['Mouse sensitivity', 'sense'], ['Aim', 'aiming'], ['Sprint', 'sprint'], ['Screen shake', 'effects'], ['First person', 'eyes'], ['View in rolls and flips', 'around']];
 // The page Graphics of the settings, all in `choices` of range/shooter.js. [text, name, true] is only read
 export const GRAPHICS = [['Fullscreen', 'fullscreen'], ['FPS limit', 'fps'], ['Now', 'drawn', true], null, ['Quality', 'quality'], ['Resolution', 'resolution'], ['Smooth edges', 'edges'], ['Shadows', 'shadows'], ['Shaded corners', 'corners'], ['Glow', 'glow']];
-const PACK = ['Loadout', 'do:loadout'], CRATES = ['Crates', 'do:crates', { count: 'crates' }], MORE = [['Settings', 'do:settings'], ['Controls', 'do:controls']], LEAVE = [['Main menu', 'do:menu']];
+const PACK = ['Loadout', 'do:loadout'], CRATES = ['Crates', 'do:crates', { count: 'crates' }], FEATS = ['Achievements', 'do:achievements', { count: 'prizes' }], MORE = [['Settings', 'do:settings'], ['Controls', 'do:controls']], LEAVE = [['Main menu', 'do:menu']];
 // Before a mode there is only Play, what can be set about it, and the way back to the other modes. The loadout, settings and controls are in the main menu and in a pause
 const backTo = (action, y, more) => items([['Back', action, { key: 'Esc', ...more }]], y), play = (y, action, more) => ['menu-play', { name: 'Play', ...at(50, y, 130, 34), text: 'Play', action, ...more }];
 const rows = (list, y) => list.map(([text, of, more], i) => ['menu-row', { name: text, ...at(50, y + i * 22, 240, 21), text, of, ...more }]);
 // The first screen of the game
 export const mainScreen = (id, name, title) => screen(id, name, [
   ['menu-back', {}], ['menu-shade', {}], ['menu-title', { ...at(50, 44, 300, 38), text: title, font: 'menu-name' }],
-  play(102, 'do:modes'), ...items([PACK, CRATES, ...MORE], 146), ['brass', { ...at(500, 24, 90, 16), right: true }], PLAYER
+  play(102, 'do:modes'), ...items([PACK, CRATES, FEATS, ...MORE], 146), ['brass', { ...at(500, 24, 90, 16), right: true }], PLAYER
 ]);
 // Play: what can be played, see modes.js
 export const modesScreen = (id, name) => screen(id, name, [
@@ -218,6 +220,12 @@ export const cratesScreen = (id, name) => screen(id, name, [
   ['crate-open', { name: 'Open another', ...at(50, 209, 170, 22), text: 'Open another', font: 'menu-item', action: 'do:crate-open', key: ' ', ...won }], ['crate-note', { ...at(50, 233, 250, 12), ...won }],
   ...[['Back', 'do:back', { key: 'Esc', loads: 'packing', ...shut }], ['Back', 'do:crate-close', { key: 'Esc', ...won }]].flatMap(i => items([i], 284)),
   ['crate-knock', { key: ' ', show: 'crate_opening' }], ...items([['Skip', 'do:crate-skip', { key: 'Esc', show: 'crate_opening' }]], 284)
+]);
+// What the player has achieved and brass for it, see achievements.js
+export const achievementsScreen = (id, name) => screen(id, name, [
+  ['menu-back', {}], ['menu-shade', {}], ['menu-title', { ...at(50, 20, 200, 30), text: 'Achievements' }], ['feats-count', at(200, 29, 200, 14)], ['brass', { ...at(500, 24, 90, 16), right: true }],
+  ['feats-tabs', at(50, 58, 540, 16)], ['feats', { ...at(50, 82, 540, 240), action: 'do:claim' }],
+  ...items([['Back', 'do:back', { key: 'Esc' }]], 332), ['menu-item', { name: 'Claim all', ...at(120, 332, 130, 22), text: 'Claim all', action: 'do:claim-all', show: 'prizes' }]
 ]);
 export const settingsScreen = (id, name) => screen(id, name, [
   ['menu-back', {}], ['menu-title', { ...at(50, 48, 300, 30), text: 'Settings' }], ...items([['Keys', 'do:keys'], ['Graphics', 'do:graphics'], ['Back', 'do:back', { key: 'Esc' }]]), ['menu-note', { ...at(50, 330, 300, 12), text: 'Songs: freemusicarchive.org and free-stock-music.com, authors and licences are in the player' }],

@@ -6,6 +6,7 @@ import { createBench } from './bench.js';
 import { createWorkbench } from './workbench.js';
 import { createShove, varyOf } from './shove.js';
 import { createSwap } from './swap.js';
+import { achievements } from '../achievements/own.js';
 import { collection } from '../collection/own.js';
 import { groundOf, underfoot } from '../sound/grounds.js';
 import { FITS, SLOTS, loadout } from './loadout.js';
@@ -422,6 +423,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     get every() { return [...made.values()].map(o => o.gun); },   // those that are put away too, what they shot stays
     get gun() { return gun; }, get kind() { return kind; }, get bench() { return other().on ? other() : filling; }, get strips() { return !!set[now].work; }, get busy() { return !idle(); }, get clearing() { return stripping; }, get slow() { return slow; },
     get crates() { return collection.done ? 0 : collection.crates; },   // how many the player can open, for the menu
+    get prizes() { return achievements.waiting.length; },   // achievements that wait to be paid
     // Rounds in the weapon, the one in the chamber too
     get rounds() { const { chamber, magazine } = gun.weapon.state; return (chamber?.kind === 'live' ? 1 : 0) + (magazine?.mag.count ?? 0); },
     // For the screens, see ui/: all weapons, the number of the one in the hand or picked in the menu, how it shoots, what is in it
