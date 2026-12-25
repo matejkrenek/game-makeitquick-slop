@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
-import { findVault, handOn, placeAt } from '../../engine/3d/vault.js';
+import { findRoll, findVault, handOn, placeAt } from '../../engine/3d/vault.js';
 import { createFlow } from '../../engine/3d/flow.js';
 import { createBrain } from '../../duel/brain.js';
 
@@ -31,6 +31,16 @@ test('what is in the way says how it is taken', () => {
     'nothing is there': [], 'low enough to walk or jump onto': [box(0.6, 1, 0.3)], 'too high': [box(0.6, 0.3, 1.8)], 'too far': [box(3, 0.3, 1)],
     'under a shelf': [box(0.6, 0.3, 1), box(0.6, 0.3, 2.5, 1.5)], 'a wall behind it': [box(0.6, 0.3, 1.35), box(1.2, 1, 3)]
   })) assert.equal(from(walls), null, why);
+});
+
+test('a thin wall right behind a table stops it, a wall further away does not', () => {
+  const table = box(0.6, 0.7, 0.92), wall = box(1.47, 0.1, 3.9);
+  for (const speed of [0, 2, 5.6]) for (const back of [false, true]) {
+    assert.notEqual(from([table], { speed, back }).far, null);
+    assert.equal(from([table, wall], { speed, back })?.far ?? null, null, `through the wall at ${speed} m/s`);
+    assert.notEqual(from([table, box(3, 0.1, 3.9)], { speed, back }).far, null);
+  }
+  assert.equal(findRoll([table, wall], { x: 0, y: 0, z: 0, dx: 0, dz: -1, speed: 4 }, 1.6)?.far ?? null, null, 'a roll');
 });
 
 test('the way over it has no jumps, stays above it and lands on the ground', () => {
