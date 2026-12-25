@@ -18,7 +18,7 @@ const STEP = 1 / 30, FADE = 0.22, BAR = 0.09;
 export function createFilm(stage, { shooter, foes, among, body, blood, sight, panes = () => null, friend, nameOf }) {
   const { person } = stage, all = [shooter, ...foes.map(f => f.shooter)], guns = new Set(), camera = new PerspectiveCamera(46, 1, 0.04, 200), held = new PerspectiveCamera(46, 1, 0.01, 6);
   held.layers.set(1);
-    const replay = createReplay({
+  const replay = createReplay({
     fighters: { me: { person, figure: body }, ...Object.fromEntries(foes.map(foe => [foe.id, { person: foe.person, figure: foe.figure, face: FACE, moved: () => foe.actor.moved?.() }])) },
     roots: () => { const n = among().length; return moving[n] ??= rootsOf(among()); }, loose: () => all.flatMap(s => s.dropped), seconds: MOST + 3
   });

@@ -164,7 +164,7 @@ export const mainScreen = (id, name, title) => screen(id, name, [
 export const modesScreen = (id, name) => screen(id, name, [
   ['menu-back', {}], ['menu-title', { ...at(50, 44, 300, 30), text: 'Play' }],
   ...MODES.map((mode, i) => { const { x, y, w, h } = cellOf(i); return ['menu-mode', { name: mode.name, ...at(x, y, w, h), of: mode.id, action: 'do:' + mode.id }]; }),
-  ...items([['Back', 'do:back', { key: 'Esc' }]], 284)
+  ...items([['Back', 'do:back', { key: 'Esc' }]], 302)
 ]);
 // Weapon assembly: one of the weapons is chosen, it lies on the table behind it
 export const pickScreen = (id, name, title, weapons) => screen(id, name + ', choice of a weapon', [

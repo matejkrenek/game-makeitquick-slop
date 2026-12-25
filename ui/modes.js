@@ -1,18 +1,19 @@
 // The grid of modes after Play in the main menu. A new mode = an entry here, its picture by tools/ui/modes.mjs and what its action does in range/view.js and game/view.js
-import { fill, wrap } from 'engine';
+import { fill, measure, wrap } from 'engine';
 import { write } from './draw.js';
 
 const INK = '#f1efe9', { max, min } = Math;
 
-// note = what one does there, length = how long one game takes, more = a line from the data beside it, loads = key of the data that says it is on its way
+// note = what one does there, at most two lines, length = how long one game takes, more = a line from the data beside it, loads = key of the data that says it is on its way
 export const MODES = [
   { id: 'arena', name: 'Arena', note: 'Dummies run at you in waves, each one worse than the last.', length: '5 to 10 min', more: '{arena_best}', loads: 'loading' },
-  { id: 'duel', name: '1 v 1', note: 'Kills give points, tricks before them multiply them. The computer or a friend.', length: '3 to 5 min', loads: 'duel_loading' },
-  { id: 'trio', name: '1 v 1 v 1', note: 'Two opponents, everybody against everybody. A round ends when one is left.', length: '3 to 5 min', loads: 'trio_loading' },
+  { id: 'duel', name: '1 v 1', note: 'Against the computer or a friend. Tricks before a kill multiply its points.', length: '3 to 5 min', loads: 'duel_loading' },
+  { id: 'trio', name: '1 v 1 v 1', note: 'Everybody against everybody, a round goes on until one is left.', length: '3 to 5 min', loads: 'trio_loading' },
+  { id: 'teams', name: '2 v 2', note: 'You and a teammate against two, until one side is down.', length: '3 to 5 min', loads: 'teams_loading' },
   { id: 'range', name: 'Range', note: 'Paper at 10 metres and nobody who shoots back.', length: 'As long as you like', loads: 'range_loading' },
-  { id: 'assembly', name: 'Assembly', note: 'Take a pistol apart with your own hands, put it together, load it and test it.', length: 'About a minute', loads: 'assembly_loading' }
+  { id: 'assembly', name: 'Assembly', note: 'Take a pistol apart with your own hands, put it together and test it.', length: 'About a minute', loads: 'assembly_loading' }
 ];
-const COLUMNS = 5, WIDE = 100, HIGH = 184, GAP = 10, SHOT = WIDE * 9 / 16;   // game pixels
+const COLUMNS = 3, WIDE = 173, HIGH = 97, GAP = 10;   // game pixels
 export const cellOf = i => ({ x: 50 + i % COLUMNS * (WIDE + GAP), y: 92 + Math.floor(i / COLUMNS) * (HIGH + GAP), w: WIDE, h: HIGH });
 
 // The menu does not wait for pictures: they are asked for once it is there, see game/view.js, and fade in
@@ -38,26 +39,29 @@ export const elements = {
     draw(g, b, el, { state, memory: m, dt, data }) {
       const mode = MODES.find(o => o.id === el.of), picture = pictures.get(el.of);
       if (!mode) return;
-      const k = m.lit = max(0, min(1, (m.lit ?? 0) + (state ? dt * 9 : -dt * 6))), under = b.y + SHOT;
+      const k = m.lit = max(0, min(1, (m.lit ?? 0) + (state ? dt * 9 : -dt * 6))), low = b.y + b.h;
       g.fillStyle = `rgba(241,239,233,${0.06 + 0.07 * k})`; g.fillRect(b.x, b.y, b.w, b.h);
       if (picture) {
         m.seen = min(1, (m.seen ?? 0) + dt * 5);
-        const s = max(b.w / picture.naturalWidth, SHOT / picture.naturalHeight) * (1 + 0.04 * k), w = picture.naturalWidth * s, h = picture.naturalHeight * s;
+        const s = max(b.w / picture.naturalWidth, b.h / picture.naturalHeight) * (1 + 0.04 * k), w = picture.naturalWidth * s, h = picture.naturalHeight * s;
         g.save();
-        g.beginPath(); g.rect(b.x, b.y, b.w, SHOT); g.clip();
+        g.beginPath(); g.rect(b.x, b.y, b.w, b.h); g.clip();
         g.globalAlpha *= m.seen * (0.78 + 0.22 * k); g.imageSmoothingQuality = 'high';
-        g.drawImage(picture, b.x + (b.w - w) / 2, b.y + (SHOT - h) / 2, w, h);
+        g.drawImage(picture, b.x + (b.w - w) / 2, b.y + (b.h - h) / 2, w, h);
         g.restore();
       }
-      g.fillStyle = INK; g.globalAlpha = 0.25 + 0.75 * k; g.fillRect(b.x, under, b.w, 0.6 + 0.9 * k); g.globalAlpha = 1;
-      write(g, mode.name, b.x + 7, under + 15, { font: 'menu-on', color: INK });
-      g.globalAlpha = 0.75;
-      wrap(mode.note, 'menu', b.w - 14).slice(0, 6).forEach((line, i) => write(g, line, b.x + 7, under + 31 + i * 12, { font: 'menu', color: INK }));
+      const shade = g.createLinearGradient(0, b.y + b.h * 0.2, 0, low);
+      shade.addColorStop(0, 'rgba(8,8,7,0)'); shade.addColorStop(0.55, 'rgba(8,8,7,.72)'); shade.addColorStop(1, 'rgba(8,8,7,.9)');
+      g.fillStyle = shade; g.fillRect(b.x, b.y, b.w, b.h);
+      g.fillStyle = INK; g.globalAlpha = 0.25 + 0.75 * k; g.fillRect(b.x, low - 0.6 - 0.9 * k, b.w, 0.6 + 0.9 * k); g.globalAlpha = 1;
+      write(g, mode.name, b.x + 7, low - 40, { font: 'menu-on', color: INK });
+      g.globalAlpha = 0.8;
+      wrap(mode.note, 'menu', b.w - 14).slice(0, 2).forEach((line, i) => write(g, line, b.x + 7, low - 24 + i * 12, { font: 'menu', color: INK }));
       g.globalAlpha = 1;
-      if (data[mode.loads]) { write(g, 'Loading…', b.x + 7, b.y + b.h - 10, { font: 'menu', color: INK }); return; }
-      clock(g, b.x + 12.5, b.y + b.h - 10);
-      write(g, mode.length, b.x + 20, b.y + b.h - 10, { font: 'menu', color: INK });
-      if (mode.more) write(g, fill(mode.more, data), b.x + 7, b.y + b.h - 23, { font: 'menu', color: INK });
+      const right = b.x + b.w - 7, said = data[mode.loads] ? 'Loading…' : mode.length;
+      write(g, said, right, low - 39, { font: 'menu', color: INK, align: 1 });
+      if (!data[mode.loads]) clock(g, right - measure(said, 'menu') - 7, low - 39);
+      if (mode.more) write(g, fill(mode.more, data), right, b.y + 10, { font: 'menu', color: INK, align: 1 });
     }
   }
 };

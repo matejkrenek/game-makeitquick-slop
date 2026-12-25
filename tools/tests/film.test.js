@@ -84,12 +84,18 @@ test('both stand side by side in the open, the camera sees them and the player i
   }
 });
 test('the third one stands behind the two, in the gap between them, and the camera is the same', () => {
-  const show = { at: [0, 0], eye: [0, 1.4, 4], look: [0, 1, 0] }, two = pairOf({ show, walls: [] }), { left, right, back, eye } = pairOf({ show, walls: [], three: true });
-  assert.deepEqual(eye, two.eye); assert.equal(two.back, null);
+  const show = { at: [0, 0], eye: [0, 1.4, 4], look: [0, 1, 0] }, two = pairOf({ show, walls: [] }), { left, right, back: [back], eye } = pairOf({ show, walls: [], fighters: 3 });
+  assert.deepEqual(eye, two.eye); assert.deepEqual(two.back, []);
   const mid = [(left[0] + right[0]) / 2, (left[1] + right[1]) / 2], far = ([x, z]) => Math.hypot(x - eye[0], z - eye[2]);
   assert.ok(far(back) > far(mid) + 0.4);
-  const walls = [box(-9, 0, -2, 9, 3, -0.7)], close = pairOf({ show, walls, three: true });
-  assert.ok(!walls.some(w => inside(w, [close.back[0], 1, close.back[1]])));
+  const walls = [box(-9, 0, -2, 9, 3, -0.7)], close = pairOf({ show, walls, fighters: 3 });
+  assert.ok(!walls.some(w => inside(w, [close.back[0][0], 1, close.back[0][1]])));
+});
+test('with two teams everybody has a place in the picture, the teammate behind on the left', () => {
+  const show = { at: [0, 0], eye: [0, 1.4, 4], look: [0, 1, 0] }, { left, right, back: [theirs, mine], eye } = pairOf({ show, walls: [], fighters: 4 });
+  const order = [mine, left, right, theirs].map(([x]) => x);
+  for (let i = 1; i < 4; i++) assert.ok(order[i] - order[i - 1] > 0.5, order.join());
+  for (const [, z] of [theirs, mine]) assert.ok(eye[2] - z > eye[2] - left[1] + 0.4);
 });
 test('the pictures of a long match fit beside the menu, few of them are large', () => {
   const b = { x: 200, y: 40, w: 390, h: 280 };

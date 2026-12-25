@@ -1,6 +1,6 @@
 // What the opponent knows about a map: where one can stand, how to get anywhere, who sees whom. All of it comes from the boxes of the map, nothing is written by hand.
 // Seen from above in metres, the ground is flat at y 0. No three.js, runs in Node
-//   const ground = createGround({ area: { min: [-10, -10], max: [10, 10] }, start: [0, 8], solids: person.walls }); const [mine, his] = ground.pair(); const [mine, his, third] = ground.three();
+//   const ground = createGround({ area: { min: [-10, -10], max: [10, 10] }, start: [0, 8], solids: person.walls }); const [mine, his] = ground.pair(); const [mine, his, third] = ground.three(); const [mine, his, theirs, mates] = ground.teams();
 import { createFlow } from '../engine/3d/flow.js';
 import { clear } from './brain.js';
 import { floorProblems } from '../sound/grounds.js';
@@ -41,6 +41,21 @@ export function createGround({ area, start = [0, 0], solids, veils = [], spawns 
     const two = find() ?? [starts[0], starts.at(-1)], far = c => min(...two.map(o => hypot(o[0] - c[0], o[1] - c[1])));
     return [...two, spots.reduce((a, b) => far(b) > far(a) ? b : a)];
   }
+  // Two teams, each together: [mine, his, the one beside him, the one beside me]. Whoever joins stands a few steps away, seen by the friend and if possible by nobody of the others
+  function findTeams() {
+    const beside = (a, others) => {
+      const near = [...starts, ...spots].map(c => ({ c, d: hypot(c[0] - a[0], c[1] - a[1]) })).filter(({ c, d }) => d > 1.2 && d < 5 && clear([a[0], EYES, a[1]], [c[0], EYES, c[1]], sight)).sort((x, y) => Math.abs(x.d - 2) - Math.abs(y.d - 2)).map(({ c }) => c);
+      return near.find(c => others.every(o => hidden(o, c) && hidden(c, o)));
+    };
+    for (let i = 0; i < 25; i++) {
+      const two = find(200);
+      if (!two) break;
+      const [a, b] = two, his = beside(b, [a]), mine = his && beside(a, [b, his]);
+      if (mine) return [a, b, his, mine];
+    }
+    const [a, b] = find() ?? [starts[0], starts.at(-1)], step = p => spots.filter(c => hypot(c[0] - p[0], c[1] - p[1]) > 1).reduce((c, d) => hypot(d[0] - p[0], d[1] - p[1]) < hypot(c[0] - p[0], c[1] - p[1]) ? d : c);
+    return [a, b, step(b), step(a)];
+  }
   const facing = ([x, z]) => ({ x, z, yaw: atan2(x - middle[0], z - middle[1]) });
   return {
     flow, spots, sight, lines,
@@ -50,6 +65,7 @@ export function createGround({ area, start = [0, 0], solids, veils = [], spawns 
     },
     // Three of them, in any order
     three() { const all = findThree(); for (let i = 2; i > 0; i--) { const k = floor(random() * (i + 1)); [all[i], all[k]] = [all[k], all[i]]; } return all.map(facing); },
+    teams: () => findTeams().map(facing),
     // What is wrong with the map, in words, [] = nothing. For whoever makes one
     problems() {
       const list = floorProblems({ ground, floors }), wide = 6;
