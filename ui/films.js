@@ -2,19 +2,10 @@
 // data.films = [{ title, note, picture: canvas or null, save: 'Download', '' = this page cannot, busy, done: 0 to 1 }], the first one is the whole match. A click plays it (do:film-<i>), the arrow in its corner saves it (do:keep-<i>)
 import { measure } from 'engine';
 import { LIME, fitText, write } from './draw.js';
+import { gridOf } from './grid.js';
 
-const INK = '#f1efe9', DIM = 'rgba(241,239,233,.62)', LINE = 'rgba(241,239,233,.22)', PLATE = 'rgba(9,9,8,.62)', GAP = 8, SAVE = 15, { ceil, max, min } = Math;   // game pixels: between two pictures, the arrow
+const INK = '#f1efe9', DIM = 'rgba(241,239,233,.62)', LINE = 'rgba(241,239,233,.22)', PLATE = 'rgba(9,9,8,.62)', SAVE = 15, { max, min } = Math;   // game pixels, the arrow
 
-// All of them fit without scrolling: the more there are, the smaller they get
-export function gridOf(b, n) {
-  let best = null;
-  for (let columns = 3; columns <= 8; columns++) {
-    const w = min((b.w - GAP * (columns - 1)) / columns, (b.h - GAP * (ceil(n / columns) - 1)) / ceil(n / columns) * 16 / 9);
-    if (!best || w > best.w + 0.01) best = { columns, w };
-  }
-  const { columns, w } = best, h = w * 9 / 16;
-  return { columns, box: i => ({ x: b.x + (i % columns) * (w + GAP), y: b.y + Math.floor(i / columns) * (h + GAP), w, h }) };
-}
 const within = (b, p) => p[0] >= b.x && p[0] < b.x + b.w && p[1] >= b.y && p[1] < b.y + b.h, corner = b => ({ x: b.x + b.w - SAVE, y: b.y, w: SAVE, h: SAVE });
 function under(b, films, p) {
   const { box } = gridOf(b, films.length), i = films.findIndex((_, i) => within(box(i), p));

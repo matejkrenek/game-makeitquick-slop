@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { bestOf, cutOf, lengthOf, paceOf } from '../../duel/cut.js';
 import { pairOf } from '../../duel/pair.js';
-import { gridOf } from '../../ui/films.js';
+import { gridOf } from '../../ui/grid.js';
 import { createCameraman, free, sees, smooth } from '../../engine/3d/cameraman.js';
 
 const box = (x, y, z, X, Y, Z) => ({ min: { x, y, z }, max: { x: X, y: Y, z: Z } }), STEP = 1 / 30;
