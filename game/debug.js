@@ -93,8 +93,7 @@ export function createDebug(root, { train }) {
     restore.hidden = !real();
     for (const i of collection.items) things.get(i.id).setAttribute('aria-pressed', collection.owns(i.kind, i.value));
     for (const g of groups) { g.count.textContent = `${g.items.filter(i => collection.owns(i.kind, i.value)).length} / ${g.items.length}`; g.every.textContent = g.whole() ? 'Take all' : 'Give all'; }
-    // A tier that is complete would give another one
-    for (const [n, b] of chances) { b.setAttribute('aria-pressed', n === luck); if (n >= 0) { const [has, of] = collection.count(n); b.disabled = has === of; } }
+    for (const [n, b] of chances) b.setAttribute('aria-pressed', n === luck);
   }
   function unfold(yes) { body.hidden = !yes; toggle.setAttribute('aria-expanded', yes); if (yes) refresh(); else if (box.contains(document.activeElement)) document.activeElement.blur(); }
   function place() { box.hidden = !(wanted && dev.on); refresh(); }

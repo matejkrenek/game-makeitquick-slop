@@ -1,4 +1,4 @@
-// Brass and crates: what everybody has, how rare things are, what is paid, and that nothing is lost or comes twice
+// Brass and crates: what everybody has, how rare things are, what is paid, what a duplicate gives back, and that nothing is lost
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
@@ -6,7 +6,7 @@ import { createCollection } from '../../collection/collection.js';
 import { isPlaced, itemsOf } from '../../collection/items.js';
 import { KNOCK, planOf } from '../../collection/opening.js';
 import { LEVELS, forArena, forDuel, forWave } from '../../collection/rewards.js';
-import { CRATE, RARE, SURE, TIERS } from '../../collection/tiers.js';
+import { AGAIN, CRATE, RARE, SURE, TIERS } from '../../collection/tiers.js';
 import { LEVELS as BRAINS } from '../../duel/brain.js';
 import { LOOK, START, THINGS } from '../../duel/wardrobe.js';
 import { finishes } from '../../weapons/finishes.js';
@@ -38,21 +38,25 @@ test('at first there is the Glock without anything, the first clothes and every 
   for (const key in LOOK) for (const id in LOOK[key]) assert.equal(c.owns(key, id), id === START[key] || key === 'skin' || key === 'hat' && id === 'none', key + ' ' + id);
   assert.equal(c.brass, 0); assert.equal(c.open(), null);
 });
-test('a crate is paid, its thing is kept and nothing comes twice', () => {
+test('a crate is paid and its thing is kept, a duplicate gives a part of the brass back', () => {
   const store = storage(), c = createCollection(items, store), random = seeded(), seen = new Set();
   assert.equal(c.earn(CRATE.price - 1), CRATE.price - 1); assert.equal(c.open(random), null); assert.equal(c.brass, CRATE.price - 1);
   c.earn(1); c.earn(-50); c.earn(NaN);
-  for (let i = 0; i < items.length; i++) {
+  assert.ok(AGAIN.pays > 0 && AGAIN.pays < CRATE.price);
+  let twice = 0;
+  for (let i = 0; !c.done; i++) {
+    assert.ok(i < 20000);
     if (i) c.earn(CRATE.price);
-    const item = c.open(random);
-    assert.ok(item && !seen.has(item.id), `crate ${i + 1}`);
+    const was = c.brass, item = c.open(random);
+    assert.equal(item.again, seen.has(item.id)); assert.equal(item.back, item.again ? AGAIN.pays : 0);
+    assert.equal(c.brass, was - CRATE.price + item.back);
     assert.ok(!item.takes || item.takes.some(w => c.owns('weapon', w)), item.id);
-    seen.add(item.id);
-    assert.equal(c.brass, 0);
-    assert.ok(createCollection(items, store).owns(item.kind, item.value));
+    if (item.again) twice++; else { seen.add(item.id); assert.ok(createCollection(items, store).owns(item.kind, item.value)); }
   }
-  c.earn(CRATE.price);
-  assert.ok(c.done); assert.equal(c.open(random), null); assert.equal(c.brass, CRATE.price);
+  // Who has everything pays for nothing
+  assert.ok(twice); assert.equal(seen.size, items.length); c.earn(CRATE.price);
+  const { brass } = c;
+  assert.equal(c.open(random), null); assert.equal(c.brass, brass);
 });
 test('odds are those that are written, and something good comes in time', () => {
   const random = seeded(11), first = TIERS.map(() => 0), n = 20000;
