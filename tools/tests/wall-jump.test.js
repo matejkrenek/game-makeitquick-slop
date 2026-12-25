@@ -22,7 +22,7 @@ const wall = (x0, x1, z0, z1, high = 6) => ({ min: { x: x0, y: 0, z: z0 }, max: 
 const RIGHTWARD = wall(0.75, 1.05, -40, 5), LEFTWARD = wall(-1.35, -1.05, -40, 5), FRONT = wall(-3, 3, -3.8, -3.5), REAR = wall(-3, 3, 1.5, 1.8);
 const someone = (...walls) => { const p = createPerson(FIGHTER); p.walls.push(...walls); return p; };
 // Along the wall on the right, at the wall in front, or back against the one behind, up to the moment the key is pressed
-const beside = (...more) => { const p = someone(RIGHTWARD, ...more); run(p, 0.8, { x: 0.12, y: -1 }, true); p.jump(); run(p, 0.2, { x: 0.12, y: -1 }, true); return p; };
+const beside = (...more) => { const p = createPerson({ ...FIGHTER, wallruns: false }); p.walls.push(RIGHTWARD, ...more); run(p, 0.8, { x: 0.12, y: -1 }, true); p.jump(); run(p, 0.2, { x: 0.12, y: -1 }, true); return p; };
 const before = () => { const p = someone(FRONT); run(p, 0.5, AHEAD, true); p.jump(); run(p, 0.22, AHEAD, true); return p; };
 const behind = () => { const p = someone(REAR); run(p, 0.5, BACK); p.jump(); run(p, 0.25, BACK); return p; };
 const KINDS = Object.values(STUNTS).filter(k => k.of === 'wall');
@@ -73,6 +73,12 @@ test('in the air after it a flip, a dodge, a slide and a jump may follow', () =>
   const flip = off(); assert.ok(flip.flip(AHEAD)); assert.equal(flip.stunting.kind.of, 'flip');
   const slide = off(); slide.duck(); until(slide, () => slide.sliding, AHEAD); assert.ok(slide.sliding);
   const jump = off(); until(jump, () => jump.stunting?.left < 0.08 || !jump.airborne, AHEAD); jump.jump(); until(jump, () => !jump.airborne, AHEAD); run(jump, 0.3, AHEAD, true); assert.ok(jump.airborne);
+});
+test('out of a run along a wall over to the other one, where the next run begins', () => {
+  const p = someone(RIGHTWARD, wall(-2.4, -2.1, -40, 5)); let runs = []; p.onWallRun = r => runs.push(r.nx); run(p, 0.8, { x: 0.12, y: -1 }, true); p.jump(); until(p, () => p.wallrun, { x: 0.12, y: -1 }); run(p, 0.35, AHEAD, true);
+  assert.ok(p.wallrun); assert.ok(p.wallJump(AHEAD)); assert.ok(!p.wallrun && p.stunting.kind.of === 'wall' && p.stunting.nx === -1);
+  until(p, () => p.wallrun, { x: -0.35, y: -1 }, 1.2); assert.deepEqual(runs, [-1, 1]); assert.ok(p.wallJump({ x: -0.3, y: -1 })); assert.equal(p.stunting.nx, 1);
+  let top = 0; until(p, () => !p.airborne, AHEAD); assert.ok(p.speed > 3);
 });
 test('it does not make anybody quicker than a sprint', () => {
   const p = someone(RIGHTWARD, LEFTWARD); run(p, 1, AHEAD, true); const z = p.position.z; let side = RIGHT;
