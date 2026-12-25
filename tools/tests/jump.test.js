@@ -15,7 +15,7 @@ function jump({ speed = 0, dt = DT, floor = 0, push = 2.9, own = false } = {}) {
     for (const [s, o] of SIDES) { p[s].x = o * 0.13; p[s].z = o * 0.125 + 0.1; }
     if (move.weight(b)) move.pose(p, b);
     b.hips.y = HIP + (own ? 0 : p.eyes.y);
-    const at = { y, sag: -p.eyes.y };
+    const at = { y, sag: -p.eyes.y, chest: p.chest.pitch, pelvis: p.pelvis.pitch, head: p.head.pitch, hands: p.hands.y, muzzle: p.hands.pitch };
     for (const [s] of SIDES) { b.feet[s].x = p[s].x; b.feet[s].y = p[s].y + ANKLE; b.feet[s].z = p[s].z; at[s] = { x: p[s].x, y: p[s].y, z: p[s].z, over: p[s].y + y - floor, down: p[s].down }; }
     seen.push(at);
   };
@@ -64,4 +64,14 @@ test('after a fall over an edge there is no push, and the own body of the player
   assert.ok(edge.seen.slice(0, edge.lands).every(s => s.sag === 0));
   const own = jump({ own: true });
   assert.ok(own.seen[14].R.over > 0.1);
+});
+
+test('the head, the shoulders and the hands jump too, and only in somebody seen from outside', () => {
+  for (const speed of [0, 5.6]) {
+    const { seen, lands } = jump({ speed }), all = k => seen.map(s => s[k]), most = (k, a, b) => Math.max(...all(k).slice(a, b)), least = (k, a, b) => Math.min(...all(k).slice(a, b));
+    assert.ok(least('hands', 0, 8) < -0.01 && most('hands', 8, lands) > 0.03 && least('hands', lands) < -0.02, `hands ${speed}`);
+    assert.ok(most('chest', 8, lands) > 0.05 && least('chest', lands) < -0.15 && least('head', lands) < -0.05, `trunk ${speed}`);
+    seen.forEach((s, i) => { if (i) for (const k of ['chest', 'pelvis', 'head', 'muzzle']) assert.ok(Math.abs(s[k] - seen[i - 1][k]) < 0.12, `${k} at ${speed}, frame ${i}`); });
+  }
+  assert.ok(jump({ own: true }).seen.every(s => !s.head && !s.hands && !s.muzzle));
 });
