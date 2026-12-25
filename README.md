@@ -396,6 +396,12 @@ For tuning of moves: the button Train with a dummy in the debug menu, or the key
 - L shows the chain: how much each move of the body (`3d/moves/` of the engine) changes the posture in the last 6 s, so it is seen how they go over into each other, shots (white) and hits (red) in it, and what was done with its time. T slows the time down, the chain counts the time of the game
 - `duel/watch.js`: who is seen is a second fighter led by the player as a friend is over the internet, so it looks as a friend sees it. Chances of the hands are thrown again, so a reload may be another one than in first person. `duel/chain.js` is the chain, `stage.eyes` and `body.trace` are in the engine
 
+### Show impacts, for trying hitboxes
+The button Show impacts in the debug menu, or N in a match. Only with the editors and without friends, `duel/impacts.players.js` stands in for it in the page for players.
+- Every bullet of everybody leaves its way and a point where it hit, seen through walls: green = the hitbox is where something is seen (3 cm), yellow = up to 8 cm from it, red = nothing is seen there, pink = the bullet flew through a thing or a body that is seen but has no hitbox there
+- The last shot of the player also shows the shape it met for 6 s, on a body all parts as they stood in that moment. The list on the right says the surface or the part of the body, how far the hitbox is from what is seen, and how much it went through
+- The last 60 stay for the whole match, N twice clears them. `duel/impacts.js` is the switch and the words, `3d/impacts.js` of the engine finds and draws it
+
 ### Maps of the duel
 A map is one file in `duel/maps/` and one line in `duel/maps/list.js`, `id: { name, load: () => import('./file.js') }`. The menu then offers it, unless `data/shown.js` hides it. `hall.js` is the shortest example.
 ```js

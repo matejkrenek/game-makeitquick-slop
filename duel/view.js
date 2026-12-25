@@ -46,6 +46,7 @@ import { createSheet } from './sheet.js';
 import { createSpectate } from './spectate.js';
 import { createVeil } from './veil.js';
 import { createWatch } from './watch.js';
+import { createShowing } from './impacts.js';
 
 const FADE = 0.35, REST = 250, PATIENCE = 3000, LIES = 1.7, SAID = 2.2, CALLS = 4, ALONE = 6;   // s, ms for which the choice of a map has to rest before it is made ready, ms a match waits for the clothes of the opponent, s the player sees who shot them before they watch the other two, s a message stays while the fight goes on, s after which they know again where the others are, s for which friends who all fell watch the bots
 const CHOICES = [['Opponent', 'level'], ['Mask', 'mask'], ['Gloves', 'gloves'], ['Sight', 'sight'], ['Muzzle', 'muzzle']];
@@ -165,6 +166,7 @@ export function createDuelStage(host, { menu, loadout, crates, music }) {
   let joining = null, built = null, opened = false;   // the stage gets as many fighters as the settings or the room of a friend say; somebody has chosen what is played on it
   const ready = new Promise(done => { built = done; });   // all of the stage is there
   const watch = createWatch({ shooter, begin });   // only with the editors, not in the page for players
+  const impacts = createShowing({ shooter });      // the same
   const sheet = createSheet(host, code => friend.join(code));
   const another = than => { const some = shownOf('maps', Object.keys(MAPS)), others = some.filter(id => id !== than), ids = others.length ? others : some; return ids[Math.floor(Math.random() * ids.length)]; };
   const own = () => settings.now.map === 'random' ? rolled ??= another(place?.id) : settings.now.map, chosen = () => friend.map ?? own(), goal = () => friend.to ?? +settings.now.points;
@@ -324,7 +326,7 @@ export function createDuelStage(host, { menu, loadout, crates, music }) {
     if (many) standings();
   }
   // What a match left in the map is gone: blood, holes, broken walls and glass, cases, magazines and weapons on the ground. Only a new match begins like this, between rounds just the bodies go and the mess grows
-  function tidy() { blood.clear(); place.crumble.clear(); place.panes.clear(); shooter.tidy(); for (const f of every()) f.shooter.tidy(); }
+  function tidy() { impacts.clear(); blood.clear(); place.crumble.clear(); place.panes.clear(); shooter.tidy(); for (const f of every()) f.shooter.tidy(); }
   // All on their feet, healthy and with everything in their hands. The first place is the one of the player, others as in fighters()
   function rise([mine, ...others]) {
     const { person } = stage;
@@ -432,6 +434,7 @@ export function createDuelStage(host, { menu, loadout, crates, music }) {
     aims[id] = createAims(ground.sight);
     // Friends see what the bots of the host do
     const tells = (what, seed) => { if (many && friend.on && friend.mine(id)) friend.did(what, one.shooter.kind.id, seed, id); };
+    impacts.follow(one);
     one.shooter.each(gun => { owners.set(gun, id); gun.weapon.on(e => { if (e.name === 'fire') tells('fire'); }); });
     owners.set(one.person, id);
     one.shooter.onStrike = one.shooter.onStunt = tells; one.shooter.onBegin = what => tells(what);
@@ -640,7 +643,7 @@ export function createDuelStage(host, { menu, loadout, crates, music }) {
       const { old } = place, surroundings = { ...next, old };
       const there = stage.visit(next);
       place = stage.map = next; stage.air = next.air; ground = stage.ground = next.land;
-      shooter.move(surroundings); for (const f of every()) { f.move(surroundings, ground); aims[f.id].move(ground.sight); } watch.move(place, ground); blood.surround({ things: [...place.old.filter(o => !o.userData.pane), ...place.made?.seen ?? []], walls: place.walls });
+      shooter.move(surroundings); for (const f of every()) { f.move(surroundings, ground); aims[f.id].move(ground.sight); } watch.move(place, ground); impacts.moved(); blood.surround({ things: [...place.old.filter(o => !o.userData.pane), ...place.made?.seen ?? []], walls: place.walls });
       stage.data.place = MAPS[id].name; showing = false;
       show(0);
       await there;
@@ -683,7 +686,7 @@ export function createDuelStage(host, { menu, loadout, crates, music }) {
     look: LOOK,
     live: ['duel'], guard: true, away: 'duel-away', person: BODY,
     data: { fps: 0, ping: '', ...blank(), result: '', accuracy: '', against: '', place: '', loading: false, packing: false, net: '', friend: '', whom: '', trades: false, swap: 'Switch team', invite: '', teams: false, titles: true, name_me: '', name_mine: '', name_theirs: '', search: '', seek: 'Search for an opponent', code: '', goal: goal(), arms: '', guest: false, unknown: false, standing: 'Paused', title: 'Free for all', size: 2, many: false, shooter },
-    actions: { ...shooter.actions, ...watch.actions, board: ['Tab'] },
+    actions: { ...shooter.actions, ...watch.actions, ...impacts.actions, board: ['Tab'] },
     async build(s) {
       random = settings.now.map === 'random';
       place = await prepare(chosen());
@@ -710,6 +713,7 @@ export function createDuelStage(host, { menu, loadout, crates, music }) {
       for (const one of [shooter, foe.shooter]) one.each(gun => gun.weapon.on(e => { if (e.name === 'fire') heat.add(0.25); }));
       shooter.onBegin = what => { friend.did(what, shooter.kind.id); watch.did(what); };
       watch.join(s, { foe, body, ground, place });
+      impacts.join(s, { all: every, own: body, map: () => place });
       spectate = createSpectate(s, { body, walls: () => place.walls });
       films(s);
       lobby = createLobby(s, { foes: fighters, body, shooter, rise, place: () => place });
@@ -721,6 +725,7 @@ export function createDuelStage(host, { menu, loadout, crates, music }) {
       ahead();
     },
     frame(dt, s) {
+      impacts.frame(dt / s.loop.speed, s, { fights: match.phase !== 'done' && match.phase !== 'replay', friends: friend.on });
       const real = dt / s.loop.speed, mine = dt * s.pace, his = dt * foe.actor.pace, { data } = s;
       match.update(late && !friend.on && match.phase === 'ready' ? 0 : dt);   // against the computer a round waits for its weapon
       if (match.phase === 'done') {
@@ -790,6 +795,7 @@ export function createDuelStage(host, { menu, loadout, crates, music }) {
       slowed(g, w, h, focus.deep);
       if (spectate.who) { press(g, keys.name('shove'), spectate.eyes ? 'Third person' : 'First person', w - 14, h - 16); if (!friend.on) press(g, keys.name('jump'), 'Skip', w - 14, h - 32); } else wounds.paint(g, w, h, down ? 0 : s.data.hp);
       if (!down) watch.paint(g, w, h, s);
+      impacts.paint(g, w, h);
       if (teams && !spectate.who) badge(g, w, h, s.person.camera);
       // Black between two rounds
       const { phase, left } = match, dark = phase === 'replay' ? 1 : phase === 'fallen' ? 1 - left / FADE : phase === 'ready' ? 1 - (READY - left) / FADE : 0;
