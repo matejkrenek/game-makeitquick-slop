@@ -39,7 +39,7 @@ https://matejkrenek.github.io/game-makeitquick-slop/ is the game for players: no
 - `tools/finishes/` the script that makes the pictures of finishes, never published
 - `weapons/` weapons as data: the description of the Glock, its rules and tests, the pump shotgun, the AK-47, the Desert Eagle, the Colt 1911, the R8 revolver, the SSG 10, the Dragunov SVD and the MAC-10. What any weapon needs goes to the engine
 - `range/` the shooting range. `build.js` the room and its lamps, `surfaces.js` materials computed in code, `target.js` the paper target at 10 m, `view.js` controls and the loop, `moves.js` what hands do and steps of the player as numbers, `reloads.js` ways to reload the Glock, `workbench.js` a weapon taken apart and put together by hand at the table, with its rules, time and mistakes in `stripping.js`, `drops.js` empty magazines that fall and stay on the ground, `bench.js` filling a magazine at the table, `filling.js` its rules for the mouse
-- `range/loadout.js` what the player takes: one long weapon and one pistol with a sight and a thing on the muzzle, `ui/loadout.js` its screen, `game/showcase.js` the weapon in 3D behind it, see Loadout below
+- `range/loadout.js` what the player takes: one long weapon and one pistol with a sight, a thing on the muzzle and a foregrip, `ui/loadout.js` its screen, `game/showcase.js` the weapon in 3D behind it, see Loadout below
 - `achievements/` what can be achieved, see Achievements below. `ui/achievements.js` its page and the note about a new one, `ui/medals.js` the medals
 - `collection/` brass, crates and what the player has, see Brass and crates below. `ui/crates.js` its screen, `game/crate.js` the crate in 3D, `game/thing.js` anything from a crate as a model
 - `game/body.js` the body of the player in every place: the chest, the legs and the shoes seen by looking down, and the shadow
@@ -195,6 +195,13 @@ The suppressor, compensator, muzzle brake and match weight are one system for th
 - `range/fitting.js` is the way of the hand and the turns, grips are `suppressor` and `muzzle-short`. Sounds are the group `Muzzle` in `sound/cues.js`. Every pistol has its own shot through every one: `devices` there makes them out of the bare shot, another weapon needs a line of it and the ids in `sounds` of its `feel.js`
 - In a duel the opponent hears the suppressor only from near and not exactly where. `air` of a map = degrees outside: in the cold the bullet is quicker than sound and cracks
 
+### Grips under the handguard
+Three foregrips for the rifles, the AK-47, the Dragunov and the SSG 10: `stubby`, `angled` and `vertical`. The left hand holds them and the weapon kicks less, the spread stays. The shotgun has its pump there and pistols have no place for them.
+- `weapons/foregrips/foregrips.js` lists them for each weapon: the part they are under and where. `holds.js` is how the hand holds each, from the zero of its model, so another weapon with a flat bottom of its handguard only needs one `gripsOf(part, at)`. How much they help is in `weapons/stats.js`
+- An option brings `grips`: the hold with the id `support` takes the place of that of the weapon while it is on (`hands.replace` in the engine), so reloading, looking the weapon over, vaulting and shoving bring the hand back to it by themselves. `idle` is what the hand does there out of boredom
+- `python tools/blender/foregrip.py` makes all of them as `foregrip` in about 20 s, `foregrip.py 256` is a draft. Our own designs, zero is the middle of the top of the mount
+- They are chosen only in the loadout, there is no key for them
+
 ### The sights
 `python tools/blender/sights.py` makes `sight-*`: a rail, three iron sights (`peep`, `notch`, `drum`) and three holographic ones (`window`, `wide`, `micro`), about 80 s each on 4 cores. `sights.py 256 window` is a draft of one in a few seconds.
 - They are our own designs without names of makers. Shapes are in `sights_parts.py`, zero is the middle of the top of the rail
@@ -332,12 +339,12 @@ The arena and the duel are won by points, and points come only for a kill. Diffe
 - `match.last` is the last kill: `who`, `points`, `times` of the combo, `by` = `head`, `melee` or nothing, `ago` = s before it when its combo began, `moves`
 
 ## Loadout
-In the main menu or in a pause the player picks one long weapon (key 1) and one pistol (key 2), a sight, a thing on the muzzle and skins for each. The range, the arena and the duel use them and the browser remembers them. K in the game changes the same choice of what is on the muzzle.
-- The screen is a grid of weapons, and a click on one takes it and goes on to grids of what can be put on it: tabs over them say Weapon, Sight, Muzzle, Skin, only those the weapon has. `desk` in `ui/loadout.js` is where the player is, `game/showcase.js` turns the 3D weapon and brings it near by it. Back and Esc go from a part to the weapons first, `packs()` in `ui/menu.js` does it for every place
+In the main menu or in a pause the player picks one long weapon (key 1) and one pistol (key 2), a sight, a thing on the muzzle, a grip under the handguard and skins for each. The range, the arena and the duel use them and the browser remembers them. K in the game changes the same choice of what is on the muzzle.
+- The screen is a grid of weapons, and a click on one takes it and goes on to grids of what can be put on it: tabs over them say Weapon, Sight, Muzzle, Grip, Skin, only those the weapon has. `desk` in `ui/loadout.js` is where the player is, `game/showcase.js` turns the 3D weapon and brings it near by it. Back and Esc go from a part to the weapons first, `packs()` in `ui/menu.js` does it for every place
 - **Skin** has a second line of tabs: Whole weapon, Body, Barrel and Attachments (`desk.area`). Whole weapon paints all of them at once, and Attachments is there only for a weapon that can carry something or has a scope of its own. `loadout.paint(id, finish, area)` and `loadout.painted(id)` keep them. What was chosen when there was one skin for all of it stays on all areas
 - Grids and tabs of both parts of the loadout are `cardGrid()` and `tabs()` in `ui/cards.js`. What does not fit is scrolled by the wheel, so lists may grow without a change of the screen
-- Everything on the screen comes from `range/weapons.js`: `slot: 'long'` makes a long weapon, `sights`, `muzzles` and `finishes` are its cards. A weapon added to `IN_GAME` is there by itself
-- `node tools/ui/gear.mjs` makes the pictures on the cards from the models, after a new weapon, sight, thing on the muzzle, finish, gloves, mask, hat or boots and after a change of how one looks. `npm test` says when one is missing
+- Everything on the screen comes from `range/weapons.js`: `slot: 'long'` makes a long weapon, `sights`, `muzzles`, `grips` and `finishes` are its cards. A weapon added to `IN_GAME` is there by itself
+- `node tools/ui/gear.mjs` makes the pictures on the cards from the models, after a new weapon, sight, thing on the muzzle, foregrip, finish, gloves, mask, hat or boots and after a change of how one looks. `npm test` says when one is missing
 - Only the two chosen weapons are loaded. `shooter.equip()` brings the others when the loadout was changed, so whatever has to know of a weapon (targets, listeners) uses `shooter.each((gun, kind) => ...)`, which is called for later ones too. `shooter.guns` are only the two, `shooter.every` also those put away
 - There is one loadout screen, over the range. From the pause of the arena or a duel `game/view.js` goes to it and back (`visit`), that place stands meanwhile. A duel with a friend cannot stand: it has the same cards without the 3D weapon (`duel-loadout`) and the weapons come with the next round
 - `createShooter({ weapons: [kind] })` is somebody without the loadout, such as the opponent, who has the first pistol
