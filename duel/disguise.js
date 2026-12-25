@@ -2,6 +2,7 @@
 //   foe.dress(disguise())   // the same as the kit of a friend, see opponent.js
 import { carried } from '../range/weapons.js';
 import { skins } from '../weapons/glock-19/grips.js';
+import { allOver } from '../weapons/finishes.js';
 import { LOOK } from './wardrobe.js';
 
 export function disguise(random = Math.random) {
@@ -9,6 +10,6 @@ export function disguise(random = Math.random) {
   return {
     held: pistol.id, gloves: one(skins).id,
     look: Object.fromEntries(Object.entries(LOOK).map(([key, list]) => [key, one(Object.keys(list))])),
-    weapons: [{ id: pistol.id, sight: null, muzzle: null, finish: one(pistol.finishes).id }]
+    weapons: [{ id: pistol.id, sight: null, muzzle: null, finish: allOver(one(pistol.finishes).id) }]
   };
 }

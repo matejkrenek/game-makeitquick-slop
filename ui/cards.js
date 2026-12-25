@@ -94,7 +94,7 @@ export function cardGrid({ name, size, make = {}, cards, shape, chosen, choose, 
   };
 }
 // The line over a grid: where a hovered or the chosen card comes from. all = cards the grid has
-export const headOf = (text, all, card) => [all.some(c => !c.mine) ? `${text}   ${all.filter(c => c.mine).length} / ${all.length}` : text, !card ? '' : card.mine ? card.name || card.say : `${card.name || card.say}, ${card.tier.toLowerCase()}, from crates`, card?.colour];
+export const headOf = (text, all, card) => [all.some(c => !c.mine) ? `${text}   ${all.filter(c => c.mine).length} / ${all.length}` : text, !card ? '' : card.mine ? (card.name || card.say) + (card.note ? `, ${card.note}` : '') : `${card.name || card.say}, ${card.tier.toLowerCase()}, ${card.note || 'from crates'}`, card?.colour];
 
 // Names in a line, one of them is open: list(el) = [{ id, name }]
 export function tabs({ name, size, list, now, open }) {

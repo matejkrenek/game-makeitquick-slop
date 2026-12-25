@@ -20,7 +20,7 @@ import { fitting, fittingAt } from './fitting.js';
 import { putBack } from './inspects.js';
 import { landing, stepForce } from './moves.js';
 import { hang as HANG, lean as LEAN, skins } from '../weapons/glock-19/grips.js';
-import { finishOf } from '../weapons/finishes.js';
+import { AREAS, finishOf, wrap } from '../weapons/finishes.js';
 import { lookOf, sleeves } from '../duel/wardrobe.js';
 import { graphicsChoices } from '../ui/graphics.js';
 import { FIRST, keys } from '../ui/keys.js';
@@ -204,8 +204,8 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     chose(o, 'sight', at);
     return putSight(o, at);
   }
-  // Its skin, null = as it was made. Things on it get the same paint by themselves
-  const paint = (o, id = null) => { o.finish = finishOf(id) && id; return o.gun.coat.put(finishOf(id), texture => stage.picture?.ready(texture)).catch(console.error); };
+  // Its skins, see AREAS in finishes.js, null = as it was made. Things on it get the same paint by themselves
+  const paint = (o, finish) => { o.finish = Object.fromEntries(Object.keys(AREAS).map(area => [area, finishOf(finish?.[area])?.id ?? null])); return wrap(o.gun.coat, finish, texture => stage.picture?.ready(texture)).catch(console.error); };
   // What is on the muzzle of a weapon, `end`: { built: what `muzzles` offers, on: number of the one that is there, wanted: the one the menu asks for }, 0 = the bare barrel. The left hand screws it on and off, see fitting.js
   let fit = null;   // while it goes: { way, option, root, from: time of the weapon when it began, null = not yet }
   const loadEnds = ({ kind, end }) => Promise.all((kind.muzzles ?? []).map((option, n) => option.build().then(root => { end.built[n] = root; }).catch(console.error)));
@@ -214,7 +214,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
   async function dress(o) {
     if (weapons) return;
     const { end, kind, gun } = o, at = chosen(o, 'sight');
-    await paint(o, loadout.fitted(kind.id, 'finish'));
+    await paint(o, loadout.painted(kind.id));
     if (at !== o.optic.at) await putSight(o, at).catch(console.error);
     const n = chosen(o, 'muzzle');
     if (n) await end.ready;
@@ -581,7 +581,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     // --- A friend in a duel, see duel/friend.js
     onBegin: null,   // ('reload', 'unload' or 'inspect') the hands began to do it
     prompt: false,   // true = his shots were already fired in the other game, so the finger takes no time
-    // What this player has, wear() gives the same to somebody else. held = the one in the hand, look = the clothes, see duel/wardrobe.js, without it those of this player. sight, muzzle and finish = ids of what is on a weapon, null = nothing
+    // What this player has, wear() gives the same to somebody else. held = the one in the hand, look = the clothes, see duel/wardrobe.js, without it those of this player. sight and muzzle = ids of what is on a weapon, null = nothing, finish = the same for each of its areas
     get kit() {
       const idOf = (kind, what, n) => kind[FITS[what]]?.[n - 1]?.id ?? null;
       return { held: set[swap.next ?? picked ?? now].kind.id, gloves: gun.skin.now.id, look: look ?? lookOf(settings.now), weapons: set.map(({ kind, end, optic, finish = null }) => ({ id: kind.id, sight: idOf(kind, 'sight', optic.at), muzzle: idOf(kind, 'muzzle', end.wanted ?? end.on), finish })) };

@@ -64,7 +64,7 @@ test('of the attachments only the chosen ones are offered, and new kinds are', (
 test('a hidden attachment comes off, is not offered and comes back', () => {
   const o = id => ({ id, name: id }), all = [{ id: 'glock-19', sights: [o('micro'), o('box')], finishes: [o('sand')] }], l = createLoadout(all, storage('{"fits":{"glock-19":{"sight":"box","finish":"sand"}}}'), () => true, offered), on = () => l.fitted('glock-19', 'sight');
   having('attachments', { 'sight-box': false }, () => {
-    assert.equal(on(), null); assert.equal(l.fitted('glock-19', 'finish'), 'sand'); assert.deepEqual(l.options('glock-19', 'sight').map(i => i.id), ['micro']); assert.deepEqual(l.options('glock-19', 'muzzle'), []);
+    assert.equal(on(), null); assert.equal(l.painted('glock-19').body, 'sand'); assert.deepEqual(l.options('glock-19', 'sight').map(i => i.id), ['micro']); assert.deepEqual(l.options('glock-19', 'muzzle'), []);
     l.fit('glock-19', 'sight', 'box'); assert.equal(on(), null);
   });
   having('attachments', { 'sight-box': true }, () => assert.equal(on(), 'box'));

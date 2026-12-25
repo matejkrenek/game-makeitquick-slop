@@ -3,7 +3,9 @@
 import { createElement as E, fill, measure, VERSION } from 'engine';
 import { elements as achievementElements } from './achievements.js';
 import { elements as assemblyElements } from './assembly.js';
+import { elements as changeElements } from './changes.js';
 import { elements as crateElements } from './crates.js';
+import { elements as creditElements } from './credits.js';
 import { capWidth, keycap, silhouette, write } from './draw.js';
 import { desk, elements as loadoutElements } from './loadout.js';
 import { elements as filmElements } from './films.js';
@@ -154,7 +156,7 @@ const own = {
     }
   }
 };
-export const elements = { ...own, ...achievementElements, ...assemblyElements, ...crateElements, ...filmElements, ...loadoutElements, ...wardrobeElements, ...modeElements, ...playerElements };
+export const elements = { ...own, ...achievementElements, ...assemblyElements, ...changeElements, ...crateElements, ...creditElements, ...filmElements, ...loadoutElements, ...wardrobeElements, ...modeElements, ...playerElements };
 
 const items = (list, top = 98) => list.map(([text, action, more], i) => ['menu-item', { name: text, ...at(50, top + i * 23, 130, 22), text, action, ...more }]);
 // Music, in the main menu and in every pause at the same place
@@ -171,7 +173,8 @@ const rows = (list, y) => list.map(([text, of, more], i) => ['menu-row', { name:
 // The first screen of the game
 export const mainScreen = (id, name, title) => screen(id, name, [
   ['menu-back', {}], ['menu-shade', {}], ['menu-title', { ...at(50, 44, 300, 38), text: title, font: 'menu-name' }],
-  play(102, 'do:modes'), ...items([PACK, CRATES, FEATS, ...MORE], 146), ['brass', { ...at(500, 24, 90, 16), right: true }], PLAYER
+  play(102, 'do:modes'), ...items([PACK, CRATES, FEATS, ...MORE, ['Credits', 'do:credits']], 146), ['brass', { ...at(500, 24, 90, 16), right: true }], PLAYER,
+  ['menu-version', at(50, 332, 60, 16)]
 ]);
 // Play: what can be played, see modes.js
 export const modesScreen = (id, name) => screen(id, name, [
@@ -198,7 +201,8 @@ const slots = person => Object.entries({ ...SLOTS, character: 'Character' }).map
 const PANEL = [50, 122, 270, 204], packing = (person, note) => [['menu-back', {}], ['loadout-shade', {}], ['menu-title', { ...at(50, 20, 160, 30), text: 'Loadout' }], ...slots(person), ...items([['Back', 'do:back', { key: 'Esc', loads: 'packing' }]], 332), ...note ? [] : cratesBeside(332)];
 export const loadoutScreen = (id, name, note = '') => screen(id, name, [
   ...packing(false, note), ...note ? [['loadout-picture', at(350, 110, 240, 100)], ['menu-text', { ...at(350, 226, 270, 14), text: note }]] : [['loadout-turn', at(334, 60, 286, 240)]],
-  ['loadout-tabs', at(50, 100, 270, 16)], ['loadout-grid', { ...at(...PANEL), action: 'do:fit' }]
+  ['loadout-tabs', at(50, 100, 270, 16)], ['loadout-grid', { ...at(...PANEL), action: 'do:fit', show: 'loadout_things' }],
+  ['loadout-areas', { ...at(50, 119, 270, 14), show: 'loadout_skin' }], ['loadout-grid', { ...at(50, 138, 270, 188), show: 'loadout_skin' }]
 ]);
 // What the player looks like, see wardrobe.js. The fighter stands behind it on the right
 export const characterScreen = (id, name, note = '') => screen(id, name, [
@@ -227,6 +231,10 @@ export const achievementsScreen = (id, name) => screen(id, name, [
   ['menu-back', {}], ['menu-shade', {}], ['menu-title', { ...at(50, 20, 200, 30), text: 'Achievements' }], ['feats-count', at(200, 29, 200, 14)], ['brass', { ...at(500, 24, 90, 16), right: true }],
   ['feats-tabs', at(50, 58, 540, 16)], ['feats', { ...at(50, 82, 540, 240), action: 'do:claim' }],
   ...items([['Back', 'do:back', { key: 'Esc' }]], 332), ['menu-item', { name: 'Claim all', ...at(120, 332, 130, 22), text: 'Claim all', action: 'do:claim-all', show: 'prizes' }]
+]);
+// Every version of the game and what was new in it, opened by the version under the list of the main menu. See changes.js
+export const changesScreen = (id, name) => screen(id, name, [
+  ['menu-back', {}], ['menu-shade', {}], ['menu-title', { ...at(50, 48, 140, 30), text: 'Changes' }], ...items([['Back', 'do:back', { key: 'Esc' }]]), ['menu-changes', at(200, 40, 390, 280)]
 ]);
 export const settingsScreen = (id, name) => screen(id, name, [
   ['menu-back', {}], ['menu-title', { ...at(50, 48, 300, 30), text: 'Settings' }], ...items([['Keys', 'do:keys'], ['Graphics', 'do:graphics'], ['Back', 'do:back', { key: 'Esc' }]]), ['menu-note', { ...at(50, 330, 300, 12), text: 'Songs: freemusicarchive.org and free-stock-music.com, authors and licences are in the player' }],
@@ -279,6 +287,10 @@ export const namesScreen = (id, name) => screen(id, name, [
 export const controlsScreen = (id, name, keys) => screen(id, name, [
   ['menu-back', {}], ['menu-title', { ...at(50, 48, 300, 30), text: 'Controls' }], ...items([['Back', 'do:back', { key: 'Esc' }]]),
   ...keys.map((rows, i) => ['menu-keys', { ...at(170 + i * 226, 56, 220, 260), rows }])
+]);
+// Who made the game and whose things are in it, from data/credits.js
+export const creditsScreen = (id, name) => screen(id, name, [
+  ['menu-back', {}], ['menu-shade', {}], ['menu-title', { ...at(50, 48, 130, 30), text: 'Credits' }], ['credits', at(190, 40, 400, 290)], ...items([['Back', 'do:back', { key: 'Esc' }]])
 ]);
 // The end of a game: rows = [text, key of the data], list = more items
 export { CRATES };
