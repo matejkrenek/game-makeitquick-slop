@@ -1,7 +1,7 @@
 // What a place to fight in is built from: puts things into the scene and remembers what stops people, what bullets hit there and what hides somebody.
 //   const { m, add } = createKit(stage); add(box(1, 1, 1), m.wood, 3, 0.5, -2, { solid: true });
 import * as THREE from 'three';
-import { createCrumble } from 'engine';
+import { createCrumble, createPanes } from 'engine';
 import { createSurfaces, namesOf } from '../range/surfaces.js';
 
 // For kits that merge things: `breaks` of put() with what crumble.add() of the engine wants. geo = before it was moved to `place`
@@ -22,11 +22,12 @@ export function breakMerged(crumble, mesh, list) {
 }
 
 export function createKit(stage) {
-  const { scene, person } = stage, m = createSurfaces(), names = namesOf(m), things = [], veils = [], crumble = createCrumble(scene, { walls: person.walls }), breaking = new Set();
+  const { scene, person } = stage, m = createSurfaces(), names = namesOf(m), things = [], veils = [], crumble = createCrumble(scene, { walls: person.walls }), panes = createPanes(scene, { walls: person.walls }), breaking = new Set();
   const vectors = ({ min, max }) => ({ min: new THREE.Vector3(...min), max: new THREE.Vector3(...max) });
   return {
     scene, m, things,
     crumble,   // what breaks where it is shot, see 3d/crumble.js of the engine
+    panes,   // glass that breaks as a whole, see 3d/panes.js of the engine
     veils,   // boxes that hide but do not stop
     // Any other material: what bullets and cases find in it, a name from marks.js, gunfire.js and bodies.js of the engine. Returns the material
     known(material, surface) { names.set(material, surface); return material; },

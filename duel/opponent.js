@@ -130,7 +130,7 @@ export async function createOpponent(stage, { player, surround, ground, room, un
       input.clear(); brain.reset(); combo.clear();
       person.stand(); person.position.set(x, 0, z); person.yaw = yaw; person.pitch = person.leaning = 0; person.crouching = false;
       person.update(0.25); person.update(0.25);
-      shooter.renew();
+      shooter.renew({ keep: true });
       if (worn) shooter.settle(worn.held);
       figure.rise();
     },
