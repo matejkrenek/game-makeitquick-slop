@@ -7,7 +7,7 @@
   "scripts": {
     "setup": "git submodule update --init && npm install",
     "start": "node engine/tools/serve.mjs .",
-    "files": "node engine/tools/pack.mjs . --code",
+    "files": "node engine/tools/pack.mjs . --code --parts sound/takes",
     "export": "node engine/export/export.mjs .",
     "test": "node --test tools/tests/*.test.js"
   },
