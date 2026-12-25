@@ -1,6 +1,7 @@
 // Weapons the player can choose from, in the order of the menu. Only those in IN_GAME are played, the others are finished and wait: they stay in the Objects view and one more id brings them back
 //   data = what createFirearm of the engine takes, full = rounds in a magazine, reload and unload = moves from moves.js, inspect = from inspects.js, sights = what the loadout offers for it, muzzles = what K screws on its barrel, idle = small moves of the hands from idle.js while the player only stands
 //   slot = 'long' for a long weapon, otherwise it is a pistol: the player takes one of each, see loadout.js
+//   slim = m a long weapon stays further from somebody it is pushed against than an AK does, others see it, see shove.js
 //   from, under = where a new magazine comes from and what it goes through, metres from the place where it goes in. fills = its magazines can be filled at the table, modes = it has a selector for automatic fire,
 //   pump = what hands do after every shot (pump.js, bolt.js), finish = how loading ends, also when the trigger breaks it off between two shells, see pump.js
 //   pull = s that a click of the trigger lasts at least, for a long pull that has to end with a shot, cocks = how a thumb cocks the hammer and lets it down, mend = what puts it together when looking at it was broken off, see revolver.js
@@ -70,8 +71,8 @@ export const arsenal = [
     full: 15, sights: glockSights, muzzles: pistolMuzzles, from: [-0.16, -0.34, 0.14], under: [0, -0.14, 0.05]
   },
   {
-    id: 'pump-shotgun', slot: 'long', slim: -0.03, name: 'Remington 870', data: { ...pumpShotgun, mechanics: pumpMechanics, shooting: pumpShooting, hands: pumpHands },
-    full: 6, reload: reloadingShells, unload: unloadingShells, inspect: inspectingPump, pump: pumping, finish: finishing, sights: [], idle: idleRifle
+    id: 'pump-shotgun', slot: 'long', name: 'Remington 870', data: { ...pumpShotgun, mechanics: pumpMechanics, shooting: pumpShooting, hands: pumpHands },
+    full: 6, reload: reloadingShells, unload: unloadingShells, inspect: inspectingPump, pump: pumping, finish: finishing, sights: [], idle: idleRifle, slim: -0.03
   },
   {
     id: 'ak-47', slot: 'long', name: 'AK-47', data: { ...ak47, mechanics: akMechanics, shooting: akShooting, hands: akHands },
@@ -97,8 +98,8 @@ export const arsenal = [
     full: 8, pull: 0.16, sights: [], from: [-0.16, -0.34, 0.14], under: [0, -0.14, 0.05]
   },
   {
-    id: 'ssg10', slot: 'long', slim: 0.18, name: 'SSG 10', data: { ...ssg10, mechanics: ssgMechanics, shooting: ssgShooting, hands: ssgHands },
-    full: 5, reload: reloadingBolt, unload: unloadingBolt, inspect: inspectingBolt, pump: bolting, sights: [], idle: idleRifle, from: [-0.18, -0.3, 0.2], under: [-0.01, -0.12, 0]
+    id: 'ssg10', slot: 'long', name: 'SSG 10', data: { ...ssg10, mechanics: ssgMechanics, shooting: ssgShooting, hands: ssgHands },
+    full: 5, reload: reloadingBolt, unload: unloadingBolt, inspect: inspectingBolt, pump: bolting, sights: [], idle: idleRifle, from: [-0.18, -0.3, 0.2], under: [-0.01, -0.12, 0], slim: 0.18
   }
 ].map(kind => ({ ...kind, finishes, data: { ...kind.data, coat: coatOf[kind.id] ?? COATS.pistol } }));
 export const carried = IN_GAME.map(id => arsenal.find(w => w.id === id));
