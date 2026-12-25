@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createTrail } from '../../engine/net/trail.js';
 import { createFriend, kitOf, stateOf } from '../../duel/friend.js';
+import { KILL } from '../../arena/combo.js';
 import { AFTER, FIRST_TO, READY, createMatch } from '../../duel/match.js';
 
 const tick = () => new Promise(done => setImmediate(done));
@@ -71,7 +72,7 @@ test('the host counts, both have the same score up to the end', async () => {
   a.friend.ready('hall'); b.friend.ready('hall');
   b.friend.claim('head', 'gun', 1, [0, 0, 1]);
   assert.equal(b.hits.length, 0, 'nobody is hurt before the round');
-  for (let i = 0; i < FIRST_TO + 1; i++) {
+  for (let i = 0; i < FIRST_TO / KILL + 1; i++) {
     pass(READY + 0.01);
     const [who, other] = i === 1 ? [a, b] : [b, a];
     who.friend.claim('chest', 'gun', 1, [0, 0, 1]);
@@ -81,7 +82,7 @@ test('the host counts, both have the same score up to the end', async () => {
     assert.deepEqual([a.match.me, a.match.foe], [b.match.foe, b.match.me]);
     pass(AFTER + 0.01);
   }
-  assert.deepEqual([a.ended, b.ended, b.match.me, b.match.foe], [false, true, FIRST_TO, 1]);
+  assert.deepEqual([a.ended, b.ended, b.match.me, b.match.foe], [false, true, FIRST_TO, KILL]);
   a.friend.ready('hall'); b.friend.ready('hall');
   assert.deepEqual([a.match.round, b.match.round, b.match.me], [1, 1, 0]);
 });
@@ -166,6 +167,27 @@ test('Focus begins for both at one moment, the host decides and only one goes on
   world.toGuest('focus', { n: b.match.round, me: true, from: 1e9 }); assert.equal(b.slow[2].from, b.friend.now);
   world.toGuest('focus', { n: b.match.round, me: true, from: 'x' }); assert.equal(b.slow.length, 3);
 });
+test('a combo of either one gives both the same points, and nonsense from the other side is a kill without one', async () => {
+  const { a, b, pass } = await pair();
+  a.friend.ready('hall'); b.friend.ready('hall');
+  const play = { times: 2.5, ago: 3.2, moves: ['slide', 'frontflip'] };
+  for (const [who, other] of [[b, a], [a, b]]) {
+    pass(READY + 0.01);
+    who.friend.claim('head', 'gun', 1, [0, 0, 1], play);
+    assert.deepEqual(who.match.last, { who: 'me', points: 250, ...play });
+    assert.deepEqual(other.match.last, { who: 'foe', points: 250, ...play });
+    assert.deepEqual([a.match.me, a.match.foe, a.match.kills.me], [b.match.foe, b.match.me, b.match.kills.foe]);
+    pass(AFTER + 0.01);
+  }
+  for (const [play, points] of [[{ times: 900, ago: 1, moves: ['x', 5, 'constructor', 'slide'] }, 500], [{ times: 'a' }, 100], [null, 100]]) {
+    pass(READY + 0.01);
+    const was = a.match.foe;
+    b.friend.claim('head', 'gun', 1, [0, 0, 1], play);
+    assert.equal(a.match.foe - was, points); assert.equal(b.match.me, a.match.foe);
+    if (points === 500) assert.deepEqual(a.match.last.moves, ['slide']);
+    pass(AFTER + 0.01);
+  }
+});
 test('a bullet into the own leg: the host counts it for both and the other one wins the round', async () => {
   const { a, b, pass } = await pair();
   a.friend.ready('hall'); b.friend.ready('hall');
@@ -178,7 +200,7 @@ test('a bullet into the own leg: the host counts it for both and the other one w
     assert.deepEqual([who, other].map(({ hits }) => { const { me, hp, dead, self, part } = hits.at(-1); return [me, hp, dead, self, part]; }), [[true, 40, false, true, 'thigh_R'], [false, 40, false, true, 'thigh_R']]);
     who.friend.own('thigh_R', 'gun', 1, [0, -1, 0]);
     assert.ok(who.hits.at(-1).me && who.hits.at(-1).dead && other.hits.at(-1).dead);
-    assert.equal(other.match.me, mine + 1);
+    assert.equal(other.match.me, mine + KILL);
     assert.deepEqual([a.match.me, a.match.foe], [b.match.foe, b.match.me]);
     pass(AFTER + 0.01);
   }

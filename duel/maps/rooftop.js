@@ -4,11 +4,11 @@ import * as THREE from 'three';
 import { createMotes, makeSurface, pace, rough, tiled } from 'engine';
 import { photo } from './surfaces/photo.js';
 import { blend, canvasTexture, chamfer, createKit, dice, lamp, layer, sky, soft, spotted, sunlight, upright } from './large/kit.js';
-import { APART, AREA, EDGES, LINES, LOW, SPAWNS, SURFACES, THINGS, TOP, TREAD, X, Z } from './rooftop/plan.js';
+import { APART, AREA, EDGES, LINES, SPAWNS, SURFACES, THINGS, TREAD, X, Z } from './rooftop/plan.js';
 
 const { PI, sin, cos, abs, min, max, hypot, floor } = Math;
 const SUN = [0.4, 0.4, -0.86];   // across the lanes, so it blinds nobody more than the other one
-const HAZE = '#c79a8c', RUST = '#7d3a2b', YELLOW = '#c99524';
+const HAZE = '#bfa3a0', RUST = '#7d3a2b', YELLOW = '#c99524';
 const both = list => list.flatMap(({ at, r, min: a, max: b, ...o }) => at ? [{ ...o, at, r }, { ...o, at: at.map(v => -v), r }] : [{ ...o, min: a, max: b }, { ...o, min: b.map(v => -v), max: a.map(v => -v) }]);
 const POOLS = [[-7, -8.6, 1.5, 1], [-12.4, -2.2, 1.7, 1.1], [3.2, -6.4, 1.2, 0.8], [9.6, -3.4, 1.4, 1]];   // rain of the night
 const DECKING = { min: [-2.9, -4.3], max: [2.7, -1.5] }, BALLAST = 1.1;
@@ -16,7 +16,7 @@ const DECKING = { min: [-2.9, -4.3], max: [2.7, -1.5] }, BALLAST = 1.1;
 export default {
   area: AREA, start: [-14, -3], air: 6, spawns: SPAWNS, apart: APART, lines: LINES,
   light: [-7.4, 1.7, -5],
-  show: { at: [-11.63, -0.25], yaw: -1.33, eye: [-14.5, 1.35, -1.8], look: [-11.46, 1.05, -1.18], fov: 38 },
+  show: { at: [-11.63, -0.25], yaw: -1.33, eye: [-14.5, 1.2, -1.8], look: [-11.46, 1.22, -1.18], fov: 38 },
   room: 'field', ground: 'concrete',
   floors: both([
     { ground: 'gravel', min: [-X, -Z], max: [X, BALLAST - Z] },
@@ -56,11 +56,11 @@ async function build(stage, base, m) {
   // ---- Light
   const sun = sunlight(scene, '#ffc09a', 5.2, SUN, [X + 1, Z + 1], { high: 8 });
   sun.name = 'sun';
-  scene.add(new THREE.HemisphereLight('#a9bfe6', '#6e625f', 0.62));
+  scene.add(new THREE.HemisphereLight('#9dbcf0', '#6e6665', 0.95));
   scene.fog = new THREE.FogExp2(HAZE, 0.0068);
   scene.environmentIntensity = 0.75;
-  scene.add(sky({ low: [0.78, 0.46, 0.36], high: [0.09, 0.17, 0.38], sun: [1.7, 0.95, 0.6], way: SUN, clouds: 0.5, cloud: [0.6, 0.38, 0.38] }));
-  for (const s of [-1, 1]) { lamp(scene, new THREE.Vector3(s * 0.8, 1.5, s * -7.5), '#ffbe78', 9, 5); lamp(scene, new THREE.Vector3(0, 2.1, s * -1.9), '#ffb469', 6, 5); }
+  scene.add(sky({ low: [0.76, 0.5, 0.43], high: [0.09, 0.17, 0.38], sun: [1.7, 0.95, 0.6], way: SUN, clouds: 0.5, cloud: [0.6, 0.38, 0.38] }));
+  for (const s of [-1, 1]) { lamp(scene, new THREE.Vector3(s * 0.1, 1.5, s * -7.5), '#ffbe78', 9, 5); lamp(scene, new THREE.Vector3(0, 2.1, s * -1.9), '#ffb469', 6, 5); }
   const motes = createMotes(scene, { sun, count: 500, box: [14, 5, 12], size: 0.006, color: [1, 0.82, 0.68], drift: [0.12, -0.01, 0.06], power: 1.3 });
   return { surround: kit.surround, update(dt) { motes.update(dt); } };
 }
@@ -82,8 +82,8 @@ const DRAW = {
     for (const y of [0.06, 0.95, h - 0.1]) kit.box('zinc', w, 0.05, d + 0.04, [x, y, z], { edge: 0.006, tint: '#cfd4d8' });
   },
   cooler(kit, { w, h, d, at: [x, , z] }) {
-    kit.box('dark', w - 0.2, 0.12, d - 0.2, [x, 0, z], { edge: 0 }); kit.box('steel', w, h - 0.12, d, [x, 0.12, z], { tint: '#c9cbc4', edge: 0.02 }); kit.solid(w, h, d, [x, 0, z], 'metal');
-    for (const s of [-1, 1]) for (let i = 0; i < 11; i++) kit.box('steel', w - 0.3, 0.05, 0.02, [x, 0.25 + i * 0.085, z + s * (d / 2 + 0.006)], { edge: 0, tint: i % 2 ? '#8b8f8c' : '#5b5f5e' });
+    kit.box('dark', w - 0.2, 0.12, d - 0.2, [x, 0, z], { edge: 0 }); kit.box('steel', w, h - 0.12, d - 0.03, [x, 0.12, z], { tint: '#c9cbc4', edge: 0.02 }); kit.solid(w, h, d, [x, 0, z], 'metal');
+    for (const s of [-1, 1]) for (let i = 0; i < 11; i++) kit.box('steel', w - 0.3, 0.05, 0.02, [x, 0.25 + i * 0.085, z + s * (d / 2 - 0.012)], { edge: 0, tint: i % 2 ? '#8b8f8c' : '#5b5f5e' });
     for (const s of [-1, 1]) fan(kit, x + s * w / 4, h, z, 0.42);
   },
   skylight(kit, { w, h, d, at: [x, , z] }) {
@@ -121,12 +121,12 @@ const DRAW = {
   },
   bench(kit, { w, h, d, at: [x, , z] }) {   // a bar for summer evenings
     kit.box('wood', w, 0.06, d, [x, h - 0.06, z], { uv: 'grain', tint: '#c79a6c' }); kit.box('dark', w - 0.14, 0.08, d - 0.14, [x, 0, z], { edge: 0 }); kit.solid(w, h, d, [x, 0, z], 'wood');
-    const n = 7; for (let i = 0; i < n; i++) for (const s of [-1, 1]) kit.box('wood', w - 0.08, (h - 0.2) / n - 0.012, 0.03, [x, 0.1 + i * (h - 0.16) / n, z + s * (d / 2 - 0.05)], { uv: 'grain', edge: 0.004, tint: i % 2 ? '#9a6f49' : '#a97b52' });
+    const n = 7; for (let i = 0; i < n; i++) for (const s of [-1, 1]) kit.box('wood', w - 0.08, (h - 0.2) / n - 0.012, 0.03, [x, 0.1 + i * (h - 0.16) / n, z + s * (d / 2 - 0.03)], { uv: 'grain', edge: 0.004, tint: i % 2 ? '#9a6f49' : '#a97b52' });
     for (const s of [-1, 1]) kit.box('wood', 0.04, h - 0.1, d - 0.06, [x + s * (w / 2 - 0.03), 0.04, z], { uv: 'grain', tint: '#8b6340' });
   },
   vent(kit, { w, h, d, at: [x, , z] }) {
-    kit.box('concrete', w + 0.1, 0.1, d + 0.1, [x, 0, z]); kit.box('steel', w, h - 0.1, d, [x, 0.1, z], { tint: '#b5b9b4', edge: 0.018 }); kit.solid(w, h, d, [x, 0, z], 'metal');
-    for (let i = 0; i < 6; i++) for (const s of [-1, 1]) kit.box('dark', w - 0.24, 0.035, 0.012, [x, 0.3 + i * 0.1, z + s * (d / 2 + 0.002)], { edge: 0 });
+    kit.box('concrete', w + 0.1, 0.1, d + 0.1, [x, 0, z]); kit.box('steel', w, h - 0.1, d - 0.02, [x, 0.1, z], { tint: '#b5b9b4', edge: 0.018 }); kit.solid(w, h, d, [x, 0, z], 'metal');
+    for (let i = 0; i < 6; i++) for (const s of [-1, 1]) kit.box('dark', w - 0.24, 0.035, 0.012, [x, 0.3 + i * 0.1, z + s * (d / 2 - 0.008)], { edge: 0 });
     fan(kit, x, h, z, 0.34);
   },
   house(kit, { w, h, d, at: [x, , z] }) {

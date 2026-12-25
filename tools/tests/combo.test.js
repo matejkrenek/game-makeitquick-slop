@@ -1,0 +1,64 @@
+// Combos: different tricks right after each other multiply the points of a kill, the same ones again and again end it
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { COMBO, createCombo, pointsOf, repeats } from '../../arena/combo.js';
+import { STYLES } from '../../arena/style.js';
+
+function make() {
+  const heard = [], c = createCombo({ onStep: (t, n) => heard.push(['step', t, n]), onWarn: k => heard.push(['warn', k]), onLost: (t, repeated) => heard.push(['lost', t, repeated]) });
+  return { c, heard, all: (...ids) => { for (const id of ids) { c.did(id); c.update(0.5); } return c.times; } };
+}
+
+test('moves alone bring no points, they multiply those of a kill', () => {
+  const { c, all } = make();
+  assert.equal(pointsOf(c.play().times), 100);
+  assert.equal(all('slide', 'roll-forward', 'frontflip'), 3);
+  assert.equal(pointsOf(c.play().times), 300);
+  assert.deepEqual(c.play(), { times: 3, ago: 1.5, moves: ['slide', 'roll-forward', 'frontflip'] });
+  assert.equal(all('vault', 'dodge', 'dive', 'kick', 'push', 'jump'), COMBO.most);
+});
+test('it ends when nothing comes, but not while a move goes on, and by a fall', () => {
+  const { c, heard } = make();
+  c.did('slide'); c.update(5, { busy: true }); assert.ok(c.on);
+  c.update(COMBO.lasts - 0.1); assert.ok(c.on); c.update(0.2); assert.ok(!c.on); assert.equal(c.times, 1);
+  c.did('backflip'); c.drop();
+  assert.deepEqual(heard.filter(h => h[0] === 'lost'), [['lost', 1.5, false], ['lost', 2, false]]);
+});
+test('a jump goes on with a combo and never begins one, an unknown move does nothing', () => {
+  const { c, all } = make();
+  assert.equal(all('jump', 'handstand', 'near'), 1); assert.equal(c.on, false);
+  assert.equal(all('slide', 'jump'), 1.8);
+});
+test('the third of the same in a row ends it, with a warning before, and going on brings nothing', () => {
+  const { c, heard, all } = make();
+  all('frontflip', 'backflip');   // the same kind of trick
+  assert.equal(c.times, 2.5); assert.equal(c.risk, 'Flip'); assert.deepEqual(heard.at(-1), ['warn', 'flip']);
+  assert.equal(all('sideflip'), 1); assert.deepEqual(heard.at(-1), ['lost', 2.5, true]);
+  assert.equal(all('frontflip', 'backflip', 'frontflip'), 1); assert.equal(c.on, false);
+  assert.equal(all('slide', 'frontflip'), 2.5);   // something else and it goes on
+});
+test('a sequence that repeats ends it: flip, roll, flip, roll, and three tricks twice', () => {
+  const { c, all } = make();
+  all('frontflip', 'roll-forward', 'backflip'); assert.equal(c.risk, 'Roll');
+  assert.equal(all('roll-back'), 1);
+  const three = make();
+  three.all('slide', 'vault', 'dodge', 'slide', 'vault'); assert.equal(three.c.risk, 'Dodge');
+  assert.equal(three.all('dodge'), 1);
+  const jumps = make();
+  jumps.all('slide', 'jump', 'slide', 'jump'); assert.equal(jumps.c.risk, 'Slide');
+  assert.equal(jumps.all('slide'), 1);
+  const other = make();
+  assert.ok(other.all('frontflip', 'roll-forward', 'backflip', 'slide', 'roll-forward', 'vault') > 3);
+});
+test('nobody keeps a combo or spams by any pattern of two tricks', () => {
+  for (const a of Object.keys(STYLES)) for (const b of Object.keys(STYLES)) {
+    if (!STYLES[a].combo || !STYLES[b].combo) continue;
+    const { c } = make();
+    let most = 1;
+    for (let i = 0; i < 40; i++) { c.did(i % 2 ? b : a); c.update(0.8); most = Math.max(most, c.times); }
+    assert.ok(most <= 3 && c.times < 1.6, `${a} ${b} ${most} ${c.times}`);
+  }
+});
+test('what repeats', () => {
+  assert.deepEqual(['aaa', 'aa', 'abab', 'baa', 'abcabc', 'abcab', 'xabab', 'abba'].map(t => repeats([...t])), [true, false, true, false, true, false, true, false]);
+});

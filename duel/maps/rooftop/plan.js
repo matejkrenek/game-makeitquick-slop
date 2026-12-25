@@ -25,7 +25,7 @@ const HALF = [
   box('duct', -4.4, -3.7, -10, -5.6, 1.92, 1.26),
   box('riser', -4.5, -3.6, -10.8, -9.95, 1.98),
   box('cooler', -5.1, -3, -5.65, -4.4, 1.3),
-  box('skylight', 0.2, 1.4, -9.4, -5.6, 0.85),
+  box('skylight', -0.5, 0.7, -9.4, -5.6, 0.85),
   box('landing', 5.2, 7.1, -9.6, -7, LOW),
   box('terrace', 9.3, X, -Z, -5.4, LOW),
   ...stairs(-3.7 - 0.02, [0, -1], 13.3, 15, 0, LOW),
@@ -58,9 +58,9 @@ export const SPAWNS = turnedAround([[-13.6, -8.4], [-14.2, -3.2], [-11.4, -7]]),
 // Ways to chain moves, for the opponent, see duel/lines.js: [x, z, what to do from there on the way to the next point]
 const lines = [
   // The whole lane east and off the terrace
-  [[-13, -7.6], [-10.5, -7.6, 'vault'], [-6.1, -7.6, 'slide'], [-1.6, -7.6, 'roll'], [4.1, -8.2, 'vault'], [6.8, -8.2, 'jump'], [9.9, -8.2], [11.3, -5.9, 'flip'], [12, -1.4]],
-  // And back west
-  [[14.1, -3], [14.1, -6.4], [11.4, -8.2], [9.65, -8.2, 'jump'], [5.7, -7.9, 'drop'], [2.7, -7.6, 'vault'], [-2, -7.6, 'slide'], [-7.9, -7.6, 'roll'], [-12.4, -7.6]],
+  [[-13, -7.6], [-10.5, -7.6, 'vault'], [-6.1, -7.6, 'slide'], [-2.3, -7.6, 'roll'], [4.1, -8.2, 'vault'], [6.8, -8.2, 'jump'], [9.9, -8.2], [11.3, -5.9, 'flip'], [12, -1.4]],
+  // And back west, the roll off the landing goes on over the skylight
+  [[14.1, -3], [14.1, -6.4], [11.4, -8.2], [9.65, -8.2, 'jump'], [5.7, -7.9, 'drop'], [-1.9, -7.6, 'slide'], [-7.9, -7.6, 'roll'], [-12.4, -7.6]],
   // Over the top: up the stairs, along the catwalk, off the roof of the lift house
   [[-11.2, 0], [-6.6, 0], [-2, 0], [0.2, -1.1, 'flip'], [2.4, -6]],
   [[-11.2, 0], [-6.6, 0], [-3.2, 0], [-1.2, 1.15, 'flip'], [0.8, 6]],

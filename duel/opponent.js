@@ -2,6 +2,7 @@
 //   const foe = await createOpponent(stage, { surround, ground, room, under, floors, onHit(part, dead, id of a strike, health before), onFire(), sfx: something else that plays his sounds }); foe.start({ x, z, yaw }); foe.update(dt, { x, z, eye, chest, down }, thinks)
 import { STUNTS, createDouble, createFigure } from 'engine';
 import { Vector3 } from 'three';
+import { createCombo, moving } from '../arena/combo.js';
 import { STRIKES, toss } from '../arena/strikes.js';
 import { WEAPONS, harmOf } from '../arena/waves.js';
 import { CLUMSY, createShooter } from '../range/shooter.js';
@@ -34,6 +35,7 @@ export async function createOpponent(stage, { player, surround, ground, room, un
     return { vol: 1 / (1 + (far / 7) ** 1.3), pan: far > 0.01 ? 0.8 * p.x / far : 0 };
   };
   const shooter = createShooter({ room, ground: under, floors, from, sfx, clumsy: CLUMSY, weapons: [carried[0]] }), brain = createBrain({ flow: ground.flow, solids: ground.sight, spots: ground.spots, lines: ground.lines, level: settings.now.level });
+  const combo = shooter.combo = createCombo();
   await shooter.arm(actor, surround);
   const figure = await createFigure(actor, FIGHTER);
   let health = HEALTH, press = 0, friend = null, worn = null, todo = [], waited = 0, settled = false, off = 0;
@@ -55,7 +57,7 @@ export async function createOpponent(stage, { player, surround, ground, room, un
     if (figure.limp) { figure.hit(part, hit.way, power, place); return; }
     if (!foe.mortal) return;
     const was = health;
-    if (friend) { figure.hit(part, hit.way, power, place); onHit(part, false); friend.claim(part, id, share, hit.way.toArray()); return; }   // the host counts
+    if (friend) { figure.hit(part, hit.way, power, place); onHit(part, false); friend.claim(part, id, share, hit.way.toArray(), player.combo?.play()); return; }   // the host counts
     health -= harmOf(id, part, share);
     const dead = health <= 0;
     if (dead) {
@@ -72,7 +74,7 @@ export async function createOpponent(stage, { player, surround, ground, room, un
   function strike({ part, at, way }, id) {
     const { push, fells } = STRIKES[id], to = new Vector3(way.x, way.y, way.z).normalize(), place = { at: new Vector3(...at), normal: to.clone().negate(), blunt: true };
     if (!foe.mortal || figure.limp) return;
-    if (friend) { figure.hit(part, to, push, place); onHit(part, false, id); friend.claim(part, id, 1, to.toArray()); return; }
+    if (friend) { figure.hit(part, to, push, place); onHit(part, false, id); friend.claim(part, id, 1, to.toArray(), player.combo?.play()); return; }
     const was = health;
     health -= harmOf(id, part);
     const dead = health <= 0;
@@ -103,7 +105,7 @@ export async function createOpponent(stage, { player, surround, ground, room, un
   }
 
   const foe = {
-    actor, person, shooter, figure, brain, strike,
+    actor, person, shooter, figure, brain, strike, combo,
     mortal: false,   // whether he can be hurt now
     get health() { return health; },
     heal() { health = HEALTH; },
@@ -130,7 +132,7 @@ export async function createOpponent(stage, { player, surround, ground, room, un
     },
     start({ x, z, yaw }) {
       health = HEALTH; press = waited = off = 0; settled = false; todo = []; person.led = null;
-      input.clear(); brain.reset();
+      input.clear(); brain.reset(); combo.clear();
       person.stand(); person.position.set(x, 0, z); person.yaw = yaw; person.pitch = person.leaning = 0; person.crouching = false;
       person.update(0.25); person.update(0.25);
       shooter.renew();
@@ -172,6 +174,7 @@ export async function createOpponent(stage, { player, surround, ground, room, un
     }
   };
   function finish(dt) {
+    combo.update(dt, { busy: moving(person) });
     fall.update(dt); shooter.update(dt, actor);
     figure.pose(dt, shooter.gun.hands.arms);
     shooter.after(dt, actor);

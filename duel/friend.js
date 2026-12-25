@@ -1,15 +1,16 @@
 // A duel with a friend over the internet: the room, what the two games say to each other, and who decides. No three.js here, `net` = { createRoom, joinRoom, inviteLink, createTrail } of the engine, so it runs in Node too.
-// Everybody moves their own fighter and sees what their own bullets hit. The host alone counts health and rounds, so both always have the same score
+// Everybody moves their own fighter and sees what their own bullets hit. The host alone counts health and points, so both always have the same score
 //   const friend = createFriend({ net, match, harm, kit, on }); friend.host(map); friend.join(code); friend.ready(map); friend.leave();
 //   in every picture: friend.tell(dt, state); friend.at() = where the friend is now; friend.due() = what the friend did meanwhile
 // match = createMatch() of match.js, a guest's one follows the host. harm(weapon, part, share) = how much a hit takes, kit() = what this player wears, null = not known yet
 // on = { change(), left(), map(id), kit(kit), round(places), hurt({ me, hp, part, way, weapon, dead, self }), chip(bite), focus({ me, from }) }
 // Focus slows the time of both. The host alone says when one begins, `from` = that moment on the clock of the room, lasts = s in which another one cannot
 import { STUNTS } from '../engine/3d/stunts.js';
+import { PLAIN, playOf } from '../arena/combo.js';
 import { STRIKES } from '../arena/strikes.js';
 import { goodLook } from './wardrobe.js';
 
-export const GAME = { game: 'makeitquick', version: 20 };   // raise the version whenever messages change, only the same ones meet
+export const GAME = { game: 'makeitquick', version: 22 };   // raise the version whenever messages change, only the same ones meet
 export const PAGE = 'https://matejkrenek.github.io/game-makeitquick-slop/';   // where the game may connect players, an artifact may not
 const HEALTH = 100, EVERY = 1 / 120, FAR = 500;   // least s between two states, m
 const ACTS = ['fire', 'reload', 'unload', 'inspect', ...Object.keys(STRIKES), ...Object.keys(STUNTS)], NUMBERS = ['x', 'y', 'z', 'yaw', 'pitch', 'vx', 'vy', 'vz', 'leaning', 'axis', 'spin'], FLAGS = ['crouching', 'sliding', 'dodging', 'air', 'aim', 'run', 'ready', 'vaulting', 'thrown', 'falls', 'onBack', 'lying'];
@@ -90,10 +91,10 @@ export function createFriend({ net, match, harm, kit, on, lasts = 1.5 }) {
     slow() { if (!room || status !== 'here') return; if (room.hosting) focus(true); else room.send('slow', { n: match.round }, { urgent: true }); },
     at: () => room && trail.at(room.time()),
     due() { const now = room ? room.time() - trail.delay : 0, list = acts.filter(a => a.t <= now); if (list.length) acts = acts.filter(a => a.t > now); return list; },
-    // A bullet or a strike of this player hit the friend, weapon = its id. share = how much of its speed is left
-    claim(part, weapon, share, way) { if (!room) return; if (room.hosting) strike('foe', part, weapon, share, way); else room.send('hit', { n: match.round, part, weapon, share, way }, { urgent: true }); },
+    // A bullet or a strike of this player hit the friend, weapon = its id, play = the combo it came from. share = how much of its speed is left
+    claim(part, weapon, share, way, play = PLAIN) { if (!room) return; if (room.hosting) strike('foe', part, weapon, share, way, { play }); else room.send('hit', { n: match.round, part, weapon, share, way, play }, { urgent: true }); },
     // A bullet of this player hit this player
-    own(part, weapon, share, way) { if (!room) return; if (room.hosting) strike('me', part, weapon, share, way, true); else room.send('own', { n: match.round, part, weapon, share, way }, { urgent: true }); }
+    own(part, weapon, share, way) { if (!room) return; if (room.hosting) strike('me', part, weapon, share, way, { self: true }); else room.send('own', { n: match.round, part, weapon, share, way }, { urgent: true }); }
   };
 
   async function open(as, words, make) {
@@ -127,14 +128,14 @@ export function createFriend({ net, match, harm, kit, on, lasts = 1.5 }) {
     match.start();
   }
   // Only the host comes here
-  function strike(who, part, weapon, share, way, self = false) {
+  function strike(who, part, weapon, share, way, { self = false, play = PLAIN } = {}) {
     if (match.phase !== 'fight') return;
     const h = harmed(weapon, part, Math.max(0, Math.min(1, share)));
     if (!h) return;
     hp[who] = Math.max(0, hp[who] - h);
     const dead = hp[who] === 0;
-    if (dead) match.won(who === 'me' ? 'foe' : 'me');
-    room.send('hurt', { n: match.round, me: who === 'foe', hp: hp[who], part, way, weapon, dead, self, score: [match.foe, match.me] }, { urgent: true });
+    if (dead) match.won(who === 'me' ? 'foe' : 'me', play);
+    room.send('hurt', { n: match.round, me: who === 'foe', hp: hp[who], part, way, weapon, dead, self, score: [match.foe, match.me], ...dead && { play } }, { urgent: true });
     on.hurt({ me: who === 'me', hp: hp[who], part, way, weapon, dead, self });
   }
 
@@ -155,8 +156,8 @@ export function createFriend({ net, match, harm, kit, on, lasts = 1.5 }) {
     hear('kit', d => { const k = kitOf(d); if (k) on.kit(k); });
     if (room.hosting) {
       hear('ready', id => { his = name(id) ? id : null; begin(); on.change(); });
-      hear('hit', d => { if (d && d.n === match.round && name(d.part) && name(d.weapon) && good(d.share)) strike('me', d.part, d.weapon, d.share, wayOf(d.way)); });
-      hear('own', d => { if (d && d.n === match.round && name(d.part) && name(d.weapon) && good(d.share)) strike('foe', d.part, d.weapon, d.share, wayOf(d.way), true); });
+      hear('hit', d => { if (d && d.n === match.round && name(d.part) && name(d.weapon) && good(d.share)) strike('me', d.part, d.weapon, d.share, wayOf(d.way), { play: playOf(d.play) }); });
+      hear('own', d => { if (d && d.n === match.round && name(d.part) && name(d.weapon) && good(d.share)) strike('foe', d.part, d.weapon, d.share, wayOf(d.way), { self: true }); });
       hear('slow', d => { if (d && d.n === match.round) focus(false); });
       hear('join', () => { fresh(); worn = ''; sayKit(); set('here', 'Your friend is here'); });
       hear('leave', () => { fresh(); set('waiting', 'Your friend has left. The link still works'); on.left(); });
@@ -173,7 +174,7 @@ export function createFriend({ net, match, harm, kit, on, lasts = 1.5 }) {
         const who = d.me === true ? 'me' : 'foe';
         if (d.hp >= hp[who]) return;   // a newer one has overtaken it
         hp[who] = d.hp;
-        if (d.dead && Array.isArray(d.score) && d.score.every(Number.isInteger)) match.fell(d.score[0], d.score[1]);
+        if (d.dead && Array.isArray(d.score) && d.score.every(Number.isInteger)) match.fell(d.score[0], d.score[1], playOf(d.play));
         on.hurt({ me: d.me === true, hp: d.hp, part: d.part, way: wayOf(d.way), weapon: d.weapon, dead: d.dead === true, self: d.self === true });
       });
       hear('focus', d => {
