@@ -196,6 +196,12 @@ export const fist = {
   at: [0, 0, 0], turn: [0, 0, 0],
   fingers: { thumb: [24, 26, 40, -14, -10], index: [58, 76, 44, 0, 0], middle: [60, 78, 46, 0, 0], ring: [62, 78, 44, 0, 0], little: [64, 74, 40, 0, 0] }
 };
+// Open and loose before the chest, while the right hand strikes with the pistol
+export const guard = {
+  id: 'shove-guard', name: 'Guards the chest', hand: 'left', part: 'shove', way: [-0.04, 0, 0], show: [],
+  at: [0, 0, 0], turn: [0, 0, 0],
+  fingers: { thumb: [0, 8, 10, 14, 0], index: [10, 20, 12, 6, 0], middle: [14, 24, 14, 2, 0], ring: [18, 26, 16, -4, 0], little: [20, 26, 16, -9, 0] }
+};
 
 const address = name => new URL(`../../models/${name}.gltf.json`, import.meta.url).href, model = address('arm');
 // Gloves to choose from, made by tools/blender/skins.py. They fit the same grips

@@ -90,8 +90,8 @@ test('moves and shots come late together, nothing from an older round', async ()
 test('a kick is seen and felt by the friend', async () => {
   const { world, a, b, pass } = await pair();
   a.friend.ready('hall'); b.friend.ready('hall'); pass(READY + 0.01);
-  b.friend.tell(1, { ...STATE, thrown: true }); b.friend.did('kick-spin', 'gun'); b.friend.claim('chest', 'kick-spin', 1, [0, 0, 1]); world.pass(0.2);
-  assert.equal(a.friend.due()[0].what, 'kick-spin'); assert.equal(a.friend.at().thrown, true);
+  b.friend.tell(1, { ...STATE, thrown: true }); b.friend.did('kick-spin', 'gun', 0.25); b.friend.claim('chest', 'kick-spin', 1, [0, 0, 1]); world.pass(0.2);
+  const [act] = a.friend.due(); assert.deepEqual([act.what, act.seed], ['kick-spin', 0.25]); assert.equal(a.friend.at().thrown, true);
   assert.deepEqual([a.hits.at(-1).me, a.hits.at(-1).weapon, a.hits.at(-1).hp], [true, 'kick-spin', 65]);
 });
 test('the friend is shown only as late as the connection needs, without jumps', () => {

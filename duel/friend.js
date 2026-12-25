@@ -7,7 +7,7 @@
 import { STRIKES } from '../arena/strikes.js';
 import { goodLook } from './wardrobe.js';
 
-export const GAME = { game: 'makeitquick', version: 8 };   // raise the version whenever messages change, only the same ones meet
+export const GAME = { game: 'makeitquick', version: 9 };   // raise the version whenever messages change, only the same ones meet
 export const PAGE = 'https://matejkrenek.github.io/game-makeitquick-slop/';   // where the game may connect players, an artifact may not
 const HEALTH = 100, EVERY = 1 / 120, FAR = 500;   // least s between two states, m
 const ACTS = ['fire', 'reload', 'unload', 'inspect', ...Object.keys(STRIKES)], NUMBERS = ['x', 'y', 'z', 'yaw', 'pitch', 'vx', 'vy', 'vz', 'leaning'], FLAGS = ['crouching', 'sliding', 'air', 'aim', 'run', 'ready', 'vaulting', 'thrown'];
@@ -74,7 +74,8 @@ export function createFriend({ net, match, harm, kit, on }) {
       for (const k of FLAGS) if (state[k]) said[k] = true;
       room.send('me', said, { fast: true });
     },
-    did(what, weapon) { if (room && status === 'here') room.send('act', { t: room.time(), n: match.round, what, weapon }, { urgent: true }); },
+    // seed = the number that says how a push looked, see range/shove.js
+    did(what, weapon, seed) { if (room && status === 'here') room.send('act', { t: room.time(), n: match.round, what, weapon, seed }, { urgent: true }); },
     at: () => room && trail.at(room.time()),
     due() { const now = room ? room.time() - trail.delay : 0, list = acts.filter(a => a.t <= now); if (list.length) acts = acts.filter(a => a.t > now); return list; },
     // A bullet or a strike of this player hit the friend, weapon = its id. share = how much of its speed is left
@@ -126,7 +127,7 @@ export function createFriend({ net, match, harm, kit, on }) {
   function listen(room) {
     const hear = (type, fn) => room.on(type, d => { if (friend.on) fn(d); });
     hear('me', d => { const s = stateOf(d); if (s && d.n === match.round) trail.add(d.t, s, room.time()); });
-    hear('act', d => { if (d && d.n === match.round && Number.isFinite(d.t) && ACTS.includes(d.what) && name(d.weapon) && acts.length < 50) { acts.push({ t: d.t, what: d.what, weapon: d.weapon }); acts.sort((a, b) => a.t - b.t); } });   // an urgent one may overtake another
+    hear('act', d => { if (d && d.n === match.round && Number.isFinite(d.t) && ACTS.includes(d.what) && name(d.weapon) && acts.length < 50) { acts.push({ t: d.t, what: d.what, weapon: d.weapon, ...Number.isFinite(d.seed) && { seed: d.seed } }); acts.sort((a, b) => a.t - b.t); } });   // an urgent one may overtake another
     hear('kit', d => { const k = kitOf(d); if (k) on.kit(k); });
     if (room.hosting) {
       hear('ready', id => { his = name(id) ? id : null; begin(); on.change(); });

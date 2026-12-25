@@ -79,7 +79,7 @@ export async function createOpponent(stage, { player, surround, ground, room, un
   // Everything the friend does comes as it was done: where they are, then shots and work of the hands in their order
   function live(dt) {
     const s = friend.at();
-    for (const act of friend.due()) if (STRIKES[act.what]) shooter.strike(act.what); else todo.push(act);   // legs do not wait for the hands
+    for (const act of friend.due()) if (STRIKES[act.what]) shooter.strike(act.what, act.seed); else todo.push(act);   // legs do not wait for the hands
     if (s) { person.yaw = s.yaw; person.pitch = s.pitch; person.led = s; }
     const [first] = todo;
     off -= dt;

@@ -3,11 +3,13 @@
 //   const brain = createBrain({ flow, solids: ground.sight, spots: ground.spots, level: 'normal' }); const wish = brain.think(dt, me, foe); brain.hear(x, z, wide);
 // me = { x, z, eye: height of the eyes, yaw, pitch, aim: 0 to 1, rounds, full, busy: the hands do something, over(dx, dz, after, back) = the plan of a jump over what is that way or null, after = m it runs before, back = backwards, vaulting: it is over it now, striking: it kicks }, foe = { x, z, eye, chest: heights of the eyes and the chest, down }
 // wish = { x, z: way to go in the world, run, aim, fire, load, jump: over the thing in front, kick: id of a strike or null, crouch, lean, yaw, pitch: where to look now }
+import { shovesAt } from '../arena/strikes.js';
+
 const { abs, min, max, hypot, atan2, sin, cos, exp, sqrt, PI } = Math;
 export const round = a => a - Math.round(a / (2 * PI)) * 2 * PI;
 
 // react: s from seeing to doing, first: how far the first aim is off (rad), settle: s in which that gets smaller, wander: how much the hands sway (rad), late: s the aim is behind somebody who moves, turn: the quickest look (rad/s), gap: s between shots, still: how long it stays at one place in a fight, s, kick: s between two kicks when the other one is that near
-const CLOSE = 1.35, KICKS = [['kick-front', 0.4], ['kick-low', 0.7], ['kick-high', 0.85], ['kick-spin', 1]], SHOVED = 0.45, CHEST = 0.95;   // m to somebody who can be kicked, which one by chance, how often somebody is pushed by the hands instead, when they are free, m from which it is the elbow
+const CLOSE = 1.35, KICKS = [['kick-front', 0.4], ['kick-low', 0.7], ['kick-high', 0.85], ['kick-spin', 1]], SHOVED = 0.45;   // m to somebody who can be kicked, which one by chance, how often somebody is pushed by the hands instead, when they are free
 const SAVES = 0.3, ASIDE = [0, 0.4, -0.4], AFTER = [0, 1.2, 2.6], RETREAT = 0.35, NEAR = 4.5;   // m of the way that a jump over something has to save, ways it tries from the straight one (rad), m of a run before it, how often it goes backwards over a thing right behind it when the other one is nearer than NEAR (m)
 export const LEVELS = {
   easy: { react: 0.6, first: 0.13, settle: 0.8, wander: 0.045, late: 0.3, turn: 3.2, gap: [0.5, 1], still: [0.8, 1.8], kick: [3, 6] },
@@ -45,7 +47,7 @@ export function createBrain({ flow, solids, level = 'normal', spots = null, half
   let high = tall(solids);
   // Places to run to, a metre and a half apart: those of the map, see ground.js, or a square
   if (!spots) { spots = []; for (let x = -half; x <= half; x += 1.5) for (let z = -half; z <= half; z += 1.5) if (flow.free(x, z)) spots.push([x, z]); }
-  let L = LEVELS[level], seen = 0, unseen = 9, known = null, aimed = null, off = [0, 0], shot = 0, strafe = 1, change = 0, low = false, lean = 0, goal = null, time = 0, vy = 0, vp = 0, press = 0, stuck = 0, last = null, to = null, hop = null, flee = null, tried = 0, rested = 0;
+  let L = LEVELS[level], seen = 0, unseen = 9, known = null, aimed = null, off = [0, 0], shot = 0, strafe = 1, change = 0, low = false, lean = 0, goal = null, time = 0, vy = 0, vp = 0, press = 0, stuck = 0, last = null, to = null, hop = null, flee = null, tried = 0, rested = 0, pushed = null;
 
   function reset() { seen = 0; unseen = 9; known = aimed = null; off = [0, 0]; shot = 0.3; change = 0; low = false; lean = 0; goal = null; vy = vp = press = stuck = 0; last = to = hop = flee = null; }
   // The nearest place that the other one does not see
@@ -163,7 +165,11 @@ export function createBrain({ flow, solids, level = 'normal', spots = null, half
 
       wish.jump = !!hop?.now && !me.vaulting && abs(left) < 0.7 || leap && !!flee;
       // Somebody right in front of it is kicked, also while the hands load, or pushed away
-      if (fight && sees && far < CLOSE && side < 0.5 && rested <= 0 && !me.vaulting && !flee && !me.striking) { const r = random(); wish.kick = !me.busy && random() < SHOVED ? far < CHEST ? 'shove-elbow' : 'shove-palm' : KICKS.find(([, k]) => r < k)[0]; rested = between(L.kick); }
+      if (fight && sees && far < CLOSE && side < 0.5 && rested <= 0 && !me.vaulting && !flee && !me.striking) {
+        const r = random(), pushes = shovesAt(far).filter(id => id !== pushed);
+        wish.kick = !me.busy && random() < SHOVED ? pushed = pushes[Math.floor(random() * pushes.length)] : KICKS.find(([, k]) => r < k)[0];
+        rested = between(L.kick);
+      }
       if (fight && sees && !empty && !me.busy && me.aim > 0.9 && shot <= 0) {
         const wide = 0.2 / far + 0.004 + 0.6 * L.wander;   // it shoots when it believes to be right: it does not know its own error
         if (abs(left) < wide && abs(up) < wide * 1.5) { wish.fire = true; shot = between(L.gap) * (far < 4 ? 0.7 : 1); }
