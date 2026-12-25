@@ -3,6 +3,7 @@
 import { LANGUAGES, language } from '../lang/index.js';
 import { shownOf } from '../data/shown.js';
 import { offeredArms } from '../duel/arms.js';
+import { MAPS as DEAD } from '../arena/maps/list.js';
 import { MAPS } from '../duel/maps/list.js';
 import { LOOK, START } from '../duel/wardrobe.js';
 
@@ -22,13 +23,14 @@ export const LISTS = {
   language: Object.fromEntries(Object.entries(LANGUAGES).map(([id, { name }]) => [id, name])),
   level: { easy: 'Easy', normal: 'Normal', hard: 'Hard' },   // of the opponent, numbers in duel/brain.js
   get map() { return { random: 'Random', ...Object.fromEntries(shownOf('maps', Object.keys(MAPS)).map(id => [id, MAPS[id].name])) }; },   // of the duel, random = another one for every match
+  get undead() { return Object.fromEntries(shownOf('maps', Object.keys(DEAD)).map(id => [id, DEAD[id].name])); },   // the map of the zombie mode
   players: { 2: '2', 3: '3', 4: '4', 5: '5' },   // of Free for all
   points: { 500: '500', 1000: '1000', 1500: '1500', 2000: '2000', 3000: '3000' },   // that win a duel
   get arms() { return offeredArms(); }   // what a duel is fought with
 };
-const FIRST = { volume: 1, music: 0.8, sense: 1, ...START, eyes: 'body', around: 'on', aiming: 'hold', sprint: 'hold', language: 'en', level: 'normal', map: 'hall', players: '3', points: '1000', arms: 'own' };
+const FIRST = { volume: 1, music: 0.8, sense: 1, ...START, eyes: 'body', around: 'on', aiming: 'hold', sprint: 'hold', language: 'en', level: 'normal', map: 'hall', undead: 'cemetery', players: '3', points: '1000', arms: 'own' };
 // What is chosen may be hidden (data/shown.js): then this counts instead, and the choice is still kept for when it comes back
-const INSTEAD = { map: () => Object.keys(LISTS.map)[1], arms: () => 'own' };
+const INSTEAD = { map: () => Object.keys(LISTS.map)[1], undead: () => Object.keys(LISTS.undead)[0], arms: () => 'own' };
 
 // Anything that is not a value of `key` gives null
 export function valid(key, value) {

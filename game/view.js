@@ -1,6 +1,6 @@
 // The game: the main menu over a flight through the maps (flyover.js), and its modes. Every place is made once, only one of them runs.
-// The menu needs only a still picture of a map: weapons of the range, the first map to fly through, the arena and then other maps are made while the player is in it, so that they open at once. The duel and the assembly are made when they are first wanted,
-// maps of the duel change inside of it. The first time the logo of the studio (engine/studio/) covers it, over that is the loading page (index.html) until the menu is ready
+// The menu needs only a still picture of a map: weapons of the range, the first map to fly through and then other maps are made while the player is in it, so that they open at once. The zombies, the duel and the assembly are made when they are first wanted,
+// their maps change inside of them. The first time the logo of the studio (engine/studio/) covers it, over that is the loading page (index.html) until the menu is ready
 import { createStudioLogo, loading } from 'engine';
 import { createArenaStage } from '../arena/view.js';
 import { createAssemblyStage } from '../assembly/view.js';
@@ -71,19 +71,26 @@ export function createGameView(root) {
   function left() { visit = ''; places.range.stage.data.visiting = false; }
   // The loadout was left: weapons for all places are loaded while the player is still in the menu, one place after another
   async function packed() { for (const { stage } of Object.values(places)) await stage.equip().catch(console.error); }
+  // Made when it is first wanted, like the duel, and it begins on its own screen too
   async function arena() {
-    const { stage } = places.arena, { data } = places.range.stage;
+    const { data } = places.range.stage;
     if (waits) return;
-    const late = !ready.done;
-    places.range.stage.flyover.free();
-    waits = true; data.loading = late;
-    try { await ready; await stage.equip(); } catch (e) { data.loading = false; waits = false; return failed('arena')(e); }
+    waits = data.loading = true;
+    try { await horde(); await places.arena.stage.equip(); } catch (e) { data.loading = waits = false; return failed('arena')(e); }
     data.loading = waits = false;
     if (!seen || now !== 'range') return;
     leave();
-    // The mouse may only be locked right after a click, so after a wait the player starts it once more
-    await run('arena', stage.door());
-    if (seen && now === 'arena' && navigator.userActivation?.isActive !== false) stage.play();
+    await run('arena', places.arena.stage.home());
+  }
+  async function horde() {
+    if (places.arena) return;
+    const el = host();
+    try {
+      const stage = createArenaStage(el, { menu, loadout, crates, music }), made = stage.start('arena-ready');
+      stage.stop();
+      await made;
+      places.arena = { el, stage };
+    } catch (e) { el.remove(); throw e; }
   }
   // The duel begins on its own screen, so nothing here depends on the click. game = 'free' or 'teams', both are on the same stage, see among() of duel/view.js
   async function duel(game = 'free') {
@@ -145,12 +152,8 @@ export function createGameView(root) {
       loadModes();
       if (ready || !seen) return;
       // Who comes to a friend gets the duel first
-      const { stage } = places.arena, first = wants ? duel() : Promise.resolve();
-      ready = first.then(() => places.range.stage.arm()).then(() => places.range.stage.flyover.first()).then(() => {
-        const made = stage.start();
-        if (now !== 'arena') stage.stop();   // it is only made, it does not run yet
-        return made;
-      });
+      const first = wants ? duel() : Promise.resolve();
+      ready = first.then(() => places.range.stage.arm()).then(() => places.range.stage.flyover.first());
       ready.then(() => { ready.done = true; }, console.error).then(() => places.range.stage.flyover.rest()).catch(console.error);
     }).catch(failed('game'));
   }
@@ -169,8 +172,8 @@ export function createGameView(root) {
       seen = true;
       undress();
       if (!places) {
-        const a = host(), b = host();
-        places = { range: { el: a, stage: createRangeStage(a, { menu, arena, free: () => duel(), teams, join: code => join(code).catch(failed('duel')), assembly, range, loadout, back, packed, music, onMenu: debug.show }) }, arena: { el: b, stage: createArenaStage(b, { menu, loadout, crates, music }) } };
+        const a = host();
+        places = { range: { el: a, stage: createRangeStage(a, { menu, arena, free: () => duel(), teams, join: code => join(code).catch(failed('duel')), assembly, range, loadout, back, packed, music, onMenu: debug.show }) } };
         greet();
         return;
       }

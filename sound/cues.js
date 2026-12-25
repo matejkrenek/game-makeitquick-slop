@@ -34,6 +34,11 @@ export const soundFolders = {
     s('combo-buzz', 'A combo ended by repeating', CLEAN, tone('saw', 165, 98, 0, 0.34, 0.34, { attack: 0.005, fade: 1.6, lp: 900 }), tone('triangle', 116, 69, 0, 0.36, 0.5, { fade: 1.6 })),
     s('combo-chord', 'Points for a kill', CLEAN, notes('triangle', [523.3, 659.3, 784, 1046.5], 0.045, 0.7, 0.3, { fade: 3 }), notes('sine', [261.6, 392], 0, 0.6, 0.36, { fade: 2.5 }), ring(2093, 0.14, 0.6, 0.12)),
     s('combo-drop', 'Weight under the points', CLEAN, thump(150, 44, 0, 0.38, 1)),
+    // The zombie mode, see arena/: the bell of a wave, a bloater before and when it bursts, acid on the ground
+    s('omen', 'Low bell', CLEAN, ring(98, 0, 2.6, 0.7), ring(147, 0, 1.8, 0.35), tone('sine', 49, 49, 0, 2.8, 0.7, { attack: 0.01, fade: 2 }), hiss(900, 120, 0, 0.5, 0.25)),
+    s('burst-air', 'Push of air', CLEAN, thump(150, 34, 0, 0.55, 1), hiss(2600, 220, 0, 0.32, 0.6)),
+    s('swell', 'Gurgle', CLEAN, tone('saw', 70, 210, 0, 0.9, 0.3, { attack: 0.15, fade: 0.3, lp: 500, lpTo: 1500, res: 0.4, vib: 5, vibRate: 17 }), hiss(500, 2600, 0, 0.9, 0.2, { attack: 0.4, fade: 0.2 })),
+    s('acid', 'Acid burns', CLEAN, hiss(9000, 3800, 0, 0.9, 0.7, { hp: 2400, fade: 1.6 }), hiss(5200, 2600, 0.05, 0.6, 0.4, { hp: 1500 })),
     s('gun-paper', 'Bullet through paper', CLEAN, hiss(9000, 2500, 0, 0.035, 0.9, { hp: 900 }), thump(420, 160, 0, 0.03, 0.5))
   ]
 };
@@ -64,6 +69,7 @@ const FALL = [by('force', 'vol', [0, 0.05], [0.3, 0.45], [1, 1]), by('force', 'p
 const SHOT_AT = [FAR, by('distance', 'lp', [0, 14000], [10, 9000], [25, 3500])];
 const BODY_AT = [by('distance', 'vol', [0, 1], [8, 0.8], [20, 0.5], [40, 0.25])], SOFT_AT = [...SOFT, ...BODY_AT];   // it tells the player that he hit, so it carries further than the rest
 const BY_SIZE = by('force', 'vol', [0, 0.4], [0.5, 0.7], [1, 1]);
+const VOICE = by('voice', 'pitch', [-10, -10], [10, 10]);
 const cue = (id, name, test, ...layers) => ({ id, name, test, layers });
 const lasting = (id, name, test, ...layers) => ({ ...cue(id, name, test, ...layers), loop: true });
 
@@ -647,14 +653,31 @@ export const adaptive = {
       take('polymer', 0.55, { name: 'Dry knock of the head', pitch: 2, lp: 5000, room: 0.3, vary: 1, when: { place: 'head' }, by: SOFT }),
       take('gear', 0.25, { name: 'Clothes', at: 0.01, vary: 1.5, loud: 2, by: SOFT })), bus: 'shot' }
   ],
-  // The arena calls these: sfx.play('dummy-step', { force, distance }, { pan })
-  'Dummies': [
-    { ...cue('dummy-step', 'Step of a dummy', { force: 0.6, distance: 3 },
-      take('step-floor', 0.4, { name: 'Sole', pitch: -2, room: 0.8, vary: 1.5, loud: 2, by: [...SOFT, FAR] }),
-      take('polymer', 0.12, { name: 'Shell', pitch: -3, at: 0.01, vary: 2, loud: 3, by: [...SOFT, FAR] })), bus: 'dummies' },
-    { ...cue('dummy-swing', 'Dummy strikes', { force: 0.5, distance: 1 }, take('cloth', 0.4, { name: 'Air', pitch: 2, by: [...SOFT, FAR] }), take('mag-knock', 0.12, { name: 'Joint', pitch: -4, lp: 3500, by: [FAR] })), bus: 'dummies' },
+  // arena/enemies.js calls these: sfx.play('zombie-groan', { voice, force, distance }, { pan }). voice = half tones, a big one speaks low. Voices carry far, so that the player hears from where they come
+  'Zombies': [
+    { ...cue('zombie-groan', 'It wanders', { voice: 0, force: 0.75, distance: 6 }, take('groan', 0.62, { name: 'Voice', room: 0.7, vary: 1.5, loud: 2, by: [VOICE, ...SOFT, ...BODY_AT] })), bus: 'dummies' },
+    { ...cue('zombie-snarl', 'It strikes or is hurt', { voice: 0, force: 0.8, distance: 2 }, take('snarl', 0.75, { name: 'Voice', room: 0.5, vary: 1.5, loud: 2, by: [VOICE, ...SOFT, ...BODY_AT] })), bus: 'dummies' },
+    { ...cue('zombie-howl', 'It saw somebody', { voice: 0, force: 1, distance: 12 }, take('howl', 0.62, { name: 'Voice', room: 1.1, vary: 1.5, loud: 2, by: [VOICE, ...BODY_AT] })), bus: 'dummies' },
+    { ...cue('zombie-die', 'Its last breath', { voice: 0, force: 0.8, distance: 4 }, take('last-breath', 0.62, { name: 'Voice', room: 0.6, vary: 1.5, loud: 2, by: [VOICE, ...SOFT, ...BODY_AT] })), bus: 'dummies' },
+    { ...cue('zombie-step', 'Step of a zombie', { force: 0.5, distance: 3, weight: 0, way: ['walk', 'crawl'] },
+      take('step-floor', 0.36, { name: 'Sole', pitch: -3, room: 0.7, vary: 2, loud: 3, when: { way: 'walk' }, by: [...SOFT, FAR] }),
+      take('cloth-rub', 0.3, { name: 'It drags itself', pitch: -4, lp: 4000, room: 0.5, vary: 2, loud: 3, when: { way: 'crawl' }, by: [...SOFT, FAR] }),
+      take('fall-weight', 0.55, { name: 'Of a brute', pitch: -3, lp: 900, room: 0.8, vary: 1, by: [by('weight', 'vol', [0, 0], [1, 1]), FAR] })), bus: 'dummies' },
+    { ...cue('zombie-swing', 'Arms through the air', { force: 0.5, distance: 1 }, take('cloth', 0.45, { name: 'Air', pitch: -1, vary: 1.5, by: [...SOFT, FAR] })), bus: 'dummies' },
+    // A limb comes off, size = 1, or falls to the ground, 0
+    { ...cue('gore', 'Something tears off', { force: 1, size: 1, distance: 4 },
+      take('splat', 0.8, { name: 'Wet', pitch: -2, room: 0.4, vary: 2, loud: 2, by: [...SOFT, ...BODY_AT] }),
+      take('knee', 0.7, { name: 'Bone', pitch: 5, at: 0.01, room: 0.3, vary: 1.5, by: [by('size', 'vol', [0, 0], [1, 1]), ...BODY_AT] })), bus: 'shot' },
+    { ...cue('burst', 'A bloater bursts', { force: 1, distance: 4 },
+      made('burst-air', 0.9, { name: 'Push of air', vary: 0.8, loud: 1, room: 1, by: BODY_AT }), take('splat', 1, { name: 'Wet', pitch: -7, room: 0.7, vary: 1, by: BODY_AT }), take('splat', 0.8, { name: 'More of it', pitch: -3, at: 0.09, room: 0.7, vary: 2, by: BODY_AT }),
+      take('fall-weight', 0.9, { name: 'Weight', pitch: -4, room: 0.8, by: BODY_AT })), bus: 'shot' },
+    { ...cue('bloater-swell', 'A bloater is about to burst', { force: 1, distance: 2 }, made('swell', 0.6, { name: 'Gurgle', vary: 0.6, loud: 1, room: 0.4, by: BODY_AT }), take('groan', 0.5, { name: 'Voice', pitch: -7, vary: 1, room: 0.4, by: BODY_AT })), bus: 'dummies' },
+    { ...cue('zombie-spit', 'It spits', { force: 1, distance: 7 }, take('snarl', 0.5, { name: 'Throat', pitch: -5, vary: 1, room: 0.5, by: BODY_AT }), take('splat', 0.45, { name: 'Out of the mouth', pitch: 3, at: 0.72, vary: 2, room: 0.5, by: BODY_AT })), bus: 'dummies' },
+    { ...cue('acid-land', 'Acid hits something', { force: 1, distance: 3 }, take('splat', 0.5, { name: 'Wet', pitch: 2, vary: 2, room: 0.4, by: SOFT_AT }), made('acid', 0.4, { name: 'It burns', at: 0.03, vary: 1, loud: 2, room: 0.3, by: SOFT_AT })), bus: 'dummies' },
+    { ...cue('dig', 'It digs itself out of the ground', { force: 1, distance: 6 },
+      ...[0, 0.55, 1.05, 1.6].map((at, i) => take('slip-dirt', 0.75, { name: 'Earth ' + (i + 1), at, pitch: -4 + i, room: 0.4, vary: 2, loud: 3, by: BODY_AT })), take('land-dirt', 0.6, { name: 'Lid of earth', pitch: -5, at: 0.02, room: 0.5, by: BODY_AT })), bus: 'dummies' },
     { ...cue('player-hurt', 'The player is hit', { force: 0.7 },
       take('mat', 0.9, { name: 'Blow', pitch: -5, by: SOFT }), take('polymer', 0.4, { name: 'Plastic', pitch: -5, lp: 4000, by: SOFT }), take('gear', 0.3, { name: 'Jacket', by: SOFT })), bus: 'body' },
-    cue('wave-start', 'The gates open', { force: 1 }, take('carrier-front', 0.5, { name: 'Bolt', pitch: -9, room: 1.2 }), take('steel', 0.5, { name: 'Gate', pitch: -11, at: 0.05, room: 1.3 }), take('mag-knock', 0.4, { name: 'Weight', pitch: -9, at: 0.12, room: 1.2 }))
+    cue('wave-start', 'A wave begins', { force: 1 }, made('omen', 0.75, { name: 'Bell', vary: 0, loud: 0.5, room: 1.4 }), take('howl', 0.42, { name: 'Far away', pitch: -5, at: 0.5, lp: 1800, room: 1.6, vary: 1.5 }))
   ]
 };

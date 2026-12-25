@@ -1,10 +1,19 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
-  { version: '0.25.0', date: '2026-12-26', changes: [
+  { version: '0.26.0', date: '2026-12-26', changes: [
     ['Green laser for every weapon: the dot shows where the shot goes, and shooting from the hip is more accurate', 'Zelený laser na každou zbraň: tečka ukazuje, kam střela půjde, a střelba od boku je přesnější'],
     ['Weapon light for every weapon: it lights dark places and dazzles opponents who look into it', 'Světlo na každou zbraň: posvítí do tmy a oslní soupeře, který se do něj dívá'],
     ['Both come from crates, L switches them on and off', 'Obojí padá z beden, L je zapíná a vypíná']
+  ] },
+  { version: '0.25.0', date: '2026-12-26', changes: [
+    ['Zombies instead of the arena: hold out against wave after wave', 'Zombíci místo arény: braň se vlnu za vlnou'],
+    ['Six kinds: walkers, crawlers, runners, spitters, bloaters that burst, and brutes', 'Šest druhů: chodci, plazivci, běžci, plivači, nafouklí, co vybuchují, a hromotluci'],
+    ['Three maps of their own: Cemetery, Hospital and Gas station', 'Tři vlastní mapy: Hřbitov, Nemocnice a Benzínka'],
+    ['Shoot off their arms and legs, they come on without them', 'Ustřel jim ruce i nohy, jdou dál i bez nich']
+  ] },
+  { version: '0.24.1', date: '2026-12-26', changes: [
+    ['A match starts again on the web, it stopped with "The duel did not load"', 'Zápas na webu se zase spustí, končil hláškou „The duel did not load“']
   ] },
   { version: '0.24.0', date: '2026-12-26', changes: [
     ['The game speaks Czech too, the language is in the settings', 'Hra umí i česky, jazyk se přepíná v nastavení']

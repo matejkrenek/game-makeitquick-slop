@@ -319,6 +319,28 @@ Made by `tools/sound/takes.py`, do not edit. `arms` is the npm package `@adatech
 | fall-weight-3 | arms:personagem/body_fall_03.ogg | Kenney | CC0 1.0 | https://kenney.nl/assets/impact-sounds |
 | fall-weight-4 | arms:personagem/body_fall_04.ogg | Kenney | CC0 1.0 | https://kenney.nl/assets/impact-sounds |
 | fall-weight-5 | arms:personagem/body_fall_05.ogg | Kenney | CC0 1.0 | https://kenney.nl/assets/impact-sounds |
+| groan-1 | arms:personagem/zombie_groan_01.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
+| groan-2 | arms:personagem/zombie_groan_02.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
+| groan-3 | arms:personagem/zombie_groan_03.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
+| groan-4 | arms:personagem/zombie_groan_04.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
+| groan-5 | arms:personagem/zombie_groan_05.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
+| snarl-1 | arms:personagem/zombie_groan_06.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
+| snarl-2 | arms:personagem/zombie_groan_07.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
+| snarl-3 | arms:personagem/zombie_groan_08.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
+| snarl-4 | arms:personagem/zombie_groan_09.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
+| snarl-5 | arms:personagem/zombie_groan_10.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
+| snarl-6 | arms:personagem/zombie_groan_11.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
+| howl-1 | arms:personagem/zombie_creature_01.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
+| howl-2 | arms:personagem/zombie_creature_02.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
+| howl-3 | arms:personagem/zombie_creature_03.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
+| last-breath-1 | arms:personagem/zombie_death_02.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
+| last-breath-2 | arms:personagem/zombie_death_03.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
+| last-breath-3 | arms:personagem/zombie_death_05.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
+| last-breath-4 | arms:personagem/zombie_death_07.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
+| last-breath-5 | arms:personagem/zombie_death_08.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
+| splat-1 | arms:impactos/flesh_fruit_splat_close_01.ogg | OwlishMedia | CC0 1.0 | https://opengameart.org/content/sound-effects-pack |
+| splat-2 | arms:impactos/flesh_fruit_splat_close_02.ogg | OwlishMedia | CC0 1.0 | https://opengameart.org/content/sound-effects-pack |
+| splat-3 | arms:impactos/flesh_fruit_splat_close_03.ogg | OwlishMedia | CC0 1.0 | https://opengameart.org/content/sound-effects-pack |
 | case-concrete-1 | arms:armas/casing_drop_concreto_01.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
 | case-concrete-2 | arms:armas/casing_drop_concreto_01.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
 | case-concrete-3 | arms:armas/casing_drop_concreto_02.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |

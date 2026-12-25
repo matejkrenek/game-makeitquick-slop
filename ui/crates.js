@@ -69,7 +69,7 @@ export const elements = {
     name: 'Note about crates', size: [250, 12], make: {}, props: [],
     draw(g, b) {
       const { brass, price, sure, done } = collection, y = b.y + b.h / 2;
-      small(g, done ? 'You have everything there is.' : brass < price ? tr('{0} more to the next one. Arena and 1 v 1 pay, the range does not.', price - brass) : sure === 1 ? 'Epic or better is in the next one.' : tr('Epic or better comes within {0} crates.', sure), b.x, y, { color: DIM });
+      small(g, done ? 'You have everything there is.' : brass < price ? tr('{0} more to the next one. Zombies and 1 v 1 pay, the range does not.', price - brass) : sure === 1 ? 'Epic or better is in the next one.' : tr('Epic or better comes within {0} crates.', sure), b.x, y, { color: DIM });
     }
   },
   // Every tier: its chance and how much of it the player has

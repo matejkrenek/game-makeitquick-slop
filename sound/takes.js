@@ -90,6 +90,11 @@ export const takes = Object.fromEntries([
   set('slip-puddle', 'Sliding, puddle, out of its steps', 'InspectorJ on freesound, CC BY 3.0, cut'),
   set('case-concrete', 'Case on concrete', CASES),
   set('case-metal', 'Case on metal', CASES),
+  set('groan', 'Zombie, long groans', OCULUS),
+  set('snarl', 'Zombie, short snarls', OCULUS),
+  set('howl', 'Zombie that saw somebody', OCULUS),
+  set('last-breath', 'Zombie, its last breath', OCULUS),
+  set('splat', 'Something soft that bursts', 'OwlishMedia, CC0'),
   set('rub-steel', 'Steel on steel', FREE),
   set('rub-mag', 'Magazine in the grip, sliding', FREE)
 ]);

@@ -1,4 +1,4 @@
-"""Makes the running crash test dummy of the arena, models/dummy.gltf.json with textures: 15 stiff parts on joints, moved by 3d/puppet.js of the engine.
+"""Makes the skeleton under zombies and fighters, models/dummy.gltf.json (its textures are not kept in the game, nobody sees it): 15 stiff parts on joints, moved by 3d/puppet.js of the engine.
 python tools/blender/dummy.py <folder data of makehuman-data 1.1.1 from Ubuntu> <targets.npz of the package makehuman 1.3.2 from PyPI> [texture size]     `512` a quick draft
 The shape under it is the base mesh of MakeHuman (CC0, see hand_base.py), melted so that only a mannequin is left, then cut in the joints.
 
