@@ -8,7 +8,7 @@ function world() {
   const hand = new THREE.Group(), old = new THREE.Group(), other = new THREE.Group(), points = { chest: new THREE.Vector3(), head: new THREE.Vector3() };
   hand.add(old);
   const figure = { one: { parts: points }, body: { root: new THREE.Group() } }, camera = new THREE.PerspectiveCamera();
-  const replay = createReplay({ fighters: { foe: { person: { camera, heldCamera: camera }, figure } }, roots: () => [hand] });
+  const replay = createReplay({ fighters: { foe: { person: { camera, heldCamera: camera, see: () => ({ scoped: 0, glass: null }) }, figure } }, roots: () => [hand] });
   const record = () => { for (let i = 0; i < 20; i++) replay.record(1 / 60); };
   return { hand, old, other, replay, record };
 }
