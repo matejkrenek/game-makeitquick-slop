@@ -61,6 +61,7 @@ https://matejkrenek.github.io/game-makeitquick-slop/ is the game for players: no
 - Raise `version` in `GAME` whenever messages change. Nothing from the other browser is used before `stateOf` and `kitOf` looked at it
 - A menu does not stop the game. Focus slows the time of both: a press asks the host, who says one moment on the clock of the room (`focus`), and both count the same curve from it. `?friend` in the address makes a room at once
 - The replay after a round is made by each game from what it saw. It is skipped when both want it (`skip`), and the next round of the host ends it for both
+- The two games talk straight to each other. Some networks do not allow that, one of the two is enough: then `duel/relay.js` says which server passes the data on, with the name and password of its free account
 - An artifact may not connect anywhere, so there the screen links to the public page (`PAGE`)
 - Try it alone: open the game in another window beside the first one and write the code there. A hidden tab stands
 
