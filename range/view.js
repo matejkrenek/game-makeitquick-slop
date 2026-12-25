@@ -34,7 +34,7 @@ function stock() {
 
 // Filling magazines (F) and taking the weapon apart (N) at the table are hidden from the player, they were not fun. true brings both back with their keys and hints
 const TABLE_WORK = false;
-const CONTROLS = [[...KEYS[0], [['G'], 'New paper, in the range']], [...KEYS[1], ...TABLE_WORK ? [[['U'], 'Table: magazine'], [['N'], 'Table: take apart']] : []]];
+const CONTROLS = [[...KEYS[0], [['G'], 'New paper, in the range'], [['T', 'Wheel'], 'Slow motion and how slow, in the range']], [...KEYS[1], ...TABLE_WORK ? [[['U'], 'Table: magazine'], [['N'], 'Table: take apart']] : []]];
 export const screens = () => [
   mainScreen('menu', 'Main menu', 'MakeItQuick'),
   modesScreen('menu-modes', 'Main menu, modes'),

@@ -28,9 +28,9 @@ function rooms() {
   };
 }
 function player(net) {
-  const one = { heard: [], kits: [], maps: [], places: null, hits: [], ended: null };
+  const one = { heard: [], kits: [], maps: [], places: null, hits: [], ended: null, slow: [] };
   one.match = createMatch({ onRound() { if (one.friend.hosting) one.friend.round([{ x: 1, z: 1, yaw: 0 }, { x: 9, z: 9, yaw: 3 }]); one.heard.push(one.match.round); }, onEnd(won) { one.ended = won; one.friend.end(); } });
-  one.friend = createFriend({ net, match: one.match, harm, kit: () => ({ held: 'gun', gloves: 'red', look: { hood: '#f2f2ee', shirt: 'none' }, weapons: [{ id: 'gun', sight: 'dot', muzzle: null, finish: 'lava' }] }), on: { change() { one.match.follows = one.friend.guest; }, left() { one.left = true; }, map(id) { one.maps.push(id); }, kit(k) { one.kits.push(k); }, round(p) { one.places = p; }, hurt(e) { one.hits.push(e); } } });
+  one.friend = createFriend({ net, match: one.match, harm, kit: () => ({ held: 'gun', gloves: 'red', look: { hood: '#f2f2ee', shirt: 'none' }, weapons: [{ id: 'gun', sight: 'dot', muzzle: null, finish: 'lava' }] }), on: { change() { one.match.follows = one.friend.guest; }, left() { one.left = true; }, map(id) { one.maps.push(id); }, kit(k) { one.kits.push(k); }, round(p) { one.places = p; }, hurt(e) { one.hits.push(e); }, focus(e) { one.slow.push(e); } } });
   return one;
 }
 async function pair() {
@@ -144,4 +144,17 @@ test('nonsense from the other browser is thrown away', async () => {
   assert.equal(a.hits.length, 0);
   b.friend.claim('chest', 'gun', 400, null);
   assert.equal(a.hits.at(-1).hp, 40);
+});
+test('Focus begins for both at one moment, the host decides and only one goes on', async () => {
+  const { a, b, pass, world } = await pair();
+  a.friend.ready('hall'); b.friend.ready('hall');
+  a.friend.slow(); assert.equal(a.slow.length, 0);   // not before the fight
+  pass(READY + 0.1);
+  b.friend.slow();
+  assert.deepEqual([a.slow.length, b.slow.length], [1, 1]);
+  assert.ok(b.slow[0].me && !a.slow[0].me && a.slow[0].from === b.slow[0].from && a.slow[0].from === a.friend.now);
+  pass(0.5); a.friend.slow(); assert.equal(a.slow.length, 1);
+  pass(1.5); a.friend.slow(); assert.ok(a.slow[1].me && !b.slow[1].me);
+  world.toGuest('focus', { n: b.match.round, me: true, from: 1e9 }); assert.equal(b.slow[2].from, b.friend.now);
+  world.toGuest('focus', { n: b.match.round, me: true, from: 'x' }); assert.equal(b.slow.length, 3);
 });
