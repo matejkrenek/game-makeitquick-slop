@@ -76,6 +76,13 @@ test('two windows of the game share the brass', () => {
   a.earn(60); b.earn(60); assert.equal(b.brass, 120);
   assert.ok(a.open(seeded())); assert.equal(b.open(seeded()), null); assert.equal(b.brass, 20);
 });
+test('the debug menu puts in anything and gets back what was there', () => {
+  const store = storage('{"brass":130,"opened":4,"dry":2,"own":["gloves:later"]}'), c = createCollection(items, store), before = c.all;
+  c.put({ own: items.map(i => i.id) });
+  assert.ok(c.done); assert.equal(c.brass, 130);
+  c.put(before);
+  assert.deepEqual(createCollection(items, store).all, before); assert.ok(!c.owns('gloves', 'viper'));
+});
 test('winning pays more than losing, playing on more than giving up', () => {
   assert.ok(forWave(6) > forWave(1));
   assert.equal(forArena({ waves: 0, record: true }), 0); assert.ok(forArena({ waves: 3, record: true }) > forArena({ waves: 3 }));

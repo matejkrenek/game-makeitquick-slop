@@ -56,6 +56,9 @@ export function createCollection(items, store = globalThis.localStorage) {
       return item;
     },
     give(id) { if (!known.has(id) || own.has(id)) return; read(); own.add(id); changed(); },   // for tests and tools
+    // Everything that is kept, for the debug menu: { brass, opened, dry, own: ids }. put() changes what it gets, the rest stays
+    get all() { return { brass, opened, dry, own: [...own] }; },
+    put(next) { read(); ({ brass, opened, dry } = { brass, opened, dry, ...next }); if (next.own) own = new Set(next.own); changed(); },
     on(f) { heard.add(f); return () => heard.delete(f); }
   };
 }
