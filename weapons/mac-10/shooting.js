@@ -4,11 +4,13 @@ export const shooting = {
   // sight = the hole of its rear sight, the front one is 0.216 m further
   pose: { sight: [0, 0.041, 0.116], relief: 0.36, length: 0.17, hip: [0.09, -0.09, -0.47], turn: [0.03, 0.08, -0.02], wrist: [0, -0.06, 0.075] },
   muzzle: 'socket_muzzle', port: 'socket_eject',
-  zero: 10, spread: 0.0024, drag: 0.0021,
+  zero: 10, spread: 0.0024, loose: 0.017, bloom: 0.026, drag: 0.0021,
   body: { mass: 3.3, bullet: 0.0149, powder: 0.00036, wrist: 0.11, hands: 0.03, high: 0.05, arms: 2 },   // kg and metres, for things on the muzzle
   finger: { slack: 260, press: 160 },
   fire: 1.15,
   case: { radius: 0.0061, length: 0.0228, mass: 0.0057, away: [3.4, 2.3, 0.2], spin: [14, -44, 10], vary: 0.34 },
+  // Without a stock it runs away upwards. Short bursts
+  climb: { up: 0.0088, side: -0.0011, chance: 0.003, sway: 0.0036, keeps: 0.4, by: 9, back: 0.5, rest: 0.12, time: 0.2 },
   // On the whole screen: shots come almost twice as fast as from the AK, so each of them is a little one
   felt: {
     fire: { shake: [0.4, 0.62, 0.5], punch: 0.7, daze: 0.3, strain: 0.075 },
