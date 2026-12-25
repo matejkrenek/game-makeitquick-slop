@@ -1,8 +1,8 @@
-// Sets of recordings in sound/takes/, one file each, made by tools/sound/takes.py. Where a take is in its file says cuts.js. Exact sources are in sources.md
+// Sets of recordings in sound/takes/, one file each, made by tools/sound/takes.py. Where a take is in its file says cuts.js. Exact sources are in sources.md. They are lossless, FLAC in an .mp4 file, half the size of a .wav
 import { cuts } from './cuts.js';
 
 const FREE = 'The Free Firearm Sound Library by Ben Jaszczak, CC0', KENNEY = 'Kenney, CC0', OCULUS = 'Oculus Audio Pack 1 by Oculus VR, CC BY, cut', CASES = OCULUS + ' into single hits';
-const set = (id, name, source) => { const file = new URL(`./takes/${id}.wav`, import.meta.url).href; return [id, { name, source, files: cuts[id].length > 1 ? cuts[id].map(span => file + '#t=' + span) : [file] }]; };
+const set = (id, name, source) => { const file = new URL(`./takes/${id}.mp4`, import.meta.url).href; return [id, { name, source, files: cuts[id].length > 1 ? cuts[id].map(span => file + '#t=' + span) : [file] }]; };
 
 export const takes = Object.fromEntries([
   set('shot', '9 mm pistol', FREE),
