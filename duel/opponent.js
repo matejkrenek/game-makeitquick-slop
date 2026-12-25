@@ -4,7 +4,7 @@ import { STUNTS, createDouble, createFigure } from 'engine';
 import { Vector3 } from 'three';
 import { STRIKES, toss } from '../arena/strikes.js';
 import { WEAPONS, harmOf } from '../arena/waves.js';
-import { createShooter } from '../range/shooter.js';
+import { CLUMSY, createShooter } from '../range/shooter.js';
 import { carried } from '../range/weapons.js';
 import { settings } from '../ui/settings.js';
 import { createBrain } from './brain.js';
@@ -31,7 +31,7 @@ export async function createOpponent(stage, { player, surround, ground, room, un
     const p = place.copy(person.position).setY(person.position.y + 1.2).applyMatrix4(stage.camera.matrixWorldInverse), far = p.length();
     return { vol: 1 / (1 + (far / 7) ** 1.3), pan: far > 0.01 ? 0.8 * p.x / far : 0 };
   };
-  const shooter = createShooter({ room, ground: under, floors, from, sfx, weapons: [carried[0]] }), brain = createBrain({ flow: ground.flow, solids: ground.sight, spots: ground.spots, level: settings.now.level });
+  const shooter = createShooter({ room, ground: under, floors, from, sfx, clumsy: CLUMSY, weapons: [carried[0]] }), brain = createBrain({ flow: ground.flow, solids: ground.sight, spots: ground.spots, level: settings.now.level });
   await shooter.arm(actor, surround);
   const figure = await createFigure(actor, FIGHTER);
   let health = HEALTH, press = 0, friend = null, worn = null, todo = [], waited = 0, settled = false, off = 0;

@@ -8,7 +8,7 @@ import { WEAPONS, harmOf, pushOf } from '../arena/waves.js';
 import { createOwnBody } from '../game/body.js';
 import { createHeat, tensionOf } from '../game/tension.js';
 import { FOCUS, createFocusing } from '../range/focus.js';
-import { KEYS, createShooter } from '../range/shooter.js';
+import { CLUMSY, KEYS, createShooter } from '../range/shooter.js';
 import { aimAtHip } from '../ui/crosshair.js';
 import { feedLasts, slowed } from '../ui/hud.js';
 import { desk } from '../ui/loadout.js';
@@ -66,7 +66,7 @@ function surroundOf(surround) {
 export function createDuelStage(host, { menu, loadout, crates, music, invited = '' }) {
   const heat = createHeat(8);
   let met = 0;   // s for which the music still remembers that the player saw him
-  const shooter = createShooter({ room: 'arena' }), wounds = createWounds(shooter), veil = createVeil(), places = new Map();
+  const shooter = createShooter({ room: 'arena', clumsy: CLUMSY }), wounds = createWounds(shooter), veil = createVeil(), places = new Map();
   let place = null, foe = null, blood = null, flesh = null, ground = null, changing = null, wanted = null, soon = 0, hits = 0, down = false, last = 0, showing = false;
   const counted = { shot: 0, head: false };   // the last shot that hit
   const step = { y: 0, vy: 0 };   // how quickly the player rises, for the friend
@@ -360,7 +360,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
       if (s.person.speed > 3.5 && !s.person.airborne && s.person.position.distanceTo(foe.person.position) < 9 && Math.random() < dt) foe.brain.hear(s.person.position.x, s.person.position.z);
       const now = s.person.position, { gait, lying } = s.person;
       if (mine) { step.vy = (now.y - step.y) / mine; step.y = now.y; }
-      const state = !friend.on && !watch.on ? null : { x: now.x, y: now.y, z: now.z, yaw: s.person.yaw, pitch: s.person.pitch, vx: gait.vx, vy: step.vy, vz: gait.vz, leaning: s.person.leaning, crouching: s.person.crouching, sliding: s.person.sliding, dodging: !!s.person.dodging, air: s.person.airborne, aim: s.input.down('aim'), run: s.input.down('run') && s.person.speed > 0.5, ready: s.person.ready, vaulting: !!s.person.vault, thrown: s.person.thrown, falls: !!s.person.tumble, lying: !!lying?.on, axis: lying?.axis ?? 0, spin: lying?.spin ?? 0 };
+      const state = !friend.on && !watch.on ? null : { x: now.x, y: now.y, z: now.z, yaw: s.person.yaw, pitch: s.person.pitch, vx: gait.vx, vy: step.vy, vz: gait.vz, leaning: s.person.leaning, crouching: s.person.crouching, sliding: s.person.sliding, dodging: !!s.person.dodging, air: s.person.airborne, aim: s.input.down('aim'), run: s.input.down('run') && s.person.speed > 0.5, ready: s.person.ready, vaulting: !!s.person.vault, thrown: s.person.thrown, falls: !!s.person.tumble, onBack: !!s.person.tumble && s.person.tumble.name !== 'front', lying: !!lying?.on, axis: lying?.axis ?? 0, spin: lying?.spin ?? 0 };
       if (friend.on && !down) friend.tell(real, state);
       foe.update(his, other, friend.on ? match.phase !== 'idle' : match.phase === 'fight' || match.phase === 'fallen');
       shooter.after(mine, s);

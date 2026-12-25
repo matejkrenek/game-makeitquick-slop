@@ -4,7 +4,7 @@ import { LOOK } from '../game/look.js';
 import { buildRange } from './build.js';
 import { bestScore } from '../arena/best.js';
 import { FITS } from './loadout.js';
-import { KEYS, createShooter } from './shooter.js';
+import { CLUMSY, KEYS, createShooter } from './shooter.js';
 import { carried } from './weapons.js';
 import { finishes } from '../weapons/finishes.js';
 import { skins } from '../weapons/glock-19/grips.js';
@@ -81,7 +81,7 @@ const HINTS = { free: TAKE, reach: TAKE, carry: [['', 'Bring it over the magazin
 // The range is also what is seen behind the main menu and the loadout. menu(), arena(), duel(), assembly(), range() and loadout() are what the game does when they are asked for, back() = from a screen of the menu, packed() = the loadout was left, onMenu(yes) = the main menu is seen or not, see game/view.js.
 // data.visiting = the loadout is open from the pause of some place
 export function createRangeStage(host, { menu, arena, duel, assembly, range: play, loadout, back, packed, music, onMenu = () => {} }) {
-  const meter = createMeter(), heat = createHeat(12), shooter = createShooter({ room: 'range', table: TABLE_WORK });
+  const meter = createMeter(), heat = createHeat(12), shooter = createShooter({ room: 'range', table: TABLE_WORK, clumsy: CLUMSY });
   let range = null, table = null, showcase = null, portrait = null, crate = null, before = '', since = 0, body = null, seen = 0, out = false, arming = null;   // out = in the main menu
   // The menu is seen before there are weapons, they come while the player is in it
   const arm = () => arming ??= Promise.all([range.arm(), createOwnBody(stage).then(made => { body = made; body.show(!out); })]).then(() => stage.settle());

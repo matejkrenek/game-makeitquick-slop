@@ -20,7 +20,7 @@ const WAYS = [AHEAD, { x: 1, y: 0 }, { x: 0, y: 1 }, { x: -1, y: 0 }];
 const press = (...times) => t => times.some(from => t >= from && t < from + 0.1);
 const at = (part, way, power = 1) => ({ part, way, power });
 
-// keys(t) = what he does then: { move, run, aim, fire, crouch, lean, duck, lie, dodge, jump, stunt: id of one of stunts.js, turn: rad/s to the left }. wall: [m in front, less than 0 = behind him, how deep, how high] something to go over, time: s after which it is done again, none = it goes on and on. start(figure, shooter) at the beginning, busy: it lasts as long as the hands work
+// keys(t) = what he does then: { move, run, aim, fire, crouch, lean, duck, lie, dodge, jump, stunt: id of one of stunts.js, turn: rad/s to the left }. wall: [m in front, less than 0 = behind him, how deep, how high] something to go over, time: s after which it is done again, none = it goes on and on. start(figure, shooter) at the beginning, clumsy: what goes wrong in it, see person.js, busy: it lasts as long as the hands work
 const shots = press(0.8, 1.25, 1.7), leap = press(0.3), slide = press(1.2);
 const MOVES = [
   ['On the way', 'stand', 'Stand', {}],
@@ -43,6 +43,9 @@ const MOVES = [
   ...Object.values(STUNTS).flatMap(({ id, name, of, way, time = 1.4 }) => [[id, name, { time: time + 0.9, keys: t => ({ stunt: press(0.4)(t) && id }) }], [id + '-run', name + ' on the run', { time: time + 2.1, keys: t => ({ move: way === 'back' ? BACK : way === 'aside' ? WAYS[3] : AHEAD, run: way !== 'back', jump: of === 'flip' && press(1.1)(t), stunt: press(of === 'flip' ? 1.18 : 1.1)(t) && id }) }]]).map(([id, name, how]) => ['Rolls and flips', id, name, how]),
   ...[['roll-front', 'over a crate', [0.9, 0.9, 0.9]], ['roll-front', 'up onto a crate', [0.9, 3, 0.9]], ['roll-tuck', 'over a low wall', [0.6, 0.35, 0.6]], ['roll-dive', 'over a wall', [3.4, 0.35, 1.05]], ['roll-back', 'over a crate', [-0.6, 0.9, 0.9]], ['roll-back-tuck', 'over a low wall', [-0.6, 0.35, 0.6]], ['roll-back', 'up onto a crate', [-0.6, 3, 0.8]]]
     .map(([id, where, wall]) => ['Rolls and flips', `${id}-${where.split(' ').join('-')}`, `${STUNTS[id].name}, ${where}`, { time: 2.9, wall, keys: t => id === 'roll-dive' ? { move: t < 2.4 && AHEAD, run: t < 2.4, stunt: press(0.65)(t) && id } : { stunt: press(0.4)(t) && id } }]),
+  // What goes wrong now and then, he gets up by himself after a while
+  ...[['flip-front', 'back', AHEAD], ['flip-front', 'belly', AHEAD], ['flip-back', 'belly', BACK], ['flip-back', 'back', BACK], ['flip-side', 'side', WAYS[1]]].map(([id, onto, move]) => ['Falls', `${id}-${onto}`, `${STUNTS[id].name} onto ${onto === 'side' ? 'a' : 'the'} ${onto}`, { time: 4.2, clumsy: { flip: 1, onto: onto === 'side' ? 'back' : onto }, keys: t => ({ move: t < 0.5 && t > 0.3 && move, stunt: press(0.4)(t) && id, lie: press(2.8)(t) }) }]),
+  ...[['vault-belly', 'Over a wall onto the belly', 'belly', [4, 0.3, 1], AHEAD, true], ['vault-slip', 'Over a wall onto the back', 'back', [4, 0.3, 1], AHEAD, true], ['vault-back-fall', 'Backwards over a wall onto the back', 'back', [-2, 0.35, 0.95], BACK, false]].map(([id, name, onto, wall, move, run]) => ['Falls', id, name, { time: 4.6, wall, clumsy: { vault: 1, onto }, keys: t => ({ move: t < 1.3 && move, run: run && t < 1.3, jump: press(0.65)(t), lie: press(3.2)(t) }) }]),
   // On the ground: the head goes first, so the way decides on what he lies
   ['Lying', 'lie', 'Lie down and get up', { time: 4, keys: t => ({ lie: press(0.4, 2.4)(t) }) }],
   ['Lying', 'lie-crawl', 'Crawl ahead', { time: 5, keys: t => ({ lie: press(0.3)(t), move: t > 1.1 && AHEAD }) }],
@@ -107,7 +110,7 @@ export async function createExhibit() {
 
   function begin() {
     input.clear(); before = still; t = free = 0; done = false;
-    person.position.set(0, 0, 0); person.yaw = person.pitch = person.leaning = 0; person.crouching = false; person.stand();
+    person.position.set(0, 0, 0); person.yaw = person.pitch = person.leaning = 0; person.crouching = false; person.stand(); person.clumsy = move.clumsy ?? {};
     figure.rise(); shooter.renew(); health = HEALTH; if (shot) { note = CLICK; blood.clear(); } shot = false; lies = 0;
     for (let i = 0; i < 4; i++) person.update(0.25);
     person.walls.length = 0; wall.visible = !!move.wall;
