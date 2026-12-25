@@ -20,7 +20,7 @@ function rooms() {
   };
   return {
     pass(s) { time += s; },
-    toGuest(type, value) { guest.tell(type, value); },
+    toGuest(type, value) { guest.tell(type, value); }, toHost(type, value) { host.tell(type, value); },
     net: {
       createTrail,
       createRoom: async o => host = make(true, o.data),
@@ -51,6 +51,18 @@ test('a room, its code, the map and the points of the host', async () => {
   a.friend.pick('garage', 2000); assert.equal(b.friend.to, 2000); assert.equal(b.friend.map, 'garage');
   for (const bad of ['5', -1, 1.5, 1e9, null]) { world.toGuest('to', bad); assert.equal(b.friend.to, FIRST_TO); }
   assert.equal(b.kits.at(-1).gloves, 'red'); assert.equal(a.kits.at(-1).gloves, 'red');
+});
+test('each knows how the other one looks before they play, also when what the host said at the door was lost', async () => {
+  const { a, b } = await pair();
+  assert.equal(a.match.phase, 'idle');
+  assert.ok(a.kits.length && b.kits.length);
+  const { world } = await pair(), c = player(world.net);
+  await c.friend.host('hall');
+  const d = player(world.net); await d.friend.join('abc234'); d.kits.length = 0;   // the room is not heard yet
+  world.toHost('join'); d.kits.length = 0; world.toHost('kit', { held: 'gun', gloves: 'red', look: {}, weapons: [{ id: 'gun' }] });
+  assert.equal(d.kits.length, 1);
+  world.toHost('kit', { held: 'gun', gloves: 'red', look: {}, weapons: [{ id: 'gun' }] });
+  assert.equal(d.kits.length, 1);   // it is told once
 });
 test('a round begins when both are ready on the same map', async () => {
   const { a, b } = await pair();

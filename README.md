@@ -301,6 +301,7 @@ The opponent is the player once more: the same `createShooter`, only on a stage 
 - `duel/match.js`: rounds until somebody has `FIRST_TO` points, pauses around them. Harm of bullets is the one of the arena, `arena/waves.js`
 - Bullets are not all: see Strikes
 - What he wears is chance: clothes, gloves and the paint of the pistol out of all there are, `duel/disguise.js`. It changes when nobody sees the last match any more (`fresh()` in `duel/view.js`), and so does the map when Random is chosen, never the same one twice in a row. Play waits for both
+- `duel/lobby.js` is the menu before a duel: the player and the opponent stand beside it as they will come, the computer already in the look `disguise.js` gave it. With a friend the other one appears as soon as their kit has come
 - **Screens before a mode** have only Play, what can be set about it and Back (`startScreen`, `readyScreen`, `friendScreen`, `pickScreen` in `ui/menu.js`). Loadout, Settings and Controls are in the main menu and in a pause
 - There is no crosshair anywhere, only sights of the weapons
 - `duel/maps/` has one file for each map, see below. The menu makes the stage again for another map while the old one stays on the screen
