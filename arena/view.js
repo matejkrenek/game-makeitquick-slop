@@ -5,12 +5,11 @@ import { Vector3 } from 'three';
 import { createComboing } from '../range/combo.js';
 import { createFocusing } from '../range/focus.js';
 import { CLUMSY, KEYS, createShooter } from '../range/shooter.js';
-import { aimAtHip } from '../ui/crosshair.js';
 import { slowed } from '../ui/hud.js';
 import { createWounds } from '../ui/wounds.js';
 import { collection } from '../collection/own.js';
 import { forArena, forWave } from '../collection/rewards.js';
-import { CRATES, behind, controlsScreen, graphicsScreen, overScreen, pauseScreen, screen, settingsScreen } from '../ui/menu.js';
+import { CRATES, behind, controlsScreen, graphicsScreen, overScreen, pauseScreen, screen, settingsScreen, startScreen } from '../ui/menu.js';
 import { bestScore, keepBest } from './best.js';
 import { finishOf, pointsOf } from './combo.js';
 import { buildArena } from './build.js';
@@ -35,14 +34,15 @@ export const screens = () => [
     ['hud-combo', { a: 'cc', x: 150, y: 24, w: 120, h: 72 }],
     ['hud-hints', { a: 'cb', x: 0, y: -52, w: 300, h: 14 }]
   ]),
-  pauseScreen('arena-away', 'Arena', [['Start again', 'do:again', { show: 'begun' }]]),
+  startScreen('arena-ready', 'Arena', 'Arena'),
+  pauseScreen('arena-away', 'Arena', [['Start again', 'do:again']]),
   settingsScreen('arena-settings', 'Arena, settings'),
   graphicsScreen('arena-graphics', 'Arena, graphics'),
   controlsScreen('arena-controls', 'Arena, controls', KEYS),
   overScreen('arena-over', 'Arena, over', '{result}', [['Wave', 'wave'], ['Dummies down', 'kills'], ['Score', 'score'], ['Best score', 'best'], ['Best combo', 'combo'], ['Brass', 'earned']], [CRATES])
 ];
 
-// menu() = back to the main menu, loadout() and crates() = open them and come back, see game/view.js
+// menu() = back to the main menu, or to the screen of it that is given, loadout() and crates() = open them and come back, see game/view.js
 export function createArenaStage(host, { menu, loadout, crates, music }) {
   const heat = createHeat(), shooter = createShooter({ room: 'arena', clumsy: CLUMSY }), from = new Vector3(), wounds = createWounds(shooter);
   let arena = null, walls = null, enemies = null, body = null, blood = null, wave = null, waiting = 2.5, gap = 0, calm = 0, over = false, best = bestScore();
@@ -143,7 +143,7 @@ export function createArenaStage(host, { menu, loadout, crates, music }) {
     paint(g, w, h, s) {
       if (s.ui.screen !== 'arena') return;
       slowed(g, w, h, focus.deep);
-      wounds.paint(g, w, h, s.data.hp, () => aimAtHip(g, w, h, s.person, shooter));
+      wounds.paint(g, w, h, s.data.hp);
     },
     onScreen(id, s) { music.menu(id !== 'arena', s.data.begun && !over); behind(s, id !== 'arena'); if (id === 'arena') s.data.begun = true; else shooter.letGo(); },
     onUse(el, kind, id, s) {
@@ -155,7 +155,9 @@ export function createArenaStage(host, { menu, loadout, crates, music }) {
       else if (id === 'loadout') loadout();
       else if (id === 'crates') crates();
       else if (id === 'music') music.toggle();
+      else if (id === 'play') stage.play();
       else if (id === 'menu') menu();
+      else if (id === 'modes') menu('menu-modes');
       else if (id === 'back') s.show(over ? 'arena-over' : 'arena-away');
       else shooter.use(id);
       return false;
@@ -165,6 +167,8 @@ export function createArenaStage(host, { menu, loadout, crates, music }) {
     sound: shooter.sound,
     equip: () => shooter.equip(),
     home: () => over ? 'arena-over' : 'arena-away',
+    // What is seen until play() may lock the mouse
+    door: () => stage.data.begun && !over ? 'arena-away' : 'arena-ready',
     // From the main menu, right after a click: a new game, or the menu of one that was left in the middle
     play() { if (over) reset(); else if (stage.data.begun) return; stage.enter('arena'); }
   });

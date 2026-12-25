@@ -39,7 +39,7 @@ export async function createOpponent(stage, { player, surround, ground, room, un
   await shooter.arm(actor, surround);
   const figure = await createFigure(actor, FIGHTER);
   let health = HEALTH, press = 0, friend = null, worn = null, todo = [], waited = 0, settled = false, off = 0;
-  // The clothes of the friend, or those of this player
+  // The clothes somebody gave him by dress(), or those of this player
   const look = () => wear(figure, worn?.look ?? settings.now);
   settings.on(now => { look(); brain.level = now.level; });
   shooter.each(gun => gun.weapon.on(e => { if (e.name !== 'fire') return; onFire(); if (todo[0]?.what === 'fire') { todo.shift(); waited = 0; settled = false; off = REST; } }));
@@ -110,14 +110,9 @@ export async function createOpponent(stage, { player, surround, ground, room, un
     get health() { return health; },
     heal() { health = HEALTH; },
     // A friend instead of the brain, null = the brain again
-    follow(one) { friend = one; shooter.prompt = !!one; person.led = null; todo = []; waited = 0; settled = false; input.clear(); if (!one) foe.dress(null); },
-    // What the friend wears: the kit of the shooter and the look of wardrobe.js, null = as this player. Wait for it to have the weapons there
-    dress(kit) {
-      const was = worn;
-      worn = kit;
-      look();
-      return kit || was ? shooter.wear(kit ?? { held: carried[0].id, gloves: null, weapons: [{ id: carried[0].id, sight: null, muzzle: null }] }).catch(console.error) : null;
-    },
+    follow(one) { friend = one; shooter.prompt = !!one; person.led = null; todo = []; waited = 0; settled = false; input.clear(); },
+    // What he wears: the kit of a friend, or disguise.js. Until the first one he looks as this player. Ends when all of it is on him
+    dress(kit) { worn = kit; return Promise.all([look(), shooter.wear(kit).catch(console.error)]); },
     // place = { at, normal } where the bullet came in, none = only the part is known
     die(part, way, power = 1, place = {}) {
       input.clear(); todo = [];

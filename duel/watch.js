@@ -3,10 +3,9 @@
 // Who is seen is a second fighter led by the player exactly as a friend is led in a duel over the internet, so it is what a friend sees, only without the way there. The game itself goes on by the eyes of the player.
 //   KEYS: P another view, O the dummy on and off, J the dummy in front of the player, L the chain of moves. The wheel = how far the camera is
 import { dev } from 'engine';
-import { Box3, PerspectiveCamera, Ray, Raycaster, Vector3 } from 'three';
+import { Box3, PerspectiveCamera, Ray, Vector3 } from 'three';
 import { STRIKES } from '../arena/strikes.js';
 import { PALE, LIME, WARM, RED, keycap, write } from '../ui/draw.js';
-import { drawCrosshair } from '../ui/crosshair.js';
 import { clear } from './brain.js';
 import { WINDOW, createChain, doing } from './chain.js';
 import { createOpponent } from './opponent.js';
@@ -26,8 +25,8 @@ const silent = { play: nothing, loop: () => ({ set: nothing, stop: nothing }), f
 
 // shooter = of the player, begin() = the duel from its first round, or with the dummy when `training.dummy` says so
 export function createWatch({ shooter, begin }) {
-  const camera = new PerspectiveCamera(55, 1, 0.05, 250), chain = createChain(), box = new Box3(), ray = new Ray(), hit = new Vector3(), caster = new Raycaster();
-  const middle = new Vector3(), at = new Vector3(), side = new Vector3(), way = new Vector3(), spot = new Vector3(), mark = new Vector3(), from = new Vector3();
+  const camera = new PerspectiveCamera(55, 1, 0.05, 250), chain = createChain(), box = new Box3(), ray = new Ray(), hit = new Vector3();
+  const middle = new Vector3(), at = new Vector3(), side = new Vector3(), way = new Vector3(), spot = new Vector3(), from = new Vector3();
   let stage = null, foe = null, body = null, ground = null, room = null, double = null, making = null, worn = '', wait = 0, now = null, acts = [], shown = false, turn = 0, stands = false, aside = 0, wants = 0, hidden = 0, marks = [], blow = null, note = null, lies = 0, calm = 0, zoom = 1;
   const mirror = { at: () => now, due: () => acts.splice(0), claim: nothing };
 
@@ -197,13 +196,11 @@ export function createWatch({ shooter, begin }) {
     },
     // Nobody is watched: a menu before the duel, a friend
     rest() { if (double) show(false); if (stage) stage.eyes = null; for (const one of [body?.one, double?.figure.one]) if (one) one.body.trace = null; },
-    // Over the picture. true = the crosshair is drawn here
+    // Over the picture
     paint(g, w, h, s) {
-      if (!watch.on) return false;
+      if (!watch.on) return;
       const outside = !!s.eyes;
-      if (outside) aim(g, w, h, s);
       if (training.dummy || outside || training.chain) draw(g, h, outside);
-      return outside;
     }
   };
 
@@ -213,17 +210,6 @@ export function createWatch({ shooter, begin }) {
     const { stand, ...moves } = one.body.trace;
     chain.feed(dt, { name: doing(person), rows: { ...moves, aim: person.aim, hands: shooter.busy ? 1 : 0 } });
     if (marks.length) { chain.samples.at(-1).marks.push(...marks); marks = []; }
-  }
-  // Where the weapon really points, seen from this camera
-  function aim(g, w, h, { person }) {
-    if (shooter.busy || person.carry >= 0.3) return;
-    const { from: eye, way } = person.sightLine();
-    caster.set(eye, way);
-    const [body] = caster.intersectObjects(foe.figure.targets, false), far = Math.min(body?.distance ?? Infinity, free(eye, way, 40));
-    mark.copy(eye).addScaledVector(way, far).applyMatrix4(camera.matrixWorldInverse);
-    if (mark.z > -0.1) return;
-    mark.applyMatrix4(camera.projectionMatrix);
-    drawCrosshair(g, (mark.x + 1) / 2 * w, (1 - mark.y) / 2 * h);
   }
   function draw(g, h, outside) {
     const x = 10, wide = 150, name = 46, high = 9, line = 9.5, top = 20;
