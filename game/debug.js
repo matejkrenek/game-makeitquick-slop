@@ -78,7 +78,7 @@ export function createDebug(root, { train }) {
   const body = el('div', { className: 'body', hidden: true },
     el('h2', {}, 'See yourself'),
     el('div', { className: 'gifts' }, button('Train with a dummy', () => { Object.assign(training, { dummy: true, view: 'behind', chain: true }); unfold(false); train(); })),
-    el('p', {}, 'Keys in every Free for all of two: P view, O dummy, J dummy in front of me, L chain of moves, T slow motion'),
+    el('p', {}, 'Keys in every Free for all of two: P view, O dummy, J dummy in front of me, U chain of moves, T slow motion'),
     el('h2', {}, 'Hitboxes'), el('div', { className: 'gifts' }, impacts),
     el('p', {}, 'Where bullets hit in a match without friends, N turns it on and off there. Green: exact, yellow: up to 8 cm from what is seen, red: nothing seen there, pink: seen, but no hitbox'),
     el('h2', {}, 'Crates', brass),
