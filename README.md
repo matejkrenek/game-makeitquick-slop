@@ -63,10 +63,11 @@ The **Database** view (after `npm start`, or in the artifact) changes numbers of
 - Only what was changed is saved. The page for players has no database: what should be there has to be written into the code, or given to `extend({ edits })`
 - With friends every game counts with its own numbers, so changes are for trying things out alone
 
-## Hidden maps and weapons
-`data/shown.js` names maps and weapons that are finished but not offered to the player now. The eye beside each of them in the **Maps** and **Objects** views (or *Offered to the player* in the Database view) hides or shows them at once, but only in the artifact and after `npm start`. What everybody should see is changed in the file. What is not named there is shown.
-- Menus, the loadout, crates, weapons and maps by chance, Assembly and the flights behind the main menu offer only what is shown, and achievements for every weapon count only those. **Whatever offers a map or a weapon asks** `shownOf('maps', ids)` or `isShown('weapons', id)`, never the whole list
-- Nobody loses anything: who has a hidden weapon or had chosen it, or a hidden map, has it again once it is back. Meanwhile there is another one instead. A friend with an older version of the game may still bring it
+## Hidden maps, weapons and attachments
+`data/shown.js` names maps, weapons and attachments (sights and things on the muzzle) that are finished but not offered to the player now. The eye beside each of them in the **Maps** and **Objects** views (or *Offered to the player* in the Database view) hides or shows them at once, but only in the artifact and after `npm start`. What everybody should see is changed in the file. What is not named there is shown.
+- Menus, the loadout, crates, weapons and maps by chance, Assembly and the flights behind the main menu offer only what is shown, and achievements for every weapon count only those. **Whatever offers a map or a weapon asks** `shownOf('maps', ids)` or `isShown('weapons', id)`, never the whole list. For what goes on a weapon it is `loadout.options(id, 'sight')` and `loadout.may('sight', id)`
+- A new kind of attachment is offered by itself and gets its row in the Database view from `LISTS` in `collection/items.js`. Its object for the Objects view needs `row: { table: 'attachments', id: 'kind-id' }` to have the eye
+- Nobody loses anything: who has a hidden weapon or attachment or had chosen it, or a hidden map, has it again once it is back. Meanwhile there is another one instead. A friend with an older version of the game may still bring it
 - The first pistol cannot be hidden, everybody has it from the start
 
 ## Shortcuts of the browser
@@ -182,7 +183,7 @@ python tools/blender/trial_block.py
 - `macMuzzles` says where its barrel ends, it takes everything a pistol does
 
 ### What attachments do
-`weapons/stats.js` is the one place for it: shares of recoil (`rise`, `side`, `shove`) and spread (`spread`, `hip`) that are left with each thing. Muzzles lower spread or recoil, grips recoil, sights are only looks. A new one = a line in `STATS` and in `STAT_NAMES`, and `stats: STATS[id]` in its option. The engine multiplies all that is on the weapon (`gun.help`), the loadout writes it beside the name and the Database view has it in Attachments
+`weapons/stats.js` is the one place for it: shares of recoil (`rise`, `side`, `shove`) and spread (`spread`, `hip`) that are left with each thing. Muzzles lower spread or recoil, grips recoil, sights are only looks. A new one = a line in `STATS` and `stats: STATS[id]` in its option. The engine multiplies all that is on the weapon (`gun.help`), the loadout writes it beside the name and the Database view has it in Attachments
 
 ### Things on the muzzle
 The suppressor, compensator, muzzle brake and match weight are one system for the Glock, the CZ, the Walther, the Colt and the MAC-10. K or Muzzle in the menu goes through them, the hand screws the old one off and the new one on.

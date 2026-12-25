@@ -11,7 +11,7 @@ const root = new URL('../../', import.meta.url), names = new Set();
 for (const folder of ['weapons', 'range']) for (const file of readdirSync(new URL(folder, root), { recursive: true })) if (file.endsWith('.js')) for (const [, list] of readFileSync(new URL(`${folder}/${file}`, root), 'utf8').matchAll(/import \{([^}]*)\} from 'engine'/g)) for (const n of list.split(',')) names.add(n.trim().split(' as ')[0]);
 const engine = `export * from '${new URL('engine/weapon/index.js', root)}';` + [...names].filter(n => n && !(n in machines)).map(n => `export const ${n} = null;`).join('');
 registerHooks({ resolve: (name, context, next) => name === 'engine' ? { url: 'data:text/javascript,' + encodeURIComponent(engine), shortCircuit: true } : next(name, context) });
-const { carried } = await import('../../range/weapons.js'), { STATS, STAT_NAMES, effectOf, sayEffect } = await import('../../weapons/stats.js');
+const { carried } = await import('../../range/weapons.js'), { effectOf, sayEffect } = await import('../../weapons/stats.js');
 
 const DEG = 180 / Math.PI, FPS = 144;
 // n shots, `gap` s between them, pull = rad/s of the mouse down
@@ -46,7 +46,6 @@ test('one careful shot goes where the sights point, the hip is good only for a r
   }
 });
 test('everything on the muzzle lowers recoil or spread and says so, sights are only looks', () => {
-  assert.deepEqual(Object.keys(STATS), Object.keys(STAT_NAMES));
   for (const { id, data, muzzles = [], sights = [] } of carried) {
     for (const o of muzzles) { const e = effectOf(o, data); assert.ok(e.rise < 1 || e.spread < 1, `${id} ${o.id}`); assert.ok(e.rise <= 1 && e.spread <= 1 && e.side <= 1, `${id} ${o.id} ${JSON.stringify(e)}`); assert.match(sayEffect(o, data), /(recoil|spread) -\d+ %/); }
     for (const o of sights) assert.equal(sayEffect(o, data), '');

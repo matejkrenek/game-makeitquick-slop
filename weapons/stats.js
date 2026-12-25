@@ -14,7 +14,6 @@ export const STATS = {
   brake: { side: 0.8 },
   weight: {}
 };
-export const STAT_NAMES = { suppressor: 'Suppressor', compensator: 'Compensator', brake: 'Muzzle brake', weight: 'Match weight' };
 
 // All of it for one thing on one weapon, with what the engine works out: { rise, side, shove, spread, hip }
 export function effectOf(option, { shooting, mechanics }) {

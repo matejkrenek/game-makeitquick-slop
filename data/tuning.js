@@ -3,13 +3,13 @@
 import { tuned } from '../engine/lib/tuning.js';
 import { KINDS, PLACES, PLAYER, WEAPONS } from '../arena/waves.js';
 import { STRIKES } from '../arena/strikes.js';
+import { LISTS } from '../collection/items.js';
 import { PAYS, PRIZES } from '../collection/rewards.js';
 import { AGAIN, CRATE, SURE, TIERS, WEIGHT } from '../collection/tiers.js';
 import { LEVELS } from '../duel/brain.js';
 import { MAPS } from '../duel/maps/list.js';
 import { FIGHTERS } from '../range/fighters.js';
 import { carried } from '../range/weapons.js';
-import { STATS, STAT_NAMES } from '../weapons/stats.js';
 import { stateOf } from './shown.js';
 
 const title = label => ({ type: 'title', label }), range = (k, label, at, min, max, step, more = {}) => ({ k, label, at, type: 'range', min, max, step, ...more });
@@ -76,16 +76,18 @@ const weapons = tuned({
   ]
 });
 
-const left = (k, label, hint) => range(k, label, k, 0, 200, 1, { times: 100, or: 1, hint });
-const attachments = tuned({
-  id: 'attachments', name: 'Attachments', one: 'Attachment', note: '100 = as without it, less is better. Several on one weapon are multiplied. Things on the muzzle also have their weight and gas, that comes on top. Sights are only looks.',
-  things: Object.entries(STATS).map(([id, of]) => ({ id, name: STAT_NAMES[id] ?? id, of })),
-  fields: [left('rise', 'Climb left (%)', 'How far a shot throws the weapon and the aim up'), left('side', 'Aside left (%)'), left('shove', 'Push back left (%)'), left('spread', 'Spread left (%)', 'Of all bullets'), left('hip', 'Spread from the hip left (%)', 'Only what comes on top when not aiming')]
-});
-
 const maps = tuned({
   id: 'maps', name: 'Maps', one: 'Map', note: 'When every map is hidden, all of them are offered.',
   things: Object.entries(MAPS).map(([id, { name }]) => ({ id, name, of: { state: stateOf('maps', id) } })), fields: [offered]
+});
+
+// Everything that can be put on a weapon, the skins are not hidden. What it does is in weapons/stats.js, sights are only looks
+const left = (k, label, hint) => range(k, label, 'stats.' + k, 0, 200, 1, { times: 100, or: 1, hint });
+const things = new Map(Object.entries(LISTS).filter(([kind]) => kind !== 'finish').flatMap(([kind, list]) => carried.flatMap(w => (w[list] ?? []).map(o => [`${kind}-${o.id}`, o]))));
+const attachments = tuned({
+  id: 'attachments', name: 'Attachments', one: 'Attachment', note: 'Sights, things on the muzzle and whatever else goes on a weapon. 100 = as without it, less is better, several on one weapon are multiplied. Things on the muzzle also have their weight and gas, that comes on top. Sights are only looks.',
+  things: [...things].map(([id, { name, stats }]) => ({ id, name, of: { state: stateOf('attachments', id), ...stats && { stats } } })),
+  fields: [offered, left('rise', 'Climb left (%)', 'How far a shot throws the weapon and the aim up'), left('side', 'Aside left (%)'), left('shove', 'Push back left (%)'), left('spread', 'Spread left (%)', 'Of all bullets'), left('hip', 'Spread from the hip left (%)', 'Only what comes on top when not aiming')]
 });
 
 const people = tuned({
