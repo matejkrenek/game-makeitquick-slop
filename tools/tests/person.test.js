@@ -247,3 +247,28 @@ test('the opponent jumps out of a slide into the next one, only on a harder leve
   assert.equal(chains.easy, 0);
   assert.ok(chains.normal > 0 && chains.hard > chains.normal && slides.hard > slides.normal && slides.normal > slides.easy, JSON.stringify({ chains, slides }));
 });
+test('the opponent dodges aside when somebody it sees shoots, not at once, more often on a harder level', () => {
+  const many = {};
+  for (const level of ['easy', 'normal', 'hard']) {
+    let s = 5; const random = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    const flow = createFlow({ min: [-14, -14], max: [14, 14], solids: [], radius: 0.36 }), brain = createBrain({ flow, solids: [], level, half: 13, random }), p = createPerson({ ...FAST, outside: true });
+    many[level] = 0; p.position.set(0, 0, 8); let shot = -9;
+    for (let i = 0; i < 60 * 120; i++) {
+      if (i % 40 === 0) { brain.alarm(); shot = i; }
+      const { x, y, z } = p.position, foe = { x: 0, z: 0, eye: 1.6, chest: 1.2, down: false };
+      const w = brain.think(1 / 60, { x, z, eye: y + p.height, yaw: p.yaw, pitch: p.pitch, aim: p.aim, rounds: 9, full: 9, busy: false, speed: p.speed, sliding: p.sliding, dodging: p.dodging, thrown: false, air: p.airborne }, foe), c = Math.cos(p.yaw), k = Math.sin(p.yaw);
+      p.yaw = w.yaw; p.pitch = w.pitch;
+      if (w.dodge) {
+        many[level]++;
+        assert.ok(i - shot >= 5, 'it takes a moment');
+        assert.ok(Math.abs(w.dodge.x * x + w.dodge.z * z) < 0.5 * Math.hypot(x, z), 'aside');
+        assert.ok(p.dodge({ x: w.dodge.x * c - w.dodge.z * k, y: w.dodge.x * k + w.dodge.z * c }));
+      }
+      if (!p.sliding) p.crouching = w.crouch;
+      if (w.slide && !p.sliding) p.duck();
+      if (w.jump) p.jump();
+      p.update(1 / 60, { x: w.x * c - w.z * k, y: w.x * k + w.z * c }, w.aim, w.run);
+    }
+  }
+  assert.ok(many.easy < many.normal && many.normal < many.hard, JSON.stringify(many));
+});
