@@ -79,3 +79,8 @@ test('an elbow is asked by the shoulder: a hold is fine, an arm turned inside ou
   const m = p => ({ ...p, x: -p.x }), elbow = { x: 0.02, y: 1.56, z: -0.2 };
   assert.ok(Math.abs(strain('L', m(shoulder), m(elbow), m(wrist), NONE) - strain('R', shoulder, elbow, wrist, NONE)) < 1e-9);
 });
+test('without muscles only what is over goes back: a folded knee that leans aside stays folded', () => {
+  const fold = about(1, 0, 0, -150), aside = about(0, 0, 1, 8), shin = { x: aside.w * fold.x, y: aside.z * fold.x, z: aside.z * fold.w, w: aside.w * fold.w };
+  limit('knee', 1, NONE, shin, false);
+  assert.ok(angle(shin, fold) < 9, `it went ${angle(shin, fold)} degrees from where it was folded`);
+});
