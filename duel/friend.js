@@ -6,11 +6,11 @@
 // on = { change(), left(), map(id), kit(kit), round(places), hurt({ me, hp, part, way, weapon, dead, self }), chip(bite), focus({ me, from }), skip() }
 // Focus slows the time of both. The host alone says when one begins, `from` = that moment on the clock of the room, lasts = s in which another one cannot
 import { STUNTS } from '../engine/3d/stunts.js';
-import { PLAIN, isHead, playOf } from '../arena/combo.js';
+import { PLAIN, finishOf, playOf } from '../arena/combo.js';
 import { STRIKES } from '../arena/strikes.js';
 import { goodLook } from './wardrobe.js';
 
-export const GAME = { game: 'makeitquick', version: 24 };   // raise the version whenever messages change, only the same ones meet
+export const GAME = { game: 'makeitquick', version: 25 };   // raise the version whenever messages change, only the same ones meet
 export const PAGE = 'https://matejkrenek.github.io/game-makeitquick-slop/';   // where the game may connect players, an artifact may not
 const HEALTH = 100, EVERY = 1 / 120, FAR = 500;   // least s between two states, m
 const ACTS = ['fire', 'reload', 'unload', 'inspect', ...Object.keys(STRIKES), ...Object.keys(STUNTS)], NUMBERS = ['x', 'y', 'z', 'yaw', 'pitch', 'vx', 'vy', 'vz', 'leaning', 'axis', 'spin'], FLAGS = ['crouching', 'sliding', 'dodging', 'air', 'aim', 'run', 'ready', 'vaulting', 'thrown', 'falls', 'onBack', 'lying'];
@@ -136,7 +136,7 @@ export function createFriend({ net, match, harm, kit, on, lasts = 1.5 }) {
     if (!h) return;
     hp[who] = Math.max(0, hp[who] - h);
     const dead = hp[who] === 0;
-    if (dead) match.won(who === 'me' ? 'foe' : 'me', play, !self && isHead(part));
+    if (dead) match.won(who === 'me' ? 'foe' : 'me', play, self ? '' : finishOf(weapon, part));
     room.send('hurt', { n: match.round, me: who === 'foe', hp: hp[who], part, way, weapon, dead, self, score: [match.foe, match.me], ...dead && { play } }, { urgent: true });
     on.hurt({ me: who === 'me', hp: hp[who], part, way, weapon, dead, self });
   }
@@ -178,7 +178,7 @@ export function createFriend({ net, match, harm, kit, on, lasts = 1.5 }) {
         const who = d.me === true ? 'me' : 'foe';
         if (d.hp >= hp[who]) return;   // a newer one has overtaken it
         hp[who] = d.hp;
-        if (d.dead && Array.isArray(d.score) && d.score.every(Number.isInteger)) match.fell(d.score[0], d.score[1], playOf(d.play), d.self !== true && isHead(d.part));
+        if (d.dead && Array.isArray(d.score) && d.score.every(Number.isInteger)) match.fell(d.score[0], d.score[1], playOf(d.play), d.self === true ? '' : finishOf(d.weapon, d.part));
         on.hurt({ me: d.me === true, hp: d.hp, part: d.part, way: wayOf(d.way), weapon: d.weapon, dead: d.dead === true, self: d.self === true });
       });
       hear('focus', d => {
