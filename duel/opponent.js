@@ -87,7 +87,7 @@ export async function createOpponent(stage, { player, surround, ground, room, un
     if (first) {
       waited += dt;
       const free = !shooter.busy && shooter.kind.id === first.weapon;
-      if (!settled && waited > BUSY && (!free || first.what === 'fire' && !shooter.load.chamber)) { settled = true; shooter.settle(first.weapon); }
+      if (!settled && waited > BUSY && (!free || first.what === 'fire' && !shooter.load.loaded)) { settled = true; shooter.settle(first.weapon); }
       if (first.what === 'fire') { fire = off <= 0; if (waited > GIVE_UP) { todo.shift(); waited = 0; settled = false; } }
       else if (free || waited > BUSY) { shooter.perform(first.what); todo.shift(); waited = 0; settled = false; }
     }

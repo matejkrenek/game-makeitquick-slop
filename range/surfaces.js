@@ -11,7 +11,7 @@ let made = null;
 export const createSurfaces = () => made ??= compute();
 function compute() {
   const cloud = rough('cloud', 3, 3, 5), grit = rough('grit', 48, 48, 3), pore = tiled('pore', 170), stain = rough('stain', 2, 2, 4), fine = tiled('fine', 256);
-  const concrete = makeSurface({ metres: 2.4, size: 1024, paint(p, x, y) {
+  const concrete = makeSurface({ metres: 2.4, close: 0.9, size: 1024, paint(p, x, y) {
     const c = cloud(x, y), g = grit(x, y), hole = step(0.93, 0.98, pore(x, y)) * step(0.4, 0.6, stain(y, x));
     // Seams of the boards it was cast in
     const seam = Math.min(Math.abs(y * 2 % 1 - 0.5), Math.abs(x * 1 % 1 - 0.5) * 2) * 1.2, line = 1 - step(0.001, 0.006, seam);
@@ -19,13 +19,13 @@ function compute() {
     p.height = c * 0.003 + g * 0.0011 - hole * 0.003 - line * 0.003;
     p.rough = 0.8 + g * 0.15;
   } });
-  const floor = makeSurface({ metres: 3, size: 1024, paint(p, x, y) {
+  const floor = makeSurface({ metres: 3, close: 0.7, size: 1024, paint(p, x, y) {
     const c = cloud(y, x), g = grit(x, y), worn = stain(x, y), w = step(0.42, 0.68, worn);
     p.color = mix([0.27, 0.275, 0.28], [0.4, 0.4, 0.395], c * 0.6 + g * 0.25 + w * 0.15);
     p.height = g * 0.0005 + c * 0.001;
     p.rough = clamp(0.62 - w * 0.27 + g * 0.16);
   } });
-  const wood = makeSurface({ metres: 1.2, size: 1024, paint(p, x, y) {
+  const wood = makeSurface({ metres: 1.2, close: 0.3, along: [0.12, 1], size: 1024, paint(p, x, y) {
     const bend = bent(x, y), ring = Math.sin((y * 17 + bend * 7) * Math.PI * 2) * 0.5 + 0.5, hair = fibres(x, y), dark = stain(x, y);
     p.color = mix(mix([0.36, 0.25, 0.165], [0.47, 0.34, 0.23], ring * 0.35 + hair * 0.65), [0.26, 0.18, 0.12], step(0.55, 0.8, dark) * 0.35);
     p.height = hair * 0.00025 + ring * 0.0001;

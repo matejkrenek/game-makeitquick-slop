@@ -50,7 +50,7 @@ export function cells(seed, n) {
 // Boards beside each other, their grain goes along u
 export function boards({ metres = 1.2, rows = 8, low, high, gap = 0.025, rise = 0.004, shine = 0.8, size = 512, seed = 'boards', ...more }) {
   const hair = tiled(seed + 'hair', 6, 230), bend = rough(seed + 'bend', 2, 5, 3), spot = rough(seed + 'spot', 2, 3, 4);
-  return makeSurface({ metres, size, vertexColors: true, ...more, paint(p, x, y) {
+  return makeSurface({ metres, size, close: 0.6, along: [0.12, 1], vertexColors: true, ...more, paint(p, x, y) {
     const n = y * rows, i = floor(n), v = n - i, open = 1 - soft(gap, gap * 2.4, min(v, 1 - v)), h = hair(x, y), ring = sin((v * 2.6 + bend(x, y) * 5 + i * 1.7) * 2 * PI) * 0.5 + 0.5, tone = (i * 5 % rows) / rows;
     p.color = blend(low, high, clamp(ring * 0.3 + h * 0.35 + tone * 0.35)).map(c => c * (0.85 + 0.3 * spot(x, y)) * (1 - open * 0.8));
     p.height = -open * rise + h * 0.0006; p.rough = clamp(shine + h * 0.15 + open * 0.2);

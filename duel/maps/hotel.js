@@ -2,7 +2,7 @@
 // Rooms go around in a ring and every one has at least two ways out. The south half is the north one turned half around the middle.
 // Steps are heard far on marble and tiles, on carpets hardly at all
 import * as THREE from 'three';
-import { makeSurface, pace, rough, tiled } from 'engine';
+import { createMotes, makeSurface, pace, rough, tiled } from 'engine';
 import { blend, canvasTexture, clamp, createKit, dice, lamp, many, sky, soft, sunlight, upright } from './large/kit.js';
 import { cells, frame, wall } from './large/build.js';
 
@@ -20,7 +20,7 @@ export default {
   show: { at: [-5.6, 1.4], yaw: 0.42, eye: [-6.62, 1.35, 4.5], look: [-6.55, 1.0, 1.4], fov: 38 },
   room: 'hall', ground: 'marble',
   floors: both([{ ground: 'carpet', ...room(LOUNGE) }, { ground: 'wood', ...room(BALL) }, { ground: 'tile', ...room(BATH) }, { ground: 'carpet', min: [-10.6, -1.5], max: [-3.6, 1.5] }]),
-  look: { exposure: 0.98, bloom: 0.11 },
+  look: { exposure: 0.98, bloom: 0.11, aoReach: [0.55, 0.02], air: { beams: 0.4, lamps: 0.35, thick: 0.003, reach: 30 } },
   surfaces: createMaterials, build
 };
 
@@ -52,16 +52,17 @@ async function build(stage, base, m) {
   leaves(kit, scene, m);
 
   // ---- Light: the moon through the glass, everywhere else lamps without shadows, each only for its own room
-  sunlight(scene, '#a9c4ff', 3, MOON, [X, Z], { high: TOP, detail: 1 });
-  scene.add(new THREE.HemisphereLight('#ffeeda', '#8a7763', 0.8));
+  const moon = sunlight(scene, '#a9c4ff', 4.2, MOON, [X, Z], { high: TOP, detail: 1 });
+  scene.add(new THREE.HemisphereLight('#ffeeda', '#8a7763', 0.45));
   const put = (x, y, z, color, power, far) => { for (const s of [-1, 1]) lamp(scene, new THREE.Vector3(s * x, y, s * z), color, power, far); };
   put(-7.6, 3.5, -5.4, '#ffc27c', 22, 10); put(7.6, 3.5, -5.4, '#ffc27c', 22, 10);
   put(-5.6, 3.1, -13.4, '#ffb070', 34, 9.5); put(5.6, 3.1, -13.4, '#ffb070', 34, 9.5);
   put(-18.6, 3.0, -6.4, '#ffbe78', 24, 10); put(-18.6, 3.0, -13.8, '#ffbe78', 24, 10);
   put(18.6, 3.2, -12.6, '#9fe6e0', 17, 10); put(18.6, 3.2, -3.2, '#9fe6e0', 17, 10);
-  scene.environmentIntensity = 0.8;
+  scene.environmentIntensity = 0.65;
   scene.add(sky({ low: [0.05, 0.07, 0.13], high: [0.015, 0.025, 0.07], sun: [0.7, 0.8, 1], way: MOON, clouds: 0.35, cloud: [0.07, 0.085, 0.13], stars: 1.4 }));
-  return { surround: kit.surround, update(dt) { time.value += dt; m.water.normalMap.offset.set(time.value * 0.012, time.value * 0.017); } };
+  const motes = createMotes(scene, { sun: moon, count: 700, box: [13, 4.5, 13], size: 0.0055, color: [0.75, 0.86, 1], dim: 0.06, drift: [0.015, -0.008, 0.01] });
+  return { surround: kit.surround, update(dt) { time.value += dt; motes.update(dt); m.water.normalMap.offset.set(time.value * 0.012, time.value * 0.017); } };
 }
 
 // ---- Walls and doors ----
@@ -329,17 +330,17 @@ function createMaterials() {
   const marble2 = make({ metres: 1.9, paint(p, x, y) { const l = max(lines(vein, y, x, 0.02), lines(vein2, x, y, 0.014) * 0.6); p.color = blend(blend([0.68, 0.64, 0.58], [0.82, 0.785, 0.735], cloud(x, y)), [0.5, 0.45, 0.4], l * 0.55); p.rough = 0.2 + l * 0.1 + grit(x, y) * 0.06; } });
   const black = make({ metres: 1.4, paint(p, x, y) { const l = max(lines(vein, y, x, 0.008), lines(vein2, y, x, 0.006) * 0.6); p.color = blend([0.085, 0.083, 0.085], [0.75, 0.7, 0.6], l * 0.8); p.rough = 0.13 + grit(x, y) * 0.05; } });
   // Herringbone would need two ways of grain: here pairs of short boards, every other square turned
-  const parquet = make({ metres: 1.6, size: 1024, sharp: 16, paint(p, x, y) {
+  const parquet = make({ metres: 1.6, close: 0.35, size: 1024, sharp: 16, paint(p, x, y) {
     const n = 4, i = floor(x * n), j = floor(y * n), turn = (i + j) % 2, u = turn ? y * n - j : x * n - i, v = turn ? x * n - i : y * n - j, row = floor(v * 5), q = v * 5 - row, joint = 1 - soft(0.012, 0.035, min(q, 1 - q, u * 5, (1 - u) * 5)), id = ((i * 7 + j * 13 + row * 5) % 11) / 11, a = (u / n + id) % 1, b = (v / n + id * 0.7) % 1, h = hair(a, b), ring = sin((b * 26 + bend(a, b) * 5) * 2 * PI) * 0.5 + 0.5;
     p.color = blend([0.42, 0.26, 0.145], [0.68, 0.46, 0.28], clamp(id * 0.45 + h * 0.3 + ring * 0.25)).map(c => c * (1 - joint * 0.6)); p.height = -joint * 0.0009 + h * 0.0001; p.rough = 0.24 + h * 0.12 + joint * 0.3 + cloud(x, y) * 0.08;
   } });
   // A thick carpet: a trellis with flowers in it
   const pile = (x, y) => fine(x, y) * 0.6 + grit(x, y) * 0.4;
-  const carpet = make({ metres: 1.8, size: 1024, sharp: 16, paint(p, x, y) {
+  const carpet = make({ metres: 1.8, close: 0.5, size: 1024, sharp: 16, paint(p, x, y) {
     const a = abs(((x + y) * 2) % 1 - 0.5) * 2, b = abs((((x - y) * 2) % 1 + 1) % 1 - 0.5) * 2, line = soft(0.9, 0.93, max(a, b)), u = ((x + y) * 2) % 1 - 0.5, v = ((((x - y) * 2) % 1 + 1) % 1) - 0.5, r = hypot(u, v), t = Math.atan2(v, u), petal = soft(0.03, -0.01, r - 0.17 - 0.07 * cos(t * 4)), heart = soft(0.07, 0.05, r), n = pile(x, y);
     p.color = blend(blend(blend([0.15, 0.27, 0.225], [0.6, 0.45, 0.22], line * 0.85), [0.42, 0.13, 0.12], petal), [0.75, 0.58, 0.3], heart).map(c => c * (0.72 + 0.5 * n)); p.height = n * 0.003; p.rough = 0.98;
   }, sheen: 0.4, sheenRoughness: 0.7 });
-  const rug = make({ metres: 1.5, paint(p, x, y) { const a = abs((x * 5) % 1 - 0.5) * 2, b = abs((y * 5) % 1 - 0.5) * 2, k = soft(0.5, 0.42, a + b), e = soft(0.75, 0.68, a + b) - k, n = pile(x, y); p.color = blend(blend([0.4, 0.07, 0.075], [0.62, 0.46, 0.22], k), [0.2, 0.035, 0.045], e).map(c => c * (0.75 + 0.45 * n)); p.height = n * 0.003; p.rough = 0.98; } });
+  const rug = make({ metres: 1.5, close: 0.5, paint(p, x, y) { const a = abs((x * 5) % 1 - 0.5) * 2, b = abs((y * 5) % 1 - 0.5) * 2, k = soft(0.5, 0.42, a + b), e = soft(0.75, 0.68, a + b) - k, n = pile(x, y); p.color = blend(blend([0.4, 0.07, 0.075], [0.62, 0.46, 0.22], k), [0.2, 0.035, 0.045], e).map(c => c * (0.75 + 0.45 * n)); p.height = n * 0.003; p.rough = 0.98; } });
   const grid = (n, low, high, seam, shine, wide = 0.05) => (p, x, y) => { const i = floor(x * n), j = floor(y * n), u = x * n - i, v = y * n - j, e = min(u, 1 - u, v, 1 - v), joint = 1 - soft(wide * 0.5, wide, e), id = ((i * 31 + j * 17 + i * j * 7) % 13) / 13; p.color = blend(blend(low, high, id * 0.7 + cloud(x, y) * 0.3), seam, joint); p.height = soft(wide * 0.5, wide * 2.4, e) * 0.0016 * (4 / n) + id * 0.0002; p.rough = shine + joint * 0.5 + grit(x, y) * 0.05; };
   const tiles = make({ metres: 1.6, size: 1024, sharp: 16, paint(p, x, y) {
     // Large eight-sided tiles with small dark squares between their corners
@@ -348,10 +349,10 @@ function createMaterials() {
   } });
   const tiles2 = make({ metres: 1.2, paint: grid(8, [0.84, 0.86, 0.85], [0.97, 0.98, 0.97], [0.6, 0.62, 0.61], 0.13) });
   const mosaic = make({ metres: 0.6, paint: grid(20, [0.55, 0.62, 0.62], [1, 1, 1], [0.45, 0.47, 0.47], 0.16, 0.09) });
-  const walnut = make({ metres: 1, paint(p, x, y) { const h = hair(x, y), r = sin((y * 11 + bend(x, y) * 7) * 2 * PI) * 0.5 + 0.5; p.color = blend([0.6, 0.5, 0.41], [0.9, 0.79, 0.67], r * 0.45 + h * 0.55); p.height = h * 0.0001; p.rough = 0.3 + h * 0.14; } });
+  const walnut = make({ metres: 1, close: 0.4, along: [0.12, 1], paint(p, x, y) { const h = hair(x, y), r = sin((y * 11 + bend(x, y) * 7) * 2 * PI) * 0.5 + 0.5; p.color = blend([0.6, 0.5, 0.41], [0.9, 0.79, 0.67], r * 0.45 + h * 0.55); p.height = h * 0.0001; p.rough = 0.3 + h * 0.14; } });
   // Wallpaper with a pattern a tone lighter
-  const paper = make({ metres: 0.72, paint(p, x, y) { const n = 2, i = floor(x * n), u = x * n - i - 0.5, v = ((y * n + (i % 2) * 0.5) % 1) - 0.5, r = hypot(u * 1.25, v), t = Math.atan2(v, u * 1.25), k = max(soft(0.02, -0.01, abs(r - 0.3 - 0.07 * cos(t * 6)) - 0.016), soft(0.02, -0.005, r - 0.12 - 0.05 * cos(t * 4 + PI))), g = fine(x, y); p.color = blend([0.62, 0.62, 0.62], [0.95, 0.88, 0.74], k * 0.75).map(c => c * (0.93 + 0.09 * g)); p.height = k * 0.0003 + g * 0.0001; p.rough = 0.78 - k * 0.25; } });
-  const plaster = make({ metres: 2, size: 256, paint(p, x, y) { const c = cloud(x, y), g = grit(x, y); p.color = [1, 1, 1].map(v => v * (0.9 + 0.1 * c)); p.height = g * 0.0004; p.rough = 0.72 + g * 0.1; } });
+  const paper = make({ metres: 0.72, close: 0.25, paint(p, x, y) { const n = 2, i = floor(x * n), u = x * n - i - 0.5, v = ((y * n + (i % 2) * 0.5) % 1) - 0.5, r = hypot(u * 1.25, v), t = Math.atan2(v, u * 1.25), k = max(soft(0.02, -0.01, abs(r - 0.3 - 0.07 * cos(t * 6)) - 0.016), soft(0.02, -0.005, r - 0.12 - 0.05 * cos(t * 4 + PI))), g = fine(x, y); p.color = blend([0.62, 0.62, 0.62], [0.95, 0.88, 0.74], k * 0.75).map(c => c * (0.93 + 0.09 * g)); p.height = k * 0.0003 + g * 0.0001; p.rough = 0.78 - k * 0.25; } });
+  const plaster = make({ metres: 2, close: 0.35, size: 256, paint(p, x, y) { const c = cloud(x, y), g = grit(x, y); p.color = [1, 1, 1].map(v => v * (0.9 + 0.1 * c)); p.height = g * 0.0004; p.rough = 0.72 + g * 0.1; } });
   const cloth = make({ metres: 0.4, size: 256, side: THREE.DoubleSide, paint(p, x, y) { const w = (abs(sin(x * 60 * PI)) + abs(sin(y * 60 * PI))) / 2; p.color = [1, 1, 1].map(v => v * (0.84 + 0.16 * w)); p.height = w * 0.0003; p.rough = 0.9; } });
   const leather = make({ metres: 0.2, size: 256, paint(p, x, y) { const c = pore(x, y), k = soft(0, 0.18, c.next - c.near); p.color = [1, 1, 1].map(v => v * (0.72 + 0.28 * k)); p.height = k * 0.0007; p.rough = 0.42 + (1 - k) * 0.25; } });
   const ripples = make({ metres: 2.6, size: 256, paint(p, x, y) { p.height = vein(x, y) * 0.05 + vein2(y, x) * 0.02; } });
