@@ -161,11 +161,11 @@ export const elements = {
       const say = text => text.replace(/\{(\w+)\}/g, (all, k) => data[k]), wide = b.w / (data.standings?.length || 1), soft = 'rgba(233,239,230,.8)';
       g.fillStyle = PLATE; g.fillRect(b.x, b.y, b.w, b.h);
       write(g, say(el.over), b.x + 8, b.y + 8, { shadow: false, color: soft }); write(g, say(el.under), b.x + b.w - 8, b.y + 8, { align: 1, shadow: false, color: soft });
-      (data.standings ?? []).forEach(({ name, points, out, men }, i) => {
-        const x = b.x + (i + 0.5) * wide;
+      (data.standings ?? []).forEach(({ name: whole, points, out, men }, i) => {
+        const name = fitText(whole, 'small', wide - 8 - (men?.length > 1 ? 18 : 0)), x = b.x + (i + 0.5) * wide;
         g.save(); if (out) g.globalAlpha *= 0.45;
         write(g, points, x, b.y + 21, { font: 'big', align: 0.5, shadow: false });
-        write(g, name, x, b.y + 34, { align: 0.5, shadow: false, color: soft });
+        write(g, name, x, b.y + 34, { align: 0.5, shadow: false, color: i ? soft : LIME });   // the own side is always the first one
         if (men?.length > 1) men.forEach((up, k) => { g.fillStyle = up ? LIME : 'rgba(233,239,230,.25)'; g.beginPath(); g.arc(x + measure(name, 'small') / 2 + 7 + k * 6, b.y + 34, 2, 0, Math.PI * 2); g.fill(); });
         if (out) { const w = measure(name, 'small') + 6; g.fillStyle = RED; g.globalAlpha = 1; g.fillRect(x - w / 2, b.y + 33.6, w, 1); }
         g.restore();
