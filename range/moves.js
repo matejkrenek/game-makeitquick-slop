@@ -23,6 +23,8 @@ const bigger = (moves, { rounds, length, travel, open }) => {
   });
 };
 export const reloadingRifle = (now, random) => loosely(timed(RIFLE_RELOAD, now, random), random, 0.6);
+// The same moves with ten rounds in a heavier rifle, a little slower
+export const reloadingMarksman = (now, random) => loosely(timed(RIFLE_RELOAD.map(m => m[1] === 'insert' ? [m[0], 'insert', 10] : m), now, random, 1.08), random, 0.6);
 export const unloadingRifle = (now, random) => loosely(timed(RIFLE_UNLOAD, now, random), random, 0.5);
 
 // Unloading: the left palm waits under the grip, takes the magazine, lays it on the table or throws it away. Then it pulls the slide three times, so that nothing stays in the barrel, and the eyes look into the chamber.

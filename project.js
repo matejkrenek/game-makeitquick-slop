@@ -46,6 +46,10 @@ import { firedCase300, round300, ssg10, ssg10Magazine } from './weapons/ssg10/pa
 import { mechanics as ssgMechanics } from './weapons/ssg10/mechanics.js';
 import { shooting as ssgShooting } from './weapons/ssg10/shooting.js';
 import { hands as ssgHands } from './weapons/ssg10/grips.js';
+import { firedCase762r, round762r, svd, svdMagazine } from './weapons/svd/parts.js';
+import { mechanics as svdMechanics } from './weapons/svd/mechanics.js';
+import { shooting as svdShooting } from './weapons/svd/shooting.js';
+import { hands as svdHands } from './weapons/svd/grips.js';
 import { deagle, deagleMagazine, firedCase50, round50 } from './weapons/desert-eagle/parts.js';
 import { adaptive, rooms, soundFolders } from './sound/cues.js';
 import { takes } from './sound/takes.js';
@@ -69,13 +73,14 @@ extend({
       { ...waltherPdp, moves: movesOf('walther-pdp'), finishes, coat: COATS.pistol, attachments: pistol },
       { ...pumpShotgun, mechanics: pumpMechanics, shooting: pumpShooting, hands: pumpHands, moves: movesOf('pump-shotgun'), finishes, coat: COATS.long },
       { ...ssg10, mechanics: ssgMechanics, shooting: ssgShooting, hands: ssgHands, moves: movesOf('ssg10'), finishes, coat: COATS.bolted },
+      { ...svd, mechanics: svdMechanics, shooting: svdShooting, hands: svdHands, moves: movesOf('svd'), finishes, coat: COATS.scoped },
       { ...ak47, mechanics: akMechanics, shooting: akShooting, hands: akHands, moves: movesOf('ak-47'), finishes, coat: COATS.long, attachments: sight(akSights) },
       { ...deagle, mechanics: deagleMechanics, shooting: deagleShooting, hands: deagleHands, moves: movesOf('desert-eagle'), finishes, coat: COATS.open, attachments: sight(deagleSights) },
       { ...colt1911, mechanics: coltMechanics, shooting: coltShooting, hands: coltHands, moves: movesOf('colt-1911'), finishes, coat: COATS.pistol, attachments: [...sight(coltSights), { id: 'muzzle', name: 'Muzzle', options: coltMuzzles }] },
       { ...r8Revolver, mechanics: r8Mechanics, shooting: r8Shooting, hands: r8Hands, moves: movesOf('r8-revolver'), finishes, coat: COATS.revolver },
       { ...mac10, mechanics: macMechanics, shooting: macShooting, hands: macHands, moves: movesOf('mac-10'), finishes, coat: COATS.pistol, attachments: [{ id: 'muzzle', name: 'Muzzle', options: macMuzzles }] }),
-    ...inFolder('Magazines', magazine, czMagazine, waltherMagazine, ak47Magazine, deagleMagazine, coltMagazine, mac10Magazine, ssg10Magazine, r8Loader),
-    ...inFolder('Ammunition', round, firedCase, round762, firedCase762, round50, firedCase50, round45, firedCase45, shell12, firedShell12, round300, firedCase300, round357, firedCase357),
+    ...inFolder('Magazines', magazine, czMagazine, waltherMagazine, ak47Magazine, deagleMagazine, coltMagazine, mac10Magazine, ssg10Magazine, svdMagazine, r8Loader),
+    ...inFolder('Ammunition', round, firedCase, round762, firedCase762, round50, firedCase50, round45, firedCase45, shell12, firedShell12, round300, firedCase300, round762r, firedCase762r, round357, firedCase357),
     ...inFolder('Sights', ...sightObjects, ...pistolSightObjects),
     ...inFolder('Muzzle', ...muzzleObjects),
     ...inFolder('Character', { id: 'fighter', name: 'Fighter of the duel', live: () => import('./duel/exhibit.js').then(m => m.createExhibit()) },
