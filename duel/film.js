@@ -102,7 +102,7 @@ export function createFilm(stage, { shooter, foes, among, body, blood, sight, pa
     },
     // What would change a fighter waits until the film ends
     after(f) { if (replay.on) later.push(f); else f(); },
-    // With a friend it is skipped when both want it
+    // With friends it is skipped when all want it
     hold(down) { if (down && !pressed && replay.on && !want.me) { want.me = true; if (friend.on && !alone) friend.skip(); } pressed = down; },
     wants() { want.foe = true; },
     frame(dt) {
@@ -140,7 +140,7 @@ export function createFilm(stage, { shooter, foes, among, body, blood, sight, pa
       write(g, name, 14, y, { font: 'text', shadow: false });
       if (combo) write(g, combo, w / 2, y, { font: 'text', align: 0.5, color: LIME, shadow: false });
       if (clean) return;
-      const text = !friend.on || alone ? 'Skip' : want.me ? friend.say('Waiting for your friend') : want.foe ? friend.say('Your friend wants to skip') : 'Skip', k = 0.8;
+      const text = !friend.on || alone ? 'Skip' : want.me ? among().length > 1 ? 'Waiting for your friends' : friend.say('Waiting for your friend') : want.foe ? among().length > 1 ? 'The others want to skip' : friend.say('Your friend wants to skip') : 'Skip', k = 0.8;
       g.save(); g.globalAlpha *= k;
       write(g, text, w - 14, y, { align: 1, color: PALE, shadow: false });
       const key = keys.name('jump');

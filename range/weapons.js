@@ -43,6 +43,7 @@ import { mechanics as svdMechanics } from '../weapons/svd/mechanics.js';
 import { svd } from '../weapons/svd/parts.js';
 import { shooting as svdShooting } from '../weapons/svd/shooting.js';
 import { COATS, finishes } from '../weapons/finishes.js';
+import { inside } from '../weapons/inside.js';
 import { akSights, coltSights, deagleSights, glockSights } from '../weapons/sights/sights.js';
 import { coltMuzzles, pistolMuzzles } from '../weapons/muzzle/muzzles.js';
 import { bolting, inspectingBolt, reloadingBolt, unloadingBolt } from './bolt.js';
@@ -110,4 +111,5 @@ export const arsenal = [
     full: 10, reload: reloadingMarksman, unload: unloadingRifle, inspect: inspectingRifle, sights: [], idle: idleRifle, from: [-0.18, -0.3, 0.2], under: [-0.02, -0.12, -0.02]
   }
 ].map(kind => ({ ...kind, finishes, data: { ...kind.data, coat: coatOf[kind.id] ?? COATS.pistol } }));
+for (const { id, data } of arsenal) data.inside = inside[id];   // what is inside of it and nobody sees is not drawn
 export const carried = IN_GAME.map(id => arsenal.find(w => w.id === id));
