@@ -1,4 +1,4 @@
-// The debug menu over the main menu: training with a dummy where the player sees themselves (duel/watch.js), gifts of brass, crates and every single thing, how good the next crates are, and the way back to what the player really had.
+// The debug menu over the main menu: training with a dummy where the player sees themselves (duel/watch.js), marks where bullets hit (duel/impacts.js), gifts of brass, crates and every single thing, how good the next crates are, and the way back to what the player really had.
 // Players never get it, debug.players.js is in their page instead of this file. It is there only with the editors (developer mode of the engine) and only over screens of the main menu, because places take weapons when they are entered from there.
 //   const debug = createDebug(root, { train() { opens the duel } }); debug.show(true)   // the button Debug in the right bottom corner, or the key under Esc
 // Create it before the stages, so that it gets its keys first
@@ -6,6 +6,7 @@ import { dev } from 'engine';
 import { achievements } from '../achievements/own.js';
 import { collection, undress } from '../collection/own.js';
 import { CRATE, TIERS, shareOf } from '../collection/tiers.js';
+import { showing } from '../duel/impacts.js';
 import { training } from '../duel/watch.js';
 
 const REAL = 'collection-real';   // what the player had before the first gift, in this browser
@@ -73,10 +74,13 @@ export function createDebug(root, { train }) {
   const brass = el('span'), total = el('span');
   const chances = [[-1, 'By chance'], ...TIERS.map((t, n) => [n, t.name])].map(([n, name]) => { const b = button(name, () => { luck = n; refresh(); }); if (n >= 0) { b.style.setProperty('--tier', TIERS[n].colour); b.style.color = TIERS[n].colour; } return [n, b]; });
   const restore = button('Back to what I really had', back);
+  const impacts = button('Show impacts', () => { showing.on = !showing.on; refresh(); });
   const body = el('div', { className: 'body', hidden: true },
     el('h2', {}, 'See yourself'),
     el('div', { className: 'gifts' }, button('Train with a dummy', () => { Object.assign(training, { dummy: true, view: 'behind', chain: true }); unfold(false); train(); })),
     el('p', {}, 'Keys in every Free for all of two: P view, O dummy, J dummy in front of me, L chain of moves, T slow motion'),
+    el('h2', {}, 'Hitboxes'), el('div', { className: 'gifts' }, impacts),
+    el('p', {}, 'Where bullets hit in a match without friends, N turns it on and off there. Green: exact, yellow: up to 8 cm from what is seen, red: nothing seen there, pink: seen, but no hitbox'),
     el('h2', {}, 'Crates', brass),
     el('div', { className: 'gifts' }, ...GIFTS.map(n => button(n === 1 ? '+1 crate' : `+${n} crates`, () => crates(n))), button('No brass', () => put({ brass: 0 }))),
     el('h2', {}, 'What the next crates give'), el('div', { className: 'gifts' }, ...chances.map(([, b]) => b)),
@@ -92,7 +96,7 @@ export function createDebug(root, { train }) {
     if (box.hidden || body.hidden) return;
     brass.textContent = `${collection.brass} brass, for ${collection.crates}`;
     total.textContent = `${collection.items.filter(i => collection.owns(i.kind, i.value)).length} / ${all.length}`;
-    restore.hidden = !real();
+    restore.hidden = !real(); impacts.setAttribute('aria-pressed', showing.on);
     for (const i of collection.items) things.get(i.id).setAttribute('aria-pressed', collection.owns(i.kind, i.value));
     for (const g of groups) { g.count.textContent = `${g.items.filter(i => collection.owns(i.kind, i.value)).length} / ${g.items.length}`; g.every.textContent = g.whole() ? 'Take all' : 'Give all'; }
     for (const [n, b] of chances) b.setAttribute('aria-pressed', n === luck);
