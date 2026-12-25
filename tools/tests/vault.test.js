@@ -146,14 +146,14 @@ test('the opponent gets away backwards over a wall behind it and goes on aiming'
 });
 
 // The posture of a whole body on its way, frame by frame, without a picture
-function posture(p, seconds, move, hurry, own, each) {
+function posture(p, seconds, move, hurry, own, each, hip = () => 0.96) {
   const over = createVault(), pose = createPose(), ANKLE = 0.08, turned = p.yaw ? -1 : 1, sides = [['R', 1], ['L', -1]];
-  const b = { dt: DT, sides, size: { upper: 0.43, lower: 0.42, ankle: ANKLE, thigh: 0.09, drop: 0 }, own, speed: 2, pitch: 0, yaw: p.yaw, aim: 0, ready: false, hips: { x: 0, y: 0.96, z: 0.1 }, feet: { R: { x: 0.13, y: ANKLE, z: 0.2 }, L: { x: -0.13, y: ANKLE, z: 0 } } };
+  const b = { dt: DT, sides, size: { upper: 0.43, lower: 0.42, ankle: ANKLE, thigh: 0.09, drop: 0 }, own, speed: 2, pitch: 0, yaw: p.yaw, aim: 0, ready: false, hips: { x: 0, y: hip(0), z: 0.1 }, feet: { R: { x: 0.13, y: ANKLE, z: 0.2 }, L: { x: -0.13, y: ANKLE, z: 0 } } };
   run(p, seconds, move, hurry, () => {
     const { vault: v } = p; b.vault = v && { plan: v.plan, t: v.t, u: v.u, left: v.left, y: p.position.y, yaw: v.plan.back ? Math.PI : 0 };
     clearPose(pose); for (const [s, o] of sides) { pose[s].x = o * 0.13; pose[s].z = 0.1; }
     if (!over.weight(b)) return;
-    over.pose(pose, b); b.hips.y = 0.96 + pose.eyes.y;
+    over.pose(pose, b); b.hips.y = hip(p.vault?.t ?? 9) + pose.eyes.y;
     for (const [s] of sides) Object.assign(b.feet[s], { x: pose[s].x, y: pose[s].y + ANKLE, z: pose[s].z });
     each(pose, turned);
   });
@@ -177,4 +177,12 @@ test('the hand of a figure goes for the thing sooner and lies on it longer than 
   const p = someone(box(0.8, 0.9, 0.9)), spot = {}; let seen = 0, own = 0;
   run(p, 0.1, AHEAD); p.jump(); run(p, 1.2, AHEAD, false, () => { if (p.vault) { if (handOn(p.vault, 0, spot, true)) { seen++; assert.equal(spot.y, 0.9); } if (handOn(p.vault, 0, spot)) own++; } });
   assert.ok(seen > own && own > 0, `${seen} ${own}`);
+});
+
+test('out of a crouch right at the thing the first foot waits in front of it until it can go over', () => {
+  for (const deep of [0.3, 3]) {
+    const p = someone(box(0.55, deep, 1)); run(p, 0.05, AHEAD); p.jump(); let frames = 0;
+    posture(p, 0.18, AHEAD, false, false, pose => { frames++; const z = -(p.position.z + pose.R.z), y = p.position.y + pose.R.y; assert.ok(z < 0.55 || y > 0.88, `${deep}: ${z} ${y}`); }, t => 0.55 + 0.41 * Math.min(1, t / 0.35));
+    assert.ok(p.vault && frames > 8, String(frames));
+  }
 });
