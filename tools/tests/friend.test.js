@@ -407,3 +407,36 @@ test('a replay ends when all who play want it, and a round without players when 
   a.friend.over();
   assert.deepEqual([a, b, c].map(o => o.match.phase), ['fallen', 'fallen', 'fallen']);
 });
+
+// Those who found each other by a search: the first one is in the room already when the host gets it
+async function found(game, more = 0) {
+  const world = rooms(), all = Array.from({ length: 2 + more }, () => player(world.net)), [host, ...others] = all;
+  const room = await world.net.createRoom({ data: { map: 'hall', to: 500, game }, max: 4 }), first = await world.net.joinRoom();
+  room.players.set(first.me.id, first.me);
+  await Promise.all([host.friend.meet(room, game), others[0].friend.meet(first, game)]);
+  for (const one of others.slice(1)) await one.friend.meet(world.net.joinRoom(), game);
+  return { world, all, host, others, pass(s) { world.pass(s); for (const { match } of all) match.update(s); } };
+}
+test('players who do not know each other play a game of more than two with bots, later ones come too', async () => {
+  for (const game of ['trio', 'teams']) {
+    const { all: [a, b, c], pass } = await found(game, 1);
+    assert.deepEqual([a, b, c].map(o => [o.friend.status, o.friend.game, o.friend.code]), Array(3).fill(['here', game, '']));
+    for (const { friend } of [a, b, c]) assert.doesNotMatch(friend.text, /friend/);
+    assert.equal(a.friend.human('rival'), game === 'trio');   // in teams a bot
+    for (const one of [b, c, a]) one.friend.ready('hall');
+    pass(READY + 0.01);
+    assert.deepEqual([a, b, c].map(o => o.match.phase), Array(3).fill('fight'));
+    c.friend.leave();
+    assert.deepEqual([a.friend.status, b.friend.status, a.match.phase], ['here', 'here', 'fight']);
+    b.friend.leave();
+    assert.deepEqual([a.friend.status, a.match.phase, a.left], ['here', 'fight', undefined], 'the host goes on with bots');
+    a.friend.end();
+    assert.deepEqual([a.friend.status, a.friend.text], ['left', 'The others have left']);
+  }
+});
+test('who came by a search is told when all the others left before the game', async () => {
+  const one = await found('trio'); one.others[0].friend.leave();
+  assert.deepEqual([one.host.friend.status, one.host.left], ['left', true]);
+  const two = await found('teams', 1); two.host.friend.leave();
+  assert.deepEqual(two.others.map(o => [o.friend.status, o.friend.text]), Array(2).fill(['left', 'The others have left']));
+});
