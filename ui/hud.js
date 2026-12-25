@@ -2,7 +2,7 @@
 // They read data.shooter (range/shooter.js) and plain values of the place: hp, max_hp, wave, left, score, plate
 import { measure } from 'engine';
 import { FINISH, trickOf } from '../arena/combo.js';
-import { LIME, PALE, RED, WARM, capWidth, keycap, lift, flat, silhouette, write } from './draw.js';
+import { LIME, PALE, RED, WARM, capWidth, fitText, keycap, lift, flat, silhouette, write } from './draw.js';
 import { keys } from './keys.js';
 
 const DARK = 'rgba(0,0,0,.45)', PLATE = 'rgba(12,15,13,.8)', { max, min, round } = Math;
@@ -10,6 +10,18 @@ const grouped = n => String(round(n)).replace(/\B(?=(\d{3})+$)/g, ' ');   // toL
 
 // Numbers `k` times as large, from the left
 function large(g, text, x, y, k, color) { g.save(); g.translate(x, y); g.scale(k, k); write(g, text, 0, 0, { font: 'num', color }); g.restore(); }
+
+// Somebody's health in one line with the name, y = its middle. lost = what they had a moment ago
+export function life(g, { name, hp, whole, lost = hp }, x, y, w) {
+  const now = max(0, hp / whole), color = now <= 0.3 ? RED : PALE;
+  g.save(); if (!now) g.globalAlpha *= 0.5;
+  write(g, fitText(name, 'small', w - 20), x, y - 3, { shadow: false });
+  write(g, Math.ceil(max(0, hp)), x + w, y - 3, { font: 'digits', align: 1, color, shadow: false });
+  g.fillStyle = 'rgba(233,239,230,.2)'; g.fillRect(x, y + 5, w, 1.8);
+  g.fillStyle = RED; g.fillRect(x, y + 5, w * min(1, max(now, lost / whole)), 1.8);
+  g.fillStyle = color; g.fillRect(x, y + 5, w * now, 1.8);
+  g.restore();
+}
 
 export const elements = {
   'hud-health': {
@@ -23,6 +35,17 @@ export const elements = {
       g.fillStyle = DARK; g.fillRect(b.x, b.y + 25, b.w, 1.8);
       g.fillStyle = RED; g.fillRect(right - b.w * m.lost, b.y + 25, b.w * m.lost, 1.8);
       g.fillStyle = low ? RED : PALE; g.fillRect(right - b.w * now, b.y + 25, b.w * now, 1.8);
+    }
+  },
+  // Whom a player who fell watches, data.watched = { name, hp, max_hp }: their name and their health
+  'hud-watched': {
+    name: 'Whom one watches', size: [130, 30], make: {}, props: [],
+    draw(g, b, el, { data, memory, dt }) {
+      const { watched } = data;
+      if (!watched) return;
+      if (memory.name !== watched.name) { memory.name = watched.name; memory.last = memory.lost = undefined; }
+      write(g, fitText(watched.name, 'text', b.w - 44), b.x, b.y + 13, { font: 'text' });
+      elements['hud-health'].draw(g, b, el, { data: watched, memory, dt });
     }
   },
   // Rounds in the magazine as marks, the one in the chamber stands apart

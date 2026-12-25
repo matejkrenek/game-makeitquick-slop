@@ -1,5 +1,5 @@
 // Duel view: one against one on a map from maps/, alone or with a friend over the internet (friend.js). stage.among('trio') = three against each other, then there is one more opponent, `rival`, and a round goes on until one is left. stage.among('teams') = the player and `mate` against `foe` and `rival`, a round goes on until one side lies there. The opponent looks like the player and can do the same, see opponent.js. Before the first round both stand beside the menu, see lobby.js
-import { breath, createBlood, createRoom, createStage3d, createTrail, findRoom, joinRoom } from 'engine';
+import { breath, createBlood, createRoom, createStage3d, createTrail, findRoom, joinRoom, measure } from 'engine';
 import { LOOK } from '../game/look.js';
 import { Box3, Frustum, Matrix4, Sphere, Vector3 } from 'three';
 import { FINISH, finishOf } from '../arena/combo.js';
@@ -58,9 +58,10 @@ export const screens = () => [
     ['hud-health', { a: 'cb', x: -76, y: -10, w: 92, h: 30, show: 'stands' }],
     ['hud-rounds', { a: 'cb', x: 76, y: -10, w: 92, h: 30, show: 'stands' }],
     ['hud-weapons', { a: 'rb', x: -11, y: -8, w: 130, h: 100, show: 'stands' }],
+    ['hud-watched', { a: 'cb', x: 0, y: -10, w: 130, h: 30, show: 'watches' }],
     ['hud-focus', { a: 'cb', x: 0, y: -10, w: 44, h: 30, show: 'stands' }],
     ['hud-combo', { a: 'cc', x: 150, y: 24, w: 120, h: 72 }],
-    ['hud-hints', { a: 'cb', x: 0, y: -52, w: 300, h: 14 }]
+    ['hud-hints', { a: 'cb', x: 0, y: -52, w: 300, h: 14, show: 'stands' }]
   ]),
   pauseScreen('duel-away', '1 v 1', [['Start again', 'do:again', { show: 'alone' }], ['New match', 'do:setup', { show: 'alone' }]], CHOICES, '{standing}'),
   loadoutScreen('duel-loadout', '1 v 1 with a friend, loadout', 'The duel goes on. You get this in the next round'),
@@ -223,9 +224,11 @@ export function createDuelStage(host, { menu, loadout, crates, music }) {
   const focus = shooter.focus = createFocusing(shooter, { may: () => match.phase === 'fight' && !down, ask: () => friend.on && (friend.slow(), true), clock: () => friend.on ? friend.now : null, free: () => !friend.on && watch.tunes });
   const combo = shooter.combo = createComboing(shooter, { may: () => !down && (match.phase === 'fight' || !!stage.data.dummy) });
   function sheets() { const here = stage.ui.screen === 'duel-friend'; sheet.show(here && ['making', 'waiting', 'failed'].includes(friend.status), here && friend.status === 'page' ? { href: friend.unknown ? PAGE : PAGE + '?friend', text: PAGE.replace(/^https:\/\/|\/$/g, '') } : null); }
-  const blank = () => ({ hp: FIGHTERS.player.health, max_hp: FIGHTERS.player.health, round: 0, tally: '0 : 0', message: '', dummy: false, shots: 0, heads: 0, earned: 0, begun: false, films: [], filmnote: '', score: null, names: [], again: '', goes: false, watching: false, standings: [] });
+  const blank = () => ({ hp: FIGHTERS.player.health, max_hp: FIGHTERS.player.health, round: 0, tally: '0 : 0', message: '', dummy: false, shots: 0, heads: 0, earned: 0, begun: false, films: [], filmnote: '', score: null, names: [], again: '', goes: false, watching: false, watched: null, standings: [] });
   const level = () => friend.on ? 'normal' : settings.now.level;
   const pay = n => { stage.data.earned += collection.earn(n); shooter.sfx.play('brass-earned', { much: Math.min(1, n / 60) }); };
+  // How much somebody has left and had at the start, whoever counts it
+  const lifeOf = who => { if (who === 'me') return { hp: stage.data.hp, whole: stage.data.max_hp, ours: true }; const f = every().find(f => f.id === who); return { hp: Math.max(0, friend.on ? friend.health(who) : f.health), whole: f.whole, ours: f.side === 'me' }; };
   // With more than two: who has how much and who is out of this round
   const standing = () => ['me', ...fighters().map(f => f.id)].filter(who => who === 'me' ? !down : !fighters().find(f => f.id === who).figure.limp);
   const standings = () => {
@@ -439,7 +442,7 @@ export function createDuelStage(host, { menu, loadout, crates, music }) {
   }
   function films(s) {
     film?.dispose();
-    film = createFilm(s, { shooter, foes: every(), among: fighters, body, blood, friend, nameOf, sight: () => place.walls, panes: () => place.panes });
+    film = createFilm(s, { shooter, foes: every(), among: fighters, body, blood, friend, nameOf, lifeOf, sight: () => place.walls, panes: () => place.panes });
     finale = createFinale(s, { film, foes: fighters, sideOf, body, shooter, rise, friend, music, nameOf, place: () => place });
   }
   // One more fighter, 'rival' or 'mate'
@@ -527,7 +530,10 @@ export function createDuelStage(host, { menu, loadout, crates, music }) {
     // With friends it ends sooner only when bots alone are left
     if (friend.on) { if (friend.hosting && match.phase === 'fight' && lies > ALONE && !left.some(f => f.led)) friend.over(); }
     else if (match.phase === 'fight' && spectate.hold(s.input.down('jump') || s.input.down('fire'))) { hurries = true; match.leave(); }
+    spectate.turn(s.input.down('shove'));   // a key that whoever lies there does not need
     spectate.frame(dt);
+    const { who } = spectate;
+    if (who) { const { hp, whole } = lifeOf(who.id); s.data.watched = { name: nameOf(who.id), hp, max_hp: whole }; }
   }
   // In the menu before a duel. The game stands, so this moves both of them
   function show(dt) {
@@ -538,6 +544,8 @@ export function createDuelStage(host, { menu, loadout, crates, music }) {
     lobby.live(dt, !dressing && (!net || (many ? !friend.guest || clad.size === fighters().length : clad.has('foe') && friend.status === 'here')));
   }
 
+  // A key and what it does, from the right end
+  function press(g, key, text, right, y) { write(g, text, right, y, { align: 1 }); keycap(g, key, right - 4 - measure(text, 'small') - capWidth(key), y); }
   // The teammate is known by a sign over the head, also behind a wall
   function badge(g, w, h, camera) {
     if (mate.figure.limp) return;
@@ -717,7 +725,7 @@ export function createDuelStage(host, { menu, loadout, crates, music }) {
       if (finale?.on) { finale.paint(g, w, h); return; }
       if (film?.on) { film.paint(g, w, h); return; }
       slowed(g, w, h, focus.deep);
-      if (spectate.who) { if (friend.on) return; const key = keys.name('jump'); write(g, 'Skip', w - 14, h - 16, { align: 1 }); keycap(g, key, w - 14 - 4 - 16.4 - capWidth(key), h - 16); } else wounds.paint(g, w, h, down ? 0 : s.data.hp);
+      if (spectate.who) { press(g, keys.name('shove'), spectate.eyes ? 'Third person' : 'First person', w - 14, h - 16); if (!friend.on) press(g, keys.name('jump'), 'Skip', w - 14, h - 32); } else wounds.paint(g, w, h, down ? 0 : s.data.hp);
       if (!down) watch.paint(g, w, h, s);
       if (teams && !spectate.who) badge(g, w, h, s.person.camera);
       // Black between two rounds

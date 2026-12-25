@@ -1,7 +1,7 @@
 // The film after a round: how it is cut and how fast it runs (duel/cut.js), and where its camera is (3d/cameraman.js of the engine)
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { bestOf, cutOf, lengthOf, paceOf } from '../../duel/cut.js';
+import { bestOf, cutOf, lengthOf, livesAt, paceOf } from '../../duel/cut.js';
 import { pairOf } from '../../duel/pair.js';
 import { gridOf } from '../../ui/grid.js';
 import { createCameraman, free, sees, smooth } from '../../engine/3d/cameraman.js';
@@ -27,6 +27,11 @@ test('time is as it was, slow at the shot, and it is over soon', () => {
   for (let t = 19; t < 21; t += 0.01) assert.ok(Math.abs(paceOf(t + 0.01, 20) - paceOf(t, 20)) < 0.08);
   let long = 0; for (let t = 17.6; t < 21.25; t += 0.001) long += 0.001 / paceOf(t, 20);
   assert.ok(long < 5.5, `${long} s`);
+});
+test('health in a replay is the one of that moment', () => {
+  const track = [{ t: 5, hp: [100, 100] }, { t: 7, hp: [100, 40] }, { t: 9, hp: [100, 0] }];
+  assert.deepEqual([4, 5, 6.9, 7, 8, 9, 20].map(t => livesAt(track, t)[1]), [100, 100, 100, 40, 40, 0, 0]);
+  assert.deepEqual(livesAt([], 3), []);
 });
 test('the camera is never in a wall, sees who it films and goes smoothly', () => {
   const walls = [box(-6, 0, -6, -5.8, 3, 6), box(5.8, 0, -6, 6, 3, 6), box(-6, 0, -6, 6, 3, -5.8), box(-6, 0, 5.8, 6, 3, 6), box(-1, 0, -1, 0, 3, 0), box(-6, 3, -6, 6, 3.2, 6), box(2, 0, 1, 3.5, 1, 1.6)];

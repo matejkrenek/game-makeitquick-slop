@@ -26,6 +26,8 @@ export function bestOf(list, most = SCENES) {
   const worth = k => (k.points ?? 0) + (k.moves?.length ?? 0) * 0.1, stay = new Set([...list.slice(0, -1)].sort((a, b) => worth(b) - worth(a)).slice(0, most - 1));
   return list.filter((k, i) => stay.has(k) || i === list.length - 1);
 }
+// How healthy everybody was at the moment t. track = [{ t, hp: [...] }, ...], one for each time it changed
+export function livesAt(track, t) { let now = track[0]; for (const one of track) { if (one.t > t) break; now = one; } return now?.hp ?? []; }
 // How fast it runs at the moment t: as it was, slowly at the shot, more slowly when the other one begins to fall
 export function paceOf(t, end) {
   if (t < end + IMPACT) return mix(1, SLOW, soft((t - end + 0.32) / 0.26));
