@@ -61,7 +61,7 @@ import { openBolt } from './openbolt.js';
 import { reloading, reloadingMarksman, reloadingRifle, unloading, unloadingRifle } from './moves.js';
 import { wheelgun } from './revolver.js';
 
-const coatOf = { 'ak-47': COATS.long, 'pump-shotgun': COATS.long, 'desert-eagle': COATS.open, 'ssg10': COATS.bolted, 'svd': COATS.scoped, 'r8-revolver': COATS.revolver };
+const coatOf = { 'ak-47': COATS.long, 'pump-shotgun': COATS.long, 'desert-eagle': COATS.open, 'ssg10': COATS.bolted, 'svd': COATS.scoped, 'r8-revolver': COATS.revolver, 'mac-10': COATS.machine };
 const IN_GAME = ['glock-19', 'cz-p10c', 'walther-pdp', 'pump-shotgun', 'desert-eagle', 'ak-47', 'colt-1911', 'r8-revolver', 'ssg10', 'svd', 'mac-10'];
 export const arsenal = [
   {

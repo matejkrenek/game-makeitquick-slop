@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { createCoat, openLook, prepareFinish, prepareModel } from 'engine';
 import { FITS, loadout } from '../range/loadout.js';
 import { desk } from '../ui/loadout.js';
-import { finishOf } from '../weapons/finishes.js';
+import { finishOf, wrap } from '../weapons/finishes.js';
 
 // Two lamps of the lane shine on it meanwhile, so the lane behind it goes dark. More lamps would make all materials of the range again
 const LAMPS = [{ at: [-0.75, 1.3, 1.3], power: 46 }, { at: [1.3, 1.6, -2.1], power: 80 }];   // from the weapon
@@ -22,7 +22,7 @@ export async function assemble(kind) {
   let coat = null;
   return {
     root, parts, on, close: look.close, get coat() { return coat; },
-    async show(ready) { await look.show(ready); coat ??= createCoat(root, { ...kind.data.coat, own: true }); },   // only what has its pictures is painted
+    async show(ready) { await look.show(ready); coat ??= createCoat(root, { ...kind.data.coat, own: true, copied: look.follow }); },   // only what has its pictures is painted
     paint(option, object) { coat.add(object, { on: parts.get(option.parent), at: option.at, own: false }); },
     put(what, option, object) {
       const old = on[what];
@@ -93,7 +93,7 @@ export function createShowcase({ scene, camera, picture }) {
     }));
     things.catch(() => {});   // it fails below
     await seen;
-    const paint = next.coat.put(finishOf(loadout.fitted(kind.id, 'finish')), picture.ready), all = Promise.all([things, paint]);
+    const paint = wrap(next.coat, loadout.painted(kind.id), picture.ready), all = Promise.all([things, paint]);
     all.catch(() => {});
     // A weapon does not wait long for its paint and what is on it
     const soon = await Promise.race([all.then(([list]) => list), new Promise(done => setTimeout(done, PATIENCE, null))]);

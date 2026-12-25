@@ -203,11 +203,11 @@ The suppressor, compensator, muzzle brake and match weight are one system for th
 - The iron ones hide `front_sight` and `rear_sight` of the pistol and need its two dovetails (`seats` in `glock19_parts.py`)
 
 ### Finishes, the skins of weapons
-One picture painted over a weapon and over everything that is on it. Every finish fits every weapon, so a crate brings it for all of them at once, and the player chooses one for each weapon in the loadout (Skin). In code they are `finish`, because `skin` is the colour of the player's skin.
-- `weapons/finishes.js` lists them: name, picture, how rough and metallic it is, what shines. `COATS` there says which parts stay bare and how large the pattern is on a kind of weapon. The paint itself is `3d/coat.js` of the engine
+One picture painted over a weapon and over everything that is on it. Every finish fits every weapon, so a crate brings it for all of them at once and for any area. The player chooses them for each weapon in the loadout (Skin), one for all of it or another one for its body, barrel and attachments. In code they are `finish`, because `skin` is the colour of the player's skin.
+- `weapons/finishes.js` lists them: name, picture, how rough and metallic it is, what shines. `COATS` there says which parts stay bare, how large the pattern is on a kind of weapon and which parts are its barrel (`areas`). A pistol has its slide there, because it covers the barrel, and `called` is what the tab says then. A scope that is a part of the model counts as an attachment, whatever is put on a weapon does so by itself. The paint itself is `3d/coat.js` of the engine
 - `python tools/finishes/finishes.py [id ...]` makes `models/finish-<id>.webp`: 192 x 192 mm of a weapon that repeats, all of them in a few minutes, one after another because of memory. Its alpha marks gold or what shines
 - A new one is a function there, an entry in `finishes`, its tier in `collection/tiers.js` and `node tools/ui/gear.mjs` for its card. A new weapon needs `coat` in `range/weapons.js`, things on it are painted by themselves
-- Everybody in a duel sees it: `finish` is in the kit of the weapon (`duel/friend.js`). The computer has a plain Glock
+- Everybody in a duel sees it: `finish: { body, barrel, things }` is in the kit of the weapon (`duel/friend.js`). The computer has a plain Glock
 
 ### The arms
 `python tools/blender/arms.py` makes `arm`: the right arm in a tactical glove and a sleeve, with a skeleton, in about 3 minutes. The engine mirrors it for the left one.
@@ -332,8 +332,9 @@ The arena and the duel are won by points, and points come only for a kill. Diffe
 - `match.last` is the last kill: `who`, `points`, `times` of the combo, `by` = `head`, `melee` or nothing, `ago` = s before it when its combo began, `moves`
 
 ## Loadout
-In the main menu or in a pause the player picks one long weapon (key 1) and one pistol (key 2), a sight, a thing on the muzzle and a skin for each. The range, the arena and the duel use them and the browser remembers them. K in the game changes the same choice of what is on the muzzle.
+In the main menu or in a pause the player picks one long weapon (key 1) and one pistol (key 2), a sight, a thing on the muzzle and skins for each. The range, the arena and the duel use them and the browser remembers them. K in the game changes the same choice of what is on the muzzle.
 - The screen is a grid of weapons, and a click on one takes it and goes on to grids of what can be put on it: tabs over them say Weapon, Sight, Muzzle, Skin, only those the weapon has. `desk` in `ui/loadout.js` is where the player is, `game/showcase.js` turns the 3D weapon and brings it near by it. Back and Esc go from a part to the weapons first, `packs()` in `ui/menu.js` does it for every place
+- **Skin** has a second line of tabs: Whole weapon, Body, Barrel and Attachments (`desk.area`). Whole weapon paints all of them at once, and Attachments is there only for a weapon that can carry something or has a scope of its own. `loadout.paint(id, finish, area)` and `loadout.painted(id)` keep them. What was chosen when there was one skin for all of it stays on all areas
 - Grids and tabs of both parts of the loadout are `cardGrid()` and `tabs()` in `ui/cards.js`. What does not fit is scrolled by the wheel, so lists may grow without a change of the screen
 - Everything on the screen comes from `range/weapons.js`: `slot: 'long'` makes a long weapon, `sights`, `muzzles` and `finishes` are its cards. A weapon added to `IN_GAME` is there by itself
 - `node tools/ui/gear.mjs` makes the pictures on the cards from the models, after a new weapon, sight, thing on the muzzle, finish, gloves, mask, hat or boots and after a change of how one looks. `npm test` says when one is missing

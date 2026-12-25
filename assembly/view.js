@@ -6,7 +6,7 @@ import { isShown } from '../data/shown.js';
 import { loadout } from '../range/loadout.js';
 import { createShooter } from '../range/shooter.js';
 import { carried } from '../range/weapons.js';
-import { finishOf } from '../weapons/finishes.js';
+import { wrap } from '../weapons/finishes.js';
 import { createOwnBody } from '../game/body.js';
 import { createHeat } from '../game/tension.js';
 import { achieve } from '../achievements/own.js';
@@ -152,7 +152,7 @@ export function createAssemblyStage(host, { menu, loadout: pack, music }) {
   }
   const home = () => { const { begun, over } = stage.data; return over ? 'assembly-over' : begun ? 'assembly-away' : 'assembly-pick'; };
   // The skin the player has on the weapon. Things on it would be in the way of the hands
-  const paint = () => Promise.all(shooter.guns.map((gun, i) => gun.coat.put(finishOf(loadout.fitted(list[i].id, 'finish')), texture => stage.picture.ready(texture)).catch(console.error)));
+  const paint = () => Promise.all(shooter.guns.map((gun, i) => wrap(gun.coat, loadout.painted(list[i].id), texture => stage.picture.ready(texture)).catch(console.error)));
   return Object.assign(stage, {
     sound: shooter.sound, home,
     equip: () => shooter.equip().then(paint),
