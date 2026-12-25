@@ -1,4 +1,4 @@
-// The player of music in the main menu and in every pause: picture, title and author of the song, back, play, next, loudness and own songs from the disk. What it does is in game/music.js
+// The player of music in the main menu and in every pause: picture, title and author of the song, back, play, next, whether songs change by themselves, loudness and own songs from the disk. What it does is in game/music.js
 import { fitText, write } from './draw.js';
 import { coverOf } from './cover.js';
 import { music } from '../game/music.js';
@@ -7,7 +7,7 @@ import { settings } from './settings.js';
 const INK = '#f1efe9', { max, min } = Math;
 export const WIDE = 336, HIGH = 46;
 // Places from the left top corner: [x, y, width, height]
-const SPOTS = { page: [50, 32, 116, 13], back: [170, 10, 22, 26], play: [193, 8, 28, 30], next: [222, 10, 22, 26], loud: [250, 10, 44, 26], add: [298, 10, 38, 26] };
+const SPOTS = { page: [50, 32, 102, 13], back: [156, 10, 22, 26], play: [179, 8, 28, 30], next: [208, 10, 22, 26], shuffle: [230, 10, 20, 26], loud: [250, 10, 44, 26], add: [298, 10, 38, 26] };
 const TRACK = [262, 292];   // of the loudness
 const spotAt = (b, p) => { const x = p[0] - b.x, y = p[1] - b.y; return Object.keys(SPOTS).find(k => { const [l, t, w, h] = SPOTS[k]; return x >= l && x < l + w && y >= t && y < t + h; }); };
 const loudAt = (b, p) => settings.set('music', max(0, min(1, (p[0] - b.x - TRACK[0]) / (TRACK[1] - TRACK[0]))));
@@ -22,7 +22,7 @@ function pick() {
   }
   field.click();
 }
-const DOES = { page: () => { const { song } = music; if (song.own) music.remove(); else if (song.page) open(song.page, '_blank', 'noopener'); }, back: () => music.back(), play: () => music.toggle(), next: () => music.next(), add: pick };
+const DOES = { page: () => { const { song } = music; if (song.own) music.remove(); else if (song.page) open(song.page, '_blank', 'noopener'); }, back: () => music.back(), play: () => music.toggle(), next: () => music.next(), shuffle: () => { music.shuffle = !music.shuffle; }, add: pick };
 // Files dropped anywhere on the page
 const files = e => [...e.dataTransfer?.types ?? []].includes('Files');
 globalThis.document?.addEventListener('dragover', e => { if (files(e)) e.preventDefault(); });
@@ -32,7 +32,17 @@ const triangle = (g, x, y, way, s) => { g.beginPath(); g.moveTo(x - way * s * 0.
 const ICONS = {
   back(g, x, y) { triangle(g, x + 0.5, y, -1, 8); g.fillRect(x - 6.2, y - 4.8, 1.6, 9.6); },
   next(g, x, y) { triangle(g, x - 0.5, y, 1, 8); g.fillRect(x + 4.6, y - 4.8, 1.6, 9.6); },
-  play(g, x, y) { if (music.playing) { g.fillRect(x - 4.4, y - 6, 3.2, 12); g.fillRect(x + 1.2, y - 6, 3.2, 12); } else triangle(g, x + 0.6, y, 1, 11); }
+  play(g, x, y) { if (music.playing) { g.fillRect(x - 4.4, y - 6, 3.2, 12); g.fillRect(x + 1.2, y - 6, 3.2, 12); } else triangle(g, x + 0.6, y, 1, 11); },
+  // Two arrows that cross, a dot under them = it is on
+  shuffle(g, x, y) {
+    if (!music.shuffle) g.globalAlpha *= 0.5;
+    g.lineWidth = 1;
+    for (const k of [-1, 1]) {
+      g.beginPath(); g.moveTo(x - 6, y - 3 * k); g.lineTo(x - 3.6, y - 3 * k); g.lineTo(x + 1.2, y + 3 * k); g.lineTo(x + 3.4, y + 3 * k); g.stroke();
+      triangle(g, x + 4.6, y + 3 * k, 1, 3.4);
+    }
+    if (music.shuffle) g.fillRect(x - 1, y + 8, 2, 2);
+  }
 };
 function speaker(g, x, y, k) {
   g.beginPath(); g.moveTo(x - 4, y - 1.6); g.lineTo(x - 2, y - 1.6); g.lineTo(x + 0.6, y - 4); g.lineTo(x + 0.6, y + 4); g.lineTo(x - 2, y + 1.6); g.lineTo(x - 4, y + 1.6); g.closePath(); g.fill();
@@ -61,7 +71,7 @@ export const elements = {
       g.drawImage(p, (w - cut) / 2, (h - cut) / 2, cut, cut, b.x, b.y, 45, 45);
       g.fillStyle = 'rgba(241,239,233,.18)'; g.fillRect(b.x, b.y + b.h - 1, b.w, 1);
       g.fillStyle = INK; g.fillRect(b.x, b.y + b.h - 1, b.w * done, 1);
-      const line = (text, y, font, alpha) => { g.globalAlpha = alpha * m.fresh; write(g, fitText(text, font, 114), b.x + 52, b.y + y, { font, color: INK }); };
+      const line = (text, y, font, alpha) => { g.globalAlpha = alpha * m.fresh; write(g, fitText(text, font, 100), b.x + 52, b.y + y, { font, color: INK }); };
       line(song.title, 11, 'menu-on', 1);
       line(song.by || 'Unknown author', 24.5, 'menu', 0.75);
       line(note || (song.own ? 'Remove' : song.about ?? `${song.licence}, song page`), 37.5, 'menu-small', note ? 0.9 : over === 'page' && !song.about ? 1 : 0.5);
