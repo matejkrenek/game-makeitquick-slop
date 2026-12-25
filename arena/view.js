@@ -7,6 +7,8 @@ import { createFocusing } from '../range/focus.js';
 import { KEYS, createShooter } from '../range/shooter.js';
 import { slowed } from '../ui/hud.js';
 import { createWounds } from '../ui/wounds.js';
+import { achieve } from '../achievements/own.js';
+import { createWitness } from '../achievements/witness.js';
 import { collection } from '../collection/own.js';
 import { forArena, forWave } from '../collection/rewards.js';
 import { CRATES, behind, controlsScreen, graphicsScreen, keysScreen, overScreen, pauseScreen, screen, settingsScreen, startScreen } from '../ui/menu.js';
@@ -15,7 +17,7 @@ import { finishOf, pointsOf } from './combo.js';
 import { buildArena } from './build.js';
 import { createKit } from './kit.js';
 import { createEnemies } from './enemies.js';
-import { PLAYER, REST, WEAPONS, harmOf, waveOf } from './waves.js';
+import { KINDS, PLAYER, REST, WEAPONS, harmOf, waveOf } from './waves.js';
 import { createOwnBody, shootsSelf } from '../game/body.js';
 import { createHeat, tensionOf } from '../game/tension.js';
 
@@ -49,6 +51,7 @@ export function createArenaStage(host, { menu, loadout, crates, music }) {
   let arena = null, walls = null, enemies = null, body = null, blood = null, wave = null, waiting = 2.5, gap = 0, calm = 0, over = false, best = bestScore();
   const focus = shooter.focus = createFocusing(shooter, { may: () => !over, pays: 0.35 });   // there is always somebody to hit
   const combo = shooter.combo = createComboing(shooter, { may: () => !over });
+  const tell = achieve(shooter.sfx), witness = createWitness(shooter, { tell });   // for achievements
   const say = (id, values, at) => {
     const p = from.set(at.x ?? at[0], at.y ?? at[1], at.z ?? at[2]).applyMatrix4(stage.person.camera.matrixWorldInverse), distance = p.length();
     shooter.sfx.play(id, { ...values, distance }, { pan: distance ? 0.8 * p.x / distance : 0 });
@@ -70,6 +73,7 @@ export function createArenaStage(host, { menu, loadout, crates, music }) {
     over = true;
     const record = data.score > best;
     if (record) { best = data.score; keepBest(best); }
+    if (!one) tell('own');
     pay(forArena({ waves: wave ? data.wave - 1 : data.wave, record }));
     data.result = one ? 'They got you' : 'You shot yourself';
     data.combo = combo.best > 1 ? `×${combo.best.toFixed(1)}` : 'none';
@@ -85,7 +89,7 @@ export function createArenaStage(host, { menu, loadout, crates, music }) {
       waiting -= dt;
       data.hint = data.wave ? `Next one in ${Math.max(1, Math.ceil(waiting))}` : '';
       if (waiting > 0) return;
-      wave = waveOf(++data.wave); gap = 0; wave.shown = 2.4;
+      wave = waveOf(++data.wave); gap = 0; wave.shown = 2.4; witness.fresh();
       data.message = `Wave ${data.wave}`; data.hint = '';
       shooter.sfx.play('wave-start', { force: 1 });
     }
@@ -95,7 +99,7 @@ export function createArenaStage(host, { menu, loadout, crates, music }) {
       const far = arena.gates.filter(g => Math.hypot(g.at[0] - person.position.x, g.at[1] - person.position.z) > 8), gate = far[Math.floor(Math.random() * far.length)];
       if (gate && enemies.add(wave.list[0], gate)) { wave.list.shift(); gate.alarm(); gap = wave.gap * (0.6 + Math.random() * 0.8); }
     }
-    if (!wave.list.length && !enemies.live.length) { wave = null; waiting = REST; pay(forWave(data.wave)); data.message = 'Clear'; enemies.sweep(); }
+    if (!wave.list.length && !enemies.live.length) { wave = null; waiting = REST; pay(forWave(data.wave)); tell('wave', { n: data.wave, shots: witness.shots }); data.message = 'Clear'; enemies.sweep(); }
   }
   const stage = createStage3d(host, {
     look: LOOK,
@@ -106,6 +110,7 @@ export function createArenaStage(host, { menu, loadout, crates, music }) {
       const kit = createKit(s);
       arena = buildArena(s, kit); walls = kit.crumble; walls.join();
       [body] = await Promise.all([createOwnBody(s), shooter.arm(s, arena.surround)]);
+      witness.join(s.person);
       shooter.each(gun => gun.weapon.on(e => { if (e.name === 'fire') heat.add(); }));
       blood = createBlood(s.scene); blood.follow(body);
       shootsSelf(shooter, body, ({ part, id, share, way, place }) => { if (over) return; body.hit(part, way, WEAPONS[id].push, place); hurt(harmOf(id, part, share)); });
@@ -115,6 +120,7 @@ export function createArenaStage(host, { menu, loadout, crates, music }) {
         onKill(one, part, strike = null) {
           const play = combo.play(), by = finishOf(strike ?? shooter.kind.id, part), points = pointsOf(play.times, { by, base: one.data.kind.points });
           s.data.kills++; s.data.score += points; combo.pays(points, { ...play, by });
+          witness.kill({ strike, part, play, far: one.position.distanceTo(s.person.position), hp: s.data.hp / PLAYER.health, foe: Object.keys(KINDS).find(id => KINDS[id] === one.data.kind) });
         }
       });
       shooter.melee = { others: () => enemies.live, onHit: enemies.strike };
@@ -122,7 +128,7 @@ export function createArenaStage(host, { menu, loadout, crates, music }) {
     },
     frame(dt, s) {
       const real = dt / s.loop.speed, mine = dt * s.pace, { data } = s;
-      focus.update(real, mine, s.person); combo.update(real, mine, s.person);
+      focus.update(real, mine, s.person); combo.update(real, mine, s.person); witness.update(real, s.person);
       shooter.update(mine, s);
       body.pose(mine, shooter.gun.hands.arms);
       arena.update(dt); walls.update(dt);

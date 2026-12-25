@@ -3,6 +3,7 @@
 //   const debug = createDebug(root, { train() { opens the duel } }); debug.show(true)   // the button Debug in the right bottom corner, or the key under Esc
 // Create it before the stages, so that it gets its keys first
 import { dev } from 'engine';
+import { achievements } from '../achievements/own.js';
 import { collection, undress } from '../collection/own.js';
 import { CRATE, TIERS, shareOf } from '../collection/tiers.js';
 import { training } from '../duel/watch.js';
@@ -79,6 +80,7 @@ export function createDebug(root, { train }) {
     el('h2', {}, 'Crates', brass),
     el('div', { className: 'gifts' }, ...GIFTS.map(n => button(n === 1 ? '+1 crate' : `+${n} crates`, () => crates(n))), button('No brass', () => put({ brass: 0 }))),
     el('h2', {}, 'What the next crates give'), el('div', { className: 'gifts' }, ...chances.map(([, b]) => b)),
+    el('h2', {}, 'Achievements'), el('div', { className: 'gifts' }, button('Finish all', () => achievements.finish(achievements.list.map(i => i.id))), button('Forget all, also what was real', () => achievements.forget())),
     el('h2', {}, 'Everything', total),
     el('div', { className: 'gifts' }, button('Give me everything', () => have(all, true)), button('New player', () => put({ brass: 0, opened: 0, dry: 0, own: [] })), restore),
     ...groups.flatMap(g => g.parts));

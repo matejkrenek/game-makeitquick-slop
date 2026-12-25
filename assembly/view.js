@@ -8,6 +8,7 @@ import { carried } from '../range/weapons.js';
 import { finishOf } from '../weapons/finishes.js';
 import { createOwnBody } from '../game/body.js';
 import { createHeat } from '../game/tension.js';
+import { achieve } from '../achievements/own.js';
 import { keys } from '../ui/keys.js';
 import { behind, controlsScreen, graphicsScreen, keysScreen, overScreen, pauseScreen, pickScreen, screen, settingsScreen } from '../ui/menu.js';
 import { createHandwork } from './hands.js';
@@ -123,6 +124,7 @@ export function createAssemblyStage(host, { menu, loadout: pack, music }) {
       if ((empty += real) < STAY) return;
       const holes = range.holes().length, best = keepBest(shooter.kind.id, helped ? 0 : took);
       Object.assign(data, { over: true, weapon: shooter.kind.name, took: `${took.toFixed(1)} s${helped ? ', with help' : ''}`, best: best ? `${best.toFixed(1)} s` : 'None yet', hits: `${holes} of ${ROUNDS}` });
+      achieve(shooter.sfx)('build', { weapon: shooter.kind.id, helped });
       s.show('assembly-over');
     },
     onScreen(id, s) { music.menu(id !== 'assembly', s.data.begun); behind(s, !['assembly', 'assembly-pick'].includes(id)); if (id === 'assembly') s.data.begun = true; else shooter.letGo(); },
