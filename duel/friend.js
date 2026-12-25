@@ -51,7 +51,7 @@ const wayOf = d => Array.isArray(d) && d.length === 3 && d.every(good) ? d : [0,
 
 export function createFriend({ net, match, harm, kit, on, lasts = 1.5 }) {
   const trail = net.createTrail({ angles: ['yaw', 'axis', 'spin'] });
-  let room = null, turn = 0, status = '', text = '', map = null, to = FIRST_TO, mine = null, his = null, hp = null, acts = [], wait = 0, look = 0, worn = '', slowed = -Infinity;
+  let room = null, turn = 0, status = '', text = '', map = null, to = FIRST_TO, mine = null, his = null, hp = null, acts = [], wait = 0, look = 0, worn = '', greeted = false, slowed = -Infinity;
   let bout = 0;   // which match it is, so that late damage of walls does not come into the next one
   const set = (s, t) => { status = s; text = t; on.change(); };
   const fresh = () => { slowed = -Infinity; mine = his = null; hp = { me: HEALTH, foe: HEALTH }; acts = []; trail.clear(); };
@@ -84,10 +84,12 @@ export function createFriend({ net, match, harm, kit, on, lasts = 1.5 }) {
     // For the host: a round begins. places = [mine, the friend's]
     round([a, b]) { if (match.round === 1) bout++; slowed = -Infinity; hp = { me: HEALTH, foe: HEALTH }; acts = []; trail.clear(); room.send('round', { n: match.round, match: bout, me: match.foe, foe: match.me, places: [b, a] }); },
     end() { mine = his = null; if (room?.hosting) room.send('end'); },
+    // What this player wears, when it is something else than before. tell() does it too
+    clothe(dt) { if (room && status === 'here' && (look -= dt) <= 0) { look = 0.2; sayKit(); } },
     // Where this player is, as often as it is worth it
     tell(dt, state) {
       if (!room || status !== 'here') return;
-      if ((look -= dt) <= 0) { look = 0.2; sayKit(); }
+      friend.clothe(dt);
       if ((wait -= dt) > 0) return;
       wait = Math.max(0, wait + EVERY);
       const said = { t: round(room.time()), n: match.round };
@@ -167,13 +169,16 @@ export function createFriend({ net, match, harm, kit, on, lasts = 1.5 }) {
     hear('chip', d => { const b = d?.match === bout && biteOf(d); if (b) on.chip?.(b); });
     hear('glass', d => { const b = d?.match === bout && shardsOf(d); if (b) on.glass?.(b); });
     hear('skip', d => { if (d && d.n === match.round) on.skip?.(); });
-    hear('kit', d => { const k = kitOf(d); if (k) on.kit(k); });
+    hear('kit', d => {
+      if (room.hosting && !greeted) { greeted = true; worn = ''; sayKit(); }   // now the guest surely listens, what was said at the door may be lost
+      const k = kitOf(d); if (k) on.kit(k);
+    });
     if (room.hosting) {
       hear('ready', id => { his = name(id) ? id : null; begin(); on.change(); });
       hear('hit', d => { if (d && d.n === match.round && name(d.part) && name(d.weapon) && good(d.share)) strike('me', d.part, d.weapon, d.share, wayOf(d.way), { play: playOf(d.play) }); });
       hear('own', d => { if (d && d.n === match.round && name(d.part) && name(d.weapon) && good(d.share)) strike('foe', d.part, d.weapon, d.share, wayOf(d.way), { self: true }); });
       hear('slow', d => { if (d && d.n === match.round) focus(false); });
-      hear('join', () => { fresh(); worn = ''; sayKit(); set('here', 'Your friend is here'); });
+      hear('join', () => { fresh(); worn = ''; greeted = false; sayKit(); set('here', 'Your friend is here'); });
       hear('leave', () => { fresh(); set('waiting', 'Your friend has left. The code still works'); on.left(); });
     } else {
       hear('ready', id => { his = name(id) ? id : null; on.change(); });   // only to be told, the host begins
