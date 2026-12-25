@@ -1,4 +1,4 @@
-// Pictures of the maps of the duel, shown in the menu until a map is ready: duel/maps/pictures/<id>.jpg, from the eyes of its `show`, without the fighter. Never published.
+// Pictures of the maps of the duel, shown in the menu until a map is ready: duel/maps/pictures/<id>.jpg, as the menu before a duel sees it (duel/lobby.js), without the fighters. Never published.
 //   npm start                                                   in another terminal
 //   node tools/ui/maps.mjs [id ...] [--three=<folder>]          needs Playwright. --three = an unpacked npm package three, where its CDN cannot be reached
 import { createRequire } from 'node:module';
@@ -30,11 +30,8 @@ const take = async id => {
     stage.stop();   // it is made, but it does not run
     await made;
     for (const o of stage.scene.children) o.visible = o === stage.place.scene;
-    const { camera, place: { show } } = stage;
-    camera.position.set(...show.eye); camera.fov = show.fov; camera.lookAt(...show.look);
-    camera.updateProjectionMatrix(); camera.updateMatrixWorld(true);
     stage.picture.look.grain = 0;
-    stage.picture.render(stage.scene, camera);
+    stage.picture.render(stage.scene, stage.eyes);
     return stage.canvas.toDataURL('image/jpeg', 0.86);
   });
   writeFileSync(fileURLToPath(new URL(`../../duel/maps/pictures/${id}.jpg`, import.meta.url)), Buffer.from(url.split(',')[1], 'base64'));
