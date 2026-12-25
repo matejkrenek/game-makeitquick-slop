@@ -1,5 +1,6 @@
 // The opponent of a duel: the fighter with the hands, the weapon and the controls of the player, moved by brain.js, or by a friend: foe.follow(friend), see friend.js.
 //   const foe = await createOpponent(stage, { surround, ground, room, under, floors, onHit(part, dead, id of a strike, health before), onFire(), sfx: something else that plays his sounds }); foe.start({ x, z, yaw }); foe.update(dt, { x, z, eye, chest, down }, thinks)
+// Bullets of the player hit him by themselves, those of anybody else after foe.meets(them) and strikes by foe.strike(hit, id, them), them = { shooter, person }. onHit gets it as the last one
 import { STUNTS, createDouble, createFigure } from 'engine';
 import { Vector3 } from 'three';
 import { createCombo, moving } from '../arena/combo.js';
@@ -47,12 +48,13 @@ export async function createOpponent(stage, { player, surround, ground, room, un
   const fall = createFall((id, values) => shooter.sfx.play(id, { ...values, distance: 1, ground: underfoot({ ground: under, floors }, person) }));
   figure.onThud = fall.thud;
 
-  // The bullets of the player hit him
-  player.each((gun, { id }) => {
+  // Whose bullets hit him
+  const first = { shooter: player, person: stage.person }, meets = by => by.shooter.each((gun, { id }) => {
     const fastest = gun.weapon.spec.bullet.speed / 1000;
-    for (const mesh of figure.targets) gun.target(mesh, 'foam', { marks: 0, onHit: hit => struck(mesh.userData.part, hit, id, Math.min(1, hit.speed / fastest)) });
+    for (const mesh of figure.targets) gun.target(mesh, 'foam', { marks: 0, onHit: hit => struck(mesh.userData.part, hit, id, Math.min(1, hit.speed / fastest), by) });
   });
-  function struck(part, hit, id, share) {
+  meets(first);
+  function struck(part, hit, id, share, by) {
     const power = WEAPONS[id].push * share, place = { at: hit.point, normal: hit.normal };
     if (figure.limp) { figure.hit(part, hit.way, power, place); return; }
     if (!foe.mortal) return;
@@ -65,13 +67,13 @@ export async function createOpponent(stage, { player, surround, ground, room, un
     } else {
       figure.hit(part, hit.way, power, place);
       person.look((Math.random() - 0.5) * 60, 20 + 30 * Math.random());   // it hurts, the aim is gone for a moment
-      const at = stage.person.position; brain.hear(at.x, at.z);
+      const at = by.person.position; brain.hear(at.x, at.z);
     }
-    onHit(part, dead, null, was);
+    onHit(part, dead, null, was, by);
   }
 
   // A strike from near, hit = as whomStrikes() of the engine gives it. A friend is thrown by the own game
-  function strike({ part, at, way }, id) {
+  function strike({ part, at, way }, id, by = first) {
     const { push, fells } = STRIKES[id], to = new Vector3(way.x, way.y, way.z).normalize(), place = { at: new Vector3(...at), normal: to.clone().negate(), blunt: true };
     if (!foe.mortal || figure.limp) return;
     if (friend) { figure.hit(part, to, push, place); onHit(part, false, id); friend.claim(part, id, 1, to.toArray(), player.combo?.play()); return; }
@@ -79,8 +81,8 @@ export async function createOpponent(stage, { player, surround, ground, room, un
     health -= harmOf(id, part);
     const dead = health <= 0;
     if (dead) foe.die(part, to, fells, place);
-    else { figure.hit(part, to, push, place); toss(person, way, STRIKES[id]); const p = stage.person.position; brain.hear(p.x, p.z); }
-    onHit(part, dead, id, was);
+    else { figure.hit(part, to, push, place); toss(person, way, STRIKES[id]); const p = by.person.position; brain.hear(p.x, p.z); }
+    onHit(part, dead, id, was, by);
   }
 
   // Everything the friend does comes as it was done: where they are, then shots and work of the hands in their order
@@ -105,7 +107,7 @@ export async function createOpponent(stage, { player, surround, ground, room, un
   }
 
   const foe = {
-    actor, person, shooter, figure, brain, strike, combo,
+    actor, person, shooter, figure, brain, strike, meets, combo,
     mortal: false,   // whether he can be hurt now
     get health() { return health; },
     heal() { health = HEALTH; },
@@ -125,8 +127,11 @@ export async function createOpponent(stage, { player, surround, ground, room, un
       brain.move({ flow: ground.flow, solids: ground.sight, spots: ground.spots, lines: ground.lines });
       shooter.move(surroundings);
     },
+    // Out of the map, for a match without him: nobody sees him and no bullet finds him
+    leave() { foe.mortal = false; input.clear(); if (figure.limp) figure.rise(); figure.show(false); for (const mesh of figure.targets) mesh.layers.disableAll(); },
     start({ x, z, yaw }) {
       health = HEALTH; press = waited = off = 0; settled = false; todo = []; person.led = null;
+      for (const mesh of figure.targets) mesh.layers.set(0);
       input.clear(); brain.reset(); combo.clear();
       person.stand(); person.position.set(x, 0, z); person.yaw = yaw; person.pitch = person.leaning = 0; person.crouching = false;
       person.update(0.25); person.update(0.25);

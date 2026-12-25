@@ -79,8 +79,9 @@ extend({
   ],
   fonts, elements: { ...hud, ...menu }, conditions: {
     alone: ['The game has begun, without a friend', d => d.begun && !d.net], net_waiting: ['The code waits for a friend', d => d.net === 'waiting'], net_here: ['The friend is here', d => d.net === 'here'], net_failed: ['It did not connect', d => d.net === 'failed'], net_alone: ['Nobody is connected and it may be', d => ['making', 'waiting', 'failed'].includes(d.net)], net_host: ['This player is the host', d => !d.guest], net_guest: ['The friend is the host', d => d.guest],
+    pair: ['The duel has two fighters', d => !d.three], three: ['The duel has three fighters', d => d.three],
     film: ['The duel has replays', d => d.films?.length > 0],
-    rounds: ['Rounds are counted, it is no training with a dummy', d => !d.dummy], testing: ['Assembly: the player fires the test shots', d => d.testing], begun: ['The game has begun', d => d.begun], fighting: ['A wave has come', d => d.wave > 0],
+    rounds: ['Rounds of two are counted, it is no training with a dummy', d => !d.dummy && !d.three], stands: ['The player does not only watch the others', d => !d.watching], testing: ['Assembly: the player fires the test shots', d => d.testing], begun: ['The game has begun', d => d.begun], fighting: ['A wave has come', d => d.wave > 0],
     crate_shut: ['Crates: it waits', d => d.crate === ''], crate_opening: ['Crates: it opens', d => d.crate === 'opening'], crate_won: ['Crates: something came out', d => d.crate === 'won'],
     crate_new: ['Crates: what came out can be used', d => d.crate === 'won' && !d.used], crate_used: ['Crates: what came out is used', d => d.crate === 'won' && d.used]
   }, sounds: { hover: ['menu-item', 'menu-films', 'menu-play', 'menu-mode', 'assembly-weapon', 'menu-weapon', 'menu-row', 'menu-slider', 'menu-music', 'crate-open'] },

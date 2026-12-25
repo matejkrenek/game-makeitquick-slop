@@ -65,20 +65,21 @@ export const elements = {
   'menu-stats': {
     name: 'How the match went', size: [236, 214], make: {}, props: [],
     draw(g, b, el, { data }) {
-      const { score, rival = '' } = data, mid = b.x + b.w / 2, third = b.w / 3;
+      const { score, names = [] } = data, mid = b.x + b.w / 2, third = b.w / 3;
       if (!score) return;
-      const [me, foe] = score, won = me > foe;
+      const most = Math.max(...score), two = score.length < 3;
       g.fillStyle = PLATE; g.fillRect(b.x, b.y, b.w, b.h);
-      for (const [name, points, wins, x, align] of [['You', me, won, mid - 14, 1], [rival, foe, !won, mid + 14, 0]]) {
+      for (const [i, points] of score.entries()) {
+        const name = ['You', ...names][i], wins = points === most, x = two ? mid + (i ? 14 : -14) : b.x + (i + 0.5) * third, align = two ? 1 - i : 0.5;
         write(g, name, x, b.y + 18, { font: 'menu', color: DIM, align, shadow: false });
-        write(g, String(points), x, b.y + 40, { font: 'menu-name', color: wins ? LIME : INK, align, shadow: false });
+        write(g, String(points), x, b.y + 40, { font: two ? 'menu-name' : 'menu-title', color: wins ? LIME : INK, align, shadow: false });
       }
-      write(g, ':', mid, b.y + 39, { font: 'menu-title', color: DIM, align: 0.5, shadow: false });
+      if (two) write(g, ':', mid, b.y + 39, { font: 'menu-title', color: DIM, align: 0.5, shadow: false });
       const rule = y => { g.fillStyle = LINE; g.fillRect(b.x + 14, y, b.w - 28, 0.6); };
       rule(b.y + 66);
       [['Kills', data.kills], ['Best combo', data.combo], ['Headshots', data.heads], ['Shots', data.shots], ['Hits', data.accuracy], ['Brass', `+${data.earned}`]].forEach(([name, value], i) => {
         const x = b.x + (i % 3 + 0.5) * third, y = b.y + (i < 3 ? 88 : 138);
-        write(g, String(value), x, y, { font: 'menu-play', color: INK, align: 0.5, shadow: false });
+        write(g, String(value), x, y, { font: !two && !i ? 'menu-on' : 'menu-play', color: INK, align: 0.5, shadow: false });
         write(g, name, x, y + 18, { font: 'menu', color: DIM, align: 0.5, shadow: false });
       });
       rule(b.y + 178);

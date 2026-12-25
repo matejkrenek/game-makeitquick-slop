@@ -8,10 +8,11 @@ const INK = '#f1efe9', { max, min } = Math;
 export const MODES = [
   { id: 'arena', name: 'Arena', note: 'Dummies run at you in waves, each one worse than the last.', length: '5 to 10 min', more: '{arena_best}', loads: 'loading' },
   { id: 'duel', name: '1 v 1', note: 'Kills give points, tricks before them multiply them. The computer or a friend.', length: '3 to 5 min', loads: 'duel_loading' },
+  { id: 'trio', name: '1 v 1 v 1', note: 'Two opponents, everybody against everybody. A round ends when one is left.', length: '3 to 5 min', loads: 'trio_loading' },
   { id: 'range', name: 'Range', note: 'Paper at 10 metres and nobody who shoots back.', length: 'As long as you like', loads: 'range_loading' },
   { id: 'assembly', name: 'Assembly', note: 'Take a pistol apart with your own hands, put it together, load it and test it.', length: 'About a minute', loads: 'assembly_loading' }
 ];
-const COLUMNS = 4, WIDE = 126, HIGH = 172, GAP = 12, SHOT = WIDE * 9 / 16;   // game pixels
+const COLUMNS = 5, WIDE = 100, HIGH = 184, GAP = 10, SHOT = WIDE * 9 / 16;   // game pixels
 export const cellOf = i => ({ x: 50 + i % COLUMNS * (WIDE + GAP), y: 92 + Math.floor(i / COLUMNS) * (HIGH + GAP), w: WIDE, h: HIGH });
 
 // The menu does not wait for pictures: they are asked for once it is there, see game/view.js, and fade in
@@ -49,14 +50,14 @@ export const elements = {
         g.restore();
       }
       g.fillStyle = INK; g.globalAlpha = 0.25 + 0.75 * k; g.fillRect(b.x, under, b.w, 0.6 + 0.9 * k); g.globalAlpha = 1;
-      write(g, mode.name, b.x + 9, under + 15, { font: 'menu-on', color: INK });
+      write(g, mode.name, b.x + 7, under + 15, { font: 'menu-on', color: INK });
       g.globalAlpha = 0.75;
-      wrap(mode.note, 'menu', b.w - 18).slice(0, 4).forEach((line, i) => write(g, line, b.x + 9, under + 31 + i * 12, { font: 'menu', color: INK }));
+      wrap(mode.note, 'menu', b.w - 14).slice(0, 6).forEach((line, i) => write(g, line, b.x + 7, under + 31 + i * 12, { font: 'menu', color: INK }));
       g.globalAlpha = 1;
-      if (data[mode.loads]) { write(g, 'Loading…', b.x + 9, b.y + b.h - 10, { font: 'menu', color: INK }); return; }
+      if (data[mode.loads]) { write(g, 'Loading…', b.x + 7, b.y + b.h - 10, { font: 'menu', color: INK }); return; }
       clock(g, b.x + 12.5, b.y + b.h - 10);
       write(g, mode.length, b.x + 20, b.y + b.h - 10, { font: 'menu', color: INK });
-      if (mode.more) write(g, fill(mode.more, data), b.x + b.w - 9, b.y + b.h - 10, { font: 'menu', color: INK, align: 1 });
+      if (mode.more) write(g, fill(mode.more, data), b.x + 7, b.y + b.h - 23, { font: 'menu', color: INK });
     }
   }
 };

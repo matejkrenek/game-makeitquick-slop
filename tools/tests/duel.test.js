@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
+import { createAims } from '../../duel/aims.js';
 import { createFlow } from '../../engine/3d/flow.js';
 import { LEVELS, clear, createBrain, round } from '../../duel/brain.js';
 import { createGround } from '../../duel/ground.js';
@@ -133,7 +134,7 @@ test('Points: a combo multiplies a kill, so fewer kills may win, but none never 
   match.start();
   for (const _ of [1, 2, 3]) { next('foe'); match.update(AFTER + 0.01); }
   next('me', { times: 4, ago: 2.5, moves: ['slide', 'frontflip'] });
-  assert.deepEqual([match.me, match.foe, match.kills], [4 * KILL, 3 * KILL, { me: 1, foe: 3 }]);
+  assert.deepEqual([match.me, match.foe, match.kills], [4 * KILL, 3 * KILL, { me: 1, foe: 3, rival: 0 }]);
   assert.deepEqual(match.last, { who: 'me', points: 4 * KILL, by: '', times: 4, ago: 2.5, moves: ['slide', 'frontflip'] });
   match.update(AFTER + 0.01);
   assert.equal(match.last, null);
@@ -157,6 +158,50 @@ test('A map: rounds begin apart, unseen and where one can walk to', () => {
   }
 });
 
+test('A map: three begin apart too, and nobody sees another', () => {
+  const walls = [...ROOM, box(-7, -0.2, -2.5, 0.2, 3), box(2.5, -0.2, 7, 0.2, 3), box(-7, -4, -6.8, 0, 3), box(6.8, 0, 7, 3, 3)], ground = createGround({ area: AREA, start: [-5, 2], solids: walls, random: dice() });
+  for (let i = 0; i < 20; i++) {
+    const all = ground.three();
+    assert.equal(all.length, 3);
+    for (const [a, b] of [[0, 1], [1, 2], [0, 2]].map(l => l.map(n => all[n]))) {
+      assert.ok(Math.hypot(a.x - b.x, a.z - b.z) > 13 * 0.5 - 1e-6);
+      assert.ok(!clear([a.x, 1.6, a.z], [b.x, 1.6, b.z], ground.sight));
+    }
+  }
+});
+test('Three: a kill pays at once, the round goes on until one is left, and who leads alone wins', () => {
+  const ends = [], match = createMatch({ onEnd: won => ends.push(won) }), to = () => match.update(READY + 0.01), after = () => match.update(AFTER + 0.01);
+  match.three = true; match.to = 2 * KILL;
+  match.start(); to();
+  assert.equal(match.won('rival', undefined, '', true), true);
+  assert.deepEqual([match.phase, match.rival], ['fight', KILL]);
+  match.won('me'); after(); to();
+  assert.deepEqual([match.round, match.phase, match.first], [2, 'fight', null]);
+  match.won('me', undefined, '', true); match.won('rival'); after();   // both have enough: one more round
+  assert.deepEqual([match.round, ends.length], [3, 0]);
+  to(); match.won(null, undefined, '', true);   // an own bullet pays nobody
+  assert.deepEqual([match.me, match.foe, match.rival, match.last.points], [2 * KILL, 0, 2 * KILL, 0]);
+  match.leave(); match.update(0.01); to();
+  assert.equal(match.round, 4);
+  match.won('foe', undefined, '', true); match.won('rival'); after();
+  assert.deepEqual([match.phase, match.first, ends.join()], ['done', 'rival', 'false']);
+  assert.deepEqual(match.kills, { me: 2, foe: 1, rival: 3 });
+});
+test('Three: it fights the nearest one it sees, and does not turn all the time', () => {
+  const me = { x: 0, z: 0, eye: 1.6, yaw: 0 }, one = (x, z) => ({ x, z, eye: 1.6, chest: 1.2, down: false }), a = one(0, -8), b = one(3, -7), behind = one(0, 5), aims = createAims([], dice()), run = (list, s = 2) => { let now; for (let t = 0; t < s; t += 1 / 60) now = aims.pick(1 / 60, me, list); return now; };
+  assert.equal(run([behind, a]), a);
+  assert.equal(run([a, b]), a, 'a little nearer is not enough');
+  b.x = 1; b.z = -3;
+  assert.equal(run([a, b]), b);
+  b.down = true;
+  assert.equal(run([a, b], 0.02), a);
+  a.down = true;
+  assert.equal(run([a, b]), null);
+  const walled = createAims([box(-3, -4.2, 3, -4, 3)], dice()), c = one(6, -6);
+  a.down = false;
+  let now; for (let i = 0; i < 200; i++) now = walled.pick(1 / 60, me, [a, c]);
+  assert.equal(now, c, 'nobody behind a wall while it sees another one');
+});
 test('A map: what is wrong is said', () => {
   const said = o => createGround({ area: AREA, start: [-5, 0], solids: ROOM, random: dice(), ...o }).problems().join('; ');
   assert.match(said({ solids: ROOM.slice(1) }), /not closed/);

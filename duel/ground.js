@@ -1,6 +1,6 @@
 // What the opponent knows about a map: where one can stand, how to get anywhere, who sees whom. All of it comes from the boxes of the map, nothing is written by hand.
 // Seen from above in metres, the ground is flat at y 0. No three.js, runs in Node
-//   const ground = createGround({ area: { min: [-10, -10], max: [10, 10] }, start: [0, 8], solids: person.walls }); const [mine, his] = ground.pair();
+//   const ground = createGround({ area: { min: [-10, -10], max: [10, 10] }, start: [0, 8], solids: person.walls }); const [mine, his] = ground.pair(); const [mine, his, third] = ground.three();
 import { createFlow } from '../engine/3d/flow.js';
 import { clear } from './brain.js';
 import { floorProblems } from '../sound/grounds.js';
@@ -30,13 +30,26 @@ export function createGround({ area, start = [0, 0], solids, veils = [], spawns 
     }
     return null;
   }
+  // The same for one more. A small map has not enough beginnings for three, then the third one stands anywhere else, and if nothing helps, a little nearer
+  function findThree() {
+    const behind = (a, b) => !clear([a[0], EYES, a[1]], [b[0], EYES, b[1]], sight);   // a step aside may be enough to be seen, better than nothing
+    for (const [k, unseen] of [[1, hidden], [0.8, hidden], [0.65, hidden], [0.5, hidden], [0.8, behind], [0.5, behind]]) for (const places of [starts, spots]) for (let i = 0; i < 25; i++) {
+      const two = find(200);
+      if (!two) break;
+      for (let j = 0; j < 25; j++) { const c = places[floor(random() * places.length)]; if (two.every(o => hypot(o[0] - c[0], o[1] - c[1]) > apart * k && unseen(o, c) && unseen(c, o))) return [...two, c]; }
+    }
+    const two = find() ?? [starts[0], starts.at(-1)], far = c => min(...two.map(o => hypot(o[0] - c[0], o[1] - c[1])));
+    return [...two, spots.reduce((a, b) => far(b) > far(a) ? b : a)];
+  }
+  const facing = ([x, z]) => ({ x, z, yaw: atan2(x - middle[0], z - middle[1]) });
   return {
     flow, spots, sight, lines,
     // Two places far apart that do not see each other, both look to the middle
     pair() {
-      const two = find() ?? [starts[0], starts.at(-1)];
-      return two.map(([x, z]) => ({ x, z, yaw: atan2(x - middle[0], z - middle[1]) }));
+      return (find() ?? [starts[0], starts.at(-1)]).map(facing);
     },
+    // Three of them, in any order
+    three() { const all = findThree(); for (let i = 2; i > 0; i--) { const k = floor(random() * (i + 1)); [all[i], all[k]] = [all[k], all[i]]; } return all.map(facing); },
     // What is wrong with the map, in words, [] = nothing. For whoever makes one
     problems() {
       const list = floorProblems({ ground, floors }), wide = 6;

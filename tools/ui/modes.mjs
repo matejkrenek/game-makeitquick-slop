@@ -27,6 +27,17 @@ const SHOTS = {
     // He sees the player and aims at once
     for (let i = 0; i < 34; i++) { s.data.hp = 100; look(f.x + 0.3, 1.25, f.z); step(1); }
   },
+  // Both opponents before the player
+  async trio({ step, look, open }) {
+    const s = await open('/duel/view.js', 'createDuelStage', 'duel-ready', s => s.among(true)), { eye: [x, , z], at: [u, v] } = s.map.show;
+    s.show('duel');
+    while (s.match.phase === 'idle') await new Promise(done => setTimeout(done, 50));
+    step(110);
+    s.foe.mortal = s.rival.mortal = false; s.person.fov = 44;
+    const way = Math.atan2(u - x, v - z), c = Math.cos(way), d = Math.sin(way), put = (one, far, aside) => one.start({ x: x + d * far + c * aside, z: z + c * far - d * aside, yaw: way });
+    s.person.position.set(x, 0, z); put(s.foe, 3.6, -0.55); put(s.rival, 4.6, 1.1);
+    for (let i = 0; i < 34; i++) { s.data.hp = 100; look(x + d * 4 + c * 0.4, 1.25, z + c * 4 - d * 0.4); step(1); }
+  },
   async range({ step, look, open }) {
     const s = await open('/range/view.js', 'createRangeStage', 'range', s => s.arm());
     s.shooter.use('weapon-1'); step(90);

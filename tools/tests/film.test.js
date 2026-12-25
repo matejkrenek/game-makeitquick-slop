@@ -83,6 +83,14 @@ test('both stand side by side in the open, the camera sees them and the player i
     assert.ok(side(left) < 0 && side(right) > 0);
   }
 });
+test('the third one stands behind the two, in the gap between them, and the camera is the same', () => {
+  const show = { at: [0, 0], eye: [0, 1.4, 4], look: [0, 1, 0] }, two = pairOf({ show, walls: [] }), { left, right, back, eye } = pairOf({ show, walls: [], three: true });
+  assert.deepEqual(eye, two.eye); assert.equal(two.back, null);
+  const mid = [(left[0] + right[0]) / 2, (left[1] + right[1]) / 2], far = ([x, z]) => Math.hypot(x - eye[0], z - eye[2]);
+  assert.ok(far(back) > far(mid) + 0.4);
+  const walls = [box(-9, 0, -2, 9, 3, -0.7)], close = pairOf({ show, walls, three: true });
+  assert.ok(!walls.some(w => inside(w, [close.back[0], 1, close.back[1]])));
+});
 test('the pictures of a long match fit beside the menu, few of them are large', () => {
   const b = { x: 200, y: 40, w: 390, h: 280 };
   let was = Infinity;
