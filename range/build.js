@@ -1,25 +1,29 @@
 // The covered range: a room 5 x 17 m, a stand with a table, a lane with one paper target at 10 m. The shooter stands at z 0 and shoots to -Z
 import * as THREE from 'three';
-import { box, gradually, spareLamps, spring, turned } from 'engine';
+import { box, createCrumble, gradually, spareLamps, spring, turned } from 'engine';
 import { createSurfaces, namesOf } from './surfaces.js';
 import { createTarget } from './target.js';
 
 // shooter = the player with weapons, see shooter.js. The room stands at once, arm() brings the weapons later: the menu does not need them. Returns { arm(), gun: the one in the hand, holes(), newPaper(), update(dt) }
 export async function buildRange(stage, shooter) {
   const { scene, person } = stage, m = await gradually(createSurfaces, { spend: 30 }), things = [];
+  const crumble = createCrumble(scene, { walls: person.walls }), breaking = new Set();
   const names = namesOf(m);
   const add = (geo, mat, x, y, z, solid) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; scene.add(o); things.push(o); if (solid) { o.updateMatrixWorld(); person.solid(o, names.get(mat)); } return o; };
   // Room: 5 m wide, the shooter stands at z 0 and shoots to -Z
   const L = 17, mid = 3 - L / 2;
+  // A wall of the room, `inside` = its side that is seen: 0 to 5 as in crumble.add() of the engine
+  const wall = (w, h, d, x, y, z, inside) => { const o = add(box(w, h, d, 0), m.concrete, x, y, z, true); o.updateMatrixWorld(); crumble.add({ mesh: o, target: o, size: [w, h, d], frame: o.matrixWorld, closed: [0, 1, 2, 3, 4, 5].map(i => i !== inside) }); breaking.add(o); };
   add(box(5, 0.2, L, 0), m.floor, 0, -0.1, mid);
   add(box(5, 0.2, L, 0), m.concrete, 0, 2.95, mid);
   for (const s of [-1, 1]) {
-    add(box(0.2, 3, L, 0), m.concrete, s * 2.6, 1.4, mid, true);
+    wall(0.2, 3, L, s * 2.6, 1.4, mid, s < 0 ? 1 : 0);
     add(box(0.05, 1.8, 9.6, 0.004), m.foam, s * 2.475, 1.75, -5.6);
     add(box(0.07, 0.07, 9.7, 0.004), m.paint, s * 2.465, 0.82, -5.6);
   }
-  add(box(5.4, 3, 0.2, 0), m.concrete, 0, 1.4, 3.1, true);
-  add(box(5.4, 3, 0.2, 0), m.concrete, 0, 1.4, 3 - L - 0.1, true);
+  wall(5.4, 3, 0.2, 0, 1.4, 3.1, 4);
+  wall(5.4, 3, 0.2, 0, 1.4, 3 - L - 0.1, 5);
+  crumble.join();
   // Rubber wall that stops the shots, made of blocks
   for (let i = 0; i < 9; i++) for (let j = 0; j < 7; j++) add(box(0.542, 0.392, 0.16, 0.012), m.rubber, -2.2 + i * 0.55, 0.2 + j * 0.4, -12.7 + (i * 7 + j * 3) % 5 * 0.004);
   // Table across the lane
@@ -73,7 +77,7 @@ export async function buildRange(stage, shooter) {
     for (const o of things) {
       const surface = names.get(o.material);
       if (!surface) continue;
-      gun.target(o, surface);
+      gun.target(o, surface, breaking.has(o) ? { mark: crumble.hit } : undefined);
       if (!(o.material === m.rubber && o !== mat)) gun.solid(o, o === mat ? 'mat' : surface);
     }
     gun.solid({ min: [-2.5, 0, -12.8], max: [2.5, 3, -12.62] }, 'rubber');   // the wall of blocks as one
@@ -86,6 +90,7 @@ export async function buildRange(stage, shooter) {
     holes: () => shooter.every.flatMap(gun => gun.marksOn(paper)),
     newPaper() { for (const gun of shooter.every) gun.mend(paper); swing.v += 0.6; },
     update(dt) {
+      crumble.update(dt);
       swing.step(dt);
       paper.rotation.x = swing.x;
       paper.position.set(0, top - 0.3535 * Math.cos(swing.x), -10 - 0.3535 * Math.sin(swing.x));

@@ -213,10 +213,10 @@ export function barrel(kit) {
 }
 // A stone wall to crouch behind, along X
 export function wall(kit, long) {
-  kit.box('stone', long, 0.86, 0.42, [0, 0.43, 0], { edge: 0.02 }); kit.box('stone', long + 0.08, 0.09, 0.5, [0, 0.9, 0], { edge: 0.02, tint: '#d9d9de' });
-  kit.put('snow', drift(long + 0.06, 0.48, 0.13), [0, 0.945, 0]);
+  const wall = kit.solid(long + 0.06, 1.0, 0.46, [0, 0, 0], 'concrete', { shot: false });
+  kit.hard('stone', long, 0.86, 0.42, [0, 0.43, 0], { walls: [wall] }); kit.hard('stone', long + 0.08, 0.09, 0.5, [0, 0.9, 0], { core: false, tint: '#d9d9de' });
+  kit.put('snow', drift(long + 0.06, 0.48, 0.13), [0, 0.945, 0], { breaks: { shred: true } });
   for (const s of [-1, 1]) kit.put('snow', drift(long + 0.5, 0.5, 0.2), [0, -0.02, s * 0.33]);
-  kit.solid(long + 0.06, 1.0, 0.46, [0, 0, 0], 'concrete');
 }
 
 // ---- Houses ----

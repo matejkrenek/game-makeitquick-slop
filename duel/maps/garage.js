@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { box, createMotes, makeSurface, pace, rough, tiled, turned } from 'engine';
+import { breakMerged, breaksOf } from '../../arena/kit.js';
 import { photo } from './surfaces/photo.js';
 import { namesOf } from '../../range/surfaces.js';
 import { carPaint, carShape, coveredCar } from './cars.js';
@@ -21,23 +22,27 @@ export default {
 };
 
 // Stops for a breath now and then, the menu runs meanwhile. Returns { surround(gun) = what bullets and cases of a weapon hit here, update(dt) }
-async function buildGarage(stage, { m }, own) {
+async function buildGarage(stage, { m, crumble }, own) {
   const rest = pace(), { scene, person } = stage, names = namesOf(m), sheet = signs(), things = [], solids = [], buckets = new Map(), hidden = new THREE.MeshBasicMaterial({ visible: false }), one = new THREE.Vector3(1, 1, 1);
   for (const [k, surface] of [['floor', 'concrete'], ['wall', 'concrete'], ['west', 'concrete'], ['east', 'concrete'], ['tyre', 'rubber'], ['zinc', 'metal'], ['red', 'metal'], ['yellow', 'metal'], ['under', 'metal'], ['rim', 'metal'], ['disc', 'metal'], ['trim', 'metal'], ['cloth', 'foam'], ['orange', 'rubber'], ['white', 'metal']]) names.set(own[k], surface);
   const mats = { ...m, ...own };
 
   // Everything that stands still is drawn as one mesh per material. For bullets each thing keeps a mesh of its own that nobody sees
-  const add = (geo, mat, x, y, z, { solid = false, turn = 0, tip = 0, roll = 0, at = null, shade = true, hit = true } = {}) => {
+  // breaks = it is something hard that breaks where it is shot, see crumble.add() of the engine
+  const add = (geo, mat, x, y, z, { breaks = null, solid = false, turn = 0, tip = 0, roll = 0, at = null, shade = true, hit = true } = {}) => {
     const matrix = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(tip, turn, roll, 'YXZ')), one);
     if (at) matrix.premultiply(at);
     const list = buckets.get(mat) ?? buckets.set(mat, { shade, list: [] }).get(mat), g = (geo.index ? geo.toNonIndexed() : geo.clone()).applyMatrix4(matrix);
     for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k);
     list.list.push(g);
+    breaks = breaksOf(breaks && { ...breaks }, geo, matrix);
+    g.userData = { breaks };   // a clone shares it with the first one
     if (!hit) return null;
     const o = new THREE.Mesh(geo, hidden);
     o.applyMatrix4(matrix); o.updateMatrixWorld(true); o.matrixAutoUpdate = false; o.userData.surface = names.get(mat);
     scene.add(o); things.push(o);
-    if (solid) block(new THREE.Box3().setFromObject(o), o.userData.surface);
+    if (breaks) { breaks.target = o; o.userData.mark = { mark: crumble.hit }; }
+    if (solid) { const wall = new THREE.Box3().setFromObject(o); wall.surface = o.userData.surface; person.walls.push(wall); solids.push([wall, wall.surface]); if (breaks) breaks.walls = [wall]; }
     return o;
   };
   const block = (b, surface) => { person.solid(b, surface); solids.push([b, surface]); };
@@ -48,6 +53,7 @@ async function buildGarage(stage, { m }, own) {
   const ground = (w, d, mat, x, z, o = {}) => ({ geo: metric(flat(w, d), w, d), mat, x, y: 0.003, z, o: { ...o, hit: false, shade: false } });
   const lay = (put, q) => put(q.geo, q.mat, q.x, q.y, q.z, q.o);
 
+  const thin = { core: false };   // paint and guards on something that breaks
   // --- Room
   add(box(2 * X + 1, 0.2, 2 * Z + 1, 0), mats.floor, 0, -0.1, 0);
   solids.push([{ min: new THREE.Vector3(-X - 1, -0.2, -Z - 1), max: new THREE.Vector3(X + 1, 0, Z + 1) }, 'concrete']);
@@ -55,16 +61,16 @@ async function buildGarage(stage, { m }, own) {
   for (const x of [-10.3, -5.1, 0.1 - 0.1, 5.1, 10.3]) add(box(0.4, HIGH - BEAM, 2 * Z, 0.01), mats.concrete, x, (HIGH + BEAM) / 2, 0);
   const band = x => x < 0 ? mats.west : mats.east;
   // Walls are white with a band in the colour of the side
-  const wall = (put, w, x, z, turn, mat, y = 0, h = HIGH) => { put(box(w, h, THICK, 0), mats.wall, x, y + h / 2, z, { turn, solid: true }); };
+  const wall = (put, w, x, z, turn, mat, y = 0, h = HIGH) => { put(box(w, h, THICK, 0), mats.wall, x, y + h / 2, z, { turn, solid: true, breaks: { closed: [true, true, true, true, true, false] } }); };   // only inside
   twice((put, side) => {
     const tint = s => band(side ? -s : s);
     // North wall with the gate of the ramp
     wall(put, 21.4, -X + 10.7, -Z - THICK / 2, 0); wall(put, 1.8, X - 0.9, -Z - THICK / 2, 0);
     put(box(4.8, HIGH - 2.35, THICK, 0), mats.wall, 9.8, (HIGH + 2.35) / 2, -Z - THICK / 2);
-    put(box(14, 1.0, 0.02, 0), tint(-1), -7, 0.62, -Z + 0.005); put(box(7.4, 1.0, 0.02, 0), tint(1), 3.7, 0.62, -Z + 0.005); put(box(1.8, 1.0, 0.02, 0), tint(1), X - 0.9, 0.62, -Z + 0.005);
+    put(box(14, 1.0, 0.02, 0), tint(-1), -7, 0.62, -Z + 0.005, { breaks: thin }); put(box(7.4, 1.0, 0.02, 0), tint(1), 3.7, 0.62, -Z + 0.005, { breaks: thin }); put(box(1.8, 1.0, 0.02, 0), tint(1), X - 0.9, 0.62, -Z + 0.005, { breaks: thin });
     // West wall
     wall(put, 2 * Z, -X - THICK / 2, 0, PI / 2);
-    put(box(0.02, 1.0, 2 * Z, 0), tint(-1), -X + 0.005, 0.62, 0);
+    put(box(0.02, 1.0, 2 * Z, 0), tint(-1), -X + 0.005, 0.62, 0, { breaks: thin });
     // Rolling gate, daylight comes in under it
     for (let i = 0; i < 24; i++) put(box(4.8, 0.098, 0.05, 0.018), mats.zinc, 9.8, 0.13 + i * 0.1, -Z - 0.16);
     block(new THREE.Box3().setFromCenterAndSize(new THREE.Vector3(9.8, 1.2, -Z - 0.15).applyMatrix4(side ? HALFTURN : new THREE.Matrix4()), new THREE.Vector3(4.8, 2.4, 0.3)), 'metal');
@@ -77,11 +83,11 @@ async function buildGarage(stage, { m }, own) {
 
   await rest();
   // --- Lifts in the middle, full height
-  add(box(4.4, HIGH, 3, 0.02), mats.wall, 0, HIGH / 2, 0, { solid: true });
+  add(box(4.4, HIGH, 3, 0.02), mats.wall, 0, HIGH / 2, 0, { solid: true, breaks: { edge: 0.02, closed: [false, false, true, true, false, false] } });
   twice((put, side) => {
     const o = { hit: false };
     put(box(4.42, 0.16, 0.02, 0), mats.black, 0, 0.08, -1.505);
-    for (const s of [-1, 1]) { put(box(0.02, 1.0, 3.0, 0), band(side ? -s : s), s * 2.2, 0.62, 0, o); put(box(2.2, 1.0, 0.02, 0), band(side ? -s : s), s * 1.1, 0.62, -1.503, o); }
+    for (const s of [-1, 1]) { put(box(0.02, 1.0, 3.0, 0), band(side ? -s : s), s * 2.2, 0.62, 0, { ...o, breaks: thin }); put(box(2.2, 1.0, 0.02, 0), band(side ? -s : s), s * 1.1, 0.62, -1.503, { ...o, breaks: thin }); }
     // Doors in a steel frame
     put(box(1.44, 2.24, 0.07, 0.008), mats.brushed, -1.05, 1.12, -1.51);
     put(box(1.12, 2.08, 0.075, 0), mats.under, -1.05, 1.04, -1.512);
@@ -95,7 +101,7 @@ async function buildGarage(stage, { m }, own) {
     put(box(0.5, 0.62, 0.02, 0.006), mats.brushed, 1.25, 1.02, -1.93);
     put(sheet.plane(0.32, 0.22, (g, w, h) => { board(g, w, h, '#0b4d73', 'P', 0.5, h * 0.36); g.fillStyle = '#bfe8ff'; type(g, 'Insert ticket', w / 2, h * 0.78, h * 0.18); }), sheet.lit, 1.25, 1.44, -1.933, { turn: PI, hit: false });
     for (const y of [1.18, 1.02]) put(box(0.16, 0.012, 0.012, 0), mats.under, 1.25, y, -1.942, o);
-    for (const s of [-1, 1]) for (const e of [-1, 1]) if (e < 0) put(box(0.07, 1.1, 0.07, 0.01), own.stripes, s * 2.2, 0.6, e * 1.5, o);
+    for (const s of [-1, 1]) for (const e of [-1, 1]) if (e < 0) put(box(0.07, 1.1, 0.07, 0.01), own.stripes, s * 2.2, 0.6, e * 1.5, { ...o, breaks: thin });
     // Way out with a running man
     put(box(0.62, 0.24, 0.05, 0.01), mats.white, -2.55, 2.28, -1.2); put(sheet.plane(0.58, 0.2, exit), sheet.lit, -2.55, 2.28, -1.228, { turn: PI, hit: false }); put(sheet.plane(0.58, 0.2, exit), sheet.lit, -2.55, 2.28, -1.172, { hit: false });
     put(box(0.3, 0.04, 0.04, 0.004), mats.white, -2.3, 2.42, -1.2);
@@ -108,10 +114,10 @@ async function buildGarage(stage, { m }, own) {
   twice((put, side) => {
     for (const [x, z] of [[-7.7, -5.55], [-2.5, -5.55], [2.7, -5.55], [7.35, -5.55], [-6.2, -1.5], [-10.6, 2.3]]) {
       const s = 0.5, tint = band(side ? -x : x), id = NUMBER[count % 5] + (1 + count++ % 9);
-      put(box(s, HIGH, s, 0.015), mats.wall, x, HIGH / 2, z, { solid: true });
-      put(box(s + 0.012, 1.0, s + 0.012, 0.015), tint, x, 0.62, z);
-      for (const a of [-1, 1]) for (const b of [-1, 1]) put(box(0.07, 1.0, 0.07, 0.008), own.stripes, x + a * (s / 2 - 0.022), 0.62, z + b * (s / 2 - 0.022), { hit: false });
-      for (const t of [0, PI / 2, PI, -PI / 2]) put(sheet.plane(0.34, 0.34, (g, w, h) => { g.fillStyle = '#23292e'; type(g, id, w / 2, h / 2, h * 0.72); }, id), sheet.paper, x + sin(t) * (s / 2 + 0.004), 1.62, z + Math.cos(t) * (s / 2 + 0.004), { turn: t, hit: false });
+      put(box(s, HIGH, s, 0.015), mats.wall, x, HIGH / 2, z, { solid: true, breaks: { edge: 0.015, closed: [false, false, true, true, false, false] } });
+      put(box(s + 0.012, 1.0, s + 0.012, 0.015), tint, x, 0.62, z, { breaks: thin });
+      for (const a of [-1, 1]) for (const b of [-1, 1]) put(box(0.07, 1.0, 0.07, 0.008), own.stripes, x + a * (s / 2 - 0.022), 0.62, z + b * (s / 2 - 0.022), { hit: false, breaks: thin });
+      for (const t of [0, PI / 2, PI, -PI / 2]) put(sheet.plane(0.34, 0.34, (g, w, h) => { g.fillStyle = '#23292e'; type(g, id, w / 2, h / 2, h * 0.72); }, id), sheet.paper, x + sin(t) * (s / 2 + 0.004), 1.62, z + Math.cos(t) * (s / 2 + 0.004), { turn: t, hit: false, breaks: { shred: true } });
     }
   });
 
@@ -147,9 +153,9 @@ async function buildGarage(stage, { m }, own) {
     for (let i = 0; i < 6; i++) lay(put, ground(0.11, 1.5, own.lineYellow, 6.05 + i * 0.0, -9.9 + i * 0.75, { turn: PI / 3 }));
     // Low walls of concrete in the aisles
     for (const [x, z, w, d] of [[-5.0, -3.35, 0.4, 2.3], [9.8, -7.0, 2.6, 0.4], [-10.6, -1.5, 2.2, 0.4]]) {
-      put(box(w, 0.98, d, 0.05, 3), mats.concrete, x, 0.49, z, { solid: true });
+      put(box(w, 0.98, d, 0.05, 3), mats.concrete, x, 0.49, z, { solid: true, breaks: { edge: 0.05 } });
       const long = max(w, d), t = w > d ? 0 : PI / 2;
-      for (const s of [-1, 1]) put(box(long - 0.12, 0.13, 0.008, 0), own.stripes, x + (t ? s * (w / 2 + 0.002) : 0), 0.8, z + (t ? 0 : s * (d / 2 + 0.002)), { turn: t, hit: false });
+      for (const s of [-1, 1]) put(box(long - 0.12, 0.13, 0.008, 0), own.stripes, x + (t ? s * (w / 2 + 0.002) : 0), 0.8, z + (t ? 0 : s * (d / 2 + 0.002)), { turn: t, hit: false, breaks: thin });
     }
     // Things that people left here
     const stack = (x, z, n) => { for (let i = 0; i < n; i++) put(turned([[0, 0.19], [0.01, 0.29], [0.05, 0.325], [0.15, 0.325], [0.19, 0.29], [0.2, 0.19], [0.17, 0.18], [0.03, 0.18], [0, 0.19]], { bevel: 0.012, seg: 44 }), mats.tyre, x + sin(i * 9.1) * 0.025, i * 0.205, z + sin(i * 5.3) * 0.025, { tip: -PI / 2 }); const c = new THREE.Vector3(x, n * 0.1, z); if (side) c.applyMatrix4(HALFTURN); block(new THREE.Box3().setFromCenterAndSize(c, new THREE.Vector3(0.6, n * 0.205, 0.6)), 'rubber'); };
@@ -209,7 +215,7 @@ async function buildGarage(stage, { m }, own) {
     await rest();
     const o = new THREE.Mesh(mergeGeometries(list), mat);
     o.castShadow = shade && !mat.transparent && !flatOnes.has(mat); o.receiveShadow = true; o.matrixAutoUpdate = false; o.raycast = () => {};
-    scene.add(o);
+    scene.add(o); breakMerged(crumble, o, list);
     for (const g of list) g.dispose();
   }
   sheet.done();
@@ -221,7 +227,7 @@ async function buildGarage(stage, { m }, own) {
   const full = own.tubePoor.emissiveIntensity, power = tubes[0].intensity;
   return {
     surround(gun) {
-      for (const o of things) if (o.userData.surface) gun.target(o, o.userData.surface);
+      for (const o of things) if (o.userData.surface) gun.target(o, o.userData.surface, o.userData.mark);
       for (const [b, surface] of solids) gun.solid(b, surface);
     },
     update(dt) {

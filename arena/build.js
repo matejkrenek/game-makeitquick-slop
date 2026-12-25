@@ -21,11 +21,11 @@ export function buildArena(stage, kit) {
     scene.add(side);
     const put = (geo, mat, x, y, z, o) => add(geo, mat, x, y, z, { ...o, parent: side }), wing = HALF - GATE;
     for (const s of [-1, 1]) {
-      put(box(wing, HIGH, THICK, 0), m.concrete, s * (GATE + wing / 2), HIGH / 2, -HALF - THICK / 2, { solid: true });
+      put(box(wing, HIGH, THICK, 0), m.concrete, s * (GATE + wing / 2), HIGH / 2, -HALF - THICK / 2, { solid: true, breaks: { closed: [s < 0, s > 0, true, true, true, false] } });   // only inside and beside the gate
       put(box(THICK, TALL, DEEP, 0), dark, s * (GATE + THICK / 2), TALL / 2, -HALF - THICK - DEEP / 2, { solid: true });
       put(box(0.12, TALL + 0.1, 0.1, 0.006), m.paint, s * (GATE + 0.02), TALL / 2, -HALF + 0.02);   // frame
     }
-    put(box(2 * GATE, HIGH - TALL, THICK, 0), m.concrete, 0, (HIGH + TALL) / 2, -HALF - THICK / 2);
+    put(box(2 * GATE, HIGH - TALL, THICK, 0), m.concrete, 0, (HIGH + TALL) / 2, -HALF - THICK / 2, { breaks: { closed: [true, true, false, true, true, false] } });
     put(box(2 * GATE + 0.28, 0.14, 0.12, 0.006), m.paint, 0, TALL + 0.05, -HALF + 0.02);
     put(box(2 * GATE, THICK, DEEP, 0), dark, 0, TALL + THICK / 2, -HALF - THICK - DEEP / 2);
     put(box(2 * GATE + 1, TALL, THICK, 0), dark, 0, TALL / 2, -HALF - THICK - DEEP, { solid: true });
@@ -42,12 +42,12 @@ export function buildArena(stage, kit) {
 
   // Cover: four pillars, low walls, crates and drums. Never so near each other that a crowd would get stuck
   for (const x of [-5.2, 5.2]) for (const z of [-5.2, 5.2]) {
-    add(box(0.75, HIGH, 0.75, 0.02), m.concrete, x, HIGH / 2, z, { solid: true });
+    add(box(0.75, HIGH, 0.75, 0.02), m.concrete, x, HIGH / 2, z, { solid: true, breaks: { edge: 0.02 } });
     add(box(0.8, 1.1, 0.8, 0.01), m.foam, x, 1.0, z);
   }
   for (const [x, z, w, d] of [[-1.9, -4.2, 2.6, 0.4], [1.9, 4.2, 2.6, 0.4], [4.2, -1.9, 0.4, 2.6], [-4.2, 1.9, 0.4, 2.6]]) {
-    add(box(w, 1.0, d, 0.03), m.concrete, x, 0.5, z, { solid: true });
-    add(box(w + 0.02, 0.05, d + 0.02, 0.008), m.paint, x, 1.0, z);
+    add(box(w, 1.0, d, 0.03), m.concrete, x, 0.5, z, { solid: true, breaks: { edge: 0.03 } });
+    add(box(w + 0.02, 0.05, d + 0.02, 0.008), m.paint, x, 1.0, z, { breaks: { edge: 0.008, core: false } });   // paint on it
   }
   const crate = (x, z, s, turn, y = 0) => {
     const o = add(box(s, s, s, 0.008), m.wood, x, y + s / 2, z, { turn });

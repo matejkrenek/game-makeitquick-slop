@@ -43,7 +43,7 @@ export const screens = () => [
 // menu() = back to the main menu, loadout() and crates() = open them and come back, see game/view.js
 export function createArenaStage(host, { menu, loadout, crates, music }) {
   const heat = createHeat(), shooter = createShooter({ room: 'arena', clumsy: CLUMSY }), from = new Vector3(), wounds = createWounds(shooter);
-  let arena = null, enemies = null, body = null, wave = null, waiting = 2.5, gap = 0, calm = 0, over = false, best = bestScore();
+  let arena = null, walls = null, enemies = null, body = null, wave = null, waiting = 2.5, gap = 0, calm = 0, over = false, best = bestScore();
   const focus = shooter.focus = createFocusing(shooter, { may: () => !over, pays: 0.35 });   // there is always somebody to hit
   const say = (id, values, at) => {
     const p = from.set(at.x ?? at[0], at.y ?? at[1], at.z ?? at[2]).applyMatrix4(stage.person.camera.matrixWorldInverse), distance = p.length();
@@ -53,7 +53,7 @@ export function createArenaStage(host, { menu, loadout, crates, music }) {
     enemies.clear(); wave = null; waiting = 2.5; over = false; wounds.clear(); calm = 0;
     Object.assign(stage.data, { hp: PLAYER.health, wave: 0, left: 0, kills: 0, score: 0, earned: 0, message: '', hint: '', feed: [] });
     stage.person.position.set(0, 0, 0); stage.person.yaw = stage.person.pitch = 0; stage.person.leaning = 0; stage.person.crouching = false;
-    shooter.refill(); focus.reset();
+    shooter.refill(); walls?.clear(); focus.reset();
   }
   const pay = n => { stage.data.earned += collection.earn(n); if (n) shooter.sfx.play('brass-earned', { much: Math.min(1, n / 60) }); };
   function hurt(harm, one) {
@@ -96,7 +96,8 @@ export function createArenaStage(host, { menu, loadout, crates, music }) {
     data: { fps: 0, hp: PLAYER.health, max_hp: PLAYER.health, wave: 0, left: 0, kills: 0, score: 0, earned: 0, message: '', hint: '', best: 0, feed: [], begun: false, shooter },
     actions: { ...shooter.actions },
     async build(s) {
-      arena = buildArena(s, createKit(s));
+      const kit = createKit(s);
+      arena = buildArena(s, kit); walls = kit.crumble; walls.join();
       [body] = await Promise.all([createOwnBody(s), shooter.arm(s, arena.surround)]);
       shooter.each(gun => gun.weapon.on(e => { if (e.name === 'fire') heat.add(); }));
       enemies = await createEnemies(s, shooter, {
@@ -117,7 +118,7 @@ export function createArenaStage(host, { menu, loadout, crates, music }) {
       focus.update(real, mine, s.person);
       shooter.update(mine, s);
       body.pose(mine, shooter.gun.hands.arms);
-      arena.update(dt);
+      arena.update(dt); walls.update(dt);
       send(dt);
       enemies.update(dt, !over);
       shooter.after(mine, s);

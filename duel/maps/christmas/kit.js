@@ -3,10 +3,12 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { box, pace } from 'engine';
+import { breakMerged, breaksOf } from '../../../arena/kit.js';
 
 const HIDDEN = new THREE.MeshBasicMaterial({ visible: false }), WHITE = new THREE.Color(1, 1, 1);
 
-export function createKit(stage, materials) {
+// crumble = what breaks where it is shot, of the kit of the arena
+export function createKit(stage, materials, crumble) {
   const { scene, person } = stage, piles = new Map(), blocks = [], solids = [], color = new THREE.Color();
   let frame = new THREE.Matrix4();
   const matrix = ([x, y, z], [rx, ry, rz] = [0, 0, 0], scale = 1) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, 'YXZ')), new THREE.Vector3().setScalar(scale));
@@ -18,7 +20,8 @@ export function createKit(stage, materials) {
     four(fn) { for (let i = 0; i < 4; i++) kit.within([0, 0, 0], i * Math.PI / 2, () => fn(i)); },
     two(fn) { for (let i = 0; i < 2; i++) kit.within([0, 0, 0], i * Math.PI, () => fn(i)); },
     place: at => new THREE.Vector3(...at).applyMatrix4(frame),
-    put(name, geo, at = [0, 0, 0], { turn, tint, scale } = {}) {
+    // breaks = as in large/kit.js
+    put(name, geo, at = [0, 0, 0], { turn, tint, scale, breaks } = {}) {
       let g = geo.index ? geo.toNonIndexed() : geo.clone();
       for (const key of Object.keys(g.attributes)) if (!['position', 'normal', 'uv', 'color'].includes(key)) g.deleteAttribute(key);
       g.clearGroups();
@@ -28,7 +31,9 @@ export function createKit(stage, materials) {
         for (let i = 0; i < n; i++) { list[i * 3] = c.r * (old ? old[i * 3] : 1); list[i * 3 + 1] = c.g * (old ? old[i * 3 + 1] : 1); list[i * 3 + 2] = c.b * (old ? old[i * 3 + 2] : 1); }
         g.setAttribute('color', new THREE.BufferAttribute(list, 3));
       }
-      g.applyMatrix4(frame.clone().multiply(matrix(at, turn, scale)));
+      const place = frame.clone().multiply(matrix(at, turn, scale));
+      g.userData = { breaks: breaksOf(breaks, g, place) };   // a clone shares it with the first one
+      g.applyMatrix4(place);
       if (!piles.has(name)) piles.set(name, []);
       piles.get(name).push(g);
     },
@@ -36,19 +41,28 @@ export function createKit(stage, materials) {
     // Stops people and bullets. at = the middle of its bottom, surface = what bullets know it as. walk = false: only bullets, shot = false: only people, hollow = m, thickness of its walls when bullets may go through
     solid(w, h, d, [x, y, z], surface = 'wood', { walk = true, shot = true, hollow } = {}) {
       const b = new THREE.Box3(new THREE.Vector3(x - w / 2, y, z - d / 2), new THREE.Vector3(x + w / 2, y + h, z + d / 2)).applyMatrix4(frame), limits = { min: b.min.toArray(), max: b.max.toArray() };
-      if (walk) person.solid(limits, surface);
-      if (!shot) return;
+      const wall = walk ? person.solid(limits, surface) : null;
+      if (!shot) return wall;
       const size = b.getSize(new THREE.Vector3());
       if (hollow) kit.shape(new THREE.BoxGeometry(w, h, d).translate(x, y + h / 2, z).applyMatrix4(frame), new THREE.Vector3(), surface, 0, { hollow });   // exactly as it is drawn, so that holes are where the thing is
       else kit.shape(new THREE.BoxGeometry(size.x, size.y, size.z), b.getCenter(new THREE.Vector3()), surface);
       if (b.min.y < 3) solids.push([limits, surface]);
+      return wall;
     },
-    // Another shape that bullets hit, `at` in the world
+    // Another shape that bullets hit, `at` in the world.
     shape(geo, at, surface, turn = 0, how = {}) {
       const o = new THREE.Mesh(geo, HIDDEN);
       o.position.copy(at); o.rotation.y = turn;
       scene.add(o); o.updateMatrixWorld();
       blocks.push([o, surface, how]);
+      return o;
+    },
+    // A box that stands on or in something solid and breaks: what is seen and what bullets hit
+    hard(name, w, h, d, at, { edge = 0.02, core = true, walls = [], ...o } = {}) {
+      const breaks = { edge, core, walls, color: [0.17, 0.165, 0.18] };
+      kit.box(name, w, h, d, at, { ...o, edge, breaks });
+      const geo = new THREE.BoxGeometry(w, h, d).applyMatrix4(frame.clone().multiply(matrix(at)));
+      breaks.target = kit.shape(geo, new THREE.Vector3(), 'concrete', 0, { mark: crumble.hit });
     },
     surround(gun) { for (const b of blocks) gun.target(...b); for (const [limits, surface] of solids) gun.solid(limits, surface); },
     // Merges it all. quiet = materials that cast no shadow
@@ -60,6 +74,7 @@ export function createKit(stage, materials) {
         o.castShadow = !quiet.includes(name); o.receiveShadow = true; o.name = name;
         o.matrixAutoUpdate = false;
         scene.add(o);
+        breakMerged(crumble, o, list);
       }
       piles.clear();
     }

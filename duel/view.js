@@ -75,7 +75,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
   let given = null;   // places of the next round, from the host
   const other = { x: 0, z: 0, eye: 1.6, chest: 1.2, down: false };
   const match = createMatch({
-    onRound(n) { if (n === 1) { Object.assign(stage.data, blank(), { begun: true }); hits = counted.shot = 0; focus.reset(); } met = 0; heat.reset(); stage.data.message = `Round ${n}`; begins(); },
+    onRound(n) { if (n === 1) { place.crumble.clear(); Object.assign(stage.data, blank(), { begun: true }); hits = counted.shot = 0; focus.reset(); } met = 0; heat.reset(); stage.data.message = `Round ${n}`; begins(); },
     onFight() { stage.data.message = ''; foe.mortal = true; },
     onEnd(won) {
       const { data } = stage;
@@ -104,6 +104,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
       map() { if (foe) follow(); },
       kit(kit) { if (foe) foe.dress(kit); else first = kit; },
       round(places) { given = places; },
+      chip(bite) { place?.crumble.apply(bite); },
       focus({ me, from }) { focus.begin(me ? 'me' : 'foe', from); },
       hurt(e) {
         const way = new Vector3(...e.way);
@@ -240,7 +241,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
   function show(dt) {
     const { camera, person } = stage, { show: SHOW } = place;
     watch.rest();
-    if (!showing) { showing = true; blood.clear(); person.hand.visible = false; body.show(false); foe.mortal = false; foe.figure.show(true); foe.start({ x: SHOW.at[0], z: SHOW.at[1], yaw: Math.PI + SHOW.yaw }); }
+    if (!showing) { showing = true; blood.clear(); place.crumble.clear(); person.hand.visible = false; body.show(false); foe.mortal = false; foe.figure.show(true); foe.start({ x: SHOW.at[0], z: SHOW.at[1], yaw: Math.PI + SHOW.yaw }); }
     Object.assign(other, { x: SHOW.eye[0], eye: SHOW.eye[1], z: SHOW.eye[2] });   // he looks at the one who chooses
     foe.update(dt, other, false);
     camera.position.set(...SHOW.eye); camera.fov = SHOW.fov;
@@ -259,6 +260,9 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
     calm ??= breath;
     await calm();
     const place = await createPlace({ room: 'arena', ground: 'concrete', ...map, build: s => map.build(s, kit = createKit(s), surfaces) });
+    place.crumble = kit.crumble; kit.crumble.join();
+    kit.crumble.counts = gun => !friend.on || !gun.outside;   // what the friend breaks comes as a message
+    kit.crumble.onBreak = bite => friend.chip(bite);
     place.floors = [...place.floors ?? [], ...place.made?.floors ?? []];
     await calm();
     const { old, surround } = surroundOf(place.made?.surround ?? kit.surround);
@@ -355,6 +359,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
       focus.update(real, mine, s.person);
       if (down) shooter.gun.trigger(false); else shooter.update(mine, s);
       place.made?.update?.(dt, s);
+      place.crumble.update(dt);
       apart(s);
       if (!down) body.pose(mine, shooter.gun.hands.arms);
       look(s);
