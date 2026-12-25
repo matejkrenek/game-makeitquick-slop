@@ -15,10 +15,10 @@ export const grips = [
     fingers: { thumb: [34.9, 24.8, 26.3, 20.9, -16.4], index, middle: [23.2, 35.1, 18.1, 6.3, 0], ring: [35.2, 45, 26.2, -4.2, 0], little: [33.1, 39.4, 21.8, -4.3, 0] }
   },
   {
-    // The palm is pressed to the wood from below, the thumb lies over the left side up to the upper handguard and the fingers close the right one
+    // Right in front of the magazine, so that the arm is bent. The wood lies in the palm from below, the forearm comes from the left and below, the thumb is on the left side and the fingers on the right one
     id: 'support', name: 'Hand under the handguard', hand: 'left', part: 'handguard_lower', way: [-0.05, -0.05, 0],
-    at: [-0.0579, -0.0489, -0.0843], turn: [-2.8, -49.1, 178.3],
-    fingers: { thumb: [40.1, -2.1, -3.6, 12.1, -19.5], index: [-3.4, 37.6, 21.4, -1.6, 0], middle: [40.7, 32.7, 19.1, -2.8, 0], ring: [52.2, 24.9, 13.5, 1.6, 0], little: [62.8, 16.6, 5.5, -0.4, 0] }
+    at: [-0.0449, -0.0791, -0.0299], turn: [15.4, -47.8, -168.7],
+    fingers: { thumb: [40.5, 1.1, -3.1, 7.2, -13.2], index: [-14.8, 32, 18.8, -4.6, 0], middle: [23, 28.9, 17.1, 0.9, 0], ring: [38.3, 20.7, 12.8, 2.5, 0], little: [50.5, 8.9, -0.4, 5.3, 0] }
   },
   {
     // The thumb lies at the catch behind the magazine. `latch`: 0 = beside it, 1 = presses it
