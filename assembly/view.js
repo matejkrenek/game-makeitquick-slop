@@ -12,10 +12,12 @@ import { aimAtHip } from '../ui/crosshair.js';
 import { behind, controlsScreen, graphicsScreen, overScreen, pauseScreen, pickScreen, screen, settingsScreen } from '../ui/menu.js';
 import { createHandwork } from './hands.js';
 import { ROUNDS, START } from './desk.js';
+import * as colt from './colt-1911.js';
+import * as deagle from './desert-eagle.js';
 import * as glock19 from './glock-19.js';
 
 // Weapons that can be chosen, by their ids in range/weapons.js. Another one = its routine here and its grips in grips.js
-export const ROUTINES = { 'glock-19': glock19, 'cz-p10c': glock19, 'walther-pdp': glock19 };
+export const ROUTINES = { 'glock-19': glock19, 'cz-p10c': glock19, 'walther-pdp': glock19, 'desert-eagle': deagle, 'colt-1911': colt };
 const FAST = 2.4, STEP = 1 / 45, RISE = 0.5, STAY = 1.3;   // Space; the longest step of the hands, s; from the table to the eyes, s; after the last shot, s
 const KEYS = [[[['Left button'], 'Hold and move the mouse: do it'], [['Space'], 'Hold: the hands do it alone'], [['T'], 'Slow motion'], [['Wheel'], 'How slow'], [['Mouse'], 'Look around a little']], [[['Left button'], 'Test shot'], [['Right button'], 'Aim'], [['W', 'A', 'S', 'D'], 'Walk'], [['Esc'], 'Pause']]];
 const KEPT = ['fire', 'slow', 'help'];   // controls of the shooter that mean something here
@@ -53,7 +55,7 @@ export const screens = () => [
 export function createAssemblyStage(host, { menu, loadout: pack, music }) {
   const list = carried.filter(({ id }) => ROUTINES[id]), heat = createHeat(12), works = new Map();
   const shooter = createShooter({ room: 'range', weapons: list, work: async (s, gun, kind) => {
-    const work = await createHandwork(s, gun, { round: kind.data.round, rounds: ROUNDS, sound: (id, values) => shooter.sfx.play(id, values), onCue: what => { if (what === 'ready') rise = RISE; } });
+    const work = await createHandwork(s, gun, { round: kind.data.round, rounds: ROUNDS, spring: ROUTINES[kind.id].spring, holds: ROUTINES[kind.id].holds, sound: (id, values) => shooter.sfx.play(id, values), onCue: what => { if (what === 'ready') rise = RISE; } });
     works.set(kind.id, work);
     return work;
   } });
