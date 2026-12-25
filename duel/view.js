@@ -18,6 +18,7 @@ import { forDuel, forRound } from '../collection/rewards.js';
 import { CRATES, behind, characterScreen, controlsScreen, friendScreen, graphicsScreen, loadoutScreen, overScreen, pauseScreen, readyScreen, screen, settingsScreen } from '../ui/menu.js';
 import { createWounds } from '../ui/wounds.js';
 import { createFlesh } from '../sound/flesh.js';
+import { underfoot } from '../sound/grounds.js';
 import { clear } from './brain.js';
 import { PAGE, createFriend } from './friend.js';
 import { createGround } from './ground.js';
@@ -189,6 +190,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
     const { x, y, z } = person.position, s = Math.sin(person.yaw), c = Math.cos(person.yaw);
     shooter.letGo(); shooter.letFall(new Vector3(-s, 0.8, -c));
     person.hand.visible = false; body.show(false);
+    shooter.sfx.play('body-fall', { force: 0.9, ground: underfoot(stage.map, person) }, { delay: 0.4 });   // when the eyes come down
     person.focus = { eye: [x + 0.25 * s, y + 0.2, z + 0.25 * c], yaw: Math.atan2(x - foe.person.position.x, z - foe.person.position.z), pitch: 0.14, fov: person.fov };
     if (friend.on) tell('foe');
     return true;

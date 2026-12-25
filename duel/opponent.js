@@ -6,6 +6,8 @@ import { STRIKES, toss } from '../arena/strikes.js';
 import { WEAPONS, harmOf } from '../arena/waves.js';
 import { CLUMSY, createShooter } from '../range/shooter.js';
 import { carried } from '../range/weapons.js';
+import { createFall } from '../sound/fall.js';
+import { underfoot } from '../sound/grounds.js';
 import { settings } from '../ui/settings.js';
 import { createBrain } from './brain.js';
 import { wear } from './wardrobe.js';
@@ -40,7 +42,8 @@ export async function createOpponent(stage, { player, surround, ground, room, un
   settings.on(now => { look(); brain.level = now.level; });
   shooter.each(gun => gun.weapon.on(e => { if (e.name !== 'fire') return; onFire(); if (todo[0]?.what === 'fire') { todo.shift(); waited = 0; settled = false; off = REST; } }));
   shooter.each(gun => gun.weapon.on(e => { if (e.name === 'fire') figure.eyes?.flinch(0.4); }));
-  figure.onThud = (part, speed) => shooter.sfx.play('dummy-fall', { force: Math.min(1, speed / 6) * (/pelvis|chest|head|thigh/.test(part) ? 1 : 0.55), distance: 1 });
+  const fall = createFall((id, values) => shooter.sfx.play(id, { ...values, distance: 1, ground: underfoot({ ground: under, floors }, person) }));
+  figure.onThud = fall.thud;
 
   // The bullets of the player hit him
   player.each((gun, { id }) => {
@@ -166,7 +169,7 @@ export async function createOpponent(stage, { player, surround, ground, room, un
     }
   };
   function finish(dt) {
-    shooter.update(dt, actor);
+    fall.update(dt); shooter.update(dt, actor);
     figure.pose(dt, shooter.gun.hands.arms);
     shooter.after(dt, actor);
     figure.draw(dt);

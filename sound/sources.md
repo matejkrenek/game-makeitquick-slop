@@ -300,6 +300,16 @@ Made by `tools/sound/takes.py`, do not edit. `arms` is the npm package `@adatech
 | knee-2 | arms:impactos/fabric_hit_light_02.ogg | JonasTisell | CC0 1.0 | https://freesound.org/people/JonasTisell/sounds/496187/ |
 | knee-3 | arms:impactos/fabric_hit_medium_01.ogg | KoimeMatsuchiya | CC0 1.0 | https://freesound.org/people/KoimeMatsuchiya/sounds/872227/ |
 | knee-4 | arms:impactos/fabric_hit_heavy_01.ogg | trinitrotoluenedev | CC0 1.0 | https://freesound.org/people/trinitrotoluenedev/sounds/728541/ |
+| fall-1 | fsd:346695 | Adam_N | CC0 1.0 | https://freesound.org/s/346695/ |
+| fall-2 | fsd:346694 | Adam_N | CC0 1.0 | https://freesound.org/s/346694/ |
+| fall-3 | fsd:346693 | Adam_N | CC0 1.0 | https://freesound.org/s/346693/ |
+| fall-4 | fsd:346692 | Adam_N | CC0 1.0 | https://freesound.org/s/346692/ |
+| fall-5 | fsd:389665 | TylerAM | CC0 1.0 | https://freesound.org/s/389665/ |
+| fall-weight-1 | arms:personagem/body_fall_01.ogg | Kenney | CC0 1.0 | https://kenney.nl/assets/impact-sounds |
+| fall-weight-2 | arms:personagem/body_fall_02.ogg | Kenney | CC0 1.0 | https://kenney.nl/assets/impact-sounds |
+| fall-weight-3 | arms:personagem/body_fall_03.ogg | Kenney | CC0 1.0 | https://kenney.nl/assets/impact-sounds |
+| fall-weight-4 | arms:personagem/body_fall_04.ogg | Kenney | CC0 1.0 | https://kenney.nl/assets/impact-sounds |
+| fall-weight-5 | arms:personagem/body_fall_05.ogg | Kenney | CC0 1.0 | https://kenney.nl/assets/impact-sounds |
 | case-concrete-1 | arms:armas/casing_drop_concreto_01.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
 | case-concrete-2 | arms:armas/casing_drop_concreto_01.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
 | case-concrete-3 | arms:armas/casing_drop_concreto_02.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |

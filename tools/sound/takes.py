@@ -24,6 +24,7 @@ FSD = 'https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/'
 SINGLE = {
     '401346': ('dev', 'GiocoSound', 'CC0 1.0'), '321841': ('dev', 'n_audioman', 'CC BY 3.0, cut'), '421791': ('dev', 'markbolden', 'CC0 1.0'), '30934': ('dev', 'aust_paul', 'CC0 1.0'),
     '328168': ('dev', 'InspectorJ', 'CC BY 3.0, cut'), '170505': ('dev', 'SpliceSound', 'CC0 1.0'), '118985': ('eval', 'ragamuffin', 'CC0 1.0'),
+    '346695': ('dev', 'Adam_N', 'CC0 1.0'), '346694': ('dev', 'Adam_N', 'CC0 1.0'), '346693': ('dev', 'Adam_N', 'CC0 1.0'), '346692': ('dev', 'Adam_N', 'CC0 1.0'), '389665': ('dev', 'TylerAM', 'CC0 1.0'),
 }
 
 
@@ -97,6 +98,9 @@ HITS = {
     'drag': (1000, many('impactos/concrete_block_drag_close', 1, 2, 3, 4), {'whole': True, 'skip': 130, 'hp': 120}),
     'cloth-rub': (700, many('personagem/cloth_rustle', 3, 4, 5, 7, 8), {'whole': True, 'skip': 130, 'hp': 120}),
     'knee': (260, many('impactos/fabric_hit_light', 1, 2) + many('impactos/fabric_hit_medium', 1) + many('impactos/fabric_hit_heavy', 1), {}),
+    # People who throw themselves on the ground, each with the knees, the trunk and the arms after each other as they came, and a big soft thing for the push under it
+    'fall': (720, ['fsd:346695', 'fsd:346694', 'fsd:346693', 'fsd:346692', 'fsd:389665'], {'edge': True, 'hp': 35}),
+    'fall-weight': (420, many('personagem/body_fall', 1, 2, 3, 4, 5), {'edge': True, 'hp': 30}),
     'case-concrete': (170, [(s, k) for s in many('armas/casing_drop_concreto', 1, 2, 3) for k in (0, 1)], {'hp': 700}),
     'case-metal': (220, [(s, k) for s in many('armas/casing_drop_metal', 1, 2, 3) for k in (0, 1)], {'hp': 700}),
 }
