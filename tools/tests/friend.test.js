@@ -10,28 +10,35 @@ const tick = () => new Promise(done => setImmediate(done));
 const HARM = { gun: 60, 'kick-spin': 35, 'shove-whip': 20 }, harm = (weapon, part, share) => HARM[weapon] * (part === 'head' ? 2 : 1) * share;
 const STATE = { x: 1, y: 0, z: 2, yaw: 0, pitch: 0, vx: 0, vy: 0, vz: 0, leaning: 0, axis: 0, spin: 0, crouching: false, sliding: false, air: false, aim: false, run: false, ready: false, vaulting: false };
 
-// Both ends of a room like those of the engine. What one sends the other hears at once, as a copy
+// All ends of a room like those of the engine. What one sends the others hear at once, as a copy. world.toGuest() speaks to the last one who came, world.toHost() for them
 function rooms() {
-  let time = 10, host = null, guest = null;
-  const make = (hosting, data) => {
-    const ears = {}, room = { hosting, code: 'abc234', data, players: new Map([['host', { ping: 0 }]]), time: () => time, on(e, fn) { (ears[e] ??= []).push(fn); }, tell(e, ...v) { for (const fn of ears[e] ?? []) fn(...v); },
-      send(type, value = null) { const to = hosting ? guest : host; to?.tell(type, JSON.parse(JSON.stringify(value))); }, leave() { if (hosting) guest?.tell('close', 'closed'); else host.tell('leave'); if (!hosting) guest = null; } };
-    return room;
+  let time = 10, host = null, count = 0;
+  const guests = new Map(), copy = v => JSON.parse(JSON.stringify(v));
+  const make = (hosting, data, me = { id: 'host', ping: 0 }) => {
+    const ears = {};
+    return { hosting, me, code: 'abc234', data, players: new Map([['host', hosting ? me : { id: 'host', ping: 0 }]]), time: () => time, on(e, fn) { (ears[e] ??= []).push(fn); }, tell(e, ...v) { for (const fn of ears[e] ?? []) fn(...v); },
+      send(type, value = null, { to } = {}) { if (!hosting) { if (guests.has(me.id)) host.tell(type, copy(value), me); return; } for (const [id, guest] of [...guests]) if (to === undefined || to === id) guest.tell(type, copy(value), host.me); },
+      leave() { if (hosting) { for (const guest of guests.values()) guest.tell('close', 'closed'); guests.clear(); } else if (guests.delete(me.id)) host.tell('leave', me); } };
   };
+  const last = () => [...guests.values()].at(-1);
   return {
     pass(s) { time += s; },
-    toGuest(type, value) { guest.tell(type, value); }, toHost(type, value) { host.tell(type, value); },
+    toGuest(type, value) { last().tell(type, value, host.me); }, toHost(type, value) { host.tell(type, value, last()?.me); },
     net: {
       createTrail,
-      createRoom: async o => host = make(true, o.data),
-      joinRoom: async () => { if (!host) throw Object.assign(new Error('none'), { code: 'missing' }); guest = make(false, structuredClone(host.data)); setImmediate(() => host.tell('join')); return guest; }
+      createRoom: async o => { host = make(true, o.data); host.max = o.max; return host; },
+      joinRoom: async () => {
+        if (!host) throw Object.assign(new Error('none'), { code: 'missing' });
+        const guest = make(false, structuredClone(host.data), { id: 'guest-' + ++count, ping: 0 });
+        guests.set(guest.me.id, guest); setImmediate(() => host.tell('join', guest.me)); return guest;
+      }
     }
   };
 }
 function player(net) {
   const one = { heard: [], kits: [], maps: [], places: null, hits: [], bites: [], ended: null, slow: [], skips: 0 };
   one.match = createMatch({ onRound() { if (one.friend.hosting) one.friend.round([{ x: 1, z: 1, yaw: 0 }, { x: 9, z: 9, yaw: 3 }]); one.heard.push(one.match.round); }, onEnd(won) { one.ended = won; one.friend.end(); } });
-  one.friend = createFriend({ net, match: one.match, harm, kit: () => ({ held: 'gun', gloves: 'red', look: { hood: '#f2f2ee', shirt: 'none' }, weapons: [{ id: 'gun', sight: 'dot', muzzle: null, finish: 'lava' }] }), on: { change() { one.match.follows = one.friend.guest; }, left() { one.left = true; }, skip() { one.skips++; }, map(id) { one.maps.push(id); }, kit(k) { one.kits.push(k); }, round(p) { one.places = p; }, chip(bite) { one.bites.push(bite); }, glass(bite) { one.bites.push(bite); }, hurt(e) { one.hits.push(e); }, focus(e) { one.slow.push(e); } } });
+  one.friend = createFriend({ net, match: one.match, harm, kit: () => ({ held: 'gun', gloves: 'red', look: { hood: '#f2f2ee', shirt: 'none' }, weapons: [{ id: 'gun', sight: 'dot', muzzle: null, finish: 'lava' }] }), on: { change() { one.match.follows = one.friend.guest; }, left() { one.left = true; }, skip() { one.skips++; }, map(id) { one.maps.push(id); }, kit(k) { one.kits.push(k); }, round(p) { one.places = p; }, chip(bite) { one.bites.push(bite); }, glass(bite) { one.bites.push(bite); }, hurt(e) { one.hits.push({ ...e, me: e.who === 'me' }); }, focus(e) { one.slow.push({ ...e, me: e.who === 'me' }); }, game(g) { one.game = g; } } });
   return one;
 }
 async function pair() {
@@ -146,10 +153,10 @@ test('the friend is shown only as late as the connection needs, without jumps', 
 test('an older message that comes later changes nothing', async () => {
   const { world, a, b, pass } = await pair();
   a.friend.ready('hall'); b.friend.ready('hall'); pass(READY + 0.01);
-  const hurt = hp => world.toGuest('hurt', { n: 1, me: true, hp, part: 'chest', way: [0, 0, 1], weapon: 'gun', dead: false });
+  const hurt = hp => world.toGuest('hurt', { n: 1, who: 1, by: 0, hp, part: 'chest', way: [0, 0, 1], weapon: 'gun', dead: false });
   hurt(20); hurt(60);
   assert.deepEqual(b.hits.map(h => h.hp), [20]);
-  world.toGuest('act', { t: 5.2, n: 1, what: 'reload', weapon: 'gun' }); world.toGuest('act', { t: 5.1, n: 1, what: 'fire', weapon: 'gun' });
+  world.toGuest('act', { seat: 0, t: 5.2, n: 1, what: 'reload', weapon: 'gun' }); world.toGuest('act', { seat: 0, t: 5.1, n: 1, what: 'fire', weapon: 'gun' });
   assert.deepEqual(b.friend.due().map(d => d.what), ['fire', 'reload']);
 });
 test('who leaves is said to the other one, the code of the host still works', async () => {
@@ -195,8 +202,8 @@ test('Focus begins for both at one moment, the host decides and only one goes on
   assert.ok(b.slow[0].me && !a.slow[0].me && a.slow[0].from === b.slow[0].from && a.slow[0].from === a.friend.now);
   pass(0.5); a.friend.slow(); assert.equal(a.slow.length, 1);
   pass(1.5); a.friend.slow(); assert.ok(a.slow[1].me && !b.slow[1].me);
-  world.toGuest('focus', { n: b.match.round, me: true, from: 1e9 }); assert.equal(b.slow[2].from, b.friend.now);
-  world.toGuest('focus', { n: b.match.round, me: true, from: 'x' }); assert.equal(b.slow.length, 3);
+  world.toGuest('focus', { n: b.match.round, who: 1, from: 1e9 }); assert.equal(b.slow[2].from, b.friend.now);
+  world.toGuest('focus', { n: b.match.round, who: 1, from: 'x' }); assert.equal(b.slow.length, 3);
 });
 test('who has seen enough of a replay says it to the other one, only in the same round', async () => {
   const { a, b, pass, world } = await pair();
