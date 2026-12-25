@@ -143,12 +143,13 @@ export async function createOpponent(stage, { player, surround, ground, room, un
       let move = { x: 0, y: 0 }, aim = false, run = false;
       if (thinks && dt) {
         const { position: p, yaw, pitch } = person, { count, chamber, full } = shooter.load;
-        const wish = brain.think(dt, { x: p.x, z: p.z, eye: p.y + person.height, yaw, pitch, aim: person.aim, rounds: count + chamber, full, busy: shooter.busy, over: person.overThere, vaulting: !!person.vault, striking: !!person.striking, down: !!person.tumble, air: person.airborne }, other);
+        const wish = brain.think(dt, { x: p.x, z: p.z, eye: p.y + person.height, yaw, pitch, aim: person.aim, rounds: count + chamber, full, busy: shooter.busy, over: person.overThere, vaulting: !!person.vault, speed: person.speed, sliding: person.sliding, thrown: person.thrown, striking: !!person.striking, down: !!person.tumble, air: person.airborne }, other);
         const s = Math.sin(yaw), c = Math.cos(yaw), k = person.sense / (1 + (person.zoom - 1) * person.aim);
         move = { x: wish.x * c - wish.z * s, y: wish.x * s + wish.z * c };
         ({ aim, run } = wish);
         person.look((yaw - wish.yaw) / k, (pitch - wish.pitch) / k);
         if (!person.sliding && !person.vault) person.crouching = wish.crouch;
+        if (wish.slide && !person.sliding) person.duck();
         if (wish.jump) person.jump();
         if (wish.kick) shooter.strike(wish.kick);
         person.leaning = wish.lean;
