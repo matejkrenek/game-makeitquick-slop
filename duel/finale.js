@@ -1,5 +1,5 @@
 // The end of a match: both fighters side by side with the score, then a montage of its best kills (film.js), and a video of it all the player can save.
-//   const finale = createFinale(stage, { film, foes: () => [foe], body, shooter, rise, place: () => place, friend, music, nameOf: who => 'Opponent', sideOf: who => 'foe' });
+//   const finale = createFinale(stage, { film, foes: () => [foe], body, shooter, rise, place: () => place, friend, music, nameOf: who => 'Opponent', teamOf: side => 'Vipers', sideOf: who => 'foe' });
 //   finale.begin({ won, first: who won, me, foe, rival }) after the match, rival only with three against each other, in teams me and foe are the sides; while finale.on: finale.frame(real) instead of the game, false = it is over; finale.paint(g, w, h) in every picture; finale.hold(whether the key that skips it is down)
 //   finale.pick(i) plays one of data.films, a round or 0 = the montage; finale.back = the screen after it; finale.save(i) = into a file, made behind the menu when there is none yet; finale.tend(dt, whether they are seen) in every picture of the menu after a match = makes that and the pictures of data.films
 //   finale.still() = both of them stand behind the results, finale.drop() = not any more
@@ -20,7 +20,7 @@ const NOTE = { none: 'This browser cannot save a video, you can only watch it', 
 const SMALL = 384, ASIDE = 0.07;   // pixels of a picture in the list, how far the pair is from the middle behind a menu, of its width
 const quiet = { wheel: 0, move: { x: 0, y: 0 }, down: () => false, hit: () => false };
 
-export function createFinale(stage, { film, foes, body, shooter, rise, place, friend, music, nameOf, sideOf }) {
+export function createFinale(stage, { film, foes, body, shooter, rise, place, friend, music, nameOf, teamOf, sideOf }) {
   const { person, data } = stage, camera = new PerspectiveCamera(40, 1, 0.05, 250), { replay } = film, calm = Object.create(stage, { input: { value: quiet }, pace: { value: 1, writable: true } });
   let result = null, queue = [], part = -1, real = 0, pressed = true, on = false, standing = false, spots = null, video = null, theme = null, bus = null, loud = null, into = null, turn = 0, may = null, note = '';
   let playing = null, videos = new Map();   // the scene that plays, null = the montage; what can be saved: its scene to { blob, name, busy }
@@ -93,7 +93,7 @@ export function createFinale(stage, { film, foes, body, shooter, rise, place, fr
     // of = of the match that has just ended, none = its montage once more. scene = only this round of it, from film.scenes. hidden = behind the menu, only for its video
     begin(of = null, scene = null, hidden = false) {
       finale.stop(); finale.drop();
-      if (of) { result = { ...of, names: foes().map(f => nameOf(f.id)), picture: null }; videos = new Map(); jobs = []; turn++; }
+      if (of) { result = { ...of, names: foes().map(f => nameOf(f.id)), me: nameOf('me'), sides: [teamOf('me'), teamOf('foe')], picture: null }; videos = new Map(); jobs = []; turn++; }
       const mine = turn;
       playing = scene; behind = hidden;
       queue = scene ? [scene] : film.best;
@@ -214,14 +214,14 @@ export function createFinale(stage, { film, foes, body, shooter, rise, place, fr
       if (bus && part === queue.length - 1) bus.gain.value = 0.8 * soft(film.left / LAST);
       return;
     }
-    const bar = h * 0.09, dark = max(1 - real / FADE, 1 - (PAIR - real) / FADE), { won, first, names } = result, y = h - bar - 14, k = soft((real - 0.35) / 0.4);
+    const bar = h * 0.09, dark = max(1 - real / FADE, 1 - (PAIR - real) / FADE), { won, first, names, me, sides } = result, y = h - bar - 14, k = soft((real - 0.35) / 0.4);
     g.fillStyle = '#000'; g.fillRect(0, 0, w, bar); g.fillRect(0, h - bar, w, bar);
     g.save(); g.globalAlpha = k;
     write(g, 'Make It Quick', w / 2, bar / 2, { font: 'text', align: 0.5, shadow: false });
     write(g, scoreOf(result).join(' : '), w / 2, y - 4, { font: 'num', align: 0.5 });
     // Names under those who stand there, as wide as the camera sees them
     const far = Math.hypot(spots.eye[0] - spots.look[0], spots.eye[2] - spots.look[2]), wide = Math.tan(spots.fov * Math.PI / 360), teams = names.length > 2, side = max(names[1] ? 104 : 86, 0.5 / far / wide * h / 2 * 1.1);
-    for (const [who, wins, x, align] of [[teams ? 'Your team' : 'You', won, w / 2 - side, 0.5], [teams ? 'Opponents' : names[0], first === 'foe', w / 2 + side, 0.5]]) {
+    for (const [who, wins, x, align] of [[teams ? sides[0] : me, won, w / 2 - side, 0.5], [teams ? sides[1] : names[0], first === 'foe', w / 2 + side, 0.5]]) {
       write(g, who, x, y, { font: 'big', align });
       write(g, wins ? 'Winner' : 'Lost', x, y - 14, { font: 'text', align, color: wins ? LIME : PALE });
     }
@@ -232,7 +232,7 @@ export function createFinale(stage, { film, foes, body, shooter, rise, place, fr
       write(g, name, ...at, { font: teams ? 'text' : 'big', align: 0.5 });
       return at;
     };
-    if (teams) { over('You', left); over(names[0], right); }
+    if (teams) { over(me, left); over(names[0], right); }
     for (const [i, p] of back.entries()) {
       const [x, y] = over(names[i + 1], p), wins = first === 'rival';
       if (!teams) write(g, wins ? 'Winner' : 'Lost', x, y - 14, { font: 'text', align: 0.5, color: wins ? LIME : PALE });

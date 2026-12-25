@@ -4,10 +4,10 @@ const KEY = 'keys';
 // What each of them has at the start: event.code, Mouse0 left, Mouse1 the wheel, Mouse2 right, Mouse3 and Mouse4 at the side. Actions up to `lie` are read by the engine, the others by range/shooter.js
 export const FIRST = {
   up: ['KeyW', 'ArrowUp'], left: ['KeyA', 'ArrowLeft'], down: ['KeyS', 'ArrowDown'], right: ['KeyD', 'ArrowRight'], run: ['ShiftLeft', 'ShiftRight'], jump: ['Space'], crouch: ['KeyC'], dodge: ['CapsLock', 'Mouse3', 'Mouse4'], leanLeft: ['KeyQ'], leanRight: ['KeyE'], aim: ['Mouse2'], lie: ['KeyZ'],
-  kick: ['KeyF'], shove: ['KeyV'], fire: ['Mouse0'], weapon0: ['Digit1'], weapon1: ['Digit2'], load: ['KeyR'], unload: ['KeyX'], mode: ['KeyB'], muzzle: ['KeyK'], inspect: ['KeyI'], slow: ['KeyT'], gloves: ['KeyH'], paper: ['KeyG']
+  kick: ['KeyF'], shove: ['KeyV'], fire: ['Mouse0'], weapon0: ['Digit1'], weapon1: ['Digit2'], load: ['KeyR'], unload: ['KeyX'], mode: ['KeyB'], muzzle: ['KeyK'], inspect: ['KeyI'], slow: ['KeyT'], gloves: ['KeyH'], paper: ['KeyG'], board: ['Tab']
 };
 const NAMES = {
-  Mouse0: 'Left button', Mouse1: 'Mouse 3', Mouse2: 'Right button', Mouse3: 'Mouse 4', Mouse4: 'Mouse 5', CapsLock: 'Caps Lock', ShiftLeft: 'Shift', ShiftRight: 'Right Shift', ControlLeft: 'Ctrl', ControlRight: 'Right Ctrl', AltLeft: 'Alt', ArrowUp: 'Up', ArrowDown: 'Down', ArrowLeft: 'Left', ArrowRight: 'Right',
+  Mouse0: 'Left button', Mouse1: 'Mouse 3', Mouse2: 'Right button', Mouse3: 'Mouse 4', Mouse4: 'Mouse 5', CapsLock: 'Caps Lock', Tab: 'Tab', ShiftLeft: 'Shift', ShiftRight: 'Right Shift', ControlLeft: 'Ctrl', ControlRight: 'Right Ctrl', AltLeft: 'Alt', ArrowUp: 'Up', ArrowDown: 'Down', ArrowLeft: 'Left', ArrowRight: 'Right',
   Backquote: '`', Minus: '-', Equal: '=', BracketLeft: '[', BracketRight: ']', Backslash: '\\', Semicolon: ';', Quote: "'", Comma: ',', Period: '.', Slash: '/', IntlBackslash: '<', NumpadAdd: 'Num +', NumpadSubtract: 'Num -', NumpadMultiply: 'Num *', NumpadDivide: 'Num /', NumpadDecimal: 'Num .', NumpadEnter: 'Num Enter'
 };
 // Esc is the menu, the others belong to the browser and the system. Right Alt writes special letters and says it is Ctrl too

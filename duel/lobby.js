@@ -1,7 +1,7 @@
 // Before a duel: the player and the opponent side by side beside the menu, both as they will come. Who waits for a friend stands there alone.
 // With three the third one stands behind the two, in the gap between them, with two teams each has one more behind.
 //   const lobby = createLobby(stage, { foes: () => [foe], body, shooter, rise, place: () => place });
-//   lobby.stand() on a map; lobby.live(dt, whether the opponents are there) in every picture while the game stands; lobby.paint(g, w, h, names of the opponents); lobby.leave() = the player is behind the own eyes again
+//   lobby.stand() on a map; lobby.live(dt, whether the opponents are there) in every picture while the game stands; lobby.paint(g, w, h, names of the opponents, of the player); lobby.leave() = the player is behind the own eyes again
 import { PerspectiveCamera, Vector3 } from 'three';
 import { write } from '../ui/draw.js';
 import { createOutside } from './outside.js';
@@ -45,9 +45,9 @@ export function createLobby(stage, { foes, body, shooter, rise, place }) {
       stage.eyes = camera;
     },
     // Names at their feet, of those behind over their heads
-    paint(g, w, h, names) {
+    paint(g, w, h, names, me = 'You') {
       if (!spots || stage.eyes !== camera) return;
-      for (const [who, [x, z]] of [['You', spots.left], ...both ? [[names[0], spots.right]] : []]) { at.set(x, 0, z).project(camera); write(g, who, (at.x + 1) / 2 * w, Math.min(h - 9, (1 - at.y) / 2 * h + 16), { font: 'big', align: 0.5 }); }
+      for (const [who, [x, z]] of [[me, spots.left], ...both ? [[names[0], spots.right]] : []]) { at.set(x, 0, z).project(camera); write(g, who, (at.x + 1) / 2 * w, Math.min(h - 9, (1 - at.y) / 2 * h + 16), { font: 'big', align: 0.5 }); }
       if (both) for (const [i, [x, z]] of spots.back.entries()) { at.set(x, OVER, z).project(camera); write(g, names[i + 1], (at.x + 1) / 2 * w, (1 - at.y) / 2 * h, { font: names.length > 2 ? 'text' : 'big', align: 0.5 }); }
     },
     leave() { outside(false); if (stage.eyes === camera) stage.eyes = null; }
