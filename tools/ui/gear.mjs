@@ -22,8 +22,8 @@ const { url, cells } = await page.evaluate(async () => {
   // From where it is looked at: weapons and things on the muzzle from their left side, sights from behind, gloves from above, masks and hats from the front, boots from their outer side
   const FROM = { weapon: [-1, 0.16, -0.3], sight: [-0.55, 0.42, 1], muzzle: [-1, 0.3, -0.55], glove: [0.12, 1, 0.25], mask: [0.45, 0.1, -1], hat: [-0.7, 0.3, -1], top: [0.35, 0.1, -1], legs: [0.45, 0.1, -1], boots: [1, 0.42, -0.62], finish: [-1, 0.22, -0.2] }, SIZE = { weapon: [480, 200], sight: [180, 120], muzzle: [180, 120], glove: [120, 120], mask: [120, 120], hat: [120, 120], top: [120, 120], legs: [120, 120], boots: [120, 120], finish: [120, 90] }, WIDE = 1440, FINE = 2;
   const things = new Map();
-  for (const kind of arsenal) {
-    things.set(kind.id, ['weapon', async () => (await assemble(kind)).root]);
+  for (const kind of arsenal) {   // show() waits for its pictures, without them it is white
+    things.set(kind.id, ['weapon', async () => { const made = await assemble(kind); await made.show(); return made.root; }]);
     for (const what in FITS) for (const option of kind[FITS[what]] ?? []) things.set(`${what}-${option.id}`, [what, option.build]);
   }
   // A finish on a small plate

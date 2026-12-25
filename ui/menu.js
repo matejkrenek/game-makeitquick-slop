@@ -4,14 +4,14 @@ import { createElement as E, fill, measure, VERSION } from 'engine';
 import { elements as assemblyElements } from './assembly.js';
 import { elements as crateElements } from './crates.js';
 import { capWidth, keycap, silhouette, write } from './draw.js';
-import { elements as loadoutElements } from './loadout.js';
+import { desk, elements as loadoutElements } from './loadout.js';
 import { elements as filmElements } from './films.js';
 import { MODES, cellOf, elements as modeElements } from './modes.js';
 import { HIGH, WIDE, elements as playerElements } from './player.js';
 import { RANGES, settings } from './settings.js';
 import { fill as withKeys, keys } from './keys.js';
 import { SLOTS } from '../range/loadout.js';
-import { ROWS, elements as wardrobeElements } from './wardrobe.js';
+import { elements as wardrobeElements, mirror } from './wardrobe.js';
 
 const INK = '#f1efe9', DIM = 'rgba(241,239,233,.5)', LINE = 'rgba(241,239,233,.3)', QUIET = { press: '', hover: '' };
 export const screen = (id, name, els) => ({ id, name, under: '', pan: 0, music: '', v: VERSION, els: els.map(([type, el], i) => ({ id: `${id}-${i}`, ...E(type, el) })) });
@@ -179,21 +179,24 @@ export const pauseScreen = (id, name, list, choices = CHOICES, title = 'Paused')
   ...choices.map(([text, of], i) => ['menu-row', { name: text, ...at(254, 186 + i * 22, 336, 21), text, of }]), PLAYER
 ]);
 const cratesBeside = y => [['menu-item', { name: 'Crates', ...at(120, y, 130, 22), text: 'Crates', action: 'do:crates', count: 'crates' }], ['brass', at(200, y + 3, 90, 16)]];
-const slots = person => Object.entries({ ...SLOTS, character: 'Character' }).map(([slot, name], i) => ['loadout-slot', { name, ...at(50, 54 + i * 44, 156, 40), slot, person, action: 'do:slot-' + slot, key: String(i + 1) }]);
-// What the player takes into the game, see loadout.js. The weapon itself hangs behind it on the right. note = the game goes on behind it instead, so there is only a picture and this line
+const slots = person => Object.entries({ ...SLOTS, character: 'Character' }).map(([slot, name], i) => ['loadout-slot', { name, ...at(50 + i * 92, 54, 86, 38), slot, person, action: 'do:slot-' + slot, key: String(i + 1) }]);
+// What the player takes into the game, see loadout.js: everything is on the left, the weapon itself hangs behind it on the right. note = the game goes on behind it instead, so there is only a picture and this line
+const PANEL = [50, 122, 270, 204], packing = (person, note) => [['menu-back', {}], ['loadout-shade', {}], ['menu-title', { ...at(50, 20, 160, 30), text: 'Loadout' }], ...slots(person), ...items([['Back', 'do:back', { key: 'Esc', loads: 'packing' }]], 332), ...note ? [] : cratesBeside(332)];
 export const loadoutScreen = (id, name, note = '') => screen(id, name, [
-  ['menu-back', {}], ['loadout-shade', {}], ['menu-title', { ...at(50, 22, 160, 30), text: 'Loadout' }], ...note ? [['loadout-picture', at(260, 40, 290, 116)], ['menu-text', { ...at(260, 166, 330, 14), text: note }]] : [['loadout-turn', at(220, 24, 370, 160)]],
-  ...slots(false),
-  ...[['Weapon', 'weapon'], ['Sight', 'sight'], ['Muzzle', 'muzzle'], ['Skin', 'finish']].map(([text, of], i) => ['loadout-row', { name: text, ...at(50, 188 + i * 36, 540, 32), of }]),
-  ...items([['Back', 'do:back', { key: 'Esc', loads: 'packing' }]], 332), ...note ? [] : cratesBeside(332)
+  ...packing(false, note), ...note ? [['loadout-picture', at(350, 110, 240, 100)], ['menu-text', { ...at(350, 226, 270, 14), text: note }]] : [['loadout-turn', at(334, 60, 286, 240)]],
+  ['loadout-tabs', at(50, 100, 270, 16)], ['loadout-grid', { ...at(...PANEL), action: 'do:fit' }]
 ]);
-// What the player looks like, see wardrobe.js. The fighter stands behind it on the right, note = the game goes on there instead
-const TALL = Math.min(15.6, 141 / ROWS.length);   // of a row of the character, all fit over Back
+// What the player looks like, see wardrobe.js. The fighter stands behind it on the right
 export const characterScreen = (id, name, note = '') => screen(id, name, [
-  ['menu-back', {}], ['menu-shade', {}], ['menu-title', { ...at(50, 22, 160, 30), text: 'Loadout' }], note ? ['menu-text', { ...at(260, 60, 330, 14), text: note }] : ['look-turn', at(420, 20, 180, 330)], ...slots(true),
-  ...ROWS.map(([of, text], i) => ['look-row', { name: text, ...at(50, 190 + i * TALL, 365, TALL), of, text }]),
-  ...items([['Back', 'do:back', { key: 'Esc', loads: 'packing' }]], 334), ...note ? [] : cratesBeside(334)
+  ...packing(true, note), note ? ['menu-text', { ...at(350, 170, 270, 14), text: note }] : ['look-turn', at(390, 20, 210, 330)],
+  ['look-tabs', at(50, 100, 270, 16)], ['look-parts', { ...at(...PANEL), show: 'look_all' }], ['look-styles', { ...at(50, 122, 270, 155), show: 'look_part' }], ['look-colours', { ...at(50, 281, 270, 48), show: 'look_part' }]
 ]);
+// What the loadout does by itself, false = the place has to do it: Back goes from a part to all of them first, Enter on a weapon goes on to what can be put on it
+export function packs(id, now) {
+  if (id === 'fit') { desk.enter(); return true; }
+  if (id.startsWith('slot-')) { const slot = id.slice(5); mirror.open(''); desk.open(slot === 'character' ? desk.slot : slot); return false; }
+  return id === 'back' && (now.endsWith('-loadout') ? desk.back() : now.endsWith('-character') && mirror.back());
+}
 // Opening crates, see crates.js. The crate stands behind it on the right. data.crate = '' it waits, 'opening', 'won'
 const shut = { show: 'crate_shut' }, won = { show: 'crate_won' };
 export const cratesScreen = (id, name) => screen(id, name, [
