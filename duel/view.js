@@ -781,6 +781,8 @@ export function createDuelStage(host, { menu, loadout, crates, music }) {
     try { history.replaceState(history.state, '', url); } catch {}
   }
   return Object.assign(stage, {
+    // The room of a friend by its code, whatever is played there. What went on before is over
+    join(code) { film.reset(); finale.forget(); spectate.leave(); alone(); return friend.join(code); },
     invite() { search.stop(); friend.host(own(), +settings.now.points, kind(), drawn); },   // a room at once, for who came to play with friends
     // 'duel' = one against one, 'trio' = three against each other, 'teams' = two against two. What went on before is over, `stays` = but not the room of a friend, who plays this
     async among(game, stays = false) {

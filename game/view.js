@@ -94,6 +94,17 @@ export function createGameView(root) {
     leave();
     await run('duel', places.duel.stage.home());
   }
+  // The room of a friend, who says what is played there
+  async function join(code) {
+    const { data } = places.range.stage, said = data.code_said;
+    if (waits) return;
+    waits = true; data.code_said = 'Loading…';
+    try { await fresh(); await places.duel.stage.equip(); } catch (e) { return failed('duel')(e); } finally { data.code_said = said; waits = false; }
+    if (!seen || now !== 'range') return;
+    leave();
+    await run('duel', 'duel-friend');
+    await places.duel.stage.join(code);
+  }
   const trio = () => duel('trio'), teams = () => duel('teams');
   async function fresh() {
     if (places.duel) return;
@@ -159,7 +170,7 @@ export function createGameView(root) {
       undress();
       if (!places) {
         const a = host(), b = host();
-        places = { range: { el: a, stage: createRangeStage(a, { menu, arena, duel: () => duel(), trio, teams, assembly, range, loadout, back, packed, music, onMenu: debug.show }) }, arena: { el: b, stage: createArenaStage(b, { menu, loadout, crates, music }) } };
+        places = { range: { el: a, stage: createRangeStage(a, { menu, arena, duel: () => duel(), trio, teams, join: code => join(code).catch(failed('duel')), assembly, range, loadout, back, packed, music, onMenu: debug.show }) }, arena: { el: b, stage: createArenaStage(b, { menu, loadout, crates, music }) } };
         greet();
         return;
       }
