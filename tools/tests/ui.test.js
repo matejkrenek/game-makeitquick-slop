@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readFile, stat } from 'node:fs/promises';
 import { createInput } from '../../engine/2d/input.js';
 import { FIRST, createKeys } from '../../ui/keys.js';
+import { TEAMS, createNames } from '../../ui/names.js';
 import { createSettings } from '../../ui/settings.js';
 
 test('every weapon of the range has a silhouette, made by tools/ui/silhouettes.mjs', async () => {
@@ -65,4 +66,11 @@ test('an action that is switched begins with one press and ends with another', (
   click(); assert.ok(!input.down('aim'));
   click(); input.off('aim'); assert.ok(!input.down('aim'));
   click(); input.clear(); assert.ok(!input.down('aim'));
+});
+test('names are remembered, an empty one is the first one again', () => {
+  const kept = {}, store = { getItem: k => kept[k] ?? null, setItem(k, v) { kept[k] = v; } }, one = createNames(store);
+  one.set('me', ' Matěj '); one.set('mine', 'Sokoli'); one.set('theirs', '   '); one.set('none', 'x');
+  assert.deepEqual(createNames(store).now, { me: 'Matěj', mine: 'Sokoli', theirs: TEAMS[1] });
+  one.set('me', ''); one.set('mine', ''); assert.deepEqual(one.now, { me: '', mine: TEAMS[0], theirs: TEAMS[1] });
+  kept.names = '{"me":7,"mine":null}'; assert.deepEqual(createNames(store).now, one.now);
 });

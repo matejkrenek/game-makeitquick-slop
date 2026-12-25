@@ -115,6 +115,17 @@ const own = {
       for (const key of shown.reverse()) { x -= capWidth(key); keycap(g, key, x, y); x -= 3; }
     }
   },
+  // Something the player writes, the value is data[value]. A click opens a real field over it, see duel/sheet.js. empty = what is there until then
+  'menu-field': {
+    name: 'Field', size: [240, 21], make: { text: '', value: '', empty: '', action: '' }, props: [], step: () => false,
+    draw(g, b, el, { state, memory, dt, data }) {
+      const k = smooth(memory, el.action && !!state, dt), y = b.y + b.h / 2, right = b.x + b.w, value = data[el.value];
+      backing(g, b, k);
+      write(g, el.text, b.x, y, { font: 'menu', color: k > 0.5 ? INK : 'rgba(241,239,233,.7)' });
+      write(g, value || el.empty, right, y, { font: 'menu', color: value ? INK : DIM, align: 1 });
+      if (el.action) { g.fillStyle = k ? INK : LINE; g.fillRect(right - 110, b.y + b.h - 2.5, 110, 0.7); }
+    }
+  },
   // Keys and what they do: rows = [[[key, ...], text], ...], a text alone is the name of a group. @action is its key
   'menu-keys': {
     name: 'Keys', size: [260, 240], make: { rows: [] }, props: [],
@@ -162,7 +173,7 @@ export const mainScreen = (id, name, title) => screen(id, name, [
 ]);
 // Play: what can be played, see modes.js
 export const modesScreen = (id, name) => screen(id, name, [
-  ['menu-back', {}], ['menu-title', { ...at(50, 44, 300, 30), text: 'Play' }],
+  ['menu-back', {}], ['menu-title', { ...at(50, 44, 300, 30), text: 'Play' }], ['menu-text', { ...at(400, 53, 74, 14), text: '{code_said}' }],   // a real field for the code is beside it, see duel/sheet.js
   ...MODES.map((mode, i) => { const { x, y, w, h } = cellOf(i); return ['menu-mode', { name: mode.name, ...at(x, y, w, h), of: mode.id, action: 'do:' + mode.id }]; }),
   ...items([['Back', 'do:back', { key: 'Esc' }]], 302)
 ]);
@@ -172,9 +183,9 @@ export const pickScreen = (id, name, title, weapons) => screen(id, name + ', cho
   ...weapons.map((of, i) => ['assembly-weapon', { name: of, ...at(254 + i % 2 * 175, 48 + Math.floor(i / 2) * 94, 161, 84), of, action: 'do:take-' + of }]),
   ...backTo('do:modes', 112)
 ]);
-// The game stands: list = items of the place, [text, action]
-export const pauseScreen = (id, name, list, choices = CHOICES, title = 'Paused') => screen(id, name + ', paused', [
-  ['menu-back', {}], ['menu-title', { ...at(50, 48, 300, 30), text: title, first: name }], ...items([['{go}', 'do:continue'], PACK, ...MORE, ...list, ...LEAVE]),
+// The game stands: list = items of the place, [text, action], instead = those in the place of the first of them when that one is not shown
+export const pauseScreen = (id, name, list, choices = CHOICES, title = 'Paused', instead = []) => screen(id, name + ', paused', [
+  ['menu-back', {}], ['menu-title', { ...at(50, 48, 300, 30), text: title, first: name }], ...items([['{go}', 'do:continue'], PACK, ...MORE, ...list, ...LEAVE]), ...items(instead, 190),
   ...Object.values(SLOTS).map((name, i) => ['menu-weapon', { name, ...at(254 + i * 175, 88, 161, 70), i, action: 'do:weapon-' + i, key: String(i + 1) }]),
   ...choices.map(([text, of], i) => ['menu-row', { name: text, ...at(254, 186 + i * 22, 336, 21), text, of }]), PLAYER
 ]);
@@ -203,7 +214,7 @@ export const cratesScreen = (id, name) => screen(id, name, [
   ['menu-back', {}], ['menu-shade', shut], ['menu-shade', won], ['brass', { ...at(500, 24, 90, 16), right: true }],
   ['menu-title', { ...at(50, 44, 300, 30), text: 'Crates', ...shut }],
   ['crate-open', { name: 'Open', ...at(50, 88, 170, 34), text: 'Open', action: 'do:crate-open', key: ' ', ...shut }], ['crate-note', { ...at(50, 124, 250, 12), ...shut }], ['crate-odds', { ...at(50, 152, 210, 96), ...shut }],
-  ['crate-won', { ...at(50, 88, 250, 84), ...won }], ...[['Use it now', 'do:crate-use', { show: 'crate_new' }], ['In use', '', { show: 'crate_used' }]].flatMap(i => items([i], 186)),
+  ['crate-won', { ...at(50, 88, 250, 98), ...won }], ...[['Use it now', 'do:crate-use', { show: 'crate_new' }], ['In use', '', { show: 'crate_used' }]].flatMap(i => items([i], 186)),
   ['crate-open', { name: 'Open another', ...at(50, 209, 170, 22), text: 'Open another', font: 'menu-item', action: 'do:crate-open', key: ' ', ...won }], ['crate-note', { ...at(50, 233, 250, 12), ...won }],
   ...[['Back', 'do:back', { key: 'Esc', loads: 'packing', ...shut }], ['Back', 'do:crate-close', { key: 'Esc', ...won }]].flatMap(i => items([i], 284)),
   ['crate-knock', { key: ' ', show: 'crate_opening' }], ...items([['Skip', 'do:crate-skip', { key: 'Esc', show: 'crate_opening' }]], 284)
@@ -215,7 +226,7 @@ export const settingsScreen = (id, name) => screen(id, name, [
 // The page Keys of the settings: two columns of actions from keys.js
 export const BINDS = [
   [['Forward', 'up'], ['Back', 'down'], ['Left', 'left'], ['Right', 'right'], ['Sprint', 'run'], ['Jump', 'jump'], ['Crouch, slide', 'crouch'], ['Lie down', 'lie'], ['Dodge', 'dodge'], ['Lean left', 'leanLeft'], ['Lean right', 'leanRight'], ['Kick', 'kick'], ['Push away', 'shove']],
-  [['Shoot', 'fire'], ['Aim', 'aim'], ...Object.values(SLOTS).map((name, i) => [name, 'weapon' + i]), ['Load', 'load'], ['Unload', 'unload'], ['Single or automatic', 'mode'], ['Next muzzle', 'muzzle'], ['Look at the weapon', 'inspect'], ['Focus', 'slow'], ['Next gloves', 'gloves'], ['New paper', 'paper']]
+  [['Shoot', 'fire'], ['Aim', 'aim'], ...Object.values(SLOTS).map((name, i) => [name, 'weapon' + i]), ['Load', 'load'], ['Unload', 'unload'], ['Single or automatic', 'mode'], ['Next muzzle', 'muzzle'], ['Look at the weapon', 'inspect'], ['Focus', 'slow'], ['Next gloves', 'gloves'], ['New paper', 'paper'], ['Scoreboard', 'board']]
 ];
 export const keysScreen = (id, name) => screen(id, name, [
   ['menu-back', {}], ['menu-title', { ...at(50, 48, 180, 30), text: 'Keys' }], ...items([['Default keys', 'do:keys-reset'], ['Back', 'do:settings', { key: 'Esc' }]]),
@@ -234,17 +245,25 @@ export const startScreen = (id, name, title) => screen(id, name + ', before it b
 // Before a duel: the opponent stands on the right
 export const readyScreen = (id, name, title) => screen(id, name, [
   ['menu-back', {}], ['menu-shade', {}], ['menu-title', { ...at(50, 44, 300, 38), text: title, font: 'menu-name' }], ['menu-text', { ...at(50, 78, 300, 14), text: '{search}' }], play(94, 'do:continue', { loads: 'loading' }), ...items([['{seek}', 'do:search'], ['Play with a friend', 'do:friend', { show: 'pair' }]], 130), ...items([['Play with friends', 'do:friend', { show: 'many' }]], 153),
-  ...rows([['Map', 'map'], ['Opponent difficulty', 'level'], ['Points to win', 'points'], ['Weapons', 'arms']], 188), ...backTo('do:modes', 286)
+  ...rows([['Map', 'map'], ['Opponent difficulty', 'level'], ['Points to win', 'points'], ['Weapons', 'arms']], 188), ...backTo('do:modes', 303), ...items([['Names', 'do:names']], 280)
 ]);
 // A duel with a friend, see duel/friend.js. One tells the code to the other, who writes it into a real field over it, see duel/sheet.js. Only the host chooses
 export const friendScreen = (id, name) => screen(id, name, [
   ['menu-back', {}], ['menu-shade', {}], ['menu-title', { ...at(50, 44, 300, 38), text: '{whom}', font: 'menu-name' }], ['menu-text', { ...at(50, 84, 300, 14), text: '{friend}' }],
   play(104, 'do:continue', { show: 'net_full', loads: 'loading' }), play(104, 'do:continue', { show: 'net_open', loads: 'loading', ...at(176, 104, 100, 34) }), ['menu-title', { name: 'Code', ...at(50, 104, 120, 34), text: '{code}', font: 'menu-name', show: 'net_code' }],
   ...[['Copy the code', 'do:copy', { show: 'net_code' }], ['Get a new code', 'do:friend', { show: 'net_failed' }], ['Search again', 'do:search', { show: 'net_left' }]].flatMap(i => items([i], 140)),
-  ...items([['Switch team', 'do:trade', { show: 'net_teams' }]], 163),
+  ...items([['{swap}', 'do:trade', { show: 'net_teams' }]], 163),
   ['menu-text', { ...at(50, 174, 300, 14), text: 'Or write the code of your friend', show: 'net_alone' }],
   ...rows([['Map', 'map', { show: 'net_host' }], ['Points to win', 'points', { show: 'net_host' }], ['Weapons', 'arms', { show: 'net_host' }]], 220), ...rows([['Map', '', { value: 'place', show: 'net_guest' }], ['Points to win', '', { value: 'goal', show: 'net_guest' }], ['Weapons', '', { value: 'arms', show: 'net_guest' }]], 220),
-  ...backTo('do:alone', 296)
+  ...items([['Names', 'do:names']], 290), ...backTo('do:alone', 313)
+]);
+// How the player and the teams are called, also while a match goes on. See ui/names.js
+export const NAMED = { me: 122, mine: 144, theirs: 166 };   // where the fields are
+export const namesScreen = (id, name) => screen(id, name, [
+  ['menu-back', {}], ['menu-shade', {}], ['menu-title', { ...at(50, 44, 300, 38), text: 'Names', font: 'menu-name' }], ['menu-text', { ...at(50, 84, 300, 14), text: 'Click a name to change it' }],
+  ...[['Your name', 'me', { empty: 'You' }], ['Your team', 'mine', { show: 'teams' }], ['Other team', 'theirs', { show: 'names_free' }]].map(([text, of, more]) => ['menu-field', { name: text, ...at(50, NAMED[of], 240, 21), text, value: 'name_' + of, action: 'do:name-' + of, ...more }]),
+  ['menu-field', { name: 'Other team', ...at(50, NAMED.theirs, 240, 21), text: 'Other team', value: 'name_theirs', show: 'names_set' }], ['menu-note', { ...at(50, 190, 300, 12), text: 'Its players name it', show: 'names_set' }],
+  ...backTo('do:back', 212)
 ]);
 // keys = two columns for menu-keys
 export const controlsScreen = (id, name, keys) => screen(id, name, [

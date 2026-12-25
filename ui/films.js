@@ -70,7 +70,7 @@ export const elements = {
       const most = Math.max(...score), two = score.length < 3;
       g.fillStyle = PLATE; g.fillRect(b.x, b.y, b.w, b.h);
       for (const [i, points] of score.entries()) {
-        const name = names[i], wins = points === most, x = two ? mid + (i ? 14 : -14) : b.x + (i + 0.5) * third, align = two ? 1 - i : 0.5;
+        const name = fitText(names[i] ?? '', 'menu', third * (two ? 1.3 : 1) - 8), wins = points === most, x = two ? mid + (i ? 14 : -14) : b.x + (i + 0.5) * third, align = two ? 1 - i : 0.5;
         write(g, name, x, b.y + 18, { font: 'menu', color: DIM, align, shadow: false });
         write(g, String(points), x, b.y + 40, { font: two ? 'menu-name' : 'menu-title', color: wins ? LIME : INK, align, shadow: false });
       }
