@@ -40,6 +40,7 @@ export function createWatch({ shooter, begin }) {
     await made.dress(shooter.kit);
     watch.move(room, ground, made);
     await stage.settle();
+    made.shooter.faces = () => [foe.figure.one];   // whom the player pushes is there for the double too
     double = made;
   }
   const facing = (a, b) => Math.atan2(a.x - b.x, a.z - b.z);
@@ -185,6 +186,7 @@ export function createWatch({ shooter, begin }) {
         if (!down && (wait -= dt / s.loop.speed) <= 0) { wait = 0.2; const { kit } = shooter, key = JSON.stringify(kit); if (key !== worn) { worn = key; double.dress(kit); } }
         const { from: eye, way } = s.person.sightLine();
         eye.addScaledVector(way, 8);
+        double.figure.one.brushed = body.one.brushed;
         double.update(dt, { x: eye.x, z: eye.z, eye: eye.y, chest: eye.y, down: false }, !down);
         film(dt / s.loop.speed, s);
       }
