@@ -3,6 +3,7 @@
 //   const d = createDesk(how, chance); d.begin(); d.clear(); ...what only this weapon does...; d.check(); d.fill(); d.load(); return d.s.done();
 // how = {
 //   travel, stop       mm of the slide: all the way, where the stop holds it
+//   size               how much smaller than its numbers the weapon is, see `size` in its mechanics
 //   well: { at, tilt, length }    the magazine: its place in the weapon, degrees, mm it is pushed in
 //   lips: { at: [y, z], lean, ahead, high }    the first round in the magazine: its place, degrees, metres it starts in front of it, metres it lies above before it is pressed
 //   flat               metres from the middle of the weapon to its side
@@ -32,10 +33,10 @@ export const WIDE = [[0, 1.62, -0.28], [0, 1.04, -0.86], 31], CLOSE = [[0.0, 1.6
 export const row = (i, thick = 0.005, wide = 0.0165) => [[-0.15 + 0.002 * Math.sin(i * 7), TOP + thick, -0.985 - wide * i + 0.001 * Math.sin(i * 5)], [76 + 4 * Math.sin(i * 11), 0, 0]];
 const MEET = [[-0.03, 1.1, -0.81], [16, -4, -10]];   // where the magazine goes from one hand to the other
 
-export function createDesk({ travel, stop, well, lips, flat, knoll, grips = {}, fill = [[0.02, 1.12, -0.86], [111.5, -19.4, -33.7]], take = [82, -3, 0], over = 0.012, bed = {}, onto }, chance = () => 0.5) {
+export function createDesk({ size = 1, travel, stop, well, lips, flat, knoll, grips = {}, fill = [[0.02, 1.12, -0.86], [111.5, -19.4, -33.7]], take = [82, -3, 0], over = 0.012, bed = {}, onto }, chance = () => 0.5) {
   const s = createScore(), { go, hand, cue, line, wait, act } = s, some = much => (chance() * 2 - 1) * much, RAD = Math.PI / 180;
   const lies = Object.fromEntries(Object.entries(knoll).map(([name, [[x, y, z], [yaw, ...rest]]]) => [name, [[x + some(0.006), y, z + some(0.006)], [yaw + some(5), ...rest]]]));
-  const under = mm => [0, well.at[0] - mm / 1000 * Math.cos(well.tilt * RAD), well.at[1] - mm / 1000 * Math.sin(well.tilt * RAD)], OUT = { to: under(well.length), turn: [0, well.tilt, 0] };
+  const under = (mm, out = mm / 1000 * size) => [0, well.at[0] - out * Math.cos(well.tilt * RAD), well.at[1] - out * Math.sin(well.tilt * RAD)], OUT = { to: under(well.length), turn: [0, well.tilt, 0] };
   // A round over the lips: press and tuck 0 to 1, up = metres above that
   const inMagazine = (press, tuck, up = 0) => { const r = lips.lean * RAD, z = -lips.ahead * (1 - tuck); return { to: [0, lips.at[0] - z * Math.sin(r) + lips.high * (1 - press) + up, lips.at[1] + z * Math.cos(r)], turn: [0, lips.lean, 0] }; };
   const grip = { magazine: 'magazine', carry: 'magazine-point', fill: 'magazine-fill', round: 'round', support: 'support', ...grips };

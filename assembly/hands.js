@@ -9,6 +9,7 @@ import { grips, wrists } from './grips.js';
 import { createClock, ease, lineAt } from './score.js';
 
 const { min, max, exp, sin, hypot, abs } = Math, RAD = Math.PI / 180, MM = 0.001, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q = () => new THREE.Quaternion(), M = () => new THREE.Matrix4();
+const SPRING = { rods: ['recoil_rod'], coils: 'recoil_spring', length: 85 };   // the recoil spring that fingers press out of the slide: what goes with its rear end, the coils, their length in mm
 const FAR = 150;   // how far the mouse goes for one act
 const ONE = V(1, 1, 1), SIDES = ['right', 'left'], HOLDS = new Set(['slide', 'lock', 'depth', 'squeeze', 'fov', 'press', 'tuck']);
 export const TOP = 0.9825;   // the mat on the table
@@ -18,7 +19,7 @@ const turned = ([yaw, pitch, roll, w], out = Q()) => w !== undefined ? out.set(y
 // Springs that give way to a knock: { x, v } each axis
 const spring3 = (hard, damp) => { const x = V(), v = V(), a = V(); return { x, v, step(dt) { for (let left = min(dt, 0.1); left > 1e-6; left -= 0.004) { const d = min(left, 0.004); a.copy(x).multiplyScalar(-hard).addScaledVector(v, -damp); v.addScaledVector(a, d); x.addScaledVector(v, d); } } }; };
 
-export async function createHandwork(stage, gun, { round, rounds = 7, sound = () => {}, onCue = () => {} } = {}) {
+export async function createHandwork(stage, gun, { round, rounds = 7, spring = SPRING, holds = [], sound = () => {}, onCue = () => {} } = {}) {
   const { person } = stage, { weapon, hands, nodes, root } = gun, { spec } = weapon, model = await loadModel(round);
   const live = () => { const c = model.root.clone(true); c.traverse(o => { if (o.name === 'case_fired') o.visible = false; }); return c; };
   const group = () => { const g = new THREE.Group(); g.matrixAutoUpdate = false; stage.reach(g); return g; };
@@ -27,14 +28,14 @@ export async function createHandwork(stage, gun, { round, rounds = 7, sound = ()
   for (const unit of spec.strip) add(unit, group());
   add('magazine', null); add('fingers', group()); add('left', group()); add('right', group()); add('eyes', null); add('look', null);
   for (let i = 0; i < rounds; i++) { const g = group(); g.add(live()); g.visible = false; add('round-' + i, g).round = true; }
-  for (const grip of grips) hands.add(grip);
+  for (const grip of [...grips, ...holds]) hands.add(grip);   // holds = those only this weapon needs
   weapon.set(); gun.place();   // every part in its place, that is where they are measured
   // The hand on a unit has the coordinates of the weapon, so its nodes go to the group of the unit as they are
   const rests = new Map(), owner = {};
   for (const unit of spec.strip) for (const n of spec.units[unit]) { const o = nodes[n]; rests.set(n, { parent: o.parent, position: o.position.clone(), quaternion: o.quaternion.clone(), scale: o.scale.clone() }); }
   const magazineRest = { at: nodes.magazine.position.clone(), turn: nodes.magazine.quaternion.clone() };
-  magazineRest.at.add(V(0, -spec.magazine.length * MM, 0).applyQuaternion(magazineRest.turn));   // a magazine that is out is drawn from there, see poseOf()
-  const springRest = rests.get('recoil_spring'), COIL = 85;
+  magazineRest.at.add(V(0, -spec.magazine.length * MM * (spec.size ?? 1), 0).applyQuaternion(magazineRest.turn));   // a magazine that is out is drawn from there, see poseOf()
+  const springRest = rests.get(spring.coils);
   function sort() {
     const { off } = weapon.state;
     for (const unit of spec.strip) {
@@ -159,8 +160,8 @@ export async function createHandwork(stage, gun, { round, rounds = 7, sound = ()
       // The spring gives way in the fingers: its rear end goes forward, the front one stays
       const off = weapon.state.off.recoil || weapon.state.off.slide, by = off ? lines.squeeze?.x ?? 0 : 0;
       if (off) {
-        for (const n of ['recoil_rod', 'recoil_spring']) { const r = rests.get(n); nodes[n].position.copy(r.position); nodes[n].position.z -= by * MM; }
-        nodes.recoil_spring.scale.z = springRest.scale.z * (1 - by / COIL);
+        for (const n of [...spring.rods, spring.coils]) { const r = rests.get(n); nodes[n].position.copy(r.position); nodes[n].position.z -= by * MM; }
+        nodes[spring.coils].scale.z = springRest.scale.z * (1 - by / spring.length);
       }
       // A magazine out of the weapon: its place in the world said from the one in the grip
       const { magazine } = deeds;
