@@ -20,8 +20,9 @@ import { FIRST_TO, OTHERS, SIDES } from './match.js';
 import { TEAMS, cleaned } from '../ui/names.js';
 import { goodLook } from './wardrobe.js';
 import { RELAY } from './relay.js';
+import { AREAS } from '../weapons/finishes.js';
 
-export const GAME = { game: 'makeitquick', version: 38 };   // raise the version whenever messages change, only the same ones meet
+export const GAME = { game: 'makeitquick', version: 39 };   // raise the version whenever messages change, only the same ones meet
 export const CODE = 6;   // letters of the code that brings a friend
 export const PAGE = 'https://matejkrenek.github.io/game-makeitquick-slop/';   // where the game may connect players, an artifact may not
 const FAR = 500, PATIENCE = 15, STRANGER = 45;   // m, s the host of more than two waits for friends who are here but not ready, s a player who wants to begin waits for somebody unknown
@@ -61,7 +62,7 @@ export function shardsOf(d) {
 }
 export function kitOf(d) {
   if (!d || ![d.held, d.gloves].every(name) || !Array.isArray(d.weapons)) return null;
-  const thing = v => name(v) ? v : null, weapons = d.weapons.slice(0, 2).filter(w => w && name(w.id)).map(w => ({ id: w.id, sight: thing(w.sight), muzzle: thing(w.muzzle), rail: thing(w.rail), finish: thing(w.finish) }));
+  const thing = v => name(v) ? v : null, weapons = d.weapons.slice(0, 2).filter(w => w && name(w.id)).map(w => ({ id: w.id, sight: thing(w.sight), muzzle: thing(w.muzzle), rail: thing(w.rail), finish: Object.fromEntries(Object.keys(AREAS).map(area => [area, thing(w.finish?.[area])])) }));
   return new Set(weapons.map(w => w.id)).size === weapons.length && weapons.length ? { held: d.held, gloves: d.gloves, look: goodLook(d.look), weapons } : null;
 }
 const goal = v => Number.isInteger(v) && v > 0 && v < 1e5 ? v : FIRST_TO;
