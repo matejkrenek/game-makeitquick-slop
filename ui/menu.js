@@ -238,6 +238,7 @@ export const friendScreen = (id, name) => screen(id, name, [
   ['menu-back', {}], ['menu-shade', {}], ['menu-title', { ...at(50, 44, 300, 38), text: '{whom}', font: 'menu-name' }], ['menu-text', { ...at(50, 84, 300, 14), text: '{friend}' }],
   play(104, 'do:continue', { show: 'net_full', loads: 'loading' }), play(104, 'do:continue', { show: 'net_open', loads: 'loading', ...at(176, 104, 100, 34) }), ['menu-title', { name: 'Code', ...at(50, 104, 120, 34), text: '{code}', font: 'menu-name', show: 'net_code' }],
   ...[['Copy the code', 'do:copy', { show: 'net_code' }], ['Get a new code', 'do:friend', { show: 'net_failed' }], ['Search again', 'do:search', { show: 'net_left' }]].flatMap(i => items([i], 140)),
+  ...items([['Switch team', 'do:trade', { show: 'net_teams' }]], 163),
   ['menu-text', { ...at(50, 174, 300, 14), text: 'Or write the code of your friend', show: 'net_alone' }],
   ...rows([['Map', 'map', { show: 'net_host' }], ['Points to win', 'points', { show: 'net_host' }]], 230), ...rows([['Map', '', { value: 'place', show: 'net_guest' }], ['Points to win', '', { value: 'goal', show: 'net_guest' }]], 230),
   ...backTo('do:alone', 286)
