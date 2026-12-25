@@ -15,7 +15,7 @@ import { slowed } from '../ui/hud.js';
 import { desk } from '../ui/loadout.js';
 import { LISTS, settings } from '../ui/settings.js';
 import { collection } from '../collection/own.js';
-import { forDuel, forRound } from '../collection/rewards.js';
+import { forDuel } from '../collection/rewards.js';
 import { behind, characterScreen, controlsScreen, filmsScreen, friendScreen, graphicsScreen, loadoutScreen, pauseScreen, readyScreen, resultsScreen, screen, settingsScreen } from '../ui/menu.js';
 import { createWounds } from '../ui/wounds.js';
 import { createFlesh } from '../sound/flesh.js';
@@ -151,7 +151,7 @@ export function createDuelStage(host, { menu, loadout, crates, music }) {
   const blank = () => ({ hp: HEALTH, max_hp: HEALTH, round: 0, tally: '0 : 0', message: '', dummy: false, shots: 0, heads: 0, earned: 0, begun: false, films: [], filmnote: '', score: null, rival: '', again: '' });
   const level = () => friend.on ? 'normal' : settings.now.level;
   const pay = n => { stage.data.earned += collection.earn(n); shooter.sfx.play('brass-earned', { much: Math.min(1, n / 60) }); };
-  const tell = (who, self = false) => { const { data } = stage; film.killed(who, { self, last: match.last }); const { points, times, by } = match.last, how = (times > 1 ? `  ×${times.toFixed(1)}` : '') + (by ? '  ' + FINISH[by].short : ''); if (who === 'me') { pay(forRound(level(), points)); combo.pays(points, match.last); } data.tally = `${match.me} : ${match.foe}`; data.message = who === 'me' ? 'Round won' : `Round lost   +${points} for them${how}`; foe.mortal = false; };
+  const tell = (who, self = false) => { const { data } = stage; film.killed(who, { self, last: match.last }); const { points, times, by } = match.last, how = (times > 1 ? `  ×${times.toFixed(1)}` : '') + (by ? '  ' + FINISH[by].short : ''); if (who === 'me') combo.pays(points, match.last); data.tally = `${match.me} : ${match.foe}`; data.message = who === 'me' ? 'Round won' : `Round lost   +${points} for them${how}`; foe.mortal = false; };
 
   function dress(kit, his = false) {
     const mine = dressing = Promise.race([foe.dress(kit), new Promise(done => setTimeout(done, PATIENCE))]).catch(console.error).then(() => { if (dressing === mine) { dressing = null; clad = his && friend.status === 'here'; go(); } });

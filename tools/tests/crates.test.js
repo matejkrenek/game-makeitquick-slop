@@ -5,7 +5,7 @@ import test from 'node:test';
 import { createCollection } from '../../collection/collection.js';
 import { isPlaced, itemsOf } from '../../collection/items.js';
 import { KNOCK, planOf } from '../../collection/opening.js';
-import { LEVELS, forArena, forDuel, forRound, forWave } from '../../collection/rewards.js';
+import { LEVELS, forArena, forDuel, forWave } from '../../collection/rewards.js';
 import { PRICE, RARE, SURE, TIERS } from '../../collection/tiers.js';
 import { LEVELS as BRAINS } from '../../duel/brain.js';
 import { LOOK, START, THINGS } from '../../duel/wardrobe.js';
@@ -87,7 +87,8 @@ test('winning pays more than losing, playing on more than giving up', () => {
   assert.ok(forWave(6) > forWave(1));
   assert.equal(forArena({ waves: 0, record: true }), 0); assert.ok(forArena({ waves: 3, record: true }) > forArena({ waves: 3 }));
   assert.deepEqual(Object.keys(LEVELS).sort(), Object.keys(BRAINS).sort());
-  for (const level in LEVELS) assert.ok(forDuel({ won: true, level }) > 2 * forDuel({ won: false, level }) && forRound(level) > 0 && forRound(level, 300) > 2 * forRound(level));
+  for (const level in LEVELS) assert.ok(forDuel({ won: true, level }) > 2 * forDuel({ won: false, level }));
+  assert.equal(forDuel({ won: true, level: 'normal' }), 75); assert.equal(forDuel({ won: false, level: 'normal' }), 25);
   assert.equal(forDuel({ won: true, level: 'normal', to: 2000 }), 2 * forDuel({ won: true, level: 'normal' }));
   assert.ok(forDuel({ won: true, level: 'hard' }) > forDuel({ won: true, level: 'easy' }));
   assert.ok(!/collection\.earn/.test(read('range/view.js')));
