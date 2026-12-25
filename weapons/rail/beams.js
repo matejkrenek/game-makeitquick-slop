@@ -1,7 +1,7 @@
 // What the laser and the light do. Only numbers, runs in Node. How they shine is described at the top of 3d/beams.js of the engine
 export const BEAMS = {
-  laser: { kind: 'laser', from: 'laser_front', lens: 'laser_lens', colour: '#18ff3a' },
-  light: { kind: 'light', from: 'light_front', lens: 'light_lens', colour: '#eaf3ff', power: 60, angle: 0.36 }
+  laser: { id: 'laser', name: 'Green laser', kind: 'laser', from: 'laser_front', lens: 'laser_lens', colour: '#18ff3a' },
+  light: { id: 'light', name: 'Weapon light', kind: 'light', from: 'light_front', lens: 'light_lens', colour: '#eaf3ff', power: 60, angle: 0.36 }
 };
 // Eyes in the cone of a light see nothing for a moment: far = m from which it does nothing, wide = rad from the middle of the cone. For the opponent on the computer, a player sees the glare
 export const DAZZLE = { far: 14, wide: 0.3 };

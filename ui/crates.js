@@ -2,8 +2,9 @@
 // Also brass in the other screens and the small lock on what the player does not have yet
 import { collection } from '../collection/own.js';
 import { TIERS, shareOf } from '../collection/tiers.js';
+import { tr } from '../lang/index.js';
 import { small } from './cards.js';
-import { write } from './draw.js';
+import { measure, write } from './draw.js';
 
 const INK = '#f1efe9', DIM = 'rgba(241,239,233,.65)', LINE = 'rgba(241,239,233,.3)', { max, min, round, sin } = Math;
 const ease = (m, on, dt) => m.lit = max(0, min(1, (m.lit ?? 0) + (on ? dt * 9 : -dt * 6)));
@@ -68,7 +69,7 @@ export const elements = {
     name: 'Note about crates', size: [250, 12], make: {}, props: [],
     draw(g, b) {
       const { brass, price, sure, done } = collection, y = b.y + b.h / 2;
-      small(g, done ? 'You have everything there is.' : brass < price ? `${price - brass} more to the next one. Arena and 1 v 1 pay, the range does not.` : sure === 1 ? 'Epic or better is in the next one.' : `Epic or better comes within ${sure} crates.`, b.x, y, { color: DIM });
+      small(g, done ? 'You have everything there is.' : brass < price ? tr('{0} more to the next one. Arena and 1 v 1 pay, the range does not.', price - brass) : sure === 1 ? 'Epic or better is in the next one.' : tr('Epic or better comes within {0} crates.', sure), b.x, y, { color: DIM });
     }
   },
   // Every tier: its chance and how much of it the player has
@@ -100,10 +101,10 @@ export const elements = {
       g.restore();
       g.fillStyle = t.colour; g.fillRect(b.x, b.y + 28, (90 + tier * 32) * late, 1.2);
       g.save(); g.globalAlpha *= late; g.translate(b.x + (1 - late) * -10, 0);
-      const long = won.name.length > 15;
+      const long = tr(won.name).length > 15;
       write(g, won.name, 0, b.y + 47, { font: long ? 'menu-play' : 'menu-name', color: INK });
       write(g, won.of, 0, b.y + 70, { font: 'menu', color: DIM });
-      if (won.again) { write(g, 'Duplicate', 0, b.y + 89, { font: 'menu-on', color: INK }); brassIcon(g, 58, b.y + 88.5, 11); write(g, `+${won.back}`, 67, b.y + 89, { font: 'menu-on', color: '#ffdf94' }); }
+      if (won.again) { write(g, 'Duplicate', 0, b.y + 89, { font: 'menu-on', color: INK }); const x = measure('Duplicate', 'menu-on') + 7; brassIcon(g, x, b.y + 88.5, 11); write(g, `+${won.back}`, x + 9, b.y + 89, { font: 'menu-on', color: '#ffdf94' }); }
       g.restore();
       if (tier > 3 && m.age < 1.2) { g.globalAlpha *= 0.12 * (1 - m.age / 1.2) * (0.6 + 0.4 * sin(m.age * 9)); g.fillStyle = t.colour; g.fillRect(b.x - 400, b.y - 400, 1600, 1200); }
     }

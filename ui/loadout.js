@@ -5,6 +5,7 @@ import { sayEffect } from '../weapons/stats.js';
 import { LOOK, THINGS, shows } from '../duel/wardrobe.js';
 import { cardGrid, headOf, picture, small, tabs } from './cards.js';
 import { lock, tierColour, tierName } from './crates.js';
+import { tr } from '../lang/index.js';
 import { write } from './draw.js';
 import { settings } from './settings.js';
 import { AREAS } from '../weapons/finishes.js';
@@ -37,7 +38,7 @@ function cardsOf(what) {
   const card = (id, name, pic) => { const mine = id === null || loadout.owns(what, id); return { id, name, mine, ...!mine && { tier: tierName(what, id), colour: tierColour(what, id) }, paint: pic ? (g, ...box) => picture(g, pic, ...box) : dash }; };
   if (what === 'weapon') return loadout.list(desk.slot).map(({ id, name }) => card(id, name, id));
   if (!kindOf()) return [];
-  return [card(null, BARE[what]), ...loadout.options(kindOf().id, what).map(o => ({ ...card(o.id, o.name.replace(/ (sights?|grip)$/, ''), `${what}-${o.id}`), note: what === 'finish' ? '' : sayEffect(o, kindOf().data) }))];
+  return [card(null, BARE[what]), ...loadout.options(kindOf().id, what).map(o => ({ ...card(o.id, tr(o.name).replace(/ (sights?|grip)$/, ''), `${what}-${o.id}`), note: what === 'finish' ? '' : sayEffect(o, kindOf().data) }))];
 }
 
 const ease = (m, on, dt) => m.lit = max(0, min(1, (m.lit ?? 0) + (on ? dt * 9 : -dt * 6)));
@@ -58,18 +59,18 @@ export const elements = {
     draw(g, b, el, { state, memory, dt }) {
       const man = el.slot === 'character', kind = man ? null : loadout.weapon(el.slot), on = el.person ? man : desk.slot === el.slot, k = ease(memory, on || !!state, dt);
       const skins = !kind ? [] : [...new Set(areasOf(kind).map(area => loadout.painted(kind.id)[area]).filter(Boolean))].map(id => kind.finishes.find(o => o.id === id).name);
-      const things = !kind ? [] : [...Object.keys(FITS).map(what => kind[FITS[what]]?.find(o => o.id === loadout.fitted(kind.id, what))?.name), skins.length > 1 ? `${skins.length} skins` : skins[0]].filter(Boolean);
+      const things = !kind ? [] : [...Object.keys(FITS).map(what => kind[FITS[what]]?.find(o => o.id === loadout.fitted(kind.id, what))?.name), skins.length > 1 ? tr('{0} skins', skins.length) : skins[0]].filter(Boolean);
       g.fillStyle = `rgba(241,239,233,${0.05 + 0.09 * k})`; g.fillRect(b.x, b.y, b.w, b.h);
       g.fillStyle = INK; if (on) g.fillRect(b.x, b.y + b.h - 1.5, b.w, 1.5);
       g.globalAlpha *= 0.7 + 0.3 * k;
-      small(g, `${el.key}  ${man ? 'You' : SLOTS[el.slot]}`, b.x + 6, b.y + 7, { color: 'rgba(241,239,233,.65)' });
+      small(g, `${el.key}  ${tr(man ? 'You' : SLOTS[el.slot])}`, b.x + 6, b.y + 7, { color: 'rgba(241,239,233,.65)' });
       write(g, man ? 'Character' : kind?.name ?? 'None yet', b.x + 6, b.y + 18.5, { font: 'menu', color: INK });
       if (man) {
         const worn = Object.keys(LOOK).filter(key => !THINGS.includes(key) && shows(settings.now, key));
         worn.forEach((key, i) => swatch(g, settings.now[key], { x: b.x + 6 + i * 11, y: b.y + b.h - 11, w: 9, h: 5.5 }));
         return;
       }
-      small(g, !kind ? 'From crates' : things.join(', ') || 'Nothing on it', b.x + 6, b.y + b.h - 8, { color: 'rgba(241,239,233,.75)', wide: b.w - 10 });
+      small(g, !kind ? 'From crates' : things.map(t => tr(t)).join(', ') || 'Nothing on it', b.x + 6, b.y + b.h - 8, { color: 'rgba(241,239,233,.75)', wide: b.w - 10 });
     }
   },
   // Weapon and what can be chosen for it

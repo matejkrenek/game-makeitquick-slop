@@ -6,7 +6,6 @@ import { STATS } from '../stats.js';
 import { BEAMS } from './beams.js';
 
 const MODEL = new URL('../../models/rail.gltf.json', import.meta.url).href;
-export const NAMES = { laser: 'Green laser', light: 'Weapon light' };
 
 // A weapon without a place for them has a ring around its barrel and a foot on it. high = m from the clamp up to the middle of the barrel, r = its radius
 function ring({ high, r }) {
@@ -22,7 +21,7 @@ function ring({ high, r }) {
 }
 // parent, at = where the clamp is from the zero of that part, m. roll = how it is turned around the barrel: 0 = it hangs, 1.57 = on the right side, -1.57 = on the left one. barrel = { high, r }: it needs a ring
 export const railsOf = ({ parent = 'frame', at, roll = 0, barrel = null }) => Object.keys(BEAMS).map(id => ({
-  id, name: NAMES[id], parent, at, beam: BEAMS[id], stats: STATS[id], files: [MODEL],
+  id, name: BEAMS[id].name, parent, at, beam: BEAMS[id], stats: STATS[id], files: [MODEL],
   async build() {
     const file = await loadModel(MODEL), root = new Group(), body = new Group();
     body.add(file.part(id));
@@ -50,7 +49,7 @@ export const RAILS = {
 
 // The Objects view
 const part = (id, name, note, away, more) => ({ id, name, note, away, group: 'parts', ...more });
-const alone = (id, parts) => ({ id: 'rail-' + id, name: NAMES[id], row: { table: 'attachments', id: 'rail-' + id }, model: MODEL, only: id, width: 0.0145, side: 'Left', groups: { parts: 'Parts' }, parts });
+const alone = (id, parts) => ({ id: 'rail-' + id, name: BEAMS[id].name, row: { table: 'attachments', id: 'rail-' + id }, model: MODEL, only: id, width: 0.0145, side: 'Left', groups: { parts: 'Parts' }, parts });
 export const railObjects = [
   alone('laser', [
     part('laser_body', 'Body', 'Holds the battery and the lamp. Low, so that it does not catch on anything.'),

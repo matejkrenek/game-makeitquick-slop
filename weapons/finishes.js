@@ -23,7 +23,7 @@ const INSIDE = 'markings.*|.*spring.*|firing_pin.*|striker.*|recoil_.*|mag_follo
 export const AREAS = { body: 'Body', barrel: 'Barrel', things: 'Attachments' };
 // How a weapon takes the paint, `coat` of its entry in range/weapons.js. Nothing covers the barrel of a long weapon or of the Desert Eagle, and the magazine of the AK-47 is seen whole.
 // areas = parts of the model that are not its body, with everything on them, see 3d/coat.js. What covers the barrel is painted instead of a hidden one, called = its name then
-const SLIDE = { areas: { barrel: /^slide$/ }, called: { barrel: 'Slide' } };
+const SLIDE = { areas: { barrel: /^slide$/ }, called: { barrel: 'Slide|part' } };
 export const COATS = {
   pistol: { bare: new RegExp(`^(${INSIDE}|barrel|mag_body)$`), ...SLIDE },
   machine: { bare: new RegExp(`^(${INSIDE}|barrel|mag_body)$`), areas: { barrel: /^upper_receiver$/ }, called: { barrel: 'Upper part' } },   // the MAC-10, nearly all of its barrel is inside

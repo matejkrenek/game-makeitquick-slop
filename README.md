@@ -4,7 +4,7 @@ A first person game in the browser about handling a pistol: load it, shoot it, u
 
 **The rule:** this repository holds only what belongs to this game. A change that belongs to the engine is made in the engine repository, even when it comes up while working on the game, and the game then moves to the new engine version. The game imports only from `'engine'` and never patches files in `engine/`.
 
-Everything in the repository is in English.
+Everything in the repository is in English, except for the other languages of the game in `lang/`.
 
 ## Run
 ```
@@ -56,6 +56,7 @@ https://matejkrenek.github.io/game-makeitquick-slop/ is the game for players: no
 - `sound/` `songs.js` the playlist (see Music), the rest is how the pistol sounds: `cues.js` the sounds and places, `takes.js` sets of recordings, `flesh.js` hits into a body, `fall.js` a body that falls, `takes/` the files, one for each set, `cuts.js` where each take is in them, `sources.md` where every one is from
 - `handling/` the pistol by sound only: sliders and buttons work the whole weapon, below are its demos at any speed
 - `tools/sound/` makes the recordings, never published
+- `lang/` the languages: `index.js` `tr()`, `cs.js` Czech, `texts.js` and `check.mjs` find what is missing, see Languages below
 - `data/credits.js` the screen Credits of the main menu, drawn by `ui/credits.js`. Songs get there by themselves, **anything else made by somebody else needs a row**, `npm test` checks authors of recordings. The studio and the engine are left out on purpose
 
 ## Tuning
@@ -64,6 +65,17 @@ The **Database** view (after `npm start`, or in the artifact) changes numbers of
 - A new weapon is in the table by itself. One with automatic fire needs a line in `CYCLE`, `npm test` says when it is wrong. A new number = one more field
 - Only what was changed is saved. The page for players has no database: what should be there has to be written into the code, or given to `extend({ edits })`
 - With friends every game counts with its own numbers, so changes are for trying things out alone
+
+## Languages
+The game is in English and Czech, English is the first one. The player switches it in Settings, at once and for good (`language` in `ui/settings.js`).
+
+Every text for the player is written in English where it is used, and in the same change in Czech in `lang/cs.js`, where the English text is the key:
+- A whole text needs nothing more: `write()`, `small()`, `measure()`, `wrap()`, `fill()` and `keycap()` of `ui/` translate what they get. Names written by players and titles of songs go with `raw: true`.
+- A text put together from more, or shown by something else (messages of `data`, elements `text` of the engine, HTML), goes through `tr()` of `lang/index.js`: `tr('Round {0}', n)`. Never join pieces of a sentence.
+- One English text with two meanings has a note after `|`, which is never shown: `tr('Back|walk')`.
+- `tr()` is called when the text is shown, never in a constant when a file is loaded, or the switch would not change it. Lists stay in English.
+
+`npm run lang` says what is missing, and so does a test. What is the same in every language is in `SAME` of `lang/texts.js`. Editors and errors for developers stay in English. A new language is a file like `lang/cs.js` and a line in `LANGUAGES`.
 
 ## Hidden maps, weapons and attachments
 `data/shown.js` names maps, weapons and attachments (sights and things on the muzzle) that are finished but not offered to the player now. The eye beside each of them in the **Maps** and **Objects** views (or *Offered to the player* in the Database view) hides or shows them at once, but only in the artifact and after `npm start`. What everybody should see is changed in the file. What is not named there is shown.

@@ -1,12 +1,13 @@
 // The version of the game under the list of the main menu and the screen it opens: every version of data/changelog.js under the newer one. The list scrolls by the wheel, by dragging it or its bar, and by arrows
 import { measure, wrap } from 'engine';
 import CHANGES from '../data/changelog.js';
+import { language } from '../lang/index.js';
 import { write } from './draw.js';
 
 const INK = '#f1efe9', DIM = 'rgba(241,239,233,.6)', { exp, max, min } = Math;
 const HEAD = 24, LINE = 14, GAP = 3, SPACE = 13, INDENT = 11, BAR = 14, EDGE = 12;   // name of a version, a line of text, between changes, between versions, before a text, free on the right for the bar, around the list
 const WIDE = 296;   // write() breaks what is longer than 300 by itself
-const LANGUAGE = 'en', said = ([english]) => english;   // a change is [English, Czech]
+const said = ([english, czech]) => language.id === 'cs' ? czech : english;   // a change is [English, Czech]
 export const VERSION = CHANGES[0].version;
 
 const list = { at: 0, to: 0, held: null };   // where it is, where it goes, what the mouse holds
@@ -14,9 +15,9 @@ const inside = b => ({ x: b.x + EDGE, y: b.y + EDGE, w: b.w - 2 * EDGE, h: b.h -
 let laid = null;
 // Lines are broken again once the fonts are there
 function layout(w) {
-  const key = `${w} ${measure(said(CHANGES[0].changes[0]), 'menu')}`;
+  const key = `${language.id} ${w} ${measure(said(CHANGES[0].changes[0]), 'menu')}`;
   if (laid?.key === key) return laid;
-  const day = new Intl.DateTimeFormat(LANGUAGE, { dateStyle: 'medium' }), rows = [];
+  const day = new Intl.DateTimeFormat(language.id, { dateStyle: 'medium' }), rows = [];
   let y = 0;
   for (const { version, date, changes } of CHANGES) {
     rows.push({ y, h: HEAD, version, date: day.format(new Date(date + 'T12:00')) });

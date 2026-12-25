@@ -1,10 +1,17 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
-  { version: '0.24.0', date: '2026-12-26', changes: [
+  { version: '0.25.0', date: '2026-12-26', changes: [
     ['Green laser for every weapon: the dot shows where the shot goes, and shooting from the hip is more accurate', 'Zelený laser na každou zbraň: tečka ukazuje, kam střela půjde, a střelba od boku je přesnější'],
     ['Weapon light for every weapon: it lights dark places and dazzles opponents who look into it', 'Světlo na každou zbraň: posvítí do tmy a oslní soupeře, který se do něj dívá'],
     ['Both come from crates, L switches them on and off', 'Obojí padá z beden, L je zapíná a vypíná']
+  ] },
+  { version: '0.24.0', date: '2026-12-26', changes: [
+    ['The game speaks Czech too, the language is in the settings', 'Hra umí i česky, jazyk se přepíná v nastavení']
+  ] },
+  { version: '0.23.1', date: '2026-12-26', changes: [
+    ['Wall jumps, wall runs and flips no longer throw you through a wall when you hit the ceiling', 'Odraz od zdi, běh po zdi ani salto tě už neprohodí zdí, když narazíš do stropu'],
+    ['Up on something close under the ceiling you stay crouched', 'Na věci těsně pod stropem zůstaneš v dřepu']
   ] },
   { version: '0.23.0', date: '2026-12-26', changes: [
     ['Three grips under the handguard of the AK-47, Dragunov and SSG 10, the left hand holds them', 'Tři přední rukojeti na AK-47, Dragunov a SSG 10, levá ruka je drží'],

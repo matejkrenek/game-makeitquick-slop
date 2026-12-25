@@ -1,5 +1,7 @@
 // Keys and buttons of the mouse that the player may change, for all places at once, remembered in this browser. A gamepad stays as it is. No DOM is needed, runs in Node too.
 //   keys.bind('crouch', 'ControlLeft'); keys.name('crouch') === 'Ctrl'; fill('2× @dodge') === '2× Caps Lock'; const off = keys.join(stage.input)
+import { tr } from '../lang/index.js';
+
 const KEY = 'keys';
 // What each of them has at the start: event.code, Mouse0 left, Mouse1 the wheel, Mouse2 right, Mouse3 and Mouse4 at the side. Actions up to `lie` are read by the engine, the others by range/shooter.js
 export const FIRST = {
@@ -63,5 +65,5 @@ export function createKeys(store = globalThis.localStorage) {
 }
 export const keys = createKeys();
 // @action in a text is its key
-export const fill = text => text.replace(/@(\w+)/g, (all, action) => FIRST[action] ? keys.name(action) : all);
+export const fill = text => text.replace(/@(\w+)/g, (all, action) => FIRST[action] ? tr(keys.name(action)) : all);
 try { globalThis.navigator?.keyboard?.getLayoutMap?.().then(keys.know, () => {}); } catch {}

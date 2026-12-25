@@ -6,6 +6,7 @@
 import { onSound, sharedAudio } from 'engine';
 import { SONGS } from '../sound/songs.js';
 import { THEME } from '../sound/theme.js';
+import { tr } from '../lang/index.js';
 import { settings } from '../ui/settings.js';
 import { createShelf } from './shelf.js';
 import { mayChange, pick } from './shuffle.js';
@@ -48,7 +49,7 @@ export function createGameMusic() {
     audio.onended = () => { if (d === live && !next) forward(FAST); };
     audio.onplaying = () => { if (d.asked) failed = 0; arrive(); };
     audio.onpause = () => { if (d.asked && d === (next ?? live) && !audio.ended && !document.hidden) { wanted = false; keep(); go(); } };   // a key of the keyboard or headphones taken off
-    audio.onerror = () => { if (!d.asked || audio.src !== d.url) return; d.halt(); d.url = ''; say(`${current().title} did not load`); if (++failed < list().length) forward(FAST); else { wanted = false; go(); } };
+    audio.onerror = () => { if (!d.asked || audio.src !== d.url) return; d.halt(); d.url = ''; say(tr('{0} did not load', current().title)); if (++failed < list().length) forward(FAST); else { wanted = false; go(); } };
     return d;
   }
   function open() {
@@ -57,7 +58,7 @@ export function createGameMusic() {
     out = new GainNode(ctx, { gain: 0 }); tone = new BiquadFilterNode(ctx, { type: 'lowpass', frequency: 18000, Q: 0.5 });
     tone.connect(out).connect(ctx.destination);
     const main = voice(() => theme.stop(), () => !!theme.phase);
-    theme = createTheme(ctx, main.gain, { onFail() { if (!adapts() || !wanted) return; say(`${THEME.title} did not load`); forward(FAST); } });
+    theme = createTheme(ctx, main.gain, { onFail() { if (!adapts() || !wanted) return; say(tr('{0} did not load', THEME.title)); forward(FAST); } });
     decks = [deck(), deck()]; voices = [main, ...decks];
     setInterval(tick, TICK * 1000);
     mix(0.01);
@@ -173,7 +174,7 @@ export function createGameMusic() {
       let first = null, bad = 0, lost = 0;
       const all = [...files];
       for (const [i, file] of all.entries()) {
-        say(all.length > 1 ? `Adding ${i + 1} of ${all.length}…` : 'Adding…', 60);
+        say(all.length > 1 ? tr('Adding {0} of {1}…', i + 1, all.length) : 'Adding…', 60);
         const id = `own-${file.name}-${file.size}`, there = find(id);
         if (there) { first ??= there; continue; }
         try {
@@ -183,7 +184,7 @@ export function createGameMusic() {
           own.push(mine); first ??= mine;
         } catch (e) { console.warn(file.name, e); bad++; }
       }
-      say(bad ? `${bad === 1 ? 'One file' : bad + ' files'} can not be played here` : lost ? 'Only until the page is closed' : 'Added', 4);
+      say(bad ? bad === 1 ? 'One file can not be played here' : tr('{0} files can not be played here', bad) : lost ? 'Only until the page is closed' : 'Added', 4);
       if (first) { wanted = picked = true; choose(first); }
     },
     // Takes an own song away for good

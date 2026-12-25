@@ -37,7 +37,7 @@ export const elements = {
       el.most = most(b); el.goal = min(el.most, el.goal); el.scroll += (el.goal - el.scroll) * (1 - exp(-dt * 16));
       const over = under(el, b, pointer), right = b.x + b.w - BAR;
       g.save(); g.beginPath(); g.rect(b.x - 4, b.y, b.w + 4, b.h); g.clip();
-      LINES.forEach(({ name, what, who, note, y, h }, i) => {
+      LINES.forEach(({ name, what, who, note, raw, y, h }, i) => {
         const top = b.y + y - el.scroll, mid = top + h / 2;
         if (top >= b.y + b.h || top + h <= b.y) return;
         if (name) {
@@ -46,8 +46,8 @@ export const elements = {
           return;
         }
         if (i === over) { g.fillStyle = 'rgba(241,239,233,.12)'; g.fillRect(b.x - 4, top, right - b.x + 8, h); }
-        small(g, what, b.x, mid, { color: DIM, wide: WHO - 6 });
-        small(g, who, b.x + WHO, mid, { color: INK, wide: right - b.x - WHO - NOTE });
+        small(g, what, b.x, mid, { color: DIM, wide: WHO - 6, raw });
+        small(g, who, b.x + WHO, mid, { color: INK, wide: right - b.x - WHO - NOTE, raw });
         if (note) small(g, note, right, mid, { color: DIM, align: 1, wide: NOTE - 6 });
       });
       g.restore();

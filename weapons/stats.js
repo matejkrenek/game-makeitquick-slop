@@ -3,6 +3,7 @@
 //   rise: how far a shot throws the weapon and the aim up, side: how far aside, shove: how hard it pushes back and shakes the view, spread: of all bullets, hip: only of what comes on top when shooting from the hip
 // A new thing = a line here by its id and `stats: STATS[id]` in its option. The Database view (Attachments) and the loadout then have it by themselves.
 // A thing on the muzzle also has a line in muzzle/devices.js, weight and gas, from which the engine works out more of `rise`, `shove` and `spread`. This comes on top
+import { tr } from '../lang/index.js';
 import { helpOf } from '../engine/3d/afterkick.js';
 import { createMuzzleDevice } from '../engine/3d/muzzle-device.js';
 
@@ -29,5 +30,5 @@ export function effectOf(option, { shooting, mechanics }) {
 // The same as words for the loadout, '' = only looks: 'recoil -57 %, spread -25 %'. What keeps a weapon mostly from jumping aside says that too
 export function sayEffect(option, data) {
   const e = effectOf(option, data), part = (name, share) => Math.abs(share - 1) < 0.005 ? null : `${name} ${share < 1 ? '-' : '+'}${Math.round(Math.abs(share - 1) * 100)} %`;
-  return [part('recoil', e.rise) ?? part('push', e.shove), !option.device && e.side < e.rise - 0.05 && part('aside', e.side), part('spread', e.spread), part('from the hip', e.hip)].filter(Boolean).join(', ');
+  return [part(tr('recoil'), e.rise) ?? part(tr('push'), e.shove), !option.device && e.side < e.rise - 0.05 && part(tr('aside'), e.side), part(tr('spread'), e.spread), part(tr('from the hip'), e.hip)].filter(Boolean).join(', ');
 }

@@ -1,5 +1,6 @@
 // What the HUD and the menu draw with: fonts, silhouettes of weapons, soft shadows. Measures are in game pixels, the screen is 360 high
-import { drawText, measure } from 'engine';
+import { drawText, fill as put, measure as wide, wrap as broken } from 'engine';
+import { tr } from '../lang/index.js';
 
 // The HUD is in Saira, menus in Barlow. Both are loaded by index.html. The engine draws its own texts in the first five
 const saira = (name, size, weight = 500) => ({ name, family: 'Saira Semi Condensed', weight, size, cap: size * 0.7, line: size * 1.25 });
@@ -10,17 +11,21 @@ export const fonts = {
 };
 export const PALE = '#e9efe6', LIME = '#c9ff5e', WARM = '#ffb26b', RED = '#ff5a3d';
 
+// All of these take a text in English and show it in the language of the player (lang/index.js). raw = it is a name that somebody wrote, it stays as it is
+export const measure = (text, font) => wide(tr(text), font);
+export const wrap = (text, font, width) => broken(tr(text), font, width);
+export const fill = (text, data) => put(tr(text), data);   // {name} is a value of the data
 // Text with a soft shadow, so that it can be read over a white wall too. x is its left end, middle or right end by align
-export function write(g, text, x, y, { font = 'small', color = PALE, align = 0, shadow = true } = {}) {
+export function write(g, text, x, y, { font = 'small', color = PALE, align = 0, shadow = true, raw = false } = {}) {
   if (shadow) lift(g);
-  drawText(g, text, x - 300 * align, y - 10, 300, 20, { font, color, align, edge: 'none' });
+  drawText(g, raw ? text : tr(text), x - 300 * align, y - 10, 300, 20, { font, color, align, edge: 'none' });
   if (shadow) flat(g);
 }
-// As much of a text as fits into a width
+// As much of a text as fits into a width, it is not translated here
 export function fitText(text, font, width) {
-  if (measure(text, font) <= width) return text;
+  if (wide(text, font) <= width) return text;
   let n = text.length;
-  while (n > 1 && measure(text.slice(0, n) + '…', font) > width) n--;
+  while (n > 1 && wide(text.slice(0, n) + '…', font) > width) n--;
   return text.slice(0, n).trimEnd() + '…';
 }
 export function lift(g) { g.shadowColor = 'rgba(0,0,0,.75)'; g.shadowBlur = 2.4 * g.getTransform().a; g.shadowOffsetY = 0.4 * g.getTransform().a; }
@@ -42,7 +47,7 @@ export function silhouette(g, id, x, y, w, h, align = 1) {
   g.drawImage(img, x - iw * align, y - ih / 2, iw, ih);
   return iw;
 }
-export const capWidth = key => Math.max(11, 6 + key.length * 4.6);
+export const capWidth = key => Math.max(11, 6 + tr(key).length * 4.6);
 // A key as it looks on the keyboard, returns how wide it is
 export function keycap(g, key, x, y) {
   const w = capWidth(key);

@@ -1,12 +1,12 @@
 // The menu over the standing game, the same in every place: a list on the left, weapons and choices on the right.
 // Places give it a list of items, `screen` makes the screens and `behind` darkens the game under them
-import { createElement as E, fill, measure, VERSION } from 'engine';
+import { createElement as E, VERSION } from 'engine';
 import { elements as achievementElements } from './achievements.js';
 import { elements as assemblyElements } from './assembly.js';
 import { elements as changeElements } from './changes.js';
 import { elements as crateElements } from './crates.js';
 import { elements as creditElements } from './credits.js';
-import { capWidth, keycap, silhouette, write } from './draw.js';
+import { capWidth, fill, keycap, measure, silhouette, write } from './draw.js';
 import { desk, elements as loadoutElements } from './loadout.js';
 import { elements as filmElements } from './films.js';
 import { MODES, cellOf, elements as modeElements } from './modes.js';
@@ -126,7 +126,7 @@ const own = {
       const k = smooth(memory, el.action && !!state, dt), y = b.y + b.h / 2, right = b.x + b.w, value = data[el.value];
       backing(g, b, k);
       write(g, el.text, b.x, y, { font: 'menu', color: k > 0.5 ? INK : 'rgba(241,239,233,.7)' });
-      write(g, value || el.empty, right, y, { font: 'menu', color: value ? INK : DIM, align: 1 });
+      write(g, value || el.empty, right, y, { font: 'menu', color: value ? INK : DIM, align: 1, raw: !!value });
       if (el.action) { g.fillStyle = k ? INK : LINE; g.fillRect(right - 110, b.y + b.h - 2.5, 110, 0.7); }
     }
   },
@@ -163,7 +163,7 @@ const items = (list, top = 98) => list.map(([text, action, more], i) => ['menu-i
 const PLAYER = ['menu-music', { name: 'Music', ...at(254, 306, WIDE, HIGH) }];
 export const CHOICES = [['Sight', 'sight'], ['Muzzle', 'muzzle'], ['Laser & light', 'rail'], ['Gloves', 'gloves']];
 // Rows of the settings. A slider is a number from settings.js, the others are in `choices` of range/shooter.js
-export const SETTINGS = [['Volume', 'volume'], ['Music', 'music'], ['Mouse sensitivity', 'sense'], ['Aim', 'aiming'], ['Sprint', 'sprint'], ['Screen shake', 'effects'], ['First person', 'eyes'], ['View in rolls and flips', 'around']];
+export const SETTINGS = [['Volume', 'volume'], ['Music', 'music'], ['Mouse sensitivity', 'sense'], ['Aim', 'aiming'], ['Sprint', 'sprint'], ['Screen shake', 'effects'], ['First person', 'eyes'], ['View in rolls and flips', 'around'], ['Language', 'language']];
 // The page Graphics of the settings, all in `choices` of range/shooter.js. [text, name, true] is only read
 export const GRAPHICS = [['Fullscreen', 'fullscreen'], ['FPS limit', 'fps'], ['Now', 'drawn', true], null, ['Quality', 'quality'], ['Resolution', 'resolution'], ['Smooth edges', 'edges'], ['Shadows', 'shadows'], ['Shaded corners', 'corners'], ['Glow', 'glow']];
 const PACK = ['Loadout', 'do:loadout'], CRATES = ['Crates', 'do:crates', { count: 'crates' }], FEATS = ['Achievements', 'do:achievements', { count: 'prizes' }], MORE = [['Settings', 'do:settings'], ['Controls', 'do:controls']], LEAVE = [['Main menu', 'do:menu']];
@@ -242,7 +242,7 @@ export const settingsScreen = (id, name) => screen(id, name, [
 ]);
 // The page Keys of the settings: two columns of actions from keys.js
 export const BINDS = [
-  [['Forward', 'up'], ['Back', 'down'], ['Left', 'left'], ['Right', 'right'], ['Sprint', 'run'], ['Jump', 'jump'], ['Crouch, slide', 'crouch'], ['Lie down', 'lie'], ['Dodge', 'dodge'], ['Lean left', 'leanLeft'], ['Lean right', 'leanRight'], ['Kick', 'kick'], ['Push away', 'shove']],
+  [['Forward', 'up'], ['Back|walk', 'down'], ['Left', 'left'], ['Right', 'right'], ['Sprint', 'run'], ['Jump', 'jump'], ['Crouch, slide', 'crouch'], ['Lie down', 'lie'], ['Dodge', 'dodge'], ['Lean left', 'leanLeft'], ['Lean right', 'leanRight'], ['Kick', 'kick'], ['Push away', 'shove']],
   [['Shoot', 'fire'], ['Aim', 'aim'], ...Object.values(SLOTS).map((name, i) => [name, 'weapon' + i]), ['Load', 'load'], ['Unload', 'unload'], ['Single or automatic', 'mode'], ['Next muzzle', 'muzzle'], ['Laser or light on, off', 'beam'], ['Look at the weapon', 'inspect'], ['Focus', 'slow'], ['Next gloves', 'gloves'], ['New paper', 'paper'], ['Scoreboard', 'board']]
 ];
 export const keysScreen = (id, name) => screen(id, name, [

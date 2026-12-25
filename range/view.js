@@ -14,6 +14,7 @@ import { createFlyover } from '../game/flyover.js';
 import { FIGHTERS } from './fighters.js';
 import { WEAPONS, harmOf } from '../arena/waves.js';
 import { createOwnBody, shootsSelf } from '../game/body.js';
+import { tr } from '../lang/index.js';
 import { createWounds } from '../ui/wounds.js';
 import { createHeat } from '../game/tension.js';
 import { PLAY, createSheet } from '../duel/sheet.js';
@@ -133,9 +134,9 @@ export function createRangeStage(host, { menu, arena, free, teams, join, assembl
       heat.update(real); music.feel(heat.now); music.update(real);
       const { bench, kind, slow } = shooter;
       s.data.holes = range.holes().length;
-      s.data.slow = slow ? `Time runs ${slow} times slower` : '';
+      s.data.slow = slow ? tr('Time runs {0} times slower', slow) : '';
       // Work at the table: how it goes and what the mouse does now, or that there is something to do
-      s.data.hints = shooter.clearing ? [['', 'It must be empty first']] : bench.on ? bench.text ? [['', bench.text]] : [['', `${bench.count} of ${kind.full}`], ...HINTS[bench.phase] ?? []]
+      s.data.hints = shooter.clearing ? [['', 'It must be empty first']] : bench.on ? bench.text ? [['', bench.text]] : [['', tr('{0} of {1}', bench.count, kind.full)], ...HINTS[bench.phase] ?? []]
         : bench.near && !shooter.busy ? [...kind.fills ? [['U', 'Fill a magazine']] : [], ...shooter.strips ? [['N', 'Take it apart']] : []] : [];
       s.data.fps = s.loop.fps;
     },
@@ -165,7 +166,7 @@ export function createRangeStage(host, { menu, arena, free, teams, join, assembl
       if (stands && !portrait.on) portrait.show(true);
       if (hangs || stands) { stock(); closet.open(hangs ? 'weapons' : 'character'); portrait.prepare(); } else closet.rest();   // see duel/closet.js
       if (packing && !hangs && !stands && !opens) packed();
-      if (out && !was) { table?.show(true); const best = bestScore(); s.data.arena_best = best ? `Best ${best}` : ''; }
+      if (out && !was) { table?.show(true); const best = bestScore(); s.data.arena_best = best ? tr('Best {0}', best) : ''; }
       if (id === 'range') { s.data.begun = true; if (was) { table.look(0); table.leave(); } } else { shooter.letGo(); if (was && !out) table?.show(false); }
     },
     onUse(el, kind, id, s) {
