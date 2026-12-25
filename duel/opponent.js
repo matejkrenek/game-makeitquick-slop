@@ -2,7 +2,7 @@
 //   const foe = await createOpponent(stage, { surround, ground, room, under, floors, onHit(part, dead, id of a strike), onFire() }); foe.start({ x, z, yaw }); foe.update(dt, { x, z, eye, chest, down }, thinks)
 import { createDouble, createFigure } from 'engine';
 import { Vector3 } from 'three';
-import { STRIKES } from '../arena/strikes.js';
+import { STRIKES, toss } from '../arena/strikes.js';
 import { WEAPONS, harmOf } from '../arena/waves.js';
 import { createShooter } from '../range/shooter.js';
 import { carried } from '../range/weapons.js';
@@ -66,13 +66,13 @@ export async function createOpponent(stage, { player, surround, ground, room, un
 
   // A strike from near, hit = as whomStrikes() of the engine gives it. A friend is thrown by the own game
   function strike({ part, at, way }, id) {
-    const { push, fells, throws, stun } = STRIKES[id], to = new Vector3(way.x, way.y, way.z).normalize(), place = { at: new Vector3(...at), normal: to.clone().negate(), blunt: true };
+    const { push, fells } = STRIKES[id], to = new Vector3(way.x, way.y, way.z).normalize(), place = { at: new Vector3(...at), normal: to.clone().negate(), blunt: true };
     if (!foe.mortal || figure.limp) return;
     if (friend) { figure.hit(part, to, push, place); onHit(part, false, id); friend.claim(part, id, 1, to.toArray()); return; }
     health -= harmOf(id, part);
     const dead = health <= 0;
     if (dead) foe.die(part, to, fells, place);
-    else { figure.hit(part, to, push, place); person.shove(way.x * throws, way.z * throws, stun); const p = stage.person.position; brain.hear(p.x, p.z); }
+    else { figure.hit(part, to, push, place); toss(person, way, STRIKES[id]); const p = stage.person.position; brain.hear(p.x, p.z); }
     onHit(part, dead, id);
   }
 
@@ -125,7 +125,7 @@ export async function createOpponent(stage, { player, surround, ground, room, un
     start({ x, z, yaw }) {
       health = HEALTH; press = waited = off = 0; settled = false; todo = []; person.led = null;
       input.clear(); brain.reset();
-      person.position.set(x, 0, z); person.yaw = yaw; person.pitch = person.leaning = 0; person.crouching = false;
+      person.stand(); person.position.set(x, 0, z); person.yaw = yaw; person.pitch = person.leaning = 0; person.crouching = false;
       person.update(0.25); person.update(0.25);
       shooter.renew();
       if (worn) shooter.settle(worn.held);
@@ -143,7 +143,7 @@ export async function createOpponent(stage, { player, surround, ground, room, un
       let move = { x: 0, y: 0 }, aim = false, run = false;
       if (thinks && dt) {
         const { position: p, yaw, pitch } = person, { count, chamber, full } = shooter.load;
-        const wish = brain.think(dt, { x: p.x, z: p.z, eye: p.y + person.height, yaw, pitch, aim: person.aim, rounds: count + chamber, full, busy: shooter.busy, over: person.overThere, vaulting: !!person.vault, striking: !!person.striking }, other);
+        const wish = brain.think(dt, { x: p.x, z: p.z, eye: p.y + person.height, yaw, pitch, aim: person.aim, rounds: count + chamber, full, busy: shooter.busy, over: person.overThere, vaulting: !!person.vault, striking: !!person.striking, down: !!person.tumble }, other);
         const s = Math.sin(yaw), c = Math.cos(yaw), k = person.sense / (1 + (person.zoom - 1) * person.aim);
         move = { x: wish.x * c - wish.z * s, y: wish.x * s + wish.z * c };
         ({ aim, run } = wish);

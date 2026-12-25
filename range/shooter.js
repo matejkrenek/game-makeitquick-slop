@@ -93,7 +93,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
   // Over a thing the left hand leans on it, whoever has it free. A hand that loads the weapon goes on with that
   const ledge = new Object3D(), spot = {}, NEAR = 0.42, LOW = 0.36, ASIDE = 0.46;
   let leaning = false;
-  let asks = null, since = 9, lastStrike = '', lastPush = '';   // 'kick' or 'shove' that is wanted, s since the last one ended, which one it was, the last one by the hands
+  let asks = null, since = 9, lastStrike = '', lastPush = '', lastKick = '';   // 'kick' or 'shove' that is wanted, s since the last one ended, which one it was, the last one by the hands and by the legs
   function lean(person) {
     const at = person.vault && idle() ? handOn(person.vault, stage.outside ? 0 : 0.14, spot) : null, { hands } = gun, arm = hands?.arms.left;
     if (at) {
@@ -312,6 +312,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
   const empty = () => { const { magazine, chamber, slide, stop } = gun.weapon.state; return !magazine && !chamber && !stop.held && slide.x === 0; };
   const idle = () => !script && !carry && !working() && !swap.on && !shove.on;
   const balances = person => person.sliding && !person.vault && gun.hands.grips.has('balance') && idle() && busy <= 0 && !stage.input.down('fire') && !stage.input.down('aim') && !person.focus;
+  const knee = ({ position: p }) => [p.x, p.y + 0.3, p.z];
   // F and V: a press during a strike waits for its end
   function strikes(dt, wanted) {
     const { person } = stage, now = person.striking;
@@ -319,7 +320,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     if (wanted) asks = wanted;
     if (!asks || now && now.t < now.kind.free) return;
     const others = shooter.melee?.others() ?? [], again = since < AGAIN;
-    shooter.strike(asks === 'kick' ? kickOf(person, others, again && lastStrike.startsWith('kick') && lastStrike !== 'kick-spin') : shoveOf(person, others, { long: kind.slot === 'long', again: again && lastStrike.startsWith('shove'), last: lastPush }));
+    shooter.strike(asks === 'kick' ? kickOf(person, others, { again: again && lastStrike.startsWith('kick') && lastStrike !== 'kick-spin', last: lastKick, open: one => clear(knee(person), knee(one), person.walls) }) : shoveOf(person, others, { long: kind.slot === 'long', again: again && lastStrike.startsWith('shove'), last: lastPush }));
     asks = null;
   }
   const soundOf = id => id.startsWith('shove-') ? { kind: id.slice(6) } : null;
@@ -328,24 +329,25 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     if (!melee) return;
     const all = whomStrikes(person, reach, melee.others(), (a, b) => clear(a, b, person.walls));
     for (const hit of all) melee.onHit(hit, id);
-    if (!all.length) return;
+    if (!all.length) return false;
     const how = soundOf(id);
     sfx.play(how ? 'shove-hit' : 'kick-hit', { force: Math.min(1, push / (how ? 1.5 : 2)), ...how ?? { place: all[0].part === 'head' ? 'head' : 'body' } });
     stage.senses.feel({ shake: [0.35, 0.2, 0.4], punch: 0.5 }, 0.6);
+    return true;
   }
   const shooter = {
     // Strikes from near. melee = { others: () => puppets or `one` of figures that may be hit, onHit({ one, part, at, way }, id) }, set by the place, null = it hits nobody. What it does to them is up to the place, see arena/strikes.js
     melee: null,
     onStrike: null,   // (id, seed) one began
-    // seed = any number, the same one makes a push look the same again
+    // seed = any number, the same one makes a strike look the same again
     strike(id, seed = Math.random()) {
       const how = BLOWS[id], { person } = stage;
       // Hands that load or change the weapon have no time for it. One who is led did it already in the other game
       if (!how || how.hands && !person.led && !(idle() || looking || shove.on)) return false;
-      if (!person.strike(how.hands ? { ...how, ...varyOf(how, seed) } : how)) return false;
+      if (!person.strike({ ...how, ...varyOf(how, seed) })) return false;
       if (looking) stopLooking();
       lastStrike = id;
-      if (how.hands) lastPush = id;
+      if (how.hands) lastPush = id; else lastKick = id;
       shooter.onStrike?.(id, seed);
       return true;
     },
@@ -420,6 +422,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       s.person.onStrike = ({ id }) => sfx.play(soundOf(id) ? 'shove' : 'kick', { force: Math.min(1, 0.35 + STRIKES[id].push / 3), ...soundOf(id) });
       s.person.onStrikeLand = lands;
       s.person.onSlam = speed => sfx.play('kick-hit', { force: Math.min(0.8, speed / 9), place: 'body' });
+      s.person.onFall = () => { sfx.play('jump-land', { force: 0.9, ground: under() }); sfx.play('kick-hit', { force: 0.45, place: 'body' }); s.senses?.feel({ shake: [0.5, 0.25, 0.5], punch: 0.6 }, 0.8); };
       if (heard) shooter.sound(true);
     },
     // f(gun, kind) for every weapon that is here and for each that comes later by equip(): what it hits, who hears it

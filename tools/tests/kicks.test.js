@@ -89,15 +89,34 @@ test('no two pushes look the same, but the same seed gives the same one', () => 
     }
   }
 });
-test('where one looks says which kick it is', () => {
-  const p = { ...me, height: 1.62, speed: 0, airborne: false }, at = [someone(0, -1)];
-  assert.equal(kickOf({ ...p, pitch: -0.05 }, at), 'kick-high');
-  assert.equal(kickOf({ ...p, pitch: -0.45 }, at), 'kick-front');
-  assert.equal(kickOf({ ...p, pitch: -0.85 }, at), 'kick-low');
-  assert.equal(kickOf({ ...p, pitch: 0 }, [someone(0, -1, 0.5)]), 'kick-front');
-  assert.equal(kickOf({ ...p, pitch: 0 }, []), 'kick-front');
-  assert.equal(kickOf({ ...p, pitch: -0.85 }, at, true), 'kick-spin');
-  assert.equal(kickOf({ ...p, pitch: -0.05, speed: 5 }, at, true), 'kick-front');
+test('where one looks says which kicks it can be, and it is not the same one twice', () => {
+  const p = { ...me, height: 1.62, speed: 0, airborne: false }, at = [someone(0, -1.2)];
+  const many = (person, others, how) => [...new Set(Array.from({ length: 100 }, (_, i) => kickOf({ ...p, ...person }, others, { random: () => i / 100, ...how })))].sort();
+  const high = many({ pitch: -0.05 }, at), front = many({ pitch: -0.45 }, at), low = many({ pitch: -0.85 }, at);
+  assert.ok(high.includes('kick-high') && front.includes('kick-front') && low.includes('kick-low'));
+  assert.ok(high.length > 1 && front.length > 1 && low.length > 1, [high, front, low].join(' | '));
+  assert.ok(many({ pitch: -0.45 }, [someone(0, -0.8)]).includes('kick-knee')); assert.ok(!front.includes('kick-knee'));
+  assert.ok(!many({ pitch: 0 }, []).includes('kick-high'));
+  assert.ok(!many({ pitch: -0.85 }, at, { last: 'kick-low' }).includes('kick-low'));
+  assert.deepEqual(many({ pitch: -0.85 }, at, { again: true }), ['kick-spin']);
+});
+test('both feet fly only sometimes, out of a sprint and at somebody who is far enough', () => {
+  const p = { ...me, height: 1.62, pitch: 0, speed: 5, airborne: false }, far = [someone(0, -2.4)];
+  const share = (person, others, how) => Array.from({ length: 100 }, (_, i) => kickOf({ ...p, ...person }, others, { random: () => i / 100, ...how })).filter(id => id === 'kick-drop').length;
+  assert.ok(share({}, far) > 10 && share({}, far) < 40, `${share({}, far)}`);
+  assert.equal(share({}, far, { last: 'kick-drop' }), 0); assert.equal(share({ speed: 3 }, far), 0); assert.equal(share({}, far, { open: () => false }), 0);
+  assert.equal(share({}, []), 0); assert.equal(share({}, [someone(0, -1)]), 0);
+});
+test('who jumps in with both feet falls too, but is up sooner than whom it hit', () => {
+  const p = createPerson(), foe = createPerson(), falls = [];
+  p.onFall = name => falls.push(name); foe.onFall = name => falls.push(name);
+  p.onStrikeLand = () => { foe.knock(0, -7); return true; };
+  assert.ok(p.strike(KICKS.drop)); assert.ok(p.tumble);
+  let mine = 0, his = 0, low = 9;
+  for (let t = 0; t < 4; t += DT) { p.update(DT, NONE); foe.update(DT, NONE); if (p.tumble) mine = t; if (foe.tumble) his = t; low = Math.min(low, p.height); if (p.tumble) assert.equal(p.strike(KICKS.low), false); }
+  assert.ok(mine > 1 && his > mine + 0.6, `${mine} ${his}`); assert.ok(low < 0.8, `${low}`); assert.deepEqual(falls.sort(), ['drop', 'front'].sort());
+  assert.ok(p.height > 1.5 && foe.height > 1.5 && !p.fallen && !foe.fallen);
+  foe.knock(0, 7); foe.update(DT, NONE); foe.stand(); assert.ok(!foe.tumble);
 });
 test('the opponent kicks somebody who comes too near, and nobody else', () => {
   const count = (far, busy = true) => {
@@ -108,5 +127,11 @@ test('the opponent kicks somebody who comes too near, and nobody else', () => {
   const near = count(1.1);
   assert.ok(near.length >= 3 && near.length <= 9 && near.every(id => id.startsWith('kick')), near.join());
   assert.equal(count(2.5).length, 0);
+  let charged = 0;
+  for (let i = 0; i < 60 && !charged; i++) {
+    const brain = createBrain({ flow: createFlow({ min: [-9, -9], max: [9, 9], solids: [] }), solids: [], level: 'hard', half: 8 }), it = { x: 0, z: 0, eye: 1.62, yaw: 0, pitch: 0, aim: 0, rounds: 9, full: 15, busy: false };
+    for (let t = 0; t < 8; t += DT) { const w = brain.think(DT, it, { x: 0, z: -4.5, eye: 1.62, chest: 1.2, down: false }); if (w.run) { it.z = Math.max(-3.4, it.z - 5 * DT); it.yaw = w.yaw; } else { it.x = it.z = 0; it.yaw = w.yaw; } if (w.kick === 'kick-drop') charged++; }
+  }
+  assert.ok(charged, 'now and then it runs in and jumps with both feet');
   const free = [1, 2, 3].flatMap(() => count(0.8, false)); assert.ok(free.every(id => STRIKES[id] && (id.startsWith('kick') || shovesAt(0.8).includes(id))), free.join());   // the hands are free, right at the chest it is the elbow or the pistol
 });

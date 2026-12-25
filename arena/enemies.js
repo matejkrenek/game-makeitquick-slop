@@ -48,10 +48,10 @@ export async function createEnemies(stage, shooter, { say, onHurt, onHit, onKill
   }
   // A strike of the player from near, hit = as whomStrikes() of the engine gives it. Heavy ones are thrown less
   function strike({ one, part, at, way: { x, y, z } }, id) {
-    const d = one.data, { push, fells, throws, stun } = STRIKES[id], heavy = Math.max(0.35, d.kind.stagger) / one.scale, place = new THREE.Vector3(...at);
+    const d = one.data, { push, fells, throws, stun, floors } = STRIKES[id], heavy = Math.max(0.35, d.kind.stagger) / one.scale, place = new THREE.Vector3(...at);
     way.set(x, y, z).normalize();
     d.health -= harmOf(id, part);
-    if (d.health > 0) { one.hit(part, way, push * heavy, place); one.vx = x * throws * heavy; one.vz = z * throws * heavy; d.thrown = stun; onHit(one, part, false); return; }
+    if (d.health > 0) { one.hit(part, way, push * heavy, place); one.vx = x * throws * heavy; one.vz = z * throws * heavy; d.thrown = stun; if (floors) one.knock(one.vx, one.vz, [0, 0, 0].map(() => Math.random() * 2 - 1)); onHit(one, part, false); return; }
     live.splice(live.indexOf(one), 1); dead.push(one);
     one.fall({ part, way, power: fells * 1.3, at: place });
     onHit(one, part, true, id);
@@ -94,17 +94,17 @@ export async function createEnemies(stage, shooter, { say, onHurt, onHit, onKill
         if (close || !chase) speed = 0;
         const long = max(1, hypot(wx, wz)), k = 1 - exp(-dt * 6);
         let vx = one.vx + (wx / long * speed + px - one.vx) * k, vz = one.vz + (wz / long * speed + pz - one.vz) * k;
-        if (d.thrown > 0) { d.thrown -= dt; const slower = exp(-dt * 2.6); vx = one.vx * slower; vz = one.vz * slower; }
+        if (d.thrown > 0 || one.down) { d.thrown -= dt; const slower = exp(-dt * 2.6); vx = one.vx * slower; vz = one.vz * slower; }
         else if (far < NEAR * one.scale) { vx -= dx / far * 1.2; vz -= dz / far * 1.2; }   // the player pushes into it
         if (!flow.free(at.x + vx * dt, at.z + vz * dt) && flow.free(at.x, at.z)) {
           if (flow.free(at.x + vx * dt, at.z)) vz = 0; else if (flow.free(at.x, at.z + vz * dt)) vx = 0; else vx = vz = 0;
         }
         one.move(vx, vz, dt);
         const face = far < 3 || speed === 0 ? atan2(-dx, -dz) : atan2(-vx, -vz);
-        one.yaw += turnTo(one.yaw, face) * (1 - exp(-dt * 8));
+        if (!one.down) one.yaw += turnTo(one.yaw, face) * (1 - exp(-dt * 8));
         one.reach = chase && far < 3.2 ? 1 : 0;
         one.look = atan2(person.height - 1.62 * one.scale, far) * 0.6;
-        if (chase && close && d.thrown <= 0 && d.wait <= 0 && !one.striking) { one.strike(); d.wait = 1.05 + Math.random() * 0.5; say('dummy-swing', { force: min(1, d.kind.harm / 28) }, one.position); }
+        if (chase && close && !one.down && d.thrown <= 0 && d.wait <= 0 && !one.striking) { one.strike(); d.wait = 1.05 + Math.random() * 0.5; say('dummy-swing', { force: min(1, d.kind.harm / 28) }, one.position); }
       }
       // Those who lie longest sink into the floor when there are too many
       dead.forEach((one, i) => { if (dead.length - i > LIE || one.sunk) one.sunk += dt * 0.35; });
