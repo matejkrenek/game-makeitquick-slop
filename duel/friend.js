@@ -20,7 +20,7 @@ import { TEAMS, cleaned } from '../ui/names.js';
 import { goodLook } from './wardrobe.js';
 import { RELAY } from './relay.js';
 
-export const GAME = { game: 'makeitquick', version: 34 };   // raise the version whenever messages change, only the same ones meet
+export const GAME = { game: 'makeitquick', version: 35 };   // raise the version whenever messages change, only the same ones meet
 export const CODE = 6;   // letters of the code that brings a friend
 export const PAGE = 'https://matejkrenek.github.io/game-makeitquick-slop/';   // where the game may connect players, an artifact may not
 const FAR = 500, PATIENCE = 15, STRANGER = 45;   // m, s the host of more than two waits for friends who are here but not ready, s a player who wants to begin waits for somebody unknown
@@ -46,6 +46,7 @@ export function stateOf(d) {
   for (const k of NUMBERS) s[k] = d[k];
   for (const k of FLAGS) s[k] = d[k] === true;
   s.zoom = Number.isInteger(d.zoom) && d.zoom > 0 && d.zoom < 10 ? d.zoom : 0;   // which magnification of a scope
+  s.climb = typeof d.climb === 'string' && /^\d{1,5}$/.test(d.climb) ? d.climb : '';   // which way up onto something high, see 3d/climb.js of the engine
   return s;
 }
 export function biteOf(d) {

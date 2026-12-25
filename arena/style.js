@@ -16,6 +16,7 @@ export const STYLES = {
   kick: { name: 'After a kick', hit: 0.5, after: 1.2, combo: 0.5, trick: 'Kick' },
   jump: { name: 'Jump', combo: 0.3, follows: true },
   vault: { name: 'Vault', combo: 0.5 },
+  climb: { name: 'Climb', combo: 0.5 },
   push: { name: 'Push', combo: 0.3 },
   'roll-forward': { name: 'Roll', hit: 0.6, after: 1.1, does: 0.05, combo: 0.5, kind: 'roll' },
   'roll-back': { name: 'Roll back', hit: 0.6, after: 1.1, does: 0.05, combo: 0.5, kind: 'roll' },
