@@ -169,6 +169,7 @@ export async function createOpponent(stage, { player, surround, ground, room, un
         if (wish.dodge) person.dodge(over(wish.dodge));
         if (wish.slide && !person.sliding) person.duck();
         if (wish.jump) person.jump();
+        if (wish.wall) person.wallJump(over(wish.wall));
         if (wish.flip) person.flip(over(wish.flip));
         if (wish.roll && person.dodge(over(wish.roll))) person.roll(over(wish.roll));
         if (wish.kick) shooter.strike(wish.kick);

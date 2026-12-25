@@ -103,7 +103,7 @@ const bots = tuned({
     range('gapFrom', 'Between shots, least (s)', 'gap.0', 0.05, 3, 0.01), range('gapTo', 'Between shots, most (s)', 'gap.1', 0.05, 3, 0.01),
     title('Movement'),
     range('stillFrom', 'Stays at a place, least (s)', 'still.0', 0.1, 6, 0.05), range('stillTo', 'Stays at a place, most (s)', 'still.1', 0.1, 6, 0.05),
-    ...[['slide', 'Slides'], ['chain', 'Chains slides and jumps'], ['dodge', 'Dodges a shot'], ['lie', 'Lies down'], ['line', 'Runs lines of tricks'], ['commit', 'Stays with a line']].map(([k, label]) => range(k, label + ' (%)', k, 0, 100, 1, { times: 100 })),
+    ...[['slide', 'Slides'], ['chain', 'Chains slides and jumps'], ['dodge', 'Dodges a shot'], ['lie', 'Lies down'], ['line', 'Runs lines of tricks'], ['commit', 'Stays with a line'], ['wall', 'Pushes off walls']].map(([k, label]) => range(k, label + ' (%)', k, 0, 100, 1, { times: 100 })),
     title('From near'),
     range('kickFrom', 'Between kicks, least (s)', 'kick.0', 0.2, 10, 0.1), range('kickTo', 'Between kicks, most (s)', 'kick.1', 0.2, 10, 0.1)
   ]

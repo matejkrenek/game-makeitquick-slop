@@ -29,12 +29,12 @@ import { LISTS, settings } from '../ui/settings.js';
 const CALM = 4;   // seconds after the last shot when there is time to reload without hurry
 const SLOW = [5, 10, 25, 50, 100, 200];   // how many times slower
 const BLOWS = Object.fromEntries([...Object.values(KICKS), ...Object.values(SHOVES)].map(k => [k.id, k]));   // strikes from near by their ids, a new one needs a line in arena/strikes.js too
-const STYLE = { roll: { ahead: 'roll-forward', back: 'roll-back' }, flip: { ahead: 'frontflip', aside: 'sideflip', back: 'backflip' } };   // what they are in arena/style.js
+const STYLE = { roll: { ahead: 'roll-forward', back: 'roll-back' }, flip: { ahead: 'frontflip', aside: 'sideflip', back: 'backflip' }, wall: { ahead: 'wall-jump', aside: 'wall-jump', back: 'wall-jump' } };   // what they are in arena/style.js
 const DIVE = 2.5;     // m/s from which lying down is a dive
 const AGAIN = 0.35;   // s after a strike when another press is still the second one
 const PATIENCE = 8000;   // ms, how long a place waits for its sounds before it opens without them
 export const KEYS = [   // two columns for the screen of controls, a text alone = the name of a group, @action = its key by ui/keys.js
-  ['Moving', [['Mouse'], 'Look around'], [['@up', '@left', '@down', '@right'], 'Walk'], [['@run'], 'Hurry'], [['@jump'], 'Jump, also over things in the way and up onto higher ones'], [['@run', '@jump'], 'Along a wall runs on it'], [['@crouch'], 'Crouch, in a hurry slide'], [['@lie'], 'Lie down, again to get up'], [['@dodge'], 'Dodge'], [['2× @dodge'], 'Roll the way you go'], [['@jump', '@jump'], 'Flip, back if you stand'], [['@leanLeft', '@leanRight'], 'Lean, again to straighten up'], [['@kick'], 'Kick where you look'], [['@kick', '@kick'], 'And a spinning back kick'], [['@run', '@jump', '@kick'], 'Kick in a jump, maybe both feet'], [['@shove'], 'Push away or strike with the pistol']],
+  ['Moving', [['Mouse'], 'Look around'], [['@up', '@left', '@down', '@right'], 'Walk'], [['@run'], 'Hurry'], [['@jump'], 'Jump, also over things in the way and up onto higher ones'], [['@run', '@jump'], 'Along a wall runs on it'], [['@crouch'], 'Crouch, in a hurry slide'], [['@lie'], 'Lie down, again to get up'], [['@dodge'], 'Dodge'], [['2× @dodge'], 'Roll the way you go'], [['@jump', '@jump'], 'Flip, back if you stand'], [['@jump', '@jump'], 'By a wall: push off it'], [['@leanLeft', '@leanRight'], 'Lean, again to straighten up'], [['@kick'], 'Kick where you look'], [['@kick', '@kick'], 'And a spinning back kick'], [['@run', '@jump', '@kick'], 'Kick in a jump, maybe both feet'], [['@shove'], 'Push away or strike with the pistol']],
   ['Weapon', [['@fire'], 'Shoot'], [['@aim'], 'Aim'], ...(carried.some(c => c.data.shooting.pose.scope) ? [[['Wheel'], 'Closer in a scope']] : []), ...Object.values(SLOTS).map((name, i) => [['@weapon' + i], name]), [['@load'], 'Load'], [['@unload'], 'Unload'], ...(carried.some(c => c.modes) ? [[['@mode'], carried.some(c => c.cocks) ? 'Single or automatic, cock a revolver' : 'Single or automatic']] : []), ...(carried.some(c => c.muzzles) ? [[['@muzzle'], 'Next thing on the muzzle']] : []), [['@inspect'], 'Look at the weapon'],
     'Game', [['Esc'], 'Menu and loadout'], [['@slow'], 'Focus: slow time, style fills it'], [['@gloves'], 'Next gloves'], [['@board'], 'Scoreboard of a duel']]
 ];
@@ -507,7 +507,9 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       s.person.onStep = (foot, speed) => sfx.play(s.person.crouch > 0.5 ? 'step-low' : 'step', { force: stepForce(speed), ground: under() }, { pan: foot ? 0.15 : -0.15 });
       s.person.onDodge = () => { sfx.play('dodge', { ground: under() }); did('dodge'); };
       s.person.onDodgeEnd = whole => { if (whole) sfx.play('step', { force: 0.8, ground: under() }); };   // the foot that stops it
-      s.person.onStunt = ({ kind, id, seed, fails }) => { sfx.play('dodge', { ground: under() }); if (kind.of === 'roll' && looking) stopLooking(); if (!fails) did(STYLE[kind.of][kind.way]); shooter.onStunt?.(id, seed); };
+      s.person.onStunt = ({ kind, id, seed, fails }) => { if (kind.of !== 'wall') sfx.play('dodge', { ground: under() }); if (kind.of === 'roll' && looking) stopLooking(); if (!fails) did(kind.of === 'wall' && kind.flips ? 'wall-flip' : STYLE[kind.of][kind.way]); shooter.onStunt?.(id, seed); };
+      // A foot meets a wall, and the push away from it
+      s.person.onWall = ({ wall }, push) => { const ground = wall.surface ? groundOf(wall.surface) : under(); if (push) sfx.play('jump', { ground }); else { sfx.play('step', { force: 1, ground }); s.senses?.feel({ shake: [0.12, 0.08, 0.15], punch: 0.12 }, 0.3); } };
       s.person.onStuntDown = () => { sfx.play('roll', { ground: under() }); s.senses?.feel({ shake: [0.25, 0.15, 0.3], punch: 0.25 }, 0.6); };
       s.person.onStuntLand = (kind, speed) => { if (speed > 1) sfx.play('jump-land', { force: Math.min(0.8, speed / 6), ground: under() }); };
       s.person.onStuntEnd = ({ of }, whole) => { if (whole && of === 'roll') sfx.play('step', { force: 0.7, ground: under() }); };
