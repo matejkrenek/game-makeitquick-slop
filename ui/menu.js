@@ -234,7 +234,7 @@ export const startScreen = (id, name, title) => screen(id, name + ', before it b
 // Before a duel: the opponent stands on the right
 export const readyScreen = (id, name, title) => screen(id, name, [
   ['menu-back', {}], ['menu-shade', {}], ['menu-title', { ...at(50, 44, 300, 38), text: title, font: 'menu-name' }], ['menu-text', { ...at(50, 78, 300, 14), text: '{search}' }], play(94, 'do:continue', { loads: 'loading' }), ...items([['{seek}', 'do:search', { show: 'pair' }], ['Play with a friend', 'do:friend', { show: 'pair' }]], 130), ...items([['Play with friends', 'do:friend', { show: 'many' }]], 130),
-  ...rows([['Map', 'map'], ['Opponent difficulty', 'level'], ['Points to win', 'points']], 188), ...backTo('do:modes', 264)
+  ...rows([['Map', 'map'], ['Opponent difficulty', 'level'], ['Points to win', 'points'], ['Weapons', 'arms']], 188), ...backTo('do:modes', 286)
 ]);
 // A duel with a friend, see duel/friend.js. One tells the code to the other, who writes it into a real field over it, see duel/sheet.js. Only the host chooses
 export const friendScreen = (id, name) => screen(id, name, [
@@ -243,8 +243,8 @@ export const friendScreen = (id, name) => screen(id, name, [
   ...[['Copy the code', 'do:copy', { show: 'net_code' }], ['Get a new code', 'do:friend', { show: 'net_failed' }], ['Search again', 'do:search', { show: 'net_left' }]].flatMap(i => items([i], 140)),
   ...items([['Switch team', 'do:trade', { show: 'net_teams' }]], 163),
   ['menu-text', { ...at(50, 174, 300, 14), text: 'Or write the code of your friend', show: 'net_alone' }],
-  ...rows([['Map', 'map', { show: 'net_host' }], ['Points to win', 'points', { show: 'net_host' }]], 230), ...rows([['Map', '', { value: 'place', show: 'net_guest' }], ['Points to win', '', { value: 'goal', show: 'net_guest' }]], 230),
-  ...backTo('do:alone', 286)
+  ...rows([['Map', 'map', { show: 'net_host' }], ['Points to win', 'points', { show: 'net_host' }], ['Weapons', 'arms', { show: 'net_host' }]], 220), ...rows([['Map', '', { value: 'place', show: 'net_guest' }], ['Points to win', '', { value: 'goal', show: 'net_guest' }], ['Weapons', '', { value: 'arms', show: 'net_guest' }]], 220),
+  ...backTo('do:alone', 296)
 ]);
 // keys = two columns for menu-keys
 export const controlsScreen = (id, name, keys) => screen(id, name, [

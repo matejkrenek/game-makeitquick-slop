@@ -407,3 +407,18 @@ test('a replay ends when all who play want it, and a round without players when 
   a.friend.over();
   assert.deepEqual([a, b, c].map(o => o.match.phase), ['fallen', 'fallen', 'fallen']);
 });
+test('all fight with the weapon the host drew, the next one is known as soon as a round begins', async () => {
+  const world = rooms(), a = player(world.net), b = player(world.net), one = { rule: 'pistol', weapon: 'colt-1911' }, two = { rule: 'pistol', weapon: 'glock-19' }, three = { rule: 'pistol', weapon: 'desert-eagle' };
+  await a.friend.host('hall', 500, 'duel', one); await b.friend.join('abc234'); await tick();
+  assert.deepEqual([a.friend.arms, b.friend.arms], [null, one]);
+  b.friend.ready('hall'); a.friend.arm(two); a.friend.ready('hall');
+  assert.equal(a.match.phase, 'idle');   // the friend has to bring it first
+  assert.deepEqual(b.friend.arms, two);
+  b.friend.ready('hall');
+  assert.equal(b.match.phase, 'ready');
+  a.friend.arm(three);
+  assert.deepEqual([b.friend.arms, b.match.phase], [three, 'ready']);
+  world.toGuest('arms', { rule: 'pistol', weapon: 'nothing' });
+  assert.equal(b.friend.arms.rule, 'own');
+  b.friend.leave(); assert.equal(b.friend.arms, null);
+});

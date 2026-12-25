@@ -116,6 +116,7 @@ export async function createOpponent(stage, { player, surround, ground, room, un
     // A friend instead of the brain, null = the brain again
     follow(one) { const was = led; friend = one; led = !!one?.led; if (one && was === led) return; shooter.prompt = led; person.led = null; todo = []; waited = 0; settled = false; input.clear(); if (!led) brain.reset(); },
     get led() { return led; },
+    get worn() { return worn; },
     // It was hit, as friend.js says it
     startle(way, id, by) { if (led || figure.limp) return; if (STRIKES[id]) toss(person, way, STRIKES[id]); else person.look((Math.random() - 0.5) * 60, 20 + 30 * Math.random()); brain.hear(by.x, by.z); },
     // What he wears: the kit of a friend, or disguise.js. Until the first one he looks as this player. Ends when all of it is on him

@@ -1,5 +1,6 @@
 // What the player sets for all places at once, remembered in this browser. No three.js or DOM here, runs in Node too.
 //   settings.now.volume; settings.set('volume', 0.5); settings.turn('map', 1); const off = settings.on(now => ...)   // called at once and after every change
+import { ARMS } from '../duel/arms.js';
 import { MAPS } from '../duel/maps/list.js';
 import { LOOK, START } from '../duel/wardrobe.js';
 
@@ -18,9 +19,10 @@ export const LISTS = {
   sprint: { hold: 'Hold', toggle: 'Toggle' },
   level: { easy: 'Easy', normal: 'Normal', hard: 'Hard' },   // of the opponent, numbers in duel/brain.js
   map: { random: 'Random', ...Object.fromEntries(Object.entries(MAPS).map(([id, { name }]) => [id, name])) },   // of the duel, random = another one for every match
-  points: { 500: '500', 1000: '1000', 1500: '1500', 2000: '2000', 3000: '3000' }   // that win a duel
+  points: { 500: '500', 1000: '1000', 1500: '1500', 2000: '2000', 3000: '3000' },   // that win a duel
+  arms: ARMS   // what a duel is fought with
 };
-const FIRST = { volume: 1, music: 0.8, sense: 1, ...START, eyes: 'body', around: 'on', aiming: 'hold', sprint: 'hold', level: 'normal', map: 'hall', points: '1000' };
+const FIRST = { volume: 1, music: 0.8, sense: 1, ...START, eyes: 'body', around: 'on', aiming: 'hold', sprint: 'hold', level: 'normal', map: 'hall', points: '1000', arms: 'own' };
 
 // Anything that is not a value of `key` gives null
 export function valid(key, value) {

@@ -438,7 +438,8 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       get mask() { return settings.say('mask'); },
       get level() { return settings.say('level'); },
       get map() { return settings.say('map'); },
-      get points() { return settings.say('points'); }
+      get points() { return settings.say('points'); },
+      get arms() { return settings.say('arms'); }
     }, Object.getOwnPropertyDescriptors(picture.say)),
     // The place it belongs to and the settings, all that a menu needs before there are weapons. arm() does it too
     join(s) {
