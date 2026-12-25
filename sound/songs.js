@@ -1,9 +1,19 @@
-// The playlist of the game: pop and rap that may be shared, whole songs in songs/<id>.mp3 made by tools/sound/songs.py.
+// The playlist of the game: songs that may be shared (drum and bass, industrial, phonk, pop and rap), whole songs in songs/<id>.mp3 made by tools/sound/songs.py.
 // The author, the licence and the page of the song must be seen wherever it is played (CC BY), ui/player.js shows them. A new song = a line in SONGS there and a line here
 const DIR = new URL('./songs/', import.meta.url).href, HOME = 'https://freemusicarchive.org/music/', BY = 'CC BY 4.0', FREE = 'CC0 1.0';
 const song = (id, title, by, licence, page) => ({ id, title, by, licence, page: HOME + page, url: `${DIR}${id}.mp3` });
 
 export const SONGS = [
+  song('shots-fired', 'Shots Fired', 'Soularflair', BY, 'Soularflair/cc-by-free-to-use-for-anything-1/shots-fired-soundtrack-trailer-music-electronica-dark/'),
+  song('psychonought', 'Psychonought', 'Soularflair', BY, 'Soularflair/cc-by-free-to-use-for-anything-1/psychonought-industrial-dark-fast-aggressive/'),
+  song('relentless', 'Relentless', 'Soularflair', BY, 'Soularflair/cc-by-free-to-use-for-anything-1/relentless-industrial/'),
+  song('accelerated-mind', 'Accelerated Mind', 'Soularflair', BY, 'Soularflair/cc-by-free-to-use-for-anything-1/accelerated-mind-drumnbass-electronica-fast-filmic/'),
+  song('special-forces', 'Special Forces', '1000 Handz', BY, '1000-handz/cc-by-free-to-use-drum-bass-instrumentals/special-forces/'),
+  song('shogun', 'Shogun', '1000 Handz', BY, '1000-handz/cc-by-free-to-use-drum-bass-instrumentals/shogun/'),
+  song('overpower', 'Overpower', '1000 Handz', BY, '1000-handz/cc-by-free-to-use-drum-bass-instrumentals/overpower/'),
+  song('take-dope', 't4k3 d0p3', 'DJ HU15051', BY, 'dj-hu15051/free-phonk/dj-hu15051-t4k3-d0p3/'),
+  song('heartless', 'Heartless', '1000 Handz', BY, '1000-handz/cc-by-free-to-use-melodic-rap-instrumentals/heartless-2/'),
+  song('vanish', 'Vanish', '1000 Handz', BY, '1000-handz/cc-by-free-to-use-melodic-rap-instrumentals-vol-2/vanish/'),
   song('party-girls', 'Party Girls', 'SUPERARE', FREE, 'superare/rich-party-people/party-girls/'),
   song('dont-go', "Don't Go", 'K.I.R.K.', BY, 'Jay_Kirk/FrostClick_FrostWire_Creative_Commons_Mixtape_Vol_5_/02_KIRK_Dont_Go_Soul_Hop_FROSTCLICK_FROSTWIRE_CREATIVE_COMMONS_MIXTAPE_VOL_5/'),
   song('got-a-feeling', 'Got a Feeling', 'Zane Little', FREE, 'zane-little/-2/got-a-feeling/'),

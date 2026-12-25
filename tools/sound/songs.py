@@ -9,6 +9,11 @@ OUT, CACHE = Path(__file__).resolve().parents[2] / 'sound' / 'songs', Path(tempf
 LOUD, TOP, RATE = -16, -1.5, '112k'   # LUFS, dB of the highest peak
 # id: name of the track in the addresses of freemusicarchive.org
 SONGS = {
+    'shots-fired': 'shots-fired-soundtrack-trailer-music-electronica-dark', 'psychonought': 'psychonought-industrial-dark-fast-aggressive',
+    'relentless': 'relentless-industrial', 'accelerated-mind': 'accelerated-mind-drumnbass-electronica-fast-filmic',
+    'special-forces': 'special-forces', 'shogun': 'shogun',
+    'overpower': 'overpower', 'take-dope': 'dj-hu15051-t4k3-d0p3',
+    'heartless': 'heartless-2', 'vanish': 'vanish',
     'party-girls': 'party-girls', 'we-do': 'we-do', 'got-a-feeling': 'got-a-feeling', 'ill-fated-fantasy': 'ill-fated-fantasy', 'never-let-go': 'never-let-go',
     'caught-in-the-middle': 'caught-in-the-middle', 'lost-without-you': 'lost-without-you', 'northern-lights': 'northern-lights-1', 'moonlove-funk': '01%20-%20Moonlove_Funk',
     'dont-go': '02_KIRK_Dont_Go_Soul_Hop_FROSTCLICK_FROSTWIRE_CREATIVE_COMMONS_MIXTAPE_VOL_5', 'new-mercedes': 'New_Mercedes', 'all-of-me': 'SK_-_All_of_me',

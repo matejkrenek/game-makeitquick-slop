@@ -342,7 +342,7 @@ After 5 seconds of walking at one quality the range saves the frame rate, the sl
 | NVIDIA GeForce RTX 4060 | High | 1583 x 1305 | 177 | 40 ms |
 
 ## Music
-The main theme, and whole pop and rap songs the player may choose instead: `ui/player.js` in the main menu and in every pause shows the picture, title and author and has back, play, next, loudness and own songs. One player for the whole game (`game/music.js`), so a song goes on from the menu to a fight and back.
+The main theme, and whole songs (drum and bass, industrial, phonk, pop, rap) the player may choose instead: `ui/player.js` in the main menu and in every pause shows the picture, title and author and has back, play, next, loudness and own songs. One player for the whole game (`game/music.js`), so a song goes on from the menu to a fight and back.
 - `sound/songs.js` is the playlist, `python tools/sound/songs.py [id]` downloads the songs and makes them equally loud. **Only songs that may be shared belong there**: this repository and the page are public. A new song = a line in both, look also at what the file says about itself, some are stricter than their page
 - **Own songs**: + Song or files dropped on the page. They are kept in the browser of the player (`game/shelf.js`, IndexedDB) and sent nowhere. Title, author and picture are read from the file (`game/tags.js`), without them the name of the file is used
 - Pictures of the other songs are drawn from their names (`ui/cover.js`), because the licence of a song does not cover its picture
@@ -356,6 +356,16 @@ The songs except the main theme are from the [Free Music Archive](https://freemu
 
 | Song | Author | Licence |
 | --- | --- | --- |
+| [Shots Fired](https://freemusicarchive.org/music/Soularflair/cc-by-free-to-use-for-anything-1/shots-fired-soundtrack-trailer-music-electronica-dark/) | Soularflair | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [Psychonought](https://freemusicarchive.org/music/Soularflair/cc-by-free-to-use-for-anything-1/psychonought-industrial-dark-fast-aggressive/) | Soularflair | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [Relentless](https://freemusicarchive.org/music/Soularflair/cc-by-free-to-use-for-anything-1/relentless-industrial/) | Soularflair | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [Accelerated Mind](https://freemusicarchive.org/music/Soularflair/cc-by-free-to-use-for-anything-1/accelerated-mind-drumnbass-electronica-fast-filmic/) | Soularflair | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [Special Forces](https://freemusicarchive.org/music/1000-handz/cc-by-free-to-use-drum-bass-instrumentals/special-forces/) | 1000 Handz | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [Shogun](https://freemusicarchive.org/music/1000-handz/cc-by-free-to-use-drum-bass-instrumentals/shogun/) | 1000 Handz | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [Overpower](https://freemusicarchive.org/music/1000-handz/cc-by-free-to-use-drum-bass-instrumentals/overpower/) | 1000 Handz | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [t4k3 d0p3](https://freemusicarchive.org/music/dj-hu15051/free-phonk/dj-hu15051-t4k3-d0p3/) | DJ HU15051 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [Heartless](https://freemusicarchive.org/music/1000-handz/cc-by-free-to-use-melodic-rap-instrumentals/heartless-2/) | 1000 Handz | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [Vanish](https://freemusicarchive.org/music/1000-handz/cc-by-free-to-use-melodic-rap-instrumentals-vol-2/vanish/) | 1000 Handz | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [Party Girls](https://freemusicarchive.org/music/superare/rich-party-people/party-girls/) | SUPERARE | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | [Don't Go](https://freemusicarchive.org/music/Jay_Kirk/FrostClick_FrostWire_Creative_Commons_Mixtape_Vol_5_/02_KIRK_Dont_Go_Soul_Hop_FROSTCLICK_FROSTWIRE_CREATIVE_COMMONS_MIXTAPE_VOL_5/) | K.I.R.K. | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [Got a Feeling](https://freemusicarchive.org/music/zane-little/-2/got-a-feeling/) | Zane Little | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
