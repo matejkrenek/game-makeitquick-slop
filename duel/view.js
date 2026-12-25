@@ -5,7 +5,7 @@ import { Box3, Vector3 } from 'three';
 import { createKit } from '../arena/kit.js';
 import { STRIKES, toss } from '../arena/strikes.js';
 import { WEAPONS, harmOf, pushOf } from '../arena/waves.js';
-import { createOwnBody } from '../game/body.js';
+import { createOwnBody, shootsSelf } from '../game/body.js';
 import { createHeat, tensionOf } from '../game/tension.js';
 import { FOCUS, createFocusing } from '../range/focus.js';
 import { CLUMSY, KEYS, createShooter } from '../range/shooter.js';
@@ -107,8 +107,8 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
       focus({ me, from }) { focus.begin(me ? 'me' : 'foe', from); },
       hurt(e) {
         const way = new Vector3(...e.way);
-        if (e.me) { suffer(e.part, way, e.hp, pushOf(e.weapon, e.hp <= 0), { blunt: !!STRIKES[e.weapon] }); thrown(way, e.weapon); return; }
-        wounds.mark(e.dead);
+        if (e.me) { suffer(e.part, way, e.hp, pushOf(e.weapon, e.hp <= 0), e.self ? { ...wound, self: true } : { blunt: !!STRIKES[e.weapon] }); thrown(way, e.weapon); return; }
+        if (!e.self) wounds.mark(e.dead); else if (!e.dead) foe.figure.hit(e.part, way, pushOf(e.weapon));   // nobody here has seen it yet
         if (!e.dead) return;
         foe.die(e.part, way, pushOf(e.weapon, true), { blunt: !!STRIKES[e.weapon] });
         fell(e.weapon, e.part);
@@ -169,6 +169,13 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
     const { id } = foe.shooter.kind, harm = harmOf(id, part, Math.min(1, hit.speed * 1000 / foe.shooter.gun.weapon.spec.bullet.speed));
     if (suffer(part, hit.way, Math.max(0, stage.data.hp - harm), WEAPONS[id].push, { at: hit.point, normal: hit.normal }) && match.won('foe')) tell('foe');
   }
+  // The player shot the own body. With a friend the host counts it, `wound` waits here for the answer
+  let wound = null;
+  function hurtSelf({ part, id, share, way, place }) {
+    if (down || match.phase !== 'fight') return;
+    if (friend.on) { wound = place; friend.own(part, id, share, way.toArray()); return; }
+    if (suffer(part, way, Math.max(0, stage.data.hp - harmOf(id, part, share)), WEAPONS[id].push, { ...place, self: true }) && match.won('foe')) tell('foe');
+  }
   // The opponent kicked the player. A friend says it like any other hit
   function kicked({ part, at, way }, id) {
     if (down || friend.on || match.phase !== 'fight') return;
@@ -177,12 +184,12 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
     if (suffer(part, to, hp, pushOf(id, !hp), { at: new Vector3(...at), normal: to.clone().negate(), blunt: true })) { if (match.won('foe')) tell('foe'); } else thrown(to, id);
   }
   function thrown(way, id) { const s = STRIKES[id]; if (s && !down) toss(stage.person, way, s); }
-  // The player has `hp` left after a hit, true = none
-  function suffer(part, way, hp, power = 1, place = {}) {
+  // The player has `hp` left after a hit, true = none. self = nobody else did it
+  function suffer(part, way, hp, power = 1, { self = false, ...place } = {}) {
     const { data, person } = stage, harm = Math.max(0, data.hp - hp);
     if (down) return false;
     data.hp = hp;
-    wounds.hurt(stage, foe.person.position, harm);
+    wounds.hurt(stage, self ? person.position : foe.person.position, harm);
     body.hit(part, way, power, place); watch.felt(part, way, power, place);
     if (data.hp > 0) return false;
     // The head falls to the side of the floor and looks at who did it
@@ -207,6 +214,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
   async function buildBody(s) {
     body = await createOwnBody(s);
     foe.shooter.each(gun => { for (const mesh of body.targets) gun.target(mesh, 'foam', { marks: 0, onHit: hit => hurt(mesh.userData.part, hit) }); });
+    shootsSelf(shooter, body, hurtSelf);
   }
   function look({ person }) {
     const head = person.camera.position, { chest } = body.one.parts;
@@ -342,7 +350,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
       watch.join(s, { foe, body, ground, place });
       if (friend.status === 'here') foe.follow(friend);
       if (first) foe.dress(first);
-      Object.assign(stage, { map: place, ground, foe, blood, match, shooter, begin, friend, watch });   // for tests
+      Object.assign(stage, { map: place, ground, foe, body, blood, match, shooter, begin, friend, watch });   // for tests
       show(0);
       settings.on(follow);
       ahead();
