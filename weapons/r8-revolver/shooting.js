@@ -4,12 +4,14 @@ export const shooting = {
   // sight = the top of the rear notch
   pose: { sight: [0, 0.01705, 0.0098], relief: 0.42, length: 0.17, hip: [0.085, -0.1, -0.43], turn: [0.03, 0.07, 0], wrist: [0, -0.07, 0.075] },
   muzzle: 'socket_muzzle', port: 'socket_eject',
-  zero: 10, spread: 0.0004, drag: 0.0022,
+  zero: 10, spread: 0.0004, loose: 0.0125, bloom: 0.018, drag: 0.0022,
   bullet: { mass: 0.0102, radius: 0.0045 },   // kg and m, says what it flies through
   finger: { slack: 150, press: 150 },   // the whole long way without a stop, about a tenth of a second
   fire: 1.7,
   // Straight back out of the cylinder, which looks down
   case: { radius: 0.0049, length: 0.0286, mass: 0.007, away: [-0.1, 0, 1.7], spin: [9, 3, 9], vary: 0.3 },
+  // The aim itself goes up with every shot and most of it comes back, quick shots add up
+  climb: { up: 0.03, side: -0.002, chance: 0.0045, sway: 0, keeps: 0.9, by: 5, back: 0.72, rest: 0.15, time: 0.24 },
   felt: {
     fire: { shake: [0.5, 1.05, 0.66], punch: 1.15, daze: 0.85, strain: 0.31 },
     'cylinder-open': { shake: [0.05, 0.03, 0.08] },

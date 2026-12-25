@@ -50,9 +50,18 @@ const weapons = tuned({
     range('stiff', 'Strength of the wrist', 'shooting.recoil.wrist.hard', 80, 2000, 10, { hint: 'More = the muzzle climbs less and is back sooner' }),
     range('damp', 'Calm of the wrist', 'shooting.recoil.wrist.damp', 10, 150, 1, { hint: 'More = it comes back slowly, little = it swings' }),
     range('punch', 'Picture jolts', 'shooting.felt.fire.punch', 0, 4, 0.05),
+    title('Aim after a shot'),
+    range('aimUp', 'Aim climbs by a shot (°)', 'shooting.climb.up', 0, 5, 0.05, { times: 180 / Math.PI, hint: 'The mouse has to pull it back. Muzzle climbs, above, is only the weapon, that comes back by itself' }),
+    range('aimAside', 'Aim goes to the right (°)', 'shooting.climb.side', -2, 2, 0.05, { times: -180 / Math.PI, hint: 'Below 0 to the left' }),
+    range('aimSway', 'A burst goes from side to side (°)', 'shooting.climb.sway', 0, 2, 0.05, { times: 180 / Math.PI, hint: 'Always in the same order, so it can be learned' }),
+    range('aimChance', 'By chance aside (°)', 'shooting.climb.chance', 0, 2, 0.02, { times: 180 / Math.PI }),
+    range('aimKeeps', 'Climb left late in a burst (%)', 'shooting.climb.keeps', 0, 100, 1, { times: 100 }),
+    range('aimBack', 'Comes back by itself (%)', 'shooting.climb.back', 0, 100, 1, { times: 100 }),
+    range('aimTime', 'Comes back in (s)', 'shooting.climb.time', 0.03, 1.5, 0.01),
     title('Accuracy and bullet'),
     range('spread', 'Spread at 10 m (cm)', 'shooting.spread', 0, 50, 0.1, { times: 1000, hint: 'How far from the middle a bullet may go by chance' }),
-    range('loose', 'More of it from the hip (cm)', 'shooting.loose', 0, 80, 0.5, { times: 1000, or: 0, hint: 'At 10 m, none of it while aiming' }),
+    range('loose', 'More of it from the hip (cm)', 'shooting.loose', 0, 80, 0.5, { times: 1000, or: 0, hint: 'At 10 m, none of it while aiming. More on the run, less in a crouch or lying' }),
+    range('bloom', 'More of it after quick shots (cm)', 'shooting.bloom', 0, 80, 0.5, { times: 1000, or: 0, hint: 'At 10 m after many shots, over the sights only a seventh of it' }),
     range('pattern', 'Pellets spread at 10 m (cm)', 'shooting.pellets.spread', 0, 150, 1, { times: 1000 }),
     range('speed', 'Speed of the bullet (m/s)', 'mechanics.bullet.speed', 50, 1500, 5, { times: 0.001 }),
     range('drag', 'Slowed by the air in 10 m (%)', 'shooting.drag', 0, 30, 0.1, { times: 1000, hint: 'A slower bullet falls more and harms less' }),
@@ -72,11 +81,13 @@ const maps = tuned({
   things: Object.entries(MAPS).map(([id, { name }]) => ({ id, name, of: { state: stateOf('maps', id) } })), fields: [offered]
 });
 
-// Everything that can be put on a weapon, the skins are not hidden
-const things = new Map(Object.entries(LISTS).filter(([kind]) => kind !== 'finish').flatMap(([kind, list]) => carried.flatMap(w => (w[list] ?? []).map(({ id, name }) => [`${kind}-${id}`, name]))));
+// Everything that can be put on a weapon, the skins are not hidden. What it does is in weapons/stats.js, sights are only looks
+const left = (k, label, hint) => range(k, label, 'stats.' + k, 0, 200, 1, { times: 100, or: 1, hint });
+const things = new Map(Object.entries(LISTS).filter(([kind]) => kind !== 'finish').flatMap(([kind, list]) => carried.flatMap(w => (w[list] ?? []).map(o => [`${kind}-${o.id}`, o]))));
 const attachments = tuned({
-  id: 'attachments', name: 'Attachments', one: 'Attachment', note: 'Sights, things on the muzzle and whatever else goes on a weapon.',
-  things: [...things].map(([id, name]) => ({ id, name, of: { state: stateOf('attachments', id) } })), fields: [offered]
+  id: 'attachments', name: 'Attachments', one: 'Attachment', note: 'Sights, things on the muzzle and whatever else goes on a weapon. 100 = as without it, less is better, several on one weapon are multiplied. Things on the muzzle also have their weight and gas, that comes on top. Sights are only looks.',
+  things: [...things].map(([id, { name, stats }]) => ({ id, name, of: { state: stateOf('attachments', id), ...stats && { stats } } })),
+  fields: [offered, left('rise', 'Climb left (%)', 'How far a shot throws the weapon and the aim up'), left('side', 'Aside left (%)'), left('shove', 'Push back left (%)'), left('spread', 'Spread left (%)', 'Of all bullets'), left('hip', 'Spread from the hip left (%)', 'Only what comes on top when not aiming')]
 });
 
 const people = tuned({
