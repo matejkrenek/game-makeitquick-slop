@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
-import { LYING, rollOf, sideOf } from '../../engine/3d/lie.js';
+import { LYING, createLying, rollOf, sideOf } from '../../engine/3d/lie.js';
 import { createFlow } from '../../engine/3d/flow.js';
 import { createBrain } from '../../duel/brain.js';
 
@@ -65,6 +65,10 @@ test('a dodge aside rolls over the ground, the weapon cannot shoot meanwhile', (
 test('under something low it stays down, and a new round begins on the feet', () => {
   const p = down(STILL); p.solid({ min: [-2, 0.7, -2], max: [2, 1, 2] }); p.lie(); p.jump(); run(p, 1); assert.ok(p.lying.on && p.position.y === 0);
   p.stand(); assert.equal(p.lying, null);
+});
+test('next to a wall the legs go around on the side that is free', () => {
+  const turned = free => { const s = createLying(); s.begin(0, 0, 0, 1); for (let t = 0; t < 1.5; t += DT) s.step(DT, { yaw: 0, pitch: 0, dz: 1, v: 0.5, free }); return s.axis; };
+  assert.ok(Math.abs(turned(1)) > 0.3 && turned(1) * turned(-1) < 0, `${turned(1)} ${turned(-1)}`);
 });
 test('a friend lies the same way', () => {
   const p = createPerson(FIGHTER), q = createPerson({ ...FIGHTER, outside: true }), led = { crouching: false, leaning: 0 }; q.led = led; let most = 0, off = 0;
