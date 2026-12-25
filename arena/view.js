@@ -9,7 +9,7 @@ import { slowed } from '../ui/hud.js';
 import { createWounds } from '../ui/wounds.js';
 import { collection } from '../collection/own.js';
 import { forArena, forWave } from '../collection/rewards.js';
-import { CRATES, behind, controlsScreen, graphicsScreen, overScreen, pauseScreen, screen, settingsScreen, startScreen } from '../ui/menu.js';
+import { CRATES, behind, controlsScreen, graphicsScreen, keysScreen, overScreen, pauseScreen, screen, settingsScreen, startScreen } from '../ui/menu.js';
 import { bestScore, keepBest } from './best.js';
 import { finishOf, pointsOf } from './combo.js';
 import { buildArena } from './build.js';
@@ -38,6 +38,7 @@ export const screens = () => [
   pauseScreen('arena-away', 'Arena', [['Start again', 'do:again']]),
   settingsScreen('arena-settings', 'Arena, settings'),
   graphicsScreen('arena-graphics', 'Arena, graphics'),
+  keysScreen('arena-keys', 'Arena, keys'),
   controlsScreen('arena-controls', 'Arena, controls', KEYS),
   overScreen('arena-over', 'Arena, over', '{result}', [['Wave', 'wave'], ['Dummies down', 'kills'], ['Score', 'score'], ['Best score', 'best'], ['Best combo', 'combo'], ['Brass', 'earned']], [CRATES])
 ];

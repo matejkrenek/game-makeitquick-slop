@@ -3,12 +3,13 @@
 import { createElement as E, fill, measure, VERSION } from 'engine';
 import { elements as assemblyElements } from './assembly.js';
 import { elements as crateElements } from './crates.js';
-import { keycap, silhouette, write } from './draw.js';
+import { capWidth, keycap, silhouette, write } from './draw.js';
 import { elements as loadoutElements } from './loadout.js';
 import { elements as filmElements } from './films.js';
 import { MODES, cellOf, elements as modeElements } from './modes.js';
 import { HIGH, WIDE, elements as playerElements } from './player.js';
 import { RANGES, settings } from './settings.js';
+import { fill as withKeys, keys } from './keys.js';
 import { SLOTS } from '../range/loadout.js';
 import { ROWS, elements as wardrobeElements } from './wardrobe.js';
 
@@ -100,7 +101,21 @@ const own = {
   'menu-note': { name: 'Note', size: [300, 12], make: { text: '' }, props: [], draw(g, b, el) { g.save(); g.globalAlpha *= 0.55; g.translate(b.x, b.y + b.h / 2); g.scale(0.72, 0.72); write(g, el.text, 0, 0, { font: 'menu', color: INK }); g.restore(); } },
   // One line with values from the data
   'menu-text': { name: 'Line', size: [300, 14], make: { text: '' }, props: [], draw(g, b, el, { data }) { write(g, fill(el.text, data), b.x, b.y + b.h / 2, { font: 'menu', color: INK }); } },
-  // Keys and what they do: rows = [[[key, ...], text], ...], a text alone is the name of a group
+  // An action from keys.js and its keys, a click or Enter waits for a new one
+  'menu-bind': {
+    name: 'Key of an action', size: [174, 18], make: { text: '', of: '', action: '' }, props: [], step: () => false,
+    draw(g, b, el, { state, memory, dt }) {
+      const asked = keys.asking === el.of, k = smooth(memory, asked || !!state && !keys.asking, dt), y = b.y + b.h / 2;
+      backing(g, b, k);
+      write(g, el.text, b.x, y, { font: 'menu', color: k > 0.5 ? INK : 'rgba(241,239,233,.7)' });
+      if (asked) return write(g, 'Press a key', b.x + b.w, y, { font: 'menu', color: '#ffd46e', align: 1 });
+      // The first one is always seen, others only when they fit beside the name
+      let x = b.x + b.w, room = b.w - measure(el.text, 'menu') - 8;
+      const shown = keys.names(el.of).filter((key, i) => { const w = capWidth(key) + 3, fits = !i || w <= room; if (fits) room -= w; return fits; });
+      for (const key of shown.reverse()) { x -= capWidth(key); keycap(g, key, x, y); x -= 3; }
+    }
+  },
+  // Keys and what they do: rows = [[[key, ...], text], ...], a text alone is the name of a group. @action is its key
   'menu-keys': {
     name: 'Keys', size: [260, 240], make: { rows: [] }, props: [],
     draw(g, b, el) {
@@ -113,9 +128,13 @@ const own = {
           y += 21;
           continue;
         }
-        const [keys, text] = row;
-        let x = b.x;
-        for (const key of keys) x += keycap(g, key, x, y) + 3;
+        const [caps, text] = row;
+        // Long names of keys are made smaller, so that they never reach the text
+        const named = caps.map(withKeys), k = Math.min(1, 74 / (named.reduce((w, key) => w + capWidth(key) + 3, -3)));
+        let x = 0;
+        g.save(); g.translate(b.x, y); g.scale(k, k);
+        for (const key of named) x += keycap(g, key, x, 0) + 3;
+        g.restore();
         write(g, text, b.x + 78, y, { font: 'menu', color: INK });
         y += 17.5;
       }
@@ -129,7 +148,7 @@ const items = (list, top = 98) => list.map(([text, action, more], i) => ['menu-i
 const PLAYER = ['menu-music', { name: 'Music', ...at(254, 306, WIDE, HIGH) }];
 export const CHOICES = [['Sight', 'sight'], ['Muzzle', 'muzzle'], ['Gloves', 'gloves']];
 // Rows of the settings. A slider is a number from settings.js, the others are in `choices` of range/shooter.js
-export const SETTINGS = [['Volume', 'volume'], ['Music', 'music'], ['Mouse sensitivity', 'sense'], ['Screen shake', 'effects'], ['First person', 'eyes'], ['View in rolls and flips', 'around']];
+export const SETTINGS = [['Volume', 'volume'], ['Music', 'music'], ['Mouse sensitivity', 'sense'], ['Aim', 'aiming'], ['Sprint', 'sprint'], ['Screen shake', 'effects'], ['First person', 'eyes'], ['View in rolls and flips', 'around']];
 // The page Graphics of the settings, all in `choices` of range/shooter.js. [text, name, true] is only read
 export const GRAPHICS = [['Fullscreen', 'fullscreen'], ['FPS limit', 'fps'], ['Now', 'drawn', true], null, ['Quality', 'quality'], ['Resolution', 'resolution'], ['Smooth edges', 'edges'], ['Shadows', 'shadows'], ['Shaded corners', 'corners'], ['Glow', 'glow']];
 const PACK = ['Loadout', 'do:loadout'], CRATES = ['Crates', 'do:crates', { count: 'crates' }], MORE = [['Settings', 'do:settings'], ['Controls', 'do:controls']], LEAVE = [['Main menu', 'do:menu']];
@@ -187,8 +206,18 @@ export const cratesScreen = (id, name) => screen(id, name, [
   ['crate-knock', { key: ' ', show: 'crate_opening' }], ...items([['Skip', 'do:crate-skip', { key: 'Esc', show: 'crate_opening' }]], 284)
 ]);
 export const settingsScreen = (id, name) => screen(id, name, [
-  ['menu-back', {}], ['menu-title', { ...at(50, 48, 300, 30), text: 'Settings' }], ...items([['Graphics', 'do:graphics'], ['Back', 'do:back', { key: 'Esc' }]]), ['menu-note', { ...at(50, 330, 300, 12), text: 'Songs: freemusicarchive.org and free-stock-music.com, authors and licences are in the player' }],
+  ['menu-back', {}], ['menu-title', { ...at(50, 48, 300, 30), text: 'Settings' }], ...items([['Keys', 'do:keys'], ['Graphics', 'do:graphics'], ['Back', 'do:back', { key: 'Esc' }]]), ['menu-note', { ...at(50, 330, 300, 12), text: 'Songs: freemusicarchive.org and free-stock-music.com, authors and licences are in the player' }],
   ...SETTINGS.map(([text, of], i) => [RANGES[of] ? 'menu-slider' : 'menu-row', { name: text, ...at(254, 56 + i * 22, 336, 21), text, of }])
+]);
+// The page Keys of the settings: two columns of actions from keys.js
+export const BINDS = [
+  [['Forward', 'up'], ['Back', 'down'], ['Left', 'left'], ['Right', 'right'], ['Sprint', 'run'], ['Jump', 'jump'], ['Crouch, slide', 'crouch'], ['Lie down', 'lie'], ['Dodge', 'dodge'], ['Lean left', 'leanLeft'], ['Lean right', 'leanRight'], ['Kick', 'kick'], ['Push away', 'shove']],
+  [['Shoot', 'fire'], ['Aim', 'aim'], ...Object.values(SLOTS).map((name, i) => [name, 'weapon' + i]), ['Load', 'load'], ['Unload', 'unload'], ['Single or automatic', 'mode'], ['Next muzzle', 'muzzle'], ['Look at the weapon', 'inspect'], ['Focus', 'slow'], ['Next gloves', 'gloves'], ['New paper', 'paper']]
+];
+export const keysScreen = (id, name) => screen(id, name, [
+  ['menu-back', {}], ['menu-title', { ...at(50, 48, 180, 30), text: 'Keys' }], ...items([['Default keys', 'do:keys-reset'], ['Back', 'do:settings', { key: 'Esc' }]]),
+  ...BINDS.flatMap((list, i) => list.map(([text, of], n) => ['menu-bind', { name: text, ...at(222 + i * 194, 56 + n * 19, 174, 18), text, of, action: 'do:bind-' + of }])),
+  ['menu-note', { ...at(222, 312, 368, 12), text: 'Click an action and press a key or a mouse button. Esc leaves it as it was' }]
 ]);
 export const graphicsScreen = (id, name) => screen(id, name, [
   ['menu-back', {}], ['menu-title', { ...at(50, 48, 300, 30), text: 'Graphics' }], ...items([['Back', 'do:settings', { key: 'Esc' }]]),

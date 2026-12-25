@@ -8,7 +8,8 @@ import { carried } from '../range/weapons.js';
 import { finishOf } from '../weapons/finishes.js';
 import { createOwnBody } from '../game/body.js';
 import { createHeat } from '../game/tension.js';
-import { behind, controlsScreen, graphicsScreen, overScreen, pauseScreen, pickScreen, screen, settingsScreen } from '../ui/menu.js';
+import { keys } from '../ui/keys.js';
+import { behind, controlsScreen, graphicsScreen, keysScreen, overScreen, pauseScreen, pickScreen, screen, settingsScreen } from '../ui/menu.js';
 import { createHandwork } from './hands.js';
 import { ROUNDS, START } from './desk.js';
 import * as colt from './colt-1911.js';
@@ -18,7 +19,7 @@ import * as glock19 from './glock-19.js';
 // Weapons that can be chosen, by their ids in range/weapons.js. Another one = its routine here and its grips in grips.js
 export const ROUTINES = { 'glock-19': glock19, 'cz-p10c': glock19, 'walther-pdp': glock19, 'desert-eagle': deagle, 'colt-1911': colt };
 const FAST = 2.4, STEP = 1 / 45, RISE = 0.5, STAY = 1.3;   // Space; the longest step of the hands, s; from the table to the eyes, s; after the last shot, s
-const KEYS = [[[['Left button'], 'Hold and move the mouse: do it'], [['Space'], 'Hold: the hands do it alone'], [['T'], 'Slow motion'], [['Wheel'], 'How slow'], [['Mouse'], 'Look around a little']], [[['Left button'], 'Test shot'], [['Right button'], 'Aim'], [['W', 'A', 'S', 'D'], 'Walk'], [['Esc'], 'Pause']]];
+const KEYS = [[[['@fire'], 'Hold and move the mouse: do it'], [['Space'], 'Hold: the hands do it alone'], [['@slow'], 'Slow motion'], [['Wheel'], 'How slow'], [['Mouse'], 'Look around a little']], [[['@fire'], 'Test shot'], [['@aim'], 'Aim'], [['@up', '@left', '@down', '@right'], 'Walk'], [['Esc'], 'Pause']]];
 const KEPT = ['fire', 'slow', 'help'];   // controls of the shooter that mean something here
 
 // The quickest time without help, s, kept in the browser. Returns the one that stands now, 0 = none
@@ -46,6 +47,7 @@ export const screens = () => [
   pauseScreen('assembly-away', 'Assembly', [['Start again', 'do:again']], [['Gloves', 'gloves']]),
   settingsScreen('assembly-settings', 'Assembly, settings'),
   graphicsScreen('assembly-graphics', 'Assembly, graphics'),
+  keysScreen('assembly-keys', 'Assembly, keys'),
   controlsScreen('assembly-controls', 'Assembly, controls', KEYS),
   overScreen('assembly-over', 'Assembly, over', 'It works', [['Weapon', 'weapon'], ['Time at the table', 'took'], ['Best time', 'best'], ['Holes in the paper', 'hits']], [['Choose a weapon', 'do:pick']])
 ];
@@ -77,7 +79,7 @@ export function createAssemblyStage(host, { menu, loadout: pack, music }) {
   function tell() {
     const one = work(), { data } = stage;
     data.chapter = one.on ? one.chapter : ''; data.at = one.on ? one.t : data.length;
-    data.hints = !one.on ? [['', data.testing ? 'Test it on the paper' : '']] : rise ? [] : [['Space', 'Do it for me'], ['T', 'Slow motion']];
+    data.hints = !one.on ? [['', data.testing ? 'Test it on the paper' : '']] : rise ? [] : [['Space', 'Do it for me'], [keys.name('slow'), 'Slow motion']];
     data.act = one.act && Object.assign(data.act ?? {}, { text: one.act.text, way: one.act.way, k: one.k, held: one.held });
     data.slow = shooter.slow ? `Time runs ${shooter.slow} times slower` : '';
   }

@@ -15,7 +15,7 @@ import { desk } from '../ui/loadout.js';
 import { LISTS, settings } from '../ui/settings.js';
 import { collection } from '../collection/own.js';
 import { forDuel } from '../collection/rewards.js';
-import { behind, characterScreen, controlsScreen, filmsScreen, friendScreen, graphicsScreen, loadoutScreen, pauseScreen, readyScreen, resultsScreen, screen, settingsScreen } from '../ui/menu.js';
+import { behind, characterScreen, controlsScreen, filmsScreen, friendScreen, graphicsScreen, keysScreen, loadoutScreen, pauseScreen, readyScreen, resultsScreen, screen, settingsScreen } from '../ui/menu.js';
 import { createWounds } from '../ui/wounds.js';
 import { createFlesh } from '../sound/flesh.js';
 import { underfoot } from '../sound/grounds.js';
@@ -57,6 +57,7 @@ export const screens = () => [
   characterScreen('duel-character', '1 v 1 with a friend, character', 'The duel goes on. Your friend sees it at once'),
   settingsScreen('duel-settings', '1 v 1, settings'),
   graphicsScreen('duel-graphics', '1 v 1, graphics'),
+  keysScreen('duel-keys', '1 v 1, keys'),
   controlsScreen('duel-controls', '1 v 1, controls', KEYS),
   resultsScreen('duel-over', '1 v 1, over'),
   filmsScreen('duel-films', '1 v 1, replays')
@@ -184,6 +185,7 @@ export function createDuelStage(host, { menu, loadout, crates, music }) {
   function rise(mine, his) {
     const { person } = stage;
     foe.figure.show(true);
+    for (const action of ['aim', 'run']) stage.input.off(action);   // where one press begins them
     down = false; wounds.clear(); blood.settle(); focus.fresh(); combo.clear();
     person.stand(); person.focus = null; person.hand.visible = true; body.rise(); body.show(true);
     person.position.set(mine.x, 0, mine.z); person.yaw = mine.yaw; person.pitch = person.leaning = 0; person.crouching = false;

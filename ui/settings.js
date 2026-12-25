@@ -14,11 +14,13 @@ export const LISTS = {
   ...LOOK,   // what the fighter wears
   eyes: { body: 'In the body', calm: 'In the body, steady', free: 'Classic' },   // where the player sees from, see person.truth in the engine
   around: { on: 'Goes around', off: 'Stays level' },   // what the player sees in rolls and flips
+  aiming: { hold: 'Hold', toggle: 'Toggle' },   // the key of aiming is held, or one press begins and another one ends
+  sprint: { hold: 'Hold', toggle: 'Toggle' },
   level: { easy: 'Easy', normal: 'Normal', hard: 'Hard' },   // of the opponent, numbers in duel/brain.js
   map: { random: 'Random', ...Object.fromEntries(Object.entries(MAPS).map(([id, { name }]) => [id, name])) },   // of the duel, random = another one for every match
   points: { 500: '500', 1000: '1000', 1500: '1500', 2000: '2000', 3000: '3000' }   // that win a duel
 };
-const FIRST = { volume: 1, music: 0.8, sense: 1, ...START, eyes: 'body', around: 'on', level: 'normal', map: 'hall', points: '1000' };
+const FIRST = { volume: 1, music: 0.8, sense: 1, ...START, eyes: 'body', around: 'on', aiming: 'hold', sprint: 'hold', level: 'normal', map: 'hall', points: '1000' };
 
 // Anything that is not a value of `key` gives null
 export function valid(key, value) {
