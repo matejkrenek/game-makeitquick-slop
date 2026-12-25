@@ -63,6 +63,7 @@ const DROP = [by('force', 'vol', [0, 0.25], [0.5, 0.65], [1, 1]), by('force', 'l
 const FALL = [by('force', 'vol', [0, 0.05], [0.3, 0.45], [1, 1]), by('force', 'pitch', [0, 1.5], [1, 0]), FAR];
 const SHOT_AT = [FAR, by('distance', 'lp', [0, 14000], [10, 9000], [25, 3500])];
 const BODY_AT = [by('distance', 'vol', [0, 1], [8, 0.8], [20, 0.5], [40, 0.25])], SOFT_AT = [...SOFT, ...BODY_AT];   // it tells the player that he hit, so it carries further than the rest
+const BY_SIZE = by('force', 'vol', [0, 0.4], [0.5, 0.7], [1, 1]);
 const cue = (id, name, test, ...layers) => ({ id, name, test, layers });
 const lasting = (id, name, test, ...layers) => ({ ...cue(id, name, test, ...layers), loop: true });
 
@@ -530,6 +531,11 @@ export const adaptive = {
     { ...cue('glove-grip', 'Hand takes something', { force: 0.4 }, take('glove', 0.24, { name: 'Glove', by: SOFT }), take('gear', 0.12, { name: 'Sleeve', by: SOFT })), bus: 'body' }
   ],
   'Target': [
+    // A pane of toughened glass: all of it at once, then its weight on the floor
+    { ...cue('glass-break', 'A window breaks', { force: 1, distance: 6 },
+      take('glass', 0.85, { name: 'Crash and pieces', by: [BY_SIZE, ...SHOT_AT], vary: 1.5, loud: 2, room: 0.7 }),
+      take('glass', 0.3, { name: 'Pieces on the floor', at: 0.34, pitch: 4, hp: 1800, by: SHOT_AT, vary: 3, loud: 3, room: 0.5 }),
+      take('polymer', 0.4, { name: 'What hit it', pitch: 2, by: SHOT_AT })), bus: 'range', gap: 0.03 },
     { ...cue('bullet-hit', 'Bullet hits', { force: 1, distance: 10, surface: ['paper', 'cloth', 'rubber', 'concrete', 'clay', 'sand', 'snow', 'wood', 'metal', 'foam', 'plastic'] },
       made('gun-paper', 0.2, { name: 'Paper', by: SHOT_AT, vary: 1.5, when: { surface: ['paper', 'cloth'] } }),
       take('mat', 0.42, { name: 'Thud', pitch: -5, by: SHOT_AT, when: { surface: ['rubber', 'foam', 'concrete', 'clay', 'sand', 'snow', 'wood'] } }),

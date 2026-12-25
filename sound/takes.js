@@ -28,6 +28,7 @@ export const takes = Object.fromEntries([
   set('blast', 'Small explosion', 'rubberduck, CC0'),
   set('boom', 'Large explosion, for its push', 'Ñado, qubodup and modusmogulus on freesound, CC0'),
   set('debris', 'Stones that rain down', 'rubberduck, CC0'),
+  set('glass', 'A window breaks', 'rubberduck and Sparklin Labs, CC0. ' + OCULUS),
   set('shotgun-open', 'Shotgun echo outdoors', FREE),
   set('pump-way', 'Pump of a shotgun on its way', FREE),
   set('pump-rear', 'Pump at the back', FREE),

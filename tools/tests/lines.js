@@ -12,10 +12,16 @@ export class Box3 { constructor(min, max) { this.min = min; this.max = max; } co
 export class Ray { constructor() { this.origin = new V(); this.direction = new V(); } intersectBox() { return null; } }`;
 registerHooks({ resolve: (name, context, next) => name === 'three' ? { url: 'data:text/javascript,' + encodeURIComponent(fake), shortCircuit: true } : next(name, context) });
 const { createPerson } = await import('../../engine/3d/person.js');
+const { throughPane } = await import('../../engine/3d/pane.js');
 const { createGround } = await import('../../duel/ground.js'), { createRunner } = await import('../../duel/lines.js');
 
 export const DT = 1 / 60;
 const wrap = a => a - Math.round(a / 2 / Math.PI) * 2 * Math.PI;
+// Panes of glass that somebody runs into are gone, as in the game
+export function crash(p) {
+  const { x, y, z } = p.position, { vx, vz } = p.gait;
+  for (const b of p.walls) if (b.clear && !b.gone && throughPane(b, { x, y, z, vx, vz, height: p.height, yaw: p.yaw }, DT)) { b.gone = true; b.min = { ...b.min, y: -101 }; b.max = { ...b.max, y: -100 }; }
+}
 export function onMap({ APART, AREA, EDGES, LINES, SPAWNS, START, THINGS, solidOf }) {
   function body(x, z, yaw) {
     const p = createPerson({ eye: 1.62, low: 1.06, speed: 2.3, runSpeed: 5.6, aimSpeed: 1.2, outside: true });
@@ -36,6 +42,7 @@ export function onMap({ APART, AREA, EDGES, LINES, SPAWNS, START, THINGS, solidO
       if (go.jump) p.jump();
       if (go.flip) p.flip(over(go.flip));
       if (go.roll && p.dodge(over(go.roll))) p.roll(over(go.roll));
+      crash(p);
       p.update(DT, over(go), false, !p.sliding);
       high = Math.max(high, q.y); way += p.speed * DT;
     }

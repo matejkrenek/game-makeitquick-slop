@@ -3,14 +3,14 @@
 //   const friend = createFriend({ net, match, harm, kit, on }); friend.host(map); friend.join(code); friend.ready(map); friend.leave();
 //   in every picture: friend.tell(dt, state); friend.at() = where the friend is now; friend.due() = what the friend did meanwhile
 // match = createMatch() of match.js, a guest's one follows the host. harm(weapon, part, share) = how much a hit takes, kit() = what this player wears, null = not known yet
-// on = { change(), left(), map(id), kit(kit), round(places), hurt({ me, hp, part, way, weapon, dead, self }), chip(bite), focus({ me, from }), skip() }
+// on = { change(), left(), map(id), kit(kit), round(places), hurt({ me, hp, part, way, weapon, dead, self }), chip(bite), glass(bite), focus({ me, from }), skip() }
 // Focus slows the time of both. The host alone says when one begins, `from` = that moment on the clock of the room, lasts = s in which another one cannot
 import { STUNTS } from '../engine/3d/stunts.js';
 import { PLAIN, finishOf, playOf } from '../arena/combo.js';
 import { STRIKES } from '../arena/strikes.js';
 import { goodLook } from './wardrobe.js';
 
-export const GAME = { game: 'makeitquick', version: 25 };   // raise the version whenever messages change, only the same ones meet
+export const GAME = { game: 'makeitquick', version: 26 };   // raise the version whenever messages change, only the same ones meet
 export const PAGE = 'https://matejkrenek.github.io/game-makeitquick-slop/';   // where the game may connect players, an artifact may not
 const HEALTH = 100, EVERY = 1 / 120, FAR = 500;   // least s between two states, m
 const ACTS = ['fire', 'reload', 'unload', 'inspect', ...Object.keys(STRIKES), ...Object.keys(STUNTS)], NUMBERS = ['x', 'y', 'z', 'yaw', 'pitch', 'vx', 'vy', 'vz', 'leaning', 'axis', 'spin'], FLAGS = ['crouching', 'sliding', 'dodging', 'air', 'aim', 'run', 'ready', 'vaulting', 'thrown', 'falls', 'onBack', 'lying'];
@@ -33,6 +33,11 @@ export function stateOf(d) {
 export function biteOf(d) {
   if (!d || ![d.p, d.n].every(l => Array.isArray(l) && l.length === 3 && l.every(good)) || ![d.r, d.k].every(v => good(v) && v >= 0) || d.r > 0.3 || d.k > 3 || !Number.isInteger(d.s) || !name(d.on)) return null;
   return { p: d.p, n: d.n, r: d.r, k: d.k, s: d.s, on: d.on };
+}
+// A pane of glass that broke, see 3d/panes.js of the engine
+export function shardsOf(d) {
+  if (!d || ![d.p, d.w].every(l => Array.isArray(l) && l.length === 3 && l.every(good)) || !Number.isInteger(d.i) || d.i < 0 || !good(d.k) || d.k < 0 || d.k > 20 || Math.hypot(...d.w) > 2) return null;
+  return { i: d.i, p: d.p, w: d.w, k: d.k };
 }
 export function kitOf(d) {
   if (!d || ![d.held, d.gloves].every(name) || !Array.isArray(d.weapons)) return null;
@@ -86,6 +91,8 @@ export function createFriend({ net, match, harm, kit, on, lasts = 1.5 }) {
     did(what, weapon, seed) { if (room && status === 'here') room.send('act', { t: room.time(), n: match.round, what, weapon, seed }, { urgent: true }); },
     // A bullet of this player broke something of the map, bite = see 3d/crumble.js of the engine
     chip(bite) { if (room && status === 'here') room.send('chip', { match: bout, ...bite }); },
+    // The same for a pane of glass, which is whole again in the next round
+    glass(bite) { if (room && status === 'here') room.send('glass', { match: bout, n: match.round, ...bite }, { urgent: true }); },
     get now() { return room ? room.time() : null; },   // s, the same moment for both
     // This player spends Focus. It begins when on.focus() says so
     slow() { if (!room || status !== 'here') return; if (room.hosting) focus(true); else room.send('slow', { n: match.round }, { urgent: true }); },
@@ -155,6 +162,7 @@ export function createFriend({ net, match, harm, kit, on, lasts = 1.5 }) {
     hear('me', d => { const s = stateOf(d); if (s && d.n === match.round) trail.add(d.t, s, room.time()); });
     hear('act', d => { if (d && d.n === match.round && Number.isFinite(d.t) && ACTS.includes(d.what) && name(d.weapon) && acts.length < 50) { acts.push({ t: d.t, what: d.what, weapon: d.weapon, ...Number.isFinite(d.seed) && { seed: d.seed } }); acts.sort((a, b) => a.t - b.t); } });   // an urgent one may overtake another
     hear('chip', d => { const b = d?.match === bout && biteOf(d); if (b) on.chip?.(b); });
+    hear('glass', d => { const b = d?.match === bout && d.n === match.round && shardsOf(d); if (b) on.glass?.(b); });
     hear('skip', d => { if (d && d.n === match.round) on.skip?.(); });
     hear('kit', d => { const k = kitOf(d); if (k) on.kit(k); });
     if (room.hosting) {

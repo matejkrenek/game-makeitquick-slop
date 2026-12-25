@@ -1,5 +1,5 @@
 // After every round of a duel the end of it once more, as in a film: the one who won from the outside while they work towards it, then through their eyes up to the shot, then the other one falls slowly. Only the last seconds, from where the combo began.
-//   const film = createFilm(stage, { shooter, foe, body, blood, sight: () => boxes, friend });
+//   const film = createFilm(stage, { shooter, foe, body, blood, sight: () => boxes, panes: () => glass of the map, friend });
 //   film.record(dt, real) every frame of a fight; film.killed('me', { self, last: match.last }) at the end of it; film.start() = false when there is nothing to show;
 //   film.keep() after it puts the round aside for the end of the match, film.reset() = another match, film.scenes = all of them, film.best = those of the montage, film.open(scene, short) shows one of them like start()
 //   while film.on: film.frame(real) instead of the game, false = it is over; film.paint(g, w, h); film.hold(whether the key that skips it is down)
@@ -14,7 +14,7 @@ const { min, max } = Math, soft = x => { const k = max(0, min(1, x)); return k *
 const FACE = ['cap', 'mask', 'face', 'eyes'], QUIET = /^(player-hurt|brass|focus|combo|menu|crate)/;   // sounds that belong to the game and not to what happened
 const STEP = 1 / 30, FADE = 0.22, BAR = 0.09;
 
-export function createFilm(stage, { shooter, foe, body, blood, sight, friend }) {
+export function createFilm(stage, { shooter, foe, body, blood, sight, panes = () => null, friend }) {
   const { person } = stage, all = [shooter, foe.shooter], guns = new Set(), camera = new PerspectiveCamera(46, 1, 0.04, 200), held = new PerspectiveCamera(46, 1, 0.01, 6);
   held.layers.set(1);
   const targets = [...body.targets, ...foe.figure.targets];
@@ -32,6 +32,8 @@ export function createFilm(stage, { shooter, foe, body, blood, sight, friend }) 
   for (const figure of [body, foe.figure]) replay.tap(figure, 'onHit');   // blood and the sound of it
 
   let end = null, cuts = [], shots = [], now = 0, real = 0, long = 0, who = 'me', pressed = true, want = { me: false, foe: false }, later = [], names = [], scenes = [], alone = false;
+  let broken = [];   // panes of glass that broke in this round: [when, number]
+  const glassy = new WeakSet();
   const known = () => !!end && replay.until - replay.since >= 1 && end.t > replay.since;
   // When the combo of the kill began in the time of the recording, and whether the eyes of the winner are calm enough
   function about() {
@@ -57,6 +59,7 @@ export function createFilm(stage, { shooter, foe, body, blood, sight, friend }) 
     long = lengthOf(cuts, t);
     names = [self ? 'Own bullet' : won === 'me' ? 'You' : friendly ? 'Your friend' : 'Opponent', last?.who === won && (last.ago > 0 || last.by) ? [last.ago > 0 && `×${+(+last.times).toFixed(1)}`, finishName(last), `+${last.points}`].filter(Boolean).join('   ') : ''];
     if (!replay.play(cuts[0].from)) return false;
+    panes()?.set((end.broken ?? broken).filter(([t]) => t <= cuts[0].from).map(([, i]) => i));   // the rest of it breaks again
     for (const what of strewn()) what.rewind(cuts[0].from);
     foe.figure.stains?.clear(); body.stains?.clear();
     for (const gun of guns) gun.gunfire.clear();
@@ -68,8 +71,9 @@ export function createFilm(stage, { shooter, foe, body, blood, sight, friend }) 
     get on() { return replay.on; }, replay,
     get cuts() { return cuts; }, get shots() { return shots; }, camera,    // for tests
     get scenes() { return scenes; }, get best() { return bestOf(scenes, SCENES); },
-    record(dt, real) { replay.record(dt, real); for (const what of strewn()) what.now = replay.time; },
-    clear() { film.stop(); replay.clear(); end = null; },
+    record(dt, real) { const glass = panes(); if (glass && !glassy.has(glass)) { glassy.add(glass); replay.tap(glass, 'burst'); } replay.record(dt, real); for (const what of strewn()) what.now = replay.time; },
+    broke(id) { if (!replay.on) broken.push([replay.time, id]); },
+    clear() { film.stop(); replay.clear(); end = null; broken = []; },
     reset() { film.clear(); for (const s of scenes.splice(0)) replay.free(s.clip); },
     // won = 'me' or 'foe', self = the other one did it to themselves, last = match.last
     killed(won, { self = false, last = null } = {}) { end = { t: replay.time, won, self, last }; },
@@ -78,7 +82,7 @@ export function createFilm(stage, { shooter, foe, body, blood, sight, friend }) 
       film.stop();
       if (!known()) return;
       const { t, won, self, last } = end, { began, eyes } = about(), of = { end: t, began, since: replay.since + 0.05, until: replay.until, eyes }, cuts = cutOf(of);
-      const scene = { t, won, self, last, began, eyes, round, friendly: friend.on, long: lengthOf(cutOf({ ...of, short: true }), t), whole: lengthOf(cuts, t), points: last?.points, moves: last?.moves }, stay = bestOf([...scenes, scene], ROUNDS);
+      const scene = { t, won, self, last, began, eyes, round, broken, friendly: friend.on, long: lengthOf(cutOf({ ...of, short: true }), t), whole: lengthOf(cuts, t), points: last?.points, moves: last?.moves }, stay = bestOf([...scenes, scene], ROUNDS);
       for (const s of scenes) if (!stay.includes(s)) replay.free(s.clip);
       scene.clip = replay.cut(cuts[0].from - 0.1, cuts.at(-1).to + 0.1, { every: 2 });
       scenes = stay; end = null;
@@ -91,6 +95,7 @@ export function createFilm(stage, { shooter, foe, body, blood, sight, friend }) 
       replay.end();
       stage.eyes = null; stage.bare = false; stage.pace = 1;
       for (const s of all) { s.sfx.pace(1); s.sfx.calm?.(); }
+      panes()?.clear();
       for (const what of strewn()) what.resume();
       for (const gun of guns) gun.gunfire.clear();
       for (const f of later.splice(0)) f();
@@ -122,7 +127,7 @@ export function createFilm(stage, { shooter, foe, body, blood, sight, friend }) 
       }
       stage.eyes = camera;
       for (const gun of guns) gun.drift(step, pace);
-      blood.update(step);
+      blood.update(step); panes()?.update(step);
       for (const s of all) s.sfx.pace(pace ** 0.6);
       return true;
     },
