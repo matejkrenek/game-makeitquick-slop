@@ -1,0 +1,78 @@
+// What is hidden from the player (data/shown.js): nothing offers it, but nobody loses it
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import { registerHooks } from 'node:module';
+import { LIST, BUILT, PISTOLS } from '../../achievements/list.js';
+import { WEAPONS } from '../../arena/waves.js';
+import { createCollection } from '../../collection/collection.js';
+import { isShown, onShown, shownOf, stateOf } from '../../data/shown.js';
+import { KINDS, armsOf, draw, offeredArms } from '../../duel/arms.js';
+import { MAPS } from '../../duel/maps/list.js';
+import { LISTS, createSettings } from '../../ui/settings.js';
+
+registerHooks({ load(url, context, next) { if (url.endsWith('/collection/own.js')) return { format: 'module', shortCircuit: true, source: 'export const collection = { owns: () => true, on() {} };' }; return url.endsWith('/range/weapons.js') ? { format: 'module', shortCircuit: true, source: 'export const carried = [];' } : next(url, context); } });
+const { createLoadout } = await import('../../range/loadout.js');
+const storage = (kept = null) => ({ kept, getItem() { return this.kept; }, setItem(key, value) { this.kept = value; } }), shown = id => isShown('weapons', id);
+// For one test everything is as `values` say, then as before
+function having(of, values, run) { const was = Object.keys(values).map(id => [id, isShown(of, id)]); try { for (const id in values) stateOf(of, id).shown = values[id]; run(); } finally { for (const [id, v] of was) stateOf(of, id).shown = v; } }
+
+test('what is hidden exists, and the first pistol is not', () => {
+  const text = readFileSync(new URL('../../data/shown.js', import.meta.url), 'utf8'), [maps, weapons] = ['maps', 'weapons'].map(of => [...text.match(new RegExp(`${of}: \\[(.*)\\]`))[1].matchAll(/'([^']+)'/g)].map(m => m[1]));
+  for (const id of maps) { assert.ok(MAPS[id], id); assert.equal(isShown('maps', id), false); }
+  for (const id of weapons) { assert.ok(WEAPONS[id], id); assert.equal(shown(id), false); }
+  assert.ok(shown('glock-19')); assert.ok(isShown('maps', 'a new one'));
+});
+test('the menu and chance offer only what is shown', () => {
+  assert.deepEqual(Object.keys(LISTS.map).slice(1), Object.keys(MAPS).filter(id => isShown('maps', id)));
+  for (const id of Object.keys(WEAPONS)) assert.equal(id in offeredArms(), shown(id), id);
+  for (const rule in KINDS) for (let i = 0, last = null; i < 200; i++) { last = draw(rule, last); assert.ok(shown(last.weapon)); }
+  // Another version of the game may still send it
+  assert.deepEqual(armsOf({ rule: 'colt-1911', weapon: 'colt-1911' }), { rule: 'colt-1911', weapon: 'colt-1911' });
+});
+test('one alone comes again and again, and with every map hidden all are offered', () => {
+  having('weapons', Object.fromEntries(Object.keys(KINDS.long).map(id => [id, id === 'svd'])), () => assert.equal(draw('long', { rule: 'long', weapon: 'svd' }).weapon, 'svd'));
+  having('weapons', Object.fromEntries(Object.keys(KINDS.long).map(id => [id, false])), () => assert.ok(!('long' in offeredArms())));
+  having('maps', Object.fromEntries(Object.keys(MAPS).map(id => [id, false])), () => assert.deepEqual(shownOf('maps', Object.keys(MAPS)), Object.keys(MAPS)));
+});
+test('a hidden choice in the settings waits, something else counts meanwhile', () => {
+  having('maps', { hall: false }, () => having('weapons', { 'colt-1911': false }, () => {
+    const store = storage('{"map":"hall","arms":"colt-1911"}'), s = createSettings(store);
+    assert.ok(isShown('maps', s.now.map)); assert.equal(s.now.arms, 'own'); assert.ok(s.say('map'));
+    s.set('volume', 0.5);
+    having('maps', { hall: true }, () => { assert.equal(s.now.map, 'hall'); assert.equal(createSettings(store).now.map, 'hall'); });
+    s.set('map', 'hall'); assert.notEqual(s.now.map, 'hall');
+    s.turn('map', 1); assert.ok(isShown('maps', s.now.map) || s.now.map === 'random'); assert.equal(createSettings(store).now.map, s.now.map);
+    s.set('map', 'nowhere'); assert.notEqual(s.now.map, 'nowhere');
+  }));
+  assert.ok(isShown('maps', createSettings(storage('{"map":"nowhere"}')).now.map));
+});
+test('a hidden weapon in the loadout gives way to another one and comes back', () => {
+  const all = [{ id: 'glock-19', finishes: [] }, { id: 'colt-1911', finishes: [] }], store = storage('{"weapons":{"pistol":"colt-1911"}}'), l = createLoadout(all, store, () => true, shown);
+  having('weapons', { 'colt-1911': false }, () => {
+    assert.deepEqual(l.list('pistol').map(w => w.id), ['glock-19']); assert.equal(l.weapon('pistol').id, 'glock-19');
+    l.pick('pistol', 'colt-1911'); assert.equal(l.weapon('pistol').id, 'glock-19');
+  });
+  having('weapons', { 'colt-1911': true }, () => assert.equal(l.weapon('pistol').id, 'colt-1911'));
+});
+test('crates do not have it, who has it keeps it, and crates can still be emptied', () => {
+  const item = (kind, value, more) => ({ id: `${kind}:${value}`, kind, value, tier: 0, ...more });
+  const items = [item('weapon', 'colt-1911'), item('weapon', 'svd'), item('sight', 'old', { takes: ['colt-1911'] }), item('sight', 'dot', { takes: ['colt-1911', 'svd'] })];
+  const c = createCollection(items, storage('{"brass":100000,"own":["weapon:colt-1911"]}'), id => id !== 'colt-1911'), came = new Set();
+  assert.deepEqual(c.count(0), [0, 2]);
+  for (let i = 0; !c.done; i++) { assert.ok(i < 500); came.add(c.open().id); }
+  assert.deepEqual([...came].sort(), ['sight:dot', 'weapon:svd']); assert.ok(c.owns('weapon', 'colt-1911')); assert.deepEqual(c.count(0), [2, 2]);
+});
+test('achievements ask only for weapons one can have', () => {
+  const goal = id => LIST.find(i => i.id === id).goal, many = ids => ids.filter(shown).length;
+  assert.deepEqual([goal('pistols'), goal('arsenal'), goal('gunsmith')], [PISTOLS, Object.keys(WEAPONS), BUILT].map(many));
+  having('weapons', { 'colt-1911': !shown('colt-1911') }, () => assert.equal(goal('pistols'), many(PISTOLS)));
+  const routines = readFileSync(new URL('../../assembly/view.js', import.meta.url), 'utf8').match(/ROUTINES = \{(.*)\}/)[1];
+  assert.deepEqual([...routines.matchAll(/'([^']+)':/g)].map(m => m[1]), BUILT);
+});
+test('a change is told once', () => {
+  let n = 0;
+  onShown(() => n++);
+  stateOf('maps', 'test').shown = false; stateOf('maps', 'test').shown = false; stateOf('maps', 'test').shown = true;
+  assert.equal(n, 2);
+});

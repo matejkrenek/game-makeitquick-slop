@@ -17,7 +17,7 @@ import { LIME, capWidth, keycap, write } from '../ui/draw.js';
 import { keys } from '../ui/keys.js';
 import { LONG, names } from '../ui/names.js';
 import { slowed } from '../ui/hud.js';
-import { LISTS, settings } from '../ui/settings.js';
+import { settings } from '../ui/settings.js';
 import { collection } from '../collection/own.js';
 import { forDuel } from '../collection/rewards.js';
 import { behind, characterScreen, controlsScreen, filmsScreen, friendScreen, graphicsScreen, keysScreen, loadoutScreen, namesScreen, NAMED, packs, pauseScreen, readyScreen, resultsScreen, screen, settingsScreen } from '../ui/menu.js';
@@ -34,6 +34,7 @@ import { createFinale } from './finale.js';
 import { FREE, GAME, PAGE, PEOPLE, createFriend } from './friend.js';
 import { createGround } from './ground.js';
 import { createLobby } from './lobby.js';
+import { shownOf } from '../data/shown.js';
 import { MAPS } from './maps/list.js';
 import { makeMap } from './maps/make.js';
 import { OTHERS, READY, createMatch } from './match.js';
@@ -165,7 +166,7 @@ export function createDuelStage(host, { menu, loadout, crates, music }) {
   const ready = new Promise(done => { built = done; });   // all of the stage is there
   const watch = createWatch({ shooter, begin });   // only with the editors, not in the page for players
   const sheet = createSheet(host, code => friend.join(code));
-  const another = than => { const ids = Object.keys(MAPS).filter(id => id !== than); return ids[Math.floor(Math.random() * ids.length)]; };
+  const another = than => { const some = shownOf('maps', Object.keys(MAPS)), others = some.filter(id => id !== than), ids = others.length ? others : some; return ids[Math.floor(Math.random() * ids.length)]; };
   const own = () => settings.now.map === 'random' ? rolled ??= another(place?.id) : settings.now.map, chosen = () => friend.map ?? own(), goal = () => friend.to ?? +settings.now.points;
   const friend = createFriend({
     net: { createRoom, joinRoom, createTrail }, match, lasts: FOCUS, names: () => names.now, harm: harmOf, kit: id => id === 'me' ? foe && shooter.kit : fighters().find(f => f.id === id)?.kit,   // the weapons may still be loading
@@ -640,7 +641,7 @@ export function createDuelStage(host, { menu, loadout, crates, music }) {
       const there = stage.visit(next);
       place = stage.map = next; stage.air = next.air; ground = stage.ground = next.land;
       shooter.move(surroundings); for (const f of every()) { f.move(surroundings, ground); aims[f.id].move(ground.sight); } watch.move(place, ground); blood.surround({ things: [...place.old.filter(o => !o.userData.pane), ...place.made?.seen ?? []], walls: place.walls });
-      stage.data.place = LISTS.map[id]; showing = false;
+      stage.data.place = MAPS[id].name; showing = false;
       show(0);
       await there;
     }
@@ -671,7 +672,7 @@ export function createDuelStage(host, { menu, loadout, crates, music }) {
   }
   // The others are made ready while the player looks around the menu, never while somebody plays
   async function ahead() {
-    for (const id in MAPS) {
+    for (const id of shownOf('maps', Object.keys(MAPS))) {
       const calm = async () => { do await breath(); while (wanted !== id && (wanted || !stage.loop.running || stage.ui.screen !== 'duel-ready' && stage.ui.screen !== 'duel-friend')); };
       await calm();
       await prepare(id, calm).catch(console.error);
@@ -688,7 +689,7 @@ export function createDuelStage(host, { menu, loadout, crates, music }) {
       place = await prepare(chosen());
       await s.visit(place);
       s.air = place.air;   // degrees: in the cold a bullet is quicker than sound and cracks, see 3d/muzzle-device.js of the engine
-      ground = place.land; s.data.place = LISTS.map[place.id];
+      ground = place.land; s.data.place = MAPS[place.id].name;
       const { surround, room, ground: under, floors, start: [x, z] } = place;
       s.person.position.set(x, 0, z);
       await shooter.arm(s, () => {});

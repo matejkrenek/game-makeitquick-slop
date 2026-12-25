@@ -63,6 +63,12 @@ The **Database** view (after `npm start`, or in the artifact) changes numbers of
 - Only what was changed is saved. The page for players has no database: what should be there has to be written into the code, or given to `extend({ edits })`
 - With friends every game counts with its own numbers, so changes are for trying things out alone
 
+## Hidden maps and weapons
+`data/shown.js` names maps and weapons that are finished but not offered to the player now. The eye beside each of them in the **Maps** and **Objects** views (or *Offered to the player* in the Database view) hides or shows them at once, but only in the artifact and after `npm start`. What everybody should see is changed in the file. What is not named there is shown.
+- Menus, the loadout, crates, weapons and maps by chance, Assembly and the flights behind the main menu offer only what is shown, and achievements for every weapon count only those. **Whatever offers a map or a weapon asks** `shownOf('maps', ids)` or `isShown('weapons', id)`, never the whole list
+- Nobody loses anything: who has a hidden weapon or had chosen it, or a hidden map, has it again once it is back. Meanwhile there is another one instead. A friend with an older version of the game may still bring it
+- The first pistol cannot be hidden, everybody has it from the start
+
 ## Shortcuts of the browser
 Every mode has `guard: true` in its stage: going into it opens the whole screen, where Ctrl + W, Ctrl + T and the like do nothing. Whoever turns Fullscreen off in the settings stays in a window, there the browser at least asks before it closes a game in progress. A new mode needs `guard: true` too.
 
@@ -391,7 +397,7 @@ For tuning of moves: the button Train with a dummy in the debug menu, or the key
 - `duel/watch.js`: who is seen is a second fighter led by the player as a friend is over the internet, so it looks as a friend sees it. Chances of the hands are thrown again, so a reload may be another one than in first person. `duel/chain.js` is the chain, `stage.eyes` and `body.trace` are in the engine
 
 ### Maps of the duel
-A map is one file in `duel/maps/` and one line in `duel/maps/list.js`, `id: { name, load: () => import('./file.js') }`. The menu then offers it. `hall.js` is the shortest example.
+A map is one file in `duel/maps/` and one line in `duel/maps/list.js`, `id: { name, load: () => import('./file.js') }`. The menu then offers it, unless `data/shown.js` hides it. `hall.js` is the shortest example.
 ```js
 export default {
   area: { min: [-13, -13], max: [13, 13] },   // [x, z] where the opponent goes, inside of the outer walls

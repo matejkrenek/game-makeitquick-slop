@@ -1,4 +1,4 @@
-// Weapons the player can choose from, in the order of the menu. Only those in IN_GAME are played, the others are finished and wait: they stay in the Objects view and one more id brings them back
+// Weapons the player can choose from, in the order of the menu. Only those in IN_GAME are played, and of them data/shown.js may hide some from the player
 //   data = what createFirearm of the engine takes, full = rounds in a magazine, reload and unload = moves from moves.js, inspect = from inspects.js, sights = what the loadout offers for it, muzzles = what K screws on its barrel, idle = small moves of the hands from idle.js while the player only stands
 //   slot = 'long' for a long weapon, otherwise it is a pistol: the player takes one of each, see loadout.js
 //   small = it takes the place of a long weapon but hands hold it as a pistol: it has no stock and nobody is pushed away with it across the body

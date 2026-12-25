@@ -1,6 +1,7 @@
 // What the player sets for all places at once, remembered in this browser. No three.js or DOM here, runs in Node too.
 //   settings.now.volume; settings.set('volume', 0.5); settings.turn('map', 1); const off = settings.on(now => ...)   // called at once and after every change
-import { ARMS } from '../duel/arms.js';
+import { shownOf } from '../data/shown.js';
+import { offeredArms } from '../duel/arms.js';
 import { MAPS } from '../duel/maps/list.js';
 import { LOOK, START } from '../duel/wardrobe.js';
 
@@ -18,12 +19,14 @@ export const LISTS = {
   aiming: { hold: 'Hold', toggle: 'Toggle' },   // the key of aiming is held, or one press begins and another one ends
   sprint: { hold: 'Hold', toggle: 'Toggle' },
   level: { easy: 'Easy', normal: 'Normal', hard: 'Hard' },   // of the opponent, numbers in duel/brain.js
-  map: { random: 'Random', ...Object.fromEntries(Object.entries(MAPS).map(([id, { name }]) => [id, name])) },   // of the duel, random = another one for every match
+  get map() { return { random: 'Random', ...Object.fromEntries(shownOf('maps', Object.keys(MAPS)).map(id => [id, MAPS[id].name])) }; },   // of the duel, random = another one for every match
   players: { 2: '2', 3: '3', 4: '4', 5: '5' },   // of Free for all
   points: { 500: '500', 1000: '1000', 1500: '1500', 2000: '2000', 3000: '3000' },   // that win a duel
-  arms: ARMS   // what a duel is fought with
+  get arms() { return offeredArms(); }   // what a duel is fought with
 };
 const FIRST = { volume: 1, music: 0.8, sense: 1, ...START, eyes: 'body', around: 'on', aiming: 'hold', sprint: 'hold', level: 'normal', map: 'hall', players: '3', points: '1000', arms: 'own' };
+// What is chosen may be hidden (data/shown.js): then this counts instead, and the choice is still kept for when it comes back
+const INSTEAD = { map: () => Object.keys(LISTS.map)[1], arms: () => 'own' };
 
 // Anything that is not a value of `key` gives null
 export function valid(key, value) {
@@ -33,14 +36,16 @@ export function valid(key, value) {
 }
 export function createSettings(store = globalThis.localStorage) {
   const now = { ...FIRST }, heard = new Set();
-  try { for (const [key, value] of Object.entries(JSON.parse(store.getItem(KEY)) ?? {})) if (Object.hasOwn(FIRST, key)) now[key] = valid(key, value) ?? now[key]; } catch {}
+  const kept = {};   // the choices behind INSTEAD as they were made
+  for (const key in INSTEAD) { kept[key] = FIRST[key]; Object.defineProperty(now, key, { enumerable: true, get: () => valid(key, kept[key]) ?? INSTEAD[key](), set(v) { kept[key] = v; } }); }
+  try { for (const [key, value] of Object.entries(JSON.parse(store.getItem(KEY)) ?? {})) if (Object.hasOwn(FIRST, key)) now[key] = INSTEAD[key] ? value : valid(key, value) ?? now[key]; } catch {}
   const settings = {
     now,
     set(key, value) {
       const next = valid(key, value);
       if (next === null || next === now[key]) return;
       now[key] = next;
-      try { store.setItem(KEY, JSON.stringify(now)); } catch {}
+      try { store.setItem(KEY, JSON.stringify({ ...now, ...kept })); } catch {}
       for (const f of heard) f(now);
     },
     // The next one of a list, or one step of a slider

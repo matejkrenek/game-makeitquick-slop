@@ -1,5 +1,6 @@
 // A still picture of the chosen map over the stage until the map itself is ready: the choice is seen at once, whatever goes on under it.
 //   const veil = createVeil(); veil.paint(ctx, w, h, dt, id of the map, ready)   every frame, before the menu. veil.covers: the stage need not be drawn
+import { shownOf } from '../data/shown.js';
 import { MAPS, pictureOf } from './maps/list.js';
 
 const IN = 0.14, OUT = 0.4;   // s
@@ -7,7 +8,7 @@ const IN = 0.14, OUT = 0.4;   // s
 export function createVeil() {
   const pictures = {}, layers = [];   // [{ id, k: how much of it is seen }], the last one is on top
   // A map without a picture only changes a moment later
-  for (const id in MAPS) { const p = new Image(); p.src = pictureOf(id); p.decode().then(() => { pictures[id] = p; }, () => {}); }
+  for (const id of shownOf('maps', Object.keys(MAPS))) { const p = new Image(); p.src = pictureOf(id); p.decode().then(() => { pictures[id] = p; }, () => {}); }
   let all = 0;
   return {
     get covers() { return all === 1 && layers.length > 0 && layers[0].k === 1; },   // nothing of the stage is seen

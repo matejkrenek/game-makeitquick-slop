@@ -6,11 +6,14 @@ import { STRIKES } from '../arena/strikes.js';
 import { PAYS, PRIZES } from '../collection/rewards.js';
 import { AGAIN, CRATE, SURE, TIERS, WEIGHT } from '../collection/tiers.js';
 import { LEVELS } from '../duel/brain.js';
+import { MAPS } from '../duel/maps/list.js';
 import { FIGHTERS } from '../range/fighters.js';
 import { carried } from '../range/weapons.js';
+import { stateOf } from './shown.js';
 
 const title = label => ({ type: 'title', label }), range = (k, label, at, min, max, step, more = {}) => ({ k, label, at, type: 'range', min, max, step, ...more });
 const { ceil, round } = Math;
+const offered = { k: 'shown', label: 'Offered to the player', at: 'state.shown', type: 'check', hint: 'A hidden one stays in the editors and with those who already have it, but the game does not offer it' };
 
 // Seconds between two shots of automatic fire: what the springs do, which `slide.pace` makes quicker, and what always takes the same. Measured, `npm test` checks it
 const CYCLE = { 'ak-47': { springs: 0.0884, rest: 0.0076 }, 'mac-10': { springs: 0.0537, rest: 0.0008 } };
@@ -19,15 +22,16 @@ const box = ({ data: { mechanics } }) => !mechanics.cylinder && !mechanics.magaz
 
 const weapons = tuned({
   id: 'weapons', name: 'Weapons', one: 'Weapon',
-  things: carried.map(kind => ({
+  things: carried.map((kind, i) => ({
     id: kind.id, name: kind.name,
-    of: { hit: WEAPONS[kind.id], shooting: kind.data.shooting, mechanics: kind.data.mechanics, hands: kind.paces, ...box(kind) && { kind }, ...CYCLE[kind.id] && { auto: kind.data.mechanics.slide }, ...kind.pump && { pump: kind.paces } }
+    of: { ...i && { state: stateOf('weapons', kind.id) }, hit: WEAPONS[kind.id], shooting: kind.data.shooting, mechanics: kind.data.mechanics, hands: kind.paces, ...box(kind) && { kind }, ...CYCLE[kind.id] && { auto: kind.data.mechanics.slide }, ...kind.pump && { pump: kind.paces } }
   })),
   about(row) {
     const { health } = FIGHTERS.bot, all = row.harm * (row.pellets ?? 1), shots = place => { const n = ceil(health / (all * PLACES[place])); return `${n} ${n === 1 ? 'shot' : 'shots'}`; };
     return `From near it kills an opponent with ${health} health by ${shots('head')} into the head, ${shots('chest')} into the chest, ${shots('thigh')} into the thigh.`;
   },
   fields: [
+    offered,
     title('Damage'),
     range('harm', 'Damage', 'hit.harm', 0, 300, 1, { hint: 'Of one bullet into the chest, for a shotgun of one pellet. Other places are in the table Body parts. A bullet that slowed down harms less' }),
     range('pellets', 'Pellets', 'shooting.pellets.count', 1, 20, 1),
@@ -60,6 +64,11 @@ const weapons = tuned({
     range('heavy', 'Weight in the hand', 'shooting.pose.heavy', 0.4, 3, 0.05, { or: 1, hint: 'More = the sights come up later and the weapon stays behind the eyes' }),
     range('flash', 'Flash and smoke', 'shooting.fire', 0, 4, 0.05)
   ]
+});
+
+const maps = tuned({
+  id: 'maps', name: 'Maps', one: 'Map', note: 'When every map is hidden, all of them are offered.',
+  things: Object.entries(MAPS).map(([id, { name }]) => ({ id, name, of: { state: stateOf('maps', id) } })), fields: [offered]
 });
 
 const people = tuned({
@@ -131,4 +140,4 @@ const brass = tuned({
   ]
 });
 
-export const tables = [weapons, people, body, bots, dummies, strikes, crates, brass];
+export const tables = [weapons, maps, people, body, bots, dummies, strikes, crates, brass];
