@@ -112,10 +112,10 @@ const MEETS = {
   'shove-whip': { part: 'head', high: 0.1, thick: 0.1, at: [-0.05, -0.05], reach: 0.84, sweep: [-0.5, -0.1] },
   'shove-jab': { part: 'chest', high: 0.2, thick: 0.13, at: [0.05, -0.12], reach: 0.98, sweep: [-0.45, 0.15] }
 };
-const NEAR = 1.9, ASIDE = 0.72, LESS = 0.16, SIDE = 0.12, UP = 0.12, DOWN = 0.34, BACK = 0.24, MORE = 0.32, OUT = 0.04;   // m and the cosine of the angle to who is meant, m the body does by itself, see moves/shove.js of the engine, m the hand goes to the side, up, down and back for him, m the body does more by itself, m the hand goes further
+const NEAR = 1.9, ASIDE = 0.72, LESS = 0.16, SIDE = 0.12, UP = 0.12, DOWN = 0.34, BACK = 0.24, MORE = 0.32, OUT = 0.04, WALL = 0.36, LEVEL = 0.6;   // m and the cosine of the angle to who is meant, m the body does by itself, see moves/shove.js of the engine, m the hand goes to the side, up, down and back for him, m the body does more by itself, m the hand goes further, m it stays back before a wall, how much of the look up or down a blow forgets
 
 export function createShove(stage, gunOf, others = () => [], long = () => null) {
-  const { person } = stage, node = new Object3D(), leans = new Quaternion(), AHEAD = new Vector3(0, 0, 1), to = new Vector3(), meets = { x: 0, y: 0, z: 0 }, ray = new Ray(), box = new Box3(), hit = new Vector3();
+  const { person } = stage, node = new Object3D(), leans = new Quaternion(), AHEAD = new Vector3(0, 0, 1), to = new Vector3(), meets = { x: 0, y: 0, z: 0, wall: 0 }, grip = new Vector3(), moved = new Vector3(), ACROSS = new Vector3(1, 0, 0), ray = new Ray(), box = new Box3(), hit = new Vector3();
   node.rotation.order = 'YXZ';
   person.hand.add(node);
   let now = 0, how = null, gun = null, held = false, was = null;   // now = the number of the strike, how = the way it is done this time
@@ -147,13 +147,16 @@ export function createShove(stage, gunOf, others = () => [], long = () => null) 
     if (one && t > 0.05) one.brushed = { yaw: sweep[0], pitch: sweep[1] };
     if (!stage.outside) return;
     blow.room = roomOf();
+    if (!blow.landed) meets.wall = 0;
     if (one?.parts[part]) {
       const { x, y, z } = one.parts[part], left = max(0, kind.lands - t) * (kind.go ?? 1) * 0.75;   // m the body still goes until then
       person.hand.updateWorldMatrix(true, false);
-      person.hand.worldToLocal(to.set(x, y + high, z));
+      person.hand.worldToLocal(to.set(x, y + high, z)).applyAxisAngle(ACROSS, person.pitch * LEVEL);
       blow.far = -to.z - thick - left + (kind.id === 'shove-bar' ? (long()?.slim ?? 0) / 2 : 0);
       meets.x = max(-SIDE, min(SIDE, to.x - at[0])); meets.y = max(-DOWN, min(UP, to.y - at[1])); meets.z = min(BACK, max(0, reach - LESS - blow.far)) - max(0, min(OUT, blow.far - reach - MORE));
-    } else if (!blow.landed) meets.x = meets.y = meets.z = 0;
+    } else if (!blow.landed) { meets.x = meets.y = meets.z = 0; blow.far = undefined; }
+    // A wall is hit as if somebody stood there
+    if (!blow.landed && blow.room < min(1.3, blow.far ?? 9)) { blow.far = blow.room; meets.z = 0; meets.wall = max(0, min(WALL, reach - LESS - blow.far)); }
   }
   const shove = {
     get on() { return !!now; },
@@ -165,6 +168,7 @@ export function createShove(stage, gunOf, others = () => [], long = () => null) 
       if (now !== blow.n) {
         shove.stop();
         now = blow.n; gun = gunOf(); how = styleOf(blow.kind.id, blow.kind.seed ?? 0);
+        if (stage.outside) { person.hand.updateWorldMatrix(true, false); person.hand.worldToLocal(gun.hands.arms.right.bones.hand.getWorldPosition(grip)); }
         if (how.hand) {
           const { hands } = gun, arm = hands.arms.left;
           hands.add(how.grip); gun.instead.shove = node;
@@ -177,17 +181,27 @@ export function createShove(stage, gunOf, others = () => [], long = () => null) 
         }
       }
       if (held) { place(t); if (t >= how.back) free(); }
-      const k = near(t), right = how.hand && !how.strikes ? 0 : k, [x, y, z, up, left, roll] = how.thing(t), raised = how.raise && stage.outside ? soft(t / 0.08) * (1 - soft((t - 0.28) / 0.24)) : 0, size = long() ? 1 : 0, low = stage.outside ? how.low ?? 0 : 0;
-      person.shift({ at: [x + meets.x * right + 0.04 * size * raised, y - low * max(Math.abs(left), Math.abs(roll)) + meets.y * right, z + meets.z * right + (how.short ? how.short - (long()?.slim ?? 0) / 2 : 0) * k + (how.tuck?.[size] ?? 0) * raised], turn: [up + (how.raise?.[size] ?? 0) * raised, left - (how.aside?.[size] ?? 0) * raised, roll], time: 0.045 });
+      // tight = less of it with a long weapon right at a wall, which has turned it aside already
+      const k = near(t), right = how.hand && !how.strikes ? 0 : k, tight = stage.outside && long() ? 0.35 + 0.65 * soft((blow.room - 0.4) / 0.25) : 1, [x, y, z, up, left, roll] = how.thing(t).map(v => v * tight), raised = how.raise && stage.outside ? soft(t / 0.08) * (1 - soft((t - 0.28) / 0.24)) * soft((blow.room - 0.4) / 0.18) : 0, size = long() ? 1 : 0, low = stage.outside ? how.low ?? 0 : 0;
+      const sinks = -person.pitch * LEVEL * level(t), yaw = left - (how.aside?.[size] ?? 0) * raised;
+      moved.set(x + meets.x * right + 0.04 * size * raised, y - low * max(Math.abs(left), Math.abs(roll)) + meets.y * right, z + meets.z * right + meets.wall * (how.short ? 0.6 * stays(t) : right) + (how.short ? how.short - (long()?.slim ?? 0) / 2 : 0) * k + (how.tuck?.[size] ?? 0) * raised);
+      if (sinks) moved.add(grip).applyAxisAngle(ACROSS, sinks).sub(grip);
+      person.shift({ at: moved.toArray(), turn: [up + (how.raise?.[size] ?? 0) * raised + sinks * Math.cos(yaw), yaw, roll + sinks * Math.sin(yaw)], time: 0.045 });
     }
   };
   // How much of the way to the other one there is: all of it when it hits, nothing at both ends
   const near = t => stage.outside ? soft((t - 0.04) / 0.11) * (1 - soft((t - 0.24) / 0.16)) : 0;
+  // The same for a wall, which is still there when the hand comes back
+  const stays = t => stage.outside ? soft((t - 0.04) / 0.11) * (1 - soft((t - 0.4) / 0.14)) : 0;
+  // Those who are seen strike straight ahead, wherever they look: how much of that there is
+  const level = t => stage.outside ? soft(t / 0.1) * (1 - soft((t - 0.28) / 0.24)) : 0;
   // From the eyes, as the weapon in the hand
   function place(t) {
     const [x, y, z, up, left, roll, lean] = (stage.outside ? how.seen : how.hand)(t), k = how.strikes ? 0 : near(t);
-    node.position.set(x + meets.x * k, y + meets.y * k, z + meets.z * k); node.rotation.set(up * RAD, left * RAD, roll * RAD);
+    node.position.set(x + meets.x * k, y + meets.y * k, z + meets.z * k + meets.wall * stays(t)); node.rotation.set(up * RAD, left * RAD, roll * RAD);
     node.quaternion.premultiply(leans.setFromAxisAngle(AHEAD, lean * RAD));
+    const sinks = -person.pitch * LEVEL * level(t);
+    if (sinks) { node.position.applyAxisAngle(ACROSS, sinks); node.quaternion.premultiply(leans.setFromAxisAngle(ACROSS, sinks)); }
   }
   return shove;
 }
