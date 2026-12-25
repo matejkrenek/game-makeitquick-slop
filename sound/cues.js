@@ -470,6 +470,15 @@ export const adaptive = {
       take('mat', 0.26, { name: 'Back on the ground', pitch: -3, lp: 1400, room: 0.5, vary: 1, loud: 2 }),
       take('cloth-rub', 0.24, { name: 'Jacket', at: 0.03, pitch: -3, lp: 4000, room: 0.25, vary: 1, loud: 2 }),
       take('mat', 0.13, { name: 'Hips', at: 0.17, pitch: -1, lp: 1200, room: 0.5, vary: 1, loud: 2 }), take('gear', 0.13, { name: 'Gear', at: 0.06, vary: 1.5, loud: 2 })), bus: 'body' },
+    // The whole body on the ground: knees and a palm, then the dull weight of the chest and gear under it
+    { ...cue('lie', 'Lying down', { force: 0.5, ground: GROUNDS }, ...groundLayers.low,
+      take('glove', 0.16, { name: 'Palm', pitch: -4, room: 0.4, vary: 1, loud: 2, by: SOFT }),
+      take('mat', 0.34, { name: 'Chest on the ground', at: 0.05, pitch: -4, lp: 1200, room: 0.5, vary: 1, loud: 2, by: SOFT }),
+      take('cloth-rub', 0.2, { name: 'Jacket', at: 0.07, pitch: -3, lp: 3600, room: 0.25, vary: 1, loud: 2, by: SOFT }), take('gear', 0.16, { name: 'Gear', at: 0.06, vary: 1.5, loud: 2, by: SOFT })), bus: 'body' },
+    // One push of a leg while crawling: clothes over the ground, hardly heard further away
+    { ...cue('crawl', 'Crawling', { force: 0.45, ground: GROUNDS },
+      take('cloth-rub', 0.2, { name: 'Clothes on the ground', pitch: -4, lp: 3000, room: 0.25, vary: 1.5, loud: 2.5, by: SOFT }),
+      take('gear', 0.07, { name: 'Gear', at: 0.09, vary: 1.5, loud: 3, by: SOFT })), bus: 'body' },
     // Over something: a push off the ground, the palm on it, then trousers and the jacket until the feet land with jump-land
     { ...cue('vault', 'Over a thing in the way', { force: 0.8, hand: [true, false], ground: GROUNDS, top: [false, ...GROUNDS] }, ...groundLayers.push, ...groundLayers.palm,
       take('step', 0.17, { name: 'Toes', when: { ground: ['concrete', false] }, pitch: 1, room: 0.6, vary: 1, loud: 2, by: SOFT }),

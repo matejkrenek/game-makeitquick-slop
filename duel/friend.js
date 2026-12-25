@@ -9,10 +9,10 @@ import { STUNTS } from '../engine/3d/stunts.js';
 import { STRIKES } from '../arena/strikes.js';
 import { goodLook } from './wardrobe.js';
 
-export const GAME = { game: 'makeitquick', version: 16 };   // raise the version whenever messages change, only the same ones meet
+export const GAME = { game: 'makeitquick', version: 17 };   // raise the version whenever messages change, only the same ones meet
 export const PAGE = 'https://matejkrenek.github.io/game-makeitquick-slop/';   // where the game may connect players, an artifact may not
 const HEALTH = 100, EVERY = 1 / 120, FAR = 500;   // least s between two states, m
-const ACTS = ['fire', 'reload', 'unload', 'inspect', ...Object.keys(STRIKES), ...Object.keys(STUNTS)], NUMBERS = ['x', 'y', 'z', 'yaw', 'pitch', 'vx', 'vy', 'vz', 'leaning'], FLAGS = ['crouching', 'sliding', 'dodging', 'air', 'aim', 'run', 'ready', 'vaulting', 'thrown', 'falls'];
+const ACTS = ['fire', 'reload', 'unload', 'inspect', ...Object.keys(STRIKES), ...Object.keys(STUNTS)], NUMBERS = ['x', 'y', 'z', 'yaw', 'pitch', 'vx', 'vy', 'vz', 'leaning', 'axis', 'spin'], FLAGS = ['crouching', 'sliding', 'dodging', 'air', 'aim', 'run', 'ready', 'vaulting', 'thrown', 'falls', 'lying'];
 const round = v => Math.round(v * 1e4) / 1e4;   // short numbers are quicker on the way
 const SAID = {
   missing: 'This room is gone. Ask for a new link', full: 'Somebody else already plays there', version: 'One of you has an older game. Both reload the page',
@@ -37,7 +37,7 @@ export function kitOf(d) {
 const wayOf = d => Array.isArray(d) && d.length === 3 && d.every(good) ? d : [0, 0, -1];
 
 export function createFriend({ net, match, harm, kit, on, lasts = 1.5 }) {
-  const trail = net.createTrail({ angles: ['yaw'] });
+  const trail = net.createTrail({ angles: ['yaw', 'axis', 'spin'] });
   let room = null, turn = 0, status = '', text = '', map = null, mine = null, his = null, hp = null, acts = [], wait = 0, look = 0, worn = '', slowed = -Infinity;
   const set = (s, t) => { status = s; text = t; on.change(); };
   const fresh = () => { slowed = -Infinity; mine = his = null; hp = { me: HEALTH, foe: HEALTH }; acts = []; trail.clear(); };

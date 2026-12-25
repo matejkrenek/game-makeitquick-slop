@@ -3,6 +3,7 @@
 import { STRIKES } from '../arena/strikes.js';
 
 export const WINDOW = 6;   // s of the game that are kept
+const LAID = { belly: 'On the belly', right: 'On the right side', left: 'On the left side', back: 'On the back' };
 const EVERY = 1 / 60, BLINK = 0.05, MOST = 7;   // s between two samples, s: what is shorter is no step of its own, how many steps are kept
 
 // The one word for what a person of the engine does now
@@ -12,6 +13,7 @@ export function doing(person) {
   if (tumble) return 'On the ground';
   if (person.thrown) return 'Thrown';
   if (vault) return 'Vault';
+  if (person.lying) return person.lying.spinning ? 'Roll over' : LAID[person.lying.side];
   if (dodging) return 'Dodge';
   if (sliding) return 'Slide';
   if (airborne) return 'Jump';

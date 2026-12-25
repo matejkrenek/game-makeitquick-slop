@@ -26,10 +26,11 @@ const CALM = 4;   // seconds after the last shot when there is time to reload wi
 const SLOW = [5, 10, 25, 50, 100, 200];   // how many times slower
 const BLOWS = Object.fromEntries([...Object.values(KICKS), ...Object.values(SHOVES)].map(k => [k.id, k]));   // strikes from near by their ids, a new one needs a line in arena/strikes.js too
 const STYLE = { roll: { ahead: 'roll-forward', back: 'roll-back' }, flip: { ahead: 'frontflip', aside: 'sideflip', back: 'backflip' } };   // what they are in arena/style.js
+const DIVE = 2.5;     // m/s from which lying down is a dive
 const AGAIN = 0.35;   // s after a strike when another press is still the second one
 const PATIENCE = 8000;   // ms, how long a place waits for its sounds before it opens without them
 export const KEYS = [   // two columns for the screen of controls, a text alone = the name of a group
-  ['Moving', [['Mouse'], 'Look around'], [['W', 'A', 'S', 'D'], 'Walk'], [['Shift'], 'Hurry'], [['Space'], 'Jump, also over things in the way or behind you'], [['C'], 'Crouch, in a hurry slide'], [['Caps Lock'], 'Dodge, or the side button of the mouse'], [['Caps Lock', 'Caps Lock'], 'Roll the way you go'], [['Space', 'Space'], 'Flip the way you go, back if you stand'], [['Q', 'E'], 'Lean, again to straighten up'], [['F'], 'Kick where you look, in a hurry push away'], [['F', 'F'], 'And a spinning back kick'], [['Shift', 'Space', 'F'], 'Kick in a jump, now and then with both feet and both of you fall'], [['V'], 'Push away with the hands or strike with the pistol, every time another way']],
+  ['Moving', [['Mouse'], 'Look around'], [['W', 'A', 'S', 'D'], 'Walk'], [['Shift'], 'Hurry'], [['Space'], 'Jump, also over things in the way'], [['C'], 'Crouch, in a hurry slide'], [['Z'], 'Lie down, again to get up'], [['Caps Lock'], 'Dodge, also a side button'], [['2× Caps Lock'], 'Roll the way you go'], [['Space', 'Space'], 'Flip, back if you stand'], [['Q', 'E'], 'Lean, again to straighten up'], [['F'], 'Kick where you look'], [['F', 'F'], 'And a spinning back kick'], [['Shift', 'Space', 'F'], 'Kick in a jump, maybe both feet'], [['V'], 'Push away or strike with the pistol']],
   ['Weapon', [['Left button'], 'Shoot'], [['Right button'], 'Aim'], ...(carried.some(c => c.data.shooting.pose.scope) ? [[['Wheel'], 'Closer in a scope']] : []), ...Object.values(SLOTS).map((name, i) => [[String(i + 1)], name]), [['R'], 'Load'], [['X'], 'Unload'], ...(carried.some(c => c.modes) ? [[['B'], carried.some(c => c.cocks) ? 'Single or automatic, cock a revolver' : 'Single or automatic']] : []), ...(carried.some(c => c.muzzles) ? [[['K'], 'Next thing on the muzzle']] : []), [['I'], 'Look at the weapon'],
     'Game', [['Esc'], 'Menu and loadout'], [['T'], 'Focus: slow time, style fills it'], [['H'], 'Next gloves']]
 ];
@@ -426,6 +427,11 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       s.person.onStuntEnd = ({ of }, whole) => { if (whole && of === 'roll') sfx.play('step', { force: 0.7, ground: under() }); };
       s.person.onSlide = () => sfx.play('body-slide', { ground: under() });
       s.person.onSlideEnd = () => sfx.fade('body-slide', 0.2);
+      s.person.onLie = speed => {
+        sfx.play('lie', { force: Math.min(1, 0.45 + speed / 8), ground: under() });
+        if (speed > DIVE) { s.senses?.feel({ shake: [0.25, 0.15, 0.3], punch: 0.25 }, 0.6); shooter.focus?.did('dive'); }
+      };
+      s.person.onCrawl = ({ pace }) => sfx.play('crawl', { force: 0.25 + 0.35 * pace, ground: under() }, { pan: Math.random() * 0.3 - 0.15 });
       s.person.onVault = plan => {
         const top = plan.thing?.surface ? groundOf(plan.thing.surface) : false;
         sfx.play('vault', { force: 0.4 + 0.1 * Math.min(6, plan.speed), hand: plan.hand, ground: under(), top });
@@ -576,7 +582,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       if (pumps && idle()) { pumps = false; begin(kind.pump); }
       play(gun.weapon, dt);
       // A firmer hold now and then, when nothing else goes on
-      const { person } = s, needed = !idle() || busy > 0 || wanted || person.aim > 0.02 || person.carry > 0.1 || person.airborne || person.sliding || person.dodging || person.stunting || person.striking || balancing || person.vaulting > 0.02;
+      const { person } = s, needed = !idle() || busy > 0 || wanted || person.aim > 0.02 || person.carry > 0.1 || person.airborne || person.sliding || person.dodging || person.stunting || person.striking || person.lying?.pace > 0.1 || balancing || person.vaulting > 0.02;
       set[now].idle.update(dt, person.speed < 0.3, needed);
     },
     after(dt, s) {
