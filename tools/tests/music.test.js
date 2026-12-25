@@ -13,7 +13,7 @@ test('every song has its file, its author and a licence that lets the game share
   assert.equal(new Set(SONGS.map(s => s.id)).size, SONGS.length);
   for (const s of SONGS) {
     assert.ok((await stat(new URL(s.url))).size > 1e6, s.id);
-    assert.ok(s.title && s.by && /^CC(0| BY) \d\.\d$/.test(s.licence) && s.page.startsWith('https://freemusicarchive.org/music/'), s.id);
+    assert.ok(s.title && s.by && /^CC(0| BY) \d\.\d$/.test(s.licence) && /^https:\/\/(freemusicarchive\.org\/music\/.+|www\.free-stock-music\.com\/.+\.html)$/.test(s.page), s.id);
   }
 });
 const bytes = (...parts) => new Uint8Array(parts.flatMap(p => typeof p === 'string' ? [...Buffer.from(p, 'latin1')] : [...p]));

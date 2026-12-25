@@ -7,8 +7,18 @@ from pathlib import Path
 
 OUT, CACHE = Path(__file__).resolve().parents[2] / 'sound' / 'songs', Path(tempfile.gettempdir()) / 'makeitquick-songs'
 LOUD, TOP, RATE = -16, -1.5, '112k'   # LUFS, dB of the highest peak
-# id: name of the track in the addresses of freemusicarchive.org
+# id: name of the track in the addresses of freemusicarchive.org, or (author, name) at free-stock-music.com
 SONGS = {
+    'metaphonk': ('alex-productions', 'metaphonk'),
+    'phxntxm': ('mehul-choudhary', 'phxntxm'),
+    'demons': ('alex-productions', 'demons'),
+    'acceleration': ('fsm-team', 'acceleration'),
+    'last-call': ('alex-productions', 'last-call'),
+    'no-chance': ('rexlambo', 'no-chance'),
+    'massive': ('vtemo', 'massive'),
+    'ascend': ('alex-productions', 'ascend-fast-version'),
+    'moonlit': ('fsm-team', 'moonlit'),
+    'night-drive': ('alex-productions', 'night-drive'),
     'shots-fired': 'shots-fired-soundtrack-trailer-music-electronica-dark', 'psychonought': 'psychonought-industrial-dark-fast-aggressive',
     'relentless': 'relentless-industrial', 'accelerated-mind': 'accelerated-mind-drumnbass-electronica-fast-filmic',
     'special-forces': 'special-forces', 'shogun': 'shogun',
@@ -20,10 +30,18 @@ SONGS = {
     'in-the-dark': 'In_the_Dark', 'seeing-you-out': 'Seeing_You_Out', 'motor-on': 'motor-on'
 }
 
+# Address of the file and the page it is offered on, free-stock-music.com gives the file only to who comes from there
+def source(id):
+    at = SONGS[id]
+    if isinstance(at, str): return f'https://freemusicarchive.org/track/{at}/stream/', 'https://freemusicarchive.org/'
+    by, name = at; home = 'https://www.free-stock-music.com'
+    return f'{home}/music/{by}/mp3/{by}-{name}.mp3', f'{home}/{by}-{name}.html'
+
 def make(id):
     path = CACHE / f'{id}.mp3'
     if not path.exists():
-        ask = urllib.request.Request(f'https://freemusicarchive.org/track/{SONGS[id]}/stream/', headers={'User-Agent': 'Mozilla/5.0'})
+        url, page = source(id)
+        ask = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0', 'Referer': page})
         path.write_bytes(urllib.request.urlopen(ask, timeout=120).read())
     said = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', path, '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True, check=True).stderr
     loud = float(re.findall(r'I:\s+(-?[\d.]+) LUFS', said)[-1])
