@@ -62,9 +62,9 @@ export function createBrain({ flow, solids, level = 'normal', spots = null, line
   let high = tall(solids), every = solids;
   // Places to run to, a metre and a half apart: those of the map, see ground.js, or a square
   if (!spots) { spots = []; for (let x = -half; x <= half; x += 1.5) for (let z = -half; z <= half; z += 1.5) if (flow.free(x, z)) spots.push([x, z]); }
-  let L = LEVELS[level], seen = 0, unseen = 9, known = null, aimed = null, off = [0, 0], shot = 0, strafe = 1, change = 0, low = false, lean = 0, goal = null, time = 0, vy = 0, vp = 0, press = 0, stuck = 0, last = null, to = null, hop = null, flee = null, tried = 0, rested = 0, pushed = null, charge = 0, flown = 0, dash = null, slid = 0, ran = null, evade = 0, fresh = 0, laid = 0, runner = createRunner(lines), entry = null, asked = 0, perch = 0, ledge = null, strip = null, sought = 0, pushes = false;   // pushes = it wants to push off a wall in this jump, strip = the wall it runs along, sought = s until it looks for one,  entry = a line whose beginning it goes to
+  let L = LEVELS[level], seen = 0, unseen = 9, known = null, aimed = null, off = [0, 0], shot = 0, strafe = 1, change = 0, low = false, lean = 0, goal = null, time = 0, vy = 0, vp = 0, press = 0, stuck = 0, last = null, to = null, hop = null, flee = null, tried = 0, rested = 0, pushed = null, charge = 0, flown = 0, dash = null, slid = 0, ran = null, evade = 0, fresh = 0, laid = 0, runner = createRunner(lines), entry = null, asked = 0, perch = 0, ledge = null, strip = null, sought = 0, pushes = false, bounce = 0, bounced = false;   // pushes = it wants to push off a wall in this jump, bounce = s until it looks for one, bounced = it jumps because of one, strip = the wall it runs along, sought = s until it looks for one,  entry = a line whose beginning it goes to
 
-  function reset() { seen = 0; unseen = 9; known = aimed = null; off = [0, 0]; shot = 0.3; change = 0; low = false; lean = 0; goal = null; vy = vp = press = stuck = charge = 0; last = to = hop = flee = dash = ran = null; slid = evade = fresh = laid = asked = perch = 0; entry = ledge = strip = null; sought = 0; runner.stop(); }
+  function reset() { seen = 0; unseen = 9; known = aimed = null; off = [0, 0]; shot = 0.3; change = 0; low = false; lean = 0; goal = null; vy = vp = press = stuck = charge = 0; last = to = hop = flee = dash = ran = null; slid = evade = fresh = laid = asked = perch = 0; entry = ledge = strip = null; sought = bounce = 0; pushes = bounced = false; runner.stop(); }
   // The nearest place that the other one does not see
   function cover(me, foe) {
     let best = null, least = Infinity;
@@ -309,8 +309,14 @@ export function createBrain({ flow, solids, level = 'normal', spots = null, line
       wish.yaw = me.yaw + vy * dt; wish.pitch = max(-1.2, min(1.2, me.pitch + vp * dt));
 
       wish.jump ||= !line && !!hop?.now && !me.vaulting && abs(left) < 0.7 || leap && !!flee;
+      // Hard to hit: beside a wall it jumps to push off it
+      if (fight && sees && (bounce -= dt) <= 0 && me.beside && !strip && !line && !entry && !hop && !flee && !ledge && !dash && charge <= 0 && !me.air && !me.sliding && !me.vaulting && !me.lying && !me.down && !me.thrown && !me.striking && (wish.x || wish.z)) {
+        const long = hypot(wish.x, wish.z);
+        bounce = WALL.every;
+        if (random() < L.wall && me.beside(wish.x / long, wish.z / long, WALL.reach, 1.5)) { wish.jump = bounced = true; bounce = WALL.rest; }
+      }
       // Off a wall that happens to be there, never on a line or on the way over something: those jumps have to end where they were meant to
-      if (!me.air) pushes = random() < L.wall; else if (me.stunting) pushes = false; else if (pushes && !strip && !line && !entry && !hop && !flee && !ledge && charge <= 0 && !me.vaulting && (wish.x || wish.z)) wish.wall = { x: wish.x, z: wish.z };
+      if (!me.air) { pushes = bounced || random() < L.wall; if (!wish.jump) bounced = false; } else if (me.stunting) pushes = false; else if (pushes && !strip && !line && !entry && !hop && !flee && !ledge && charge <= 0 && !me.vaulting && (wish.x || wish.z)) wish.wall = { x: wish.x, z: wish.z };
       // Somebody right in front of it is kicked, also while the hands load, or pushed away
       if (fight && sees && far < CLOSE && side < 0.5 && rested <= 0 && !me.lying && !me.vaulting && !flee && !me.striking) {
         const r = random(), pushes = shovesAt(far).filter(id => id !== pushed);
