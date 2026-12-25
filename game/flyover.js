@@ -13,7 +13,7 @@ const HEAVY = 'christmas';            // made in the largest pieces, so it comes
 const DIM = 0.36;                    // how dark it is
 const OUT = 0.8, IN = 1, TURN = 1.4; // s: into the dark before a cut and out of it, from the still picture into the flight
 const STILL = 11, GROW = 0.006;      // s a still picture stays where there is no 3D, how much larger it gets in a second
-const SLOW = 0.045, LOOK = 3;        // s for one picture that are too many, for how many seconds it has to be like that
+const SLOW = 0.045, LOOK = 3, COVERED = 0.4;   // s for one picture that are too many, for how many seconds it has to be like that, s after which the window was only covered
 const { min, max } = Math, soft = k => k * k * (3 - 2 * k);
 
 function shuffled(list) {
@@ -24,7 +24,7 @@ function shuffled(list) {
 
 export function createFlyover(stage) {
   const ids = shuffled(Object.keys(FLIGHTS)).slice(0, MOST).sort((a, b) => (b === HEAVY) - (a === HEAVY)), maps = [], pictures = new Map(), camera = new PerspectiveCamera(44, 1, 0.05, 250), eye = [], look = [];
-  let on = false, shot = null, time = 0, veil = 1, card = 0, age = 0, late = 0, seen = 0, poor = false, making = false, let_ = () => {};   // veil = how much of the still picture is seen, card = which one, poor = too slow for 3D
+  let on = false, shot = null, time = 0, veil = 1, card = 0, age = 0, late = 0, seen = 0, then = 0, poor = false, making = false, let_ = () => {};   // veil = how much of the still picture is seen, card = which one, poor = too slow for 3D
   const picture = id => {
     if (!pictures.has(id)) { const p = new Image(); p.src = pictureOf(id); pictures.set(id, { p, ready: p.decode().then(() => true, () => false).then(ok => pictures.get(id).ok = ok) }); }
     return pictures.get(id);
@@ -54,9 +54,11 @@ export function createFlyover(stage) {
     g.globalAlpha = alpha; g.drawImage(p, (w - x) / 2, (h - y) / 2, x, y); g.globalAlpha = 1;
   }
   const dark = (g, w, h, k) => { if (k <= 0) return; g.fillStyle = `rgba(8,8,7,${k})`; g.fillRect(0, 0, w, h); };
-  // Is it quick enough? Not while a map is being made
-  function judge(dt) {
-    if (making || document.hidden) { late = seen = 0; return; }
+  // Is it quick enough? Not while a map is being made, and a window that nobody sees gets hardly any pictures from the browser
+  function judge() {
+    const now = performance.now(), dt = (now - then) / 1000;
+    then = now;
+    if (making || document.hidden || dt > COVERED) { late = seen = 0; return; }
     seen += dt; late += dt > SLOW ? dt : 0;
     if (seen < LOOK) return;
     if (late > seen * 0.7) { poor = true; ids.forEach(picture); card = max(0, ids.indexOf(shot.map.id)); age = 0; shot = null; maps.length = 0; stage.elsewhere = null; stage.still = true; }
@@ -90,7 +92,7 @@ export function createFlyover(stage) {
         dark(g, w, h, DIM);
         return;
       }
-      judge(dt);
+      judge();
       if (!shot) return flyover.paint(g, w, h, 0, dim);
       const path = shot.map.paths[shot.path];
       if (veil > 0) {
