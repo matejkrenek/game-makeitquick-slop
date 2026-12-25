@@ -1,11 +1,14 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
-  { version: '0.24.0', date: '2026-12-26', changes: [
+  { version: '0.25.0', date: '2026-12-26', changes: [
     ['Zombies instead of the arena: hold out against wave after wave', 'Zombíci místo arény: braň se vlnu za vlnou'],
     ['Six kinds: walkers, crawlers, runners, spitters, bloaters that burst, and brutes', 'Šest druhů: chodci, plazivci, běžci, plivači, nafouklí, co vybuchují, a hromotluci'],
     ['Three maps of their own: Cemetery, Hospital and Gas station', 'Tři vlastní mapy: Hřbitov, Nemocnice a Benzínka'],
     ['Shoot off their arms and legs, they come on without them', 'Ustřel jim ruce i nohy, jdou dál i bez nich']
+  ] },
+  { version: '0.24.0', date: '2026-12-26', changes: [
+    ['The game speaks Czech too, the language is in the settings', 'Hra umí i česky, jazyk se přepíná v nastavení']
   ] },
   { version: '0.23.1', date: '2026-12-26', changes: [
     ['Wall jumps, wall runs and flips no longer throw you through a wall when you hit the ceiling', 'Odraz od zdi, běh po zdi ani salto tě už neprohodí zdí, když narazíš do stropu'],

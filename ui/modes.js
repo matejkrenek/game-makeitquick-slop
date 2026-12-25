@@ -1,6 +1,5 @@
 // The grid of modes after Play in the main menu. A new mode = an entry here, its picture by tools/ui/modes.mjs and what its action does in range/view.js and game/view.js
-import { fill, measure, wrap } from 'engine';
-import { write } from './draw.js';
+import { fill, measure, wrap, write } from './draw.js';
 
 const INK = '#f1efe9', { max, min } = Math;
 

@@ -34,7 +34,7 @@ const DIVE = 2.5;     // m/s from which lying down is a dive
 const AGAIN = 0.35;   // s after a strike when another press is still the second one
 const PATIENCE = 8000;   // ms, how long a place waits for its sounds before it opens without them
 export const KEYS = [   // two columns for the screen of controls, a text alone = the name of a group, @action = its key by ui/keys.js
-  ['Moving', [['Mouse'], 'Look around'], [['@up', '@left', '@down', '@right'], 'Walk'], [['@run'], 'Hurry'], [['@jump'], 'Jump, also over things in the way and up onto higher ones'], [['@run', '@jump'], 'Along a wall runs on it'], [['@crouch'], 'Crouch, in a hurry slide'], [['@lie'], 'Lie down, again to get up'], [['@dodge'], 'Dodge'], [['2× @dodge'], 'Roll the way you go'], [['@jump', '@jump'], 'Flip, back if you stand'], [['@jump', '@jump'], 'By a wall: push off it'], [['@leanLeft', '@leanRight'], 'Lean, again to straighten up'], [['@kick'], 'Kick where you look'], [['@kick', '@kick'], 'And a spinning back kick'], [['@run', '@jump', '@kick'], 'Kick in a jump, maybe both feet'], [['@shove'], 'Push away or strike with the pistol']],
+  ['Moving', [['Mouse'], 'Look around'], [['@up', '@left', '@down', '@right'], 'Walk'], [['@run'], 'Hurry'], [['@jump'], 'Jump, vault and climb onto things'], [['@run', '@jump'], 'Along a wall runs on it'], [['@crouch'], 'Crouch, in a hurry slide'], [['@lie'], 'Lie down, again to get up'], [['@dodge'], 'Dodge'], [['2× @dodge'], 'Roll the way you go'], [['@jump', '@jump'], 'Flip, back if you stand'], [['@jump', '@jump'], 'By a wall: push off it'], [['@leanLeft', '@leanRight'], 'Lean, again to straighten up'], [['@kick'], 'Kick where you look'], [['@kick', '@kick'], 'And a spinning back kick'], [['@run', '@jump', '@kick'], 'Kick in a jump, maybe both feet'], [['@shove'], 'Push away or strike with the pistol']],
   ['Weapon', [['@fire'], 'Shoot'], [['@aim'], 'Aim'], ...(carried.some(c => c.data.shooting.pose.scope) ? [[['Wheel'], 'Closer in a scope']] : []), ...Object.values(SLOTS).map((name, i) => [['@weapon' + i], name]), [['@load'], 'Load'], [['@unload'], 'Unload'], ...(carried.some(c => c.modes) ? [[['@mode'], carried.some(c => c.cocks) ? 'Single or automatic, cock a revolver' : 'Single or automatic']] : []), ...(carried.some(c => c.muzzles) ? [[['@muzzle'], 'Next thing on the muzzle']] : []), [['@inspect'], 'Look at the weapon'],
     'Game', [['Esc'], 'Menu and loadout'], [['@slow'], 'Focus: slow time, style fills it'], [['@gloves'], 'Next gloves'], [['@board'], 'Scoreboard of a duel']]
 ];
@@ -470,6 +470,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       get aiming() { return settings.say('aiming'); },
       get sprint() { return settings.say('sprint'); },
       get mask() { return settings.say('mask'); },
+      get language() { return settings.say('language'); },
       get level() { return settings.say('level'); },
       get map() { return settings.say('map'); },
       get undead() { return settings.say('undead'); },

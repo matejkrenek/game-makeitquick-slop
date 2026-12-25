@@ -1,5 +1,5 @@
 // What the player can achieve. Only data and arithmetic, runs in Node. How `on`, `when`, `each`, `best` and `goal` work is in lib/achievements.js of the engine.
-// A new one = a line here: its id is saved and must never change, rank = the colour of its medal and what it pays (PRIZES in collection/rewards.js), icon = one of ui/medals.js.
+// A new one = a line here: its id is saved and must never change, rank = the colour of its medal and what it pays (PRIZES in collection/rewards.js), icon = one of ui/medals.js, with = what goes into {0} of the note.
 // What has happened: 'kill' is made by witness.js, 'own', 'round', 'match', 'wave', 'crash', 'crate' and 'build' where they happen, see README
 import { FINISH, kindOf } from '../arena/combo.js';
 import { STRIKES } from '../arena/strikes.js';
@@ -36,7 +36,7 @@ export const LIST = [
   one('guns', 'gold', 'noscope', 'noscope', 'No scope', 'Kill with a sniper rifle and do not look through its scope', { when: blind }),
   one('guns', 'platinum', 'noscope-spin', 'spin', '360 no scope', 'No scope, right after a full turn', { when: k => blind(k) && k.spin >= FULL_TURN }),
   one('guns', 'platinum', 'noscope-air', 'noscope', 'Show-off', 'No scope, while you are in the air', { when: k => blind(k) && k.air }),
-  one('guns', 'silver', 'far', 'far', 'Long distance', `Kill somebody ${FAR} metres away`, { when: k => !k.strike && k.far >= FAR }),
+  one('guns', 'silver', 'far', 'far', 'Long distance', 'Kill somebody {0} metres away', { with: [FAR], when: k => !k.strike && k.far >= FAR }),
   one('guns', 'silver', 'last-round', 'round', 'Last round', 'Kill with the last round in the weapon', { when: k => k.last }),
   one('guns', 'silver', 'double', 'two', 'Two for one', 'Two kills within two seconds', { when: k => k.row >= 2 }),
   one('guns', 'gold', 'triple', 'three', 'Hat trick', 'Three kills within four seconds', { when: k => k.row3 }),
@@ -49,12 +49,12 @@ export const LIST = [
   one('style', 'bronze', 'roll', 'spin', 'Roll with it', 'Kill in a combo with a roll', { when: k => has(k, 'roll') }),
   one('style', 'silver', 'prone', 'prone', 'Lying in wait', 'Kill with a shot while you lie on the ground', { when: k => !k.strike && k.lying }),
   one('style', 'gold', 'textbook', 'jump', 'Slide, jump, headshot', 'All three, in this order', { when: k => k.part === 'head' && !k.strike && k.moves.includes('slide') && k.moves.lastIndexOf('jump') > k.moves.indexOf('slide') }),
-  ...COMBO.map((times, i) => one('style', ['bronze', 'silver', 'gold'][i], 'combo-' + times, 'x' + times, ['Warming up', 'On fire', 'Five times the fun'][i], `Kill with a combo of ×${times}`, { when: k => k.times >= times })),
-  one('style', 'platinum', 'ten', 'x10', 'Perfect ten', `A combo of ×5 and the kill from near, which is ×${5 * FINISH.melee.times}`, { when: k => k.times >= 5 && k.strike }),
+  ...COMBO.map((times, i) => one('style', ['bronze', 'silver', 'gold'][i], 'combo-' + times, 'x' + times, ['Warming up', 'On fire', 'Five times the fun'][i], 'Kill with a combo of ×{0}', { with: [times], when: k => k.times >= times })),
+  one('style', 'platinum', 'ten', 'x10', 'Perfect ten', 'A combo of ×5 and the kill from near, which is ×{0}', { with: [5 * FINISH.melee.times], when: k => k.times >= 5 && k.strike }),
   one('style', 'platinum', 'sink', 'star', 'Everything but the kitchen sink', 'Kill with six different tricks in one combo', { when: k => kinds(k) >= 6 }),
   one('style', 'bronze', 'focus', 'clock', 'Bullet time', 'Kill in your Focus', { when: k => k.focus }),
   one('style', 'gold', 'focus-two', 'clock', 'Time to kill', 'Two kills in one Focus', { when: k => k.focus >= 2 }),
-  one('style', 'silver', 'barely', 'heart', 'Barely alive', `Kill with ${LOW * 100} % of health or less`, { when: k => k.hp > 0 && k.hp <= LOW }),
+  one('style', 'silver', 'barely', 'heart', 'Barely alive', 'Kill with {0} % of health or less', { with: [LOW * 100], when: k => k.hp > 0 && k.hp <= LOW }),
 
   one('wins', 'bronze', 'win', 'cup', 'Winner', 'Win a match', { on: 'match', when: m => m.won }),
   one('wins', 'gold', 'win-ten', 'cup', 'Making a habit of it', 'Win 10 matches', { goal: 10, on: 'match', when: m => m.won }),

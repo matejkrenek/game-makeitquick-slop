@@ -5,7 +5,7 @@
 // go(): to = metres in the world, or in the space of the thing `on`; turn = degrees, yaw to the left, pitch of the muzzle up, roll of the top to the left, or a quaternion [x, y, z, w]; in = s; late = how much later it begins than the cursor;
 //   arc = [x, y, z] metres it bows out on the way; what is not given stays as it was the last time it was said
 // hand('right', 'pistol', 0.4, { free, late }) = a grip and how long the hand goes there; cue(what, value, late) = everything else; line(name, to, in, late) = a number that follows the same rule, such as the way of the slide in mm
-// act('Pull the magazine out', [0, 1], 'left', () => {...}) = what is said inside is done by the player: the time stands at its beginning until the mouse goes that way, [0, 1] = towards the player, null = a click. side = the hand it is seen at
+// act('Pull the magazine out', [0, 1], 'left', () => {...}) = what is said inside is done by the player: the time stands at its beginning until the mouse goes that way, [0, 1] = towards the player, null = a click. side = the hand it is seen at. What follows goes into {0}, {1}... of the text
 const { max, min } = Math;
 
 // From rest to rest without a jerk, a hand slows down longer than it speeds up
@@ -23,7 +23,7 @@ export function createScore() {
     },
     line(name, to, time = 0.2, late = 0) { (s.lines[name] ??= []).push({ t: s.t + late, time, to }); return s; },
     hand(side, grip, time = 0.35, { late = 0, free = false } = {}) { s.cues.push({ t: s.t + late, what: 'hand', value: [side, grip, time, free] }); return s; },
-    act(text, way, side, does) { const t = s.t; does(); s.acts.push({ t, end: s.t, text, way, side }); return s; },
+    act(text, way, side, does, ...fill) { const t = s.t; does(); s.acts.push({ t, end: s.t, text, with: fill, way, side }); return s; },
     cue(what, value, late = 0) { s.cues.push({ t: s.t + late, what, value }); return s; },
     // Everything in the order of time. What was written first stays first at the same moment
     done() {

@@ -1,8 +1,8 @@
 // Kinds of elements over the running game: health and rounds at the bottom, the wave at the top, weapons.
 // They read data.shooter (range/shooter.js) and plain values of the place: hp, max_hp, wave, left, score, plate
-import { measure } from 'engine';
 import { FINISH, trickOf } from '../arena/combo.js';
-import { LIME, PALE, RED, WARM, capWidth, fitText, keycap, lift, flat, silhouette, write } from './draw.js';
+import { tr } from '../lang/index.js';
+import { LIME, PALE, RED, WARM, capWidth, fitText, keycap, lift, flat, measure, silhouette, write } from './draw.js';
 import { keys } from './keys.js';
 
 const DARK = 'rgba(0,0,0,.45)', PLATE = 'rgba(12,15,13,.8)', { max, min, round } = Math;
@@ -15,7 +15,7 @@ function large(g, text, x, y, k, color) { g.save(); g.translate(x, y); g.scale(k
 export function life(g, { name, hp, whole, lost = hp }, x, y, w) {
   const now = max(0, hp / whole), color = now <= 0.3 ? RED : PALE;
   g.save(); if (!now) g.globalAlpha *= 0.5;
-  write(g, fitText(name, 'small', w - 20), x, y - 3, { shadow: false });
+  write(g, fitText(name, 'small', w - 20), x, y - 3, { shadow: false, raw: true });
   write(g, Math.ceil(max(0, hp)), x + w, y - 3, { font: 'digits', align: 1, color, shadow: false });
   g.fillStyle = 'rgba(233,239,230,.2)'; g.fillRect(x, y + 5, w, 1.8);
   g.fillStyle = RED; g.fillRect(x, y + 5, w * min(1, max(now, lost / whole)), 1.8);
@@ -44,7 +44,7 @@ export const elements = {
       const { watched } = data;
       if (!watched) return;
       if (memory.name !== watched.name) { memory.name = watched.name; memory.last = memory.lost = undefined; }
-      write(g, fitText(watched.name, 'text', b.w - 44), b.x, b.y + 13, { font: 'text' });
+      write(g, fitText(watched.name, 'text', b.w - 44), b.x, b.y + 13, { font: 'text', raw: true });
       elements['hud-health'].draw(g, b, el, { data: watched, memory, dt });
     }
   },
@@ -94,7 +94,7 @@ export const elements = {
         const { age, points, kills } = paid;
         g.save(); g.globalAlpha *= min(1, (1 - age) / 0.25);
         large(g, `+${points}`, b.x, b.y + 12, 1.5 * pop(age * 2.2), LIME);
-        const under = [kills > 1 && `${kills} kills`, paid.times > 1 && `combo ×${paid.times.toFixed(1)}`, ...Object.entries(paid.by).map(([by, n]) => n > 1 ? `${n} ${FINISH[by].many}` : `${FINISH[by].short} ×${FINISH[by].times}`)].filter(Boolean).join('   ');
+        const under = [kills > 1 && tr('{0} kills', kills), paid.times > 1 && tr('combo ×{0}', paid.times.toFixed(1)), ...Object.entries(paid.by).map(([by, n]) => n > 1 ? `${n} ${tr(FINISH[by].many)}` : `${tr(FINISH[by].short)} ×${FINISH[by].times}`)].filter(Boolean).join('   ');
         if (under) write(g, under, b.x, b.y + 32, { font: 'text' });
         g.restore();
         if (!data.wave && !data.goes) return;   // nothing else goes on after the last kill of a round
@@ -112,7 +112,7 @@ export const elements = {
       large(g, `×${times.toFixed(1)}`, b.x, y + 12, (1.35 + 0.12 * min(4, times - 1)) * pop(beat), color);
       g.fillStyle = DARK; g.fillRect(b.x, y + 27, 64, 2.4);
       g.fillStyle = color; g.fillRect(b.x, y + 27, 64 * left, 2.4);
-      if (risk) { const x = b.x + 70; write(g, `${risk} again ends it`, x, y + 28, { font: 'text', color: RED }); }
+      if (risk) { const x = b.x + 70; write(g, tr('{0} again ends it', tr(risk)), x, y + 28, { font: 'text', color: RED }); }
       moves.slice(-3).reverse().forEach(({ id, more }, i) => {
         g.save(); g.globalAlpha *= [1, 0.6, 0.35][i];
         const name = trickOf(id);
@@ -147,7 +147,7 @@ export const elements = {
   'hud-plate': {
     name: 'Plate', size: [66, 40], make: { over: '', value: '', under: '' }, props: [],
     draw(g, b, el, { data }) {
-      const say = text => text.replace(/\{(\w+)\}/g, (all, k) => data[k]);
+      const say = text => tr(text).replace(/\{(\w+)\}/g, (all, k) => data[k]);
       g.fillStyle = PLATE; g.fillRect(b.x, b.y, b.w, b.h);
       write(g, say(el.over), b.x + b.w / 2, b.y + 8, { align: 0.5, shadow: false, color: 'rgba(233,239,230,.8)' });
       write(g, data[el.value], b.x + b.w / 2, b.y + 20.5, { font: 'big', align: 0.5, shadow: false });
@@ -159,14 +159,14 @@ export const elements = {
     name: 'Standings', size: [204, 42], make: { over: '', under: '' }, props: [],
     draw(g, { x, y, w, h }, el, { data }) {
       const many = data.standings?.length || 1, broad = max(w, many * 62), b = { x: x + (w - broad) / 2, y, w: broad, h };   // wider with more names
-      const say = text => text.replace(/\{(\w+)\}/g, (all, k) => data[k]), wide = b.w / many, soft = 'rgba(233,239,230,.8)';
+      const say = text => tr(text).replace(/\{(\w+)\}/g, (all, k) => data[k]), wide = b.w / many, soft = 'rgba(233,239,230,.8)';
       g.fillStyle = PLATE; g.fillRect(b.x, b.y, b.w, b.h);
       write(g, say(el.over), b.x + 8, b.y + 8, { shadow: false, color: soft }); write(g, say(el.under), b.x + b.w - 8, b.y + 8, { align: 1, shadow: false, color: soft });
       (data.standings ?? []).forEach(({ name: whole, points, out, men }, i) => {
         const name = fitText(whole, 'small', wide - 8 - (men?.length > 1 ? 18 : 0)), x = b.x + (i + 0.5) * wide;
         g.save(); if (out) g.globalAlpha *= 0.45;
         write(g, points, x, b.y + 21, { font: 'big', align: 0.5, shadow: false });
-        write(g, name, x, b.y + 34, { align: 0.5, shadow: false, color: i ? soft : LIME });   // the own side is always the first one
+        write(g, name, x, b.y + 34, { align: 0.5, shadow: false, color: i ? soft : LIME, raw: true });   // the own side is always the first one
         if (men?.length > 1) men.forEach((up, k) => { g.fillStyle = up ? LIME : 'rgba(233,239,230,.25)'; g.beginPath(); g.arc(x + measure(name, 'small') / 2 + 7 + k * 6, b.y + 34, 2, 0, Math.PI * 2); g.fill(); });
         if (out) { const w = measure(name, 'small') + 6; g.fillStyle = RED; g.globalAlpha = 1; g.fillRect(x - w / 2, b.y + 33.6, w, 1); }
         g.restore();
@@ -190,7 +190,7 @@ export const elements = {
   'hud-hints': {
     name: 'Keys wanted', size: [300, 14], make: { load: true }, props: [],
     draw(g, b, el, { data }) {
-      const all = [...(el.load !== false && data.shooter.empty ? [[keys.name('load'), 'Load']] : []), ...(data.hints ?? [])], widths = all.map(([key, text]) => (key ? capWidth(key) + 4 : 0) + text.length * 4.1);
+      const all = [...(el.load !== false && data.shooter.empty ? [[keys.name('load'), 'Load']] : []), ...(data.hints ?? [])].map(([key, text]) => [key, tr(text)]), widths = all.map(([key, text]) => (key ? capWidth(key) + 4 : 0) + text.length * 4.1);
       let x = b.x + b.w / 2 - (widths.reduce((a, w) => a + w, 0) + 12 * (all.length - 1)) / 2;
       all.forEach(([key, text], i) => { const w = key ? keycap(g, key, x, b.y + 7) + 4 : 0; write(g, text, x + w, b.y + 7); x += widths[i] + 12; });
     }

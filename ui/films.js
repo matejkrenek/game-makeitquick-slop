@@ -1,7 +1,7 @@
 // What is on the right after a duel: how it went, and its replays as pictures.
 // data.films = [{ title, note, picture: canvas or null, save: 'Download', '' = this page cannot, busy, done: 0 to 1 }], the first one is the whole match. A click plays it (do:film-<i>), the arrow in its corner saves it (do:keep-<i>)
-import { measure } from 'engine';
-import { LIME, fitText, write } from './draw.js';
+import { tr } from '../lang/index.js';
+import { LIME, fitText, measure, write } from './draw.js';
 import { gridOf } from './grid.js';
 
 const INK = '#f1efe9', DIM = 'rgba(241,239,233,.62)', LINE = 'rgba(241,239,233,.22)', PLATE = 'rgba(9,9,8,.62)', SAVE = 15, { max, min } = Math;   // game pixels, the arrow
@@ -38,7 +38,7 @@ export const elements = {
         shade.addColorStop(0, 'rgba(8,8,7,0)'); shade.addColorStop(1, 'rgba(8,8,7,.88)');
         g.fillStyle = shade; g.fillRect(x, y + h * 0.35, w, h * 0.65);
         write(g, film.title, x + 5, y + h - (h > 50 ? 16 : 8), { font: 'menu', color: INK });
-        if (h > 50) write(g, fitText(film.note, 'menu-small', w - 10), x + 5, y + h - 6.5, { font: 'menu-small', color: DIM });
+        if (h > 50) write(g, fitText(tr(film.note), 'menu-small', w - 10), x + 5, y + h - 6.5, { font: 'menu-small', color: DIM });
         if (m.k && !(over?.i === i && over.save)) {   // what a click does
           const u = x + w / 2, v = y + h * 0.4, wide = h > 50 ? 27 : 0;
           g.globalAlpha = m.k; g.fillStyle = PLATE; g.fillRect(u - 11 - wide / 2, v - 9, 22 + wide, 18);
@@ -72,11 +72,11 @@ export const elements = {
       const list = score.length > 3, low = list ? 14 : 0;   // more than three are under each other, who has the most first
       if (list) score.map((points, i) => ({ points, name: names[i] ?? '', me: !i })).sort((a, b) => b.points - a.points).forEach(({ points, name, me }, i) => {
         const y = b.y + 14 + i * 14.5;
-        write(g, fitText(name, 'menu', b.w - 80), b.x + 14, y, { font: 'menu', color: me ? INK : DIM, shadow: false });
+        write(g, fitText(name, 'menu', b.w - 80), b.x + 14, y, { font: 'menu', color: me ? INK : DIM, shadow: false, raw: true });
         write(g, String(points), b.x + b.w - 14, y, { font: 'menu', color: points === most ? LIME : INK, align: 1, shadow: false });
       }); else for (const [i, points] of score.entries()) {
         const name = fitText(names[i] ?? '', 'menu', third * (two ? 1.3 : 1) - 8), wins = points === most, x = two ? mid + (i ? 14 : -14) : b.x + (i + 0.5) * third, align = two ? 1 - i : 0.5;
-        write(g, name, x, b.y + 18, { font: 'menu', color: DIM, align, shadow: false });
+        write(g, name, x, b.y + 18, { font: 'menu', color: DIM, align, shadow: false, raw: true });
         write(g, String(points), x, b.y + 40, { font: two ? 'menu-name' : 'menu-title', color: wins ? LIME : INK, align, shadow: false });
       }
       if (two) write(g, ':', mid, b.y + 39, { font: 'menu-title', color: DIM, align: 0.5, shadow: false });
@@ -88,7 +88,7 @@ export const elements = {
         write(g, name, x, y + 18, { font: 'menu', color: DIM, align: 0.5, shadow: false });
       });
       rule(b.y + 178);
-      write(g, [data.place, data.against].filter(Boolean).join('   ·   '), mid, b.y + 196, { font: 'menu', color: DIM, align: 0.5, shadow: false });
+      write(g, [data.place, data.against].filter(Boolean).map(t => tr(t)).join('   ·   '), mid, b.y + 196, { font: 'menu', color: DIM, align: 0.5, shadow: false });
     }
   }
 };

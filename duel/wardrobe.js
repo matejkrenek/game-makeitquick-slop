@@ -26,7 +26,7 @@ export const LOOK = {
   trousers: { ...CAMOS, ...PLAIN },
   shoes: Object.fromEntries(boots.map(({ id, name }) => [id, name])),
   boots: { '#1d1e20': 'Black', '#2f3032': 'Graphite', '#5d4330': 'Brown', '#9a7a50': 'Tan', '#4b4f3a': 'Olive', '#f2f2ee': 'White', '#a01c18': 'Red' },
-  skin: { '#f0cdb4': 'Porcelain', '#e0ac8c': 'Light', '#c98f6b': 'Warm', '#a86f4b': 'Tan', '#7c4c31': 'Brown', '#4a2d20': 'Dark' }
+  skin: { '#f0cdb4': 'Porcelain', '#e0ac8c': 'Light|skin', '#c98f6b': 'Warm', '#a86f4b': 'Tan|skin', '#7c4c31': 'Brown', '#4a2d20': 'Dark' }
 };
 export const START = { mask: 'knit', hood: '#1d1e20', hat: 'cap', cap: '#3a3c2c', top: 'commando', shirt: '#2f3032', legs: 'cargo', trousers: 'woodland', shoes: 'combat', boots: '#1d1e20', skin: '#c98f6b' };
 // Choices that are not a colour but a thing with its picture

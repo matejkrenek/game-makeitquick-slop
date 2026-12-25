@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
 
-registerHooks({ resolve: (name, context, next) => name === 'engine' ? { url: 'engine:', shortCircuit: true } : next(name, context), load: (url, context, next) => url === 'engine:' ? { format: 'module', shortCircuit: true, source: 'export const measure = text => text.length * 5, drawText = () => {};' } : next(url, context) });
+registerHooks({ resolve: (name, context, next) => name === 'engine' ? { url: 'engine:', shortCircuit: true } : next(name, context), load: (url, context, next) => url === 'engine:' ? { format: 'module', shortCircuit: true, source: 'export const measure = text => text.length * 5, drawText = () => {}, wrap = text => [text], fill = text => text;' } : next(url, context) });
 const { cardGrid, headOf } = await import('../../ui/cards.js');
 
 const quiet = new Proxy({}, { get: (o, key) => o[key] ?? (key === 'measureText' ? () => ({ width: 10 }) : key === 'getTransform' ? () => ({ a: 1 }) : () => {}), set: (o, key, value) => { o[key] = value; return true; } });

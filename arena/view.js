@@ -2,6 +2,7 @@
 // It begins on a screen where the map is chosen, some of them stand there already
 import { PerspectiveCamera, Vector3 } from 'three';
 import { createBlood, createStage3d } from 'engine';
+import { tr } from '../lang/index.js';
 import { achieve } from '../achievements/own.js';
 import { createWitness } from '../achievements/witness.js';
 import { collection } from '../collection/own.js';
@@ -100,7 +101,7 @@ export function createArenaStage(host, { menu, loadout, crates, music }) {
     if (changing || !stage.data.loading) return;
     soon = setTimeout(() => { changing = change().catch(e => { console.error(e); settings.set('undead', place.id); }).finally(() => { changing = null; follow(); }); }, REST_OF_CHOICE);
   }
-  const record = () => { const best = bestScore(chosen()); return best ? `Best score here ${best}` : 'Hold out as long as you can'; };
+  const record = () => { const best = bestScore(chosen()); return best ? tr('Best score here {0}', best) : 'Hold out as long as you can'; };
   // ---- Before it begins: some of them look at whoever chooses the map
   function stand() {
     enemies.clear(); lobby = true; body.show(false);
@@ -128,8 +129,8 @@ export function createArenaStage(host, { menu, loadout, crates, music }) {
     if (!one && !by) tell('own');
     pay(forArena({ waves: wave ? data.wave - 1 : data.wave, record }));
     data.result = one || by ? 'They got you' : 'You shot yourself';
-    data.combo = combo.best > 1 ? `×${combo.best.toFixed(1)}` : 'none';
-    data.best = record ? `${data.score}, a new one` : best;
+    data.combo = combo.best > 1 ? `×${combo.best.toFixed(1)}` : tr('none');
+    data.best = record ? tr('{0}, a new one', data.score) : best;
     shooter.letGo();
     stage.show('arena-over');
     music.end(record);
@@ -143,10 +144,10 @@ export function createArenaStage(host, { menu, loadout, crates, music }) {
     const { data } = stage;
     if (!wave) {
       waiting -= dt;
-      data.hint = data.wave ? `Next one in ${Math.max(1, Math.ceil(waiting))}` : '';
+      data.hint = data.wave ? tr('Next one in {0}', Math.max(1, Math.ceil(waiting))) : '';
       if (waiting > 0) return;
       wave = waveOf(++data.wave); gap = 0.8; wave.shown = 2.4; enemies.pace = wave.haste; witness.fresh();
-      data.message = `Wave ${data.wave}`; data.hint = '';
+      data.message = tr('Wave {0}', data.wave); data.hint = '';
       shooter.sfx.play('wave-start', { force: 1 });
     }
     if ((wave.shown -= dt) < 0) data.message = '';
@@ -155,7 +156,7 @@ export function createArenaStage(host, { menu, loadout, crates, music }) {
       const gate = gateFor();
       if (gate && enemies.add(wave.list[0], gate)) { wave.list.shift(); gate.alarm?.(); gap = wave.gap * (0.6 + Math.random() * 0.8); } else gap = 0.3;
     }
-    if (!wave.list.length && !enemies.live.length) { wave = null; waiting = REST; pay(forWave(data.wave)); tell('wave', { n: data.wave, shots: witness.shots }); data.message = 'Clear'; enemies.sweep(); }
+    if (!wave.list.length && !enemies.live.length) { wave = null; waiting = REST; pay(forWave(data.wave)); tell('wave', { n: data.wave, shots: witness.shots }); data.message = tr('Clear'); enemies.sweep(); }
   }
   const stage = createStage3d(host, {
     look: LOOK,

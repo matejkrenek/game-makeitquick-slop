@@ -116,11 +116,11 @@ export function createDesk({ size = 1, travel, stop, well, lips, flat, knoll, gr
         go(n, { on: 'fingers', to: IN, turn: from(take, turn), in: 0 }); go(n, { on: 'fingers', to: IN, turn: NONE, in: T(0.3), late: 0.02 });
         go('fingers', { ...inMagazine(0, 0, over), on: 'magazine', in: T(0.42), arc: [0, 0.03, 0.01] }); wait(T(0.37));
         go('fingers', { ...inMagazine(0, 0), on: 'magazine', in: T(0.13) }); wait(T(0.12));
-        act(`Press it in, ${i + 1} of ${ROUNDS}`, DOWN, 'right', () => {
+        act('Press it in, {0} of {1}', DOWN, 'right', () => {
           line('press', 0, 0); line('tuck', 0, 0); cue('offer', i, 0.001); line('thumb', 1, 0.16); line('press', 1, 0.16); go('fingers', { ...inMagazine(1, 0), on: 'magazine', in: 0.16 });
           go('magazine', { to: [fill[0][0], fill[0][1] - 0.004, fill[0][2]], in: 0.16 }); wait(0.16);
           line('tuck', 1, 0.15); line('pinch', 2, 0.15); line('pinch2', 2, 0.15); go('fingers', { ...inMagazine(1, 1), on: 'magazine', in: 0.15 }); wait(0.153);
-        });
+        }, i + 1, ROUNDS);
         cue('seen', [n, false], 0.01);
         line('thumb', 0, T(0.2), 0.02); go('magazine', { to: fill[0], in: T(0.25) }); line('pinch', 0, T(0.16), 0.03); line('pinch2', 0, T(0.16), 0.03); wait(T(0.05));
       }
