@@ -6,11 +6,12 @@ import { STYLES } from './style.js';
 // Whoever repeats loses the combo: the third trick of one kind in a row, or a sequence of two or three tricks right after itself (flip, roll, flip, roll). Jumps between them do not count, and a frontflip and a backflip are the same kind. Until something else comes, more of the same brings nothing.
 // lasts = s from the end of a move to the next one or to the kill. The same kind again in one combo adds `again` of what it did before and leaves `fewer` of the time, so nobody keeps a combo by one key
 export const COMBO = { most: 5, lasts: 3, again: 0.5, fewer: 0.6 };
-export const KILL = 100;   // points for one without a combo, in a duel. Kinds of dummies have their own, see waves.js
+export const KILL = 75, HEAD = 1.5;   // points for one without a combo, in a duel, and how many times more a kill by a hit in the head brings, on top of the combo. Kinds of dummies have their own, see waves.js
 const MOVES = 12;          // of one combo that are remembered
 
 const tenths = v => Math.round(v * 10) / 10;
-export const pointsOf = (times, base = KILL) => Math.round(base * times);
+export const pointsOf = (times, { head = false, base = KILL } = {}) => Math.round(base * times * (head ? HEAD : 1));
+export const isHead = part => part === 'head';
 // What another browser says about a combo: { times, ago, moves: ids }, whatever is wrong is a kill without one
 export function playOf(d) {
   if (!d || !Number.isFinite(d.times) || !Number.isFinite(d.ago)) return PLAIN;

@@ -5,10 +5,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "setup": "git submodule update --init",
+    "setup": "git submodule update --init && npm install",
     "start": "node engine/tools/serve.mjs .",
-    "files": "node engine/tools/pack.mjs .",
+    "files": "node engine/tools/pack.mjs . --code",
     "export": "node engine/export/export.mjs .",
     "test": "node --test tools/tests/*.test.js"
+  },
+  "devDependencies": {
+    "three": "0.170.0"
   }
 }

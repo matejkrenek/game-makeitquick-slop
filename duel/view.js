@@ -2,6 +2,7 @@
 import { breath, createBlood, createPlace, createRoom, createStage3d, createTrail, gradually, inviteLink, joinRoom } from 'engine';
 import { LOOK } from '../game/look.js';
 import { Box3, Vector3 } from 'three';
+import { isHead } from '../arena/combo.js';
 import { createKit } from '../arena/kit.js';
 import { STRIKES, toss } from '../arena/strikes.js';
 import { WEAPONS, harmOf, pushOf } from '../arena/waves.js';
@@ -11,7 +12,7 @@ import { createComboing } from '../range/combo.js';
 import { FOCUS, createFocusing } from '../range/focus.js';
 import { CLUMSY, KEYS, createShooter } from '../range/shooter.js';
 import { aimAtHip } from '../ui/crosshair.js';
-import { feedLasts, slowed } from '../ui/hud.js';
+import { slowed } from '../ui/hud.js';
 import { desk } from '../ui/loadout.js';
 import { LISTS, settings } from '../ui/settings.js';
 import { collection } from '../collection/own.js';
@@ -41,7 +42,6 @@ export const screens = () => [
     ['text', { name: 'Speed', a: 'lt', x: 10, y: 6, w: 90, h: 12, text: '{fps} fps  {ping}', font: 'small', color: '#9aa097', edge: 'none' }],
     ['hud-plate', { a: 'ct', x: 0, y: 7, w: 96, h: 40, over: 'Round {round}', value: 'tally', under: `first to ${FIRST_TO}`, show: 'rounds' }],
     ['text', { name: 'Message', a: 'ct', x: 0, y: 66, w: 420, h: 24, text: '{message}', font: 'num', align: 0.5 }],
-    ['hud-feed', { a: 'rt', x: -11, y: 8, w: 120, h: 70 }],
     ['hud-brass', { a: 'lb', x: 11, y: -26, w: 90, h: 14 }],
     ['hud-health', { a: 'cb', x: -76, y: -10, w: 92, h: 30 }],
     ['hud-rounds', { a: 'cb', x: 76, y: -10, w: 92, h: 30 }],
@@ -119,7 +119,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
         if (!e.self) wounds.mark(e.dead); else if (!e.dead) foe.figure.hit(e.part, way, pushOf(e.weapon));   // nobody here has seen it yet
         if (!e.dead) return;
         foe.die(e.part, way, pushOf(e.weapon, true), { blunt: !!STRIKES[e.weapon] });
-        fell(e.weapon, e.part);
+        tell('me');
       }
     }
   });
@@ -128,10 +128,10 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
   const combo = shooter.combo = createComboing(shooter, { may: () => !down && (match.phase === 'fight' || !!stage.data.dummy) });
   let first = null;   // what the friend wears, when it came before the fighter was made
   function sheets() { const here = stage.ui.screen === 'duel-friend'; sheet.show(here ? friend.link : '', here && friend.status === 'page' ? { href: PAGE + '?friend', text: PAGE.replace(/^https:\/\/|\/$/g, '') } : null); }
-  const blank = () => ({ hp: HEALTH, max_hp: HEALTH, round: 0, tally: '0 : 0', message: '', dummy: false, feed: [], shots: 0, heads: 0, earned: 0, begun: false });
+  const blank = () => ({ hp: HEALTH, max_hp: HEALTH, round: 0, tally: '0 : 0', message: '', dummy: false, shots: 0, heads: 0, earned: 0, begun: false });
   const level = () => friend.on ? 'normal' : settings.now.level;
   const pay = n => { stage.data.earned += collection.earn(n); shooter.sfx.play('brass-earned', { much: Math.min(1, n / 60) }); };
-  const tell = (who, self = false) => { const { data } = stage; film.killed(who, { self }); const { points, times } = match.last, by = times > 1 ? `  ×${times.toFixed(1)}` : ''; if (who === 'me') { pay(forRound(level(), points)); combo.pays(points, match.last); } data.tally = `${match.me} : ${match.foe}`; data.message = who === 'me' ? 'Round won' : `Round lost   +${points} for them${by}`; foe.mortal = false; };
+  const tell = (who, self = false) => { const { data } = stage; film.killed(who, { self }); const { points, times, head } = match.last, by = (times > 1 ? `  ×${times.toFixed(1)}` : '') + (head ? '  headshot' : ''); if (who === 'me') { pay(forRound(level(), points)); combo.pays(points, match.last); } data.tally = `${match.me} : ${match.foe}`; data.message = who === 'me' ? 'Round won' : `Round lost   +${points} for them${by}`; foe.mortal = false; };
 
   // A new round: both stand somewhere else with everything as it was
   function begins() {
@@ -178,7 +178,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
   function hurt(part, hit) {
     if (down || friend.on || match.phase !== 'fight') return;   // a friend says it, the bullets seen here are only a picture
     const { id } = foe.shooter.kind, harm = harmOf(id, part, Math.min(1, hit.speed * 1000 / foe.shooter.gun.weapon.spec.bullet.speed));
-    if (suffer(part, hit.way, Math.max(0, stage.data.hp - harm), WEAPONS[id].push, { at: hit.point, normal: hit.normal }) && match.won('foe', foe.combo.play())) tell('foe');
+    if (suffer(part, hit.way, Math.max(0, stage.data.hp - harm), WEAPONS[id].push, { at: hit.point, normal: hit.normal }) && match.won('foe', foe.combo.play(), isHead(part))) tell('foe');
   }
   // The player shot the own body. With a friend the host counts it, `wound` waits here for the answer
   let wound = null;
@@ -192,7 +192,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
     if (down || friend.on || match.phase !== 'fight') return;
     const to = new Vector3(way.x, way.y, way.z).normalize();
     const hp = Math.max(0, stage.data.hp - harmOf(id, part));
-    if (suffer(part, to, hp, pushOf(id, !hp), { at: new Vector3(...at), normal: to.clone().negate(), blunt: true })) { if (match.won('foe', foe.combo.play())) tell('foe'); } else thrown(to, id);
+    if (suffer(part, to, hp, pushOf(id, !hp), { at: new Vector3(...at), normal: to.clone().negate(), blunt: true })) { if (match.won('foe', foe.combo.play(), isHead(part))) tell('foe'); } else thrown(to, id);
   }
   function thrown(way, id) { const s = STRIKES[id]; if (s && !down) toss(stage.person, way, s); }
   // The player has `hp` left after a hit, true = none. self = nobody else did it
@@ -213,13 +213,6 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
     person.focus = { eye: [x + 0.25 * s, y + 0.2, z + 0.25 * c], yaw: Math.atan2(x - foe.person.position.x, z - foe.person.position.z), pitch: 0.14, fov: person.fov };
     if (friend.on) tell('foe', self);
     return true;
-  }
-  // The opponent fell
-  function fell(weapon, part) {
-    const { data } = stage;
-    tell('me');
-    data.feed.unshift({ weapon, name: friend.on ? 'Friend' : 'Opponent', head: part === 'head', age: 0 });
-    data.feed.length = Math.min(4, data.feed.length);
   }
   // The player has the same body as the opponent: who looks down sees it, it casts the shadow and bullets hit it, see game/body.js
   let body = null;
@@ -341,12 +334,12 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
           watch.hit(part, dead, strike, was);
           const a = s.person.position, b = foe.person.position;
           focus.hit(harmOf(strike ?? shooter.kind.id, part), { part, far: Math.hypot(a.x - b.x, a.z - b.z), strike });
-          if (strike) { wounds.mark(dead); if (dead && match.won('me', combo.play())) fell(strike, part); return; }   // no shot, so it does not count as one
+          if (strike) { wounds.mark(dead); if (dead && match.won('me', combo.play(), isHead(part))) tell('me'); return; }   // no shot, so it does not count as one
           // Many pellets are one hit
           if (counted.shot !== s.data.shots) { counted.shot = s.data.shots; counted.head = false; hits++; }
           if (part === 'head' && !counted.head) { counted.head = true; s.data.heads++; }
           wounds.mark(dead);
-          if (dead && match.won('me', combo.play())) fell(shooter.kind.id, part);
+          if (dead && match.won('me', combo.play(), isHead(part))) tell('me');
         }
       });
       await buildBody(s);
@@ -404,8 +397,6 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
       wounds.update(real);
       if (match.phase === 'fight' || match.phase === 'fallen') film.record(Math.max(mine, his), real);   // whoever is quicker in slow motion goes at the usual speed
       listen(real, s);
-      for (const f of data.feed) f.age += real;
-      while (data.feed.at(-1)?.age > feedLasts) data.feed.pop();
       data.fps = s.loop.fps;
       data.ping = friend.status === 'here' ? `${Math.round(friend.ping * 1000)} ms` : '';
     },

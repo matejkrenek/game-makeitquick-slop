@@ -1,5 +1,5 @@
 // Rounds of a duel as numbers: who has how many points and what goes on now. Points come only for a kill, a combo before it multiplies them (arena/combo.js). Runs in Node.
-//   const match = createMatch(); match.update(dt); match.won('me' | 'foe', combo.play()); match.phase
+//   const match = createMatch(); match.update(dt); match.won('me' | 'foe', combo.play(), head); match.phase
 // With `onFallen` the next round can wait while something else is shown, such as the end once more (film.js): it returns true and match.go() goes on, phase is 'replay' meanwhile
 // With `follows` somebody else decides, the host of a duel with a friend: take() a round, fell() when somebody did, finish() at the end
 import { PLAIN, pointsOf } from '../arena/combo.js';
@@ -11,17 +11,18 @@ export function createMatch({ to = FIRST_TO, onRound = () => {}, onFight = () =>
   const match = {
     phase: 'idle',   // idle, ready = both stand and wait, fight, fallen = somebody lies there, replay = it is shown once more, done
     round: 0, me: 0, foe: 0, kills: { me: 0, foe: 0 }, follows: false,   // me, foe = points
-    last: null,      // the last kill: { who: 'me' or 'foe', points, times: what they were multiplied by, ago: s before it when its combo began, moves: ids of STYLES in arena/style.js }
+    last: null,      // the last kill: { who: 'me' or 'foe', points, times: what the combo multiplied them by, head: it was a hit in the head, ago: s before it when its combo began, moves: ids of STYLES in arena/style.js }
     get left() { return left; },
     start() { match.round = match.me = match.foe = 0; next(); },
-    // play = the combo it came from, see play() there, none = a kill without one
-    won(who, play = PLAIN) {
+    // play = the combo it came from, see play() there, none = a kill without one. head = by a hit in the head
+    won(who, play = PLAIN, head = false) {
       if (match.phase !== 'fight') return false;
-      match[who] += pointsOf(play.times); fallen(who, pointsOf(play.times), play);
+      const points = pointsOf(play.times, { head });
+      match[who] += points; fallen(who, points, play, head);
       return true;
     },
     take(round, me, foe) { Object.assign(match, { round, me, foe }); ready(); },
-    fell(me, foe, play = PLAIN) { const who = me > match.me ? 'me' : 'foe', points = Math.max(me - match.me, foe - match.foe); Object.assign(match, { me, foe }); fallen(who, points, play); },
+    fell(me, foe, play = PLAIN, head = false) { const who = me > match.me ? 'me' : 'foe', points = Math.max(me - match.me, foe - match.foe); Object.assign(match, { me, foe }); fallen(who, points, play, head); },
     finish() { match.phase = 'done'; onEnd(match.me > match.foe); },
     update(dt) {
       if (match.phase !== 'ready' && match.phase !== 'fallen') return;
@@ -36,7 +37,7 @@ export function createMatch({ to = FIRST_TO, onRound = () => {}, onFight = () =>
       if (Math.max(match.me, match.foe) >= to) match.finish(); else next();
     }
   };
-  function fallen(who, points, play) { match.kills[who]++; match.last = { who, points, ...play }; match.phase = 'fallen'; left = AFTER; }
+  function fallen(who, points, play, head) { match.kills[who]++; match.last = { who, points, head, ...play }; match.phase = 'fallen'; left = AFTER; }
   function ready() { if (match.round === 1) match.kills = { me: 0, foe: 0 }; match.last = null; match.phase = 'ready'; left = READY; onRound(match.round); }
   function next() { match.round++; ready(); }
   return match;
