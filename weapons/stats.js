@@ -17,7 +17,9 @@ export const STATS = {
   // Grips under the handguard, only against recoil: a little of everything, mostly aside, mostly up
   'grip-stubby': { rise: 0.9, side: 0.9, shove: 0.95 },
   'grip-angled': { rise: 0.88, side: 0.6 },
-  'grip-vertical': { rise: 0.75, side: 0.9, shove: 0.92 }
+  'grip-vertical': { rise: 0.75, side: 0.9, shove: 0.92 },
+  // The dot shows where the weapon points without its sights. A light is not here, it only helps to see and dazzles, see rail/beams.js
+  laser: { hip: 0.45 }
 };
 
 // All of it for one thing on one weapon, with what the engine works out: { rise, side, shove, spread, hip }

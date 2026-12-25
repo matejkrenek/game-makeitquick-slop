@@ -131,7 +131,7 @@ export function createWatch({ shooter, begin }) {
   }
 
   const watch = {
-    actions: { watchView: ['KeyP'], watchDummy: ['KeyO'], watchHere: ['KeyJ'], watchChain: ['KeyL'] },
+    actions: { watchView: ['KeyP'], watchDummy: ['KeyO'], watchHere: ['KeyJ'], watchChain: ['KeyU'] },
     get training() { return dev.on && training.dummy; },
     get on() { return dev.on && !!stage; },
     get tunes() { return dev.on && (training.dummy || training.chain || training.view !== 'own'); },   // moves are looked at: T is free slow motion then, not Focus
@@ -213,7 +213,7 @@ export function createWatch({ shooter, begin }) {
   }
   function draw(g, h, outside) {
     const x = 10, wide = 150, name = 46, high = 9, line = 9.5, top = 20;
-    const keys = [['P', training.view !== 'own' && !double ? 'It is being prepared…' : VIEWS[training.view] + (outside ? ', wheel: how far' : '')], ['O', training.dummy ? 'Dummy stands there' : 'Dummy is off'], ...training.dummy ? [['J', 'Dummy in front of me']] : [], ['L', training.chain ? 'Chain of moves' : 'Chain is off'], ['T', shooter.slow ? `${shooter.slow} times slower` : 'Slow motion']];
+    const keys = [['P', training.view !== 'own' && !double ? 'It is being prepared…' : VIEWS[training.view] + (outside ? ', wheel: how far' : '')], ['O', training.dummy ? 'Dummy stands there' : 'Dummy is off'], ...training.dummy ? [['J', 'Dummy in front of me']] : [], ['U', training.chain ? 'Chain of moves' : 'Chain is off'], ['T', shooter.slow ? `${shooter.slow} times slower` : 'Slow motion']];
     const { samples, time } = chain, rows = training.chain ? chain.rows() : [], told = training.dummy && note ? 22 : 0;
     let y = top + 6 + keys.length * 12 + told + rows.length * (high + 2) + 4;
     const steps = training.chain ? chain.steps.slice(-Math.max(1, Math.floor((h - 44 - y) / line))) : [];

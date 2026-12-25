@@ -73,6 +73,7 @@ export default {
   'Suppressor': 'Tlumič', 'Compensator': 'Kompenzátor', 'Muzzle brake': 'Úsťová brzda', 'Match weight': 'Závaží',
   'recoil': 'zpětný ráz', 'push': 'náraz', 'spread': 'rozptyl', 'from the hip': 'od boku', 'aside': 'do strany',
 
+  'Laser & light': 'Laser a světlo', 'Laser or light': 'Laser nebo světlo', 'Laser or light on, off': 'Laser nebo světlo', 'Green laser': 'Zelený laser', 'Weapon light': 'Světlo',
   'Grip': 'Rukojeť', 'No grip': 'Bez rukojeti', 'Stubby grip': 'Krátká', 'Angled grip': 'Šikmá', 'Vertical grip': 'Svislá', 'Whole weapon': 'Celá zbraň', 'Body': 'Tělo', 'Barrel': 'Hlaveň', 'Attachments': 'Doplňky', 'Slide|part': 'Závěr', 'Upper part': 'Horní část', '{0} skins': 'Skiny: {0}',
 
   // Crates
