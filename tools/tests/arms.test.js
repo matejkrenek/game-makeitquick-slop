@@ -25,6 +25,6 @@ test('only what makes sense is taken from another browser', () => {
 });
 test('a kit with another weapon keeps the clothes and the paint', () => {
   const kit = { held: 'glock-19', gloves: 'red', look: { cap: 'none' }, weapons: [{ id: 'glock-19', sight: 'dot', muzzle: null, finish: 'lava' }] };
-  assert.deepEqual(handed(kit, 'svd'), { ...kit, held: 'svd', weapons: [{ id: 'svd', sight: null, muzzle: null, finish: 'lava' }] });
+  assert.deepEqual(handed(kit, 'svd'), { ...kit, held: 'svd', weapons: [{ id: 'svd', sight: null, muzzle: null, rail: null, finish: 'lava' }] });
   assert.equal(handed(kit, null).held, 'glock-19');
 });

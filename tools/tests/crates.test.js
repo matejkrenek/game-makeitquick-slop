@@ -10,18 +10,19 @@ import { AGAIN, CRATE, RARE, SURE, TIERS } from '../../collection/tiers.js';
 import { LEVELS as BRAINS } from '../../duel/brain.js';
 import { LOOK, START, THINGS } from '../../duel/wardrobe.js';
 import { finishes } from '../../weapons/finishes.js';
+import { BEAMS } from '../../weapons/rail/beams.js';
 
 const read = name => readFileSync(new URL('../../' + name, import.meta.url), 'utf8'), all = (text, of) => [...text.matchAll(of)].map(m => ({ id: m[1] ?? m[3], name: m[2] ?? m[4] }));
 // Lists from files that need the engine, as text
 const gloves = all(read('weapons/glock-19/grips.js').split('export const skins = ')[1].split('];\n')[0], /id: '([^']+)', name: '([^']+)'|\['([a-z]+)', '([^']+)'\]/g);
-const sights = all(read('weapons/sights/sights.js'), /^  { id: '([^']+)', name: '([^']+)'/gm), muzzles = all(read('weapons/muzzle/muzzles.js'), /screwed\({ id: '([^']+)', name: '([^']+)'/g), ids = all(read('range/weapons.js'), /^    id: '([^']+)'(?:, slot: '\w+')?, name: '([^']+)'/gm);
-const weapons = ids.map(w => ({ ...w, finishes, slot: ['ak-47', 'pump-shotgun', 'ssg10', 'svd', 'mac-10'].includes(w.id) ? 'long' : undefined, sights: w.id === 'glock-19' || w.id === 'ak-47' ? sights : [], muzzles: w.id === 'glock-19' ? muzzles : [] }));
+const sights = all(read('weapons/sights/sights.js'), /^  { id: '([^']+)', name: '([^']+)'/gm), muzzles = all(read('weapons/muzzle/muzzles.js'), /screwed\({ id: '([^']+)', name: '([^']+)'/g), rails = Object.keys(BEAMS).map(id => ({ id, name: id })), ids = all(read('range/weapons.js'), /^    id: '([^']+)'(?:, slot: '\w+')?, name: '([^']+)'/gm);
+const weapons = ids.map(w => ({ ...w, finishes, rails, slot: ['ak-47', 'pump-shotgun', 'ssg10', 'svd', 'mac-10'].includes(w.id) ? 'long' : undefined, sights: w.id === 'glock-19' || w.id === 'ak-47' ? sights : [], muzzles: w.id === 'glock-19' ? muzzles : [] }));
 const items = itemsOf({ weapons, look: LOOK, start: START, gloves }), storage = (kept = null) => ({ kept, getItem() { return this.kept; }, setItem(key, value) { this.kept = value; } });
 const seeded = (a = 7) => () => (a = (a * 16807) % 2147483647) / 2147483647, tierOf = id => TIERS.findIndex(t => t.id === id);
 
 test('everything has its tier, and tiers name only what is there', () => {
   assert.ok(weapons.length >= 7 && sights.length >= 12 && muzzles.length >= 4 && gloves.length >= 13);
-  for (const { id, kind, value } of items) if (['weapon', 'sight', 'muzzle', 'finish', 'gloves', ...THINGS].includes(kind)) assert.ok(isPlaced(kind, value), `${id} is not in collection/tiers.js`);
+  for (const { id, kind, value } of items) if (['weapon', 'sight', 'muzzle', 'rail', 'finish', 'gloves', ...THINGS].includes(kind)) assert.ok(isPlaced(kind, value), `${id} is not in collection/tiers.js`);
   const known = new Set(items.map(i => i.id));
   for (const [kind, tiers] of Object.entries(RARE)) for (const [tier, list] of Object.entries(tiers)) { assert.ok(tierOf(tier) >= 0, tier); for (const id of list.split(' ')) assert.ok(known.has(`${kind}:${id}`), `${kind} ${id}`); }
   assert.equal(TIERS.reduce((sum, t) => sum + t.odds, 0), 100);
