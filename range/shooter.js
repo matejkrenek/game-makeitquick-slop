@@ -1,7 +1,7 @@
 // The player with weapons from weapons.js in the hands: shooting, loading, changing weapons, sights and gloves, slow motion, and all their sounds. Used by every place where one shoots.
 //   const shooter = createShooter({ room: 'range' }); createStage3d(host, { actions: { ...shooter.actions }, build: s => shooter.arm(s), frame(dt, s) { shooter.update(dt, s); ... shooter.after(dt, s); } })
 import { KICKS, SHOVES, glide, whomStrikes, createFirearm, createIdle, createSampler, createWeaponSound, handOn, openGrips } from 'engine';
-import { Euler, Object3D, Quaternion, Vector3 } from 'three';
+import { Euler, Matrix4, Object3D, Quaternion, Vector3 } from 'three';
 import { createBench } from './bench.js';
 import { createWorkbench } from './workbench.js';
 import { createShove, varyOf } from './shove.js';
@@ -103,7 +103,42 @@ export function createShooter({ room = 'range', table = false, from = null, grou
   const ledge = new Object3D(), spot = {}, NEAR = 0.42, LOW = 0.36, ASIDE = 0.46;
   let leaning = false;
   let asks = null, since = 9, lastStrike = '', lastPush = '', lastKick = '';   // 'kick' or 'shove' that is wanted, s since the last one ended, which one it was, the last one by the hands and by the legs
+  // From the outside the hand really lies there: it goes for the edge as far as the arm is long, stays until the body is too far ahead of it and comes back around the side of the body.
+  // `spot` is where it should be, the place of the ledge itself is found after the body moved, see touch()
+  const FLAT = { ...LEAN, at: [0, 0.07, 0.1], turn: [-10, 12, 4], way: [-0.24, 0.02, -0.04] }, BEHIND = { ...FLAT, way: [-0.5, -0.05, 0.02] }, OFF = [-0.16, 0.16, 0.04], LONG = 0.97, LOSES = 0.035;
+  const pole = new Vector3(), shifted = new Matrix4(), hung = new Vector3(), reach = new Vector3();
+  let landed = false, left = null, over = null;   // left = the plan whose hand has already let go, over = the plan it leans for
+  function leanSeen(person) {
+    const { vault } = person, at = vault && vault.plan !== left && idle() ? handOn(vault, 0, spot, true) : null, { hands } = gun, arm = hands?.arms.left;
+    if (!vault) left = null;
+    if (at && !leaning) {
+      balance(false); hands.add(vault.plan.back ? BEHIND : FLAT); gun.instead.ledge = ledge; over = vault.plan; landed = false;
+      arm.free = { wrist: arm.wrist, elbow: arm.elbow }; arm.wrist = [80, 40]; arm.elbow = pole.set(...(vault.plan.back ? [-0.8, -0.1, 0.6] : [-0.8, -0.2, 0.6]));
+      leaning = true; touch();
+      hands.hold('left', 'vault', { time: vault.plan.back ? 0.26 : 0.2, free: true });
+    } else if (!at && leaning) letGo();
+  }
+  function letGo() {
+    const { hands } = gun, arm = hands.arms.left;
+    Object.assign(arm, arm.free); leaning = false; left = over;
+    if (hands.gripOf('left') === 'vault') hands.add({ ...FLAT, way: OFF });   // up first, the fingers do not go through what they leave
+    if (hands.gripOf('left') === 'vault') hands.hold('left', 'support', { time: over.back ? 0.36 : 0.3, free: true });
+  }
+  function touch() {
+    const { hands } = gun, arm = hands.arms.left, { dx, dz, back } = over, { root } = hands.arms;
+    // The body moves the hands with it, so the place is where they come from
+    ledge.rotation.set(0, back ? Math.atan2(dx, dz) : Math.atan2(-dx, -dz), 0); ledge.position.set(spot.x, spot.y, spot.z); ledge.updateMatrix();
+    shifted.copy(stage.moved?.() ?? shifted.identity()).invert().multiply(ledge.matrix).decompose(ledge.position, ledge.quaternion, ledge.scale);
+    root.updateWorldMatrix(true, false);
+    hung.copy(arm.shoulder).applyMatrix4(root.matrixWorld);
+    reach.set(...FLAT.at).applyQuaternion(ledge.quaternion).add(ledge.position).sub(hung);
+    const far = reach.length(), long = arm.length * LONG;
+    if (far > long) ledge.position.addScaledVector(reach, long / far - 1); else landed = true;
+    ledge.updateMatrixWorld();
+    if (landed && far > long + LOSES) letGo();
+  }
   function lean(person) {
+    if (stage.outside) { leanSeen(person); return; }
     const at = person.vault && idle() ? handOn(person.vault, stage.outside ? 0 : 0.14, spot) : null, { hands } = gun, arm = hands?.arms.left;
     if (at) {
       const { position } = ledge, { dx, dz, back } = person.vault.plan;
@@ -591,6 +626,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       set[now].idle.update(dt, person.speed < 0.3, needed);
     },
     after(dt, s) {
+      if (leaning && stage.outside) touch();
       for (const o of set) o.gun.update(dt);
       drops.update(dt);
       voice?.update(dt / (s.loop.speed * s.pace));
