@@ -21,6 +21,8 @@ export function createFilm(stage, { shooter, foe, body, blood, sight, friend }) 
     fighters: { me: { person, figure: body }, foe: { person: foe.person, figure: foe.figure, face: FACE, moved: () => foe.actor.moved?.() } },
     roots: () => roots, loose: () => all.flatMap(s => s.dropped), seconds: MOST + 3
   });
+  // What a fight leaves behind in the map. It stays there for the whole match, so a film first puts away what came after its beginning, the replay leaves it there again, and then the map is as it was
+  const strewn = () => [blood, ...[...guns].map(gun => gun.bodies)];
   const roots = [person.hand, foe.person.hand, body.body.root, foe.figure.body.root, ...targets];
   for (const s of all) {
     s.each(gun => { guns.add(gun); for (const what of ['shot', 'chamber', 'streak', 'hit']) replay.tap(gun.gunfire, what); replay.tap(gun.bodies, 'add'); });
@@ -54,7 +56,8 @@ export function createFilm(stage, { shooter, foe, body, blood, sight, friend }) 
     long = lengthOf(cuts, t);
     names = [self ? 'Own bullet' : won === 'me' ? 'You' : friendly ? 'Your friend' : 'Opponent', last?.who === won && (last.ago > 0 || last.head) ? [last.ago > 0 && `×${+(+last.times).toFixed(1)}`, last.head && 'Headshot', `+${last.points}`].filter(Boolean).join('   ') : ''];
     if (!replay.play(cuts[0].from)) return false;
-    blood.clear(); foe.figure.stains?.clear(); body.stains?.clear();
+    for (const what of strewn()) what.rewind(cuts[0].from);
+    foe.figure.stains?.clear(); body.stains?.clear();
     for (const gun of guns) gun.gunfire.clear();
     stage.bare = true; stage.pace = 0;
     film.frame(0);
@@ -64,7 +67,7 @@ export function createFilm(stage, { shooter, foe, body, blood, sight, friend }) 
     get on() { return replay.on; }, replay,
     get cuts() { return cuts; }, get shots() { return shots; }, camera,    // for tests
     get scenes() { return scenes; }, get best() { return bestOf(scenes, SCENES); },
-    record(dt, real) { replay.record(dt, real); },
+    record(dt, real) { replay.record(dt, real); for (const what of strewn()) what.now = replay.time; },
     clear() { film.stop(); replay.clear(); end = null; },
     reset() { film.clear(); for (const s of scenes.splice(0)) replay.free(s.clip); },
     // won = 'me' or 'foe', self = the other one did it to themselves, last = match.last
@@ -87,7 +90,7 @@ export function createFilm(stage, { shooter, foe, body, blood, sight, friend }) 
       replay.end();
       stage.eyes = null; stage.bare = false; stage.pace = 1;
       for (const s of all) { s.sfx.pace(1); s.sfx.calm?.(); }
-      blood.clear();
+      for (const what of strewn()) what.resume();
       for (const gun of guns) gun.gunfire.clear();
       for (const f of later.splice(0)) f();
     },
