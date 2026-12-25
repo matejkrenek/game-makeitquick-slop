@@ -51,7 +51,7 @@ test('what is changed is what the game reads', () => {
   back('body', 'head'); back('characters', 'player'); back('crates', 'mythic');
 });
 test('a map and a weapon can be hidden and shown, the first pistol always stays', () => {
-  for (const [id, row, of] of [['maps', 'mall', 'maps'], ['weapons', 'svd', 'weapons']]) { change(id, row, { shown: false }); assert.equal(isShown(of, row), false); back(id, row); assert.ok(isShown(of, row)); }
+  for (const [id, row, of] of [['maps', 'mall', 'maps'], ['weapons', 'svd', 'weapons'], ['attachments', 'sight-micro', 'attachments'], ['attachments', 'muzzle-suppressor', 'attachments']]) { change(id, row, { shown: false }); assert.equal(isShown(of, row), false); back(id, row); assert.ok(isShown(of, row)); }
   change('weapons', 'colt-1911', { shown: true }); assert.ok(isShown('weapons', 'colt-1911')); back('weapons', 'colt-1911');
   assert.ok(!table('weapons').fields.find(f => f.k === 'shown').when(table('weapons').rows[0]));
 });
