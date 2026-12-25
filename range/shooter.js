@@ -30,7 +30,7 @@ const PATIENCE = 8000;   // ms, how long a place waits for its sounds before it 
 export const KEYS = [   // two columns for the screen of controls, a text alone = the name of a group
   ['Moving', [['Mouse'], 'Look around'], [['W', 'A', 'S', 'D'], 'Walk'], [['Shift'], 'Hurry'], [['Space'], 'Jump, also over things in the way or behind you'], [['C'], 'Crouch, in a hurry slide'], [['Q', 'E'], 'Lean, again to straighten up'], [['F'], 'Kick where you look, in a hurry push away'], [['F', 'F'], 'And a spinning back kick'], [['Shift', 'Space', 'F'], 'Jump in with both feet, both of you fall'], [['V'], 'Push away with the hands or strike with the pistol, every time another way'],
     'Game', [['Esc'], 'Menu and loadout'], [['T'], 'Slow motion'], [['Wheel'], 'How slow it is'], [['H'], 'Next gloves']],
-  ['Weapon', [['Left button'], 'Shoot'], [['Right button'], 'Aim'], ...(carried.some(c => c.data.shooting.pose.scope) ? [[['Wheel'], 'Closer in a scope']] : []), ...Object.values(SLOTS).map((name, i) => [[String(i + 1)], name]), [['R'], 'Load'], [['X'], 'Unload'], ...(carried.some(c => c.modes) ? [[['B'], 'Single or automatic']] : []), ...(carried.some(c => c.muzzles) ? [[['K'], 'Next thing on the muzzle']] : []), [['I'], 'Look at the weapon']]
+  ['Weapon', [['Left button'], 'Shoot'], [['Right button'], 'Aim'], ...(carried.some(c => c.data.shooting.pose.scope) ? [[['Wheel'], 'Closer in a scope']] : []), ...Object.values(SLOTS).map((name, i) => [[String(i + 1)], name]), [['R'], 'Load'], [['X'], 'Unload'], ...(carried.some(c => c.modes) ? [[['B'], carried.some(c => c.cocks) ? 'Single or automatic, cock a revolver' : 'Single or automatic']] : []), ...(carried.some(c => c.muzzles) ? [[['K'], 'Next thing on the muzzle']] : []), [['I'], 'Look at the weapon']]
 ];
 const EFFECTS = ['full', 'mild', 'off'], NAMES = { full: 'Full', mild: 'Mild', off: 'Off' };
 // The next one of a list that may be taken
@@ -49,7 +49,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
   const pressed = (s, action) => { const now = s.input.down(action), was = before[action]; before[action] = now; return now && !was; };
   function timesOf(moves, style) {
     const { state } = gun.weapon;
-    return moves({ had: !!state.magazine, open: state.stop.held || !state.chamber, held: state.stop.held, calm: quiet > CALM, rounds: state.magazine?.mag.count ?? 0, style }).map(([t, ...rest]) => [state.t + t, ...rest]);
+    return moves({ had: !!state.magazine, open: state.stop.held || !state.chamber, held: state.stop.held, calm: quiet > CALM, rounds: state.magazine?.mag.count ?? 0, filled: !!state.chambers?.some(Boolean), cocked: !!state.hammer?.cocked, style }).map(([t, ...rest]) => [state.t + t, ...rest]);
   }
   function begin(moves, style) {
     if (leaning) lean({ vault: null });
@@ -70,6 +70,8 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     stage.person.shift(null); hands.shift('left', null); hands.shift('right', null);
     // Never without its magazine: first it goes back in
     if (carry || weapon.state.magazine && !weapon.state.magazine.seated) { script = putBack(!weapon.state.magazine).map(([t, ...rest]) => [weapon.state.t + t, ...rest]); return; }
+    const mend = kind.mend?.(weapon.state);
+    if (mend) { script = mend.map(([t, ...rest]) => [weapon.state.t + t, ...rest]); return; }
     stage.person.working = false;
     hands.hold('left', 'support', { time: 0.3 });
     // The right hand is not on the grip: it goes back and no shot comes before it is there
@@ -194,6 +196,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     fresh();
     gun.weapon.on(e => {
       if (e.name === 'fire' && kind.pump) pumps = spent = true;
+      if (kind.pull && (e.name === 'fire' || e.name === 'dry-fire')) late = 0;
       if (e.name !== 'magazine-out') return;
       if (!e.byHand) return drop(gun, e);
       gun.carried = carry = { magazine: e.magazine, at: [0, 0, 0] };   // the hand has it now
@@ -255,7 +258,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
         for (const g of [...carry.shown.at, ...carry.shown.turn]) g.time = value.time;
       } else if (what === 'gone') gun.carried = carry = null;
       else if (what === 'insert') weapon.insert(carry.magazine);
-      else if (what === 'push') weapon.push(...value);
+      else if (what === 'push' || what === 'swing' || what === 'rod') weapon[what](...value);
       else if (what === 'wrist') bend(value);
       else if (what === 'lay') laid = { ...layTo(), time: value };
       else if (what === 'leave') leave();
@@ -296,7 +299,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
   }
   // The magazine falls out along its way and is heard where it lands
   function drop(gun, e) {
-    const node = gun.nodes.magazine, q = node.getWorldQuaternion(node.quaternion.clone()), turned = (x, y, z) => node.position.clone().set(x, y, z).applyQuaternion(q);
+    const node = gun.nodes[e.part ?? 'magazine'], q = node.getWorldQuaternion(node.quaternion.clone()), turned = (x, y, z) => node.position.clone().set(x, y, z).applyQuaternion(q);
     fall(node, turned(fling, -1.1, 0), turned(1.6 + Math.random() * 1.5, 0.6, (Math.random() - 0.5) * 5 + fling * 6), e.rounds);
     fling = 0;
   }
@@ -362,7 +365,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     get list() { return set.length ? set.map(o => o.kind) : first; },
     get end() { return kind.muzzles?.[set[now].end.on - 1] ?? null; },   // what is on the muzzle
     get shown() { return picked ?? now; },
-    get mode() { return kind.modes && shooter.shown === now ? gun.weapon.state.auto ? 'Automatic' : 'Single shots' : ''; },
+    get mode() { return shooter.shown !== now ? '' : kind.modes ? gun.weapon.state.auto ? 'Automatic' : 'Single shots' : kind.cocks ? gun.weapon.state.hammer.cocked ? 'Hammer cocked' : 'Double action' : ''; },
     get load() { const { chamber, magazine } = gun.weapon.state; return { count: magazine?.mag.count ?? 0, chamber: chamber?.kind === 'live' ? 1 : 0, magazine: !!magazine, full: kind.full }; },
     get empty() { return !shooter.rounds && idle(); },
     // What is chosen in the menu, by the names of its rows
@@ -518,7 +521,9 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       if (picked !== null && idle()) { if (picked !== now) swap.to(picked); picked = null; }
       if (pressed(s, 'next') && set.length > 1 && idle()) swap.to((now + 1) % set.length);
       swap.update(dt);
-      if (pressed(s, 'mode') && kind.modes && idle()) { gun.weapon.state.auto = !gun.weapon.state.auto; sfx.play('selector', {}); }
+      const mode = pressed(s, 'mode');
+      if (mode && kind.cocks && idle()) begin(kind.cocks);
+      if (mode && kind.modes && idle()) { gun.weapon.state.auto = !gun.weapon.state.auto; sfx.play('selector', {}); }
       if (pressed(s, 'load') && !working() && !swap.on) begin(kind.reload);
       if (pressed(s, 'unload') && !working() && !swap.on) begin(kind.unload);
       if (pressed(s, 'inspect') && kind.inspect && !working() && !swap.on) begin(kind.inspect);
@@ -547,6 +552,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       if (!s.input.down('fire')) spent = false;   // after pumping the finger must let go before the next shot
       const wanted = s.input.down('fire') && !spent && idle(), up = s.person.carry < 0.12 && s.person.work < 0.1;
       if (wanted && !up) late = 0.12; else if (up) late -= dt;
+      if (kind.pull && fresh && wanted && up) late = Math.max(late, kind.pull);   // a short click pulls it through too
       const fire = up && (wanted || late > 0) && idle();
       s.person.ready = wanted || late > 0 || busy > 0 || !!script || swap.on || !!s.person.led?.ready;
       gun.trigger(fire || !!other().trigger, shooter.prompt);

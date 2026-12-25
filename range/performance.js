@@ -20,13 +20,15 @@ function listOf(kind) {
   add('Shooting', 'last', 'Last round', { set: { rounds: 0, ...FULL }, time: 0.9, keys: t => ({ fire: once(t) }) });
   if (kind.reload.ways) {
     const { out: OUT, into: INTO, close: CLOSE } = kind.reload.ways;
-    for (const id in OUT) add('Reload, the empty one', 'out-' + id, OUT[id].name, { ...id === 'keep' ? some : empty, ...does('reload', { out: id }) });
-    for (const id in INTO) add('Reload, the full one', 'into-' + id, INTO[id].name, { ...empty, ...does('reload', { into: id }) });
-    for (const id in CLOSE) add('Reload, the slide', 'close-' + id, CLOSE[id].name, { ...empty, ...does('reload', { close: id }) });
+    const { cases = 'Reload, the empty one', loader = 'Reload, the full one', shut = 'Reload, the slide' } = kind.reload.names ?? {};
+    for (const id in OUT) add(cases, 'out-' + id, OUT[id].name, { ...id === 'keep' ? some : empty, ...does('reload', { out: id }) });
+    for (const id in INTO) add(loader, 'into-' + id, INTO[id].name, { ...empty, ...does('reload', { into: id }) });
+    for (const id in CLOSE) add(shut, 'close-' + id, CLOSE[id].name, { ...empty, ...does('reload', { close: id }) });
   } else {
     add('Reload', 'reload', 'Empty', { ...empty, ...does('reload') });
     add('Reload', 'reload-some', 'Rounds left', { ...some, ...does('reload') });
   }
+  if (kind.cocks) add('Shooting', 'cocked', 'Hammer cocked by the thumb', { time: 1.5, start: shooter => shooter.perform('cocks'), keys: t => ({ fire: t > 0.7 && t < 0.85 }) });
   add('Unload', 'unload', 'Unload', { ...some, ...does('unload') });
   for (const [id, { name }] of Object.entries(kind.inspect?.ways ?? {})) add('Look it over', 'look-' + id, name, does('inspect', id));
   for (const { id, name } of kind.idle ?? []) add('Standing still', 'idle-' + id, name, { time: 3.2, ...does('idle', id) });

@@ -21,6 +21,7 @@ export const WEAPONS = {
   'ak-47': { harm: 52, push: 1.7, through: 0.55, off: 1 },
   'desert-eagle': { harm: 115, push: 2.3, through: 0.4, off: 1 },
   'colt-1911': { harm: 48, push: 1.5, through: 0, off: 0.6 },
+  'r8-revolver': { harm: 92, push: 2, through: 0.3, off: 0.9 },
   'ssg10': { harm: 150, push: 2.8, through: 0.65, off: 1 }
 };
 export const REST = 6;                                 // s between waves

@@ -3,6 +3,7 @@
 //   slot = 'long' for a long weapon, otherwise it is a pistol: the player takes one of each, see loadout.js
 //   from, under = where a new magazine comes from and what it goes through, metres from the place where it goes in. fills = its magazines can be filled at the table, modes = it has a selector for automatic fire,
 //   pump = what hands do after every shot (pump.js, bolt.js), finish = how loading ends, also when the trigger breaks it off between two shells, see pump.js
+//   pull = s that a click of the trigger lasts at least, for a long pull that has to end with a shot, cocks = how a thumb cocks the hammer and lets it down, mend = what puts it together when looking at it was broken off, see revolver.js
 //   like = its hands are those of another weapon, so changes of grips saved for that one hold for it too. How they move is in ways.js
 //   coat = how it takes the paint of finishes.js, every weapon can have all of them
 //   stripping = where its units are taken and how they lie on the mat, for taking it apart at the table, see workbench.js
@@ -28,6 +29,10 @@ import { pumpShotgun } from '../weapons/pump-shotgun/parts.js';
 import { hands as pumpHands } from '../weapons/pump-shotgun/grips.js';
 import { mechanics as pumpMechanics } from '../weapons/pump-shotgun/mechanics.js';
 import { shooting as pumpShooting } from '../weapons/pump-shotgun/shooting.js';
+import { hands as r8Hands } from '../weapons/r8-revolver/grips.js';
+import { mechanics as r8Mechanics } from '../weapons/r8-revolver/mechanics.js';
+import { r8Revolver } from '../weapons/r8-revolver/parts.js';
+import { shooting as r8Shooting } from '../weapons/r8-revolver/shooting.js';
 import { ssg10 } from '../weapons/ssg10/parts.js';
 import { hands as ssgHands } from '../weapons/ssg10/grips.js';
 import { mechanics as ssgMechanics } from '../weapons/ssg10/mechanics.js';
@@ -41,9 +46,10 @@ import { inspecting, inspectingRifle } from './inspects.js';
 import { classic, massive, quick, steady } from './ways.js';
 import { finishing, inspectingPump, pumping, reloadingShells, unloadingShells } from './pump.js';
 import { reloading, reloadingRifle, unloading, unloadingRifle } from './moves.js';
+import { wheelgun } from './revolver.js';
 
-const coatOf = { 'ak-47': COATS.long, 'pump-shotgun': COATS.long, 'desert-eagle': COATS.open, 'ssg10': COATS.bolted };
-const IN_GAME = ['glock-19', 'cz-p10c', 'walther-pdp', 'pump-shotgun', 'desert-eagle', 'ak-47', 'colt-1911', 'ssg10'];
+const coatOf = { 'ak-47': COATS.long, 'pump-shotgun': COATS.long, 'desert-eagle': COATS.open, 'ssg10': COATS.bolted, 'r8-revolver': COATS.revolver };
+const IN_GAME = ['glock-19', 'cz-p10c', 'walther-pdp', 'pump-shotgun', 'desert-eagle', 'ak-47', 'colt-1911', 'r8-revolver', 'ssg10'];
 export const arsenal = [
   {
     id: 'glock-19', name: 'Glock 19', data: { ...glock19, mechanics: glockMechanics, shooting: glockShooting, hands: glockHands },
@@ -85,6 +91,10 @@ export const arsenal = [
   {
     id: 'colt-1911', name: 'Colt 1911', data: { ...colt1911, mechanics: coltMechanics, shooting: coltShooting, hands: coltHands }, ...classic,
     full: 7, sights: coltSights, muzzles: coltMuzzles, from: [-0.16, -0.34, 0.14], under: [0, -0.14, 0.05]
+  },
+  {
+    id: 'r8-revolver', name: 'R8 Revolver', data: { ...r8Revolver, mechanics: r8Mechanics, shooting: r8Shooting, hands: r8Hands }, ...wheelgun,
+    full: 8, pull: 0.16, sights: [], from: [-0.16, -0.34, 0.14], under: [0, -0.14, 0.05]
   },
   {
     id: 'ssg10', slot: 'long', name: 'SSG 10', data: { ...ssg10, mechanics: ssgMechanics, shooting: ssgShooting, hands: ssgHands },
