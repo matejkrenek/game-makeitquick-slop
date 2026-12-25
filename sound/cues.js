@@ -457,6 +457,10 @@ export const adaptive = {
       take('gear', 0.05, { name: 'Trousers', at: 0.05, vary: 1.5, loud: 3, by: SOFT })), bus: 'body' },
     { ...cue('jump', 'Feet leave the ground', { ground: GROUNDS }, ...groundLayers.jump,
       take('step', 0.17, { name: 'Toes', when: { ground: ['concrete', false] }, pitch: 1, room: 0.6, vary: 1, loud: 2 }), take('gear', 0.09, { name: 'Trousers', vary: 1.5, loud: 2 })), bus: 'body' },
+    // One long quick step to a side: the sole pushes off, clothes go through the air. The foot that stops it is a step
+    { ...cue('dodge', 'Dodge', { ground: GROUNDS }, ...groundLayers.jump,
+      take('step', 0.2, { name: 'Push off the ground', when: { ground: ['concrete', false] }, pitch: 0, room: 0.6, vary: 1, loud: 2 }),
+      take('cloth', 0.34, { name: 'Air', at: 0.02, pitch: -2, room: 0.25, vary: 1.5, loud: 1.5 }), take('gear', 0.12, { name: 'Gear', at: 0.02, vary: 1.5, loud: 2 })), bus: 'body' },
     // Over something: a push off the ground, the palm on it, then trousers and the jacket until the feet land with jump-land
     { ...cue('vault', 'Over a thing in the way', { force: 0.8, hand: [true, false], ground: GROUNDS, top: [false, ...GROUNDS] }, ...groundLayers.push, ...groundLayers.palm,
       take('step', 0.17, { name: 'Toes', when: { ground: ['concrete', false] }, pitch: 1, room: 0.6, vary: 1, loud: 2, by: SOFT }),

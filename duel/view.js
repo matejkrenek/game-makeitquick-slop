@@ -339,7 +339,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
       if (s.person.speed > 3.5 && !s.person.airborne && s.person.position.distanceTo(foe.person.position) < 9 && Math.random() < dt) foe.brain.hear(s.person.position.x, s.person.position.z);
       const now = s.person.position, { gait } = s.person;
       if (dt) { step.vy = (now.y - step.y) / dt; step.y = now.y; }
-      if (friend.on && !down) friend.tell(real, { x: now.x, y: now.y, z: now.z, yaw: s.person.yaw, pitch: s.person.pitch, vx: gait.vx, vy: step.vy, vz: gait.vz, leaning: s.person.leaning, crouching: s.person.crouching, sliding: s.person.sliding, air: s.person.airborne, aim: s.input.down('aim'), run: s.input.down('run') && s.person.speed > 0.5, ready: s.person.ready, vaulting: !!s.person.vault, thrown: s.person.thrown, falls: !!s.person.tumble });
+      if (friend.on && !down) friend.tell(real, { x: now.x, y: now.y, z: now.z, yaw: s.person.yaw, pitch: s.person.pitch, vx: gait.vx, vy: step.vy, vz: gait.vz, leaning: s.person.leaning, crouching: s.person.crouching, sliding: s.person.sliding, dodging: !!s.person.dodging, air: s.person.airborne, aim: s.input.down('aim'), run: s.input.down('run') && s.person.speed > 0.5, ready: s.person.ready, vaulting: !!s.person.vault, thrown: s.person.thrown, falls: !!s.person.tumble });
       foe.update(dt, other, friend.on ? match.phase !== 'idle' : match.phase === 'fight' || match.phase === 'fallen');
       shooter.after(dt, s);
       if (!down) body.draw(dt);

@@ -10,7 +10,7 @@ const SETTLE = 0.8, REST = 0.45, MOST = 12, BATCH = 14;   // s before and after 
 const WHERE = { person: { eye: 1.68, fov: 46, heldFov: 46, zoom: 1, scopes: false, slip: { wide: 0 } }, outside: false };   // one angle of view for all, the thing in the hand is seen among other things there
 const AHEAD = { x: 0, y: -1 }, FULL = { chamber: true };
 
-// One move: { id, name, group, set: how the weapon is loaded, shot: its last round is shot first, so the slide is open, start(shooter, actor), keys(t) = what is held then: { fire, aim, walk, run, jump, duck }, wall: [m in front, how deep, how high] something to go over, time: s, otherwise until the hands are free }
+// One move: { id, name, group, set: how the weapon is loaded, shot: its last round is shot first, so the slide is open, start(shooter, actor), keys(t) = what is held then: { fire, aim, walk, run, jump, duck, dodge: which way }, wall: [m in front, how deep, how high] something to go over, time: s, otherwise until the hands are free }
 function listOf(kind) {
   const list = [], add = (group, id, name, how) => list.push({ group, id, name, ...how }), { full } = kind, does = (what, style) => ({ start: shooter => shooter.perform(what, style) });
   const press = (...times) => t => times.some(from => t >= from && t < from + 0.1);
@@ -35,6 +35,7 @@ function listOf(kind) {
   add('On the way', 'walk', 'Walk', { time: 2.6, keys: () => ({ walk: true }) });
   add('On the way', 'run', 'Run', { time: 3, keys: t => ({ walk: t < 2.3, run: t < 2.3 }) });
   add('On the way', 'slide', 'Slide', { time: 3, keys: t => ({ walk: t < 1.1, run: t < 1.1, duck: t > 1 && t < 1.05 }) });
+  add('On the way', 'dodge', 'Dodge', { time: 1.6, keys: t => ({ dodge: t > 0.2 && t < 0.25 && { x: 1, y: 0 }, fire: press(0.32)(t) }) });
   add('On the way', 'jump', 'Jump', { time: 1.4, keys: t => ({ jump: t > 0.2 && t < 0.25 }) });
   add('On the way', 'vault', 'Over a wall', { time: 2, wall: [2.6, 0.3, 0.95], keys: t => ({ walk: true, run: true, jump: t > 0.35 && t < 0.4 }) });
   return list;
@@ -58,6 +59,7 @@ export function movesOf(id) {
     const step = (dt, held = {}) => {
       for (const what of ['fire', 'aim']) input.press(what, !!held[what]);
       if (held.jump && !before.jump) person.jump();
+      if (held.dodge && !before.dodge) person.dodge(held.dodge);
       if (held.duck && !before.duck) person.duck();
       before = held;
       person.update(dt, held.walk ? AHEAD : undefined, !!held.aim, !!held.run);

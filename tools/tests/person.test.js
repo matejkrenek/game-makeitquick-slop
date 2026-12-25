@@ -110,3 +110,41 @@ test('a scope: the wheel goes through its zooms and stops at the ends, without o
   assert.ok(p.magnify(1) && p.power === 7 && !p.magnify(1) && p.magnify(-1) && p.power === 3.5 && !p.magnify(-1));
   assert.equal(p.scoped, 0);
 });
+// A dodge
+const RIGHT = { x: 1, y: 0 }, FIGHTER = { eye: 1.62, low: 1.06, speed: 2.3, runSpeed: 5.6, aimSpeed: 1.2 };
+test('a dodge goes quickly to any side, back without a direction, and ends', () => {
+  for (const [move, x, z] of [[RIGHT, 1, 0], [{ x: -1, y: 0 }, -1, 0], [AHEAD, 0, -1], [{ x: 0, y: 0 }, 0, 1], [{ x: 0.7, y: -0.7 }, 0.71, -0.71]]) {
+    const p = createPerson(FIGHTER); run(p, 0.5);
+    assert.ok(p.dodge(move)); let most = 0; run(p, 0.34, undefined, false, () => { most = Math.max(most, p.speed); });
+    const { x: a, z: b } = p.position, far = Math.hypot(a, b);
+    assert.ok(far > 2 && far < 2.8 && Math.abs(a / far - x) < 0.02 && Math.abs(b / far - z) < 0.02, `${a} ${b}`);
+    assert.ok(most > 7.5); run(p, 0.5); assert.ok(!p.dodging && p.speed < 0.1);
+  }
+});
+test('dodges need a rest, one pressed a little too early waits for it, one long before does not', () => {
+  const p = createPerson(FIGHTER); let n = 0; p.onDodge = () => n++;
+  p.dodge(RIGHT); run(p, 0.36); p.dodge(RIGHT); run(p, 0.1); assert.equal(n, 1); run(p, 0.5); assert.equal(n, 1);
+  p.dodge(RIGHT); assert.equal(n, 2); run(p, 0.6); p.dodge(RIGHT); run(p, 0.2); assert.equal(n, 3);
+});
+test('a dodge pressed in the air begins on the ground, and the weapon stays up in it', () => {
+  const p = createPerson(FIGHTER); run(p, 1, AHEAD, true); p.jump(); run(p, 0.45, AHEAD, true);
+  assert.ok(p.airborne && p.dodge(RIGHT) && !p.dodging); let up = 1;
+  run(p, 0.45, AHEAD, true, () => { if (p.dodging) up = p.carry; });
+  assert.ok(up < 0.12, `${up}`);
+});
+test('dodge, slide, jump: quicker than a run all the way, but never quicker than a slide after the dodge', () => {
+  const p = createPerson(FIGHTER); run(p, 1, AHEAD, true); let least = 9;
+  const watch = () => { least = Math.min(least, p.speed); };
+  p.dodge(AHEAD); run(p, 0.3, AHEAD, true, watch); p.duck(); assert.ok(p.sliding && !p.dodging && p.speed < 6.8, `${p.speed}`);
+  run(p, 0.2, AHEAD, true, watch); p.jump(); run(p, 0.3, AHEAD, true, watch); assert.ok(p.airborne && least > 5, `${least}`);
+});
+test('a wall stops a dodge, being thrown too, and there is none over a table', () => {
+  const p = createPerson(FIGHTER); p.solid({ min: [0.5, 0, -2], max: [1, 3, 2] }); p.dodge(RIGHT); run(p, 0.12);
+  assert.ok(!p.dodging && p.position.x < 0.23); run(p, 1);
+  p.dodge({ x: -1, y: 0 }); p.shove(0, 3); assert.ok(!p.dodging && !p.dodge(RIGHT));
+  const q = createPerson(FIGHTER); q.focus = { eye: [0, 1, 0] }; assert.equal(q.dodge(RIGHT), false);
+});
+test('who is led dodges when the other game says so', () => {
+  const p = createPerson(FIGHTER), led = { x: 0, y: 0, z: 0, vx: 8, vy: 0, vz: 0, crouching: false, leaning: 0, sliding: false, dodging: true, air: false };
+  p.led = led; run(p, 0.1); assert.ok(p.dodging?.x === 1); led.dodging = false; run(p, 0.1); assert.equal(p.dodging, null);
+});
