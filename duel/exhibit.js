@@ -41,6 +41,8 @@ const MOVES = [
   ['On the way', 'dodge-slide', 'Dodge, slide and run on', { time: 3, keys: t => ({ move: AHEAD, run: true, dodge: press(0.8)(t), duck: press(1)(t) }) }],
   // From where they stand and on the run, those to a side both ways
   ...Object.values(STUNTS).flatMap(({ id, name, of, way, time = 1.4 }) => [[id, name, { time: time + 0.9, keys: t => ({ stunt: press(0.4)(t) && id }) }], [id + '-run', name + ' on the run', { time: time + 2.1, keys: t => ({ move: way === 'back' ? BACK : way === 'aside' ? WAYS[3] : AHEAD, run: way !== 'back', jump: of === 'flip' && press(1.1)(t), stunt: press(of === 'flip' ? 1.18 : 1.1)(t) && id }) }]]).map(([id, name, how]) => ['Rolls and flips', id, name, how]),
+  ...[['roll-front', 'over a crate', [0.9, 0.9, 0.9]], ['roll-front', 'up onto a crate', [0.9, 3, 0.9]], ['roll-tuck', 'over a low wall', [0.6, 0.35, 0.6]], ['roll-dive', 'over a wall', [3.4, 0.35, 1.05]], ['roll-back', 'over a crate', [-0.6, 0.9, 0.9]], ['roll-back-tuck', 'over a low wall', [-0.6, 0.35, 0.6]], ['roll-back', 'up onto a crate', [-0.6, 3, 0.8]]]
+    .map(([id, where, wall]) => ['Rolls and flips', `${id}-${where.split(' ').join('-')}`, `${STUNTS[id].name}, ${where}`, { time: 2.9, wall, keys: t => id === 'roll-dive' ? { move: t < 2.4 && AHEAD, run: t < 2.4, stunt: press(0.65)(t) && id } : { stunt: press(0.4)(t) && id } }]),
   // On the ground: the head goes first, so the way decides on what he lies
   ['Lying', 'lie', 'Lie down and get up', { time: 4, keys: t => ({ lie: press(0.4, 2.4)(t) }) }],
   ['Lying', 'lie-crawl', 'Crawl ahead', { time: 5, keys: t => ({ lie: press(0.3)(t), move: t > 1.1 && AHEAD }) }],
