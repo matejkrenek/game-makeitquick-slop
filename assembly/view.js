@@ -94,7 +94,7 @@ export function createAssemblyStage(host, { menu, loadout: pack, music }) {
   }
   const stage = createStage3d(host, {
     look: LOOK,
-    live: ['assembly'], away: 'assembly-away', light: [0, 1.5, 0.1], person: { x: 0, z: -0.31 },
+    live: ['assembly'], guard: true, away: 'assembly-away', light: [0, 1.5, 0.1], person: { x: 0, z: -0.31 },
     data: { fps: 0, slow: '', hints: [], chapter: '', at: 0, length: 1, steps: [], testing: false, working: true, act: null, best: '', begun: false, over: false, loading: false, packing: false, weapon: '', took: '', hits: '', shooter },
     actions: Object.fromEntries(Object.entries(shooter.actions).map(([id, keys]) => [id, KEPT.includes(id) ? keys : []])),
     async build(s) {

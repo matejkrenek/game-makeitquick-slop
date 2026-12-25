@@ -54,6 +54,9 @@ https://matejkrenek.github.io/game-makeitquick-slop/ is the game for players: no
 - `handling/` the pistol by sound only: sliders and buttons work the whole weapon, below are its demos at any speed
 - `tools/sound/` makes the recordings, never published
 
+## Shortcuts of the browser
+Every mode has `guard: true` in its stage: going into it opens the whole screen, where Ctrl + W, Ctrl + T and the like do nothing. Whoever turns Fullscreen off in the settings stays in a window, there the browser at least asks before it closes a game in progress. A new mode needs `guard: true` too.
+
 ## Duel with a friend
 1 v 1, Play with a friend makes a room on `net/` of the engine and shows its code of six letters, the friend writes it into the field on the same screen (`duel/sheet.js`) and both press Play. The host chooses the map and the points, the code is good as long as the room is there. `duel/friend.js` is all of it that goes over the network, without a picture, tested by `tools/tests/friend.test.js`.
 - Everybody moves their own fighter and says what their bullets hit. The host alone counts health and points, a guest's `match.js` follows (`match.follows`)

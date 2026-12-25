@@ -99,7 +99,7 @@ export function createArenaStage(host, { menu, loadout, crates, music }) {
   }
   const stage = createStage3d(host, {
     look: LOOK,
-    live: ['arena'], away: 'arena-away', light: [0, 1.6, 0], person: { x: 0, z: 0, speed: 2.3, runSpeed: 5.6, aimSpeed: 1.2 },
+    live: ['arena'], guard: true, away: 'arena-away', light: [0, 1.6, 0], person: { x: 0, z: 0, speed: 2.3, runSpeed: 5.6, aimSpeed: 1.2 },
     data: { fps: 0, hp: PLAYER.health, max_hp: PLAYER.health, wave: 0, left: 0, kills: 0, score: 0, earned: 0, message: '', hint: '', result: '', best: 0, begun: false, shooter },
     actions: { ...shooter.actions },
     async build(s) {
