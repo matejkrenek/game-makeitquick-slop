@@ -1,7 +1,7 @@
 // Duel view: one against one on a map from maps/, alone or with a friend over the internet (friend.js). stage.among('trio') = three against each other, then there is one more opponent, `rival`, and a round goes on until one is left. stage.among('teams') = the player and `mate` against `foe` and `rival`, a round goes on until one side lies there. The opponent looks like the player and can do the same, see opponent.js. Before the first round both stand beside the menu, see lobby.js
 import { breath, createBlood, createRoom, createStage3d, createTrail, findRoom, joinRoom } from 'engine';
 import { LOOK } from '../game/look.js';
-import { Box3, Vector3 } from 'three';
+import { Box3, Frustum, Matrix4, Sphere, Vector3 } from 'three';
 import { FINISH, finishOf } from '../arena/combo.js';
 import { STRIKES, toss } from '../arena/strikes.js';
 import { WEAPONS, harmOf, pushOf } from '../arena/waves.js';
@@ -425,6 +425,15 @@ export function createDuelStage(host, { menu, loadout, crates, music }) {
     await stage.settle();
     made.leave();
   }
+  // Of more fighters those out of the picture move only in every other frame, by the time of both. At 180 frames per second they still make 90 steps
+  const owed = new Map(), sight = new Frustum(), lens = new Matrix4(), around = new Sphere(new Vector3(), 1.8);   // fighter: s he has not lived yet
+  let turn = 0;
+  function aside(f, s) {
+    const eye = s.eyes ?? s.person.camera;
+    if (f.figure.limp) return false;
+    around.center.copy(f.person.position).y += 1;
+    return !sight.setFromProjectionMatrix(lens.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse)).intersectsSphere(around);
+  }
   // How tense it is. Only by what the player can know: the music must not give away that somebody hides nearby
   const at = new Vector3(), heard = new Vector3();
   function listen(dt, { person, data }) {
@@ -637,7 +646,13 @@ export function createDuelStage(host, { menu, loadout, crates, music }) {
       if (mine) { step.vy = (now.y - step.y) / mine; step.y = now.y; }
       const state = !friend.on && !watch.on ? null : stateOf(s, step.vy);
       if (friend.on) friend.tell(real, down ? null : state, many && friend.hosting ? Object.fromEntries(fighters().filter(f => !f.led && !f.figure.limp).map(f => [f.id, stateOf(f.actor, riseOf(f, his))])) : undefined);
-      if (many) for (const f of fighters()) { const own = dt * f.actor.pace; f.update(own, target(f, own), f.led ? match.phase !== 'idle' : match.phase === 'fight' || match.phase === 'fallen'); }
+      if (many) turn++;
+      if (many) for (const [i, f] of fighters().entries()) {
+        const own = dt * f.actor.pace + (owed.get(f) ?? 0);
+        if (dt && !friend.on && !owed.has(f) && (turn + i) % 2 && aside(f, s)) { owed.set(f, own); continue; }
+        owed.delete(f);
+        f.update(own, target(f, own), f.led ? match.phase !== 'idle' : match.phase === 'fight' || match.phase === 'fallen');
+      }
       else foe.update(his, other, friend.on ? match.phase !== 'idle' : match.phase === 'fight' || match.phase === 'fallen');
       shooter.after(mine, s);
       body.draw(mine);
