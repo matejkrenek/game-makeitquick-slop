@@ -17,7 +17,7 @@ export function createGameView(root) {
   note.style.cssText = 'position:absolute;inset:0;display:grid;place-items:center;color:var(--dim)';
   let invited = invitation(), wants = new URLSearchParams(location.search).has('friend');   // the link of a friend, or somebody who came to make a room
   let places = null, now = 'range', screen = 'menu', visit = '', seen = false, ready = null, waits = false, logo = null;
-  const debug = createDebug(root);   // gifts, not in the page for players
+  const debug = createDebug(root, { train() { places.range.stage.show('menu-modes'); duel(); } });   // gifts, not in the page for players
   const failed = name => e => { console.error(e); note.textContent = `The ${name} did not load: ${e.message}`; root.append(note); };
 
   function run(name, open) {
