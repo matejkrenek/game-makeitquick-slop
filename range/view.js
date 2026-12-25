@@ -77,9 +77,9 @@ function createMeter() {
 const TAKE = [['Left button', 'Hold to take a round'], ['Space', 'Do it for me'], ['U', 'Stop']];
 const HINTS = { free: TAKE, reach: TAKE, carry: [['', 'Bring it over the magazine']], offer: [['', 'Down to press, then right to slide it in']] };
 
-// The range is also what is seen behind the main menu and the loadout. menu(), arena(), duel(), range() and loadout() are what the game does when they are asked for, back() = from a screen of the menu, packed() = the loadout was left, see game/view.js.
+// The range is also what is seen behind the main menu and the loadout. menu(), arena(), duel(), range() and loadout() are what the game does when they are asked for, back() = from a screen of the menu, packed() = the loadout was left, onMenu(yes) = the main menu is seen or not, see game/view.js.
 // data.visiting = the loadout is open from the pause of some place
-export function createRangeStage(host, { menu, arena, duel, range: play, loadout, back, packed, music }) {
+export function createRangeStage(host, { menu, arena, duel, range: play, loadout, back, packed, music, onMenu = () => {} }) {
   const meter = createMeter(), heat = createHeat(12), shooter = createShooter({ room: 'range', table: TABLE_WORK });
   let range = null, table = null, showcase = null, portrait = null, crate = null, before = '', since = 0, body = null, seen = 0, out = false, arming = null;   // out = in the main menu
   // The menu is seen before there are weapons, they come while the player is in it
@@ -126,6 +126,7 @@ export function createRangeStage(host, { menu, arena, duel, range: play, loadout
       const was = out;
       const packing = showcase.on || portrait.on || crate.on, opens = id === 'menu-crates', hangs = id === 'menu-loadout', stands = id === 'menu-character';
       out = id.startsWith('menu');
+      onMenu(out);
       body?.show(!out);   // nobody stands at the table behind the menu
       music.menu(id !== 'range', !out);
       behind(s, !['range', 'menu', 'menu-loadout', 'menu-character', 'menu-crates'].includes(id));
