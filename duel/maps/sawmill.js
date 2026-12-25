@@ -3,6 +3,7 @@
 // What is under the feet is heard: gravel and leaves loudly, grass and mud hardly
 import * as THREE from 'three';
 import { createMotes, makeSurface, pace, rough, tiled } from 'engine';
+import { photo } from './surfaces/photo.js';
 import { canvasTexture, clamp, createKit, dice, evenly, lamp, layer, many, sheltered, sky, soft, spotted, sunlight, upright, blend } from './large/kit.js';
 import { boards, cells, frame, wall } from './large/build.js';
 import { tree, twigs } from './large/trees.js';
@@ -332,35 +333,21 @@ function createMaterials() {
   const cloud = rough('mill-cloud', 3, 3, 5), grit = rough('mill-grit', 48, 48, 3), fine = tiled('mill-fine', 256), hair = tiled('mill-hair', 7, 260), bend = rough('mill-bend', 2, 5, 3), lump = rough('mill-lump', 9, 9, 4), slit = tiled('mill-slit', 5, 46);
   const make = o => makeSurface({ size: 512, vertexColors: true, ...o });
   const pebble = cells(11, 26), small = cells(5, 58), leaf = cells(23, 15), chip = cells(31, 40), blade = cells(47, 74);
-  const grass = spotted(makeSurface({ metres: 2.6, close: 0.5, size: 1024, sharp: 16, paint(p, x, y) {
-    const c = cloud(x, y), l = lump(x, y), q = blade(x + (grit(x, y) - 0.5) * 0.012, y + (l - 0.5) * 0.02), t = q.id * 6.28, h = (1 - soft(0.05, 0.3, abs(q.dx * sin(t) - q.dy * cos(t)))) * (0.45 + 0.55 * ((q.id * 13) % 1)), bare = soft(0.58, 0.75, lump(y, x));
-    p.color = blend(blend([0.24, 0.25, 0.11], [0.5, 0.47, 0.23], h * 0.7 + c * 0.3), [0.33, 0.25, 0.16], bare * 0.7);
-    p.height = h * 0.012 * (1 - bare * 0.6) + l * 0.02; p.rough = 0.95;
-  } }), { spots: 0.32, size: 7 });
+  const grass = spotted(photo('grass', { tone: [0.4, 0.385, 0.2], sharp: 16, close: 0.4 }), { spots: 0.32, size: 7 });
   const gravel = spotted(makeSurface({ metres: 1.5, close: 0.7, size: 1024, sharp: 16, paint(p, x, y) {
     const a = pebble(x, y), ka = 1 - soft(0.32, 0.62, a.near), ida = a.id, sa = max(0, 1 - a.near * a.near * 2), b = small(x, y), kb = 1 - soft(0.35, 0.6, b.near), g = grit(x, y), big = ka > 0.3 && ida > 0.35;
     const tone = big ? ida : b.id, stone = big ? ka : kb;
     p.color = blend([0.23, 0.2, 0.17], blend([0.42, 0.4, 0.37], tone > 0.8 ? [0.66, 0.6, 0.53] : [0.56, 0.54, 0.5], (tone * 7) % 1), stone).map(v => v * (0.85 + g * 0.25));
     p.height = (big ? 0.008 + sa * 0.011 : kb * 0.006) + g * 0.0015; p.rough = 0.86 + g * 0.1;
   } }), { spots: 0.2, size: 5, edge: 1.1 });
-  const mud = spotted(makeSurface({ metres: 1.9, close: 0.7, size: 512, sharp: 16, paint(p, x, y) {
-    const c = cloud(x, y), l = lump(x, y), g = grit(x, y), wet = soft(0.52, 0.36, l);
-    p.color = blend([0.3, 0.215, 0.14], [0.16, 0.11, 0.075], wet * 0.8 + c * 0.2); p.height = l * 0.05 * (1 - wet * 0.5) + g * 0.003 * (1 - wet); p.rough = 0.85 - wet * 0.68;
-  } }), { spots: 0.15, edge: 0.9 });
+  const mud = spotted(photo('mud', { tone: [0.28, 0.2, 0.135], sharp: 16, close: 0.5 }), { spots: 0.15, edge: 0.9 });
   // Leaves over each other, each cell is one of them turned its own way
-  const litter = spotted(makeSurface({ metres: 1.25, close: 0.5, size: 1024, sharp: 16, paint(p, x, y) {
-    const one = (q, k) => { const a = q.id * 6.28 * k, u = q.dx * cos(a) + q.dy * sin(a), v = -q.dx * sin(a) + q.dy * cos(a), r = hypot(u * 0.75, v * 1.5); return [1 - soft(0.42, 0.5, r), abs(v), q.id, r]; };
-    let [k, vein, id, r] = one(leaf(x, y), 5);
-    let under = 1;
-    if (k < 0.5) { [k, vein, id, r] = one(leaf(y + 0.37, x + 0.11), 3); under = 0.75; }
-    const g = grit(x, y), tones = [[0.64, 0.39, 0.12], [0.5, 0.23, 0.08], [0.7, 0.52, 0.2], [0.38, 0.23, 0.12]], t = tones[floor(id * 3.999)];
-    p.color = blend([0.17, 0.125, 0.075], t.map(v => v * (0.8 + 0.3 * g) * under * (vein < 0.02 ? 0.75 : 1)), k); p.height = k * (0.012 * under + 0.006 * (1 - r)) + g * 0.001; p.rough = 0.82 + g * 0.1;
-  } }), { spots: 0.2, size: 4, edge: 1.3 });
+  const litter = spotted(photo('leaves', { metres: 2.4, tone: [0.46, 0.32, 0.16], sharp: 16, close: 0.4 }), { spots: 0.2, size: 4, edge: 1.3 });
   const saw = (metres, o) => makeSurface({ metres, size: 512, close: 0.7, vertexColors: true, paint(p, x, y) { const c = chip(x, y), g = grit(x, y), f = fine(x, y), k = 1 - soft(0.3, 0.6, c.near); p.color = blend([0.66, 0.5, 0.31], [0.86, 0.71, 0.49], clamp(k * c.id + g * 0.4)); p.height = k * 0.002 + g * 0.002 + cloud(x, y) * 0.01; p.rough = 0.95 + f * 0.05; }, ...o });
-  const plank = boards({ metres: 0.9, rows: 3, low: [0.45, 0.39, 0.33], high: [0.78, 0.7, 0.61], gap: 0.0001, rise: 0, seed: 'mill-plank' });
-  const beam = boards({ metres: 1.1, rows: 2, low: [0.5, 0.41, 0.32], high: [0.8, 0.7, 0.58], gap: 0.0001, rise: 0, seed: 'mill-beam' });
+  const plank = photo('timber', { metres: 0.9, vertexColors: true, tone: [0.62, 0.55, 0.47], close: 0.5, along: [0.12, 1], roughness: 1.4 });
+  const beam = photo('timber', { metres: 0.8, vertexColors: true, tone: [0.65, 0.56, 0.45], close: 0.5, along: [0.12, 1], roughness: 1.4 });
   const fresh = boards({ metres: 1, rows: 3, low: [0.72, 0.54, 0.34], high: [0.93, 0.78, 0.56], gap: 0.0001, rise: 0, seed: 'mill-fresh', size: 512 });
-  const bark = make({ metres: 0.7, close: 0.6, paint(p, x, y) { const h = ridges(x, y), g = grit(x, y); p.color = blend([0.14, 0.1, 0.075], [0.45, 0.35, 0.26], h * 0.75 + g * 0.25); p.height = h * 0.014; p.rough = 0.95; } });
+  const bark = photo('bark', { metres: 1.1, vertexColors: true, tone: [0.34, 0.27, 0.21], close: 0.5 });
   function ridges(x, y) { return clamp(hair(y * 0.5 + 0.04 * bend(x, y), x) * 0.65 + lump(x, y) * 0.55 - 0.1); }
   const birch = make({ metres: 0.8, paint(p, x, y) { const l = scars(x, y), g = grit(x, y); p.color = blend([0.84, 0.8, 0.73], [0.13, 0.11, 0.1], l).map(v => v * (0.88 + g * 0.16)); p.height = -l * 0.003 + g * 0.001; p.rough = 0.75; } });
   function scars(x, y) { return soft(0.8, 0.9, slit(x, y)) * soft(0.35, 0.6, lump(y, x)) + soft(0.7, 0.8, lump(x, y)) * 0.6; }

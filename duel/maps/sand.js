@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { box, closeUp, createMotes, makeSurface, pace, random, rough, tiled, turned } from 'engine';
+import { photo } from './surfaces/photo.js';
 
 const HALF = [13, 11];   // of the yard, x and z
 const SUN = new THREE.Vector3(0.56, 0.7, 0.4).normalize(), HAZE = [0.86, 0.72, 0.54], THICK = 0.34;
@@ -43,25 +44,14 @@ function worn(material, { sand = 0, spots = 0.22 } = {}) {
 
 function createMaterials() {
   const cloud = rough('sand-cloud', 3, 3, 5), grit = rough('sand-grit', 64, 64, 3), bend = rough('sand-bend', 3, 3, 3), patch = rough('sand-patch', 2, 2, 3), fine = tiled('sand-fine', 256), hair = tiled('sand-hair', 5, 210), pore = tiled('sand-pore', 90), cracks = rough('sand-crack', 7, 7, 4), slits = tiled('sand-slit', 3, 60);
-  const surface = (o, wear) => worn(makeSurface(o), wear), plain = (color, more, wear) => worn(new THREE.MeshStandardMaterial({ color, roughness: 0.85, ...more }), wear);
+  const surface = (o, wear) => worn(o.isMaterial ? o : makeSurface(o), wear), plain = (color, more, wear) => worn(new THREE.MeshStandardMaterial({ color, roughness: 0.85, ...more }), wear);
   const m = {};
   // Ripples made by the wind, trodden flat in places, and small stones
-  m.sand = surface({ metres: 3, close: 0.7, size: 1024, sharp: 16, paint(p, x, y) {
-    const b = bend(x, y), k = step(0.4, 0.62, patch(y, x)), wave = sin((y * 26 + b * 9 + x * 3) * 2 * PI) * 0.5 + 0.5, g = grit(x, y), f = fine(x, y), stone = step(0.955, 0.985, pore(x, y));
-    p.color = mix(mix([0.69, 0.575, 0.43], [0.81, 0.7, 0.545], wave * k * 0.55 + g * 0.45), [0.52, 0.42, 0.32], stone * 0.6);
-    p.height = wave ** 1.6 * k * 0.0065 + g * 0.0035 + f * 0.0007 + cloud(x, y) * 0.012 + stone * 0.004;
-    p.rough = 0.93 + f * 0.07;
-  } }, { spots: 0.2 });
+  m.sand = surface(photo('sand', { tone: [0.77, 0.655, 0.5], sharp: 16, close: 0.5 }), { spots: 0.2 });
   // Clay and straw over bricks that are seen where it has fallen off
   const bricks = (x, y) => { const row = Math.floor(y * 46), u = (x * 16 + (row % 2) * 0.5) % 1, v = y * 46 % 1; return min(step(0, 0.07, u) * step(1, 0.93, u), step(0, 0.16, v) * step(1, 0.84, v)); };
-  m.clay = surface({ metres: 4.4, close: 0.9, size: 1024, paint(p, x, y) {
-    const c = cloud(x, y), g = grit(x, y), off = step(0.705, 0.72, patch(y, x) * 0.8 + c * 0.2 + g * 0.05), b = off ? bricks(x, y) : 0, crack = (1 - step(0.001, 0.007, abs(cracks(x, y) - 0.5))) * step(0.52, 0.62, bend(x, y)), straw = step(0.86, 0.95, hair(x, y)) * step(0.5, 0.7, g);
-    p.color = mix(mix(mix([0.72, 0.62, 0.5], [0.85, 0.76, 0.64], c * 0.7 + g * 0.3), [0.55, 0.42, 0.29], crack * 0.35), mix([0.5, 0.38, 0.27], [0.69, 0.48, 0.33], b * (0.7 + g * 0.3)), off);
-    p.color = p.color.map(v => v + straw * 0.05);
-    p.height = c * 0.022 + g * 0.0035 + straw * 0.001 - crack * 0.002 - off * (0.016 - b * 0.008);
-    p.rough = 0.88 + g * 0.1;
-  } }, { sand: 0.75 });
-  for (const [name, color] of [['ochre', '#f0dabb'], ['white', '#fffaf2'], ['rose', '#efcfb8']]) { const one = m[name] = closeUp(m.clay.clone(), 4.4, 0.9); one.color.set(color); if (name === 'white') one.color.multiplyScalar(1.22); worn(one, { sand: 0.75 }); }
+  m.clay = surface(photo('rough', { metres: 2.6, tone: [0.79, 0.7, 0.58], close: 0.7 }), { sand: 0.75 });
+  for (const [name, color] of [['ochre', '#f0dabb'], ['white', '#fffaf2'], ['rose', '#efcfb8']]) { const one = m[name] = closeUp(m.clay.clone(), 2.6, 0.7); one.color.multiply(new THREE.Color(color)); if (name === 'white') one.color.multiplyScalar(1.22); worn(one, { sand: 0.75 }); }
   m.stone = surface({ metres: 1.6, close: 1, size: 512, paint(p, x, y) {
     const c = cloud(x, y), g = grit(x, y), bed = sin((y * 11 + bend(x, y) * 3) * 2 * PI) * 0.5 + 0.5;
     p.color = mix([0.66, 0.54, 0.39], [0.82, 0.71, 0.54], c * 0.5 + bed * 0.2 + g * 0.3);
@@ -69,13 +59,8 @@ function createMaterials() {
     p.rough = 0.85 + g * 0.1;
   } }, { sand: 0.4 });
   // Boards bleached by the sun. The grain goes along u
-  m.wood = surface({ metres: 1.2, close: 0.7, along: [0.12, 1], size: 512, paint(p, x, y) {
-    const h = hair(x, y), ring = sin((y * 15 + bend(x, y) * 6) * 2 * PI) * 0.5 + 0.5, gap = step(0.86, 0.97, slits(x, y));
-    p.color = mix(mix([0.4, 0.29, 0.2], [0.6, 0.47, 0.34], h * 0.6 + ring * 0.4), [0.2, 0.14, 0.1], gap * 0.8);
-    p.height = h * 0.0009 + ring * 0.0004 - gap * 0.002;
-    p.rough = 0.75 + h * 0.2;
-  } }, { sand: 0.25, spots: 0.3 });
-  m.door = worn(Object.assign(closeUp(m.wood.clone(), 1.2, 0.6, [0.12, 1]), { color: new THREE.Color('#7fc0c4').multiplyScalar(1.9) }), { sand: 0.3, spots: 0.3 });   // painted long ago
+  m.wood = surface(photo('timber', { metres: 0.8, tone: [0.52, 0.4, 0.285], close: 0.5, along: [0.12, 1], roughness: 1.4 }), { sand: 0.25, spots: 0.3 });
+  m.door = worn(Object.assign(closeUp(m.wood.clone(), 0.8, 0.5, [0.12, 1]), { color: m.wood.color.clone().multiply(new THREE.Color('#7fc0c4')).multiplyScalar(1.9) }), { sand: 0.3, spots: 0.3 });   // painted long ago
   m.jar = surface({ metres: 0.8, size: 512, paint(p, x, y) {
     const c = cloud(x, y), g = grit(x, y), line = sin(y * 40 * 2 * PI) * 0.5 + 0.5;
     p.color = mix([0.52, 0.31, 0.21], [0.71, 0.48, 0.34], c * 0.7 + g * 0.3);

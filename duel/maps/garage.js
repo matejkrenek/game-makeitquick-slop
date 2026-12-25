@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { box, createMotes, makeSurface, pace, rough, tiled, turned } from 'engine';
+import { photo } from './surfaces/photo.js';
 import { namesOf } from '../../range/surfaces.js';
 import { carPaint, carShape, coveredCar } from './cars.js';
 
@@ -288,19 +289,9 @@ function materials() {
   const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), clamp = v => Math.max(0, Math.min(1, v)), soft = (a, b, v) => { const k = clamp((v - a) / (b - a)); return k * k * (3 - 2 * k); };
   const cloud = rough('garage', 3, 3, 5), grit = rough('garage-grit', 60, 60, 2), stain = rough('garage-stain', 2, 2, 5), spots = tiled('garage-spot', 90), rub = rough('garage-rub', 3, 23, 4);
   // Sealed concrete, polished by tyres
-  const floor = makeSurface({ metres: 5.2, close: 0.6, size: 1024, paint(p, x, y) {
-    const c = cloud(x, y), g = grit(x, y), s = stain(y, x), drop = soft(0.86, 1, spots(x, y)) * soft(0.5, 0.65, s), gap = 1 - soft(0.0006, 0.0016, Math.min(x, 1 - x, y, 1 - y));
-    p.color = mix([0.335, 0.34, 0.34], [0.47, 0.47, 0.46], c * 0.65 + g * 0.2 + s * 0.15).map(v => v * (1 - drop * 0.12 - gap * 0.6));
-    p.height = g * 0.0003 - gap * 0.004;
-    p.rough = clamp(0.5 - soft(0.4, 0.65, s) * 0.24 + g * 0.14);
-  } });
+  const floor = photo('floor', { tone: [0.42, 0.425, 0.42], sharp: 16, close: 0.5, roughness: 0.62 });
   // Painted walls, scuffed and with runs of water
-  const coat = (name, [r, g0, b]) => makeSurface({ metres: 2.6, close: 0.4, size: 512, paint(p, x, y) {
-    const c = cloud(x, y), g = grit(x, y), s = stain(x + 0.3, y), run = soft(0.5, 0.85, rub(y, x)) * soft(0.4, 0.7, s), bare = soft(0.74, 0.8, stain(y, x + 0.5)) * soft(0.5, 0.75, g);
-    p.color = mix([r, g0, b].map(v => v * (0.86 + 0.14 * c)), [0.42, 0.4, 0.36], run * 0.28 + bare * 0.3);
-    p.height = g * 0.0004 - bare * 0.0008;
-    p.rough = 0.55 + g * 0.2 + bare * 0.2;
-  } });
+  const coat = (name, [r, g0, b]) => photo('plaster', { tone: [r, g0, b].map(v => v * 0.93), close: 0.5, roughness: 0.75 });
   const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
   // Lines on the ground, half rubbed off
   const wearing = canvasOf(512, (g, n) => { g.fillStyle = '#fff'; g.fillRect(0, 0, n, n); worn(g, n, n); worn(g, n, n); });
