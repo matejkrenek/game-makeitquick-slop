@@ -31,7 +31,7 @@ function rooms() {
 function player(net) {
   const one = { heard: [], kits: [], maps: [], places: null, hits: [], bites: [], ended: null, slow: [], skips: 0 };
   one.match = createMatch({ onRound() { if (one.friend.hosting) one.friend.round([{ x: 1, z: 1, yaw: 0 }, { x: 9, z: 9, yaw: 3 }]); one.heard.push(one.match.round); }, onEnd(won) { one.ended = won; one.friend.end(); } });
-  one.friend = createFriend({ net, match: one.match, harm, kit: () => ({ held: 'gun', gloves: 'red', look: { hood: '#f2f2ee', shirt: 'none' }, weapons: [{ id: 'gun', sight: 'dot', muzzle: null, finish: 'lava' }] }), on: { change() { one.match.follows = one.friend.guest; }, left() { one.left = true; }, skip() { one.skips++; }, map(id) { one.maps.push(id); }, kit(k) { one.kits.push(k); }, round(p) { one.places = p; }, chip(bite) { one.bites.push(bite); }, hurt(e) { one.hits.push(e); }, focus(e) { one.slow.push(e); } } });
+  one.friend = createFriend({ net, match: one.match, harm, kit: () => ({ held: 'gun', gloves: 'red', look: { hood: '#f2f2ee', shirt: 'none' }, weapons: [{ id: 'gun', sight: 'dot', muzzle: null, finish: 'lava' }] }), on: { change() { one.match.follows = one.friend.guest; }, left() { one.left = true; }, skip() { one.skips++; }, map(id) { one.maps.push(id); }, kit(k) { one.kits.push(k); }, round(p) { one.places = p; }, chip(bite) { one.bites.push(bite); }, glass(bite) { one.bites.push(bite); }, hurt(e) { one.hits.push(e); }, focus(e) { one.slow.push(e); } } });
   return one;
 }
 async function pair() {
@@ -66,6 +66,14 @@ test('what one breaks is broken for both, but not in the next match', async () =
   assert.deepEqual([b.bites, a.bites], [[bite], [{ ...bite, s: 8 }]]);
   b.friend.chip({ ...bite, r: 5 }); b.friend.chip({ ...bite, p: [1, NaN, 2] }); b.friend.chip({ ...bite, match: 0 });
   assert.equal(a.bites.length, 1, 'nonsense and an older match');
+});
+test('a pane of glass breaks for both, but not in another round', async () => {
+  const { a, b, pass } = await pair(), bite = { i: 7, p: [1, 1.2, -4], w: [0, 0, -1], k: 4 };
+  a.friend.ready('hall'); b.friend.ready('hall'); pass(READY + 0.01);
+  a.friend.glass(bite);
+  assert.deepEqual(b.bites, [bite]);
+  for (const wrong of [{ i: -1 }, { i: 1.5 }, { k: 900 }, { p: [1, NaN, 2] }, { w: [9, 9, 9] }, { n: 5 }]) b.friend.glass({ ...bite, ...wrong });
+  assert.equal(a.bites.length, 0, 'nonsense and an older round');
 });
 test('the host counts, both have the same score up to the end', async () => {
   const { a, b, pass } = await pair();

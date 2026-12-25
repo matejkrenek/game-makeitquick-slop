@@ -118,6 +118,15 @@ Made by `tools/sound/takes.py`, do not edit. `arms` is the npm package `@adatech
 | debris-2 | arms:explosoes-fogo/debris_rain_stone_02.ogg | rubberduck | CC0 1.0 | https://opengameart.org/content/cc0-audio-uploader-rubberduck |
 | debris-3 | arms:explosoes-fogo/debris_rain_stone_03.ogg | rubberduck | CC0 1.0 | https://opengameart.org/content/cc0-audio-uploader-rubberduck |
 | debris-4 | arms:explosoes-fogo/debris_rain_stone_04.ogg | rubberduck | CC0 1.0 | https://opengameart.org/content/cc0-audio-uploader-rubberduck |
+| glass-1 | arms:impactos/glass_shatter_close_01.ogg | rubberduck | CC0 1.0 | https://opengameart.org/content/cc0-audio-uploader-rubberduck |
+| glass-2 | arms:impactos/glass_shatter_close_02.ogg | rubberduck | CC0 1.0 | https://opengameart.org/content/cc0-audio-uploader-rubberduck |
+| glass-3 | arms:impactos/glass_shatter_close_03.ogg | rubberduck | CC0 1.0 | https://opengameart.org/content/cc0-audio-uploader-rubberduck |
+| glass-4 | arms:impactos/glass_shatter_close_04.ogg | rubberduck | CC0 1.0 | https://opengameart.org/content/cc0-audio-uploader-rubberduck |
+| glass-5 | arms:impactos/glass_shatter_close_05.ogg | rubberduck | CC0 1.0 | https://opengameart.org/content/cc0-audio-uploader-rubberduck |
+| glass-6 | arms:impactos/glass_shatter_close_06.ogg | rubberduck | CC0 1.0 | https://opengameart.org/content/cc0-audio-uploader-rubberduck |
+| glass-7 | arms:impactos/glass_shatter_close_07.ogg | Pixel-boy / Sparklin Labs | CC0 1.0 | https://opengameart.org/content/superpowers-assets-sound-effects |
+| glass-8 | arms:impactos/glass_shatter_close_08.ogg | Pixel-boy / Sparklin Labs | CC0 1.0 | https://opengameart.org/content/superpowers-assets-sound-effects |
+| glass-9 | arms:impactos/glass_shatter_close_09.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
 | shotgun-open-1 | arms:armas/shotgun_12_far_01.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (O_14) |
 | shotgun-open-2 | arms:armas/shotgun_12_far_02.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (O_14) |
 | shotgun-open-3 | arms:armas/shotgun_12_far_03.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (O_16) |

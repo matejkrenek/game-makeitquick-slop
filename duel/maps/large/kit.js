@@ -62,7 +62,7 @@ export function createKit(stage, materials, base = null, { cell = 24, quiet = []
     place: (x, y, z) => new THREE.Vector3(x, y, z).applyMatrix4(frame),
     // breaks = it is something hard that breaks where it is shot, see crumble.add() of the engine. Only a box, or with a `form`. { shred: true } = a thin thing on it
     // uv: 'metres' as it lies in the world, 'grain' along the thing, 'own' as the shape has it. far = nobody gets there: no shadow
-    put(name, geo, at = [0, 0, 0], { turn = 0, tint, scale = 1, uv = 'metres', far = false, breaks = null } = {}) {
+    put(name, geo, at = [0, 0, 0], { turn = 0, tint, scale = 1, uv = 'metres', far = false, breaks = null, pane = null } = {}) {
       const g = geo.index ? geo.toNonIndexed() : geo.clone();
       for (const key of Object.keys(g.attributes)) if (!['position', 'normal', 'uv', 'color'].includes(key)) g.deleteAttribute(key);
       g.clearGroups();
@@ -74,7 +74,7 @@ export function createKit(stage, materials, base = null, { cell = 24, quiet = []
         g.setAttribute('color', new THREE.BufferAttribute(list, 3));
       }
       const at4 = frame.clone().multiply(matrix(at, turn, scale));
-      g.userData = { breaks: breaksOf(breaks, g, at4) };   // a clone shares it with the first one
+      g.userData = { breaks: breaksOf(breaks, g, at4), pane: pane && breaksOf(pane, g, at4) };   // a clone shares it with the first one
       g.applyMatrix4(at4);
       if (uv === 'metres') map(g, false);
       g.computeBoundingBox(); g.boundingBox.getCenter(p);
@@ -111,6 +111,12 @@ export function createKit(stage, materials, base = null, { cell = 24, quiet = []
       const stop = kit.solid(w, h, d, at, surface, o);
       if (breaks) { Object.assign(breaks, stop); kit.breaking(stop.target); }
     },
+    // A pane of glass of the material `name`, which has to be transparent: a bullet, a kick or whoever runs into it breaks all of it, see 3d/panes.js of the engine
+    pane(name, w, h, d, at, o = {}) {
+      const { walls: [wall] } = kit.solid(w, h, d, at, 'tile', { shot: false }), target = kit.shape(new THREE.BoxGeometry(w, h, max(d, 0.02)), [at[0], at[1] + h / 2, at[2]], 'glass', 0, { through: 0.97, mark: base.panes.hit });
+      wall.clear = target.userData.pane = true;
+      kit.box(name, w, h, d, at, { edge: 0, ...o, pane: { target, wall } });
+    },
     // Bullets break it: a shape from shape() that is the `target` of something with `breaks`
     breaking(o) { shapes.find(s => s[0] === o)[2].mark = base.crumble.hit; },
     // The ground: flat at 0 for people and bullets, everything seen on it is a picture
@@ -129,6 +135,8 @@ export function createKit(stage, materials, base = null, { cell = 24, quiet = []
         count += o.geometry.attributes.position.count / 3;
         scene.add(o);
         if (base) breakMerged(base.crumble, o, list);
+        let from = 0;
+        for (const g of list) { const { count } = g.attributes.position, { pane } = g.userData; if (pane) base.panes.add({ ...pane, mesh: o, from, count }); from += count; }
         for (const g of list) g.dispose();
       }
       piles.clear();

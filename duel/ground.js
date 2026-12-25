@@ -10,7 +10,7 @@ const { min, max, hypot, atan2, floor } = Math, RADIUS = 0.36, EYES = 1.6;
 // area = where the opponent goes, start = [x, z] a place in it from which everything else is reached, veils = boxes that hide but do not stop,
 // spawns = [[x, z], ...] places where a round begins, without them any place will do, apart = m between the two at the beginning, ground and floors = what it is made of, only checked here, lines = ways to chain moves, see lines.js
 export function createGround({ area, start = [0, 0], solids, veils = [], spawns = null, apart = 13, ground, floors, lines = [], random = Math.random }) {
-  const flow = createFlow({ ...area, solids, radius: RADIUS }), sight = [...solids, ...veils];
+  const flow = createFlow({ ...area, solids, radius: RADIUS }), sight = [...solids.filter(b => !b.clear), ...veils];   // through glass one sees
   flow.aim(...start);
   const reached = (x, z) => flow.free(x, z) && flow.distance(x, z) < Infinity;
   // Places every `step` metres, only those one can walk to

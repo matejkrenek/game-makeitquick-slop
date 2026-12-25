@@ -126,6 +126,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
       skip() { film.wants(); },
       round(places) { given = places; },
       chip(bite) { place?.crumble.apply(bite); },
+      glass(bite) { place?.panes.apply(bite); },
       focus({ me, from }) { focus.begin(me ? 'me' : 'foe', from); },
       hurt(e) {
         const way = new Vector3(...e.way);
@@ -152,6 +153,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
     const { data } = stage, [mine, his] = given ?? ground.pair();
     given = null;
     film.keep(match.round - 1); film.clear();
+    place.panes.clear();   // new glass for every round, walls stay broken for the whole match
     if (friend.hosting) friend.round([mine, his]);
     rise(mine, his);
     if (next) { shooter.equip(next).catch(console.error); next = null; }
@@ -273,7 +275,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
   function show(dt) {
     const { camera, person } = stage, { show: SHOW } = place;
     watch.rest();
-    if (!showing) { showing = true; blood.clear(); place.crumble.clear(); person.hand.visible = false; body.show(false); foe.mortal = false; foe.figure.show(true); foe.start({ x: SHOW.at[0], z: SHOW.at[1], yaw: Math.PI + SHOW.yaw }); }
+    if (!showing) { showing = true; blood.clear(); place.crumble.clear(); place.panes.clear(); person.hand.visible = false; body.show(false); foe.mortal = false; foe.figure.show(true); foe.start({ x: SHOW.at[0], z: SHOW.at[1], yaw: Math.PI + SHOW.yaw }); }
     Object.assign(other, { x: SHOW.eye[0], eye: SHOW.eye[1], z: SHOW.eye[2] });   // he looks at the one who chooses
     foe.update(dt, other, false);
     camera.position.set(...SHOW.eye); camera.fov = SHOW.fov;
@@ -292,9 +294,12 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
     calm ??= breath;
     await calm();
     const place = await createPlace({ room: 'arena', ground: 'concrete', ...map, build: s => map.build(s, kit = createKit(s), surfaces) });
-    place.crumble = kit.crumble; kit.crumble.join();
+    place.crumble = kit.crumble; kit.crumble.join(); place.panes = kit.panes;
     kit.crumble.counts = gun => !friend.on || !gun.outside;   // what the friend breaks comes as a message
     kit.crumble.onBreak = bite => friend.chip(bite);
+    kit.panes.counts = who => !friend.on || !(who.outside || who === foe?.person);
+    kit.panes.onBreak = bite => friend.glass(bite);
+    kit.panes.onBurst = ({ id, point, area }) => { film?.broke(id); shooter.sfx.play('glass-break', { ...ear(point), force: Math.min(1, 0.5 + area / 8) }); };
     place.floors = [...place.floors ?? [], ...place.made?.floors ?? []];
     await calm();
     const { old, surround } = surroundOf(place.made?.surround ?? kit.surround);
@@ -308,7 +313,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
       const { old } = place, surroundings = { ...next, old };
       const there = stage.visit(next);
       place = stage.map = next; stage.air = next.air; ground = stage.ground = next.land;
-      shooter.move(surroundings); foe.move(surroundings, ground); watch.move(place, ground); blood.surround({ things: [...place.old, ...place.made?.seen ?? []], walls: place.walls });
+      shooter.move(surroundings); foe.move(surroundings, ground); watch.move(place, ground); blood.surround({ things: [...place.old.filter(o => !o.userData.pane), ...place.made?.seen ?? []], walls: place.walls });
       stage.data.place = LISTS.map[id]; showing = false;
       show(0);
       await there;
@@ -368,7 +373,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
       shooter.onStrike = (id, seed) => { friend.did(id, shooter.kind.id, seed); watch.did(id, seed); };
       shooter.onStunt = (id, seed) => { friend.did(id, shooter.kind.id, seed); watch.did(id, seed); };
       blood = createBlood(s.scene);
-      blood.surround({ things: [...place.old, ...place.made?.seen ?? []], walls: place.walls });
+      blood.surround({ things: [...place.old.filter(o => !o.userData.pane), ...place.made?.seen ?? []], walls: place.walls });
       blood.follow(foe.figure); blood.follow(body);
       flesh = createFlesh({ play: (...how) => shooter.sfx.play(...how), ear });
       flesh.follow(foe.figure);
@@ -376,7 +381,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
       for (const one of [shooter, foe.shooter]) one.each(gun => gun.weapon.on(e => { if (e.name === 'fire') heat.add(0.25); }));
       shooter.onBegin = what => { friend.did(what, shooter.kind.id); watch.did(what); };
       watch.join(s, { foe, body, ground, place });
-      film = createFilm(s, { shooter, foe, body, blood, friend, sight: () => place.walls });
+      film = createFilm(s, { shooter, foe, body, blood, friend, sight: () => place.walls, panes: () => place.panes });
       finale = createFinale(s, { film, foe, body, shooter, rise, friend, music, place: () => place });
       if (friend.status === 'here') foe.follow(friend);
       if (first) foe.dress(first);
@@ -405,6 +410,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
       if (down) shooter.gun.trigger(false); else shooter.update(mine, s);
       place.made?.update?.(dt, s);
       place.crumble.update(dt);
+      place.panes.meet(down ? [foe.person] : [s.person, foe.person], dt); place.panes.update(dt);
       apart(s);
       body.pose(mine, shooter.gun.hands.arms);   // whoever fell is seen in the replay
       look(s);

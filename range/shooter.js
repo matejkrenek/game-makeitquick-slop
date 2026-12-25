@@ -484,7 +484,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
         sfx.play('vault', { force: 0.4 + 0.1 * Math.min(6, plan.speed), hand: plan.hand, ground: under(), top });
         if (top && plan.kind === 'step') sfx.play('step', { force: 0.6, ground: top }, { delay: (plan.at.near + plan.at.far) / 2 });
       };
-      s.person.onVaultEnd = plan => sfx.play('jump-land', { force: Math.min(0.8, 0.3 + 0.3 * Math.max(0, plan.peak - plan.floor)), ground: under() });
+      s.person.onVaultEnd = plan => plan.falls || sfx.play('jump-land', { force: Math.min(0.8, 0.3 + 0.3 * Math.max(0, plan.peak - plan.floor)), ground: under() });
       s.person.onJump = () => { sfx.play('jump', { ground: under() }); if (!s.person.stunting) did('jump'); };   // a flip out of the ground is one move
       s.person.onLand = speed => sfx.play('jump-land', { force: Math.min(1, speed / 4), ground: under() });
       s.person.onStrike = ({ id }) => sfx.play(soundOf(id) ? 'shove' : 'kick', { force: Math.min(1, 0.35 + STRIKES[id].push / 3), ...soundOf(id) });
