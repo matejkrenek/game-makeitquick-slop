@@ -110,7 +110,7 @@ export function createRangeStage(host, { menu, arena, duel, trio, teams, assembl
       stage.shooter = shooter;
       await flyover.sight;
       showcase = createShowcase(s); portrait = createPortrait(s);
-      crate = stage.crate = createCrate(s, { play: (...how) => shooter.sfx.play(...how), fade: (...how) => shooter.sfx.fade(...how), onShown() { s.data.crate = 'won'; s.data.used = inUse(s.data.won); since = performance.now(); } });
+      crate = stage.crate = createCrate(s, { play: (...how) => shooter.sfx.play(...how), fade: (...how) => shooter.sfx.fade(...how), onShown() { s.data.crate = 'won'; s.data.used = inUse(s.data.won); since = performance.now(); if (s.data.won.back) shooter.sfx.play('brass-earned', { much: 0.8 }); } });
     },
     frame(dt, s) {
       table.glide(dt / s.loop.speed);
