@@ -1,9 +1,8 @@
 // Duel view: one against one on a map from maps/, alone or with a friend over the internet (friend.js). The opponent looks like the player and can do the same, see opponent.js. Before the first round both stand beside the menu, see lobby.js
-import { breath, createBlood, createPlace, createRoom, createStage3d, createTrail, gradually, joinRoom } from 'engine';
+import { breath, createBlood, createRoom, createStage3d, createTrail, joinRoom } from 'engine';
 import { LOOK } from '../game/look.js';
 import { Box3, Vector3 } from 'three';
 import { FINISH, finishOf } from '../arena/combo.js';
-import { createKit } from '../arena/kit.js';
 import { STRIKES, toss } from '../arena/strikes.js';
 import { WEAPONS, harmOf, pushOf } from '../arena/waves.js';
 import { createOwnBody, shootsSelf } from '../game/body.js';
@@ -27,7 +26,8 @@ import { createFinale } from './finale.js';
 import { PAGE, createFriend } from './friend.js';
 import { createGround } from './ground.js';
 import { createLobby } from './lobby.js';
-import { MAPS, loadMap } from './maps/list.js';
+import { MAPS } from './maps/list.js';
+import { makeMap } from './maps/make.js';
 import { READY, createMatch } from './match.js';
 import { BODY, createOpponent } from './opponent.js';
 import { createSheet } from './sheet.js';
@@ -309,12 +309,9 @@ export function createDuelStage(host, { menu, loadout, crates, music }) {
     return places.get(id);
   };
   async function make(id, calm = null) {
-    const map = await loadMap(id), surfaces = map.surfaces && await gradually(map.surfaces, calm ? { calm, spend: 3 } : { spend: 12 });   // more at once for somebody who waits, hardly anything while the picture has to be smooth
-    let kit = null;
+    const { map, place, kit } = await makeMap(id, { calm });
     calm ??= breath;
-    await calm();
-    const place = await createPlace({ room: 'arena', ground: 'concrete', ...map, build: s => map.build(s, kit = createKit(s), surfaces) });
-    place.crumble = kit.crumble; kit.crumble.join(); place.panes = kit.panes;
+    place.crumble = kit.crumble; place.panes = kit.panes;
     kit.crumble.counts = gun => !friend.on || !gun.outside;   // what the friend breaks comes as a message
     kit.crumble.onBreak = bite => friend.chip(bite);
     kit.panes.counts = who => !friend.on || !(who.outside || who === foe?.person);

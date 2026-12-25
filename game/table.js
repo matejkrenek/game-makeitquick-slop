@@ -1,4 +1,4 @@
-// What is behind the main menu: the Glock lies on the table of the range with a few rounds and the picture slowly moves around it.
+// What the player gets up from when the range begins: the Glock lies on the table with a few rounds and the picture slowly moves around it. Behind the loadout it lies there too.
 //   const table = await layTable(stage); table.show(true); table.look(dt) every picture of the menu; table.leave() and then table.glide(dt) while the player gets up to the eyes of the person
 import * as THREE from 'three';
 import { loadModel } from 'engine';

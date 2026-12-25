@@ -1,6 +1,6 @@
-// The game: the main menu over the table of the range, and its modes. Every place is made once, only one of them runs.
-// The menu needs only the table: weapons of the range and then the arena are made while the player is in it, so that they open at once. The duel and the assembly are made when they are first wanted,
-// maps of the duel change inside of it. The first time the logo of the studio (engine/studio/) covers it, over that is the loading page (index.html) until the table is ready
+// The game: the main menu over a flight through the maps (flyover.js), and its modes. Every place is made once, only one of them runs.
+// The menu needs only a still picture of a map: weapons of the range, the first map to fly through, the arena and then other maps are made while the player is in it, so that they open at once. The duel and the assembly are made when they are first wanted,
+// maps of the duel change inside of it. The first time the logo of the studio (engine/studio/) covers it, over that is the loading page (index.html) until the menu is ready
 import { createStudioLogo, loading } from 'engine';
 import { createArenaStage } from '../arena/view.js';
 import { createAssemblyStage } from '../assembly/view.js';
@@ -72,6 +72,7 @@ export function createGameView(root) {
     const { stage } = places.arena, { data } = places.range.stage;
     if (waits) return;
     const late = !ready.done;
+    places.range.stage.flyover.free();
     waits = true; data.loading = late;
     try { await ready; await stage.equip(); } catch (e) { data.loading = false; waits = false; return failed('arena')(e); }
     data.loading = waits = false;
@@ -132,12 +133,12 @@ export function createGameView(root) {
       if (ready || !seen) return;
       // Who comes to a friend gets the duel first
       const { stage } = places.arena, first = wants ? duel() : Promise.resolve();
-      ready = first.then(() => places.range.stage.arm()).then(() => {
+      ready = first.then(() => places.range.stage.arm()).then(() => places.range.stage.flyover.first()).then(() => {
         const made = stage.start();
         if (now !== 'arena') stage.stop();   // it is only made, it does not run yet
         return made;
       });
-      ready.then(() => { ready.done = true; }, console.error);
+      ready.then(() => { ready.done = true; }, console.error).then(() => places.range.stage.flyover.rest()).catch(console.error);
     }).catch(failed('game'));
   }
   // Nothing else is made or drawn while the logo plays, so that it is smooth

@@ -9,6 +9,7 @@ import { carried } from './weapons.js';
 import { finishes } from '../weapons/finishes.js';
 import { skins } from '../weapons/glock-19/grips.js';
 import { layTable } from '../game/table.js';
+import { createFlyover } from '../game/flyover.js';
 import { WEAPONS, harmOf } from '../arena/waves.js';
 import { createOwnBody, shootsSelf } from '../game/body.js';
 import { createWounds } from '../ui/wounds.js';
@@ -79,13 +80,16 @@ function createMeter() {
 const TAKE = [['Left button', 'Hold to take a round'], ['Space', 'Do it for me'], ['U', 'Stop']];
 const HINTS = { free: TAKE, reach: TAKE, carry: [['', 'Bring it over the magazine']], offer: [['', 'Down to press, then right to slide it in']] };
 
-// The range is also what is seen behind the main menu and the loadout. menu(), arena(), duel(), assembly(), range() and loadout() are what the game does when they are asked for, back() = from a screen of the menu, packed() = the loadout was left, onMenu(yes) = the main menu is seen or not, see game/view.js.
+// Screens of the main menu with a flight through the maps behind them, the others show something on the table
+const FLOWN = ['menu', 'menu-modes', 'menu-settings', 'menu-graphics', 'menu-controls'];
+
+// The range is also what is seen behind the loadout and the crates, and it has the main menu. menu(), arena(), duel(), assembly(), range() and loadout() are what the game does when they are asked for, back() = from a screen of the menu, packed() = the loadout was left, onMenu(yes) = the main menu is seen or not, see game/view.js.
 // data.visiting = the loadout is open from the pause of some place
 export function createRangeStage(host, { menu, arena, duel, assembly, range: play, loadout, back, packed, music, onMenu = () => {} }) {
   const meter = createMeter(), heat = createHeat(12), shooter = createShooter({ room: 'range', table: TABLE_WORK, clumsy: CLUMSY }), wounds = createWounds(shooter);
-  let range = null, table = null, showcase = null, portrait = null, crate = null, before = '', since = 0, body = null, blood = null, seen = 0, out = false, arming = null;   // out = in the main menu
-  // The menu is seen before there are weapons, they come while the player is in it
-  const arm = () => arming ??= Promise.all([range.arm(), createOwnBody(stage).then(made => { body = made; body.show(!out); })]).then(bleeds).then(() => stage.settle());
+  let range = null, table = null, flyover = null, showcase = null, portrait = null, crate = null, before = '', since = 0, body = null, blood = null, seen = 0, out = false, arming = null;   // out = in the main menu
+  // The menu is seen before there are weapons and the table is laid, they come while the player is in it
+  const arm = () => arming ??= Promise.all([layTable(stage).then(made => { table = made; if (out) table.show(true); }), range.arm(), createOwnBody(stage).then(made => { body = made; body.show(!out); })]).then(bleeds).then(() => stage.settle());
   // Nobody dies here, but who shoots their own leg feels it
   function bleeds() {
     blood = createBlood(stage.scene); blood.follow(body);
@@ -97,12 +101,11 @@ export function createRangeStage(host, { menu, arena, duel, assembly, range: pla
     actions: { ...shooter.actions, paper: ['KeyG', 'Pad3'] },
     async build(s) {
       shooter.join(s);
-      const laid = layTable(s);   // its models are downloaded while the surfaces are computed
-      laid.catch(() => {});       // it fails below
+      flyover = stage.flyover = createFlyover(s);
       range = stage.range = await buildRange(s, shooter);
       shooter.each(gun => gun.weapon.on(e => { if (e.name === 'fire') heat.add(0.15); }));
       stage.shooter = shooter;
-      table = await laid;
+      await flyover.sight;
       showcase = createShowcase(s); portrait = createPortrait(s);
       crate = stage.crate = createCrate(s, { play: (...how) => shooter.sfx.play(...how), fade: (...how) => shooter.sfx.fade(...how), onShown() { s.data.crate = 'won'; s.data.used = inUse(s.data.won); since = performance.now(); } });
     },
@@ -126,16 +129,18 @@ export function createRangeStage(host, { menu, arena, duel, assembly, range: pla
         : bench.near && !shooter.busy ? [...kind.fills ? [['U', 'Fill a magazine']] : [], ...shooter.strips ? [['N', 'Take it apart']] : []] : [];
       s.data.fps = s.loop.fps;
     },
-    paint(g, w, h, s) {
+    paint(g, w, h, s, real) {
       if (s.ui.screen === 'range') return wounds.paint(g, w, h, 100);
       if (!out) return;
-      const t = performance.now(); (showcase.on ? showcase : portrait.on ? portrait : crate.on ? crate : table).look(Math.min(0.1, (t - seen) / 1000)); seen = t;
+      if (FLOWN.includes(s.ui.screen)) return flyover.paint(g, w, h, real, s.ui.screen === 'menu' ? undefined : 0);
+      const t = performance.now(); (showcase.on ? showcase : portrait.on ? portrait : crate.on ? crate : table)?.look(Math.min(0.1, (t - seen) / 1000)); seen = t;
     },
     onScreen(id, s) {
       const was = out;
       const packing = showcase.on || portrait.on || crate.on, opens = id === 'menu-crates', hangs = id === 'menu-loadout', stands = id === 'menu-character';
       out = id.startsWith('menu');
       onMenu(out);
+      flyover.show(FLOWN.includes(id));
       body?.show(!out);   // nobody stands at the table behind the menu
       music.menu(id !== 'range', !out);
       behind(s, !['range', 'menu', 'menu-loadout', 'menu-character', 'menu-crates'].includes(id));
@@ -148,8 +153,8 @@ export function createRangeStage(host, { menu, arena, duel, assembly, range: pla
       if (stands && !portrait.on) portrait.show(true);
       if (hangs || stands) { stock(); closet.open(hangs ? 'weapons' : 'character'); portrait.prepare(); } else closet.rest();   // see duel/closet.js
       if (packing && !hangs && !stands && !opens) packed();
-      if (out && !was) { table.show(true); const best = bestScore(); s.data.arena_best = best ? `Best ${best}` : ''; }
-      if (id === 'range') { s.data.begun = true; if (was) table.leave(); } else { shooter.letGo(); if (was && !out) table.show(false); }
+      if (out && !was) { table?.show(true); const best = bestScore(); s.data.arena_best = best ? `Best ${best}` : ''; }
+      if (id === 'range') { s.data.begun = true; if (was) { table.look(0); table.leave(); } } else { shooter.letGo(); if (was && !out) table?.show(false); }
     },
     onUse(el, kind, id, s) {
       if (kind !== 'do') return;

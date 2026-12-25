@@ -1,0 +1,114 @@
+// What is behind the main menu: the camera slowly flies through maps of the duel (flights.js), a little darker, so that the menu can be read over it.
+//   const flyover = createFlyover(stage); await flyover.sight = the first still picture is here; flyover.show(true) while such a screen is seen; flyover.paint(g, w, h, dt, dim) every picture of it, before the menu
+//   await flyover.first() makes the first map, flyover.rest() the others, both in small steps and only while the flight is seen. flyover.free() = somebody waits for something else, first() does not hold them up
+// The menu does not wait for any map: until one is ready there is its still picture. Where 3D is too slow there are only still pictures
+import { breath } from 'engine';
+import { PerspectiveCamera } from 'three';
+import { pictureOf } from '../duel/maps/list.js';
+import { makeMap } from '../duel/maps/make.js';
+import { FLIGHTS, pathOf } from './flights.js';
+
+const MOST = 4;                      // maps in one visit of the game, others the next time: each takes memory of the graphics card
+const HEAVY = 'christmas';            // made in the largest pieces, so it comes first, while there is only a still picture
+const DIM = 0.36;                    // how dark it is
+const OUT = 0.8, IN = 1, TURN = 1.4; // s: into the dark before a cut and out of it, from the still picture into the flight
+const STILL = 11, GROW = 0.006;      // s a still picture stays where there is no 3D, how much larger it gets in a second
+const SLOW = 0.045, LOOK = 3;        // s for one picture that are too many, for how many seconds it has to be like that
+const { min, max } = Math, soft = k => k * k * (3 - 2 * k);
+
+function shuffled(list) {
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+export function createFlyover(stage) {
+  const ids = shuffled(Object.keys(FLIGHTS)).slice(0, MOST).sort((a, b) => (b === HEAVY) - (a === HEAVY)), maps = [], pictures = new Map(), camera = new PerspectiveCamera(44, 1, 0.05, 250), eye = [], look = [];
+  let on = false, shot = null, time = 0, veil = 1, card = 0, age = 0, late = 0, seen = 0, poor = false, making = false, let_ = () => {};   // veil = how much of the still picture is seen, card = which one, poor = too slow for 3D
+  const picture = id => {
+    if (!pictures.has(id)) { const p = new Image(); p.src = pictureOf(id); pictures.set(id, { p, ready: p.decode().then(() => true, () => false).then(ok => pictures.get(id).ok = ok) }); }
+    return pictures.get(id);
+  };
+  const calm = async () => { do await breath(); while (!on || !stage.loop.running); };
+
+  async function make(id) {
+    if (poor) return;
+    making = true;
+    try {
+      const { place } = await makeMap(id, { calm });
+      await calm();
+      await stage.prepare(place);
+      if (!poor) maps.push({ id, place, paths: shuffled(FLIGHTS[id]).map(f => ({ ...pathOf(f), fov: f.fov ?? 44 })) });
+    } catch (e) { console.error(e); } finally { making = false; }
+  }
+  // All flights of one map and then the next one, so that changing maps is rare
+  function next() {
+    const n = shot ? maps.indexOf(shot.map) : -1, same = shot && shot.path + 1 < shot.map.paths.length;
+    shot = same ? { map: shot.map, path: shot.path + 1 } : { map: maps[(n + 1) % maps.length], path: 0 };
+    time = 0;
+  }
+  function still(g, w, h, id, more, alpha) {
+    const { p, ok } = picture(id);
+    if (!ok || alpha <= 0) return;
+    const s = max(h / p.naturalHeight, w / p.naturalWidth) * (1 + more * GROW), x = p.naturalWidth * s, y = p.naturalHeight * s;
+    g.globalAlpha = alpha; g.drawImage(p, (w - x) / 2, (h - y) / 2, x, y); g.globalAlpha = 1;
+  }
+  const dark = (g, w, h, k) => { if (k <= 0) return; g.fillStyle = `rgba(8,8,7,${k})`; g.fillRect(0, 0, w, h); };
+  // Is it quick enough? Not while a map is being made
+  function judge(dt) {
+    if (making || document.hidden) { late = seen = 0; return; }
+    seen += dt; late += dt > SLOW ? dt : 0;
+    if (seen < LOOK) return;
+    if (late > seen * 0.7) { poor = true; ids.forEach(picture); card = max(0, ids.indexOf(shot.map.id)); age = 0; shot = null; maps.length = 0; stage.elsewhere = null; stage.still = true; }
+    late = seen = 0;
+  }
+
+  const flyover = {
+    ids, get shot() { return shot; }, get poor() { return poor; },
+    sight: picture(ids[0]).ready,
+    show(yes) {
+      if (yes === on) return;
+      on = yes; late = seen = 0;
+      stage.still = on && !shot;   // nothing of the stage is seen then
+      stage.elsewhere = on && shot ? { place: shot.map.place, camera } : null;
+      if (!on) flyover.free();
+    },
+    free() { let_(); },
+    first: () => Promise.race([make(ids[0]), new Promise(done => { let_ = done; })]),
+    async rest() { for (const id of ids.slice(1)) { await calm(); while (making) await calm(); picture(id); if (!maps.some(m => m.id === id)) await make(id); } },
+    // dim = how dark, where the menu darkens the stage by itself it is less
+    paint(g, w, h, dt, dim = DIM) {
+      dt = min(dt, 0.05);   // after a longer pause it goes on from where it was, it never jumps
+      if (!shot && maps.length) { next(); stage.still = false; veil = 1; }
+      if (!shot) {
+        // Still pictures: the first one until its map is ready, or all of them in turns
+        age += dt;
+        const id = ids[card % ids.length], after = ids[(card + 1) % ids.length], k = poor ? max(0, (age - STILL) / TURN) : 0;
+        still(g, w, h, id, age, 1);
+        if (k) still(g, w, h, after, age - STILL, soft(min(1, k)));
+        if (k >= 1) { card++; age -= STILL; }
+        dark(g, w, h, DIM);
+        return;
+      }
+      judge(dt);
+      if (!shot) return flyover.paint(g, w, h, 0, dim);
+      const path = shot.map.paths[shot.path];
+      if (veil > 0) {
+        still(g, w, h, shot.map.id, age, soft(veil));
+        veil = max(0, veil - dt / TURN); age += dt;
+      }
+      const cut = min(1, max(0, (time - path.lasts + OUT) / OUT)), from = veil > 0 || !shot.cut ? 0 : max(0, 1 - time / IN);
+      dark(g, w, h, 1 - (1 - dim) * (1 - soft(max(cut, from))));
+      time += dt;
+      if (time > path.lasts) { next(); shot.cut = true; }
+      const now = shot.map.paths[shot.path];
+      now.at(time, eye, look);
+      camera.position.set(...eye); camera.lookAt(...look);
+      camera.fov = now.fov; camera.aspect = w / h;
+      camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+      shot.map.place.made?.update?.(dt, stage);
+      if (stage.elsewhere?.place !== shot.map.place) stage.elsewhere = { place: shot.map.place, camera };
+    }
+  };
+  return flyover;
+}
