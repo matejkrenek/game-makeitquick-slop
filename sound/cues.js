@@ -49,6 +49,9 @@ const made = (id, vol, more) => ({ sound: id, vol, ...more });
 const HIT = [by('force', 'vol', [0, 0.12], [0.04, 0.32], [0.16, 0.55], [0.5, 0.75], [1, 1]), by('force', 'lp', [0, 2200], [0.2, 7000], [0.7, 20000])];
 const SOFT = [by('force', 'vol', [0, 0.35], [0.3, 0.7], [1, 1])];
 const FAR = by('distance', 'vol', [0, 1], [2, 0.8], [10, 0.35], [25, 0.15]);
+// Lying down on purpose is soft, a dive is not. One that drops is dull when it is weak and has its whole treble when it is hard
+const DOWN = [by('force', 'vol', [0.4, 0.4], [0.7, 0.75], [1, 1]), by('force', 'lp', [0.4, 1800], [1, 9000])];
+const DROP = [by('force', 'vol', [0, 0.25], [0.5, 0.65], [1, 1]), by('force', 'lp', [0, 1500], [0.6, 5000], [1, 12000])];
 const FALL = [by('force', 'vol', [0, 0.05], [0.3, 0.45], [1, 1]), by('force', 'pitch', [0, 1.5], [1, 0]), FAR];
 const SHOT_AT = [FAR, by('distance', 'lp', [0, 14000], [10, 9000], [25, 3500])];
 const BODY_AT = [by('distance', 'vol', [0, 1], [8, 0.8], [20, 0.5], [40, 0.25])], SOFT_AT = [...SOFT, ...BODY_AT];   // it tells the player that he hit, so it carries further than the rest
@@ -467,14 +470,29 @@ export const adaptive = {
       take('cloth', 0.34, { name: 'Air', at: 0.02, pitch: -2, room: 0.25, vary: 1.5, loud: 1.5 }), take('gear', 0.12, { name: 'Gear', at: 0.02, vary: 1.5, loud: 2 })), bus: 'body' },
     // The back on the ground in a roll: a dull weight and clothes that go over it
     { ...cue('roll', 'Roll over the back', { ground: GROUNDS }, ...groundLayers.low,
-      take('mat', 0.26, { name: 'Back on the ground', pitch: -3, lp: 1400, room: 0.5, vary: 1, loud: 2 }),
+      take('fall', 0.22, { name: 'Back on the ground', pitch: -1, lp: 2200, room: 0.45, vary: 1, loud: 2 }),
+      take('fall-weight', 0.22, { name: 'Weight', room: 0.4, vary: 1, loud: 2 }),
       take('cloth-rub', 0.24, { name: 'Jacket', at: 0.03, pitch: -3, lp: 4000, room: 0.25, vary: 1, loud: 2 }),
-      take('mat', 0.13, { name: 'Hips', at: 0.17, pitch: -1, lp: 1200, room: 0.5, vary: 1, loud: 2 }), take('gear', 0.13, { name: 'Gear', at: 0.06, vary: 1.5, loud: 2 })), bus: 'body' },
+      take('knee', 0.18, { name: 'Hips', at: 0.17, pitch: -5, lp: 1400, room: 0.4, vary: 1, loud: 2 }), take('gear', 0.13, { name: 'Gear', at: 0.06, vary: 1.5, loud: 2 })), bus: 'body' },
     // The whole body on the ground: knees and a palm, then the dull weight of the chest and gear under it
     { ...cue('lie', 'Lying down', { force: 0.5, ground: GROUNDS }, ...groundLayers.low,
       take('glove', 0.16, { name: 'Palm', pitch: -4, room: 0.4, vary: 1, loud: 2, by: SOFT }),
-      take('mat', 0.34, { name: 'Chest on the ground', at: 0.05, pitch: -4, lp: 1200, room: 0.5, vary: 1, loud: 2, by: SOFT }),
+      take('fall', 0.62, { name: 'Chest on the ground', at: 0.05, pitch: -1, room: 0.5, vary: 0.8, loud: 1.5, by: DOWN }),
+      take('fall-weight', 0.3, { name: 'Weight', at: 0.05, room: 0.5, vary: 0.8, loud: 1.5, by: DOWN }),
+      take('knee', 0.42, { name: 'Flesh', at: 0.055, pitch: -3, hp: 110, lp: 2400, room: 0.4, vary: 1, loud: 2, by: DOWN }),
       take('cloth-rub', 0.2, { name: 'Jacket', at: 0.07, pitch: -3, lp: 3600, room: 0.25, vary: 1, loud: 2, by: SOFT }), take('gear', 0.16, { name: 'Gear', at: 0.06, vary: 1.5, loud: 2, by: SOFT })), bus: 'body' },
+    // A body that falls without control: a player who is knocked over or fails a flip, the opponent who is dead (sound/fall.js). Recordings of people who throw themselves on the ground, nothing hard or high in it
+    { ...cue('body-fall', 'Body falls on the ground', { force: 0.85, distance: 1, ground: GROUNDS },
+      take('fall', 0.85, { name: 'Body', pitch: -1.5, room: 0.6, vary: 1, loud: 1.5, by: [...DROP, FAR] }),
+      take('fall-weight', 0.36, { name: 'Weight', pitch: -1, room: 0.5, vary: 0.8, loud: 1.5, by: [...SOFT, FAR] }),
+      take('knee', 0.8, { name: 'Flesh', at: 0.008, pitch: -3, hp: 110, lp: 2600, room: 0.4, vary: 1, loud: 2, by: [...SOFT, FAR] }),
+      ...groundLayers.fall,
+      take('cloth-rub', 0.2, { name: 'Clothes', at: 0.05, pitch: -3, lp: 3400, room: 0.3, vary: 1, loud: 2, by: [...SOFT, FAR] }),
+      take('gear', 0.14, { name: 'Gear', at: 0.06, pitch: -2, lp: 5000, vary: 1.5, loud: 2, by: [...SOFT, FAR] })), bus: 'body' },
+    { ...cue('limb-fall', 'Arm, leg or head after it', { force: 0.5, distance: 1, place: ['limb', 'head'] },
+      take('knee', 0.3, { name: 'Limb', pitch: -5, lp: 1300, room: 0.35, vary: 1.5, loud: 2.5, when: { place: 'limb' }, by: [...SOFT, FAR] }),
+      take('knee', 0.42, { name: 'Head', pitch: -2, lp: 2200, room: 0.35, vary: 1, loud: 2, when: { place: 'head' }, by: [...SOFT, FAR] }),
+      take('cloth', 0.08, { name: 'Sleeve', pitch: -3, lp: 3000, vary: 1.5, loud: 3, by: [...SOFT, FAR] })), bus: 'body' },
     // One push of a leg while crawling: clothes over the ground, hardly heard further away
     { ...cue('crawl', 'Crawling', { force: 0.45, ground: GROUNDS },
       take('cloth-rub', 0.2, { name: 'Clothes on the ground', pitch: -4, lp: 3000, room: 0.25, vary: 1.5, loud: 2.5, by: SOFT }),
@@ -571,10 +589,6 @@ export const adaptive = {
       take('step-floor', 0.4, { name: 'Sole', pitch: -2, room: 0.8, vary: 1.5, loud: 2, by: [...SOFT, FAR] }),
       take('polymer', 0.12, { name: 'Shell', pitch: -3, at: 0.01, vary: 2, loud: 3, by: [...SOFT, FAR] })), bus: 'dummies' },
     { ...cue('dummy-swing', 'Dummy strikes', { force: 0.5, distance: 1 }, take('cloth', 0.4, { name: 'Air', pitch: 2, by: [...SOFT, FAR] }), take('mag-knock', 0.12, { name: 'Joint', pitch: -4, lp: 3500, by: [FAR] })), bus: 'dummies' },
-    { ...cue('dummy-fall', 'Dummy hits the ground', { force: 0.6, distance: 3 },
-      take('polymer', 0.62, { name: 'Shell', pitch: -4, vary: 2, by: [...HIT, FAR] }),
-      take('mat', 0.5, { name: 'Weight', pitch: -6, by: [...SOFT, FAR] }),
-      take('mag-knock', 0.16, { name: 'Joints', pitch: -5, at: 0.02, vary: 2, by: [...SOFT, FAR] })), bus: 'dummies' },
     { ...cue('player-hurt', 'The player is hit', { force: 0.7 },
       take('mat', 0.9, { name: 'Blow', pitch: -5, by: SOFT }), take('polymer', 0.4, { name: 'Plastic', pitch: -5, lp: 4000, by: SOFT }), take('gear', 0.3, { name: 'Jacket', by: SOFT })), bus: 'body' },
     cue('wave-start', 'The gates open', { force: 1 }, take('carrier-front', 0.5, { name: 'Bolt', pitch: -9, room: 1.2 }), take('steel', 0.5, { name: 'Gate', pitch: -11, at: 0.05, room: 1.3 }), take('mag-knock', 0.4, { name: 'Weight', pitch: -9, at: 0.12, room: 1.2 }))

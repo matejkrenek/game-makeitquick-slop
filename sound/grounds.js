@@ -73,6 +73,8 @@ export const groundLayers = {
   jump: all(({ step }, l) => step.map((s, i) => l(moved(s, 0.85, 1), i ? 'under it' : 'toes', { by: [] }))),
   push: all(({ step }, l) => step.map((s, i) => l(moved(s, 1.1, 1), i ? 'under it' : 'toes'))),
   land: all(({ step, land }, l) => [...land.map(s => l(s, 'weight', { loud: 1.5, vary: 0.8 })), l(moved(step[0], 1.25, -2), 'first foot', { loud: 1.5 }), l(moved(step[0], 0.95, -1, { at: 0.04 }), 'second foot', { loud: 1.5 })]),
+  // What the ground adds under a whole body, without feet. Soles on something hard are left out
+  fall: all(({ land }, l) => land.filter(([take]) => take !== 'step-floor').map(s => l(moved(s, 0.8, -2), 'under a body', { loud: 1.5, vary: 0.8 }))),
   slide: all(({ slide, knees: [hard, lp], cloth }, l) => [
     l(['knee', 0.42 * hard, { lp, room: 0.5 }], 'first knee', { by: [], loud: 1.5, vary: 0.8 }), l(['knee', 0.3 * hard, { lp, room: 0.5, at: 0.07, pitch: -1.5 }], 'second knee', { by: [], loud: 1.5, vary: 0.8 }),
     ...slide.map((s, i) => l(moved(s, 1, 0, { at: s[2].at ?? 0.03 }), i ? 'with it' : 'way', { by: [], loud: 1.5, vary: 0.8 })),

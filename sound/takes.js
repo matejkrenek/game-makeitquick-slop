@@ -57,6 +57,8 @@ export const takes = Object.fromEntries([
   set('step-floor', 'Step on concrete', OCULUS),
   set('cloth-rub', 'Cloth rubbed for longer', OCULUS),
   set('knee', 'Dull hit through cloth', 'gobbe57, JonasTisell, KoimeMatsuchiya and trinitrotoluenedev on freesound, CC0'),
+  set('fall', 'A person falls on the ground', 'Adam_N and TylerAM on freesound, CC0'),
+  set('fall-weight', 'Big soft thing on the ground', KENNEY),
   set('drag', 'Dragged over concrete', KENNEY),
   set('on-asphalt', 'Steps, asphalt', OCULUS),
   set('on-tile', 'Steps, tile', 'SpliceSound on freesound, CC0'),

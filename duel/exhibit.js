@@ -7,6 +7,7 @@ import { WEAPONS, harmOf } from '../arena/waves.js';
 import { createShooter } from '../range/shooter.js';
 import { carried } from '../range/weapons.js';
 import { skins } from '../weapons/glock-19/grips.js';
+import { createFall } from '../sound/fall.js';
 import { createFlesh } from '../sound/flesh.js';
 import { LISTS, settings } from '../ui/settings.js';
 import { BODY, FIGHTER, HEALTH } from './opponent.js';
@@ -152,7 +153,8 @@ export async function createExhibit() {
     shot = figure.limp;
     note = `${name}: ${[...parts].map(p => PLACES[p]).join(', ')}, harm ${Math.round(harm)}${rule === 'duel' ? `, health ${Math.round(health)}` : ''}`;
   }
-  figure.onThud = (part, speed) => sounds?.play('dummy-fall', { force: Math.min(1, speed / 6) * (/pelvis|chest|head|thigh/.test(part) ? 1 : 0.55), distance: 1 });
+  const fall = createFall((id, values) => sounds?.play(id, { ...values, distance: far }));
+  figure.onThud = fall.thud;
   return {
     root, figure, blood, shoot, get note() { return note; }, size: [1, 1.8, 1], at: place, moves: MOVES.map(({ id, name, group }) => ({ id, name, group })),
     choices: [
@@ -193,7 +195,7 @@ export async function createExhibit() {
       figure.pose(dt, shooter.gun.hands.arms);
       shooter.after(dt, actor);
       figure.draw(dt);
-      dust.draw(); blood.update(dt); flesh.update(dt);
+      dust.draw(); blood.update(dt); flesh.update(dt); fall.update(dt);
       place.copy(person.position);
     }
   };
