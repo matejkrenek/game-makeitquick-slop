@@ -233,7 +233,7 @@ export const startScreen = (id, name, title) => screen(id, name + ', before it b
 ]);
 // Before a duel: the opponent stands on the right
 export const readyScreen = (id, name, title) => screen(id, name, [
-  ['menu-back', {}], ['menu-shade', {}], ['menu-title', { ...at(50, 44, 300, 38), text: title, font: 'menu-name' }], ['menu-text', { ...at(50, 78, 300, 14), text: '{search}' }], play(94, 'do:continue', { loads: 'loading' }), ...items([['{seek}', 'do:search', { show: 'pair' }], ['Play with a friend', 'do:friend', { show: 'pair' }]], 130), ...items([['Play with friends', 'do:friend', { show: 'many' }]], 130),
+  ['menu-back', {}], ['menu-shade', {}], ['menu-title', { ...at(50, 44, 300, 38), text: title, font: 'menu-name' }], ['menu-text', { ...at(50, 78, 300, 14), text: '{search}' }], play(94, 'do:continue', { loads: 'loading' }), ...items([['{seek}', 'do:search'], ['Play with a friend', 'do:friend', { show: 'pair' }]], 130), ...items([['Play with friends', 'do:friend', { show: 'many' }]], 153),
   ...rows([['Map', 'map'], ['Opponent difficulty', 'level'], ['Points to win', 'points'], ['Weapons', 'arms']], 188), ...backTo('do:modes', 286)
 ]);
 // A duel with a friend, see duel/friend.js. One tells the code to the other, who writes it into a real field over it, see duel/sheet.js. Only the host chooses

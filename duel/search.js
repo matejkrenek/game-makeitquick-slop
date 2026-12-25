@@ -1,5 +1,5 @@
 // Looks for somebody unknown who wants a duel at the same moment. It goes on while the player does something else, a room that was found is for friend.meet()
-//   const search = createSearch({ find, change, done }); search.start({ map, to }); search.offer({ map, to }); search.stop(); search.on
+//   const search = createSearch({ find, change, done }); search.start({ map, to, game }); search.offer({ map, to }); search.stop(); search.on
 // find({ data, signal }) = findRoom() of the engine, data = what the duel is about when this player becomes the host. change() after every start and end, done(promise of the room) when it is over: found, or why it could not be
 export function createSearch({ find, change, done }) {
   let now = null;   // { data, ends }
