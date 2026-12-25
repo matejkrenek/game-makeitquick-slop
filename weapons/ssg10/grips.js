@@ -17,8 +17,8 @@ export const grips = [
   {
     // Close to the magazine, so that the arm is bent. The forend lies in the palm, the thumb on its left side and the fingers on the right one, the forearm comes from below
     id: 'support', name: 'Hand under the forend', hand: 'left', part: 'forend', way: [-0.05, -0.05, 0],
-    at: [-0.0365, -0.0999, -0.0383], turn: [17.8, -48.5, -157],
-    fingers: { thumb: [31, 19, -3.7, 9.5, -14.5], index: [-12.8, 45.8, 25.9, -4.2, 0], middle: [33, 11.4, 5.1, -0.2, 0], ring: [43, 10.7, 5.2, 3.7, 0], little: [53.1, 3.6, -0.7, 0.4, 0] }
+    at: [-0.0451, -0.0793, -0.0241], turn: [2.6, -50.3, -177.2],
+    fingers: { thumb: [35.6, 9, -0.2, 24.2, -27], index: [21.6, 34.5, 16.1, -9.2, 0], middle: [60.6, 3.7, 9.3, -6.6, 0], ring: [73.5, -1.3, 4.2, -8.4, 0], little: [70.3, 28.4, 35, -9.8, 0] }
   },
   {
     // The magazine stands on the palm. `latch`: 0 = the thumb lies on its side, 1 = it is drawn back to the lever
