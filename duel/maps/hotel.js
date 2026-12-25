@@ -52,7 +52,7 @@ async function build(stage, base, m) {
   leaves(kit, scene, m);
 
   // ---- Light: the moon through the glass, everywhere else lamps without shadows, each only for its own room
-  sunlight(scene, '#a9c4ff', 3, MOON, [X, Z], { high: TOP, detail: 2 });
+  sunlight(scene, '#a9c4ff', 3, MOON, [X, Z], { high: TOP, detail: 1 });
   scene.add(new THREE.HemisphereLight('#ffeeda', '#8a7763', 0.8));
   const put = (x, y, z, color, power, far) => { for (const s of [-1, 1]) lamp(scene, new THREE.Vector3(s * x, y, s * z), color, power, far); };
   put(-7.6, 3.5, -5.4, '#ffc27c', 22, 10); put(7.6, 3.5, -5.4, '#ffc27c', 22, 10);
