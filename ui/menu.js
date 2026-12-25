@@ -159,8 +159,8 @@ export const modesScreen = (id, name) => screen(id, name, [
 // Weapon assembly: one of the weapons is chosen, it lies on the table behind it
 export const pickScreen = (id, name, title, weapons) => screen(id, name + ', choice of a weapon', [
   ['menu-back', {}], ['menu-shade', {}], ['menu-title', { ...at(50, 44, 300, 38), text: title, font: 'menu-name' }], ['menu-text', { ...at(50, 84, 300, 14), text: 'Choose a weapon' }],
-  ...weapons.map((of, i) => ['assembly-weapon', { name: of, ...at(50 + i % 2 * 184, 108 + Math.floor(i / 2) * 124, 172, 112), of, action: 'do:take-' + of }]),
-  ...items([PACK, ...MORE, ...LEAVE], 236)
+  ...weapons.map((of, i) => ['assembly-weapon', { name: of, ...at(254 + i % 2 * 175, 48 + Math.floor(i / 2) * 94, 161, 84), of, action: 'do:take-' + of }]),
+  ...items([PACK, ...MORE, ...LEAVE], 112)
 ]);
 // The game stands: list = items of the place, [text, action]
 export const pauseScreen = (id, name, list, choices = CHOICES, title = 'Paused') => screen(id, name + ', paused', [

@@ -6,9 +6,10 @@ import * as THREE from 'three';
 import { loadModel } from 'engine';
 import { createDeeds } from './deeds.js';
 import { grips, wrists } from './grips.js';
-import { ease, lineAt } from './score.js';
+import { createClock, ease, lineAt } from './score.js';
 
 const { min, max, exp, sin, hypot, abs } = Math, RAD = Math.PI / 180, MM = 0.001, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q = () => new THREE.Quaternion(), M = () => new THREE.Matrix4();
+const FAR = 150;   // how far the mouse goes for one act
 const ONE = V(1, 1, 1), SIDES = ['right', 'left'], HOLDS = new Set(['slide', 'lock', 'depth', 'squeeze', 'fov', 'press', 'tuck']);
 export const TOP = 0.9825;   // the mat on the table
 // Whoever bends over a table still has the shoulders under the eyes and the elbows down at the sides, whatever the head looks at. Metres from the eyes and a way, for the right arm
@@ -27,6 +28,7 @@ export async function createHandwork(stage, gun, { round, rounds = 7, sound = ()
   add('magazine', null); add('fingers', group()); add('left', group()); add('right', group()); add('eyes', null); add('look', null);
   for (let i = 0; i < rounds; i++) { const g = group(); g.add(live()); g.visible = false; add('round-' + i, g).round = true; }
   for (const grip of grips) hands.add(grip);
+  weapon.set(); gun.place();   // every part in its place, that is where they are measured
   // The hand on a unit has the coordinates of the weapon, so its nodes go to the group of the unit as they are
   const rests = new Map(), owner = {};
   for (const unit of spec.strip) for (const n of spec.units[unit]) { const o = nodes[n]; rests.set(n, { parent: o.parent, position: o.position.clone(), quaternion: o.quaternion.clone(), scale: o.scale.clone() }); }
@@ -47,8 +49,8 @@ export async function createHandwork(stage, gun, { round, rounds = 7, sound = ()
     }
   }
 
-  let score = null, clock = 0, cue = 0, running = false, alive = 0, lines = {}, usual = null;
-  const deeds = createDeeds(weapon), ways = {}, focus = { eye: [0, 1.5, -0.42], yaw: 0, pitch: -0.75, fov: 38, look(dx, dy) { glance.x -= dx * 0.00035; glance.y -= dy * 0.00035; } }, glance = { x: 0, y: 0 }, lean = V(), knock = spring3(420, 26), twist = spring3(380, 24);
+  let score = null, time = null, clock = 0, cue = 0, running = false, alive = 0, lines = {}, usual = null;
+  const deeds = createDeeds(weapon), ways = {}, focus = { eye: [0, 1.5, -0.42], yaw: 0, pitch: -0.75, fov: 38, look(dx, dy) { if (work.held) { const way = time?.near?.way; if (way) time.push((dx * way[0] + dy * way[1]) / FAR); return; } glance.x -= dx * 0.00035; glance.y -= dy * 0.00035; } }, glance = { x: 0, y: 0 }, lean = V(), knock = spring3(420, 26), twist = spring3(380, 24);
   const a = V(), b = V(), q = Q(), m = M(), wave = V(), e = new THREE.Euler();
   // Where a thing is now: every way begins where the ones before it would be at this moment
   function place(name, t) {
@@ -110,10 +112,13 @@ export async function createHandwork(stage, gun, { round, rounds = 7, sound = ()
     get on() { return running; }, get near() { return false; }, get trigger() { return deeds.pulling; }, get text() { return ''; }, toggle() {},
     get t() { return clock; }, get score() { return score; }, get done() { return !!score && clock >= score.length; },
     get chapter() { return score?.chapters.findLast(c => c.t <= clock)?.name ?? ''; },
+    // What the player does now, see act() in score.js: { text, way, side }, null = the hands go on by themselves. k = how much of it is done. held = the button that takes hold is down, click() = it was pressed, alone = the hands do it without the player
+    get act() { return running ? time.act : null; }, get k() { return time.k; }, held: false,
+    click() { if (time?.near && !time.near.way) time.push(1); }, set alone(on) { if (time) time.alone = on; },
     // state = how the weapon is at the beginning, see weapon.set()
     play(next, state) {
       weapon.set(state); reset();
-      score = next; running = true;
+      score = next; time = createClock(score); running = true;
       for (const w of score.ways) (ways[w.thing] ??= []).push(w);
       person.lay = { at: V(), turn: Q(), k: 1 }; person.focus = focus;
       gun.instead.hand_left = things.left.node; gun.instead.hand_right = things.right.node; gun.instead.round_chamber = things.fingers.node;
@@ -122,6 +127,7 @@ export async function createHandwork(stage, gun, { round, rounds = 7, sound = ()
     // The weapon is in the hands of the player again
     leave() {
       running = false; gun.carried = null;
+      for (const o of Object.values(things)) if (o.round) o.node.visible = false;
       delete gun.instead.hand_left; delete gun.instead.hand_right; delete gun.instead.round_chamber;
       if (usual) for (const side of SIDES) { const arm = hands.arms[side], u = usual[side]; arm.wrist = u.wrist; arm.shoulder.copy(u.shoulder); arm.elbow.copy(u.elbow); }
       usual = null;
@@ -131,7 +137,7 @@ export async function createHandwork(stage, gun, { round, rounds = 7, sound = ()
     update(dt) {
       alive += dt;
       if (!running) return;
-      clock += dt;
+      time.update(dt); clock = time.t;
       for (; cue < score.cues.length && score.cues[cue].t <= clock; cue++) {
         const { what, value } = score.cues[cue];
         if (what === 'offer') things['round-' + value].node.visible = false;
@@ -141,7 +147,7 @@ export async function createHandwork(stage, gun, { round, rounds = 7, sound = ()
       lines = {};
       for (const name in score.lines) lines[name] = lineAt(score.lines[name], clock);
       for (const name in lines) if (lines[name] && !HOLDS.has(name)) gun.extra[name] = lines[name].x;
-      deeds.follow(lines, dt);
+      deeds.follow(lines, dt, time.speed);
       knock.step(dt); twist.step(dt);
       sort();
       for (const name of ['frame', 'slide', ...spec.strip.filter(u => u !== 'slide'), 'magazine', 'fingers', 'left', 'right', 'eyes', 'look']) place(name, clock);

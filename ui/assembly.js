@@ -40,5 +40,32 @@ export const elements = {
       if (m.name) write(g, m.name, b.x + b.w / 2, b.y + 15, { font: 'menu-on', color: INK, align: 0.5 });
       g.restore();
     }
+  },
+  // data.act = what the player does now, { text, way: [x, y] or null for a click, k = 0 to 1 how much of it is done, held = the button is down }
+  'assembly-act': {
+    name: 'What to do', size: [360, 44], make: {}, props: [],
+    draw(g, b, el, { memory: m, dt, data }) {
+      if (data.act) { m.act = { ...data.act }; }
+      m.seen = max(0, min(1, (m.seen ?? 0) + dt * (data.act ? 9 : -7)));
+      if (!m.act || !m.seen) return;
+      const { text, way, k, held } = m.act, x = b.x + b.w / 2, y = b.y + 13;
+      m.time = (m.time ?? 0) + dt; m.down = max(0, min(1, (m.down ?? 0) + (held ? dt * 12 : -dt * 8)));
+      g.save(); g.globalAlpha *= m.seen;
+      // A mouse with its left button, and beside it the way it goes. Until the player takes hold it shows how
+      const show = m.time * 0.8 % 1, go = way ? (held ? 0 : 7 * max(0, min(1, show * 1.6)) - 3.5) : 0, on = way ? max(m.down, held ? 1 : 0.55) : show < 0.3 ? 1 : 0.2;
+      const mx = x - (way ? 7 : 0) + (way ? way[0] * go : 0), my = y + (way ? way[1] * go : 0);
+      g.lineWidth = 1; g.strokeStyle = INK; g.fillStyle = 'rgba(12,15,13,.65)';
+      g.beginPath(); g.roundRect(mx - 6, my - 9, 12, 18, 6); g.fill();
+      g.save(); g.clip(); g.fillStyle = INK; g.globalAlpha *= on; g.fillRect(mx - 6, my - 9, 6, 7); g.restore();
+      g.beginPath(); g.roundRect(mx - 6, my - 9, 12, 18, 6); g.moveTo(mx - 6, my - 2); g.lineTo(mx + 6, my - 2); g.moveTo(mx, my - 9); g.lineTo(mx, my - 2); g.stroke();
+      if (way) {
+        const [i, j] = way, L = 11, cx = x + 11, ax = cx - i * L, ay = y - j * L, ex = cx + i * L, ey = y + j * L;
+        g.lineCap = 'round'; g.lineWidth = 2; g.globalAlpha *= 0.35; g.beginPath(); g.moveTo(ax, ay); g.lineTo(ex, ey); g.stroke(); g.globalAlpha /= 0.35;
+        if (k > 0) { g.beginPath(); g.moveTo(ax, ay); g.lineTo(ax + (ex - ax) * k, ay + (ey - ay) * k); g.stroke(); }
+        g.beginPath(); g.moveTo(ex - i * 4 - j * 4, ey - j * 4 - i * 4); g.lineTo(ex, ey); g.lineTo(ex - i * 4 + j * 4, ey - j * 4 + i * 4); g.stroke();
+      }
+      write(g, text, x, b.y + 37, { font: 'menu-on', color: INK, align: 0.5 });
+      g.restore();
+    }
   }
 };
