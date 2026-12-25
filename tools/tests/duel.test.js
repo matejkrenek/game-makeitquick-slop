@@ -65,6 +65,40 @@ test('With an empty weapon it goes out of sight and loads', () => {
   assert.equal(clear([4.5, 1.6, -5], [body.x, 1.2, body.z], [WALL]), false);
 });
 
+// The same with a body that has weight and can slide: the one of the engine
+function slides({ level, foe, solids = [], seconds = 60, seed = 7, rounds = 16 }) {
+  const flow = createFlow({ min: [-10, -10], max: [10, 10], solids, radius: 0.36 }), brain = createBrain({ flow, solids, level, half: 9.5, random: dice(seed) }), body = { x: 0, z: 6, vx: 0, vz: 0, yaw: 0, pitch: 0, aim: 0, sliding: false }, list = [];
+  for (let t = 0; t < seconds; t += 1 / 60) {
+    const speed = Math.hypot(body.vx, body.vz), wish = brain.think(1 / 60, { x: body.x, z: body.z, eye: body.sliding ? 0.8 : 1.62, yaw: body.yaw, pitch: body.pitch, aim: body.aim, rounds, full: 16, busy: false, speed, sliding: body.sliding }, { eye: 1.62, chest: 1.25, down: false, ...foe(t) });
+    if (wish.slide) {
+      assert.ok(!body.sliding && speed > 4.3, 'only out of a run');
+      assert.ok(-(body.vx * Math.sin(body.yaw) + body.vz * Math.cos(body.yaw)) > speed * 0.5, 'and forwards, otherwise the body does not do it');
+      body.sliding = true; list.push({ t, x: body.x, z: body.z });
+    }
+    if (body.sliding) { const k = Math.max(0, 1 - 5 / 60 / speed); body.vx *= k; body.vz *= k; if (speed < 1.8) { body.sliding = false; Object.assign(list.at(-1), { toX: body.x, toZ: body.z }); } }
+    else { const long = Math.max(1, Math.hypot(wish.x, wish.z)), v = wish.run ? 5.6 : wish.aim ? 1.2 : 2.3, q = 1 - Math.exp(-9 / 60); body.vx += (wish.x / long * v - body.vx) * q; body.vz += (wish.z / long * v - body.vz) * q; }
+    const x = body.x + body.vx / 60, z = body.z + body.vz / 60;
+    if (flow.free(x, z)) { body.x = x; body.z = z; } else body.vx = body.vz = 0;
+    body.yaw = wish.yaw; body.pitch = wish.pitch; body.aim = Math.max(0, Math.min(1, body.aim + (wish.aim ? 4 : -4) / 60));
+    if (body.sliding && wish.aim) list.aimed = true;
+  }
+  return list;
+}
+
+test('In a fight it slides past the other one, better ones more often, and aims meanwhile', () => {
+  const many = {};
+  for (const level in LEVELS) {
+    many[level] = 0;
+    for (const seed of [11, 222, 3333, 44444]) {
+      const list = slides({ level, foe: there, seed });
+      many[level] += list.length;
+      if (list.length) assert.ok(list.aimed);
+      for (const { toX, toZ } of list) if (toX !== undefined) assert.ok(Math.hypot(toX, toZ + 3) > 1, 'not into them');
+    }
+  }
+  assert.ok(many.easy < many.normal && many.normal < many.hard, JSON.stringify(many));
+});
+
 test('Rounds: nobody is hurt before and after them, the first with enough wins', () => {
   const heard = [], match = createMatch({ onRound: n => heard.push(n), onEnd: won => heard.push(won) });
   match.start();

@@ -1,22 +1,24 @@
 // What the opponent wants: where to go, where to look, when to shoot. It has the same body, weapon and controls as the player and gets only what it could see and hear.
 // Only numbers, no three.js, runs in Node.
 //   const brain = createBrain({ flow, solids: ground.sight, spots: ground.spots, level: 'normal' }); const wish = brain.think(dt, me, foe); brain.hear(x, z, wide);
-// me = { x, z, eye: height of the eyes, yaw, pitch, aim: 0 to 1, rounds, full, busy: the hands do something, over(dx, dz, after, back) = the plan of a jump over what is that way or null, after = m it runs before, back = backwards, vaulting: it is over it now, striking: it kicks, air: it is in a jump }, foe = { x, z, eye, chest: heights of the eyes and the chest, down }
-// wish = { x, z: way to go in the world, run, aim, fire, load, jump: over the thing in front, kick: id of a strike or null, crouch, lean, yaw, pitch: where to look now }
+// me = { x, z, eye: height of the eyes, yaw, pitch, aim: 0 to 1, rounds, full, busy: the hands do something, over(dx, dz, after, back) = the plan of a jump over what is that way or null, after = m it runs before, back = backwards, vaulting: it is over it now, speed: m/s over the ground, sliding: it is in a slide, thrown: it has no control now, striking: it kicks, air: it is in a jump }, foe = { x, z, eye, chest: heights of the eyes and the chest, down }
+// wish = { x, z: way to go in the world, run, aim, fire, load, jump: over the thing in front, slide: down into a slide out of this run, kick: id of a strike or null, crouch, lean, yaw, pitch: where to look now }
 import { shovesAt } from '../arena/strikes.js';
 
 const { abs, min, max, hypot, atan2, sin, cos, exp, sqrt, PI } = Math;
 export const round = a => a - Math.round(a / (2 * PI)) * 2 * PI;
 
-// react: s from seeing to doing, first: how far the first aim is off (rad), settle: s in which that gets smaller, wander: how much the hands sway (rad), late: s the aim is behind somebody who moves, turn: the quickest look (rad/s), gap: s between shots, still: how long it stays at one place in a fight, s, kick: s between two kicks when the other one is that near
+// react: s from seeing to doing, first: how far the first aim is off (rad), settle: s in which that gets smaller, wander: how much the hands sway (rad), late: s the aim is behind somebody who moves, turn: the quickest look (rad/s), gap: s between shots, still: how long it stays at one place in a fight, s, slide: how often it slides when it changes its mind in a fight, twice as often when it has to get out of sight or meets somebody on the run, kick: s between two kicks when the other one is that near
 const CLOSE = 1.35, KICKS = [['kick-front', 0.22], ['kick-side', 0.4], ['kick-low', 0.56], ['kick-knee', 0.68], ['kick-sweep', 0.76], ['kick-high', 0.86], ['kick-axe', 0.92], ['kick-spin', 1]], SHOVED = 0.45;   // m to somebody who can be kicked, a knee only when they are nearer than 0.95, which one by chance, how often somebody is pushed by the hands instead, when they are free
 const CHARGE = { chance: 0.05, from: 3, to: 6.5, time: 1.3, leap: 3.5, legs: 0.1 };   // now and then it runs at somebody, jumps and goes into them with both feet: how often when it changes its mind in a fight, m, s it runs at most, m it jumps from, s after it the legs go
 const kickAt = (far, r) => { const [id] = KICKS.find(([, k]) => r < k); return id === 'kick-knee' && far > 0.95 ? 'kick-front' : id; };
 const SAVES = 0.3, ASIDE = [0, 0.4, -0.4], AFTER = [0, 1.2, 2.6], RETREAT = 0.35, NEAR = 4.5;   // m of the way that a jump over something has to save, ways it tries from the straight one (rad), m of a run before it, how often it goes backwards over a thing right behind it when the other one is nearer than NEAR (m)
+// A slide starts with a run, only then there is speed for it. at = m/s it goes down from, run = s the run takes at most, way = m of both together, wide = ways past the other one (rad from straight at them): the legs run where the eyes nearly look, so not more, rest = s from one to the next
+const SLIDE = { at: 4.6, run: 1, way: 4.5, wide: [0.55, 0.8], room: 1.3, rest: 2.5 };
 export const LEVELS = {
-  easy: { react: 0.6, first: 0.13, settle: 0.8, wander: 0.045, late: 0.3, turn: 3.2, gap: [0.5, 1], still: [0.8, 1.8], kick: [3, 6] },
-  normal: { react: 0.38, first: 0.085, settle: 0.5, wander: 0.026, late: 0.17, turn: 5, gap: [0.3, 0.6], still: [0.5, 1.3], kick: [1.8, 3.6] },
-  hard: { react: 0.23, first: 0.05, settle: 0.3, wander: 0.013, late: 0.08, turn: 8, gap: [0.18, 0.34], still: [0.35, 0.9], kick: [1, 2.2] }
+  easy: { react: 0.6, first: 0.13, settle: 0.8, wander: 0.045, late: 0.3, turn: 3.2, gap: [0.5, 1], still: [0.8, 1.8], slide: 0.1, kick: [3, 6] },
+  normal: { react: 0.38, first: 0.085, settle: 0.5, wander: 0.026, late: 0.17, turn: 5, gap: [0.3, 0.6], still: [0.5, 1.3], slide: 0.35, kick: [1.8, 3.6] },
+  hard: { react: 0.23, first: 0.05, settle: 0.3, wander: 0.013, late: 0.08, turn: 8, gap: [0.18, 0.34], still: [0.35, 0.9], slide: 0.6, kick: [1, 2.2] }
 };
 
 // Whether nothing stands between two points [x, y, z]. solids = boxes { min, max }
@@ -49,9 +51,9 @@ export function createBrain({ flow, solids, level = 'normal', spots = null, half
   let high = tall(solids);
   // Places to run to, a metre and a half apart: those of the map, see ground.js, or a square
   if (!spots) { spots = []; for (let x = -half; x <= half; x += 1.5) for (let z = -half; z <= half; z += 1.5) if (flow.free(x, z)) spots.push([x, z]); }
-  let L = LEVELS[level], seen = 0, unseen = 9, known = null, aimed = null, off = [0, 0], shot = 0, strafe = 1, change = 0, low = false, lean = 0, goal = null, time = 0, vy = 0, vp = 0, press = 0, stuck = 0, last = null, to = null, hop = null, flee = null, tried = 0, rested = 0, pushed = null, charge = 0, flown = 0;
+  let L = LEVELS[level], seen = 0, unseen = 9, known = null, aimed = null, off = [0, 0], shot = 0, strafe = 1, change = 0, low = false, lean = 0, goal = null, time = 0, vy = 0, vp = 0, press = 0, stuck = 0, last = null, to = null, hop = null, flee = null, tried = 0, rested = 0, pushed = null, charge = 0, flown = 0, dash = null, slid = 0, ran = null;
 
-  function reset() { seen = 0; unseen = 9; known = aimed = null; off = [0, 0]; shot = 0.3; change = 0; low = false; lean = 0; goal = null; vy = vp = press = stuck = charge = 0; last = to = hop = flee = null; }
+  function reset() { seen = 0; unseen = 9; known = aimed = null; off = [0, 0]; shot = 0.3; change = 0; low = false; lean = 0; goal = null; vy = vp = press = stuck = charge = 0; last = to = hop = flee = dash = ran = null; slid = 0; }
   // The nearest place that the other one does not see
   function cover(me, foe) {
     let best = null, least = Infinity;
@@ -86,6 +88,25 @@ export function createBrain({ flow, solids, level = 'normal', spots = null, half
     return plan && plan.kind !== 'climb' && flow.free(me.x + x * plan.land, me.z + z * plan.land) ? { x, z } : null;
   }
 
+  // A run and a slide that way, as far as there is room and never into the other one. eyes = whom it looks at, null = where it goes
+  function slideTo(me, x, z, eyes, way = SLIDE.way) {
+    const ex = me.x + x * way, ez = me.z + z * way;
+    if (me.speed === undefined || !flow.free(ex, ez) || !flow.straight(me.x, me.z, ex, ez)) return false;
+    if (eyes) { const along = max(0, min(way, (eyes.x - me.x) * x + (eyes.z - me.z) * z)); if (hypot(me.x + x * along - eyes.x, me.z + z * along - eyes.z) < SLIDE.room) return false; }
+    dash = { x, z, eyes: !!eyes, left: SLIDE.run, down: false }; slid = SLIDE.rest; charge = 0;
+    return true;
+  }
+  // Past the other one on either side
+  function slidePast(me, foe) {
+    const straight = atan2(foe.x - me.x, foe.z - me.z), side = random() < 0.5 ? 1 : -1;
+    return SLIDE.wide.some(wide => [side, -side].some(s => slideTo(me, sin(straight + wide * s), cos(straight + wide * s), foe)));
+  }
+  // Out of sight, when that is far enough for a slide
+  function slideAway(me, [x, z]) {
+    const far = hypot(x - me.x, z - me.z);
+    return far > 2.5 && slideTo(me, (x - me.x) / far, (z - me.z) / far, null, min(far, SLIDE.way));
+  }
+
   return {
     reset,
     get known() { return known; },         // where it believes the other one is, null = no idea
@@ -96,7 +117,7 @@ export function createBrain({ flow, solids, level = 'normal', spots = null, half
     // A noise from somewhere: it knows about where it was, somewhere in a square `wide` metres large
     hear(x, z, wide = 2) { if (seen > 0) return; known = { x: x + (random() - 0.5) * wide, z: z + (random() - 0.5) * wide }; unseen = min(unseen, 2.5); goal = null; },
     think(dt, me, foe) {
-      time += dt; shot -= dt; change -= dt; rested -= dt; charge -= dt;
+      time += dt; shot -= dt; change -= dt; rested -= dt; charge -= dt; slid -= dt;
       const dx = foe.x - me.x, dz = foe.z - me.z, far = hypot(dx, dz) || 1e-6, side = abs(round(atan2(-dx, -dz) - me.yaw)), eyes = [me.x, me.eye, me.z];
       const head = clear(eyes, [foe.x, foe.eye, foe.z], high), chest = clear(eyes, [foe.x, foe.chest, foe.z], high), sees = !foe.down && (head || chest) && (side < 1.15 || far < 2.5);
       if (sees) {
@@ -107,10 +128,12 @@ export function createBrain({ flow, solids, level = 'normal', spots = null, half
         if (seen > L.react * 0.5) known = { x: foe.x, z: foe.z };
       } else { unseen += dt; if (unseen > 0.25) seen = 0; }
       const fight = seen > L.react, empty = me.rounds === 0, spare = me.rounds < me.full * 0.4 && unseen > 1.8;
-      const wish = { x: 0, z: 0, run: false, aim: false, fire: false, load: (empty || spare) && !me.busy && press <= 0, jump: false, kick: null, crouch: false, lean: 0, yaw: me.yaw, pitch: me.pitch };
+      const wish = { x: 0, z: 0, run: false, aim: false, fire: false, load: (empty || spare) && !me.busy && press <= 0, jump: false, slide: false, kick: null, crouch: false, lean: 0, yaw: me.yaw, pitch: me.pitch };
       press = wish.load ? 0.3 : press - dt;   // a key is pressed, not held
       let look = null;
       to = null;
+      // Met on the run: down at once and on that way
+      if (sees && ran && seen > L.react * 0.5 && slid <= 0 && !dash && me.speed > SLIDE.at) { slid = SLIDE.rest; const long = hypot(...ran); if (random() < L.slide * 2) slideTo(me, ran[0] / long, ran[1] / long, foe, 3); }
 
       if (empty || me.busy) {
         // Nothing to shoot with: out of sight
@@ -118,11 +141,13 @@ export function createBrain({ flow, solids, level = 'normal', spots = null, half
         const [x, z] = goTo(me, goal.at);
         wish.x = x; wish.z = z; wish.run = sees && !me.busy;
         wish.crouch = !x && !z;
+        if (sees && slid <= 0 && !dash && !me.down) { slid = SLIDE.rest; if (random() < L.slide * 2) slideAway(me, goal.at); }
         look = known;
       } else if (fight) {
         goal = null;
         if (change <= 0) { change = between(L.still); const r = random(); strafe = r < 0.4 ? -strafe : r < 0.6 ? 0 : strafe || 1; low = far > 4 && random() < 0.25; lean = !strafe && random() < 0.5 ? (random() < 0.5 ? -1 : 1) : 0;
           if (far > CHARGE.from && far < CHARGE.to && !me.down && random() < CHARGE.chance && clear([me.x, 0.6, me.z], [foe.x, 0.6, foe.z], high)) { charge = CHARGE.time; change = max(change, charge); }
+          else if (far > 3 && slid <= 0 && !dash && !me.down && random() < L.slide) slidePast(me, foe);
         }
         // Aside, and not too near and not too far
         const near = far < NEAR ? -0.8 : far > 10 ? 0.7 : 0, x = dx / far, z = dz / far;
@@ -157,8 +182,18 @@ export function createBrain({ flow, solids, level = 'normal', spots = null, half
       last = [me.x, me.z];
       const leap = !!flee && !me.vaulting;   // asked for in the last frame, so it goes that way already
       if (!me.vaulting && (tried -= dt) <= 0) { tried = 0.2; flee = me.over && fight && sees && far < NEAR ? retreat(me, -dx / far, -dz / far) : null; hop = me.over && to && (wish.x || wish.z) ? shortcut(me) : null; }
+      // The run, then the slide with the weapon up. It ends by itself
+      if (dash && (me.vaulting || hop || flee || me.down || me.striking || me.thrown || (dash.left -= dt) <= 0 && !me.sliding || dash.down && !me.sliding)) dash = null;
+      if (dash) {
+        if (me.sliding && !dash.down) { dash.down = true; dash.left = SLIDE.run; }
+        Object.assign(wish, { x: dash.x, z: dash.z, run: !me.sliding, aim: me.sliding && !me.busy && !empty, jump: false, crouch: false, lean: 0 });
+        if (!dash.eyes) look = me.sliding ? known : null; else if (sees) look = foe;
+        wish.slide = !me.sliding && !dash.down && me.speed > SLIDE.at && abs(round(atan2(-dash.x, -dash.z) - me.yaw)) < 1;
+      }
       if (hop) { Object.assign(wish, { x: hop.x, z: hop.z, run: true, aim: false, crouch: false, lean: 0 }); look = null; }
       if (flee) Object.assign(wish, { x: flee.x, z: flee.z, crouch: false, lean: 0 });
+
+      ran = wish.run ? [wish.x, wish.z] : null;
 
       // Where to look: at the one it sees with an error that gets smaller, at the place where he was, or where it goes
       const k = exp(-dt / L.settle);
