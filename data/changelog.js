@@ -7,6 +7,9 @@ export default [
     ['Three maps of their own: Cemetery, Hospital and Gas station', 'Tři vlastní mapy: Hřbitov, Nemocnice a Benzínka'],
     ['Shoot off their arms and legs, they come on without them', 'Ustřel jim ruce i nohy, jdou dál i bez nich']
   ] },
+  { version: '0.24.1', date: '2026-12-26', changes: [
+    ['A match starts again on the web, it stopped with "The duel did not load"', 'Zápas na webu se zase spustí, končil hláškou „The duel did not load“']
+  ] },
   { version: '0.24.0', date: '2026-12-26', changes: [
     ['The game speaks Czech too, the language is in the settings', 'Hra umí i česky, jazyk se přepíná v nastavení']
   ] },
