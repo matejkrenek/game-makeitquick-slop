@@ -2,7 +2,7 @@
 import { breath, createBlood, createPlace, createRoom, createStage3d, createTrail, gradually, inviteLink, joinRoom } from 'engine';
 import { Box3, Vector3 } from 'three';
 import { createKit } from '../arena/kit.js';
-import { STRIKES } from '../arena/strikes.js';
+import { STRIKES, toss } from '../arena/strikes.js';
 import { WEAPONS, harmOf, pushOf } from '../arena/waves.js';
 import { createOwnBody } from '../game/body.js';
 import { createHeat, tensionOf } from '../game/tension.js';
@@ -124,7 +124,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
     if (friend.hosting) friend.round([mine, his]);
     foe.figure.show(true);
     down = false; wounds.clear(); blood.clear();
-    person.focus = null; person.hand.visible = true; body.rise(); body.show(true);
+    person.stand(); person.focus = null; person.hand.visible = true; body.rise(); body.show(true);
     person.position.set(mine.x, 0, mine.z); person.yaw = mine.yaw; person.pitch = person.leaning = 0; person.crouching = false;
     for (let i = 0; i < 4; i++) person.update(0.25);   // up from the floor, nobody sees it
     shooter.renew();
@@ -161,7 +161,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
     const hp = Math.max(0, stage.data.hp - harmOf(id, part));
     if (suffer(part, to, hp, pushOf(id, !hp), { at: new Vector3(...at), normal: to.clone().negate(), blunt: true })) { if (match.won('foe')) tell('foe'); } else thrown(to, id);
   }
-  function thrown(way, id) { const s = STRIKES[id]; if (s && !down) stage.person.shove(way.x * s.throws, way.z * s.throws, s.stun); }
+  function thrown(way, id) { const s = STRIKES[id]; if (s && !down) toss(stage.person, way, s); }
   // The player has `hp` left after a hit, true = none
   function suffer(part, way, hp, power = 1, place = {}) {
     const { data, person } = stage, harm = Math.max(0, data.hp - hp);
@@ -337,7 +337,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
       if (s.person.speed > 3.5 && !s.person.airborne && s.person.position.distanceTo(foe.person.position) < 9 && Math.random() < dt) foe.brain.hear(s.person.position.x, s.person.position.z);
       const now = s.person.position, { gait } = s.person;
       if (dt) { step.vy = (now.y - step.y) / dt; step.y = now.y; }
-      if (friend.on && !down) friend.tell(real, { x: now.x, y: now.y, z: now.z, yaw: s.person.yaw, pitch: s.person.pitch, vx: gait.vx, vy: step.vy, vz: gait.vz, leaning: s.person.leaning, crouching: s.person.crouching, sliding: s.person.sliding, air: s.person.airborne, aim: s.input.down('aim'), run: s.input.down('run') && s.person.speed > 0.5, ready: s.person.ready, vaulting: !!s.person.vault, thrown: s.person.thrown });
+      if (friend.on && !down) friend.tell(real, { x: now.x, y: now.y, z: now.z, yaw: s.person.yaw, pitch: s.person.pitch, vx: gait.vx, vy: step.vy, vz: gait.vz, leaning: s.person.leaning, crouching: s.person.crouching, sliding: s.person.sliding, air: s.person.airborne, aim: s.input.down('aim'), run: s.input.down('run') && s.person.speed > 0.5, ready: s.person.ready, vaulting: !!s.person.vault, thrown: s.person.thrown, falls: !!s.person.tumble });
       foe.update(dt, other, friend.on ? match.phase !== 'idle' : match.phase === 'fight' || match.phase === 'fallen');
       shooter.after(dt, s);
       if (!down) body.draw(dt);
