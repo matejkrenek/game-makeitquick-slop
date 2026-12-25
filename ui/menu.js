@@ -162,7 +162,7 @@ export const mainScreen = (id, name, title) => screen(id, name, [
 ]);
 // Play: what can be played, see modes.js
 export const modesScreen = (id, name) => screen(id, name, [
-  ['menu-back', {}], ['menu-title', { ...at(50, 44, 300, 30), text: 'Play' }],
+  ['menu-back', {}], ['menu-title', { ...at(50, 44, 300, 30), text: 'Play' }], ['menu-text', { ...at(400, 53, 74, 14), text: '{code_said}' }],   // a real field for the code is beside it, see duel/sheet.js
   ...MODES.map((mode, i) => { const { x, y, w, h } = cellOf(i); return ['menu-mode', { name: mode.name, ...at(x, y, w, h), of: mode.id, action: 'do:' + mode.id }]; }),
   ...items([['Back', 'do:back', { key: 'Esc' }]], 302)
 ]);
