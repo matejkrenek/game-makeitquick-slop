@@ -1,7 +1,7 @@
 // The game: the main menu over the table of the range, and its modes. Every place is made once, only one of them runs.
 // The menu needs only the table: weapons of the range and then the arena are made while the player is in it, so that they open at once. The duel and the assembly are made when they are first wanted,
 // maps of the duel change inside of it. The first time the logo of the studio (engine/studio/) covers it, over that is the loading page (index.html) until the table is ready
-import { createStudioLogo, invitation, loading } from 'engine';
+import { createStudioLogo, loading } from 'engine';
 import { createArenaStage } from '../arena/view.js';
 import { createAssemblyStage } from '../assembly/view.js';
 import { createDuelStage } from '../duel/view.js';
@@ -15,7 +15,7 @@ export function createGameView(root) {
   const host = () => { const el = document.createElement('div'); el.style.cssText = 'position:absolute;inset:0;visibility:hidden'; root.append(el); return el; };
   const note = document.createElement('p');   // says what did not load
   note.style.cssText = 'position:absolute;inset:0;display:grid;place-items:center;color:var(--dim)';
-  let invited = invitation(), wants = new URLSearchParams(location.search).has('friend');   // the link of a friend, or somebody who came to make a room
+  let wants = new URLSearchParams(location.search).has('friend');   // somebody came to play with a friend
   let places = null, now = 'range', screen = 'menu', visit = '', seen = false, ready = null, waits = false, logo = null;
   const debug = createDebug(root, { train() { places.range.stage.show('menu-modes'); duel(); } });   // gifts, not in the page for players
   const failed = name => e => { console.error(e); note.textContent = `The ${name} did not load: ${e.message}`; root.append(note); };
@@ -32,7 +32,7 @@ export function createGameView(root) {
     });
   }
   function leave() { const { stage } = places[now]; debug.show(false); stage.sound(false); stage.stop(); }
-  const menu = () => { leave(); run('range', 'menu').catch(failed('range')); };
+  const menu = (open = 'menu') => { leave(); run('range', open).catch(failed('range')); };
   // The range is behind the menu, only its weapons may still be on their way
   async function range() {
     const { stage } = places.range, { data } = stage;
@@ -78,7 +78,7 @@ export function createGameView(root) {
     if (!seen || now !== 'range') return;
     leave();
     // The mouse may only be locked right after a click, so after a wait the player starts it once more
-    await run('arena', 'arena-away');
+    await run('arena', stage.door());
     if (seen && now === 'arena' && navigator.userActivation?.isActive !== false) stage.play();
   }
   // The duel begins on its own screen, so nothing here depends on the click
@@ -96,11 +96,11 @@ export function createGameView(root) {
     if (places.duel) return;
     const el = host();
     try {
-      const stage = createDuelStage(el, { menu, loadout, crates, music, invited }), made = stage.start();
+      const stage = createDuelStage(el, { menu, loadout, crates, music }), made = stage.start();
       stage.stop();
       await made;
-      if (wants && !invited) stage.invite();
-      invited = ''; wants = false;
+      if (wants) stage.invite();
+      wants = false;
       places.duel = { el, stage };
     } catch (e) { el.remove(); throw e; }
   }
@@ -131,7 +131,7 @@ export function createGameView(root) {
       loadModes();
       if (ready || !seen) return;
       // Who comes to a friend gets the duel first
-      const { stage } = places.arena, first = invited || wants ? duel() : Promise.resolve();
+      const { stage } = places.arena, first = wants ? duel() : Promise.resolve();
       ready = first.then(() => places.range.stage.arm()).then(() => {
         const made = stage.start();
         if (now !== 'arena') stage.stop();   // it is only made, it does not run yet
