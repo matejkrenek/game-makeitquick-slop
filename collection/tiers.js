@@ -16,7 +16,7 @@ export const WEIGHT = { weapon: 6, sight: 2, muzzle: 2, gloves: 2, finish: 2 };
 
 // kind: { tier: ids }. Kinds are SLOTS of the loadout and keys of LOOK in duel/wardrobe.js. A colour is common and a camouflage uncommon, so they are not here
 export const RARE = {
-  weapon: { uncommon: 'cz-p10c', rare: 'walther-pdp pump-shotgun', epic: 'colt-1911 ak-47', legendary: 'desert-eagle ssg10' },
+  weapon: { uncommon: 'cz-p10c', rare: 'walther-pdp pump-shotgun', epic: 'colt-1911 ak-47 r8-revolver', legendary: 'desert-eagle ssg10' },
   sight: { uncommon: 'fibre night notch peep drum', rare: 'ring box slim window wide', epic: 'round micro' },
   muzzle: { uncommon: 'weight', rare: 'compensator brake', epic: 'suppressor' },
   finish: { uncommon: 'sand woodland', rare: 'arctic carbon tiger', epic: 'wave night christmas', legendary: 'lava regal viper' },

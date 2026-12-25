@@ -6,6 +6,8 @@ import { hands as glock, skins } from '../../weapons/glock-19/grips.js';
 import { hands as ak } from '../../weapons/ak-47/grips.js';
 import { hands as colt } from '../../weapons/colt-1911/grips.js';
 import { hands as eagle } from '../../weapons/desert-eagle/grips.js';
+import { hands as revolver } from '../../weapons/r8-revolver/grips.js';
+import { wheelgun } from '../../range/revolver.js';
 import { hands as pump } from '../../weapons/pump-shotgun/grips.js';
 import { hands as sniper } from '../../weapons/ssg10/grips.js';
 import { shooting as akShooting } from '../../weapons/ak-47/shooting.js';
@@ -26,7 +28,7 @@ const waysOf = ({ reload, inspect }) => [
   ...Object.keys(reload.ways.out).flatMap(out => Object.keys(reload.ways.into).flatMap(into => Object.keys(reload.ways.close).map(close => now => reload({ ...now, style: { out, into, close } })))),
   ...Object.keys(inspect.ways).map(style => now => inspect({ ...now, style }))
 ];
-const WEAPONS = [...['glock-19', ...LIKE_GLOCK].map(name => [name, glock, [reloading, unloading, inspecting]]), ['ak-47', ak, [reloadingRifle, unloadingRifle, inspectingRifle]], ['pump-shotgun', pump, [reloadingShells, unloadingShells, inspectingPump, finishing]], ['ssg10', sniper, [reloadingBolt, unloadingBolt, ...[bolting, inspectingBolt].flatMap(move => Object.keys(move.ways).map(style => now => move({ ...now, style })))]], ['desert-eagle', eagle, [...waysOf(massive), massive.unload]], ['colt-1911', colt, [...waysOf(classic), classic.unload]]];
+const WEAPONS = [...['glock-19', ...LIKE_GLOCK].map(name => [name, glock, [reloading, unloading, inspecting]]), ['ak-47', ak, [reloadingRifle, unloadingRifle, inspectingRifle]], ['pump-shotgun', pump, [reloadingShells, unloadingShells, inspectingPump, finishing]], ['ssg10', sniper, [reloadingBolt, unloadingBolt, ...[bolting, inspectingBolt].flatMap(move => Object.keys(move.ways).map(style => now => move({ ...now, style })))]], ['desert-eagle', eagle, [...waysOf(massive), massive.unload]], ['colt-1911', colt, [...waysOf(classic), classic.unload]], ['r8-revolver', revolver, [...waysOf(wheelgun), wheelgun.unload]]];
 
 for (const [name, hands] of WEAPONS) test(`${name}: every grip has a place, a turn and five fingers`, () => {
   const { grips } = hands, ids = idsOf(hands);
