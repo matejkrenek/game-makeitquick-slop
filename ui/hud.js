@@ -157,8 +157,9 @@ export const elements = {
   // More than two in a match: data.standings = [{ name, points, out, men }], who is out of this round is dark and crossed. men = with teams whether each of them stands
   'hud-standings': {
     name: 'Standings', size: [204, 42], make: { over: '', under: '' }, props: [],
-    draw(g, b, el, { data }) {
-      const say = text => text.replace(/\{(\w+)\}/g, (all, k) => data[k]), wide = b.w / (data.standings?.length || 1), soft = 'rgba(233,239,230,.8)';
+    draw(g, { x, y, w, h }, el, { data }) {
+      const many = data.standings?.length || 1, broad = max(w, many * 62), b = { x: x + (w - broad) / 2, y, w: broad, h };   // wider with more names
+      const say = text => text.replace(/\{(\w+)\}/g, (all, k) => data[k]), wide = b.w / many, soft = 'rgba(233,239,230,.8)';
       g.fillStyle = PLATE; g.fillRect(b.x, b.y, b.w, b.h);
       write(g, say(el.over), b.x + 8, b.y + 8, { shadow: false, color: soft }); write(g, say(el.under), b.x + b.w - 8, b.y + 8, { align: 1, shadow: false, color: soft });
       (data.standings ?? []).forEach(({ name: whole, points, out, men }, i) => {

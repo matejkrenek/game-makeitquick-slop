@@ -74,8 +74,8 @@ export function createDebug(root, { train }) {
   const restore = button('Back to what I really had', back);
   const body = el('div', { className: 'body', hidden: true },
     el('h2', {}, 'See yourself'),
-    el('div', { className: 'gifts' }, button('Train with a dummy in 1 v 1', () => { Object.assign(training, { dummy: true, view: 'behind', chain: true }); unfold(false); train(); })),
-    el('p', {}, 'Keys in every 1 v 1: P view, O dummy, J dummy in front of me, L chain of moves, T slow motion'),
+    el('div', { className: 'gifts' }, button('Train with a dummy', () => { Object.assign(training, { dummy: true, view: 'behind', chain: true }); unfold(false); train(); })),
+    el('p', {}, 'Keys in every Free for all of two: P view, O dummy, J dummy in front of me, L chain of moves, T slow motion'),
     el('h2', {}, 'Crates', brass),
     el('div', { className: 'gifts' }, ...GIFTS.map(n => button(n === 1 ? '+1 crate' : `+${n} crates`, () => crates(n))), button('No brass', () => put({ brass: 0 }))),
     el('h2', {}, 'What the next crates give'), el('div', { className: 'gifts' }, ...chances.map(([, b]) => b)),

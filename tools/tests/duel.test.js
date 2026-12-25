@@ -134,7 +134,7 @@ test('Points: a combo multiplies a kill, so fewer kills may win, but none never 
   match.start();
   for (const _ of [1, 2, 3]) { next('foe'); match.update(AFTER + 0.01); }
   next('me', { times: 4, ago: 2.5, moves: ['slide', 'frontflip'] });
-  assert.deepEqual([match.me, match.foe, match.kills], [4 * KILL, 3 * KILL, { me: 1, foe: 3, rival: 0 }]);
+  assert.deepEqual([match.me, match.foe, match.kills], [4 * KILL, 3 * KILL, { me: 1, foe: 3, rival: 0, third: 0, fourth: 0 }]);
   assert.deepEqual(match.last, { who: 'me', points: 4 * KILL, by: '', times: 4, ago: 2.5, moves: ['slide', 'frontflip'] });
   match.update(AFTER + 0.01);
   assert.equal(match.last, null);
@@ -161,7 +161,7 @@ test('A map: rounds begin apart, unseen and where one can walk to', () => {
 test('A map: three begin apart too, and nobody sees another', () => {
   const walls = [...ROOM, box(-7, -0.2, -2.5, 0.2, 3), box(2.5, -0.2, 7, 0.2, 3), box(-7, -4, -6.8, 0, 3), box(6.8, 0, 7, 3, 3)], ground = createGround({ area: AREA, start: [-5, 2], solids: walls, random: dice() });
   for (let i = 0; i < 20; i++) {
-    const all = ground.three();
+    const all = ground.several(3);
     assert.equal(all.length, 3);
     for (const [a, b] of [[0, 1], [1, 2], [0, 2]].map(l => l.map(n => all[n]))) {
       assert.ok(Math.hypot(a.x - b.x, a.z - b.z) > 13 * 0.5 - 1e-6);
@@ -185,7 +185,24 @@ test('Three: a kill pays at once, the round goes on until one is left, and who l
   assert.equal(match.round, 4);
   match.won('foe', undefined, '', true); match.won('rival'); after();
   assert.deepEqual([match.phase, match.first, ends.join()], ['done', 'rival', 'false']);
-  assert.deepEqual(match.kills, { me: 2, foe: 1, rival: 3 });
+  assert.deepEqual(match.kills, { me: 2, foe: 1, rival: 3, third: 0, fourth: 0 });
+});
+test('A map: four and five begin at different places, on a small map too', () => {
+  const ground = createGround({ area: AREA, start: [-5, 2], solids: [...ROOM, box(-7, -0.2, -2.5, 0.2, 3), box(2.5, -0.2, 7, 0.2, 3)], random: dice() });
+  for (const n of [4, 5]) for (let i = 0; i < 10; i++) {
+    const all = ground.several(n);
+    assert.equal(all.length, n);
+    for (const [k, a] of all.entries()) for (const b of all.slice(k + 1)) assert.ok(Math.hypot(a.x - b.x, a.z - b.z) > 3, `${n}: ${Math.hypot(a.x - b.x, a.z - b.z)}`);
+  }
+});
+test('Five: the round goes on until one is left and the fifth can win too', () => {
+  const ends = [], match = createMatch({ onEnd: won => ends.push(won) });
+  match.to = 3 * KILL;
+  match.start(); match.update(READY + 0.01);
+  for (const [whom, goesOn] of [['foe', true], ['rival', true], ['third', false]]) match.won('fourth', undefined, '', goesOn, 'fourth', whom);
+  match.update(AFTER + 0.01);
+  assert.deepEqual([match.phase, match.first, match.fourth, match.kills.fourth, match.men.third.deaths, ends.join()], ['done', 'fourth', 3 * KILL, 3, 1, 'false']);
+  match.start(); assert.equal(match.fourth, 0);
 });
 test('A map: two teams begin apart, each together', () => {
   const walls = [...ROOM, box(-7, -0.2, -2.5, 0.2, 3), box(2.5, -0.2, 7, 0.2, 3), box(-7, -4, -6.8, 0, 3), box(6.8, 0, 7, 3, 3)], ground = createGround({ area: AREA, start: [-5, 2], solids: walls, random: dice() });

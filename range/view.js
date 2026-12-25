@@ -87,9 +87,9 @@ const HINTS = { free: TAKE, reach: TAKE, carry: [['', 'Bring it over the magazin
 // Screens of the main menu with a flight through the maps behind them, the others show something on the table
 const FLOWN = ['menu', 'menu-modes', 'menu-settings', 'menu-graphics', 'menu-keys', 'menu-controls'];
 
-// The range is also what is seen behind the loadout and the crates, and it has the main menu. menu(), arena(), duel(), trio(), teams(), join(code), assembly(), range() and loadout() are what the game does when they are asked for, back() = from a screen of the menu, packed() = the loadout was left, onMenu(yes) = the main menu is seen or not, see game/view.js.
+// The range is also what is seen behind the loadout and the crates, and it has the main menu. menu(), arena(), free(), teams(), join(code), assembly(), range() and loadout() are what the game does when they are asked for, back() = from a screen of the menu, packed() = the loadout was left, onMenu(yes) = the main menu is seen or not, see game/view.js.
 // data.visiting = the loadout is open from the pause of some place
-export function createRangeStage(host, { menu, arena, duel, trio, teams, join, assembly, range: play, loadout, back, packed, music, onMenu = () => {} }) {
+export function createRangeStage(host, { menu, arena, free, teams, join, assembly, range: play, loadout, back, packed, music, onMenu = () => {} }) {
   const meter = createMeter(), heat = createHeat(12), shooter = createShooter({ room: 'range', table: TABLE_WORK, clumsy: FIGHTERS.player.clumsy }), wounds = createWounds(shooter);
   let range = null, table = null, flyover = null, showcase = null, portrait = null, crate = null, before = '', since = 0, body = null, blood = null, seen = 0, out = false, arming = null;   // out = in the main menu
   // The menu is seen before there are weapons and the table is laid, they come while the player is in it
@@ -102,7 +102,7 @@ export function createRangeStage(host, { menu, arena, duel, trio, teams, join, a
   const sheet = createSheet(host, code => join(code), PLAY);
   const stage = createStage3d(host, {
     look: LOOK,
-    live: ['range'], guard: true, away: 'range-away', light: [0, 1.5, 0.1], data: { fps: 0, holes: 0, slow: '', hints: [], begun: false, loading: false, duel_loading: false, trio_loading: false, teams_loading: false, code_said: 'Code of a friend', range_loading: false, assembly_loading: false, packing: false, visiting: false, arena_best: '', crate: '', won: null, used: false, shooter }, person: { x: 0, z: 0.05 },
+    live: ['range'], guard: true, away: 'range-away', light: [0, 1.5, 0.1], data: { fps: 0, holes: 0, slow: '', hints: [], begun: false, loading: false, free_loading: false, teams_loading: false, code_said: 'Code of a friend', range_loading: false, assembly_loading: false, packing: false, visiting: false, arena_best: '', crate: '', won: null, used: false, shooter }, person: { x: 0, z: 0.05 },
     actions: { ...shooter.actions, paper: [...FIRST.paper, 'Pad3'] },
     async build(s) {
       shooter.join(s);
@@ -172,8 +172,7 @@ export function createRangeStage(host, { menu, arena, duel, trio, teams, join, a
       if (id === 'continue') s.enter('range');
       else if (id === 'range') play();
       else if (id === 'arena') arena();
-      else if (id === 'duel') duel();
-      else if (id === 'trio') trio();
+      else if (id === 'free') free();
       else if (id === 'teams') teams();
       else if (id === 'assembly') assembly();
       else if (id === 'menu') menu();

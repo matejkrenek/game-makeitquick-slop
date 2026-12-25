@@ -8,6 +8,7 @@ import { createDuelStage } from '../duel/view.js';
 import { createRangeStage } from '../range/view.js';
 import { undress } from '../collection/own.js';
 import { loadModes } from '../ui/modes.js';
+import { settings } from '../ui/settings.js';
 import { createDebug } from './debug.js';
 import { music } from './music.js';
 
@@ -17,7 +18,7 @@ export function createGameView(root) {
   note.style.cssText = 'position:absolute;inset:0;display:grid;place-items:center;color:var(--dim)';
   let wants = new URLSearchParams(location.search).has('friend');   // somebody came to play with a friend
   let places = null, now = 'range', screen = 'menu', visit = '', seen = false, ready = null, waits = false, logo = null;
-  const debug = createDebug(root, { train() { places.range.stage.show('menu-modes'); duel(); } });   // gifts, not in the page for players
+  const debug = createDebug(root, { train() { places.range.stage.show('menu-modes'); settings.set('players', '2'); duel(); } });   // gifts, not in the page for players
   const failed = name => e => { console.error(e); note.textContent = `The ${name} did not load: ${e.message}`; root.append(note); };
 
   function run(name, open) {
@@ -83,12 +84,12 @@ export function createGameView(root) {
     await run('arena', stage.door());
     if (seen && now === 'arena' && navigator.userActivation?.isActive !== false) stage.play();
   }
-  // The duel begins on its own screen, so nothing here depends on the click. game = as among() of duel/view.js knows them: 'duel', 'trio' and 'teams' are on the same stage
-  async function duel(game = 'duel') {
+  // The duel begins on its own screen, so nothing here depends on the click. game = 'free' or 'teams', both are on the same stage, see among() of duel/view.js
+  async function duel(game = 'free') {
     const { data } = places.range.stage, loads = game + '_loading';
     if (waits) return;
     waits = data[loads] = true;
-    try { await fresh(); await places.duel.stage.among(game); await places.duel.stage.equip(); } catch (e) { data[loads] = waits = false; return failed('duel')(e); }
+    try { await fresh(); await places.duel.stage.among(game); if (wants) places.duel.stage.invite(); wants = false; await places.duel.stage.equip(); } catch (e) { data[loads] = waits = false; return failed('duel')(e); }
     data[loads] = waits = false;
     if (!seen || now !== 'range') return;
     leave();
@@ -105,7 +106,7 @@ export function createGameView(root) {
     await run('duel', 'duel-friend');
     await places.duel.stage.join(code);
   }
-  const trio = () => duel('trio'), teams = () => duel('teams');
+  const teams = () => duel('teams');
   async function fresh() {
     if (places.duel) return;
     const el = host();
@@ -113,8 +114,6 @@ export function createGameView(root) {
       const stage = createDuelStage(el, { menu, loadout, crates, music }), made = stage.start();
       stage.stop();
       await made;
-      if (wants) stage.invite();
-      wants = false;
       places.duel = { el, stage };
     } catch (e) { el.remove(); throw e; }
   }
@@ -170,7 +169,7 @@ export function createGameView(root) {
       undress();
       if (!places) {
         const a = host(), b = host();
-        places = { range: { el: a, stage: createRangeStage(a, { menu, arena, duel: () => duel(), trio, teams, join: code => join(code).catch(failed('duel')), assembly, range, loadout, back, packed, music, onMenu: debug.show }) }, arena: { el: b, stage: createArenaStage(b, { menu, loadout, crates, music }) } };
+        places = { range: { el: a, stage: createRangeStage(a, { menu, arena, free: () => duel(), teams, join: code => join(code).catch(failed('duel')), assembly, range, loadout, back, packed, music, onMenu: debug.show }) }, arena: { el: b, stage: createArenaStage(b, { menu, loadout, crates, music }) } };
         greet();
         return;
       }
