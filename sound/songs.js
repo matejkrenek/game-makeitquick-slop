@@ -1,9 +1,19 @@
 // The playlist of the game: songs that may be shared (drum and bass, industrial, phonk, pop and rap), whole songs in songs/<id>.mp3 made by tools/sound/songs.py.
 // The author, the licence and the page of the song must be seen wherever it is played (CC BY), ui/player.js shows them. A new song = a line in SONGS there and a line here
-const DIR = new URL('./songs/', import.meta.url).href, HOME = 'https://freemusicarchive.org/music/', BY = 'CC BY 4.0', FREE = 'CC0 1.0';
-const song = (id, title, by, licence, page) => ({ id, title, by, licence, page: HOME + page, url: `${DIR}${id}.mp3` });
+const DIR = new URL('./songs/', import.meta.url).href, HOME = 'https://freemusicarchive.org/music/', STOCK = 'https://www.free-stock-music.com/', BY = 'CC BY 4.0', BY3 = 'CC BY 3.0', FREE = 'CC0 1.0';
+const song = (id, title, by, licence, page) => ({ id, title, by, licence, page: new URL(page, HOME).href, url: `${DIR}${id}.mp3` });
 
 export const SONGS = [
+  song('metaphonk', 'Metaphonk', 'Alex-Productions', BY3, STOCK + 'alex-productions-metaphonk.html'),
+  song('phxntxm', 'Phxntxm', 'Mehul Choudhary', BY3, STOCK + 'mehul-choudhary-phxntxm.html'),
+  song('demons', 'Demons', 'Alex-Productions', BY3, STOCK + 'alex-productions-demons.html'),
+  song('acceleration', 'Acceleration', 'FSM Team', BY, STOCK + 'fsm-team-acceleration.html'),
+  song('last-call', 'Last Call', 'Alex-Productions', BY3, STOCK + 'alex-productions-last-call.html'),
+  song('no-chance', 'no chance', 'Rexlambo', BY3, STOCK + 'rexlambo-no-chance.html'),
+  song('massive', 'Massive', 'VTEMO', BY3, STOCK + 'vtemo-massive.html'),
+  song('ascend', 'Ascend (fast version)', 'Alex-Productions', BY3, STOCK + 'alex-productions-ascend-fast-version.html'),
+  song('moonlit', 'Moonlit', 'FSM Team', BY, STOCK + 'fsm-team-moonlit.html'),
+  song('night-drive', 'Night Drive', 'Alex-Productions', BY3, STOCK + 'alex-productions-night-drive.html'),
   song('shots-fired', 'Shots Fired', 'Soularflair', BY, 'Soularflair/cc-by-free-to-use-for-anything-1/shots-fired-soundtrack-trailer-music-electronica-dark/'),
   song('psychonought', 'Psychonought', 'Soularflair', BY, 'Soularflair/cc-by-free-to-use-for-anything-1/psychonought-industrial-dark-fast-aggressive/'),
   song('relentless', 'Relentless', 'Soularflair', BY, 'Soularflair/cc-by-free-to-use-for-anything-1/relentless-industrial/'),

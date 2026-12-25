@@ -424,10 +424,20 @@ The main theme, and whole songs (drum and bass, industrial, phonk, pop, rap) tha
 - Another mode: `music.menu(id !== 'mine', begun)` in `onScreen` (the second one = it is only a pause), `music.end(won)` at the end, `music.feel(tensionOf({ foes, on, health, heat }), rest)` and `music.update(dt)` every frame, `music.toggle()` for `do:music` in `onUse`
 - Nothing is downloaded before the main menu is seen, and then only the song that plays
 
-The songs except the main theme are from the [Free Music Archive](https://freemusicarchive.org/), made equally loud and smaller, otherwise unchanged. The player shows the author, the licence and a link to the page of the song, that must stay there.
+The songs except the main theme are from the [Free Music Archive](https://freemusicarchive.org/) and [free-stock-music.com](https://www.free-stock-music.com/), made equally loud and smaller, otherwise unchanged. The player shows the author, the licence and a link to the page of the song, that must stay there.
 
 | Song | Author | Licence |
 | --- | --- | --- |
+| [Metaphonk](https://www.free-stock-music.com/alex-productions-metaphonk.html) | Alex-Productions | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| [Phxntxm](https://www.free-stock-music.com/mehul-choudhary-phxntxm.html) | Mehul Choudhary | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| [Demons](https://www.free-stock-music.com/alex-productions-demons.html) | Alex-Productions | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| [Acceleration](https://www.free-stock-music.com/fsm-team-acceleration.html) | FSM Team | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [Last Call](https://www.free-stock-music.com/alex-productions-last-call.html) | Alex-Productions | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| [no chance](https://www.free-stock-music.com/rexlambo-no-chance.html) | Rexlambo | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| [Massive](https://www.free-stock-music.com/vtemo-massive.html) | VTEMO | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| [Ascend (fast version)](https://www.free-stock-music.com/alex-productions-ascend-fast-version.html) | Alex-Productions | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| [Moonlit](https://www.free-stock-music.com/fsm-team-moonlit.html) | FSM Team | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [Night Drive](https://www.free-stock-music.com/alex-productions-night-drive.html) | Alex-Productions | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
 | [Shots Fired](https://freemusicarchive.org/music/Soularflair/cc-by-free-to-use-for-anything-1/shots-fired-soundtrack-trailer-music-electronica-dark/) | Soularflair | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [Psychonought](https://freemusicarchive.org/music/Soularflair/cc-by-free-to-use-for-anything-1/psychonought-industrial-dark-fast-aggressive/) | Soularflair | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [Relentless](https://freemusicarchive.org/music/Soularflair/cc-by-free-to-use-for-anything-1/relentless-industrial/) | Soularflair | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |

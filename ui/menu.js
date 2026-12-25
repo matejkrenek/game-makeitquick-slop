@@ -187,7 +187,7 @@ export const cratesScreen = (id, name) => screen(id, name, [
   ['crate-knock', { key: ' ', show: 'crate_opening' }], ...items([['Skip', 'do:crate-skip', { key: 'Esc', show: 'crate_opening' }]], 284)
 ]);
 export const settingsScreen = (id, name) => screen(id, name, [
-  ['menu-back', {}], ['menu-title', { ...at(50, 48, 300, 30), text: 'Settings' }], ...items([['Graphics', 'do:graphics'], ['Back', 'do:back', { key: 'Esc' }]]), ['menu-note', { ...at(50, 330, 300, 12), text: 'Songs: freemusicarchive.org, authors and licences are in the player' }],
+  ['menu-back', {}], ['menu-title', { ...at(50, 48, 300, 30), text: 'Settings' }], ...items([['Graphics', 'do:graphics'], ['Back', 'do:back', { key: 'Esc' }]]), ['menu-note', { ...at(50, 330, 300, 12), text: 'Songs: freemusicarchive.org and free-stock-music.com, authors and licences are in the player' }],
   ...SETTINGS.map(([text, of], i) => [RANGES[of] ? 'menu-slider' : 'menu-row', { name: text, ...at(254, 56 + i * 22, 336, 21), text, of }])
 ]);
 export const graphicsScreen = (id, name) => screen(id, name, [
