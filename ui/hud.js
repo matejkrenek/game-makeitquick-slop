@@ -26,11 +26,11 @@ export const elements = {
   'hud-rounds': {
     name: 'Rounds', size: [92, 30], make: {}, props: [],
     draw(g, b, el, { data }) {
-      const { count, chamber, full, magazine } = data.shooter.load, all = count + chamber, low = all <= full / 4, color = !all ? RED : low ? WARM : PALE;
+      const { count, chamber, full, magazine, drum } = data.shooter.load, all = count + chamber, low = all <= full / 4, color = !all ? RED : low ? WARM : PALE;
       write(g, all, b.x, b.y + 11, { font: 'num', color });
       write(g, magazine ? `/ ${full}` : 'no magazine', b.x + (all > 9 ? 27 : 16), b.y + 13, { font: 'text', color: 'rgba(233,239,230,.75)' });
       const gap = full > 20 ? 0.9 : 1.4, w = (b.w - 6 - gap * (full - 1)) / full;
-      g.fillStyle = chamber ? color : DARK; g.fillRect(b.x, b.y + 25, 3, 1.8);
+      if (!drum) { g.fillStyle = chamber ? color : DARK; g.fillRect(b.x, b.y + 25, 3, 1.8); }
       for (let i = 0; i < full; i++) { g.fillStyle = i < count ? color : DARK; g.fillRect(b.x + 6 + i * (w + gap), b.y + 25, w, 1.8); }
     }
   },

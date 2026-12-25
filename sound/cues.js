@@ -205,6 +205,36 @@ export const adaptive = {
     cue('colt-slide-catch', 'Steel slide stays open', { force: 0.5, byHand: false },
       take('slide-catch', 0.6, { name: 'Slide stop', pitch: -2, by: HIT }), take('steel', 0.2, { name: 'Steel frame rings', pitch: -1, by: SOFT }))
   ],
+  // The R8 revolver. Everything goes off at once and there is no slide after it, so the shot is short and bare. The rest is small and precise: the lockwork, the cylinder that clicks from chamber to chamber, brass
+  'Revolver': [
+    { ...cue('revolver-fire', 'Revolver shot', { last: false },
+      take('magnum', 0.92, { name: 'Crack', pitch: 0, room: 0.7, vary: 0.35, loud: 0.5 }),
+      take('magnum-body', 1.02, { name: 'Boom', lp: 1900, pitch: -3, room: 0.5, vary: 0.4, loud: 0.8 }),
+      take('crisp', 0.42, { name: 'Gap in front of the cylinder', pitch: -2, room: 0.4, vary: 0.4, loud: 0.5 }),
+      take('magnum-open', 0.72, { name: 'Roll after the shot', at: 0.03, lp: 6200, pitch: -1, room: 0.25, vary: 0.5, loud: 0.8, by: [by('open', 'vol', [0, 0.55], [1, 1])] })
+    ), bus: 'shot', duck: { to: 0.14, hold: 0.1, back: 0.6 } },
+    cue('revolver-sear-break', 'Revolver trigger breaks', { force: 0.3 }, take('click', 0.14, { name: 'Sear', pitch: 1, by: SOFT })),
+    cue('revolver-trigger-reset', 'Revolver trigger is back', { force: 0.5 }, take('click', 0.2, { name: 'Click', pitch: -4, lp: 7000, by: SOFT }), take('mag-click', 0.1, { name: 'Lockwork', pitch: 4, by: SOFT })),
+    cue('cylinder-start', 'Cylinder unlocks', { force: 0.3 }, take('mag-click', 0.16, { name: 'Bolt drops', pitch: 5, by: SOFT })),
+    cue('cylinder-lock', 'Next chamber behind the barrel', { force: 0.6 }, take('mag-click', 0.42, { name: 'Bolt in its notch', pitch: 2, by: SOFT }), take('hammer', 0.12, { name: 'Steel', pitch: 6, by: SOFT })),
+    cue('hammer-cock', 'Hammer cocked by the thumb', { force: 0.6 }, take('mag-click', 0.5, { name: 'First click', pitch: 0, by: SOFT }), take('hammer', 0.34, { name: 'Sear holds it', pitch: 3, at: 0.028, by: SOFT })),
+    cue('hammer-down', 'Hammer let down', { force: 0.2 }, take('mag-click', 0.24, { name: 'Lockwork', pitch: -3, by: SOFT }), take('glove', 0.08, { name: 'Glove' })),
+    cue('cylinder-latch', 'Thumb latch', { force: 0.4 }, take('mag-click', 0.4, { name: 'Latch', pitch: 1, by: SOFT }), take('glove', 0.07, { name: 'Glove' })),
+    cue('cylinder-out', 'Cylinder leaves the frame', { force: 0.4 }, take('mag-release', 0.3, { name: 'Slides out', pitch: 3, by: SOFT })),
+    cue('cylinder-open', 'Cylinder is open', { force: 0.6 }, take('slide-catch', 0.4, { name: 'Crane at its end', pitch: -1, by: HIT }), take('steel', 0.16, { name: 'Cylinder rings', pitch: 3, by: SOFT })),
+    cue('cylinder-tick', 'Cylinder turns by one chamber', { force: 0.6 }, take('click', 0.2, { name: 'Click', pitch: 3, by: SOFT })),
+    cue('cylinder-shut', 'Cylinder locks in the frame', { force: 0.7, load: 1 },
+      take('slide-front', 0.42, { name: 'Steel', pitch: 1, by: HIT }), take('mag-seat', 0.4, { name: 'Latch', pitch: 2, by: HIT }), take('mag-knock', 0.24, { name: 'Weight of rounds', pitch: -5, lp: 2600, by: [...SOFT, by('load', 'vol', [0, 0.4], [1, 1])] })),
+    cue('rod-end', 'Palm on the ejector rod', { force: 0.8 }, take('mag-knock', 0.3, { name: 'Palm', pitch: -3, lp: 2400, by: SOFT }), take('hammer', 0.36, { name: 'Star', pitch: 4, by: HIT })),
+    cue('rounds-out', 'Cases fall out of the cylinder', { force: 0.8, count: 8, live: false },
+      take('brass', 0.34, { name: 'Brass', pitch: 1, by: [by('count', 'vol', [1, 0.4], [8, 1])] }), take('brass', 0.26, { name: 'More brass', pitch: -2, at: 0.03, by: [by('count', 'vol', [1, 0], [2, 0.4], [8, 1])] }),
+      take('mag-knock', 0.12, { name: 'Weight of whole rounds', pitch: 2, at: 0.01, when: { live: true } })),
+    cue('rod-back', 'Ejector rod springs back', { force: 0.7 }, take('mag-click', 0.24, { name: 'Star', pitch: 3, by: SOFT })),
+    cue('loader-start', 'Bullets find the chambers', { force: 0.5 }, take('brass', 0.2, { name: 'Bullets on steel', pitch: -4, by: SOFT }), take('mag-knock', 0.12, { name: 'Loader', pitch: 3, by: SOFT })),
+    cue('loader-seat', 'Rounds are in', { force: 0.6 }, take('mag-seat', 0.36, { name: 'Pushed home', pitch: 3, by: HIT }), take('brass', 0.14, { name: 'Rims', pitch: -2, by: SOFT })),
+    cue('rounds-in', 'Speedloader lets go', { force: 0.6 }, take('mag-click', 0.46, { name: 'Knob', pitch: -2, by: SOFT }), take('brass', 0.12, { name: 'Rounds settle', pitch: 1, at: 0.02 })),
+    cue('loader-drop', 'Empty speedloader falls', { force: 0.3 }, take('glove', 0.12, { name: 'Glove' }), take('polymer', 0.12, { name: 'Loader', pitch: 4 }))
+  ],
   // The SSG 10, a bolt action rifle: the hardest crack of all and a roll that goes on for long, then the four sounds of the bolt: up, back, home, down
   'Sniper': [
     { ...cue('sniper-fire', 'Sniper rifle shot', { last: false },
