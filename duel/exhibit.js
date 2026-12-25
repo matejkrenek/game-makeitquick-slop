@@ -1,6 +1,6 @@
 // The fighter in the Objects view: alone in an empty place he does by himself everything the player can, with the same code as in the duel.
 // A click shoots him where he is clicked, with the weapon and by the rules chosen at the side
-import { STUNTS, WALLRUNS, createBlood, createDouble, createFigure, createGunfire, createSampler, scatter } from 'engine';
+import { CLIMBS, STUNTS, WALLRUNS, createBlood, createDouble, createFigure, createGunfire, createSampler, scatter } from 'engine';
 import { BoxGeometry, Group, Mesh, MeshStandardMaterial, Raycaster, Vector3 } from 'three';
 import { STRIKES, toss } from '../arena/strikes.js';
 import { WEAPONS, harmOf } from '../arena/waves.js';
@@ -71,6 +71,7 @@ const MOVES = [
   ['On the way', 'vault-back', 'Backwards over a wall', { time: 3, wall: [-2, 0.35, 0.95], keys: t => ({ move: t < 2.3 && BACK, jump: press(0.6)(t) }) }],
   ['On the way', 'vault-back-up', 'Backwards up onto a crate', { time: 3.2, wall: [-2, 3, 1], keys: t => ({ move: t < 1.5 && BACK, jump: press(0.6)(t) }) }],
   ['On the way', 'vault-back-low', 'Backwards over a low wall', { time: 2.8, wall: [-2, 0.35, 0.55], keys: t => ({ move: t < 2.2 && BACK, jump: press(0.6)(t) }) }],
+  ...Object.entries(CLIMBS).map(([id, { name }]) => { const run = id === 'climb-step', bare = id === 'climb-swing', at = run ? 0.65 : 0.6; return ['On the way', id, name, { time: 2.9, climb: id, wall: [run ? 3.6 : 1.5, 3, 2.3, bare ? 0.2 : 2.3], keys: t => ({ move: t < 1.6 && AHEAD, run: run && t < 1.6, jump: press(at)(t) }) }]; }),
   ['On the way', 'crouch', 'Crouch', { keys: () => ({ crouch: true }) }],
   ['On the way', 'low', 'Walk in a crouch', { keys: () => ({ crouch: true, move: AHEAD }) }],
   ['On the way', 'left', 'Lean left', { keys: () => ({ lean: -1, aim: true }) }],
@@ -120,10 +121,10 @@ export async function createExhibit() {
     person.position.set(0, 0, 0); person.yaw = person.pitch = person.leaning = 0; person.crouching = false; person.stand(); person.clumsy = move.clumsy ?? {};
     figure.rise(); shooter.renew(); health = FIGHTERS.bot.health; if (shot) { note = CLICK; blood.clear(); } shot = false; lies = 0;
     for (let i = 0; i < 4; i++) person.update(0.25);
-    person.walls.length = 0; wall.visible = !!(move.wall || move.beside);
+    person.walls.length = 0; wall.visible = !!(move.wall || move.beside); person.climbs = move.climb ? {} : null; person.climbAs = move.climb ?? null;
     if (move.wall) {
-      const [near, deep, high] = move.wall, { x, z } = person.position;
-      wall.scale.set(1.8, high, deep); wall.position.set(x, high / 2, z - near - Math.sign(near) * deep / 2); person.solid(wall);
+      const [near, deep, high, thick = high] = move.wall, { x, z } = person.position;
+      wall.scale.set(1.8, thick, deep); wall.position.set(x, high - thick / 2, z - near - Math.sign(near) * deep / 2); person.solid(wall);
     }
     if (move.beside) { const { x, z } = person.position; wall.scale.set(0.3, 3, 24); wall.position.set(x + move.beside * 0.75, 1.5, z - 11); person.solid(wall); }
     move.start?.(figure, shooter);

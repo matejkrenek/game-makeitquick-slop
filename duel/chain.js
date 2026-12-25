@@ -12,7 +12,7 @@ export function doing(person) {
   if (striking) return STRIKES[striking.kind.id]?.name ?? 'Strike';
   if (tumble) return 'On the ground';
   if (person.thrown) return 'Thrown';
-  if (vault) return 'Vault';
+  if (vault) return vault.plan?.climb ? 'Climb' : 'Vault';
   if (person.lying) return person.lying.spinning ? 'Roll over' : LAID[person.lying.side];
   if (dodging) return 'Dodge';
   if (sliding) return 'Slide';
