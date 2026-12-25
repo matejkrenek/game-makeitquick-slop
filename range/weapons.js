@@ -38,6 +38,10 @@ import { ssg10 } from '../weapons/ssg10/parts.js';
 import { hands as ssgHands } from '../weapons/ssg10/grips.js';
 import { mechanics as ssgMechanics } from '../weapons/ssg10/mechanics.js';
 import { shooting as ssgShooting } from '../weapons/ssg10/shooting.js';
+import { hands as svdHands } from '../weapons/svd/grips.js';
+import { mechanics as svdMechanics } from '../weapons/svd/mechanics.js';
+import { svd } from '../weapons/svd/parts.js';
+import { shooting as svdShooting } from '../weapons/svd/shooting.js';
 import { COATS, finishes } from '../weapons/finishes.js';
 import { akSights, coltSights, deagleSights, glockSights } from '../weapons/sights/sights.js';
 import { coltMuzzles, pistolMuzzles } from '../weapons/muzzle/muzzles.js';
@@ -46,11 +50,11 @@ import { idlePistol, idleRifle } from './idle.js';
 import { inspecting, inspectingRifle } from './inspects.js';
 import { classic, massive, quick, steady } from './ways.js';
 import { finishing, inspectingPump, pumping, reloadingShells, unloadingShells } from './pump.js';
-import { reloading, reloadingRifle, unloading, unloadingRifle } from './moves.js';
+import { reloading, reloadingMarksman, reloadingRifle, unloading, unloadingRifle } from './moves.js';
 import { wheelgun } from './revolver.js';
 
-const coatOf = { 'ak-47': COATS.long, 'pump-shotgun': COATS.long, 'desert-eagle': COATS.open, 'ssg10': COATS.bolted, 'r8-revolver': COATS.revolver };
-const IN_GAME = ['glock-19', 'cz-p10c', 'walther-pdp', 'pump-shotgun', 'desert-eagle', 'ak-47', 'colt-1911', 'r8-revolver', 'ssg10'];
+const coatOf = { 'ak-47': COATS.long, 'pump-shotgun': COATS.long, 'desert-eagle': COATS.open, 'ssg10': COATS.bolted, 'svd': COATS.scoped, 'r8-revolver': COATS.revolver };
+const IN_GAME = ['glock-19', 'cz-p10c', 'walther-pdp', 'pump-shotgun', 'desert-eagle', 'ak-47', 'colt-1911', 'r8-revolver', 'ssg10', 'svd'];
 export const arsenal = [
   {
     id: 'glock-19', name: 'Glock 19', data: { ...glock19, mechanics: glockMechanics, shooting: glockShooting, hands: glockHands },
@@ -100,6 +104,10 @@ export const arsenal = [
   {
     id: 'ssg10', slot: 'long', name: 'SSG 10', data: { ...ssg10, mechanics: ssgMechanics, shooting: ssgShooting, hands: ssgHands },
     full: 5, reload: reloadingBolt, unload: unloadingBolt, inspect: inspectingBolt, pump: bolting, sights: [], idle: idleRifle, from: [-0.18, -0.3, 0.2], under: [-0.01, -0.12, 0], slim: 0.18
+  },
+  {
+    id: 'svd', slot: 'long', name: 'Dragunov SVD', data: { ...svd, mechanics: svdMechanics, shooting: svdShooting, hands: svdHands },
+    full: 10, reload: reloadingMarksman, unload: unloadingRifle, inspect: inspectingRifle, sights: [], idle: idleRifle, from: [-0.18, -0.3, 0.2], under: [-0.02, -0.12, -0.02]
   }
 ].map(kind => ({ ...kind, finishes, data: { ...kind.data, coat: coatOf[kind.id] ?? COATS.pistol } }));
 export const carried = IN_GAME.map(id => arsenal.find(w => w.id === id));

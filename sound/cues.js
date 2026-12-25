@@ -283,6 +283,18 @@ export const adaptive = {
     cue('sniper-magazine-release', 'Sniper magazine catch', { force: 0.4, load: 0.5 }, take('heavy-out', 0.44, { name: 'Lever, magazine slides out', pitch: 1 })),
     cue('scope-zoom', 'Zoom ring of a scope', {}, take('click', 0.16, { name: 'Click', pitch: -4, lp: 6000 }), take('rub-mag', 0.05, { name: 'Ring', pitch: 4 }))
   ],
+  // The Dragunov SVD: between the rifle and the sniper rifle, a dry crack with less weight than the SSG 10, because the next one comes soon. The rest are sounds of the AK-47
+  'Marksman': [
+    { ...cue('marksman-fire', 'Dragunov shot', { last: false },
+      take('rifle', 0.75, { name: 'Crack', pitch: -5, room: 0.45, vary: 0.3, loud: 0.5 }),
+      take('crisp', 0.35, { name: 'Edge', pitch: -3, room: 0.45, vary: 0.3, loud: 0.5 }),
+      take('magnum-body', 0.8, { name: 'Boom', lp: 2200, pitch: -1, room: 0.5, vary: 0.35, loud: 0.8 }),
+      take('rifle-body', 0.8, { name: 'Body', lp: 1700, pitch: -6, room: 0.45, vary: 0.4, loud: 0.8 }),
+      take('rifle-open', 0.9, { name: 'Roll after the shot', at: 0.035, lp: 4600, pitch: -4, room: 0.25, vary: 0.5, loud: 0.8, by: [by('open', 'vol', [0, 0.6], [1, 1])] })
+    ), bus: 'shot', duck: { to: 0.25, hold: 0.06, back: 0.35 } },
+    cue('marksman-rear', 'Dragunov carrier at the back', { force: 0.8 },
+      take('slide-rear', 0.6, { name: 'Steel', pitch: -5, by: HIT }), take('steel', 0.2, { name: 'Long barrel rings', pitch: -4, by: SOFT }))
+  ],
   // The pump shotgun, used by weapons/pump-shotgun: a thick low blast instead of a crack, then the two strokes of the pump. Its forend is the slide of the engine
   'Shotgun': [
     { ...cue('shotgun-fire', 'Shotgun shot', { last: false },

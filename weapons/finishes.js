@@ -24,6 +24,7 @@ export const COATS = {
   pistol: { bare: new RegExp(`^(${INSIDE}|barrel|mag_body)$`) },
   open: { bare: new RegExp(`^(${INSIDE}|mag_body)$`) },
   long: { bare: new RegExp(`^(${INSIDE})$`), scale: 1.5 },
+  scoped: { bare: new RegExp(`^(${INSIDE}|scope_glass|scope_cup)$`), scale: 1.5 },   // a long weapon with a scope of its own
   revolver: { bare: new RegExp(`^(${INSIDE}|trigger|hammer|loader_.*|sight_insert)$`) },   // steel in the hand of the lockwork, and the loader is not a part of it
   bolted: { bare: new RegExp(`^(${INSIDE}|bolt_.*|trigger|scope_glass)$`), scale: 1.5 }   // a bolt action: the whole bolt stays as it is
 };
