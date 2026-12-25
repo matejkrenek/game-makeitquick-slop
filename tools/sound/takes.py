@@ -318,7 +318,9 @@ def write(name, takes):
         spans.append([round(at / RATE, 5), round((at + len(x)) / RATE, 5)])
         at += len(x) + len(gap)
     x = np.concatenate([p for x in takes for p in (x, gap)][:-1])
-    wavfile.write(OUT / f'{name}.wav', RATE, (np.clip(x, -1, 1) * 32767).round().astype(np.int16))
+    # Lossless, FLAC inside of .mp4: half the size of .wav and an artifact takes neither .flac nor .m4a as sound
+    pcm = (np.clip(x, -1, 1) * 32767).round().astype('<i2').tobytes()
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 's16le', '-ar', str(RATE), '-ac', '1', '-i', '-', '-c:a', 'flac', '-compression_level', '12', '-f', 'mp4', '-movflags', '+faststart', str(OUT / f'{name}.mp4')], input=pcm, check=True)
     return spans
 
 

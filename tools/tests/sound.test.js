@@ -50,7 +50,7 @@ for (const [name, own] of [['the rifle', rifle], ['the Desert Eagle', eagle], ['
 test('every take is a piece of the file of its set', () => {
   for (const [id, span] of Object.values(TAKES).flatMap(t => t.files.map(f => f.split('#t=')))) {
     if (!span) continue;
-    const [from, to] = span.split(',').map(Number), length = (readFileSync(new URL(id)).length - 44) / 2 / 48000;
+    const [from, to] = span.split(',').map(Number), file = readFileSync(new URL(id)), at = file.indexOf('mdhd'), length = file.readUInt32BE(at + 20) / file.readUInt32BE(at + 16);   // the header of its track: samples in a second, samples
     assert.ok(from >= 0 && to > from + 0.02 && to <= length + 0.001, `${id} ${span}`);
   }
 });
