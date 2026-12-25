@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { slide } from '../../engine/3d/moves/slide.js';
 import { clearPose, createPose } from '../../engine/3d/moves/pose.js';
 
-const make = () => ({ dt: 1 / 60, time: 0, sides: [['R', 1], ['L', -1]], size: { hip: 0.94, upper: 0.434, lower: 0.442, ankle: 0.08 }, speed: 5.6, vx: 0, vz: -5.6, phase: 0.6 * 2 * Math.PI, spin: 0, slide: 0, pitch: 0, onward: false, hips: { x: 0, y: 0.94, z: 0 } });
+const make = () => ({ dt: 1 / 60, time: 0, sides: [['R', 1], ['L', -1]], size: { hip: 0.94, upper: 0.434, lower: 0.442, ankle: 0.08 }, speed: 5.6, vx: 0, vz: -5.6, phase: 0.6 * 2 * Math.PI, spin: 0, slide: 0, pitch: 0, aim: 0, own: false, onward: false, hips: { x: 0, y: 0.94, z: 0 } });
 // k(t) = how far the slide is, each(p, t) after every frame it takes part in
 function run(b, seconds, k, each = () => {}, move = slide()) {
   let was = 0;
@@ -45,4 +45,9 @@ test('it is forgotten when the figure stands up elsewhere', () => {
   const move = run(make(), 0.6, there);
   move.clear();
   assert.equal(move.weight(make()), 0);
+});
+test('the feet wait until the hips are up, only the own legs of the player keep their times', () => {
+  const kneels = own => { const b = { ...make(), own }, move = run(b, 1, there); let p; for (let i = 0; i < 40; i++) { b.slide = Math.max(0.3, b.slide - 0.03); b.hips.y = 0.2; const w = move.weight(b); p = createPose(); if (w) move.pose(p, b); } return p.L.kneel; };
+  assert.ok(kneels(false) > 0.95, `${kneels(false)}`);
+  assert.ok(kneels(true) < 0.05, `${kneels(true)}`);
 });
