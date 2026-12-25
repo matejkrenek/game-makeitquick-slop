@@ -21,8 +21,8 @@ test('every wave is larger, kinds come one after another', () => {
   assert.ok(waveOf(3, () => 0).list.every(k => k === 'runner'));
   assert.ok(waveOf(5).list.includes('brute'));
 });
-test('one shot to the head is enough for all but the brute, who needs the Desert Eagle or the shotgun for that', () => {
-  for (const [id, k] of Object.entries(KINDS)) for (const gun of Object.keys(WEAPONS)) assert.equal(harmOf(gun, 'head') * (WEAPONS[gun].pellets ?? 1) >= k.health, id !== 'brute' || ['desert-eagle', 'pump-shotgun'].includes(gun), `${gun} ${id}`);
+test('one shot to the head is enough for all but the brute, who needs the Desert Eagle, the shotgun or the sniper rifle for that', () => {
+  for (const [id, k] of Object.entries(KINDS)) for (const gun of Object.keys(WEAPONS)) assert.equal(harmOf(gun, 'head') * (WEAPONS[gun].pellets ?? 1) >= k.health, id !== 'brute' || ['desert-eagle', 'pump-shotgun', 'ssg10'].includes(gun), `${gun} ${id}`);
   assert.ok(harmOf('ak-47', 'chest') > harmOf('glock-19', 'chest'));
   for (const k of Object.values(KINDS)) assert.ok(k.harm < PLAYER.health / 2);
   assert.ok(PLACES.chest > PLACES.hand);

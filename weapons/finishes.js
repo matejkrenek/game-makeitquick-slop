@@ -23,6 +23,7 @@ const INSIDE = 'markings.*|.*spring.*|firing_pin.*|striker.*|recoil_.*|mag_follo
 export const COATS = {
   pistol: { bare: new RegExp(`^(${INSIDE}|barrel|mag_body)$`) },
   open: { bare: new RegExp(`^(${INSIDE}|mag_body)$`) },
-  long: { bare: new RegExp(`^(${INSIDE})$`), scale: 1.5 }
+  long: { bare: new RegExp(`^(${INSIDE})$`), scale: 1.5 },
+  bolted: { bare: new RegExp(`^(${INSIDE}|bolt_.*|trigger|scope_glass)$`), scale: 1.5 }   // a bolt action: the whole bolt stays as it is
 };
 export const finishOf = id => finishes.find(f => f.id === id) ?? null;
