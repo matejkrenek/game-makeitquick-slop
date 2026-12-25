@@ -11,8 +11,8 @@ const bullets = carried.map(({ id, name, data: { mechanics, shooting } }) => {
   return { id, name, speed: mechanics.bullet.speed / 1000, drag, pellets, mass: body?.bullet ?? 0.008, radius: pellets?.radius ?? (shooting.case?.radius ?? 0.0049) * 0.92, ...bullet };
 });
 
-export async function show(id) {
-  const { map, place, kit, surfaces } = await makeMap(id), floors = [...map.floors ?? [], ...place.made?.floors ?? []], { crumble, panes, veils, m } = kit;
+export async function show(id, load) {
+  const { map, place, kit, surfaces } = await makeMap(id, { load }), floors = [...map.floors ?? [], ...place.made?.floors ?? []], { crumble, panes, veils, m } = kit;
   const { eye, look: to } = map.show;
   return {
     place, floors, veils, bullets, area: map.area, start: map.start, spawns: map.spawns, ground: map.ground, lines: map.lines,

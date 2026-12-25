@@ -24,9 +24,9 @@ export const desk = {
   onNear: null   // (what, id) the mouse came over a card, id = null: over none, see game/showcase.js
 };
 const kindOf = () => loadout.weapon(desk.slot);   // null = the player has none yet
-const partsOf = kind => Object.keys(NAMES).filter(what => kind?.[KEPT[what]]?.length);
+const partsOf = kind => Object.keys(NAMES).filter(what => kind && loadout.options(kind.id, what).length);
 // Areas that can be painted on it. Attachments only where something can be put on it, or where a scope belongs to it
-const areasOf = kind => !kind?.finishes?.length ? [] : Object.keys(AREAS).filter(area => area !== 'things' || kind.data.coat.areas.things || Object.values(FITS).some(list => kind[list]?.length));
+const areasOf = kind => !kind?.finishes?.length ? [] : Object.keys(AREAS).filter(area => area !== 'things' || kind.data.coat.areas.things || Object.keys(FITS).some(what => loadout.options(kind.id, what).length));
 const areaNow = () => areasOf(kindOf()).includes(desk.area) ? desk.area : '', areaName = area => kindOf().data.coat.called?.[area] ?? AREAS[area];
 // The skin of that area. All of the weapon has one only when its areas have the same, undefined = they do not
 const skinNow = () => { const on = loadout.painted(kindOf()?.id), some = areaNow() ? [areaNow()] : areasOf(kindOf()); return some.every(a => on[a] === on[some[0]]) ? on[some[0]] : undefined; };
@@ -36,7 +36,7 @@ function cardsOf(what) {
   const card = (id, name, pic) => { const mine = id === null || loadout.owns(what, id); return { id, name, mine, ...!mine && { tier: tierName(what, id), colour: tierColour(what, id) }, paint: pic ? (g, ...box) => picture(g, pic, ...box) : dash }; };
   if (what === 'weapon') return loadout.list(desk.slot).map(({ id, name }) => card(id, name, id));
   if (!kindOf()) return [];
-  return [card(null, BARE[what]), ...(kindOf()[KEPT[what]] ?? []).map(({ id, name }) => card(id, name.replace(/ sights?$/, ''), `${what}-${id}`))];
+  return [card(null, BARE[what]), ...loadout.options(kindOf().id, what).map(({ id, name }) => card(id, name.replace(/ sights?$/, ''), `${what}-${id}`))];
 }
 
 const ease = (m, on, dt) => m.lit = max(0, min(1, (m.lit ?? 0) + (on ? dt * 9 : -dt * 6)));

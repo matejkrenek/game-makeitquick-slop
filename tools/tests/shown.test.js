@@ -6,7 +6,7 @@ import { registerHooks } from 'node:module';
 import { LIST, BUILT, PISTOLS } from '../../achievements/list.js';
 import { WEAPONS } from '../../arena/waves.js';
 import { createCollection } from '../../collection/collection.js';
-import { isShown, onShown, shownOf, stateOf } from '../../data/shown.js';
+import { isShown, offered, onShown, shownOf, stateOf } from '../../data/shown.js';
 import { KINDS, armsOf, draw, offeredArms } from '../../duel/arms.js';
 import { MAPS } from '../../duel/maps/list.js';
 import { LISTS, createSettings } from '../../ui/settings.js';
@@ -48,17 +48,31 @@ test('a hidden choice in the settings waits, something else counts meanwhile', (
   assert.ok(isShown('maps', createSettings(storage('{"map":"nowhere"}')).now.map));
 });
 test('a hidden weapon in the loadout gives way to another one and comes back', () => {
-  const all = [{ id: 'glock-19', finishes: [] }, { id: 'colt-1911', finishes: [] }], store = storage('{"weapons":{"pistol":"colt-1911"}}'), l = createLoadout(all, store, () => true, shown);
+  const all = [{ id: 'glock-19', finishes: [] }, { id: 'colt-1911', finishes: [] }], store = storage('{"weapons":{"pistol":"colt-1911"}}'), l = createLoadout(all, store, () => true, offered);
   having('weapons', { 'colt-1911': false }, () => {
     assert.deepEqual(l.list('pistol').map(w => w.id), ['glock-19']); assert.equal(l.weapon('pistol').id, 'glock-19');
     l.pick('pistol', 'colt-1911'); assert.equal(l.weapon('pistol').id, 'glock-19');
   });
   having('weapons', { 'colt-1911': true }, () => assert.equal(l.weapon('pistol').id, 'colt-1911'));
 });
+test('of the attachments only the chosen ones are offered, and new kinds are', () => {
+  const read = (file, of) => [...readFileSync(new URL('../../' + file, import.meta.url), 'utf8').matchAll(of)].map(m => m[1]), still = (kind, ids) => ids.filter(id => offered(kind, id)).sort();
+  assert.deepEqual(still('sight', read('weapons/sights/sights.js', /^  { id: '([^']+)', name/gm)), ['fibre', 'micro', 'night', 'ring', 'round']);
+  assert.deepEqual(still('muzzle', read('weapons/muzzle/muzzles.js', /screwed\({ id: '([^']+)'/g)), ['compensator', 'suppressor']);
+  assert.ok(offered('something', 'new')); assert.ok(offered('finish', 'sand'));
+});
+test('a hidden attachment comes off, is not offered and comes back', () => {
+  const o = id => ({ id, name: id }), all = [{ id: 'glock-19', sights: [o('micro'), o('box')], finishes: [o('sand')] }], l = createLoadout(all, storage('{"fits":{"glock-19":{"sight":"box","finish":"sand"}}}'), () => true, offered), on = () => l.fitted('glock-19', 'sight');
+  having('attachments', { 'sight-box': false }, () => {
+    assert.equal(on(), null); assert.equal(l.painted('glock-19').body, 'sand'); assert.deepEqual(l.options('glock-19', 'sight').map(i => i.id), ['micro']); assert.deepEqual(l.options('glock-19', 'muzzle'), []);
+    l.fit('glock-19', 'sight', 'box'); assert.equal(on(), null);
+  });
+  having('attachments', { 'sight-box': true }, () => assert.equal(on(), 'box'));
+});
 test('crates do not have it, who has it keeps it, and crates can still be emptied', () => {
   const item = (kind, value, more) => ({ id: `${kind}:${value}`, kind, value, tier: 0, ...more });
-  const items = [item('weapon', 'colt-1911'), item('weapon', 'svd'), item('sight', 'old', { takes: ['colt-1911'] }), item('sight', 'dot', { takes: ['colt-1911', 'svd'] })];
-  const c = createCollection(items, storage('{"brass":100000,"own":["weapon:colt-1911"]}'), id => id !== 'colt-1911'), came = new Set();
+  const items = [item('weapon', 'colt-1911'), item('weapon', 'svd'), item('sight', 'old', { takes: ['colt-1911'] }), item('sight', 'dot', { takes: ['colt-1911', 'svd'] }), item('sight', 'far', { takes: ['svd'] })];
+  const c = createCollection(items, storage('{"brass":100000,"own":["weapon:colt-1911"]}'), (kind, id) => id !== 'colt-1911' && id !== 'far'), came = new Set();
   assert.deepEqual(c.count(0), [0, 2]);
   for (let i = 0; !c.done; i++) { assert.ok(i < 500); came.add(c.open().id); }
   assert.deepEqual([...came].sort(), ['sight:dot', 'weapon:svd']); assert.ok(c.owns('weapon', 'colt-1911')); assert.deepEqual(c.count(0), [2, 2]);

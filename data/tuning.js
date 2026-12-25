@@ -3,6 +3,7 @@
 import { tuned } from '../engine/lib/tuning.js';
 import { KINDS, PLACES, PLAYER, WEAPONS } from '../arena/waves.js';
 import { STRIKES } from '../arena/strikes.js';
+import { LISTS } from '../collection/items.js';
 import { PAYS, PRIZES } from '../collection/rewards.js';
 import { AGAIN, CRATE, SURE, TIERS, WEIGHT } from '../collection/tiers.js';
 import { LEVELS } from '../duel/brain.js';
@@ -69,6 +70,13 @@ const weapons = tuned({
 const maps = tuned({
   id: 'maps', name: 'Maps', one: 'Map', note: 'When every map is hidden, all of them are offered.',
   things: Object.entries(MAPS).map(([id, { name }]) => ({ id, name, of: { state: stateOf('maps', id) } })), fields: [offered]
+});
+
+// Everything that can be put on a weapon, the skins are not hidden
+const things = new Map(Object.entries(LISTS).filter(([kind]) => kind !== 'finish').flatMap(([kind, list]) => carried.flatMap(w => (w[list] ?? []).map(({ id, name }) => [`${kind}-${id}`, name]))));
+const attachments = tuned({
+  id: 'attachments', name: 'Attachments', one: 'Attachment', note: 'Sights, things on the muzzle and whatever else goes on a weapon.',
+  things: [...things].map(([id, name]) => ({ id, name, of: { state: stateOf('attachments', id) } })), fields: [offered]
 });
 
 const people = tuned({
@@ -140,4 +148,4 @@ const brass = tuned({
   ]
 });
 
-export const tables = [weapons, maps, people, body, bots, dummies, strikes, crates, brass];
+export const tables = [weapons, attachments, maps, people, body, bots, dummies, strikes, crates, brass];

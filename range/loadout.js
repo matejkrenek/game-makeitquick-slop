@@ -3,7 +3,7 @@
 //   loadout.on(() => ...)   // after every change
 // Weapons and what fits them come from weapons.js, so a new one is there by itself. Only what the player has can be taken, see collection/: at first that is one pistol, so the long weapon may be null. No DOM here
 import { collection } from '../collection/own.js';
-import { isShown, onShown } from '../data/shown.js';
+import { offered, onShown } from '../data/shown.js';
 import { AREAS } from '../weapons/finishes.js';
 import { carried } from './weapons.js';
 
@@ -15,7 +15,7 @@ export const slotOf = kind => kind.slot ?? 'pistol';
 
 export function createLoadout(all = carried, store = globalThis.localStorage, owns = () => true, shown = () => true) {
   const heard = new Set(), lists = Object.fromEntries(Object.keys(SLOTS).map(slot => [slot, all.filter(w => slotOf(w) === slot)])), find = id => all.find(w => w.id === id);
-  const list = slot => lists[slot].filter(w => shown(w.id)), mine = slot => list(slot).filter(w => owns('weapon', w.id));   // a hidden weapon (data/shown.js) is not taken, but the choice of it stays
+  const list = slot => lists[slot].filter(w => shown('weapon', w.id)), mine = slot => list(slot).filter(w => owns('weapon', w.id));   // a hidden weapon or attachment (data/shown.js) is not taken, but the choice of it stays
   const now = { weapons: {}, fits: {}, paints: {} };   // { slot: id of the weapon }, { id of a weapon: { sight, muzzle: id of the option } }, { id of a weapon: { body, barrel, things: id of the finish } }, what is missing is as the weapon was made
   const fits = (id, what, option) => !!find(id)?.[KEPT[what]]?.some(o => o.id === option);
   // What was kept may name a weapon or a thing that is not there any more
@@ -30,6 +30,9 @@ export function createLoadout(all = carried, store = globalThis.localStorage, ow
   const changed = () => { try { store.setItem(KEY, JSON.stringify(now)); } catch {} for (const f of heard) f(); };
   const loadout = {
     list, owns,
+    // What is offered for a weapon, also what the player does not have yet
+    options: (id, what) => (find(id)?.[KEPT[what]] ?? []).filter(o => shown(what, o.id)),
+    may: (what, option) => shown(what, option) && owns(what, option),
     weapon: slot => mine(slot).find(w => w.id === now.weapons[slot]) ?? mine(slot)[0] ?? null,
     weapons: () => Object.keys(SLOTS).map(loadout.weapon).filter(Boolean),
     pick(slot, id) {
@@ -37,17 +40,17 @@ export function createLoadout(all = carried, store = globalThis.localStorage, ow
       now.weapons[slot] = id; changed();
     },
     // Id of what is on the weapon, null = nothing. Every weapon keeps its own
-    fitted(id, what) { const on = now.fits[id]?.[what]; return on && owns(what, on) ? on : null; },
+    fitted(id, what) { const on = now.fits[id]?.[what]; return on && loadout.may(what, on) ? on : null; },
     fit(id, what, option = null) {
-      if (option !== null && !(fits(id, what, option) && owns(what, option)) || loadout.fitted(id, what) === option) return;
+      if (option !== null && !(fits(id, what, option) && loadout.may(what, option)) || loadout.fitted(id, what) === option) return;
       (now.fits[id] ??= {})[what] = option ?? undefined; changed();
     },
     // Finishes of its areas: { body, barrel, things }, null = as it was made
-    painted(id) { const on = now.paints[id]; return Object.fromEntries(Object.keys(AREAS).map(area => [area, on?.[area] && owns('finish', on[area]) ? on[area] : null])); },
+    painted(id) { const on = now.paints[id]; return Object.fromEntries(Object.keys(AREAS).map(area => [area, on?.[area] && loadout.may('finish', on[area]) ? on[area] : null])); },
     // area = null: all of the weapon
     paint(id, finish = null, area = null) {
       const old = loadout.painted(id), all = area ? [area] : Object.keys(AREAS);
-      if (!all.every(a => AREAS[a]) || finish !== null && !(fits(id, 'finish', finish) && owns('finish', finish)) || all.every(a => old[a] === finish)) return;
+      if (!all.every(a => AREAS[a]) || finish !== null && !(fits(id, 'finish', finish) && loadout.may('finish', finish)) || all.every(a => old[a] === finish)) return;
       for (const a of all) (now.paints[id] ??= {})[a] = finish ?? undefined;
       changed();
     },
@@ -56,6 +59,6 @@ export function createLoadout(all = carried, store = globalThis.localStorage, ow
   };
   return loadout;
 }
-export const loadout = createLoadout(carried, globalThis.localStorage, collection.owns, id => isShown('weapons', id));
+export const loadout = createLoadout(carried, globalThis.localStorage, collection.owns, offered);
 onShown(() => loadout.changed());
 collection.on(() => loadout.changed());   // the first long weapon is taken at once
