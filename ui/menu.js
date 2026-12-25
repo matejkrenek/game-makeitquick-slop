@@ -162,7 +162,7 @@ export const mainScreen = (id, name, title) => screen(id, name, [
 ]);
 // Play: what can be played, see modes.js
 export const modesScreen = (id, name) => screen(id, name, [
-  ['menu-back', {}], ['menu-title', { ...at(50, 44, 300, 30), text: 'Play' }],
+  ['menu-back', {}], ['menu-title', { ...at(50, 44, 300, 30), text: 'Play' }], ['menu-text', { ...at(400, 53, 74, 14), text: '{code_said}' }],   // a real field for the code is beside it, see duel/sheet.js
   ...MODES.map((mode, i) => { const { x, y, w, h } = cellOf(i); return ['menu-mode', { name: mode.name, ...at(x, y, w, h), of: mode.id, action: 'do:' + mode.id }]; }),
   ...items([['Back', 'do:back', { key: 'Esc' }]], 302)
 ]);
@@ -203,7 +203,7 @@ export const cratesScreen = (id, name) => screen(id, name, [
   ['menu-back', {}], ['menu-shade', shut], ['menu-shade', won], ['brass', { ...at(500, 24, 90, 16), right: true }],
   ['menu-title', { ...at(50, 44, 300, 30), text: 'Crates', ...shut }],
   ['crate-open', { name: 'Open', ...at(50, 88, 170, 34), text: 'Open', action: 'do:crate-open', key: ' ', ...shut }], ['crate-note', { ...at(50, 124, 250, 12), ...shut }], ['crate-odds', { ...at(50, 152, 210, 96), ...shut }],
-  ['crate-won', { ...at(50, 88, 250, 84), ...won }], ...[['Use it now', 'do:crate-use', { show: 'crate_new' }], ['In use', '', { show: 'crate_used' }]].flatMap(i => items([i], 186)),
+  ['crate-won', { ...at(50, 88, 250, 98), ...won }], ...[['Use it now', 'do:crate-use', { show: 'crate_new' }], ['In use', '', { show: 'crate_used' }]].flatMap(i => items([i], 186)),
   ['crate-open', { name: 'Open another', ...at(50, 209, 170, 22), text: 'Open another', font: 'menu-item', action: 'do:crate-open', key: ' ', ...won }], ['crate-note', { ...at(50, 233, 250, 12), ...won }],
   ...[['Back', 'do:back', { key: 'Esc', loads: 'packing', ...shut }], ['Back', 'do:crate-close', { key: 'Esc', ...won }]].flatMap(i => items([i], 284)),
   ['crate-knock', { key: ' ', show: 'crate_opening' }], ...items([['Skip', 'do:crate-skip', { key: 'Esc', show: 'crate_opening' }]], 284)

@@ -29,11 +29,11 @@ export const tierColour = (kind, value) => { const item = collection.item(kind, 
 export const tierName = (kind, value) => TIERS[collection.item(kind, value).tier].name;
 
 export const elements = {
-  // How much brass there is, a change is counted up
+  // How much brass there is, a change is counted up. What a duplicate pays back is a secret until the crate is open
   'brass': {
     name: 'Brass', size: [90, 16], make: { right: false }, props: [],
-    draw(g, b, el, { memory: m, dt }) {
-      const now = collection.brass;
+    draw(g, b, el, { data, memory: m, dt }) {
+      const now = collection.brass - (data.crate === 'opening' ? data.won.back : 0);
       m.seen ??= now; m.seen = Math.abs(now - m.seen) < 1 ? now : m.seen + (now - m.seen) * min(1, dt * 8);
       const text = String(round(m.seen)), wide = 9 + text.length * 7.6, x = el.right ? b.x + b.w - wide : b.x;
       brassIcon(g, x, b.y + b.h / 2, 11);
@@ -86,9 +86,9 @@ export const elements = {
       });
     }
   },
-  // What came out: data.won = the item. It comes in with a blow, the better the larger
+  // What came out: data.won = what collection.open() gave. It comes in with a blow, the better the larger
   'crate-won': {
-    name: 'What was in the crate', size: [250, 84], make: {}, props: [],
+    name: 'What was in the crate', size: [250, 98], make: {}, props: [],
     draw(g, b, el, { data, memory: m, dt }) {
       const { won } = data;
       if (!won) return;
@@ -103,6 +103,7 @@ export const elements = {
       const long = won.name.length > 15;
       write(g, won.name, 0, b.y + 47, { font: long ? 'menu-play' : 'menu-name', color: INK });
       write(g, won.of, 0, b.y + 70, { font: 'menu', color: DIM });
+      if (won.again) { write(g, 'Duplicate', 0, b.y + 89, { font: 'menu-on', color: INK }); brassIcon(g, 58, b.y + 88.5, 11); write(g, `+${won.back}`, 67, b.y + 89, { font: 'menu-on', color: '#ffdf94' }); }
       g.restore();
       if (tier > 3 && m.age < 1.2) { g.globalAlpha *= 0.12 * (1 - m.age / 1.2) * (0.6 + 0.4 * sin(m.age * 9)); g.fillStyle = t.colour; g.fillRect(b.x - 400, b.y - 400, 1600, 1200); }
     }
