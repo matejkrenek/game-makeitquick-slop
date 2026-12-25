@@ -3,7 +3,6 @@
 import { createElement as E, fill, measure, VERSION } from 'engine';
 import { elements as assemblyElements } from './assembly.js';
 import { elements as crateElements } from './crates.js';
-import { drawCrosshair } from './crosshair.js';
 import { keycap, silhouette, write } from './draw.js';
 import { elements as loadoutElements } from './loadout.js';
 import { elements as filmElements } from './films.js';
@@ -36,13 +35,13 @@ const own = {
       if (data.shooter[el.count]) { g.globalAlpha = 1; write(g, data.shooter[el.count], b.x + 12 + measure(text, 'menu-on'), b.y + b.h / 2, { font: 'menu-on', color: '#ffd46e' }); }   // so many can be opened now
     }
   },
-  // The first item of the main menu, larger than the others
+  // The first item of the main menu and of a mode, larger than the others
   'menu-play': {
-    name: 'Play', size: [130, 34], make: { text: '', action: '' }, props: [], step: () => false,
-    draw(g, b, el, { state, memory, dt }) {
+    name: 'Play', size: [130, 34], make: { text: 'Play', action: '', loads: '' }, props: [], step: () => false,
+    draw(g, b, el, { state, memory, dt, data }) {
       const k = smooth(memory, !!state, dt);
       g.globalAlpha = 0.72 + 0.28 * k;
-      write(g, el.text, b.x + 5 * k, b.y + b.h / 2, { font: 'menu-play', color: INK });
+      write(g, data[el.loads] ? 'Loading…' : el.text, b.x + 5 * k, b.y + b.h / 2, { font: 'menu-play', color: INK });
     }
   },
   // A dark side under the main menu, so that it can be read over the picture
@@ -97,18 +96,6 @@ const own = {
       write(g, settings.say(el.of), right, y, { font: 'menu', color: INK, align: 1 });
     }
   },
-  // How the crosshair looks on a light and a dark wall
-  'menu-crosshair': {
-    name: 'Crosshair', size: [130, 80], make: {}, props: [],
-    draw(g, b) {
-      ['#a9a498', '#26241f'].forEach((c, i) => {
-        g.fillStyle = c; g.fillRect(b.x + i * b.w / 2, b.y, b.w / 2, b.h);
-        g.save(); g.beginPath(); g.rect(b.x + i * b.w / 2, b.y, b.w / 2, b.h); g.clip();
-        drawCrosshair(g, b.x + (i + 0.5) * b.w / 2, b.y + b.h / 2);
-        g.restore();
-      });
-    }
-  },
   // Small text, one line
   'menu-note': { name: 'Note', size: [300, 12], make: { text: '' }, props: [], draw(g, b, el) { g.save(); g.globalAlpha *= 0.55; g.translate(b.x, b.y + b.h / 2); g.scale(0.72, 0.72); write(g, el.text, 0, 0, { font: 'menu', color: INK }); g.restore(); } },
   // One line with values from the data
@@ -141,15 +128,18 @@ const items = (list, top = 98) => list.map(([text, action, more], i) => ['menu-i
 // Music, in the main menu and in every pause at the same place
 const PLAYER = ['menu-music', { name: 'Music', ...at(254, 306, WIDE, HIGH) }];
 export const CHOICES = [['Sight', 'sight'], ['Muzzle', 'muzzle'], ['Gloves', 'gloves']];
-// Rows of the settings, null = a gap. A slider is a number from settings.js, the others are in `choices` of range/shooter.js
-export const SETTINGS = [['Volume', 'volume'], ['Music', 'music'], ['Mouse sensitivity', 'sense'], ['Screen shake', 'effects'], ['First person', 'eyes'], ['View in rolls and flips', 'around'], null, ['Crosshair', 'shape'], ['Colour', 'colour'], ['Length', 'length'], ['Gap', 'gap']];
+// Rows of the settings. A slider is a number from settings.js, the others are in `choices` of range/shooter.js
+export const SETTINGS = [['Volume', 'volume'], ['Music', 'music'], ['Mouse sensitivity', 'sense'], ['Screen shake', 'effects'], ['First person', 'eyes'], ['View in rolls and flips', 'around']];
 // The page Graphics of the settings, all in `choices` of range/shooter.js. [text, name, true] is only read
 export const GRAPHICS = [['Fullscreen', 'fullscreen'], ['FPS limit', 'fps'], ['Now', 'drawn', true], null, ['Quality', 'quality'], ['Resolution', 'resolution'], ['Smooth edges', 'edges'], ['Shadows', 'shadows'], ['Shaded corners', 'corners'], ['Glow', 'glow']];
 const PACK = ['Loadout', 'do:loadout'], CRATES = ['Crates', 'do:crates', { count: 'crates' }], MORE = [['Settings', 'do:settings'], ['Controls', 'do:controls']], LEAVE = [['Main menu', 'do:menu']];
+// Before a mode there is only Play, what can be set about it, and the way back to the other modes. The loadout, settings and controls are in the main menu and in a pause
+const backTo = (action, y, more) => items([['Back', action, { key: 'Esc', ...more }]], y), play = (y, action, more) => ['menu-play', { name: 'Play', ...at(50, y, 130, 34), text: 'Play', action, ...more }];
+const rows = (list, y) => list.map(([text, of, more], i) => ['menu-row', { name: text, ...at(50, y + i * 22, 240, 21), text, of, ...more }]);
 // The first screen of the game
 export const mainScreen = (id, name, title) => screen(id, name, [
   ['menu-back', {}], ['menu-shade', {}], ['menu-title', { ...at(50, 44, 300, 38), text: title, font: 'menu-name' }],
-  ['menu-play', { name: 'Play', ...at(50, 102, 130, 34), text: 'Play', action: 'do:modes' }], ...items([PACK, CRATES, ...MORE], 146), ['brass', { ...at(500, 24, 90, 16), right: true }], PLAYER
+  play(102, 'do:modes'), ...items([PACK, CRATES, ...MORE], 146), ['brass', { ...at(500, 24, 90, 16), right: true }], PLAYER
 ]);
 // Play: what can be played, see modes.js
 export const modesScreen = (id, name) => screen(id, name, [
@@ -161,7 +151,7 @@ export const modesScreen = (id, name) => screen(id, name, [
 export const pickScreen = (id, name, title, weapons) => screen(id, name + ', choice of a weapon', [
   ['menu-back', {}], ['menu-shade', {}], ['menu-title', { ...at(50, 44, 300, 38), text: title, font: 'menu-name' }], ['menu-text', { ...at(50, 84, 300, 14), text: 'Choose a weapon' }],
   ...weapons.map((of, i) => ['assembly-weapon', { name: of, ...at(254 + i % 2 * 175, 48 + Math.floor(i / 2) * 94, 161, 84), of, action: 'do:take-' + of }]),
-  ...items([PACK, ...MORE, ...LEAVE], 112)
+  ...backTo('do:modes', 112)
 ]);
 // The game stands: list = items of the place, [text, action]
 export const pauseScreen = (id, name, list, choices = CHOICES, title = 'Paused') => screen(id, name + ', paused', [
@@ -197,26 +187,31 @@ export const cratesScreen = (id, name) => screen(id, name, [
   ['crate-knock', { key: ' ', show: 'crate_opening' }], ...items([['Skip', 'do:crate-skip', { key: 'Esc', show: 'crate_opening' }]], 284)
 ]);
 export const settingsScreen = (id, name) => screen(id, name, [
-  ['menu-back', {}], ['menu-title', { ...at(50, 48, 300, 30), text: 'Settings' }], ...items([['Graphics', 'do:graphics'], ['Back', 'do:back', { key: 'Esc' }]]), ['menu-crosshair', at(50, 186, 130, 82)], ['menu-note', { ...at(50, 330, 300, 12), text: 'Songs: freemusicarchive.org, authors and licences are in the player' }],
-  ...SETTINGS.flatMap((row, i) => row ? [[RANGES[row[1]] ? 'menu-slider' : 'menu-row', { name: row[0], ...at(254, 62 + i * 22 - (i > 5 ? 0 : 6), 336, 21), text: row[0], of: row[1] }]] : [])
+  ['menu-back', {}], ['menu-title', { ...at(50, 48, 300, 30), text: 'Settings' }], ...items([['Graphics', 'do:graphics'], ['Back', 'do:back', { key: 'Esc' }]]), ['menu-note', { ...at(50, 330, 300, 12), text: 'Songs: freemusicarchive.org, authors and licences are in the player' }],
+  ...SETTINGS.map(([text, of], i) => [RANGES[of] ? 'menu-slider' : 'menu-row', { name: text, ...at(254, 56 + i * 22, 336, 21), text, of }])
 ]);
 export const graphicsScreen = (id, name) => screen(id, name, [
   ['menu-back', {}], ['menu-title', { ...at(50, 48, 300, 30), text: 'Graphics' }], ...items([['Back', 'do:settings', { key: 'Esc' }]]),
   ...GRAPHICS.flatMap((row, i) => row ? [['menu-row', { name: row[0], ...at(254, 62 + i * 22 - (i > 3 ? 10 : 6), 336, 21), text: row[0], [row[2] ? 'value' : 'of']: row[1] }]] : []),
   ['menu-note', { ...at(254, 288, 336, 12), text: 'Never faster than your monitor refreshes, a limit only slows it down' }]
 ]);
-// Before a duel: the fighter stands on the right, what he looks like and who is the opponent on the left
-export const readyScreen = (id, name, title) => screen(id, name, [
-  ['menu-back', {}], ['menu-shade', {}], ['menu-title', { ...at(50, 44, 300, 38), text: title, font: 'menu-name' }], ...items([['Start', 'do:continue', { loads: 'loading' }], ['Play with a friend', 'do:friend'], ...MORE, ...LEAVE], 90),
-  ...[['Map', 'map'], ['Opponent', 'level'], ['Mask', 'mask'], ['Gloves', 'gloves']].map(([text, of], i) => ['menu-row', { name: text, ...at(50, 222 + i * 22, 210, 21), text, of }])
+// A mode that has nothing to be set
+export const startScreen = (id, name, title) => screen(id, name + ', before it begins', [
+  ['menu-back', {}], ['menu-shade', {}], ['menu-title', { ...at(50, 44, 300, 38), text: title, font: 'menu-name' }], play(94, 'do:play'), ...backTo('do:modes', 134)
 ]);
-// A duel with a friend, see duel/friend.js. The link is a real field over it, see duel/sheet.js
+// Before a duel: the opponent stands on the right
+export const readyScreen = (id, name, title) => screen(id, name, [
+  ['menu-back', {}], ['menu-shade', {}], ['menu-title', { ...at(50, 44, 300, 38), text: title, font: 'menu-name' }], play(94, 'do:continue', { loads: 'loading' }), ...items([['Play with a friend', 'do:friend']], 130),
+  ...rows([['Map', 'map'], ['Opponent difficulty', 'level'], ['Points to win', 'points']], 174), ...backTo('do:modes', 254)
+]);
+// A duel with a friend, see duel/friend.js. One tells the code to the other, who writes it into a real field over it, see duel/sheet.js. Only the host chooses
 export const friendScreen = (id, name) => screen(id, name, [
-  ['menu-back', {}], ['menu-shade', {}], ['menu-title', { ...at(50, 44, 300, 38), text: 'With a friend', font: 'menu-name' }],
-  ['menu-text', { ...at(50, 84, 300, 14), text: '{friend}' }],
-  ...[['Copy the link', 'do:copy', { show: 'net_waiting' }], ['Start', 'do:continue', { show: 'net_here', loads: 'loading' }], ['Make a room', 'do:friend', { show: 'net_failed' }]].flatMap(i => items([i], 126)), ...items([...MORE, ['Back', 'do:alone']], 149),
-  ['menu-row', { name: 'Map', ...at(50, 236, 210, 21), text: 'Map', of: 'map', show: 'net_host' }], ['menu-row', { name: 'Map of the host', ...at(50, 236, 210, 21), text: 'Map', value: 'place', show: 'net_guest' }],
-  ...[['Mask', 'mask'], ['Gloves', 'gloves']].map(([text, of], i) => ['menu-row', { name: text, ...at(50, 258 + i * 22, 210, 21), text, of }])
+  ['menu-back', {}], ['menu-shade', {}], ['menu-title', { ...at(50, 44, 300, 38), text: 'With a friend', font: 'menu-name' }], ['menu-text', { ...at(50, 84, 300, 14), text: '{friend}' }],
+  play(104, 'do:continue', { show: 'net_here', loads: 'loading' }), ['menu-title', { name: 'Code', ...at(50, 104, 200, 34), text: '{code}', font: 'menu-name', show: 'net_waiting' }],
+  ...[['Copy the code', 'do:copy', { show: 'net_waiting' }], ['Get a new code', 'do:friend', { show: 'net_failed' }]].flatMap(i => items([i], 140)),
+  ['menu-text', { ...at(50, 174, 300, 14), text: 'Or write the code of your friend', show: 'net_alone' }],
+  ...rows([['Map', 'map', { show: 'net_host' }], ['Points to win', 'points', { show: 'net_host' }]], 230), ...rows([['Map', '', { value: 'place', show: 'net_guest' }], ['Points to win', '', { value: 'goal', show: 'net_guest' }]], 230),
+  ...backTo('do:alone', 286)
 ]);
 // keys = two columns for menu-keys
 export const controlsScreen = (id, name, keys) => screen(id, name, [

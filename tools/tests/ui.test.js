@@ -18,12 +18,12 @@ test('settings keep to their values and are remembered', () => {
   const kept = {}, store = { getItem: k => kept[k] ?? null, setItem(k, v) { kept[k] = v; } }, one = createSettings(store);
   let heard = 0;
   one.on(() => heard++);
-  one.set('volume', 7); one.set('volume', 0.52); one.set('sense', -1); one.set('shape', 'square'); one.set('gap', NaN);
-  assert.deepEqual([one.now.volume, one.now.sense, one.now.shape, one.now.gap], [0.5, 0.1, 'cross', 2]);
-  one.turn('shape', -1); one.turn('volume', 1);
-  assert.equal(one.say('shape'), 'Off'); assert.equal(one.say('volume'), '55 %');
+  one.set('volume', 7); one.set('volume', 0.52); one.set('sense', -1); one.set('level', 'none'); one.set('music', NaN); one.set('points', '7');
+  assert.deepEqual([one.now.volume, one.now.sense, one.now.level, one.now.music, one.now.points], [0.5, 0.1, 'normal', 0.8, '1000']);
+  one.turn('map', -1); one.turn('volume', 1);
+  assert.equal(one.say('map'), 'Random'); assert.equal(one.say('volume'), '55 %');
   assert.equal(heard, 5);   // once at the start, then every real change
   assert.deepEqual(createSettings(store).now, one.now);
-  kept.settings = '{"volume":"loud","colour":"none"}';
-  assert.equal(createSettings(store).now.volume, 1);
+  kept.settings = '{"volume":"loud","level":"none","shape":"dot"}';
+  assert.equal(createSettings(store).now.volume, 1); assert.ok(!('shape' in createSettings(store).now), 'what is no longer there is forgotten');
 });

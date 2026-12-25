@@ -1,4 +1,4 @@
-// Map of the duel: a container port at night in the rain, 64 x 40 m. Long lanes between containers, some of them open to walk through, under a portal crane.
+// Map of the duel: a container port at night after the rain, 64 x 40 m. Long lanes between containers, some of them open to walk through, under a portal crane.
 // Everything has its twin turned half around the middle. Steps on steel plates and in puddles are heard far, on wet asphalt hardly
 import * as THREE from 'three';
 import { makeSurface, outlineForm, pace, rough, tiled } from 'engine';
@@ -6,7 +6,7 @@ import { photo } from './surfaces/photo.js';
 import { blend, canvasTexture, clamp, createKit, dice, lamp, layer, sheltered, sky, soft, spotted, sunlight, upright } from './large/kit.js';
 import { boards, cells } from './large/build.js';
 
-const X = 32, Z = 20, { PI, sin, cos, abs, min, max, hypot, floor } = Math;
+const X = 32, Z = 20, { PI, sin, cos, abs, max, hypot, floor } = Math;
 const MAST = [0.42, 0.78, -0.36];   // the floodlight of the crane, the only one with a shadow
 const TALL = 2.59, WIDE = 2.44, SHORT = 6.06, LONG = 12.19;
 const HUES = { red: '#a1392b', blue: '#2b5f8a', green: '#3b7257', orange: '#c56a26', grey: '#8b9296', white: '#c8cac4', teal: '#2d7f85', wine: '#6c2a35' };
@@ -43,7 +43,7 @@ export default {
 };
 
 async function build(stage, base, m) {
-  const rest = pace(), { scene } = stage, kit = createKit(stage, m, base), time = { value: 0 };
+  const rest = pace(), { scene } = stage, kit = createKit(stage, m, base);
 
   // ---- Ground
   kit.ground(2 * X + 4, 2 * Z + 4, 'concrete');
@@ -84,9 +84,7 @@ async function build(stage, base, m) {
   scene.fog = new THREE.FogExp2('#1c2738', 0.013);
   scene.environmentIntensity = 1.1;
   scene.add(sky({ low: [0.075, 0.095, 0.14], high: [0.012, 0.02, 0.045], sun: [0.1, 0.12, 0.17], way: [-0.5, 0.35, 0.6], disc: 2, clouds: 0.9, cloud: [0.055, 0.062, 0.08] }));
-  const covers = BOXES.flatMap(b => { const { min: a, max: c } = inside(b), h = b.hues.length * TALL; return [[a[0], a[1], c[0], c[1], h], [-c[0], -c[1], -a[0], -a[1], h]]; }).concat([[-WIDE / 2, -LONG / 2, WIDE / 2, LONG / 2, 2 * TALL]]);
-  scene.add(rain(time, covers));
-  return { surround: kit.surround, update(dt) { time.value += dt; } };
+  return { surround: kit.surround };
 }
 
 // ---- Things ----
@@ -222,35 +220,13 @@ function edge(kit, side) {
   for (let i = 0; i < 3; i++) for (let j = 0; j < 3 - (i % 2); j++) kit.within([-X - 2.3, j * TALL, -13 + i * 13], PI / 2, () => { kit.box('steel', LONG, TALL - 0.04, WIDE, [0, 0, 0], { tint: HUES[names[(i * 3 + j + side * 2) % 8]], far: true, edge: 0 }); kit.put('steel', ribs(LONG - 0.3, TALL - 0.2), [0, 0.1, WIDE / 2], { tint: HUES[names[(i * 3 + j + side * 2) % 8]], far: true }); });
 }
 
-// Drops as short lines that fall around the eyes, none of them under a roof
-function rain(time, covers) {
-  const n = 2600, S = 22, H = 11, rnd = dice(17), g = new THREE.InstancedBufferGeometry(), seeds = new Float32Array(n * 4);
-  for (let i = 0; i < seeds.length; i++) seeds[i] = rnd();
-  g.setAttribute('position', new THREE.Float32BufferAttribute([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 0, 0, 1, 1, 0, -1, 1, 0], 3)); g.setAttribute('seed', new THREE.InstancedBufferAttribute(seeds, 4)); g.instanceCount = n;
-  const o = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { time, covers: { value: covers.map(([a, b, c, d]) => new THREE.Vector4(a, b, c, d)) }, tops: { value: covers.map(c => c[4]) } },
-    vertexShader: `attribute vec4 seed; uniform float time; uniform vec4 covers[${covers.length}]; uniform float tops[${covers.length}]; varying float seen;
-      void main() {
-        vec3 at = seed.xyz * vec3(${S}.0, ${H}.0, ${S}.0) + vec3(time * 0.9, -time * (8.5 + seed.w * 2.5), 0.0);
-        at.xz = mod(at.xz - cameraPosition.xz, ${S}.0) - ${S / 2}.0 + cameraPosition.xz; at.y = mod(at.y, ${H}.0);
-        seen = 1.0;
-        for (int i = 0; i < ${covers.length}; i++) if (at.x > covers[i].x && at.x < covers[i].z && at.z > covers[i].y && at.z < covers[i].w && at.y < tops[i]) seen = 0.0;
-        vec4 low = viewMatrix * vec4(at, 1.0), high = viewMatrix * vec4(at + vec3(-0.035, 0.34, 0.0), 1.0), v = mix(low, high, position.y);
-        float far = -v.z; seen *= smoothstep(0.7, 1.6, far) * smoothstep(11.0, 6.0, far);
-        v.x += position.x * (0.0016 + 0.0006 * far);
-        gl_Position = seen > 0.0 ? projectionMatrix * v : vec4(2.0, 2.0, 2.0, 1.0);
-      }`,
-    fragmentShader: 'varying float seen; void main() { gl_FragColor = vec4(0.5, 0.6, 0.78, 0.2 * seen); }' }));
-  o.frustumCulled = false; o.raycast = () => {}; o.matrixAutoUpdate = false;
-  return o;
-}
-
 // ---- Surfaces ----
 function createMaterials() {
-  const cloud = rough('port-cloud', 3, 3, 5), grit = rough('port-grit', 64, 64, 3), lump = rough('port-lump', 8, 8, 4), fine = tiled('port-fine', 256), run = rough('port-run', 24, 3, 3), stone = cells(61, 90), drops = cells(71, 9);
+  const cloud = rough('port-cloud', 3, 3, 5), grit = rough('port-grit', 64, 64, 3), lump = rough('port-lump', 8, 8, 4), fine = tiled('port-fine', 256), run = rough('port-run', 24, 3, 3), stone = cells(61, 90);
   const make = o => makeSurface({ size: 512, vertexColors: true, ...o });
   const asphalt = spotted(photo('asphalt', { tone: [0.27, 0.272, 0.28], sharp: 16, close: 0.5, roughness: 0.65 }), { spots: 0.3, size: 6, wet: 0.55 });
-  // Water over the asphalt, still and dark, broken only by drops
-  const pool = spotted(makeSurface({ metres: 1.6, size: 512, sharp: 16, paint(p, x, y) { const c = drops(x, y), r = c.near; p.color = [0.11, 0.12, 0.135]; p.height = c.id > 0.45 ? sin(min(r * 5, 3) * 2 * PI) * 0.0007 * max(0, 1 - r * 1.6) : 0; p.rough = 0.12; } }), { spots: 0, edge: 0.35 });
+  // Water over the asphalt, still and dark
+  const pool = spotted(makeSurface({ metres: 1.6, size: 512, sharp: 16, paint(p) { p.color = [0.11, 0.12, 0.135]; p.height = 0; p.rough = 0.12; } }), { spots: 0, edge: 0.35 });
   const steel = make({ metres: 2.2, close: 0.4, paint(p, x, y) { const g = grit(x, y), r = soft(0.62, 0.8, lump(x, y) * 0.6 + run(x, y) * 0.3 + g * 0.1), w = soft(0.45, 0.75, run(x, y)) * 0.2; p.color = blend([0.92, 0.92, 0.92].map(v => v * (0.84 + 0.16 * cloud(x, y) - w)), [0.56, 0.38, 0.27], r * 0.6); p.height = g * 0.0005 - r * 0.0007; p.rough = 0.36 + r * 0.4 + g * 0.12; } });
   const concrete = photo('concrete', { vertexColors: true, tone: [0.52, 0.515, 0.5], close: 0.6 });
   // Steel with raised drops against slipping
