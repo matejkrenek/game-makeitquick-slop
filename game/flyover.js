@@ -1,5 +1,6 @@
 // What is behind the main menu: the camera slowly flies through maps of the duel (flights.js), a little darker, so that the menu can be read over it.
 //   const flyover = createFlyover(stage); await flyover.sight = the first still picture is here; flyover.show(true) while such a screen is seen; flyover.paint(g, w, h, dt, dim) every picture of it, before the menu
+//   flyover.leave() = a mode was opened: the maps go off the graphics card, after the next show(true) they come back in small steps
 //   await flyover.first() makes the first map, flyover.rest() the others, both in small steps and only while the flight is seen. flyover.free() = somebody waits for something else, first() does not hold them up
 // The menu does not wait for any map: until one is ready there is its still picture. Where 3D is too slow there are only still pictures
 import { breath } from 'engine';
@@ -8,7 +9,7 @@ import { pictureOf } from '../duel/maps/list.js';
 import { makeMap } from '../duel/maps/make.js';
 import { FLIGHTS, pathOf } from './flights.js';
 
-const MOST = 4;                      // maps in one visit of the game, others the next time: each takes memory of the graphics card
+const MOST = 2;                      // maps in one visit of the game, others the next time: each takes about half a GB of the graphics card
 const HEAVY = 'christmas';            // made in the largest pieces, so it comes first, while there is only a still picture
 const DIM = 0.36;                    // how dark it is
 const OUT = 0.8, IN = 1, TURN = 1.4; // s: into the dark before a cut and out of it, from the still picture into the flight
@@ -23,8 +24,8 @@ function shuffled(list) {
 }
 
 export function createFlyover(stage) {
-  const ids = shuffled(Object.keys(FLIGHTS)).slice(0, MOST).sort((a, b) => (b === HEAVY) - (a === HEAVY)), maps = [], pictures = new Map(), camera = new PerspectiveCamera(44, 1, 0.05, 250), eye = [], look = [];
-  let on = false, shot = null, time = 0, veil = 1, card = 0, age = 0, late = 0, seen = 0, then = 0, poor = false, making = false, let_ = () => {};   // veil = how much of the still picture is seen, card = which one, poor = too slow for 3D
+  const ids = shuffled(Object.keys(FLIGHTS)).slice(0, MOST).sort((a, b) => (b === HEAVY) - (a === HEAVY)), maps = [], left = [], pictures = new Map(), camera = new PerspectiveCamera(44, 1, 0.05, 250), eye = [], look = [];
+  let on = false, shot = null, time = 0, veil = 1, card = 0, age = 0, late = 0, seen = 0, then = 0, poor = false, making = false, away = false, let_ = () => {};   // veil = how much of the still picture is seen, card = which one, poor = too slow for 3D, away = the maps are off the card
   const picture = id => {
     if (!pictures.has(id)) { const p = new Image(); p.src = pictureOf(id); pictures.set(id, { p, ready: p.decode().then(() => true, () => false).then(ok => pictures.get(id).ok = ok) }); }
     return pictures.get(id);
@@ -37,9 +38,25 @@ export function createFlyover(stage) {
     try {
       const { place } = await makeMap(id, { calm });
       await calm();
+      const map = { id, place, paths: shuffled(FLIGHTS[id]).map(f => ({ ...pathOf(f), fov: f.fov ?? 44 })) };
       await stage.prepare(place);
-      if (!poor) maps.push({ id, place, paths: shuffled(FLIGHTS[id]).map(f => ({ ...pathOf(f), fov: f.fov ?? 44 })) });
+      if (poor || away) stage.forget(place);   // it was not wanted any more meanwhile
+      if (poor) return;
+      if (away) left.push(map); else maps.push(map);
     } catch (e) { console.error(e); } finally { making = false; }
+  }
+  // The maps come back one after another
+  async function again() {
+    for (;;) {
+      await calm();
+      if (away || !left.length) return;
+      if (making) continue;
+      const map = left.shift();
+      making = true;
+      try { await stage.prepare(map.place); } catch (e) { console.error(e); } finally { making = false; }
+      if (away) { stage.forget(map.place); left.unshift(map); return; }
+      maps.push(map);
+    }
   }
   // All flights of one map and then the next one, so that changing maps is rare
   function next() {
@@ -61,7 +78,7 @@ export function createFlyover(stage) {
     if (making || document.hidden || dt > COVERED) { late = seen = 0; return; }
     seen += dt; late += dt > SLOW ? dt : 0;
     if (seen < LOOK) return;
-    if (late > seen * 0.7) { poor = true; ids.forEach(picture); card = max(0, ids.indexOf(shot.map.id)); age = 0; shot = null; maps.length = 0; stage.elsewhere = null; stage.still = true; }
+    if (late > seen * 0.7) { poor = true; ids.forEach(picture); card = max(0, ids.indexOf(shot.map.id)); age = 0; shot = null; stage.elsewhere = null; stage.still = true; for (const { place } of maps.splice(0)) stage.forget(place); }
     late = seen = 0;
   }
 
@@ -71,13 +88,19 @@ export function createFlyover(stage) {
     show(yes) {
       if (yes === on) return;
       on = yes; late = seen = 0;
+      if (on && away) { away = false; card = max(0, ids.indexOf(left[0]?.id)); age = 0; again(); }
       stage.still = on && !shot;   // nothing of the stage is seen then
       stage.elsewhere = on && shot ? { place: shot.map.place, camera } : null;
       if (!on) flyover.free();
     },
     free() { let_(); },
+    leave() {
+      if (away || poor) return;
+      away = true; on = false; shot = null; stage.elsewhere = null; stage.still = false;
+      for (const map of maps.splice(0)) { left.push(map); stage.forget(map.place); }
+    },
     first: () => Promise.race([make(ids[0]), new Promise(done => { let_ = done; })]),
-    async rest() { for (const id of ids.slice(1)) { await calm(); while (making) await calm(); picture(id); if (!maps.some(m => m.id === id)) await make(id); } },
+    async rest() { for (const id of ids.slice(1)) { await calm(); while (making) await calm(); picture(id); if (![...maps, ...left].some(m => m.id === id)) await make(id); } },
     // dim = how dark, where the menu darkens the stage by itself it is less
     paint(g, w, h, dt, dim = DIM) {
       dt = min(dt, 0.05);   // after a longer pause it goes on from where it was, it never jumps

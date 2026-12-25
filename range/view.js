@@ -141,6 +141,7 @@ export function createRangeStage(host, { menu, arena, duel, assembly, range: pla
       out = id.startsWith('menu');
       onMenu(out);
       flyover.show(FLOWN.includes(id));
+      if (id === 'range') flyover.leave();
       body?.show(!out);   // nobody stands at the table behind the menu
       music.menu(id !== 'range', !out);
       behind(s, !['range', 'menu', 'menu-loadout', 'menu-character', 'menu-crates'].includes(id));

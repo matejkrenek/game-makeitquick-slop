@@ -42,6 +42,7 @@ async function build(stage, { crumble }, surfaces) {
   kit.solid(2.0, 2.2, 2.0, [0, PLINTH, 0], 'snow', { shot: false });
   kit.shape(new THREE.ConeGeometry(1.75, TREE - 1.1, 20), kit.place([0, (TREE + 1.1) / 2, 0]), 'snow');
   made.star(kit, [0, TREE + 0.22, 0], 0.36, 0.5);
+  await rest();
   const rnd = dice(11), papers = [['red', 'gold'], ['green', 'red'], ['cream', 'red'], ['blue', 'silver'], ['gold', 'wine'], ['wine', 'cream']];
   for (let i = 0; i < 17; i++) { const a = i / 17 * 2 * PI + rnd.of(-0.1, 0.1), r = rnd.of(1.35, 1.75), s = rnd.of(0.24, 0.46); made.present(kit, s, s * rnd.of(0.5, 1), s * rnd.of(0.7, 1.1), [cos(a) * r, PLINTH + 0.09, sin(a) * r], rnd.of(0, 3), ...rnd.pick(papers)); }
   await rest();
@@ -52,7 +53,7 @@ async function build(stage, { crumble }, surfaces) {
 
   await rest();
   // ---- Market and cover
-  kit.four(i => {
+  const corner = i => {
     kit.within([STALLS[0], 0, STALLS[1]], -PI / 2, () => {
       made.stall(kit, i);
       for (let k = 0; k <= 22; k++) { const p = kit.place([-1.8 + k * 3.6 / 22, 2.3 - 0.07 * abs(sin(k * PI / 5.5)), 1.52]); lights.push([p.x, p.y, p.z, 0.021, [14, 7.4, 2.6]]); }
@@ -72,14 +73,17 @@ async function build(stage, { crumble }, surfaces) {
     });
     kit.solid(1.5, 1.9, 1.5, [10.9, 0, 10.9], 'snow', { shot: false });
     kit.shape(new THREE.ConeGeometry(1.05, 3.5, 16), kit.place([10.9, 1.8, 10.9]), 'snow');
-  });
-  kit.two(() => {
+  };
+  const side = () => {
     kit.within([0.2, 0, 10.4], 0.0, () => made.sleigh(kit));
     kit.within([10.5, 0, -0.6], PI / 2, () => made.logs(kit));
     kit.within([-8.2, 0, 9.9], 0, () => made.presents(kit));
     kit.within([9.7, 0, 7.3], -2.3, () => made.snowman(kit));
     for (const [x, z] of [[8.9, 2.5], [2.6, -9.6], [-4.6, 10.7]]) kit.within([x, 0, z], x, () => made.barrel(kit));
-  });
+  };
+  // The same on all four sides, or on two opposite ones, as kit.four() and kit.two() do it, only with a rest after each
+  for (let i = 0; i < 4; i++) { kit.within([0, 0, 0], i * PI / 2, () => corner(i)); await rest(); }
+  for (let i = 0; i < 2; i++) { kit.within([0, 0, 0], i * PI, side); await rest(); }
 
   await rest();
   // ---- Houses on all four sides, and one long wall in front of each row that nobody passes
