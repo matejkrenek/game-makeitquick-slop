@@ -10,6 +10,7 @@ import { PLAIN, finishOf, playOf } from '../arena/combo.js';
 import { STRIKES } from '../arena/strikes.js';
 import { FIRST_TO } from './match.js';
 import { goodLook } from './wardrobe.js';
+import { RELAY } from './relay.js';
 
 export const GAME = { game: 'makeitquick', version: 28 };   // raise the version whenever messages change, only the same ones meet
 export const CODE = 6;   // letters of the code that brings a friend
@@ -69,8 +70,8 @@ export function createFriend({ net, match, harm, kit, on, lasts = 1.5 }) {
     get to() { return friend.guest ? to : null; },     // points that win, of the host too
     get late() { return trail.delay; },   // s the friend is shown late, as little as the connection allows
     get ping() { return room?.hosting ? [...room.players.values()].find(p => p !== room.me)?.ping ?? 0 : room?.players.get('host')?.ping ?? 0; },
-    host(id, points = FIRST_TO) { map = id; to = points; return open('making', 'Getting a code…', () => net.createRoom({ ...GAME, max: 2, letters: CODE, data: { map: id, to } })); },
-    join(code) { return open('joining', 'Joining your friend…', () => net.joinRoom(code, GAME)); },
+    host(id, points = FIRST_TO) { map = id; to = points; return open('making', 'Getting a code…', () => net.createRoom({ ...GAME, relay: RELAY, max: 2, letters: CODE, data: { map: id, to } })); },
+    join(code) { return open('joining', 'Joining your friend…', () => net.joinRoom(code, { ...GAME, relay: RELAY })); },
     leave() { turn++; const r = room; room = null; map = null; if (r) r.leave(); fresh(); status = text = ''; on.change(); },
     // The host plays on another map or to other points
     pick(id, points = to) {
