@@ -52,6 +52,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
   const picture = graphicsChoices(() => stage), before = {}, nothing = { on: false, near: false, take: () => null, update() {}, toggle() {} };
   const first = weapons ?? loadout.weapons(), made = new Map(), making = new Map(), told = [];   // weapons that are here by their ids, see load(), those on their way too, who wants to know of every weapon
   let set = [], around = () => {}, asked = 0, stage = null, voice = null, heard = false, now = 0, gun = null, kind = first[0], swap = null, shove = null, slow = 0, last = 2, script = null, looking = false, carry = null, laid = null, wrist = null, busy = 0, late = 0, drops = null, filling = nothing, stripping = false, picked = null, quiet = 0, fling = 0, balancing = false, sway = 0, pumps = false, hurry = false, spent = false, away = false, dressed = 0, look = null;   // away = the right hand is not on the grip
+  const bodied = () => !!stage.outside || stage.person.embodied;   // the hands belong to a body: somebody who is seen, or true first person
   // Read every frame, not in the fixed steps, those are rare in slow motion
   const pressed = (s, action) => { const now = s.input.down(action), was = before[action]; before[action] = now; return now && !was; };
   function timesOf(moves, style) {
@@ -138,12 +139,12 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     if (landed && far > long + LOSES) letGo();
   }
   function lean(person) {
-    if (stage.outside) { leanSeen(person); return; }
-    const at = person.vault && idle() ? handOn(person.vault, stage.outside ? 0 : 0.14, spot) : null, { hands } = gun, arm = hands?.arms.left;
+    if (bodied()) { leanSeen(person); return; }
+    const at = person.vault && idle() ? handOn(person.vault, 0.14, spot) : null, { hands } = gun, arm = hands?.arms.left;
     if (at) {
       const { position } = ledge, { dx, dz, back } = person.vault.plan;
       person.seen(position.set(at.x, at.y, at.z));
-      if (!stage.outside && !back) {   // the player has to see the hand push, the real place is mostly below the picture. Behind the back it only leaves the weapon
+      if (!back) {   // the player has to see the hand push, the real place is mostly below the picture. Behind the back it only leaves the weapon
         const { camera } = person;
         position.applyMatrix4(camera.matrixWorldInverse);
         position.z = Math.min(position.z, -NEAR); position.y = Math.max(position.y, position.z * LOW); position.x = Math.max(position.x, position.z * ASIDE);
@@ -435,7 +436,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       settings.on(now => {
         const loud = now.volume ** 2;   // half of the slider is heard as about half
         for (const one of [sfx, s.sfx, s.uiSounds]) one.volume(loud);
-        s.person.sense = sense * now.sense; s.person.around = now.around === 'on';
+        s.person.sense = sense * now.sense; s.person.around = now.around === 'on'; s.person.truth = now.eyes !== 'free'; s.person.calm = now.eyes === 'calm';
         clearTimeout(dressing);
         dressing = setTimeout(() => { for (const o of made.values()) clothe(o); }, 400);   // nobody sees the hands while clothes are chosen, and trying more of them on goes on smoothly
       });
@@ -627,7 +628,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       set[now].idle.update(dt, person.speed < 0.3, needed);
     },
     after(dt, s) {
-      if (leaning && stage.outside) touch();
+      if (leaning && bodied()) touch();
       for (const o of set) o.gun.update(dt);
       drops.update(dt);
       voice?.update(dt / (s.loop.speed * s.pace));

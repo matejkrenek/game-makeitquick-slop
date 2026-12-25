@@ -7,6 +7,6 @@ const engine = name => readFileSync(new URL(`../../engine/3d/${name}`, import.me
 
 test('every piece the player sees on the own body is closed, also one put on later, and so is the sleeve', () => {
   const figure = engine('figure.js'), arms = engine('arms.js');
-  assert.equal(figure.match(/withoutArms\(.*mesh\.skeleton\)/g).length, figure.match(/closeRims\(/g).length, 'a mesh without its arms and head has a lid');
+  assert.equal(figure.match(/new THREE.SkinnedMesh\(/g).length + figure.match(/geometry = ofOwn\(/g).length, figure.match(/closeRims\(/g).length, 'a mesh without its arms and head has a lid');
   assert.match(arms, /closeRims\(o, SHOULDER\)/);
 });

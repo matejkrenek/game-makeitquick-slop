@@ -295,6 +295,7 @@ The opponent is the player once more: the same `createShooter`, only on a stage 
 
 ### Training with a dummy, seen from the outside
 For tuning of moves: the button Train with a dummy in 1 v 1 in the debug menu, or the keys in any 1 v 1 without a friend. Only with the editors, `duel/watch.players.js` stands in for it in the page for players.
+- The player sees out of the own body (`person.truth` of the engine), Settings > First person: in the body, in the body with steadier eyes, or the classic view with hands of their own. `range/shooter.js` applies it
 - P changes the view: own eyes, from behind, from the front, from the side, a standing camera. The wheel = how far it is. The player aims and moves as always, the cross shows where the weapon really points
 - O turns the dummy on and off, J puts it in front of the player. It takes every shot, kick and push, says how much it hurt and how far it was thrown, gets up after 2.5 s and is healthy again after 4 s. No rounds and no brass
 - L shows the chain: how much each move of the body (`3d/moves/` of the engine) changes the posture in the last 6 s, so it is seen how they go over into each other, shots (white) and hits (red) in it, and what was done with its time. T slows the time down, the chain counts the time of the game
