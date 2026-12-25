@@ -23,7 +23,8 @@ export const WEAPONS = {
   'colt-1911': { harm: 48, push: 1.5, through: 0, off: 0.6 },
   'r8-revolver': { harm: 92, push: 2, through: 0.3, off: 0.9 },
   'ssg10': { harm: 150, push: 2.8, through: 0.65, off: 1 },
-  'svd': { harm: 86, push: 2.2, through: 0.6, off: 1 }
+  'svd': { harm: 86, push: 2.2, through: 0.6, off: 1 },
+  'mac-10': { harm: 30, push: 1.1, through: 0, off: 0.45 }   // eighteen of them a second
 };
 export const REST = 6;                                 // s between waves
 export const PLAYER = { health: 100, heal: 14, wait: 4 };   // heals this much a second after so many seconds without a hit
