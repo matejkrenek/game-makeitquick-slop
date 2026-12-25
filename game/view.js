@@ -1,8 +1,9 @@
 // The game: the main menu over the table of the range, and its modes. Every place is made once, only one of them runs.
-// The menu needs only the table: weapons of the range and then the arena are made while the player is in it, so that they open at once. The duel is made when it is first wanted,
-// its maps change inside of it. The first time the logo of the studio (engine/studio/) covers it, over that is the loading page (index.html) until the table is ready
+// The menu needs only the table: weapons of the range and then the arena are made while the player is in it, so that they open at once. The duel and the assembly are made when they are first wanted,
+// maps of the duel change inside of it. The first time the logo of the studio (engine/studio/) covers it, over that is the loading page (index.html) until the table is ready
 import { createStudioLogo, invitation, loading } from 'engine';
 import { createArenaStage } from '../arena/view.js';
+import { createAssemblyStage } from '../assembly/view.js';
 import { createDuelStage } from '../duel/view.js';
 import { createRangeStage } from '../range/view.js';
 import { undress } from '../collection/own.js';
@@ -103,6 +104,27 @@ export function createGameView(root) {
       places.duel = { el, stage };
     } catch (e) { el.remove(); throw e; }
   }
+  // Made when it is first wanted, like the duel. A weapon is chosen there
+  async function assembly() {
+    const { data } = places.range.stage;
+    if (waits) return;
+    waits = data.assembly_loading = true;
+    try { await bench(); await places.assembly.stage.equip(); } catch (e) { return failed('assembly')(e); } finally { data.assembly_loading = waits = false; }
+    if (!seen || now !== 'range') return;
+    leave();
+    places.assembly.stage.fresh();
+    await run('assembly', places.assembly.stage.home());
+  }
+  async function bench() {
+    if (places.assembly) return;
+    const el = host();
+    try {
+      const stage = createAssemblyStage(el, { menu, loadout, music }), made = stage.start('assembly-pick');
+      stage.stop();
+      await made;
+      places.assembly = { el, stage };
+    } catch (e) { el.remove(); throw e; }
+  }
   function open() {
     left();
     return run(now, now === 'range' && screen === 'menu' ? 'menu' : places[now].stage.home?.() ?? now + '-away').then(() => {
@@ -134,7 +156,7 @@ export function createGameView(root) {
       undress();
       if (!places) {
         const a = host(), b = host();
-        places = { range: { el: a, stage: createRangeStage(a, { menu, arena, duel, range, loadout, back, packed, music, onMenu: debug.show }) }, arena: { el: b, stage: createArenaStage(b, { menu, loadout, crates, music }) } };
+        places = { range: { el: a, stage: createRangeStage(a, { menu, arena, duel, assembly, range, loadout, back, packed, music, onMenu: debug.show }) }, arena: { el: b, stage: createArenaStage(b, { menu, loadout, crates, music }) } };
         greet();
         return;
       }
