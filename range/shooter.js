@@ -57,8 +57,9 @@ export function createShooter({ room = 'range', table = false, from = null, grou
   // Read every frame, not in the fixed steps, those are rare in slow motion
   const pressed = (s, action) => { const now = s.input.down(action), was = before[action]; before[action] = now; return now && !was; };
   function timesOf(moves, style) {
-    const { state } = gun.weapon;
-    return moves({ had: !!state.magazine, open: state.stop.held || !state.chamber, held: state.stop.held, calm: quiet > CALM, rounds: state.magazine?.mag.count ?? 0, filled: !!state.chambers?.some(Boolean), cocked: !!state.hammer?.cocked, style }).map(([t, ...rest]) => [state.t + t, ...rest]);
+    const { state, spec, charged } = gun.weapon, rounds = state.magazine?.mag.count ?? 0;
+    const open = spec.slide?.sear ? !charged && (!rounds || state.slide.x === 0) : state.stop.held || !state.chamber;   // a bolt that waits at its sear is ready, one on its way with rounds under it gets there
+    return moves({ had: !!state.magazine, open, held: state.stop.held, calm: quiet > CALM, rounds, filled: !!state.chambers?.some(Boolean), cocked: !!state.hammer?.cocked, style }).map(([t, ...rest]) => [state.t + t, ...rest]);
   }
   function begin(moves, style) {
     if (leaning) lean({ vault: null });
@@ -357,6 +358,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
   }
   // Two kinds of work at the table: filling magazines and taking the weapon apart, never both at once
   const other = () => set[now]?.work || nothing, working = () => filling.on || other().on;
+  const long = () => kind.slot === 'long' && !kind.small ? kind : null;   // what both hands may push somebody with
   const empty = () => { const { magazine, chamber, slide, stop } = gun.weapon.state; return !magazine && !chamber && !stop.held && slide.x === 0; };
   const idle = () => !script && !carry && !working() && !swap.on && !shove.on;
   const balances = person => person.sliding && !person.vault && gun.hands.grips.has('balance') && idle() && busy <= 0 && !stage.input.down('fire') && !stage.input.down('aim') && !person.focus;
@@ -367,7 +369,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     if (wanted) asks = wanted;
     if (!asks || now && now.t < now.kind.free) return;
     const others = shooter.melee?.others() ?? [], again = since < AGAIN;
-    shooter.strike(asks === 'kick' ? kickOf(person, others, { again: again && lastStrike.startsWith('kick') && lastStrike !== 'kick-spin', last: lastKick }) : shoveOf(person, others, { long: kind.slot === 'long', again: again && lastStrike.startsWith('shove'), last: lastPush }));
+    shooter.strike(asks === 'kick' ? kickOf(person, others, { again: again && lastStrike.startsWith('kick') && lastStrike !== 'kick-spin', last: lastKick }) : shoveOf(person, others, { long: !!long(), again: again && lastStrike.startsWith('shove'), last: lastPush }));
     asks = null;
   }
   const soundOf = id => id.startsWith('shove-') ? { kind: id.slice(6) } : null;
@@ -421,7 +423,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     get shown() { return picked ?? now; },
     get mode() { return shooter.shown !== now ? '' : kind.modes ? gun.weapon.state.auto ? 'Automatic' : 'Single shots' : kind.cocks ? gun.weapon.state.hammer.cocked ? 'Hammer cocked' : 'Double action' : ''; },
     // drum = the rounds are in a cylinder, none of them is in a chamber of its own. loaded = the next pull may shoot
-    get load() { const { chamber, magazine } = gun.weapon.state, drum = !!gun.weapon.spec.cylinder, live = chamber?.kind === 'live'; return { count: magazine?.mag.count ?? 0, chamber: live ? 1 : 0, magazine: !!magazine, full: kind.full, drum, loaded: drum ? gun.weapon.ready : live }; },
+    get load() { const { chamber, magazine } = gun.weapon.state, drum = !!gun.weapon.spec.cylinder, live = chamber?.kind === 'live'; return { count: magazine?.mag.count ?? 0, chamber: live ? 1 : 0, magazine: !!magazine, full: kind.full, drum, loaded: drum || gun.weapon.spec.slide?.sear ? gun.weapon.ready : live }; },
     get empty() { return !shooter.rounds && idle(); },
     // What is chosen in the menu, by the names of its rows
     choices: Object.defineProperties({
@@ -461,7 +463,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       set = await Promise.all((weapons ?? loadout.weapons()).map((c, i) => make(c, i === 0)));
       ({ gun, kind } = set[0]);
       gun.place();
-      swap = createSwap(s.person, hold); shove = createShove(s, () => gun, () => shooter.melee?.others() ?? shooter.faces(), () => kind.slot === 'long' ? kind : null);
+      swap = createSwap(s.person, hold); shove = createShove(s, () => gun, () => shooter.melee?.others() ?? shooter.faces(), long);
       drops = createDrops(s, gun.bodies.solids);
       if (table) {
         const onGrip = force => sfx.play('glove-grip', { force });

@@ -104,6 +104,15 @@ const COLT = [
   take('slide-catch', 0.4, { name: 'Slide stays open', at: 0.04, pitch: -2, room: 0.4, when: { last: true } })
 ];
 
+// Short and dry: the next shot comes in 55 ms, so nothing of it may last. The bolt closes with every one of them and is heard in it
+const MAC = [
+  take('colt', 0.8, { name: 'Bark', pitch: 2, hp: 160, lp: 9000, room: 0.4, vary: 0.45, loud: 0.8 }),
+  take('crisp', 0.45, { name: 'Edge', pitch: -4, hp: 900, room: 0.3, vary: 0.4, loud: 0.7 }),
+  take('shot-low', 0.75, { name: 'Weight', lp: 520, pitch: -5, room: 0.35, vary: 0.5, loud: 1 }),
+  take('heavy-close', 0.4, { name: 'Bolt slams shut', pitch: -4, room: 0.2, vary: 0.8, loud: 1 }),
+  take('shot-open', 0.4, { name: 'Echo of the land', at: 0.04, pitch: -2, room: 0, vary: 0.5, loud: 1, by: [by('open', 'vol', [0, 0.1], [1, 1])] })
+];
+
 // The same shots through other things on the muzzle. They must be told apart without looking, and the loudest shots are all squeezed to the same loudness, so each one has another colour and length
 const other = (layers, { pitch = 0, vol = 1, low = 1, hp, lp, room = 1 }) => layers.map(l => l.when ? l : { ...l, pitch: (l.pitch ?? 0) + pitch, vol: l.vol * (l.lp < 1000 ? low : vol), room: (l.room ?? 0) * room, ...(hp && !(l.lp < 1000) && { hp: Math.max(hp, l.hp ?? 0) }), ...(lp && { lp: Math.min(lp, l.lp ?? 20000) }) });
 const shot = (id, name, duck, ...layers) => ({ ...cue(id, name, { last: false }, ...layers), bus: 'shot', duck });
@@ -136,7 +145,8 @@ export const adaptive = {
     quiet('cz-quiet-fire', 'CZ through the suppressor', 3, 'crisp-close', take('crisp-close', 0.12, { name: 'Light steel', pitch: 4, room: 0.3 })),
     quiet('pdp-quiet-fire', 'Walther through the suppressor', -4, 'slide-catch', take('shot-low', 0.12, { name: 'Weight of the slide', lp: 380, pitch: -6, room: 0.3, loud: 1 })),
     quiet('colt-quiet-fire', 'Colt through the suppressor', -6, 'slide-catch', take('steel', 0.12, { name: 'Steel frame', pitch: -3, room: 0.3, loud: 1 }), take('shot-low', 0.16, { name: 'Weight of the bullet', lp: 320, pitch: -7, room: 0.3, loud: 1 })),
-    ...devices('', 'Glock', GLOCK), ...devices('cz-', 'CZ', CZ), ...devices('pdp-', 'Walther', WALTHER), ...devices('colt-', 'Colt', COLT),
+    quiet('mac-quiet-fire', 'MAC-10 through the suppressor', -5, 'heavy-close', take('heavy-close', 0.26, { name: 'Bolt slams shut', pitch: -3, room: 0.25, vary: 0.8, loud: 1 }), take('mag-knock', 0.14, { name: 'Sheet steel', pitch: -5, lp: 2600, room: 0.2 })),
+    ...devices('', 'Glock', GLOCK), ...devices('cz-', 'CZ', CZ), ...devices('pdp-', 'Walther', WALTHER), ...devices('colt-', 'Colt', COLT), ...devices('mac-', 'MAC-10', MAC),
     cue('muzzle-start', 'Thread meets the barrel', {}, take('steel', 0.16, { name: 'Edges', pitch: 3 }), take('click', 0.16, { name: 'First thread', pitch: -5 })),
     cue('muzzle-turn', 'One turn on the thread', { force: 0.5 }, take('slide-rear', 0.1, { name: 'Thread', pitch: 5, lp: 7000, vary: 1.5, by: [by('force', 'pitch', [0, 3], [1, -2])] }), take('glove', 0.12, { name: 'Glove', vary: 1.5 })),
     cue('muzzle-seat', 'Tight on the barrel', {}, take('mag-release', 0.24, { name: 'Steel', pitch: -4 }), take('click', 0.26, { name: 'Stop', pitch: -6 })),
@@ -220,6 +230,25 @@ export const adaptive = {
       take('steel', 0.2, { name: 'Steel frame rings', pitch: 1, by: SOFT }), take('steel', 0.14, { name: 'Empty chamber rings', pitch: 4, hp: 900, by: SOFT, when: { fed: false } })),
     cue('colt-slide-catch', 'Steel slide stays open', { force: 0.5, byHand: false },
       take('slide-catch', 0.6, { name: 'Slide stop', pitch: -2, by: HIT }), take('steel', 0.2, { name: 'Steel frame rings', pitch: -1, by: SOFT }))
+  ],
+  // The MAC-10: a bolt as heavy as a hammer in a box of sheet steel. It is louder than the trigger and it clanks when it is only caught
+  'MAC-10': [
+    { ...cue('mac-fire', 'MAC-10 shot', { last: false }, ...MAC), bus: 'shot', duck: { to: 0.3, hold: 0.03, back: 0.22 } },
+    cue('mac-sear-break', 'Sear lets the bolt go', { force: 0.4 }, take('hammer', 0.2, { name: 'Sear', pitch: 3, by: SOFT })),
+    cue('sear-catch', 'Bolt caught at the back', { force: 0.5, byHand: false },
+      take('slide-catch', 0.56, { name: 'Sear', pitch: -3, by: HIT }), take('steel', 0.2, { name: 'Receiver rings', pitch: -4, lp: 6000, by: SOFT }), take('mag-knock', 0.16, { name: 'Weight', pitch: -6, lp: 2200, by: SOFT })),
+    cue('mac-bolt-rear', 'Bolt hits the back', { force: 0.7 },
+      take('pump-rear', 0.4, { name: 'Steel', pitch: 1, by: HIT }), take('mag-knock', 0.24, { name: 'Weight', pitch: -7, lp: 2200, by: SOFT })),
+    cue('mac-bolt-front', 'Bolt slams shut', { force: 0.9, byHand: false },
+      take('heavy-close', 0.66, { name: 'Steel', pitch: -4, by: HIT }), take('carrier-front', 0.3, { name: 'Edge', pitch: -3, by: HIT }), take('steel', 0.16, { name: 'Receiver rings', pitch: -2, by: SOFT })),
+    cue('mac-knob-grab', 'Fingers hook the knob', { force: 0.4 }, take('glove', 0.18, { name: 'Glove', by: SOFT }), take('click', 0.14, { name: 'Knob', pitch: -4 })),
+    cue('mac-dry-fire', 'Bolt slams on nothing', { force: 0.7, on: ['empty', 'case'] },
+      take('heavy-close', 0.62, { name: 'Bolt', pitch: -5 }), take('steel', 0.26, { name: 'Empty chamber rings', pitch: -1, hp: 700 }), take('mag-knock', 0.24, { name: 'Weight', pitch: -7, lp: 2200 })),
+    cue('mac-trigger-dead', 'Trigger with the bolt closed', { on: ['open', 'uncocked'] }, take('hammer', 0.36, { name: 'Trigger bar', pitch: 4 }), take('steel', 0.08, { name: 'Sheet steel', pitch: 4, hp: 900 })),
+    cue('mac-magazine-seat', 'Long magazine clicks in', { force: 0.6, load: 1 },
+      take('heavy-seat', 0.6, { name: 'Pushed home', pitch: -3, by: HIT }), take('steel', 0.16, { name: 'Steel box', pitch: -6, lp: 6000, at: 0.02, by: SOFT }), take('mag-click', 0.4, { name: 'Catch', pitch: -3, at: 0.024, by: SOFT })),
+    cue('mac-magazine-release', 'Heel catch, long magazine slides', { force: 0.4, load: 0.5 },
+      take('mag-click', 0.42, { name: 'Catch', pitch: -4 }), take('heavy-out', 0.44, { name: 'Magazine slides out', pitch: -3 }))
   ],
   // The R8 revolver. Everything goes off at once and there is no slide after it, so the shot is short and bare. The rest is small and precise: the lockwork, the cylinder that clicks from chamber to chamber, brass
   'Revolver': [

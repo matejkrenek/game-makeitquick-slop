@@ -30,7 +30,7 @@ const muzzlesOf = place => [
   screwed({ id: 'brake', name: 'Muzzle brake', sound: 'brake-fire', ...place }),
   screwed({ id: 'weight', name: 'Match weight', sound: 'weight-fire', ...place })
 ];
-export const pistolMuzzles = muzzlesOf(), coltMuzzles = muzzlesOf({ at: [0, 0.013, -0.1146], reach: 0.19 });
+export const pistolMuzzles = muzzlesOf(), coltMuzzles = muzzlesOf({ at: [0, 0.013, -0.1146], reach: 0.19 }), macMuzzles = muzzlesOf({ at: [0, 0, -0.146], reach: 0.17 });
 
 // The Objects view
 const part = (id, name, note, away, more) => ({ id, name, note, away, group: 'parts', ...more });

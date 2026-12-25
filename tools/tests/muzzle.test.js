@@ -89,7 +89,8 @@ test('every pistol has its own shot through every thing', () => {
   for (const id in DEVICES) assert.match(source('weapons/muzzle/muzzles.js'), new RegExp(`id: '${id}', name: '[^']+', sound: '`));
   for (const [file, pre] of [['cz-p10c', 'cz-'], ['walther-pdp', 'pdp-']]) for (const what of ['quiet', 'compensator', 'brake', 'weight']) assert.ok(source(`weapons/${file}/feel.js`).includes(`'${what}-fire': '${pre}${what}-fire'`), pre + what);
   for (const what of ['quiet', 'compensator', 'brake', 'weight']) assert.ok(source('weapons/colt-1911/mechanics.js').includes(`'${what}-fire': 'colt-${what}-fire'`), 'colt-' + what);
-  for (const pre of ['', 'cz-', 'pdp-', 'colt-']) assert.ok(cues.includes(`...devices('${pre}'`), pre);
+  for (const what of ['quiet', 'compensator', 'brake', 'weight']) assert.ok(source('weapons/mac-10/mechanics.js').includes(`'${what}-fire': 'mac-${what}-fire'`), 'mac-' + what);
+  for (const pre of ['', 'cz-', 'pdp-', 'colt-', 'mac-']) assert.ok(cues.includes(`...devices('${pre}'`), pre);
 });
 test('the model has every thing, its parts and the end where the bullet comes out', () => {
   const names = JSON.parse(source('models/muzzle.gltf.json')).nodes.map(n => n.name), text = source('weapons/muzzle/muzzles.js');

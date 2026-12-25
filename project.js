@@ -16,11 +16,15 @@ import { shooting as akShooting } from './weapons/ak-47/shooting.js';
 import { hands as akHands } from './weapons/ak-47/grips.js';
 import { czMagazine, czP10c } from './weapons/cz-p10c/pistol.js';
 import { waltherMagazine, waltherPdp } from './weapons/walther-pdp/pistol.js';
+import { hands as macHands } from './weapons/mac-10/grips.js';
+import { mechanics as macMechanics } from './weapons/mac-10/mechanics.js';
+import { mac10, mac10Magazine } from './weapons/mac-10/parts.js';
+import { shooting as macShooting } from './weapons/mac-10/shooting.js';
 import { ak47, ak47Magazine, firedCase762, round762 } from './weapons/ak-47/parts.js';
 import { hands } from './weapons/glock-19/grips.js';
 import { mechanics } from './weapons/glock-19/mechanics.js';
 import { shooting } from './weapons/glock-19/shooting.js';
-import { coltMuzzles, muzzleObjects, pistolMuzzles } from './weapons/muzzle/muzzles.js';
+import { coltMuzzles, macMuzzles, muzzleObjects, pistolMuzzles } from './weapons/muzzle/muzzles.js';
 import { COATS, finishes } from './weapons/finishes.js';
 import { akSights, coltSights, deagleSights, glockSights, pistolSightObjects, sightObjects } from './weapons/sights/sights.js';
 import { mechanics as deagleMechanics } from './weapons/desert-eagle/mechanics.js';
@@ -68,8 +72,9 @@ extend({
       { ...ak47, mechanics: akMechanics, shooting: akShooting, hands: akHands, moves: movesOf('ak-47'), finishes, coat: COATS.long, attachments: sight(akSights) },
       { ...deagle, mechanics: deagleMechanics, shooting: deagleShooting, hands: deagleHands, moves: movesOf('desert-eagle'), finishes, coat: COATS.open, attachments: sight(deagleSights) },
       { ...colt1911, mechanics: coltMechanics, shooting: coltShooting, hands: coltHands, moves: movesOf('colt-1911'), finishes, coat: COATS.pistol, attachments: [...sight(coltSights), { id: 'muzzle', name: 'Muzzle', options: coltMuzzles }] },
-      { ...r8Revolver, mechanics: r8Mechanics, shooting: r8Shooting, hands: r8Hands, moves: movesOf('r8-revolver'), finishes, coat: COATS.revolver }),
-    ...inFolder('Magazines', magazine, czMagazine, waltherMagazine, ak47Magazine, deagleMagazine, coltMagazine, ssg10Magazine, r8Loader),
+      { ...r8Revolver, mechanics: r8Mechanics, shooting: r8Shooting, hands: r8Hands, moves: movesOf('r8-revolver'), finishes, coat: COATS.revolver },
+      { ...mac10, mechanics: macMechanics, shooting: macShooting, hands: macHands, moves: movesOf('mac-10'), finishes, coat: COATS.pistol, attachments: [{ id: 'muzzle', name: 'Muzzle', options: macMuzzles }] }),
+    ...inFolder('Magazines', magazine, czMagazine, waltherMagazine, ak47Magazine, deagleMagazine, coltMagazine, mac10Magazine, ssg10Magazine, r8Loader),
     ...inFolder('Ammunition', round, firedCase, round762, firedCase762, round50, firedCase50, round45, firedCase45, shell12, firedShell12, round300, firedCase300, round357, firedCase357),
     ...inFolder('Sights', ...sightObjects, ...pistolSightObjects),
     ...inFolder('Muzzle', ...muzzleObjects),

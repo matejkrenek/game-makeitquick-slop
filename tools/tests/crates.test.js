@@ -15,7 +15,7 @@ const read = name => readFileSync(new URL('../../' + name, import.meta.url), 'ut
 // Lists from files that need the engine, as text
 const gloves = all(read('weapons/glock-19/grips.js').split('export const skins = ')[1].split('];\n')[0], /id: '([^']+)', name: '([^']+)'|\['([a-z]+)', '([^']+)'\]/g);
 const sights = all(read('weapons/sights/sights.js'), /^  { id: '([^']+)', name: '([^']+)'/gm), muzzles = all(read('weapons/muzzle/muzzles.js'), /screwed\({ id: '([^']+)', name: '([^']+)'/g), ids = all(read('range/weapons.js'), /^    id: '([^']+)'(?:, slot: '\w+')?, name: '([^']+)'/gm);
-const weapons = ids.map(w => ({ ...w, finishes, slot: ['ak-47', 'pump-shotgun', 'ssg10'].includes(w.id) ? 'long' : undefined, sights: w.id === 'glock-19' || w.id === 'ak-47' ? sights : [], muzzles: w.id === 'glock-19' ? muzzles : [] }));
+const weapons = ids.map(w => ({ ...w, finishes, slot: ['ak-47', 'pump-shotgun', 'ssg10', 'mac-10'].includes(w.id) ? 'long' : undefined, sights: w.id === 'glock-19' || w.id === 'ak-47' ? sights : [], muzzles: w.id === 'glock-19' ? muzzles : [] }));
 const items = itemsOf({ weapons, look: LOOK, start: START, gloves }), storage = (kept = null) => ({ kept, getItem() { return this.kept; }, setItem(key, value) { this.kept = value; } });
 const seeded = (a = 7) => () => (a = (a * 16807) % 2147483647) / 2147483647, tierOf = id => TIERS.findIndex(t => t.id === id);
 
