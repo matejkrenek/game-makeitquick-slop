@@ -148,6 +148,8 @@ export function createBrain({ flow, solids, level = 'normal', spots = null, line
     get known() { return known; },         // where it believes the other one is, null = no idea
     get sees() { return seen > 0; },
     set level(id) { L = LEVELS[id]; },
+    // Somebody else is the other one from now on: it has to react and to aim again
+    turn() { seen = 0; aimed = null; dash = flee = null; charge = 0; },
     // Another map, as in the options
     move(map) { ({ flow, spots } = map); runner = createRunner(map.lines); every = map.solids; high = tall(every); reset(); },
     // A noise from somewhere: it knows about where it was, somewhere in a square `wide` metres large

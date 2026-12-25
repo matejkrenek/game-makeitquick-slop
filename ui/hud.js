@@ -74,7 +74,7 @@ export const elements = {
         const under = [kills > 1 && `${kills} kills`, paid.times > 1 && `combo ×${paid.times.toFixed(1)}`, ...Object.entries(paid.by).map(([by, n]) => n > 1 ? `${n} ${FINISH[by].many}` : `${FINISH[by].short} ×${FINISH[by].times}`)].filter(Boolean).join('   ');
         if (under) write(g, under, b.x, b.y + 32, { font: 'text' });
         g.restore();
-        if (!data.wave) return;   // nothing else goes on after a kill in a duel
+        if (!data.wave && !data.goes) return;   // nothing else goes on after the last kill of a round
       }
       const y = b.y + (paid ? 46 : 0);
       if (!on) {
@@ -129,6 +129,23 @@ export const elements = {
       write(g, say(el.over), b.x + b.w / 2, b.y + 8, { align: 0.5, shadow: false, color: 'rgba(233,239,230,.8)' });
       write(g, data[el.value], b.x + b.w / 2, b.y + 20.5, { font: 'big', align: 0.5, shadow: false });
       write(g, say(el.under), b.x + b.w / 2, b.y + 33, { align: 0.5, shadow: false, color: 'rgba(233,239,230,.8)' });
+    }
+  },
+  // Three in a match: data.standings = [{ name, points, out }], who is out of this round is dark and crossed
+  'hud-standings': {
+    name: 'Standings', size: [204, 42], make: { over: '', under: '' }, props: [],
+    draw(g, b, el, { data }) {
+      const say = text => text.replace(/\{(\w+)\}/g, (all, k) => data[k]), wide = b.w / 3, soft = 'rgba(233,239,230,.8)';
+      g.fillStyle = PLATE; g.fillRect(b.x, b.y, b.w, b.h);
+      write(g, say(el.over), b.x + 8, b.y + 8, { shadow: false, color: soft }); write(g, say(el.under), b.x + b.w - 8, b.y + 8, { align: 1, shadow: false, color: soft });
+      (data.standings ?? []).forEach(({ name, points, out }, i) => {
+        const x = b.x + (i + 0.5) * wide;
+        g.save(); if (out) g.globalAlpha *= 0.45;
+        write(g, points, x, b.y + 21, { font: 'big', align: 0.5, shadow: false });
+        write(g, name, x, b.y + 34, { align: 0.5, shadow: false, color: soft });
+        if (out) { const w = measure(name, 'small') + 6; g.fillStyle = RED; g.globalAlpha = 1; g.fillRect(x - w / 2, b.y + 33.6, w, 1); }
+        g.restore();
+      });
     }
   },
   // The score and what was added to it a moment ago
