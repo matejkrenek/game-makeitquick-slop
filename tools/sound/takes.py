@@ -103,6 +103,12 @@ HITS = {
     # People who throw themselves on the ground, each with the knees, the trunk and the arms after each other as they came, and a big soft thing for the push under it
     'fall': (720, ['fsd:346695', 'fsd:346694', 'fsd:346693', 'fsd:346692', 'fsd:389665'], {'edge': True, 'hp': 35}),
     'fall-weight': (420, many('personagem/body_fall', 1, 2, 3, 4, 5), {'edge': True, 'hp': 30}),
+    # The dead: long ones while they walk, short ones when they strike, a howl of those that run, the last breath, and something soft that bursts
+    'groan': (2500, many('personagem/zombie_groan', 1, 2, 3, 4, 5), {'whole': True, 'hp': 70, 'dull': 9000}),
+    'snarl': (900, many('personagem/zombie_groan', 6, 7, 8, 9, 10, 11), {'whole': True, 'hp': 80, 'dull': 9000}),
+    'howl': (2100, many('personagem/zombie_creature', 1, 2, 3), {'whole': True, 'hp': 70, 'dull': 9000}),
+    'last-breath': (1700, many('personagem/zombie_death', 2, 3, 5, 7, 8), {'whole': True, 'hp': 70, 'dull': 9000}),
+    'splat': (380, many('impactos/flesh_fruit_splat_close', 1, 2, 3), {'whole': True, 'hp': 50}),
     'case-concrete': (170, [(s, k) for s in many('armas/casing_drop_concreto', 1, 2, 3) for k in (0, 1)], {'hp': 700}),
     'case-metal': (220, [(s, k) for s in many('armas/casing_drop_metal', 1, 2, 3) for k in (0, 1)], {'hp': 700}),
 }
@@ -191,8 +197,10 @@ def level(x):
     return x if top <= 0.95 else x * 0.95 / top
 
 
-def cut(x, longest, which=0, whole=False, first=False, last=False, edge=False, die=0, before=0, lead=0, skip=0, hp=40, press=0):
+def cut(x, longest, which=0, whole=False, first=False, last=False, edge=False, die=0, before=0, lead=0, skip=0, hp=40, press=0, dull=0):
     x = high(x, hp)
+    if dull:   # what a throat does not make is only noise, without it the file is a third smaller
+        x = sosfilt(butter(4, dull, 'low', fs=RATE, output='sos'), x)
     if whole:
         start = int(skip * RATE / 1000)
     elif edge:

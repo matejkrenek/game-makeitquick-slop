@@ -1,4 +1,4 @@
-// The arena: a concrete hall 22 x 22 m with cover to walk around and four dark gates from which they come
+// The room of the hall: concrete, 22 x 22 m, with cover to walk around and four dark gates
 import * as THREE from 'three';
 import { box, createMotes, turned } from 'engine';
 

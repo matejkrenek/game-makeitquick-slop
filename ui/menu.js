@@ -247,9 +247,10 @@ export const graphicsScreen = (id, name) => screen(id, name, [
   ...GRAPHICS.flatMap((row, i) => row ? [['menu-row', { name: row[0], ...at(254, 62 + i * 22 - (i > 3 ? 10 : 6), 336, 21), text: row[0], [row[2] ? 'value' : 'of']: row[1] }]] : []),
   ['menu-note', { ...at(254, 288, 336, 12), text: 'Never faster than your monitor refreshes, a limit only slows it down' }]
 ]);
-// A mode that has nothing to be set
-export const startScreen = (id, name, title) => screen(id, name + ', before it begins', [
-  ['menu-back', {}], ['menu-shade', {}], ['menu-title', { ...at(50, 44, 300, 38), text: title, font: 'menu-name' }], play(94, 'do:play'), ...backTo('do:modes', 134)
+// Before the zombies: which map, `best` = the best score there
+export const deadScreen = (id, name, title) => screen(id, name + ', before it begins', [
+  ['menu-back', {}], ['menu-shade', {}], ['menu-title', { ...at(50, 44, 300, 38), text: title, font: 'menu-name' }], ['menu-text', { ...at(50, 78, 300, 14), text: '{record}' }], play(94, 'do:play', { loads: 'loading' }),
+  ...rows([['Map', 'undead']], 152), ...backTo('do:modes', 190)
 ]);
 // Before a duel: the opponent stands on the right
 export const readyScreen = (id, name, title) => screen(id, name, [

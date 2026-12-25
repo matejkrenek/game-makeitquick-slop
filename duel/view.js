@@ -36,7 +36,7 @@ import { createGround } from './ground.js';
 import { createLobby } from './lobby.js';
 import { shownOf } from '../data/shown.js';
 import { MAPS } from './maps/list.js';
-import { makeMap } from './maps/make.js';
+import { makeMap, surroundOf } from './maps/make.js';
 import { OTHERS, READY, createMatch } from './match.js';
 import { FIGHTERS } from '../range/fighters.js';
 import { BODY, createOpponent } from './opponent.js';
@@ -81,14 +81,6 @@ export const screens = () => [
   resultsScreen('duel-over', '1 v 1, over'),
   filmsScreen('duel-films', '1 v 1, replays')
 ];
-
-// What of a map bullets and cases hit, asked for once and then given to every weapon
-function surroundOf(surround) {
-  const hits = [], stops = [];
-  surround({ target(...a) { hits.push(a); return a[0]; }, solid(o, surface) { stops.push([o.isObject3D ? new Box3().setFromObject(o) : o, surface]); return o; } });
-  // Nothing in a map moves unless it says so, so marks on all of it are drawn at once
-  return { old: hits.map(([o]) => o), surround(gun) { for (const [o, surface, options] of hits) gun.target(o, surface, { still: true, ...options }); for (const a of stops) gun.solid(...a); } };
-}
 
 // menu() = back to the main menu, or to the screen of it that is given, loadout() and crates() = open them and come back, see game/view.js. It begins on the map from the settings and follows them while its first screen is open: only the map is changed, fighters and weapons stay
 export function createDuelStage(host, { menu, loadout, crates, music }) {
