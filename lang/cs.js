@@ -1,5 +1,5 @@
 // Czech. The key is the English text as it is in the code (index.js says how to ask for one), so a changed English text needs its key changed here too: `npm run lang` finds it.
-// The player is addressed informally. Numbers are {0}, {1}..., sentences are put so that they fit any number. Names of weapons stay as they are, texts that are the same in both languages are in SAME of texts.js
+// The player is addressed informally. Numbers are {0}, {1}..., sentences are put so that they fit any number. Names of weapons stay as they are, texts that are the same in both languages are in SAME of texts.mjs
 export default {
   // Main menu, pause and settings
   'Play': 'Hrát', 'Loadout': 'Výbava', 'Crates': 'Bedny', 'Achievements': 'Achievementy', 'Settings': 'Nastavení', 'Controls': 'Ovládání', 'Keys': 'Klávesy', 'Graphics': 'Grafika', 'Main menu': 'Hlavní menu', 'Back': 'Zpět', 'Continue': 'Pokračovat', 'Start': 'Začít', 'Start again': 'Začít znovu', 'Play again': 'Hrát znovu', 'Paused': 'Pauza', 'Loading…': 'Načítá se…',

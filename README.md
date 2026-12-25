@@ -56,7 +56,7 @@ https://matejkrenek.github.io/game-makeitquick-slop/ is the game for players: no
 - `sound/` `songs.js` the playlist (see Music), the rest is how the pistol sounds: `cues.js` the sounds and places, `takes.js` sets of recordings, `flesh.js` hits into a body, `fall.js` a body that falls, `takes/` the files, one for each set, `cuts.js` where each take is in them, `sources.md` where every one is from
 - `handling/` the pistol by sound only: sliders and buttons work the whole weapon, below are its demos at any speed
 - `tools/sound/` makes the recordings, never published
-- `lang/` the languages: `index.js` `tr()`, `cs.js` Czech, `texts.js` and `check.mjs` find what is missing, see Languages below
+- `lang/` the languages: `index.js` `tr()`, `cs.js` Czech, `texts.mjs` and `check.mjs` find what is missing, see Languages below
 - `data/credits.js` the screen Credits of the main menu, drawn by `ui/credits.js`. Songs get there by themselves, **anything else made by somebody else needs a row**, `npm test` checks authors of recordings. The studio and the engine are left out on purpose
 
 ## Tuning
@@ -75,7 +75,7 @@ Every text for the player is written in English where it is used, and in the sam
 - One English text with two meanings has a note after `|`, which is never shown: `tr('Back|walk')`.
 - `tr()` is called when the text is shown, never in a constant when a file is loaded, or the switch would not change it. Lists stay in English.
 
-`npm run lang` says what is missing, and so does a test. What is the same in every language is in `SAME` of `lang/texts.js`. Editors and errors for developers stay in English. A new language is a file like `lang/cs.js` and a line in `LANGUAGES`.
+`npm run lang` says what is missing, and so does a test. What is the same in every language is in `SAME` of `lang/texts.mjs`. Editors and errors for developers stay in English. A new language is a file like `lang/cs.js` and a line in `LANGUAGES`.
 
 ## Hidden maps, weapons and attachments
 `data/shown.js` names maps, weapons and attachments (sights and things on the muzzle) that are finished but not offered to the player now. The eye beside each of them in the **Maps** and **Objects** views (or *Offered to the player* in the Database view) hides or shows them at once, but only in the artifact and after `npm start`. What everybody should see is changed in the file. What is not named there is shown.

@@ -2,7 +2,7 @@
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { LANGUAGES, language, tr } from '../../lang/index.js';
-import { textsOf } from '../../lang/texts.js';
+import { textsOf } from '../../lang/texts.mjs';
 
 after(() => language.set('en'));
 const holes = text => (text.match(/\{\w+\}/g) ?? []).sort().join();
