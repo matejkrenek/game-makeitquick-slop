@@ -3,13 +3,13 @@
 //   const friend = createFriend({ net, match, harm, kit, on }); friend.host(map); friend.join(code); friend.ready(map); friend.leave();
 //   in every picture: friend.tell(dt, state); friend.at() = where the friend is now; friend.due() = what the friend did meanwhile
 // match = createMatch() of match.js, a guest's one follows the host. harm(weapon, part, share) = how much a hit takes, kit() = what this player wears, null = not known yet
-// on = { change(), left(), map(id), kit(kit), round(places), hurt({ me, hp, part, way, weapon, dead, self }), focus({ me, from }) }
+// on = { change(), left(), map(id), kit(kit), round(places), hurt({ me, hp, part, way, weapon, dead, self }), chip(bite), focus({ me, from }) }
 // Focus slows the time of both. The host alone says when one begins, `from` = that moment on the clock of the room, lasts = s in which another one cannot
 import { STUNTS } from '../engine/3d/stunts.js';
 import { STRIKES } from '../arena/strikes.js';
 import { goodLook } from './wardrobe.js';
 
-export const GAME = { game: 'makeitquick', version: 19 };   // raise the version whenever messages change, only the same ones meet
+export const GAME = { game: 'makeitquick', version: 20 };   // raise the version whenever messages change, only the same ones meet
 export const PAGE = 'https://matejkrenek.github.io/game-makeitquick-slop/';   // where the game may connect players, an artifact may not
 const HEALTH = 100, EVERY = 1 / 120, FAR = 500;   // least s between two states, m
 const ACTS = ['fire', 'reload', 'unload', 'inspect', ...Object.keys(STRIKES), ...Object.keys(STUNTS)], NUMBERS = ['x', 'y', 'z', 'yaw', 'pitch', 'vx', 'vy', 'vz', 'leaning', 'axis', 'spin'], FLAGS = ['crouching', 'sliding', 'dodging', 'air', 'aim', 'run', 'ready', 'vaulting', 'thrown', 'falls', 'onBack', 'lying'];
@@ -29,6 +29,10 @@ export function stateOf(d) {
   for (const k of FLAGS) s[k] = d[k] === true;
   return s;
 }
+export function biteOf(d) {
+  if (!d || ![d.p, d.n].every(l => Array.isArray(l) && l.length === 3 && l.every(good)) || ![d.r, d.k].every(v => good(v) && v >= 0) || d.r > 0.3 || d.k > 3 || !Number.isInteger(d.s) || !name(d.on)) return null;
+  return { p: d.p, n: d.n, r: d.r, k: d.k, s: d.s, on: d.on };
+}
 export function kitOf(d) {
   if (!d || ![d.held, d.gloves].every(name) || !Array.isArray(d.weapons)) return null;
   const thing = v => name(v) ? v : null, weapons = d.weapons.slice(0, 2).filter(w => w && name(w.id)).map(w => ({ id: w.id, sight: thing(w.sight), muzzle: thing(w.muzzle), finish: thing(w.finish) }));
@@ -39,6 +43,7 @@ const wayOf = d => Array.isArray(d) && d.length === 3 && d.every(good) ? d : [0,
 export function createFriend({ net, match, harm, kit, on, lasts = 1.5 }) {
   const trail = net.createTrail({ angles: ['yaw', 'axis', 'spin'] });
   let room = null, turn = 0, status = '', text = '', map = null, mine = null, his = null, hp = null, acts = [], wait = 0, look = 0, worn = '', slowed = -Infinity;
+  let bout = 0;   // which match it is, so that late damage of walls does not come into the next one
   const set = (s, t) => { status = s; text = t; on.change(); };
   const fresh = () => { slowed = -Infinity; mine = his = null; hp = { me: HEALTH, foe: HEALTH }; acts = []; trail.clear(); };
   const harmed = (weapon, part, share) => { try { const h = harm(weapon, part, share); return h > 0 && Number.isFinite(h) ? h : 0; } catch { return 0; } };
@@ -63,7 +68,7 @@ export function createFriend({ net, match, harm, kit, on, lasts = 1.5 }) {
     ready(id) { if (!room) return; mine = id; sayKit(); if (room.hosting) begin(); else room.send('ready', id); },
     get waits() { return his !== null; },
     // For the host: a round begins. places = [mine, the friend's]
-    round([a, b]) { slowed = -Infinity; hp = { me: HEALTH, foe: HEALTH }; acts = []; trail.clear(); room.send('round', { n: match.round, me: match.foe, foe: match.me, places: [b, a] }); },
+    round([a, b]) { if (match.round === 1) bout++; slowed = -Infinity; hp = { me: HEALTH, foe: HEALTH }; acts = []; trail.clear(); room.send('round', { n: match.round, match: bout, me: match.foe, foe: match.me, places: [b, a] }); },
     end() { mine = his = null; if (room?.hosting) room.send('end'); },
     // Where this player is, as often as it is worth it
     tell(dt, state) {
@@ -78,6 +83,8 @@ export function createFriend({ net, match, harm, kit, on, lasts = 1.5 }) {
     },
     // seed = the number that says how a push looked, see range/shove.js, or how and where a roll or a flip went, see 3d/stunts.js of the engine
     did(what, weapon, seed) { if (room && status === 'here') room.send('act', { t: room.time(), n: match.round, what, weapon, seed }, { urgent: true }); },
+    // A bullet of this player broke something of the map, bite = see 3d/crumble.js of the engine
+    chip(bite) { if (room && status === 'here') room.send('chip', { match: bout, ...bite }); },
     get now() { return room ? room.time() : null; },   // s, the same moment for both
     // This player spends Focus. It begins when on.focus() says so
     slow() { if (!room || status !== 'here') return; if (room.hosting) focus(true); else room.send('slow', { n: match.round }, { urgent: true }); },
@@ -144,6 +151,7 @@ export function createFriend({ net, match, harm, kit, on, lasts = 1.5 }) {
     const hear = (type, fn) => room.on(type, d => { if (friend.on) fn(d); });
     hear('me', d => { const s = stateOf(d); if (s && d.n === match.round) trail.add(d.t, s, room.time()); });
     hear('act', d => { if (d && d.n === match.round && Number.isFinite(d.t) && ACTS.includes(d.what) && name(d.weapon) && acts.length < 50) { acts.push({ t: d.t, what: d.what, weapon: d.weapon, ...Number.isFinite(d.seed) && { seed: d.seed } }); acts.sort((a, b) => a.t - b.t); } });   // an urgent one may overtake another
+    hear('chip', d => { const b = d?.match === bout && biteOf(d); if (b) on.chip?.(b); });
     hear('kit', d => { const k = kitOf(d); if (k) on.kit(k); });
     if (room.hosting) {
       hear('ready', id => { his = name(id) ? id : null; begin(); on.change(); });
@@ -155,8 +163,8 @@ export function createFriend({ net, match, harm, kit, on, lasts = 1.5 }) {
     } else {
       hear('map', id => { if (name(id)) { map = id; mine = null; on.map(id); } });
       hear('round', d => {
-        if (!d || ![d.n, d.me, d.foe].every(Number.isInteger) || !Array.isArray(d.places) || !d.places.every(p => p && good(p.x) && good(p.z) && good(p.yaw))) return;
-        hp = { me: HEALTH, foe: HEALTH }; acts = []; trail.clear(); mine = null;
+        if (!d || ![d.n, d.me, d.foe].every(Number.isInteger) || !Number.isInteger(d.match) || !Array.isArray(d.places) || !d.places.every(p => p && good(p.x) && good(p.z) && good(p.yaw))) return;
+        hp = { me: HEALTH, foe: HEALTH }; acts = []; trail.clear(); mine = null; bout = d.match;
         on.round(d.places);
         match.take(d.n, d.me, d.foe);
       });

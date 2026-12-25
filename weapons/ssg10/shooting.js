@@ -10,6 +10,7 @@ export const shooting = {
   muzzle: 'socket_muzzle', port: 'socket_eject',
   // It is exact only through the scope. At the hip the bullet goes up to a hand aside at three metres
   zero: 30, spread: 0.0002, loose: 0.028, drag: 0.0006,
+  bullet: { mass: 0.0109, radius: 0.0039 },   // kg and m, says what it flies through
   finger: { slack: 300, press: 110 },
   fire: 2,
   case: { radius: 0.0067, length: 0.0665, mass: 0.016, away: [2.6, 1.7, 0.9], spin: [5, 26, 8], vary: 0.25 },

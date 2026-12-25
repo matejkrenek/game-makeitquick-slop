@@ -251,6 +251,8 @@ Taking apart (N at the table, hidden now): the weapon is unloaded first, then th
 - The trigger takes about 45 ms from rest and 25 ms from the reset, so a click must last that long. That is on purpose, it is the way of a real trigger
 - Sights are right at 10 m. Chance adds 0.4 milliradians, 4 mm at that distance
 - A new thing on the range gets its material in `names` in `build.js`, then bullets and cases know what they hit
+- Bullets go through paper, cloth, planks up to 25 cm and thin sheets and are slower and less harmful behind them, for the player, the opponent and a friend alike (Shooting in `engine/README.md`, `matter.js`). Whoever shot says what was hit, so nothing about it goes over the network
+- Concrete, stone, marble, tile and clay lose pieces: a pit in the middle, a real piece from an edge or a corner. It lasts for the whole match and is the same for a friend (`chip` in `duel/friend.js`). A core stays, so a cover is always a cover. In a map it is `breaks` of `kit.add`, `kit.box` and `kit.block`, what lies on such a thing gets `breaks: { core: false }` or `{ shred: true }`, how it works is `3d/crumble.js` of the engine
 
 ## Focus
 T in the arena and in a duel slows time down for 1.4 s, about one of it in full: the world runs at 28 %, the player who spent it at 55 %. Looking around and the sights stay as quick as ever. It needs a full bar and takes all of it. The bar begins half full, goes over from round to round and is filled only by style. On the range, in Assembly and in training with a dummy (or seen from the outside, or with the chain) T is free slow motion as before, the opponent on the computer has no Focus yet.
@@ -320,6 +322,7 @@ export default {
 ```
 - `kit` (`arena/kit.js`): `add(geometry, material, x, y, z, { solid, hit, cast, turn, parent })` puts a thing there, `m` are the materials of `range/surfaces.js` (shared by all places, clone before a change), `known(material, 'wood')` says what bullets find in a material of the map, `solid({ min, max, surface })` stops without a thing, `hide({ min, max })` only hides, such as branches
 - The opponent needs nothing else. Ways, cover, places of rounds and who sees whom come from `solid` and `hide`. They are boxes along the axes, so turned things take more room than they show
+- Bullets go through what is thin, so the box they meet has to be as thick as the thing looks and at most 3 cm from it, then real holes are seen in it. An empty thing says it: `hollow: 0.005` in `solid` of the kits of the large maps and of `christmas.js`, such as presents and walls of containers
 - The ground is flat at y 0. Dunes and snowdrifts are either a picture a few centimetres high or a `solid`. Things lower than 25 cm are walked over, higher than 1.8 m under
 - Blood lands on what bullets hit. Where bullets meet only unseen shapes and the ground that is seen lies higher, `build` returns those meshes as `seen: [mesh]`, as `christmas.js` does with its snow
 - The map must be closed by `solid` things all around, nothing else keeps the player in. At least one tall thing in the middle, so that two places `apart` do not see each other

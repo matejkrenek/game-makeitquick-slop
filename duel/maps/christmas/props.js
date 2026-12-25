@@ -36,12 +36,12 @@ export function present(kit, w, h, d, at, turn, paper, ribbon) {
 const PAIRS = [['red', 'gold'], ['green', 'red'], ['cream', 'red'], ['blue', 'silver'], ['gold', 'wine'], ['wine', 'cream'], ['silver', 'blue'], ['green', 'gold']];
 // A pile high enough to stand behind
 export function presents(kit) {
-  const put = (w, h, d, x, y, z, turn, i) => { present(kit, w, h, d, [x, y, z], turn, ...PAIRS[i]); };
+  const put = (w, h, d, x, y, z, turn, i) => { present(kit, w, h, d, [x, y, z], turn, ...PAIRS[i]); kit.within([x, y, z], turn, () => kit.solid(w, h, d, [0, 0, 0], 'paper', { walk: false, hollow: 0.005 })); };
   put(0.82, 0.8, 0.82, -0.44, 0, -0.42, 0.04, 0); put(0.8, 0.62, 0.84, 0.44, 0, -0.42, -0.05, 1); put(0.84, 0.7, 0.8, 0.42, 0, 0.44, 0.03, 4); put(0.8, 0.86, 0.8, -0.44, 0, 0.44, -0.03, 3);
   put(0.7, 0.62, 0.7, -0.4, 0.8, -0.4, 0.14, 2); put(0.72, 0.72, 0.68, 0.38, 0.62, -0.4, -0.1, 5); put(0.7, 0.6, 0.66, 0.4, 0.7, 0.4, 0.2, 7); put(0.62, 0.5, 0.64, -0.42, 0.86, 0.42, -0.16, 0);
   put(0.55, 0.42, 0.55, -0.05, 1.42, -0.05, 0.4, 6);
   put(0.34, 0.26, 0.3, 1.1, 0, 0.5, 0.5, 2); put(0.26, 0.3, 0.26, -1.08, 0, -0.25, 0.9, 1);
-  kit.solid(1.68, 1.32, 1.68, [0, 0, 0], 'paper'); kit.solid(1.3, 0.35, 1.3, [0, 1.32, 0], 'paper');
+  kit.solid(1.68, 1.32, 1.68, [0, 0, 0], 'paper', { shot: false }); kit.solid(1.3, 0.35, 1.3, [0, 1.32, 0], 'paper', { shot: false });
 }
 
 // ---- Firs ----
@@ -213,10 +213,10 @@ export function barrel(kit) {
 }
 // A stone wall to crouch behind, along X
 export function wall(kit, long) {
-  kit.box('stone', long, 0.86, 0.42, [0, 0.43, 0], { edge: 0.02 }); kit.box('stone', long + 0.08, 0.09, 0.5, [0, 0.9, 0], { edge: 0.02, tint: '#d9d9de' });
-  kit.put('snow', drift(long + 0.06, 0.48, 0.13), [0, 0.945, 0]);
+  const wall = kit.solid(long + 0.06, 1.0, 0.46, [0, 0, 0], 'concrete', { shot: false });
+  kit.hard('stone', long, 0.86, 0.42, [0, 0.43, 0], { walls: [wall] }); kit.hard('stone', long + 0.08, 0.09, 0.5, [0, 0.9, 0], { core: false, tint: '#d9d9de' });
+  kit.put('snow', drift(long + 0.06, 0.48, 0.13), [0, 0.945, 0], { breaks: { shred: true } });
   for (const s of [-1, 1]) kit.put('snow', drift(long + 0.5, 0.5, 0.2), [0, -0.02, s * 0.33]);
-  kit.solid(long + 0.06, 1.0, 0.46, [0, 0, 0], 'concrete');
 }
 
 // ---- Houses ----

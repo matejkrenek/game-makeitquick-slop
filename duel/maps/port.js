@@ -1,7 +1,7 @@
 // Map of the duel: a container port at night in the rain, 64 x 40 m. Long lanes between containers, some of them open to walk through, under a portal crane.
 // Everything has its twin turned half around the middle. Steps on steel plates and in puddles are heard far, on wet asphalt hardly
 import * as THREE from 'three';
-import { makeSurface, pace, rough, tiled } from 'engine';
+import { makeSurface, outlineForm, pace, rough, tiled } from 'engine';
 import { photo } from './surfaces/photo.js';
 import { blend, canvasTexture, clamp, createKit, dice, lamp, layer, sheltered, sky, soft, spotted, sunlight, upright } from './large/kit.js';
 import { boards, cells } from './large/build.js';
@@ -105,7 +105,7 @@ function container(kit, long, hue, y = 0, { open = false, seed = 1 } = {}) {
   for (const z of [-1, 1]) { kit.put('sign', kit.materials.sign.userData.board(seed % 5), [z * (long > 7 ? 2.6 : open ? 0 : 0.9), y + 1.75, z * (W + 0.004)], { uv: 'own', turn: z > 0 ? 0 : PI, tint: hue === 'white' || hue === 'grey' ? '#27374a' : '#e8e6dc' }); }
   if (open) {
     kit.box('plywood', long - 0.1, 0.035, WIDE - 0.14, [0, y, 0], { edge: 0, uv: 'grain' });
-    for (const z of [-1, 1]) kit.solid(long, H - 0.02, 0.12, [0, y, z * (W - 0.06)], 'metal');
+    for (const z of [-1, 1]) kit.solid(long, H - 0.02, 0.12, [0, y, z * (W - 0.06)], 'metal', { hollow: 0.001 });   // a thin sheet: pistols are stopped by its second side, rifles go through
     kit.solid(long, 0.1, WIDE, [0, y + H - 0.1, 0], 'metal');
     // Doors turned to the sides
     for (const x of [-1, 1]) for (const z of [-1, 1]) { kit.box('steel', 1.14, H - 0.24, 0.05, [x * (L - 0.6), y + 0.12, z * (W + 0.05)], { tint }); for (const u of [-0.25, 0.25]) kit.put('steel', new THREE.CylinderGeometry(0.017, 0.017, H - 0.3, 8), [x * (L - 0.6) + u, y + H / 2, z * (W + 0.1)], { tint: '#9a9da0' }); }
@@ -143,9 +143,11 @@ function plate(kit, w, d, x, z) {
   for (const a of [-1, 1]) kit.box('stripes', w, 0.005, 0.09, [x, 0.016, z + a * (d / 2 - 0.05)], { edge: 0 });
 }
 function barrier(kit) {
-  const s = new THREE.Shape([[-0.3, 0], [0.3, 0], [0.3, 0.09], [0.16, 0.34], [0.1, 0.92], [-0.1, 0.92], [-0.16, 0.34], [-0.3, 0.09]].map(p => new THREE.Vector2(...p))), g = new THREE.ExtrudeGeometry(s, { depth: 2.36, bevelEnabled: true, bevelSize: 0.015, bevelThickness: 0.015, bevelOffset: -0.015, bevelSegments: 1 }).translate(0, 0, -1.18).rotateY(PI / 2);
-  kit.put('concrete', g, [0, 0, 0]); for (const z of [-1, 1]) kit.put('stripes', new THREE.PlaneGeometry(2.2, 0.14), [0, 0.74, z * 0.127], { turn: [z * -0.1, z > 0 ? 0 : PI, 0] });
-  kit.solid(2.4, 0.92, 0.34, [0, 0, 0], 'concrete'); kit.solid(2.4, 0.2, 0.6, [0, 0, 0], 'concrete', { walk: false });
+  const side = [[-0.3, 0], [0.3, 0], [0.3, 0.09], [0.16, 0.34], [0.1, 0.92], [-0.1, 0.92], [-0.16, 0.34], [-0.3, 0.09]];
+  const s = new THREE.Shape(side.map(p => new THREE.Vector2(...p))), g = new THREE.ExtrudeGeometry(s, { depth: 2.36, bevelEnabled: true, bevelSize: 0.015, bevelThickness: 0.015, bevelOffset: -0.015, bevelSegments: 1 }).translate(0, 0, -1.18), breaks = { form: outlineForm([side], 2.39) };
+  kit.put('concrete', g, [0, 0, 0], { turn: PI / 2, breaks }); for (const z of [-1, 1]) kit.put('stripes', new THREE.PlaneGeometry(2.2, 0.14), [0, 0.74, z * 0.127], { turn: [z * -0.1, z > 0 ? 0 : PI, 0], breaks: { shred: true } });
+  breaks.target = kit.shape(g.clone(), [0, 0, 0], 'concrete', PI / 2); kit.breaking(breaks.target);
+  kit.solid(2.4, 0.92, 0.34, [0, 0, 0], 'concrete', { shot: false });
 }
 // Wooden crates on pallets, 1.1 m each
 function crates(kit, n, side) {
@@ -212,7 +214,7 @@ function edge(kit, side) {
   }
   for (const x of [-16, 0, 16]) for (let i = 0; i < 5; i++) kit.box('steel', 1.2, 0.9, 0.04, [x - 2.8 + i * 1.4, 5.6, -Z + 0.05], { edge: 0, tint: i % 2 ? '#1a2530' : '#223140' });
   // Short side: wall of concrete, a fence on it, piles of containers behind
-  kit.box('concrete', 0.3, 1.2, 2 * Z, [-X, 0, 0], { edge: 0.02 }); kit.solid(0.8, 8, 2 * Z + 1, [-X - 0.24, 0, 0], 'metal', { shot: false }); kit.shape(new THREE.BoxGeometry(0.3, 1.2, 2 * Z), [-X, 0.6, 0], 'concrete');
+  const breaks = { edge: 0.02, closed: [true, false, true, false, true, true] }; kit.box('concrete', 0.3, 1.2, 2 * Z, [-X, 0, 0], { edge: 0.02, breaks }); kit.solid(0.8, 8, 2 * Z + 1, [-X - 0.24, 0, 0], 'metal', { shot: false }); breaks.target = kit.shape(new THREE.BoxGeometry(0.3, 1.2, 2 * Z), [-X, 0.6, 0], 'concrete'); kit.breaking(breaks.target);
   for (let i = 0; i <= 13; i++) kit.put('steel', new THREE.CylinderGeometry(0.03, 0.03, 2, 8), [-X, 2.1, -Z + i * 2 * Z / 13], { tint: '#8d9294' });
   const mesh = new THREE.PlaneGeometry(2 * Z, 1.8), uv = mesh.attributes.uv; for (let i = 0; i < 4; i++) uv.setXY(i, uv.getX(i) * 2 * Z, uv.getY(i) * 1.8);
   kit.put('fence', mesh, [-X, 2.1, 0], { uv: 'own', turn: PI / 2, tint: '#a3a8aa' });

@@ -2,9 +2,11 @@
 // Two houses to walk through, two broken walls with an arch, a well under a sail in the middle, stalls, carts and sandbags. Behind the walls there are only things to look at
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { box, closeUp, createMotes, makeSurface, pace, random, rough, tiled, turned } from 'engine';
+import { box, closeUp, createMotes, makeSurface, outlineForm, pace, random, rough, tiled, turned } from 'engine';
+import { breakMerged, breaksOf } from '../../arena/kit.js';
 import { photo } from './surfaces/photo.js';
 
+const HIDDEN = new THREE.MeshBasicMaterial({ visible: false });
 const HALF = [13, 11];   // of the yard, x and z
 const SUN = new THREE.Vector3(0.56, 0.7, 0.4).normalize(), HAZE = [0.86, 0.72, 0.54], THICK = 0.34;
 const HOUSE = { x: [-9.2, -4.4], z: [-6.8, -2.4], high: 2.9 };
@@ -122,24 +124,27 @@ function carpet() {
 
 // ---- Building ----
 // Everything of one material in one quarter of the map becomes one mesh. `base` turns whole parts of the map around, `far` = nobody gets there: no shadow, no bullets
-function createBuilder(m) {
-  const groups = new Map(), solids = [], p = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), n = new THREE.Vector3();
+function createBuilder(m, crumble) {
+  const shapes = [], groups = new Map(), solids = [], p = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), n = new THREE.Vector3();
   const builder = {
     solids, base: new THREE.Matrix4(), far: false,
     solid(x0, y0, z0, x1, y1, z1, surface = 'clay') { const s = new THREE.Box3(new THREE.Vector3(min(x0, x1), y0, min(z0, z1)), new THREE.Vector3(max(x0, x1), y1, max(z0, z1))).applyMatrix4(builder.base); s.surface = surface; solids.push(s); },
+    // breaks = it breaks where it is shot, see crumble.add() of the engine. Bullets then hit a shape of its own, not the merged one
     // at = place, turn = [x, y, z] or only y. uv: 'metres' by the direction of each triangle, 'grain' along the longest side, 'own' as it is
-    put(geo, name, at = [0, 0, 0], turn = 0, { uv = /wood|door/.test(name) ? 'grain' : 'metres', solid = false } = {}) {
+    put(geo, name, at = [0, 0, 0], turn = 0, { uv = /wood|door/.test(name) ? 'grain' : 'metres', solid = false, breaks = null } = {}) {
       const g = geo.index ? geo.toNonIndexed() : geo.clone(), place = new THREE.Matrix4().compose(new THREE.Vector3(...at), new THREE.Quaternion().setFromEuler(new THREE.Euler(...(Array.isArray(turn) ? turn : [0, turn, 0]), 'YXZ')), new THREE.Vector3(1, 1, 1)).premultiply(builder.base);
       for (const k of Object.keys(g.attributes)) if (!/^(position|normal|uv)$/.test(k)) g.deleteAttribute(k);
       g.clearGroups();
       if (uv === 'grain') map(g, true);
+      g.userData = { breaks: breaksOf(builder.far ? null : breaks, g, place) };   // a clone shares it with the first one
       g.applyMatrix4(place);
+      if (g.userData.breaks) { const o = g.userData.breaks.target = new THREE.Mesh(g, HIDDEN); o.userData.surface = SURFACE[name]; o.updateMatrixWorld(); shapes.push(o); }
       if (uv === 'metres') map(g, false);
       g.computeBoundingBox();
       if (solid) { const s = g.boundingBox.clone(); s.surface = SURFACE[name]; solids.push(s); }
       g.boundingBox.getCenter(p);
-      const key = [name, builder.far ? 'far' : p.x < 0 ? 0 : 1, builder.far ? '' : p.z < 0 ? 0 : 1].join();
-      if (!groups.has(key)) groups.set(key, { name, far: builder.far, list: [] });
+      const key = [name, builder.far ? 'far' : p.x < 0 ? 0 : 1, builder.far ? '' : p.z < 0 ? 0 : 1, !!g.userData.breaks].join();
+      if (!groups.has(key)) groups.set(key, { name, far: builder.far, breaks: !!g.userData.breaks, list: [] });
       groups.get(key).list.push(g);
     },
     // Does the same with everything turned around the middle
@@ -147,15 +152,15 @@ function createBuilder(m) {
     turned(angle, fn) { const old = builder.base; builder.base = new THREE.Matrix4().makeRotationY(angle).multiply(old); fn(); builder.base = old; },
     async finish(scene) {
       const things = [], rest = pace();
-      for (const { name, far, list } of groups.values()) {
+      for (const { name, far, breaks, list } of groups.values()) {
         await rest();
         const o = new THREE.Mesh(mergeGeometries(list), m[name]);
         o.castShadow = !far && name !== 'dark'; o.receiveShadow = true; o.userData.surface = far ? null : SURFACE[name];
         o.matrixAutoUpdate = false;
         scene.add(o);
-        things.push(o);
+        if (breaks) breakMerged(crumble, o, list); else things.push(o);
       }
-      return things;
+      return { things, shapes };
     }
   };
   function map(g, grain) {
@@ -190,8 +195,8 @@ function wall(q, mat, { x0, x1, z = 0, high, thick = THICK, holes = [], top = nu
   for (const [x, y] of [...(top ?? [[x0, high], [x1, high]])].reverse()) s.lineTo(x, y);
   s.closePath();
   for (const h of holes) if (h.y0) { const hole = new THREE.Path(); hole.moveTo(h.at - h.w / 2, h.y0); over(hole, h); hole.lineTo(h.at + h.w / 2, h.y0); hole.closePath(); s.holes.push(hole); }
-  const e = 0.025;
-  q.put(new THREE.ExtrudeGeometry(s, { depth: thick - 2 * e, bevelEnabled: true, bevelSize: e, bevelOffset: -e, bevelThickness: e, bevelSegments: 2, curveSegments: 1 }), mat, [0, 0, z - thick / 2 + e]);
+  const e = 0.025, points = l => l.map(p => [p.x, p.y]), form = outlineForm([points(s.getPoints()), ...s.holes.map(h => points(h.getPoints()))], thick);
+  q.put(new THREE.ExtrudeGeometry(s, { depth: thick - 2 * e, bevelEnabled: true, bevelSize: e, bevelOffset: -e, bevelThickness: e, bevelSegments: 2, curveSegments: 1 }), mat, [0, 0, z - thick / 2 + e], 0, { breaks: solid && { form, surface: 'clay' } });
   if (!solid) return;
   const at = x => { if (!top) return high; for (let i = 1; i < top.length; i++) if (x <= top[i][0]) return top[i - 1][1] + (top[i][1] - top[i - 1][1]) * (x - top[i - 1][0]) / (top[i][0] - top[i - 1][0] || 1); return top.at(-1)[1]; };
   const piece = (a, b, y0 = 0) => { const parts = top ? Math.ceil((b - a) / 0.6) : 1; for (let i = 0; i < parts; i++) { const u = a + (b - a) * i / parts, v = a + (b - a) * (i + 1) / parts, y = at((u + v) / 2); if (y > y0) q.solid(u, y0, z - thick / 2, v, y, z + thick / 2); } };
@@ -521,10 +526,10 @@ export default {
   look: { aoReach: [0.55, 0.02], air: { beams: 1, thick: 0.0018, low: 0.12, reach: 34, tint: '#ffe8c8' } },
   show: { at: [2.6, 7.2], yaw: 1.3, eye: [4.4, 1.35, 10], look: [1.75, 1, 7.72], fov: 38 },
   surfaces: createMaterials,
-  async build({ scene, person }, _, surfaces) {   // stops for a breath now and then, the menu runs meanwhile
-    const q = createBuilder(surfaces);
+  async build({ scene, person }, { crumble }, surfaces) {   // stops for a breath now and then, the menu runs meanwhile
+    const q = createBuilder(surfaces, crumble);
     await layout(q);
-    const things = await q.finish(scene);
+    const { things, shapes } = await q.finish(scene);
     scene.add(sky());
     scene.fog = new THREE.Fog(new THREE.Color(...HAZE), 40, 330);
     const sun = new THREE.DirectionalLight('#ffe6c4', 6.6), c = sun.shadow.camera;
@@ -538,7 +543,8 @@ export default {
     return {
       // Many things are one mesh here, so what stops bullets and what stops cases are two lists
       surround(gun) {
-        for (const o of things) { const { surface } = o.userData; if (surface) gun.target(o, surface, surface === 'cloth' ? { through: 0.97 } : {}); }
+        for (const o of things) { const { surface } = o.userData; if (surface) gun.target(o, surface); }
+        for (const o of shapes) gun.target(o, o.userData.surface, { mark: crumble.hit });
         for (const s of q.solids) gun.solid(s, s.surface);
       },
       update: motes.update

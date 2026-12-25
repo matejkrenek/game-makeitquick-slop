@@ -2,11 +2,12 @@
 // Rooms go around in a ring and every one has at least two ways out. The south half is the north one turned half around the middle.
 // Steps are heard far on marble and tiles, on carpets hardly at all
 import * as THREE from 'three';
-import { createMotes, makeSurface, pace, rough, tiled } from 'engine';
+import { createMotes, makeSurface, pace, roundForm, rough, tiled } from 'engine';
 import { photo } from './surfaces/photo.js';
 import { blend, canvasTexture, clamp, createKit, dice, lamp, many, sky, soft, sunlight, upright } from './large/kit.js';
 import { cells, frame, wall } from './large/build.js';
 
+const MARBLE = [0.42, 0.38, 0.32];   // inside of a broken pillar, as light
 const X = 26, Z = 18, HALL = { x: 11, z: 9 }, HIGH = 4.2, TOP = 6.4, T = 0.36, { PI, sin, cos, abs, min, max, hypot, floor } = Math;
 const MOON = [0.34, 0.86, 0.3], GLASS = { x: 6.4, z: 4.6 };   // the glass in the roof of the hall
 const DOOR = 2.75;
@@ -160,10 +161,12 @@ function hall(kit) {
   for (const s of [-1, 1]) chandelier(kit, [s * 8.7, 4.6, 0], 0.62, TOP);
 }
 function column(kit, x, z) {
-  kit.put('marble2', upright([[0.34, 0.33], [1.2, 0.335], [TOP - 0.62, 0.28]], 28), [x, 0, z], { tint: '#fff8ec' });
+  const breaks = { form: roundForm([[0.34, 0.33], [1.2, 0.335], [TOP - 0.62, 0.28]]), color: MARBLE };
+  kit.put('marble2', upright([[0.34, 0.33], [1.2, 0.335], [TOP - 0.62, 0.28]], 28), [x, 0, z], { tint: '#fff8ec', breaks });
   kit.box('marble2', 0.88, 0.2, 0.88, [x, 0, z], { tint: '#d6c9b4', edge: 0.02 });
   kit.put('gold', upright([[0.2, 0.42], [0.25, 0.43], [0.3, 0.38], [0.34, 0.33]], 28), [x, 0, z]); kit.put('gold', upright([[TOP - 0.64, 0.28], [TOP - 0.6, 0.33], [TOP - 0.5, 0.3], [TOP - 0.3, 0.4], [TOP - 0.24, 0.42]], 28), [x, 0, z]); kit.box('marble2', 0.9, 0.24, 0.9, [x, TOP - 0.24, z], { tint: '#fff8ec', edge: 0.02 });
-  kit.solid(0.6, TOP, 0.6, [x, 0, z], 'concrete', { shot: false }); kit.shape(new THREE.CylinderGeometry(0.32, 0.34, TOP, 20), [x, TOP / 2, z], 'concrete');
+  kit.solid(0.6, TOP, 0.6, [x, 0, z], 'concrete', { shot: false }); breaks.target = kit.shape(new THREE.CylinderGeometry(0.28, 0.335, TOP - 0.96, 20), [x, 0.34 + (TOP - 0.96) / 2, z], 'concrete'); kit.breaking(breaks.target);
+  kit.shape(new THREE.CylinderGeometry(0.42, 0.42, 0.34, 20), [x, 0.17, z], 'concrete'); kit.shape(new THREE.CylinderGeometry(0.36, 0.3, 0.62, 20), [x, TOP - 0.31, z], 'concrete');
 }
 // A dancer of bronze, turned shapes only
 function figure(kit, [x, y, z]) {
@@ -284,7 +287,7 @@ function ballroom(kit, side) {
   for (const x of [-20.6, -16.6]) { sconce(kit, [x, 2.4, -Z + T / 2 + 0.02], 0); } for (const z of [-14.8, -9, -4.8]) sconce(kit, [-X + T / 2 + 0.02, 2.4, z], PI / 2);
   chandelier(kit, [-18.6, 3.15, -6.4], 0.72, HIGH); chandelier(kit, [-18.6, 3.15, -13.8], 0.72, HIGH);
   // Columns that carry the ceiling
-  for (const [x, z] of [[-16.9, -12.2], [-24.0, -5.2]]) { kit.block('marble2', 0.62, HIGH, 0.62, [x, 0, z], 'concrete', { tint: '#f6ecd9', edge: 0.03 }); kit.box('gold', 0.66, 0.06, 0.66, [x, 0.24, z]); kit.box('marble2', 0.74, 0.24, 0.74, [x, 0, z], { tint: '#d7c9b0', edge: 0.02 }); kit.box('gold', 0.68, 0.06, 0.68, [x, HIGH - 0.5, z]); }
+  for (const [x, z] of [[-16.9, -12.2], [-24.0, -5.2]]) { kit.block('marble2', 0.62, HIGH, 0.62, [x, 0, z], 'concrete', { tint: '#f6ecd9', edge: 0.03, breaks: { color: MARBLE } }); kit.box('gold', 0.66, 0.06, 0.66, [x, 0.24, z]); kit.box('marble2', 0.74, 0.24, 0.74, [x, 0, z], { tint: '#d7c9b0', edge: 0.02, breaks: { core: false, edge: 0.02, color: MARBLE } }); kit.box('gold', 0.68, 0.06, 0.68, [x, HIGH - 0.5, z]); }
 }
 function piano(kit) {
   const s = new THREE.Shape(); s.moveTo(-0.75, 0.75); s.lineTo(0.75, 0.75); s.lineTo(0.75, 0.1); s.bezierCurveTo(0.75, -0.3, 0.3, -0.35, 0.2, -0.75); s.bezierCurveTo(0.1, -1.1, -0.75, -1.15, -0.75, -0.6); s.closePath();
@@ -300,14 +303,14 @@ function piano(kit) {
 function bath(kit, side) {
   const [cx, cz, w, d, h] = [18.6, -8.2, 6.4, 7.2, 0.62];
   // The pool stands over the ground, one can jump onto its edge
-  for (const s of [-1, 1]) { kit.block('mosaic', w, h, 0.5, [cx, 0, cz + s * (d / 2 - 0.25)], 'concrete', { tint: '#9fd8d4', edge: 0.02 }); kit.block('mosaic', 0.5, h, d - 1, [cx + s * (w / 2 - 0.25), 0, cz], 'concrete', { tint: '#9fd8d4', edge: 0.02 }); }
-  for (const s of [-1, 1]) { kit.box('marble2', w + 0.1, 0.05, 0.6, [cx, h, cz + s * (d / 2 - 0.25)]); kit.box('marble2', 0.6, 0.05, d - 1.1, [cx + s * (w / 2 - 0.25), h, cz]); }
+  for (const s of [-1, 1]) { kit.block('mosaic', w, h, 0.5, [cx, 0, cz + s * (d / 2 - 0.25)], 'concrete', { tint: '#9fd8d4', edge: 0.02, breaks: {} }); kit.block('mosaic', 0.5, h, d - 1, [cx + s * (w / 2 - 0.25), 0, cz], 'concrete', { tint: '#9fd8d4', edge: 0.02, breaks: {} }); }
+  for (const s of [-1, 1]) { kit.box('marble2', w + 0.1, 0.05, 0.6, [cx, h, cz + s * (d / 2 - 0.25)], { breaks: { core: false } }); kit.box('marble2', 0.6, 0.05, d - 1.1, [cx + s * (w / 2 - 0.25), h, cz], { breaks: { core: false } }); }
   kit.put('mosaic', new THREE.PlaneGeometry(w - 1, d - 1).rotateX(-PI / 2), [cx, 0.1, cz], { tint: '#4fb3b6' }); kit.solid(w - 1, h - 0.12, d - 1, [cx, 0, cz], 'concrete');
   kit.put('water', new THREE.PlaneGeometry(w - 1, d - 1).rotateX(-PI / 2), [cx, h - 0.1, cz]);
   // In its middle a pillar of water spouts, so that one does not see across
-  kit.block('mosaic', 1.1, HIGH, 1.1, [cx, 0, cz], 'concrete', { tint: '#5fb0ae', edge: 0.02 }); for (const s of [-1, 1]) kit.put('gold', new THREE.CylinderGeometry(0.05, 0.035, 0.3, 14).rotateX(PI / 2), [cx, 1.3, cz + s * 0.66]);
+  kit.block('mosaic', 1.1, HIGH, 1.1, [cx, 0, cz], 'concrete', { tint: '#5fb0ae', edge: 0.02, breaks: {} }); for (const s of [-1, 1]) kit.put('gold', new THREE.CylinderGeometry(0.05, 0.035, 0.3, 14).rotateX(PI / 2), [cx, 1.3, cz + s * 0.66]);
   // Walls of tiles between the pool and the rest
-  for (const [x, z, lx, lz, high] of [[13.6, -8.4, 0.32, 3.6, 2.3], [16.4, -2.2, 3.4, 0.32, 2.3], [23.6, -13.6, 0.32, 3, 2.3], [23.4, -3.4, 0.32, 2.4, 1.05], [14.2, -13, 2.4, 0.32, 1.05], [19.2, -14.6, 2.8, 0.32, 2.3]]) { kit.block('tiles2', lx, high, lz, [x, 0, z], 'concrete', { tint: '#bcd2cd', edge: 0.01 }); kit.box('mosaic', lx + 0.04, 0.1, lz + 0.04, [x, high, z], { tint: '#3f8d8b' }); kit.box('mosaic', lx + 0.02, 0.14, lz + 0.02, [x, 0, z], { tint: '#3f8d8b' }); }
+  for (const [x, z, lx, lz, high] of [[13.6, -8.4, 0.32, 3.6, 2.3], [16.4, -2.2, 3.4, 0.32, 2.3], [23.6, -13.6, 0.32, 3, 2.3], [23.4, -3.4, 0.32, 2.4, 1.05], [14.2, -13, 2.4, 0.32, 1.05], [19.2, -14.6, 2.8, 0.32, 2.3]]) { kit.block('tiles2', lx, high, lz, [x, 0, z], 'concrete', { tint: '#bcd2cd', edge: 0.01, breaks: {} }); for (const [out, y, tall] of [[0.04, high, 0.1], [0.02, 0, 0.14]]) kit.box('mosaic', lx + out, tall, lz + out, [x, y, z], { tint: '#3f8d8b', breaks: { core: false } }); }
   // Beds to lie on and towels
   for (const [x, z, turn] of [[24.6, -8.8, PI / 2], [24.6, -6.6, PI / 2], [13.2, -0.4, 0], [20.6, 0.6, 0]]) kit.within([x, 0, z], turn, () => { kit.box('walnut', 0.68, 0.07, 1.9, [0, 0.32, 0], { tint: '#b98f68', uv: 'grain' }); for (const a of [-1, 1]) for (const b of [-0.8, 0.8]) kit.box('walnut', 0.06, 0.32, 0.06, [a * 0.28, 0, b], { edge: 0, tint: '#a27a56' }); kit.box('cloth', 0.62, 0.1, 1.25, [0, 0.39, 0.28], { tint: '#f3f1ea', edge: 0.04 }); kit.box('cloth', 0.62, 0.1, 0.72, [0, 0.52, -0.62], { tint: '#f3f1ea', edge: 0.04, turn: [0.42, 0, 0] }); kit.solid(0.7, 0.48, 1.9, [0, 0, 0], 'cloth'); });
   for (const [x, z] of [[12.1, -17], [25, -17], [25, 1.1], [12.1, -10.9]]) kit.within([x, 0, z], 0, () => planter(kit, 0.36, 0.6));
