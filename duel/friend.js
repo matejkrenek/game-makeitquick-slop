@@ -29,6 +29,7 @@ export const PEOPLE = { duel: 2, trio: 3, four: 4, five: 5, teams: 4 }, EVERY = 
 const FIRST = { duel: [1], trio: [1, 2], four: [1, 2, 3], five: [1, 2, 3, 4], teams: [2, 1, 3] };   // who comes gets the first free one. In teams 0 and 2 are together, so the first friend plays with the host
 const IDS = { ...Object.fromEntries(Object.entries(FREE).map(([n, game]) => [game, SIDES.slice(0, n)])), teams: ['me', 'foe', 'rival', 'mate'] };   // the order in which places are given, as in fighters() of view.js
 const ACTS = ['fire', 'reload', 'unload', 'inspect', ...Object.keys(STRIKES), ...Object.keys(STUNTS)], NUMBERS = ['x', 'y', 'z', 'yaw', 'pitch', 'vx', 'vy', 'vz', 'leaning', 'axis', 'spin'], FLAGS = ['crouching', 'sliding', 'dodging', 'air', 'aim', 'run', 'ready', 'vaulting', 'thrown', 'falls', 'onBack', 'lying'];
+const spoken = code => { const c = code.toUpperCase(); return `${c.slice(0, CODE / 2)} ${c.slice(CODE / 2)}`; };
 const round = v => Math.round(v * 1e4) / 1e4;   // short numbers are quicker on the way
 const SAID = {
   missing: 'No game has this code. Check it or ask for a new one', full: 'Somebody else already plays there', version: 'One of you has an older game. Both reload the page',
@@ -151,7 +152,9 @@ export function createFriend({ net, match, harm, kit, on, lasts = 1.5, names = (
     get text() { return text; },
     get unknown() { return unknown; },
     say,   // a sentence about the friend, right for somebody unknown too
-    get code() { const open = !unknown && (status === 'waiting' || status === 'here' && !!room?.hosting && guests.size < people() - 1), c = open ? room.code.toUpperCase() : ''; return c && `${c.slice(0, CODE / 2)} ${c.slice(CODE / 2)}`; },   // as it is told to the friend
+    get code() { return !unknown && (status === 'waiting' || status === 'here' && !!room?.hosting && guests.size < people() - 1) ? spoken(room.code) : ''; },   // as it is told to the friend
+    get invite() { return !unknown && room && (status === 'here' || status === 'waiting') ? spoken(room.code) : ''; },   // the same for everybody in the room, also when it is full
+    get full() { return room?.hosting ? guests.size >= people() - 1 : men.every(Boolean); },
     get hosting() { return !!room?.hosting; },
     get guest() { return status === 'joining' || !!room && !room.hosting; },
     get game() { return game; },

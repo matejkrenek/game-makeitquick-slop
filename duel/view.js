@@ -67,7 +67,7 @@ export const screens = () => [
     ['hud-combo', { a: 'cc', x: 150, y: 24, w: 120, h: 72 }],
     ['hud-hints', { a: 'cb', x: 0, y: -52, w: 300, h: 14, show: 'stands' }]
   ]),
-  pauseScreen('duel-away', 'Free for all', [['Start again', 'do:again', { show: 'alone' }], ['New match', 'do:setup', { show: 'alone' }], ['Names', 'do:names']], CHOICES, '{standing}', [['{swap}', 'do:trade', { show: 'net_trades' }]]),
+  pauseScreen('duel-away', 'Free for all', [['Start again', 'do:again', { show: 'alone' }], ['New match', 'do:setup', { show: 'alone' }], ['Names', 'do:names']], CHOICES, '{standing}', [['{swap}', 'do:trade', { show: 'net_trades' }]], '{invite}'),
   loadoutScreen('duel-loadout', '1 v 1 with a friend, loadout', 'The duel goes on. You get this in the next round'),
   characterScreen('duel-character', '1 v 1 with a friend, character', 'The duel goes on. Your friend sees it at once'),
   settingsScreen('duel-settings', '1 v 1, settings'),
@@ -169,7 +169,7 @@ export function createDuelStage(host, { menu, loadout, crates, music }) {
     on: {
       change() {
         const { data } = stage, { status } = friend;
-        Object.assign(data, { net: status, again: friend.waits ? friend.say(many ? 'Your friends want to play again' : 'Your friend wants to play again') : '', friend: friend.waits && !many ? friend.say('Your friend is ready') : friend.text, whom: whom(), code: friend.code, guest: friend.guest, goal: goal(), unknown: friend.unknown, arms: ARMS[arms().rule], standing: status ? 'The duel goes on' + (many && friend.code ? `  ·  code ${friend.code}` : '') : 'Paused' });
+        Object.assign(data, { net: status, again: friend.waits ? friend.say(many ? 'Your friends want to play again' : 'Your friend wants to play again') : '', friend: friend.waits && !many ? friend.say('Your friend is ready') : friend.text, whom: whom(), code: friend.code, guest: friend.guest, goal: goal(), unknown: friend.unknown, arms: ARMS[arms().rule], standing: status ? 'The duel goes on' : 'Paused', invite: friend.invite && !friend.full ? `Code for a friend: ${friend.invite}` : '' });
         match.follows = friend.guest;
         if (friend.hosting) friend.arm(drawn);   // it may have changed while the room was made
         data.trades = friend.trades; data.swap = friend.asked ? 'Stay in the team' : data.begun && friend.goes ? 'Switch team, next round' : 'Switch team'; called();
@@ -590,7 +590,7 @@ export function createDuelStage(host, { menu, loadout, crates, music }) {
     const up = standing(), ping = id => { const p = friend.on ? friend.pingOf(id) : id === 'me' ? 0 : null; return p === null ? 'bot' : !friend.on ? '' : p === 0 ? 'host' : `${Math.round(p * 1000)} ms`; };
     const all = ['me', ...fighters().map(f => f.id)].map(id => ({ id, name: nameOf(id), me: id === 'me', down: !up.includes(id), ping: ping(id), ...match.men[id] })).sort((a, b) => b.points - a.points);
     const list = teams ? sides().map(side => ({ name: teamOf(side), points: match[side], own: side === 'me', men: all.filter(m => sideOf(m.id) === side) })) : [{ men: all }];
-    paintBoard(g, w, h, { title: `Round ${match.round}   ·   first to ${match.to}`, sides: list, teams, note: friend.asked ? 'You go to the other team with the next round' : '' });
+    paintBoard(g, w, h, { title: `Round ${match.round}   ·   first to ${match.to}`, sides: list, teams, code: friend.invite, full: friend.full, note: friend.asked ? 'You go to the other team with the next round' : '' });
   }
   function unshow() { showing = false; lobby?.leave(); }
 
@@ -664,7 +664,7 @@ export function createDuelStage(host, { menu, loadout, crates, music }) {
   const stage = createStage3d(host, {
     look: LOOK,
     live: ['duel'], guard: true, away: 'duel-away', person: BODY,
-    data: { fps: 0, ping: '', ...blank(), result: '', accuracy: '', against: '', place: '', loading: false, packing: false, net: '', friend: '', whom: '', trades: false, swap: 'Switch team', teams: false, titles: true, name_me: '', name_mine: '', name_theirs: '', search: '', seek: 'Search for an opponent', code: '', goal: goal(), arms: '', guest: false, unknown: false, standing: 'Paused', title: 'Free for all', size: 2, many: false, shooter },
+    data: { fps: 0, ping: '', ...blank(), result: '', accuracy: '', against: '', place: '', loading: false, packing: false, net: '', friend: '', whom: '', trades: false, swap: 'Switch team', invite: '', teams: false, titles: true, name_me: '', name_mine: '', name_theirs: '', search: '', seek: 'Search for an opponent', code: '', goal: goal(), arms: '', guest: false, unknown: false, standing: 'Paused', title: 'Free for all', size: 2, many: false, shooter },
     actions: { ...shooter.actions, ...watch.actions, board: ['Tab'] },
     async build(s) {
       random = settings.now.map === 'random';

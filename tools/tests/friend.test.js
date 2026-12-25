@@ -364,6 +364,7 @@ test('the host changes how many play while friends are here, the code stays, and
 });
 test('two teams: the first friend plays with the host, nobody hurts a teammate, bots have the other places', async () => {
   const { all: [a, b], pass, world } = await party('teams', 1);
+  assert.deepEqual([a, b].map(o => [o.friend.invite, o.friend.full]), [['ABC 234', false], ['ABC 234', false]]);
   assert.deepEqual(['foe', 'rival', 'mate'].map(id => [a.friend.human(id), a.friend.mine(id), b.friend.human(id), b.friend.mine(id)]), [[false, true, false, false], [false, true, false, false], [true, false, true, false]]);
   pass(READY + 0.01);
   b.friend.claim('head', 'gun', 1, [0, 0, 1], undefined, { who: 'mate' });
@@ -384,6 +385,7 @@ test('four friends: everybody has another seat and the same enemies as the teamm
   assert.deepEqual([a, b, c, d].map(o => o.hits.at(-1).who), ['me', 'mate', 'foe', 'foe']);
   assert.deepEqual([a, b, c, d].map(o => [o.match.me, o.match.foe]), [[0, KILL], [0, KILL], [KILL, 0], [KILL, 0]]);
   assert.equal(a.friend.code, '', 'the room is full');
+  assert.deepEqual([a, c].map(o => [o.friend.invite, o.friend.full]), [['ABC 234', true], ['ABC 234', true]]);
 });
 test('teams of two change before a match: a bot goes away sooner than a player, and everybody knows who wears what', async () => {
   const { all: [a, b, c], pass } = await party('teams', 2, false), mates = () => [a, b, c].map(o => o.friend.human('mate'));
