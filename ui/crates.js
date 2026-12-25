@@ -1,7 +1,7 @@
 // The screen Crates: how much brass there is, the button that opens a crate, how rare things are, and what came out. The crate itself is behind it on the right, game/crate.js.
 // Also brass in the other screens and the small lock on what the player does not have yet
 import { collection } from '../collection/own.js';
-import { TIERS } from '../collection/tiers.js';
+import { TIERS, shareOf } from '../collection/tiers.js';
 import { small } from './cards.js';
 import { write } from './draw.js';
 
@@ -79,7 +79,7 @@ export const elements = {
         const y = b.y + 8 + i * 15.5, [has, all] = collection.count(i);
         g.fillStyle = t.colour; g.fillRect(b.x, y - 4, 2, 8);
         write(g, t.name, b.x + 8, y, { font: 'menu', color: t.colour });
-        write(g, `${t.odds} %`, b.x + 98, y, { font: 'menu', color: DIM, align: 1 });
+        write(g, `${+(shareOf(t) * 100).toFixed(1)} %`, b.x + 98, y, { font: 'menu', color: DIM, align: 1 });
         g.fillStyle = LINE; g.fillRect(b.x + 110, y - 0.6, 56, 1.2);
         g.fillStyle = t.colour; g.fillRect(b.x + 110, y - 0.6, all ? 56 * has / all : 0, 1.2);
         write(g, `${has} / ${all}`, b.x + b.w, y, { font: 'menu', color: DIM, align: 1 });

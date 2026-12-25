@@ -7,6 +7,7 @@
 //   pump = what hands do after every shot (pump.js, bolt.js), finish = how loading ends, also when the trigger breaks it off between two shells, see pump.js
 //   pull = s that a click of the trigger lasts at least, for a long pull that has to end with a shot, cocks = how a thumb cocks the hammer and lets it down, mend = what puts it together when looking at it was broken off, see revolver.js
 //   like = its hands are those of another weapon, so changes of grips saved for that one hold for it too. How they move is in ways.js
+//   paces = how many times quicker hands load it, work its pump or bolt and change it for another one, for tuning, see tempo.js
 //   coat = how it takes the paint of finishes.js, every weapon can have all of them
 //   stripping = where its units are taken and how they lie on the mat, for taking it apart at the table, see workbench.js
 import { glock19 } from '../weapons/glock-19/parts.js';
@@ -120,6 +121,6 @@ export const arsenal = [
     id: 'mac-10', slot: 'long', name: 'MAC-10', small: true, data: { ...mac10, mechanics: macMechanics, shooting: macShooting, hands: macHands }, ...openBolt,
     full: 30, sights: [], muzzles: macMuzzles, from: [-0.16, -0.38, 0.14], under: [0, -0.2, 0.04], modes: true
   }
-].map(kind => ({ ...kind, finishes, data: { ...kind.data, coat: coatOf[kind.id] ?? COATS.pistol } }));
+].map(kind => ({ ...kind, paces: { reload: 1, work: 1, draw: 1 }, finishes, data: { ...kind.data, coat: coatOf[kind.id] ?? COATS.pistol } }));
 for (const { id, data } of arsenal) data.inside = inside[id];   // what is inside of it and nobody sees is not drawn
 export const carried = IN_GAME.map(id => arsenal.find(w => w.id === id));

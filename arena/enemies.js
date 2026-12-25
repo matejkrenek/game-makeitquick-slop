@@ -27,8 +27,8 @@ export async function createEnemies(stage, shooter, { say, onHurt, onHit, onKill
   const all = [];
   puppets.prepare(MOST, one => all.push(one));
   shooter.each((gun, { id }) => {
-    const { through } = WEAPONS[id], fastest = gun.weapon.spec.bullet.speed / 1000;
-    for (const one of all) for (const o of one.targets) gun.target(o, 'plastic', { through, marks: 14, onHit: hit => struck(one, o.userData.part, hit, id, min(1, hit.speed / fastest)) });
+    const through = () => WEAPONS[id].through;
+    for (const one of all) for (const o of one.targets) gun.target(o, 'plastic', { through, marks: 14, onHit: hit => struck(one, o.userData.part, hit, id, min(1, hit.speed * 1000 / gun.weapon.spec.bullet.speed)) });
   });
 
   function struck(one, part, hit, weapon, slowed) {

@@ -6,7 +6,8 @@ import { Vector3 } from 'three';
 import { createCombo, moving } from '../arena/combo.js';
 import { STRIKES, toss } from '../arena/strikes.js';
 import { WEAPONS, harmOf } from '../arena/waves.js';
-import { CLUMSY, createShooter } from '../range/shooter.js';
+import { FIGHTERS } from '../range/fighters.js';
+import { createShooter } from '../range/shooter.js';
 import { carried } from '../range/weapons.js';
 import { createFall } from '../sound/fall.js';
 import { underfoot } from '../sound/grounds.js';
@@ -16,7 +17,7 @@ import { wear } from './wardrobe.js';
 
 const model = name => new URL(`../models/${name}.gltf.json`, import.meta.url);
 // Both of them: how high the eyes are and how quickly they go
-export const BODY = { eye: 1.62, low: 1.06, speed: 2.3, runSpeed: 5.6, aimSpeed: 1.2 };
+export const BODY = { eye: 1.62, low: 1.06, speed: 2.3, runSpeed: 5.6, aimSpeed: 1.2 };   // speeds at the start, those of a fight are in range/fighters.js
 // tint = the colours of his clothes and skin until somebody changes them by figure.paint(). Four colours are camouflage, see 3d/dye.js of the engine
 const spots = new URL('../models/fighter-spots.webp', import.meta.url);
 export const FIGHTER = {
@@ -24,7 +25,6 @@ export const FIGHTER = {
   tint: { shirt: '#2f3032', trousers: ['#5d5743', '#3c4430', '#3c3127', '#191917'], boots: '#201e1c', cap: '#3a3c2c', face: '#9b6e59' },
   lift: { face: 0.12, eyes: 0.25 }   // the eyes are seen under the cap in every hall
 };
-export const HEALTH = 100;
 const PRESS = 0.09;   // s the finger stays on the trigger
 const BUSY = 0.3, GIVE_UP = 0.9, REST = 0.04, STILL = { x: 0, y: 0 }, AHEAD = { x: 0, y: -1 };   // s the hands may finish what they do before a shot of the friend, s after which it is let be, s the finger is off between two
 
@@ -35,11 +35,12 @@ export async function createOpponent(stage, { player, surround, ground, room, un
     const p = place.copy(person.position).setY(person.position.y + 1.2).applyMatrix4(stage.camera.matrixWorldInverse), far = p.length();
     return { vol: 1 / (1 + (far / 7) ** 1.3), pan: far > 0.01 ? 0.8 * p.x / far : 0 };
   };
-  const shooter = createShooter({ room, ground: under, floors, from, sfx, clumsy: CLUMSY, weapons: [carried[0]] }), brain = createBrain({ flow: ground.flow, solids: ground.sight, spots: ground.spots, lines: ground.lines, level: settings.now.level });
+  const shooter = createShooter({ room, ground: under, floors, from, sfx, fighter: 'bot', weapons: [carried[0]] }), brain = createBrain({ flow: ground.flow, solids: ground.sight, spots: ground.spots, lines: ground.lines, level: settings.now.level });
   const combo = shooter.combo = createCombo();
   await shooter.arm(actor, surround);
   const figure = await createFigure(actor, FIGHTER);
-  let health = HEALTH, press = 0, friend = null, led = false, worn = null, todo = [], waited = 0, settled = false, off = 0;
+  const whole = () => FIGHTERS[led ? 'player' : 'bot'].health;   // a friend is a player
+  let led = false, health = whole(), press = 0, friend = null, worn = null, todo = [], waited = 0, settled = false, off = 0;
   // The clothes somebody gave him by dress(), or those of this player
   const look = () => wear(figure, worn?.look ?? settings.now);
   settings.on(now => { look(); brain.level = now.level; });
@@ -50,8 +51,7 @@ export async function createOpponent(stage, { player, surround, ground, room, un
 
   // Whose bullets hit him
   const first = { shooter: player, person: stage.person, side: 'me', get combo() { return player.combo; } }, meets = by => by.shooter.each((gun, { id }) => {
-    const fastest = gun.weapon.spec.bullet.speed / 1000;
-    for (const mesh of figure.targets) gun.target(mesh, 'foam', { marks: 0, onHit: hit => struck(mesh.userData.part, hit, id, Math.min(1, hit.speed / fastest), by) });
+    for (const mesh of figure.targets) gun.target(mesh, 'foam', { marks: 0, onHit: hit => struck(mesh.userData.part, hit, id, Math.min(1, hit.speed * 1000 / gun.weapon.spec.bullet.speed), by) });
   });
   meets(first);
   function struck(part, hit, id, share, by) {
@@ -112,7 +112,7 @@ export async function createOpponent(stage, { player, surround, ground, room, un
     side: 'foe',     // nobody of the same side hurts him, the player is 'me'
     holds: () => false,   // whether he must not shoot now, because a friend stands in the way
     get health() { return health; },
-    heal() { health = HEALTH; },
+    heal() { health = whole(); }, get whole() { return whole(); },
     // A friend instead of the brain, null = the brain again
     follow(one) { const was = led; friend = one; led = !!one?.led; if (one && was === led) return; shooter.prompt = led; person.led = null; todo = []; waited = 0; settled = false; input.clear(); if (!led) brain.reset(); },
     get led() { return led; },
@@ -136,7 +136,7 @@ export async function createOpponent(stage, { player, surround, ground, room, un
     // Out of the map, for a match without him: nobody sees him and no bullet finds him
     leave() { foe.mortal = false; input.clear(); if (figure.limp) figure.rise(); figure.show(false); for (const mesh of figure.targets) mesh.layers.disableAll(); },
     start({ x, z, yaw }) {
-      health = HEALTH; press = waited = off = 0; settled = false; todo = []; person.led = null;
+      health = whole(); press = waited = off = 0; settled = false; todo = []; person.led = null;
       for (const mesh of figure.targets) mesh.layers.set(0);
       input.clear(); brain.reset(); combo.clear();
       person.stand(); person.position.set(x, 0, z); person.yaw = yaw; person.pitch = person.leaning = 0; person.crouching = false;

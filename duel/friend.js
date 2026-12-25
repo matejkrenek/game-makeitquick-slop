@@ -11,6 +11,7 @@
 // Focus slows the time of all. The host alone says when one begins, `from` = that moment on the clock of the room, lasts = s in which another one cannot
 import { STUNTS } from '../engine/3d/stunts.js';
 import { PLAIN, finishOf, playOf } from '../arena/combo.js';
+import { FIGHTERS } from '../range/fighters.js';
 import { STRIKES } from '../arena/strikes.js';
 import { OWN, armsOf } from './arms.js';
 import { FIRST_TO } from './match.js';
@@ -20,7 +21,7 @@ import { RELAY } from './relay.js';
 export const GAME = { game: 'makeitquick', version: 31 };   // raise the version whenever messages change, only the same ones meet
 export const CODE = 6;   // letters of the code that brings a friend
 export const PAGE = 'https://matejkrenek.github.io/game-makeitquick-slop/';   // where the game may connect players, an artifact may not
-const HEALTH = 100, FAR = 500, PATIENCE = 15, STRANGER = 45;   // m, s the host of more than two waits for friends who are here but not ready, s a player who wants to begin waits for somebody unknown
+const FAR = 500, PATIENCE = 15, STRANGER = 45;   // m, s the host of more than two waits for friends who are here but not ready, s a player who wants to begin waits for somebody unknown
 const PEOPLE = { duel: 2, trio: 3, teams: 4 }, EVERY = { duel: 1 / 120, trio: 1 / 60, teams: 1 / 60 };   // seats, least s between two states: the host sends those of everybody to everybody
 const FIRST = { duel: [1], trio: [1, 2], teams: [2, 1, 3] };   // who comes gets the first free one. In teams 0 and 2 are together, so the first friend plays with the host
 const IDS = { duel: ['me', 'foe'], trio: ['me', 'foe', 'rival'], teams: ['me', 'foe', 'rival', 'mate'] };   // the order in which places are given, as in fighters() of view.js
@@ -77,7 +78,7 @@ export function createFriend({ net, match, harm, kit, on, lasts = 1.5 }) {
   };
   const seatOf = id => seats().find(n => localOf(n) === id), localSide = side => side === sideOf(seat) ? 'me' : sides().filter(o => o !== sideOf(seat)).indexOf(side) ? 'rival' : 'foe';
   const scores = () => sides().map(side => match[localSide(side)]), scored = list => Object.fromEntries(sides().map((side, i) => [localSide(side), list[i]]));
-  const calm = () => { hp = seats().map(() => HEALTH); wishes = new Set(); told = new Set(); slowed = -Infinity; for (const n of seats()) { seen[n] ??= { trail: net.createTrail({ angles: ['yaw', 'axis', 'spin'] }), acts: [] }; seen[n].trail.clear(); seen[n].acts = []; } };
+  const calm = () => { hp = seats().map(n => FIGHTERS[men[n] === false ? 'bot' : 'player'].health); wishes = new Set(); told = new Set(); slowed = -Infinity; for (const n of seats()) { seen[n] ??= { trail: net.createTrail({ angles: ['yaw', 'axis', 'spin'] }), acts: [] }; seen[n].trail.clear(); seen[n].acts = []; } };
   const fresh = () => { mine = null; hostReady = goes = false; seat = 0; worn = []; guests.clear(); clearTimeout(patience); calm(); seated(); };
   const harmed = (weapon, part, share) => { try { const h = harm(weapon, part, share); return h > 0 && Number.isFinite(h) ? h : 0; } catch { return 0; } };
   const inside = n => Number.isInteger(n) && n >= 0 && n < people();

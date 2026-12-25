@@ -4,12 +4,13 @@ import { LOOK } from '../game/look.js';
 import { buildRange } from './build.js';
 import { bestScore } from '../arena/best.js';
 import { FITS } from './loadout.js';
-import { CLUMSY, KEYS, createShooter } from './shooter.js';
+import { KEYS, createShooter } from './shooter.js';
 import { carried } from './weapons.js';
 import { finishes } from '../weapons/finishes.js';
 import { skins } from '../weapons/glock-19/grips.js';
 import { layTable } from '../game/table.js';
 import { createFlyover } from '../game/flyover.js';
+import { FIGHTERS } from './fighters.js';
 import { WEAPONS, harmOf } from '../arena/waves.js';
 import { createOwnBody, shootsSelf } from '../game/body.js';
 import { createWounds } from '../ui/wounds.js';
@@ -88,7 +89,7 @@ const FLOWN = ['menu', 'menu-modes', 'menu-settings', 'menu-graphics', 'menu-key
 // The range is also what is seen behind the loadout and the crates, and it has the main menu. menu(), arena(), duel(), trio(), teams(), assembly(), range() and loadout() are what the game does when they are asked for, back() = from a screen of the menu, packed() = the loadout was left, onMenu(yes) = the main menu is seen or not, see game/view.js.
 // data.visiting = the loadout is open from the pause of some place
 export function createRangeStage(host, { menu, arena, duel, trio, teams, assembly, range: play, loadout, back, packed, music, onMenu = () => {} }) {
-  const meter = createMeter(), heat = createHeat(12), shooter = createShooter({ room: 'range', table: TABLE_WORK, clumsy: CLUMSY }), wounds = createWounds(shooter);
+  const meter = createMeter(), heat = createHeat(12), shooter = createShooter({ room: 'range', table: TABLE_WORK, clumsy: FIGHTERS.player.clumsy }), wounds = createWounds(shooter);
   let range = null, table = null, flyover = null, showcase = null, portrait = null, crate = null, before = '', since = 0, body = null, blood = null, seen = 0, out = false, arming = null;   // out = in the main menu
   // The menu is seen before there are weapons and the table is laid, they come while the player is in it
   const arm = () => arming ??= Promise.all([layTable(stage).then(made => { table = made; if (out) table.show(true); }), range.arm(), createOwnBody(stage).then(made => { body = made; body.show(!out); })]).then(bleeds).then(() => stage.settle());
