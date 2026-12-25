@@ -95,3 +95,9 @@ test('loading, pumping and the bolt end ready at every speed', () => {
     if (what === 'reload') assert.ok(w.state.magazine.mag.count >= k.full - 1, name);
   }
 });
+test('what an attachment does can be tuned, a sight has nothing to tune', () => {
+  const suppressor = kind('glock-19').muzzles.find(o => o.id === 'suppressor'), was = { ...suppressor.stats };
+  change('attachments', 'muzzle-suppressor', { spread: 50, rise: 90 }); assert.equal(suppressor.stats.spread, 0.5); assert.equal(suppressor.stats.rise, 0.9);
+  back('attachments', 'muzzle-suppressor'); assert.deepEqual(suppressor.stats, was);
+  assert.equal(table('attachments').rows.find(r => r.id === 'sight-micro').spread, undefined);
+});
