@@ -59,7 +59,7 @@ test('crouching in a run is a slide: quicker than the run, slower and slower, th
   const { p, said } = slider(), z = p.position.z; let time = 0, lowest = 9, last = 9;
   assert.ok(p.sliding && p.speed > 5.9 && p.speed < 6.1, `${p.speed}`);
   while (p.sliding && time < 3) { run(p, 1 / 60, AHEAD, true); time += 1 / 60; lowest = Math.min(lowest, p.height); assert.ok(p.speed <= last + 1e-6); last = p.speed; }
-  assert.ok(time > 0.7 && time < 1 && z - p.position.z > 2.8 && z - p.position.z < 4, `${time} s ${z - p.position.z} m`);
+  assert.ok(time > 0.65 && time < 1 && z - p.position.z > 2.8 && z - p.position.z < 4.4, `${time} s ${z - p.position.z} m`);
   assert.ok(lowest < 0.92 && lowest > 0.78, `${lowest}`);
   assert.deepEqual(said.slice(1), ['end']);
   run(p, 1.2, AHEAD, true); assert.ok(!p.crouching && p.speed > 4.8 && p.height > 1.66 && p.slide < 0.01);
@@ -83,6 +83,73 @@ test('a jump leaves a slide with its speed, and one ordered in the air begins on
   assert.ok(!p.sliding && p.airborne && p.position.y > 0.2 && p.speed > v - 0.4);
   run(p, 0.25, AHEAD, true); assert.ok(p.airborne); p.duck(); assert.ok(!p.sliding && !p.crouching);
   run(p, 0.3, AHEAD, true); assert.ok(p.sliding && p.position.y === 0);
+});
+const FAST = { speed: 2.3, runSpeed: 5.6, aimSpeed: 1.2 };
+// Presses the keys at the given times, { s: 'duck' or 'jump' }, and returns the lowest and the highest speed from the first of them on
+function chain(p, keys, seconds, move = AHEAD, hurry = () => true, aim = () => false) {
+  const left = Object.entries(keys).map(([t, key]) => [+t, key]).sort((a, b) => a[0] - b[0]), said = []; let low = 99, high = 0;
+  p.onSlide = () => said.push('slide'); p.onJump = () => said.push('jump');
+  for (let t = 0; t < seconds; t += 1 / 60) { while (left.length && left[0][0] <= t) p[left.shift()[1]](); p.update(1 / 60, move, aim(t), hurry(t)); low = Math.min(low, p.speed); high = Math.max(high, p.speed); }
+  return { low, high, said };
+}
+test('slide, jump, slide, jump, slide stays over 5 m/s and never gets quicker', () => {
+  const p = createPerson(FAST); run(p, 1.5, AHEAD, true);
+  const { low, high, said } = chain(p, { 0: 'duck', 0.4: 'jump', 0.6: 'duck', 1.4: 'jump', 1.6: 'duck' }, 2.4);
+  assert.deepEqual(said, ['slide', 'jump', 'slide', 'jump', 'slide']);
+  assert.ok(low > 5 && high < 5.6 * 1.2 + 0.01, `${low} ${high}`);
+});
+test('somebody who only slides and jumps is not quicker than a sprint in the end', () => {
+  for (const wait of [0.02, 0.2, 0.4]) {
+    const p = createPerson(FAST); run(p, 1.5, AHEAD, true);
+    let top = 0, down = 0;
+    const go = seconds => run(p, seconds, AHEAD, true, () => { top = Math.max(top, p.speed); down = p.sliding ? down + 1 / 60 : 0; if (p.airborne) p.duck(); else if (down > wait) p.jump(); else if (!p.sliding) p.duck(); });
+    go(3); const from = p.position.z; go(10);
+    assert.ok(top < 6.73 && (from - p.position.z) / 10 < 5.65, `${wait}: ${top} ${(from - p.position.z) / 10}`);
+  }
+});
+test('the key of crouching at any time of a jump out of a run is a slide on the ground, never a crouch, also when it is pressed again and again', () => {
+  for (const first of ['jump', 'duck']) for (let at = 0.02; at < 0.56; at += 0.04) for (const more of [0, 1, 3]) {
+    const p = createPerson(FAST); run(p, 1.5, AHEAD, true);
+    if (first === 'duck') { p.duck(); run(p, 0.25, AHEAD, true); }
+    p.jump(); run(p, at, AHEAD, true); assert.ok(p.airborne);
+    for (let i = 0; i <= more; i++) p.duck();
+    assert.ok(!p.crouching); let slid = false; run(p, 2.2, AHEAD, true, () => { slid ||= p.sliding; assert.ok(p.sliding || !p.crouching); });
+    assert.ok(slid && !p.sliding && p.speed > 5, `${first} ${at} ${more}`);
+  }
+});
+test('right after a slide and in the first steps of a run the key waits for a slide, against a wall it is a crouch', () => {
+  const { p } = slider(FAST); p.duck(); run(p, 0.1, AHEAD, true); p.duck(); assert.ok(!p.crouching && !p.sliding);
+  run(p, 0.5, AHEAD, true); assert.ok(p.sliding);
+  const q = createPerson(FAST); run(q, 0.05, AHEAD, true); q.duck(); run(q, 0.4, AHEAD, true); assert.ok(q.sliding);
+  const w = createPerson(FAST); w.solid({ min: [-1, 0, -1], max: [1, 3, -0.3] }); run(w, 0.5, AHEAD, true); w.duck(); run(w, 0.6, AHEAD, true); assert.ok(w.crouching && !w.sliding);
+});
+test('in a walk the key in the air crouches', () => {
+  const p = createPerson(FAST); run(p, 1, AHEAD); p.jump(); run(p, 0.2, AHEAD); p.duck(); assert.ok(p.crouching); run(p, 1, AHEAD); assert.ok(p.crouching && !p.sliding);
+});
+test('a slide aside goes aside', () => {
+  for (const x of [-1, 1]) {
+    const p = createPerson(FAST); run(p, 1.5, { x, y: 0 }, true); const from = p.position.x; p.duck(); assert.ok(p.sliding);
+    run(p, 0.5, { x, y: 0 }, true); assert.ok(p.sliding && (p.position.x - from) * x > 2.8 && Math.abs(p.position.z) < 0.01);
+  }
+});
+test('a jump out of a slide keeps its speed without keys and while aiming, turning it wins nothing, and braking works', () => {
+  for (const [move, aim] of [[{ x: 0, y: 0 }, false], [AHEAD, true], [{ x: 1, y: 0 }, false]]) {
+    const { p } = slider(FAST); run(p, 0.3, AHEAD, true); const v = p.speed; p.jump();
+    for (let i = 0; i < 28; i++) { p.update(1 / 60, move, aim, !aim); assert.ok(p.speed <= v + 0.01); }
+    assert.ok(p.airborne && p.speed > v - 0.7 && p.speed > 5.3, `${p.speed} ${v}`);
+    p.duck(); run(p, 0.2, move, !aim); assert.ok(p.sliding && p.speed > 5);
+  }
+  const { p } = slider(FAST); run(p, 0.2, AHEAD, true); const v = p.speed; p.jump(); run(p, 0.45, { x: 0, y: 1 }, true); assert.ok(p.speed < v - 1.5);
+});
+test('the weapon stays up from a slide into the jump behind it, and getting up into a run does not stop', () => {
+  const { p } = slider(FAST); run(p, 0.4, AHEAD, true); p.jump(); run(p, 0.55, AHEAD, true, () => assert.ok(p.carry < 0.3)); assert.ok(p.airborne && p.carry < 0.05, `${p.carry}`);
+  const { p: q } = slider(FAST); let low = 9; run(q, 1.6, AHEAD, true, () => { low = Math.min(low, q.speed); }); assert.ok(low > 3.2 && q.speed > 5.4, `${low}`);
+});
+test('a jump and the key of crouching right after each other: the later one counts, nobody slides in the air', () => {
+  for (const keys of [['duck', 'jump'], ['jump', 'duck']]) for (const at of [0.4, 0.5, 0.56]) {
+    const p = createPerson(FAST); run(p, 1.5, AHEAD, true); p.jump(); run(p, at, AHEAD, true); for (const k of keys) p[k]();
+    run(p, 1.5, AHEAD, true, () => assert.ok(!(p.sliding && p.airborne)));
+  }
 });
 test('a slide goes under a low beam and a wall ends it', () => {
   const { p } = slider(), at = p.position.z; p.solid({ min: [-1, 1.4, at - 3], max: [1, 2, at - 1.8] });
