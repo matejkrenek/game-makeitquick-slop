@@ -23,8 +23,8 @@ export default {
 
 // It has a kit of its own, because everything here is merged into a few meshes, see christmas/kit.js
 // Stops for a breath now and then, the menu runs meanwhile
-async function build(stage, _, surfaces) {
-  const rest = pace(), { scene } = stage, bulb = glowing(), m = { ...surfaces, lit: new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(7, 5.6, 4) }) }, kit = createKit(stage, m), time = { value: 0 };
+async function build(stage, { crumble }, surfaces) {
+  const rest = pace(), { scene } = stage, bulb = glowing(), m = { ...surfaces, lit: new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(7, 5.6, 4) }) }, kit = createKit(stage, m, crumble), time = { value: 0 };
 
   // ---- Ground: cobbles, and snow that is thin where people walk
   kit.put('cobble', flat(30, 1), [0, 0, 0]);

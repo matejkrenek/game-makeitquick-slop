@@ -28,9 +28,9 @@ function rooms() {
   };
 }
 function player(net) {
-  const one = { heard: [], kits: [], maps: [], places: null, hits: [], ended: null, slow: [] };
+  const one = { heard: [], kits: [], maps: [], places: null, hits: [], bites: [], ended: null, slow: [] };
   one.match = createMatch({ onRound() { if (one.friend.hosting) one.friend.round([{ x: 1, z: 1, yaw: 0 }, { x: 9, z: 9, yaw: 3 }]); one.heard.push(one.match.round); }, onEnd(won) { one.ended = won; one.friend.end(); } });
-  one.friend = createFriend({ net, match: one.match, harm, kit: () => ({ held: 'gun', gloves: 'red', look: { hood: '#f2f2ee', shirt: 'none' }, weapons: [{ id: 'gun', sight: 'dot', muzzle: null, finish: 'lava' }] }), on: { change() { one.match.follows = one.friend.guest; }, left() { one.left = true; }, map(id) { one.maps.push(id); }, kit(k) { one.kits.push(k); }, round(p) { one.places = p; }, hurt(e) { one.hits.push(e); }, focus(e) { one.slow.push(e); } } });
+  one.friend = createFriend({ net, match: one.match, harm, kit: () => ({ held: 'gun', gloves: 'red', look: { hood: '#f2f2ee', shirt: 'none' }, weapons: [{ id: 'gun', sight: 'dot', muzzle: null, finish: 'lava' }] }), on: { change() { one.match.follows = one.friend.guest; }, left() { one.left = true; }, map(id) { one.maps.push(id); }, kit(k) { one.kits.push(k); }, round(p) { one.places = p; }, chip(bite) { one.bites.push(bite); }, hurt(e) { one.hits.push(e); }, focus(e) { one.slow.push(e); } } });
   return one;
 }
 async function pair() {
@@ -57,6 +57,14 @@ test('a round begins when both are ready on the same map', async () => {
   b.friend.ready('garage');
   assert.deepEqual([a.match.phase, b.match.phase, b.match.round], ['ready', 'ready', 1]);
   assert.equal(b.places[0].x, 9);   // each has their own place first
+});
+test('what one breaks is broken for both, but not in the next match', async () => {
+  const { a, b, pass } = await pair(), bite = { p: [1, 0.9, -4], n: [0, 0, 1], r: 0.05, k: 1, s: 7, on: 'concrete' };
+  a.friend.ready('hall'); b.friend.ready('hall'); pass(READY + 0.01);
+  a.friend.chip(bite); b.friend.chip({ ...bite, s: 8 });
+  assert.deepEqual([b.bites, a.bites], [[bite], [{ ...bite, s: 8 }]]);
+  b.friend.chip({ ...bite, r: 5 }); b.friend.chip({ ...bite, p: [1, NaN, 2] }); b.friend.chip({ ...bite, match: 0 });
+  assert.equal(a.bites.length, 1, 'nonsense and an older match');
 });
 test('the host counts, both have the same score up to the end', async () => {
   const { a, b, pass } = await pair();

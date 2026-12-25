@@ -7,11 +7,12 @@ const { PI, sin, cos, abs, min, max, floor, hypot } = Math;
 
 // A wall along x from x0 to x1 with its middle at z, or along z with `turn: true` (then x0, x1 are places on z and z is the place on x). holes = [{ at, w, y0 = 0, y1 }].
 // skin(x0, x1, y0, y1) draws a piece instead of a plain box, surface = what bullets know it as
-export function wall(kit, name, { x0, x1, z = 0, high, thick = 0.2, y = 0, holes = [], turn = false, tint, surface = 'concrete', skin = null }) {
+export function wall(kit, name, { x0, x1, z = 0, high, thick = 0.2, y = 0, holes = [], turn = false, tint, surface = 'concrete', skin = null, breaks = null }) {
   const piece = (a, b, y0, y1) => {
     if (b - a < 0.01 || y1 - y0 < 0.01) return;
     const w = b - a, m = (a + b) / 2, size = turn ? [thick, y1 - y0, w] : [w, y1 - y0, thick], at = turn ? [z, y0, m] : [m, y0, z];
-    if (skin) skin(a, b, y0, y1); else kit.box(name, ...size, at, { tint, edge: 0 });
+    if (!skin) { kit.block(name, ...size, at, surface, { tint, edge: 0, breaks }); return; }
+    skin(a, b, y0, y1);
     kit.solid(...size, at, surface);
   };
   let x = x0;

@@ -251,6 +251,7 @@ Taking apart (N at the table, hidden now): the weapon is unloaded first, then th
 - Sights are right at 10 m. Chance adds 0.4 milliradians, 4 mm at that distance
 - A new thing on the range gets its material in `names` in `build.js`, then bullets and cases know what they hit
 - Bullets go through paper, cloth, planks up to 25 cm and thin sheets and are slower and less harmful behind them, for the player, the opponent and a friend alike (Shooting in `engine/README.md`, `matter.js`). Whoever shot says what was hit, so nothing about it goes over the network
+- Concrete, stone, marble, tile and clay lose pieces: a pit in the middle, a real piece from an edge or a corner. It lasts for the whole match and is the same for a friend (`chip` in `duel/friend.js`). A core stays, so a cover is always a cover. In a map it is `breaks` of `kit.add`, `kit.box` and `kit.block`, what lies on such a thing gets `breaks: { core: false }` or `{ shred: true }`, how it works is `3d/crumble.js` of the engine
 
 ## Focus
 T in the arena and in a duel slows time down for 1.4 s, about one of it in full: the world runs at 28 %, the player who spent it at 55 %. Looking around and the sights stay as quick as ever. It needs a full bar and takes all of it. The bar begins half full, goes over from round to round and is filled only by style. On the range, in Assembly and in training with a dummy (or seen from the outside, or with the chain) T is free slow motion as before, the opponent on the computer has no Focus yet.
