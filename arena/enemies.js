@@ -10,7 +10,7 @@ const { min, max, exp, hypot, atan2, PI } = Math;
 const REACH = 1.8, STOP = 1.25, NEAR = 1.0, LIE = 14, MOST = 30;   // m, m, m, how many may lie on the ground, how many there are
 const turnTo = (a, b) => { const d = b - a; return d - Math.round(d / (2 * PI)) * 2 * PI; };
 
-// say(id, values, at) plays a sound at a place, onHurt(harm, one) = the player is struck, onHit(one, part, dead), onKill(one, part)
+// say(id, values, at) plays a sound at a place, onHurt(harm, one) = the player is struck, onHit(one, part, dead), onKill(one, part, strike: id of the one from near)
 export async function createEnemies(stage, shooter, { say, onHurt, onHit, onKill }) {
   const { scene, person } = stage, live = [], dead = [], way = new THREE.Vector3();
   const flow = createFlow({ min: [-SIZE, -SIZE], max: [SIZE, SIZE], solids: person.walls, radius: 0.34 });
