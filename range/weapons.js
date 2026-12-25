@@ -44,6 +44,7 @@ import { hands as ssgHands } from '../weapons/ssg10/grips.js';
 import { mechanics as ssgMechanics } from '../weapons/ssg10/mechanics.js';
 import { shooting as ssgShooting } from '../weapons/ssg10/shooting.js';
 import { COATS, finishes } from '../weapons/finishes.js';
+import { inside } from '../weapons/inside.js';
 import { akSights, coltSights, deagleSights, glockSights } from '../weapons/sights/sights.js';
 import { coltMuzzles, macMuzzles, pistolMuzzles } from '../weapons/muzzle/muzzles.js';
 import { bolting, inspectingBolt, reloadingBolt, unloadingBolt } from './bolt.js';
@@ -112,4 +113,5 @@ export const arsenal = [
     full: 30, sights: [], muzzles: macMuzzles, from: [-0.16, -0.38, 0.14], under: [0, -0.2, 0.04], modes: true
   }
 ].map(kind => ({ ...kind, finishes, data: { ...kind.data, coat: coatOf[kind.id] ?? COATS.pistol } }));
+for (const { id, data } of arsenal) data.inside = inside[id];   // what is inside of it and nobody sees is not drawn
 export const carried = IN_GAME.map(id => arsenal.find(w => w.id === id));
