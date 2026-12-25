@@ -587,6 +587,8 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       const { end: e } = set[now], n = e.wanted;
       if (n !== null && n !== e.on && (!n || e.built[n - 1])) { gun.attach('muzzle', n ? kind.muzzles[n - 1] : null, n ? e.built[n - 1] : null); e.on = n; }
     },
+    // After a replay: what this one has now is in the hand again, whatever was there in the picture
+    regrip() { if (gun && !gun.held) gun.take(); },
     // The weapon falls out of the hands, renew() gives it back. way = its speed, m/s
     letFall(way) {
       endFit(); shove.stop();

@@ -228,6 +228,7 @@ test('who has a code and writes the one of a friend leaves the own room', async 
 test('nonsense from the other browser is thrown away', async () => {
   for (const d of [null, 5, {}, { ...STATE, x: NaN }, { ...STATE, yaw: '1' }, { ...STATE, z: 1e9 }]) assert.equal(stateOf(d), null);
   assert.ok(stateOf({ ...STATE, dodging: true }).dodging && !stateOf(STATE).dodging);
+  assert.deepEqual([1, undefined, 'x', -1, 1.5, 99].map(zoom => stateOf({ ...STATE, zoom }).zoom), [1, 0, 0, 0, 0, 0]);
   assert.equal(stateOf({ ...STATE, aim: 'yes', more: 1 }).aim, false); assert.ok(!('more' in stateOf({ ...STATE, more: 1 })));
   for (const d of [null, {}, { held: 'gun', gloves: 1, weapons: [{ id: 'gun' }] }, { held: 'gun', gloves: '', weapons: [] }, { held: 'gun', gloves: '', weapons: [{ id: 'gun' }, { id: 'gun' }] }]) assert.equal(kitOf(d), null);
   const { a, b, pass } = await pair();

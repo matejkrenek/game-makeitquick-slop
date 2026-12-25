@@ -11,10 +11,10 @@ const FAR = 2.7, UP = 0.24, OVER = 0.42, HIGH = 1.45, THICK = 0.14, TURN = 2.6, 
 export function createSpectate(stage, { body, walls }) {
   const camera = new PerspectiveCamera(WIDE, 1, 0.04, 250), outside = createOutside(stage.person, body), inside = createInside(), at = { x: 0, y: 0, z: 0 }, turn = new Quaternion();
   let who = null, yaw = 0, far = FAR, pressed = true, turned = true, eyes = false;
-  // The picture of this camera, figure = whose eyes it is
-  function show(figure) {
+  // The picture of this camera, figure = whose eyes it is, hand = theirs while they look through a scope
+  function show(figure, hand = null) {
     camera.aspect = stage.person.camera.aspect; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
-    outside(false); outside(true); inside(figure);
+    outside(false); outside(true); inside(figure, hand);
     stage.eyes = camera;
   }
   const spectate = {
@@ -29,10 +29,10 @@ export function createSpectate(stage, { body, walls }) {
       const off = his - yaw;
       yaw += atan2(sin(off), cos(off)) * (1 - exp(-dt * TURN));
       if (spectate.eyes) {
-        const { camera: his } = who.person, moved = who.actor.moved?.();   // the body moves the hands, the eyes go with it as in a replay
-        camera.position.copy(his.position); camera.quaternion.copy(his.quaternion); camera.fov = his.fov;
+        const { scoped, glass } = who.person.see(camera), moved = who.actor.moved?.();   // the body moves the hands, the eyes go with it as in a replay
         if (moved) { camera.position.applyMatrix4(moved); camera.quaternion.premultiply(turn.setFromRotationMatrix(moved)); }
-        show(who.figure);
+        camera.glass = glass;
+        show(who.figure, scoped >= 0.5 ? who.person.hand : null);
         return;
       }
       const boxes = walls(), side = [cos(yaw), 0, -sin(yaw)], from = [at.x, at.y + HIGH, at.z], aside = max(0, free(boxes, from, side, OVER + THICK, THICK) - THICK);
@@ -41,7 +41,7 @@ export function createSpectate(stage, { body, walls }) {
       far = room < far ? room : far + (room - far) * (1 - exp(-dt * 3));   // out of a wall at once, back slowly
       camera.position.set(...from.map((v, i) => v + way[i] * far));
       camera.lookAt(from[0] - way[0] * 4, from[1] - way[1] * 4 + 0.35, from[2] - way[2] * 4);
-      camera.fov = WIDE;
+      camera.fov = WIDE; camera.glass = null;
       show(null);
     },
     leave() { if (!who) return; who = null; outside(false); inside(); if (stage.eyes === camera) stage.eyes = null; }

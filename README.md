@@ -373,6 +373,7 @@ Holes, blood, broken walls and glass, cases, magazines and weapons of those who 
 - A new sound or effect of a fighter that should be heard or seen in it too goes through `replay.tap()` there. Those of a weapon, of `shooter.sfx` and blood already do, `QUIET` are the sounds that belong to the game and not to the fight
 - Whoever fell is a limp body like the opponent, hidden from their own eyes, so that the replay can show it
 - The health of everybody is in the black stripe at the top, as it was in that moment: `lives` in `duel/film.js`, one line for each time it changed. Replays after a match and their videos have it too
+- Who aimed through a scope is seen through it too, with the same magnification, also a bot or a friend (`zoom` in what the games tell each other). The same goes for watching somebody after a fall (`person.see` of the engine)
 - Through somebody's eyes it is not shown when the view rolled in that moment, such as in a flip
 
 ### The end of a match
@@ -410,6 +411,7 @@ export default {
 - `kit` (`arena/kit.js`): `add(geometry, material, x, y, z, { solid, hit, cast, turn, parent })` puts a thing there, `m` are the materials of `range/surfaces.js` (shared by all places, clone before a change), `known(material, 'wood')` says what bullets find in a material of the map, `solid({ min, max, surface })` stops without a thing, `hide({ min, max })` only hides, such as branches
 - The opponent needs nothing else. Ways, cover, places of rounds and who sees whom come from `solid` and `hide`. They are boxes along the axes, so turned things take more room than they show
 - Bullets go through what is thin, so the box they meet has to be as thick as the thing looks and at most 3 cm from it, then real holes are seen in it. An empty thing says it: `hollow: 0.005` in `solid` of the kits of the large maps and of `christmas.js`, such as presents and walls of containers
+- **Round and open things** in the kit of the large maps: `kit.put` and `kit.box` with `hit: 'wood'` = bullets meet exactly what is drawn (logs, trunks, the frame of a wagon). It costs next to nothing, all of one surface is one mesh with quick answers. People still need a box, `kit.solid(..., { shot: false, cases: true })`. `kit.shaped('stone', geometry, at, 'concrete', { high })` does both for a rock or a heap: its boxes for people are cut from the shape (`large/slabs.js`), about 14 for a rock. The step under 42 cm in `levels` is what lets one vault over a low one. Every box is asked by everybody in every frame, so not hundreds of them
 - The ground is flat at y 0. Dunes and snowdrifts are either a picture a few centimetres high or a `solid`. Things lower than 25 cm are walked over, higher than 1.8 m under
 - Blood lands on what bullets hit. Where bullets meet only unseen shapes and the ground that is seen lies higher, `build` returns those meshes as `seen: [mesh]`, as `christmas.js` does with its snow
 - The map must be closed by `solid` things all around, nothing else keeps the player in. At least one tall thing in the middle, so that two places `apart` do not see each other
