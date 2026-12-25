@@ -1,4 +1,4 @@
-// The numbers of the game that can be changed in the Database view: weapons, people, bots, dummies, strikes, crates. Runs in Node.
+// The numbers of the game that can be changed in the Database view: weapons, people, bots, zombies, strikes, crates. Runs in Node.
 // Nothing is defined here, only where each number is in the code (tuned() of the engine, lib/tuning.js). What is changed in the view goes right there, so a new weapon is in the table by itself
 import { tuned } from '../engine/lib/tuning.js';
 import { KINDS, PLACES, PLAYER, WEAPONS } from '../arena/waves.js';
@@ -38,7 +38,7 @@ const weapons = tuned({
     range('pellets', 'Pellets', 'shooting.pellets.count', 1, 20, 1),
     range('push', 'Hits push by', 'hit.push', 0, 6, 0.05, { hint: 'How hard the body gives way, and how much blood there is' }),
     range('through', 'Speed left behind a body (%)', 'hit.through', 0, 100, 1, { times: 100, hint: '0 = the bullet stays in it' }),
-    range('off', 'Tears off heads of dummies (%)', 'hit.off', 0, 100, 1, { times: 100, hint: 'How often a deadly shot into the head does it, only in the arena' }),
+    range('off', 'Tears off limbs of zombies (%)', 'hit.off', 0, 100, 1, { times: 100, hint: 'How often a deadly shot into a limb or the head does it' }),
     title('Recoil'),
     range('rise', 'Muzzle climbs', 'shooting.recoil.kicks.fire.wrist.0', 0, 30, 0.1, { hint: 'The shot itself. The slide that hits its end adds a little more' }),
     range('aside', 'Pulls to the right', 'shooting.recoil.kicks.fire.wrist.1', -6, 6, 0.1, { times: -1, hint: 'The same way after every shot, below 0 to the left' }),
@@ -91,11 +91,11 @@ const attachments = tuned({
 });
 
 const people = tuned({
-  id: 'characters', name: 'Characters', one: 'Character', note: 'Movement counts in the duel and in the arena. In a game with friends every player has the numbers of the player.',
+  id: 'characters', name: 'Characters', one: 'Character', note: 'Movement counts in the duel and against zombies. In a game with friends every player has the numbers of the player.',
   things: [{ id: 'player', name: 'Player', of: { me: FIGHTERS.player, arena: PLAYER } }, { id: 'bot', name: 'Opponent (bot)', of: { me: FIGHTERS.bot } }],
   fields: [
     title('Health'),
-    range('health', 'Health', 'me.health', 10, 1000, 5), range('heal', 'Heals in the arena (a second)', 'arena.heal', 0, 100, 1), range('wait', 'Heals after (s without a hit)', 'arena.wait', 0, 20, 0.5),
+    range('health', 'Health', 'me.health', 10, 1000, 5), range('heal', 'Heals against zombies (a second)', 'arena.heal', 0, 100, 1), range('wait', 'Heals after (s without a hit)', 'arena.wait', 0, 20, 0.5),
     title('Speed (m/s)'),
     range('speed', 'Walking', 'me.speed', 0.5, 6, 0.1), range('run', 'Running', 'me.runSpeed', 2, 12, 0.1), range('aim', 'While aiming', 'me.aimSpeed', 0.2, 6, 0.1), range('low', 'In a crouch', 'me.lowSpeed', 0.2, 5, 0.1), range('leap', 'Jump off the ground', 'me.leap', 1.5, 6, 0.1, { hint: '2.9 is 43 cm high' }),
     title('Slide'),
@@ -128,8 +128,8 @@ const bots = tuned({
   ]
 });
 
-const dummies = tuned({
-  id: 'dummies', name: 'Arena dummies', one: 'Dummy', things: Object.entries(KINDS).map(([id, of]) => ({ id, name: of.name, of })),
+const zombies = tuned({
+  id: 'zombies', name: 'Zombies', one: 'Zombie', things: Object.entries(KINDS).map(([id, of]) => ({ id, name: of.name, of })),
   fields: [
     range('health', 'Health', 'health', 5, 2000, 5), range('speed', 'Speed (m/s)', 'speed', 0.3, 10, 0.1), range('harm', 'Damage of a strike', 'harm', 0, 200, 1), range('scale', 'Size', 'scale', 0.5, 1.8, 0.01),
     range('stagger', 'Hits slow it down', 'stagger', 0, 2, 0.05), range('points', 'Points', 'points', 0, 500, 5)
@@ -154,9 +154,9 @@ const brass = tuned({
     title('Crates'), range('price', 'Price of a crate', 'crate.price', 5, 1000, 5), range('within', 'Epic or better at the latest in crate', 'sure.within', 1, 100, 1), range('again', 'Brass back for a duplicate', 'again.pays', 0, 1000, 5), range('twice', 'How often a duplicate comes, 1 = as often as a new thing', 'again.odds', 0.05, 5, 0.05),
     title('How often a thing comes within its rarity'), ...Object.entries(KIND).map(([k, label]) => range(k, label, 'weight.' + k, 0.5, 20, 0.5, { or: 1 })),
     title('Pay for a duel to 1000 points on Normal'), range('won', 'Victory', 'pays.won', 0, 1000, 5), range('trio', 'Victory over two opponents', 'pays.trio', 0, 1000, 5), range('four', 'Victory over three opponents', 'pays.four', 0, 1000, 5), range('five', 'Victory over four opponents', 'pays.five', 0, 1000, 5), range('lost', 'Defeat', 'pays.lost', 0, 1000, 5),
-    title('Pay in the arena'), range('wave', 'Every wave', 'pays.wave', 0, 200, 1), range('later', 'More for each wave before it', 'pays.later', 0, 100, 1), range('end', 'At the end', 'pays.end', 0, 500, 5), range('record', 'New best score', 'pays.record', 0, 1000, 5),
+    title('Pay for zombies'), range('wave', 'Every wave', 'pays.wave', 0, 200, 1), range('later', 'More for each wave before it', 'pays.later', 0, 100, 1), range('end', 'At the end', 'pays.end', 0, 500, 5), range('record', 'New best score', 'pays.record', 0, 1000, 5),
     title('Pay for an achievement'), ...Object.keys(PRIZES).map(k => range(k, k[0].toUpperCase() + k.slice(1), 'prizes.' + k, 0, 2000, 5))
   ]
 });
 
-export const tables = [weapons, attachments, maps, people, body, bots, dummies, strikes, crates, brass];
+export const tables = [weapons, attachments, maps, people, body, bots, zombies, strikes, crates, brass];

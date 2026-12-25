@@ -1,5 +1,5 @@
 // The concrete hall of the arena
-import { buildArena } from '../../arena/build.js';
+import { buildArena } from './hall-room.js';
 
 export default {
   room: 'arena',

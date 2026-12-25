@@ -11,12 +11,13 @@ const HOME = 'http://localhost:8080/', SIZE = { width: 960, height: 540 };
 
 // What is seen in each of them. They run in the page: step(frames) moves the game without drawing it, look(x, y, z) turns the eyes there
 const SHOTS = {
+  // At the cemetery, they are nearly there
   async arena({ step, look, open }) {
-    const s = await open('/arena/view.js', 'createArenaStage', 'arena'), p = s.person.position;
-    s.arena.gates.splice(1);   // all of them come from the front
-    p.set(1.2, 0, 1); look(0.6, 1.2, -11); s.person.fov = 48;   // a small picture, so everything is nearer
-    s.shooter.use('weapon-0'); step(90); s.send(3);   // without the quickest ones, they would come alone
-    for (let i = 0; i < 1200 && !s.enemies.live.some(e => e.position.distanceTo(p) < 3.3); i++) { s.data.hp = 100; step(1); }
+    const s = await open('/arena/view.js', 'createArenaStage', 'arena-ready'), { eye: [x, , z], look: [u, , v] } = s.map.map.show, way = Math.atan2(u - x, v - z), c = Math.cos(way), d = Math.sin(way);
+    s.reset(); s.show('arena'); s.person.fov = 50;
+    s.person.position.set(x, 0, z); look(x + d * 4, 1.35, z + c * 4); step(60);
+    for (const [kind, far, aside] of [['walker', 2.5, -0.75], ['runner', 3.6, 0.35], ['walker', 4.6, -1.5], ['brute', 5.4, 1.5], ['walker', 7, 0.1], ['spitter', 6.4, 2.9]]) s.enemies.add(kind, { at: [x + d * far + c * aside, z + c * far - d * aside], way: [-d, -c], wide: 0 });
+    for (let i = 0; i < 26; i++) { s.data.hp = 100; look(x + d * 4, 1.35, z + c * 4); step(1); }
   },
   // Two opponents before the player
   async free({ step, look, open }) {

@@ -1,6 +1,6 @@
 // npm run lang: what has no translation, what is no longer used and where a value is missing in one. Ends with 1 when something is missing
 import { LANGUAGES } from './index.js';
-import { textsOf } from './texts.js';
+import { textsOf } from './texts.mjs';
 
 const { found, bare } = textsOf();
 let bad = 0;
