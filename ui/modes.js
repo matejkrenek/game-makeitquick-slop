@@ -8,9 +8,10 @@ const INK = '#f1efe9', { max, min } = Math;
 export const MODES = [
   { id: 'arena', name: 'Arena', note: 'Dummies run at you in waves, each one worse than the last.', length: '5 to 10 min', more: '{arena_best}', loads: 'loading' },
   { id: 'duel', name: '1 v 1', note: 'Against the computer or a friend, first to five rounds.', length: '3 to 5 min', loads: 'duel_loading' },
-  { id: 'range', name: 'Range', note: 'Paper at 10 metres and nobody who shoots back.', length: 'As long as you like', loads: 'range_loading' }
+  { id: 'range', name: 'Range', note: 'Paper at 10 metres and nobody who shoots back.', length: 'As long as you like', loads: 'range_loading' },
+  { id: 'assembly', name: 'Assembly', note: 'Two hands take a weapon apart, put it together and load it. You test it.', length: 'About a minute', loads: 'assembly_loading' }
 ];
-const COLUMNS = 3, WIDE = 172, HIGH = 166, GAP = 12, SHOT = WIDE * 9 / 16;   // game pixels
+const COLUMNS = 4, WIDE = 126, HIGH = 172, GAP = 12, SHOT = WIDE * 9 / 16;   // game pixels
 export const cellOf = i => ({ x: 50 + i % COLUMNS * (WIDE + GAP), y: 92 + Math.floor(i / COLUMNS) * (HIGH + GAP), w: WIDE, h: HIGH });
 
 // The menu does not wait for pictures: they are asked for once it is there, see game/view.js, and fade in
@@ -50,7 +51,7 @@ export const elements = {
       g.fillStyle = INK; g.globalAlpha = 0.25 + 0.75 * k; g.fillRect(b.x, under, b.w, 0.6 + 0.9 * k); g.globalAlpha = 1;
       write(g, mode.name, b.x + 9, under + 15, { font: 'menu-on', color: INK });
       g.globalAlpha = 0.75;
-      wrap(mode.note, 'menu', b.w - 18).slice(0, 2).forEach((line, i) => write(g, line, b.x + 9, under + 31 + i * 12, { font: 'menu', color: INK }));
+      wrap(mode.note, 'menu', b.w - 18).slice(0, 4).forEach((line, i) => write(g, line, b.x + 9, under + 31 + i * 12, { font: 'menu', color: INK }));
       g.globalAlpha = 1;
       if (data[mode.loads]) { write(g, 'Loading…', b.x + 9, b.y + b.h - 10, { font: 'menu', color: INK }); return; }
       clock(g, b.x + 12.5, b.y + b.h - 10);

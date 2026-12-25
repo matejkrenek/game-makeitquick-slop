@@ -223,6 +223,15 @@ def forend():
 STOCK_TOP = curve([(-186, 3.2), (-208, -7), (-235, -21.5), (-262, -34.5), (-285, -39.5), (-304, -37.5), (-322, -34)], 7)
 STOCK_LOW = curve([(-194, -52), (-212, -54.5), (-238, -64), (-259, -84), (-273, -108), (-281, -124)], 7)
 PAD = -541
+# The picture of the stock was larger than that of the metal: from the trigger to its end it would be 42 cm, no arm reaches the forend then. Behind SHORT it is made shorter, to 36 cm as on the real one
+SHORT, LESS = -330, 0.74
+
+
+def shorter(o):
+    for v in o.data.vertices:
+        y = v.co.y
+        v.co.y = y + (SHORT - PAD) * (1 - LESS) if y <= PAD else SHORT + (y - SHORT) * LESS if y < SHORT else y
+    return o
 
 
 def stock():
@@ -238,7 +247,7 @@ def stock():
     k = 2 * math.pi / 4.6
     cuts = np.maximum(np.cos(k * (0.8 * f.y + 0.6 * f.z)), np.cos(k * (0.8 * f.y - 0.6 * f.z)))
     d = d + 0.55 * zone * ease(0.72, 1.0, cuts)
-    return moulded(f, d, 17000, 'stock', smooth=60)
+    return shorter(moulded(f, d, 17000, 'stock', smooth=60))
 
 
 def recoil_pad():
@@ -247,7 +256,7 @@ def recoil_pad():
     d = f.slab(outline, 21.2, 8.5)
     for y in (PAD - 8, PAD - 13):
         d = without(d, np.maximum(np.maximum(np.abs(f.y - y + 0.02 * (f.z + 120)) - 0.9, 17.5 - np.abs(f.x)), np.abs(f.z + 122) - 58), 0.3)
-    return moulded(f, d, 6000, 'recoil_pad', smooth=50)
+    return shorter(moulded(f, d, 6000, 'recoil_pad', smooth=50))
 
 
 def markings():

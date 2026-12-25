@@ -2,6 +2,7 @@
 export const shooting = {
   // sight = the middle of the rear lens of the scope, wrist = the shoulder, it turns around it. For work it is raised and rolled to the left, so that the bolt is seen
   pose: {
+    butt: [0, -0.078, 0.477], blade: 0.5,
     sight: [0, 0.058, 0.188], relief: 0.075, length: 0.447, hip: [0.15, -0.155, -0.52], turn: [0.03, 0.08, -0.04], wrist: [0, -0.04, 0.46], heavy: 1.45, steady: 0.8,
     scope: { zooms: [3.5, 7] },
     run: { at: [-0.12, 0.01, 0.06], turn: [-0.16, 0.57, 0.37] }, work: { at: [-0.04, 0.045, -0.02], turn: [0.06, 0.13, 0.2] }
