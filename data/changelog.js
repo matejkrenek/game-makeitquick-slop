@@ -1,6 +1,9 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.26.2', date: '2026-12-26', changes: [
+    ['Zombies climb onto things after you and squeeze into gaps, no place is safe', 'Zombíci za tebou vylezou na věci a protáhnou se i mezerou, nikde není bezpečno']
+  ] },
   { version: '0.26.1', date: '2026-12-26', changes: [
     ['Special thanks in the credits to (: Honzíg :), Lexiik and Mrkvička for playtesting and ideas', 'Zvláštní poděkování v titulcích: (: Honzíg :), Lexiik a Mrkvička za testování a nápady']
   ] },

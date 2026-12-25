@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { access, readFile } from 'node:fs/promises';
+import { createHeights } from '../../arena/heights.js';
 import { bestScore, keepBest } from '../../arena/best.js';
 import { BURST, KINDS, LIMBS, PLACES, PLAYER, SPIT, WEAPONS, harmOf, waveOf } from '../../arena/waves.js';
 import { createFlow } from '../../engine/3d/flow.js';
@@ -65,4 +66,14 @@ test('nobody finds a way into a closed room', () => {
   const flow = createFlow({ min: [-5, -5], max: [5, 5], solids: [box([-5, 0, -0.5], [5, 2, 0.5])] });
   flow.aim(0, -3);
   assert.deepEqual(flow.way(0, 3), [0, 0]);
+});
+
+test('zombies find the way onto a thing and see over a low one', () => {
+  const box = (x0, y0, z0, x1, y1, z1) => ({ min: { x: x0, y: y0, z: z0 }, max: { x: x1, y: y1, z: z1 } }), van = box(-1, 0, -2, 1, 2, 2), wall = box(3, 0, -9, 3.2, 3, 9), roof = box(-9, 4, -9, 9, 4.2, 9), h = createHeights(() => [van, wall, roof]);
+  assert.deepEqual([h.top(0, 0, 2.1), h.top(0, 0, 1.5), h.top(2, 0, 2.1)], [2, 0, 0]);
+  assert.ok(h.blocked(1.1, 0, 0) && !h.blocked(0, 0, 2) && !h.blocked(2, 0, 0));
+  assert.ok(h.over(-3, 0, 0, 0, 2.05) && !h.over(-3, 0, 0, 0, 1.45) && !h.over(5, 0, 0, 0, 2.05));   // the wall is too high
+  assert.ok(h.sight(-2, 2.5, 0, 0, 2.7, 0) && !h.sight(-2, 1.5, 0, 2, 1.5, 0));
+  const [x, z] = h.feet(0, 0, 2.05, (x, z) => !h.blocked(x, z, 0, 0.34)).next().value;
+  assert.ok(x < 3 && Math.max(Math.abs(x) - 1, Math.abs(z) - 2) > 0.3);
 });
