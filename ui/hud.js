@@ -101,9 +101,9 @@ export const elements = {
   },
   // Keys that are wanted right now: data.hints = [[key, what it does], ...], in the middle under the sights
   'hud-hints': {
-    name: 'Keys wanted', size: [300, 14], make: {}, props: [],
+    name: 'Keys wanted', size: [300, 14], make: { load: true }, props: [],
     draw(g, b, el, { data }) {
-      const all = [...(data.shooter.empty ? [['R', 'Load']] : []), ...(data.hints ?? [])], widths = all.map(([key, text]) => (key ? Math.max(11, 6 + key.length * 4.6) + 4 : 0) + text.length * 4.1);
+      const all = [...(el.load !== false && data.shooter.empty ? [['R', 'Load']] : []), ...(data.hints ?? [])], widths = all.map(([key, text]) => (key ? Math.max(11, 6 + key.length * 4.6) + 4 : 0) + text.length * 4.1);
       let x = b.x + b.w / 2 - (widths.reduce((a, w) => a + w, 0) + 12 * (all.length - 1)) / 2;
       all.forEach(([key, text], i) => { const w = key ? keycap(g, key, x, b.y + 7) + 4 : 0; write(g, text, x + w, b.y + 7); x += widths[i] + 12; });
     }

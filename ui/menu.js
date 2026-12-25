@@ -1,6 +1,7 @@
 // The menu over the standing game, the same in every place: a list on the left, weapons and choices on the right.
 // Places give it a list of items, `screen` makes the screens and `behind` darkens the game under them
 import { createElement as E, fill, measure, VERSION } from 'engine';
+import { elements as assemblyElements } from './assembly.js';
 import { elements as crateElements } from './crates.js';
 import { drawCrosshair } from './crosshair.js';
 import { keycap, silhouette, write } from './draw.js';
@@ -133,7 +134,7 @@ const own = {
     }
   }
 };
-export const elements = { ...own, ...crateElements, ...loadoutElements, ...wardrobeElements, ...modeElements, ...playerElements };
+export const elements = { ...own, ...assemblyElements, ...crateElements, ...loadoutElements, ...wardrobeElements, ...modeElements, ...playerElements };
 
 const items = (list, top = 98) => list.map(([text, action, more], i) => ['menu-item', { name: text, ...at(50, top + i * 23, 130, 22), text, action, ...more }]);
 // Music, in the main menu and in every pause at the same place
@@ -154,6 +155,12 @@ export const modesScreen = (id, name) => screen(id, name, [
   ['menu-back', {}], ['menu-title', { ...at(50, 44, 300, 30), text: 'Play' }],
   ...MODES.map((mode, i) => { const { x, y, w, h } = cellOf(i); return ['menu-mode', { name: mode.name, ...at(x, y, w, h), of: mode.id, action: 'do:' + mode.id }]; }),
   ...items([['Back', 'do:back', { key: 'Esc' }]], 284)
+]);
+// Weapon assembly: one of the weapons is chosen, it lies on the table behind it
+export const pickScreen = (id, name, title, weapons) => screen(id, name + ', choice of a weapon', [
+  ['menu-back', {}], ['menu-shade', {}], ['menu-title', { ...at(50, 44, 300, 38), text: title, font: 'menu-name' }], ['menu-text', { ...at(50, 84, 300, 14), text: 'Choose a weapon' }],
+  ...weapons.map((of, i) => ['assembly-weapon', { name: of, ...at(50 + i % 2 * 184, 108 + Math.floor(i / 2) * 124, 172, 112), of, action: 'do:take-' + of }]),
+  ...items([PACK, ...MORE, ...LEAVE], 236)
 ]);
 // The game stands: list = items of the place, [text, action]
 export const pauseScreen = (id, name, list, choices = CHOICES, title = 'Paused') => screen(id, name + ', paused', [

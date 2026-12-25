@@ -40,8 +40,9 @@ const numbers = n => Array.from({ length: n + 1 }, (_, i) => i);
 // room = place from sound/cues.js where it sounds. table = there is a table to work at: magazines are filled there, see bench.js, or the weapon is taken apart, see workbench.js
 // ground = what is under the feet, a value the sounds step, step-low and jump-land get
 // weapons = these ones and nothing on them, otherwise those of the loadout. They are loaded by arm() and changed by equip(). sfx = something else that plays sounds, for performance.js
+// work = async (stage, gun, kind) => work: something else that the hands do with the weapon, in the place of taking it apart, with the same { on, near, trigger, toggle, update }, see assembly/hands.js
 // from = for somebody else than the player: where his sounds are heard from, see createSampler of the engine. He gets a stage by createDouble
-export function createShooter({ room = 'range', table = false, from = null, ground = 'concrete', floors = [], weapons = null, sfx = createSampler({ room, from }) } = {}) {
+export function createShooter({ room = 'range', table = false, from = null, ground = 'concrete', floors = [], weapons = null, work = null, sfx = createSampler({ room, from }) } = {}) {
   const picture = graphicsChoices(() => stage), before = {}, nothing = { on: false, near: false, take: () => null, update() {}, toggle() {} };
   const first = weapons ?? loadout.weapons(), made = new Map(), making = new Map(), told = [];   // weapons that are here by their ids, see load(), those on their way too, who wants to know of every weapon
   let set = [], around = () => {}, asked = 0, stage = null, voice = null, heard = false, now = 0, gun = null, kind = first[0], swap = null, shove = null, slow = 0, last = 2, script = null, looking = false, carry = null, laid = null, wrist = null, busy = 0, late = 0, drops = null, filling = nothing, stripping = false, picked = null, quiet = 0, fling = 0, balancing = false, sway = 0, pumps = false, hurry = false, spent = false, away = false, dressed = 0, look = null;   // away = the right hand is not on the grip
@@ -195,6 +196,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     gun.weapon.on(e => {
       if (e.name === 'fire' && kind.pump) pumps = spent = true;
       if (e.name !== 'magazine-out') return;
+      if (o.work?.on) return;   // it is in the hands of the work
       if (!e.byHand) return drop(gun, e);
       gun.carried = carry = { magazine: e.magazine, at: [0, 0, 0] };   // the hand has it now
     });
@@ -403,6 +405,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
         filling = await createBench(s, (set.find(o => o.kind.fills) ?? set[0]).gun, { onGrip });
         for (const o of made.values()) if (o.kind.stripping) o.work = createWorkbench(s, o.gun, { id: o.kind.id, places: o.kind.stripping, onGrip, onTidy: filling.tidy, onLand: (part, force) => sfx.play('part-land', { part, force }) });
       }
+      if (work) for (const o of made.values()) o.work = await work(s, o.gun, o.kind);
       await Promise.all(set.map(dress));
       await Promise.race([sounds, new Promise(done => setTimeout(done, PATIENCE))]);
       const under = () => underfoot({ ground, floors }, s.person);

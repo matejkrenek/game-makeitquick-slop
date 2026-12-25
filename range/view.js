@@ -77,15 +77,15 @@ function createMeter() {
 const TAKE = [['Left button', 'Hold to take a round'], ['Space', 'Do it for me'], ['U', 'Stop']];
 const HINTS = { free: TAKE, reach: TAKE, carry: [['', 'Bring it over the magazine']], offer: [['', 'Down to press, then right to slide it in']] };
 
-// The range is also what is seen behind the main menu and the loadout. menu(), arena(), duel(), range() and loadout() are what the game does when they are asked for, back() = from a screen of the menu, packed() = the loadout was left, see game/view.js.
+// The range is also what is seen behind the main menu and the loadout. menu(), arena(), duel(), assembly(), range() and loadout() are what the game does when they are asked for, back() = from a screen of the menu, packed() = the loadout was left, see game/view.js.
 // data.visiting = the loadout is open from the pause of some place
-export function createRangeStage(host, { menu, arena, duel, range: play, loadout, back, packed, music }) {
+export function createRangeStage(host, { menu, arena, duel, assembly, range: play, loadout, back, packed, music }) {
   const meter = createMeter(), heat = createHeat(12), shooter = createShooter({ room: 'range', table: TABLE_WORK });
   let range = null, table = null, showcase = null, portrait = null, crate = null, before = '', since = 0, body = null, seen = 0, out = false, arming = null;   // out = in the main menu
   // The menu is seen before there are weapons, they come while the player is in it
   const arm = () => arming ??= Promise.all([range.arm(), createOwnBody(stage).then(made => { body = made; body.show(!out); })]).then(() => stage.settle());
   const stage = createStage3d(host, {
-    live: ['range'], away: 'range-away', light: [0, 1.5, 0.1], data: { fps: 0, holes: 0, slow: '', hints: [], begun: false, loading: false, duel_loading: false, range_loading: false, packing: false, visiting: false, arena_best: '', crate: '', won: null, used: false, shooter }, person: { x: 0, z: 0.05 },
+    live: ['range'], away: 'range-away', light: [0, 1.5, 0.1], data: { fps: 0, holes: 0, slow: '', hints: [], begun: false, loading: false, duel_loading: false, range_loading: false, assembly_loading: false, packing: false, visiting: false, arena_best: '', crate: '', won: null, used: false, shooter }, person: { x: 0, z: 0.05 },
     actions: { ...shooter.actions, paper: ['KeyG', 'Pad3'] },
     async build(s) {
       shooter.join(s);
@@ -150,6 +150,7 @@ export function createRangeStage(host, { menu, arena, duel, range: play, loadout
       else if (id === 'range') play();
       else if (id === 'arena') arena();
       else if (id === 'duel') duel();
+      else if (id === 'assembly') assembly();
       else if (id === 'menu') menu();
       else if (id === 'loadout') { if (out) s.show('menu-loadout'); else loadout(); }
       else if (id === 'settings' || id === 'controls' || id === 'modes') s.show((out ? 'menu-' : 'range-') + id);
