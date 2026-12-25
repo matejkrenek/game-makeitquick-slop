@@ -100,10 +100,11 @@ test('where one looks says which kicks it can be, and it is not the same one twi
   assert.ok(!many({ pitch: -0.85 }, at, { last: 'kick-low' }).includes('kick-low'));
   assert.deepEqual(many({ pitch: -0.85 }, at, { again: true }), ['kick-spin']);
 });
-test('a kick in a jump out of a sprint is always a dropkick, and nothing else is', () => {
+test('a kick in a jump out of a sprint is now and then a dropkick, mostly another one', () => {
   const p = { ...me, height: 1.62, pitch: 0, speed: 5, airborne: true }, far = [someone(0, -2.4)];
-  for (const others of [far, [], [someone(0, -1)]]) for (const last of ['', 'kick-drop']) for (const again of [false, true]) assert.equal(kickOf(p, others, { last, again }), 'kick-drop');
-  assert.equal(kickOf({ ...p, airborne: false }, far), 'kick-front'); assert.equal(kickOf({ ...p, speed: 3 }, far), 'kick-front');
+  const share = (person, how) => { let s = 0.37; const random = () => s = (s * 9301 + 0.2113) % 1, all = Array.from({ length: 2000 }, () => kickOf({ ...p, ...person }, far, { random, ...how })); return id => all.filter(k => k === id).length / all.length; };
+  for (const last of ['', 'kick-front', 'kick-side']) { const of = share({}, { last }); assert.ok(of('kick-drop') > 0.1 && of('kick-drop') < 0.3, `${of('kick-drop')}`); assert.ok(of('kick-front') + of('kick-side') > 0.7); }
+  assert.equal(share({}, { last: 'kick-drop' })('kick-drop'), 0); assert.equal(share({ airborne: false })('kick-drop'), 0); assert.equal(share({ speed: 3 })('kick-drop'), 0);
 });
 test('a dropkick from a height lies down only on the ground', () => {
   const p = createPerson(), ledge = { min: { x: -1, y: 0, z: -1 }, max: { x: 1, y: 2.4, z: 1 } }; let fell = null, at = 9;
@@ -132,7 +133,7 @@ test('the opponent kicks somebody who comes too near, and nobody else', () => {
   assert.ok(near.length >= 3 && near.length <= 9 && near.every(id => id.startsWith('kick')), near.join());
   assert.equal(count(2.5).length, 0);
   let charged = 0;
-  for (let i = 0; i < 60 && !charged; i++) {
+  for (let i = 0; i < 200 && !charged; i++) {
     const brain = createBrain({ flow: createFlow({ min: [-9, -9], max: [9, 9], solids: [] }), solids: [], level: 'hard', half: 8 }), it = { x: 0, z: 0, eye: 1.62, yaw: 0, pitch: 0, aim: 0, rounds: 9, full: 15, busy: false, air: false };
     for (let t = 0; t < 8; t += DT) { const w = brain.think(DT, it, { x: 0, z: -4.5, eye: 1.62, chest: 1.2, down: false }); if (w.run) { it.z = Math.max(-3.4, it.z - 5 * DT); it.yaw = w.yaw; if (w.jump) it.air = true; } else { it.x = it.z = 0; it.yaw = w.yaw; it.air = false; } if (w.kick === 'kick-drop') { assert.ok(it.air); charged++; } }
   }

@@ -46,18 +46,18 @@ export function shoveOf(person, others, { long = false, again = false, last = ''
 }
 
 // Kicks for a height, and how often each comes. Never the same one twice while there is another
-const KICKS = { high: [['kick-high', 0.65], ['kick-axe', 0.35]], middle: [['kick-front', 0.55], ['kick-side', 0.45]], near: [['kick-knee', 0.75], ['kick-front', 0.25]], low: [['kick-low', 0.7], ['kick-sweep', 0.3]] };
-const SPRINT = 4.4, KNEE = 0.9;   // m/s: a kick in a jump that goes so fast is a dropkick, m: nearer a knee is the best
+const KICKS = { high: [['kick-high', 0.65], ['kick-axe', 0.35]], middle: [['kick-front', 0.55], ['kick-side', 0.45]], near: [['kick-knee', 0.75], ['kick-front', 0.25]], low: [['kick-low', 0.7], ['kick-sweep', 0.3]], fly: [['kick-front', 0.55], ['kick-side', 0.45]] };
+const SPRINT = 4.4, DROP = 0.2, KNEE = 0.9;   // m/s: a kick in a jump that goes so fast may be a dropkick, how often it is, m: nearer a knee is the best
 function draw(all, last, random) {
   const some = all.filter(([id]) => id !== last), list = some.length ? some : all;
   let left = random() * list.reduce((sum, [, k]) => sum + k, 0);
   return (list.find(([, k]) => (left -= k) < 0) ?? list[0])[0];
 }
-// Which kick: where the player looks says how high, what comes there is chance. A jump out of a sprint makes it a dropkick, always. Otherwise on the run and in the air it is the one that pushes, and one right after another (`again`) turns around.
+// Which kick: where the player looks says how high, what comes there is chance. In a jump out of a sprint it is now and then a dropkick, never twice in a row, mostly a front one or one to the side. Otherwise on the run and in the air it is the one that pushes, and one right after another (`again`) turns around.
 // others = as in whomStrikes() of the engine, last = the kick before
 export function kickOf(person, others, { again = false, last = '', random = Math.random } = {}) {
   const { position: p, pitch, height, speed, airborne } = person, { one: near, far } = ahead(person, others) ?? {};
-  if (airborne && speed > SPRINT) return 'kick-drop';
+  if (airborne && speed > SPRINT) return last !== 'kick-drop' && random() < DROP ? 'kick-drop' : draw(KICKS.fly, last, random);
   if (airborne || speed > 3.6) return 'kick-front';
   if (again) return 'kick-spin';
   const of = height => draw(KICKS[height], last, random);
