@@ -1,5 +1,6 @@
 // Assembly view: a weapon is chosen, then two hands clear it, take it apart, rest, put it together, fill the magazine and load it by themselves. The player holds Space to hurry them and fires the test shots
 import { createStage3d } from 'engine';
+import { LOOK } from '../game/look.js';
 import { buildRange } from '../range/build.js';
 import { loadout } from '../range/loadout.js';
 import { createShooter } from '../range/shooter.js';
@@ -74,6 +75,7 @@ export function createAssemblyStage(host, { menu, loadout: pack, music }) {
     if (!rise) { one.leave(); data.testing = true; body.show(true); }
   }
   const stage = createStage3d(host, {
+    look: LOOK,
     live: ['assembly'], away: 'assembly-away', light: [0, 1.5, 0.1], person: { x: 0, z: -0.31 },
     data: { fps: 0, slow: '', hints: [], chapter: '', at: 0, length: 1, steps: [], testing: false, begun: false, over: false, loading: false, packing: false, weapon: '', took: '', hits: '', shooter },
     actions: Object.fromEntries(Object.entries(shooter.actions).map(([id, keys]) => [id, KEPT.includes(id) ? keys : []])),

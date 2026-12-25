@@ -62,7 +62,7 @@ function createMaterials() {
     p.rough = 0.88 + g * 0.1;
   } }, { sand: 0.75 });
   for (const [name, color] of [['ochre', '#f0dabb'], ['white', '#fffaf2'], ['rose', '#efcfb8']]) { const one = m[name] = closeUp(m.clay.clone(), 4.4, 0.9); one.color.set(color); if (name === 'white') one.color.multiplyScalar(1.22); worn(one, { sand: 0.75 }); }
-  m.stone = surface({ metres: 1.6, size: 512, paint(p, x, y) {
+  m.stone = surface({ metres: 1.6, close: 1, size: 512, paint(p, x, y) {
     const c = cloud(x, y), g = grit(x, y), bed = sin((y * 11 + bend(x, y) * 3) * 2 * PI) * 0.5 + 0.5;
     p.color = mix([0.66, 0.54, 0.39], [0.82, 0.71, 0.54], c * 0.5 + bed * 0.2 + g * 0.3);
     p.height = c * 0.01 + bed * 0.0015 + g * 0.003;

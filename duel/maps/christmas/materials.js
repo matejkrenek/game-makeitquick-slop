@@ -21,7 +21,7 @@ export function createMaterials() {
     p.height = stone * 0.014 * (1 - r * 0.5) + grit(x, y) * 0.002;
     p.rough = 0.85 - stone * 0.35;   // wet from melted snow
   } });
-  const stone = make({ metres: 1.4, paint(p, x, y) {
+  const stone = make({ metres: 1.4, close: 1, paint(p, x, y) {
     const row = Math.floor(y * 4), u = x * 3 + (row % 2) * 0.5, a = Math.abs(u - Math.floor(u) - 0.5), b = Math.abs(y * 4 - row - 0.5), joint = Math.max(step(0.47, 0.495, a), step(0.44, 0.49, b)), tone = ((Math.floor(u) % 3 * 5 + row * 7) % 11) / 11, g = grit(x, y);
     p.color = mix([0.36, 0.36, 0.37], [0.5, 0.49, 0.48], g * 0.6 + tone * 0.4).map(v => v * (1 - joint * 0.5));
     p.height = g * 0.004 - joint * 0.012; p.rough = 0.9;
