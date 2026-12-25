@@ -1,4 +1,4 @@
-// A map of the duel as a place of the engine, made in small steps: const { map, place, kit } = await makeMap(id, { calm })
+// A map of the duel as a place of the engine, made in small steps: const { map, place, kit, surfaces } = await makeMap(id, { calm })
 // calm() = the wait between two pieces of the work, null = somebody waits for it, so more is done at once
 import { breath, createPlace, gradually } from 'engine';
 import { createKit } from '../../arena/kit.js';
@@ -10,5 +10,5 @@ export async function makeMap(id, { calm = null } = {}) {
   await (calm ?? breath)();
   const place = await createPlace({ room: 'arena', ground: 'concrete', ...map, build: s => map.build(s, kit = createKit(s), surfaces) });
   kit.crumble.join();
-  return { map, place, kit };
+  return { map, place, kit, surfaces };
 }
