@@ -41,7 +41,7 @@ export async function createOpponent(stage, { player, surround, ground, room, un
   await shooter.arm(actor, surround);
   const figure = await createFigure(actor, FIGHTER);
   const whole = () => FIGHTERS[friend?.human ? 'player' : 'bot'].health;   // a friend is a player
-  let friend = null, led = false, health = whole(), press = 0, worn = null, todo = [], waited = 0, settled = false, off = 0;
+  let friend = null, led = false, dazed = 0, health = whole(), press = 0, worn = null, todo = [], waited = 0, settled = false, off = 0;
   // The clothes somebody gave him by dress(), or those of this player
   const look = () => wear(figure, worn?.look ?? settings.now);
   settings.on(now => { look(); brain.level = now.level; });
@@ -90,7 +90,7 @@ export async function createOpponent(stage, { player, surround, ground, room, un
   function live(dt) {
     const s = friend.at();
     for (const act of friend.due()) if (STRIKES[act.what]) shooter.strike(act.what, act.seed); else if (STUNTS[act.what]) person.stunt(act.what, { seed: act.seed ?? 0 }); else if (WALLRUNS[act.what]) person.wallRun(act.what, { seed: act.seed ?? 0 }); else todo.push(act);   // legs do not wait for the hands
-    if (s) { person.yaw = s.yaw; person.pitch = s.pitch; person.led = s; person.magnified = s.zoom ?? 0; }
+    if (s) { person.yaw = s.yaw; person.pitch = s.pitch; person.led = s; shooter.lit = s.beam; person.magnified = s.zoom ?? 0; }
     const [first] = todo;
     off -= dt;
     let fire = false;

@@ -13,7 +13,7 @@ const W = 0.92, H = 0.34, D = 0.5, LID = 0.11, WALL = 0.03;                     
 const OVER = 1.02, ROOM = [1.05, 0.62];                                           // m, where the thing hangs and how large it may be
 const LAMPS = [{ at: [1.5, 2.6, 2.3], power: 40 }, { at: [-1.7, 2.3, -0.7], power: 46 }];   // two lamps of the lane, as in showcase.js
 const SPARKS = 360, RINGS = 3;
-const FACING = { weapon: PI / 2, finish: PI / 2, sight: 0.6, muzzle: PI / 2 - 0.4, gloves: 0.25 };      // how the thing is turned to the eyes at the end, radians
+const FACING = { weapon: PI / 2, finish: PI / 2, sight: 0.6, muzzle: PI / 2 - 0.4, rail: PI / 2 - 0.6, gloves: 0.25 };      // how the thing is turned to the eyes at the end, radians
 
 const canvas = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
 const round = (...stops) => canvas(256, 256, (g, w) => { const f = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); for (const [at, a] of stops) f.addColorStop(at, `rgba(255,255,255,${a})`); g.fillStyle = f; g.fillRect(0, 0, w, w); });

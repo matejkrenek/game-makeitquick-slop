@@ -8,7 +8,7 @@ import { write } from './draw.js';
 import { settings } from './settings.js';
 import { swatch } from './wardrobe.js';
 
-const INK = '#f1efe9', LINE = 'rgba(241,239,233,.3)', NAMES = { sight: 'Sight', muzzle: 'Muzzle', finish: 'Skin' }, BARE = { sight: 'Its own', muzzle: 'Bare barrel', finish: 'Factory' }, { max, min } = Math;
+const INK = '#f1efe9', LINE = 'rgba(241,239,233,.3)', NAMES = { sight: 'Sight', muzzle: 'Muzzle', rail: 'Laser & light', finish: 'Skin' }, BARE = { sight: 'Its own', muzzle: 'Bare barrel', rail: 'None', finish: 'Factory' }, { max, min } = Math;
 
 // What is being chosen: slot = which weapon, what = 'weapon' or a key of KEPT for it, turn = how the player turned the weapon, radians
 const heard = new Set();

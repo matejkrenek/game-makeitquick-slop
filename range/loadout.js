@@ -8,14 +8,14 @@ import { carried } from './weapons.js';
 
 const KEY = 'loadout';
 export const SLOTS = { long: 'Long weapon', pistol: 'Pistol' };
-export const FITS = { sight: 'sights', muzzle: 'muzzles' };   // what can be put on a weapon: the list of it in weapons.js
+export const FITS = { sight: 'sights', muzzle: 'muzzles', rail: 'rails' };   // what can be put on a weapon: the list of it in weapons.js
 export const KEPT = { ...FITS, finish: 'finishes' };           // all that is chosen for each weapon on its own, its paint too
 export const slotOf = kind => kind.slot ?? 'pistol';
 
 export function createLoadout(all = carried, store = globalThis.localStorage, owns = () => true, shown = () => true) {
   const heard = new Set(), lists = Object.fromEntries(Object.keys(SLOTS).map(slot => [slot, all.filter(w => slotOf(w) === slot)])), find = id => all.find(w => w.id === id);
   const list = slot => lists[slot].filter(w => shown(w.id)), mine = slot => list(slot).filter(w => owns('weapon', w.id));   // a hidden weapon (data/shown.js) is not taken, but the choice of it stays
-  const now = { weapons: {}, fits: {} };   // { slot: id of the weapon }, { id of a weapon: { sight, muzzle, finish: id of the option } }, what is missing is as the weapon was made
+  const now = { weapons: {}, fits: {} };   // { slot: id of the weapon }, { id of a weapon: { sight, muzzle, rail, finish: id of the option } }, what is missing is as the weapon was made
   const fits = (id, what, option) => !!find(id)?.[KEPT[what]]?.some(o => o.id === option);
   // What was kept may name a weapon or a thing that is not there any more
   try {
