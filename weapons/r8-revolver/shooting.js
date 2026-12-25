@@ -5,6 +5,7 @@ export const shooting = {
   pose: { sight: [0, 0.01705, 0.0098], relief: 0.42, length: 0.17, hip: [0.085, -0.1, -0.43], turn: [0.03, 0.07, 0], wrist: [0, -0.07, 0.075] },
   muzzle: 'socket_muzzle', port: 'socket_eject',
   zero: 10, spread: 0.0004, drag: 0.0022,
+  bullet: { mass: 0.0102, radius: 0.0045 },   // kg and m, says what it flies through
   finger: { slack: 150, press: 150 },   // the whole long way without a stop, about a tenth of a second
   fire: 1.7,
   // Straight back out of the cylinder, which looks down

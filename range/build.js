@@ -77,14 +77,14 @@ export async function buildRange(stage, shooter) {
       if (!(o.material === m.rubber && o !== mat)) gun.solid(o, o === mat ? 'mat' : surface);
     }
     gun.solid({ min: [-2.5, 0, -12.8], max: [2.5, 3, -12.62] }, 'rubber');   // the wall of blocks as one
-    gun.target(paper, 'paper', { through: 0.98, onHit: () => { swing.v -= 0.25; } });
+    gun.target(paper, 'paper', { moves: true, onHit: () => { swing.v -= 0.25; } });
   };
   return {
     paper,
     arm: () => shooter.arm(stage, surround),
     get gun() { return shooter.gun; },
     holes: () => shooter.every.flatMap(gun => gun.marksOn(paper)),
-    newPaper() { for (const gun of shooter.every) gun.marks.get(paper)?.clear(); swing.v += 0.6; },
+    newPaper() { for (const gun of shooter.every) gun.mend(paper); swing.v += 0.6; },
     update(dt) {
       swing.step(dt);
       paper.rotation.x = swing.x;

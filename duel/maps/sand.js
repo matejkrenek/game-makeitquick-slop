@@ -538,7 +538,7 @@ export default {
     return {
       // Many things are one mesh here, so what stops bullets and what stops cases are two lists
       surround(gun) {
-        for (const o of things) { const { surface } = o.userData; if (surface) gun.target(o, surface, surface === 'cloth' ? { through: 0.97 } : {}); }
+        for (const o of things) { const { surface } = o.userData; if (surface) gun.target(o, surface); }
         for (const s of q.solids) gun.solid(s, s.surface);
       },
       update: motes.update

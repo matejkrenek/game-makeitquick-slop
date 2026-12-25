@@ -81,20 +81,21 @@ export function createKit(stage, materials, base = null, { cell = 24, quiet = []
     // `at` of a box is the middle of its bottom. edge = m that is cut off its edges, 0 for walls and small things
     box(name, w, h, d, [x, y, z], { edge = 0.012, ...o } = {}) { kit.put(name, edge ? chamfer(w, h, d, edge) : new THREE.BoxGeometry(w, h, d), [x, y + h / 2, z], o); },
     // Stops people and bullets, `at` = the middle of its bottom, surface = what bullets and feet know it as. walk = false: only bullets, shot = false: only people.
-    // cut = into how many parts along x it is cut for people, for long things that stand askew: what stops them lies along the axes
-    solid(w, h, d, [x, y, z], surface = 'wood', { walk = true, shot = true, cut = 1 } = {}) {
+    // cut = into how many parts along x it is cut for people, for long things that stand askew: what stops them lies along the axes.
+    // hollow = m, thickness of the sheet it is made of: strong bullets go through both of its sides
+    solid(w, h, d, [x, y, z], surface = 'wood', { walk = true, shot = true, cut = 1, hollow } = {}) {
       if (walk) for (let i = 0; i < cut; i++) {
         const part = new THREE.Box3(new THREE.Vector3(x - w / 2 + w * i / cut, y, z - d / 2), new THREE.Vector3(x - w / 2 + w * (i + 1) / cut, y + h, z + d / 2)).applyMatrix4(frame);
         person.solid({ min: part.min.toArray(), max: part.max.toArray() }).surface = surface;
         if (shot && part.min.y < 3) stops.push([part, surface]);
       }
-      if (shot) kit.shape(new THREE.BoxGeometry(w, h, d), [x, y + h / 2, z], surface);
+      if (shot) kit.shape(new THREE.BoxGeometry(w, h, d), [x, y + h / 2, z], surface, 0, { hollow });
     },
     // Another shape that bullets hit
-    shape(geo, at, surface, turn = 0) {
+    shape(geo, at, surface, turn = 0, how = {}) {
       const o = new THREE.Mesh(geo, HIDDEN);
       o.applyMatrix4(frame.clone().multiply(matrix(at, turn))); o.updateMatrixWorld(true); o.matrixAutoUpdate = false;
-      shapes.push([o, surface]);
+      shapes.push([o, surface, how]);
       return o;
     },
     // Both at once: what is seen and what stops
@@ -103,7 +104,7 @@ export function createKit(stage, materials, base = null, { cell = 24, quiet = []
     ground(w, d, surface) { const o = kit.shape(new THREE.BoxGeometry(w, 0.4, d), [0, -0.2, 0], surface); stops.push([new THREE.Box3().setFromObject(o), surface]); },
     // Hides from the opponent and does not stop, such as a crown of a tree
     hide(w, h, d, [x, y, z]) { const v = new THREE.Box3(new THREE.Vector3(x - w / 2, y, z - d / 2), new THREE.Vector3(x + w / 2, y + h, z + d / 2)).applyMatrix4(frame); base?.hide({ min: v.min.toArray(), max: v.max.toArray() }); },
-    surround(gun) { for (const [o, surface] of shapes) gun.target(o, surface); for (const [limits, surface] of stops) gun.solid(limits, surface); },
+    surround(gun) { for (const s of shapes) gun.target(...s); for (const [limits, surface] of stops) gun.solid(limits, surface); },
     // Merges it all
     async finish() {
       const rest = pace();

@@ -8,6 +8,7 @@ export const shooting = {
   },
   muzzle: 'socket_muzzle', port: 'socket_eject',
   zero: 12, spread: 0.002, drag: 0.006,
+  bullet: { mass: 0.0035, radius: 0.0042 },   // kg and m, says what it flies through
   // Nine balls, 36 cm to each side at 9 m: wider than a real open barrel, so that it is felt indoors. The holes are drawn larger too
   pellets: { count: 9, radius: 0.0042, spread: 0.04, mark: 0.011 },
   finger: { slack: 420, press: 200 },
