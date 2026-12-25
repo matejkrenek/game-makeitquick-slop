@@ -11,7 +11,7 @@ const HOME = 'http://localhost:8080/', SIZE = { width: 960, height: 540 };
 
 // What is seen in each of them. They run in the page: step(frames) moves the game without drawing it, look(x, y, z) turns the eyes there
 const SHOTS = {
-  // At the cemetery, they are nearly there
+  // In the hospital, they are nearly there
   async arena({ step, look, open }) {
     const s = await open('/arena/view.js', 'createArenaStage', 'arena-ready'), { eye: [x, , z], look: [u, , v] } = s.map.map.show, way = Math.atan2(u - x, v - z), c = Math.cos(way), d = Math.sin(way);
     s.reset(); s.show('arena'); s.person.fov = 50;

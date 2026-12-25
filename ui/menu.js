@@ -11,7 +11,7 @@ import { desk, elements as loadoutElements } from './loadout.js';
 import { elements as filmElements } from './films.js';
 import { MODES, cellOf, elements as modeElements } from './modes.js';
 import { HIGH, WIDE, elements as playerElements } from './player.js';
-import { RANGES, settings } from './settings.js';
+import { LISTS, RANGES, settings } from './settings.js';
 import { fill as withKeys, keys } from './keys.js';
 import { SLOTS } from '../range/loadout.js';
 import { elements as wardrobeElements, mirror } from './wardrobe.js';
@@ -258,7 +258,7 @@ export const graphicsScreen = (id, name) => screen(id, name, [
 // Before the zombies: which map, `best` = the best score there
 export const deadScreen = (id, name, title) => screen(id, name + ', before it begins', [
   ['menu-back', {}], ['menu-shade', {}], ['menu-title', { ...at(50, 44, 300, 38), text: title, font: 'menu-name' }], ['menu-text', { ...at(50, 78, 300, 14), text: '{record}' }], play(94, 'do:play', { loads: 'loading' }),
-  ...rows([['Map', 'undead']], 152), ...backTo('do:modes', 190)
+  ...Object.keys(LISTS.undead).length > 1 ? [...rows([['Map', 'undead']], 152), ...backTo('do:modes', 190)] : backTo('do:modes', 152)   // one map is no choice
 ]);
 // Before a duel: the opponent stands on the right
 export const readyScreen = (id, name, title) => screen(id, name, [

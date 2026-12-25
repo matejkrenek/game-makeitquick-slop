@@ -9,6 +9,7 @@ import { createCollection } from '../../collection/collection.js';
 import { isShown, offered, onShown, shownOf, stateOf } from '../../data/shown.js';
 import { KINDS, armsOf, draw, offeredArms } from '../../duel/arms.js';
 import { MAPS } from '../../duel/maps/list.js';
+import { MAPS as DEAD } from '../../arena/maps/list.js';
 import { LISTS, createSettings } from '../../ui/settings.js';
 
 registerHooks({ load(url, context, next) { if (url.endsWith('/collection/own.js')) return { format: 'module', shortCircuit: true, source: 'export const collection = { owns: () => true, on() {} };' }; return url.endsWith('/range/weapons.js') ? { format: 'module', shortCircuit: true, source: 'export const carried = [];' } : next(url, context); } });
@@ -19,7 +20,7 @@ function having(of, values, run) { const was = Object.keys(values).map(id => [id
 
 test('what is hidden exists, and the first pistol is not', () => {
   const text = readFileSync(new URL('../../data/shown.js', import.meta.url), 'utf8'), [maps, weapons] = ['maps', 'weapons'].map(of => [...text.match(new RegExp(`${of}: \\[(.*)\\]`))[1].matchAll(/'([^']+)'/g)].map(m => m[1]));
-  for (const id of maps) { assert.ok(MAPS[id], id); assert.equal(isShown('maps', id), false); }
+  for (const id of maps) { assert.ok(MAPS[id] ?? DEAD[id], id); assert.equal(isShown('maps', id), false); }
   for (const id of weapons) { assert.ok(WEAPONS[id], id); assert.equal(shown(id), false); }
   assert.ok(shown('glock-19')); assert.ok(isShown('maps', 'a new one'));
 });

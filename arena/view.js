@@ -18,7 +18,7 @@ import { createFocusing } from '../range/focus.js';
 import { KEYS, createShooter } from '../range/shooter.js';
 import { slowed } from '../ui/hud.js';
 import { CRATES, behind, controlsScreen, deadScreen, graphicsScreen, keysScreen, overScreen, pauseScreen, screen, settingsScreen } from '../ui/menu.js';
-import { settings } from '../ui/settings.js';
+import { LISTS, settings } from '../ui/settings.js';
 import { createWounds } from '../ui/wounds.js';
 import { bestScore, keepBest } from './best.js';
 import { finishOf, pointsOf } from './combo.js';
@@ -26,6 +26,7 @@ import { createEnemies } from './enemies.js';
 import * as maps from './maps/list.js';
 import { KINDS, PLAYER, REST, WEAPONS, harmOf, waveOf } from './waves.js';
 
+const others = () => Object.keys(LISTS.undead).length > 1 ? [['Change map', 'do:setup']] : [];   // only when there is another map
 export const screens = () => [
   screen('arena', 'Zombies', [
     ['text', { name: 'Speed', a: 'lt', x: 10, y: 6, w: 60, h: 12, text: '{fps} fps', font: 'small', color: '#9aa097', edge: 'none' }],
@@ -42,14 +43,14 @@ export const screens = () => [
     ['hud-hints', { a: 'cb', x: 0, y: -52, w: 300, h: 14 }]
   ]),
   deadScreen('arena-ready', 'Zombies', 'Zombies'),
-  pauseScreen('arena-away', 'Zombies', [['Start again', 'do:again'], ['Change map', 'do:setup']]),
+  pauseScreen('arena-away', 'Zombies', [['Start again', 'do:again'], ...others()]),
   settingsScreen('arena-settings', 'Zombies, settings'),
   graphicsScreen('arena-graphics', 'Zombies, graphics'),
   keysScreen('arena-keys', 'Zombies, keys'),
   controlsScreen('arena-controls', 'Zombies, controls', KEYS),
-  overScreen('arena-over', 'Zombies, over', '{result}', [['Wave', 'wave'], ['Zombies down', 'kills'], ['Score', 'score'], ['Best score here', 'best'], ['Best combo', 'combo'], ['Brass', 'earned']], [CRATES, ['Change map', 'do:setup']])
+  overScreen('arena-over', 'Zombies, over', '{result}', [['Wave', 'wave'], ['Zombies down', 'kills'], ['Score', 'score'], ['Best score here', 'best'], ['Best combo', 'combo'], ['Brass', 'earned']], [CRATES, ...others()])
 ];
-const REST_OF_CHOICE = 250, FAR = 9, FEW = 4, BURNS = 0.4;   // ms a choice of a map has to stay before it is loaded, m from the player to a gate that is used, how many of the nearest ones are, s between two burns by acid
+const REST_OF_CHOICE = 250, FAR = 9, FEW = 5, BURNS = 0.4;   // ms a choice of a map has to stay before it is loaded, m from the player to a gate that is used, how many of the nearest ones are, s between two burns by acid
 const LOBBY = ['walker', 'runner', 'brute', 'bloater'];   // who stands beside the first screen
 
 // menu() = back to the main menu, or to the screen of it that is given, loadout() and crates() = open them and come back, see game/view.js
@@ -136,8 +137,8 @@ export function createArenaStage(host, { menu, loadout, crates, music }) {
     music.end(record);
   }
   // From where: one of the nearest gates the player does not stand in front of, so that nobody walks for a minute
-  function gateFor() {
-    const { x, z } = stage.person.position, far = place.map.gates.map(g => ({ g, d: Math.hypot(g.at[0] - x, g.at[1] - z) })).filter(o => o.d > FAR).sort((a, b) => a.d - b.d).slice(0, FEW);
+  function gateFor(kind) {
+    const { x, z } = stage.person.position, far = place.map.gates.filter(g => g.kind !== 'window' || kind !== 'crawler').map(g => ({ g, d: Math.hypot(g.at[0] - x, g.at[1] - z) })).filter(o => o.d > FAR).sort((a, b) => a.d - b.d).slice(0, FEW);
     return far[Math.floor(Math.random() * far.length)]?.g;
   }
   function send(dt) {
@@ -153,7 +154,7 @@ export function createArenaStage(host, { menu, loadout, crates, music }) {
     if ((wave.shown -= dt) < 0) data.message = '';
     gap -= dt;
     if (wave.list.length && gap <= 0 && enemies.live.length < wave.alive) {
-      const gate = gateFor();
+      const gate = gateFor(wave.list[0]);
       if (gate && enemies.add(wave.list[0], gate)) { wave.list.shift(); gate.alarm?.(); gap = wave.gap * (0.6 + Math.random() * 0.8); } else gap = 0.3;
     }
     if (!wave.list.length && !enemies.live.length) { wave = null; waiting = REST; pay(forWave(data.wave)); tell('wave', { n: data.wave, shots: witness.shots }); data.message = tr('Clear'); enemies.sweep(); }

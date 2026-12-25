@@ -21,10 +21,10 @@ const take = async id => {
     const { map, place, kit } = await makeMap(id, { load: loadMap }), { area, start, gates, show } = map, solids = place.walls, wrong = [], say = (ok, text) => ok || wrong.push(text);
     const land = createGround({ ...map, solids, veils: kit.veils }), wayOf = radius => { const f = createFlow({ ...area, solids, radius }); f.aim(...start); return f; }, slim = wayOf(0.34), wide = wayOf(0.6);
     wrong.push(...land.problems());
-    say(gates.length >= 6 && gates.length <= 10, `${gates.length} gates`);
+    say(gates.length >= 6 && gates.length <= 12, `${gates.length} gates`);
     gates.forEach((g, i) => {
-      const { at: [x, z], way: [u, v], wide: w } = g, name = `gate ${i} at ${x.toFixed(1)} ${z.toFixed(1)}`;
-      say(Math.abs(Math.hypot(u, v) - 1) < 1e-6 && ['door', 'ground'].includes(g.kind) && typeof g.alarm === 'function', `${name}: way, kind or alarm`);
+      const { at: [a, b], way: [u, v], wide: w, into = 0 } = g, x = a + u * into, z = b + v * into, name = `gate ${i} at ${x.toFixed(1)} ${z.toFixed(1)}`;
+      say(Math.abs(Math.hypot(u, v) - 1) < 1e-6 && ['door', 'ground', 'window'].includes(g.kind) && (g.kind === 'window' || typeof g.alarm === 'function'), `${name}: way, kind or alarm`);
       for (const s of [-w, 0, w]) say(slim.free(x - v * s, z + u * s) && slim.distance(x - v * s, z + u * s) < 80, `${name}: no way from there to the start`);
       say(wide.distance(x, z) < 80, `${name}: the way is narrow`);
     });

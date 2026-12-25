@@ -9,7 +9,7 @@ import { STRIKES } from './strikes.js';
 import { BURST, KINDS, LIMBS, SPIT, WEAPONS, harmOf } from './waves.js';
 
 const { min, max, exp, hypot, atan2, abs, sin, cos, random, PI } = Math;
-const STOP = 1.15, NEAR = 0.85, HIGH = 2.1, LIE = 11, MOST = 38, SAME = 16;   // m, m, m over their feet they still reach, how many may lie there, how many there are, how many of one body
+const STOP = 1.15, NEAR = 0.85, HIGH = 2.1, LIE = 11, MOST = 42, SAME = 16;   // m, m, m over their feet they still reach, how many may lie there, how many there are, how many of one body
 const CLIMBS = 1.45, AGAIN = 0.15;   // m they climb over to somebody behind a thing, onto what the player stands on they get however high it is, s between two looks for a way
 const DIGS = 2.6, FUSE = 0.85;   // s out of the ground, s a bloater needs beside the player
 const turnTo = (a, b) => { const d = b - a; return d - Math.round(d / (2 * PI)) * 2 * PI; }, pick = list => list[Math.floor(random() * list.length)], some = (a, b) => a + random() * (b - a);
@@ -172,12 +172,13 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
   // Up onto a thing: it reaches for the edge, pulls itself up beside it and leans over it. A blow throws it down again
   function rise(one, dt) {
     const d = one.data, c = d.up, k = min(1, (c.t += dt) / c.time), over = max(0, (k - 0.55) / 0.45), up = min(1, max(0, (k - 0.12) / 0.6));
-    if (d.thrown > 0 || one.down) { d.up = null; one.climb = 1; return false; }
+    if (!c.window && (d.thrown > 0 || one.down)) { d.up = null; one.climb = 1; return false; }
     if (!d.crawls) one.climb = min(1, 0.42 + 0.58 * max(0, (k - 0.3) / 0.7));
     one.position.y = c.from + (c.to - c.from) * up * up * (3 - 2 * up);
     one.yaw += turnTo(one.yaw, atan2(-c.x, -c.z)) * (1 - exp(-dt * 9));
     const go = over * over * (3 - 2 * over) * c.far, step = go - c.gone; c.gone = go;
     one.move(0, 0, dt); one.position.x += c.x * step; one.position.z += c.z * step;
+    if (c.window) one.manner.hunch = c.hunch + 1.15 * min(1, max(0, (k - 0.25) / 0.25)) * min(1, (1 - k) / 0.12);   // folded over the sill, under the frame
     if (k >= 1) { d.up = null; one.climb = 1; }
     return true;
   }
@@ -193,7 +194,7 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
     // Another map: { area, ... } with the walls of the player already changed
     enter({ area }) { enemies.clear(); flow = createFlow({ ...area, solids: person.walls, radius: 0.34 }); },
     set pace(k) { pace = k; },   // how many times quicker this wave is
-    add(id, { at: [x, z], way: [dx, dz], wide = 0.5, kind: from = 'door' }) {
+    add(id, { at: [x, z], way: [dx, dz], wide = 0.5, kind: from = 'door', into = 0 }) {
       const kind = KINDS[id], side = some(-wide, wide);
       if (live.length + dead.length >= MOST) return null;
       const one = puppets.add({ x: x - dz * side, z: z + dx * side, yaw: atan2(-dx, -dz), scale: kind.scale * some(0.96, 1.04) });
@@ -205,6 +206,12 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
       one.data = { kind, body, health: kind.health, crawls, slow: 0, thrown: 0, wait: some(0, 0.6), pace: some(0.88, 1.14) * (1 + (pace - 1) * kind.haste), wander: random() * 6, voice: kind.voice + some(-1.5, 1.5) + (body.name === 'woman' ? 4 : 0), talks: some(0.5, 5), lost: {}, burst: false, fuse: 0, digs: 0, fall: createFall(say) };
       if (crawls) for (const part of pick([['thigh_L', 'shin_R'], ['shin_L', 'thigh_R'], ['shin_L', 'shin_R']])) body.sever(part, null, 1, { flies: false });
       if (from === 'ground') { one.climb = 0.02; one.sunk = 1.85 * one.scale; one.data.digs = 0.01; say('dig', { force: 1 }, one.position); dirt(one, 24); }
+      if (from === 'window') {   // over the sill and down on the other side
+        const at = one.position;
+        one.data.up = { x: dx, z: dz, from: 0, to: 0.7, t: 0, gone: 0, far: into, time: kind === KINDS.runner ? 1.3 : 2.1, window: true, hunch: one.manner.hunch ?? 0 };
+        one.data.fx = at.x + dx * into; one.data.fz = at.z + dz * into;
+        voice(one, 'zombie-groan', 1);
+      }
       live.push(one);
       if (id === 'runner') voice(one, 'zombie-howl', 1); else if (id === 'brute') voice(one, 'zombie-howl', 1);
       return one;
