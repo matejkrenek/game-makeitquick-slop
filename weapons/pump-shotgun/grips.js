@@ -20,8 +20,8 @@ export const grips = [
   {
     // The wood lies deep in the palm at its rear end, so that the arm is not stretched, all fingers are around it and the thumb along it. The hand goes with it when it pumps
     id: 'support', name: 'Hand under the forend', hand: 'left', part: 'forend', way: [-0.05, -0.05, 0],
-    at: [-0.0567, -0.0688, -0.1151], turn: [-3.8, -56.5, 177.6],
-    fingers: { thumb: [4.2, -3.4, -4.4, 3.3, -17.1], index: [21, 25.7, 13.1, 3.8, 0], middle: [58.8, 10.5, 8.7, -4.6, 0], ring: [74, -2.1, -1.4, -4.9, 0], little: [79.1, -0.7, -1.3, -5.2, 0] }
+    at: [-0.0368, -0.0665, -0.0758], turn: [-3.9, -36.5, -174.7],
+    fingers: { thumb: [25.6, -3.1, -4.1, 0.7, -17.6], index: [-5.8, 27, 20.4, -13.3, 0], middle: [27.9, 36.3, 25.7, -7.3, 0], ring: [56.6, 12.6, 11.1, -7.7, 0], little: [72.1, 12, 4.9, -9.9, 0] }
   },
   {
     // Between the index and middle finger and the thumb, which pushes the brass
