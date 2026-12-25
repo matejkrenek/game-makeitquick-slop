@@ -21,7 +21,7 @@ const WAYS = [AHEAD, { x: 1, y: 0 }, { x: 0, y: 1 }, { x: -1, y: 0 }];
 const press = (...times) => t => times.some(from => t >= from && t < from + 0.1);
 const at = (part, way, power = 1) => ({ part, way, power });
 
-// keys(t) = what he does then: { move, run, aim, fire, crouch, lean, duck, lie, dodge, jump, stunt: id of one of stunts.js, turn: rad/s to the left }. wall: [m in front, less than 0 = behind him, how deep, how high] something to go over, time: s after which it is done again, none = it goes on and on. start(figure, shooter) at the beginning, clumsy: what goes wrong in it, see person.js, busy: it lasts as long as the hands work
+// keys(t) = what he does then: { move, run, aim, fire, crouch, lean, duck, lie, dodge, jump, space: the key of the jump as the player has it, so a flip in the air, stunt: id of one of stunts.js, turn: rad/s to the left }. wall: [m in front, less than 0 = behind him, how deep, how high] something to go over, time: s after which it is done again, none = it goes on and on. start(figure, shooter) at the beginning, clumsy: what goes wrong in it, see person.js, busy: it lasts as long as the hands work
 const shots = press(0.8, 1.25, 1.7), leap = press(0.3), slide = press(1.2);
 const MOVES = [
   ['On the way', 'stand', 'Stand', {}],
@@ -59,6 +59,8 @@ const MOVES = [
   ['Lying', 'lie-slide', 'Out of a slide onto the back', { time: 4.4, keys: t => ({ move: t < 1.3 && AHEAD, run: t < 1.3, duck: slide(t), lie: press(1.6, 3.2)(t) }) }],
   ['On the way', 'jump', 'Jump', { time: 1.8, keys: t => ({ jump: leap(t) }) }],
   ['On the way', 'leap', 'Jump on the run', { time: 2.6, keys: t => ({ move: t < 2.2 && AHEAD, run: t < 2.2, jump: press(1.1)(t) }) }],
+  ['On the way', 'jumps', 'Jump again and again', { time: 6, keys: t => ({ space: t > 0.3 && t < 5 && t % 0.2 < 0.1 }) }],
+  ['On the way', 'leaps', 'Jump again and again on the run', { time: 6, keys: t => ({ move: AHEAD, run: true, space: t > 1 && t < 5 && t % 0.2 < 0.1 }) }],
   ['On the way', 'vault', 'Over a wall on the run', { time: 2.6, wall: [4, 0.3, 1], keys: t => ({ move: t < 2.3 && AHEAD, run: t < 2.3, jump: press(0.65)(t) }) }],
   ['On the way', 'vault-step', 'Over a crate', { time: 3, wall: [2, 0.9, 0.9], keys: t => ({ move: t < 2.4 && AHEAD, jump: press(0.6)(t) }) }],
   ['On the way', 'vault-up', 'Up onto a crate', { time: 3, wall: [2, 3, 1.1], keys: t => ({ move: t < 1.5 && AHEAD, jump: press(0.6)(t) }) }],
@@ -177,6 +179,7 @@ export async function createExhibit() {
       }
       if (!figure.limp) {
         if (keys.jump && !before.jump) person.jump();
+        if (keys.space && !before.space) person.flip(keys.move || undefined) || person.jump();
         if (keys.kick && !before.kick) shooter.strike(keys.kick);
         if (move.kicked && !done && t > 0.6) { done = true; const how = STRIKES[move.kicked], way = new Vector3(0, 0, move.behind ? -1 : 1); figure.hit({ 'kick-high': 'head', 'kick-axe': 'head', 'kick-low': 'thigh_L', 'kick-sweep': 'shin_L' }[move.kicked] ?? 'chest', way, how.push, { blunt: true }); toss(person, way, how); }
         if (keys.lie && !before.lie) person.lie();
