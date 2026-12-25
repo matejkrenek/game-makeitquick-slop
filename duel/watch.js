@@ -127,7 +127,7 @@ export function createWatch({ shooter, begin }) {
       if ((lies += dt) < LIES) return;
       const { x, z } = foe.person.position;
       foe.start({ x, z, yaw: facing({ x, z }, stage.person.position) }); foe.mortal = true; lies = 0; clean();
-    } else if (calm > HEALS && foe.health < 100) foe.heal();
+    } else if (calm > HEALS && foe.health < foe.whole) foe.heal();
   }
 
   const watch = {

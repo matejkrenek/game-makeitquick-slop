@@ -9,7 +9,8 @@ export const TIERS = [
   { id: 'legendary', name: 'Legendary', colour: '#ffb731', tint: '#e58a00', odds: 2 },
   { id: 'mythic', name: 'Mythic', colour: '#ff4a55', tint: '#e0101f', odds: 1 }
 ];
-export const PRICE = 100;                     // brass for one crate
+export const shareOf = tier => { const all = TIERS.reduce((sum, t) => sum + t.odds, 0); return all ? tier.odds / all : 0; };   // of all crates, 0 to 1. Odds can be tuned, so they need not make a hundred
+export const CRATE = { price: 100 };          // brass for one crate
 export const SURE = { tier: 3, within: 10 };  // epic or better comes in the tenth crate at the latest
 // Weapons are what one plays with, so they come more often than another colour of the same tier. The others are 1
 export const WEIGHT = { weapon: 6, sight: 2, muzzle: 2, gloves: 2, finish: 2 };

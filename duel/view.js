@@ -9,7 +9,7 @@ import { createOwnBody, shootsSelf } from '../game/body.js';
 import { createHeat, tensionOf } from '../game/tension.js';
 import { createComboing } from '../range/combo.js';
 import { FOCUS, createFocusing } from '../range/focus.js';
-import { CLUMSY, KEYS, createShooter } from '../range/shooter.js';
+import { KEYS, createShooter } from '../range/shooter.js';
 import { carried } from '../range/weapons.js';
 import { LIME, capWidth, keycap, write } from '../ui/draw.js';
 import { keys } from '../ui/keys.js';
@@ -33,6 +33,7 @@ import { createLobby } from './lobby.js';
 import { MAPS } from './maps/list.js';
 import { makeMap } from './maps/make.js';
 import { READY, createMatch } from './match.js';
+import { FIGHTERS } from '../range/fighters.js';
 import { BODY, createOpponent } from './opponent.js';
 import { RELAY } from './relay.js';
 import { createSearch } from './search.js';
@@ -41,7 +42,7 @@ import { createSpectate } from './spectate.js';
 import { createVeil } from './veil.js';
 import { createWatch } from './watch.js';
 
-const HEALTH = 100, FADE = 0.35, REST = 250, PATIENCE = 3000, LIES = 1.7, SAID = 2.2, CALLS = 4, ALONE = 6;   // s, ms for which the choice of a map has to rest before it is made ready, ms a match waits for the clothes of the opponent, s the player sees who shot them before they watch the other two, s a message stays while the fight goes on, s after which they know again where the others are, s for which friends who all fell watch the bots
+const FADE = 0.35, REST = 250, PATIENCE = 3000, LIES = 1.7, SAID = 2.2, CALLS = 4, ALONE = 6;   // s, ms for which the choice of a map has to rest before it is made ready, ms a match waits for the clothes of the opponent, s the player sees who shot them before they watch the other two, s a message stays while the fight goes on, s after which they know again where the others are, s for which friends who all fell watch the bots
 const CHOICES = [['Opponent', 'level'], ['Mask', 'mask'], ['Gloves', 'gloves'], ['Sight', 'sight'], ['Muzzle', 'muzzle']];
 
 export const screens = () => [
@@ -84,7 +85,7 @@ function surroundOf(surround) {
 export function createDuelStage(host, { menu, loadout, crates, music }) {
   const heat = createHeat(8);
   let met = 0;   // s for which the music still remembers that the player saw him
-  const shooter = createShooter({ room: 'arena', clumsy: CLUMSY }), wounds = createWounds(shooter), veil = createVeil(), places = new Map();
+  const shooter = createShooter({ room: 'arena', fighter: 'player' }), wounds = createWounds(shooter), veil = createVeil(), places = new Map();
   let film = null, finale = null, lobby = null, gone = false;   // the end of a round once more, the end of the match, the friend left after it
   let place = null, foe = null, blood = null, flesh = null, ground = null, changing = null, wanted = null, soon = 0, hits = 0, down = false, last = 0, showing = false;
   const counted = { shot: 0, head: false };   // the last shot that hit
@@ -219,7 +220,7 @@ export function createDuelStage(host, { menu, loadout, crates, music }) {
   const focus = shooter.focus = createFocusing(shooter, { may: () => match.phase === 'fight' && !down, ask: () => friend.on && (friend.slow(), true), clock: () => friend.on ? friend.now : null, free: () => !friend.on && watch.tunes });
   const combo = shooter.combo = createComboing(shooter, { may: () => !down && (match.phase === 'fight' || !!stage.data.dummy) });
   function sheets() { const here = stage.ui.screen === 'duel-friend'; sheet.show(here && ['making', 'waiting', 'failed'].includes(friend.status), here && friend.status === 'page' ? { href: friend.unknown ? PAGE : PAGE + '?friend', text: PAGE.replace(/^https:\/\/|\/$/g, '') } : null); }
-  const blank = () => ({ hp: HEALTH, max_hp: HEALTH, round: 0, tally: '0 : 0', message: '', dummy: false, shots: 0, heads: 0, earned: 0, begun: false, films: [], filmnote: '', score: null, names: [], again: '', goes: false, watching: false, standings: [] });
+  const blank = () => ({ hp: FIGHTERS.player.health, max_hp: FIGHTERS.player.health, round: 0, tally: '0 : 0', message: '', dummy: false, shots: 0, heads: 0, earned: 0, begun: false, films: [], filmnote: '', score: null, names: [], again: '', goes: false, watching: false, standings: [] });
   const level = () => friend.on ? 'normal' : settings.now.level;
   const pay = n => { stage.data.earned += collection.earn(n); shooter.sfx.play('brass-earned', { much: Math.min(1, n / 60) }); };
   // With more than two: who has how much and who is out of this round
@@ -284,7 +285,7 @@ export function createDuelStage(host, { menu, loadout, crates, music }) {
     if (!friend.guest) { drawn = draw(drawn.rule, drawn); friend.arm(drawn); }
     warm();
     for (const f of fighters()) f.mortal = false;
-    data.hp = HEALTH; data.round = match.round; data.goes = data.watching = false; says = 0;
+    data.hp = data.max_hp = FIGHTERS.player.health; data.round = match.round; data.goes = data.watching = false; says = 0;
     if (many) standings();
   }
   // What a match left in the map is gone: blood, holes, broken walls and glass, cases, magazines and weapons on the ground. Only a new match begins like this, between rounds just the bodies go and the mess grows
@@ -477,7 +478,7 @@ export function createDuelStage(host, { menu, loadout, crates, music }) {
     }
     met = sees ? 4 : Math.max(0, met - dt);
     heat.update(dt);
-    music.feel(match.phase !== 'fight' ? 0 : tensionOf({ on: true, health: data.hp / HEALTH, heat: heat.now, foes: met ? [{ far: Math.min(6, far), weight: 1.8 * Math.min(1, met / 2) }] : [] }), match.phase === 'ready' || match.phase === 'fallen');
+    music.feel(match.phase !== 'fight' ? 0 : tensionOf({ on: true, health: data.hp / data.max_hp, heat: heat.now, foes: met ? [{ far: Math.min(6, far), weight: 1.8 * Math.min(1, met / 2) }] : [] }), match.phase === 'ready' || match.phase === 'fallen');
     music.update(dt);
   }
   // How far from the player and from which side

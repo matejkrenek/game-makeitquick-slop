@@ -10,7 +10,8 @@ import { skins } from '../weapons/glock-19/grips.js';
 import { createFall } from '../sound/fall.js';
 import { createFlesh } from '../sound/flesh.js';
 import { LISTS, settings } from '../ui/settings.js';
-import { BODY, FIGHTER, HEALTH } from './opponent.js';
+import { FIGHTERS } from '../range/fighters.js';
+import { BODY, FIGHTER } from './opponent.js';
 import { wear } from './wardrobe.js';
 
 const AHEAD = { x: 0, y: -1 }, BACK = { x: 0, y: 1 }, REST = 0.8, LIES = 8, still = {};   // s of standing before a move is done again, s before he gets up when he was shot
@@ -107,7 +108,7 @@ export async function createExhibit() {
   let far = 2;   // m from whoever shoots at him
   const flesh = createFlesh({ play: (...how) => sounds?.play(...how), ear: () => ({ distance: far, pan: 0 }) });
   flesh.follow(figure);
-  let weapon = carried[0], rule = 'duel', health = HEALTH, shot = false, lies = 0, note = CLICK, sounds = null;   // shot = he fell because of a click
+  let weapon = carried[0], rule = 'duel', health = FIGHTERS.bot.health, shot = false, lies = 0, note = CLICK, sounds = null;   // shot = he fell because of a click
   settings.on(now => wear(figure, now));
   shooter.each(gun => gun.weapon.on(e => { if (e.name === 'fire') figure.eyes.flinch(0.4); }));
   let move = MOVES[0], t = 0, free = 0, done = false, before = still;
@@ -115,7 +116,7 @@ export async function createExhibit() {
   function begin() {
     input.clear(); before = still; t = free = 0; done = false;
     person.position.set(0, 0, 0); person.yaw = person.pitch = person.leaning = 0; person.crouching = false; person.stand(); person.clumsy = move.clumsy ?? {};
-    figure.rise(); shooter.renew(); health = HEALTH; if (shot) { note = CLICK; blood.clear(); } shot = false; lies = 0;
+    figure.rise(); shooter.renew(); health = FIGHTERS.bot.health; if (shot) { note = CLICK; blood.clear(); } shot = false; lies = 0;
     for (let i = 0; i < 4; i++) person.update(0.25);
     person.walls.length = 0; wall.visible = !!move.wall;
     if (move.wall) {
@@ -160,7 +161,7 @@ export async function createExhibit() {
     root, figure, blood, shoot, get note() { return note; }, size: [1, 1.8, 1], at: place, moves: MOVES.map(({ id, name, group }) => ({ id, name, group })),
     choices: [
       { name: 'Shoot him with', first: true, options: carried.map(({ id, name }) => ({ id, name })), get: () => weapon.id, pick(id) { weapon = carried.find(w => w.id === id); } },
-      { name: 'Deadly hit', first: true, options: Object.entries(RULES).map(([id, name]) => ({ id, name })), get: () => rule, pick(id) { rule = id; health = HEALTH; } },
+      { name: 'Deadly hit', first: true, options: Object.entries(RULES).map(([id, name]) => ({ id, name })), get: () => rule, pick(id) { rule = id; health = FIGHTERS.bot.health; } },
       { name: 'Ski mask', options: Object.entries(LISTS.hood).map(([id, name]) => ({ id, name })), get: () => settings.now.hood, pick: id => settings.set('hood', id) },
       { name: 'Gloves', options: skins, get: () => shooter.gun.skin.now.id, pick: id => shooter.gun.skin.pick(id) }
     ],

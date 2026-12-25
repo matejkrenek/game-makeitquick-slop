@@ -6,7 +6,7 @@ import { createCollection } from '../../collection/collection.js';
 import { isPlaced, itemsOf } from '../../collection/items.js';
 import { KNOCK, planOf } from '../../collection/opening.js';
 import { LEVELS, forArena, forDuel, forWave } from '../../collection/rewards.js';
-import { PRICE, RARE, SURE, TIERS } from '../../collection/tiers.js';
+import { CRATE, RARE, SURE, TIERS } from '../../collection/tiers.js';
 import { LEVELS as BRAINS } from '../../duel/brain.js';
 import { LOOK, START, THINGS } from '../../duel/wardrobe.js';
 import { finishes } from '../../weapons/finishes.js';
@@ -40,10 +40,10 @@ test('at first there is the Glock without anything, the first clothes and every 
 });
 test('a crate is paid, its thing is kept and nothing comes twice', () => {
   const store = storage(), c = createCollection(items, store), random = seeded(), seen = new Set();
-  assert.equal(c.earn(PRICE - 1), PRICE - 1); assert.equal(c.open(random), null); assert.equal(c.brass, PRICE - 1);
+  assert.equal(c.earn(CRATE.price - 1), CRATE.price - 1); assert.equal(c.open(random), null); assert.equal(c.brass, CRATE.price - 1);
   c.earn(1); c.earn(-50); c.earn(NaN);
   for (let i = 0; i < items.length; i++) {
-    if (i) c.earn(PRICE);
+    if (i) c.earn(CRATE.price);
     const item = c.open(random);
     assert.ok(item && !seen.has(item.id), `crate ${i + 1}`);
     assert.ok(!item.takes || item.takes.some(w => c.owns('weapon', w)), item.id);
@@ -51,17 +51,17 @@ test('a crate is paid, its thing is kept and nothing comes twice', () => {
     assert.equal(c.brass, 0);
     assert.ok(createCollection(items, store).owns(item.kind, item.value));
   }
-  c.earn(PRICE);
-  assert.ok(c.done); assert.equal(c.open(random), null); assert.equal(c.brass, PRICE);
+  c.earn(CRATE.price);
+  assert.ok(c.done); assert.equal(c.open(random), null); assert.equal(c.brass, CRATE.price);
 });
 test('odds are those that are written, and something good comes in time', () => {
   const random = seeded(11), first = TIERS.map(() => 0), n = 20000;
-  for (let i = 0; i < n; i++) { const c = createCollection(items, storage()); c.earn(PRICE); first[c.open(random).tier]++; }
+  for (let i = 0; i < n; i++) { const c = createCollection(items, storage()); c.earn(CRATE.price); first[c.open(random).tier]++; }
   TIERS.forEach((t, i) => assert.ok(Math.abs(first[i] / n * 100 - t.odds) < 1.2, `${t.name} ${first[i] / n * 100}`));
   for (let i = 0; i < 60; i++) {
     const c = createCollection(items, storage());
     let dry = 0;
-    for (let k = 0; k < 40; k++) { c.earn(PRICE); const sure = c.sure, { tier } = c.open(random); dry = tier >= SURE.tier ? 0 : dry + 1; assert.ok(dry < SURE.within); if (sure === 1) assert.ok(tier >= SURE.tier); }
+    for (let k = 0; k < 40; k++) { c.earn(CRATE.price); const sure = c.sure, { tier } = c.open(random); dry = tier >= SURE.tier ? 0 : dry + 1; assert.ok(dry < SURE.within); if (sure === 1) assert.ok(tier >= SURE.tier); }
   }
 });
 test('broken memory is not a problem and what another version knows stays', () => {
