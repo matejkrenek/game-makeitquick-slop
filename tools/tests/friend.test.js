@@ -36,10 +36,10 @@ function rooms() {
     }
   };
 }
-function player(net) {
+function player(net, called = {}) {
   const one = { heard: [], kits: [], maps: [], places: null, hits: [], bites: [], ended: null, slow: [], skips: 0 };
   one.match = createMatch({ onRound() { if (one.friend.hosting) one.friend.round([{ x: 1, z: 1, yaw: 0 }, ...[9, 7, 5].map(x => ({ x, z: 9, yaw: 3 }))]); one.heard.push(one.match.round); }, onEnd(won) { one.ended = won; one.friend.end(); } });
-  one.friend = createFriend({ net, match: one.match, harm, kit: () => ({ held: 'gun', gloves: 'red', look: { hood: '#f2f2ee', shirt: 'none' }, weapons: [{ id: 'gun', sight: 'dot', muzzle: null, finish: 'lava' }] }), on: { change() { one.match.follows = one.friend.guest; }, left() { one.left = true; }, skip() { one.skips++; }, map(id) { one.maps.push(id); }, kit(k) { one.kits.push(k); }, round(p) { one.places = p; }, chip(bite) { one.bites.push(bite); }, glass(bite) { one.bites.push(bite); }, hurt(e) { one.hits.push({ ...e, me: e.who === 'me' }); }, focus(e) { one.slow.push({ ...e, me: e.who === 'me' }); }, game(g) { one.game = g; } } });
+  one.friend = createFriend({ net, match: one.match, harm, names: () => ({ me: '', mine: 'Vipers', theirs: 'Wolves', ...called }), kit: () => ({ held: 'gun', gloves: 'red', look: { hood: '#f2f2ee', shirt: 'none' }, weapons: [{ id: 'gun', sight: 'dot', muzzle: null, finish: 'lava' }] }), on: { change() { one.match.follows = one.friend.guest; }, left() { one.left = true; }, skip() { one.skips++; }, map(id) { one.maps.push(id); }, kit(k) { one.kits.push(k); }, round(p) { one.places = p; }, chip(bite) { one.bites.push(bite); }, glass(bite) { one.bites.push(bite); }, hurt(e) { one.hits.push({ ...e, me: e.who === 'me' }); }, focus(e) { one.slow.push({ ...e, me: e.who === 'me' }); }, game(g) { one.game = g; } } });
   return one;
 }
 async function pair() {
@@ -368,8 +368,7 @@ test('teams of two change before a match: a bot goes away sooner than a player, 
   a.friend.trade(); assert.deepEqual(mates(), [true, false, true]);
   for (const o of [b, c, a]) o.friend.ready('hall');
   pass(READY + 0.01);
-  for (const o of [a, b]) o.friend.trade();   // not in the middle of a match
-  assert.deepEqual([mates(), a.friend.trades], [[true, false, true], false]);
+  assert.deepEqual([mates(), a.friend.trades], [[true, false, true], true]);
   c.friend.claim('head', 'gun', 1, [0, 0, 1], undefined, { who: 'mate' }); assert.equal(a.hits.length, 0);
   b.friend.claim('head', 'gun', 1, [0, 0, 1], undefined, { who: 'foe' }); assert.equal(a.hits.at(-1).who, 'me');
   const full = await party('teams', 3, false), [one, two] = full.others; one.friend.trade();   // four players: the second one comes instead
@@ -378,6 +377,43 @@ test('teams of two change before a match: a bot goes away sooner than a player, 
   two.friend.claim('head', 'gun', 1, [0, 0, 1], undefined, { who: 'mate' }); assert.equal(full.host.hits.length, 0);
   one.friend.claim('head', 'gun', 1, [0, 0, 1], undefined, { who: 'foe' }); assert.equal(full.host.hits.at(-1).who, 'me');
   assert.equal((await party('trio', 2, false)).host.friend.trades, false);
+});
+test('teams change in a match with the next round: people keep what they did, points stay with the team', async () => {
+  const { all: [a, b, c], pass } = await party('teams', 2), mates = () => [a, b, c].map(o => o.friend.human('mate')), next = () => { pass(AFTER + 0.01); pass(READY + 0.01); }, last = () => [a, b, c].map(o => o.match.men.me.kills);
+  const round = () => { for (const who of ['foe', 'rival']) for (let i = 0; i < 2; i++) a.friend.claim('head', 'gun', 1, [0, 0, 1], undefined, { who }); };   // a and b against c and a bot
+  pass(READY + 0.01); round();
+  assert.deepEqual([a.match.phase, a.match.men.me.kills, a.match.men.foe.deaths, b.match.men.mate.kills, c.match.men.me.deaths], ['fallen', 2, 1, 2, 1]);
+  assert.ok(a.match.me > 0 && c.match.foe === a.match.me);
+  const points = a.match.me;
+  b.friend.trade(); b.friend.trade(); b.friend.trade();   // asked, called off, asked again
+  assert.deepEqual([b.friend.asked, mates()], [true, [true, true, false]]);
+  next();
+  assert.deepEqual([b.friend.asked, mates(), last()], [false, [false, true, true], [2, 0, 0]]);
+  assert.deepEqual([a, b, c].map(o => [o.match.me, o.match.foe]), [[points, 0], [0, points], [0, points]]);
+  assert.deepEqual([b.match.men.foe.kills, b.match.men.mate.deaths, b.match.kills.foe], [2, 1, 2]);
+  // The host goes over: for the others the team keeps its name and points
+  a.friend.trade(); assert.equal(a.friend.asked, true);
+  assert.deepEqual([a, b, c].map(o => o.friend.teamOf('me')), ['Vipers', 'Wolves', 'Wolves']);
+  a.match.leave(); next();
+  assert.deepEqual([a.friend.teamOf('me'), a.match.me, a.match.foe, a.match.men.me.kills], ['Wolves', 0, points, 2]);
+  for (const o of [b, c]) assert.deepEqual([o.friend.teamOf('me'), o.match.me], o.friend.human('mate') ? ['Wolves', 0] : ['Vipers', points]);
+  // Two who ask at once change places and do not come back
+  const full = await party('teams', 3), [one, two] = full.others; full.pass(READY + 0.01);
+  one.friend.trade(); two.friend.trade(); full.host.match.leave(); full.pass(AFTER + 0.01); full.pass(READY + 0.01);
+  assert.deepEqual([one, two].map(o => o.friend.teamOf('me')), ['Wolves', 'Vipers']);
+});
+test('everybody knows how the others and the teams are called, also when it changes', async () => {
+  const world = rooms(), a = player(world.net, { me: 'Ann', mine: 'Reds' }), own = { me: 'Bob' }, b = player(world.net, own);
+  await a.friend.host('hall', undefined, 'teams'); await b.friend.join('abc234'); await tick(); await tick();
+  assert.deepEqual([a.friend.nameOf('mate'), b.friend.nameOf('mate'), a.friend.nameOf('foe'), b.friend.teamOf('me'), b.friend.teamOf('foe')], ['Bob', 'Ann', '', 'Reds', 'Wolves']);
+  own.me = '  Bo\u202e\nby  with a very long name'; b.friend.renamed(); assert.equal(a.friend.nameOf('mate'), 'Bo by with a v');
+  b.friend.title('me', 'Blues'); b.friend.title('foe', 'Bots');   // nobody but bots is there
+  assert.deepEqual([a.friend.teamOf('me'), b.friend.teamOf('me'), a.friend.teamOf('foe')], ['Blues', 'Blues', 'Bots']);
+  b.friend.trade();
+  assert.deepEqual([b.friend.teamOf('me'), b.friend.titles('foe'), a.friend.titles('foe')], ['Bots', false, false]);
+  world.toHost('title', { side: 0, text: 'Mine' }); world.toHost('title', { side: 7, text: 'x' }); world.toHost('title', null);
+  assert.equal(a.friend.teamOf('me'), 'Blues', 'the other team has a player who names it');
+  world.toGuest('crew', { you: 1, men: [true, true, false, false], called: [{}, 5], titles: 'x' }); assert.deepEqual([b.friend.nameOf('foe'), b.friend.teamOf('me')], ['', 'Wolves']);
 });
 test('who comes in the middle of a match gets the place of a bot in the next round, and leaves it to a bot', async () => {
   const { all: [a], pass, world } = await party('trio', 0);
