@@ -264,9 +264,9 @@ export function createDuelStage(host, { menu, loadout, crates, music }) {
   }
   const tell = (who, self = false) => { const { data } = stage; film.killed(who, { self, last: match.last }); const { points, times, by } = match.last, how = (times > 1 ? `  ×${times.toFixed(1)}` : '') + (by ? '  ' + FINISH[by].short : ''); if (who === 'me') combo.pays(points, match.last); data.tally = `${match.me} : ${match.foe}`; wins(who === 'me' ? 'me' : 'foe', self ? who === 'me' ? 'Their own bullet' : 'Your own bullet' : who === 'me' ? '' : `+${points}${how}`); foe.mortal = false; };
 
-  // Everybody whom a friend moves follows them, and in a game with friends friend.js counts the harm of the bots too
+  // Whoever is not moved by this game follows the one that does: a friend theirs, a bot the one of the host. So a bot is at the same place for all. The harm of bots is counted by friend.js too
   const peers = Object.fromEntries([...OTHERS, 'mate'].map(id => [id, {
-    get led() { return friend.human(id); }, at: () => friend.at(id), due: () => friend.due(id),
+    get led() { return !friend.mine(id); }, get human() { return friend.human(id); }, at: () => friend.at(id), due: () => friend.due(id),
     counts: by => friend.mine(by.id ?? 'me'), claim: (part, weapon, share, way, play, by) => friend.claim(part, weapon, share, way, play, { who: id, by: by.id ?? 'me' })
   }]));
   function lead() { for (const f of every()) f.follow(friend.on && (many || friend.status === 'here') && fighters().includes(f) ? peers[f.id] : null); }
@@ -742,7 +742,7 @@ export function createDuelStage(host, { menu, loadout, crates, music }) {
       else foe.update(his, other, friend.on ? match.phase !== 'idle' : match.phase === 'fight' || match.phase === 'fallen');
       shooter.after(mine, s);
       body.draw(mine);
-      focus.apply(s, foe.actor); { const spent = foe.actor.pace; for (const f of fighters()) f.actor.pace = friend.on && !f.led ? Math.min(spent, s.pace) : spent; }
+      focus.apply(s, foe.actor); { const spent = foe.actor.pace; for (const f of fighters()) f.actor.pace = friend.on && !f.human ? Math.min(spent, s.pace) : spent; }
       if (many && down) watching(real, s);
       watch.frame(mine, s, { state, down, alone: !friend.on });
       blood.update(dt); flesh.update(real);
