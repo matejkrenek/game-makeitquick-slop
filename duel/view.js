@@ -13,11 +13,10 @@ import { CLUMSY, KEYS, createShooter } from '../range/shooter.js';
 import { LIME, capWidth, keycap, write } from '../ui/draw.js';
 import { keys } from '../ui/keys.js';
 import { slowed } from '../ui/hud.js';
-import { desk } from '../ui/loadout.js';
 import { LISTS, settings } from '../ui/settings.js';
 import { collection } from '../collection/own.js';
 import { forDuel } from '../collection/rewards.js';
-import { behind, characterScreen, controlsScreen, filmsScreen, friendScreen, graphicsScreen, keysScreen, loadoutScreen, pauseScreen, readyScreen, resultsScreen, screen, settingsScreen } from '../ui/menu.js';
+import { behind, characterScreen, controlsScreen, filmsScreen, friendScreen, graphicsScreen, keysScreen, loadoutScreen, packs, pauseScreen, readyScreen, resultsScreen, screen, settingsScreen } from '../ui/menu.js';
 import { createWounds } from '../ui/wounds.js';
 import { createFlesh } from '../sound/flesh.js';
 import { underfoot } from '../sound/grounds.js';
@@ -709,6 +708,7 @@ export function createDuelStage(host, { menu, loadout, crates, music }) {
     onUse(el, kind, id, s) {
       if (kind !== 'do') return;
       s.uiSounds.use(el);
+      if (packs(id, s.ui.screen)) return false;
       if (id === 'continue') { if (!s.data.loading) s.enter('duel'); }
       else if (id.startsWith('keep-')) finale.save(+id.slice(5));
       else if (id.startsWith('film-')) watchFilm(+id.slice(5));
@@ -724,8 +724,7 @@ export function createDuelStage(host, { menu, loadout, crates, music }) {
       else if (id === 'copy') navigator.clipboard.writeText(friend.code).then(() => 'Copied. Send it to your friend and wait here', () => 'It cannot be copied here, tell it to your friend').then(said => { if (friend.code) s.data.friend = said; });
       else if (id === 'alone') { alone(); s.show('duel-ready'); }
       else if (id === 'loadout') { if (friend.on) s.show('duel-loadout'); else loadout(); }
-      else if (id === 'slot-character') s.show('duel-character');
-      else if (id.startsWith('slot-')) { desk.open(id.slice(5)); if (s.ui.screen !== 'duel-loadout') s.show('duel-loadout'); }
+      else if (id.startsWith('slot-')) { const to = id === 'slot-character' ? 'duel-character' : 'duel-loadout'; if (s.ui.screen !== to) s.show(to); }
       else if (id === 'settings' || id === 'controls') s.show('duel-' + id);
       else if (id === 'menu') { search.stop(); if (friend.on || match.phase === 'done') { film.reset(); finale.forget(); alone(); } menu(); }
       else if (id === 'modes') { search.stop(); menu('menu-modes'); }

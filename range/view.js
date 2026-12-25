@@ -20,9 +20,8 @@ import { inUse, use } from '../collection/use.js';
 import { createCrate } from '../game/crate.js';
 import { createPortrait } from '../game/portrait.js';
 import { createShowcase } from '../game/showcase.js';
-import { desk } from '../ui/loadout.js';
 import { FIRST } from '../ui/keys.js';
-import { behind, characterScreen, controlsScreen, cratesScreen, graphicsScreen, keysScreen, loadoutScreen, mainScreen, modesScreen, pauseScreen, screen, settingsScreen } from '../ui/menu.js';
+import { behind, characterScreen, controlsScreen, cratesScreen, graphicsScreen, keysScreen, loadoutScreen, mainScreen, modesScreen, packs, pauseScreen, screen, settingsScreen } from '../ui/menu.js';
 
 // What the loadout has ready besides clothes, only what the player owns
 function stock() {
@@ -165,6 +164,7 @@ export function createRangeStage(host, { menu, arena, duel, trio, teams, assembl
       if (id === 'knock') { crate.knock(); return false; }
       if (id === 'crate-open') { s.uiSounds.use(el, open(s.data)); return false; }
       s.uiSounds.use(el);
+      if (packs(id, s.ui.screen)) return false;
       if (id === 'continue') s.enter('range');
       else if (id === 'range') play();
       else if (id === 'arena') arena();
@@ -181,8 +181,7 @@ export function createRangeStage(host, { menu, arena, duel, trio, teams, assembl
       else if (id === 'crate-close') { crate.close(); s.data.crate = ''; }
       else if (id === 'back' && s.ui.screen === 'menu-crates' && ['menu-loadout', 'menu-character'].includes(before)) { s.show(before); before = ''; }
       else if (id === 'back') { before = ''; if (out) back(); else s.show('range-away'); }
-      else if (id === 'slot-character') s.show('menu-character');
-      else if (id.startsWith('slot-')) { desk.open(id.slice(5)); if (s.ui.screen !== 'menu-loadout') s.show('menu-loadout'); }
+      else if (id.startsWith('slot-')) { const to = id === 'slot-character' ? 'menu-character' : 'menu-loadout'; if (s.ui.screen !== to) s.show(to); }
       else if (id === 'music') music.toggle();
       else if (id === 'paper') { range.newPaper(); s.enter('range'); }
       else shooter.use(id);
