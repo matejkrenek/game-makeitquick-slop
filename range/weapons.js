@@ -70,7 +70,7 @@ export const arsenal = [
     full: 15, sights: glockSights, muzzles: pistolMuzzles, from: [-0.16, -0.34, 0.14], under: [0, -0.14, 0.05]
   },
   {
-    id: 'pump-shotgun', slot: 'long', name: 'Remington 870', data: { ...pumpShotgun, mechanics: pumpMechanics, shooting: pumpShooting, hands: pumpHands },
+    id: 'pump-shotgun', slot: 'long', slim: -0.03, name: 'Remington 870', data: { ...pumpShotgun, mechanics: pumpMechanics, shooting: pumpShooting, hands: pumpHands },
     full: 6, reload: reloadingShells, unload: unloadingShells, inspect: inspectingPump, pump: pumping, finish: finishing, sights: [], idle: idleRifle
   },
   {
@@ -97,7 +97,7 @@ export const arsenal = [
     full: 8, pull: 0.16, sights: [], from: [-0.16, -0.34, 0.14], under: [0, -0.14, 0.05]
   },
   {
-    id: 'ssg10', slot: 'long', name: 'SSG 10', data: { ...ssg10, mechanics: ssgMechanics, shooting: ssgShooting, hands: ssgHands },
+    id: 'ssg10', slot: 'long', slim: 0.18, name: 'SSG 10', data: { ...ssg10, mechanics: ssgMechanics, shooting: ssgShooting, hands: ssgHands },
     full: 5, reload: reloadingBolt, unload: unloadingBolt, inspect: inspectingBolt, pump: bolting, sights: [], idle: idleRifle, from: [-0.18, -0.3, 0.2], under: [-0.01, -0.12, 0]
   }
 ].map(kind => ({ ...kind, finishes, data: { ...kind.data, coat: coatOf[kind.id] ?? COATS.pistol } }));

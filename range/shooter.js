@@ -348,6 +348,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
   const shooter = {
     // Strikes from near. melee = { others: () => puppets or `one` of figures that may be hit, onHit({ one, part, at, way }, id) }, set by the place, null = it hits nobody. What it does to them is up to the place, see arena/strikes.js
     melee: null,
+    faces: () => [],   // others in the way of a push that this one only shows, without `melee`: whoever is a double of the player
     focus: null,   // the slow motion that has to be earned, see focus.js, set by the place. null = T is free, as on the range
     onStrike: null,   // (id, seed) one began
     onStunt: null,    // (id, seed) a roll or a flip began
@@ -411,7 +412,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       set = await Promise.all((weapons ?? loadout.weapons()).map((c, i) => make(c, i === 0)));
       ({ gun, kind } = set[0]);
       gun.place();
-      swap = createSwap(s.person, hold); shove = createShove(s, () => gun);
+      swap = createSwap(s.person, hold); shove = createShove(s, () => gun, () => shooter.melee?.others() ?? shooter.faces(), () => kind.slot === 'long' ? kind : null);
       drops = createDrops(s, gun.bodies.solids);
       if (table) {
         const onGrip = force => sfx.play('glove-grip', { force });
