@@ -81,7 +81,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
   const match = createMatch({
     onRound(n) { if (n === 1) { place.crumble.clear(); Object.assign(stage.data, blank(), { begun: true }); hits = counted.shot = 0; focus.reset(); combo.reset(); } met = 0; heat.reset(); stage.data.message = `Round ${n}`; begins(); },
     onFight() { stage.data.message = ''; foe.mortal = true; },
-    onFallen: () => { watch.rest(); const on = film.start(match.last); if (on) { stage.data.message = ''; shooter.letGo(); } return on; },
+    onFallen: () => { watch.rest(); let on = false; try { on = film.start(match.last); } catch (e) { console.error(e); film.stop(); } if (on) { stage.data.message = ''; shooter.letGo(); } return on; },
     onEnd(won) {
       film.stop();
       const { data } = stage;

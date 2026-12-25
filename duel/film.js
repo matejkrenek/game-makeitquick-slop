@@ -6,7 +6,7 @@
 import { createCameraman, createReplay } from 'engine';
 import { PerspectiveCamera } from 'three';
 import { LIME, PALE, keycap, write } from '../ui/draw.js';
-import { MOST, cutOf, paceOf } from './cut.js';
+import { EYES, MOST, cutOf, paceOf } from './cut.js';
 
 const { min, max } = Math, soft = x => { const k = max(0, min(1, x)); return k * k * (3 - 2 * k); };
 const FACE = ['cap', 'mask', 'face', 'eyes'], QUIET = /^(player-hurt|brass|focus|combo|menu|crate)/;   // sounds that belong to the game and not to what happened
@@ -48,7 +48,7 @@ export function createFilm(stage, { shooter, foe, body, blood, sight, friend }) 
         if (view === 'eyes') return null;
         const [a, b] = view === 'fall' || self ? [other, won] : [won, other], path = name => replay.path(name, 'chest', from, to, STEP);
         const shot = view === 'fall'
-          ? cameraman.shot({ who: path(a), other: path(b), step: STEP, wide, avoid, far: [2.1, 2.9, 3.8], high: [-0.35, 0.2, 0.55, 0.9], drift: 0.3, fov: 48, liked: turn => max(0, 1 - Math.abs(turn - 0.9) / 1.4) })
+          ? cameraman.shot({ who: path(a), other: path(b), step: STEP, wide, avoid, far: [2.9, 3.5, 4.2], high: [-0.35, 0.2, 0.55, 0.9], drift: 0.3, fov: 48, liked: turn => max(0, 1 - Math.abs(turn - 0.9) / 1.4) })
           : cameraman.shot({ who: path(a), other: path(b), step: STEP, wide, avoid, stands: true, liked: turn => max(0, 1 - Math.abs(turn - 1.1) / 1.6) });
         avoid = shot.yaw;
         return shot;

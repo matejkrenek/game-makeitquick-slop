@@ -2,7 +2,8 @@
 const { min, max, ceil } = Math, soft = x => { const k = max(0, min(1, x)); return k * k * (3 - 2 * k); }, mix = (a, b, k) => a + (b - a) * k;
 export const MOST = 6;             // s before the end that are shown at most
 const LEAD = 2.4, EARLY = 0.5;     // s of them without a combo, before the beginning of one
-const EYES = 0.75, IMPACT = 0.07, FALL = 1.25;   // s before the end when the eyes are taken, after it when they are left, after it when the film ends
+export const EYES = 0.75;          // s before the end when the eyes are taken
+const IMPACT = 0.07, FALL = 1.25;   // s after the end when they are left, after it when the film ends
 const LONG = 3, SLOW = 0.3, SLOWER = 0.26;   // s of one view from the outside at most, how fast time runs at the shot and in the fall
 
 // Which views follow one another: [{ from, to, view: 'eyes', 'who' or 'fall' }] in s of the round. end = when somebody fell, began = when the combo of the winner did, null = none. eyes = false: they are not worth looking through
