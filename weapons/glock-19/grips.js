@@ -185,6 +185,13 @@ export const lean = {
   fingers: { thumb: [-6, 6, 4, 18, 0], index: [-14, 8, 4, 9, 0], middle: [-14, 8, 4, 2, 0], ring: [-13, 9, 5, -6, 0], little: [-12, 10, 6, -15, 0] }
 };
 
+// The same hand while the body hangs under the edge: the palm on the wall, the fingers over it
+export const hang = {
+  id: 'climb', name: 'On an edge he hangs from', hand: 'left', part: 'ledge', way: [-0.03, 0.05, 0.04], show: [],
+  at: [0, -0.09, 0.06], turn: [58, 8, 4],
+  fingers: { thumb: [0, 10, 8, 26, 0], index: [22, 48, 18, 6, 0], middle: [24, 50, 18, 1, 0], ring: [24, 50, 20, -5, 0], little: [22, 48, 22, -11, 0] }
+};
+
 // The left hand that pushes somebody away, see range/shove.js, which moves `shove`: an open palm with its fingers up, and a fist behind the elbow
 export const palm = {
   id: 'shove-palm', name: 'Pushes somebody away', hand: 'left', part: 'shove', way: [-0.04, 0, 0], show: [],

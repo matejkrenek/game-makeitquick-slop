@@ -30,6 +30,7 @@ const BUSY = 0.3, GIVE_UP = 0.9, REST = 0.04, STILL = { x: 0, y: 0 }, AHEAD = { 
 
 export async function createOpponent(stage, { player, surround, ground, room, under, floors, sfx, onHit = () => {}, onFire = () => {} }) {
   const actor = createDouble(stage, { person: BODY }), { person, input } = actor, place = new Vector3(), gaze = new Vector3();
+  person.climbs = stage.person.climbs;
   // Where he is heard from: quieter in the distance and from his side
   const from = () => {
     const p = place.copy(person.position).setY(person.position.y + 1.2).applyMatrix4(stage.camera.matrixWorldInverse), far = p.length();
@@ -129,7 +130,7 @@ export async function createOpponent(stage, { player, surround, ground, room, un
     },
     // Another map, after the player came there. surroundings = as shooter.move() takes them, ground = its createGround()
     move(surroundings, ground) {
-      person.walls.splice(0, Infinity, ...stage.person.walls);
+      person.walls.splice(0, Infinity, ...stage.person.walls); person.climbs = stage.person.climbs;
       brain.move({ flow: ground.flow, solids: ground.sight, spots: ground.spots, lines: ground.lines });
       shooter.move(surroundings);
     },
@@ -168,6 +169,7 @@ export async function createOpponent(stage, { player, surround, ground, room, un
         if (wish.dodge) person.dodge(over(wish.dodge));
         if (wish.slide && !person.sliding) person.duck();
         if (wish.jump) person.jump();
+        if (wish.wall) person.wallJump(over(wish.wall));
         if (wish.flip) person.flip(over(wish.flip));
         if (wish.roll && person.dodge(over(wish.roll))) person.roll(over(wish.roll));
         if (wish.kick) shooter.strike(wish.kick);

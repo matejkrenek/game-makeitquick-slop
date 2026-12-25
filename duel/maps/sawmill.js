@@ -98,10 +98,10 @@ async function build(stage, base, m) {
     const rail = (long, fn) => { for (let u = -long / 2; u < long / 2; u += 0.17) fn(u + 0.085, 2.35 + rnd.of(-0.12, 0.16), rnd.pick(['#9a8a78', '#8d7c69', '#a89684', '#857462'])); };
     rail(2 * X, (u, h, tint) => kit.box('plank', 0.155, h, 0.035, [u, 0, -Z], { edge: 0, uv: 'grain', tint }));
     for (const y of [0.5, 1.9]) kit.box('plank', 2 * X, 0.12, 0.06, [0, y, -Z - 0.05], { edge: 0, uv: 'grain', tint: '#7d6b58' });
-    kit.solid(2 * X + 1, 5, 0.6, [0, 0, -Z - 0.26], 'wood', { shot: false }); kit.shape(new THREE.BoxGeometry(2 * X, 2.4, 0.06), [0, 1.2, -Z], 'wood');
+    kit.solid(2 * X + 1, 9, 0.6, [0, 0, -Z - 0.26], 'wood', { shot: false }); kit.shape(new THREE.BoxGeometry(2 * X, 2.4, 0.06), [0, 1.2, -Z], 'wood');
     rail(2 * Z, (u, h, tint) => { if (abs(u) > 3.1) kit.box('plank', 0.035, h, 0.155, [-X, 0, u], { edge: 0, uv: 'grain', tint }); });
     for (const y of [0.5, 1.9]) kit.box('plank', 0.06, 0.12, 2 * Z, [-X - 0.05, y, 0], { edge: 0, uv: 'grain', tint: '#7d6b58' });
-    kit.solid(0.6, 5, 2 * Z + 1, [-X - 0.26, 0, 0], 'wood', { shot: false }); kit.shape(new THREE.BoxGeometry(0.06, 2.4, 2 * Z), [-X, 1.2, 0], 'wood');
+    kit.solid(0.6, 9, 2 * Z + 1, [-X - 0.26, 0, 0], 'wood', { shot: false }); kit.shape(new THREE.BoxGeometry(0.06, 2.4, 2 * Z), [-X, 1.2, 0], 'wood');
     for (const s of [-1, 1]) { kit.put('bark', new THREE.CylinderGeometry(0.17, 0.2, 3.4, 12), [-X, 1.7, s * 3.2], { uv: 'own', hit: 'wood' }); for (let k = 0; k < 9; k++) kit.box('plank', 0.05, 2.3, 0.33, [-X, 0.08, s * (0.2 + k * 0.345)], { edge: 0.006, uv: 'grain', tint: '#b09573' }); for (const y of [0.4, 1.9]) kit.box('plank', 0.05, 0.16, 3, [-X + 0.05, y, s * 1.6], { edge: 0.006, uv: 'grain', tint: '#a18563' }); }
   });
   await rest();

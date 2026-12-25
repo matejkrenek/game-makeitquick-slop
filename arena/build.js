@@ -10,7 +10,7 @@ export function buildArena(stage, kit) {
   const { scene, person } = stage, { m, add, known, surround } = kit;
   const dark = known(new THREE.MeshStandardMaterial({ color: '#101113', roughness: 0.95 }), 'concrete');
   add(box(2 * SIZE + 1, 0.2, 2 * SIZE + 1, 0), m.floor, 0, -0.1, 0);
-  add(box(2 * HALF, 0.2, 2 * HALF, 0), m.concrete, 0, HIGH + 0.1, 0).castShadow = false;
+  add(box(2 * HALF + 0.6, 0.2, 2 * HALF + 0.6, 0), m.concrete, 0, HIGH + 0.1, 0, { solid: true }).castShadow = false;
   // Beams under the ceiling
   for (const x of [-7.3, 0, 7.3]) add(box(0.28, 0.42, 2 * HALF, 0.01), m.paint, x, HIGH - 0.21, 0).castShadow = false;
 
@@ -25,9 +25,9 @@ export function buildArena(stage, kit) {
       put(box(THICK, TALL, DEEP, 0), dark, s * (GATE + THICK / 2), TALL / 2, -HALF - THICK - DEEP / 2, { solid: true });
       put(box(0.12, TALL + 0.1, 0.1, 0.006), m.paint, s * (GATE + 0.02), TALL / 2, -HALF + 0.02);   // frame
     }
-    put(box(2 * GATE, HIGH - TALL, THICK, 0), m.concrete, 0, (HIGH + TALL) / 2, -HALF - THICK / 2, { breaks: { closed: [true, true, false, true, true, false] } });
+    put(box(2 * GATE, HIGH - TALL, THICK, 0), m.concrete, 0, (HIGH + TALL) / 2, -HALF - THICK / 2, { solid: true, breaks: { closed: [true, true, false, true, true, false] } });
     put(box(2 * GATE + 0.28, 0.14, 0.12, 0.006), m.paint, 0, TALL + 0.05, -HALF + 0.02);
-    put(box(2 * GATE, THICK, DEEP, 0), dark, 0, TALL + THICK / 2, -HALF - THICK - DEEP / 2);
+    put(box(2 * GATE, THICK, DEEP, 0), dark, 0, TALL + THICK / 2, -HALF - THICK - DEEP / 2, { solid: true });
     put(box(2 * GATE + 1, TALL, THICK, 0), dark, 0, TALL / 2, -HALF - THICK - DEEP, { solid: true });
     // Yellow and black stripes on the threshold
     put(new THREE.PlaneGeometry(2 * GATE, 0.34).rotateX(-Math.PI / 2), stripes(), 0, 0.003, -HALF + 0.2).castShadow = false;

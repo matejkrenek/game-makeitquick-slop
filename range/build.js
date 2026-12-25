@@ -15,7 +15,7 @@ export async function buildRange(stage, shooter) {
   // A wall of the room, `inside` = its side that is seen: 0 to 5 as in crumble.add() of the engine
   const wall = (w, h, d, x, y, z, inside) => { const o = add(box(w, h, d, 0), m.concrete, x, y, z, true); o.updateMatrixWorld(); crumble.add({ mesh: o, target: o, size: [w, h, d], frame: o.matrixWorld, closed: [0, 1, 2, 3, 4, 5].map(i => i !== inside) }); breaking.add(o); };
   add(box(5, 0.2, L, 0), m.floor, 0, -0.1, mid);
-  add(box(5, 0.2, L, 0), m.concrete, 0, 2.95, mid);
+  add(box(5, 0.2, L, 0), m.concrete, 0, 2.95, mid, true);
   for (const s of [-1, 1]) {
     wall(0.2, 3, L, s * 2.6, 1.4, mid, s < 0 ? 1 : 0);
     add(box(0.05, 1.8, 9.6, 0.004), m.foam, s * 2.475, 1.75, -5.6);

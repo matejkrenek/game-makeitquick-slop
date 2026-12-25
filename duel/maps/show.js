@@ -19,7 +19,7 @@ export async function show(id) {
     materials: { ...m, ...surfaces }, view: { from: eye, to },
     surround: place.made?.surround ?? kit.surround,
     land: () => createGround({ ...map, floors, solids: place.walls, veils }),
-    person: { ...BODY, ...FIGHTERS.player },
+    person: { ...BODY, ...FIGHTERS.player, climbs: { within: map.area } },
     update(dt, { person }) { place.made?.update?.(dt); crumble.update(dt); if (person) panes.meet([person], dt); panes.update(dt); },
     clear() { crumble.clear(); panes.clear(); }
   };

@@ -539,6 +539,7 @@ export default {
     scene.add(sun, sun.target, new THREE.HemisphereLight('#9fc4ff', '#c9b397', 0.35));
     scene.environmentIntensity = 0.72;
     for (const s of q.solids) if (s.min.y >= 0) person.walls.push(s);   // all but the ground
+    for (const s of [-1, 1]) { const [x, z] = HALF, side = (u, v, w, d) => person.solid({ min: [u - w, 0, v - d], max: [u + w, 9, v + d], surface: 'concrete' }); side(s * (x + 1.6), 0, 0.3, z + 2); side(0, s * (z + 1.6), x + 2, 0.3); }   // nobody jumps over the houses
     const motes = createMotes(scene, { sun, count: 900, box: [16, 4, 16], size: 0.006, color: [1, 0.84, 0.62], dim: 0.05, drift: [0.55, -0.03, 0.2], sway: 0.35, power: 1.4 });   // blown sand
     return {
       // Many things are one mesh here, so what stops bullets and what stops cases are two lists
