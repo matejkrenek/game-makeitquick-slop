@@ -8,7 +8,8 @@ import { canSave, createVideo, saveFile, sharedAudio, videoKind } from 'engine';
 import { PerspectiveCamera } from 'three';
 import { createTheme } from '../game/theme.js';
 import { finishName } from '../arena/combo.js';
-import { LIME, PALE, keycap, write } from '../ui/draw.js';
+import { LIME, PALE, capWidth, keycap, write } from '../ui/draw.js';
+import { keys } from '../ui/keys.js';
 import { settings } from '../ui/settings.js';
 import { pairOf } from './pair.js';
 
@@ -231,7 +232,7 @@ export function createFinale(stage, { film, foe, body, shooter, rise, place, fri
   function hint(g, w, h) {
     const y = h - h * 0.045;
     g.save(); g.globalAlpha = 0.8;
-    write(g, 'Skip', w - 14, y, { align: 1, shadow: false }); keycap(g, 'Space', w - 14 - 4 - 16.4 - 29, y);
+    write(g, 'Skip', w - 14, y, { align: 1, shadow: false }); const key = keys.name('jump'); keycap(g, key, w - 14 - 4 - 16.4 - capWidth(key), y);
     g.restore();
   }
   return finale;

@@ -42,9 +42,10 @@ export function silhouette(g, id, x, y, w, h, align = 1) {
   g.drawImage(img, x - iw * align, y - ih / 2, iw, ih);
   return iw;
 }
+export const capWidth = key => Math.max(11, 6 + key.length * 4.6);
 // A key as it looks on the keyboard, returns how wide it is
 export function keycap(g, key, x, y) {
-  const w = Math.max(11, 6 + key.length * 4.6);
+  const w = capWidth(key);
   g.fillStyle = 'rgba(12,15,13,.8)'; g.strokeStyle = 'rgba(233,239,230,.75)'; g.lineWidth = 0.6;
   g.beginPath(); g.roundRect(x, y - 5.5, w, 11, 1.6); g.fill(); g.stroke();
   write(g, key, x + w / 2, y, { font: 'digits', align: 0.5, shadow: false });

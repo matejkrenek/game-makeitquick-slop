@@ -20,6 +20,7 @@ import { lean as LEAN, skins } from '../weapons/glock-19/grips.js';
 import { finishOf } from '../weapons/finishes.js';
 import { lookOf, sleeves } from '../duel/wardrobe.js';
 import { graphicsChoices } from '../ui/graphics.js';
+import { FIRST, keys } from '../ui/keys.js';
 import { LISTS, settings } from '../ui/settings.js';
 
 const CALM = 4;   // seconds after the last shot when there is time to reload without hurry
@@ -29,10 +30,10 @@ const STYLE = { roll: { ahead: 'roll-forward', back: 'roll-back' }, flip: { ahea
 const DIVE = 2.5;     // m/s from which lying down is a dive
 const AGAIN = 0.35;   // s after a strike when another press is still the second one
 const PATIENCE = 8000;   // ms, how long a place waits for its sounds before it opens without them
-export const KEYS = [   // two columns for the screen of controls, a text alone = the name of a group
-  ['Moving', [['Mouse'], 'Look around'], [['W', 'A', 'S', 'D'], 'Walk'], [['Shift'], 'Hurry'], [['Space'], 'Jump, also over things in the way'], [['C'], 'Crouch, in a hurry slide'], [['Z'], 'Lie down, again to get up'], [['Caps Lock'], 'Dodge, also a side button'], [['2× Caps Lock'], 'Roll the way you go'], [['Space', 'Space'], 'Flip, back if you stand'], [['Q', 'E'], 'Lean, again to straighten up'], [['F'], 'Kick where you look'], [['F', 'F'], 'And a spinning back kick'], [['Shift', 'Space', 'F'], 'Kick in a jump, maybe both feet'], [['V'], 'Push away or strike with the pistol']],
-  ['Weapon', [['Left button'], 'Shoot'], [['Right button'], 'Aim'], ...(carried.some(c => c.data.shooting.pose.scope) ? [[['Wheel'], 'Closer in a scope']] : []), ...Object.values(SLOTS).map((name, i) => [[String(i + 1)], name]), [['R'], 'Load'], [['X'], 'Unload'], ...(carried.some(c => c.modes) ? [[['B'], carried.some(c => c.cocks) ? 'Single or automatic, cock a revolver' : 'Single or automatic']] : []), ...(carried.some(c => c.muzzles) ? [[['K'], 'Next thing on the muzzle']] : []), [['I'], 'Look at the weapon'],
-    'Game', [['Esc'], 'Menu and loadout'], [['T'], 'Focus: slow time, style fills it'], [['H'], 'Next gloves']]
+export const KEYS = [   // two columns for the screen of controls, a text alone = the name of a group, @action = its key by ui/keys.js
+  ['Moving', [['Mouse'], 'Look around'], [['@up', '@left', '@down', '@right'], 'Walk'], [['@run'], 'Hurry'], [['@jump'], 'Jump, also over things in the way'], [['@crouch'], 'Crouch, in a hurry slide'], [['@lie'], 'Lie down, again to get up'], [['@dodge'], 'Dodge'], [['2× @dodge'], 'Roll the way you go'], [['@jump', '@jump'], 'Flip, back if you stand'], [['@leanLeft', '@leanRight'], 'Lean, again to straighten up'], [['@kick'], 'Kick where you look'], [['@kick', '@kick'], 'And a spinning back kick'], [['@run', '@jump', '@kick'], 'Kick in a jump, maybe both feet'], [['@shove'], 'Push away or strike with the pistol']],
+  ['Weapon', [['@fire'], 'Shoot'], [['@aim'], 'Aim'], ...(carried.some(c => c.data.shooting.pose.scope) ? [[['Wheel'], 'Closer in a scope']] : []), ...Object.values(SLOTS).map((name, i) => [['@weapon' + i], name]), [['@load'], 'Load'], [['@unload'], 'Unload'], ...(carried.some(c => c.modes) ? [[['@mode'], carried.some(c => c.cocks) ? 'Single or automatic, cock a revolver' : 'Single or automatic']] : []), ...(carried.some(c => c.muzzles) ? [[['@muzzle'], 'Next thing on the muzzle']] : []), [['@inspect'], 'Look at the weapon'],
+    'Game', [['Esc'], 'Menu and loadout'], [['@slow'], 'Focus: slow time, style fills it'], [['@gloves'], 'Next gloves']]
 ];
 const EFFECTS = ['full', 'mild', 'off'], NAMES = { full: 'Full', mild: 'Mild', off: 'Off' };
 // The next one of a list that may be taken
@@ -382,6 +383,8 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     stage.senses.feel({ shake: [0.35, 0.2, 0.4], punch: 0.5 }, 0.6);
     return true;
   }
+  // The next key or button of the mouse is for this action, Esc leaves it as it is
+  function ask(action) { keys.asking = action; stage.hear(code => { if (code && !keys.may(code)) return false; if (code) keys.bind(action, code); keys.asking = ''; }); }
   // A move begins, its id in arena/style.js
   const did = id => { shooter.focus?.did(id); shooter.combo?.did(id); };
   const shooter = {
@@ -405,7 +408,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       return true;
     },
     sfx, pressed,
-    actions: { kick: ['KeyF', 'Pad11'], shove: ['KeyV', 'Pad4'], fire: ['Mouse0', 'Pad7'], load: ['KeyR', 'Pad2'], slow: ['KeyT', 'Pad1'], unload: ['KeyX', 'Pad13'], table: ['KeyU', 'Pad12'], strip: ['KeyN'], help: ['Space', 'Pad0'], gloves: ['KeyH', 'Pad8'], muzzle: ['KeyK'], inspect: ['KeyI'], mode: ['KeyB', 'Pad14'], next: ['Pad15'], ...Object.fromEntries((weapons ?? Object.keys(SLOTS)).map((c, i) => ['weapon' + i, ['Digit' + (i + 1)]])) },
+    actions: { kick: [...FIRST.kick, 'Pad11'], shove: [...FIRST.shove, 'Pad4'], fire: [...FIRST.fire, 'Pad7'], load: [...FIRST.load, 'Pad2'], slow: [...FIRST.slow, 'Pad1'], unload: [...FIRST.unload, 'Pad13'], table: ['KeyU', 'Pad12'], strip: ['KeyN'], help: ['Space', 'Pad0'], gloves: [...FIRST.gloves, 'Pad8'], muzzle: FIRST.muzzle, inspect: FIRST.inspect, mode: [...FIRST.mode, 'Pad14'], next: ['Pad15'], ...Object.fromEntries((weapons ?? Object.keys(SLOTS)).map((c, i) => ['weapon' + i, ['Digit' + (i + 1)]])) },
     get guns() { return set.map(o => o.gun); }, get idles() { return set.map(o => o.idle); },
     get every() { return [...made.values()].map(o => o.gun); },   // those that are put away too, what they shot stays
     get gun() { return gun; }, get kind() { return kind; }, get bench() { return other().on ? other() : filling; }, get strips() { return !!set[now].work; }, get busy() { return !idle(); }, get clearing() { return stripping; }, get slow() { return slow; },
@@ -428,6 +431,8 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       get effects() { return NAMES[stage.senses.level]; },
       get eyes() { return settings.say('eyes'); },
       get around() { return settings.say('around'); },
+      get aiming() { return settings.say('aiming'); },
+      get sprint() { return settings.say('sprint'); },
       get mask() { return settings.say('mask'); },
       get level() { return settings.say('level'); },
       get map() { return settings.say('map'); },
@@ -438,10 +443,12 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       if (stage) return;
       stage = s;
       const { sense } = s.person;
+      keys.join(s.input);
       settings.on(now => {
         const loud = now.volume ** 2;   // half of the slider is heard as about half
         for (const one of [sfx, s.sfx, s.uiSounds]) one.volume(loud);
         s.person.sense = sense * now.sense; s.person.around = now.around === 'on'; s.person.truth = now.eyes !== 'free'; s.person.calm = now.eyes === 'calm';
+        for (const [action, how] of [['aim', now.aiming], ['run', now.sprint]]) if (how === 'toggle') s.input.toggles.add(action); else s.input.toggles.delete(action);
         clearTimeout(dressing);
         dressing = setTimeout(() => { for (const o of made.values()) clothe(o); }, 400);   // nobody sees the hands while clothes are chosen, and trying more of them on goes on smoothly
       });
@@ -647,12 +654,14 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     // What the menu asks for: weapon-<number>, or a row of `choices` with -next or -back. true = it was one of them
     use(id) {
       const at = id.indexOf('-'), what = id.slice(0, at), value = id.slice(at + 1), by = value === 'back' ? -1 : 1;
-      if (what === 'weapon') { if (set[value]) picked = +value; }   // it comes up when the game goes on
+      if (what === 'bind') ask(value);
+      else if (id === 'keys-reset') keys.reset();
+      else if (what === 'weapon') { if (set[value]) picked = +value; }   // it comes up when the game goes on
       else if (what === 'sight') nextSight(by, set[shooter.shown]).catch(console.error);
       else if (what === 'muzzle') { const o = set[shooter.shown], e = o.end, ends = o.kind.muzzles ?? []; e.wanted = turned(numbers(ends.length), e.wanted ?? e.on, by, n => !n || loadout.owns('muzzle', ends[n - 1].id)); if (ends.length) chose(o, 'muzzle', e.wanted); }   // the hands do it when the game goes on
       else if (what === 'gloves') gun.skin.pick(turned(skins, gun.skin.now, by, s => collection.owns('gloves', s.id)).id);
       else if (what === 'effects') stage.senses.setLevel(turned(EFFECTS, stage.senses.level, by));
-      else if (id === 'graphics') stage.show(stage.ui.screen.replace(/settings$/, id));
+      else if (id === 'graphics' || id === 'keys') stage.show(stage.ui.screen.replace(/settings$/, id));
       else if (picture.turn(what, by)) return true;
       else if (LISTS[what]) settings.set(what, turned(Object.keys(LISTS[what]), settings.now[what], by, id => collection.owns(what, id)));
       else return false;

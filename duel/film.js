@@ -7,7 +7,8 @@
 import { createCameraman, createReplay } from 'engine';
 import { PerspectiveCamera } from 'three';
 import { finishName } from '../arena/combo.js';
-import { LIME, PALE, keycap, write } from '../ui/draw.js';
+import { LIME, PALE, capWidth, keycap, write } from '../ui/draw.js';
+import { keys } from '../ui/keys.js';
 import { EYES, MOST, ROUNDS, SCENES, bestOf, cutOf, lengthOf, paceOf } from './cut.js';
 
 const { min, max } = Math, soft = x => { const k = max(0, min(1, x)); return k * k * (3 - 2 * k); };
@@ -142,7 +143,8 @@ export function createFilm(stage, { shooter, foe, body, blood, sight, panes = ()
       const text = !friend.on || alone ? 'Skip' : want.me ? 'Waiting for your friend' : want.foe ? 'Your friend wants to skip' : 'Skip', k = 0.8;
       g.save(); g.globalAlpha *= k;
       write(g, text, w - 14, y, { align: 1, color: PALE, shadow: false });
-      if (!want.me) keycap(g, 'Space', w - 14 - 4 - text.length * 4.1 - 29, y);
+      const key = keys.name('jump');
+      if (!want.me) keycap(g, key, w - 14 - 4 - text.length * 4.1 - capWidth(key), y);
       g.restore();
     }
   };

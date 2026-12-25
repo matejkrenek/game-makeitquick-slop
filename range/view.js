@@ -21,7 +21,8 @@ import { createCrate } from '../game/crate.js';
 import { createPortrait } from '../game/portrait.js';
 import { createShowcase } from '../game/showcase.js';
 import { desk } from '../ui/loadout.js';
-import { behind, characterScreen, controlsScreen, cratesScreen, graphicsScreen, loadoutScreen, mainScreen, modesScreen, pauseScreen, screen, settingsScreen } from '../ui/menu.js';
+import { FIRST } from '../ui/keys.js';
+import { behind, characterScreen, controlsScreen, cratesScreen, graphicsScreen, keysScreen, loadoutScreen, mainScreen, modesScreen, pauseScreen, screen, settingsScreen } from '../ui/menu.js';
 
 // What the loadout has ready besides clothes, only what the player owns
 function stock() {
@@ -36,7 +37,7 @@ function stock() {
 
 // Filling magazines (F) and taking the weapon apart (N) at the table are hidden from the player, they were not fun. true brings both back with their keys and hints
 const TABLE_WORK = false;
-const CONTROLS = [[...KEYS[0], [['G'], 'New paper, in the range'], [['T', 'Wheel'], 'Slow motion and how slow, in the range']], [...KEYS[1], ...TABLE_WORK ? [[['U'], 'Table: magazine'], [['N'], 'Table: take apart']] : []]];
+const CONTROLS = [[...KEYS[0], [['@paper'], 'New paper, in the range'], [['@slow', 'Wheel'], 'Slow motion and how slow, in the range']], [...KEYS[1], ...TABLE_WORK ? [[['U'], 'Table: magazine'], [['N'], 'Table: take apart']] : []]];
 export const screens = () => [
   mainScreen('menu', 'Main menu', 'MakeItQuick'),
   modesScreen('menu-modes', 'Main menu, modes'),
@@ -45,6 +46,7 @@ export const screens = () => [
   cratesScreen('menu-crates', 'Main menu, crates'),
   settingsScreen('menu-settings', 'Main menu, settings'),
   graphicsScreen('menu-graphics', 'Main menu, graphics'),
+  keysScreen('menu-keys', 'Main menu, keys'),
   controlsScreen('menu-controls', 'Main menu, controls', CONTROLS),
   screen('range', 'Range', [
     ['text', { name: 'Speed', a: 'lt', x: 10, y: 6, w: 60, h: 12, text: '{fps} fps', font: 'small', color: '#9aa097', edge: 'none' }],
@@ -57,6 +59,7 @@ export const screens = () => [
   pauseScreen('range-away', 'Range', [['New paper', 'do:paper']]),
   settingsScreen('range-settings', 'Range, settings'),
   graphicsScreen('range-graphics', 'Range, graphics'),
+  keysScreen('range-keys', 'Range, keys'),
   controlsScreen('range-controls', 'Range, controls', CONTROLS)
 ];
 
@@ -81,7 +84,7 @@ const TAKE = [['Left button', 'Hold to take a round'], ['Space', 'Do it for me']
 const HINTS = { free: TAKE, reach: TAKE, carry: [['', 'Bring it over the magazine']], offer: [['', 'Down to press, then right to slide it in']] };
 
 // Screens of the main menu with a flight through the maps behind them, the others show something on the table
-const FLOWN = ['menu', 'menu-modes', 'menu-settings', 'menu-graphics', 'menu-controls'];
+const FLOWN = ['menu', 'menu-modes', 'menu-settings', 'menu-graphics', 'menu-keys', 'menu-controls'];
 
 // The range is also what is seen behind the loadout and the crates, and it has the main menu. menu(), arena(), duel(), assembly(), range() and loadout() are what the game does when they are asked for, back() = from a screen of the menu, packed() = the loadout was left, onMenu(yes) = the main menu is seen or not, see game/view.js.
 // data.visiting = the loadout is open from the pause of some place
@@ -98,7 +101,7 @@ export function createRangeStage(host, { menu, arena, duel, assembly, range: pla
   const stage = createStage3d(host, {
     look: LOOK,
     live: ['range'], guard: true, away: 'range-away', light: [0, 1.5, 0.1], data: { fps: 0, holes: 0, slow: '', hints: [], begun: false, loading: false, duel_loading: false, range_loading: false, assembly_loading: false, packing: false, visiting: false, arena_best: '', crate: '', won: null, used: false, shooter }, person: { x: 0, z: 0.05 },
-    actions: { ...shooter.actions, paper: ['KeyG', 'Pad3'] },
+    actions: { ...shooter.actions, paper: [...FIRST.paper, 'Pad3'] },
     async build(s) {
       shooter.join(s);
       flyover = stage.flyover = createFlyover(s);

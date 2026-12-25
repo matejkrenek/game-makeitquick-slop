@@ -2,7 +2,8 @@
 // They read data.shooter (range/shooter.js) and plain values of the place: hp, max_hp, wave, left, score, plate
 import { measure } from 'engine';
 import { FINISH, trickOf } from '../arena/combo.js';
-import { LIME, PALE, RED, WARM, keycap, lift, flat, silhouette, write } from './draw.js';
+import { LIME, PALE, RED, WARM, capWidth, keycap, lift, flat, silhouette, write } from './draw.js';
+import { keys } from './keys.js';
 
 const DARK = 'rgba(0,0,0,.45)', PLATE = 'rgba(12,15,13,.8)', { max, min, round } = Math;
 const grouped = n => String(round(n)).replace(/\B(?=(\d{3})+$)/g, ' ');   // toLocaleString() would stop the picture when it is first asked
@@ -45,9 +46,9 @@ export const elements = {
       const { full, who, left, said } = focus, own = who === 'me', now = own ? left : focus.energy;
       m.seen = own ? now : (m.seen ?? now) + (now - (m.seen ?? now)) * min(1, dt * 9);
       if (own || full) {
-        const wide = measure('Focus', 'small'), x = mid - (wide + (own ? 0 : 14)) / 2;
-        if (!own) keycap(g, 'T', x, b.y + 13);
-        write(g, 'Focus', x + (own ? 0 : 14), b.y + 13, { color: LIME });
+        const wide = measure('Focus', 'small'), key = keys.name('slow'), cap = own ? 0 : capWidth(key) + 3, x = mid - (wide + cap) / 2;
+        if (!own) keycap(g, key, x, b.y + 13);
+        write(g, 'Focus', x + cap, b.y + 13, { color: LIME });
       } else write(g, 'Focus', mid, b.y + 13, { align: 0.5, color: 'rgba(233,239,230,.85)' });
       g.fillStyle = DARK; g.fillRect(b.x, b.y + 25, b.w, 1.8);
       g.fillStyle = own || full ? LIME : PALE; g.fillRect(b.x, b.y + 25, b.w * m.seen, 1.8);
@@ -147,7 +148,7 @@ export const elements = {
   'hud-hints': {
     name: 'Keys wanted', size: [300, 14], make: { load: true }, props: [],
     draw(g, b, el, { data }) {
-      const all = [...(el.load !== false && data.shooter.empty ? [['R', 'Load']] : []), ...(data.hints ?? [])], widths = all.map(([key, text]) => (key ? Math.max(11, 6 + key.length * 4.6) + 4 : 0) + text.length * 4.1);
+      const all = [...(el.load !== false && data.shooter.empty ? [[keys.name('load'), 'Load']] : []), ...(data.hints ?? [])], widths = all.map(([key, text]) => (key ? capWidth(key) + 4 : 0) + text.length * 4.1);
       let x = b.x + b.w / 2 - (widths.reduce((a, w) => a + w, 0) + 12 * (all.length - 1)) / 2;
       all.forEach(([key, text], i) => { const w = key ? keycap(g, key, x, b.y + 7) + 4 : 0; write(g, text, x + w, b.y + 7); x += widths[i] + 12; });
     }
