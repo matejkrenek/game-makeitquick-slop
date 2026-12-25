@@ -83,18 +83,18 @@ export function createGameView(root) {
     await run('arena', stage.door());
     if (seen && now === 'arena' && navigator.userActivation?.isActive !== false) stage.play();
   }
-  // The duel begins on its own screen, so nothing here depends on the click. three = with one more opponent, on the same stage
-  async function duel(three = false) {
-    const { data } = places.range.stage, loads = three ? 'trio_loading' : 'duel_loading';
+  // The duel begins on its own screen, so nothing here depends on the click. game = as among() of duel/view.js knows them: 'duel', 'trio' and 'teams' are on the same stage
+  async function duel(game = 'duel') {
+    const { data } = places.range.stage, loads = game + '_loading';
     if (waits) return;
     waits = data[loads] = true;
-    try { await fresh(); await places.duel.stage.among(three); await places.duel.stage.equip(); } catch (e) { data[loads] = waits = false; return failed('duel')(e); }
+    try { await fresh(); await places.duel.stage.among(game); await places.duel.stage.equip(); } catch (e) { data[loads] = waits = false; return failed('duel')(e); }
     data[loads] = waits = false;
     if (!seen || now !== 'range') return;
     leave();
     await run('duel', places.duel.stage.home());
   }
-  const trio = () => duel(true);
+  const trio = () => duel('trio'), teams = () => duel('teams');
   async function fresh() {
     if (places.duel) return;
     const el = host();
@@ -159,7 +159,7 @@ export function createGameView(root) {
       undress();
       if (!places) {
         const a = host(), b = host();
-        places = { range: { el: a, stage: createRangeStage(a, { menu, arena, duel: () => duel(), trio, assembly, range, loadout, back, packed, music, onMenu: debug.show }) }, arena: { el: b, stage: createArenaStage(b, { menu, loadout, crates, music }) } };
+        places = { range: { el: a, stage: createRangeStage(a, { menu, arena, duel: () => duel(), trio, teams, assembly, range, loadout, back, packed, music, onMenu: debug.show }) }, arena: { el: b, stage: createArenaStage(b, { menu, loadout, crates, music }) } };
         greet();
         return;
       }

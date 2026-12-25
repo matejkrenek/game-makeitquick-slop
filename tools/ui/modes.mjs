@@ -29,7 +29,7 @@ const SHOTS = {
   },
   // Both opponents before the player
   async trio({ step, look, open }) {
-    const s = await open('/duel/view.js', 'createDuelStage', 'duel-ready', s => s.among(true)), { eye: [x, , z], at: [u, v] } = s.map.show;
+    const s = await open('/duel/view.js', 'createDuelStage', 'duel-ready', s => s.among('trio')), { eye: [x, , z], at: [u, v] } = s.map.show;
     s.show('duel');
     while (s.match.phase === 'idle') await new Promise(done => setTimeout(done, 50));
     step(110);
@@ -37,6 +37,19 @@ const SHOTS = {
     const way = Math.atan2(u - x, v - z), c = Math.cos(way), d = Math.sin(way), put = (one, far, aside) => one.start({ x: x + d * far + c * aside, z: z + c * far - d * aside, yaw: way });
     s.person.position.set(x, 0, z); put(s.foe, 3.6, -0.55); put(s.rival, 4.6, 1.1);
     for (let i = 0; i < 34; i++) { s.data.hp = 100; look(x + d * 4 + c * 0.4, 1.25, z + c * 4 - d * 0.4); step(1); }
+  },
+  // Behind the teammate, one of the opponents comes
+  async teams({ step, look, open }) {
+    const s = await open('/duel/view.js', 'createDuelStage', 'duel-ready', s => s.among('teams')), { eye: [x, , z], at: [u, v] } = s.map.show;
+    await new Promise(done => setTimeout(done, 9000));   // the clothes of all of them
+    s.show('duel');
+    while (s.match.phase === 'idle') await new Promise(done => setTimeout(done, 50));
+    step(110);
+    for (const f of [s.foe, s.rival, s.mate]) f.mortal = false;
+    s.person.fov = 46;
+    const way = Math.atan2(u - x, v - z), c = Math.cos(way), d = Math.sin(way), put = (one, far, aside, turn = 0) => one.start({ x: x + d * far + c * aside, z: z + c * far - d * aside, yaw: way + turn });
+    s.person.position.set(x, 0, z); put(s.mate, 2.1, 0.75, Math.PI); put(s.foe, 4.6, -0.7); put(s.rival, 5.2, 0.2);
+    for (let i = 0; i < 34; i++) { s.data.hp = 100; look(x + d * 4, 1.25, z + c * 4); step(1); }
   },
   async range({ step, look, open }) {
     const s = await open('/range/view.js', 'createRangeStage', 'range', s => s.arm());

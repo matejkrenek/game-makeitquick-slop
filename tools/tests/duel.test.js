@@ -171,7 +171,7 @@ test('A map: three begin apart too, and nobody sees another', () => {
 });
 test('Three: a kill pays at once, the round goes on until one is left, and who leads alone wins', () => {
   const ends = [], match = createMatch({ onEnd: won => ends.push(won) }), to = () => match.update(READY + 0.01), after = () => match.update(AFTER + 0.01);
-  match.three = true; match.to = 2 * KILL;
+  match.to = 2 * KILL;
   match.start(); to();
   assert.equal(match.won('rival', undefined, '', true), true);
   assert.deepEqual([match.phase, match.rival], ['fight', KILL]);
@@ -186,6 +186,22 @@ test('Three: a kill pays at once, the round goes on until one is left, and who l
   match.won('foe', undefined, '', true); match.won('rival'); after();
   assert.deepEqual([match.phase, match.first, ends.join()], ['done', 'rival', 'false']);
   assert.deepEqual(match.kills, { me: 2, foe: 1, rival: 3 });
+});
+test('A map: two teams begin apart, each together', () => {
+  const walls = [...ROOM, box(-7, -0.2, -2.5, 0.2, 3), box(2.5, -0.2, 7, 0.2, 3), box(-7, -4, -6.8, 0, 3), box(6.8, 0, 7, 3, 3)], ground = createGround({ area: AREA, start: [-5, 2], solids: walls, random: dice() });
+  for (let i = 0; i < 20; i++) {
+    const [mine, his, theirs, mates] = ground.teams(), far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+    for (const [a, b] of [[mine, mates], [his, theirs]]) assert.ok(far(a, b) > 1 && far(a, b) < 5, `${far(a, b)}`);
+    for (const a of [mine, mates]) for (const b of [his, theirs]) assert.ok(!clear([a.x, 1.6, a.z], [b.x, 1.6, b.z], ground.sight));
+  }
+});
+test('Teams: a side gets the points and it is known who of it did it', () => {
+  const match = createMatch();
+  match.start(); match.update(READY + 0.01);
+  match.won('me', undefined, '', true, 'mate');
+  assert.deepEqual([match.phase, match.me, match.last.who, match.kills.me], ['fight', KILL, 'mate', 1]);
+  match.won('foe', undefined, '', false, 'rival');
+  assert.deepEqual([match.phase, match.foe, match.last.who], ['fallen', KILL, 'rival']);
 });
 test('Three: it fights the nearest one it sees, and does not turn all the time', () => {
   const me = { x: 0, z: 0, eye: 1.6, yaw: 0 }, one = (x, z) => ({ x, z, eye: 1.6, chest: 1.2, down: false }), a = one(0, -8), b = one(3, -7), behind = one(0, 5), aims = createAims([], dice()), run = (list, s = 2) => { let now; for (let t = 0; t < s; t += 1 / 60) now = aims.pick(1 / 60, me, list); return now; };

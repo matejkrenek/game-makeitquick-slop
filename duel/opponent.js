@@ -1,6 +1,6 @@
 // The opponent of a duel: the fighter with the hands, the weapon and the controls of the player, moved by brain.js, or by a friend: foe.follow(friend), see friend.js.
 //   const foe = await createOpponent(stage, { surround, ground, room, under, floors, onHit(part, dead, id of a strike, health before), onFire(), sfx: something else that plays his sounds }); foe.start({ x, z, yaw }); foe.update(dt, { x, z, eye, chest, down }, thinks)
-// Bullets of the player hit him by themselves, those of anybody else after foe.meets(them) and strikes by foe.strike(hit, id, them), them = { shooter, person }. onHit gets it as the last one
+// Bullets of the player hit him by themselves, those of anybody else after foe.meets(them) and strikes by foe.strike(hit, id, them), them = { shooter, person, side }. onHit gets it as the last one
 import { STUNTS, createDouble, createFigure } from 'engine';
 import { Vector3 } from 'three';
 import { createCombo, moving } from '../arena/combo.js';
@@ -49,7 +49,7 @@ export async function createOpponent(stage, { player, surround, ground, room, un
   figure.onThud = fall.thud;
 
   // Whose bullets hit him
-  const first = { shooter: player, person: stage.person }, meets = by => by.shooter.each((gun, { id }) => {
+  const first = { shooter: player, person: stage.person, side: 'me' }, meets = by => by.shooter.each((gun, { id }) => {
     const fastest = gun.weapon.spec.bullet.speed / 1000;
     for (const mesh of figure.targets) gun.target(mesh, 'foam', { marks: 0, onHit: hit => struck(mesh.userData.part, hit, id, Math.min(1, hit.speed / fastest), by) });
   });
@@ -57,7 +57,7 @@ export async function createOpponent(stage, { player, surround, ground, room, un
   function struck(part, hit, id, share, by) {
     const power = WEAPONS[id].push * share, place = { at: hit.point, normal: hit.normal };
     if (figure.limp) { figure.hit(part, hit.way, power, place); return; }
-    if (!foe.mortal) return;
+    if (!foe.mortal || by.side === foe.side) return;
     const was = health;
     if (friend) { figure.hit(part, hit.way, power, place); onHit(part, false); friend.claim(part, id, share, hit.way.toArray(), player.combo?.play()); return; }   // the host counts
     health -= harmOf(id, part, share);
@@ -75,7 +75,7 @@ export async function createOpponent(stage, { player, surround, ground, room, un
   // A strike from near, hit = as whomStrikes() of the engine gives it. A friend is thrown by the own game
   function strike({ part, at, way }, id, by = first) {
     const { push, fells } = STRIKES[id], to = new Vector3(way.x, way.y, way.z).normalize(), place = { at: new Vector3(...at), normal: to.clone().negate(), blunt: true };
-    if (!foe.mortal || figure.limp) return;
+    if (!foe.mortal || figure.limp || by.side === foe.side) return;
     if (friend) { figure.hit(part, to, push, place); onHit(part, false, id); friend.claim(part, id, 1, to.toArray(), player.combo?.play()); return; }
     const was = health;
     health -= harmOf(id, part);
@@ -109,6 +109,8 @@ export async function createOpponent(stage, { player, surround, ground, room, un
   const foe = {
     actor, person, shooter, figure, brain, strike, meets, combo,
     mortal: false,   // whether he can be hurt now
+    side: 'foe',     // nobody of the same side hurts him, the player is 'me'
+    holds: () => false,   // whether he must not shoot now, because a friend stands in the way
     get health() { return health; },
     heal() { health = HEALTH; },
     // A friend instead of the brain, null = the brain again
@@ -166,7 +168,7 @@ export async function createOpponent(stage, { player, surround, ground, room, un
         if (wish.roll && person.dodge(over(wish.roll))) person.roll(over(wish.roll));
         if (wish.kick) shooter.strike(wish.kick);
         person.leaning = wish.lean;
-        press = wish.fire ? PRESS : press - dt;
+        press = wish.fire && !foe.holds() ? PRESS : press - dt;
         input.press('fire', press > 0); input.press('aim', aim); input.press('load', wish.load);
       }
       person.update(dt, move, aim, run);
