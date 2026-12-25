@@ -35,6 +35,7 @@ const SHOTS = {
   // Everything is taken apart and the hands rest
   async assembly({ step, open }) {
     const s = await open('/assembly/view.js', 'createAssemblyStage', 'assembly'), { t } = s.work.score.chapters.find(c => !c.name);
+    s.input.press('Space');
     while (s.work.t < t + 2) step(1);
   }
 };

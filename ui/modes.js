@@ -9,7 +9,7 @@ export const MODES = [
   { id: 'arena', name: 'Arena', note: 'Dummies run at you in waves, each one worse than the last.', length: '5 to 10 min', more: '{arena_best}', loads: 'loading' },
   { id: 'duel', name: '1 v 1', note: 'Against the computer or a friend, first to five rounds.', length: '3 to 5 min', loads: 'duel_loading' },
   { id: 'range', name: 'Range', note: 'Paper at 10 metres and nobody who shoots back.', length: 'As long as you like', loads: 'range_loading' },
-  { id: 'assembly', name: 'Assembly', note: 'Two hands take a weapon apart, put it together and load it. You test it.', length: 'About a minute', loads: 'assembly_loading' }
+  { id: 'assembly', name: 'Assembly', note: 'Take a pistol apart with your own hands, put it together, load it and test it.', length: 'About a minute', loads: 'assembly_loading' }
 ];
 const COLUMNS = 4, WIDE = 126, HIGH = 172, GAP = 12, SHOT = WIDE * 9 / 16;   // game pixels
 export const cellOf = i => ({ x: 50 + i % COLUMNS * (WIDE + GAP), y: 92 + Math.floor(i / COLUMNS) * (HIGH + GAP), w: WIDE, h: HIGH });
