@@ -1,0 +1,27 @@
+// What each thing put on a weapon does to recoil and spread: the one place for all of them, muzzles, grips under the barrel, lasers. Sights are only looks, so they are not here. Only numbers, runs in Node.
+// Shares that are left with it, what is missing is 1 = as without it. Several things on one weapon are multiplied (`stats` of an option, helpOf() in engine/3d/afterkick.js):
+//   rise: how far a shot throws the weapon and the aim up, side: how far aside, shove: how hard it pushes back and shakes the view, spread: of all bullets, hip: only of what comes on top when shooting from the hip
+// A new thing = a line here by its id and `stats: STATS[id]` in its option. The Database view (Attachments) and the loadout then have it by themselves.
+// A thing on the muzzle also has a line in muzzle/devices.js, weight and gas, from which the engine works out more of `rise`, `shove` and `spread`. This comes on top
+import { helpOf } from '../engine/3d/afterkick.js';
+import { createMuzzleDevice } from '../engine/3d/muzzle-device.js';
+
+export const STATS = {
+  // Bullets closer together and a little less climb, which it has from its weight
+  suppressor: { spread: 0.75 },
+  // Against recoil
+  compensator: { side: 0.6 },
+  brake: { side: 0.8 },
+  weight: {}
+};
+
+// All of it for one thing on one weapon, with what the engine works out: { rise, side, shove, spread, hip }
+export function effectOf(option, { shooting, mechanics }) {
+  const can = option.device && createMuzzleDevice(option.device, { body: shooting.body, speed: mechanics.bullet.speed / 1000 });
+  return helpOf([can && { rise: can.rise, side: can.rise, shove: can.shove, spread: can.spread }, option.stats]);
+}
+// The same as words for the loadout, '' = only looks: 'recoil -57 %, spread -25 %'
+export function sayEffect(option, data) {
+  const e = effectOf(option, data), part = (name, share) => Math.abs(share - 1) < 0.005 ? null : `${name} ${share < 1 ? '-' : '+'}${Math.round(Math.abs(share - 1) * 100)} %`;
+  return [part('recoil', e.rise) ?? part('push', e.shove), part('spread', e.spread), part('from the hip', e.hip)].filter(Boolean).join(', ');
+}

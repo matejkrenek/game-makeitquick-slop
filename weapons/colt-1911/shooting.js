@@ -3,11 +3,13 @@
 export const shooting = {
   pose: { sight: [0, 0.0148, 0.0455], relief: 0.42, length: 0.19, hip: [0.085, -0.095, -0.42], turn: [0.03, 0.07, 0], wrist: [0, -0.05, 0.1] },
   muzzle: 'socket_muzzle', port: 'socket_eject',
-  zero: 10, spread: 0.0005, drag: 0.0021,
+  zero: 10, spread: 0.0005, loose: 0.0105, bloom: 0.012, drag: 0.0021,
   body: { mass: 1.25, bullet: 0.0149, powder: 0.00036, wrist: 0.115, hands: 0.02, high: 0.045, arms: 2 },   // kg and metres, for things on the muzzle
   finger: { slack: 140, press: 55 },
   fire: 1.1,
   case: { radius: 0.0061, length: 0.0228, mass: 0.0057, away: [2.4, 2.1, 0.6], spin: [12, -38, 8], vary: 0.28 },
+  // The aim itself goes up with every shot and most of it comes back, quick shots add up
+  climb: { up: 0.0135, side: -0.0012, chance: 0.0026, sway: 0, keeps: 0.85, by: 6, back: 0.72, rest: 0.12, time: 0.19 },
   // On the whole screen: a heavier and slower knock than from the Glock
   felt: {
     fire: { shake: [0.54, 1.1, 0.6], punch: 1.2, daze: 0.65, strain: 0.24 },
