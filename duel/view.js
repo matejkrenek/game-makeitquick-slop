@@ -130,7 +130,7 @@ export function createDuelStage(host, { menu, loadout, crates, music }) {
       skip() { film.wants(); },
       round(places) { given = places; },
       chip(bite) { place?.crumble.apply(bite); },
-      glass(bite) { place?.panes.apply(bite); },
+      glass(bite) { if (film) film.after(() => place?.panes.apply(bite)); else place?.panes.apply(bite); },   // what breaks during a replay would be whole again after it
       focus({ me, from }) { focus.begin(me ? 'me' : 'foe', from); },
       hurt(e) {
         const way = new Vector3(...e.way);
@@ -170,14 +170,13 @@ export function createDuelStage(host, { menu, loadout, crates, music }) {
     const { data } = stage, [mine, his] = given ?? ground.pair();
     given = null;
     film.keep(match.round - 1); film.clear();
-    place.panes.clear();   // new glass for every round, walls stay broken for the whole match
     if (friend.hosting) friend.round([mine, his]);
     rise(mine, his);
     if (next) { shooter.equip(next).catch(console.error); next = null; }
     foe.mortal = false;
     data.hp = HEALTH; data.round = match.round;
   }
-  // What a match left in the map is gone: blood, holes, broken walls, cases, magazines and weapons on the ground. Only a new match begins like this, between rounds just the bodies go and the mess grows
+  // What a match left in the map is gone: blood, holes, broken walls and glass, cases, magazines and weapons on the ground. Only a new match begins like this, between rounds just the bodies go and the mess grows
   function tidy() { blood.clear(); place.crumble.clear(); place.panes.clear(); shooter.tidy(); foe.shooter.tidy(); }
   // Both on their feet, healthy and with everything in their hands
   function rise(mine, his) {
@@ -320,7 +319,7 @@ export function createDuelStage(host, { menu, loadout, crates, music }) {
     kit.crumble.onBreak = bite => friend.chip(bite);
     kit.panes.counts = who => !friend.on || !(who.outside || who === foe?.person);
     kit.panes.onBreak = bite => friend.glass(bite);
-    kit.panes.onBurst = ({ id, point, area }) => { film?.broke(id); shooter.sfx.play('glass-break', { ...ear(point), force: Math.min(1, 0.5 + area / 8) }); };
+    kit.panes.onBurst = ({ point, area }) => { shooter.sfx.play('glass-break', { ...ear(point), force: Math.min(1, 0.5 + area / 8) }); };
     place.floors = [...place.floors ?? [], ...place.made?.floors ?? []];
     await calm();
     const { old, surround } = surroundOf(place.made?.surround ?? kit.surround);

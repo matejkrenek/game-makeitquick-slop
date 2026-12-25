@@ -70,13 +70,13 @@ test('what one breaks is broken for both, but not in the next match', async () =
   b.friend.chip({ ...bite, r: 5 }); b.friend.chip({ ...bite, p: [1, NaN, 2] }); b.friend.chip({ ...bite, match: 0 });
   assert.equal(a.bites.length, 1, 'nonsense and an older match');
 });
-test('a pane of glass breaks for both, but not in another round', async () => {
+test('a pane of glass breaks for both, but not in another match', async () => {
   const { a, b, pass } = await pair(), bite = { i: 7, p: [1, 1.2, -4], w: [0, 0, -1], k: 4 };
   a.friend.ready('hall'); b.friend.ready('hall'); pass(READY + 0.01);
   a.friend.glass(bite);
   assert.deepEqual(b.bites, [bite]);
-  for (const wrong of [{ i: -1 }, { i: 1.5 }, { k: 900 }, { p: [1, NaN, 2] }, { w: [9, 9, 9] }, { n: 5 }]) b.friend.glass({ ...bite, ...wrong });
-  assert.equal(a.bites.length, 0, 'nonsense and an older round');
+  for (const wrong of [{ i: -1 }, { i: 1.5 }, { k: 900 }, { p: [1, NaN, 2] }, { w: [9, 9, 9] }, { match: 0 }]) b.friend.glass({ ...bite, ...wrong });
+  assert.equal(a.bites.length, 0, 'nonsense and an older match');
 });
 test('the host counts, both have the same score up to the end', async () => {
   const { a, b, pass } = await pair();

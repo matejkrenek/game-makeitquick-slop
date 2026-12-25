@@ -1,5 +1,5 @@
 // Map of the duel: a shopping mall by day, 34 x 22 m, made for chaining moves. An atrium under a glass roof, two shops on each side of it, over them a gallery with an escalator and railings to go over, a bridge across.
-// Shop windows and railings are glass: a bullet breaks it, and so does who runs into it. It is whole again in every round.
+// Shop windows and railings are glass: a bullet breaks it, and so does who runs into it. It stays broken for the whole match.
 // Where everything stands, how high it is and which moves go over it is in mall/plan.js, this file only draws it. Both halves are equal, turned around the middle, only colours and names on the shops say which one it is
 import * as THREE from 'three';
 import { createMotes, makeSurface, pace, rough, tiled } from 'engine';
