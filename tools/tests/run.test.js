@@ -8,7 +8,7 @@ import { walk } from '../../engine/3d/moves/walk.js';
 import { rush } from '../../engine/3d/moves/rush.js';
 
 const V = 5.6, DT = 1 / 120, SIDES = [['R', 1], ['L', -1]];
-const body = extra => ({ dt: DT, sides: SIDES, speed: V, gx: 0, gz: -1, gust: { x: 0, z: 0 }, spin: 0, phase: 0, long: stepLength(V), moving: 1, haste: 1, crouch: 0, slide: 0, pitch: 0, aim: 0, carry: 1, grip: 0.24, air: 0, hips: { x: 0, y: 0.9, z: 0.1 }, ...extra });
+const body = extra => ({ dt: DT, sides: SIDES, speed: V, gx: 0, gz: -1, gust: { x: 0, z: 0 }, spin: 0, phase: 0, long: stepLength(V), moving: 1, haste: 1, crouch: 0, slide: 0, pitch: 0, aim: 0, carry: 1, grip: 0.24, blade: 0, own: false, air: 0, hips: { x: 0, y: 0.9, z: 0.1 }, ...extra });
 // Poses of whole steps, once it has settled
 function film(extra = {}, seconds = 2, make = run) {
   const move = make(), b = body(extra), out = [];
@@ -54,4 +54,25 @@ test('it throws itself forward to start and sits back to stop', () => {
   const lean = z => { const move = rush(), b = body({ gust: { x: 0, z } }); let p; for (let t = 0; t < 0.4; t += DT) { p = createPose(); move.pose(p, b); } return p; };
   assert.ok(lean(-3).chest.pitch < -0.1 && lean(-3).eyes.z < 0);
   assert.ok(lean(3).chest.pitch > 0.05 && lean(3).eyes.y < -0.05);
+});
+
+test('running aside the knees go where the feet go', () => {
+  for (const gx of [1, -1]) for (const { p } of film({ gx, gz: 0 })) for (const [side, o] of SIDES) {
+    const f = p[side], knee = Math.atan2(gx, 0) * -1 + o * (f.out - 0.03), between = (p.pelvis.yaw + f.yaw) / 2;
+    assert.ok(Math.abs(knee - between) < 0.15, `${side} ${knee} ${between}`);
+  }
+});
+
+test('the whole body runs: shoulders, head and weapon go with the steps, but not when aiming or for the player', () => {
+  const range = (list, f) => { const all = list.map(({ p }) => f(p)); return Math.max(...all) - Math.min(...all); };
+  const seen = film(), aims = film({ aim: 1, carry: 0 }), own = film({ own: true });
+  assert.ok(range(seen, p => p.chest.yaw) > 0.25 && range(seen, p => p.head.pitch) > 0.05 && range(seen, p => p.hands.x) > 0.05);
+  assert.ok(range(aims, p => p.chest.yaw) < 0.15 && range(aims, p => p.hands.x) < 1e-6);
+  assert.ok(range(own, p => p.chest.yaw) < 0.18);
+});
+
+test('a pistol is held away from the chest in a hurry, a long weapon stays at the shoulder', () => {
+  const far = extra => film(extra).reduce((sum, { p }, i, all) => sum + p.hands.z / all.length, 0);
+  assert.ok(far({}) < -0.1);
+  assert.ok(Math.abs(far({ blade: 0.3 })) < 0.01);
 });
