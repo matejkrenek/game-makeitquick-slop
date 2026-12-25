@@ -59,6 +59,7 @@ async function buildGarage(stage, { m, crumble }, own) {
   add(box(2 * X + 1, 0.2, 2 * Z + 1, 0), mats.floor, 0, -0.1, 0);
   solids.push([{ min: new THREE.Vector3(-X - 1, -0.2, -Z - 1), max: new THREE.Vector3(X + 1, 0, Z + 1) }, 'concrete']);
   add(box(2 * X, 0.2, 2 * Z, 0), mats.concrete, 0, HIGH + 0.1, 0, { shade: false });
+  person.solid(new THREE.Box3(new THREE.Vector3(-X, HIGH, -Z), new THREE.Vector3(X, HIGH + 0.3, Z)), 'concrete');   // nobody gets over the walls from the roof of a car
   for (const x of [-10.3, -5.1, 0.1 - 0.1, 5.1, 10.3]) add(box(0.4, HIGH - BEAM, 2 * Z, 0.01), mats.concrete, x, (HIGH + BEAM) / 2, 0);
   const band = x => x < 0 ? mats.west : mats.east;
   // Walls are white with a band in the colour of the side

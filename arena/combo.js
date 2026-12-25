@@ -82,4 +82,4 @@ export function createCombo({ onStep = () => {}, onWarn = () => {}, onLost = () 
   return combo;
 }
 // Whether a move of somebody still goes on
-export const moving = person => !!(person.sliding || person.dodging || person.stunting || person.vault);
+export const moving = person => !!(person.sliding || person.dodging || person.stunting || person.vault || person.wallrun);
