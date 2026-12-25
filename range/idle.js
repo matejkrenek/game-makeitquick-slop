@@ -62,8 +62,19 @@ const HANDGUARD = {
     [0.92, 'thing', { at: [-0.001, 0.006, 0.005], turn: [0.024, -0.008, -0.03], time: 0.28 }], [1.25, 'thing', { at: [0, -0.001, 0], turn: [-0.006, 0, 0], time: 0.3 }]
   ]
 };
+// On a grip under the handguard the hand cannot slide along: the fingers let go one after another and close around it again. The same names as above, so that both kinds are chosen in the same way
+const ROUND = {
+  id: 'handguard', name: 'Along the handguard', often: 3, home: 0.6,
+  steps: [
+    [0, 'left', { fingers: { little: open(22, 16, 8) }, time: 0.24 }], [0.08, 'left', { fingers: { ring: open(22, 16, 8) }, time: 0.24 }], [0.16, 'left', { fingers: { middle: open(18, 14, 8), thumb: open(10, 10, 5) }, time: 0.24 }], [0.24, 'left', { fingers: { index: open(14, 12, 6) }, time: 0.24 }],
+    [0.18, 'thing', { at: [0.002, -0.006, 0], turn: [-0.03, 0.01, 0.03], time: 0.5 }],
+    [0.7, 'left', { fingers: { index: [1, 2, 1], thumb: [2, 2, 1] }, time: 0.16 }], [0.76, 'left', { fingers: { middle: [2, 2, 1] }, time: 0.16 }], [0.8, 'grip', 0.34], [0.84, 'left', { fingers: { ring: [2, 2, 1] }, time: 0.16 }], [0.92, 'left', { fingers: { little: [2, 2, 1] }, time: 0.16 }],
+    [0.8, 'thing', { at: [-0.001, 0.006, 0.005], turn: [0.024, -0.008, -0.03], time: 0.28 }], [1.13, 'thing', { at: [0, -0.001, 0], turn: [-0.006, 0, 0], time: 0.3 }]
+  ]
+};
 const inOrder = move => ({ ...move, steps: [...move.steps].sort((a, b) => a[0] - b[0]) });
 export const idlePistol = [SLIP, SUPPORT, FINGERS].map(inOrder);
 export const idleRifle = [HANDGUARD, HEAVE, { ...FINGERS, often: 1 }].map(inOrder);
+export const idleGrip = [ROUND, { ...HEAVE, steps: HEAVE.steps.filter(s => s[1] !== 'left') }, { ...FINGERS, often: 1 }].map(inOrder);   // with a foregrip, see weapons/foregrips
 // A light pistol keeps the fingers busy, a heavy one sinks and is taken again
 export const idleLight = [{ ...FINGERS, often: 4 }, SUPPORT].map(inOrder), idleHeavy = [{ ...SLIP, often: 4 }, SUPPORT].map(inOrder);
