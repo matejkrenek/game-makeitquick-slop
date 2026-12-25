@@ -1,6 +1,6 @@
 // The arena: a concrete hall 22 x 22 m with cover to walk around and four dark gates from which they come
 import * as THREE from 'three';
-import { box, turned } from 'engine';
+import { box, createMotes, turned } from 'engine';
 
 const HALF = 11, HIGH = 5, GATE = 1.4, TALL = 2.5, DEEP = 4.5, THICK = 0.3;
 export const SIZE = HALF + DEEP;
@@ -64,6 +64,7 @@ export function buildArena(stage, kit) {
 
   // Lamps hang above the four quarters
   const strip = new THREE.MeshStandardMaterial({ color: '#000', emissive: '#fff0dc', emissiveIntensity: 20 });
+  const lamps = [];
   for (const [x, z] of [[-3.6, -3.6], [3.6, 3.6], [3.6, -3.6], [-3.6, 3.6]]) {
     add(box(1.9, 0.07, 0.34, 0.01), m.paint, x, 4.42, z).castShadow = false;
     add(box(1.8, 0.02, 0.24, 0.004), strip, x, 4.38, z).castShadow = false;
@@ -72,13 +73,15 @@ export function buildArena(stage, kit) {
     l.position.set(x, 4.34, z); l.target.position.set(x * 1.12, 0, z * 1.12);
     l.castShadow = true; l.userData.detail = 0.5; l.shadow.radius = 2.5; l.shadow.bias = -0.0004; l.shadow.normalBias = 0.025; l.shadow.camera.near = 0.3; l.shadow.camera.far = 16;
     scene.add(l, l.target);
+    lamps.push(l);
   }
   // Light that comes back from everywhere, without shadows of its own
-  const back = new THREE.HemisphereLight('#fff1e0', '#8d8a84', 0.28);
+  const back = new THREE.HemisphereLight('#fff1e0', '#8d8a84', 0.2);
   scene.add(back);
   scene.environmentIntensity = 1;
   scene.updateMatrixWorld(true);
-  return { gates, surround, update(dt) { for (const g of gates) g.update(dt); } };
+  const motes = createMotes(scene, { lamps, count: 600, box: [12, 4.4, 12], size: 0.0055, dim: 0.02, power: 0.2 });
+  return { gates, surround, update(dt) { motes.update(dt); for (const g of gates) g.update(dt); } };
 }
 
 let striped = null;

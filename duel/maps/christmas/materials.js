@@ -7,13 +7,13 @@ const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), clamp = v => Math.
 export function createMaterials() {
   const cloud = rough('xmas-cloud', 3, 3, 5), grit = rough('xmas-grit', 40, 40, 3), fine = tiled('xmas-fine', 200), fibre = tiled('xmas-fibre', 9, 200), bend = rough('xmas-bend', 2, 4, 3), lump = rough('xmas-lump', 9, 9, 4);
   const make = o => makeSurface({ size: 512, vertexColors: true, ...o });
-  const snow = make({ metres: 2.2, size: 1024, paint(p, x, y) {
+  const snow = make({ metres: 2.2, close: 0.35, size: 1024, paint(p, x, y) {
     const c = cloud(x, y), l = lump(x, y), f = fine(x, y), shine = f > 0.93 ? 1 : 0;
     p.color = mix([0.86, 0.9, 0.96], [0.97, 0.98, 1], c * 0.6 + l * 0.4);
     p.height = l * 0.03 + c * 0.02 + grit(x, y) * 0.0035;
     p.rough = 0.88 - shine * 0.5;   // single crystals
   } });
-  const cobble = make({ metres: 1.6, size: 1024, paint(p, x, y) {
+  const cobble = make({ metres: 1.6, close: 0.8, size: 1024, paint(p, x, y) {
     // Rows of stones, every other one shifted, no two the same
     const ny = y * 16 + (lump(x, y) - 0.5) * 0.7, row = Math.floor(ny), u = x * 13 + (row % 2) * 0.5 + (lump(y, x) - 0.5) * 0.9, col = Math.floor(u) % 13, a = u - Math.floor(u) - 0.5, b = ny - row - 0.5, size = 1 + ((col * 7 + row * 11) % 5) * 0.03, r = (Math.hypot(a, b) * 0.5 + Math.max(Math.abs(a), Math.abs(b)) * 1.3) * size;
     const stone = 1 - step(0.72, 0.88, r + (grit(x, y) - 0.5) * 0.16), tone = ((col * 37 + row * 91) % 17) / 17, ice = step(0.5, 0.75, cloud(x, y));
@@ -26,12 +26,12 @@ export function createMaterials() {
     p.color = mix([0.36, 0.36, 0.37], [0.5, 0.49, 0.48], g * 0.6 + tone * 0.4).map(v => v * (1 - joint * 0.5));
     p.height = g * 0.004 - joint * 0.012; p.rough = 0.9;
   } });
-  const plaster = make({ metres: 2.6, paint(p, x, y) {
+  const plaster = make({ metres: 2.6, close: 0.8, paint(p, x, y) {
     const c = cloud(x, y), g = grit(x, y);
     p.color = [1, 1, 1].map(v => v * (0.8 + c * 0.2)); p.height = g * 0.003 + c * 0.004; p.rough = 0.92;
   } });
   // Boards 14 cm wide along X
-  const boards = make({ metres: 1.12, size: 1024, paint(p, x, y) {
+  const boards = make({ metres: 1.12, close: 0.6, along: [0.12, 1], size: 1024, paint(p, x, y) {
     const n = y * 8, i = Math.floor(n), v = n - i, gap = 1 - step(0.02, 0.05, Math.min(v, 1 - v)), hair = fibre(y + i * 0.13, x) * 0.5 + fibre(y * 1.7 % 1, x + 0.4) * 0.5, ring = Math.sin((v * 3 + bend(x, y) * 4 + i) * 6.28) * 0.5 + 0.5, tone = (i * 5 % 8) / 8;
     p.color = mix([0.46, 0.38, 0.3], [0.62, 0.53, 0.43], ring * 0.4 + hair * 0.35 + tone * 0.25).map(c => c * (1 - gap * 0.75));
     p.height = -gap * 0.006 + hair * 0.0006 + ring * 0.0003; p.rough = 0.78 + hair * 0.15;
