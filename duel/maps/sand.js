@@ -2,7 +2,8 @@
 // Two houses to walk through, two broken walls with an arch, a well under a sail in the middle, stalls, carts and sandbags. Behind the walls there are only things to look at
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { box, pace, makeSurface, random, rough, tiled, turned } from 'engine';
+import { box, closeUp, createMotes, makeSurface, pace, random, rough, tiled, turned } from 'engine';
+import { photo } from './surfaces/photo.js';
 
 const HALF = [13, 11];   // of the yard, x and z
 const SUN = new THREE.Vector3(0.56, 0.7, 0.4).normalize(), HAZE = [0.86, 0.72, 0.54], THICK = 0.34;
@@ -43,39 +44,23 @@ function worn(material, { sand = 0, spots = 0.22 } = {}) {
 
 function createMaterials() {
   const cloud = rough('sand-cloud', 3, 3, 5), grit = rough('sand-grit', 64, 64, 3), bend = rough('sand-bend', 3, 3, 3), patch = rough('sand-patch', 2, 2, 3), fine = tiled('sand-fine', 256), hair = tiled('sand-hair', 5, 210), pore = tiled('sand-pore', 90), cracks = rough('sand-crack', 7, 7, 4), slits = tiled('sand-slit', 3, 60);
-  const surface = (o, wear) => worn(makeSurface(o), wear), plain = (color, more, wear) => worn(new THREE.MeshStandardMaterial({ color, roughness: 0.85, ...more }), wear);
+  const surface = (o, wear) => worn(o.isMaterial ? o : makeSurface(o), wear), plain = (color, more, wear) => worn(new THREE.MeshStandardMaterial({ color, roughness: 0.85, ...more }), wear);
   const m = {};
   // Ripples made by the wind, trodden flat in places, and small stones
-  m.sand = surface({ metres: 3, size: 1024, sharp: 16, paint(p, x, y) {
-    const b = bend(x, y), k = step(0.4, 0.62, patch(y, x)), wave = sin((y * 26 + b * 9 + x * 3) * 2 * PI) * 0.5 + 0.5, g = grit(x, y), f = fine(x, y), stone = step(0.955, 0.985, pore(x, y));
-    p.color = mix(mix([0.69, 0.575, 0.43], [0.81, 0.7, 0.545], wave * k * 0.55 + g * 0.45), [0.52, 0.42, 0.32], stone * 0.6);
-    p.height = wave ** 1.6 * k * 0.0065 + g * 0.0035 + f * 0.0007 + cloud(x, y) * 0.012 + stone * 0.004;
-    p.rough = 0.93 + f * 0.07;
-  } }, { spots: 0.2 });
+  m.sand = surface(photo('sand', { tone: [0.77, 0.655, 0.5], sharp: 16, close: 0.5 }), { spots: 0.2 });
   // Clay and straw over bricks that are seen where it has fallen off
   const bricks = (x, y) => { const row = Math.floor(y * 46), u = (x * 16 + (row % 2) * 0.5) % 1, v = y * 46 % 1; return min(step(0, 0.07, u) * step(1, 0.93, u), step(0, 0.16, v) * step(1, 0.84, v)); };
-  m.clay = surface({ metres: 4.4, size: 1024, paint(p, x, y) {
-    const c = cloud(x, y), g = grit(x, y), off = step(0.705, 0.72, patch(y, x) * 0.8 + c * 0.2 + g * 0.05), b = off ? bricks(x, y) : 0, crack = (1 - step(0.001, 0.007, abs(cracks(x, y) - 0.5))) * step(0.52, 0.62, bend(x, y)), straw = step(0.86, 0.95, hair(x, y)) * step(0.5, 0.7, g);
-    p.color = mix(mix(mix([0.72, 0.62, 0.5], [0.85, 0.76, 0.64], c * 0.7 + g * 0.3), [0.55, 0.42, 0.29], crack * 0.35), mix([0.5, 0.38, 0.27], [0.69, 0.48, 0.33], b * (0.7 + g * 0.3)), off);
-    p.color = p.color.map(v => v + straw * 0.05);
-    p.height = c * 0.022 + g * 0.0035 + straw * 0.001 - crack * 0.002 - off * (0.016 - b * 0.008);
-    p.rough = 0.88 + g * 0.1;
-  } }, { sand: 0.75 });
-  for (const [name, color] of [['ochre', '#f0dabb'], ['white', '#fffaf2'], ['rose', '#efcfb8']]) { const one = m[name] = m.clay.clone(); one.color.set(color); if (name === 'white') one.color.multiplyScalar(1.22); worn(one, { sand: 0.75 }); }
-  m.stone = surface({ metres: 1.6, size: 512, paint(p, x, y) {
+  m.clay = surface(photo('rough', { metres: 2.6, tone: [0.79, 0.7, 0.58], close: 0.7 }), { sand: 0.75 });
+  for (const [name, color] of [['ochre', '#f0dabb'], ['white', '#fffaf2'], ['rose', '#efcfb8']]) { const one = m[name] = closeUp(m.clay.clone(), 2.6, 0.7); one.color.multiply(new THREE.Color(color)); if (name === 'white') one.color.multiplyScalar(1.22); worn(one, { sand: 0.75 }); }
+  m.stone = surface({ metres: 1.6, close: 1, size: 512, paint(p, x, y) {
     const c = cloud(x, y), g = grit(x, y), bed = sin((y * 11 + bend(x, y) * 3) * 2 * PI) * 0.5 + 0.5;
     p.color = mix([0.66, 0.54, 0.39], [0.82, 0.71, 0.54], c * 0.5 + bed * 0.2 + g * 0.3);
     p.height = c * 0.01 + bed * 0.0015 + g * 0.003;
     p.rough = 0.85 + g * 0.1;
   } }, { sand: 0.4 });
   // Boards bleached by the sun. The grain goes along u
-  m.wood = surface({ metres: 1.2, size: 512, paint(p, x, y) {
-    const h = hair(x, y), ring = sin((y * 15 + bend(x, y) * 6) * 2 * PI) * 0.5 + 0.5, gap = step(0.86, 0.97, slits(x, y));
-    p.color = mix(mix([0.4, 0.29, 0.2], [0.6, 0.47, 0.34], h * 0.6 + ring * 0.4), [0.2, 0.14, 0.1], gap * 0.8);
-    p.height = h * 0.0009 + ring * 0.0004 - gap * 0.002;
-    p.rough = 0.75 + h * 0.2;
-  } }, { sand: 0.25, spots: 0.3 });
-  m.door = worn(Object.assign(m.wood.clone(), { color: new THREE.Color('#7fc0c4').multiplyScalar(1.9) }), { sand: 0.3, spots: 0.3 });   // painted long ago
+  m.wood = surface(photo('timber', { metres: 0.8, tone: [0.52, 0.4, 0.285], close: 0.5, along: [0.12, 1], roughness: 1.4 }), { sand: 0.25, spots: 0.3 });
+  m.door = worn(Object.assign(closeUp(m.wood.clone(), 0.8, 0.5, [0.12, 1]), { color: m.wood.color.clone().multiply(new THREE.Color('#7fc0c4')).multiplyScalar(1.9) }), { sand: 0.3, spots: 0.3 });   // painted long ago
   m.jar = surface({ metres: 0.8, size: 512, paint(p, x, y) {
     const c = cloud(x, y), g = grit(x, y), line = sin(y * 40 * 2 * PI) * 0.5 + 0.5;
     p.color = mix([0.52, 0.31, 0.21], [0.71, 0.48, 0.34], c * 0.7 + g * 0.3);
@@ -89,7 +74,7 @@ function createMaterials() {
   } }, { sand: 0.35, spots: 0.35 });
   // Cloth lets a part of the light through, so its lower side is not black
   const cloth = (stripe, k = 0.3) => {
-    const one = surface({ metres: 1.2, size: 256, side: THREE.DoubleSide, paint(p, x, y) {
+    const one = surface({ metres: 1.2, close: 0.3, size: 256, side: THREE.DoubleSide, paint(p, x, y) {
       const w = (abs(sin(x * 90 * PI)) + abs(sin(y * 90 * PI))) / 2;
       p.color = stripe(x).map(v => v * (0.86 + 0.14 * w) * (0.92 + 0.16 * cloud(x, y)));
       p.height = w * 0.0006; p.rough = 0.92;
@@ -392,28 +377,6 @@ void main() {
   return o;
 }
 
-// Sand in the air, carried by the wind
-function createWind(scene) {
-  const N = 340, R = [14, 3.2, 12], dice = random('sand', 'wind'), at = new Float32Array(N * 3), pace = Float32Array.from({ length: N }, () => 0.5 + dice()), geo = new THREE.BufferGeometry();
-  for (let i = 0; i < N; i++) { at[i * 3] = (dice() * 2 - 1) * R[0]; at[i * 3 + 1] = dice() ** 2 * R[1]; at[i * 3 + 2] = (dice() * 2 - 1) * R[2]; }
-  geo.setAttribute('position', new THREE.BufferAttribute(at, 3));
-  const dots = new THREE.Points(geo, new THREE.PointsMaterial({ color: '#ffe0ae', size: 0.013, transparent: true, opacity: 0.5, depthWrite: false }));
-  dots.frustumCulled = false; dots.raycast = () => {};
-  scene.add(dots);
-  let time = 0;
-  return dt => {
-    time += dt;
-    const gust = 0.7 + 0.5 * sin(time * 0.37) + 0.3 * sin(time * 1.13);
-    for (let i = 0, k = 0; i < N; i++, k += 3) {
-      at[k] += dt * gust * pace[i] * 1.1; at[k + 1] += dt * 0.16 * sin(time * 1.7 * pace[i] + i); at[k + 2] += dt * 0.35 * sin(time * 0.6 + i * 0.7);
-      if (at[k] > R[0]) at[k] = -R[0];
-      if (at[k + 1] < 0.02) at[k + 1] = 0.02;
-      if (abs(at[k + 2]) > R[2]) at[k + 2] *= -0.99;
-    }
-    geo.attributes.position.needsUpdate = true;
-  };
-}
-
 // ---- The map ----
 async function layout(q) {
   const [X, Z] = HALF, dice = random('sand', 'yard'), rest = pace(), spin = () => (dice() - 0.5) * 0.5;
@@ -555,6 +518,7 @@ export default {
   floors: [-1, 1].map(s => ({ ground: 'carpet', at: [s * 6.7, s * 4.5], r: [0.9, 1.3] })),   // the rugs in both houses
   area: { min: [0.4 - HALF[0], 0.4 - HALF[1]], max: [HALF[0] - 0.4, HALF[1] - 0.4] }, start: [0, -2.6], air: 34,
   light: [2.6, 2, -1.6],
+  look: { aoReach: [0.55, 0.02], air: { beams: 1, thick: 0.0018, low: 0.12, reach: 34, tint: '#ffe8c8' } },
   show: { at: [2.6, 7.2], yaw: 1.3, eye: [4.4, 1.35, 10], look: [1.75, 1, 7.72], fov: 38 },
   surfaces: createMaterials,
   async build({ scene, person }, _, surfaces) {   // stops for a breath now and then, the menu runs meanwhile
@@ -563,20 +527,21 @@ export default {
     const things = await q.finish(scene);
     scene.add(sky());
     scene.fog = new THREE.Fog(new THREE.Color(...HAZE), 40, 330);
-    const sun = new THREE.DirectionalLight('#ffe6c4', 5.8), c = sun.shadow.camera;
+    const sun = new THREE.DirectionalLight('#ffe6c4', 6.6), c = sun.shadow.camera;
     sun.position.copy(SUN).multiplyScalar(40);
     sun.castShadow = true; sun.userData.detail = 1; sun.shadow.radius = 1.6; sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.03;
     Object.assign(c, { left: -17.5, right: 17.5, top: 15, bottom: -15, near: 12, far: 64 }); c.updateProjectionMatrix();
     scene.add(sun, sun.target, new THREE.HemisphereLight('#9fc4ff', '#c9b397', 0.35));
-    scene.environmentIntensity = 0.95;
+    scene.environmentIntensity = 0.72;
     for (const s of q.solids) if (s.min.y >= 0) person.walls.push(s);   // all but the ground
+    const motes = createMotes(scene, { sun, count: 900, box: [16, 4, 16], size: 0.006, color: [1, 0.84, 0.62], dim: 0.05, drift: [0.55, -0.03, 0.2], sway: 0.35, power: 1.4 });   // blown sand
     return {
       // Many things are one mesh here, so what stops bullets and what stops cases are two lists
       surround(gun) {
         for (const o of things) { const { surface } = o.userData; if (surface) gun.target(o, surface, surface === 'cloth' ? { through: 0.97 } : {}); }
         for (const s of q.solids) gun.solid(s, s.surface);
       },
-      update: createWind(scene)
+      update: motes.update
     };
   }
 };

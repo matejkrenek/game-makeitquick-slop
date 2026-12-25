@@ -17,7 +17,7 @@ export default {
   light: [2.6, 2.2, 4.6],   // not in the middle, there is the tree
   show: { at: [2.2, 5.2], yaw: 0.42, eye: [1.18, 1.35, 8.3], look: [1.25, 1.0, 5.2], fov: 38 },
   room: 'square', ground: 'snow',
-  look: { exposure: 1.02, bloom: 0.1 },
+  look: { exposure: 1.02, bloom: 0.1, aoReach: [0.55, 0.02], air: { beams: 0.14, lamps: 0.35, thick: 0.0045, low: 0.06, reach: 34 } },
   surfaces: createMaterials, build
 };
 
@@ -120,16 +120,16 @@ async function build(stage, _, surfaces) {
   scene.add(bulbs);
 
   // ---- Light: the moon with the only shadows, the lamps, and the sky
-  const moon = new THREE.DirectionalLight('#a9c4ff', 1.5);
+  const moon = new THREE.DirectionalLight('#a9c4ff', 2.1);
   moon.position.set(...MOON); moon.castShadow = true; moon.userData.detail = 1;
   Object.assign(moon.shadow.camera, { left: -19, right: 19, top: 19, bottom: -19, near: 1, far: 60 });
   moon.shadow.radius = 2; moon.shadow.bias = -0.0004; moon.shadow.normalBias = 0.03;
   scene.add(moon, moon.target);
-  scene.add(new THREE.HemisphereLight('#7f9bd6', '#8a8fa6', 0.55));
+  scene.add(new THREE.HemisphereLight('#7f9bd6', '#8a8fa6', 0.38));
   const glow = new THREE.PointLight('#ffa860', 34, 13, 2);   // from the tree
   glow.position.set(0, 3.1, 0); scene.add(glow);
   scene.fog = new THREE.FogExp2('#22304f', 0.011);
-  scene.environmentIntensity = 1;
+  scene.environmentIntensity = 0.8;
   scene.add(sky(), snowfall(time));
   // Bullets meet a flat ground, blood has to lie on the snow over it
   return { surround: kit.surround, seen: scene.children.filter(o => o.name === 'ground'), update(dt) { time.value += dt; } };

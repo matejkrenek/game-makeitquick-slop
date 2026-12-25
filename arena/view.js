@@ -1,5 +1,6 @@
 // Arena view: waves of dummies run at the player, who shoots them with the weapons of the range. The player is hurt, heals after a while and starts again after falling
 import { createStage3d } from 'engine';
+import { LOOK } from '../game/look.js';
 import { Vector3 } from 'three';
 import { KEYS, createShooter } from '../range/shooter.js';
 import { aimAtHip } from '../ui/crosshair.js';
@@ -88,6 +89,7 @@ export function createArenaStage(host, { menu, loadout, crates, music }) {
     if (!wave.list.length && !enemies.live.length) { wave = null; waiting = REST; pay(forWave(data.wave)); data.message = 'Clear'; enemies.sweep(); }
   }
   const stage = createStage3d(host, {
+    look: LOOK,
     live: ['arena'], away: 'arena-away', light: [0, 1.6, 0], person: { x: 0, z: 0, speed: 2.3, runSpeed: 5.6, aimSpeed: 1.2 },
     data: { fps: 0, slow: '', hp: PLAYER.health, max_hp: PLAYER.health, wave: 0, left: 0, kills: 0, score: 0, earned: 0, message: '', hint: '', best: 0, feed: [], begun: false, shooter },
     actions: { ...shooter.actions },

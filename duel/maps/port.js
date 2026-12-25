@@ -2,6 +2,7 @@
 // Everything has its twin turned half around the middle. Steps on steel plates and in puddles are heard far, on wet asphalt hardly
 import * as THREE from 'three';
 import { makeSurface, pace, rough, tiled } from 'engine';
+import { photo } from './surfaces/photo.js';
 import { blend, canvasTexture, clamp, createKit, dice, lamp, layer, sheltered, sky, soft, spotted, sunlight, upright } from './large/kit.js';
 import { boards, cells } from './large/build.js';
 
@@ -37,7 +38,7 @@ export default {
     ...PLATES.map(([x, z, w, d]) => ({ ground: 'metal', ...spread([x, z], w, d) })),
     ...BOXES.filter(b => b.open).map(b => ({ ground: 'wood', ...inside(b) }))
   ]),
-  look: { exposure: 1.2, bloom: 0.14 },
+  look: { exposure: 1.2, bloom: 0.14, aoReach: [0.55, 0.02], air: { beams: 0.05, lamps: 0.55, thick: 0.0055, low: 0.08, reach: 40 } },
   surfaces: createMaterials, build
 };
 
@@ -76,12 +77,12 @@ async function build(stage, base, m) {
 
   // ---- Light: cold floodlights from the crane, warm lamps between the containers
   sunlight(scene, '#c6dcff', 2.5, MAST, [X + 1, Z + 1], { high: 8 });
-  scene.add(new THREE.HemisphereLight('#6b88b2', '#55555d', 1.15));
+  scene.add(new THREE.HemisphereLight('#6b88b2', '#55555d', 0.7));
   for (const [x, z] of [[-18.6, -1.9], [-8.4, -12.6], [12.6, -13], [1.4, -6.4], [21, -9.6]]) for (const s of [-1, 1]) lamp(scene, new THREE.Vector3(s * x, 3.6, s * z), '#ff9a3c', 34, 11);
   for (const s of [-1, 1]) lamp(scene, new THREE.Vector3(s * -22.4, 3, s * 3.2), '#cfe0ff', 16, 7);
   for (const { at: [x, z], open } of BOXES) if (open) for (const s of [-1, 1]) lamp(scene, new THREE.Vector3(s * x, 2.2, s * z), '#bfe0ff', 5, 5);
   scene.fog = new THREE.FogExp2('#1c2738', 0.013);
-  scene.environmentIntensity = 1.5;
+  scene.environmentIntensity = 1.1;
   scene.add(sky({ low: [0.075, 0.095, 0.14], high: [0.012, 0.02, 0.045], sun: [0.1, 0.12, 0.17], way: [-0.5, 0.35, 0.6], disc: 2, clouds: 0.9, cloud: [0.055, 0.062, 0.08] }));
   const covers = BOXES.flatMap(b => { const { min: a, max: c } = inside(b), h = b.hues.length * TALL; return [[a[0], a[1], c[0], c[1], h], [-c[0], -c[1], -a[0], -a[1], h]]; }).concat([[-WIDE / 2, -LONG / 2, WIDE / 2, LONG / 2, 2 * TALL]]);
   scene.add(rain(time, covers));
@@ -245,18 +246,15 @@ function rain(time, covers) {
 function createMaterials() {
   const cloud = rough('port-cloud', 3, 3, 5), grit = rough('port-grit', 64, 64, 3), lump = rough('port-lump', 8, 8, 4), fine = tiled('port-fine', 256), run = rough('port-run', 24, 3, 3), stone = cells(61, 90), drops = cells(71, 9);
   const make = o => makeSurface({ size: 512, vertexColors: true, ...o });
-  const asphalt = spotted(makeSurface({ metres: 1.8, size: 1024, sharp: 16, paint(p, x, y) {
-    const s = stone(x, y), k = 1 - soft(0.25, 0.6, s.near), g = grit(x, y), crack = soft(0.008, 0.002, abs(cloud(x, y) - 0.5)) * soft(0.5, 0.65, lump(y, x));
-    p.color = blend([0.17, 0.175, 0.185], blend([0.27, 0.275, 0.28], [0.44, 0.43, 0.41], s.id), k * 0.8).map(v => v * (1 - crack * 0.6)); p.height = k * 0.0028 + g * 0.001 - crack * 0.004; p.rough = 0.5 - k * 0.16 + g * 0.1;
-  } }), { spots: 0.3, size: 6, wet: 0.55 });
+  const asphalt = spotted(photo('asphalt', { tone: [0.27, 0.272, 0.28], sharp: 16, close: 0.5, roughness: 0.65 }), { spots: 0.3, size: 6, wet: 0.55 });
   // Water over the asphalt, still and dark, broken only by drops
   const pool = spotted(makeSurface({ metres: 1.6, size: 512, sharp: 16, paint(p, x, y) { const c = drops(x, y), r = c.near; p.color = [0.11, 0.12, 0.135]; p.height = c.id > 0.45 ? sin(min(r * 5, 3) * 2 * PI) * 0.0007 * max(0, 1 - r * 1.6) : 0; p.rough = 0.12; } }), { spots: 0, edge: 0.35 });
-  const steel = make({ metres: 2.2, paint(p, x, y) { const g = grit(x, y), r = soft(0.62, 0.8, lump(x, y) * 0.6 + run(x, y) * 0.3 + g * 0.1), w = soft(0.45, 0.75, run(x, y)) * 0.2; p.color = blend([0.92, 0.92, 0.92].map(v => v * (0.84 + 0.16 * cloud(x, y) - w)), [0.56, 0.38, 0.27], r * 0.6); p.height = g * 0.0005 - r * 0.0007; p.rough = 0.36 + r * 0.4 + g * 0.12; } });
-  const concrete = make({ metres: 2.4, paint(p, x, y) { const c = cloud(x, y), g = grit(x, y), w = soft(0.45, 0.7, run(x, y)); p.color = blend([0.42, 0.42, 0.41], [0.62, 0.61, 0.59], c * 0.6 + g * 0.4).map(v => v * (1 - 0.3 * w)); p.height = g * 0.0014 + c * 0.003; p.rough = 0.62 + g * 0.2; } });
+  const steel = make({ metres: 2.2, close: 0.4, paint(p, x, y) { const g = grit(x, y), r = soft(0.62, 0.8, lump(x, y) * 0.6 + run(x, y) * 0.3 + g * 0.1), w = soft(0.45, 0.75, run(x, y)) * 0.2; p.color = blend([0.92, 0.92, 0.92].map(v => v * (0.84 + 0.16 * cloud(x, y) - w)), [0.56, 0.38, 0.27], r * 0.6); p.height = g * 0.0005 - r * 0.0007; p.rough = 0.36 + r * 0.4 + g * 0.12; } });
+  const concrete = photo('concrete', { vertexColors: true, tone: [0.52, 0.515, 0.5], close: 0.6 });
   // Steel with raised drops against slipping
   const tread = make({ metres: 0.32, paint(p, x, y) { const u = x * 8, v = y * 8, i = floor(u), j = floor(v), a = u - i - 0.5, b = v - j - 0.5, t = (i + j) % 2 ? PI / 4 : -PI / 4, q = a * cos(t) + b * sin(t), r = -a * sin(t) + b * cos(t), h = soft(1, 0.7, hypot(q / 0.42, r / 0.13)), g = grit(x, y); p.color = blend([0.46, 0.44, 0.42], [0.8, 0.79, 0.77], h * 0.7 + g * 0.2); p.height = h * 0.0022; p.rough = 0.42 - h * 0.12 + g * 0.1; p.metal = 0.75; } });
-  const plywood = boards({ metres: 2.4, rows: 4, low: [0.42, 0.3, 0.19], high: [0.66, 0.5, 0.34], gap: 0.006, rise: 0.002, seed: 'port-ply', shine: 0.55 });
-  const fresh = boards({ metres: 1, rows: 7, low: [0.6, 0.46, 0.31], high: [0.92, 0.77, 0.57], gap: 0.03, seed: 'port-crate' });
+  const plywood = photo('planks', { vertexColors: true, tone: [0.5, 0.38, 0.26], close: 0.4, along: [0.12, 1] });
+  const fresh = photo('planks', { vertexColors: true, tone: [0.74, 0.6, 0.43], close: 0.4, along: [0.12, 1] });
   const plain = o => new THREE.MeshStandardMaterial({ vertexColors: true, ...o });
   const wearing = canvasTexture(512, 512, (g, n) => { const rnd = dice(8); g.fillStyle = '#fff'; g.fillRect(0, 0, n, n); g.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 1500; i++) { g.globalAlpha = rnd.of(0.2, 0.9); g.fillRect(rnd() * n, rnd() * n, rnd.of(1, 9), rnd.of(1, 6)); } });
   wearing.wrapS = wearing.wrapT = THREE.RepeatWrapping;

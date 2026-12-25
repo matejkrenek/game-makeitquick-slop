@@ -1,5 +1,6 @@
 // Range view: the player stands at the table, walks, leans, aims and shoots weapons from weapons.js into the paper
 import { createStage3d, warmFinish } from 'engine';
+import { LOOK } from '../game/look.js';
 import { buildRange } from './build.js';
 import { bestScore } from '../arena/best.js';
 import { FITS } from './loadout.js';
@@ -85,6 +86,7 @@ export function createRangeStage(host, { menu, arena, duel, assembly, range: pla
   // The menu is seen before there are weapons, they come while the player is in it
   const arm = () => arming ??= Promise.all([range.arm(), createOwnBody(stage).then(made => { body = made; body.show(!out); })]).then(() => stage.settle());
   const stage = createStage3d(host, {
+    look: LOOK,
     live: ['range'], away: 'range-away', light: [0, 1.5, 0.1], data: { fps: 0, holes: 0, slow: '', hints: [], begun: false, loading: false, duel_loading: false, range_loading: false, assembly_loading: false, packing: false, visiting: false, arena_best: '', crate: '', won: null, used: false, shooter }, person: { x: 0, z: 0.05 },
     actions: { ...shooter.actions, paper: ['KeyG', 'Pad3'] },
     async build(s) {
