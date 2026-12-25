@@ -2,7 +2,7 @@
 // The shed with the saw stands in the middle, around it a gravel yard with stacks of timber, at the edges grass, leaves, trees and rocks. Everything has its twin turned half around the middle.
 // What is under the feet is heard: gravel and leaves loudly, grass and mud hardly
 import * as THREE from 'three';
-import { makeSurface, pace, rough, tiled } from 'engine';
+import { createMotes, makeSurface, pace, rough, tiled } from 'engine';
 import { canvasTexture, clamp, createKit, dice, evenly, lamp, layer, many, sheltered, sky, soft, spotted, sunlight, upright, blend } from './large/kit.js';
 import { boards, cells, frame, wall } from './large/build.js';
 import { tree, twigs } from './large/trees.js';
@@ -31,7 +31,7 @@ export default {
     ]),
     { ground: 'wood', min: [-SHED.x, -SHED.z], max: [SHED.x, SHED.z] }
   ],
-  look: { exposure: 1.12, bloom: 0.08 },
+  look: { exposure: 1.12, bloom: 0.08, aoReach: [0.55, 0.02], air: { beams: 0.6, lamps: 0.6, thick: 0.0042, low: 0.1, reach: 34, tint: '#ffe9cf' } },
   surfaces: createMaterials, build
 };
 
@@ -117,16 +117,17 @@ async function build(stage, base, m) {
   many(scene, curled(), m.fallen, fallen.length, (o, i) => { o.position.set(fallen[i][0], 0.014 + (i % 5) * 0.004, fallen[i][1]); o.rotation.set((i * 0.37 % 1 - 0.5) * 0.7, i * 2.4, 0); o.scale.setScalar(0.7 + (i % 7) * 0.1); }, { color: i => ['#d18a22', '#b9551a', '#d9b03a', '#8e4a1e', '#c4761f'][i * 7 % 5] });
 
   // ---- Light
-  const sun = sunlight(scene, '#ffc68a', 4.4, SUN, [X + 1, Z + 1], { high: 7 });
+  const sun = sunlight(scene, '#ffc68a', 6, SUN, [X + 1, Z + 1], { high: 7 });
   sun.name = 'sun';
-  scene.add(new THREE.HemisphereLight('#b9cbe0', '#8a7350', 1.5));
+  scene.add(new THREE.HemisphereLight('#b9cbe0', '#8a7350', 0.9));
   scene.fog = new THREE.FogExp2(HAZE, 0.0105);
-  scene.environmentIntensity = 1.25;
+  scene.environmentIntensity = 0.95;
   scene.add(sky({ low: [0.86, 0.6, 0.38], high: [0.16, 0.27, 0.46], sun: [1.6, 0.95, 0.5], way: SUN, clouds: 0.55, cloud: [0.62, 0.5, 0.42] }));
   for (const s of [-1, 1]) lamp(scene, new THREE.Vector3(s * 4.2, 2.9, s * 1.4), '#ffb469', 7, 7);
   for (const s of [-1, 1]) lamp(scene, new THREE.Vector3(s * CABIN.at[0], 2.3, s * CABIN.at[1]), '#ffc890', 9, 6);
   scene.add(falling(time));
-  return { surround: kit.surround, update(dt) { time.value += dt; } };
+  const motes = createMotes(scene, { sun, count: 900, box: [15, 5, 15], size: 0.007, color: [1, 0.8, 0.52], drift: [0.1, -0.015, 0.05], power: 1.6 });   // sawdust and seeds
+  return { surround: kit.surround, update(dt) { time.value += dt; motes.update(dt); } };
 }
 
 // ---- The shed: a roof on posts, half of both long sides boarded, the frame saw in the middle and a track for logs through it ----
@@ -331,23 +332,23 @@ function createMaterials() {
   const cloud = rough('mill-cloud', 3, 3, 5), grit = rough('mill-grit', 48, 48, 3), fine = tiled('mill-fine', 256), hair = tiled('mill-hair', 7, 260), bend = rough('mill-bend', 2, 5, 3), lump = rough('mill-lump', 9, 9, 4), slit = tiled('mill-slit', 5, 46);
   const make = o => makeSurface({ size: 512, vertexColors: true, ...o });
   const pebble = cells(11, 26), small = cells(5, 58), leaf = cells(23, 15), chip = cells(31, 40), blade = cells(47, 74);
-  const grass = spotted(makeSurface({ metres: 2.6, size: 1024, sharp: 16, paint(p, x, y) {
+  const grass = spotted(makeSurface({ metres: 2.6, close: 0.5, size: 1024, sharp: 16, paint(p, x, y) {
     const c = cloud(x, y), l = lump(x, y), q = blade(x + (grit(x, y) - 0.5) * 0.012, y + (l - 0.5) * 0.02), t = q.id * 6.28, h = (1 - soft(0.05, 0.3, abs(q.dx * sin(t) - q.dy * cos(t)))) * (0.45 + 0.55 * ((q.id * 13) % 1)), bare = soft(0.58, 0.75, lump(y, x));
     p.color = blend(blend([0.24, 0.25, 0.11], [0.5, 0.47, 0.23], h * 0.7 + c * 0.3), [0.33, 0.25, 0.16], bare * 0.7);
     p.height = h * 0.012 * (1 - bare * 0.6) + l * 0.02; p.rough = 0.95;
   } }), { spots: 0.32, size: 7 });
-  const gravel = spotted(makeSurface({ metres: 1.5, size: 1024, sharp: 16, paint(p, x, y) {
+  const gravel = spotted(makeSurface({ metres: 1.5, close: 0.7, size: 1024, sharp: 16, paint(p, x, y) {
     const a = pebble(x, y), ka = 1 - soft(0.32, 0.62, a.near), ida = a.id, sa = max(0, 1 - a.near * a.near * 2), b = small(x, y), kb = 1 - soft(0.35, 0.6, b.near), g = grit(x, y), big = ka > 0.3 && ida > 0.35;
     const tone = big ? ida : b.id, stone = big ? ka : kb;
     p.color = blend([0.23, 0.2, 0.17], blend([0.42, 0.4, 0.37], tone > 0.8 ? [0.66, 0.6, 0.53] : [0.56, 0.54, 0.5], (tone * 7) % 1), stone).map(v => v * (0.85 + g * 0.25));
     p.height = (big ? 0.008 + sa * 0.011 : kb * 0.006) + g * 0.0015; p.rough = 0.86 + g * 0.1;
   } }), { spots: 0.2, size: 5, edge: 1.1 });
-  const mud = spotted(makeSurface({ metres: 1.9, size: 512, sharp: 16, paint(p, x, y) {
+  const mud = spotted(makeSurface({ metres: 1.9, close: 0.7, size: 512, sharp: 16, paint(p, x, y) {
     const c = cloud(x, y), l = lump(x, y), g = grit(x, y), wet = soft(0.52, 0.36, l);
     p.color = blend([0.3, 0.215, 0.14], [0.16, 0.11, 0.075], wet * 0.8 + c * 0.2); p.height = l * 0.05 * (1 - wet * 0.5) + g * 0.003 * (1 - wet); p.rough = 0.85 - wet * 0.68;
   } }), { spots: 0.15, edge: 0.9 });
   // Leaves over each other, each cell is one of them turned its own way
-  const litter = spotted(makeSurface({ metres: 1.25, size: 1024, sharp: 16, paint(p, x, y) {
+  const litter = spotted(makeSurface({ metres: 1.25, close: 0.5, size: 1024, sharp: 16, paint(p, x, y) {
     const one = (q, k) => { const a = q.id * 6.28 * k, u = q.dx * cos(a) + q.dy * sin(a), v = -q.dx * sin(a) + q.dy * cos(a), r = hypot(u * 0.75, v * 1.5); return [1 - soft(0.42, 0.5, r), abs(v), q.id, r]; };
     let [k, vein, id, r] = one(leaf(x, y), 5);
     let under = 1;
@@ -355,17 +356,17 @@ function createMaterials() {
     const g = grit(x, y), tones = [[0.64, 0.39, 0.12], [0.5, 0.23, 0.08], [0.7, 0.52, 0.2], [0.38, 0.23, 0.12]], t = tones[floor(id * 3.999)];
     p.color = blend([0.17, 0.125, 0.075], t.map(v => v * (0.8 + 0.3 * g) * under * (vein < 0.02 ? 0.75 : 1)), k); p.height = k * (0.012 * under + 0.006 * (1 - r)) + g * 0.001; p.rough = 0.82 + g * 0.1;
   } }), { spots: 0.2, size: 4, edge: 1.3 });
-  const saw = (metres, o) => makeSurface({ metres, size: 512, vertexColors: true, paint(p, x, y) { const c = chip(x, y), g = grit(x, y), f = fine(x, y), k = 1 - soft(0.3, 0.6, c.near); p.color = blend([0.66, 0.5, 0.31], [0.86, 0.71, 0.49], clamp(k * c.id + g * 0.4)); p.height = k * 0.002 + g * 0.002 + cloud(x, y) * 0.01; p.rough = 0.95 + f * 0.05; }, ...o });
+  const saw = (metres, o) => makeSurface({ metres, size: 512, close: 0.7, vertexColors: true, paint(p, x, y) { const c = chip(x, y), g = grit(x, y), f = fine(x, y), k = 1 - soft(0.3, 0.6, c.near); p.color = blend([0.66, 0.5, 0.31], [0.86, 0.71, 0.49], clamp(k * c.id + g * 0.4)); p.height = k * 0.002 + g * 0.002 + cloud(x, y) * 0.01; p.rough = 0.95 + f * 0.05; }, ...o });
   const plank = boards({ metres: 0.9, rows: 3, low: [0.45, 0.39, 0.33], high: [0.78, 0.7, 0.61], gap: 0.0001, rise: 0, seed: 'mill-plank' });
   const beam = boards({ metres: 1.1, rows: 2, low: [0.5, 0.41, 0.32], high: [0.8, 0.7, 0.58], gap: 0.0001, rise: 0, seed: 'mill-beam' });
   const fresh = boards({ metres: 1, rows: 3, low: [0.72, 0.54, 0.34], high: [0.93, 0.78, 0.56], gap: 0.0001, rise: 0, seed: 'mill-fresh', size: 512 });
-  const bark = make({ metres: 0.7, paint(p, x, y) { const h = ridges(x, y), g = grit(x, y); p.color = blend([0.14, 0.1, 0.075], [0.45, 0.35, 0.26], h * 0.75 + g * 0.25); p.height = h * 0.014; p.rough = 0.95; } });
+  const bark = make({ metres: 0.7, close: 0.6, paint(p, x, y) { const h = ridges(x, y), g = grit(x, y); p.color = blend([0.14, 0.1, 0.075], [0.45, 0.35, 0.26], h * 0.75 + g * 0.25); p.height = h * 0.014; p.rough = 0.95; } });
   function ridges(x, y) { return clamp(hair(y * 0.5 + 0.04 * bend(x, y), x) * 0.65 + lump(x, y) * 0.55 - 0.1); }
   const birch = make({ metres: 0.8, paint(p, x, y) { const l = scars(x, y), g = grit(x, y); p.color = blend([0.84, 0.8, 0.73], [0.13, 0.11, 0.1], l).map(v => v * (0.88 + g * 0.16)); p.height = -l * 0.003 + g * 0.001; p.rough = 0.75; } });
   function scars(x, y) { return soft(0.8, 0.9, slit(x, y)) * soft(0.35, 0.6, lump(y, x)) + soft(0.7, 0.8, lump(x, y)) * 0.6; }
-  const sheet = make({ metres: 1.02, paint(p, x, y) { const w = sin(x * 13 * 2 * PI) * 0.5 + 0.5, r = soft(0.45, 0.7, cloud(x, y) + grit(x, y) * 0.15), g = grit(x, y); p.color = blend([0.62, 0.62, 0.6], [0.55, 0.33, 0.2], r).map(v => v * (0.75 + 0.3 * w)); p.height = w * 0.016; p.rough = 0.5 + r * 0.4 + g * 0.1; p.metal = 0.6 * (1 - r); } });
+  const sheet = make({ metres: 1.02, close: 0.4, paint(p, x, y) { const w = sin(x * 13 * 2 * PI) * 0.5 + 0.5, r = soft(0.45, 0.7, cloud(x, y) + grit(x, y) * 0.15), g = grit(x, y); p.color = blend([0.62, 0.62, 0.6], [0.55, 0.33, 0.2], r).map(v => v * (0.75 + 0.3 * w)); p.height = w * 0.016; p.rough = 0.5 + r * 0.4 + g * 0.1; p.metal = 0.6 * (1 - r); } });
   const steel = make({ metres: 0.9, paint(p, x, y) { const g = grit(x, y), r = soft(0.66, 0.8, lump(x, y)); p.color = blend([0.86, 0.86, 0.86], [0.6, 0.46, 0.36], r * 0.5).map(v => v * (0.86 + 0.14 * cloud(x, y))); p.height = g * 0.0004 - r * 0.0006; p.rough = 0.45 + r * 0.4 + g * 0.1; } });
-  const stone = make({ metres: 1.7, paint(p, x, y) { const c = cloud(x, y), g = grit(x, y), k = soft(0.012, 0, abs(lump(x, y) - 0.5)), moss = soft(0.56, 0.7, lump(y, x)); p.color = blend(blend([0.5, 0.49, 0.47], [0.8, 0.78, 0.74], c * 0.6 + g * 0.4), [0.34, 0.37, 0.18], moss * 0.6).map(v => v * (1 - k * 0.4)); p.height = c * 0.03 + g * 0.004 - k * 0.008; p.rough = 0.9; } });
+  const stone = make({ metres: 1.7, close: 1, paint(p, x, y) { const c = cloud(x, y), g = grit(x, y), k = soft(0.012, 0, abs(lump(x, y) - 0.5)), moss = soft(0.56, 0.7, lump(y, x)); p.color = blend(blend([0.5, 0.49, 0.47], [0.8, 0.78, 0.74], c * 0.6 + g * 0.4), [0.34, 0.37, 0.18], moss * 0.6).map(v => v * (1 - k * 0.4)); p.height = c * 0.03 + g * 0.004 - k * 0.008; p.rough = 0.9; } });
   const ringsMap = canvasTexture(256, 256, (g, n) => { const d = g.createImageData(n, n); for (let j = 0, k = 0; j < n; j++) for (let i = 0; i < n; i++, k += 4) { const u = i / n * 2 - 1, v = j / n * 2 - 1, a = Math.atan2(v, u), r = hypot(u + 0.06, v - 0.04) * (1 + 0.04 * sin(a * 3 + 1)), t = (sin(r * 70 + 2 * sin(a * 2)) * 0.5 + 0.5) * 0.35, crack = soft(0.03, 0, abs(sin(a * 2.5 + 0.7))) * soft(0.75, 0.2, r) * 0.5, c = blend(blend([0.86, 0.68, 0.45], [0.62, 0.42, 0.24], t + soft(0.5, 0.1, r) * 0.35), [0.25, 0.17, 0.1], max(crack, soft(0.9, 0.97, hypot(u, v)))); for (let q = 0; q < 3; q++) d.data[k + q] = c[q] * 255; d.data[k + 3] = 255; } g.putImageData(d, 0, 0); });
   const blades = canvasTexture(256, 128, (g, w, h) => { const rnd = dice(3); for (let i = 0; i < 64; i++) { const x = rnd() * w, l = rnd.of(0.35, 1) * h, b = rnd.of(-26, 26), k = rnd.of(140, 255), t = rnd.of(2, 4.4); g.fillStyle = `rgb(${k | 0},${k | 0},${k * 0.85 | 0})`; g.beginPath(); g.moveTo(x - t, h); g.quadraticCurveTo(x - t * 0.5 + b * 0.3, h - l * 0.6, x + b, h - l); g.quadraticCurveTo(x + t * 0.7 + b * 0.3, h - l * 0.6, x + t, h); g.fill(); } });
   const plain = o => new THREE.MeshStandardMaterial({ vertexColors: true, ...o });

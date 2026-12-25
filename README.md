@@ -291,7 +291,7 @@ export default {
   room: 'field',                              // echo, from `rooms` in sound/cues.js
   ground: 'sand',                             // optional, what is under the feet, one of GROUNDS in sound/grounds.js. Without it concrete
   floors: [{ ground: 'wood', min: [-2, 1], max: [2, 4] }, { ground: 'puddle', at: [5, -3], r: [1.2, 0.6] }],   // optional, where it is something else: a rectangle or a circle in [x, z], the last one that is there counts. build() may return more of them
-  look: { exposure: 1.1 },                    // optional, values of the picture, see 3d/picture.js of the engine
+  look: { exposure: 1.1, air: { beams: 0.6, lamps: 0.5, thick: 0.004 } },   // optional, values of the picture, see 3d/picture.js and 3d/air.js of the engine
   spawns: [[-9, 4], [9, -4]], apart: 13,      // optional, places where a round begins and how far apart, m. Without them any free place will do
   surfaces: createMaterials,                  // optional, a function that makes the materials of the map by makeSurface. They are computed in small pieces and come to build() as the third argument
   async build({ scene, person }, kit, surfaces) { ...; return { update(dt, stage) {} }; }   // fills the scene, the return is optional
@@ -305,6 +305,7 @@ export default {
 - `garage.js` is a map with many small things: what stands still is drawn as one mesh per material and only its own unseen meshes are hit by bullets, `twice` puts everything there once more turned half around the middle. Its cars (`cars.js`: `sedan`, `hatch`, `van`, or under a cloth) are computed in code, numbers in `KINDS`
 - The map can be changed in the menu without a hitch and that has to stay so. Never call `makeSurface` in `build`, only in `surfaces`. A long `build` stops for a breath: `const rest = pace();` and `await rest();` between its parts. It is called once, the map is then kept
 - Until a map is ready the menu shows its picture `duel/maps/pictures/<id>.jpg`. `node tools/ui/maps.mjs <id>` takes it, again after every change of how the map or its `show` looks
+- **So that it does not look painted**: one strong light and little light from everywhere (`HemisphereLight`, `environmentIntensity`), air that is seen a little (`look.air`), dust (`createMotes`) and `close` of each surface by what it is: stone and plaster 0.8 to 1, wood 0.6 with `along: [0.12, 1]`, paint, snow and cloth 0.3 to 0.4. Haze must not hide who stands 30 m away
 - **Steps**: concrete, asphalt, marble, tile, gravel, sand, snow, dirt, mud, puddle, grass, leaves, wood, metal, carpet and rubber have their own steps, jumps, landings, slides and vaults, for the player, the opponent and a friend. On a thing it is the `surface` of its box: `kit.add(..., { solid: true })` takes it from the material, `kit.solid` and `person.solid` need it said
 - `stage.ground.problems()` says in words what is wrong, `[]` is right
 - `build` makes only the map. Weapons, both fighters and the rules are added after it. Sky, fog and lamps are its own: `scene.background`, `scene.fog`, lights with `userData.detail` as their share of the largest shadow map

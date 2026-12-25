@@ -1,5 +1,6 @@
 // Duel view: one against one on a map from maps/, alone or with a friend over the internet (friend.js). The opponent looks like the player and can do the same, see opponent.js. Before the first round he stands there and the player picks how both of them look
 import { breath, createBlood, createPlace, createRoom, createStage3d, createTrail, gradually, inviteLink, joinRoom } from 'engine';
+import { LOOK } from '../game/look.js';
 import { Box3, Vector3 } from 'three';
 import { createKit } from '../arena/kit.js';
 import { STRIKES, toss } from '../arena/strikes.js';
@@ -281,6 +282,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
   }
 
   const stage = createStage3d(host, {
+    look: LOOK,
     live: ['duel'], away: 'duel-away', person: BODY,
     data: { fps: 0, ping: '', slow: '', ...blank(), result: '', accuracy: '', against: '', place: '', loading: false, packing: false, net: '', friend: '', guest: false, standing: 'Paused', shooter },
     actions: { ...shooter.actions },

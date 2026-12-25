@@ -2,7 +2,7 @@
 // Cover is the same for both: everything solid has its twin turned half around the middle. West is orange, east is blue, so one knows where one is
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { box, pace, makeSurface, rough, tiled, turned } from 'engine';
+import { box, createMotes, makeSurface, pace, rough, tiled, turned } from 'engine';
 import { namesOf } from '../../range/surfaces.js';
 import { carPaint, carShape, coveredCar } from './cars.js';
 
@@ -13,6 +13,7 @@ export default {
   room: 'garage',
   floors: [[-8.4, 2.6, 1.05, 0.65], [6.8, -3.2, 1.25, 0.6], [3.4, 4.4, 0.55, 0.55]].map(([x, z, ...r]) => ({ ground: 'puddle', at: [x, z], r })),   // the wet places below
   area: { min: [0.6 - X, 0.6 - Z], max: [X - 0.6, Z - 0.6] }, start: [-12, -3.4], air: 12, apart: 15,
+  look: { aoReach: [0.55, 0.02], air: { lamps: 0.05, thick: 0.013 } },
   light: [0, 1.6, 3.4],   // the middle is full
   show: { at: [-4.2, 2.1], yaw: 0.42, eye: [-5.22, 1.35, 5.2], look: [-5.15, 1.0, 2.1], fov: 38 },
   surfaces: materials, build: buildGarage
@@ -199,8 +200,8 @@ async function buildGarage(stage, { m }, own) {
   for (const x of [-11.6, -5, 1.6]) twice(put => { put(box(1.26, 0.06, 0.12, 0.01), mats.white, x, 2.62, -8.6, { shade: false, hit: false }); put(new THREE.CylinderGeometry(0.013, 0.013, 1.16, 10).rotateZ(PI / 2), own.tube, x, 2.58, -8.6, { shade: false, hit: false }); });
   // Bounced light of the bays and daylight under the gates
   for (const s of [-1, 1]) { const l = new THREE.PointLight('#cfe2ff', 1.6, 5, 2); l.position.set(s * 9.8, 0.25, -s * (Z - 0.4)); scene.add(l); }
-  scene.add(new THREE.HemisphereLight('#e9efee', '#74736d', 0.42));
-  scene.environmentIntensity = 1;
+  scene.add(new THREE.HemisphereLight('#e9efee', '#74736d', 0.25));
+  scene.environmentIntensity = 0.8;
 
   const flatOnes = new Set([own.rim, own.disc, own.stripes, own.white, mats.brushed]);   // too small or in the shadow of others, six lamps are spared of them
   for (const [mat, { shade, list }] of buckets) {
@@ -215,6 +216,7 @@ async function buildGarage(stage, { m }, own) {
 
   // One of the tubes is near its end: it goes out for a moment now and then
   let time = 0, next = 4, off = 0;
+  const motes = createMotes(scene, { lamps, count: 500, box: [11, 2.7, 11], size: 0.005, dim: 0.02, power: 0.5 });
   const full = own.tubePoor.emissiveIntensity, power = tubes[0].intensity;
   return {
     surround(gun) {
@@ -222,7 +224,7 @@ async function buildGarage(stage, { m }, own) {
       for (const [b, surface] of solids) gun.solid(b, surface);
     },
     update(dt) {
-      time += dt;
+      time += dt; motes.update(dt);
       if (time > next) { off = 0.05 + Math.random() * 0.09; next = time + off + (Math.random() < 0.6 ? 0.08 + Math.random() * 0.15 : 5 + Math.random() * 9); }
       off -= dt;
       const k = off > 0 ? 0.25 : 1;
@@ -286,14 +288,14 @@ function materials() {
   const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), clamp = v => Math.max(0, Math.min(1, v)), soft = (a, b, v) => { const k = clamp((v - a) / (b - a)); return k * k * (3 - 2 * k); };
   const cloud = rough('garage', 3, 3, 5), grit = rough('garage-grit', 60, 60, 2), stain = rough('garage-stain', 2, 2, 5), spots = tiled('garage-spot', 90), rub = rough('garage-rub', 3, 23, 4);
   // Sealed concrete, polished by tyres
-  const floor = makeSurface({ metres: 5.2, size: 1024, paint(p, x, y) {
+  const floor = makeSurface({ metres: 5.2, close: 0.6, size: 1024, paint(p, x, y) {
     const c = cloud(x, y), g = grit(x, y), s = stain(y, x), drop = soft(0.86, 1, spots(x, y)) * soft(0.5, 0.65, s), gap = 1 - soft(0.0006, 0.0016, Math.min(x, 1 - x, y, 1 - y));
     p.color = mix([0.335, 0.34, 0.34], [0.47, 0.47, 0.46], c * 0.65 + g * 0.2 + s * 0.15).map(v => v * (1 - drop * 0.12 - gap * 0.6));
     p.height = g * 0.0003 - gap * 0.004;
     p.rough = clamp(0.5 - soft(0.4, 0.65, s) * 0.24 + g * 0.14);
   } });
   // Painted walls, scuffed and with runs of water
-  const coat = (name, [r, g0, b]) => makeSurface({ metres: 2.6, size: 512, paint(p, x, y) {
+  const coat = (name, [r, g0, b]) => makeSurface({ metres: 2.6, close: 0.4, size: 512, paint(p, x, y) {
     const c = cloud(x, y), g = grit(x, y), s = stain(x + 0.3, y), run = soft(0.5, 0.85, rub(y, x)) * soft(0.4, 0.7, s), bare = soft(0.74, 0.8, stain(y, x + 0.5)) * soft(0.5, 0.75, g);
     p.color = mix([r, g0, b].map(v => v * (0.86 + 0.14 * c)), [0.42, 0.4, 0.36], run * 0.28 + bare * 0.3);
     p.height = g * 0.0004 - bare * 0.0008;
