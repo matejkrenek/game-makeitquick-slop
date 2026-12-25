@@ -361,7 +361,7 @@ export function createDuelStage(host, { menu, loadout, crates, music }) {
 
   const stage = createStage3d(host, {
     look: LOOK,
-    live: ['duel'], away: 'duel-away', person: BODY,
+    live: ['duel'], guard: true, away: 'duel-away', person: BODY,
     data: { fps: 0, ping: '', ...blank(), result: '', accuracy: '', against: '', place: '', loading: false, packing: false, net: '', friend: '', code: '', goal: goal(), guest: false, standing: 'Paused', shooter },
     actions: { ...shooter.actions, ...watch.actions },
     async build(s) {
