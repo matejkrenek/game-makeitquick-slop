@@ -2,7 +2,7 @@
 //   music.menu(true) = a menu is open and the song is heard whole, music.menu(true, true) = only a pause, in the game it follows how tense it is: every frame music.feel(tensionOf(...), rest), music.update(dt)
 //   rest = between two rounds or waves, music.end(won) = the game ended. Only the main theme (game/theme.js) knows these two: it changes its phases, other songs only their loudness
 // Nothing is downloaded before the first menu is seen, and then only the song that plays
-import { onSound } from 'engine';
+import { onSound, sharedAudio } from 'engine';
 import { SONGS } from '../sound/songs.js';
 import { THEME } from '../sound/theme.js';
 import { settings } from '../ui/settings.js';
@@ -28,7 +28,7 @@ export function createGameMusic() {
   function open() {
     if (audio) return;
     audio = new Audio(); audio.crossOrigin = 'anonymous'; audio.preload = 'auto';
-    ctx = new AudioContext();
+    ctx = sharedAudio();
     out = new GainNode(ctx, { gain: 0 }); tone = new BiquadFilterNode(ctx, { type: 'lowpass', frequency: 18000, Q: 0.5 });
     ctx.createMediaElementSource(audio).connect(tone).connect(out).connect(ctx.destination);
     theme = createTheme(ctx, tone, { onFail() { if (!adapts() || !wanted) return; say(`${THEME.title} did not load`); step(1); } });

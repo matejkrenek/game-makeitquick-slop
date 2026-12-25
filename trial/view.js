@@ -2,7 +2,7 @@
 // The results are on the screen and in the collection `trial` of the database.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { loadModel } from 'engine';
+import { loadModel, sharedAudio } from 'engine';
 
 const MODEL = new URL('../models/trial-block.gltf.json', import.meta.url), SOUND = new URL('../sound/trial-lock.mp3', import.meta.url);
 const CHECKS = { model: 'Model', textures: 'Textures', mouse: 'Mouse lock', sound: 'Sound', fps: 'Frames per second' };
@@ -50,7 +50,7 @@ export function createTrialView(root) {
   }
   async function play() {
     try {
-      audio ??= new AudioContext();
+      audio ??= sharedAudio();
       await audio.resume();
       wave ??= await audio.decodeAudioData(await bytes(SOUND));
       const source = audio.createBufferSource();
