@@ -66,8 +66,8 @@ export const LIST = [
   one('wins', 'gold', 'ace', 'three', 'Ace', 'Kill everybody else in a round of Free for all with three or more', { on: 'round', when: r => r.foes >= 2 && r.kills >= r.foes }),
   one('wins', 'platinum', 'ace-four', 'star', 'One against four', 'Kill all four in a round of five players', { on: 'round', when: r => r.foes >= 4 && r.kills >= r.foes }),
   one('wins', 'silver', 'human', 'two', 'Nothing personal', 'Kill another player in an online match', { when: k => k.human }),
-  one('wins', 'silver', 'wave-five', 'wave', 'Wave five', 'Clear five waves of the arena', { on: 'wave', goal: 5, best: w => w.n }),
-  one('wins', 'gold', 'wave-ten', 'wave', 'Wave ten', 'Clear ten waves of the arena', { on: 'wave', goal: 10, best: w => w.n }),
+  one('wins', 'silver', 'wave-five', 'wave', 'Wave five', 'Clear five waves of zombies', { on: 'wave', goal: 5, best: w => w.n }),
+  one('wins', 'gold', 'wave-ten', 'wave', 'Wave ten', 'Clear ten waves of zombies', { on: 'wave', goal: 10, best: w => w.n }),
   one('wins', 'gold', 'knuckles', 'fist', 'Bare knuckles', 'Clear the third wave or a later one without a shot', { on: 'wave', when: w => w.n >= 3 && !w.shots }),
   one('wins', 'silver', 'brute', 'boot', 'The bigger they are', 'Kick a brute to death', { when: k => kicks(k) && k.foe === 'brute' }),
 

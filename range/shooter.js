@@ -464,6 +464,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       get mask() { return settings.say('mask'); },
       get level() { return settings.say('level'); },
       get map() { return settings.say('map'); },
+      get undead() { return settings.say('undead'); },
       get players() { return settings.say('players'); },
       get points() { return settings.say('points'); },
       get arms() { return settings.say('arms'); }

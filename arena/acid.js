@@ -10,7 +10,7 @@ export function createAcid(scene, { walls, particles, onHit, say }) {
   const lumps = [], pools = [], m = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), size = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), still = new THREE.Quaternion();
   const instanced = (geo, material, most) => { const o = new THREE.InstancedMesh(geo, material, most); o.count = 0; o.frustumCulled = false; o.raycast = () => {}; scene.add(o); return o; };
   const drops = instanced(new THREE.IcosahedronGeometry(1, 2), new THREE.MeshStandardMaterial({ color: '#7fa51c', emissive: '#5f8a0a', emissiveIntensity: 0.7, roughness: 0.15 }), FLYING);
-  const flat = instanced(new THREE.PlaneGeometry(2, 2).rotateX(-PI / 2), new THREE.MeshStandardMaterial({ color: '#6d8f1a', emissive: '#4e7406', emissiveIntensity: 0.55, roughness: 0.12, transparent: true, depthWrite: false, alphaMap: puddle(), polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 }), POOLS);
+  const flat = instanced(new THREE.PlaneGeometry(2, 2).rotateX(-PI / 2), new THREE.MeshStandardMaterial({ color: '#56741a', emissive: '#3c5a05', emissiveIntensity: 0.18, roughness: 0.12, transparent: true, depthWrite: false, alphaMap: puddle(), polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 }), POOLS);
   flat.receiveShadow = true;
   const inside = p => walls.some(({ min: a, max: b }) => p.x > a.x && p.x < b.x && p.y > a.y && p.y < b.y && p.z > a.z && p.z < b.z);
   const puff = (at, n, { spread = 1, up = 1, life = 0.6 } = {}) => {

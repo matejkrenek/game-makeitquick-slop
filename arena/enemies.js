@@ -17,7 +17,7 @@ const BODIES = {
   runner: { gait: 'run', hunch: 0.35, wild: 0.8, reach: 0.2 }, spitter: { gait: 'shamble', limp: 0.2, hunch: 0.5, reach: 0.3 }, bloater: { gait: 'shamble', limp: 0, hunch: -0.05, reach: 0.2, sway: 1, wide: 0.35 }, brute: { gait: 'shamble', limp: 0, hunch: 0.3, reach: 0.25, wide: 0.3 }
 };
 // Their clothes and skin are never quite the same. A bit of light over 1: they have to be seen in the dark
-const lit = (k, list) => list.map(c => new THREE.Color(c).multiplyScalar(k)), DYES = lit(1.7, ['#ffffff', '#ffffff', '#b9c2a4', '#93a2b8', '#bf9b86', '#8b877c', '#a8655c', '#7f9a90']), TONES = lit(1.9, X;
+const lit = (k, list) => list.map(c => new THREE.Color(c).multiplyScalar(k)), DYES = lit(1.7, ['#ffffff', '#ffffff', '#b9c2a4', '#93a2b8', '#bf9b86', '#8b877c', '#a8655c', '#7f9a90']), TONES = lit(1.9, ['#e4f0dc', '#d9ead6', '#cfe3cf', '#d2dfe6', '#ecdcc6', '#c0d1b4']);
 // time and lands in s, far = m it reaches, turn = rad to each side
 const BLOWS = {
   swipe: { time: 1, lands: 0.44, far: 1.6, turn: 0.9 }, grab: { time: 1.25, lands: 0.56, far: 1.6, turn: 0.75 }, quick: { name: 'swipe', time: 0.72, lands: 0.3, far: 1.65, turn: 0.9 }, slam: { time: 1.6, lands: 0.8, far: 2.1, turn: 1 },

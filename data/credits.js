@@ -26,9 +26,10 @@ export const CREDITS = [
   { name: 'Sounds', rows: [
     row('Weapons', 'The Free Firearm Sound Library, Ben Jaszczak', FREE, 'https://opengameart.org/content/the-free-firearm-sound-library'),
     row('', 'Restrained Firearms Soundpack, envalid.com', 'CC BY', 'https://github.com/sakkaku/restrained-firearms-soundpack'),
-    row('Steps, cases and cloth', 'Oculus Audio Pack 1, Oculus VR, LLC', 'CC BY'),
+    row('Steps, cases, cloth and zombies', 'Oculus Audio Pack 1, Oculus VR, LLC', 'CC BY'),
     row('Knocks and steps', 'Kenney', FREE, 'https://kenney.nl'),
     row('Blasts and steel', 'rubberduck', FREE, 'https://opengameart.org/users/rubberduck'),
+    row('Things that burst', 'OwlishMedia', FREE, 'https://opengameart.org/content/sound-effects-pack'),
     row('Glass', 'Pixel-boy, Sparklin Labs', FREE),
     { ...freesound('InspectorJ', 'CC BY 3.0'), what: 'From freesound.org' }, freesound('n_audioman', 'CC BY 3.0'),
     ...['Adam_N', 'aust_paul', 'barryshamir', 'CeebFrack', 'GiocoSound', 'gobbe57', 'JonasTisell', 'KoimeMatsuchiya', 'LilMati', 'markbolden', 'modusmogulus', 'Ñado', 'qubodup', 'ragamuffin', 'SpliceSound', 'trinitrotoluenedev', 'TylerAM', 'xFromarge1'].map(name => freesound(name))
