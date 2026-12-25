@@ -36,6 +36,7 @@ function listOf(kind) {
   add('On the way', 'run', 'Run', { time: 3, keys: t => ({ walk: t < 2.3, run: t < 2.3 }) });
   add('On the way', 'slide', 'Slide', { time: 3, keys: t => ({ walk: t < 1.1, run: t < 1.1, duck: t > 1 && t < 1.05 }) });
   add('On the way', 'dodge', 'Dodge', { time: 1.6, keys: t => ({ dodge: t > 0.2 && t < 0.25 && { x: 1, y: 0 }, fire: press(0.32)(t) }) });
+  add('On the way', 'lie', 'Lie down, crawl and get up', { time: 4.4, keys: t => ({ lie: t > 0.2 && t < 0.25 || t > 3.3 && t < 3.35, walk: t > 1.2 && t < 3 }) });
   add('On the way', 'jump', 'Jump', { time: 1.4, keys: t => ({ jump: t > 0.2 && t < 0.25 }) });
   add('On the way', 'vault', 'Over a wall', { time: 2, wall: [2.6, 0.3, 0.95], keys: t => ({ walk: true, run: true, jump: t > 0.35 && t < 0.4 }) });
   return list;
@@ -60,6 +61,7 @@ export function movesOf(id) {
       for (const what of ['fire', 'aim']) input.press(what, !!held[what]);
       if (held.jump && !before.jump) person.jump();
       if (held.dodge && !before.dodge) person.dodge(held.dodge);
+      if (held.lie && !before.lie) person.lie();
       if (held.duck && !before.duck) person.duck();
       before = held;
       person.update(dt, held.walk ? AHEAD : undefined, !!held.aim, !!held.run);
@@ -67,7 +69,7 @@ export function movesOf(id) {
       shooter.after(dt, actor);
     };
     // Everything as at the start, whatever was done before
-    input.clear(); person.crouching = false; person.pitch = 0; person.position.set(0, 0, 0); person.walls.length = 0;
+    input.clear(); person.stand(); person.crouching = false; person.pitch = 0; person.position.set(0, 0, 0); person.walls.length = 0;
     shooter.renew();
     gun.weapon.set({ rounds: kind.full, ...FULL, auto: false, ...set });
     if (shot) for (let t = 0; t < 0.3; t += TAKE_STEP) step(TAKE_STEP, { fire: t < 0.1 });

@@ -20,7 +20,7 @@ const WAYS = [AHEAD, { x: 1, y: 0 }, { x: 0, y: 1 }, { x: -1, y: 0 }];
 const press = (...times) => t => times.some(from => t >= from && t < from + 0.1);
 const at = (part, way, power = 1) => ({ part, way, power });
 
-// keys(t) = what he does then: { move, run, aim, fire, crouch, lean, duck, dodge, jump, stunt: id of one of stunts.js, turn: rad/s to the left }. wall: [m in front, less than 0 = behind him, how deep, how high] something to go over, time: s after which it is done again, none = it goes on and on. start(figure, shooter) at the beginning, busy: it lasts as long as the hands work
+// keys(t) = what he does then: { move, run, aim, fire, crouch, lean, duck, lie, dodge, jump, stunt: id of one of stunts.js, turn: rad/s to the left }. wall: [m in front, less than 0 = behind him, how deep, how high] something to go over, time: s after which it is done again, none = it goes on and on. start(figure, shooter) at the beginning, busy: it lasts as long as the hands work
 const shots = press(0.8, 1.25, 1.7), leap = press(0.3), slide = press(1.2);
 const MOVES = [
   ['On the way', 'stand', 'Stand', {}],
@@ -41,6 +41,16 @@ const MOVES = [
   ['On the way', 'dodge-slide', 'Dodge, slide and run on', { time: 3, keys: t => ({ move: AHEAD, run: true, dodge: press(0.8)(t), duck: press(1)(t) }) }],
   // From where they stand and on the run, those to a side both ways
   ...Object.values(STUNTS).flatMap(({ id, name, of, way, time = 1.4 }) => [[id, name, { time: time + 0.9, keys: t => ({ stunt: press(0.4)(t) && id }) }], [id + '-run', name + ' on the run', { time: time + 2.1, keys: t => ({ move: way === 'back' ? BACK : way === 'aside' ? WAYS[3] : AHEAD, run: way !== 'back', jump: of === 'flip' && press(1.1)(t), stunt: press(of === 'flip' ? 1.18 : 1.1)(t) && id }) }]]).map(([id, name, how]) => ['Rolls and flips', id, name, how]),
+  // On the ground: the head goes first, so the way decides on what he lies
+  ['Lying', 'lie', 'Lie down and get up', { time: 4, keys: t => ({ lie: press(0.4, 2.4)(t) }) }],
+  ['Lying', 'lie-crawl', 'Crawl ahead', { time: 5, keys: t => ({ lie: press(0.3)(t), move: t > 1.1 && AHEAD }) }],
+  ['Lying', 'lie-aside', 'Crawl aside, on a side', { time: 8, keys: t => ({ lie: press(0.3)(t), move: t > 1.1 && WAYS[t < 4.5 ? 1 : 3] }) }],
+  ['Lying', 'lie-back', 'Crawl back, on the back', { time: 6, keys: t => ({ lie: press(0.3)(t), move: t > 1.1 && BACK }) }],
+  ['Lying', 'lie-look', 'Look around on the spot', { time: 8, keys: t => ({ lie: press(0.3)(t), turn: t > 1.4 && t < 7.4 ? 1.05 : 0 }) }],
+  ['Lying', 'lie-over', 'Roll over the ground', { time: 4.4, keys: t => ({ lie: press(0.3)(t), move: t > 1.3 && t < 2.2 ? WAYS[1] : t > 2.7 && t < 3.6 && WAYS[3], dodge: press(1.35, 2.75)(t) }) }],
+  ['Lying', 'lie-dive', 'Dive on the run', { time: 4, keys: t => ({ lie: press(1.1)(t), move: (t < 1.3 || t > 2.6) && AHEAD, run: t < 1.3 || t > 2.6 }) }],
+  ['Lying', 'lie-fall', 'Onto the back while walking back', { time: 4.4, keys: t => ({ lie: press(1, 3)(t), move: t < 1.3 && BACK, aim: t > 1.2 && t < 2.8, fire: press(1.7, 2.1)(t) }) }],
+  ['Lying', 'lie-slide', 'Out of a slide onto the back', { time: 4.4, keys: t => ({ move: t < 1.3 && AHEAD, run: t < 1.3, duck: slide(t), lie: press(1.6, 3.2)(t) }) }],
   ['On the way', 'jump', 'Jump', { time: 1.8, keys: t => ({ jump: leap(t) }) }],
   ['On the way', 'leap', 'Jump on the run', { time: 2.6, keys: t => ({ move: t < 2.2 && AHEAD, run: t < 2.2, jump: press(1.1)(t) }) }],
   ['On the way', 'vault', 'Over a wall on the run', { time: 2.6, wall: [4, 0.3, 1], keys: t => ({ move: t < 2.3 && AHEAD, run: t < 2.3, jump: press(0.65)(t) }) }],
@@ -162,9 +172,10 @@ export async function createExhibit() {
         if (keys.jump && !before.jump) person.jump();
         if (keys.kick && !before.kick) shooter.strike(keys.kick);
         if (move.kicked && !done && t > 0.6) { done = true; const how = STRIKES[move.kicked], way = new Vector3(0, 0, move.behind ? -1 : 1); figure.hit({ 'kick-high': 'head', 'kick-axe': 'head', 'kick-low': 'thigh_L', 'kick-sweep': 'shin_L' }[move.kicked] ?? 'chest', way, how.push, { blunt: true }); toss(person, way, how); }
+        if (keys.lie && !before.lie) person.lie();
         if (keys.dodge && !before.dodge) person.dodge(keys.move || undefined);
         if (keys.stunt && !before.stunt) person.stunt(keys.stunt, { move: keys.move || undefined });
-        if (keys.duck && !before.duck) person.duck(); else if (!person.sliding && !person.vault && !person.stunting && !move.id.includes('slide')) person.crouching = !!keys.crouch;
+        if (keys.duck && !before.duck) person.duck(); else if (!person.sliding && !person.vault && !person.stunting && !person.lying && !move.id.includes('slide')) person.crouching = !!keys.crouch;
         person.leaning = keys.lean ?? 0; person.yaw += (keys.turn ?? 0) * dt;
         input.press('fire', !!keys.fire); input.press('aim', !!keys.aim);
         person.update(dt, keys.move || undefined, !!keys.aim, !!keys.run);

@@ -10,6 +10,7 @@ export const STYLES = {
   slide: { name: 'Slide', hit: 0.5, after: 0.3 },
   air: { name: 'In the air', hit: 0.55, after: 0.2 },
   dodge: { name: 'Dodge', hit: 0.5, after: 0.4 },
+  dive: { name: 'Dive', hit: 0.55, after: 1.1, does: 0.03 },
   kick: { name: 'After a kick', hit: 0.5, after: 1.2 },
   'roll-forward': { name: 'Roll', hit: 0.6, after: 1.1, does: 0.05 },
   'roll-back': { name: 'Roll back', hit: 0.6, after: 1.1, does: 0.05 },
