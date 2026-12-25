@@ -66,7 +66,7 @@ export function createFriend({ net, match, harm, kit, on, lasts = 1.5 }) {
     // The host plays on another map
     pick(id) { if (!room?.hosting || id === map) return; map = room.data.map = id; his = null; room.send('map', id); },
     // This player waits for a round on the map `id`, null = not any more. The game begins when both do
-    ready(id) { if (!room) return; mine = id; sayKit(); if (room.hosting) begin(); else room.send('ready', id); },
+    ready(id) { if (!room) return; mine = id; sayKit(); room.send('ready', id); if (room.hosting) begin(); },
     get waits() { return his !== null; },
     // For the host: a round begins. places = [mine, the friend's]
     round([a, b]) { if (match.round === 1) bout++; slowed = -Infinity; hp = { me: HEALTH, foe: HEALTH }; acts = []; trail.clear(); room.send('round', { n: match.round, match: bout, me: match.foe, foe: match.me, places: [b, a] }); },
@@ -165,10 +165,11 @@ export function createFriend({ net, match, harm, kit, on, lasts = 1.5 }) {
       hear('join', () => { fresh(); worn = ''; sayKit(); set('here', 'Your friend is here'); });
       hear('leave', () => { fresh(); set('waiting', 'Your friend has left. The link still works'); on.left(); });
     } else {
+      hear('ready', id => { his = name(id) ? id : null; on.change(); });   // only to be told, the host begins
       hear('map', id => { if (name(id)) { map = id; mine = null; on.map(id); } });
       hear('round', d => {
         if (!d || ![d.n, d.me, d.foe].every(Number.isInteger) || !Number.isInteger(d.match) || !Array.isArray(d.places) || !d.places.every(p => p && good(p.x) && good(p.z) && good(p.yaw))) return;
-        hp = { me: HEALTH, foe: HEALTH }; acts = []; trail.clear(); mine = null; bout = d.match;
+        hp = { me: HEALTH, foe: HEALTH }; acts = []; trail.clear(); mine = his = null; bout = d.match;
         on.round(d.places);
         match.take(d.n, d.me, d.foe);
       });

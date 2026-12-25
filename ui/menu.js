@@ -29,10 +29,21 @@ const own = {
   'menu-item': {
     name: 'Item', size: [120, 22], make: { text: '', action: '', key: '', loads: '', count: '' }, props: [], step: () => false,
     draw(g, b, el, { state, memory, dt, data }) {
-      const k = smooth(memory, !!state, dt), text = data[el.loads] ? 'Loading…' : el.text === '{go}' ? data.begun ? 'Continue' : 'Start' : el.text;
+      const k = smooth(memory, !!state, dt), text = data[el.loads] ? 'Loading…' : el.text === '{go}' ? data.begun ? 'Continue' : 'Start' : fill(el.text, data);
       g.globalAlpha = 0.55 + 0.45 * k;
       write(g, text, b.x + 4 * k, b.y + b.h / 2, { font: k > 0.5 ? 'menu-on' : 'menu-item', color: INK });
       if (data.shooter[el.count]) { g.globalAlpha = 1; write(g, data.shooter[el.count], b.x + 12 + measure(text, 'menu-on'), b.y + b.h / 2, { font: 'menu-on', color: '#ffd46e' }); }   // so many can be opened now
+    }
+  },
+  // One line of data.films by its number i: [text, more of it]
+  'menu-film': {
+    name: 'Replay', size: [160, 18], make: { i: 0, action: '' }, props: [], step: () => false,
+    draw(g, b, el, { state, memory, dt, data }) {
+      const one = data.films?.[el.i], k = smooth(memory, !!state, dt);
+      if (!one) return;
+      backing(g, b, k);
+      write(g, one[0], b.x, b.y + b.h / 2, { font: 'menu', color: INK });
+      write(g, one[1], b.x + b.w, b.y + b.h / 2, { font: 'menu-small', color: k > 0.5 ? INK : 'rgba(241,239,233,.7)', align: 1 });
     }
   },
   // The first item of the main menu, larger than the others
@@ -222,11 +233,20 @@ export const controlsScreen = (id, name, keys) => screen(id, name, [
   ['menu-back', {}], ['menu-title', { ...at(50, 48, 300, 30), text: 'Controls' }], ...items([['Back', 'do:back', { key: 'Esc' }]]),
   ...keys.map((rows, i) => ['menu-keys', { ...at(170 + i * 226, 56, 220, 260), rows }])
 ]);
-// The end of a game: rows = [text, key of the data], list = more items
+// The end of a game: rows = [text, key of the data], list = more items, note = a line at the bottom
 export { CRATES };
-export const overScreen = (id, name, title, rows, list = []) => screen(id, name, [
-  ['menu-back', {}], ['menu-title', { ...at(50, 48, 300, 30), text: title }], ...items([['Play again', 'do:again'], ...list, ...MORE, ...LEAVE]), ['brass', { ...at(500, 24, 90, 16), right: true }],
+export const overScreen = (id, name, title, rows, list = [], note = '') => screen(id, name, [
+  ['menu-back', {}], ['menu-title', { ...at(50, 48, 300, 30), text: title }], ...note ? [['menu-text', { ...at(50, 80, 300, 12), text: '{again}' }], ['menu-text', { ...at(50, 330, 540, 14), text: note }]] : [], ...items([['Play again', 'do:again'], ...list, ...MORE, ...LEAVE]), ['brass', { ...at(500, 24, 90, 16), right: true }],
   ...rows.map(([text, value], i) => ['menu-row', { name: text, ...at(254, 98 + i * 22, 336, 21), text, value }])
 ]);
+// The rounds of a match to be seen again: data.films, two columns
+const LINES = 12;
+export const FILMS = Array.from({ length: LINES * 2 }, (_, i) => ['film' + i, i]);
+export const filmsScreen = (id, name) => screen(id, name, [
+  ['menu-back', {}], ['menu-title', { ...at(50, 48, 300, 30), text: 'Replays' }], ...items([['{film}', 'do:film', { show: 'film' }], ['Back', 'do:results', { key: 'Esc' }], ['{one}', 'do:one', { show: 'one' }]]),
+  ...FILMS.map(([show, i]) => ['menu-film', { name: 'Replay ' + i, ...at(i < LINES ? 230 : 420, 72 + (i % LINES) * 20, 172, 18), i, action: 'do:film-' + i, show }]),
+  ['menu-text', { ...at(50, 330, 540, 14), text: '{filmnote}' }]
+]);
 // The game under a menu is blurred and dark. Only dark under Graphics, so that the player sees what a choice does
-export function behind(stage, on) { stage.canvas.style.filter = !on ? '' : stage.ui.screen.endsWith('-graphics') ? 'brightness(.5)' : 'blur(6px) brightness(.42) saturate(.7)'; }
+// bright = it is a picture to be seen, such as both fighters after a duel
+export function behind(stage, on, bright = false) { stage.canvas.style.filter = !on ? '' : bright ? 'brightness(.4)' : stage.ui.screen.endsWith('-graphics') ? 'brightness(.5)' : 'blur(6px) brightness(.42) saturate(.7)'; }

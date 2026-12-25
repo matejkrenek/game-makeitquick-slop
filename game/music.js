@@ -38,17 +38,18 @@ export function createGameMusic() {
     audio.onerror = () => { if (audio.src !== address) return; say(`${current().title} did not load`); if (++failed < list().length) step(1); else { wanted = asked = false; } };
     mix(0.01);
   }
+  let hushed = false;   // something else plays instead
   const reach = (p, v, seconds) => { p.cancelScheduledValues(0); p.setTargetAtTime(v, ctx.currentTime, seconds); };
   function mix(seconds) {
     if (!ctx) return;
     if (adapts()) {
       const [loud, bright] = menu ? paused ? THEME_PAUSED : [1, 18000] : THEME_IN_GAME;
-      reach(out.gain, loudness * loud, seconds); reach(tone.frequency, bright, seconds);
+      reach(out.gain, hushed ? 0 : loudness * loud, seconds); reach(tone.frequency, bright, seconds);
       return;
     }
     const [quiet, dull] = CALM, [loud, bright] = TENSE;
     heard = level;
-    reach(out.gain, loudness * (current().gain ?? 1) * (menu ? 1 : quiet + (loud - quiet) * level), seconds);
+    reach(out.gain, hushed ? 0 : loudness * (current().gain ?? 1) * (menu ? 1 : quiet + (loud - quiet) * level), seconds);
     reach(tone.frequency, menu ? bright : dull * (bright / dull) ** level, seconds);
   }
   // Makes what is heard what it should be: the right song, playing or not
@@ -100,6 +101,8 @@ export function createGameMusic() {
       level += (goal - level) * (1 - exp(-dt / (goal > level ? RISE : FALL)));
       if ((wait -= dt) <= 0 && !adapts() && Math.abs(level - heard) > 0.015) { wait = 0.4; mix(0.3); }
     },
+    // Silent for as long as something else plays, the song goes on meanwhile
+    hush(yes) { hushed = yes; mix(0.08); },
     toggle() { wanted = !wanted; keep(); go(); },
     next() { wanted = true; step(1); },
     // As every player does it: back to the beginning, and at the beginning to the song before

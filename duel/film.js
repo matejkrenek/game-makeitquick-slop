@@ -1,12 +1,13 @@
 // After every round of a duel the end of it once more, as in a film: the one who won from the outside while they work towards it, then through their eyes up to the shot, then the other one falls slowly. Only the last seconds, from where the combo began.
 //   const film = createFilm(stage, { shooter, foe, body, blood, sight: () => boxes, friend });
-//   film.record(dt, real) every frame of a fight; film.killed('me', { self }) at the end of it; film.start(match.last) = false when there is nothing to show;
+//   film.record(dt, real) every frame of a fight; film.killed('me', { self, last: match.last }) at the end of it; film.start() = false when there is nothing to show;
+//   film.keep() after it puts the round aside for the end of the match, film.reset() = another match, film.scenes = all of them, film.best = those of the montage, film.open(scene, short) shows one of them like start()
 //   while film.on: film.frame(real) instead of the game, false = it is over; film.paint(g, w, h); film.hold(whether the key that skips it is down)
 // Everything comes from what this browser saw (3d/replay.js of the engine), so nothing goes over the network but the wish to skip it. How a film is cut is in cut.js
 import { createCameraman, createReplay } from 'engine';
 import { PerspectiveCamera } from 'three';
 import { LIME, PALE, keycap, write } from '../ui/draw.js';
-import { EYES, MOST, cutOf, paceOf } from './cut.js';
+import { EYES, MOST, ROUNDS, SCENES, bestOf, cutOf, lengthOf, paceOf } from './cut.js';
 
 const { min, max } = Math, soft = x => { const k = max(0, min(1, x)); return k * k * (3 - 2 * k); };
 const FACE = ['cap', 'mask', 'face', 'eyes'], QUIET = /^(player-hurt|brass|focus|combo|menu|crate)/;   // sounds that belong to the game and not to what happened
@@ -27,41 +28,60 @@ export function createFilm(stage, { shooter, foe, body, blood, sight, friend }) 
   }
   for (const figure of [body, foe.figure]) replay.tap(figure, 'onHit');   // blood and the sound of it
 
-  let end = null, cuts = [], shots = [], now = 0, real = 0, long = 0, who = 'me', pressed = true, want = { me: false, foe: false }, later = [], names = [];
+  let end = null, cuts = [], shots = [], now = 0, real = 0, long = 0, who = 'me', pressed = true, want = { me: false, foe: false }, later = [], names = [], scenes = [], alone = false;
+  const known = () => !!end && replay.until - replay.since >= 1 && end.t > replay.since;
+  // When the combo of the kill began in the time of the recording, and whether the eyes of the winner are calm enough
+  function about() {
+    const { t, won, self, last } = end;
+    return { began: last?.who === won && last.ago > 0 ? replay.before(t, last.ago) : null, eyes: !self && replay.rolled(won, t - EYES, t) < 0.35 };
+  }
+  // short = as in the montage, single = after the match, where nobody has to agree with skipping it
+  function show({ t, won, self, last, began, eyes, friendly = friend.on }, { short = false, single = false } = {}) {
+    const other = won === 'me' ? 'foe' : 'me';
+    who = won; now = real = 0; pressed = true; want = { me: false, foe: false }; alone = single;
+    cuts = cutOf({ end: t, began, since: replay.since + 0.05, until: replay.until, eyes, short });
+    const cameraman = createCameraman({ walls: sight() }), wide = person.camera.aspect;
+    let avoid = null;
+    shots = cuts.map(({ view, from, to }) => {
+      if (view === 'eyes') return null;
+      const [a, b] = view === 'fall' || self ? [other, won] : [won, other], path = name => replay.path(name, 'chest', from, to, STEP);
+      const shot = view === 'fall'
+        ? cameraman.shot({ who: path(a), other: path(b), step: STEP, wide, avoid, far: [2.9, 3.5, 4.2], high: [-0.35, 0.2, 0.55, 0.9], drift: 0.3, fov: 48, liked: turn => max(0, 1 - Math.abs(turn - 0.9) / 1.4) })
+        : cameraman.shot({ who: path(a), other: path(b), step: STEP, wide, avoid, stands: true, liked: turn => max(0, 1 - Math.abs(turn - 1.1) / 1.6) });
+      avoid = shot.yaw;
+      return shot;
+    });
+    long = lengthOf(cuts, t);
+    names = [self ? 'Own bullet' : won === 'me' ? 'You' : friendly ? 'Your friend' : 'Opponent', last?.who === won && (last.ago > 0 || last.head) ? [last.ago > 0 && `×${+(+last.times).toFixed(1)}`, last.head && 'Headshot', `+${last.points}`].filter(Boolean).join('   ') : ''];
+    if (!replay.play(cuts[0].from)) return false;
+    blood.clear(); foe.figure.stains?.clear(); body.stains?.clear();
+    for (const gun of guns) gun.gunfire.clear();
+    stage.bare = true; stage.pace = 0;
+    film.frame(0);
+    return true;
+  }
   const film = {
     get on() { return replay.on; }, replay,
-    get cuts() { return cuts; }, get shots() { return shots; }, camera,   // for tests
+    get cuts() { return cuts; }, get shots() { return shots; }, camera,    // for tests
+    get scenes() { return scenes; }, get best() { return bestOf(scenes, SCENES); },
     record(dt, real) { replay.record(dt, real); },
     clear() { film.stop(); replay.clear(); end = null; },
-    // won = 'me' or 'foe', self = the other one did it to themselves
-    killed(won, { self = false } = {}) { end = { t: replay.time, won, self }; },
-    // last = of the combo that ended it: { who, points, times, ago = real s before the end when it began, 0 = none }
-    start(last = null) {
-      if (!end || replay.until - replay.since < 1 || end.t <= replay.since) return false;
-      const { t, won, self } = end, combo = last?.who === won && last.ago > 0, other = won === 'me' ? 'foe' : 'me';
-      who = won; now = real = 0; pressed = true; want = { me: false, foe: false };
-      const eyes = !self && replay.rolled(won, t - EYES, t) < 0.35;
-      cuts = cutOf({ end: t, began: combo ? replay.before(t, last.ago) : null, since: replay.since + 0.05, until: replay.until, eyes });
-      const cameraman = createCameraman({ walls: sight() }), wide = person.camera.aspect;
-      let avoid = null;
-      shots = cuts.map(({ view, from, to }) => {
-        if (view === 'eyes') return null;
-        const [a, b] = view === 'fall' || self ? [other, won] : [won, other], path = name => replay.path(name, 'chest', from, to, STEP);
-        const shot = view === 'fall'
-          ? cameraman.shot({ who: path(a), other: path(b), step: STEP, wide, avoid, far: [2.9, 3.5, 4.2], high: [-0.35, 0.2, 0.55, 0.9], drift: 0.3, fov: 48, liked: turn => max(0, 1 - Math.abs(turn - 0.9) / 1.4) })
-          : cameraman.shot({ who: path(a), other: path(b), step: STEP, wide, avoid, stands: true, liked: turn => max(0, 1 - Math.abs(turn - 1.1) / 1.6) });
-        avoid = shot.yaw;
-        return shot;
-      });
-      long = 0; for (let x = cuts[0].from; x < cuts.at(-1).to; x += 1 / 120) long += 1 / 120 / paceOf(x, t);
-      names = [self ? 'Own bullet' : won === 'me' ? 'You' : friend.on ? 'Your friend' : 'Opponent', combo || last?.head ? [combo && `×${+(+last.times).toFixed(1)}`, last.head && 'Headshot', `+${last.points}`].filter(Boolean).join('   ') : ''];
-      if (!replay.play(cuts[0].from)) return false;
-      blood.clear(); foe.figure.stains?.clear();
-      for (const gun of guns) gun.gunfire.clear();
-      stage.bare = true; stage.pace = 0;
-      film.frame(0);
-      return true;
+    reset() { film.clear(); for (const s of scenes.splice(0)) replay.free(s.clip); },
+    // won = 'me' or 'foe', self = the other one did it to themselves, last = match.last
+    killed(won, { self = false, last = null } = {}) { end = { t: replay.time, won, self, last }; },
+    // { won, last, round, long: s in the montage, whole: s alone, clip }
+    keep(round = 0) {
+      film.stop();
+      if (!known()) return;
+      const { t, won, self, last } = end, { began, eyes } = about(), of = { end: t, began, since: replay.since + 0.05, until: replay.until, eyes }, cuts = cutOf(of);
+      const scene = { t, won, self, last, began, eyes, round, friendly: friend.on, long: lengthOf(cutOf({ ...of, short: true }), t), whole: lengthOf(cuts, t), points: last?.points, moves: last?.moves }, stay = bestOf([...scenes, scene], ROUNDS);
+      for (const s of scenes) if (!stay.includes(s)) replay.free(s.clip);
+      scene.clip = replay.cut(cuts[0].from - 0.1, cuts.at(-1).to + 0.1, { every: 2 });
+      scenes = stay; end = null;
     },
+    start() { replay.use(); return known() && show({ ...end, ...about() }); },
+    open(scene, short = true) { film.stop(); replay.use(scene.clip); end = scene; return show(scene, { short, single: true }); },
+    get left() { return replay.on ? max(0, long - real) : 0; },   // s until it ends
     stop() {
       if (!replay.on) return;
       replay.end();
@@ -74,13 +94,13 @@ export function createFilm(stage, { shooter, foe, body, blood, sight, friend }) 
     // What would change a fighter waits until the film ends
     after(f) { if (replay.on) later.push(f); else f(); },
     // With a friend it is skipped when both want it
-    hold(down) { if (down && !pressed && replay.on && !want.me) { want.me = true; if (friend.on) friend.skip(); } pressed = down; },
+    hold(down) { if (down && !pressed && replay.on && !want.me) { want.me = true; if (friend.on && !alone) friend.skip(); } pressed = down; },
     wants() { want.foe = true; },
     frame(dt) {
       if (!replay.on) return false;
       stage.loop.speed = 1; stage.pace = 0; stage.person.sharp = 1;
       real += dt;
-      if (want.me && (want.foe || !friend.on)) return false;
+      if (want.me && (want.foe || !friend.on || alone)) return false;
       if (dt && replay.at >= cuts.at(-1).to - 1e-4) return false;
       const pace = paceOf(replay.at, end.t);
       while (now < cuts.length - 1 && replay.at >= cuts[now].to - 1e-4) now++;
@@ -102,14 +122,16 @@ export function createFilm(stage, { shooter, foe, body, blood, sight, friend }) 
       for (const s of all) s.sfx.pace(pace ** 0.6);
       return true;
     },
-    paint(g, w, h) {
+    // clean = for a video, without what only the player needs
+    paint(g, w, h, clean = false) {
       const bar = h * BAR * soft(real / 0.35), dark = max(1 - real / FADE, 1 - (long - real) / FADE);
       g.fillStyle = '#000'; g.fillRect(0, 0, w, bar); g.fillRect(0, h - bar, w, bar);
       if (dark > 0) { g.fillStyle = `rgba(0,0,0,${min(1, dark).toFixed(3)})`; g.fillRect(0, 0, w, h); }
       const y = h - h * BAR / 2, [name, combo] = names;
       write(g, name, 14, y, { font: 'text', shadow: false });
       if (combo) write(g, combo, w / 2, y, { font: 'text', align: 0.5, color: LIME, shadow: false });
-      const text = !friend.on ? 'Skip' : want.me ? 'Waiting for your friend' : want.foe ? 'Your friend wants to skip' : 'Skip', k = 0.8;
+      if (clean) return;
+      const text = !friend.on || alone ? 'Skip' : want.me ? 'Waiting for your friend' : want.foe ? 'Your friend wants to skip' : 'Skip', k = 0.8;
       g.save(); g.globalAlpha *= k;
       write(g, text, w - 14, y, { align: 1, color: PALE, shadow: false });
       if (!want.me) keycap(g, 'Space', w - 14 - 4 - text.length * 4.1 - 29, y);
