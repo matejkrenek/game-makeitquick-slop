@@ -7,7 +7,7 @@ const INK = '#f1efe9', { max, min } = Math;
 // note = what one does there, length = how long one game takes, more = a line from the data beside it, loads = key of the data that says it is on its way
 export const MODES = [
   { id: 'arena', name: 'Arena', note: 'Dummies run at you in waves, each one worse than the last.', length: '5 to 10 min', more: '{arena_best}', loads: 'loading' },
-  { id: 'duel', name: '1 v 1', note: 'Kills give points, tricks before them multiply them. First to 1000.', length: '3 to 5 min', loads: 'duel_loading' },
+  { id: 'duel', name: '1 v 1', note: 'Kills give points, tricks before them multiply them. The computer or a friend.', length: '3 to 5 min', loads: 'duel_loading' },
   { id: 'range', name: 'Range', note: 'Paper at 10 metres and nobody who shoots back.', length: 'As long as you like', loads: 'range_loading' },
   { id: 'assembly', name: 'Assembly', note: 'Take a pistol apart with your own hands, put it together, load it and test it.', length: 'About a minute', loads: 'assembly_loading' }
 ];

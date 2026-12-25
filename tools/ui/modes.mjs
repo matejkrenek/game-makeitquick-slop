@@ -20,6 +20,7 @@ const SHOTS = {
   },
   async duel({ step, look, open }) {
     const s = await open('/duel/view.js', 'createDuelStage', 'duel'), { eye: [x, , z], at: [u, v] } = s.map.show, f = s.foe.person.position;
+    while (s.match.phase === 'idle') await new Promise(done => setTimeout(done, 50));   // the clothes of the opponent
     step(110);   // the round has begun
     s.foe.mortal = false; s.person.fov = 42;
     s.person.position.set(x, 0, z); s.foe.start({ x: u, z: v, yaw: Math.atan2(u - x, v - z) });

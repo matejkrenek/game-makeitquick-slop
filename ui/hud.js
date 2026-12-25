@@ -119,15 +119,15 @@ export const elements = {
       }
     }
   },
-  // A number with a word over and under it: text over, value = key of the number, under
+  // A number with a word over and under it: text over, value = key of the number, under, both may have {keys}
   'hud-plate': {
     name: 'Plate', size: [66, 40], make: { over: '', value: '', under: '' }, props: [],
     draw(g, b, el, { data }) {
-      const over = el.over.replace(/\{(\w+)\}/g, (all, k) => data[k]);
+      const say = text => text.replace(/\{(\w+)\}/g, (all, k) => data[k]);
       g.fillStyle = PLATE; g.fillRect(b.x, b.y, b.w, b.h);
-      write(g, over, b.x + b.w / 2, b.y + 8, { align: 0.5, shadow: false, color: 'rgba(233,239,230,.8)' });
+      write(g, say(el.over), b.x + b.w / 2, b.y + 8, { align: 0.5, shadow: false, color: 'rgba(233,239,230,.8)' });
       write(g, data[el.value], b.x + b.w / 2, b.y + 20.5, { font: 'big', align: 0.5, shadow: false });
-      write(g, el.under, b.x + b.w / 2, b.y + 33, { align: 0.5, shadow: false, color: 'rgba(233,239,230,.8)' });
+      write(g, say(el.under), b.x + b.w / 2, b.y + 33, { align: 0.5, shadow: false, color: 'rgba(233,239,230,.8)' });
     }
   },
   // The score and what was added to it a moment ago

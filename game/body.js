@@ -1,7 +1,7 @@
 // The body of the player in any place: seen from the neck to the shoes by who looks down, dressed as the loadout says, and its shadow, see `own` in 3d/figure.js of the engine.
 //   const body = await createOwnBody(stage);
 //   every frame, after shooter.update(): body.pose(dt, shooter.gun.hands.arms); after shooter.after(): body.draw(dt). body.show(false) where the player is not there, such as in the menu
-//   shootsSelf(shooter, body, ({ part, id, share, way, place }) => ...): a bullet of the player hits the own body. Only what is right under the crosshair, never the head and the arms, see `itself` in 3d/firearm.js of the engine
+//   shootsSelf(shooter, body, ({ part, id, share, way, place }) => ...): a bullet of the player hits the own body. Only what is right where the weapon points, never the head and the arms, see `itself` in 3d/firearm.js of the engine
 import { createFigure } from 'engine';
 import { WEAPONS } from '../arena/waves.js';
 import { BODY, FIGHTER } from '../duel/opponent.js';

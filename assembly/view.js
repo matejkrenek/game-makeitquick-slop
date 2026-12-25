@@ -8,7 +8,6 @@ import { carried } from '../range/weapons.js';
 import { finishOf } from '../weapons/finishes.js';
 import { createOwnBody } from '../game/body.js';
 import { createHeat } from '../game/tension.js';
-import { aimAtHip } from '../ui/crosshair.js';
 import { behind, controlsScreen, graphicsScreen, overScreen, pauseScreen, pickScreen, screen, settingsScreen } from '../ui/menu.js';
 import { createHandwork } from './hands.js';
 import { ROUNDS, START } from './desk.js';
@@ -51,7 +50,7 @@ export const screens = () => [
   overScreen('assembly-over', 'Assembly, over', 'It works', [['Weapon', 'weapon'], ['Time at the table', 'took'], ['Best time', 'best'], ['Holes in the paper', 'hits']], [['Choose a weapon', 'do:pick']])
 ];
 
-// menu() = back to the main menu, loadout() = open it and come back, see game/view.js
+// menu() = back to the main menu, or to the screen of it that is given, loadout() = open it and come back, see game/view.js
 export function createAssemblyStage(host, { menu, loadout: pack, music }) {
   const list = carried.filter(({ id }) => ROUTINES[id]), heat = createHeat(12), works = new Map();
   const shooter = createShooter({ room: 'range', weapons: list, work: async (s, gun, kind) => {
@@ -124,7 +123,6 @@ export function createAssemblyStage(host, { menu, loadout: pack, music }) {
       Object.assign(data, { over: true, weapon: shooter.kind.name, took: `${took.toFixed(1)} s${helped ? ', with help' : ''}`, best: best ? `${best.toFixed(1)} s` : 'None yet', hits: `${holes} of ${ROUNDS}` });
       s.show('assembly-over');
     },
-    paint(g, w, h, s) { if (s.ui.screen === 'assembly' && s.data.testing) aimAtHip(g, w, h, s.person, shooter); },
     onScreen(id, s) { music.menu(id !== 'assembly', s.data.begun); behind(s, !['assembly', 'assembly-pick'].includes(id)); if (id === 'assembly') s.data.begun = true; else shooter.letGo(); },
     onUse(el, kind, id, s) {
       if (kind !== 'do') return;
@@ -137,6 +135,7 @@ export function createAssemblyStage(host, { menu, loadout: pack, music }) {
       else if (id === 'loadout') pack();
       else if (id === 'music') music.toggle();
       else if (id === 'menu') menu();
+      else if (id === 'modes') menu('menu-modes');
       else if (id === 'back') s.show(home());
       else shooter.use(id);
       return false;
