@@ -39,7 +39,7 @@ export const elements = {
     name: 'Focus', size: [44, 30], make: {}, props: [],
     draw(g, b, el, { data, memory: m, dt }) {
       const { focus } = data.shooter, mid = b.x + b.w / 2;
-      if (!focus) return;
+      if (!focus || focus.free) return;
       const { full, who, left, said } = focus, own = who === 'me', now = own ? left : focus.energy;
       m.seen = own ? now : (m.seen ?? now) + (now - (m.seen ?? now)) * min(1, dt * 9);
       if (own || full) {

@@ -548,7 +548,9 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       if (pressed(s, 'muzzle')) shooter.use('muzzle-next');
       if (!fit && e.wanted === e.on) e.wanted = null;
       if (!fit && e.wanted !== null && e.built[(e.on || e.wanted) - 1] && !working()) { if (looking) stopLooking(); if (idle()) startFit(); }   // it waits until the hands are free
-      if (pressed(s, 'slow')) { if (shooter.focus) shooter.focus.press(); else slow = slow ? 0 : SLOW[last]; }
+      const free = !shooter.focus || shooter.focus.free;
+      if (pressed(s, 'slow')) { if (free) slow = slow ? 0 : SLOW[last]; else shooter.focus.press(); }
+      if (!free) slow = 0;
       if (s.input.wheel && s.person.scoped) { if (s.person.magnify(-Math.sign(s.input.wheel))) sfx.play('scope-zoom', {}); }
       else if (s.input.wheel && slow) { last = Math.max(0, Math.min(SLOW.length - 1, last - Math.sign(s.input.wheel))); slow = SLOW[last]; }
       s.input.wheel = 0;
@@ -576,7 +578,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       drops.update(dt);
       voice?.update(dt / (s.loop.speed * s.pace));
       if (voice) sfx.ears(s.senses.ears, s.senses.ringing);
-      if (!shooter.focus) s.loop.speed = slow ? 1 / slow : 1;
+      if (!shooter.focus || shooter.focus.free) s.loop.speed = slow ? 1 / slow : 1;
     },
     letGo() { gun?.trigger(false); sfx.fade('body-slide'); sfx.calm(); },
     // What the menu asks for: weapon-<number>, or a row of `choices` with -next or -back. true = it was one of them

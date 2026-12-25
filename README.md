@@ -249,7 +249,7 @@ Taking apart (N at the table, hidden now): the weapon is unloaded first, then th
 - A new thing on the range gets its material in `names` in `build.js`, then bullets and cases know what they hit
 
 ## Focus
-T in the arena and in a duel slows time down for 1.4 s, about one of it in full: the world runs at 28 %, the player who spent it at 55 %. Looking around and the sights stay as quick as ever. It needs a full bar and takes all of it. The bar begins half full, goes over from round to round and is filled only by style. On the range and in Assembly T is free slow motion as before, the opponent on the computer has no Focus yet.
+T in the arena and in a duel slows time down for 1.4 s, about one of it in full: the world runs at 28 %, the player who spent it at 55 %. Looking around and the sights stay as quick as ever. It needs a full bar and takes all of it. The bar begins half full, goes over from round to round and is filled only by style. On the range, in Assembly and in training with a dummy (or seen from the outside, or with the chain) T is free slow motion as before, the opponent on the computer has no Focus yet.
 - `arena/style.js` says what is worth how much (`STYLES`): a hit pays by the health it takes, more from near, into the head, out of a slide, the air or a dodge and after a kick. Of moves at once only the best one counts. A plain hit is worth little, so standing and shooting takes about five opponents for one Focus, a stylish one hardly more than one
 - **A new move** (a roll, a flip) = a line in `STYLES` and `shooter.focus?.did('frontflip')` when it begins, in `range/shooter.js` beside the other `s.person.on...`. A hit soon after it then pays, the move alone only a little and not again for 4 s
 - `range/focus.js` puts it together: the bar, what is said on the screen, sounds, and `apply()`, which gives the time to the stage. A place that wants it sets `shooter.focus`, gives the player `dt * stage.pace` and calls `hit()`. The numbers of the slow time are in `createFocus` of `3d/focus.js` of the engine
@@ -288,6 +288,13 @@ The opponent is the player once more: the same `createShooter`, only on a stage 
 - What he wears is chosen on the character screen, see Character
 - `duel/maps/` has one file for each map, see below. The menu makes the stage again for another map while the old one stays on the screen
 - For music and tests the stage has `match.phase` (`ready`, `fight`, `fallen`, `done`), `data.hp`, `foe.person.position`, `foe.brain.sees`, `foe.brain.known`; shots are `gun.weapon.on(e => e.name === 'fire')` of `shooter.guns` and `foe.shooter.guns`
+
+### Training with a dummy, seen from the outside
+For tuning of moves: the button Train with a dummy in 1 v 1 in the debug menu, or the keys in any 1 v 1 without a friend. Only with the editors, `duel/watch.players.js` stands in for it in the page for players.
+- P changes the view: own eyes, from behind, from the front, from the side, a standing camera. The wheel = how far it is. The player aims and moves as always, the cross shows where the weapon really points
+- O turns the dummy on and off, J puts it in front of the player. It takes every shot, kick and push, says how much it hurt and how far it was thrown, gets up after 2.5 s and is healthy again after 4 s. No rounds and no brass
+- L shows the chain: how much each move of the body (`3d/moves/` of the engine) changes the posture in the last 6 s, so it is seen how they go over into each other, shots (white) and hits (red) in it, and what was done with its time. T slows the time down, the chain counts the time of the game
+- `duel/watch.js`: who is seen is a second fighter led by the player as a friend is over the internet, so it looks as a friend sees it. Chances of the hands are thrown again, so a reload may be another one than in first person. `duel/chain.js` is the chain, `stage.eyes` and `body.trace` are in the engine
 
 ### Maps of the duel
 A map is one file in `duel/maps/` and one line in `duel/maps/list.js`, `id: { name, load: () => import('./file.js') }`. The menu then offers it. `hall.js` is the shortest example.

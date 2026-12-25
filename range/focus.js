@@ -8,8 +8,8 @@ import { createStyle } from '../arena/style.js';
 export const FOCUS = createFocus().lasts;   // s one takes
 const SAYS = 1.3, FIRST = 0.5;   // s for which it is said what paid, how full it is at the start of a game
 
-// may() = whether a press starts it now. pays = less than 1 where there is a lot to hit
-export function createFocusing({ sfx }, { may = () => true, pays = 1, ask = null, clock = null } = {}) {
+// free() = T is the slow motion of the range for now and there is no Focus, for tuning of moves. may() = whether a press starts it now. pays = less than 1 where there is a lot to hit
+export function createFocusing({ sfx }, { may = () => true, pays = 1, ask = null, clock = null, free = () => false } = {}) {
   const focus = createFocus({ begins: FIRST }), style = createStyle();
   let time = 0, now = focus.at(0), said = [], told = focus.full, heard = false;
   function earn(worth, names) {
@@ -19,6 +19,7 @@ export function createFocusing({ sfx }, { may = () => true, pays = 1, ask = null
     if (last?.text === text) last.age = 0; else said = [{ text, age: 0 }, ...said].slice(0, 2);
   }
   const focusing = {
+    get free() { return free(); },
     get energy() { return focus.energy; }, get full() { return focus.full; }, get who() { return focus.who; }, get left() { return focus.left; },
     get deep() { return now.deep; },   // 0 to 1, how slow the time is
     get said() { return said; },       // [{ text, age: 0 to 1 }], the newest first
@@ -32,9 +33,10 @@ export function createFocusing({ sfx }, { may = () => true, pays = 1, ask = null
       if (!focus.start(who, from)) return;
       sfx.play('focus-on', { mine: who === 'me' }); heard = true;
     },
-    did(id) { earn(style.did(id), []); },
+    did(id) { if (!free()) earn(style.did(id), []); },
     // strike = it was not a shot, a kick opens the way for shots after it
     hit(harm, { part = '', far, strike = null } = {}) {
+      if (free()) return;
       const { worth, names } = style.hit({ harm, head: part === 'head', far });
       earn(worth, names);
       if (strike) style.did('kick');
@@ -43,6 +45,7 @@ export function createFocusing({ sfx }, { may = () => true, pays = 1, ask = null
     reset() { focus.reset(); focusing.fresh(); told = focus.full; },
     update(real, mine, person) {
       time += real;
+      if (free() && focus.who) focus.stop();
       style.update(mine, person);
       for (const s of said) s.age += real / SAYS;
       while (said.at(-1)?.age > 1) said.pop();
@@ -55,7 +58,7 @@ export function createFocusing({ sfx }, { may = () => true, pays = 1, ask = null
     // foe = the stage of the other one in a duel
     apply(stage, foe = null) {
       const { world, me, foe: his } = now;
-      stage.loop.speed = world;
+      if (!free()) stage.loop.speed = world;   // otherwise the shooter says it
       stage.pace = me / world;
       stage.person.sharp = 1 / me;
       if (foe) foe.pace = his / world;

@@ -26,6 +26,7 @@ import { FIRST_TO, READY, createMatch } from './match.js';
 import { BODY, createOpponent } from './opponent.js';
 import { createSheet } from './sheet.js';
 import { createVeil } from './veil.js';
+import { createWatch } from './watch.js';
 
 const HEALTH = 100, FADE = 0.35, REST = 250;   // s, ms for which the choice of a map has to rest before it is made ready
 const CHOICES = [['Opponent', 'level'], ['Mask', 'mask'], ['Gloves', 'gloves'], ['Sight', 'sight'], ['Muzzle', 'muzzle']];
@@ -35,7 +36,7 @@ export const screens = () => [
   friendScreen('duel-friend', 'Duel with a friend, before it begins'),
   screen('duel', 'Duel', [
     ['text', { name: 'Speed', a: 'lt', x: 10, y: 6, w: 90, h: 12, text: '{fps} fps  {ping}', font: 'small', color: '#9aa097', edge: 'none' }],
-    ['hud-plate', { a: 'ct', x: 0, y: 7, w: 66, h: 40, over: 'Round {round}', value: 'tally', under: `first to ${FIRST_TO}` }],
+    ['hud-plate', { a: 'ct', x: 0, y: 7, w: 66, h: 40, over: 'Round {round}', value: 'tally', under: `first to ${FIRST_TO}`, show: 'rounds' }],
     ['text', { name: 'Message', a: 'ct', x: 0, y: 66, w: 420, h: 24, text: '{message}', font: 'num', align: 0.5 }],
     ['hud-feed', { a: 'rt', x: -11, y: 8, w: 120, h: 70 }],
     ['hud-brass', { a: 'lb', x: 11, y: -26, w: 90, h: 14 }],
@@ -85,6 +86,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
       music.end(won);
     }
   });
+  const watch = createWatch({ shooter, begin });   // only with the editors, not in the page for players
   const sheet = createSheet(host), chosen = () => friend.map ?? settings.now.map;
   const friend = createFriend({
     net: { createRoom, joinRoom, inviteLink, createTrail }, match, lasts: FOCUS, harm: harmOf, kit: () => foe && shooter.kit,   // the weapons may still be loading
@@ -113,10 +115,10 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
     }
   });
   // With a friend the host says when it begins and both count it on the clock of the room, so time is the same for both
-  const focus = shooter.focus = createFocusing(shooter, { may: () => match.phase === 'fight' && !down, ask: () => friend.on && (friend.slow(), true), clock: () => friend.on ? friend.now : null });
+  const focus = shooter.focus = createFocusing(shooter, { may: () => match.phase === 'fight' && !down, ask: () => friend.on && (friend.slow(), true), clock: () => friend.on ? friend.now : null, free: () => !friend.on && watch.tunes });
   let first = null;   // what the friend wears, when it came before the fighter was made
   function sheets() { const here = stage.ui.screen === 'duel-friend'; sheet.show(here ? friend.link : '', here && friend.status === 'page' ? { href: PAGE + '?friend', text: PAGE.replace(/^https:\/\/|\/$/g, '') } : null); }
-  const blank = () => ({ hp: HEALTH, max_hp: HEALTH, round: 0, tally: '0 : 0', message: '', feed: [], shots: 0, heads: 0, earned: 0, begun: false });
+  const blank = () => ({ hp: HEALTH, max_hp: HEALTH, round: 0, tally: '0 : 0', message: '', dummy: false, feed: [], shots: 0, heads: 0, earned: 0, begun: false });
   const level = () => friend.on ? 'normal' : settings.now.level;
   const pay = n => { stage.data.earned += collection.earn(n); shooter.sfx.play('brass-earned', { much: Math.min(1, n / 60) }); };
   const tell = who => { const { data } = stage; if (who === 'me') pay(forRound(level())); data.tally = `${match.me} : ${match.foe}`; data.message = who === 'me' ? 'Round won' : 'Round lost'; foe.mortal = false; };
@@ -143,6 +145,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
   function begin() {
     showing = false;
     Object.assign(stage.data, blank()); hits = counted.shot = 0;
+    if (!friend.on && watch.training) { practice(); return; }
     if (!friend.on) { match.start(); return; }
     // The first round begins when both are here
     match.phase = 'idle';
@@ -152,6 +155,13 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
     Object.assign(stage.person, { focus: null, yaw, pitch: 0 }); stage.person.position.set(x, 0, z); stage.person.hand.visible = true; body.show(true);
     shooter.renew();
     friend.ready(stage.data.loading ? null : place.id);
+  }
+  // No rounds, the opponent only stands there and can be hit, see watch.js
+  function practice() {
+    match.phase = 'idle';
+    begins();
+    Object.assign(stage.data, { begun: true, dummy: true });
+    watch.dummy();
   }
   function hurt(part, hit) {
     if (down || friend.on || match.phase !== 'fight') return;   // a friend says it, the bullets seen here are only a picture
@@ -172,7 +182,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
     if (down) return false;
     data.hp = hp;
     wounds.hurt(stage, foe.person.position, harm);
-    body.hit(part, way, power, place);
+    body.hit(part, way, power, place); watch.felt(part, way, power, place);
     if (data.hp > 0) return false;
     // The head falls to the side of the floor and looks at who did it
     down = true;
@@ -227,6 +237,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
   // In the menu before a duel: the fighter in the hall, the eyes in front of him. The game stands, so this moves him
   function show(dt) {
     const { camera, person } = stage, { show: SHOW } = place;
+    watch.rest();
     if (!showing) { showing = true; blood.clear(); person.hand.visible = false; body.show(false); foe.mortal = false; foe.figure.show(true); foe.start({ x: SHOW.at[0], z: SHOW.at[1], yaw: Math.PI + SHOW.yaw }); }
     Object.assign(other, { x: SHOW.eye[0], eye: SHOW.eye[1], z: SHOW.eye[2] });   // he looks at the one who chooses
     foe.update(dt, other, false);
@@ -259,7 +270,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
       const { old } = place, surroundings = { ...next, old };
       const there = stage.visit(next);
       place = stage.map = next; stage.air = next.air; ground = stage.ground = next.land;
-      shooter.move(surroundings); foe.move(surroundings, ground); blood.surround({ things: [...place.old, ...place.made?.seen ?? []], walls: place.walls });
+      shooter.move(surroundings); foe.move(surroundings, ground); watch.move(place, ground); blood.surround({ things: [...place.old, ...place.made?.seen ?? []], walls: place.walls });
       stage.data.place = LISTS.map[id]; showing = false;
       show(0);
       await there;
@@ -288,7 +299,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
     look: LOOK,
     live: ['duel'], away: 'duel-away', person: BODY,
     data: { fps: 0, ping: '', ...blank(), result: '', accuracy: '', against: '', place: '', loading: false, packing: false, net: '', friend: '', guest: false, standing: 'Paused', shooter },
-    actions: { ...shooter.actions },
+    actions: { ...shooter.actions, ...watch.actions },
     async build(s) {
       if (invited) await Promise.race([friend.join(invited), new Promise(done => setTimeout(done, 6000))]);   // so that the map of the host is the first one made
       place = await prepare(LISTS.map[chosen()] ? chosen() : settings.now.map);
@@ -301,7 +312,8 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
       shooter.move({ ...place, old: [] });
       foe = await createOpponent(s, {
         player: shooter, surround, ground, room, under, floors,
-        onHit(part, dead, strike = null) {
+        onHit(part, dead, strike = null, was) {
+          watch.hit(part, dead, strike, was);
           const a = s.person.position, b = foe.person.position;
           focus.hit(harmOf(strike ?? shooter.kind.id, part), { part, far: Math.hypot(a.x - b.x, a.z - b.z), strike });
           if (strike) { wounds.mark(dead); if (dead && match.won('me')) fell(strike, part); return; }   // no shot, so it does not count as one
@@ -315,7 +327,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
       await buildBody(s);
       shooter.melee = { others: () => down ? [] : [foe.figure.one], onHit: foe.strike };
       foe.shooter.melee = { others: () => down ? [] : [body.one], onHit: kicked };
-      shooter.onStrike = (id, seed) => friend.did(id, shooter.kind.id, seed);
+      shooter.onStrike = (id, seed) => { friend.did(id, shooter.kind.id, seed); watch.did(id, seed); };
       blood = createBlood(s.scene);
       blood.surround({ things: [...place.old, ...place.made?.seen ?? []], walls: place.walls });
       blood.follow(foe.figure); blood.follow(body);
@@ -323,10 +335,11 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
       flesh.follow(foe.figure);
       shooter.each(gun => gun.weapon.on(e => { if (e.name === 'fire') friend.did('fire', shooter.kind.id); if (e.name === 'fire' && match.phase !== 'idle') { s.data.shots++; if (!(s.person.position.distanceTo(foe.person.position) > e.heard)) { foe.brain.hear(s.person.position.x, s.person.position.z, e.quiet ? 6 : 2); foe.brain.alarm(); } } }));
       for (const one of [shooter, foe.shooter]) one.each(gun => gun.weapon.on(e => { if (e.name === 'fire') heat.add(0.25); }));
-      shooter.onBegin = what => friend.did(what, shooter.kind.id);
+      shooter.onBegin = what => { friend.did(what, shooter.kind.id); watch.did(what); };
+      watch.join(s, { foe, body, ground, place });
       if (friend.status === 'here') foe.follow(friend);
       if (first) foe.dress(first);
-      Object.assign(stage, { map: place, ground, foe, blood, match, shooter, begin, friend });   // for tests
+      Object.assign(stage, { map: place, ground, foe, blood, match, shooter, begin, friend, watch });   // for tests
       show(0);
       settings.on(follow);
       ahead();
@@ -335,6 +348,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
       const real = dt / s.loop.speed, mine = dt * s.pace, his = dt * foe.actor.pace, { data } = s;
       match.update(dt);
       if (match.phase === 'done') return;
+      watch.before(s);
       focus.update(real, mine, s.person);
       if (down) shooter.gun.trigger(false); else shooter.update(mine, s);
       place.made?.update?.(dt, s);
@@ -345,11 +359,13 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
       if (s.person.speed > 3.5 && !s.person.airborne && s.person.position.distanceTo(foe.person.position) < 9 && Math.random() < dt) foe.brain.hear(s.person.position.x, s.person.position.z);
       const now = s.person.position, { gait } = s.person;
       if (mine) { step.vy = (now.y - step.y) / mine; step.y = now.y; }
-      if (friend.on && !down) friend.tell(real, { x: now.x, y: now.y, z: now.z, yaw: s.person.yaw, pitch: s.person.pitch, vx: gait.vx, vy: step.vy, vz: gait.vz, leaning: s.person.leaning, crouching: s.person.crouching, sliding: s.person.sliding, dodging: !!s.person.dodging, air: s.person.airborne, aim: s.input.down('aim'), run: s.input.down('run') && s.person.speed > 0.5, ready: s.person.ready, vaulting: !!s.person.vault, thrown: s.person.thrown, falls: !!s.person.tumble });
+      const state = !friend.on && !watch.on ? null : { x: now.x, y: now.y, z: now.z, yaw: s.person.yaw, pitch: s.person.pitch, vx: gait.vx, vy: step.vy, vz: gait.vz, leaning: s.person.leaning, crouching: s.person.crouching, sliding: s.person.sliding, dodging: !!s.person.dodging, air: s.person.airborne, aim: s.input.down('aim'), run: s.input.down('run') && s.person.speed > 0.5, ready: s.person.ready, vaulting: !!s.person.vault, thrown: s.person.thrown, falls: !!s.person.tumble };
+      if (friend.on && !down) friend.tell(real, state);
       foe.update(his, other, friend.on ? match.phase !== 'idle' : match.phase === 'fight' || match.phase === 'fallen');
       shooter.after(mine, s);
       if (!down) body.draw(mine);
       focus.apply(s, foe.actor);
+      watch.frame(mine, s, { state, down, alone: !friend.on });
       blood.update(dt); flesh.update(real);
       wounds.update(real);
       listen(real, s);
@@ -369,7 +385,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, invited = 
       }
       if (screen !== 'duel') return;
       slowed(g, w, h, focus.deep);
-      if (down) wounds.paint(g, w, h, 0, () => {}); else wounds.paint(g, w, h, s.data.hp, () => aimAtHip(g, w, h, s.person, shooter));
+      if (down) wounds.paint(g, w, h, 0, () => {}); else wounds.paint(g, w, h, s.data.hp, () => { if (!watch.paint(g, w, h, s)) aimAtHip(g, w, h, s.person, shooter); });
       // Black between two rounds
       const { phase, left } = match, dark = phase === 'fallen' ? 1 - left / FADE : phase === 'ready' ? 1 - (READY - left) / FADE : 0;
       if (dark > 0) { g.fillStyle = `rgba(0,0,0,${Math.min(1, dark).toFixed(3)})`; g.fillRect(0, 0, w, h); }
