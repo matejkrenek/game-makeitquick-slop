@@ -1,13 +1,11 @@
-// Kinds of elements over the running game: health and rounds at the bottom, the wave at the top, who fell, weapons.
-// They read data.shooter (range/shooter.js) and plain values of the place: hp, max_hp, wave, left, score, feed, plate
+// Kinds of elements over the running game: health and rounds at the bottom, the wave at the top, weapons.
+// They read data.shooter (range/shooter.js) and plain values of the place: hp, max_hp, wave, left, score, plate
 import { measure } from 'engine';
-import { trickOf } from '../arena/combo.js';
-import { STRIKES } from '../arena/strikes.js';
+import { HEAD, trickOf } from '../arena/combo.js';
 import { LIME, PALE, RED, WARM, keycap, lift, flat, silhouette, write } from './draw.js';
 
 const DARK = 'rgba(0,0,0,.45)', PLATE = 'rgba(12,15,13,.8)', { max, min, round } = Math;
 const grouped = n => String(round(n)).replace(/\B(?=(\d{3})+$)/g, ' ');   // toLocaleString() would stop the picture when it is first asked
-const LASTS = 5;   // s a line of the feed is seen
 
 // Numbers `k` times as large, from the left
 function large(g, text, x, y, k, color) { g.save(); g.translate(x, y); g.scale(k, k); write(g, text, 0, 0, { font: 'num', color }); g.restore(); }
@@ -72,7 +70,7 @@ export const elements = {
         const { age, points, kills } = paid;
         g.save(); g.globalAlpha *= min(1, (1 - age) / 0.25);
         large(g, `+${points}`, b.x, b.y + 12, 1.5 * pop(age * 2.2), LIME);
-        const under = [kills > 1 && `${kills} kills`, paid.times > 1 && `combo ×${paid.times.toFixed(1)}`].filter(Boolean).join('   ');
+        const under = [kills > 1 && `${kills} kills`, paid.times > 1 && `combo ×${paid.times.toFixed(1)}`, paid.heads > 0 && (paid.heads > 1 ? `${paid.heads} headshots` : `headshot ×${HEAD}`)].filter(Boolean).join('   ');
         if (under) write(g, under, b.x, b.y + 32, { font: 'text' });
         g.restore();
         if (!data.wave) return;   // nothing else goes on after a kill in a duel
@@ -132,26 +130,6 @@ export const elements = {
       write(g, el.under, b.x + b.w / 2, b.y + 33, { align: 0.5, shadow: false, color: 'rgba(233,239,230,.8)' });
     }
   },
-  // Who fell last: data.feed = [{ weapon, name, head, age in s }], the newest first
-  'hud-feed': {
-    name: 'Who fell', size: [120, 70], make: {}, props: [],
-    draw(g, b, el, { data }) {
-      data.feed.forEach(({ weapon, name, head, age }, i) => {
-        const y = b.y + i * 14.5 + 6.5, right = b.x + b.w, strike = STRIKES[weapon]?.name, named = Math.ceil(measure(name, 'small')) + 5, long = 9 + named + (head ? 10 : 0) + (strike ? 36 : 26);
-        g.save();
-        g.globalAlpha *= max(0, min(1, (LASTS - age) / 0.6));
-        g.fillStyle = PLATE; g.fillRect(right - long, y - 6.5, long, 13);
-        write(g, name, right - 5, y, { align: 1, color: WARM, shadow: false });
-        if (head) {
-          const x = right - named - 6;
-          g.strokeStyle = RED; g.lineWidth = 0.8;
-          g.beginPath(); g.arc(x, y, 2, 0, 7); for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { g.moveTo(x + i * 1.6, y + j * 1.6); g.lineTo(x + i * 3.6, y + j * 3.6); } g.stroke();
-        }
-        if (strike) write(g, strike, right - long + 5, y, { shadow: false }); else silhouette(g, weapon, right - long + 5, y, 26, 9, 0);
-        g.restore();
-      });
-    }
-  },
   // The score and what was added to it a moment ago
   'hud-score': {
     name: 'Score', size: [120, 16], make: {}, props: [],
@@ -175,7 +153,6 @@ export const elements = {
     }
   }
 };
-export const feedLasts = LASTS;
 // Edges of the picture while the time runs slower, deep = 0 to 1
 export function slowed(g, w, h, deep) {
   if (deep < 0.01) return;
