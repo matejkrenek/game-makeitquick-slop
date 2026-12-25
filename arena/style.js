@@ -1,22 +1,27 @@
 // What is worth Focus: a hit pays by how much it harms and by how it was done. Only data and arithmetic, runs in Node.
 //   const style = createStyle(); style.did('frontflip'); style.update(dt, person); const { worth, names } = style.hit({ harm, head, far });
-// A new move = a line in STYLES and one shooter.focus?.did('<its id>') when it begins
+// `combo` is for arena/combo.js, which multiplies the points of a kill.
+// A new move = a line in STYLES and one did('<its id>') in range/shooter.js when it begins
 
 // hit = share of the bar for taking all 100 of health that way, on top of PLAIN. after = s after its end when a hit still counts.
-// does = for the move alone, without a hit, at most once in REST s for each: a flip through fire is brave, but one alone in a corner must not fill the bar
+// does = for the move alone, without a hit, at most once in REST s for each: a flip through fire is brave, but one alone in a corner must not fill the bar.
+// combo = how much it adds to what the points of a kill are multiplied by, trick = its name there, follows = it only goes on with a combo, it does not begin one, kind = moves that are the same trick when they repeat
 export const STYLES = {
   near: { name: 'Close', hit: 0.3 },
   head: { name: 'Head', hit: 0.15 },
-  slide: { name: 'Slide', hit: 0.5, after: 0.3 },
+  slide: { name: 'Slide', hit: 0.5, after: 0.3, combo: 0.5 },
   air: { name: 'In the air', hit: 0.55, after: 0.2 },
-  dodge: { name: 'Dodge', hit: 0.5, after: 0.4 },
-  dive: { name: 'Dive', hit: 0.55, after: 1.1, does: 0.03 },
-  kick: { name: 'After a kick', hit: 0.5, after: 1.2 },
-  'roll-forward': { name: 'Roll', hit: 0.6, after: 1.1, does: 0.05 },
-  'roll-back': { name: 'Roll back', hit: 0.6, after: 1.1, does: 0.05 },
-  frontflip: { name: 'Frontflip', hit: 0.8, after: 1.3, does: 0.08 },
-  sideflip: { name: 'Sideflip', hit: 0.8, after: 1.3, does: 0.08 },
-  backflip: { name: 'Backflip', hit: 0.8, after: 1.3, does: 0.08 }
+  dodge: { name: 'Dodge', hit: 0.5, after: 0.4, combo: 0.5 },
+  dive: { name: 'Dive', hit: 0.55, after: 1.1, does: 0.03, combo: 0.5 },
+  kick: { name: 'After a kick', hit: 0.5, after: 1.2, combo: 0.5, trick: 'Kick' },
+  jump: { name: 'Jump', combo: 0.3, follows: true },
+  vault: { name: 'Vault', combo: 0.5 },
+  push: { name: 'Push', combo: 0.3 },
+  'roll-forward': { name: 'Roll', hit: 0.6, after: 1.1, does: 0.05, combo: 0.5, kind: 'roll' },
+  'roll-back': { name: 'Roll back', hit: 0.6, after: 1.1, does: 0.05, combo: 0.5, kind: 'roll' },
+  frontflip: { name: 'Frontflip', hit: 0.8, after: 1.3, does: 0.08, combo: 1, kind: 'flip' },
+  sideflip: { name: 'Sideflip', hit: 0.8, after: 1.3, does: 0.08, combo: 1, kind: 'flip' },
+  backflip: { name: 'Backflip', hit: 0.8, after: 1.3, does: 0.08, combo: 1, kind: 'flip' }
 };
 export const PLAIN = 0.2, NEAR = 3.5, REST = 4;   // share for a hit without any style, m
 const HEALTH = 100;

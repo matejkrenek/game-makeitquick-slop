@@ -87,7 +87,7 @@ test('winning pays more than losing, playing on more than giving up', () => {
   assert.ok(forWave(6) > forWave(1));
   assert.equal(forArena({ waves: 0, record: true }), 0); assert.ok(forArena({ waves: 3, record: true }) > forArena({ waves: 3 }));
   assert.deepEqual(Object.keys(LEVELS).sort(), Object.keys(BRAINS).sort());
-  for (const level in LEVELS) assert.ok(forDuel({ won: true, level }) > 2 * forDuel({ won: false, level }) && forRound(level) > 0);
+  for (const level in LEVELS) assert.ok(forDuel({ won: true, level }) > 2 * forDuel({ won: false, level }) && forRound(level) > 0 && forRound(level, 300) > 2 * forRound(level));
   assert.ok(forDuel({ won: true, level: 'hard' }) > forDuel({ won: true, level: 'easy' }));
   assert.ok(!/collection\.earn/.test(read('range/view.js')));
 });

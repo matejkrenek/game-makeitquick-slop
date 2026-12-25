@@ -374,6 +374,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     const { melee } = shooter, { person } = stage, { reach, push } = STRIKES[id];
     if (!melee) return;
     const all = whomStrikes(person, reach, melee.others(), (a, b) => clear(a, b, person.walls));
+    if (all.length) shooter.combo?.did(soundOf(id) ? 'push' : 'kick');   // first, so that a kill by it counts it too
     for (const hit of all) melee.onHit(hit, id);
     if (!all.length) return false;
     const how = soundOf(id);
@@ -381,11 +382,14 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     stage.senses.feel({ shake: [0.35, 0.2, 0.4], punch: 0.5 }, 0.6);
     return true;
   }
+  // A move begins, its id in arena/style.js
+  const did = id => { shooter.focus?.did(id); shooter.combo?.did(id); };
   const shooter = {
     // Strikes from near. melee = { others: () => puppets or `one` of figures that may be hit, onHit({ one, part, at, way }, id) }, set by the place, null = it hits nobody. What it does to them is up to the place, see arena/strikes.js
     melee: null,
     faces: () => [],   // others in the way of a push that this one only shows, without `melee`: whoever is a double of the player
     focus: null,   // the slow motion that has to be earned, see focus.js, set by the place. null = T is free, as on the range
+    combo: null,   // moves that multiply the points of a kill, see combo.js, set by the place
     onStrike: null,   // (id, seed) one began
     onStunt: null,    // (id, seed) a roll or a flip began
     // seed = any number, the same one makes a strike look the same again
@@ -461,31 +465,32 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       if (clumsy) s.person.clumsy = clumsy;
       const under = () => underfoot({ ground, floors }, s.person);
       s.person.onStep = (foot, speed) => sfx.play(s.person.crouch > 0.5 ? 'step-low' : 'step', { force: stepForce(speed), ground: under() }, { pan: foot ? 0.15 : -0.15 });
-      s.person.onDodge = () => sfx.play('dodge', { ground: under() });
+      s.person.onDodge = () => { sfx.play('dodge', { ground: under() }); did('dodge'); };
       s.person.onDodgeEnd = whole => { if (whole) sfx.play('step', { force: 0.8, ground: under() }); };   // the foot that stops it
-      s.person.onStunt = ({ kind, id, seed, fails }) => { sfx.play('dodge', { ground: under() }); if (kind.of === 'roll' && looking) stopLooking(); if (!fails) shooter.focus?.did(STYLE[kind.of][kind.way]); shooter.onStunt?.(id, seed); };
+      s.person.onStunt = ({ kind, id, seed, fails }) => { sfx.play('dodge', { ground: under() }); if (kind.of === 'roll' && looking) stopLooking(); if (!fails) did(STYLE[kind.of][kind.way]); shooter.onStunt?.(id, seed); };
       s.person.onStuntDown = () => { sfx.play('roll', { ground: under() }); s.senses?.feel({ shake: [0.25, 0.15, 0.3], punch: 0.25 }, 0.6); };
       s.person.onStuntLand = (kind, speed) => { if (speed > 1) sfx.play('jump-land', { force: Math.min(0.8, speed / 6), ground: under() }); };
       s.person.onStuntEnd = ({ of }, whole) => { if (whole && of === 'roll') sfx.play('step', { force: 0.7, ground: under() }); };
-      s.person.onSlide = () => sfx.play('body-slide', { ground: under() });
+      s.person.onSlide = () => { sfx.play('body-slide', { ground: under() }); did('slide'); };
       s.person.onSlideEnd = () => sfx.fade('body-slide', 0.2);
       s.person.onLie = speed => {
         sfx.play('lie', { force: Math.min(1, 0.45 + speed / 8), ground: under() });
-        if (speed > DIVE) { s.senses?.feel({ shake: [0.25, 0.15, 0.3], punch: 0.25 }, 0.6); shooter.focus?.did('dive'); }
+        if (speed > DIVE) { s.senses?.feel({ shake: [0.25, 0.15, 0.3], punch: 0.25 }, 0.6); did('dive'); }
       };
       s.person.onCrawl = ({ pace }) => sfx.play('crawl', { force: 0.25 + 0.35 * pace, ground: under() }, { pan: Math.random() * 0.3 - 0.15 });
       s.person.onVault = plan => {
+        did('vault');
         const top = plan.thing?.surface ? groundOf(plan.thing.surface) : false;
         sfx.play('vault', { force: 0.4 + 0.1 * Math.min(6, plan.speed), hand: plan.hand, ground: under(), top });
         if (top && plan.kind === 'step') sfx.play('step', { force: 0.6, ground: top }, { delay: (plan.at.near + plan.at.far) / 2 });
       };
       s.person.onVaultEnd = plan => sfx.play('jump-land', { force: Math.min(0.8, 0.3 + 0.3 * Math.max(0, plan.peak - plan.floor)), ground: under() });
-      s.person.onJump = () => sfx.play('jump', { ground: under() });
+      s.person.onJump = () => { sfx.play('jump', { ground: under() }); if (!s.person.stunting) did('jump'); };   // a flip out of the ground is one move
       s.person.onLand = speed => sfx.play('jump-land', { force: Math.min(1, speed / 4), ground: under() });
       s.person.onStrike = ({ id }) => sfx.play(soundOf(id) ? 'shove' : 'kick', { force: Math.min(1, 0.35 + STRIKES[id].push / 3), ...soundOf(id) });
       s.person.onStrikeLand = lands;
       s.person.onSlam = speed => sfx.play('kick-hit', { force: Math.min(0.8, speed / 9), place: 'body' });
-      s.person.onFall = name => { sfx.play('body-fall', { force: name === 'crash' ? 1 : 0.85, ground: under() }); s.senses?.feel({ shake: [0.5, 0.25, 0.5], punch: 0.6 }, 0.8); };
+      s.person.onFall = name => { shooter.combo?.drop(); sfx.play('body-fall', { force: name === 'crash' ? 1 : 0.85, ground: under() }); s.senses?.feel({ shake: [0.5, 0.25, 0.5], punch: 0.6 }, 0.8); };
       if (heard) shooter.sound(true);
     },
     // f(gun, kind) for every weapon that is here and for each that comes later by equip(): what it hits, who hears it
