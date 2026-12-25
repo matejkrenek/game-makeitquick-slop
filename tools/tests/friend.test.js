@@ -29,9 +29,9 @@ function rooms() {
   };
 }
 function player(net) {
-  const one = { heard: [], kits: [], maps: [], places: null, hits: [], bites: [], ended: null, slow: [] };
+  const one = { heard: [], kits: [], maps: [], places: null, hits: [], bites: [], ended: null, slow: [], skips: 0 };
   one.match = createMatch({ onRound() { if (one.friend.hosting) one.friend.round([{ x: 1, z: 1, yaw: 0 }, { x: 9, z: 9, yaw: 3 }]); one.heard.push(one.match.round); }, onEnd(won) { one.ended = won; one.friend.end(); } });
-  one.friend = createFriend({ net, match: one.match, harm, kit: () => ({ held: 'gun', gloves: 'red', look: { hood: '#f2f2ee', shirt: 'none' }, weapons: [{ id: 'gun', sight: 'dot', muzzle: null, finish: 'lava' }] }), on: { change() { one.match.follows = one.friend.guest; }, left() { one.left = true; }, map(id) { one.maps.push(id); }, kit(k) { one.kits.push(k); }, round(p) { one.places = p; }, chip(bite) { one.bites.push(bite); }, hurt(e) { one.hits.push(e); }, focus(e) { one.slow.push(e); } } });
+  one.friend = createFriend({ net, match: one.match, harm, kit: () => ({ held: 'gun', gloves: 'red', look: { hood: '#f2f2ee', shirt: 'none' }, weapons: [{ id: 'gun', sight: 'dot', muzzle: null, finish: 'lava' }] }), on: { change() { one.match.follows = one.friend.guest; }, left() { one.left = true; }, skip() { one.skips++; }, map(id) { one.maps.push(id); }, kit(k) { one.kits.push(k); }, round(p) { one.places = p; }, chip(bite) { one.bites.push(bite); }, hurt(e) { one.hits.push(e); }, focus(e) { one.slow.push(e); } } });
   return one;
 }
 async function pair() {
@@ -166,6 +166,13 @@ test('Focus begins for both at one moment, the host decides and only one goes on
   pass(1.5); a.friend.slow(); assert.ok(a.slow[1].me && !b.slow[1].me);
   world.toGuest('focus', { n: b.match.round, me: true, from: 1e9 }); assert.equal(b.slow[2].from, b.friend.now);
   world.toGuest('focus', { n: b.match.round, me: true, from: 'x' }); assert.equal(b.slow.length, 3);
+});
+test('who has seen enough of a replay says it to the other one, only in the same round', async () => {
+  const { a, b, pass, world } = await pair();
+  a.friend.ready('hall'); b.friend.ready('hall'); pass(READY + 0.1);
+  a.friend.skip(); assert.deepEqual([a.skips, b.skips], [0, 1]);
+  b.friend.skip(); assert.deepEqual([a.skips, b.skips], [1, 1]);
+  world.toGuest('skip', { n: 99 }); world.toGuest('skip', null); assert.equal(b.skips, 1);
 });
 test('a combo of either one gives both the same points, and nonsense from the other side is a kill without one', async () => {
   const { a, b, pass } = await pair();

@@ -60,6 +60,7 @@ https://matejkrenek.github.io/game-makeitquick-slop/ is the game for players: no
 - The friend is the opponent of `opponent.js` with `foe.follow(friend)` instead of the brain: in every picture, up to 120 times a second, where they are, and shots, reloads and what they wear as messages, by ids. He is shown `friend.late` seconds back, as little as the connection allows (`createTrail` of the engine). Shots and hits go as `urgent`, so they may come in another order: they carry their time, the number of the round and the health that is left. His weapon fires without the way of the finger (`shooter.prompt`) and comes up when the friend's does (`ready`). What a player does with the hands and another one should see goes to `ACTS` and `shooter.onBegin`
 - Raise `version` in `GAME` whenever messages change. Nothing from the other browser is used before `stateOf` and `kitOf` looked at it
 - A menu does not stop the game. Focus slows the time of both: a press asks the host, who says one moment on the clock of the room (`focus`), and both count the same curve from it. `?friend` in the address makes a room at once
+- The replay after a round is made by each game from what it saw. It is skipped when both want it (`skip`), and the next round of the host ends it for both
 - An artifact may not connect anywhere, so there the screen links to the public page (`PAGE`)
 - Try it alone: open the link in another window beside the first one. A hidden tab stands
 
@@ -301,7 +302,14 @@ The opponent is the player once more: the same `createShooter`, only on a stage 
 - Bullets are not all: see Strikes
 - What he wears is chosen on the character screen, see Character
 - `duel/maps/` has one file for each map, see below. The menu makes the stage again for another map while the old one stays on the screen
-- For music and tests the stage has `match.phase` (`ready`, `fight`, `fallen`, `done`), `data.hp`, `foe.person.position`, `foe.brain.sees`, `foe.brain.known`; shots are `gun.weapon.on(e => e.name === 'fire')` of `shooter.guns` and `foe.shooter.guns`
+- For music and tests the stage has `match.phase` (`ready`, `fight`, `fallen`, `replay`, `done`), `data.hp`, `foe.person.position`, `foe.brain.sees`, `foe.brain.known`; shots are `gun.weapon.on(e => e.name === 'fire')` of `shooter.guns` and `foe.shooter.guns`
+
+### The replay after a round
+1.5 s after somebody fell the end of the round is shown once more as a film, whoever won: the winner from the outside, then through their eyes up to the shot, then the fall in slow motion. It begins 0.5 s before the combo of the kill did, or 2.4 s before a kill without one, at most 6 s. Space or the trigger skips it.
+- `duel/cut.js` says which views follow one another and how fast time runs, `duel/film.js` puts it on the screen. Recording and the camera are `3d/replay.js` and `3d/cameraman.js` of the engine
+- A new sound or effect of a fighter that should be heard or seen in it too goes through `replay.tap()` there. Those of a weapon, of `shooter.sfx` and blood already do, `QUIET` are the sounds that belong to the game and not to the fight
+- Whoever fell is a limp body like the opponent, hidden from their own eyes, so that the replay can show it
+- Through somebody's eyes it is not shown when the view rolled in that moment, such as in a flip
 
 ### Training with a dummy, seen from the outside
 For tuning of moves: the button Train with a dummy in 1 v 1 in the debug menu, or the keys in any 1 v 1 without a friend. Only with the editors, `duel/watch.players.js` stands in for it in the page for players.

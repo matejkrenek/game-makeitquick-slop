@@ -115,6 +115,19 @@ test('Rounds: nobody is hurt before and after them, the first with enough points
   assert.deepEqual([match.me, match.foe, match.phase], [0, FIRST_TO, 'done']);
   assert.deepEqual(heard, [...Array.from({ length: rounds }, (_, i) => i + 1), false]);
 });
+test('Rounds: the next one waits while the end is shown once more, who follows waits for the host', () => {
+  let shows = true, ended = 0;
+  const match = createMatch({ onFallen: () => shows, onEnd: () => ended++ });
+  match.start(); match.update(READY + 0.01); match.go(); assert.equal(match.phase, 'fight');
+  match.won('me'); match.update(AFTER + 0.01); match.update(60);
+  assert.deepEqual([match.phase, match.round], ['replay', 1]);
+  match.go(); assert.deepEqual([match.phase, match.round], ['ready', 2]);
+  match.follows = true; match.update(READY + 0.01); match.fell(200, 0); match.update(AFTER + 0.01); match.go();
+  assert.deepEqual([match.phase, match.round], ['replay', 2]);
+  match.take(3, 200, 0); assert.equal(match.phase, 'ready');
+  match.follows = shows = false; match.update(READY + 0.01); match.me = FIRST_TO; match.won('me'); match.update(AFTER + 0.01);
+  assert.deepEqual([match.phase, ended], ['done', 1]);
+});
 test('Points: a combo multiplies a kill, so fewer kills may win, but none never do', () => {
   const match = createMatch(), next = (...how) => { match.update(READY + 0.01); match.won(...how); };
   match.start();
