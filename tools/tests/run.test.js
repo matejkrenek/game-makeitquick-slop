@@ -4,14 +4,15 @@ import assert from 'node:assert/strict';
 import { cycle, stepLength } from '../../engine/3d/moves/gait.js';
 import { copyPose, createPose } from '../../engine/3d/moves/pose.js';
 import { run } from '../../engine/3d/moves/run.js';
+import { walk } from '../../engine/3d/moves/walk.js';
 import { rush } from '../../engine/3d/moves/rush.js';
 
 const V = 5.6, DT = 1 / 120, SIDES = [['R', 1], ['L', -1]];
 const body = extra => ({ dt: DT, sides: SIDES, speed: V, gx: 0, gz: -1, gust: { x: 0, z: 0 }, spin: 0, phase: 0, long: stepLength(V), moving: 1, haste: 1, crouch: 0, slide: 0, pitch: 0, aim: 0, carry: 1, grip: 0.24, air: 0, hips: { x: 0, y: 0.9, z: 0.1 }, ...extra });
 // Poses of whole steps, once it has settled
-function film(extra = {}, seconds = 2) {
-  const move = run(), b = body(extra), out = [];
-  for (let t = 0; t < seconds; t += DT) { const p = createPose(); move.pose(p, b); if (t > seconds / 2) out.push({ phase: b.phase, p: copyPose(createPose(), p) }); b.phase += V * DT / b.long * Math.PI; }
+function film(extra = {}, seconds = 2, make = run) {
+  const move = make(), b = body(extra), out = [];
+  for (let t = 0; t < seconds; t += DT) { const p = createPose(); move.pose(p, b); if (t > seconds / 2) out.push({ phase: b.phase, p: copyPose(createPose(), p) }); b.phase += b.speed * DT / b.long * Math.PI; }
   return out;
 }
 
@@ -41,6 +42,12 @@ test('hips and chest turn against each other and the body leans', () => {
   const list = film(), by = list.reduce((sum, { p }) => sum + p.pelvis.yaw * p.chest.yaw, 0);
   assert.ok(by < 0);
   assert.ok(list.every(({ p }) => p.pelvis.pitch < -0.1 && p.chest.pitch < -0.1));
+});
+
+// More than this and it waddles like a duck
+for (const [name, make, extra] of [['running', run, {}], ['walking', walk, { speed: 2.3, long: stepLength(2.3), haste: 0 }]]) test(`hips stay calm, ${name}`, () => {
+  const list = film(extra, 2, make), range = f => { const all = list.map(({ p }) => f(p)); return Math.max(...all) - Math.min(...all); };
+  assert.ok(range(p => p.pelvis.yaw) < 0.2 && range(p => p.pelvis.roll) < 0.08 && range(p => p.eyes.x) < 0.02);
 });
 
 test('it throws itself forward to start and sits back to stop', () => {
