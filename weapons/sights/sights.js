@@ -139,11 +139,11 @@ export const deagleSights = onRail({ parent: 'barrel', at: [0, 0.0133, -0.071], 
 
 // The Objects view: every sight on a piece of rail
 export const sightObjects = sights.map(s => ({
-  id: 'sight-' + s.id, name: s.name, build: () => onItsRail(s.id), width: 0.027, side: 'Back', groups: { parts: 'Parts' },
+  id: 'sight-' + s.id, name: s.name, row: { table: 'attachments', id: 'sight-' + s.id }, build: () => onItsRail(s.id), width: 0.027, side: 'Back', groups: { parts: 'Parts' },
   parts: [...s.parts, part('rail', 'Rail', 'Grooves of one size, so any sight fits any weapon that has it.', [0, -0.03, 0])],
   eye: { at: [0, s.line, s.glass ?? 0.05], far: s.kind === 'iron' ? 0.19 : 0.24 }
 }));
 export const pistolSightObjects = pistolSights.map(s => ({
-  id: 'sight-' + s.id, name: s.name, build: () => buildForSlide(s, true), width: 0.016, side: 'Back', groups: { parts: 'Parts' }, eye: lineOf(s),
+  id: 'sight-' + s.id, name: s.name, row: { table: 'attachments', id: 'sight-' + s.id }, build: () => buildForSlide(s, true), width: 0.016, side: 'Back', groups: { parts: 'Parts' }, eye: lineOf(s),
   parts: [...s.parts, part('stand', 'Slide', 'A piece of a slide, only to stand on.', [0, -0.03, 0])]
 }));
