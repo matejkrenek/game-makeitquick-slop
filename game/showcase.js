@@ -14,7 +14,7 @@ const EYE = [-0.12, 1.5, 1.35], TO = [-0.12, 1.42, -1], FOV = 30, FAR = 1.75;   
 const SURE = 60, PATIENCE = 150;   // ms: how long the mouse stays on a card that is wanted, how long a weapon waits for its sight
 const ROOM = { x: 157, y: -4, w: 280, h: 170 };   // where it is on the screen and how large it may be, game pixels from the middle, see ui/loadout.js
 // How it is turned (around, up) and how much closer it is, by what is being chosen
-const VIEWS = { weapon: [1.3, 0.1, 1], sight: [0.62, 0.3, 1.4], muzzle: [2.05, 0.16, 1.5], grip: [1.35, -0.05, 1.6], finish: [1.3, 0.1, 1] };
+const VIEWS = { weapon: [1.3, 0.1, 1], sight: [0.62, 0.3, 1.4], muzzle: [2.05, 0.16, 1.5], grip: [1.35, -0.05, 1.6], rail: [2.05, 0.05, 1.7], finish: [1.3, 0.1, 1] };
 
 // A weapon that is only looked at, show() and close() are those of openLook() in the engine. put('sight', option, object) as gun.attach() of the engine. coat = its paint and that of things on it, once it was shown, paint(option, object) adds one before it is put on
 export async function assemble(kind) {
