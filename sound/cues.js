@@ -63,6 +63,7 @@ const DROP = [by('force', 'vol', [0, 0.25], [0.5, 0.65], [1, 1]), by('force', 'l
 const FALL = [by('force', 'vol', [0, 0.05], [0.3, 0.45], [1, 1]), by('force', 'pitch', [0, 1.5], [1, 0]), FAR];
 const SHOT_AT = [FAR, by('distance', 'lp', [0, 14000], [10, 9000], [25, 3500])];
 const BODY_AT = [by('distance', 'vol', [0, 1], [8, 0.8], [20, 0.5], [40, 0.25])], SOFT_AT = [...SOFT, ...BODY_AT];   // it tells the player that he hit, so it carries further than the rest
+const BY_SIZE = by('force', 'vol', [0, 0.4], [0.5, 0.7], [1, 1]);
 const cue = (id, name, test, ...layers) => ({ id, name, test, layers });
 const lasting = (id, name, test, ...layers) => ({ ...cue(id, name, test, ...layers), loop: true });
 
@@ -530,6 +531,11 @@ export const adaptive = {
     { ...cue('glove-grip', 'Hand takes something', { force: 0.4 }, take('glove', 0.24, { name: 'Glove', by: SOFT }), take('gear', 0.12, { name: 'Sleeve', by: SOFT })), bus: 'body' }
   ],
   'Target': [
+    // A pane of toughened glass: all of it at once, then its weight on the floor
+    { ...cue('glass-break', 'A window breaks', { force: 1, distance: 6 },
+      take('glass', 0.85, { name: 'Crash and pieces', by: [BY_SIZE, ...SHOT_AT], vary: 1.5, loud: 2, room: 0.7 }),
+      take('glass', 0.3, { name: 'Pieces on the floor', at: 0.34, pitch: 4, hp: 1800, by: SHOT_AT, vary: 3, loud: 3, room: 0.5 }),
+      take('polymer', 0.4, { name: 'What hit it', pitch: 2, by: SHOT_AT })), bus: 'range', gap: 0.03 },
     { ...cue('bullet-hit', 'Bullet hits', { force: 1, distance: 10, surface: ['paper', 'cloth', 'rubber', 'concrete', 'clay', 'sand', 'snow', 'wood', 'metal', 'foam', 'plastic'] },
       made('gun-paper', 0.2, { name: 'Paper', by: SHOT_AT, vary: 1.5, when: { surface: ['paper', 'cloth'] } }),
       take('mat', 0.42, { name: 'Thud', pitch: -5, by: SHOT_AT, when: { surface: ['rubber', 'foam', 'concrete', 'clay', 'sand', 'snow', 'wood'] } }),
@@ -566,7 +572,7 @@ export const adaptive = {
     { ...cue('combo-lost', 'A combo ended', {}, made('combo-fall', 0.24, { name: 'Down', vary: 0, loud: 0.3, room: 0.3 })), bus: 'dummies' },
     { ...cue('combo-warn', 'One more of the same ends it', {}, made('combo-tick', 0.3, { name: 'Ticks', at: 0.12, vary: 0, loud: 0.3 })), bus: 'dummies' },
     { ...cue('combo-void', 'A combo ended by repeating', {}, made('combo-buzz', 0.34, { name: 'Down', vary: 0, loud: 0.3, room: 0.3 })), bus: 'dummies' },
-    { ...cue('combo-pays', 'Points for a kill', { much: 0.5, head: false }, made('combo-spark', 0.45, { name: 'Of a hit in the head', at: 0.1, pitch: 7, vary: 0, loud: 0.3, room: 0.5, when: { head: true } }), made('combo-chord', 0.42, { name: 'Chord', vary: 0, loud: 0.3, room: 0.6, by: [by('much', 'pitch', [0, 0], [0.33, 4], [0.66, 7], [1, 12]), by('much', 'vol', [0, 0.6], [1, 1.25])] }), made('combo-drop', 0.42, { name: 'Weight', vary: 0, loud: 0.3, by: [by('much', 'vol', [0, 0.3], [1, 1.2])] })), bus: 'dummies' }
+    { ...cue('combo-pays', 'Points for a kill', { much: 0.5, by: '' }, made('combo-spark', 0.45, { name: 'Of a hit in the head', at: 0.1, pitch: 7, vary: 0, loud: 0.3, room: 0.5, when: { by: 'head' } }), made('combo-spark', 0.42, { name: 'Of a kick or a blow', at: 0.12, pitch: 2, vary: 0, loud: 0.3, room: 0.5, when: { by: 'melee' } }), made('combo-drop', 0.6, { name: 'Weight of a kick or a blow', at: 0.12, pitch: -5, vary: 0, loud: 0.3, when: { by: 'melee' } }), made('combo-chord', 0.42, { name: 'Chord', vary: 0, loud: 0.3, room: 0.6, by: [by('much', 'pitch', [0, 0], [0.33, 4], [0.66, 7], [1, 12]), by('much', 'vol', [0, 0.6], [1, 1.25])] }), made('combo-drop', 0.42, { name: 'Weight', vary: 0, loud: 0.3, by: [by('much', 'vol', [0, 0.3], [1, 1.2])] })), bus: 'dummies' }
   ],
   // A bullet in a body, played by sound/flesh.js. Only a short dull knock that says it hit: wet and cracking sounds were tried and sounded like made by a mouth. On the bus of the shots, on another one the shot before would hold it down
   'Body': [

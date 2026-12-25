@@ -7,6 +7,7 @@
 import { canSave, createVideo, saveFile, sharedAudio, videoKind } from 'engine';
 import { PerspectiveCamera } from 'three';
 import { createTheme } from '../game/theme.js';
+import { finishName } from '../arena/combo.js';
 import { LIME, PALE, keycap, write } from '../ui/draw.js';
 import { settings } from '../ui/settings.js';
 import { pairOf } from './pair.js';
@@ -25,7 +26,7 @@ export function createFinale(stage, { film, foe, body, shooter, rise, place, fri
   let jobs = [], behind = false, making = false, total = 0;   // scenes that wait to be saved, one of them plays behind the menu without a sound, the end of its video is being written
   canSave().then(yes => { may = yes; tell(); });
   const kind = videoKind(), able = () => !!kind && may !== false;
-  const title = ({ won, self, last, friendly }) => `${self ? 'Own bullet' : won === 'me' ? 'You' : friendly ? 'Your friend' : 'Opponent'}  ${last?.head ? 'Headshot  ' : ''}+${last?.points ?? 0}`;
+  const title = ({ won, self, last, friendly }) => `${self ? 'Own bullet' : won === 'me' ? 'You' : friendly ? 'Your friend' : 'Opponent'}  ${last?.by ? finishName(last) + '  ' : ''}+${last?.points ?? 0}`;
   function tell(said = note) {
     note = said;
     const some = result && film.scenes.length, one = (scene, title, note, picture) => { const busy = jobs.includes(scene) || !!videos.get(scene)?.busy; return { title, note, picture, busy, done: behind && playing === scene ? min(1, real / total) : 0, save: !able() ? '' : 'Download' }; };

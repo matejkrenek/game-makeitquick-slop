@@ -67,6 +67,8 @@ HITS = {
     'blast': (620, many('explosoes-fogo/explosion_small_bang', 1, 6, 7, 9), {'edge': True, 'die': 130}),
     'boom': (480, many('explosoes-fogo/explosion_car', 1, 2, 3) + many('explosoes-fogo/explosion_grenade', 1), {'edge': True, 'hp': 30, 'die': 90}),
     'debris': (520, many('explosoes-fogo/debris_rain_stone', 1, 2, 3, 4), {'edge': True, 'hp': 300}),
+    # A shop window that falls apart, the crash and the rain of pieces after it
+    'glass': (1500, many('impactos/glass_shatter_close', 1, 2, 3, 4, 5, 6, 7, 8, 9), {'edge': True, 'hp': 120}),
     'shotgun-open': (1450, many('armas/shotgun_12_far', 1, 2, 3, 4, 5, 6), {'whole': True, 'skip': 110}),
     'pump-way': (120, many('armas/pump_back_heavy', 1, 2, 4, 5) + many('armas/pump_forward_heavy', 1, 2, 3), {'before': 95}),
     'pump-rear': (220, many('armas/pump_back_heavy', 1, 2, 3, 4, 5), {'lead': 14}),

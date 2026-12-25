@@ -6,7 +6,7 @@ import { createFlow } from '../../engine/3d/flow.js';
 import { LEVELS, clear, createBrain, round } from '../../duel/brain.js';
 import { createGround } from '../../duel/ground.js';
 import { MAPS, pictureOf } from '../../duel/maps/list.js';
-import { HEAD, KILL } from '../../arena/combo.js';
+import { FINISH, KILL } from '../../arena/combo.js';
 import { AFTER, FIRST_TO, READY, createMatch } from '../../duel/match.js';
 
 const box = (x0, z0, x1, z1, high) => ({ min: { x: x0, y: 0, z: z0 }, max: { x: x1, y: high, z: z1 } });
@@ -134,11 +134,11 @@ test('Points: a combo multiplies a kill, so fewer kills may win, but none never 
   for (const _ of [1, 2, 3]) { next('foe'); match.update(AFTER + 0.01); }
   next('me', { times: 4, ago: 2.5, moves: ['slide', 'frontflip'] });
   assert.deepEqual([match.me, match.foe, match.kills], [4 * KILL, 3 * KILL, { me: 1, foe: 3 }]);
-  assert.deepEqual(match.last, { who: 'me', points: 4 * KILL, head: false, times: 4, ago: 2.5, moves: ['slide', 'frontflip'] });
+  assert.deepEqual(match.last, { who: 'me', points: 4 * KILL, by: '', times: 4, ago: 2.5, moves: ['slide', 'frontflip'] });
   match.update(AFTER + 0.01);
   assert.equal(match.last, null);
-  next('foe', undefined, true);
-  assert.equal(match.last.points, Math.round(KILL * HEAD)); assert.ok(match.last.head);
+  next('foe', undefined, 'head');
+  assert.equal(match.last.points, Math.round(KILL * FINISH.head.times)); assert.equal(match.last.by, 'head');
 });
 
 // A room 20 x 14 m with a wall in the middle and a closed cupboard in a corner

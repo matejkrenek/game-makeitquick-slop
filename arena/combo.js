@@ -1,17 +1,26 @@
 // Combos: moves right after each other multiply the points of the kill that comes out of them. Only data and arithmetic, runs in Node.
 //   const combo = createCombo(); combo.did('slide'); combo.update(dt, { busy, real }); combo.times; combo.play(); combo.drop();
 // What each move adds is `combo` in STYLES of style.js, the same table that fills Focus. Points come only for a kill, a move alone brings none
+import { STRIKES } from './strikes.js';
 import { STYLES } from './style.js';
 
 // Whoever repeats loses the combo: the third trick of one kind in a row, or a sequence of two or three tricks right after itself (flip, roll, flip, roll). Jumps between them do not count, and a frontflip and a backflip are the same kind. Until something else comes, more of the same brings nothing.
 // lasts = s from the end of a move to the next one or to the kill. The same kind again in one combo adds `again` of what it did before and leaves `fewer` of the time, so nobody keeps a combo by one key
 export const COMBO = { most: 5, lasts: 3, again: 0.5, fewer: 0.6 };
-export const KILL = 75, HEAD = 1.5;   // points for one without a combo, in a duel, and how many times more a kill by a hit in the head brings, on top of the combo. Kinds of dummies have their own, see waves.js
+export const KILL = 75;    // points for one without a combo, in a duel. Kinds of dummies have their own, see waves.js
+// What the last hit was, if it brings more: times = on top of the combo, short and many = what the screen says. Only one counts, a kick into the head is a kick
+export const FINISH = {
+  head: { times: 1.5, short: 'headshot', many: 'headshots' },
+  melee: { times: 2, short: 'melee', many: 'melee kills' }
+};
 const MOVES = 12;          // of one combo that are remembered
 
 const tenths = v => Math.round(v * 10) / 10;
-export const pointsOf = (times, { head = false, base = KILL } = {}) => Math.round(base * times * (head ? HEAD : 1));
-export const isHead = part => part === 'head';
+export const pointsOf = (times, { by = '', base = KILL } = {}) => Math.round(base * times * (FINISH[by]?.times ?? 1));
+// weapon = of the last hit, or the id of a strike from near: a kick, a push, a blow with the pistol. '' = nothing special
+export const finishOf = (weapon, part) => Object.hasOwn(STRIKES, weapon) ? 'melee' : part === 'head' ? 'head' : '';
+// Of match.last, for a title
+export const finishName = ({ by }) => by && FINISH[by].short[0].toUpperCase() + FINISH[by].short.slice(1);
 // What another browser says about a combo: { times, ago, moves: ids }, whatever is wrong is a kill without one
 export function playOf(d) {
   if (!d || !Number.isFinite(d.times) || !Number.isFinite(d.ago)) return PLAIN;
