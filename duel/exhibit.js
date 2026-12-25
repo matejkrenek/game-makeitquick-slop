@@ -21,7 +21,7 @@ const WAYS = [AHEAD, { x: 1, y: 0 }, { x: 0, y: 1 }, { x: -1, y: 0 }];
 const press = (...times) => t => times.some(from => t >= from && t < from + 0.1);
 const at = (part, way, power = 1) => ({ part, way, power });
 
-// keys(t) = what he does then: { move, run, aim, fire, crouch, lean, duck, lie, dodge, jump, space: the key of the jump as the player has it, so a flip in the air, stunt: id of one of stunts.js, turn: rad/s to the left }. wall: [m in front, less than 0 = behind him, how deep, how high] something to go over, time: s after which it is done again, none = it goes on and on. start(figure, shooter) at the beginning, clumsy: what goes wrong in it, see person.js, busy: it lasts as long as the hands work
+// keys(t) = what he does then: { move, run, aim, fire, crouch, lean, duck, lie, dodge, jump, space: the key of the jump as the player has it, so a flip in the air, stunt: id of one of stunts.js, turn: rad/s to the left, look: rad he looks up }. wall: [m in front, less than 0 = behind him, how deep, how high] something to go over, time: s after which it is done again, none = it goes on and on. start(figure, shooter) at the beginning, clumsy: what goes wrong in it, see person.js, busy: it lasts as long as the hands work
 const shots = press(0.8, 1.25, 1.7), leap = press(0.3), slide = press(1.2);
 const MOVES = [
   ['On the way', 'stand', 'Stand', {}],
@@ -79,6 +79,7 @@ const MOVES = [
   ...Object.entries(STRIKES).map(([id, { name }]) => [id.startsWith('kick') ? 'Kicked' : 'Pushed', 'by-' + id, name, { time: STRIKES[id].floors ? 3.8 : 2.2, kicked: id }]),
   ['Kicked', 'by-behind', 'Knocked over from behind', { time: 3.8, kicked: 'kick-drop', behind: true }],
   ['Weapon', 'aim', 'Aim', { keys: () => ({ aim: true }) }],
+  ['Weapon', 'aim-around', 'Aim up, down and around', { time: 9, keys: t => ({ aim: t > 0.4 && t < 8.4, look: t < 1 || t > 8 ? 0 : t < 5 ? 0.85 * Math.sin((t - 1) * Math.PI / 2) : 0, turn: t > 5.2 && t < 5.6 ? 3.4 : t > 6.4 && t < 7 ? -4.5 : 0 }) }],
   ['Weapon', 'shoot', 'Shoot', { time: 2.8, keys: t => ({ aim: t > 0.2 && t < 2.2, fire: shots(t) }) }],
   ['Weapon', 'reload', 'Reload', { busy: true, start: (figure, shooter) => shooter.perform('reload') }],
   ['Weapon', 'inspect', 'Look it over', { busy: true, start: (figure, shooter) => shooter.perform('inspect') }],
@@ -186,7 +187,7 @@ export async function createExhibit() {
         if (keys.dodge && !before.dodge) person.dodge(keys.move || undefined);
         if (keys.stunt && !before.stunt) person.stunt(keys.stunt, { move: keys.move || undefined });
         if (keys.duck && !before.duck) person.duck(); else if (!person.sliding && !person.vault && !person.stunting && !person.lying && !move.id.includes('slide')) person.crouching = !!keys.crouch;
-        person.leaning = keys.lean ?? 0; person.yaw += (keys.turn ?? 0) * dt;
+        person.leaning = keys.lean ?? 0; person.yaw += (keys.turn ?? 0) * dt; person.pitch = keys.look ?? 0;
         input.press('fire', !!keys.fire); input.press('aim', !!keys.aim);
         person.update(dt, keys.move || undefined, !!keys.aim, !!keys.run);
         shooter.update(dt, actor);
