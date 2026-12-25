@@ -12,7 +12,7 @@ const LAMPS = [{ at: [-0.75, 1.3, 1.3], power: 46 }, { at: [1.3, 1.6, -2.1], pow
 const { sin, exp, min, max, tan, PI } = Math;
 const EYE = [-0.12, 1.5, 1.35], TO = [-0.12, 1.42, -1], FOV = 30, FAR = 1.75;   // m, degrees, how far the weapon is from the eyes
 const SURE = 60, PATIENCE = 150;   // ms: how long the mouse stays on a card that is wanted, how long a weapon waits for its sight
-const ROOM = { x: 88, y: -84, w: 330, h: 112 };   // where it is on the screen and how large it may be, game pixels from the middle, see ui/loadout.js
+const ROOM = { x: 157, y: -4, w: 280, h: 170 };   // where it is on the screen and how large it may be, game pixels from the middle, see ui/loadout.js
 // How it is turned (around, up) and how much closer it is, by what is being chosen
 const VIEWS = { weapon: [1.3, 0.1, 1], sight: [0.62, 0.3, 1.4], muzzle: [2.05, 0.16, 1.5], finish: [1.3, 0.1, 1] };
 
@@ -21,7 +21,7 @@ export async function assemble(kind) {
   const look = await openLook(kind.data.model), { root, parts } = look, on = {};
   let coat = null;
   return {
-    root, on, close: look.close, get coat() { return coat; },
+    root, parts, on, close: look.close, get coat() { return coat; },
     async show(ready) { await look.show(ready); coat ??= createCoat(root, { ...kind.data.coat, own: true }); },   // only what has its pictures is painted
     paint(option, object) { coat.add(object, { on: parts.get(option.parent), at: option.at, own: false }); },
     put(what, option, object) {
@@ -70,6 +70,16 @@ export function createShowcase({ scene, camera, picture }) {
     box.getSize(size);
     return box.getCenter(new THREE.Vector3());
   }
+  // Where a sight or a thing on the muzzle would be
+  function spotOf(kind, what) {
+    const option = kind[FITS[what]]?.[0], on = option?.parent && one.parts.get(option.parent);
+    if (!option) return null;
+    const { parent } = one.root;
+    one.root.removeFromParent(); one.root.updateMatrixWorld(true);
+    const at = new THREE.Vector3(...option.at ?? [0, 0, 0]).applyMatrix4((on || one.root).matrixWorld);
+    parent?.add(one.root);
+    return at;
+  }
   // The weapon and what is on it, as they are chosen now. The old one stays until the new one is here
   async function refresh() {
     const mine = ++asked, kind = loadout.weapon(desk.slot);
@@ -102,8 +112,9 @@ export function createShowcase({ scene, camera, picture }) {
     if (view !== VIEWS[desk.what]) { view = VIEWS[desk.what]; desk.turn = [0, 0]; }
     goal.at = measure(one.root);
     const fits = min(ROOM.w * unit / size.z, ROOM.h * unit / size.y), part = one.on[desk.what]?.object;
-    goal.scale = fits * (part ? view[2] : 1);
-    if (part) goal.at.lerp(measure(part), 0.8);
+    goal.scale = fits * view[2];
+    const spot = part ? measure(part) : spotOf(loadout.weapon(desk.slot), desk.what);
+    if (spot) goal.at.lerp(spot, 0.8);
     if (!now.scale) { now.scale = goal.scale * 0.9; now.at.copy(goal.at); }
   }
   function aim() {

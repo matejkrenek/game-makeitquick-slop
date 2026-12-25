@@ -8,6 +8,7 @@ import { pieces } from './duel/pieces.js';
 import { fonts } from './ui/draw.js';
 import { elements as hud } from './ui/hud.js';
 import { elements as menu } from './ui/menu.js';
+import { conditions as looks } from './ui/wardrobe.js';
 import { movesOf } from './range/performance.js';
 import { createTarget } from './range/target.js';
 import { firedCase, glock19, magazine, round } from './weapons/glock-19/parts.js';
@@ -88,6 +89,7 @@ extend({
     ...inFolder('Other', { id: 'target', name: 'Paper target', side: 'Back', build: createTarget })
   ],
   fonts, elements: { ...hud, ...menu }, conditions: {
+    ...looks,
     alone: ['The game has begun, without a friend', d => d.begun && !d.net], net_full: ['The friend is here and nobody else may come', d => d.net === 'here' && !d.code], net_open: ['The game may begin, there are places for more friends', d => d.many && !!d.code], net_code: ['There is a code for a friend', d => !!d.code], net_failed: ['It did not connect', d => d.net === 'failed'], net_left: ['Nobody unknown is there any more', d => d.net === 'left'], net_alone: ['Nobody is connected and it may be', d => ['making', 'waiting', 'failed'].includes(d.net)], net_host: ['This player is the host', d => !d.guest], net_guest: ['The friend is the host', d => d.guest],
     pair: ['The duel has two fighters', d => !d.many], many: ['The duel has more than two fighters', d => d.many],
     film: ['The duel has replays', d => d.films?.length > 0],
