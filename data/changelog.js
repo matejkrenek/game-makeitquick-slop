@@ -1,6 +1,9 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.91.1', date: '2026-12-26', changes: [
+    ['The note about a new achievement shows the same picture as the menu', 'Oznámení o novém achievementu ukazuje stejný obrázek jako menu']
+  ] },
   { version: '0.91.0', date: '2026-12-26', changes: [
     ['The game is called Deadstunt now, with a new logo and icon. Everything you have saved stays', 'Hra se teď jmenuje Deadstunt a má nové logo a ikonu. Vše, co máš uložené, zůstává'],
     ['A completely new menu: you leap in front of the maps, dressed as in the loadout and with your weapon and its skin', 'Úplně nové menu: skáčeš v něm před mapami, oblečený jako ve výbavě a se svou zbraní i jejím skinem'],
