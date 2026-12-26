@@ -21,7 +21,8 @@ from scipy.spatial import cKDTree
 from tops_body import MIRROR, Man, ease, unit
 from tops_cloth import drawn, edges_of, normals_of, smoothed
 from tops_shape import FITS, garment
-from tops_skins import CUTS, SKINS, Flat, spots
+from tops_prints import CUTS, SKINS
+from tops_skins import Flat, spots
 
 MODELS = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'models'))
 start = time.time()
@@ -324,7 +325,7 @@ class Shape:
             c = c * (0.55 + 0.45 * sheet['fold'])[:, None]
             c = np.where(c < 0.0031308, c * 12.92, 1.055 * np.maximum(c, 1e-9) ** (1 / 2.4) - 0.055)
             self.lay(name, picture, np.round(np.clip(c, 0, 1) * 255).astype(np.uint8))
-        return self.press(f'top-{skin.name}-colour.webp', picture, 82)
+        return self.press(f'top-{skin.name}-colour.webp', picture, skin.quality)
 
     # --- The file
     def mesh(self, bones, first):
