@@ -1,9 +1,8 @@
 // The playlist of the game: songs that may be shared (drum and bass, industrial, phonk, pop and rap), whole songs in songs/<id>.mp4 made by tools/sound/songs.py.
 // The author, the licence and the page of the song must be seen wherever it is played (CC BY), ui/player.js shows them. A new song = a line in SONGS there and a line here
-const DIR = new URL('./songs/', import.meta.url).href, HOME = 'https://freemusicarchive.org/music/', STOCK = 'https://www.free-stock-music.com/', BY = 'CC BY 4.0', BY3 = 'CC BY 3.0', FREE = 'CC0 1.0';
-const song = (id, title, by, licence, page) => ({ id, title, by, licence, page: new URL(page, HOME).href, url: `${DIR}${id}.mp4` });
-// Music of the zombies, heard only there: `mood` says when, game/mood.js which one it is
-const scary = (mood, id, title, page) => ({ ...song(id, title, 'Soularflair', BY, 'Soularflair/cc-by-free-to-use-for-anything-1/' + page), mood });
+const DIR = new URL('./songs/', import.meta.url).href, HOME = 'https://freemusicarchive.org/music/', FREE = 'CC0 1.0';
+export const STOCK = 'https://www.free-stock-music.com/', BY = 'CC BY 4.0', BY3 = 'CC BY 3.0';
+export const song = (id, title, by, licence, page) => ({ id, title, by, licence, page: new URL(page, HOME).href, url: `${DIR}${id}.mp4` });
 
 export const SONGS = [
   song('metaphonk', 'Metaphonk', 'Alex-Productions', BY3, STOCK + 'alex-productions-metaphonk.html'),
@@ -41,13 +40,4 @@ export const SONGS = [
   song('motor-on', 'Motor On', 'Troigo', BY, 'troigo/the-medicine-ep/motor-on/'),
   song('caught-in-the-middle', 'Caught in the Middle', 'Amarent', BY, 'amarent/free-soft-pop/caught-in-the-middle/'),
   song('northern-lights', 'Northern Lights', 'Nature Connection', BY, 'nature-connection/the-art-of-overthinking/northern-lights-1/')
-];
-export const ZOMBIES = [
-  scary('quiet', 'subscara', 'Subscara', 'subscara-soundtrack-eerie-spooky/'),
-  scary('quiet', 'soundscape-26', 'Soundscape 26', 'soundscape-26-deep-dark-frightening/'),
-  scary('quiet', 'horrors-persist', 'The Horrors Persist (Cue 1)', 'cue-1-tension-unease-spooky-fingerpicked-guitar-the-horrors-persist/'),
-  scary('fight', 'film-trailer', 'Film Trailer 1', 'film-trailer-1-soundtrack-instrumental-frantic/'),
-  scary('fight', 'pattern-recognition', 'Pattern Recognition', 'pattern-recogntion-industrial/'),
-  scary('fight', 'eviscerate', 'Eviscerate', 'eviscerate-industrial-electronica-experimental/'),
-  scary('boss', 'chaos-id', 'Chaos ID', 'chaos-id-tribal-instrumental-metal/')
 ];
