@@ -1,6 +1,18 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.98.0', date: '2026-12-26', changes: [
+    ['The pause has the logo, a picture of the map and weapons without frames', 'V pauze je logo, obrázek mapy a zbraně bez rámečků'],
+    ['The table of players in the pause has their pictures and shows how close each one is to the win', 'Tabulka hráčů v pauze má jejich obrázky a ukazuje, jak blízko je kdo k výhře'],
+    ['Each number of the game in the pause has its own sign and colour, new is how many of your shots hit', 'Každé číslo ze hry má v pauze svoji ikonku a barvu, nově vidíš i podíl zásahů'],
+    ['New match, Team names and the code for a friend are at the top beside your name', 'Nový zápas, Názvy týmů a kód pro kamaráda jsou nahoře vedle tvého jména']
+  ] },
+  { version: '0.97.2', date: '2026-12-26', changes: [
+    ['How much brass you have is beside your name before a match, in the pause and on its pages too', 'Kolik máš mosazi, vidíš vedle svého jména i před zápasem, v pauze a na jejích stránkách']
+  ] },
+  { version: '0.97.1', date: '2026-12-26', changes: [
+    ['Weapons in the loadout fill the whole height beside the tabs', 'Zbraně ve výbavě vyplňují celou výšku vedle záložek']
+  ] },
   { version: '0.97.0', date: '2026-12-26', changes: [
     ['A new HUD: smaller, black and in a narrow font', 'Nový HUD: menší, černý a s úzkým písmem'],
     ['On the right you see the rounds as they lie in the magazine and how it gets empty', 'Vpravo vidíš náboje, jak leží v zásobníku a jak ubývají'],
