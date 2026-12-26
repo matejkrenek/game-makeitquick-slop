@@ -52,7 +52,7 @@ export const ROOMS = {
 };
 // Every floor belongs to somebody: rooms of its kind are there three times as often, so that one floor is not like another
 export const DEPARTMENTS = [['surgery', 'care', 'laboratory', 'radiology', 'morgue'], ['children', 'ward', 'therapy', 'staff', 'dentist'], ['isolation', 'chapel', 'washroom', 'archive', 'morgue'], ['boiler', 'laundry', 'kitchen', 'storage', 'canteen'], ['emergency', 'pharmacy', 'office', 'dentist', 'radiology', 'care']];
-const HALLWAY = [['along', 0, 2], ['chairs', 0, 2], ['files', 0, 1], ['wheelchair', 0, 1], ['crash', 0, 1], ['boxes', 0, 1], ['oxygen', 0, 1], ['cleaning', 0, 1], ['basket', 0, 1], ['bin', 0, 1], ['heap', 0, 1], ['vending', 0, 1], ['bench', 0, 1]], HALLWAY_MOST = 5;   // for every 14 m of a corridor
+export const HALLWAY = [['along', 0, 2], ['chairs', 0, 2], ['files', 0, 1], ['wheelchair', 0, 1], ['crash', 0, 1], ['boxes', 0, 1], ['oxygen', 0, 1], ['cleaning', 0, 1], ['basket', 0, 1], ['bin', 0, 1], ['heap', 0, 1], ['vending', 0, 1], ['bench', 0, 1]], HALLWAY_MOST = 5;   // for every 14 m of a corridor
 
 const size = id => PIECES[id][0] > 2 ? 2 : PIECES[id][0] > 1.2 ? 1 : 0;
 export const wide = r => r[2] - r[0], deep = r => r[3] - r[1], middle = r => [(r[0] + r[2]) / 2, (r[1] + r[3]) / 2];

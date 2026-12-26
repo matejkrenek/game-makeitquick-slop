@@ -11,7 +11,7 @@ const PRINTED = WORDS.indexOf('LIFT') + 1;   // the rest is written with fingers
 // One of them on a plane w x h
 export function board(i, w, h) { const g = new THREE.PlaneGeometry(w, h), uv = g.attributes.uv; for (let k = 0; k < 4; k++) uv.setY(k, 1 - (i + 1 - uv.getY(k)) / WORDS.length); return g; }
 // Marks in their picture, from the top on the left
-const MARKS = ['run', 'run2', 'pipe', 'dirt', 'dirt2', 'hand', 'wiped', 'splash', 'pool'];
+export const MARKS = ['run', 'run2', 'pipe', 'dirt', 'dirt2', 'hand', 'wiped', 'splash', 'pool'];
 // A flat shape shows only the mark `name`
 export const mark = (g, name) => { const uv = g.attributes.uv, i = MARKS.indexOf(name); for (let k = 0; k < uv.count; k++) uv.setXY(k, (uv.getX(k) + i % 3) / 3, (uv.getY(k) + 2 - Math.floor(i / 3)) / 3); return g; };
 // What years do to a place, by where in it a pixel is: `wall` = dirt creeps up from the floor and damp comes down from the ceiling, `floor` = worn paths and dust that takes the shine, `ceiling` = brown rings of water, `thing` = a little of everything.

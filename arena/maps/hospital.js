@@ -139,8 +139,13 @@ function sign(kit, e, h, zones) {
   const inCorridor = [e.low, e.high].findIndex(i => zones[i].kind === 'corridor');
   if (inCorridor < 0) return;
   const { type } = zones[inCorridor ? e.low : e.high], word = type === 'foyer' ? 'LIFT' : ROOMS[type].name, s = inCorridor ? 1 : -1, [x, z] = placeOf(e, h.at), turn = e.turn ? s * PI / 2 : s > 0 ? 0 : PI;
-  kit.within([x, h.y1 + 0.16, z], turn, () => { kit.box('steel', 1.2, 0.22, 0.03, [0, 0, T / 2 + 0.015], { tint: type === 'foyer' ? '#7a2a1c' : '#2f5a55', edge: 0.006 }); kit.put('sign', board(WORDS.indexOf(word), 1.1, 0.16), [0, 0.11, T / 2 + 0.034], { uv: 'own', tint: '#dff0e8' }); });
+  kit.within([x, h.y1 + 0.16, z], turn, () => plate(kit, word));
 }
+export function plate(kit, word) { kit.box('steel', 1.2, 0.22, 0.03, [0, 0, T / 2 + 0.015], { tint: word === 'LIFT' ? '#7a2a1c' : '#2f5a55', edge: 0.006 }); kit.put('sign', board(WORDS.indexOf(word), 1.1, 0.16), [0, 0.11, T / 2 + 0.034], { uv: 'own', tint: '#dff0e8' }); }
+export const hangingPanel = (kit, x, z) => kit.put('panels', new THREE.BoxGeometry(0.58, 0.02, 0.58), [x + 0.05, HIGH - 0.26, z], { turn: [0, 0, 1.15], tint: '#a9ab9e' });
+export const hangingWire = (kit, x, z) => kit.put('rubber', pipe([[x, HIGH, z], [x + 0.1, HIGH - 0.4, z + 0.04], [x + 0.02, HIGH - 0.75, z + 0.1], [x + 0.16, HIGH - 0.95, z]], 0.011, 5), [0, 0, 0], { tint: '#1a1c1e' });
+// A lamp, name = the material of its tubes
+export function tubes(kit, name) { kit.box('steel', 1.3, 0.05, 0.3, [0, HIGH - 0.05, 0], { tint: '#cfd5cf', edge: 0.01 }); for (const s of [-0.07, 0.07]) kit.box(name, 1.2, 0.025, 0.035, [0, HIGH - 0.076, s], { edge: 0, uv: 'own' }); }
 function ceiling(kit, { box: [x0, z0, x1, z1], edges, zones, lit, off }, rnd) {
   const w = x1 - x0, d = z1 - z0, x = (x0 + x1) / 2, z = (z0 + z1) / 2;
   kit.box('panels', w + T, 0.12, d + T, [x, HIGH, z], { edge: 0 }); kit.box('dark', w + 1, 0.1, d + 1, [x, HIGH + 0.35, z], { edge: 0 });
@@ -150,16 +155,16 @@ function ceiling(kit, { box: [x0, z0, x1, z1], edges, zones, lit, off }, rnd) {
     const x = floor(rnd.of(x0 + 1, x1 - 1) / 0.6) * 0.6 + 0.3, z = floor(rnd.of(z0 + 1, z1 - 1) / 0.6) * 0.6 + 0.3;
     if (edges.some(e => abs((e.turn ? x : z) - e.z) < 0.6)) continue;
     kit.box('dark', 0.58, 0.01, 0.58, [x, HIGH - 0.008, z], { edge: 0 });
-    if (i % 3 === 0) kit.put('panels', new THREE.BoxGeometry(0.58, 0.02, 0.58), [x + 0.05, HIGH - 0.26, z], { turn: [0, 0, 1.15], tint: '#a9ab9e' });
-    if (i % 3 === 1) kit.put('rubber', pipe([[x, HIGH, z], [x + 0.1, HIGH - 0.4, z + 0.04], [x + 0.02, HIGH - 0.75, z + 0.1], [x + 0.16, HIGH - 0.95, z]], 0.011, 5), [0, 0, 0], { tint: '#1a1c1e' });
+    if (i % 3 === 0) hangingPanel(kit, x, z);
+    if (i % 3 === 1) hangingWire(kit, x, z);
   }
   let bad = 0;
-  for (const o of [...lit, ...off]) { const name = off.includes(o) ? 'off' : o.bad ? 'tube' + ++bad : 'tube'; kit.within([o.at[0], 0, o.at[1]], o.along ? 0 : PI / 2, () => { kit.box('steel', 1.3, 0.05, 0.3, [0, HIGH - 0.05, 0], { tint: '#cfd5cf', edge: 0.01 }); for (const s of [-0.07, 0.07]) kit.box(name, 1.2, 0.025, 0.035, [0, HIGH - 0.076, s], { edge: 0, uv: 'own' }); }); }
+  for (const o of [...lit, ...off]) { const name = off.includes(o) ? 'off' : o.bad ? 'tube' + ++bad : 'tube'; kit.within([o.at[0], 0, o.at[1]], o.along ? 0 : PI / 2, () => tubes(kit, name)); }
   // Pipes along the corridors
   for (const o of zones) if (o.kind === 'corridor' && o.rect[2] - o.rect[0] > o.rect[3] - o.rect[1]) for (const [i, tint] of ['#9aa39c', '#8a4a36'].entries()) kit.put('steel', new THREE.CylinderGeometry(0.05, 0.05, o.rect[2] - o.rect[0] - 0.3, 10).rotateZ(PI / 2), [middle(o.rect)[0], HIGH - 0.14 - i * 0.13, o.rect[1] + 0.25], { tint, hit: 'metal' });
 }
 // Doors that stay open, dark behind them, and over them the way out that leads nowhere
-function gateFront(kit) {
+export function gateFront(kit) {
   const z = T / 2 + 0.03;
   for (const s of [-1, 1]) { kit.box('steel', 0.24, 2.4, 0.06, [s * 1.08, 0, z], { tint: '#9aa3a1', hit: 'metal' }); kit.box('steel', 0.1, 2.28, 0.05, [s * 0.9, 0, 0], { tint: '#b9c0be', hit: 'metal' }); }
   kit.box('steel', 2.4, 0.2, 0.06, [0, 2.3, z], { tint: '#9aa3a1', hit: 'metal' }); kit.box('stripes', 1.9, 0.006, 0.16, [0, 0, z + 0.06], { edge: 0 });
@@ -167,6 +172,10 @@ function gateFront(kit) {
 }
 
 // ---- What the last people here left behind. All of it is only seen
+const PAGES = ['#c9c7b8', '#b8b5a2', '#d6d5cb'];
+export const page = (kit, at, turn = 0, tint = PAGES[0]) => kit.put('paper', new THREE.PlaneGeometry(0.21, 0.297).rotateX(-PI / 2), at, { uv: 'own', turn, tint });
+export function clock(kit) { kit.put('white2', new THREE.CylinderGeometry(0.17, 0.17, 0.04, 28).rotateX(PI / 2), [0, 2.35, 0.01], { tint: '#d8d6c8' }); for (const [l, a] of [[0.09, 1.1], [0.14, -2.2]]) kit.put('dark', new THREE.BoxGeometry(0.014, l, 0.006), [sin(a) * l / 2, 2.35 + cos(a) * l / 2, 0.036], { turn: [0, 0, -a] }); }
+export function radiator(kit) { for (let i = 0; i < 11; i++) kit.box('steel', 0.055, 0.56, 0.09, [-0.4 + i * 0.08, 0.14, 0], { tint: '#b3b8ac', edge: 0.015, hit: 'metal' }); }
 function traces(kit, { edges, zones, items, seed }, rnd) {
   // Places on walls where a wall is whole for `half` m to both sides
   const spots = half => edges.filter(e => !e.open).flatMap(e => [-1, 1].filter(s => (s < 0 ? e.low : e.high) >= 0).flatMap(s => { const list = []; for (let u = e.from + half + 0.2 + rnd() * 1.4; u < e.to - half - 0.2; u += rnd.of(1.9, 4.2)) if (e.holes.every(h => abs(h.at - u) > h.w / 2 + half + 0.1)) { const [x, z] = placeOf(e, u); list.push({ x: x + (e.turn ? s * NEAR : 0), z: z + (e.turn ? 0 : s * NEAR), turn: e.turn ? s * PI / 2 : s > 0 ? 0 : PI, zone: s < 0 ? e.low : e.high, out: [e.turn ? s : 0, e.turn ? 0 : s] }); } return list; }));
@@ -184,10 +193,10 @@ function traces(kit, { edges, zones, items, seed }, rnd) {
   const free = spots(1.45), written = [], said = ['THEY HEAR YOU', 'DO NOT SLEEP', 'NO WAY OUT', 'HE IS STILL OPERATING'];
   for (const text of said) if (free.length && rnd() < 0.7) { const [o] = free.splice(floor(rnd() * free.length), 1), w = 2.6; written.push(o); on('sign', o, 1.95, w, board(WORDS.indexOf(text), w, w * 0.19), 0.006, '#6a0a06'); }
   // Clocks that stopped at the same time
-  for (const o of spots(0.5).filter((_, i) => i % 19 === 3).slice(0, 3)) kit.within([o.x, 0, o.z], o.turn, () => { kit.put('white2', new THREE.CylinderGeometry(0.17, 0.17, 0.04, 28).rotateX(PI / 2), [0, 2.35, 0.01], { tint: '#d8d6c8' }); for (const [l, a] of [[0.09, 1.1], [0.14, -2.2]]) kit.put('dark', new THREE.BoxGeometry(0.014, l, 0.006), [sin(a) * l / 2, 2.35 + cos(a) * l / 2, 0.036], { turn: [0, 0, -a] }); });
+  for (const o of spots(0.5).filter((_, i) => i % 19 === 3).slice(0, 3)) kit.within([o.x, 0, o.z], o.turn, () => clock(kit));
   for (const e of edges) for (const h of e.holes) if (h.kind === 'window' && !h.broken) {   // radiators
     const s = e.low < 0 ? 1 : -1, [x, z] = placeOf(e, h.at), p = e.turn ? [x + s * (T / 2 + 0.07), z] : [x, z + s * (T / 2 + 0.07)];
-    if (!items.some(it => p[0] > it.rect[0] - 0.5 && p[0] < it.rect[2] + 0.5 && p[1] > it.rect[1] - 0.5 && p[1] < it.rect[3] + 0.5)) kit.within([p[0], 0, p[1]], e.turn ? s * PI / 2 : s > 0 ? 0 : PI, () => { for (let i = 0; i < 11; i++) kit.box('steel', 0.055, 0.56, 0.09, [-0.4 + i * 0.08, 0.14, 0], { tint: '#b3b8ac', edge: 0.015, hit: 'metal' }); });
+    if (!items.some(it => p[0] > it.rect[0] - 0.5 && p[0] < it.rect[2] + 0.5 && p[1] > it.rect[1] - 0.5 && p[1] < it.rect[3] + 0.5)) kit.within([p[0], 0, p[1]], e.turn ? s * PI / 2 : s > 0 ? 0 : PI, () => radiator(kit));
   }
   const lay = (name, x, z, s, i, turn, y, d = s) => kit.put(name, mark(new THREE.PlaneGeometry(s, d).rotateX(-PI / 2), i), [x, y, z], { uv: 'own', turn });
   zones.forEach((o, i) => {
@@ -197,13 +206,13 @@ function traces(kit, { edges, zones, items, seed }, rnd) {
     // Somebody was dragged along a corridor
     if (along && rnd() < 0.75) { const far = w > d, long = far ? w : d, from = rnd.of(1.5, long * 0.4), to = from + rnd.of(6, long * 0.5); for (let u = from; u < min(to, long - 1.5); u += 1.05) lay('dried', far ? x0 + u : (x0 + x1) / 2 + 0.2 * sin(u * 2), far ? (z0 + z1) / 2 + 0.2 * sin(u * 2) : z0 + u, 1.5, 'wiped', (far ? 0 : PI / 2) + 0.06 * sin(u), 0.0055 + (u % 2 > 1 ? 0.0006 : 0), 0.62); }
     if (rnd() < 0.25) { const [x, z] = inside(1.5); kit.put('wet', new THREE.PlaneGeometry(2.8, 1.8).rotateX(-PI / 2), [x, 0.004, z], { uv: 'own', turn: along && d > w ? PI / 2 : 0 }); }
-    for (let k = 0; k < size / 14; k++) { const [x, z] = inside(0.5); kit.put('paper', new THREE.PlaneGeometry(0.21, 0.297).rotateX(-PI / 2), [x, 0.008 + (k % 5) * 0.001, z], { uv: 'own', turn: rnd() * 6, tint: rnd.pick(['#c9c7b8', '#b8b5a2', '#d6d5cb']) }); }
+    for (let k = 0; k < size / 14; k++) { const [x, z] = inside(0.5); page(kit, [x, 0.008 + (k % 5) * 0.001, z], rnd() * 6, rnd.pick(PAGES)); }
     for (let k = 0, n = o.type === 'morgue' ? 3 : rnd() < 0.3 ? 1 : 0; k < n; k++) { const p = inside(1.6); if (open(p, 1.1)) kit.within([p[0], 0, p[1]], rnd() * 6, () => bag(kit, seed % 97 + i + k)); }
   });
   return written;
 }
 // Under the windows somebody climbs along: a landing of the fire stairs, the rest of them is in outside.js
-function ledges(kit, { broken }) {
+export function ledges(kit, { broken }) {
   const iron = { tint: '#3a4042', edge: 0, far: true };
   for (const { at: [x, z], turn } of broken) kit.within([x, 0, z], turn, () => {
     for (let i = 0; i < 9; i++) kit.box('steel', 3.4, 0.035, 0.055, [0, -0.06, -0.2 - i * 0.122], iron);

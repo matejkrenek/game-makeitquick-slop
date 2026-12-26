@@ -8,7 +8,7 @@ import { placeFor } from './supply.js';
 const { min, max, sin, abs, hypot, round, PI } = Math;
 const TAKES = 1, HIGH = 1.5, RISE = 0.35, EACH = { ammo: 4, aid: 2 };   // m from which it is taken, m the feet may be over it, s it takes to appear, how many of each there are at most
 const EDGE = 26, NEAR = 3;                                               // game pixels from the edge of the picture to a mark, m from which the mark is not needed
-const COLOR = { ammo: '#ffb547', aid: '#5dff8c' };
+export const COLOR = { ammo: '#ffb547', aid: '#5dff8c' };
 
 const box = (w, h, d, [x, y, z], color, turn = 0) => {
   const g = new THREE.BoxGeometry(w, h, d).rotateZ(turn).translate(x, y, z), c = new THREE.Color(color), list = new Float32Array(g.attributes.position.count * 3);
@@ -16,7 +16,7 @@ const box = (w, h, d, [x, y, z], color, turn = 0) => {
   return g.setAttribute('color', new THREE.BufferAttribute(list, 3));
 };
 // [what is painted, what shines]
-const SHAPES = {
+export const SHAPES = {
   // A steel can for rounds with a lid, a latch and a handle
   ammo: () => [
     [box(0.36, 0.2, 0.18, [0, 0.1, 0], '#4c5a33'), box(0.38, 0.045, 0.2, [0, 0.215, 0], '#5b6b3d'), box(0.03, 0.12, 0.1, [0.195, 0.17, 0], '#2c3420'), box(0.18, 0.014, 0.022, [0, 0.275, 0], '#23291a'), ...[-1, 1].map(s => box(0.014, 0.05, 0.022, [s * 0.09, 0.255, 0], '#23291a')), ...[-1, 1].map(s => box(0.37, 0.012, 0.19, [0, 0.1 + s * 0.055, 0], '#3f4b2a'))],
