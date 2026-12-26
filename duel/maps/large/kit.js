@@ -38,7 +38,7 @@ export function chamfer(w, h, d, e = 0.01) {
 // base = the kit of the arena, for what hides but does not stop. cell = side of a square that is one mesh, m. rooms = createRooms() of the engine: what lies in one of them whole is a mesh of its own, and is not drawn while nobody sees into it. afar = createAfar() of the engine: simpler from a distance
 export function createKit(stage, materials, base = null, { cell = 24, quiet = [], rooms = null, afar = null } = {}) {
   const { scene, person } = stage, piles = new Map(), hits = new Map(), shapes = [], stops = [], color = new THREE.Color(), rnd = dice(4711), p = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), n = new THREE.Vector3();
-  const { spotter } = scene.userData;   // finds the things of the map for the Objects view, see ../found.js
+  const spotter = scene?.userData.spotter;   // finds the things of the map for the Objects view, see ../found.js. A single thing is made without a scene, such as in arena/box-models.js
   let frame = new THREE.Matrix4();
   const matrix = ([x, y, z], turn = 0, scale = 1) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(Array.isArray(turn) ? new THREE.Euler(...turn, 'YXZ') : new THREE.Euler(0, turn, 0)), Array.isArray(scale) ? new THREE.Vector3(...scale) : ONE.clone().multiplyScalar(scale));
   // uv in metres by the way each triangle faces, for wood along its longest side

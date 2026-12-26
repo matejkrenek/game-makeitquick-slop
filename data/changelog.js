@@ -6,6 +6,9 @@ export default [
     ['Combos: wall jumps and wall runs can follow each other from wall to wall as long as you want, repeating them no longer ends the combo. Three of anything else in a row still do', 'Komba: odrazy od zdi a běhy po zdi na sebe můžou navazovat ze zdi na zeď, jak dlouho chceš, jejich opakování už kombo neukončí. Třikrát cokoli jiného za sebou ho ukončí dál'],
     ['Achievements for combos ask for ×1.5, ×2 and ×3 now. What you have already earned stays yours', 'Achievementy za komba teď chtějí ×1.5, ×2 a ×3. Co už máš splněné, ti zůstává']
   ] },
+  { version: '0.145.2', date: '2026-12-26', changes: [
+    ['Zombies start again on every map, they stopped with "This did not load"', 'Zombíci se zase spustí na všech mapách, končili hláškou „Tohle se nenačetlo“']
+  ] },
   { version: '0.145.1', date: '2026-12-26', changes: [
     ['Replays: shots through your own eyes show your whole arms again, not only the gloves, also in the film after you die', 'Záznamy: v záběrech tvýma očima jsou zase vidět celé ruce, ne jen rukavice, i ve filmu po tvé smrti']
   ] },
