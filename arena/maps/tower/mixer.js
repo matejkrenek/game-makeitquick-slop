@@ -10,10 +10,10 @@ const PAINTS = ['#c25a17', '#cf9414', '#2b6796', '#3c7650'], BLACK = '#24282a', 
 
 // ---- Dirt: clouds of 0 to 1, and paint with cement and rust on it ----
 const lot = (x, y, z) => { const v = sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return v - floor(v); }, ease = v => v * v * (3 - 2 * v), mix = (a, b, k) => a + (b - a) * k;
-function cloud(x, y, z) { const i = floor(x), j = floor(y), k = floor(z), a = ease(x - i), b = ease(y - j), c = ease(z - k), row = (v, w) => mix(lot(i, j + v, k + w), lot(i + 1, j + v, k + w), a); return mix(mix(row(0, 0), row(1, 0), b), mix(row(0, 1), row(1, 1), b), c); }
-const clouds = (x, y, z, s) => 0.6 * cloud(x * s, y * s, z * s) + 0.28 * cloud(x * s * 2.3 + 9, y * s * 2.3, z * s * 2.3) + 0.12 * cloud(x * s * 5.1, y * s * 5.1 + 5, z * s * 5.1);
+export function cloud(x, y, z) { const i = floor(x), j = floor(y), k = floor(z), a = ease(x - i), b = ease(y - j), c = ease(z - k), row = (v, w) => mix(lot(i, j + v, k + w), lot(i + 1, j + v, k + w), a); return mix(mix(row(0, 0), row(1, 0), b), mix(row(0, 1), row(1, 1), b), c); }
+export const clouds = (x, y, z, s) => 0.6 * cloud(x * s, y * s, z * s) + 0.28 * cloud(x * s * 2.3 + 9, y * s * 2.3, z * s * 2.3) + 0.12 * cloud(x * s * 5.1, y * s * 5.1 + 5, z * s * 5.1);
 // much(x, y, z) = how much cement is there, 0 to 1
-function dirty(geo, paint, seed, much = () => 0.2, rusty = 0.45) {
+export function dirty(geo, paint, seed, much = () => 0.2, rusty = 0.45) {
   const g = geo.index ? geo.toNonIndexed() : geo.clone(), p = g.attributes.position, col = new Float32Array(p.count * 3), base = new THREE.Color(paint), dry = new THREE.Color(DRY), rust = new THREE.Color('#5d3018'), c = new THREE.Color();
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), y = p.getY(i), z = p.getZ(i), n = clouds(x + seed, y, z, 11), q = clouds(x, y + seed, z, 26);
