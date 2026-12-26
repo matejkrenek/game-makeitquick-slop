@@ -1,7 +1,7 @@
 // What a pack of guard dogs does. The leader stops in front of the player, growls and stares, meanwhile the others sneak to the sides and leap from there. When the leader falls, the rest stands confused for a while until another one leads.
 // Only decides: how they are moved is in enemies.js, how they look in 3d/hound.js of the engine. No three.js here, runs in Node too
 //   const hounds = createHounds({ clear, voice });  hounds.join(one);  in every frame hounds.update(dt, live), then hounds.plan(one, to, dt, { far, dx, dz, seen }) for each of them
-// A plan = { goal: [x, z] straight there or null = the way to the player, speed: share of its own, hunch: 0 to 1, stares: it looks at the player whatever its way is, strike: null, 'pounce' or 'snap' }
+// A plan = { goal: [x, z] straight there or null = the way to the player, speed: share of its own, hunch: 0 to 1, stares: it looks at the player whatever its way is, strike: null, 'leap' or 'snap' }
 import { HOUND } from './waves.js';
 
 const { hypot, atan2, sin, cos, min, max, abs, PI } = Math;
@@ -101,7 +101,7 @@ export function createHounds({ clear, voice, blow, random = Math.random }) {
       }
       if (d.mode !== 'attack') { d.mode = 'attack'; d.t = 0; }
       if (d.waits > 0) { plan.speed = 0; plan.hunch = 0.8; plan.stares = true; return plan; }
-      if (!lost && seen && level && p.next <= 0 && far > HOUND.from && far < HOUND.to && nose < 0.35 && clear(at.x, at.z, goal.x, goal.z)) { plan.strike = 'pounce'; p.next = HOUND.between; }
+      if (!lost && seen && level && p.next <= 0 && far > HOUND.from && far < HOUND.to && nose < 0.35 && clear(at.x, at.z, goal.x, goal.z)) { plan.strike = 'leap'; p.next = HOUND.between; }
       else if (snaps && p.next <= 0) { plan.strike = 'snap'; p.next = HOUND.between; if (!lost || random() < 0.4) { d.mode = 'circle'; d.t = -0.6; d.lasts = some(...HOUND.rests) / 2; } }
       else if (!lost && seen && far > HOUND.from && far < HOUND.to && p.next > 0) { plan.speed = 0; plan.hunch = 0.8; }   // it is another one's turn
       if (far < 1) plan.speed = 0;

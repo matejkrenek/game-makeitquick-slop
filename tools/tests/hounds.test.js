@@ -23,7 +23,7 @@ function scene({ solid = () => false, dogs = HOUND.pack, far = 14 } = {}) {
         assert.ok(Number.isFinite(plan.speed) && plan.speed >= 0 && plan.speed <= 1 && plan.hunch >= 0 && plan.hunch <= 1);
         at.x += gx / g * step; at.z += gz / g * step;
         one.yaw = plan.stares || !step ? Math.atan2(-dx, -dz) : Math.atan2(-gx, -gz);
-        if (plan.strike) { strikes.push({ one, what: plan.strike, time, far: distance }); if (plan.strike === 'pounce') { d.leap = [dx / distance, dz / distance]; d.left = 0.6; } }
+        if (plan.strike) { strikes.push({ one, what: plan.strike, time, far: distance }); if (plan.strike === 'leap') { d.leap = [dx / distance, dz / distance]; d.left = 0.6; } }
       }
       each(time);
     }
@@ -39,7 +39,7 @@ test('the leader stops in front of the player while the others go to both sides,
   assert.ok(hounds.leads(leader) && nearest > HOUND.near && nearest <= HOUND.stands + 0.1, 'the leader came to ' + nearest);
   assert.ok(Math.sign(others[0].side) !== Math.sign(others[1].side) && others.every(o => Math.abs(o.side) > 2), 'both sides');
   assert.ok(heard.some(h => h.one === leader && h.id === 'hound-growl') && heard.some(h => h.one === leader && h.id === 'bark'));
-  assert.ok(strikes.length > 1 && strikes[0].one !== leader && strikes[0].what === 'pounce');
+  assert.ok(strikes.length > 1 && strikes[0].one !== leader && strikes[0].what === 'leap');
   for (const { what, far } of strikes) assert.ok(what === 'snap' ? far < HOUND.snaps : far > HOUND.from && far < HOUND.to);
 });
 test('two of a pack never leap in the same moment, and everybody comes again', () => {
