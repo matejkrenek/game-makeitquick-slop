@@ -1,6 +1,9 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.64.1', date: '2026-12-26', changes: [
+    ['Televisions in the hospital really have no signal: the old ones are full of moving snow, on the flat ones the words float over a blue screen', 'Televize v nemocnici opravdu nemají signál: na starých se hýbe zrnění, na plochých pluje nápis po modré obrazovce']
+  ] },
   { version: '0.64.0', date: '2026-12-26', changes: [
     ['The end of a zombie game shows the scoreboard: kills, headshots, score and, with friends, falls and how many you killed together', 'Na konci hry se zombíky je tabulka hráčů: zabití, zásahy do hlavy, skóre a s kamarády i pády a kolik jste jich zabili dohromady']
   ] },
