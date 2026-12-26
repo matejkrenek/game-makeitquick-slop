@@ -264,6 +264,7 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
     if (at.y > under) { d.falls = (d.falls ?? 0) + 9.8 * dt; at.y = max(under, at.y - d.falls * dt); } else { at.y = under; d.falls = 0; }
   }
   const enemies = {
+    tame: false,   // true = they come to the player, but do not attack
     live, dead, puppets, crowd, strike, wound, burst, acid, get flow() { return flow; },
     // Another map: { area, ... } with the walls of the player already changed
     enter({ area }) { enemies.clear(); flow = createFlow({ ...area, solids: person.walls, radius: 0.34 }); },
@@ -308,7 +309,7 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
         const d = one.data, at = one.position, K = d.kind, dx = p.x - at.x, dz = p.z - at.z, far = hypot(dx, dz) || 1e-6;
         if (!live.includes(one)) continue;   // a burst took it in this very frame
         if (chase && !steer && !d.digs && !d.up && isLost(one, dt, far)) { live.splice(live.indexOf(one), 1); clean(one); onLost(d.id, d.health); continue; }
-        d.slow *= exp(-dt * 1.8); d.wait -= dt; d.wander += dt; d.calm = !chase; d.tired -= dt; d.dazed -= dt; if (d.called) d.called -= dt;
+        d.slow *= exp(-dt * 1.8); d.wait -= dt; d.wander += dt; d.calm = !chase || enemies.tame; d.tired -= dt; d.dazed -= dt; if (d.called) d.called -= dt;
         if (d.digs) {
           d.digs += dt; one.climb = min(1, d.digs / DIGS); one.sunk = 1.85 * one.scale * (1 - min(1, one.climb * 1.1));
           if (random() < dt * 14 * (1 - one.climb)) dirt(one, 5);
@@ -340,7 +341,7 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
         let speed = (d.crawls ? min(K.speed, KINDS.crawler.speed) * (one.gone.has('fore_L') || one.gone.has('fore_R') ? 0.55 : 1) : K.speed) * d.pace * (1 - d.slow) * (one.striking ? d.blow === BLOWS.quick ? 0.6 : 0.3 : 1);
         if (close || !chase || spits && (far < (last ? 3.6 : 7) || one.striking) || d.dazed > 0 || one.striking && !d.blow.far) speed = 0;
         const { charge } = d;
-        if (charge && !chase) stopCharge(one, false);
+        if (charge && d.calm) stopCharge(one, false);
         else if (charge && !one.striking) {   // straight on, it hardly turns: a step aside is enough
           const aim = atan2(-dx, -dz), now = atan2(-charge.x, -charge.z), turned = now + max(-1, min(1, turnTo(now, aim))) * 0.9 * dt;
           charge.x = -sin(turned); charge.z = -cos(turned); wx = charge.x; wz = charge.z; px = pz = 0; speed = CHARGE.speed; one.manner.gait = 'run';
@@ -362,7 +363,7 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
         if (!one.down) one.yaw += turnTo(one.yaw, face) * (1 - exp(-dt * (K === KINDS.runner ? 8 : 4.5)));
         one.reach = chase && far < 3 && !d.crawls ? 1 : 0;
         one.look = atan2(high + person.height - (d.crawls ? 0.35 : 1.62 * one.scale), far) * 0.6;
-        if (!chase || one.down || d.thrown > 0 || d.wait > 0 || d.dazed > 0 || d.charge || one.striking) continue;
+        if (d.calm || one.down || d.thrown > 0 || d.wait > 0 || d.dazed > 0 || d.charge || one.striking) continue;
         if (K.boss && d.tired <= 0 && trick(one, far)) continue;
         if (K === KINDS.bloater && far < 1.9 && high < HIGH) blow(one, BLOWS.swell, 9);
         else if (close) blow(one, d.crawls ? BLOWS.low : K === KINDS.runner ? BLOWS.quick : K === KINDS.brute || K.boss ? random() < 0.6 ? BLOWS.slam : BLOWS.swipe : random() < 0.4 ? BLOWS.grab : BLOWS.swipe, some(0.15, 0.7));
