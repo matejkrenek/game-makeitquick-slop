@@ -12,7 +12,6 @@ const KEY = 'settings', { min, max, round } = Math;
 export const RANGES = {
   volume: { from: 0, to: 1, step: 0.05, say: v => round(v * 100) + ' %' },
   music: { from: 0, to: 1, step: 0.05, say: v => v ? round(v * 100) + ' %' : 'Off' },   // against the rest, `volume` is over both
-  grain: { from: 0, to: 2, step: 0.05, say: v => v ? round(v * 100) + ' %' : 'Off' },   // times the grain of the film in game/look.js
   sense: { from: 0.1, to: 3, step: 0.05, say: v => v.toFixed(2) }   // times the speed of the engine
 };
 export const LISTS = {
@@ -31,7 +30,7 @@ export const LISTS = {
   points: { 500: '500', 1000: '1000', 1500: '1500', 2000: '2000', 3000: '3000' },   // that win a duel
   get arms() { return offeredArms(); }   // what a duel is fought with
 };
-const FIRST = { volume: 1, music: 0.8, grain: 1, sense: 1, ...START, eyes: 'body', around: 'on', aiming: 'hold', sprint: 'hold', language: 'en', telemetry: 'off', asked: 'no', level: 'normal', map: 'hall', undead: 'hospital', players: '3', points: '1000', arms: 'own' };
+const FIRST = { volume: 1, music: 0.8, sense: 1, ...START, eyes: 'body', around: 'on', aiming: 'hold', sprint: 'hold', language: 'en', telemetry: 'off', asked: 'no', level: 'normal', map: 'hall', undead: 'hospital', players: '3', points: '1000', arms: 'own' };
 // What is chosen may be hidden (data/shown.js): then this counts instead, and the choice is still kept for when it comes back
 const INSTEAD = { map: () => Object.keys(LISTS.map)[1], undead: () => Object.keys(LISTS.undead)[0], arms: () => 'own' };
 
