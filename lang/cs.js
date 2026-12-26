@@ -73,6 +73,7 @@ export default {
   'Joggers': 'Tepláky', 'Digital camo': 'Digitální maskáče', 'Tiger stripe': 'Tygří pruhy', 'Hunter': 'Lovec', 'Jeans': 'Džíny', 'Ripped jeans': 'Roztrhané džíny', 'Tracksuit': 'Tepláková souprava', 'Skeleton': 'Kostra',
   'Combat': 'Bojové', 'Light': 'Lehké', 'Canvas': 'Plátěné', 'Oxblood': 'Volská krev', 'Crocodile': 'Krokodýl', 'Desert': 'Poušť', 'Neon': 'Neon', 'Checker': 'Šachovnice', 'Flames': 'Plameny', 'Paint splash': 'Cákance barvy', 'Winter': 'Zimní', 'Santa': 'Santa',
   'Hazard': 'Výstražné', 'Leopard': 'Levhart', 'Pizza': 'Pizza', 'Contestant': 'Soutěžící', 'Cashout': 'Výplata', 'Glitch': 'Glitch', 'Cartoon': 'Kreslené', 'Clown': 'Klaun', 'Cow': 'Kráva', 'Watermelon': 'Meloun', 'Bunny slippers': 'Králičí bačkory', 'Duck slippers': 'Kachní bačkory',
+  'Oxford': 'Polobotky', 'Brogue': 'Brogue', 'Two-tone': 'Dvoubarevné', 'High roller': 'Velký hráč', 'Agent': 'Agent', 'Field': 'Polní', 'Covert': 'Utajení', 'Jungle': 'Džungle', 'Parade': 'Přehlídka', 'Veteran': 'Veterán',
   // Things on weapons
   'Peep sight': 'Dioptr', 'Fibre notch sight': 'Zářez s vlákny', 'Drum sight': 'Bubínkové hledí', 'Window holo sight': 'Holo okno', 'Wide holo sight': 'Široké holo', 'Micro holo sight': 'Mikro holo', 'Fibre sights': 'Mířidla s vlákny', 'Tall night sights': 'Vysoká noční mířidla', 'Ghost ring sights': 'Kruhové hledí', 'Closed holo sight': 'Uzavřené holo', 'Round holo sight': 'Kulaté holo', 'Slim holo sight': 'Tenké holo',
   'Suppressor': 'Tlumič', 'Compensator': 'Kompenzátor', 'Muzzle brake': 'Úsťová brzda', 'Match weight': 'Závaží',

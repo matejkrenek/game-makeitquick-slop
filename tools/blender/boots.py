@@ -1,7 +1,7 @@
 """Makes the boots of the fighter, models/boots-cut-<cut>.gltf.json, and boots-<skin>-colour.webp, a picture of colours for every skin. Normals and occlusion + roughness + metal are pictures of the cut, shared by all its skins.
 python tools/blender/boots.py [skins] [texture size]     no skin = all of them, about a minute for every cut; `768` a quick draft. `colours` = only the pictures of colours for models that are there, for a new skin of an old cut. Needs bpy, numpy, scipy, scikit-image and pillow, nothing else
 Every model is one mesh `boots`, the right boot and its mirror with the same places in the pictures, on the bones Leg, Foot and ToeBase of fighter.gltf.json. figure.wear('boots', model) of the engine puts it on.
-Shapes and patterns are in boot_skins.py and boot_goofy.py: a cut (a distance field, the height of its seams and leather in mm, what is what) and a paint. As in masks.py every point of a picture is found on the fine shape and asked for its height and colour, nothing is rendered.
+Shapes and patterns are in boot_skins.py, boot_goofy.py and boot_serious.py: a cut (a distance field, the height of its seams and leather in mm, what is what) and a paint. As in masks.py every point of a picture is found on the fine shape and asked for its height and colour, nothing is rendered.
 Millimetres, right, up, back, as in fighter.py. The trousers end 186 mm over the skin of the foot and lie around the shaft in an ellipse of 51 x 60 mm, so from 180 mm up every boot stays in one of 47 x 56 mm and is at least 222 mm high.
 """
 import base64
@@ -19,7 +19,7 @@ from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 from skimage.measure import marching_cubes
 
-from boot_goofy import SKINS
+from boot_serious import SKINS
 from boot_skins import FINE, SPOTS, ease, unit
 from save import MODELS
 
