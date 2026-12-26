@@ -11,6 +11,7 @@
 .ds-menu :is(button,a,input,label,.roll,.slab,#music,#over>*){pointer-events:auto}
 .ds-menu.asks *{pointer-events:none!important}
 .ds-menu :focus-visible{outline:.16cqw solid var(--loud_);outline-offset:.1cqw}
+.ds-menu .item:focus-visible{outline:none}   /* it is red already */
 #frame{position:relative;width:min(100cqw,177.778cqh);aspect-ratio:16/9;container-type:size}
 #frame>*{position:absolute}
 #shade{position:absolute;inset:0}

@@ -1,6 +1,9 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.104.7', date: '2026-12-26', changes: [
+    ['The chosen card of a mode has no frame either, it is only red', 'Ani vybraná karta módu nemá rámeček, je jen červená']
+  ] },
   { version: '0.104.6', date: '2026-12-26', changes: [
     ['Pictures of the loading of the game, of every map and of every mode are new, in 4K and clearly sharper', 'Obrázky při načítání hry, všech map i módů jsou nové, ve 4K a znatelně ostřejší'],
     ['The first loading shows its whole picture at once, only the red line shows how far it is', 'První načítání ukáže celý obrázek hned, jak je daleko, říká jen červená čára']
