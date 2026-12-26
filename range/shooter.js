@@ -529,7 +529,13 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     },
     // For the screens, see ui/: all weapons, the number of the one in the hand or picked in the menu, how it shoots, what is in it
     get list() { return set.length ? set.map(o => o.kind) : first; },
-    get carries() { return shooter.list.map(one => ({ id: one.id, name: one.name, on: Object.entries(FITS).map(([what, of]) => one[of]?.find(o => o.id === pack.fitted(one.id, what))?.name).filter(Boolean) })); },   // each weapon with the names of what is on it
+    // Each weapon with what can be on it, [what, name of what is there or null], and names of its skins
+    get carries() {
+      return shooter.list.map(one => {
+        const skins = [...new Set(Object.values(pack.painted(one.id)).filter(Boolean))].map(id => one.finishes?.find(o => o.id === id)?.name).filter(Boolean);
+        return { id: one.id, name: one.name, skins, on: Object.entries(FITS).filter(([what]) => pack.options(one.id, what).length).map(([what, of]) => [what, one[of]?.find(o => o.id === pack.fitted(one.id, what))?.name ?? null]) };
+      });
+    },
     get end() { return kind.muzzles?.[set[now].end.on - 1] ?? null; },   // what is on the muzzle
     get shown() { return picked ?? now; },
     get lit() { return lit; }, set lit(yes) { if (yes === lit) return; lit = yes; for (const { gun } of made.values()) gun.beam.on = lit; },   // whether the laser or the light on any of the weapons shines
