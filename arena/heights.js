@@ -23,6 +23,14 @@ export function createHeights(walls) {
     top(x, z, limit, r = 0.12) { let y = 0; for (const b of walls()) if (b.max.y > y && b.max.y <= limit && away(b, x, z) < r) y = b.max.y; return y; },
     // Whether a body that stands at y does not fit there
     blocked(x, z, y, r = 0.2) { for (const b of walls()) if (b.max.y > y + STEP && b.min.y < y + 1.6 && away(b, x, z) < r) return true; return false; },
+    // Of a thing `to` m high on the way (x, z) from a place: m to its front edge, at most `far`, and how deep it is from there, at most 0.8
+    shape(x0, z0, x, z, to, far) {
+      const on = q => heights.top(x0 + x * q, z0 + z * q, to + 0.01, 0.01) > to - STEP;
+      let edge = 0.1, deep = 0;
+      while (edge < far && !on(edge)) edge += 0.02;
+      while (deep < 0.8 && on(edge + deep + 0.02)) deep += 0.02;
+      return { edge, deep };
+    },
     sight(x0, y0, z0, x1, y1, z1) { for (const b of walls()) if (through(b, x0, y0, z0, x1, y1, z1, 0)) return false; return true; },
     // Whether one gets straight from place to place over nothing higher than `limit`
     over(x0, z0, x1, z1, limit) { for (const b of walls()) if (b.max.y > limit && b.min.y < limit + 1.6 && through(b, x0, level(b), z0, x1, level(b), z1, 0.17)) return false; return true; },

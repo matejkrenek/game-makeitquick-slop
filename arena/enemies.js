@@ -1,12 +1,13 @@
 // The zombies: they come out of the gates or out of the ground, find the player around everything, strike, spit and burst, lose limbs and fall where they were shot. All numbers are in waves.js
 import * as THREE from 'three';
-import { createCrowd, createFlow, createPuppets, loadModel } from 'engine';
+import { createCrowd, createFlow, LOW, createPuppets, loadModel, mountAt } from 'engine';
 import { createFall } from '../sound/fall.js';
 import { createFlesh } from '../sound/flesh.js';
 import { createAbove } from './above.js';
 import { createAcid } from './acid.js';
 import { STEP, createHeights } from './heights.js';
 import { createHold, stands } from './hold.js';
+import { SILL } from './maps/things.js';
 import { CROWD, STRIKES } from './strikes.js';
 import { ABOVE, BOSSES, BURST, CHARGE, GRIP, KINDS, LEGLESS, LIMBS, QUAKE, SPIT, VOLLEY, WEAPONS, harmOf, holds } from './waves.js';
 
@@ -101,7 +102,7 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
   function die(one, part, how, strike, { way, power, at, tears = null, crushed = false, blown = false }, by = null) {
     const d = one.data, doing = blown ? null : { legless: d.crawls && d.kind !== KINDS.crawler, window: !!d.up?.window, spits: !!one.striking && d.blow === BLOWS.spit };
     live.splice(live.indexOf(one), 1); dead.push(one); d.by = by;
-    one.sunk = one.climb < 1 ? one.sunk : 0;
+    one.sunk = one.climb < 1 ? one.sunk : 0; one.mount = null;
     if (tears) tear(one, tears, way, power, crushed);
     one.fall({ part, way, power: how, at });
     if (d.body.off.has('head')) say('gore', { force: 0.8, size: 1 }, one); else say('zombie-die', { voice: d.voice, force: 0.8 }, one);
@@ -122,7 +123,7 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
     if (e.deadly) { d.health = min(0, d.health); die(one, part, h.fall, strike, { way, power, at, tears: h.tears, crushed: h.crushed, blown: h.blown }, by); return true; }
     if (h.push) one.hit(part, way, h.push, at);
     if (shot) d.slow = min(0.85, d.slow + 0.45 * power * d.kind.stagger * (LEG.test(part) ? 1.5 : 1));
-    if (h.throws) { one.vx = way.x * h.throws; one.vz = way.z * h.throws; d.thrown = h.stun; if (h.floors) one.knock(one.vx, one.vz, [0, 0, 0].map(() => some(-1, 1))); }
+    if (h.throws) { one.vx = way.x * h.throws; one.vz = way.z * h.throws; d.thrown = h.stun; if (h.floors && !d.up?.window) one.knock(one.vx, one.vz, [0, 0, 0].map(() => some(-1, 1))); }
     if (h.tears && !d.kind.boss) tear(one, h.tears, way, power);
     if (one.over > 0.5 && !d.crawls && ((d.shaken = (d.shaken ?? 0) + h.harm) >= ABOVE.falls || h.throws)) {   // shot down from the ceiling, on its back
       const { yaw } = one, push = h.throws ? 0 : 1.3;
@@ -353,7 +354,7 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
       d.missing = 0;
       one.move(s.vx, s.vz, dt); at.set(s.x, s.y, s.z);
       if (!one.down) one.yaw = s.yaw;
-      one.climb = s.climb;
+      one.mount = s.mount ? { k: s.climb, ...s.mount } : null; one.climb = s.mount ? 1 : s.climb;
       if (d.digs) { one.sunk = 1.85 * one.scale * (1 - min(1, s.climb * 1.1)); if (random() < dt * 14 * (1 - s.climb)) dirt(one, 5); if (s.climb >= 1) d.digs = one.sunk = 0; }
       one.over = d.crawls || one.down ? 0 : s.over; one.leaps = s.leaps; carry(one);
       if (!d.crawls) { one.manner.hunch = s.hunch; if (d.kind.boss) one.manner.gait = s.runs ? 'run' : 'shamble'; }
@@ -365,30 +366,59 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
       if (p && (d.talks -= dt) < 0) voice(one, far < 5 && random() < 0.5 ? 'zombie-snarl' : 'zombie-groan', 0.75);
     }
   }
-  // Up onto a thing: it reaches for the edge, pulls itself up beside it and leans over it. A blow throws it down again
+  // Up onto a thing, over it or in through a window, planned by begin(). How the body does that is in 3d/moves/clamber.js of the engine. A blow throws it down again
   function rise(one, dt) {
-    const d = one.data, c = d.up, k = min(1, (c.t += dt) / c.time), over = max(0, (k - 0.55) / 0.45), up = min(1, max(0, (k - 0.12) / 0.6));
-    if (!c.window && (d.thrown > 0 || one.down)) { d.up = null; one.climb = 1; return false; }
-    if (!d.crawls) one.climb = min(1, 0.42 + 0.58 * max(0, (k - 0.3) / 0.7));
-    one.position.y = c.from + (c.to - c.from) * up * up * (3 - 2 * up);
+    const d = one.data, c = d.up, m = one.mount, at = one.position;
+    if (!c.window && (d.thrown > 0 || one.down)) { drops(one); return false; }
+    m.k = min(1, m.k + dt / c.time);
+    const { y, z } = mountAt(m), step = z - c.gone; c.gone = z;
     one.yaw += turnTo(one.yaw, atan2(-c.x, -c.z)) * (1 - exp(-dt * 9));
-    const go = over * over * (3 - 2 * over) * c.far, step = go - c.gone; c.gone = go;
-    one.move(0, 0, dt); one.position.x += c.x * step; one.position.z += c.z * step;
-    if (c.window) one.manner.hunch = c.hunch + 1.15 * min(1, max(0, (k - 0.25) / 0.25)) * min(1, (1 - k) / 0.12);   // folded over the sill, under the frame
-    if (k >= 1) { d.up = null; one.climb = 1; }
+    one.move(0, 0, dt); at.y = c.from + y; at.x += c.x * step; at.z += c.z * step;
+    if (m.k >= 1) { d.up = one.mount = null; d.falls = 0; }
     return true;
   }
+  // It lets go of the thing
+  function drops(one) { one.data.up = one.mount = null; one.data.falls = 0; if (!one.down) one.blend(0.2); }
+  // On all fours or without legs: its head is far ahead of its middle
+  const flat = one => one.data.crawls || one.manner.gait === 'spider';
   function begin(one, x, z, limit) {
-    const d = one.data, at = one.position, q = 0.42, to = heights.top(at.x + x * q, at.z + z * q, limit, 0.06);
-    if (one.striking || to <= at.y + STEP || heights.blocked(at.x + x * 0.5, at.z + z * 0.5, to, 0.1)) return false;
-    d.up = { x, z, from: at.y, to, t: 0, gone: 0, far: 0.55, time: (0.7 + 0.55 * (to - at.y)) / (d.kind === KINDS.runner ? 1.7 : 1) };
+    const d = one.data, at = one.position, long = flat(one), r = long ? 0.62 : 0.42, to = (long ? [r, 0.42, 0.25] : [r]).map(q => heights.top(at.x + x * q, at.z + z * q, limit, 0.06)).find(y => y > at.y + STEP) ?? 0, topAt = q => heights.top(at.x + x * q, at.z + z * q, limit, 0.02);
+    if (one.striking || d.falls > 0 || to <= at.y + STEP) return false;
+    const { edge, deep } = heights.shape(at.x, at.z, x, z, to, r), behind = [0.35, 0.22, 0.1], fits = q => !heights.blocked(at.x + x * q, at.z + z * q, to, 0.1);
+    // Over a narrow thing and down behind it at once, when nobody stands on it and there is room for the whole of it
+    const past = edge + deep + 0.62, over = !d.crawls && to - at.y > 0.6 && to - at.y < 1.3 && deep < 0.5 && !d.onto && at.y < 0.05 && fits(edge + deep / 2) && [0.25, 0.5, 0.8].every(q => topAt(edge + deep + q) < 0.05) && !heights.blocked(at.x + x * past, at.z + z * past, 0, 0.3) && fits(past);
+    const far = over ? past : (long ? [edge + 0.6, ...behind.map(q => edge + q)] : behind.map(q => edge + q)).find(q => fits(q) && topAt(q) >= to - STEP) ?? (fits(0.5) ? 0.55 : 0);
+    if (!far) return false;
+    mount(one, { x, z, high: to - at.y, edge, far, over, deep });
     voice(one, 'zombie-snarl', 0.6);
     return true;
   }
-  // Down where there is nothing under it
+  function mount(one, { x, z, high, edge, far, over = false, deep = 0, window = false }) {
+    const { kind, crawls } = one.data, quick = kind === KINDS.runner ? 1.7 : kind === KINDS.broken ? 1.6 : 1;
+    one.data.up = { x, z, from: one.position.y, gone: 0, window, time: (high < 0 ? 1 - 0.55 * high : over ? 1.5 + 0.7 * high : high <= LOW ? 1.05 : crawls ? 1.1 + 0.7 * high : 0.95 + 0.65 * high) / quick };
+    one.mount = { k: 0, high, edge, far, over, deep };
+  }
+  // Down from an edge with the head first, where there is room for all of it. (x, z) = the way
+  function descend(one, x, z) {
+    const at = one.position, down = (q, from = at.y + STEP) => heights.top(at.x + x * q, at.z + z * q, from, 0.02);
+    let edge = 0;
+    while (edge < 0.3 && down(edge) > at.y - STEP) edge += 0.02;
+    const to = down(edge + 0.3), far = edge + 1.3;
+    if (one.striking || at.y - to < STEP || [0.05, 0.3, 0.6, 0.9, 1.2, 1.4].some(q => abs(down(edge + q) - to) > 0.05) || heights.blocked(at.x + x * far, at.z + z * far, to, 0.25)) return false;
+    mount(one, { x, z, high: to - at.y, edge, far });
+    return true;
+  }
+  // Down where there is nothing under it, and up what is too low to climb
   function fall(one, dt) {
     const d = one.data, at = one.position, under = heights.top(at.x, at.z, at.y + STEP);
-    if (at.y > under) { d.falls = (d.falls ?? 0) + 9.8 * dt; at.y = max(under, at.y - d.falls * dt); } else { at.y = under; d.falls = 0; }
+    if (at.y > under) { d.falls = (d.falls ?? 0) + 9.8 * dt; at.y = max(under, at.y - d.falls * dt); if (at.y === under) lands(one, d.falls); } else { at.y = min(under, at.y + 2.4 * dt); d.falls = 0; }
+  }
+  // It needs a moment to get up from its knees
+  function lands(one, speed) {
+    const d = one.data;
+    d.falls = 0; d.leaves = null;
+    if (speed < 2 || one.down) return;
+    d.slow = max(d.slow, min(0.85, speed * 0.17)); say('body-fall', { force: min(0.7, speed / 8) }, one);
   }
   const enemies = {
     tame: false,   // true = they come to the player, but do not attack
@@ -399,7 +429,7 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
     enter({ area }, seen = null) { enemies.clear(); above.enter(area); if (rooms) rooms.others = null; rooms = seen; if (rooms) rooms.others = (leave, x, z) => { if (hypot(x - eyes.x, z - eyes.z) < 0.5) crowd.leaveUnseen(leave); }; flow = createFlow({ ...area, solids: person.walls, radius: 0.34 }); },
     set wave(w) { wave = w; },   // how they have grown, see waveOf() in waves.js. Whoever is already there stays as it came
     set last(yes) { last = yes; },   // nobody else comes in this wave: spitters stop keeping their distance, so that nobody has to look for them
-    blow, begin, fall, tear, stopCharge, carry,   // for steer() in update()
+    blow, begin, descend, fall, tear, stopCharge, carry,   // for steer() in update()
     // looks = { name of the body, dye and tone: places in DYES and TONES }, what is not said comes by chance
     add(id, { at: [x, z], way: [dx, dz], wide = 0.5, kind: from = 'door', into = 0 }, looks = {}) {
       const kind = ALL[id], side = some(-wide, wide);
@@ -421,7 +451,7 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
       if (crawls) for (const part of pick([['thigh_L', 'shin_R'], ['shin_L', 'thigh_R'], ['shin_L', 'shin_R']])) body.sever(part, null, 1, { flies: false });
       if (from === 'window') {   // over the sill and down on the other side
         const at = one.position;
-        one.data.up = { x: dx, z: dz, from: 0, to: 0.7, t: 0, gone: 0, far: into, time: kind === KINDS.runner ? 1.3 : 2.1, window: true, hunch: one.manner.hunch ?? 0 };
+        mount(one, { x: dx, z: dz, high: SILL, edge: 0.4, far: into, over: true, deep: 0.3, window: true });
         one.data.fx = at.x + dx * into; one.data.fz = at.z + dz * into;
       }
       comes(one, from);
@@ -438,7 +468,7 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
     bursts(net) { const one = find(net); if (one) burst(one); },
     harmed(h, by) { const one = find(h.net); if (one) take(one, { ...h, way: new THREE.Vector3(...h.way), at: h.at && new THREE.Vector3(...h.at) }, by); },
     // For pack() of herd.js
-    where: () => live.map(o => ({ net: o.data.net, x: o.position.x, y: o.position.y, z: o.position.z, yaw: o.yaw, climb: o.climb, hunch: o.manner.hunch, runs: o.manner.gait === 'run', over: o.over, leaps: o.leaps })),
+    where: () => live.map(o => ({ net: o.data.net, x: o.position.x, y: o.position.y, z: o.position.z, yaw: o.yaw, climb: o.mount?.k ?? o.climb, mount: o.mount, hunch: o.manner.hunch, runs: o.manner.gait === 'run', over: o.over, leaps: o.leaps })),
     clear() { hold.clear(); aims = new Map(); late.length = 0; strange = 0; for (const one of [...live, ...dead]) clean(one); live.length = dead.length = 0; crowd.clear(); acid.clear(); },
     // chase = false: the player is dead or not there yet, they only stand. steer(one, dt) = somebody else says where each of them goes and what it does, see exhibit.js
     update(dt, chase = true, steer = null) {
@@ -483,7 +513,9 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
           const e = hypot(ex, ez);
           if (e < room && e > 1e-4) { const k = (room - e) / room * 3.5; px += ex / e * k; pz += ez / e * k; }
         }
-        const sees = d.seen && far < (K.far ?? 3), high = p.y - at.y, stop = (d.crawls ? 0.95 : STOP) * one.scale, close = sees && far < stop + 0.12 + (high > 0.4 ? 0.2 : 0) && high < (d.crawls ? 0.9 : HIGH) && high > -1.6, spits = K.far && !one.gone.has('head') && !d.crawls && sees && far > 3.2;
+        const high = p.y - at.y;
+        d.below = d.crawls && high >= 0.9 && far < STOP * one.scale ? (d.below ?? 0) + dt : 0;   // s it has been under somebody whom it cannot climb to: then it reaches up for the feet
+        const sees = d.seen && far < (K.far ?? 3), stop = (d.crawls ? 0.95 : STOP) * one.scale, close = sees && far < stop + 0.12 + (high > 0.4 ? 0.2 : 0) && high < (d.crawls && d.below < 1 ? 0.9 : HIGH) && high > -1.6, spits = K.far && !one.gone.has('head') && !d.crawls && sees && far > 3.2;
         let speed = (d.crawls ? min(K.speed, KINDS.crawler.speed) * (one.gone.has('fore_L') || one.gone.has('fore_R') ? 0.55 : 1) : K.speed) * d.pace * (1 - d.slow) * (one.striking ? d.blow === BLOWS.quick ? 0.6 : 0.3 : 1);
         if (close || !chase || spits && (far < (last ? 3.6 : 7) || one.striking) || d.dazed > 0 || one.striking && !d.blow.far) speed = 0;
         const { charge } = d, treads = d.crawls && far < 2.8 && !!to.striking?.at;   // a foot comes down on somebody here, so it is not pushed away
@@ -495,8 +527,13 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
         }
         const long = max(1, hypot(wx, wz)), k = 1 - exp(-dt * 6);
         let vx = one.vx + (wx / long * speed + px - one.vx) * k, vz = one.vz + (wz / long * speed + pz - one.vz) * k;
-        if (d.thrown > 0 || one.down) { d.thrown -= dt; const slower = exp(-dt * 2.6); vx = one.vx * slower; vz = one.vz * slower; } else if (treads) vx = vz = 0; else if (far < NEAR * one.scale) { vx -= dx / far * 1.2; vz -= dz / far * 1.2; }   // the player pushes into it
+        // Off an edge it goes on to the front until it lands, so that it does not come down along the thing
+        d.onto = high > STEP && far < 1.3;
+        if (at.y > STEP && !d.falls && d.thrown <= 0 && !one.down && hypot(vx, vz) > 0.1) { const s = hypot(vx, vz), a = vx / s, b = vz / s; d.leaves = heights.top(at.x + a * 0.2, at.z + b * 0.2, at.y + STEP) < at.y - STEP ? [a, b] : null; if (d.leaves && flat(one) && descend(one, a, b)) { one.move(0, 0, dt); continue; } }
+        if (d.thrown > 0 || one.down) { d.thrown -= dt; const slower = exp(-dt * 2.6); vx = one.vx * slower; vz = one.vz * slower; } else if (treads) vx = vz = 0; else if (far < NEAR * one.scale && !(d.crawls && high >= 0.9)) { if (at.y <= STEP) { vx -= dx / far * 1.2; vz -= dz / far * 1.2; } else vx = vz = 0; }   // the player pushes into it, but on a thing it stands its ground, else it would fall off, climb up and fall again
+        if (d.falls > 0 && d.leaves && d.thrown <= 0 && !one.down) { const s = max(flat(one) ? 2.6 : 1.5, speed); vx = d.leaves[0] * s; vz = d.leaves[1] * s; }
         const wide = d.hunts || off, fits = (x, z) => wide ? !heights.blocked(x, z, at.y) : flow.free(x, z);
+        if (flat(one) && wide && speed > 0 && d.thrown <= 0 && heights.blocked(at.x + tx * 0.42, at.z + tz * 0.42, at.y, 0.12) && begin(one, tx, tz, limit)) { one.move(0, 0, dt); continue; }
         if (!fits(at.x + vx * dt, at.z + vz * dt) && (wide || open)) {
           if (d.charge?.t > 0.15) { stopCharge(one, true); one.move(0, 0, dt); continue; }
           if (wide && speed > 0 && d.thrown <= 0 && !one.down && begin(one, tx, tz, limit)) { one.move(0, 0, dt); continue; }
