@@ -106,4 +106,4 @@ export function forPlayers(wave, players, random = Math.random) {
   return wave.boss ? { ...wave, ...more, tough: 1 + TOGETHER.tough * m, helpers: wave.helpers + m } : { ...wave, ...more, list: longer([...wave.list], 1 + TOGETHER.list * m, random) };
 }
 // Who falls while others stand lies there until one of them comes: m from the body, s it takes, share of the health they get up with, and after a cleared wave. A player who comes later or falls does not stop the others for longer than `waits` s
-export const RISES = { near: 1.4, takes: 3, health: 0.4, cleared: 0.5, waits: 30 };
+export const RISES = { near: 1.4, takes: 3, health: 0.4, cleared: 0.5, waits: 30, blends: 0.5 };
