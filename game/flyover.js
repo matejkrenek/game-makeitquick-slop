@@ -113,7 +113,7 @@ export function createFlyover(stage) {
         still(g, w, h, id, age, 1);
         if (k) still(g, w, h, after, age - STILL, soft(min(1, k)));
         if (k >= 1) { card++; age -= STILL; }
-        dark(g, w, h, DIM);
+        dark(g, w, h, dim);
         return;
       }
       judge();
