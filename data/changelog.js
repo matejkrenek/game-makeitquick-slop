@@ -1,6 +1,9 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.91.6', date: '2026-12-26', changes: [
+    ['The flights through maps behind the menu look more like a film: deeper contrast, cold shadows and warm light', 'Průlety mapami za menu vypadají víc jako film: větší kontrast, studené stíny a teplé světlo']
+  ] },
   { version: '0.91.5', date: '2026-12-26', changes: [
     ['Cards and panels are black instead of white on every screen of the menu, in upgrades and at the merchant', 'Karty a panely jsou místo bílých černé, ve všech obrazovkách menu, u vylepšení i u obchodníka']
   ] },
