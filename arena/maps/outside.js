@@ -457,7 +457,7 @@ export async function createOutside(scene, plan, m, rest, n = 1, rooms = null, a
   // Cars and those who walk are drawn many times from one shape, a simpler one would forget where they are
   for (const o of all) { rooms?.add(o, OUTSIDE); await rest(); if (afar && !o.isInstancedMesh && !o.geometry.isInstancedBufferGeometry) for (const _ of afar.add(o)) await rest(); }
   // Before every picture: which cars are near enough for their finest shape
-  if (afar) { const { look } = afar; afar.look = (camera, pixels, instead) => { driven.look(camera, pixels, high); look(camera, pixels, instead); }; }
+  if (afar) { const { look } = afar; afar.look = (camera, pixels, ...how) => { driven.look(camera, pixels, high); look(camera, pixels, ...how); }; }
   // Where no window is seen nothing of it is drawn, whatever camera looks. From outside of the walls, as in the Maps view, all of it is
   const holes = !own ? [] : plan.edges.flatMap(e => e.holes.filter(h => h.kind === 'window').map(h => { const a = h.w / 2 + 0.1, [x, z] = e.turn ? [e.z, h.at] : [h.at, e.z], dx = e.turn ? T : a, dz = e.turn ? a : T; return new THREE.Box3(new THREE.Vector3(x - dx, h.y0 - 0.1, z - dz), new THREE.Vector3(x + dx, h.y1 + 0.1, z + dz)); }));
   const sight = new THREE.Frustum(), both = new THREE.Matrix4(), [x0, z0, x1, z1] = plan.box;

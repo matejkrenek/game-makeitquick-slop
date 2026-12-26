@@ -35,6 +35,23 @@ export function chamfer(w, h, d, e = 0.01) {
   return g;
 }
 
+// Shapes of one material in the order of the places where they are, and which corners belong to which, as afar.add() of the engine wants them: { list, parts }. Large faces are apart, they hide what is behind them
+const PLACE = 4, WIDE = 6, BULKY = 0.01;   // m, side of a place, m from which a thing is one by itself, m² of a triangle, on average
+function piecesOf(list) {
+  const places = new Map(), a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+  for (const [i, g] of list.entries()) {
+    const { position } = g.attributes, { min: from, max: to } = g.boundingBox, triangles = position.count / 3;
+    let area = 0;
+    for (let k = 0; k < position.count; k += 3) { c.fromBufferAttribute(position, k); area += a.fromBufferAttribute(position, k + 1).sub(c).cross(b.fromBufferAttribute(position, k + 2).sub(c)).length() / 2; }
+    const bulky = area / triangles > BULKY, key = (bulky ? 'a' : 'b') + (max(to.x - from.x, to.z - from.z) > WIDE ? i : [floor((from.x + to.x) / 2 / PLACE), floor((from.z + to.z) / 2 / PLACE)]);
+    if (!places.has(key)) places.set(key, { bulky, list: [] });
+    places.get(key).list.push(g);
+  }
+  const all = [...places.values()].sort((a, b) => b.bulky - a.bulky);
+  let from = 0;
+  return { list: all.flatMap(o => o.list), parts: all.map(({ bulky, list }) => { const count = list.reduce((n, g) => n + g.attributes.position.count, 0); from += count; return { from: from - count, count, bulky }; }) };
+}
+
 // base = the kit of the arena, for what hides but does not stop. cell = side of a square that is one mesh, m. rooms = createRooms() of the engine: what lies in one of them whole is a mesh of its own, and is not drawn while nobody sees into it. afar = createAfar() of the engine: simpler from a distance
 export function createKit(stage, materials, base = null, { cell = 24, quiet = [], rooms = null, afar = null } = {}) {
   const { scene, person } = stage, piles = new Map(), hits = new Map(), shapes = [], stops = [], color = new THREE.Color(), rnd = dice(4711), p = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), n = new THREE.Vector3();
@@ -153,7 +170,14 @@ export function createKit(stage, materials, base = null, { cell = 24, quiet = []
         piles.delete(key);
         for (const g of list) { const at = g.boundingBox.getCenter(p), all = [name, far, floor(at.x / cell), floor(at.z / cell)].join(); if (!piles.has(all)) piles.set(all, { name, far, room: -1, list: [] }); piles.get(all).list.push(g); }
       }
-      for (const { name, far, room, list } of piles.values()) {
+      // From a distance every place of a few metres is simpler by itself, or not drawn at all when it is out of the picture. What may break changes its corners, so it stays in one piece
+      if (afar) for (const [key, pile] of [...piles]) {
+        const firm = pile.list.filter(({ userData: d }) => !d.breaks && !d.pane && !d.glued);
+        if (!firm.length) continue;
+        if (firm.length < pile.list.length) piles.set(key + ' breaks', { ...pile, list: pile.list.filter(g => !firm.includes(g)) });
+        Object.assign(pile, { list: firm, ...piecesOf(firm) });
+      }
+      for (const { name, far, room, list, parts = null } of piles.values()) {
         await rest();
         const o = new THREE.Mesh(mergeGeometries(list), materials[name]);
         o.castShadow = !far && !quiet.includes(name) && !materials[name].transparent; o.receiveShadow = !far; o.name = name; o.matrixAutoUpdate = false;
@@ -164,7 +188,7 @@ export function createKit(stage, materials, base = null, { cell = 24, quiet = []
         let from = 0;
         for (const g of list) { const { count } = g.attributes.position, { pane, glued } = g.userData; if (pane) base.panes.add({ ...pane, mesh: o, from, count }); else if (glued) base.panes.join(glued, { mesh: o, from, count }); from += count; }
         for (const g of list) g.dispose();
-        if (afar) for (const _ of afar.add(o)) await rest();
+        if (afar) for (const _ of afar.add(o, parts)) await rest();
       }
       piles.clear();
       for (const { surface, list } of hits.values()) {
