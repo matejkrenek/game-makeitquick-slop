@@ -3,6 +3,7 @@
 // Its parts: outside/pile.js, houses.js, cars.js, passers.js
 //   surfaces: () => ({ ...materials, ...outsideMaterials() });   const world = await createOutside(scene, plan, m, rest);   world.update(dt)
 import * as THREE from 'three';
+import { OUTSIDE } from 'engine';
 import { canvasTexture, dice, sky } from '../../duel/maps/large/kit.js';
 import { DARK, HIGH, T } from './plan.js';
 import { carSheets, carSkins } from './outside/cars.js';
@@ -15,7 +16,7 @@ const { PI, sin, cos, abs, min, max, floor, hypot } = Math;
 export const MOON = [0.42, 0.62, -0.66];
 const FIRST = 9.5, STOREYS = 2, STOREY = 3.6, MOST = 56;   // m over the ground of the first floor, how many storeys the lift goes up, m of one, m at most: from higher up the edge of the city would be seen
 export const heightOf = n => min(MOST, FIRST + (n - 1) * STOREYS * STOREY);
-const PIECES = 8;   // parts of the city around the hospital, only those in sight are drawn
+const PIECES = 24;   // parts of the city around the hospital, only those in sight are drawn
 const SIDE = 170, NEAR = 58;   // m from the middle to the edge of the city, to where the ground is drawn finely
 const AIR = [0.052, 0.074, 0.115];   // the colour of haze, the sky has the same at the horizon
 // Middles of streets. Between them are houses, in the middle the grounds of the hospital
@@ -402,10 +403,11 @@ function ownWalls({ box: [x0, z0, x1, z1], gates, broken }, high) {
   return p.shape();
 }
 
-export async function createOutside(scene, plan, m, rest, n = 1) {
+export async function createOutside(scene, plan, m, rest, n = 1, rooms = null, afar = null) {
   const { shapes, glows, driven, walked } = await still(rest), high = heightOf(n);
   const put = (g, material, order) => { const o = new THREE.Mesh(g, material); o.position.y = -high; o.updateMatrix(); o.matrixAutoUpdate = false; o.raycast = () => {}; o.renderOrder = order; o.name = 'outside'; o.frustumCulled = !g.isInstancedBufferGeometry; scene.add(o); return o; };
   const all = [...shapes.map(g => put(g, m.world, 0)), put(ownWalls(plan, high), m.world, 0), put(glows, m.glows, 1), ...driven.flatMap(o => [put(o.shape, m.cars, 0), ...o.shadow ? [put(o.shadow, m.carShadows, 0)] : []]), ...walked.flatMap(g => [put(g, m.passers, 0), put(g, m.passerShadows, 0)])];
+  for (const o of all) { rooms?.add(o, OUTSIDE); await rest(); if (afar && !o.isInstancedMesh) for (const _ of afar.add(o)) await rest(); }
   // Where no window is seen nothing of it is drawn, whatever camera looks. From outside of the walls, as in the Maps view, all of it is
   const holes = plan.edges.flatMap(e => e.holes.filter(h => h.kind === 'window').map(h => { const a = h.w / 2 + 0.1, [x, z] = e.turn ? [e.z, h.at] : [h.at, e.z], dx = e.turn ? T : a, dz = e.turn ? a : T; return new THREE.Box3(new THREE.Vector3(x - dx, h.y0 - 0.1, z - dz), new THREE.Vector3(x + dx, h.y1 + 0.1, z + dz)); }));
   const sight = new THREE.Frustum(), both = new THREE.Matrix4(), [x0, z0, x1, z1] = plan.box;
