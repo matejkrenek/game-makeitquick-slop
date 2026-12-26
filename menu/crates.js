@@ -37,7 +37,7 @@ function note() {
 }
 function cameOut({ won, used }) {
   const tier = TIERS[won.tier];
-  const under = won.again ? `<p>${esc(t('Duplicate'))} <span class="pay">+${won.back}${BRASS}</span></p>` : used ? `<p>${esc(t('In use'))}</p>` : `<button class="push" data-f="use" data-do="crate-use" data-press="equip">${esc(t('Use it now'))}</button>`;
+  const under = won.again ? `<p>${esc(t('Duplicate'))} <span class="pay">+${won.back}${BRASS}</span></p>` : used ? `<p>${esc(t('In use'))}</p>` : `<button class="push" data-f="use" data-do="crate-use">${esc(t('Use it now'))}</button>`;
   return `<div class="won" style="--tier:${tier.tint}"><span class="kind_">${esc(t(tier.name))} · ${esc(t(won.of))}</span><h3>${esc(t(won.name))}</h3>${under}</div>`;
 }
 
@@ -47,11 +47,11 @@ export const crates = {
   draw({ box, data }) {
     // While it opens only the crate is seen: a click anywhere is a blow on it
     if (data.crate === 'opening') {
-      box.innerHTML = `<button class="knock" data-f="knock" data-do="knock" aria-label="${esc(t('Blow on the crate'))}"></button><button class="push skip" data-f="skip" data-do="crate-skip">${esc(t('Skip'))}</button>`;
+      box.innerHTML = `<button class="knock" data-f="knock" data-do="knock" data-hover="" data-press="" aria-label="${esc(t('Blow on the crate'))}"></button><button class="push skip" data-f="skip" data-do="crate-skip">${esc(t('Skip'))}</button>`;
       return;
     }
     const won = data.crate === 'won' ? data.won : null, can = collection.crates > 0 && !collection.done;
-    box.innerHTML = `<div class="crate-buy"><button class="push open" data-f="open" data-do="crate-open" data-press="buy" ${can ? '' : 'disabled'}>${esc(t(won ? 'Open another' : 'Open'))} <span class="pay">${collection.price}${BRASS}</span></button><p>${esc(note())}</p></div>
+    box.innerHTML = `<div class="crate-buy"><button class="push open" data-f="open" data-do="crate-open" ${can ? '' : 'disabled'}>${esc(t(won ? 'Open another' : 'Open'))} <span class="pay">${collection.price}${BRASS}</span></button><p>${esc(note())}</p></div>
       <div class="drops roll" tabindex="0" role="group" aria-label="${esc(t('What can come out'))}">${drops(won)}</div>${won ? cameOut(data) : ''}`;
     const list = box.querySelector('.drops');
     list.scrollTop = at;

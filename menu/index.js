@@ -56,7 +56,7 @@ export function createMenu(host, { act, join }) {
     page.menu.replaceChildren();
     $('foot').innerHTML = `<button data-f="changes" data-do="changes">${esc(VERSION)}</button><button data-f="credits" data-do="credits">${esc(t('Credits'))}</button>`;
     def.draw(page);
-    if (def.back === 'back') page.menu.insertAdjacentHTML('beforeend', `<button class="item leave" data-f="back" data-do="back" data-press="back">${word(t(stage.data.packing ? 'Loading…' : 'Back'))}</button>`);
+    if (def.back === 'back') page.menu.insertAdjacentHTML('beforeend', `<button class="item leave" data-f="back" data-do="back">${word(t(stage.data.packing ? 'Loading…' : 'Back'))}</button>`);
     if (anew !== true) [...page.box.querySelectorAll('[data-roll]')].forEach((el, i) => { el.scrollTop = rolls[i] ?? 0; });
     pick(on);
     if (name) root.querySelector(`[data-f="${CSS.escape(name)}"]`)?.focus({ preventScroll: true, focusVisible: !!shown });

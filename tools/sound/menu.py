@@ -3,7 +3,7 @@ All of it is computed, no recordings. Needs numpy, scipy and ffmpeg.
 
     python tools/sound/menu.py
 
-Writes sound/menu.mp4 and sound/menu.js, every sound in three versions. Which event plays what is in sound/cues.js, the version of the game is KIT in menu/sounds.js.
+Writes sound/menu.mp4 and sound/menu.js, every sound in three versions. Which event plays what is in sound/spare.js.
 """
 import json, subprocess
 from pathlib import Path
