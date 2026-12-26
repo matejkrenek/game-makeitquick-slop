@@ -1,6 +1,9 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.111.0', date: '2026-12-26', changes: [
+    ['Under your name in the corner of the menu you see how long you have played. It counts from this version on, only while the game is in sight', 'Pod svým jménem v rohu menu vidíš, jak dlouho hraješ. Počítá se od této verze a jen když je hra vidět']
+  ] },
   { version: '0.110.1', date: '2026-12-26', changes: [
     ['Find a game no longer stops when the server that connects players fails for a moment', 'Hledání hry už neskončí, když server, který spojuje hráče, na chvíli vypadne']
   ] },

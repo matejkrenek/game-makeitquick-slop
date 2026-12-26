@@ -16,7 +16,7 @@ function browser(kept = {}, home = '', most = Infinity) {
 }
 const PLAYED = {
   collection: '{"brass":120,"opened":3,"dry":1,"own":["a","b"]}', settings: '{"volume":0.5,"telemetry":"on","asked":"yes"}', loadout: '{"weapons":{}}', names: '{"me":"Žluťas"}', keys: '{}', 'zombies-points': '{"hospital":900}', 'zombies-wave': '{"hospital":7}',
-  'assembly-best-glock-19': '12.50', 'strip-glock-19': '{"best":9}', tutorial: 'known', skin: 'rubber', senses3d: 'mild', 'music-2': '{"song":"x","heard":["x"]}'
+  'assembly-best-glock-19': '12.50', 'strip-glock-19': '{"best":9}', playtime: '4520.5', tutorial: 'known', skin: 'rubber', senses3d: 'mild', 'music-2': '{"song":"x","heard":["x"]}'
 };
 const DONE = '{"version":1,"data":{"count":{},"seen":{},"done":{"boot":1,"far":2},"claimed":{}}}';
 
