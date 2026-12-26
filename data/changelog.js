@@ -1,6 +1,10 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.137.0', date: '2026-12-26', changes: [
+    ['Skyscraper: every floor is twice as large, with more to climb, vault and slide under, more lamps and more places where zombies climb over the edge', 'Mrakodrap: každé patro je dvakrát větší, je na něm víc věcí na výlezy, přeskoky a skluzy, víc lamp a víc míst, kudy zombíci lezou přes okraj'],
+    ['Skyscraper: the biggest zombies no longer get stuck in the stairs', 'Mrakodrap: největší zombíci se už nezasekávají na schodech']
+  ] },
   { version: '0.136.2', date: '2026-12-26', changes: [
     ['Skyscraper: the stands that hold pipes are detailed and come in three kinds, welded steel, scaffold tubes and timber, and bullets fly between their legs', 'Mrakodrap: stojany s trubkami jsou propracované a jsou tří druhů, ze svařené oceli, z lešenářských trubek a ze dřeva, a kulky mezi jejich nohama proletí']
   ] },

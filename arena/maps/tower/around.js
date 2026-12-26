@@ -11,8 +11,8 @@ import { STOREY } from './hoist.js';
 const { PI, sin, cos, abs } = Math, TIMES = 10, FROM = -24, TO = 40, LOOP = TIMES * STOREY;
 // at, how large [x, z], what its ten storeys are: o = open and dark, l = open with lamps, t = behind a tarpaulin, g = glass, b = glass where somebody left the light on, f = something burns
 const TOWERS = [
-  { at: [-44, 3], size: [19, 26], floors: 'ltofgboltt', seed: 5, sign: [PI / 2, 'days'] },
-  { at: [-12, -43], size: [30, 17], floors: 'gbtlogfttl', seed: 9, sign: [0, 'luxury'] }
+  { at: [-53, 3], size: [19, 26], floors: 'ltofgboltt', seed: 5, sign: [PI / 2, 'days'] },
+  { at: [-12, -52], size: [30, 17], floors: 'gbtlogfttl', seed: 9, sign: [0, 'luxury'] }
 ];
 function tower(kit, { at: [x, z], size: [w, d], floors, seed, sign }) {
   const o = { far: true, edge: 0 }, sides = [[0, w, d / 2], [PI, w, d / 2], [PI / 2, d, w / 2], [-PI / 2, d, w / 2]];
@@ -62,7 +62,7 @@ export async function createAround(scene, m, person) {
     rise(h) { const y = -(h % LOOP); if (towers.position.y === y) return; towers.position.y = y; towers.updateMatrixWorld(true); },
     update(dt) {
       t = (t + dt) % 6000;
-      const a = t * 0.075 + 0.6, r = 62 + 9 * sin(t * 0.11);
+      const a = t * 0.075 + 0.6, r = 76 + 9 * sin(t * 0.11);
       heli.all.position.set(sin(a) * r, 9 + 4 * sin(t * 0.17), 3 - cos(a) * r); heli.all.rotation.set(0.1, -a - PI / 2, 0.16 * sin(t * 0.3), 'YXZ');
       blades.rotation.y = t * 31; blink.visible = t % 1.1 < 0.14; beam.rotation.set(0.35 * sin(t * 0.43) + 0.5, 0, 0.4 * cos(t * 0.31));
     }
