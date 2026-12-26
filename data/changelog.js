@@ -1,6 +1,13 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.91.0', date: '2026-12-26', changes: [
+    ['The game is called Deadstunt now, with a new logo and icon. Everything you have saved stays', 'Hra se teď jmenuje Deadstunt a má nové logo a ikonu. Vše, co máš uložené, zůstává'],
+    ['A completely new menu: you kick and flip in the air in front of the maps, dressed as you are in the loadout', 'Úplně nové menu: před mapami ve vzduchu kopeš a děláš salta, oblečený jako ve výbavě'],
+    ['New screens for modes, loadout, crates, achievements, settings, changes and credits', 'Nové obrazovky módů, výbavy, beden, achievementů, nastavení, změn a titulků'],
+    ['The pause, the end of a game, the choice of upgrades and the merchant have the new look too', 'Nový vzhled má i pauza, konec hry, výběr vylepšení a obchodník'],
+    ['New light sounds of the menu and a new loading screen', 'Nové lehké zvuky menu a nová načítací obrazovka']
+  ] },
   { version: '0.90.2', date: '2026-12-26', changes: [
     ['Combos, kills, a new level and upgrades hit with a growling bass and a hard kick', 'Komba, zabití, nový level a vylepšení teď udeří vrčícím basem a tvrdým kopákem']
   ] },

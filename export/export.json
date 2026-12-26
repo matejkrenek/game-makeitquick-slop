@@ -1,7 +1,8 @@
 {
-  "name": "MakeItQuick Slop",
-  "program": "MakeItQuick",
-  "description": "A realistic first person shooter about handling a gun: an arena, a 1 v 1 duel and a shooting range",
+  "name": "Deadstunt",
+  "folder": "MakeItQuick Slop",
+  "program": "Deadstunt",
+  "description": "A realistic first person shooter full of stunts: zombies, free for all, 2 v 2 and a shooting range",
   "url": "https://matejkrenek.github.io/game-makeitquick-slop/",
   "company": "RATOS",
   "copyright": "Copyright (c) 2026 Matěj Křenek",
