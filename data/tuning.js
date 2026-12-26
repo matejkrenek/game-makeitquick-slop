@@ -3,7 +3,9 @@
 import { tuned } from '../engine/lib/tuning.js';
 import { GROWS, KINDS, PLACES, PLAYER, WEAPONS } from '../arena/waves.js';
 import { SUPPLY } from '../arena/supply.js';
+import { COMBO, trickOf } from '../arena/combo.js';
 import { STRIKES } from '../arena/strikes.js';
+import { STYLES } from '../arena/style.js';
 import { LISTS } from '../collection/items.js';
 import { PAYS, PRIZES } from '../collection/rewards.js';
 import { AGAIN, CRATE, SURE, TIERS, WEIGHT } from '../collection/tiers.js';
@@ -162,6 +164,23 @@ const strikes = tuned({
   fields: [range('harm', 'Damage', 'harm', 0, 200, 1), range('far', 'Reach (m)', 'reach.far', 0.5, 4, 0.05), range('throws', 'Throws away (m/s)', 'throws', 0, 25, 0.1), range('stun', 'Stuns for (s)', 'stun', 0, 4, 0.05)]
 });
 
+const combos = tuned({
+  id: 'combos', name: 'Combo moves', one: 'Move', note: 'The third of one kind in a row, or two or three moves right after themselves, end a combo, unless all of them may repeat. All flips are one kind and all rolls too: they may repeat only when every one of them may.',
+  things: Object.keys(STYLES).filter(id => STYLES[id].combo).map(id => ({ id, name: trickOf(id), of: STYLES })),
+  fields: [
+    range('adds', 'Adds to the combo', ({ id }) => id + '.combo', 0, 2, 0.05, { hint: 'The second one of its kind in a combo adds less, see Combo rules' }),
+    { k: 'chains', label: 'May repeat', at: ({ id }) => id + '.chains', or: false, type: 'check', hint: 'Repeating it, alone or in turns with others that may, does not end the combo' }
+  ]
+});
+const comboRules = tuned({
+  id: 'combo-rules', name: 'Combo rules', one: 'Rule', things: [{ id: 'all', name: 'Every combo', of: COMBO }],
+  fields: [
+    range('most', 'Highest combo', 'most', 1, 10, 0.5), range('lasts', 'Time for the next move (s)', 'lasts', 0.5, 10, 0.1),
+    range('again', 'The same kind again adds (%)', 'again', 0, 100, 5, { times: 100, hint: 'Of what it added the last time' }), range('fewer', 'The same kind again leaves of the time (%)', 'fewer', 0, 100, 5, { times: 100 }),
+    range('holds', 'Moves that may repeat leave at least (%)', 'holds', 0, 100, 5, { times: 100 })
+  ]
+});
+
 const crates = tuned({
   id: 'crates', name: 'Crates', one: 'Rarity', note: 'How often each rarity comes. The numbers are shares: when they do not make 100 together, they are counted over.', things: TIERS.map(of => ({ id: of.id, name: of.name, of })),
   about: row => { const all = TIERS.reduce((sum, t) => sum + (t.id === row.id ? row.odds : t.odds), 0); return `${all ? +(row.odds / all * 100).toFixed(1) : 0} % of crates.`; },
@@ -180,4 +199,4 @@ const brass = tuned({
   ]
 });
 
-export const tables = [weapons, attachments, maps, people, body, bots, zombies, waves, supplies, strikes, crates, brass];
+export const tables = [weapons, attachments, maps, people, body, bots, zombies, waves, supplies, strikes, combos, comboRules, crates, brass];

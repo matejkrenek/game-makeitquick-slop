@@ -2,7 +2,8 @@
 // With more players all who stand have to be in it, or it goes with those who are after PATIENCE and takes the rest along. led() = another game says when it goes: then this one only waits behind the shut doors for go()
 //   const journey = createJourney({ people: () => [person], others: () => enemies.live, build: seed => a promise of the next floor, arrive: async floor => {}, say, onFloor: n => {} });
 // Between two floors it may stop somewhere else: stop() = the number that place is made from, 0 = the next floor. That one has no number of its own, and there the lift does not take along who is still busy: PATIENCE runs only while somebody waits in it
-//   journey.begin(place);  journey.start(ride);  journey.call();  journey.go(floor, seed);  journey.update(dt);  journey.open = it waits for the player;  journey.busy = the next wave has to wait
+// pick(n) = the number a new n-th floor is made from
+//   journey.begin(place);  journey.start(ride);  journey.call();  journey.go(floor, seed);  journey.update(dt);  journey.open = it waits for the player;  journey.high = it stands too high for the first floor of a new game;  journey.busy = the next wave has to wait
 import { SOUTH, isShop } from './maps/plan.js';
 
 const SPEED = 2.7, SOFT = 1, BRAKE = 1.5, STOREY = 3.6;   // m/s of the ride, s until it goes that fast, s it takes to stop, m between floors, SHAFT in arena/maps/lift.js
@@ -12,12 +13,12 @@ export const DOORS = 1.15, RIDE = 4.2, LINGER = 1.2, PATIENCE = 40, SHOPPING = 6
 export const AT = [0, 1.25, SOUTH];   // where the player is shown the way to
 const smooth = k => k * k * (3 - 2 * k);
 
-export function createJourney({ people, led = () => false, others, build, arrive, say, feel = () => {}, onFloor = () => {}, onRide = () => {}, may = () => true, stop = () => 0 }) {
+export function createJourney({ people, led = () => false, others, build, arrive, say, feel = () => {}, onFloor = () => {}, onRide = () => {}, may = () => true, stop = () => 0, pick = () => 1 + Math.floor(Math.random() * 1e9) }) {
   let lift = null, number = null, state = 'none', k = 1, t = 0, called = false, asked = 0, floor = 1, next = null, hum = 0, turn = 0, gone = 0, brake = null, scare = 0, stopped = false;   // k = how far the doors are open
   const at = { x: AT[0], y: AT[1], z: AT[2] }, set = v => { k = v; lift.open = smooth(k); }, inside = () => people().some(p => lift.inside(p.position)), between = () => people().some(p => lift.between(p.position)), ready = () => { const all = people(), n = all.filter(p => lift.inside(p.position)).length; return n > 0 && (n === all.length || asked > (stopped ? SHOPPING : PATIENCE)); };
   const show = () => number.show(stopped ? '$' : String(floor));
   const move = to => { if (state === to) return; state = to; t = 0; if (to === 'opening' || to === 'closing') say('lift-door', { way: to === 'opening' ? 'open' : 'close' }, at); };
-  async function ride(seed = 1 + Math.floor(Math.random() * 1e9)) {
+  async function ride(seed = pick(floor)) {
     const mine = ++turn;
     state = 'ride'; t = 0; hum = 0; gone = 0; brake = null; scare = 1.5 + Math.random() * 1.2; stopped = isShop(seed); onRide(floor, seed); feel(1);
     say('lift-start', { force: 1 }, at);
@@ -37,7 +38,7 @@ export function createJourney({ people, led = () => false, others, build, arrive
     move('opening');
   }
   const journey = {
-    get there() { return !!lift; }, get floor() { return floor; }, get state() { return state; },
+    get there() { return !!lift; }, get floor() { return floor; }, get high() { return !!lift?.high; }, get state() { return state; },
     get open() { return called && (state === 'open' || state === 'opening'); },
     get busy() { return !!lift && (called || state === 'ride' || state === 'landing'); },
     get out() { return !!lift && people().some(p => !lift.inside(p.position) && !lift.between(p.position)); },   // somebody left the cabin
@@ -86,7 +87,7 @@ export function createJourney({ people, led = () => false, others, build, arrive
         // What goes by behind the windows of the doors. When the next floor is ready it stops just where a floor of the shaft is
         if (next && !brake && t > RIDE - BRAKE) brake = { from: gone, at: t, to: STOREY * Math.ceil((gone + 0.4 * SPEED * BRAKE) / STOREY) };
         if (brake) { const q = min(1, (t - brake.at) / BRAKE), way = brake.to - brake.from, v = SPEED * BRAKE; gone = brake.from + v * q * (1 - q) ** 2 + way * q * q * (3 - 2 * q); } else gone += dt * SPEED * min(1, t / SOFT);
-        lift.ride?.(gone);
+        lift.ride?.(gone, floor === 1 && !stopped, brake?.to);
         // Once on the way it jerks and the light goes out for a moment
         const dark = t - scare;
         if (dark >= 0 && dark - dt < 0) { say('lift-start', { force: 0.7 }, at); feel(1.3); }

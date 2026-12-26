@@ -1,20 +1,21 @@
 // The film at the end of a zombie game (film.js) as something to watch once more and to save: all of it and each of its scenes, on the page Replays (menu/over.js), as after a match (duel/finale.js).
-//   const reels = createReels(stage, { film, nameOf: seat => name, mood: scene => the light of the map in that scene, null = as it is now });
-//   reels.begin() instead of film.start() when a game is over, false = there is nothing to show; while reels.on: reels.frame(real) instead of the game, false = it is over; reels.paint(g, w, h) in every picture; reels.stop() = before its end, a half of a film is no video
+//   const reels = createReels(stage, { film, music: of the game (game/music.js), nameOf: seat => name, mood: scene => the light of the map in that scene, null = as it is now });
+//   reels.soon() = the player has just fallen, the film comes in a moment; reels.begin() instead of film.start() when a game is over, false = there is nothing to show; while reels.on: reels.frame(real) instead of the game, false = it is over; reels.paint(g, w, h) in every picture; reels.stop() = before its end, a half of a film is no video
 //   reels.ends() = the results come: data.films is there; reels.pick(i) plays one of them, 0 = the whole film; reels.save(i) = into a file, made behind the menu when there is none yet; reels.tend(dt, whether they are seen) in every picture of the menu after a game; reels.drop() = that menu is left; reels.forget() = another game
-// A video is made while it plays, for the player or behind the menu, so a game itself costs nothing. The music in it is always the main theme, because that one belongs to the game. What the player hears meanwhile stays as it is
+// A video is made while it plays, for the player or behind the menu, so a game itself costs nothing. The music of the film is always the main theme, because that one belongs to the game: songs of the player or of others may not be in a video somebody shares. The player hears it too, as loud as the music is set, and the song that played is silent meanwhile. The last fall ends it
 import { canSave, saveFile, sharedAudio, videoKind } from 'engine';
 import { createTheme } from '../game/theme.js';
 import { tr } from '../lang/index.js';
+import { settings } from '../ui/settings.js';
 import { NOTE, into, thumbOf, videoOf } from '../ui/video.js';
 import { finishName } from './combo.js';
 
-const { min, max } = Math, LOUD = 0.8, LAST = 0.7;   // LAST = s for which the music of a video fades out
+const { min } = Math, LOUD = 0.8, LAST = 0.7;   // LAST = s for which the music of a video fades out
 const FALL = 0.6, COMES = -0.45, DOWN = 0.4;          // which moments are in the list: s from a fall for the whole film and for the fall itself, s from the last kill
 
-export function createReels(stage, { film, nameOf, mood }) {
+export function createReels(stage, { film, music, nameOf, mood }) {
   let on = false, behind = false, making = false, over = false, may = null, note = '', turn = 0, real = 0, total = 0;   // behind = it plays behind the menu, making = the end of a video is being written, over = there are results
-  let list = [], playing = null, video = null, sound = null;     // list = what is on the page: { scenes, title, note, name, at: [scene, t], picture, file: { blob, name }, busy }, playing = one of them
+  let list = [], playing = null, video = null, sound = null, theme = null, bus = null;     // list = what is on the page: { scenes, title, note, name, at: [scene, t], picture, file: { blob, name }, busy }, playing = one of them
   const jobs = [];                                               // those that wait to be saved
   const kind = videoKind(), able = () => !!kind && may !== false;
   canSave().then(yes => { may = yes; tell(); });
@@ -36,12 +37,22 @@ export function createReels(stage, { film, nameOf, mood }) {
     stage.data.filmnote = note || (over && list.length && !able() ? NOTE[kind ? 'page' : 'none'] : '');
   }
 
-  // --- Sound of a video: what is heard in the film, and the main theme, which nobody hears meanwhile
+  // --- Sound: the main theme for the player and for the video, which has also what is heard in the film
+  function tune() {
+    if (theme) return;
+    const ctx = sharedAudio();
+    bus = new GainNode(ctx, { gain: LOUD }); theme = createTheme(ctx, bus, { only: ['fury', 'lost'] });
+  }
   function hears() {
-    const ctx = sharedAudio(), bus = new GainNode(ctx, { gain: LOUD }), { voices } = film, to = video.sound, theme = createTheme(ctx, bus);
-    bus.connect(to); for (const s of voices) s.output.connect(to);
+    const loud = !behind && music.playing, to = video?.sound, { voices } = film, { volume, music: song } = settings.now;
+    if (!loud && !to) return;
+    tune();
+    const ctx = sharedAudio(), out = new GainNode(ctx, { gain: loud ? 0.9 * (volume * song) ** 2 : 0 }), now = bus, ends = [];
+    now.gain.value = LOUD; now.connect(out).connect(ctx.destination); ends.push(() => { now.disconnect(out); out.disconnect(); });
+    if (to) { now.connect(to); for (const s of voices) s.output.connect(to); ends.push(() => now.disconnect(to)); }
+    if (loud) music.hush(true);
     theme.play('fury');
-    sound = { bus, off() { for (const s of voices) s.output.disconnect(to); theme.stop(); setTimeout(() => bus.disconnect(), 500); } };
+    sound = { ended: false, off() { theme.stop(); setTimeout(() => { for (const end of ends) end(); }, 500); if (to) for (const s of voices) s.output.disconnect(to); if (loud) music.hush(false); } };
   }
   function quiet() { sound?.off(); sound = null; }
   function play(it, hidden = false) {
@@ -50,7 +61,8 @@ export function createReels(stage, { film, nameOf, mood }) {
     playing = it; behind = hidden; real = 0; total = film.lasts(scenes);
     if (!scenes.length || !film.open(scenes, { hidden })) { behind = false; return false; }
     on = true;
-    if (able() && !it.file) try { video = videoOf(kind, total); hears(); } catch (e) { console.warn(e); quiet(); video?.cancel(); video = null; }
+    if (able() && !it.file) try { video = videoOf(kind, total); } catch (e) { console.warn(e); video = null; }
+    try { hears(); } catch (e) { console.warn(e); quiet(); }
     mood(film.scene);
     return true;
   }
@@ -88,13 +100,17 @@ export function createReels(stage, { film, nameOf, mood }) {
 
   const reels = {
     get on() { return on && !behind; }, get behind() { return behind; }, get list() { return list; }, kind,   // the last three for tests
+    soon() { if (music.playing || kind) tune(); },
     begin() { film.ready(); list = made(); return !!list.length && play(list[0]); },
     ends() { if (!list.length) { film.ready(); list = made(); } over = true; tell(''); },
     pick(i) { return over && !!list[i] && play(list[i]); },
     frame(dt) {
       if (!on) return false;
       real += dt;
-      if (sound) sound.bus.gain.value = film.silent ? max(0, sound.bus.gain.value - dt * 2.5) : LOUD * min(1, film.left / LAST);
+      if (sound) {
+        if (film.ended && !sound.ended) { sound.ended = true; theme.end(false, null); }
+        bus.gain.value = LOUD * min(1, film.left / LAST);
+      }
       if (!film.frame(dt)) { done(); return false; }
       mood(film.scene, dt);
       return true;

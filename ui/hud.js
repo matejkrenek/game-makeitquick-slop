@@ -127,7 +127,7 @@ export const elements = {
         } else if (lost && !paid) { g.save(); g.globalAlpha *= max(0, 1 - lost.age / 0.5) * 0.6; large(g, worth(lost.times), b.x, y + 12 + 14 * lost.age, 1.2, PALE); g.restore(); }
         return;
       }
-      const color = times >= 3 ? WARM : times >= 2 ? LIME : PALE;
+      const color = times >= 2.2 ? WARM : times >= 1.6 ? LIME : PALE;
       if (guards) write(g, 'Less damage', b.x, y - 5, { font: 'text' });
       large(g, guards ? less(1 - harm) : worth(times), b.x, y + 12, (1.35 + 0.12 * min(4, times - 1)) * pop(beat), color);
       g.fillStyle = DARK; g.fillRect(b.x, y + 27, 64, 2.4);

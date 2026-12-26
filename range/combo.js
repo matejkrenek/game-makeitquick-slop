@@ -4,7 +4,7 @@
 import { FINISH, createCombo, moving } from '../arena/combo.js';
 import { GUARD, escapeOf, guardOf, leftOf } from '../arena/guard.js';
 
-const SHOWN = 2.2, TOGETHER = 0.9, HEARD = 1.5, VOID = 1.1;   // s the points of a kill are seen, s in which more kills are added up, a smaller combo ends without a sound, s it is seen that a combo ended by repeating
+const SHOWN = 2.2, TOGETHER = 0.9, HEARD = 1.3, VOID = 1.1;   // s the points of a kill are seen, s in which more kills are added up, a smaller combo ends without a sound, s it is seen that a combo ended by repeating
 const STAIRS = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26];   // half tones of the pentatonic scale: every new kind of move sounds higher than the one before, a repeated one does not, and nothing is out of tune
 const stair = n => STAIRS[Math.min(STAIRS.length, n) - 1];
 
@@ -12,7 +12,7 @@ const stair = n => STAIRS[Math.min(STAIRS.length, n) - 1];
 export function createComboing({ sfx }, { may = () => true, longer = () => 0, guards = false } = {}) {
   const combo = createCombo({
     longer,
-    onStep(times, n, more) { beat = 0; const { id } = combo.moves.at(-1); if (escapeOf(id)) { away = id; since = 0; } best = Math.max(best, times); sfx.play('combo-step', { note: stair(n), much: Math.min(1, (times - 1) / 3), big: more >= 1 }); },
+    onStep(times, n, more) { beat = 0; const { id } = combo.moves.at(-1); if (escapeOf(id)) { away = id; since = 0; } best = Math.max(best, times); sfx.play('combo-step', { note: stair(n), much: Math.min(1, (times - 1) / 1.5), big: more >= 0.4 }); },
     onWarn() { sfx.play('combo-warn', {}); },
     onLost(times, repeated) { if (repeated || fell) away = null; lost = { times, repeated, age: 0 }; if (repeated) sfx.play('combo-void', {}); else if (times >= HEARD) sfx.play('combo-lost', {}); }
   });
