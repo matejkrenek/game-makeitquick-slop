@@ -1,13 +1,12 @@
-// Pictures of the modes in the menu: ui/modes/<id>.webp, taken from the running game. Never published.
+// Pictures of the modes, taken from the running game: ui/modes/big/<id>.webp for the loading of a mode (menu/loading.js) and ui/modes/<id>.webp, the same smaller one, for the menu. Never published.
 //   npm start                                                    in another terminal
 //   node tools/ui/modes.mjs [id ...] [--three=<folder>]          needs Playwright. --three = an unpacked npm package three, where its CDN cannot be reached
 import { createRequire } from 'node:module';
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { sizes, write } from './sizes.mjs';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const args = process.argv.slice(2), three = args.find(a => a.startsWith('--three='))?.slice(8), named = args.filter(a => !a.startsWith('--'));
-const HOME = 'http://localhost:8080/', SIZE = { width: 960, height: 540 };
+const HOME = 'http://localhost:8080/', SIZE = { width: 2560, height: 1440 }, SMALL = [960, 540];
 
 // What is seen in each of them. They run in the page: step(frames) moves the game without drawing it, look(x, y, z) turns the eyes there
 const SHOTS = {
@@ -65,7 +64,6 @@ const SHOTS = {
 };
 
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-mkdirSync(fileURLToPath(new URL('../../ui/modes/', import.meta.url)), { recursive: true });
 await Promise.all((named.length ? named : Object.keys(SHOTS)).map(async id => {
   const page = await browser.newPage({ viewport: SIZE });
   page.on('pageerror', e => console.error(e.message));
@@ -75,14 +73,14 @@ await Promise.all((named.length ? named : Object.keys(SHOTS)).map(async id => {
   await page.route('**/only-project.js', async r => r.fulfill({ contentType: 'text/javascript', body: (await (await fetch(HOME + 'project.js')).text()).replace(/^start\(.*$/m, '') }));
   // Time goes only by tick()
   await page.addInitScript(() => {
-    localStorage.setItem('quality3d', 'high'); localStorage.setItem('film3d', 'off'); localStorage.setItem('settings', JSON.stringify({ map: 'sand', players: '3' })); localStorage.setItem('collection', JSON.stringify({ own: ['weapon:pump-shotgun'] }));
+    localStorage.setItem('quality3d', 'high'); localStorage.setItem('film3d', 'off'); localStorage.setItem('settings', JSON.stringify({ map: 'mall', players: '3' })); localStorage.setItem('collection', JSON.stringify({ own: ['weapon:pump-shotgun'] }));
     let asked = [], now = 1000;
     window.requestAnimationFrame = f => asked.push(f);
     window.cancelAnimationFrame = () => {};
     window.tick = ms => { now += ms; const list = asked; asked = []; for (const f of list) f(now); };
   });
   await page.goto(HOME + 'modes.html');
-  const url = await page.evaluate(async shot => {
+  const urls = await page.evaluate(async ([shot, small, sizes]) => {
     await import('/only-project.js');
     const host = document.body.appendChild(document.createElement('div'));
     host.style.cssText = 'position:fixed;inset:0';
@@ -104,9 +102,9 @@ await Promise.all((named.length ? named : Object.keys(SHOTS)).map(async id => {
     await (0, eval)(`({ ${shot} })`)[/^async (\w+)/.exec(shot)[1]]({ step, look, open });
     stage.picture.look.grain = stage.picture.look.film = 0;
     for (let i = 0; i < 2; i++) render.call(stage.picture, stage.scene, stage.person.camera, stage.person.heldCamera);
-    return stage.canvas.toDataURL('image/webp', 0.84);
-  }, SHOTS[id].toString());
-  writeFileSync(fileURLToPath(new URL(`../../ui/modes/${id}.webp`, import.meta.url)), Buffer.from(url.split(',')[1], 'base64'));
+    return (0, eval)(sizes)(stage.canvas, small, 'image/webp');
+  }, [SHOTS[id].toString(), SMALL, `(${sizes})`]);
+  write('ui/modes', id, urls);
   await page.close();
   console.log(id);
 }));
