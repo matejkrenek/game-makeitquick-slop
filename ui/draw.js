@@ -13,11 +13,11 @@ export const fonts = {
   small: saira('Small', 8), text: saira('Text', 9.5), big: saira('Large', 15, 600), digits: saira('Digits', 8, 600), num: saira('Numbers', 20, 600),
   menu: barlow('Menu', 11.5), 'menu-small': barlow('Menu, small', 8.5), 'menu-item': barlow('Menu item', 15), 'menu-on': barlow('Menu item, chosen', 15, 600), 'menu-title': barlow('Menu title', 26, 600), 'menu-name': barlow('Name of the game', 34, 600), 'menu-play': barlow('Play', 25, 600),
   ...NEW_HUD && { small: sofia('Small', 9), text: sofia('Text', 10), big: sofia('Large', 16, 800), digits: sofia('Digits', 9, 800), num: sofia('Numbers', 22, HEAVY) },
-  'hud-name': sofia('Name on the HUD', 11, 800), 'hud-num': sofia('Number on the HUD', 15, HEAVY), combo: saira('Combo', 9.5), 'combo-num': saira('Combo, numbers', 20, 600), 'combo-small': saira('Combo, small', 8),
+  'hud-name': sofia('Name on the HUD', 11, 800), 'hud-num': sofia('Number on the HUD', 15, HEAVY),
   name: jost('Name', 9, HEAVY), head: jost('Heading', 24, HEAVY)   // of the new menu, see ui/cast.js and ui/plates.js
 };
 // LIME = good or the player's own, WARM = careful, RED = bad
-export const [PALE, LIME, WARM, RED] = NEW_HUD ? ['#e6e4d8', '#ffc83d', '#ff9d4d', '#e5523f'] : ['#e9efe6', '#c9ff5e', '#ffb26b', '#ff5a3d'];
+export const [PALE, LIME, WARM, RED] = NEW_HUD ? ['#e6e4d8', '#74c3ff', '#ff9d4d', '#e5523f'] : ['#e9efe6', '#c9ff5e', '#ffb26b', '#ff5a3d'];
 
 // All of these take a text in English and show it in the language of the player (lang/index.js). raw = it is a name that somebody wrote, it stays as it is
 export const measure = (text, font) => wide(tr(text), font);

@@ -1,6 +1,11 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.97.3', date: '2026-12-26', changes: [
+    ['The combo and points you collect have the font and colours of the new HUD', 'Kombo a sbírané body mají písmo a barvy nového HUDu'],
+    ['Your card on the left has no background, the life is thinner and blue took the place of yellow', 'Tvoje karta vlevo je bez podkladu, životy jsou užší a místo žluté je modrá'],
+    ['Players have the same picture as in the menu: the mask they wear', 'Hráči mají stejný obrázek jako v menu: kuklu, kterou mají na sobě']
+  ] },
   { version: '0.97.2', date: '2026-12-26', changes: [
     ['How much brass you have is beside your name before a match, in the pause and on its pages too', 'Kolik máš mosazi, vidíš vedle svého jména i před zápasem, v pauze a na jejích stránkách']
   ] },
