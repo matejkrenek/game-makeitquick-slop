@@ -25,6 +25,9 @@ SINGLE = {
     '401346': ('dev', 'GiocoSound', 'CC0 1.0'), '321841': ('dev', 'n_audioman', 'CC BY 3.0, cut'), '421791': ('dev', 'markbolden', 'CC0 1.0'), '30934': ('dev', 'aust_paul', 'CC0 1.0'),
     '328168': ('dev', 'InspectorJ', 'CC BY 3.0, cut'), '170505': ('dev', 'SpliceSound', 'CC0 1.0'), '118985': ('eval', 'ragamuffin', 'CC0 1.0'),
     '346695': ('dev', 'Adam_N', 'CC0 1.0'), '346694': ('dev', 'Adam_N', 'CC0 1.0'), '346693': ('dev', 'Adam_N', 'CC0 1.0'), '346692': ('dev', 'Adam_N', 'CC0 1.0'), '389665': ('dev', 'TylerAM', 'CC0 1.0'),
+    '387892': ('eval', 'bajko', 'CC0 1.0'), '387897': ('eval', 'bajko', 'CC0 1.0'), '325316': ('eval', 'kemcdonald11', 'CC0 1.0'), '71221': ('eval', 'adegenerate', 'CC0 1.0'), '402759': ('eval', 'AnusProductions', 'CC0 1.0'),
+    '403642': ('eval', 'LamaMakesMusic', 'CC0 1.0'), '403643': ('eval', 'LamaMakesMusic', 'CC0 1.0'), '403644': ('eval', 'LamaMakesMusic', 'CC0 1.0'), '403645': ('eval', 'LamaMakesMusic', 'CC0 1.0'), '145361': ('eval', 'kleanthism', 'CC0 1.0'), '144159': ('eval', 'cinevid', 'CC0 1.0'),
+    '369117': ('dev', 'newagesoup', 'CC0 1.0'), '369115': ('dev', 'newagesoup', 'CC0 1.0'), '369130': ('dev', 'newagesoup', 'CC0 1.0'), '431535': ('dev', 'AnnaFalzzzz', 'CC0 1.0'),
 }
 
 
@@ -109,6 +112,11 @@ HITS = {
     'howl': (2100, many('personagem/zombie_creature', 1, 2, 3), {'whole': True, 'hp': 70, 'dull': 9000}),
     'last-breath': (1700, many('personagem/zombie_death', 2, 3, 5, 7, 8), {'whole': True, 'hp': 70, 'dull': 9000}),
     'splat': (380, many('impactos/flesh_fruit_splat_close', 1, 2, 3), {'whole': True, 'hp': 50}),
+    # The broken one: single knuckles that pop, bones that crack one after the other, a bare hand on a wall and nails
+    'joint': (150, [(f'fsd:{s}', k) for s, n in (('387892', 3), ('387897', 2), ('325316', 3), ('71221', 3), ('402759', 2)) for k in range(n)], {'hp': 160}),
+    'bone': (560, ['fsd:403642', 'fsd:403643', 'fsd:403644', 'fsd:403645', 'fsd:145361', 'fsd:144159'], {'edge': True, 'hp': 110}),
+    'slap': (240, ['fsd:369117', 'fsd:369115', 'fsd:369130'], {'edge': True, 'hp': 150}),
+    'nails': (90, [('fsd:431535', k) for k in range(4)], {'hp': 700}),
     'case-concrete': (170, [(s, k) for s in many('armas/casing_drop_concreto', 1, 2, 3) for k in (0, 1)], {'hp': 700}),
     'case-metal': (220, [(s, k) for s in many('armas/casing_drop_metal', 1, 2, 3) for k in (0, 1)], {'hp': 700}),
 }

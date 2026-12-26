@@ -94,6 +94,10 @@ export const takes = Object.fromEntries([
   set('snarl', 'Zombie, short snarls', OCULUS),
   set('howl', 'Zombie that saw somebody', OCULUS),
   set('last-breath', 'Zombie, its last breath', OCULUS),
+  set('joint', 'A knuckle pops', 'bajko, kemcdonald11, adegenerate and AnusProductions on freesound, CC0'),
+  set('bone', 'Bones that crack', 'LamaMakesMusic, kleanthism and cinevid on freesound, CC0'),
+  set('slap', 'Bare hand on a wall', 'newagesoup on freesound, CC0'),
+  set('nails', 'Nails on something hard', 'AnnaFalzzzz on freesound, CC0'),
   set('splat', 'Something soft that bursts', 'OwlishMedia, CC0'),
   set('rub-steel', 'Steel on steel', FREE),
   set('rub-mag', 'Magazine in the grip, sliding', FREE)
