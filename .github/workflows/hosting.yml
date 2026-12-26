@@ -1,15 +1,16 @@
-# Sends the page that Pages has just published to the web hosting with the game's own domain too. It runs apart from Pages and cannot stop it
-# The work is done by the workflow of the engine. Until the secrets FTP_SERVER, FTP_USER, FTP_PASSWORD and FTP_FOLDER are set it does nothing, see A hosting of your own in engine/README.md
+# Makes the game for players and sends it to the web hosting with its own domain over FTP. It does not need Pages, so it works in a private repository too
+# A public repository sends every change of main. A private one has a limit of minutes, so it sends once a night and when started by hand: Actions, Hosting, Run workflow
+# The work is done by the workflow of the engine. Until the secrets FTP_SERVER, FTP_USER, FTP_PASSWORD and FTP_FOLDER are set it does nothing, see A hosting of your own and Private repositories in engine/README.md
 name: Hosting
 
 on:
-  workflow_run:
-    workflows: [Pages]
-    types: [completed]
+  push:
     branches: [main]
+  schedule:
+    - cron: '17 2 * * *'
+  workflow_dispatch:
 
 permissions:
-  actions: read
   contents: read
 
 concurrency:
@@ -18,6 +19,6 @@ concurrency:
 
 jobs:
   hosting:
-    if: github.event.workflow_run.conclusion == 'success'
+    if: github.event_name != 'push' || !github.event.repository.private
     uses: matejkrenek/game-slopforge-engine/.github/workflows/hosting.yml@main
     secrets: inherit

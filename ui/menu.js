@@ -24,7 +24,7 @@ export const elements = {
 // Rows of the settings. A slider is a number from settings.js, the others are in `choices` of range/shooter.js
 export const SETTINGS = [['Volume', 'volume'], ['Music', 'music'], ['Mouse sensitivity', 'sense'], ['Aim', 'aiming'], ['Sprint', 'sprint'], ['Screen shake', 'effects'], ['First person', 'eyes'], ['View in rolls and flips', 'around'], ['Language', 'language'], ['Share my progress', 'telemetry', { show: 'measured' }]];
 // The page Graphics of the settings, all in `choices` of range/shooter.js. [text, name, true] is only read
-export const GRAPHICS = [['Fullscreen', 'fullscreen'], ['FPS limit', 'fps'], ['Now', 'drawn', true], null, ['Quality', 'quality'], ['Resolution', 'resolution'], ['Smooth edges', 'edges'], ['Shadows', 'shadows'], ['Shaded corners', 'corners'], ['Glow', 'glow'], ['Film colours', 'film']];
+export const GRAPHICS = [['Fullscreen', 'fullscreen'], ['FPS limit', 'fps'], ['Show FPS', 'counter'], ['Now', 'drawn', true], null, ['Quality', 'quality'], ['Resolution', 'resolution'], ['Smooth edges', 'edges'], ['Shadows', 'shadows'], ['Shaded corners', 'corners'], ['Glow', 'glow'], ['Film colours', 'film']];
 // The page Keys of the settings: two columns of actions from keys.js
 export const BINDS = [
   [['Forward', 'up'], ['Back|walk', 'down'], ['Left', 'left'], ['Right', 'right'], ['Sprint', 'run'], ['Jump', 'jump'], ['Crouch, slide', 'crouch'], ['Lie down', 'lie'], ['Dodge', 'dodge'], ['Lean left', 'leanLeft'], ['Lean right', 'leanRight'], ['Kick', 'kick'], ['Push away', 'shove']],

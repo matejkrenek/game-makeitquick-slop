@@ -9,10 +9,10 @@ const PLACES = {
   'hud-taken': { a: 'lt', x: 12, y: 10, w: 124, h: 100 },
   Message: { y: 44, h: 14 }, Detail: { y: 61 }, 'Next wave': { y: 61 }, Search: { a: 'rt', x: -12, y: 8, w: 160, align: 1 }
 };
-// The score is on the plate at the top, focus on the card of the player, ping on the scoreboard, the name of a weapon beside the rounds
+// The score is on the plate at the top, focus on the card of the player, ping on the scoreboard, the name of a weapon beside the rounds. Pictures per second are only there for whoever asks for them in the settings
 const GONE = ['hud-score', 'hud-focus', 'hud-weapons'], SPEED = /\{(fps|ping)\}/;   // the last one = the line with pictures per second
 
 const idOf = ([type, { name }]) => type === 'text' || type === 'hud-message' ? name : type;
 export const hudOf = els => !NEW_HUD ? els : els
-  .filter(one => !GONE.includes(idOf(one)) && !SPEED.test(one[1].text) && one[1].show !== 'rounds')   // two in a match have the same standings as more
-  .map(one => [one[0], { ...one[1], ...PLACES[idOf(one)], ...idOf(one) === 'hud-hints' && one[1].y === -52 && { y: -20 } }]);
+  .filter(one => !GONE.includes(idOf(one)) && one[1].show !== 'rounds')   // two in a match have the same standings as more
+  .map(one => SPEED.test(one[1].text) ? ['hud-fps', { a: 'lt', x: 12, y: 1, w: 40, h: 8 }] : [one[0], { ...one[1], ...PLACES[idOf(one)], ...idOf(one) === 'hud-hints' && one[1].y === -52 && { y: -20 } }]);

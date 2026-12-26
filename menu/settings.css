@@ -22,3 +22,11 @@
 .sets .tip{align-self:center;font-size:max(9px,.95cqw)}.drawn{font-variant-numeric:tabular-nums;white-space:nowrap}
 .only{text-align:center;opacity:.6}
 .ds-menu .binds .push{color:var(--key)!important}
+/* Saved game: what is here beside what the file has */
+.ds-menu .p-save{display:flex!important;flex-direction:column;justify-content:center;align-items:center;gap:1.2cqw!important;text-align:center;font-size:max(11px,1.25cqw)}
+.p-save h3{margin:0;font-size:2.2cqw;font-weight:800;font-style:italic;line-height:1.1;text-transform:uppercase}
+.p-save p{margin:0;max-width:44cqw}.p-save p:empty{display:none}
+.p-save footer{display:flex;gap:.8cqw;margin-top:.6cqw}
+.ds-menu #panel .p-save .push:not(.main){color:var(--key)}
+.p-save table{border-collapse:collapse;font-variant-numeric:tabular-nums}
+.p-save :is(th,td){padding:.35cqw 1.4cqw;font-weight:500}.p-save :is(thead th,td){text-align:right}.p-save tbody th{text-align:left}.p-save thead th{font-weight:800;font-style:italic}

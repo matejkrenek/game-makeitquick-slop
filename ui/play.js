@@ -332,6 +332,15 @@ export const elements = {
       }
     }
   },
+  // Pictures per second, when the player wants to see them. The number stands for a moment, otherwise nobody could read it
+  'hud-fps': {
+    name: 'Pictures per second', size: [40, 8], make: {}, props: [],
+    draw(g, b, el, { data, memory: m, dt }) {
+      if (settings.now.counter !== 'on') return;
+      if (!((m.wait = (m.wait ?? 0) - dt) > 0)) { m.wait = 0.25; m.text = `${round(data.fps)} FPS`; }
+      write(g, m.text, b.x, b.y + b.h / 2, { font: 'small', color: SOFT, raw: true });
+    }
+  },
   // Keys that are wanted right now: data.hints = [[key, what it does], ...], in the middle under the sights
   'hud-hints': {
     name: 'Keys wanted', size: [300, 14], make: { load: true }, props: [],
