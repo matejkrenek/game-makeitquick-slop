@@ -3,9 +3,9 @@
 //   const lobby = createLobby(stage, { foes: () => [foe], body, shooter, rise, place: () => place });
 //   lobby.stand() on a map, await lobby.calm() before they are first seen; lobby.live(dt, whether the opponents are there) in every picture while the game stands; lobby.paint(g, w, h, names of the opponents, of the player); lobby.leave() = the player is behind the own eyes again
 import { PerspectiveCamera, Vector3 } from 'three';
+import { pace } from 'engine';
 import { write } from '../ui/draw.js';
 import { createOutside } from './outside.js';
-import { pace } from '../engine/3d/surfaces.js';
 import { pairOf } from './pair.js';
 
 const MENU = 0.41, HALF = 0.4, LOW = 0.045;   // of the height of the picture: how far right of the middle they stand, what they need to the edge, what is left under them for their names
