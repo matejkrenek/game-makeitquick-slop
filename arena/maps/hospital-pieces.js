@@ -4,13 +4,15 @@ import * as THREE from 'three';
 import { createKit, dice } from '../../duel/maps/large/kit.js';
 import { boxMaterials, modelOf } from '../box-models.js';
 import { createGateDoors, hallLift, stairs } from './gates.js';
-import { clock, hangingPanel, hangingWire, ledges, page, plate, radiator, tubes } from './hospital.js';
+import { hangingPanel, hangingWire, ledges, plate, tubes } from './hospital.js';
+import { clock, duct, fan, radiator } from './hospital-fittings.js';
+import { LIE, page } from './hospital-floor.js';
 import { FILMS, LIT, SHEETS, film, lit, sheet } from './hospital-pictures.js';
 import { display } from './hospital-screens.js';
 import { MORE } from './hospital-rooms.js';
 import { MARKS, WORDS, board, createMaterials, mark } from './hospital-surfaces.js';
 import { DRAW, bag, body } from './hospital-things.js';
-import { FLOOR, HANG, LIE, ON, arrowBoard, cableTray, duct, fan, handrail, hotPipes, leaf } from './hospital-walls.js';
+import { FLOOR, HANG, ON, arrowBoard, cableTray, handrail, hotPipes, leaf } from './hospital-walls.js';
 import { cabin, createDoors, liftMaterials } from './lift.js';
 import { HALLWAY, HIGH, ROOMS } from './plan.js';
 import { brokenWindow, wholeWindow, windowMaterials } from './windows.js';
@@ -26,7 +28,7 @@ const found = what => (kit, rnd, kind, scene) => { for (const [name, geometry] o
 // { draw(kit, rnd, kind, scene, materials), kinds: [names of its versions], flat: it lies there and has no front, back: its front already looks to -z, more: () => other materials it needs, late: draw after everything is merged }
 const PARTS = {
   bag: { draw: (kit, rnd) => bag(kit, Math.floor(rnd() * 97)) }, body: { draw: kit => body(kit, [0, 0, 0]) },
-  page: { flat: true, draw: kit => page(kit, [0, 0.004, 0]) },
+  page: { flat: true, draw: (kit, rnd) => page(kit, [0, 0.004, 0], 0, rnd) },
   plate: { kinds: WORDS.slice(0, EXIT).concat('LIFT').map(title), draw: (kit, rnd, kind) => plate(kit, kind.toUpperCase()) },
   arrow: { kinds: ['To the right', 'To the left'], draw(kit, rnd, kind) { const [w, y0, y1] = HANG.arrow; wall(kit, w, y0, y1); arrowBoard(kit, kind === 'To the left' ? -1 : 1); } },
   blood: { kinds: WORDS.slice(WORDS.indexOf('LIFT') + 1).map(title), draw(kit, rnd, kind) { wall(kit, 2.7, 1.6, 2.3); kit.put('sign', board(WORDS.indexOf(kind.toUpperCase()), 2.6, 2.6 * 0.19), [0, 1.95, 0.006], { uv: 'own', tint: '#6a0a06' }); } },
@@ -37,7 +39,7 @@ const PARTS = {
   ledge: { back: true, draw: kit => ledges(kit, { broken: [{ at: [0, 0], turn: 0 }] }) },
   lift: { back: true, more: liftMaterials, kinds: ['Open', 'Shut'], draw: kit => cabin(kit), late(kit, kind, scene, m) { const doors = createDoors(scene, m, kit); doors.open = kind === 'Open' ? 1 : 0; doors.call(kind === 'Open'); } },
   lamp: { kinds: ['On', 'Off'], draw: (kit, rnd, kind) => tubes(kit, kind === 'On' ? 'tube' : 'off') }, fan: { draw: fan }, duct: { draw: kit => duct(kit, 5, 0) }, hot: { draw: kit => hotPipes(kit, 4, 0) }, tray: { draw: (kit, rnd) => cableTray(kit, -3, 3, 0, rnd) }, panel: { draw: kit => hangingPanel(kit, 0, 0) }, wire: { draw: kit => hangingWire(kit, 0, 0) },
-  radiator: { draw: radiator }, rail: { draw(kit) { wall(kit, 3, 0.7, 1.1); handrail(kit, 3); } }, clock: { draw(kit) { wall(kit, 0.5, 2.1, 2.6); clock(kit); } }
+  radiator: { draw: radiator }, rail: { draw(kit) { wall(kit, 3, 0.7, 1.1); handrail(kit, 3); } }, clock: { more: windowMaterials, draw(kit) { wall(kit, 0.5, 2.1, 2.6); clock(kit); } }
 };
 const inRooms = (list, id) => Object.entries(list).filter(([, all]) => all.includes(id)).map(([room]) => room);
 const standsIn = id => [...Object.entries(ROOMS).filter(([, o]) => [...(o.mid ?? []), ...(o.wall ?? [])].some(([what]) => what === id) || o.line?.includes(id) || o.rows === id || o.front === id).map(([room]) => room), ...HALLWAY.some(([what]) => what === id) ? ['corridor'] : []];
@@ -45,7 +47,7 @@ const KINDS = {
   // Shelves of the pharmacy have medicine on them
   piece: id => ({ ...['vending', 'washer', 'washers'].includes(id) ? { more: windowMaterials } : {}, ...['shelf', 'long'].includes(id) ? { kinds: ['Storage', 'Pharmacy'] } : {}, rooms: standsIn(id), draw: (kit, rnd, kind) => ({ ...DRAW, ...MORE })[id](kit, rnd, kind?.toLowerCase() ?? standsIn(id)[0]) }),
   wall: id => ({ rooms: inRooms(ON, id), draw(kit, rnd) { const [w, y0, y1, draw] = HANG[id]; wall(kit, w, y0, y1); draw(kit, rnd, (...all) => rnd.pick(all)); } }),
-  floor: id => ({ flat: true, rooms: inRooms(FLOOR, id), draw: LIE[id] }),
+  floor: id => ({ flat: true, more: windowMaterials, rooms: inRooms(FLOOR, id), draw: LIE[id] }),
   sheet: id => ({ draw(kit) { wall(kit, 0.45, 1, 1.72); kit.put('posters', sheet(SHEETS[id], 0.45, 0.6), [0, 1.36, 0.004], { uv: 'own' }); } }),
   lit: id => ({ draw(kit) { const [w, h] = id === 'window' ? [0.86, 1.48] : [0.42, 0.52]; kit.box('steel', w + 0.06, h + 0.06, 0.04, [0, 0, -0.022], { tint: '#2a2f30', edge: 0.006 }); kit.put(...id in LIT ? ['shown', lit(LIT[id], w, h)] : ['films', film(FILMS[id], w, h)], [0, h / 2 + 0.03, 0.001], { uv: 'own' }); } }),
   screen: id => ({ draw(kit) { kit.box('steel', 0.62, 0.45, 0.04, [0, 0, -0.022], { tint: '#2a2f30', edge: 0.006 }); kit.put('screens', display(id, 0.58, 0.4), [0, 0.225, 0.001], { uv: 'own' }); } }),
