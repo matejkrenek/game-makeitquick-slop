@@ -3,6 +3,7 @@
 import { PerspectiveCamera, Vector3 } from 'three';
 import { createBlood, createRoom, createStage3d, createTrail, joinRoom } from 'engine';
 import { tr } from '../lang/index.js';
+import { NEW_MENU } from '../menu/switch.js';
 import { achieve } from '../achievements/own.js';
 import { telemetry } from '../game/telemetry.js';
 import { createWitness } from '../achievements/witness.js';
