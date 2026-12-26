@@ -38,7 +38,7 @@ import { shooting } from './weapons/glock-19/shooting.js';
 import { akMuzzles, coltMuzzles, macMuzzles, muzzleObjects, pistolMuzzles, pumpMuzzles, saigaMuzzles } from './weapons/muzzle/muzzles.js';
 import { RAILS, railObjects } from './weapons/rail/rails.js';
 import { COATS, finishes } from './weapons/finishes.js';
-import { akSights, coltSights, deagleSights, glockSights, macSights, sawSights, mp5Sights, pistolSightObjects, pumpSights, r8Sights, sightObjects } from './weapons/sights/sights.js';
+import { akSights, coltSights, deagleSights, glockSights, macSights, mp5Sights, pistolSightObjects, pumpSights, r8Sights, sightObjects } from './weapons/sights/sights.js';
 import { mechanics as deagleMechanics } from './weapons/desert-eagle/mechanics.js';
 import { shooting as deagleShooting } from './weapons/desert-eagle/shooting.js';
 import { hands as deagleHands } from './weapons/desert-eagle/grips.js';
@@ -107,7 +107,7 @@ extend({
       { ...deagle, mechanics: deagleMechanics, shooting: deagleShooting, hands: deagleHands, moves: movesOf('desert-eagle'), finishes, coat: COATS.open, attachments: [...sight(deagleSights), ...rails('desert-eagle')] },
       { ...colt1911, mechanics: coltMechanics, shooting: coltShooting, hands: coltHands, moves: movesOf('colt-1911'), finishes, coat: COATS.pistol, attachments: [...sight(coltSights), { id: 'muzzle', name: 'Muzzle', options: coltMuzzles }, ...rails('colt-1911')] },
       { ...r8Revolver, mechanics: r8Mechanics, shooting: r8Shooting, hands: r8Hands, moves: movesOf('r8-revolver'), finishes, coat: COATS.revolver, attachments: [...sight(r8Sights), ...rails('r8-revolver')] },
-      { ...m249, mechanics: sawMechanics, shooting: sawShooting, hands: sawHands, moves: movesOf('m249'), finishes, coat: COATS.belted, attachments: [...sight(sawSights), ...rails('m249')] },
+      { ...m249, mechanics: sawMechanics, shooting: sawShooting, hands: sawHands, moves: movesOf('m249'), finishes, coat: COATS.belted },
       { ...mac10, mechanics: macMechanics, shooting: macShooting, hands: macHands, moves: movesOf('mac-10'), finishes, coat: COATS.machine, attachments: [...sight(macSights), { id: 'muzzle', name: 'Muzzle', options: macMuzzles }, ...rails('mac-10')] },
       { ...mp5, mechanics: mp5Mechanics, shooting: mp5Shooting, hands: mp5Hands, moves: movesOf('mp5'), finishes, coat: COATS.roller, attachments: [...sight(mp5Sights), ...rails('mp5')] }),
     ...inFolder('Magazines', magazine, czMagazine, waltherMagazine, ak47Magazine, deagleMagazine, coltMagazine, mac10Magazine, m249Magazine, mp5Magazine, ssg10Magazine, svdMagazine, saigaMagazine, r8Loader),

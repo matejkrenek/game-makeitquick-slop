@@ -38,9 +38,10 @@ test('an opponent with a light in the eyes aims worse, and soon as well as befor
   assert.ok(after < plain * 1.3, `${after} against ${plain}`);
 });
 
+const BARE = ['m249'];   // nothing goes on these
 test('every weapon has a place for both, and the model has what the beams need', () => {
   const places = read('weapons/rail/rails.js').split('export const RAILS = {')[1].split('\n};')[0], model = JSON.parse(read('models/rail.gltf.json')), names = new Set(model.nodes.map(n => n.name));
-  for (const [, id] of read('range/weapons.js').matchAll(/^    id: '([^']+)'(?:, slot: '\w+')?, name:/gm)) assert.ok(places.includes(`'${id}': railsOf(`), `${id} has no place for a laser`);
+  for (const [, id] of read('range/weapons.js').matchAll(/^    id: '([^']+)'(?:, slot: '\w+')?, name:/gm)) assert.equal(places.includes(`'${id}': railsOf(`), !BARE.includes(id), `${id}: a place for a laser`);
   for (const { from, lens } of Object.values(BEAMS)) for (const name of [from, lens]) assert.ok(names.has(name), name);
 });
 
