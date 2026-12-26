@@ -28,6 +28,6 @@ export const RARE = {
   mask: { uncommon: 'three operator woodland tartan nordic', rare: 'reindeer tiger skull', epic: 'shark demon' },
   hat: { uncommon: 'turned trucker beanie woodland tartan', rare: 'boonie beret desert rat skulls nordic', epic: 'ushanka flames santa' },
   top: { uncommon: 'knit combat cable argyle highland', rare: 'hoodie nordic reindeer ranger', epic: 'skull tiger dye flames' },
-  legs: { uncommon: 'operator joggers digital hunter jeans', rare: 'ripped track tiger tartan nordic', epic: 'bones flames' },
+  legs: { uncommon: 'operator joggers digital hunter jeans cow caution', rare: 'ripped track tiger tartan nordic ducks banana arcade cardboard', epic: 'bones flames contestant grandprix hologram pizza', legendary: 'cash disco bare' },
   shoes: { uncommon: 'tactical high desert woodland hazard', rare: 'oxblood checker snow neon leopard contestant cow', epic: 'flames splash santa pizza toon melon glitch bunny clown', legendary: 'croc cashout duck' }
 };
