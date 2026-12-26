@@ -113,7 +113,8 @@ export function dress(kit, plan, rnd, written = []) {
 }
 // Something to hold on to along a corridor, wherever the wall is free
 function rail(kit, o) {
-  const cuts = o.taken.filter(t => t[2] < 1 && t[3] > 0.8).sort((a, b) => a[0] - b[0]);
+  // Things along another part of the corridor are in the list too, a rail to them would go across the doors of the neighbours
+  const cuts = o.taken.filter(t => t[2] < 1 && t[3] > 0.8 && t[1] > o.from && t[0] < o.to).sort((a, b) => a[0] - b[0]);
   let from = o.from;
   for (const [a, b] of [...cuts, [o.to, o.to]]) {
     const long = a - from;

@@ -5,6 +5,9 @@ export default [
     ['Phonk against zombies instead of the eerie music: it grows with the fight, from a quiet beat between waves to a drop when they are close', 'Proti zombíkům hraje místo tísnivé hudby phonk a graduje s bojem: od klidného beatu mezi vlnami až po drop, když jsou blízko'],
     ['Every wave has another song, and bosses have their own, harder from half of their health', 'Každá vlna má jinou skladbu a bossové mají vlastní, od poloviny jejich života ještě tvrdší']
   ] },
+  { version: '0.57.1', date: '2026-12-26', changes: [
+    ['Handrails in the hospital corridors no longer go across doors, where you could walk through them', 'Dřevěná madla v chodbách nemocnice už nevedou přes dveře, kde se jimi dalo projít']
+  ] },
   { version: '0.57.0', date: '2026-12-26', changes: [
     ['Against zombies, flips and other moves now protect you: the more different ones you link, the less zombies hurt you, up to 60 % less', 'Proti zombíkům tě teď salta a další triky chrání: čím víc různých navážeš, tím míň tě zombíci zraní, až o 60 %'],
     ['During a flip and a second after it you take much less damage still, so you can get out of a crowd. Rolls, slides, dodges and vaults do it a little too', 'Při saltu a vteřinu po něm dostaneš ještě mnohem menší zranění, abys mohl z davu utéct. Trochu to umí i kotoul, skluz, úhyb a přeskok'],
