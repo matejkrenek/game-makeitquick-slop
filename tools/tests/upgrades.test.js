@@ -61,3 +61,10 @@ test('what the player has is shown by an icon, what is used up at once is not', 
   up.take('patch-up'); up.take('fire'); up.take('fire');
   assert.deepEqual(up.taken.map(({ id, level, most }) => [id, level, most]), [['fire', 2, 3]]);
 });
+test('all rounds back are offered only to who has few', () => {
+  let few = false; const up = createUpgrades({ poor: () => few }), comes = () => { for (let i = 0; i < 500; i++) if (up.offer(3).some(o => o.id === 'resupply')) return true; return false; };
+  assert.ok(!comes());
+  few = true; assert.ok(comes());
+  up.take('thrifty-hands'); up.take('full-crates'); up.take('supply-line');
+  assert.ok(up.thrift === 0.5 && up.box === 1.25 && up.sooner === 1.2);
+});

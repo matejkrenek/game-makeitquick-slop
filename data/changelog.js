@@ -1,6 +1,10 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.47.0', date: '2026-12-26', changes: [
+    ['Ten new upgrades for rounds against zombies. Small ones: a reload that keeps rounds, fuller boxes that come sooner, rounds from the dead, rounds back for head shots, or all of them back once', 'Deset nových vylepšení na náboje proti zombíkům. Malá: přebití, které náboje nezahodí, plnější a častější balíčky, náboje od mrtvých, náboj zpátky za hlavu nebo jednou všechny zpátky'],
+    ['Big ones: shots that cost no round, a last round that hurts three times more, magazines after every wave and rounds for killing by hand or foot', 'Velká: výstřely, které nestojí náboj, poslední náboj s trojnásobnou ranou, zásobníky po každé vlně a náboje za zabití zblízka']
+  ] },
   { version: '0.46.0', date: '2026-12-26', changes: [
     ['There is a city at night behind the windows of the hospital: streets, burning cars, ambulances and those who walk among them. With every ride up you see it from higher', 'Za okny nemocnice je noční město: ulice, hořící auta, sanitky a ti, kdo mezi nimi bloudí. S každou jízdou nahoru ho vidíš z větší výšky'],
     ['Windows of the hospital have real glass that breaks when you shoot it, bars, blinds and curtains', 'Okna nemocnice mají opravdové sklo, které jde rozstřelit, mříže, žaluzie a závěsy'],

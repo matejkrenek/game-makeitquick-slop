@@ -63,3 +63,12 @@ test('a magazine that would be kept is dropped where its rounds are lost', () =>
   const now = { had: true, open: false, calm: true, rounds: 9 }, kept = more => Array.from({ length: 200 }, () => styleOf({ ...now, ...more }).out).includes('keep');
   assert.ok(kept({})); assert.ok(!kept({ wastes: true }));
 });
+test('upgrades put more into boxes and bring them sooner', () => {
+  const supply = createSupply();
+  supply.set(glock, 0); supply.box = 1.5;
+  assert.deepEqual(supply.add([glock]), [SUPPLY.box * 15 * 1.5]);
+  supply.reset(); assert.ok(supply.box === 1 && supply.keeps === 0);
+  const need = createNeed();
+  need.update(0.1, calm); need.sooner = 1.5; need.killed(SUPPLY.every * 0.7);
+  assert.equal(run(need, 5, calm).length, 1);
+});
