@@ -14,7 +14,7 @@ import { createSong } from './song.js';
 import { NEW_MENU } from './switch.js';
 
 // Screens of a place whose pages are written draw nothing on the canvas any more, only the note about an achievement. Clicks beside the page still do nothing there
-export const bare = screens => NEW_MENU ? screens.map(one => pageOf(one.id) === null ? one : { ...one, els: one.els.filter(({ type }) => type === 'menu-back' || type === 'achieved') }) : screens;
+export const bare = screens => NEW_MENU ? screens.map(one => pageOf(one.id) === null ? one : { ...one, els: one.els.filter(({ type }) => type === 'menu-back' || type === 'achieved').map(el => el.type === 'achieved' && one.id.endsWith('-over') ? { ...el, y: 226 } : el) }) : screens;
 
 const WAYS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], KeyA: [-1, 0], KeyD: [1, 0], KeyW: [0, -1], KeyS: [0, 1] };
 const LEAP = 170;   // ms a chosen word jumps before anything happens

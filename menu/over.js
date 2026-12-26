@@ -76,7 +76,7 @@ export const over = {
 };
 
 export const films = {
-  title: 'Replays', place: 'game', back: 'results',
+  title: 'Replays', place: 'game',
   watch: data => `${data.filmnote}${(data.films ?? []).map(f => `${f.title}${f.note}${f.save}${f.busy}${!!f.picture}`)}`,
   draw(page) {
     const { data, box } = page, list = data.films ?? [];
