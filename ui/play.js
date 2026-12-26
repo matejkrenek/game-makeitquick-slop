@@ -61,7 +61,7 @@ const TOPS = [30, 60, 90, 120, 144, 180, 240, 360, 500, 1000], clock = createClo
 let measured = null;   // the data of the mode that `frames` are about
 globalThis.document?.addEventListener('visibilitychange', () => clock.hide());
 function course(g, w, h, now) {
-  const { used, average, time, slowest } = frames, x = 5, wide = w - 10, low = h - 21, high = 13, one = wide / max(used, COLUMNS / 2), half = average / 2;
+  const { used, average, time, slowest } = frames, x = 5, wide = w - 23, low = h - 21, high = 13, one = wide / max(used, COLUMNS / 2), half = average / 2;
   plate(g, 0, 0, w, h);
   put(g, `${now} FPS`, x, 6.8);
   put(g, `${floor(time / 60)}:${String(floor(time % 60)).padStart(2, '0')}`, w - x, 6.8, { font: 'small', color: SOFT, align: 1 });
@@ -73,7 +73,7 @@ function course(g, w, h, now) {
     const up = y(frames.at(i)), dip = frames.dip(i);
     g.fillStyle = dip < half ? HOT : BLUE; g.fillRect(x + i * one, up, one, max(0.8, y(dip) - up));
   }
-  put(g, top, w - x, y(top) + 3.6, { font: 'about', color: SOFT, align: 1 });
+  put(g, top, w - x, y(top) + 2.6, { font: 'about', color: SOFT, align: 1 });
   const right = w / 2 + 3, pair = (name, value, left, end, line, color = BONE) => { put(g, tr(name), left, line, { font: 'small', color: SOFT }); put(g, value, end, line, { font: 'digits', align: 1, color }); };
   pair('Average', round(average), x, w / 2 - 3, h - 14.5); pair('Slowest', `${round(slowest * 1000)} ms`, right, w - x, h - 14.5, slowest > 0.05 ? HOT : BONE);
   pair('1% low', round(frames.low(0.01)), x, w / 2 - 3, h - 5.5); pair('0.1% low', round(frames.low(0.001)), right, w - x, h - 5.5);
