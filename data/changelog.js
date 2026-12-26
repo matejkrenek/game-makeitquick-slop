@@ -1,6 +1,12 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.74.0', date: '2026-12-26', changes: [
+    ['After every boss of the zombie mode the lift stops at a merchant: he sells weapons, sights, muzzles, grips and lasers, and puts your skins on them for free', 'Po každém bossovi v zombie módu zastaví výtah u obchodníka: prodává zbraně, mířidla, nástavce, rukojeti a lasery a zadarmo ti nasadí tvoje skiny'],
+    ['Zombies pay cash: more for stronger ones and for bosses, a half for those your friends finish. It lasts until the end of the game', 'Za zombíky jsou peníze: za silnější a za bosse víc, za ty, které dorazí kamarádi, polovina. Platí do konce hry'],
+    ['Weapons and attachments are no longer among the upgrades for levels and bosses, only the merchant has them', 'Zbraně a doplňky už nejsou mezi vylepšeními za levely a bosse, má je jen obchodník'],
+    ['Seven new upgrades for better earnings: Bounty, Skull money, Payday, Haggler, Savings, Prize fighter and Trophy hunter', 'Sedm nových vylepšení na lepší výdělek: Odměna za hlavu, Hlavy se platí, Výplata, Smlouvání, Úspory, Rváč za peníze a Lovec trofejí']
+  ] },
   { version: '0.73.2', date: '2026-12-26', changes: [
     ['Screens in the hospital show only the best: Snake, a crashed computer, brain scans, a sample under a microscope, a pulse and no pulse', 'Obrazovky v nemocnici ukazují jen to nejlepší: hada, spadlý počítač, skeny mozku, vzorek pod mikroskopem, pulz a žádný pulz']
   ] },

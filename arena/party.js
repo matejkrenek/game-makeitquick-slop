@@ -33,7 +33,7 @@ const boxOf = d => d && whole(d.i, 20) && good(d.x) && good(d.z) ? few(d, ['i', 
 const takenFrom = d => Object.fromEntries(Object.entries(d && typeof d === 'object' && !Array.isArray(d) ? d : {}).slice(0, 80).filter(([id, n]) => /^[a-z][\w:-]{0,59}$/.test(id) && whole(n, 99) && n));
 const seedOf = v => whole(v, 2e9) ? v : 0;
 // How the game stands, a few times a second: phase = what the next thing is (KINDS below), n = the wave, wait = s until it comes, left = zombies that are left, alarm = it is on, see arena/alarm.js
-export const PHASES = ['wait', 'choose', 'lift', 'ride', 'boss-wait', 'fight', 'boss'];
+export const PHASES = ['wait', 'choose', 'lift', 'ride', 'boss-wait', 'fight', 'boss', 'shop'];
 const nowOf = d => d && PHASES.includes(d.phase) && whole(d.n, 1e5) && share(d.wait, 999) && whole(d.left, 999) && whole(d.floor, 1e4) && whole(d.bosses, 1e4) ? { ...few(d, ['phase', 'n', 'wait', 'left', 'floor', 'bosses']), alarm: d.alarm === true, boss: BOSSES[d.boss?.id] && share(d.boss.hp, 1e7) && share(d.boss.whole, 1e7) ? few(d.boss, ['id', 'hp', 'whole']) : null } : null;
 const harmFrom = d => {
   if (!d || !whole(d.net) || !isPart(d.part) || !share(d.harm, 1e7) || !share(d.raw, 1e5) || !share(d.power, 50) || d.at && !point(d.at)) return null;
