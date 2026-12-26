@@ -2,15 +2,17 @@
 import * as THREE from 'three';
 import { bar, pipe } from '../things.js';
 import { load, spool } from './lines.js';
+import { cast, worn } from './cement.js';
 import { mixer } from './mixer.js';
 import { board } from './signs.js';
 import { generator } from './generator.js';
 import { PIECES } from './plan.js';
 import { stands } from './racks.js';
 import { DRAWN, PAINT, cyl, shade } from './site.js';
+import { toilet } from './toilet.js';
 
 const { PI, sin, cos, floor } = Math;
-const SURFACE = { container: 'metal', crates: 'wood', bricks: 'concrete', brick: 'concrete', bags: 'sand', sheets: 'wood', rebar: 'metal', pipes: 'metal', scaffold: 'metal', rail: 'wood', toilet: 'metal', spool: 'wood', mixer: 'metal', generator: 'metal',
+const SURFACE = { container: 'metal', crates: 'wood', bricks: 'concrete', brick: 'concrete', bags: 'sand', sheets: 'wood', rebar: 'metal', pipes: 'metal', scaffold: 'metal', rail: 'wood', toilet: 'plastic', spool: 'wood', mixer: 'metal', generator: 'metal',
   open: 'metal', cabin: 'metal', skip: 'metal', barrier: 'metal', ducts: 'metal', chiller: 'metal', forklift: 'metal', lifter: 'metal', glass: 'metal', rolls: 'cardboard', drywall: 'concrete', bench: 'wood', gas: 'metal', compressor: 'metal', tank: 'metal', deck: 'wood', shaft: 'concrete' };
 
 export const DRAW = {
@@ -71,13 +73,7 @@ export const DRAW = {
     kit.put('boards', board(0.42, 0.42, 'gap'), [0, 0.7, 0.052], { uv: 'own' });
   },
   long: (kit, rnd, how) => partition(kit, rnd, PIECES.long[0], how), short: (kit, rnd, how) => partition(kit, rnd, PIECES.short[0], how),
-  toilet(kit) {
-    const [[w, h, d]] = PIECES.toilet, blue = { tint: '#2a5f86', edge: 0.02 };
-    kit.box('plastic', w, 0.12, d, [0, 0, 0], { tint: '#23282a', edge: 0.02 }); kit.box('plastic', w - 0.06, h - 0.3, d - 0.08, [0, 0.12, 0], blue); kit.box('plastic', w, 0.18, d, [0, h - 0.18, 0], { tint: '#c9d0d0', edge: 0.05 });
-    kit.box('plastic', 0.72, 1.85, 0.03, [0, 0.16, d / 2 - 0.03], { tint: '#346f9a', edge: 0.012 }); kit.box('dark', 0.4, 0.05, 0.005, [0, 1.8, d / 2 - 0.013], { edge: 0 }); kit.box('iron', 0.06, 0.1, 0.03, [0.28, 1.05, d / 2 - 0.01], { tint: '#c9ced0', edge: 0.005 });
-    for (const s of [-1, 1]) for (let i = 0; i < 6; i++) kit.box('dark', 0.004, 0.012, 0.5, [s * (w / 2 - 0.028), 1.75 + i * 0.03, 0], { edge: 0 });
-    cyl(kit, 'plastic', 0.05, 0.3, [w / 2 - 0.15, h - 0.05, -d / 2 + 0.15], { tint: '#23282a' });
-  },
+  toilet,
   spool: (kit, rnd) => spool(kit, rnd, PIECES.spool[0]),
   mixer,
 };
@@ -88,7 +84,7 @@ function courses(kit, rnd, [w, h, d]) {
   kit.box('concrete', w - 0.02, h - 0.02, d - 0.04, [0, 0, 0], { tint: '#77746c', edge: 0 });
   for (let j = 0; j < n; j++) for (let u = -w / 2 - (j % 2) * long / 2; u < w / 2 - 0.02; u += long) { const a = Math.max(u, -w / 2), b = Math.min(u + long, w / 2); if (b - a > 0.06) kit.box('concrete', b - a - 0.012, high - 0.012, d, [(a + b) / 2, j * high, 0], { tint: shade(rnd, '#b3afa4', 0.1), edge: 0.006 }); }
 }
-// What one runs along: a dry wall whose last sheet is missing, or a wall of concrete with marks of its formwork
+// What one runs along: a dry wall whose last sheet is missing, or a wall of cement
 function partition(kit, rnd, [w, , d], { high, walls }) {
   if (walls === 'board') {
     const n = floor(w / 0.6), bare = rnd.pick([0, n - 1]), top = high;
@@ -99,8 +95,8 @@ function partition(kit, rnd, [w, , d], { high, walls }) {
     return;
   }
   const tall = high > 6 ? 5.2 : high;
-  kit.box('concrete', w, tall, d, [0, 0, 0], { tint: '#a5a299', edge: 0.012 });
-  for (const s of [-1, 1]) { for (let x = -w / 2 + 0.6; x < w / 2; x += 1.2) kit.box('dark', 0.008, tall, 0.004, [x, 0, s * d / 2], { edge: 0 }); for (let y = 1.25; y < tall; y += 1.25) kit.box('dark', w, 0.008, 0.004, [0, y, s * d / 2], { edge: 0 }); for (let x = -w / 2 + 0.3; x < w / 2; x += 0.6) for (const y of [0.45, 1.7, 2.95]) cyl(kit, 'dark', 0.018, 0.005, [x, y, s * d / 2], { lie: 'z', seg: 10 }); }
+  cast(kit, w, tall, d, [0, 0, 0], { tint: '#c2beb4', rnd, foot: true });
+  for (const t of [0, PI]) kit.within([0, 0, 0], t, () => worn(kit, rnd, w, tall, d / 2));
   if (high > 6) for (let x = -w / 2 + 0.15; x < w / 2; x += 0.3) for (const s of [-1, 1]) cyl(kit, 'rust', 0.01, rnd.of(0.5, 0.9), [x, tall + 0.3, s * 0.05], { seg: 5 });
 }
 // What stops people and bullets of a thing

@@ -1,26 +1,27 @@
 // The end of a zombie game as a short film: the best moments of every player on this floor, then how everybody fell. Nothing of it is made again, it is what this browser saw (3d/replay.js of the engine).
 //   const film = createFilm(stage, { shooter, body, blood, enemies, mates, sight: () => boxes, panes: () => glass of the map, nameOf: seat => name, maskOf: seat => what is on the head, for the picture, waveOf: () => number of the wave, hush: yes => the music is silent });
-//   film.record(dt, real) in every picture of a game after all moved; film.killed(one, points, how, who, shot) = somebody killed one, who = 'me' or the seat of another player, shot = by a bullet; film.fell(who, why), film.rose(who); film.gone(seat) = that player left; film.reset() = another game or another floor
-//   film.waits = s until the last fall is over; film.start() = false when there is nothing to show; while film.on: film.frame(real) instead of the game, false = it is over, then film.stop(); film.paint(g, w, h); film.hold(whether the key that skips it is down)
+//   film.record(dt, real) in every picture of a game after all moved; film.killed(one, points, how, who) = somebody killed one, who = 'me' or the seat of another player; film.fell(who, why), film.rose(who); film.gone(seat) = that player left; film.reset() = another game or another floor
+//   film.waits = s until the last fall is over; film.start() = false when there is nothing to show; while film.on: film.frame(real) instead of the game, false = it is over, then film.stop(); film.paint(g, w, h, clean), clean = for a video, without what only the player needs; film.hold(whether the key that skips it is down)
+//   film.scenes = all that there is to show, once the game is over (film.ready()), film.open([scene, ...], { hidden }) shows some of them like start(), hidden = behind a menu, film.still(scene, t) = only one moment of it, stage.eyes sees it until stop(); film.lasts(scenes) = s, film.tint = the filter that belongs over the picture
 // The best moments are put aside while the game goes on, a few pictures of it at a time. How views follow one another is in cuts.js, which moments are the best in moments.js
 import { createCameraman, createReplay } from 'engine';
-import { LatheGeometry, Mesh, MeshStandardMaterial, PerspectiveCamera, Quaternion, Vector2 } from 'three';
+import { PerspectiveCamera, Quaternion } from 'three';
 import { createInside } from '../duel/outside.js';
 import { free, sees, smooth } from '../engine/3d/cameraman.js';
 import { scorches } from '../range/blast.js';
 import { credit, skip } from '../ui/footage.js';
 import { cast } from '../ui/cast.js';
 import { keys } from '../ui/keys.js';
-import { BEFORE, FELL, cutsOf, lengthOf, paceAt } from './cuts.js';
+import { BEFORE, FELL, cutsOf, lengthOf } from './cuts.js';
 import { AFTER, MOST, createMoments, scenesOf } from './moments.js';
 
-const { min, max, abs, hypot, atan2, sin, cos, PI } = Math, soft = x => { const k = max(0, min(1, x)); return k * k * (3 - 2 * k); };
+const { min, max, abs, hypot, sin, cos } = Math, soft = x => { const k = max(0, min(1, x)); return k * k * (3 - 2 * k); };
 const QUIET = /^(player-hurt|brass|focus|combo|menu|crate|level|upgrade|wave|box)/;   // sounds that belong to the game and not to what happened
 const STEP = 1 / 30, FADE = 0.3, BAR = 0.11, SECONDS = 7, NEAR = 7;   // SECONDS = that are always remembered, NEAR = m to others who may stand in the way of the camera
-const FAST = 0.3, FLIGHT = 3;   // how much roll of the eyes in rad is still nice to look at, m to a zombie from which a bullet is followed
+const FAST = 0.3;   // how much roll of the eyes in rad is still nice to look at
 const PARTS = { chest: [0, 0.12, 0], head: [0, 0.12, -0.03], eyes: [0, 0.1, -0.24] };   // where that is, in m from the joint. Eyes are a bit before the face, so that nothing of it is seen
 const GREY = 0.12, HEART = 0.92;                              // how much colour is left at the end of the last fall, s between two beats of the heart
-const toward = (a, b, far) => { const d = hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) || 1; return a.map((v, i) => v + (b[i] - v) / d * far); }, mixed = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), away = (a, b) => hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+const mixed = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), away = (a, b) => hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
 
 export function createFilm(stage, { shooter, body, blood, enemies, mates, sight, panes = () => null, nameOf, maskOf, waveOf, hush = () => {} }) {
   const { person } = stage, camera = new PerspectiveCamera(46, 1, 0.04, 200), held = new PerspectiveCamera(46, 1, 0.01, 6), shooters = new Set(), guns = new Set(), glassy = new WeakSet();
@@ -33,9 +34,6 @@ export function createFilm(stage, { shooter, body, blood, enemies, mates, sight,
     return { chest: parts.chest.toArray(), head: parts.head.toArray(), eye: seen.position.toArray(), turn: seen.quaternion.toArray(), fov: seen.fov, scoped };
   }
   const men = { take: () => Object.fromEntries(mates.list.map(m => [m.seat, manOf(m)])), copy: at => at, show() {} };
-  // The bullet that the camera follows. It waits under the floor, so that nothing has to be made ready when it flies
-  const bullet = new Mesh(new LatheGeometry([[0, -9], [4, -9], [4.5, -8.4], [4.5, 0], [4.2, 3.2], [3.3, 6.4], [1.9, 8.8], [0.7, 9.8], [0, 10]].map(([x, y]) => new Vector2(x / 900, y / 900)), 20).rotateX(PI / 2), new MeshStandardMaterial({ color: '#c98a4b', metalness: 0.9, roughness: 0.28, emissive: '#5a2c10', emissiveIntensity: 0.5 }));
-  bullet.frustumCulled = false;
   const loud = shooter.sfx.play.bind(shooter.sfx);   // sounds of the film itself, the recording does not let others through
   const roots = () => [person.hand, body.body.root, ...body.targets, ...mates.list.flatMap(({ foe }) => [foe.person.hand, foe.figure.body.root, ...foe.figure.targets])];
   const replay = createReplay({ fighters: { me: { person, figure: body } }, roots: () => moving ?? roots(), loose: () => [...shooters].flatMap(s => s.dropped), seconds: SECONDS, extras: [enemies.crowd.tape, enemies.acid.tape, men, enemies.defib.tape] });
@@ -55,7 +53,7 @@ export function createFilm(stage, { shooter, body, blood, enemies, mates, sight,
   for (const one of [body, ...enemies.all]) replay.tap(one, 'onHit');
   const figures = new Set();
 
-  let falls = new Map(), queue = [], part = 0, cuts = [], shots = [], now = 0, real = 0, long = 0, scene = null, pressed = true, over = false, later = [], beat = 0, struck = false, grey = 1;
+  let falls = new Map(), queue = [], part = 0, cuts = [], shots = [], now = 0, real = 0, long = 0, scene = null, pressed = true, over = false, later = [], beat = 0, struck = false, grey = 1, scenes = null, hidden = false;   // scenes = of the game that is over
   const calm = (from, to) => replay.rolled('me', from, to) < FAST;
   const all = new Map(), momentsOf = who => { if (!all.has(who)) all.set(who, createMoments({ who, most: who === 'me' ? MOST : 1, ...kept })); return all.get(who); }, best = () => [...all.values()].flatMap(m => m.best);
   const kept = {
@@ -115,7 +113,7 @@ export function createFilm(stage, { shooter, body, blood, enemies, mates, sight,
       const h = along(eyes, s), up = along(high, s), k = soft(s / whole), flat = [up[0], h[1], up[2]], d = max(0.01, away(h, flat)), way = h.map((v, i) => (h[i] - flat[i]) / d), back = max(0, 0.75 - d), room = max(0, free(walls, h, way, back, 0.1));
       const eye = h.map((v, i) => v + way[i] * room);
       eye[1] = max(eye[1], 0.2);
-      return { eye, look: [up[0], up[1], up[2]], fov: 62 - 8 * k, roll: 0.24 * k };
+      return { eye, look: [up[0], up[1], up[2]], fov: 62 - 8 * k, roll: 0.16 * k };
     } };
   }
   // Over it all, the camera goes up and slowly around
@@ -126,18 +124,7 @@ export function createFilm(stage, { shooter, body, blood, enemies, mates, sight,
     const roof = free(walls, [c[0], c[1] + 0.3, c[2]], [0, 1, 0], 2.4, 0.15);
     // As far aside as there is room on the whole way around
     const side = max(0.05, Math.min(0.45, ...[0, 0.17, 0.34, 0.5].map(d => free(walls, [c[0], min(c[1] + 1.6, 2.3), c[2]], [sin(yaw + d), 0, cos(yaw + d)], 0.7, 0.2) - 0.05)));
-    return { at(s) { const k = soft(s / whole) * 0.6 + s / whole * 0.4, a = yaw + 0.5 * k, up = min(roof, 1.75 + 0.6 * k), m = along(mid, s), y = min(m[1] + 0.3 + up, 2.75), aside = side; return { eye: [m[0] + sin(a) * aside, y, m[2] + cos(a) * aside], look: m, fov: 58 + 6 * k }; } };
-  }
-  // With the bullet: from the muzzle to the head, and there it stops
-  function flight({ who, whom, how }, { from, to, hits }) {
-    const a = who === 'me' ? replay.path('me', 'head', from, from, STEP)[0] : placeOf(who, from, 'head'), b = placeOf(whom, hits, how === 'head' ? 'head' : 'chest');
-    if (!a || !b) return null;
-    const far = away(a, b), start = toward([a[0], a[1] - 0.06, a[2]], b, 0.75), side = [(b[2] - a[2]) / far, 0, -(b[0] - a[0]) / far], stops = far - 1.05 - 0.75;
-    return { flies: true, at(s) {
-      const k = min(1, s / (hits - from)), go = k * k * (1.6 - 0.6 * k), after = max(0, s - (hits - from)) / (to - hits), at = toward(start, b, stops * go + 0.05 * after), tip = toward(start, b, min(far - 0.75, stops * go + 0.2 + (0.81 * k ** 6)));
-      bullet.visible = k < 1; bullet.position.set(...tip); bullet.lookAt(...b); bullet.rotateZ(s * 900);
-      return { eye: [at[0] + side[0] * 0.07, at[1] + 0.04, at[2] + side[2] * 0.07], look: toward(at, b, max(1, 3 - 2 * go)), fov: 40 + 14 * go - 6 * soft(after) };
-    } };
+    return { at(s) { const k = soft(s / whole) * 0.6 + s / whole * 0.4, a = yaw + 0.3 * k, up = min(roof, 1.75 + 0.6 * k), m = along(mid, s), y = min(m[1] + 0.3 + up, 2.75), aside = side; return { eye: [m[0] + sin(a) * aside, y, m[2] + cos(a) * aside], look: m, fov: 58 + 6 * k }; } };
   }
   // From the outside, where the camera sees the most
   function outside(it, { view, from, to }, avoid) {
@@ -149,38 +136,35 @@ export function createFilm(stage, { shooter, body, blood, enemies, mates, sight,
       : { far: [1.45, 1.9, 2.6], high: [-0.55, -0.2, 0.3], drift: 0.4, fov: 40, liked: turn => max(0, 1 - abs(turn - 2.4) / 1.4) } });   // up at the face over the weapon
     return { yaw: shot.yaw, at(s) { const { eye, look } = shot.at(s); return { eye, look, fov: shot.fov - 5 * soft(s / (to - from)) }; } };
   }
-  const VIEWS = { eyes: eyesOf, them: theirs, down: under, above: over_, bullet: flight };
-  // Whether a bullet had a way to go
-  function flew({ who, whom, shot, t }) {
-    if (!shot || !whom) return false;
-    const a = who === 'me' ? replay.path('me', 'head', t, t, STEP)[0] : placeOf(who, t, 'head'), b = placeOf(whom, t, 'chest');
-    return !!a && !!b && away(a, b) > FLIGHT && sees(sight(), toward(a, b, 0.4), toward(b, a, 0.4));
-  }
-  function show(it) {
+  const VIEWS = { eyes: eyesOf, them: theirs, down: under, above: over_ };
+  // at = only this moment of it
+  function show(it, at = null) {
     scene = it; replay.use(it.clip); now = real = 0; struck = false;
     if (replay.until - replay.since < 0.8) return false;
     const { since, until } = replay, eyes = it.who !== 'me' || calm(it.kind === 'fall' ? it.t - BEFORE : max(since, it.t - 2.8), it.t);
     let avoid = null;
-    cuts = cutsOf({ ...it, eyes, bullet: it.kind === 'best' && flew(it) }, since + 0.02, until);
+    cuts = cutsOf({ ...it, eyes }, since + 0.02, until);
     shots = cuts.map(cut => {
       const shot = VIEWS[cut.view]?.(it, cut) ?? outside(it, cut, avoid);   // what cannot be seen that way is seen from the outside
       avoid = shot?.yaw ?? null;
       return shot;
     });
-    if (shots.some(shot => !shot)) return false;
+    if (!cuts.length || shots.some(shot => !shot)) return false;
     long = lengthOf(cuts);
-    if (!replay.play(cuts[0].from)) return false;
-    for (const what of strewn()) what.rewind(cuts[0].from);
+    const from = max(cuts[0].from, min(cuts.at(-1).to, at ?? cuts[0].from));
+    if (!replay.play(from)) return false;
+    for (const what of strewn()) what.rewind(from);
+    for (const s of shooters) s.sfx.pace(1);
     for (const figure of [body, ...mates.list.map(m => m.foe.figure)]) figure.stains?.clear();
     for (const gun of guns) gun.gunfire.clear();
-    stage.bare = true; stage.pace = 0; stage.scene.add(bullet); beat = 0.35;
+    stage.bare = true; stage.pace = 0; beat = 0.35;
     view(0);
     return true;
   }
-  const colour = k => { k = Math.round(k * 25) / 25; if (k !== grey) { grey = k; stage.canvas.style.filter = k < 1 ? `saturate(${k}) contrast(${(1 + 0.14 * (1 - k)).toFixed(3)})` : ''; } };
+  const tint = () => grey < 1 ? `saturate(${grey}) contrast(${(1 + 0.14 * (1 - grey)).toFixed(3)})` : '', colour = k => { k = Math.round(k * 25) / 25; if (k !== grey) { grey = k; if (!hidden) stage.canvas.style.filter = tint(); } };   // behind a menu the picture has the filter of the menu
   function hide() {
     if (!replay.on) return;
-    inside(); bare(false); bullet.removeFromParent(); colour(1);
+    inside(); bare(false); colour(1);
     replay.end();
     for (const s of shooters) { s.regrip(); s.sfx.pace(1); s.sfx.calm?.(); }
     for (const what of strewn()) what.resume();
@@ -206,11 +190,10 @@ export function createFilm(stage, { shooter, body, blood, enemies, mates, sight,
     if (dt && replay.at >= last - 1e-4) return false;
     while (now < cuts.length - 1 && replay.at >= cuts[now].to - 1e-4) now++;
     let cut = cuts[now], shot = shots[now];
-    const pace = paceAt(cut, replay.at), step = min(dt * pace, cut.to - replay.at + 1e-4, last - replay.at);
+    const step = min(dt, cut.to - replay.at + 1e-4, last - replay.at);
     inside(); bare(false);
     replay.view(cut.view === 'eyes' && scene.who === 'me' ? 'me' : null);
     camera.aspect = person.camera.aspect;
-    bullet.visible = true; bullet.position.set(0, -60, 0);
     replay.move(step);
     if (shot.set) shot.set(replay.at - cut.from);
     else {
@@ -222,18 +205,17 @@ export function createFilm(stage, { shooter, body, blood, enemies, mates, sight,
     if (shot.figure) inside(shot.figure);
     if (shot.bare) bare(true);
     stage.eyes = camera;
-    for (const gun of guns) gun.drift(step, pace);
+    for (const gun of guns) gun.drift(step, 1);
     blood.update(step); panes()?.update(step);
-    for (const s of shooters) { s.sfx.listen(camera.matrixWorldInverse); s.sfx.pace(max(0.35, pace ** 0.6)); }
-    sounds(dt, cut);
+    for (const s of shooters) s.sfx.listen(camera.matrixWorldInverse);
+    if (dt) sounds(dt);
     return true;
   }
   // The heart of who falls, the push when it happens, and silence after the last one
-  function sounds(dt, cut) {
+  function sounds(dt) {
     const falls = scene.kind === 'fall', ends = part === queue.length;
     if (falls) { if ((beat -= dt) <= 0) { beat = HEART * (struck ? 1.35 : 1); loud('film-heart', { force: struck ? 0.6 : 1 }); } if (struck && ends) colour(max(GREY, grey - dt * 1.1)); }
-    if (cut.view === 'bullet' && !cut.told) { cut.told = true; loud('film-flight', {}); }
-    if (!struck && replay.at >= scene.t) { struck = true; loud('film-hit', { force: falls ? 1 : 0.7 }); if (falls && ends) hush(true); }
+    if (!struck && replay.at >= scene.t) { struck = true; loud('film-hit', { force: falls ? 1 : 0.7 }); if (falls && ends && !hidden) hush(true); }
   }
 
   const film = {
@@ -248,7 +230,7 @@ export function createFilm(stage, { shooter, body, blood, enemies, mates, sight,
       for (const what of strewn()) what.now = replay.time;
       for (const m of all.values()) m.update(replay.time);
     },
-    killed(one, points, how, who = 'me', shot = false) { if (who === 'me' || mates.of(who)?.seen) momentsOf(who).add({ t: replay.time, points, how, shot, whom: one.data.body }); },
+    killed(one, points, how, who = 'me') { if (who === 'me' || mates.of(who)?.seen) momentsOf(who).add({ t: replay.time, points, how, whom: one.data.body }); },
     // The zombie that is nearest did it
     fell(who, why = '') {
       film.rose(who);
@@ -261,14 +243,31 @@ export function createFilm(stage, { shooter, body, blood, enemies, mates, sight,
     // Another one may have this seat later
     gone(seat) { film.rose(seat); all.get(seat)?.reset(); all.delete(seat); },
     get waits() { return max(0, ...[...falls.values()].map(({ t }) => t + FELL + 0.05 - replay.time)); },
-    start() {
+    ready() {
+      if (scenes) return;
       for (const m of all.values()) m.end();
       replay.settle();
-      queue = scenesOf(best(), [...falls.values()], mates.list.length > 0); part = 0; pressed = true; film.skipped = false;
+      scenes = scenesOf(best(), [...falls.values()], mates.list.length > 0);
+    },
+    get scenes() { return (scenes ?? []).filter(it => it.clip?.count); },   // without those of who has left
+    get voices() { return [...shooters].map(s => s.sfx); }, get tint() { return tint(); },
+    get left() { return !over || part < queue.length ? Infinity : max(0, long - real); },   // s until all of it ends, known in the last scene
+    get silent() { return over && struck && scene.kind === 'fall' && part === queue.length; },
+    lasts: list => list.reduce((s, it) => s + lengthOf(cutsOf(it, it.clip.ring[0].t + 0.02, it.clip.ring.at(-1).t)), 0),
+    start() { film.ready(); return film.open(film.scenes); },
+    open(list, { hidden: behind = false } = {}) {
+      if (over) film.stop();
+      queue = list; part = 0; pressed = true; film.skipped = false; hidden = behind;
       over = queue.length > 0 && next();
-      if (over) return true;
-      film.stop();
-      return false;
+      if (!over) film.stop();
+      return over;
+    },
+    still(it, t) {
+      if (over) film.stop();
+      queue = [it]; part = 1; hidden = true;
+      try { over = show(it, t); } catch (e) { console.error(e); over = false; }
+      if (!over) film.stop();
+      return over;
     },
     frame(dt) {
       if (!over) return false;
@@ -277,16 +276,16 @@ export function createFilm(stage, { shooter, body, blood, enemies, mates, sight,
       return view(dt) || next();
     },
     stop() {
-      hide(); hush(false);
-      over = false; stage.eyes = null; stage.bare = false; stage.pace = 1;
+      hide(); if (!hidden) hush(false);
+      over = hidden = false; stage.eyes = null; stage.bare = false; stage.pace = 1;
       for (const f of later.splice(0)) f();
     },
     // What would change somebody waits until the film ends
     after(f) { if (over) later.push(f); else f(); },
     // Once it was pressed film.skipped is true
     hold(down) { if (down && !pressed && over) film.skipped = true; pressed = down; },
-    reset() { if (over) film.stop(); for (const m of all.values()) m.reset(); all.clear(); for (const who of [...falls.keys()]) film.rose(who); queue = []; scene = null; replay.clear(); },
-    paint(g, w, h) {
+    reset() { if (over) film.stop(); for (const m of all.values()) m.reset(); all.clear(); for (const who of [...falls.keys()]) film.rose(who); queue = []; scene = scenes = null; replay.clear(); },
+    paint(g, w, h, clean = false) {
       if (!scene) return;
       const first = part <= 1, falls = scene.kind === 'fall', ends = part === queue.length, bar = h * BAR * (first ? soft(real / 0.5) : 1), dark = max(1 - real / FADE, 1 - (long - real) / (ends ? 0.9 : FADE)), cut = cuts[now], own = falls && (cut.view === 'eyes' || cut.view === 'down');
       // Darker to the edges, and red where somebody is about to fall
@@ -303,7 +302,7 @@ export function createFilm(stage, { shooter, body, blood, enemies, mates, sight,
       if (named > 0) { g.globalAlpha = named; credit(g, { name: nameOf(scene.who), mask: maskOf(scene.who) }, 13, y); }
       if (title > 0) { g.globalAlpha = title; cast(g, scene.why || 'Down|fell', w / 2, h * 0.76, { size: 1.67, hot: true }); }
       g.restore();
-      skip(g, w, y, 'Skip', keys.name('jump'));
+      if (!clean) skip(g, w, y, 'Skip', keys.name('jump'));
     }
   };
   return film;

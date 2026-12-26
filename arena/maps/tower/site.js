@@ -1,5 +1,6 @@
 // More of what stands on a building site: machines, stacks and boxes on wheels, DRAWN[id](kit, rnd, { theme }) as DRAW in things.js, sizes are in PIECES of plan.js. And small things that nobody bumps into: LITTER[id](kit, rnd)
 import * as THREE from 'three';
+import { cast, worn } from './cement.js';
 import { bar, pipe } from '../things.js';
 import { SMALL, cable } from './lines.js';
 import { compressor } from './compressor.js';
@@ -174,8 +175,8 @@ export const DRAWN = {
   },
   // A shaft for the lifts nobody has hung in yet: walls, two openings that are boarded up
   shaft(kit, rnd, { high }) {
-    const [[w, , d]] = PIECES.shaft, tall = high > 6 ? 5.4 : high; kit.box('concrete', w, tall, d, [0, 0, 0], { tint: '#9a978e', edge: 0.02 });
-    for (let y = 1.25; y < tall; y += 1.25) kit.box('dark', w + 0.004, 0.01, d + 0.004, [0, y, 0], { edge: 0 });
+    const [[w, , d]] = PIECES.shaft, tall = high > 6 ? 5.4 : high; cast(kit, w, tall, d, [0, 0, 0], { tint: '#bcb8ae', rnd, foot: true });
+    for (const t of [0, PI / 2, PI, -PI / 2]) kit.within([0, 0, 0], t, () => worn(kit, rnd, w, tall, d / 2, { keep: t % PI ? [] : [[-0.9, 0, 1.1, 2.5]] }));
     for (const t of [0, PI]) kit.within([0, 0, 0], t, () => { const z = d / 2; kit.box('dark', 1.3, 2.25, 0.01, [0, 0, z], { edge: 0 }); for (const s of [-1, 1]) kit.box('iron', 0.08, 2.3, 0.05, [s * 0.68, 0, z + 0.015], { tint: '#5a5f61', edge: 0.005 }); kit.box('iron', 1.44, 0.08, 0.05, [0, 2.26, z + 0.015], { tint: '#5a5f61', edge: 0.005 });
       for (let i = 0; i < 4; i++) kit.box('ply', 1.62, 0.2, 0.03, [rnd.of(-0.05, 0.05), 0.25 + i * 0.46, z + 0.05], { tint: shade(rnd, '#b39a6c'), edge: 0.004, uv: 'grain', turn: [0, 0, rnd.of(-0.07, 0.07)] }); kit.put('boards', board(0.46, 0.46, 'gap'), [0, 1.3, z + 0.07], { uv: 'own' }); kit.box('painted', 0.12, 0.24, 0.03, [0.95, 1.1, z + 0.01], { tint: PALE }); });
     if (high > 6) for (let i = 0; i < 9; i++) for (const s of [-1, 1]) cyl(kit, 'rust', 0.01, rnd.of(0.5, 0.9), [(i - 4) * w / 9, tall + 0.3, s * (d / 2 - 0.1)], { seg: 5 });

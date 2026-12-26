@@ -199,7 +199,7 @@ export function ceiling(kit, plan, { high, open }, rnd) {
   const lane = water(-side, 0.75); for (const [a, b] of outside(plan, 'z', lane, Z0 + 0.6, SOUTH - 0.5)) if (b - a > 2) tray(kit, rnd, lane, high - 0.36, a, b, high);
   // A drain across the floor under the beams, with its fall
   const z = (zs[0] + zs[1]) / 2 + rnd.pick([-1.9, 1.9]); for (const [a, b] of outside(plan, 'x', z, X0 + 1.2, X1 - 1.2)) { const at = x => high - 0.62 - (x - X0) * 0.004; pipeRun(kit, [[a, at(a), z], [b, at(b), z]], 0.055, { tint: '#b5602c', name: 'plastic', top: high, ends: ['cap', 'cap'], cap: '#5c6467', every: 2, fat: 0.01, text: 'drain', hit: 'metal' }); }
-  for (let i = 0; i < 12; i++) { const x = rnd.of(X0 + 1.5, X1 - 1.5), z = rnd.of(Z0 + 1.5, SOUTH - 1.5); if (!inside(x, z) && xs.every(v => abs(v - x) > 0.5)) tail(kit, rnd, x, z, high); }
+  for (let i = 0; i < 22; i++) { const x = rnd.of(X0 + 1.5, X1 - 1.5), z = rnd.of(Z0 + 1.5, SOUTH - 1.5); if (!inside(x, z) && xs.every(v => abs(v - x) > 0.5)) tail(kit, rnd, x, z, high); }
 }
 // Under the open sky bulbs in cages hang on a cable from column to column
 function festoon(kit, plan, rnd) {
@@ -242,7 +242,7 @@ export function ground(kit, plan, { high, open }, rnd) {
   }
   // A riser on a column without a lamp
   const dark = POSTS.x.flatMap(x => POSTS.z.map(z => [x, z])).filter(([x, z]) => !lit.some(o => o.post[0] === x && o.post[1] === z));
-  for (const [i, [x, z]] of dark.slice(0, 4).entries()) kit.within([x, 0, z], (i % 4) * PI / 2, () => { if (open) struts(kit, w, (i % 4) * PI / 2, i % 2 ? [0.7, 2.3] : [0.5, 1.9, 3.2]); if (i % 2) drain(kit, w, tall); else riser(kit, w, tall); });
+  for (const [i, [x, z]] of dark.slice(0, 8).entries()) kit.within([x, 0, z], (i % 4) * PI / 2, () => { if (open) struts(kit, w, (i % 4) * PI / 2, i % 2 ? [0.7, 2.3] : [0.5, 1.9, 3.2]); if (i % 2) drain(kit, w, tall); else riser(kit, w, tall); });
   // Pipes that go up the two blind walls of the core, and a board of cables beside them
   for (const t of [PI / 2, -PI / 2]) kit.within([core.at[0], 0, core.at[1]], core.turn + t, () => kit.within([0, 0, CORE.x + 0.002], 0, () => bundle(kit, rnd, tall, t > 0)));
 }
