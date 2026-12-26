@@ -98,7 +98,6 @@ On a page, not in the app, Settings of the main menu have Saved game: the whole 
 - A new kind of attachment is offered by itself and gets its row in the Database view from `LISTS` in `collection/items.js`. Its object for the Objects view needs `row: { table: 'attachments', id: 'kind-id' }` to have the eye
 - Nobody loses anything: who has a hidden weapon or attachment or had chosen it, or a hidden map, has it again once it is back. Meanwhile there is another one instead. A friend with an older version of the game may still bring it
 - The first pistol cannot be hidden, everybody has it from the start
-- **Only for the zombie mode:** what is hidden and named in `FOR_ZOMBIES` of the same file is sold by the merchant and offered nowhere else. The zombie mode asks `offeredDead(kind, id)`, that is what `arena/pack.js` does. A thing that is not finished for the rest of the game goes into both lists
 - Songs are hidden there too, in `songs`, only in the file: they do not play and are not in the player, but their files and credits stay
 
 ## Shortcuts of the browser
