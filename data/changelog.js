@@ -1,6 +1,9 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.100.4', date: '2026-12-26', changes: [
+    ['The fighter in the main menu faces you all the time and moves more naturally: a flying kick, a side flip and a dive, slowly one after another', 'Bojovník v hlavním menu je pořád čelem k tobě a hýbe se přirozeněji: kop ve skoku, salto stranou a skok po hlavě, pomalu jedno po druhém']
+  ] },
   { version: '0.100.3', date: '2026-12-26', changes: [
     ['The main button of every screen of the menu is red', 'Hlavní tlačítko je v každé obrazovce menu červené'],
     ['The choice of a pistol in Assembly has the look of the new menu', 'Výběr pistole ve Skládání má vzhled nového menu']
