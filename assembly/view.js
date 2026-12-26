@@ -87,7 +87,7 @@ export function createAssemblyStage(host, { menu, loadout: pack, crates, music }
   const stage = createStage3d(host, {
     look: LOOK,
     live: ['assembly'], guard: true, away: 'assembly-away', light: [0, 1.5, 0.1], person: { x: 0, z: -0.31 },
-    data: { keys: KEYS, fps: 0, slow: '', hints: [], chapter: '', at: 0, length: 1, steps: [], testing: false, working: true, act: null, best: '', begun: false, over: false, loading: false, packing: false, picks: list.map(w => w.id), weapon: '', took: '', hits: '', shooter },
+    data: { keys: KEYS, fps: 0, slow: '', hints: [], chapter: '', at: 0, length: 1, steps: [], testing: false, working: true, act: null, best: '', begun: false, over: false, loading: false, packing: false, picks: list.map(w => w.id), took: '', hits: '', shooter },
     actions: Object.fromEntries(Object.entries(shooter.actions).map(([id, keys]) => [id, KEPT.includes(id) ? keys : []])),
     async build(s) {
       shooter.join(s);
@@ -114,7 +114,7 @@ export function createAssemblyStage(host, { menu, loadout: pack, crates, music }
       if (!data.testing || shooter.rounds) return;
       if ((empty += real) < STAY) return;
       const holes = range.holes().length, best = keepBest(shooter.kind.id, helped ? 0 : took);
-      Object.assign(data, { over: true, weapon: shooter.kind.name, took: helped ? tr('{0} s, with help', took.toFixed(1)) : `${took.toFixed(1)} s`, best: best ? `${best.toFixed(1)} s` : 'None yet', hits: tr('{0} of {1}', holes, ROUNDS) });
+      Object.assign(data, { over: true, took: `${took.toFixed(1)} s`, best: best ? `${best.toFixed(1)} s` : 'None yet', hits: tr('{0} of {1}', holes, ROUNDS) });
       achieve(shooter.sfx)('build', { weapon: shooter.kind.id, helped });
       telemetry.tell('weapon_built', { weapon: shooter.kind.id, helped, seconds: Math.round(took * 10) / 10 });
       s.show('assembly-over');
