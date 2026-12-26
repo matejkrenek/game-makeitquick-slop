@@ -194,7 +194,7 @@ export function createGameView(root) {
     if (places.assembly) return;
     const el = host();
     try {
-      const stage = createAssemblyStage(el, { menu, loadout, music }), made = stage.start('assembly-pick');
+      const stage = createAssemblyStage(el, { menu, loadout, crates, music }), made = stage.start('assembly-pick');
       stage.stop();
       await made;
       places.assembly = { el, stage };
@@ -218,7 +218,7 @@ export function createGameView(root) {
     if (places.tutorial) return;
     const el = host();
     try {
-      const stage = createTutorialStage(el, { menu, music }), made = stage.start('tutorial-away');
+      const stage = createTutorialStage(el, { menu, crates, music }), made = stage.start('tutorial-away');
       stage.stop();
       await made;
       places.tutorial = { el, stage };
