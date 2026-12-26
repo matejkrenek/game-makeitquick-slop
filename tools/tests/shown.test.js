@@ -8,7 +8,7 @@ import { WEAPONS } from '../../arena/waves.js';
 import { createCollection } from '../../collection/collection.js';
 import { SONGS } from '../../sound/songs.js';
 import { ZOMBIES } from '../../sound/zombies.js';
-import { isShown, offered, offeredDead, onShown, shownOf, stateOf } from '../../data/shown.js';
+import { isShown, offered, onShown, shownOf, stateOf } from '../../data/shown.js';
 import { KINDS, armsOf, draw, offeredArms } from '../../duel/arms.js';
 import { MAPS } from '../../duel/maps/list.js';
 import { MAPS as DEAD } from '../../arena/maps/list.js';
@@ -25,13 +25,6 @@ test('what is hidden exists, and the first pistol is not', () => {
   for (const id of maps) { assert.ok(MAPS[id] ?? DEAD[id], id); assert.equal(isShown('maps', id), false); }
   for (const id of weapons) { assert.ok(WEAPONS[id], id); assert.equal(shown(id), false); }
   assert.ok(shown('glock-19')); assert.ok(isShown('maps', 'a new one'));
-});
-test('the zombie mode has what is shown and a few hidden things more, which nothing else offers', () => {
-  const text = readFileSync(new URL('../../data/shown.js', import.meta.url), 'utf8').split('const FOR_ZOMBIES')[1].split('};')[0], [weapons, things] = ['weapons', 'attachments'].map(of => [...text.match(new RegExp(`${of}: \\[(.*)\\]`))[1].matchAll(/'([^']+)'/g)].map(m => m[1]));
-  assert.ok(weapons.includes('colt-1911'));
-  for (const id of weapons) { assert.ok(WEAPONS[id], id); assert.ok(offeredDead('weapon', id), id); assert.equal(offered('weapon', id), false, id); }
-  for (const id of things) { const [kind, ...rest] = id.split('-'), value = rest.join('-'); assert.ok(offeredDead(kind, value), id); assert.equal(offered(kind, value), false, id); }
-  assert.ok(offeredDead('weapon', 'glock-19')); assert.equal(offeredDead('weapon', 'cz-p10c'), false); assert.equal(offeredDead('sight', 'peep'), false);
 });
 test('the menu and chance offer only what is shown', () => {
   assert.deepEqual(Object.keys(LISTS.map).slice(1), Object.keys(MAPS).filter(id => isShown('maps', id)));
@@ -67,7 +60,7 @@ test('a hidden weapon in the loadout gives way to another one and comes back', (
 });
 test('of the attachments only the chosen ones are offered, and new kinds are', () => {
   const read = (file, of) => [...readFileSync(new URL('../../' + file, import.meta.url), 'utf8').matchAll(of)].map(m => m[1]), still = (kind, ids) => ids.filter(id => offered(kind, id)).sort();
-  assert.deepEqual(still('sight', read('weapons/sights/sights.js', /^  { id: '([^']+)', name/gm)), ['fibre', 'micro', 'night', 'ring', 'round']);
+  assert.deepEqual(still('sight', read('weapons/sights/sights.js', /^  { id: '([^']+)', name/gm)), ['fibre', 'micro', 'night', 'ring', 'round', 'wide']);
   assert.deepEqual(still('muzzle', read('weapons/muzzle/muzzles.js', /screwed\({ id: '([^']+)'/g)), ['brake', 'brake', 'choke', 'compensator', 'duckbill', 'suppressor']);
   assert.ok(offered('something', 'new')); assert.ok(offered('finish', 'sand'));
 });

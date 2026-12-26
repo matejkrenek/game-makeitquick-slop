@@ -1,14 +1,14 @@
 // What the player has against the zombies: every game begins with the bare Glock, everything else is won in it and gone with it. It answers createShooter() the same as the loadout, `pack` there, and the skins are those of the loadout.
 //   pack.give('ak-47'); pack.add('glock-19', 'muzzle', 'suppressor'); pack.has('weapon', 'ak-47'); pack.reset()
 //   pack.on(id => ...)   // something was won or all of it is gone, id = the new weapon, null = something else
-// A weapon goes to its slot instead of the one that was there, that one can be given again. Things on it are ids from weapons.js, `what` = sight, muzzle, grip or rail. What data/shown.js hides is not given, but for what it names in FOR_ZOMBIES. No DOM here
-import { offeredDead } from '../data/shown.js';
+// A weapon goes to its slot instead of the one that was there, that one can be given again. Things on it are ids from weapons.js, `what` = sight, muzzle, grip or rail. What data/shown.js hides is not given. No DOM here
+import { offered } from '../data/shown.js';
 import { createLoadout, loadout, slotOf } from '../range/loadout.js';
 import { carried } from '../range/weapons.js';
 
 export const BASE = 'glock-19';
 
-export function createPack(all = carried, own = loadout, shown = offeredDead) {
+export function createPack(all = carried, own = loadout, shown = offered) {
   const heard = new Set(), won = new Set(), key = (kind, id) => `${kind}:${id}`, has = (kind, id) => kind === 'weapon' && id === BASE || won.has(key(kind, id));
   const empty = () => createLoadout(all, null, has, (kind, id) => kind === 'weapon' && id === BASE || shown(kind, id));   // not kept anywhere
   let now = empty();
