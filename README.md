@@ -87,6 +87,11 @@ Every text for the player is written in English where it is used, and in the sam
 
 `npm run lang` says what is missing, and so does a test. What is the same in every language is in `SAME` of `lang/texts.mjs`. Editors and errors for developers stay in English. A new language is a file like `lang/cs.js` and a line in `LANGUAGES`.
 
+## Saved game as a file
+On a page, not in the app, Settings of the main menu have Saved game: the whole progress is downloaded as a file and uploaded in another browser or on another address (`menu/save.js`, what is in the file is `game/carry.js`). An upload replaces everything, after a question, and loads the game again.
+- **Whatever the game newly saves needs its name in `KEPT`, `EACH` or `SAVES` of `game/carry.js`**, or it stays behind. `npm test` finds a `KEY` that is neither there nor in the list of what is left out on purpose
+- Quality of the picture, fullscreen, own songs and what the player said about sharing the progress are not in the file
+
 ## Hidden maps, weapons and attachments
 `data/shown.js` names maps, weapons and attachments (sights and things on the muzzle) that are finished but not offered to the player now. The eye beside each of them in the **Maps** and **Objects** views (or *Offered to the player* in the Database view) hides or shows them at once, but only in the artifact and after `npm start`. What everybody should see is changed in the file. What is not named there is shown.
 - Menus, the loadout, crates, weapons and maps by chance, Assembly and the flights behind the main menu offer only what is shown, and achievements for every weapon count only those. **Whatever offers a map or a weapon asks** `shownOf('maps', ids)` or `isShown('weapons', id)`, never the whole list. For what goes on a weapon it is `loadout.options(id, 'sight')` and `loadout.may('sight', id)`
