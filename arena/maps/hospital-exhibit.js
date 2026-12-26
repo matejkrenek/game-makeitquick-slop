@@ -20,7 +20,7 @@ export const HOSPITAL = {
     lit: { chest: 'X-ray: chest', skull: 'X-ray: skull', hand: 'X-ray: hand', brain: 'Scan: brain', window: 'Glass of the chapel' },
     part: { page: 'Loose paper', plate: 'Signs over doors', arrow: 'Sign to the lift', blood: 'Writing in blood', marks: 'Blood and dirt' } },
   'Hospital screens': { screen: {
-    records: 'Computer: patient records', log: 'Computer: night log', cameras: 'Computer: security cameras', snake: 'Computer: Snake', crash: 'Computer: crashed', radar: 'Computer: motion sensors', pulse: 'Machine: pulse', flat: 'Machine: no pulse', brain: 'Machine: brain scan', culture: 'Machine: sample under a microscope', breath: 'Machine: ventilator', run: 'Machine: treadmill' } },
+    snake: 'Computer: Snake', crash: 'Computer: crashed', pulse: 'Machine: pulse', flat: 'Machine: no pulse', brain: 'Brain scan', culture: 'Sample under a microscope' } },
   'Hospital floor': { floor: {
     files: 'Files and papers', rubble: 'Rubble', shards: 'Broken glass', bottles: 'Bottles', pills: 'Pills', linen: 'Linen', toys: 'Toys', ball: 'Ball and a drawing', shoes: 'Shoes', crutches: 'Crutches', fallen: 'Fallen drip', cable: 'Cable', cans: 'Cans and a tray', bucket: 'Bucket', bones: 'Tools of a surgeon' },
     part: { puddle: 'Puddle', ammo: 'Box of rounds', firstaid: 'First aid' } },

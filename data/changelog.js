@@ -1,6 +1,9 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.73.2', date: '2026-12-26', changes: [
+    ['Screens in the hospital show only the best: Snake, a crashed computer, brain scans, a sample under a microscope, a pulse and no pulse', 'Obrazovky v nemocnici ukazují jen to nejlepší: hada, spadlý počítač, skeny mozku, vzorek pod mikroskopem, pulz a žádný pulz']
+  ] },
   { version: '0.73.1', date: '2026-12-26', changes: [
     ['First aid and ammunition in the zombie mode have new detailed models: an open case with bandages, bottles and a syringe, and an army can full of rounds. A light stick beside them shows where they lie in the dark', 'Lékárničky a náboje v zombie módu mají nové detailní modely: otevřený kufřík s obvazy, lahvičkami a stříkačkou a armádní bedýnku plnou nábojů. Ve tmě je prozradí svítící tyčinka vedle nich']
   ] },
