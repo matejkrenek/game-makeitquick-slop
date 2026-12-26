@@ -30,7 +30,7 @@ export function bar(g, x, y, w, h, share, { color = BONE, lost = 0, right = fals
 }
 // Capitals as in the logo, `size` times the font. Dark ones are on a light slab and have no shadow
 export function head(g, text, x, y, { size = 1, color = BONE, align = 0, font = 'head', raw = false } = {}) {
-  g.save(); g.translate(x, y); g.scale(size, size); write(g, (raw ? String(text) : tr(text)).toUpperCase(), 0, 0, { font, color, align, raw: true }); g.restore();
+  g.save(); g.translate(x, y); g.scale(size, size); write(g, (raw ? String(text) : tr(text)).toUpperCase(), 0, 0, { font, color, align, raw: true, shadow: color !== INK }); g.restore();
 }
 // The brass round, x = its left end, y = its middle, h = how high it is. Returns how wide it is
 let round = null;
