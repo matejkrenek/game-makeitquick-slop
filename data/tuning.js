@@ -147,11 +147,11 @@ const waves = tuned({
   ]
 });
 
-const packs = tuned({
-  id: 'packs', name: 'Rounds and first aid', one: 'Rule', note: 'What the player has against zombies and what lies on the map. Rounds are counted in magazines of each weapon.', things: [{ id: 'all', name: 'Packs', of: SUPPLY }],
+const supplies = tuned({
+  id: 'supplies', name: 'Rounds and first aid', one: 'Rule', note: 'What the player has against zombies and what lies on the map. Rounds are counted in magazines of each weapon.', things: [{ id: 'all', name: 'Boxes', of: SUPPLY }],
   fields: [
-    range('start', 'Spare magazines at the start', 'start', 0, 20, 1), range('pack', 'Magazines in a pack', 'pack', 0.5, 10, 0.5), range('most', 'Spare magazines at most', 'most', 1, 40, 1),
-    range('share', 'For the weapon not in the hand (%)', 'share', 0, 100, 5, { times: 100 }), range('every', 'A pack after so much health of dead zombies', 'every', 50, 5000, 50), range('out', 'Packs of rounds on the map at most', 'out', 1, 4, 1),
+    range('start', 'Spare magazines at the start', 'start', 0, 20, 1), range('box', 'Magazines in a box', 'box', 0.5, 10, 0.5), range('most', 'Spare magazines at most', 'most', 1, 40, 1),
+    range('share', 'For the weapon not in the hand (%)', 'share', 0, 100, 5, { times: 100 }), range('every', 'A box after so much health of dead zombies', 'every', 50, 5000, 50), range('out', 'Boxes of rounds on the map at most', 'out', 1, 4, 1),
     range('heals', 'First aid heals (%)', 'heals', 5, 100, 5, { times: 100 }), range('rest', 'Between first aid kits, at least (s)', 'rest', 0, 120, 1)
   ]
 });
@@ -179,4 +179,4 @@ const brass = tuned({
   ]
 });
 
-export const tables = [weapons, attachments, maps, people, body, bots, zombies, waves, packs, strikes, crates, brass];
+export const tables = [weapons, attachments, maps, people, body, bots, zombies, waves, supplies, strikes, crates, brass];

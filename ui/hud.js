@@ -35,6 +35,7 @@ export const elements = {
       g.fillStyle = DARK; g.fillRect(b.x, b.y + 25, b.w, 1.8);
       g.fillStyle = RED; g.fillRect(right - b.w * m.lost, b.y + 25, b.w * m.lost, 1.8);
       g.fillStyle = low ? RED : PALE; g.fillRect(right - b.w * now, b.y + 25, b.w * now, 1.8);
+      for (let i = 0; i < (data.shields ?? 0); i++) { g.fillStyle = LIME; g.fillRect(right - 40 - i * 9, b.y + 7, 6, 5); g.beginPath(); g.moveTo(right - 40 - i * 9, b.y + 12); g.lineTo(right - 34 - i * 9, b.y + 12); g.lineTo(right - 37 - i * 9, b.y + 15.5); g.fill(); }   // hits the vest still stops
     }
   },
   // Whom a player who fell watches, data.watched = { name, hp, max_hp }: their name and their health
@@ -87,8 +88,8 @@ export const elements = {
   'hud-combo': {
     name: 'Combo', size: [120, 72], make: {}, props: [],
     draw(g, b, el, { data }) {
-      const { combo } = data.shooter;
-      if (!combo) return;
+      const { combo, asked } = data.shooter;
+      if (!combo || asked) return;   // cards of upgrades are in its place
       const { paid, lost, on, times, left, moves, beat, risk } = combo, pop = t => 1 + 0.35 * max(0, 1 - t / 0.16) ** 2;
       if (paid) {
         const { age, points, kills } = paid;

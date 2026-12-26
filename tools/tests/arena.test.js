@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { access, readFile } from 'node:fs/promises';
 import { createHeights } from '../../arena/heights.js';
-import { bestScore, keepBest } from '../../arena/best.js';
+import { bestScore, bestWave, keepBest, keepWave } from '../../arena/best.js';
 import { BURST, GROWS, KINDS, LIMBS, PLACES, PLAYER, REST, SPIT, WEAPONS, harmOf, healed, waveOf } from '../../arena/waves.js';
 import { createFlow } from '../../engine/3d/flow.js';
 
@@ -66,6 +66,8 @@ test('every body has its model, and the best score belongs to a map', async () =
     assert.equal(bestScore(), 0);
     keepBest('cemetery', 300); keepBest('station', 120);
     assert.deepEqual([bestScore('cemetery'), bestScore('station'), bestScore('hospital'), bestScore()], [300, 120, 0, 300]);
+    keepWave('hospital', 12); keepWave('hospital', 7);
+    assert.deepEqual([bestWave('hospital'), bestWave('station'), bestScore('hospital')], [12, 0, 0]);
   } finally { delete globalThis.localStorage; }
 });
 test('every weapon of the range has its line in the arena', async () => {

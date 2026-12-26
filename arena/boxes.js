@@ -1,5 +1,5 @@
-// Packs that lie on the floor of the zombie mode: rounds and first aid. Whoever walks over one takes it. When they come and how much is in them is in supply.js
-//   const packs = createPacks(stage, { say, onTake: what => took it });   packs.enter(map); packs.put('ammo', flow, near); packs.update(dt); packs.paint(g, w, h);
+// Boxes that lie on the floor of the zombie mode: rounds and first aid. Whoever walks over one takes it. When they come and how much is in them is in supply.js
+//   const boxes = createBoxes(stage, { say, onTake: what => took it });   boxes.enter(map); boxes.put('ammo', flow, near); boxes.update(dt); boxes.paint(g, w, h);
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { write } from '../ui/draw.js';
@@ -38,7 +38,7 @@ function halo() {
 }
 
 // say(id, values, at) plays a sound at a place, onTake(what) = the player stands at it, true = it is taken
-export function createPacks({ scene, person }, { say, onTake }) {
+export function createBoxes({ scene, person }, { say, onTake }) {
   const all = [], v = new THREE.Vector3(), glow = halo(), painted = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.25 });
   let map = null, time = 0;
   for (const [what, n] of Object.entries(EACH)) {
@@ -52,13 +52,13 @@ export function createPacks({ scene, person }, { say, onTake }) {
     }
   }
   const lying = () => all.filter(p => p.on), far = p => hypot(p.root.position.x - person.position.x, p.root.position.z - person.position.z);
-  const packs = {
+  const boxes = {
     list: all,
     count: what => lying().filter(p => p.what === what).length,
     clear() { for (const p of all) p.on = p.root.visible = false; },
     // Another map, or another floor of it
-    enter(next) { packs.clear(); map = next; },
-    // One more of them somewhere the player can get to. false = there is no place or none is left, ask again
+    enter(next) { boxes.clear(); map = next; },
+    // One more box somewhere the player can get to. false = there is no place or none is left, ask again
     put(what, flow, near = false) {
       const p = all.find(p => p.what === what && !p.on);
       if (!p || !flow || !map) return false;
@@ -67,7 +67,7 @@ export function createPacks({ scene, person }, { say, onTake }) {
       if (!at) return false;
       p.root.position.set(at[0], 0, at[1]); p.root.rotation.y = Math.random() * 2 * PI;
       p.on = p.root.visible = true; p.age = 0;
-      say('pack-comes', { force: 0.7 }, p.root.position);
+      say('box-comes', { force: 0.7 }, p.root.position);
       return true;
     },
     update(dt) {
@@ -100,7 +100,7 @@ export function createPacks({ scene, person }, { say, onTake }) {
       }
     }
   };
-  return packs;
+  return boxes;
 }
 function icon(g, what, x, y) {
   g.fillStyle = 'rgba(12,15,13,.8)'; g.strokeStyle = COLOR[what]; g.lineWidth = 0.8;

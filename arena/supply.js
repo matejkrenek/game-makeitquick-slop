@@ -1,27 +1,28 @@
-// Rounds the player has with them against zombies and when packs of rounds and first aid come. Only numbers, runs in Node. Where the packs lie and how they look is in packs.js
-//   const supply = shooter.supply = createSupply();   supply.left(kind); supply.set(kind, n); supply.pack([kind, other]); supply.reset();   kind = an entry of range/weapons.js
-//   const need = createNeed();   need.killed(health);   for (const { what, near } of need.update(dt, {...})) ...   // a pack should appear now
+// Rounds the player has with them against zombies and when boxes of rounds and first aid come. Only numbers, runs in Node. Where the boxes lie and how they look is in boxes.js
+//   const supply = shooter.supply = createSupply();   supply.left(kind); supply.set(kind, n); supply.add([kind, other]); supply.reset();   kind = an entry of range/weapons.js
+//   const need = createNeed();   need.killed(health);   for (const { what, near } of need.update(dt, {...})) ...   // a box should appear now
 // A new weapon needs nothing here: everything is counted in its magazines, and it comes with its first ones by itself
 const { min, max, round } = Math;
 
 export const SUPPLY = {
-  start: 3, pack: 2, most: 6,   // magazines beside the weapon at the start, in a pack, and the most the player can carry
-  share: 0.5,                   // part of a pack that a weapon gets which is not in the hand
-  every: 750,                   // health of dead zombies after which another pack of rounds comes, so tougher waves bring more of them
-  out: 3,                       // packs of rounds that lie on the map at most
+  start: 3, box: 2, most: 6,   // magazines beside the weapon at the start, in a box, and the most the player can carry
+  share: 0.5,                   // part of a box that a weapon gets which is not in the hand
+  every: 750,                   // health of dead zombies after which another box of rounds comes, so tougher waves bring more of them
+  out: 3,                       // boxes of rounds that lie on the map at most
   heals: 0.4, rest: 25          // part of the whole health in a first aid kit, s at least between two of them
 };
 const LOW = 0.5, POOR = 1, SOON = 2;   // health under which another first aid kit comes, magazines for all weapons together under which rounds come at once, s it takes
 
 export function createSupply() {
-  const has = new Map(), most = ({ full }) => SUPPLY.most * full;
+  const has = new Map(), most = ({ full }) => Math.round(SUPPLY.most * supply.more * full);
   const supply = {
+    more: 1,   // times as many rounds the player can carry, for upgrades
     left: kind => has.get(kind.id) ?? SUPPLY.start * kind.full,
     set(kind, n) { has.set(kind.id, max(0, n)); },
     room: kind => max(0, most(kind) - supply.left(kind)),
-    // A pack for these weapons, the first one is in the hand. Returns how many rounds each of them got
-    pack: kinds => kinds.map((kind, i) => { const n = min(supply.room(kind), round(SUPPLY.pack * kind.full * (i ? SUPPLY.share : 1))); supply.set(kind, supply.left(kind) + n); return n; }),
-    reset() { has.clear(); }
+    // A box for these weapons, the first one is in the hand. Returns how many rounds each of them got
+    add: kinds => kinds.map((kind, i) => { const n = min(supply.room(kind), round(SUPPLY.box * kind.full * (i ? SUPPLY.share : 1))); supply.set(kind, supply.left(kind) + n); return n; }),
+    reset() { has.clear(); supply.more = 1; }
   };
   return supply;
 }
@@ -30,14 +31,14 @@ export function createNeed() {
   let dead = 0, poor = 0, calm = 0, begun = false;
   return {
     killed(health) { dead += health; },
-    // on = a wave goes on, magazines = all rounds of the player in magazines, health = 0 to 1, ammo and aid = packs of each that lie there. Returns [{ what: 'ammo' or 'aid', near: it is wanted at once }]
+    // on = a wave goes on, magazines = all rounds of the player in magazines, health = 0 to 1, ammo and aid = boxes of each that lie there. Returns [{ what: 'ammo' or 'aid', near: it is wanted at once }]
     update(dt, { on, magazines, health, ammo, aid }) {
       const list = [];
       calm = max(0, calm - dt);
       if (on && !begun) { if (!ammo) list.push({ what: 'ammo', near: false }); if (!aid) { list.push({ what: 'aid', near: false }); calm = SUPPLY.rest; } }
       begun = on;
       if (dead >= SUPPLY.every) { dead -= SUPPLY.every; if (ammo + list.length < SUPPLY.out) list.push({ what: 'ammo', near: false }); }
-      // Nobody is left without a round: another pack comes as long as none lies there
+      // Nobody is left without a round: another box comes as long as none lies there
       poor = magazines < POOR && !ammo && !list.length ? poor + dt : 0;
       if (poor > SOON) { poor = 0; list.push({ what: 'ammo', near: true }); }
       if (on && health < LOW && !aid && !calm && !list.some(p => p.what === 'aid')) { calm = SUPPLY.rest; list.push({ what: 'aid', near: false }); }
@@ -47,7 +48,7 @@ export function createNeed() {
   };
 }
 
-// A place on the floor for a pack: free on all sides, the player can walk there, not behind a gate and not beside another one. flow = the way of zombies to the player (createFlow), from it is known how far it is
+// A place on the floor for a box: free on all sides, the player can walk there, not behind a gate and not beside another one. flow = the way of zombies to the player (createFlow), from it is known how far it is
 // gates = those of the map, others = [[x, z], ...], near = the player needs it now. Returns [x, z] or null = none was found, then ask again later
 const ROUND = 0.4, APART = 6, TRIES = 90;
 export function placeFor(flow, { area: { min: lo, max: hi }, gates = [], others = [], near = false, random = Math.random }) {

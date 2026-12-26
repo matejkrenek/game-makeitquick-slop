@@ -1,4 +1,4 @@
-// Rounds the player has against zombies, when packs come and where they lie
+// Rounds the player has against zombies, when boxes come and where they lie
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { SUPPLY, createNeed, createSupply, placeFor } from '../../arena/supply.js';
@@ -9,17 +9,17 @@ const glock = { id: 'glock-19', full: 15 }, ak = { id: 'ak-47', full: 30 };
 const calm = { on: true, magazines: 4, health: 1, ammo: 1, aid: 1 };
 const run = (need, seconds, now) => { const all = []; for (let t = 0; t < seconds; t += 0.1) all.push(...need.update(0.1, now)); return all; };
 
-test('every weapon has its first magazines, a pack brings more, but only as many as can be carried', () => {
+test('every weapon has its first magazines, a box brings more, but only as many as can be carried', () => {
   const supply = createSupply();
   assert.equal(supply.left(glock), SUPPLY.start * 15);
-  assert.deepEqual(supply.pack([glock, ak]), [SUPPLY.pack * 15, SUPPLY.pack * 30 * SUPPLY.share]);
-  for (let i = 0; i < 9; i++) supply.pack([glock, ak]);
+  assert.deepEqual(supply.add([glock, ak]), [SUPPLY.box * 15, SUPPLY.box * 30 * SUPPLY.share]);
+  for (let i = 0; i < 9; i++) supply.add([glock, ak]);
   assert.equal(supply.left(glock), SUPPLY.most * 15);
   assert.equal(supply.room(glock), 0);
   supply.reset();
   assert.equal(supply.left(glock), SUPPLY.start * 15);
 });
-test('whoever has nothing left always gets another pack, and only one', () => {
+test('whoever has nothing left always gets another box, and only one', () => {
   const need = createNeed();
   need.update(0.1, calm);
   assert.deepEqual(run(need, 60, calm), []);
@@ -34,7 +34,7 @@ test('dead zombies bring rounds, low health brings first aid', () => {
   assert.equal(run(need, 5, calm).length, 2);
   assert.equal(run(need, SUPPLY.rest * 1.5, { ...calm, health: 0.3, aid: 0 }).length, 2);
 });
-test('a pack lies where the player can get to, not in a wall or behind a gate', () => {
+test('a box lies where the player can get to, not in a wall or behind a gate', () => {
   const box = (min, max) => ({ min: { x: min[0], y: min[1], z: min[2] }, max: { x: max[0], y: max[1], z: max[2] } });
   const area = { min: [-20, -20], max: [20, 20] }, flow = createFlow({ ...area, solids: [box([5, 0, -20], [5.3, 3, 20])] }), gates = [{ at: [-19, 0], way: [1, 0] }];   // nobody gets behind x = 5
   flow.aim(0, 0);

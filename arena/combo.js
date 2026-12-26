@@ -34,8 +34,8 @@ const NAMES = { flip: 'Flip', roll: 'Roll' };
 // Whether the end of a list of kinds only repeats what was just before it
 export const repeats = list => [[1, 3], [2, 2], [3, 2]].some(([long, times]) => list.length >= long * times && list.slice(-long * (times - 1)).every((k, i) => k === list[list.length - long * times + i]));
 
-// onStep(times, n: how many different kinds are in it, more: how much it added), onWarn(kind) = one more of this kind would end it, onLost(times, repeated) = the time ran out, the player fell or only repeated
-export function createCombo({ onStep = () => {}, onWarn = () => {}, onLost = () => {} } = {}) {
+// onStep(times, n: how many different kinds are in it, more: how much it added), onWarn(kind) = one more of this kind would end it, onLost(times, repeated) = the time ran out, the player fell or only repeated, longer() = s more than COMBO.lasts
+export function createCombo({ longer = () => 0, onStep = () => {}, onWarn = () => {}, onLost = () => {} } = {}) {
   let sum = 1, left = 0, most = COMBO.lasts, age = 0, moves = [], used = {}, trail = [], idle = 0, risk = null;   // trail = kinds in their order, idle = s since the last one
   const empty = () => { sum = 1; left = age = 0; moves = []; used = {}; risk = null; }, clear = () => { empty(); trail = []; };
   const end = (repeated, wipe) => { const t = combo.times, was = moves.length; wipe(); if (was) onLost(t, repeated); };
@@ -49,7 +49,7 @@ export function createCombo({ onStep = () => {}, onWarn = () => {}, onLost = () 
     did(id) {
       const s = STYLES[id];
       if (!s?.combo || s.follows && !moves.length) return 0;
-      const kind = kindOf(id), n = used[kind] ?? 0, was = combo.times, time = COMBO.lasts * COMBO.fewer ** n;
+      const kind = kindOf(id), n = used[kind] ?? 0, was = combo.times, time = (COMBO.lasts + longer()) * COMBO.fewer ** n;
       idle = 0;
       if (!s.follows) {
         trail = [...trail, kind].slice(-6);
@@ -69,7 +69,7 @@ export function createCombo({ onStep = () => {}, onWarn = () => {}, onLost = () 
     },
     // dt = time of the player, busy = a move still goes on, the time waits for its end. real = time of the watch, without the slow motion
     update(dt, { busy = false, real = dt } = {}) {
-      if (!moves.length) { if (trail.length && !busy && (idle += dt) > COMBO.lasts) trail = []; return; }
+      if (!moves.length) { if (trail.length && !busy && (idle += dt) > COMBO.lasts + longer()) trail = []; return; }
       age += real;
       if (!busy && (left -= dt) <= 0) combo.drop();
     },
