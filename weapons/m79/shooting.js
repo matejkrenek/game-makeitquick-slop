@@ -4,7 +4,7 @@ export const shooting = {
   // sight = the notch of the frame that stands on the barrel, wrist = the shoulder, it turns around it. For work the open barrel looks down and to the left, so that its end is seen
   pose: {
     butt: [0, -0.098, 0.373], blade: 0.5,
-    sight: [0, 0.047, -0.152], relief: 0.45, length: 0.37, hip: [0.14, -0.135, -0.5], turn: [0.05, 0.1, -0.05], wrist: [0, -0.05, 0.3],
+    sight: [0, 0.047, -0.152], relief: 0.45, length: 0.37, hip: [0.14, -0.135, -0.5], turn: [0.02, 0.035, -0.05], wrist: [0, -0.05, 0.3],
     run: { at: [-0.1, 0, 0.04], turn: [-0.16, 0.57, 0.37] }, work: { at: [-0.04, 0.05, 0.02], turn: [0.1, 0.12, -0.2] }
   },
   muzzle: 'socket_muzzle', port: 'socket_eject',
