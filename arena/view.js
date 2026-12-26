@@ -499,6 +499,7 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
     data.result = why;
     data.message = data.hint = ''; data.watching = false; data.hints = []; data.peek = null; data.board = false;
     data.combo = shield() || tr('none');
+    data.fresh = record;   // the score is a new record
     data.best = record ? tr('{0}, a new one', data.score) : before;
     data.furthest = bestWave(place.id);
     const men = party.guest || party.hosting ? everybody() : crewed ?? everybody();   // when the host has left nobody is there any more
@@ -666,7 +667,7 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
   const stage = createStage3d(host, {
     look: LOOK,
     live: ['arena'], guard: true, away: 'arena-away', person: { x: 0, z: 0 },
-    data: { hints: [], fps: 0, hp: PLAYER.health, max_hp: PLAYER.health, wave: 0, round: '', boss: null, bosses: 0, floor: 1, level: 1, levels, left: 0, kills: 0, heads: 0, falls: 0, score: 0, earned: 0, cash: 0, message: '', hint: '', result: '', mates: [], watching: false, watched: null, ping: '', net: '', friend: '', code: '', guest: false, standing: 'Paused', invite: '', search: '', seek: 'Search for players', best: 0, furthest: 0, record: '', loading: false, begun: false, shooter },
+    data: { hints: [], fps: 0, hp: PLAYER.health, max_hp: PLAYER.health, wave: 0, round: '', boss: null, bosses: 0, floor: 1, level: 1, levels, left: 0, kills: 0, heads: 0, falls: 0, score: 0, earned: 0, cash: 0, message: '', hint: '', result: '', mates: [], watching: false, watched: null, ping: '', net: '', friend: '', code: '', guest: false, standing: 'Paused', invite: '', search: '', seek: 'Search for players', best: 0, fresh: false, furthest: 0, record: '', loading: false, begun: false, shooter },
     actions: { ...shooter.actions, ...PICKS, board: ['Tab'], ...testing.actions },
     async build(s) {
       const { person } = s, turn = person.look;
