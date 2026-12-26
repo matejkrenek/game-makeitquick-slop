@@ -1,9 +1,13 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
-  { version: '0.140.0', date: '2026-12-26', changes: [
+  { version: '0.141.0', date: '2026-12-26', changes: [
     ['Skyscraper: the lifting platform works, F raises and lowers it with you on it, in co-op too. Zombies climb up after you', 'Mrakodrap: zvedací plošina funguje, F ji zvedne i spustí i s tebou, taky v co-opu. Zombíci za tebou vylezou'],
     ['Skyscraper: the lifting platform is far more detailed and stands on nearly every floor', 'Mrakodrap: zvedací plošina je mnohem podrobnější a stojí skoro na každém patře']
+  ] },
+  { version: '0.140.0', date: '2026-12-26', changes: [
+    ['Skyscraper: the portable toilets are modelled anew, inside too, and you can open them, walk in and shut the door behind you (F). Friends see the door move as well', 'Mrakodrap: toitoiky mají úplně nový model i zevnitř a dají se otevřít, můžeš vejít a zavřít za sebou (F). Kamarádi dveře vidí taky'],
+    ['Nobody is safe in there: a zombie that comes for you tears the door open', 'Nikdo v nich ale není v bezpečí: zombík, který si pro tebe přijde, dveře vytrhne']
   ] },
   { version: '0.139.1', date: '2026-12-26', changes: [
     ['Skyscraper: nobody sits in the helicopter any more, its windows are dark and its doors are shut', 'Mrakodrap: ve vrtulníku už nikdo nesedí, má tmavá okna a zavřené dveře']
