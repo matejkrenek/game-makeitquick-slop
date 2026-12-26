@@ -6,6 +6,9 @@ export default [
     ['It comes from crates, can be chosen for a duel and the merchant sells it for $2200', 'Padá z beden, jde vybrat pro 1v1 a obchodník ji prodává za $2200'],
     ['It takes sights, a muzzle brake, grips, a laser and a light', 'Jdou na ni mířidla, úsťová brzda, rukojeti, laser i světlo']
   ] },
+  { version: '0.127.1', date: '2026-12-26', changes: [
+    ['The M249 takes no attachments any more, only skins', 'Na M249 už nejdou žádné doplňky, jen skiny']
+  ] },
   { version: '0.127.0', date: '2026-12-26', changes: [
     ['The Mall looks new: marble, real seats, shelves full of clothes, shoes, books and toys, and small sale signs', 'Mall vypadá nově: mramor, pořádné sedačky, regály plné oblečení, bot, knih a hraček a malé cedule slev'],
     ['The Mall has new posters and shops with jokes, look at the books and into the windows upstairs', 'Mall má nové plakáty a obchody s vtípky, prohlédni si knihy i výlohy nahoře'],

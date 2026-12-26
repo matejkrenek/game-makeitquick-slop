@@ -67,7 +67,7 @@ import { svd } from '../weapons/svd/parts.js';
 import { shooting as svdShooting } from '../weapons/svd/shooting.js';
 import { COATS, finishes } from '../weapons/finishes.js';
 import { inside } from '../weapons/inside.js';
-import { akSights, m4Sights, coltSights, deagleSights, glockSights, sawSights, macSights, mp5Sights, pumpSights, r8Sights } from '../weapons/sights/sights.js';
+import { akSights, m4Sights, coltSights, deagleSights, glockSights, macSights, mp5Sights, pumpSights, r8Sights } from '../weapons/sights/sights.js';
 import { RAILS } from '../weapons/rail/rails.js';
 import { akMuzzles, m4Muzzles, coltMuzzles, macMuzzles, pistolMuzzles, pumpMuzzles, saigaMuzzles } from '../weapons/muzzle/muzzles.js';
 import { akGrips, m4Grips, saigaGrips, ssgGrips, svdGrips } from '../weapons/foregrips/foregrips.js';
@@ -144,7 +144,7 @@ export const arsenal = [
   },
   {
     id: 'm249', slot: 'long', name: 'M249', data: { ...m249, mechanics: sawMechanics, shooting: sawShooting, hands: sawHands }, ...beltFed,
-    full: 100, auto: true, sights: sawSights, from: [-0.18, -0.32, 0.2], under: [-0.02, -0.14, 0], slim: -0.04, supply: { start: 1, box: 0.75, most: 2 }
+    full: 100, auto: true, sights: [], from: [-0.18, -0.32, 0.2], under: [-0.02, -0.14, 0], slim: -0.04, supply: { start: 1, box: 0.75, most: 2 }
   },
   {
     id: 'saiga-12', slot: 'long', name: 'Saiga-12', data: { ...saiga12, mechanics: saigaMechanics, shooting: saigaShooting, hands: saigaHands },
