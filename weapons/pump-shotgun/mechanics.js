@@ -45,7 +45,7 @@ export const mechanics = {
   },
   takedown: { from: 200, best: 200, relock: 4, rail: 60 },   // it is not taken apart yet
   sounds: {
-    fire: 'shotgun-fire', 'dry-fire': 'shotgun-dry-fire', 'sear-break': 'shotgun-sear-break', 'trigger-dead': 'shotgun-trigger-dead',
+    fire: 'shotgun-fire', 'choke-fire': 'shotgun-choke-fire', 'duckbill-fire': 'shotgun-duckbill-fire', 'dry-fire': 'shotgun-dry-fire', 'sear-break': 'shotgun-sear-break', 'trigger-dead': 'shotgun-trigger-dead',
     'slide-grab': 'shotgun-pump-grab', 'barrel-unlock': 'shotgun-pump-unlock', 'round-extract': 'shotgun-extract', 'slide-rear': 'shotgun-pump-rear', eject: 'shotgun-eject',
     'round-strip': 'shotgun-lifter', 'round-chamber': 'shotgun-round-chamber', 'slide-front': 'shotgun-pump-front', 'barrel-lock': 'shotgun-barrel-lock', 'slide-move': 'shotgun-pump-move',
     'round-offer': 'shotgun-shell-offer', 'round-press': 'shotgun-shell-press', 'round-in': 'shotgun-shell-in',

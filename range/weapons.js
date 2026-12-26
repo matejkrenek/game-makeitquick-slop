@@ -56,7 +56,7 @@ import { COATS, finishes } from '../weapons/finishes.js';
 import { inside } from '../weapons/inside.js';
 import { akSights, m4Sights, coltSights, deagleSights, glockSights, macSights, pumpSights, r8Sights } from '../weapons/sights/sights.js';
 import { RAILS } from '../weapons/rail/rails.js';
-import { coltMuzzles, macMuzzles, pistolMuzzles } from '../weapons/muzzle/muzzles.js';
+import { akMuzzles, m4Muzzles, coltMuzzles, macMuzzles, pistolMuzzles, pumpMuzzles } from '../weapons/muzzle/muzzles.js';
 import { akGrips, m4Grips, ssgGrips, svdGrips } from '../weapons/foregrips/foregrips.js';
 import { bolting, inspectingBolt, reloadingBolt, unloadingBolt } from './bolt.js';
 import { idlePistol, idleRifle } from './idle.js';
@@ -90,11 +90,11 @@ export const arsenal = [
   },
   {
     id: 'pump-shotgun', slot: 'long', name: 'Remington 870', data: { ...pumpShotgun, mechanics: pumpMechanics, shooting: pumpShooting, hands: pumpHands },
-    full: 6, reload: reloadingShells, unload: unloadingShells, inspect: inspectingPump, pump: pumping, finish: finishing, sights: pumpSights, idle: idleRifle, slim: -0.03
+    full: 6, reload: reloadingShells, unload: unloadingShells, inspect: inspectingPump, pump: pumping, finish: finishing, sights: pumpSights, muzzles: pumpMuzzles, idle: idleRifle, slim: -0.03
   },
   {
     id: 'ak-47', slot: 'long', name: 'AK-47', data: { ...ak47, mechanics: akMechanics, shooting: akShooting, hands: akHands },
-    full: 30, reload: reloadingRifle, unload: unloadingRifle, inspect: inspectingRifle, sights: akSights, grips: akGrips, idle: idleRifle, from: [-0.18, -0.3, 0.2], under: [-0.02, -0.12, -0.04], modes: true
+    full: 30, reload: reloadingRifle, unload: unloadingRifle, inspect: inspectingRifle, sights: akSights, muzzles: akMuzzles, grips: akGrips, idle: idleRifle, from: [-0.18, -0.3, 0.2], under: [-0.02, -0.12, -0.04], modes: true
   },
   {
     id: 'desert-eagle', name: 'Desert Eagle', data: { ...deagle, mechanics: deagleMechanics, shooting: deagleShooting, hands: deagleHands },
@@ -129,7 +129,7 @@ export const arsenal = [
   },
   {
     id: 'm4', slot: 'long', name: 'M4', data: { ...m4, mechanics: m4Mechanics, shooting: m4Shooting, hands: m4Hands },
-    full: 30, reload: reloadingCarbine, unload: unloadingCarbine, inspect: inspectingRifle, sights: m4Sights, grips: m4Grips, idle: idleRifle, from: [-0.18, -0.3, 0.2], under: [-0.01, -0.1, 0], modes: true
+    full: 30, reload: reloadingCarbine, unload: unloadingCarbine, inspect: inspectingRifle, sights: m4Sights, muzzles: m4Muzzles, grips: m4Grips, idle: idleRifle, from: [-0.18, -0.3, 0.2], under: [-0.01, -0.1, 0], modes: true
   }
 ].map(kind => ({ ...kind, paces: { reload: 1, work: 1, draw: 1 }, rails: RAILS[kind.id] ?? [], finishes, data: { ...kind.data, coat: coatOf[kind.id] ?? COATS.pistol } }));
 for (const { id, data } of arsenal) data.inside = inside[id];   // what is inside of it and nobody sees is not drawn

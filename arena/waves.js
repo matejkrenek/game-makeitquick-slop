@@ -11,6 +11,7 @@ export const KINDS = {
   crawler: { name: 'Crawler', health: 65, speed: 0.95, harm: 10, scale: 1, points: 15, stagger: 0.7, haste: 0.8, voice: 1, bodies: ['man', 'clerk', 'woman'] },
   runner: { name: 'Runner', health: 75, speed: 4.4, harm: 10, scale: 0.98, points: 20, stagger: 0.6, haste: 0.25, voice: 4, bodies: ['runner'] },
   spitter: { name: 'Spitter', health: 90, speed: 1.5, harm: 16, scale: 1, points: 25, stagger: 0.8, haste: 0.6, voice: 2, far: 13, bodies: ['spitter'] },
+  broken: { name: 'Broken', health: 95, speed: 3.3, harm: 16, scale: 0.98, points: 30, stagger: 0.6, haste: 0.3, voice: 5, bodies: ['broken'] },   // comes along the ceiling, see ABOVE
   bloater: { name: 'Bloater', health: 230, speed: 1, harm: 45, scale: 1.06, points: 30, stagger: 0.35, haste: 0.7, voice: -4, bodies: ['bloater'] },   // harm = of its burst, right beside it
   brute: { name: 'Brute', health: 620, speed: 2.1, harm: 34, scale: 1.24, points: 60, stagger: 0.15, haste: 0.4, voice: -7, bodies: ['brute'] }
 };
@@ -39,6 +40,11 @@ export const LEGLESS = 0.3;   // the shot that takes a leg off leaves at least t
 export const SPIT = { speed: 11, wide: 0.95, stays: 4.5, burns: 11 };
 // The bloater: m its burst reaches, harm for the other zombies right beside it
 export const BURST = { reach: 3.6, harm: 170 };
+// The broken one on a ceiling, see above.js: m/s it crawls there, m to the side from which it hangs down over the player, harm of its fall when it does not get hold of them, harm it takes up there before it falls off,
+// s until it goes up for the first time and between two times, from and to, m the player has to be away then, m/s it flies to the side at most, m/s down at first and s the fall takes about, s without a step after which it comes down by itself.
+// low and high = m, how low a ceiling hangs and how high it can be, under = m, what ends lower than this is not in the way up there
+export const ABOVE = { speed: 3, near: 1.05, harm: 1.3, falls: 50, first: [0.8, 2.2], again: [6, 9], from: 2.2, leap: 3.4, push: 1.6, takes: 0.5, stays: 7, low: 1.95, high: 4.4, under: 1.4 };
+export const OVER = 0.9;   // m from its place to the ceiling it hangs from, OVER of 3d/puppet.js in the engine
 // A `grab` that reaches a player who stands holds them: s until they are pulled down on the back, s to the first bite and between two, share of its harm a bite and the fall take, share of what others do meanwhile and to who lies there,
 // near = m between both, far = m at which it has lost them, high = m one may be over the other, drags = m/s they are pulled about, after = s before it strikes again, stun = s it does nothing when it was thrown off, rest = s before anybody may catch or throw over the same player again, late = s after which it lets go in any case, throws = m/s into the fall.
 // slams = m/s with which a slam of a brute or a boss throws over whoever stands there
@@ -59,7 +65,7 @@ const BRUTES = 0.2;   // at most this part of a wave
 
 // Wave n from 1: { list: kinds in the order they come, alive: the most at once, gap: s between two of them, haste, health, harm, eager: how many times quicker, tougher, stronger and more eager they are than in wave 1 }
 // Each kind has the wave where it is met first, one alone, and then its share
-const COMES = { crawler: [1, 0.08, 0.01, 0.14], runner: [2, 0.1, 0.025, 0.34], spitter: [3, 0.05, 0.012, 0.15], bloater: [4, 0.04, 0.01, 0.12] };
+const COMES = { crawler: [1, 0.08, 0.01, 0.14], runner: [2, 0.1, 0.025, 0.34], spitter: [3, 0.05, 0.012, 0.15], broken: [3, 0.04, 0.008, 0.1], bloater: [4, 0.04, 0.01, 0.12] };
 export function waveOf(n, random = Math.random) {
   const count = min(90, 16 + 4 * n), brutes = n < 5 ? 0 : min(floor(count * BRUTES), max(n % 5 ? 0 : 1, floor((n - 3) / 3))), list = [];
   for (let i = 0; i < count - brutes; i++) {
@@ -67,7 +73,7 @@ export function waveOf(n, random = Math.random) {
     for (const [id, [first, share, more, most]] of Object.entries(COMES)) { if (n <= first) continue; const part = min(most, share + more * (n - first)); if (r < part) { kind = id; break; } r -= part; }
     list.push(kind);
   }
-  for (const [id, [first]] of Object.entries(COMES)) if (n === first) list[floor(list.length / 2)] = id;
+  Object.entries(COMES).filter(([, [first]]) => n === first).forEach(([id], i) => { list[floor(list.length / 2) + i * 3] = id; });
   for (let i = 0; i < brutes; i++) list.splice(round(list.length * (i + 1) / (brutes + 1)), 0, 'brute');
   return { list, alive: min(28, 10 + 2 * n), gap: max(0.35, 1.1 - 0.08 * n), haste: min(GROWS.mostHaste, 1 + GROWS.haste * (n - 1)), health: 1 + GROWS.health * (n - 1), harm: min(GROWS.mostHarm, 1 + GROWS.harm * (n - 1)), eager: min(GROWS.mostEager, 1 + GROWS.eager * (n - 1)) };
 }

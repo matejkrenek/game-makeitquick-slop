@@ -43,12 +43,13 @@ test('recordings are there and layers use only what exists', () => {
 });
 test('every event of the weapon has its sound', () => {
   const silent = ['bullet-exit', 'barrel-lock', 'function-check'];   // the same moment as the shot, the closed slide and the fallen striker
-  for (const name of Object.keys(EVENTS)) assert.equal(!!cue(name), !silent.includes(name), name);
+  const belt = ['lid-open', 'lid-shut', 'belt-laid'];   // only a weapon with a belt has them, under sounds of its own
+  for (const name of Object.keys(EVENTS).filter(name => !belt.includes(name))) assert.equal(!!cue(name), !silent.includes(name), name);
   for (const name of LASTING.filter(n => n !== 'spring-move')) assert.ok(cue(name).loop, name);
   for (const d of mechanics.demos) for (const e of demo(d.id)) if (!silent.includes(e.name)) assert.ok(plan(cue(e.name), { ...ROOMS.range, ...soundValues(e, mechanics) }).length, `${d.id}: ${e.name}`);
 });
 for (const [name, own] of [['the rifle', rifle], ['the M4', carbine], ['the Desert Eagle', eagle], ['the Colt', colt], ['the shotgun', pump], ['the sniper rifle', sniper], ['the Dragunov', marksman], ['the revolver', revolver], ['the MAC-10', mac]]) test(name + ' has its own sounds and every event is heard', () => {
-  for (const [event, id] of Object.entries(own.sounds)) { assert.ok(EVENTS[event] || LASTING.includes(event) || /^(quiet|compensator|brake|weight)-fire$/.test(event), event); assert.ok(cue(id), id); }
+  for (const [event, id] of Object.entries(own.sounds)) { assert.ok(EVENTS[event] || LASTING.includes(event) || /^(quiet|compensator|brake|weight|choke|duckbill)-fire$/.test(event), event); assert.ok(cue(id), id); }
   for (const d of own.demos) for (const e of record(own, d).events) if (!['bullet-exit', 'barrel-lock', 'function-check'].includes(e.name)) assert.ok(plan(cue(soundName(own, e.name)), { ...ROOMS.range, ...soundValues(e, own) }).length, `${d.id}: ${e.name}`);
 });
 test('every take is a piece of the file of its set', () => {
