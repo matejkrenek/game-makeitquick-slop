@@ -114,7 +114,8 @@ export function dress(kit, plan, rnd, written = []) {
 export function handrail(kit, long) { kit.box('trim', long - 0.1, 0.11, 0.035, [0, 0.86, 0.085], { tint: '#6b5138', edge: 0.012 }); for (let k = 0, n = Math.ceil(long / 1.6) + 1; k < n; k++) kit.box('steel', 0.04, 0.05, 0.07, [(-0.5 + k / (n - 1)) * (long - 0.4), 0.89, 0.035], some('#8d9896')); }
 // Something to hold on to along a corridor, wherever the wall is free
 function rail(kit, o) {
-  const cuts = o.taken.filter(t => t[2] < 1 && t[3] > 0.8).sort((a, b) => a[0] - b[0]);
+  // Things along another part of the corridor are in the list too, a rail to them would go across the doors of the neighbours
+  const cuts = o.taken.filter(t => t[2] < 1 && t[3] > 0.8 && t[1] > o.from && t[0] < o.to).sort((a, b) => a[0] - b[0]);
   let from = o.from;
   for (const [a, b] of [...cuts, [o.to, o.to]]) {
     const long = a - from;
