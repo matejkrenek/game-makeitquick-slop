@@ -6,6 +6,9 @@ export default [
     ['Zombies no longer float beside desks, slide over them or fall off and climb up again', 'Zombíci už se nevznášejí vedle stolů, nekloužou po nich a nepadají z nich pořád dokola'],
     ['Crawlers and dogs reach you even on high things, and dogs no longer turn away before they bite', 'Plazivci a psi na tebe dosáhnou i na vysokých věcech a psi se už před kousnutím neotáčejí pryč']
   ] },
+  { version: '0.134.3', date: '2026-12-26', changes: [
+    ['Logos of companies on the containers of Night port are much smaller and there are only a few of them', 'Loga firem na kontejnerech v Nočním přístavu jsou o hodně menší a je jich jen pár']
+  ] },
   { version: '0.134.2', date: '2026-12-26', changes: [
     ['Skyscraper: the hoist has better doors with windows, handles and a lock, a real control panel with a lever and a rail all around', 'Mrakodrap: výtah má hezčí dveře s okny, madly a zámkem, pořádný ovládací panel s pákou a zábradlí dokola'],
     ['Skyscraper: all signs are drawn anew, with pictures, bolts and rust', 'Mrakodrap: všechny cedule jsou nakreslené znovu, mají obrázky, šrouby a rez']
