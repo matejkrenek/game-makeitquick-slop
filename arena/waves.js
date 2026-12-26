@@ -35,7 +35,8 @@ export const WEAPONS = {
   'mac-10': { harm: 30, push: 1.1, through: 0, off: 0.45 },   // eighteen of them a second
   'm249': { harm: 44, push: 1.4, through: 0.45, off: 1 },
   'saiga-12': { harm: 14, pellets: 9, push: 0.4, through: 0, off: 0.7 },   // less than of the pump, but the next shot is there at once
-  'mp5': { harm: 36, push: 1.1, through: 0, off: 0.5 }
+  'mp5': { harm: 36, push: 1.1, through: 0, off: 0.5 },
+  'm4': { harm: 41, push: 1.3, through: 0.4, off: 0.8 }   // weaker than the AK-47, but quicker and more exact
 };
 // Harm into a whole arm or leg, before PLACES, after which the part that is hit comes off while its owner still lives: two or three shots of a pistol, one of a strong weapon. Without a leg it crawls, without arms it only bites
 export const LIMBS = { arm: 80, fore: 60, hand: 45, thigh: 85, shin: 60, foot: 45 };
