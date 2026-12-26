@@ -15,6 +15,7 @@ import { FOCUS, createFocusing } from '../range/focus.js';
 import { KEYS, createShooter } from '../range/shooter.js';
 import { carried } from '../range/weapons.js';
 import { tr } from '../lang/index.js';
+import { NEW_MENU } from '../menu/switch.js';
 import { write } from '../ui/draw.js';
 import { LONG, TEAMS, names } from '../ui/names.js';
 import { overHead, slowed } from '../ui/hud.js';
@@ -63,7 +64,7 @@ export const screens = () => [
     ['text', { name: 'Search', a: 'lt', x: 10, y: 18, w: 160, h: 12, text: '{search}', font: 'small', color: '#9aa097', edge: 'none' }],
     ['hud-plate', { a: 'ct', x: 0, y: 7, w: 96, h: 40, over: 'Round {round}', value: 'tally', under: 'first to {goal}', show: 'rounds' }],
     ['hud-standings', { a: 'ct', x: 0, y: 7, w: 204, h: 42, over: 'Round {round}', under: 'first to {goal}', show: 'many' }],
-    ['text', { name: 'Message', a: 'ct', x: 0, y: 66, w: 420, h: 24, text: '{message}', font: 'num', align: 0.5 }],
+    [NEW_MENU ? 'hud-message' : 'text', { name: 'Message', a: 'ct', x: 0, y: 66, w: 420, h: 24, text: '{message}', font: 'num', align: 0.5 }],
     ['text', { name: 'Detail', a: 'ct', x: 0, y: 90, w: 420, h: 14, text: '{detail}', font: 'text', align: 0.5 }],
     ['hud-brass', { a: 'lb', x: 11, y: -26, w: 90, h: 14 }],
     ['hud-health', { a: 'cb', x: -76, y: -10, w: 92, h: 30, show: 'stands' }],
@@ -596,7 +597,8 @@ export function createDuelStage(host, { menu, loadout, crates, music, other: els
     });
   }
   function showBoard(g, w, h, s) {
-    if (!s.input.down('board') || !s.data.begun || s.data.dummy || ['idle', 'done'].includes(match.phase)) return;
+    s.data.board = s.input.down('board') && s.data.begun && !s.data.dummy && !['idle', 'done'].includes(match.phase);
+    if (!s.data.board) return;
     const up = standing(), ping = id => { const p = friend.on ? friend.pingOf(id) : id === 'me' ? 0 : null; return p === null ? 'bot' : !friend.on ? '' : p === 0 ? 'host' : `${Math.round(p * 1000)} ms`; };
     const all = ['me', ...fighters().map(f => f.id)].map(id => ({ id, name: nameOf(id), me: id === 'me', down: !up.includes(id), ping: ping(id), ...match.men[id] })).sort((a, b) => b.points - a.points);
     const list = teams ? sides().map(side => ({ name: teamOf(side), points: match[side], own: side === 'me', men: all.filter(m => sideOf(m.id) === side) })) : [{ men: all }];

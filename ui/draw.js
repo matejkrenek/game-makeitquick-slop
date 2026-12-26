@@ -1,15 +1,20 @@
 // What the HUD and the menu draw with: fonts, silhouettes of weapons, soft shadows. Measures are in game pixels, the screen is 360 high
 import { drawText, fill as put, measure as wide, wrap as broken } from 'engine';
 import { tr } from '../lang/index.js';
+import { NEW_MENU } from '../menu/switch.js';
 
 // The HUD is in Saira, menus in Barlow. Both are loaded by index.html. The engine draws its own texts in the first five
 const saira = (name, size, weight = 500) => ({ name, family: 'Saira Semi Condensed', weight, size, cap: size * 0.7, line: size * 1.25 });
 const barlow = (name, size, weight = 500) => ({ name, family: 'Barlow Condensed', weight, size, cap: size * 0.7, line: size * 1.25 });
+// The new look has one font in two weights, see ui/plates.js
+const jost = (name, size, weight = 500) => ({ name, family: 'Jost', weight, size, cap: size * 0.7, line: size * 1.25 }), HEAVY = 'italic 800';
 export const fonts = {
   small: saira('Small', 8), text: saira('Text', 9.5), big: saira('Large', 15, 600), digits: saira('Digits', 8, 600), num: saira('Numbers', 20, 600),
-  menu: barlow('Menu', 11.5), 'menu-small': barlow('Menu, small', 8.5), 'menu-item': barlow('Menu item', 15), 'menu-on': barlow('Menu item, chosen', 15, 600), 'menu-title': barlow('Menu title', 26, 600), 'menu-name': barlow('Name of the game', 34, 600), 'menu-play': barlow('Play', 25, 600)
+  menu: barlow('Menu', 11.5), 'menu-small': barlow('Menu, small', 8.5), 'menu-item': barlow('Menu item', 15), 'menu-on': barlow('Menu item, chosen', 15, 600), 'menu-title': barlow('Menu title', 26, 600), 'menu-name': barlow('Name of the game', 34, 600), 'menu-play': barlow('Play', 25, 600),
+  ...NEW_MENU && { small: jost('Small', 8.6), text: jost('Text', 10), big: jost('Large', 15, HEAVY), digits: jost('Digits', 8.6, HEAVY), num: jost('Numbers', 21, HEAVY), name: jost('Name', 9, HEAVY), head: jost('Heading', 24, HEAVY) }
 };
-export const PALE = '#e9efe6', LIME = '#c9ff5e', WARM = '#ffb26b', RED = '#ff5a3d';
+// LIME = good or the player's own, WARM = careful, RED = bad
+export const [PALE, LIME, WARM, RED] = NEW_MENU ? ['#e6e4d8', '#ffc83d', '#ff9d4d', '#e5523f'] : ['#e9efe6', '#c9ff5e', '#ffb26b', '#ff5a3d'];
 
 // All of these take a text in English and show it in the language of the player (lang/index.js). raw = it is a name that somebody wrote, it stays as it is
 export const measure = (text, font) => wide(tr(text), font);
@@ -28,7 +33,7 @@ export function fitText(text, font, width) {
   while (n > 1 && wide(text.slice(0, n) + '…', font) > width) n--;
   return text.slice(0, n).trimEnd() + '…';
 }
-export function lift(g) { g.shadowColor = 'rgba(0,0,0,.75)'; g.shadowBlur = 2.4 * g.getTransform().a; g.shadowOffsetY = 0.4 * g.getTransform().a; }
+export function lift(g) { g.shadowColor = NEW_MENU ? 'rgba(6,10,6,.95)' : 'rgba(0,0,0,.75)'; g.shadowBlur = (NEW_MENU ? 3.2 : 2.4) * g.getTransform().a; g.shadowOffsetY = 0.4 * g.getTransform().a; }
 export function flat(g) { g.shadowColor = 'transparent'; g.shadowBlur = g.shadowOffsetY = 0; }
 
 // Side pictures made by tools/ui/silhouettes.mjs. A weapon without one is written by its name
@@ -47,10 +52,11 @@ export function silhouette(g, id, x, y, w, h, align = 1) {
   g.drawImage(img, x - iw * align, y - ih / 2, iw, ih);
   return iw;
 }
-export const capWidth = key => Math.max(11, 6 + tr(key).length * 4.6);
+export const capWidth = key => NEW_MENU ? Math.max(11, 6 + wide(tr(key), 'digits')) : Math.max(11, 6 + tr(key).length * 4.6);
 // A key as it looks on the keyboard, returns how wide it is
 export function keycap(g, key, x, y) {
   const w = capWidth(key);
+  if (NEW_MENU) { lift(g); g.fillStyle = PALE; g.fillRect(x, y - 5.5, w, 11); flat(g); write(g, key, x + w / 2, y, { font: 'digits', align: 0.5, shadow: false, color: '#1a1a17' }); return w; }
   g.fillStyle = 'rgba(12,15,13,.8)'; g.strokeStyle = 'rgba(233,239,230,.75)'; g.lineWidth = 0.6;
   g.beginPath(); g.roundRect(x, y - 5.5, w, 11, 1.6); g.fill(); g.stroke();
   write(g, key, x + w / 2, y, { font: 'digits', align: 0.5, shadow: false });

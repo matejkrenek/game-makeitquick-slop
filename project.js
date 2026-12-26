@@ -11,7 +11,10 @@ import { pieces } from './duel/pieces.js';
 import { fonts } from './ui/draw.js';
 import { elements as hud } from './ui/hud.js';
 import { elements as levels } from './ui/levels.js';
+import { elements as play } from './ui/play.js';
+import { NEW_MENU } from './menu/switch.js';
 import { elements as menu } from './ui/menu.js';
+import { elements as offer } from './ui/offer.js';
 import { conditions as skins } from './ui/loadout.js';
 import { conditions as looks } from './ui/wardrobe.js';
 import { conditions as measured } from './game/telemetry.js';
@@ -59,7 +62,7 @@ import { mechanics as svdMechanics } from './weapons/svd/mechanics.js';
 import { shooting as svdShooting } from './weapons/svd/shooting.js';
 import { hands as svdHands } from './weapons/svd/grips.js';
 import { deagle, deagleMagazine, firedCase50, round50 } from './weapons/desert-eagle/parts.js';
-import { adaptive, rooms, soundFolders } from './sound/cues.js';
+import { adaptive, rooms, soundFolders, touches } from './sound/cues.js';
 import { takes } from './sound/takes.js';
 import { akGrips, foregripObjects, ssgGrips, svdGrips } from './weapons/foregrips/foregrips.js';
 import { tables } from './data/tuning.js';
@@ -73,7 +76,7 @@ const sight = options => [{ id: 'sight', name: 'Sight', options }], grip = optio
 extend({
   project: { repo: 'matejkrenek/game-makeitquick-slop', hide: ['model', 'story', 'ui', 'world', 'cutscenes'], empty: true, ui: 'smooth' },   // the hidden views of the engine are for pixel art or not needed yet
   tables,   // numbers of weapons, characters and crates for the Database view
-  takes, adaptive, rooms, soundFolders: { ...soundFolders, 'Studio': studioSounds },
+  takes, adaptive, rooms, soundFolders: { ...soundFolders, ...NEW_MENU && touches, 'Studio': studioSounds },
   views: [
     { id: 'game', name: 'Game', icon: 'play', root: 'game', load: () => import('./game/view.js').then(m => m.createGameView) },
     { id: 'handling', name: 'Handling', icon: 'sound', root: 'handling', load: () => import('./handling/view.js').then(m => m.createHandlingView) },
@@ -106,7 +109,7 @@ extend({
     ...hospitalObjects(),
     ...inFolder('Other', { id: 'target', name: 'Paper target', side: 'Back', build: createTarget })
   ],
-  fonts, elements: { ...hud, ...levels, ...lessons, ...menu }, conditions: {
+  fonts, elements: { ...hud, ...levels, ...lessons, ...menu, ...NEW_MENU && { ...play, ...offer } }, conditions: {
     ...looks, ...skins, ...measured,
     alone: ['The game has begun, without a friend', d => d.begun && !d.net], net_full: ['The friend is here and nobody else may come', d => d.net === 'here' && !d.code], net_open: ['The game may begin, there are places for more friends', d => d.many && !!d.code], net_teams: ['The players may change the teams', d => d.trades], net_trades: ['The match goes on and the players may change the teams', d => d.begun && d.trades], teams: ['Two teams play', d => d.teams], names_free: ['The player may name the other team', d => d.teams && d.titles], names_set: ['Somebody in the other team names it', d => d.teams && !d.titles], free: ['Everybody against everybody', d => !d.teams], net_sizes: ['The player may choose how many play against each other', d => !d.teams && !d.guest && !d.unknown], net_sized: ['Somebody else chose how many play against each other', d => !d.teams && (d.guest || d.unknown)], net_code: ['There is a code for a friend', d => !!d.code], net_coded: ['There is a code for a friend and the game may begin', d => !!d.code && ['waiting', 'here'].includes(d.net)], net_failed: ['It did not connect', d => d.net === 'failed'], net_left: ['Nobody unknown is there any more', d => d.net === 'left'], net_alone: ['Nobody is connected and it may be', d => ['making', 'waiting', 'failed'].includes(d.net)], net_host: ['This player is the host', d => !d.guest], net_guest: ['The friend is the host', d => d.guest],
     pair: ['The duel has two fighters', d => !d.many], many: ['The duel has more than two fighters', d => d.many],
