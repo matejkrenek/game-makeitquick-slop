@@ -1,6 +1,9 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.128.1', date: '2026-12-26', changes: [
+    ['Zombies: a hitch at the start of the game is gone', 'Zombíci: zmizelo zaseknutí na začátku hry']
+  ] },
   { version: '0.128.0', date: '2026-12-26', changes: [
     ['New weapon: the M4, an automatic rifle. It shoots quicker than the AK-47, kicks less and is more accurate, but its hits are weaker', 'Nová zbraň: automatická puška M4. Střílí rychleji než AK-47, méně kope a je přesnější, ale má slabší zásah'],
     ['It comes from crates, can be chosen for a duel and the merchant sells it for $2200', 'Padá z beden, jde vybrat pro 1v1 a obchodník ji prodává za $2200'],
