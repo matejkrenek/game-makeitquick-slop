@@ -5,6 +5,9 @@ export default [
     ['The pause looks like the main menu: everything to choose from is on the left under each other', 'Pauza vypadá jako hlavní menu: všechny volby jsou vlevo pod sebou'],
     ['On the right of the pause are your weapons with what is on them, how the game goes and your upgrades', 'Vpravo jsou v pauze tvoje zbraně i s doplňky, jak si ve hře vedeš a tvoje vylepšení']
   ] },
+  { version: '0.94.2', date: '2026-12-26', changes: [
+    ['Before a match pictures of weapons have a dark background and names of teams are not underlined', 'Před zápasem mají obrázky zbraní tmavé pozadí a jména týmů nejsou podtržená']
+  ] },
   { version: '0.94.1', date: '2026-12-26', changes: [
     ['Sharper pictures of the first loading and of the loading of every map and mode', 'Ostřejší obrázky úvodního načítání i načítání všech map a módů'],
     ['A smaller label of the map while a mode loads', 'Menší štítek s názvem mapy při načítání módu']
