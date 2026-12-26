@@ -5,12 +5,13 @@ import { changes } from './changes.js';
 import { crates } from './crates.js';
 import { credits } from './credits.js';
 import { home } from './home.js';
+import { loadout } from './loadout.js';
 import { merchant } from './merchant.js';
 import { modes } from './modes.js';
 import { settings } from './settings.js';
 
 export const PAGES = {
-  '': home, achievements, consent, welcome, modes, crates, settings, changes, credits,
+  '': home, achievements, consent, welcome, modes, crates, loadout, settings, changes, credits,
   shop: merchant,
   empty: { title: '', draw() {} }
 };
