@@ -374,7 +374,7 @@ def pieces(one):
     q, u = base['fvert'], base['fuvs']
     lost = np.zeros(len(p), bool)
     lost[list(hidden)] = True
-    if not topless:   # the neck goes on under the collar, otherwise there is a hole when the head bows
+    if one['wear'][0].startswith('male') and not topless:   # the neck goes on under the collar, otherwise there is a hole when the head bows. A blouse is too tight for it
         lost &= ~((p[:, 1] > REST['head'][1] - 150) & (np.abs(p[:, 0]) < 105))
     ok = (q.max(1) < BODY) & ~lost[q].all(1)
     moves = []
@@ -694,8 +694,6 @@ def paint(one, list_, maps, body):
     for i, k in enumerate(rnd.choice(np.flatnonzero(cloth_), 16)):
         q = p - p[k]
         a, wide = rnd.uniform(-0.5, 0.5), rnd.uniform(5, 20)
-        if one['wear'][0].startswith('female') and p[k, 1] > 1100 and n[k, 2] < 0:   # not on her breasts
-            continue
         side = np.hypot(q[:, 0], q[:, 2])
         d = np.hypot(side / 1.7, q[:, 1] + a * q[:, 0]) + np.where(n @ n[k] > 0, 0, 999)
         hole = np.maximum(hole, np.where(cloth_, wide - d + (noise(p, 14, 4, 46) - 0.5) * 16, -99))
