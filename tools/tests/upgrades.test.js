@@ -43,6 +43,13 @@ test('what they make adds up, a curse halves the health', () => {
   up.take('thick-skin'); up.take('thick-skin'); up.take('hollow-points');
   assert.ok(up.health === 120 && Math.abs(up.harm - 1.1) < 1e-9);
   assert.deepEqual(told, ['hollow-points', 1]);
+  up.take('deep-pockets'); up.take('medic'); assert.ok(up.carry === 1.25 && up.aid === 1.25);
   up.take('glass-cannon'); up.take('dinner-bell');
   assert.ok(up.health === 60 && Math.abs(up.harm - 2.2) < 1e-9 && up.points === 1.5 && up.crowd === 1.4);
+});
+test('healing at once is offered only to who is hurt', () => {
+  let hurt = false; const up = createUpgrades({ wounded: () => hurt }), comes = () => { for (let i = 0; i < 500; i++) if (up.offer(3).some(o => o.id === 'patch-up')) return true; return false; };
+  assert.ok(!comes() && up.mends === 0);
+  hurt = true; assert.ok(comes());
+  up.take('second-wind'); up.take('second-wind'); assert.equal(up.mends, 0.5);
 });

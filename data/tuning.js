@@ -2,6 +2,7 @@
 // Nothing is defined here, only where each number is in the code (tuned() of the engine, lib/tuning.js). What is changed in the view goes right there, so a new weapon is in the table by itself
 import { tuned } from '../engine/lib/tuning.js';
 import { GROWS, KINDS, PLACES, PLAYER, WEAPONS } from '../arena/waves.js';
+import { SUPPLY } from '../arena/supply.js';
 import { STRIKES } from '../arena/strikes.js';
 import { LISTS } from '../collection/items.js';
 import { PAYS, PRIZES } from '../collection/rewards.js';
@@ -95,7 +96,7 @@ const people = tuned({
   things: [{ id: 'player', name: 'Player', of: { me: FIGHTERS.player, arena: PLAYER } }, { id: 'bot', name: 'Opponent (bot)', of: { me: FIGHTERS.bot } }],
   fields: [
     title('Health'),
-    range('health', 'Health', 'me.health', 10, 1000, 5), range('heals', 'Heals after a wave of zombies in (s)', 'arena.heals', 0.5, 8, 0.5),
+    range('health', 'Health', 'me.health', 10, 1000, 5), range('heals', 'Second wind heals all in (s)', 'arena.heals', 0.5, 8, 0.5),
     title('Speed (m/s)'),
     range('speed', 'Walking', 'me.speed', 0.5, 6, 0.1), range('run', 'Running', 'me.runSpeed', 2, 12, 0.1), range('aim', 'While aiming', 'me.aimSpeed', 0.2, 6, 0.1), range('low', 'In a crouch', 'me.lowSpeed', 0.2, 5, 0.1), range('leap', 'Jump off the ground', 'me.leap', 1.5, 6, 0.1, { hint: '2.9 is 43 cm high' }),
     title('Slide'),
@@ -146,6 +147,15 @@ const waves = tuned({
   ]
 });
 
+const supplies = tuned({
+  id: 'supplies', name: 'Rounds and first aid', one: 'Rule', note: 'What the player has against zombies and what lies on the map. Rounds are counted in magazines of each weapon.', things: [{ id: 'all', name: 'Boxes', of: SUPPLY }],
+  fields: [
+    range('start', 'Spare magazines at the start', 'start', 0, 20, 1), range('box', 'Magazines in a box', 'box', 0.5, 10, 0.5), range('most', 'Spare magazines at most', 'most', 1, 40, 1),
+    range('share', 'For the weapon not in the hand (%)', 'share', 0, 100, 5, { times: 100 }), range('every', 'A box after so much health of dead zombies', 'every', 50, 5000, 50), range('out', 'Boxes of rounds on the map at most', 'out', 1, 4, 1),
+    range('heals', 'First aid heals (%)', 'heals', 5, 100, 5, { times: 100 }), range('rest', 'Between first aid kits, at least (s)', 'rest', 0, 120, 1)
+  ]
+});
+
 const strikes = tuned({
   id: 'strikes', name: 'Kicks and pushes', one: 'Strike', things: Object.entries(STRIKES).map(([id, of]) => ({ id, name: of.name, of })),
   fields: [range('harm', 'Damage', 'harm', 0, 200, 1), range('far', 'Reach (m)', 'reach.far', 0.5, 4, 0.05), range('throws', 'Throws away (m/s)', 'throws', 0, 25, 0.1), range('stun', 'Stuns for (s)', 'stun', 0, 4, 0.05)]
@@ -169,4 +179,4 @@ const brass = tuned({
   ]
 });
 
-export const tables = [weapons, attachments, maps, people, body, bots, zombies, waves, strikes, crates, brass];
+export const tables = [weapons, attachments, maps, people, body, bots, zombies, waves, supplies, strikes, crates, brass];

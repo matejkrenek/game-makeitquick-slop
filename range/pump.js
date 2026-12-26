@@ -37,8 +37,8 @@ const SHELL = [
   [0, 'shell'], [0, 'hand', ['shell', 0.09, true]], [0.02, 'grip', 0.3], [0.03, 'feed', [120, 1080]], [0.2, 'feed', [62, 520]], [0.21, 'tilt', [0.02, 0.02, -0.06]],
   [0.325, 'feed', [0, 560]], [0.33, 'tilt', [-0.05, -0.02, 0.05]], [0.45, 'breath']
 ], NEXT = [0.455, 'hand', ['pouch', 0.17, true]], EACH = 0.63;
-export const reloadingShells = ({ rounds = 0, open }, random = Math.random) => {
-  const list = [[0, 'work', true], [0, 'hand', ['pouch', 0.3, true]], [0.06, 'tilt', [0.05, 0, -0.05]]], left = FULL - rounds;
+export const reloadingShells = ({ rounds = 0, open, spare = Infinity }, random = Math.random) => {
+  const list = [[0, 'work', true], [0, 'hand', ['pouch', 0.3, true]], [0.06, 'tilt', [0.05, 0, -0.05]]], left = Math.min(FULL - rounds, spare);
   if (left <= 0) return open ? pumping({ style: 'steady' }, random) : [];
   let t = 0.3;
   for (let i = 0; i < left; i++) {
