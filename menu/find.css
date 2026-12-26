@@ -32,9 +32,9 @@
 .wants .kind img{position:absolute;right:.4cqw;top:.7cqw;height:118%;z-index:-2;filter:var(--dull);opacity:.45}
 .wants .kind[aria-pressed=true] img{filter:none;opacity:1}
 .wants .kind.unfit :is(b,img){opacity:.35}
-.wants .men{height:3.2cqw;display:grid;place-items:center;font-size:1.5cqw;line-height:1}
+.wants .many{height:3.2cqw;display:grid;place-items:center;font-size:1.5cqw;line-height:1}
 .wants .no{animation:ds-no .3s}
 .wants footer{display:flex;align-items:center;gap:.6cqw;margin-top:1.8cqw}
 .wants footer p{flex:1;margin:0;font-weight:500;font-style:normal;font-size:max(9px,.98cqw)}
-.ds-menu .push.faint{background:#1a1a1714;color:var(--ink);box-shadow:inset 0 0 0 .13cqw var(--ink)}
-.ds-menu .push.faint:hover{background:#1a1a1733}
+.ds-menu .wants .push.faint{background:#1a1a1714;color:var(--ink);box-shadow:inset 0 0 0 .13cqw var(--ink)}
+.ds-menu .wants .push.faint:hover{background:#1a1a1733}
