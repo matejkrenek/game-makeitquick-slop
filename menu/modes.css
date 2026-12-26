@@ -1,0 +1,52 @@
+/* The page of modes, menu/modes.js: small flat cards, not those of a phone. Sizes and places come from there as variables */
+.ds-menu .card{position:absolute;isolation:isolate;left:var(--l);top:var(--t);width:var(--w);height:var(--h);padding:0 0 1cqw 1.2cqw;display:flex;flex-direction:column;justify-content:flex-end;color:var(--ink);font-size:var(--word);line-height:1;text-shadow:none;transition:left .34s cubic-bezier(.2,1.2,.4,1),top .34s cubic-bezier(.2,1.2,.4,1),width .34s cubic-bezier(.2,1.2,.4,1),height .34s cubic-bezier(.2,1.2,.4,1),font-size .26s cubic-bezier(.2,1.25,.4,1)}
+.card::before{content:"";position:absolute;inset:0;z-index:-2;background:color-mix(in srgb,var(--base) var(--thick),transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--line) 20%,transparent);transition:background .14s,box-shadow .14s}
+.ds-menu .card.on{z-index:2;color:var(--onhot);text-shadow:0 .05em .14em #250704c0}
+.card.on::before{background:var(--hot);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--line) 50%,transparent)}
+.card.go{scale:.97}
+.card>small{display:block;margin-top:.4cqw;max-width:min(15cqw,60%);font-size:max(9px,.98cqw);font-weight:500;font-style:normal;line-height:1.3;letter-spacing:0;white-space:normal}
+.card .man{position:absolute;inset:0;z-index:-1;clip-path:inset(0)}
+.card .man img{position:absolute;right:var(--mr);top:var(--mt);height:var(--mh);width:auto;filter:var(--dull);transform-origin:50% 60%;transition:filter .2s,height .34s cubic-bezier(.2,1.2,.4,1),top .34s cubic-bezier(.2,1.2,.4,1),transform .34s cubic-bezier(.2,1.5,.4,1)}
+.card.on .man img{filter:var(--lit);transform:scale(1.04)}
+/* How long it takes, and the player's record */
+.badge{position:absolute;left:1.2cqw;display:flex;align-items:center;white-space:nowrap;line-height:1;letter-spacing:0;text-shadow:none}
+.badge svg{display:block;flex:none;fill:currentColor}
+.badge.time{top:1cqw;height:1.3cqw;gap:.3cqw;padding:0 .45cqw 0 .3cqw;font-size:max(8px,.76cqw);text-transform:lowercase;background:var(--bone);color:var(--key)}
+.badge.time svg{width:.9cqw;height:.9cqw}
+.badge :is(.hand,.hour){fill:none;stroke:var(--bone);stroke-width:2.6;stroke-linecap:round;transform-origin:12px 12px}
+.card.on .hand{animation:ds-hand .6s cubic-bezier(.3,.6,.25,1) both}
+.card[aria-busy=true] .hand{animation:ds-hand .8s linear infinite}
+@keyframes ds-hand{to{transform:rotate(360deg)}}
+.badge.record{top:2.55cqw;height:1.45cqw;font-size:max(8px,.88cqw);gap:.35em;padding:0 .5em 0 .35em;background:var(--gold);color:#2b1a05}
+.badge.record svg{width:1em;height:1em}
+.badge.record small{font-size:.74em;text-transform:uppercase;letter-spacing:.05em}
+
+/* Buttons over the cards, dark plates with light letters. The code is written on a dark ground */
+#quick{display:none;right:15cqw;top:15.5cqh;z-index:3;height:2.6cqw;gap:.6cqw;font-size:1.1cqw;line-height:1}
+.p-modes #quick{display:flex}
+#quick>*{display:flex;align-items:center;gap:.55cqw;height:100%;margin:0;padding:0 1cqw;white-space:nowrap;background:var(--bone);color:var(--key);transition:background .12s}
+#quick>button:hover{background:var(--bright)}
+#quick svg{width:1.25cqw;height:1.25cqw;flex:none;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:square}
+#quick #join{color:var(--light);background:#0a100a59;box-shadow:inset 0 0 0 .13cqw var(--light)}
+#quick #join:hover{background:#0a100a99}
+#quick #join.open{background:var(--hot);color:var(--onhot);box-shadow:none}
+#quick label{display:flex;align-items:center;gap:.55cqw}
+#code{all:unset;box-sizing:border-box;width:7cqw;height:1.8cqw;padding:0 .5cqw;background:#e6e4d8;color:#1c211a;letter-spacing:.14em;user-select:text;cursor:text}
+#code::placeholder{color:#1c211a;opacity:.4}
+#quick form.no{animation:ds-no .3s}
+#come:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:.25em}
+
+/* What is asked before the first page */
+.ask #panel{display:block;left:15cqw;top:24cqh;width:38cqw;font-size:1.35cqw;line-height:1.45;font-style:normal;font-weight:500;text-shadow:var(--shadow)}
+.ask h2{margin:0 0 1.4cqw;font-size:3cqw;font-weight:800;font-style:italic;line-height:1.05;text-transform:uppercase}
+.ask p{margin:0 0 .9cqw}
+.ask footer{display:flex;gap:.6cqw;margin:2cqw 0 1cqw;text-shadow:none}
+.ds-menu.ask #panel .push{height:3.2cqw;padding:0 1.6cqw;font-size:1.4cqw;background:var(--light);color:var(--bone)}
+.ds-menu.ask #panel .push:hover{background:#fff}
+.ds-menu.ask #panel .push.faint{background:#0a100a59;color:var(--light);box-shadow:inset 0 0 0 .13cqw var(--light)}
+.ds-menu.ask #panel .push.faint:hover{background:#0a100a99}
+.ask small{font-size:max(9px,1.05cqw);opacity:.85}
+.tongues{display:flex;gap:.35cqw;margin-top:2.4cqw}
+.tongues button{padding:.45cqw .9cqw .5cqw;box-shadow:inset 0 0 0 1px #e6e4d83d;font-size:1.05cqw}
+.tongues button:hover{background:#e6e4d82b}
+.ds-menu #panel .tongues button[aria-checked=true]{background:var(--light);color:var(--bone);box-shadow:none;text-shadow:none}
