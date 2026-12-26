@@ -366,6 +366,24 @@ export const adaptive = {
     cue('marksman-rear', 'Dragunov carrier at the back', { force: 0.8 },
       take('slide-rear', 0.6, { name: 'Steel', pitch: -5, by: HIT }), take('steel', 0.2, { name: 'Long barrel rings', pitch: -4, by: SOFT }))
   ],
+  // The Saiga-12: the shells of the pump shotgun, but a shorter and harder blast, because the next one may come in a fifth of a second, and the steel of its carrier right after it. Hulls and pellets are those of the pump shotgun
+  'Saiga': [
+    { ...cue('saiga-fire', 'Saiga shot', { last: false },
+      take('blast', 1.05, { name: 'Blast', pitch: -1, room: 0.45, vary: 0.4, loud: 0.6 }),
+      take('boom', 0.6, { name: 'Push', lp: 300, pitch: 1, room: 0.3, vary: 0.5, loud: 0.8 }),
+      take('shotgun', 0.75, { name: 'Edge', pitch: -2, lp: 10000, room: 0.4, vary: 0.35, loud: 0.6 }),
+      take('rifle-body', 0.45, { name: 'Gas in the tube', lp: 1500, pitch: -6, room: 0.35, vary: 0.4, loud: 0.8 }),
+      take('shotgun-open', 0.5, { name: 'Roll after the shot', at: 0.05, lp: 4400, pitch: -4, room: 0.25, vary: 0.5, loud: 0.8, by: [by('open', 'vol', [0, 0.25], [1, 1])] })
+    ), bus: 'shot', duck: { to: 0.25, hold: 0.04, back: 0.25 } },
+    cue('saiga-rear', 'Saiga carrier at the back', { force: 0.8 },
+      take('slide-rear', 0.66, { name: 'Steel', pitch: -5, by: HIT }), take('mag-knock', 0.24, { name: 'Weight', pitch: -8, lp: 2200, by: SOFT }), take('steel', 0.14, { name: 'Receiver rings', pitch: -4, by: SOFT })),
+    cue('saiga-front', 'Saiga carrier closes', { force: 0.9 },
+      take('carrier-front', 0.7, { name: 'Steel', pitch: -3, by: HIT }), take('mag-knock', 0.24, { name: 'Weight', pitch: -7, lp: 2400, by: SOFT }), take('steel', 0.12, { name: 'Dust cover', pitch: 1, hp: 900, by: SOFT })),
+    cue('saiga-magazine-seat', 'Box of shells clicks in', { force: 0.6, load: 1 },
+      take('heavy-seat', 0.7, { name: 'Pushed home', pitch: -4, by: HIT }), take('polymer', 0.22, { name: 'Plastic box', pitch: -5, at: 0.015, by: SOFT }), take('mag-knock', 0.26, { name: 'Weight of shells', pitch: -8, lp: 2200, at: 0.03, by: SOFT })),
+    cue('saiga-magazine-release', 'Box of shells swings out', { force: 0.4, load: 0.5 },
+      take('mag-release', 0.5, { name: 'Lever', pitch: -4 }), take('polymer', 0.18, { name: 'Plastic box', pitch: -5 }))
+  ],
   // The pump shotgun, used by weapons/pump-shotgun: a thick low blast instead of a crack, then the two strokes of the pump. Its forend is the slide of the engine
   'Shotgun': [
     { ...cue('shotgun-fire', 'Shotgun shot', { last: false },
@@ -697,6 +715,11 @@ export const adaptive = {
       take('on-wood', 0.34, { name: 'Hand on a ceiling', pitch: 4, room: 0.9, vary: 3, loud: 3, when: { way: 'claw' }, by: [...SOFT, ...AWAY] }),
       take('drag', 0.3, { name: 'Nails', at: 0.03, pitch: 9, room: 0.8, vary: 3, loud: 3, when: { way: 'claw' }, by: [...SOFT, ...AWAY] }),
       take('fall-weight', 0.55, { name: 'Of a brute', pitch: -3, lp: 900, room: 0.8, vary: 1, by: [by('weight', 'vol', [0, 0], [1, 1]), ...DULL] })), bus: 'dummies' },
+    { ...cue('hound-growl', 'A guard dog growls', { voice: 0, force: 0.9, distance: 5 }, take('hound-growl', 0.85, { name: 'Voice', pitch: -2, room: 0.6, vary: 1, loud: 2, by: [VOICE, ...SOFT, ...AWAY] })), bus: 'dummies' },
+    { ...cue('hound-snarl', 'It leaps or bites', { voice: 0, force: 0.9, distance: 2 }, take('hound-snarl', 0.85, { name: 'Voice', pitch: -2, room: 0.5, vary: 1, loud: 2, by: [VOICE, ...SOFT, ...AWAY] })), bus: 'dummies' },
+    { ...cue('hound-bark', 'It tells the others to attack', { voice: 0, force: 1, distance: 6 }, take('hound-bark', 0.85, { name: 'First', pitch: -1.5, room: 1, vary: 0.8, loud: 1, by: [VOICE, ...AWAY] }), take('hound-bark', 0.9, { name: 'Second', pitch: -2, at: 0.27, room: 1, vary: 0.8, loud: 1, by: [VOICE, ...AWAY] })), bus: 'dummies' },
+    { ...cue('hound-whine', 'It is hurt or lost', { voice: 0, force: 0.8, distance: 3 }, take('hound-whine', 0.6, { name: 'Voice', pitch: -2, room: 0.6, vary: 1, loud: 2, by: [VOICE, ...SOFT, ...AWAY] })), bus: 'dummies' },
+    { ...cue('hound-step', 'Paws', { force: 0.5, distance: 3 }, take('step-floor', 0.2, { name: 'Paw', pitch: 3, hp: 180, room: 0.5, vary: 2, loud: 3, by: [...SOFT, ...AWAY] }), take('polymer', 0.12, { name: 'Claws', pitch: 9, hp: 1500, room: 0.5, vary: 3, loud: 4, by: [...SOFT, ...AWAY] })), bus: 'dummies' },
     { ...cue('joints', 'Joints that bend the wrong way', { force: 0.8, distance: 4 },
       ...[0, 0.07, 0.11, 0.21, 0.26].map((at, i) => take(i % 2 ? 'polymer' : 'striker', i % 2 ? 0.5 : 0.42, { name: 'Crack ' + (i + 1), at, pitch: [-5, 7, -8, 4, -3][i], room: 0.7, vary: 4, loud: 4, by: [...SOFT, ...AWAY] })),
       take('knee', 0.4, { name: 'Bone', at: 0.12, pitch: 7, room: 0.6, vary: 3, loud: 2, by: [...SOFT, ...AWAY] })), bus: 'dummies' },

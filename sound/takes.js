@@ -94,6 +94,10 @@ export const takes = Object.fromEntries([
   set('snarl', 'Zombie, short snarls', OCULUS),
   set('howl', 'Zombie that saw somebody', OCULUS),
   set('last-breath', 'Zombie, its last breath', OCULUS),
+  set('hound-growl', 'Guard dog, long growls', 'locontrario23 and akiuee on freesound, CC0'),
+  set('hound-snarl', 'Guard dog, snaps and snarls', 'klangfabrik, strongbot and larebl on freesound, CC0'),
+  set('hound-bark', 'Guard dog, single barks', 'ivolipa and 14FPanskaZummer_Jakub on freesound, CC0'),
+  set('hound-whine', 'Guard dog, whines', 'esperri on freesound, CC0'),
   set('splat', 'Something soft that bursts', 'OwlishMedia, CC0'),
   set('rub-steel', 'Steel on steel', FREE),
   set('rub-mag', 'Magazine in the grip, sliding', FREE)

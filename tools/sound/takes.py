@@ -25,6 +25,9 @@ SINGLE = {
     '401346': ('dev', 'GiocoSound', 'CC0 1.0'), '321841': ('dev', 'n_audioman', 'CC BY 3.0, cut'), '421791': ('dev', 'markbolden', 'CC0 1.0'), '30934': ('dev', 'aust_paul', 'CC0 1.0'),
     '328168': ('dev', 'InspectorJ', 'CC BY 3.0, cut'), '170505': ('dev', 'SpliceSound', 'CC0 1.0'), '118985': ('eval', 'ragamuffin', 'CC0 1.0'),
     '346695': ('dev', 'Adam_N', 'CC0 1.0'), '346694': ('dev', 'Adam_N', 'CC0 1.0'), '346693': ('dev', 'Adam_N', 'CC0 1.0'), '346692': ('dev', 'Adam_N', 'CC0 1.0'), '389665': ('dev', 'TylerAM', 'CC0 1.0'),
+    # Dogs
+    '395921': ('dev', 'locontrario23', 'CC0 1.0'), '337167': ('dev', 'akiuee', 'CC0 1.0'), '434049': ('eval', 'klangfabrik', 'CC0 1.0'), '341090': ('dev', 'strongbot', 'CC0 1.0'), '427871': ('dev', 'larebl', 'CC0 1.0'),
+    '332176': ('dev', 'ivolipa', 'CC0 1.0'), '332173': ('dev', 'ivolipa', 'CC0 1.0'), '418156': ('dev', '14FPanskaZummer_Jakub', 'CC0 1.0'), '118968': ('dev', 'esperri', 'CC0 1.0'), '118969': ('dev', 'esperri', 'CC0 1.0'),
 }
 
 
@@ -134,6 +137,13 @@ STEPS = {
     'land-snow': (520, many('personagem/land_snow', 1, 2), {'whole': True, 'hp': 60}),
     'land-wood': (380, many('personagem/land_wood', 1, 2), {'whole': True, 'hp': 50}),
     'land-metal': (400, many('personagem/land_metal', 1, 2), {'whole': True, 'hp': 45}),
+}
+# Voices of the guard dogs, pieces of longer recordings: set: ([(source, from s, to s)], cut bass in Hz)
+VOICES = {
+    'hound-growl': ([('fsd:395921', 0.95, 2.55), ('fsd:395921', 3.15, 4.3), ('fsd:395921', 5.35, 6.8), ('fsd:337167', 3.1, 5.15), ('fsd:337167', 5.95, 8.0), ('fsd:337167', 9.8, 11.9)], 60),
+    'hound-snarl': ([('fsd:434049', 5.68, 6.85), ('fsd:434049', 12.6, 13.4), ('fsd:341090', 4.0, 4.8), ('fsd:341090', 11.4, 12.4), ('fsd:427871', 2.3, 3.1), ('fsd:427871', 7.85, 8.8)], 80),
+    'hound-bark': ([('fsd:332176', 0.12, 0.4), ('fsd:332176', 0.38, 0.62), ('fsd:332176', 0.62, 0.9), ('fsd:332176', 1.06, 1.45), ('fsd:418156', 2.42, 2.75), ('fsd:418156', 3.55, 3.9)], 80),
+    'hound-whine': ([('fsd:118969', 0.2, 1.3), ('fsd:118969', 1.55, 2.4), ('fsd:118969', 3.0, 3.8), ('fsd:118968', 0.5, 1.45)], 250),
 }
 # A body that slides through something loose is thousands of the same grains that a step crushes: pieces of the steps thrown over each other, dense at first and rarer as it slows down. set: (steps, cut bass in Hz, length of a piece in ms)
 SLIPS = {
@@ -376,6 +386,9 @@ def main():
             takes.append(cut(read(source), longest, which, **options))
             rows.append((f'{name}-{n}', source, *credit(source)))
         cuts[name] = write(name, takes)
+    for name, (sources, hp) in VOICES.items():
+        cuts[name] = write(name, [ends(high(read(s), hp)[int(a * RATE):int(b * RATE)].copy(), 0.012, 0.2) for s, a, b in sources])
+        rows += [(f'{name}-{n}', s, *credit(s)) for n, (s, *_) in enumerate(sources, 1)]
     made = {}
     for name, (longest, sources, options) in STEPS.items():
         options, takes = dict(options), []
