@@ -1,6 +1,10 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.55.0', date: '2026-12-26', changes: [
+    ['Zombies on the ground can be finished with a stomp on the head: F when one crawls or lies in front of you', 'Zombíky na zemi můžeš dorazit dupnutím na hlavu: F, když se před tebou plazí nebo leží'],
+    ['It kills with one blow, with an empty magazine too, and your friends see it', 'Zabije jednou ranou i s prázdným zásobníkem a kamarádi to vidí']
+  ] },
   { version: '0.53.0', date: '2026-12-26', changes: [
     ['With friends against zombies, rounds and first aid that one of you finds are for all of you', 'Když hraješ s kamarády proti zombíkům, náboje a lékárničky, které jeden najde, dostanou všichni'],
     ['You see the level of each friend in the corner', 'V rohu vidíš i level každého kamaráda']
