@@ -21,6 +21,7 @@ import { stairwell, well } from './stairwell.js';
 import { createAround } from './tower/around.js';
 import { LITTER, cyl, ladder, shade } from './tower/site.js';
 import { DRAW, stop } from './tower/things.js';
+import { createToilets } from './tower/toilet.js';
 import { windowMaterials } from './windows.js';
 
 const LENDS = { ...BASE, ...MORE }, { PI, sin, cos, abs, max, min } = Math, [X0, Z0, X1, Z1] = BOX, LIP = 0.3, MIDDLE = (Z0 + Z1) / 2;   // m the floor goes on behind the railing
@@ -41,7 +42,7 @@ export default (seed = 7, storey = 1) => {
 
 async function build(stage, base, m, plan, gates, storey) {
   const rest = pace(), { scene, person } = stage, how = { ...KINDS[plan.kind], theme: plan.theme }, afar = createAfar(), rnd = dice(plan.seed % 99991 + 17);
-  const kit = createKit({ scene, person }, m, base, { quiet: ['slab', 'blood', 'dried', 'wet', 'grime', 'wire', 'net', 'flood', 'floodBad', 'cagelight', 'pit', 'boards', 'bands', 'labels', 'mixer', 'racks', 'glow', 'gloom', 'tarp', 'sheet', 'lit', 'shown', 'films', 'goods', 'telly', 'screens', 'wares'], afar });
+  const kit = createKit({ scene, person }, m, base, { quiet: ['slab', 'blood', 'dried', 'wet', 'grime', 'wire', 'net', 'flood', 'floodBad', 'cagelight', 'pit', 'boards', 'bands', 'labels', 'mixer', 'racks', 'glow', 'gloom', 'tarp', 'sheet', 'lit', 'shown', 'films', 'goods', 'telly', 'screens', 'wares', 'loo', 'dome'], afar });
   shell(kit, plan, how);
   floor(kit, plan, how, rnd);
   await rest();
@@ -68,6 +69,8 @@ async function build(stage, base, m, plan, gates, storey) {
   await rest();
   await kit.finish();
   await rest();
+  const toilets = await createToilets(stage, m, plan);
+  await rest();
   scene.userData.afar = afar;
   // Light: the moon, the sky, always the same number of lamps
   const night = new THREE.HemisphereLight('#a9bcdc', '#6a665e', 2), moon = sunlight(scene, '#b4cdff', 4, MOON, [28, 22], { high: how.high }), lamps = lights(scene, plan, m, night);
@@ -81,10 +84,10 @@ async function build(stage, base, m, plan, gates, storey) {
   ], warn = signals(scene, marks);
   const motes = createMotes(scene, { sun: moon, lamps: [lamps.middle], count: 1100, box: [24, 4, 18], size: 0.006, color: [0.85, 0.9, 1], dim: 0.05, drift: [0.12, -0.02, 0.07] });   // the wind blows dust over the floor
   return {
-    surround(gun) { kit.surround(gun); hoist.surround(gun); }, lift: hoist, number: m.number, beacons: plan.lit.map(o => new THREE.Vector3(o.at[0], 3, o.at[1])),
+    surround(gun) { kit.surround(gun); hoist.surround(gun); toilets.surround(gun); }, uses: toilets.uses, lift: hoist, number: m.number, beacons: plan.lit.map(o => new THREE.Vector3(o.at[0], 3, o.at[1])),
     // An alarm, see arena/alarm.js: the lamps go out and burn red. The moon stays
     mood(now, seen = scene) { lamps.mood(now, seen); },
-    update(dt) { motes.update(dt); warn.update(dt); lamps.update(dt); city.update(dt); around.update(dt); hoist.update(); }
+    update(dt, _, who, say) { toilets.update(dt, who, say); motes.update(dt); warn.update(dt); lamps.update(dt); city.update(dt); around.update(dt); hoist.update(); }
   };
 }
 
