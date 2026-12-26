@@ -291,6 +291,9 @@ const TOOLS = [
   // A cable rolled up
   { at: [0.23, 1.36], shape: [arc(0.105, 0, 2 * PI * 0.97, 18, 0, -0.075)], draw(kit, rnd) { const tint = rnd.pick(['#b35a1e', '#23282b', '#a3432f']); kit.put('rubber', sweep(Array.from({ length: 81 }, (_, i) => { const t = i / 80, a = t * 2 * PI * 5 + PI / 2, r = 0.083 + 0.011 * sin(i * 0.9) + 0.006 * sin(i * 2.3); return V([cos(a) * r, -0.075 + sin(a) * r * 1.08, 0.022 + t * 0.03]); }), ring(0.0058, 6)), [0, 0, 0], { tint }); for (const y of [-0.165, 0.015]) kit.box('plastic', 0.03, 0.012, 0.05, [0.012, y - 0.006, 0.038], { edge: 0.003, tint: DARK }); rod(kit, [[0.09, -0.08, 0.05], [0.108, -0.14, 0.05], [0.115, -0.175, 0.045]], 0.0058, { name: 'rubber', tint, seg: 6 }); kit.box('plastic', 0.03, 0.045, 0.028, [0.115, -0.218, 0.031], { edge: 0.007, tint: DARK }); for (const s of [-1, 1]) cyl(kit, 'chrome', 0.0025, 0.02, [0.115 + s * 0.008, -0.228, 0.045], { tint: '#c9b476', seg: 6 }); } }
 ];
+// One of them for other places, around the point it hangs on: x to the right, its handle down, z out of the board from 0.017 on
+const HAND = { hammer: 0, wrench: 3, spanner: 4, small: 7, pipes: 9, pliers: 10, hacksaw: 11 };
+export const handTool = (kit, rnd, name) => TOOLS[HAND[name]].draw(kit, rnd);
 export function tools(kit, rnd) {
   const LOW = 1.06, W = 1.2, H = 0.86;
   kit.box('trim', W - 0.04, H - 0.04, 0.012, [0, LOW + 0.02, 0.006], { tint: '#93754c', edge: 0 }); for (const s of [-1, 1]) { kit.box('wood', 0.035, H, 0.03, [s * (W / 2 - 0.0175), LOW, 0.015], wooden('#5f452e', { edge: 0.004 })); kit.box('wood', W, 0.035, 0.03, [0, LOW + (s > 0 ? H - 0.035 : 0), 0.0155], wooden('#5f452e', { edge: 0.004 })); for (const y of [0.06, H - 0.06]) cyl(kit, 'steel', 0.006, 0.003, [s * (W / 2 - 0.0175), LOW + y, 0.031], { lie: 'z', tint: '#9aa39f', seg: 7 }); }
