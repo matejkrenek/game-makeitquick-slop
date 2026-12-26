@@ -104,7 +104,7 @@ function partition(kit, rnd, [w, , d], { high, walls }) {
 }
 // What stops people and bullets of a thing
 // Bullets meet these as they are drawn, their parts carry `hit`
-const EXACT = ['mixer', 'glass'];
+const EXACT = ['mixer', 'glass', 'compressor'];
 export function stop(kit, id, { high, walls }) {
   if (id === 'drums') return;   // each barrel has its own box, see barrels.js
   if (EXACT.includes(id)) { for (const [w, h, d, x, y, z] of PIECES[id]) kit.solid(w, h, d, [x, y, z], SURFACE[id], { shot: false, cases: true }); return; }
