@@ -11,10 +11,10 @@ import { settings } from '../ui/settings.js';
 const PATIENCE = 180, LEAVE = 260;   // ms before it comes, and of its end
 const GRAIN = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 2 -.6'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E\")";
 const CSS = `
-.ds-load{position:absolute;inset:0;z-index:4;overflow:hidden;container-type:size;background:#0d0f0e;color:#e6e4d8;font:italic 800 1em/1 Jost,sans-serif;user-select:none;cursor:default;--w:min(100cqw,177.778cqh);animation:ds-come .16s both}
+.ds-load{position:absolute;inset:0;z-index:4;overflow:hidden;container-type:size;background:#0d0f0e;color:#e6e4d8;font:italic 800 1em/1 Jost,sans-serif;user-select:none;cursor:default;--w:min(100cqw,177.778cqh);animation:load-come .16s both}
 .ds-load.gone{pointer-events:none;opacity:0;transition:opacity ${LEAVE}ms ease-in}
 .ds-load>*{position:absolute}
-.ds-load .shot{inset:0;width:100%;height:100%;object-fit:cover;opacity:0;filter:saturate(.7) contrast(1.06);transition:opacity .3s;animation:ds-near 14s ease-out both}
+.ds-load .shot{inset:0;width:100%;height:100%;object-fit:cover;opacity:0;filter:saturate(.7) contrast(1.06);transition:opacity .3s;animation:load-near 14s ease-out both}
 .ds-load .shot.here{opacity:1}
 .ds-load .shade{inset:0;background:linear-gradient(0deg,#0a120bf0,#0a120b00 46%),radial-gradient(120% 110% at 60% 40%,#0a100a00 45%,#0a100ab8)}
 .ds-load .grain{inset:0;background:${GRAIN};mix-blend-mode:overlay;opacity:.4}
@@ -24,10 +24,10 @@ const CSS = `
 .ds-load .mode{font-size:max(44px,calc(.1*var(--w)));text-transform:uppercase;letter-spacing:.005em;white-space:nowrap;text-shadow:.006em .004em #1f241c,.012em .007em #474d40,.02em .011em #474d40,.028em .015em #474d40,.036em .019em #474d40,.044em .023em #474d40,.052em .027em #474d40,.06em .031em #474d40,.066em .034em #1f241c,.08em .07em .09em #060a06a0}
 .ds-load .state{right:calc(.0375*var(--w));bottom:calc(.062*var(--w));font-size:max(15px,calc(.0235*var(--w)));color:#e5523f;text-shadow:.03em .05em .1em #060a06cc}
 @container(max-aspect-ratio:1/1){.ds-load .mode{font-size:13cqw}.ds-load .what{bottom:14cqh}.ds-load .state{right:auto;left:3.75cqw;bottom:6cqh;font-size:5cqw}}
-.ds-wait i{display:inline-block;font-style:inherit;white-space:pre;transform-origin:50% 56%;animation:ds-over 3.2s cubic-bezier(.3,.6,.25,1) infinite;animation-delay:calc(.3s + .1s*var(--i))}
-@keyframes ds-over{0%{transform:none}7%{transform:translateY(-.07em) rotate(-190deg)}15%,100%{transform:rotate(-360deg)}}
-@keyframes ds-come{from{opacity:0}}
-@keyframes ds-near{to{transform:scale(1.07)}}
+.ds-wait i{display:inline-block;font-style:inherit;white-space:pre;transform-origin:50% 56%;animation:load-over 3.2s cubic-bezier(.3,.6,.25,1) infinite;animation-delay:calc(.3s + .1s*var(--i))}
+@keyframes load-over{0%{transform:none}7%{transform:translateY(-.07em) rotate(-190deg)}15%,100%{transform:rotate(-360deg)}}
+@keyframes load-come{from{opacity:0}}
+@keyframes load-near{to{transform:scale(1.07)}}
 @media(prefers-reduced-motion:reduce){.ds-wait i,.ds-load .shot{animation:none}}`;
 
 const esc = text => String(text).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);

@@ -13,7 +13,7 @@ const TRACK = [262, 292];   // of the loudness
 const spotAt = (b, p) => { const x = p[0] - b.x, y = p[1] - b.y; return Object.keys(SPOTS).find(k => { const [l, t, w, h] = SPOTS[k]; return x >= l && x < l + w && y >= t && y < t + h; }); };
 const loudAt = (b, p) => settings.set('music', max(0, min(1, (p[0] - b.x - TRACK[0]) / (TRACK[1] - TRACK[0]))));
 
-// One field for good, a new one could be thrown away while its window is open
+// What the buttons do, the player of the menu (menu/song.js) has the same ones. One field for good, a new one could be thrown away while its window is open
 let field = null;
 function pick() {
   if (!field) {
@@ -23,7 +23,7 @@ function pick() {
   }
   field.click();
 }
-const DOES = { page: () => { const { song } = music; if (song.own) music.remove(); else if (song.page) open(song.page, '_blank', 'noopener'); }, back: () => music.back(), play: () => music.toggle(), next: () => music.next(), shuffle: () => { music.shuffle = !music.shuffle; }, add: pick };
+export const DOES = { page: () => { const { song } = music; if (song.own) music.remove(); else if (song.page) open(song.page, '_blank', 'noopener'); }, back: () => music.back(), play: () => music.toggle(), next: () => music.next(), shuffle: () => { music.shuffle = !music.shuffle; }, add: pick };
 // Files dropped anywhere on the page
 const files = e => [...e.dataTransfer?.types ?? []].includes('Files');
 globalThis.document?.addEventListener('dragover', e => { if (files(e)) e.preventDefault(); });

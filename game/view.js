@@ -125,9 +125,9 @@ export function createGameView(root) {
   async function join(code) {
     const { data } = places.range.stage, said = data.code_said;
     if (waits) return;
-    waits = true; data.code_said = 'Loading…';
+    waits = data.joining = true; data.code_said = 'Loading…';
     const found = joinRoom(code, { ...GAME, relay: RELAY });
-    try { await to(await found.catch(() => null), found); } finally { data.code_said = said; waits = false; }
+    try { await to(await found.catch(() => null), found); } finally { data.code_said = said; data.joining = waits = false; }
   }
   // The code was written where something else is played
   function moved(room) { to(room).catch(failed('duel')); }
