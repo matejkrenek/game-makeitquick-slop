@@ -385,7 +385,11 @@ A duel is won by points, and points come only for a kill. Different tricks right
 ## Menu
 The new menu (Deadstunt) is HTML over the picture of the game, in `menu/`. Until all of it is written only `?menu=new` in the address shows it, `NEW_MENU` of `menu/switch.js` says so, and what stands behind it needs no version. Screens of the stage stay as they were and say which page is open, only without anything drawn on them.
 
-`menu/index.js` has what all pages share: the logo, the title, tabs, Back, keys, the song (`song.js`) and brass. Any stage can have it: `createMenu(host, { act, join })` before `createStage3d` (its keys have to come first), `menu.join(stage)` after it, `menu.show(id)` in `onScreen` and `menu.frame()` in `paint`.
+`menu/index.js` has what all pages share: the logo, the title, tabs, Back, keys, the song (`song.js`) and brass. Any stage can have it: `createMenu(host, { act, join })` before `createStage3d` (its keys have to come first), `menu.join(stage)` after it, `menu.show(id)` in `onScreen` and `menu.frame()` in `paint`. All modes are connected so. Their `screens` go through `bare([...])`, which takes the drawing off those that have a page here.
+
+`pause.js` is the pause of every mode: what a mode has more is a line in `OWN` (big words, five at most in Czech) or `SMALL` (buttons in the corner), and `controls.js` lists `data.keys` of the mode.
+
+`over.js` is what comes after a game: `over` for the end of every mode (a line in `MODES` for a new one: what it shows and what can be done next) and `films` for the replays of a match. The table in it is `data.table`, the same as `duel/board.js` draws. The largest texts of the film before it are written by `cast()` of `ui/cast.js`.
 
 A page is a file `menu/<page>.js`, its styles `menu/<page>.css` with a link in `index.html`, and a line in `menu/pages.js`. The end of the name of a screen finds it, so `menu-settings` and `range-settings` open `settings` and every `-away` opens `pause`. A page of one screen alone has its whole name there (`'duel-over'`).
 
@@ -403,6 +407,9 @@ A page is a file `menu/<page>.js`, its styles `menu/<page>.css` with a link in `
 
 `page` = `{ id, box, data, stage, act(id), join(code), tabs(list, now, pick), words(list), redraw(), focus(name), sound(name), hold }`, `page.id` is the whole name of the screen. While `page.hold` is true nothing is written again, for a slider that is held. `data-f="name"` keeps the focus, `data-roll` how far a list is rolled, `data-press` and `data-hover` name a sound. `.slab`, `.push`, `.pay` and `.roll` are in `menu/menu.css`, and `esc`, `t` (= `tr`), `pic`, `tierOf`, `BRASS` and `LOCK` in `menu/kit.js`. The text for `t()` is written right in it, otherwise `npm run lang` does not see it. The page around paints every button under the mouse, so a button with a background needs its own `:hover`. `cqw` is a hundredth of the width of the picture.
 
+- **Merchant** `menu/merchant.js` is the page of `arena-shop`. What is chosen stays in `counter` of `ui/shop.js`, a click on a tile chooses it, the button or Enter on it once more buys
+- **Upgrades** after a wave are cards on the canvas (`ui/offer.js`), because the game goes on behind them with a locked mouse. `taken(levels)` of `menu/taken.js` is the HTML of what the player has, for any page, `--up` is the size of one icon
+
 **The page before a match** is `menu/lobby.js`, for the screens `-ready` and `-friend` of Duel and the zombies: who is here, how others come, what is played. The stage says who is here in `data.people` (`people()` of Duel, `attending()` of the zombies), the rules go straight to `settings`, a guest only reads them. Names are written right in the list and go to `stage.named(which, text)`; in the pause `menu/names.js` has them.
 
 ### Finding a game
@@ -412,6 +419,7 @@ A page is a file `menu/<page>.js`, its styles `menu/<page>.css` with a link in `
 In the main menu or in a pause the player picks one long weapon (key 1) and one pistol (key 2), a sight, a thing on the muzzle, a grip under the handguard, a laser or a light and skins for each. The range and the duel use them, the zombies only the skins, and the browser remembers them. K in the game changes the same choice of what is on the muzzle, L switches the laser or the light on and off.
 - The screen is a grid of weapons, and a click on one takes it and goes on to grids of what can be put on it: tabs over them say Weapon, Sight, Muzzle, Grip, Laser & light, Skin, only those the weapon has. `desk` in `ui/loadout.js` is where the player is, `game/showcase.js` turns the 3D weapon and brings it near by it. Back and Esc go from a part to the weapons first, `packs()` in `ui/menu.js` does it for every place
 - **Skin** has a second line of tabs: Whole weapon, Body, Barrel and Attachments (`desk.area`). Whole weapon paints all of them at once, and Attachments is there only for a weapon that can carry something or has a scope of its own. `loadout.paint(id, finish, area)` and `loadout.painted(id)` keep them. What was chosen when there was one skin for all of it stays on all areas
+- In the new menu both the weapons and the character are one page, `menu/loadout.js`: all parts are on the left at once, each with a picture of what is on it, so Back leaves the loadout right away. The background of a tile is how rare the thing is
 - Grids and tabs of both parts of the loadout are `cardGrid()` and `tabs()` in `ui/cards.js`. What does not fit is scrolled by the wheel, so lists may grow without a change of the screen
 - Everything on the screen comes from `range/weapons.js`: `slot: 'long'` makes a long weapon, `sights`, `muzzles`, `grips`, `rails` and `finishes` are its cards. A weapon added to `IN_GAME` is there by itself
 - `node tools/ui/gear.mjs` makes the pictures on the cards from the models, after a new weapon, sight, thing on the muzzle, foregrip, finish, gloves, mask, hat or boots and after a change of how one looks. `npm test` says when one is missing

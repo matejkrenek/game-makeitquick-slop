@@ -17,7 +17,6 @@ import { FOCUS, createFocusing } from '../range/focus.js';
 import { KEYS, createShooter } from '../range/shooter.js';
 import { carried } from '../range/weapons.js';
 import { tr } from '../lang/index.js';
-import { NEW_MENU } from '../menu/switch.js';
 import { write } from '../ui/draw.js';
 import { LONG, TEAMS, names } from '../ui/names.js';
 import { overHead, slowed } from '../ui/hud.js';
@@ -119,7 +118,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, other: els
       tell('match', { won, level: level(), online: friend.on, to: match.to, others: Math.max(...points(match).slice(1)), behind: trailed, shots: data.shots });
       telemetry.tell('match_finished', { won, map: place.id, level: friend.on ? null : level(), players: teams ? 4 : size, points: match.to, friends: friend.on });
       pay(forDuel({ won, level: level(), to: match.to, people: teams ? 2 : size }));
-      Object.assign(data, { score: points(match), names: sides().map(teamOf), result: won ? 'You won' : 'You lost', kills: size > 3 && !teams ? match.kills.me : points(match.kills).join(' : '), combo: combo.best > 1 ? `×${combo.best.toFixed(1)}` : 'none', accuracy: data.shots ? `${Math.round(100 * hits / data.shots)} %` : 'none', against: friend.on ? '' : shooter.choices.level });
+      Object.assign(data, { won, table: tableOf(), score: points(match), names: sides().map(teamOf), result: won ? 'You won' : 'You lost', kills: size > 3 && !teams ? match.kills.me : points(match.kills).join(' : '), combo: combo.best > 1 ? `×${combo.best.toFixed(1)}` : 'none', accuracy: data.shots ? `${Math.round(100 * hits / data.shots)} %` : 'none', against: friend.on ? '' : shooter.choices.level });
       friend.end();
       shooter.letGo();
       stage.data.message = stage.data.detail = '';
@@ -227,7 +226,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, other: els
     if (!teams) tell('round', { foes, kills });
   }
   function sheets() { if (NEW_MENU) return; const here = stage.ui.screen === 'duel-friend'; sheet.show(here && ['making', 'waiting', 'failed'].includes(friend.status), here && friend.status === 'page' ? { href: friend.unknown ? PAGE : PAGE + '?friend', text: PAGE.replace(/^https:\/\/|\/$/g, '') } : null); }
-  const blank = () => ({ hp: FIGHTERS.player.health, max_hp: FIGHTERS.player.health, round: 0, tally: '0 : 0', message: '', detail: '', dummy: false, shots: 0, heads: 0, earned: 0, begun: false, films: [], filmnote: '', score: null, names: [], again: '', goes: false, watching: false, watched: null, standings: [] });
+  const blank = () => ({ hp: FIGHTERS.player.health, max_hp: FIGHTERS.player.health, round: 0, tally: '0 : 0', message: '', detail: '', dummy: false, shots: 0, heads: 0, earned: 0, begun: false, films: [], filmnote: '', score: null, table: null, won: false, names: [], again: '', goes: false, watching: false, watched: null, standings: [] });
   const level = () => friend.on ? 'normal' : settings.now.level;
   const pay = n => { stage.data.earned += collection.earn(n); shooter.sfx.play('brass-earned', { much: Math.min(1, n / 60) }); };
   // How much somebody has left and had at the start, whoever counts it
@@ -585,12 +584,17 @@ export function createDuelStage(host, { menu, loadout, crates, music, other: els
     if (which === 'me') friend.renamed();
     called();
   }
-  function showBoard(g, w, h, s) {
-    s.data.board = s.input.down('board') && s.data.begun && !s.data.dummy && !['idle', 'done'].includes(match.phase);
-    if (!s.data.board) return;
+  // What everybody did in this match, for the scoreboard and for the page after it
+  function tableOf() {
     const up = standing(), ping = id => { const p = friend.on ? friend.pingOf(id) : id === 'me' ? 0 : null; return p === null ? 'bot' : !friend.on ? '' : p === 0 ? 'host' : `${Math.round(p * 1000)} ms`; };
     const all = ['me', ...fighters().map(f => f.id)].map(id => ({ id, name: nameOf(id), me: id === 'me', down: !up.includes(id), ping: ping(id), ...match.men[id] })).sort((a, b) => b.points - a.points);
     const list = teams ? sides().map(side => ({ name: teamOf(side), points: match[side], own: side === 'me', men: all.filter(m => sideOf(m.id) === side) })) : [{ men: all }];
+    return { sides: list, teams };
+  }
+  function showBoard(g, w, h, s) {
+    s.data.board = s.input.down('board') && s.data.begun && !s.data.dummy && !['idle', 'done'].includes(match.phase);
+    if (!s.data.board) return;
+    const { sides: list } = tableOf();
     paintBoard(g, w, h, { title: tr('Round {0}', match.round) + '   ·   ' + tr('first to {0}', match.to), sides: list, teams, code: friend.invite, full: friend.full, note: friend.asked ? 'You go to the other team with the next round' : '' });
   }
   function unshow() { showing = false; lobby?.leave(); }

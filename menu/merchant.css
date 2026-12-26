@@ -1,0 +1,53 @@
+/* The merchant: parts of the weapon and his goods on the left as in the loadout, he stands on the right in the running game */
+.p-shop #shade{background:linear-gradient(90deg,#070a06eb 0,#070a06cc 38%,#070a0600 62%),linear-gradient(0deg,#070a06b8 0,#070a0600 34%)}
+.p-shop :is(#where,#panel,#words){left:3.75cqw}
+.p-shop #heads{right:auto;left:20cqw}
+.p-shop #panel{width:46.8cqw;display:grid;grid-template-columns:13.2cqw 1fr;gap:1.1cqw}
+.p-shop .slots{display:grid;grid-auto-rows:minmax(0,1fr);gap:.45cqw;min-height:0}
+.p-shop #panel .slot{align-items:flex-start;color:#f3f0e4}
+.p-shop .slot{position:relative;display:flex;flex-direction:column;justify-content:flex-end;max-height:7cqw;padding:0 .7cqw .5cqw;line-height:1.12;text-align:left;background:#0a100ab8;text-shadow:0 .05em .2em #000a,0 0 .5em #0006}
+.p-shop .slot .worn{position:absolute;inset:0;overflow:hidden;background:radial-gradient(75% 95% at 58% 42%,color-mix(in srgb,var(--tier) 58%,#c9c8be),color-mix(in srgb,var(--tier) 52%,#1b2019));transition:filter .14s}
+.p-shop .slot .worn .pic{position:absolute;left:61%;top:50%;translate:-50% -50%;margin:0;filter:drop-shadow(.1cqw .2cqw .25cqw #0006);transition:scale .2s cubic-bezier(.3,.9,.3,1)}
+.p-shop .slot:is([data-id=weapon],[data-id=finish]) .worn .pic{left:50%}
+.p-shop .slot .worn::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#080c08e0 4%,#080c0878 34%,#080c0800 66%)}
+.p-shop .slot :is(b,small){max-width:100%;position:relative;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p-shop .slot b{font-size:max(9px,1.08cqw)}
+.p-shop .slot small{opacity:.85;font-size:max(8px,.8cqw);line-height:1.2}
+.p-shop .slot:not(.on) .worn{filter:brightness(.84) saturate(.9)}
+.p-shop .slot:hover .worn{filter:none}
+.p-shop .slot:is(:hover,.on) .worn .pic{scale:1.08}
+.p-shop .slot.empty{box-shadow:inset 0 0 0 1px #e6e4d830}
+.p-shop .slot.empty:hover{background:#2b3029d0}
+.p-shop .slot.on::before{content:"";position:absolute;inset:0;z-index:1;box-shadow:inset 0 0 0 .2cqw #e6e4d8;pointer-events:none}
+.p-shop .slot.on::after{content:"";position:absolute;left:100%;top:50%;translate:-1px -50%;border:.55cqw solid transparent;border-left-color:#e6e4d8;border-right:0}
+.p-shop .choice{display:grid;grid-template-rows:auto minmax(0,1fr);gap:.6cqw;min-height:0;min-width:0}
+.p-shop .choice header{display:flex;align-items:baseline;gap:1cqw;white-space:nowrap;color:#e6e4d8;text-shadow:0 .05em .12em #060a06b0}
+.p-shop .choice header b{font-size:1.5cqw;line-height:1.1}
+.p-shop .choice header em{font-style:normal;opacity:.8;overflow:hidden;text-overflow:ellipsis}
+.p-shop .roll{scrollbar-color:#e6e4d866 transparent}
+.p-shop .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:6.8cqw;gap:.45cqw;align-content:start;padding-right:.4cqw}
+.p-shop .tiles.wide{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:8.6cqw}
+/* How rare it is = the colour of the whole tile */
+.p-shop .tile{--ground:color-mix(in srgb,var(--tier) 42%,var(--base));background:var(--ground);position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:.4cqw .6cqw .5cqw;overflow:hidden;line-height:1.12;text-align:left}
+.p-shop .tile::after{content:none}
+.p-shop .tile:hover{background:color-mix(in srgb,var(--ground) 80%,#fff)}
+.p-shop .tile>.pic{margin:auto;filter:drop-shadow(.1cqw .15cqw .15cqw #0004)}
+.p-shop .tile b{flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:max(9px,.95cqw);line-height:1.15}
+.p-shop .tile .dash{margin:auto;width:2cqw;height:.16cqw;background:currentColor;opacity:.5}
+.p-shop .tile .tick{position:absolute;right:.3cqw;top:.3cqw;width:1.15cqw;height:1.15cqw;background:#0b0e09;fill:none;stroke:#e6e4d8;stroke-width:1.8}
+.p-shop .tile .price{position:absolute;right:.3cqw;top:.3cqw;padding:.12cqw .4cqw .18cqw;background:#0b0e09;color:#e6e4d8;font-size:max(9px,.92cqw);line-height:1.15;font-weight:800;font-style:italic;font-variant-numeric:tabular-nums}
+.p-shop .tile .much{color:#ff8a76}
+.p-shop #panel .tile.poor{color:#e6e4d8}
+.p-shop .tile.poor{background:color-mix(in srgb,var(--ground) 58%,#15180f)}
+.p-shop .tile.poor>.pic{opacity:.6}
+.p-shop .tile.on{box-shadow:inset 0 0 0 .22cqw var(--hot),inset 0 0 0 .32cqw #f3f0e4}
+/* What is chosen, under the man himself, without a frame */
+.p-shop .deal{position:absolute;left:76cqw;translate:-50% 0;bottom:-3cqw;width:max-content;max-width:34cqw;display:grid;justify-items:center;gap:.4cqw;text-align:center;color:#e6e4d8;text-shadow:0 .06em .1em #060a06,0 0 .35em #060a06,0 0 .8em #060a06}
+.p-shop .deal h3{margin:0;font-size:2.4cqw;line-height:1;text-transform:uppercase;font-weight:800;font-style:italic}
+.p-shop .deal p{margin:0;font-size:max(9px,1.1cqw)}
+.p-shop .deal .has{margin-top:.7cqw;opacity:.8}
+.p-shop .deal .push{min-width:17cqw;height:3.4cqw;margin-top:.5cqw;gap:1.2cqw;font-size:1.5cqw;text-shadow:none}
+.p-shop .deal .push.buy{background:var(--hot);color:var(--onhot)!important;justify-content:space-between}
+.p-shop .deal .push.buy:hover{background:color-mix(in srgb,var(--hot) 86%,#fff)}
+.p-shop .deal .push:disabled{opacity:1;background:#0b0e09d9;color:#ff8a76!important}
+.p-shop .cash{position:absolute;left:92.5cqw;translate:-100% 0;top:calc(4.9cqh - 24cqh);padding:.25cqw .8cqw .35cqw;background:#0b0e09d9;font-size:2cqw;line-height:1.1;font-weight:800;font-style:italic;font-variant-numeric:tabular-nums;color:#e6e4d8}

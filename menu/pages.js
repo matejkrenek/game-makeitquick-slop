@@ -4,13 +4,17 @@ import { consent, welcome } from './ask.js';
 import { controls } from './controls.js';
 import { crates } from './crates.js';
 import { home } from './home.js';
+import { loadout } from './loadout.js';
 import { lobby } from './lobby.js';
+import { merchant } from './merchant.js';
 import { modes } from './modes.js';
 import { names } from './names.js';
+import { films, over } from './over.js';
 import { pause } from './pause.js';
 
 export const PAGES = {
-  '': home, achievements, consent, welcome, modes, crates, lobby, names, pause, controls,
+  '': home, achievements, consent, welcome, modes, crates, loadout, lobby, names, pause, controls, over, films,
+  shop: merchant,
   empty: { title: '', draw() {} }
 };
 // Screens that open the page of another one. The same names count behind the name of any mode: duel-away is the page `pause`, and a page of one screen alone has its whole name here, such as 'duel-over'

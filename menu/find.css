@@ -8,7 +8,7 @@
 #quick #unfound{height:auto;align-self:center;padding:0;background:none;color:var(--light);font-size:max(9px,1cqw);font-weight:500;font-style:normal;text-shadow:var(--shadow)}
 #quick #unfound a{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:.2em}
 .wants{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:#060a06b8;color:var(--ink);font-size:1.05cqw;line-height:1.3;animation:ds-come .16s ease-out}
-/* Over the whole window, #game is only 16 : 9 of it */
+/* Over the whole window, #frame is only 16 : 9 of it */
 .ds-menu #over:has(.wants){inset:0;z-index:5}
 .wants::before{content:"";position:absolute;inset:-100cqh -100cqw;z-index:-1;background:#060a06b8;clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,33.333% 33.333%,66.667% 33.333%,66.667% 66.667%,33.333% 66.667%,33.333% 33.333%)}
 .ds-menu .wants section{background:var(--base);width:42cqw;padding:1.8cqw 2cqw 2cqw;box-shadow:0 1.5cqw 4cqw #060a06c0;animation:ds-rise .2s cubic-bezier(.2,1.1,.4,1)}

@@ -6,17 +6,18 @@ import { esc, pic, t } from './kit.js';
 
 const SHEET = new URL('../ui/pictures/upgrades.webp', import.meta.url).href, WIDE = Math.max(...Object.values(CELLS).map(([x]) => x)) + SIZE, HIGH = Math.max(...Object.values(CELLS).map(([, y]) => y)) + SIZE;
 const alone = d => d.begun && !d.net;
-// Words of a place between Settings and Main menu: [text, what it does, when]. Six of them do not fit into the row in Czech, so what is wanted less is a small button in the corner
+// Words of a place between Settings and Main menu: [text, what it does, when]. Five of them is what the row holds in Czech, so what is wanted less is a small button in the corner
 const OWN = {
   range: [['New paper', 'paper']],
   arena: [['Start again', 'again', d => !d.guest]],
   duel: [['Start again', 'again', alone]],
-  tutorial: [['Skip this lesson', 'next'], ['Start again', 'again']],
+  tutorial: [['Skip this lesson', 'next']],
   assembly: [['Start again', 'again']]
 };
 const SMALL = {
   arena: [['Change map', 'setup', () => Object.keys(LISTS.undead).length > 1]],   // one map is no choice
-  duel: [['New match', 'setup', alone], ['Names', 'names']]
+  duel: [['New match', 'setup', alone], ['Names', 'names']],
+  tutorial: [['Start again', 'again']]
 };
 const PACKS = ['range', 'duel', 'assembly'];   // where the loadout may be changed
 export const placeOf = id => id.split('-')[0];
