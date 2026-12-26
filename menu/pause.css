@@ -26,3 +26,5 @@
 .p-pause .taken li:is(:hover,:focus-visible)>span{visibility:visible;opacity:1}
 .p-pause #words{height:auto}
 .p-pause .item.on{font-size:min(var(--grow),6.4cqw)}
+.p-pause #words:has(.item:nth-child(5)) .item{font-size:2.1cqw}
+.p-pause #words:has(.item:nth-child(5)) .item.on{font-size:min(var(--grow),5.4cqw)}
