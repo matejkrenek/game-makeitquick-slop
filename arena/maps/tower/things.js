@@ -9,9 +9,10 @@ import { generator } from './generator.js';
 import { PIECES } from './plan.js';
 import { stands } from './racks.js';
 import { DRAWN, PAINT, cyl, shade } from './site.js';
+import { toilet } from './toilet.js';
 
 const { PI, sin, cos, floor } = Math;
-const SURFACE = { container: 'metal', crates: 'wood', bricks: 'concrete', brick: 'concrete', bags: 'sand', sheets: 'wood', rebar: 'metal', pipes: 'metal', scaffold: 'metal', rail: 'wood', toilet: 'metal', spool: 'wood', mixer: 'metal', generator: 'metal',
+const SURFACE = { container: 'metal', crates: 'wood', bricks: 'concrete', brick: 'concrete', bags: 'sand', sheets: 'wood', rebar: 'metal', pipes: 'metal', scaffold: 'metal', rail: 'wood', toilet: 'plastic', spool: 'wood', mixer: 'metal', generator: 'metal',
   open: 'metal', cabin: 'metal', skip: 'metal', barrier: 'metal', ducts: 'metal', chiller: 'metal', forklift: 'metal', lifter: 'metal', glass: 'metal', rolls: 'cardboard', drywall: 'concrete', bench: 'wood', gas: 'metal', compressor: 'metal', tank: 'metal', deck: 'wood', shaft: 'concrete' };
 
 export const DRAW = {
@@ -72,13 +73,7 @@ export const DRAW = {
     kit.put('boards', board(0.42, 0.42, 'gap'), [0, 0.7, 0.052], { uv: 'own' });
   },
   long: (kit, rnd, how) => partition(kit, rnd, PIECES.long[0], how), short: (kit, rnd, how) => partition(kit, rnd, PIECES.short[0], how),
-  toilet(kit) {
-    const [[w, h, d]] = PIECES.toilet, blue = { tint: '#2a5f86', edge: 0.02 };
-    kit.box('plastic', w, 0.12, d, [0, 0, 0], { tint: '#23282a', edge: 0.02 }); kit.box('plastic', w - 0.06, h - 0.3, d - 0.08, [0, 0.12, 0], blue); kit.box('plastic', w, 0.18, d, [0, h - 0.18, 0], { tint: '#c9d0d0', edge: 0.05 });
-    kit.box('plastic', 0.72, 1.85, 0.03, [0, 0.16, d / 2 - 0.03], { tint: '#346f9a', edge: 0.012 }); kit.box('dark', 0.4, 0.05, 0.005, [0, 1.8, d / 2 - 0.013], { edge: 0 }); kit.box('iron', 0.06, 0.1, 0.03, [0.28, 1.05, d / 2 - 0.01], { tint: '#c9ced0', edge: 0.005 });
-    for (const s of [-1, 1]) for (let i = 0; i < 6; i++) kit.box('dark', 0.004, 0.012, 0.5, [s * (w / 2 - 0.028), 1.75 + i * 0.03, 0], { edge: 0 });
-    cyl(kit, 'plastic', 0.05, 0.3, [w / 2 - 0.15, h - 0.05, -d / 2 + 0.15], { tint: '#23282a' });
-  },
+  toilet,
   spool: (kit, rnd) => spool(kit, rnd, PIECES.spool[0]),
   mixer,
 };
