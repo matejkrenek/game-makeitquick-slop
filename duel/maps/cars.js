@@ -37,37 +37,45 @@ const KINDS = {
     top: [[-2.475, 0.86], [-2.3, 1.0], [-1.85, 1.16], [-1.62, 1.3], [-1.25, 1.62], [-0.98, 1.83], [-0.5, 1.94], [1, 1.96], [2.3, 1.93], [2.42, 1.86], [2.475, 1.8]],
     belt: [[-2.475, 0.76], [-2.1, 0.94], [-1.5, 1.06], [0, 1.1], [2.475, 1.1]],
     screen: [-1.72, -1.02], rear: [2.44, 2.475], side: [-1.58, -0.32], pillars: [[-1.27, -1.23]], doors: [-1.5, -0.28, 1.0], cabin: [-1.35, 2.475], mirror: -1.3, tall: true
+  },
+  // Only seen from far, see arena/maps/street.js
+  ambulance: {
+    long: 5.9, wide: 2.04, wheel: 0.36, axles: [-1.98, 1.72], low: 0.28,
+    top: [[-2.95, 0.98], [-2.76, 1.14], [-2.35, 1.3], [-2.1, 1.42], [-1.6, 1.98], [-1.28, 2.32], [-0.95, 2.5], [-0.4, 2.58], [1, 2.6], [2.75, 2.57], [2.88, 2.5], [2.95, 2.42]],
+    belt: [[-2.95, 0.88], [-2.6, 1.06], [-2, 1.24], [-0.6, 1.34], [2.95, 1.34]],
+    screen: [-2.16, -1.34], rear: [2.92, 2.95], side: [-1.98, -0.86], pillars: [[-1.66, -1.62]], doors: [-1.9, -0.8, 0.5], cabin: [-1.7, 2.95], mirror: -1.75, tall: true, livery: true
   }
 };
-const PIXELS = 420;   // per metre of the drawing
+const FINE = { pixels: 420, along: 84, end: 7, side: 16, glass: 7, roof: 14 };   // per metre of the drawing, and pieces of the skin: along the car, in the round of each end, from the sill to the windows, over the windows, over the roof
 const known = new Map();
 
-export function carShape(kind) {
-  if (known.has(kind)) return known.get(kind);
+// more = less of FINE for one that is only seen from far
+export function carShape(kind, more = {}) {
+  const key = kind + JSON.stringify(more), { pixels: PIXELS, along: N, end: E, side: SIDE, glass: PANE, roof: ROOF } = { ...FINE, ...more };
+  if (known.has(key)) return known.get(key);
   const K = KINDS[kind], front = -K.long / 2, back = -front, half = K.wide / 2, R = K.wheel, top = curve(K.top), belt = curve(K.belt), high = max(...K.top.map(p => p[1]));
   const width = z => { const a = clamp((front + 0.75 - z) / 0.75), b = clamp((z - back + 0.55) / 0.55); return half * (1 - 0.2 * a ** 2.4 - 0.12 * b ** 2.4); };
   // Half of a cross section from the sill to the middle of the roof
   const roofEdge = z => { const g = max(0.02, top(z) - belt(z)); return width(z) - 0.045 - g * (K.tall ? 0.13 : 0.4); };
   function section(z) {
     const w = width(z), yl = belt(z), yt = max(top(z), yl + 0.02), g = yt - yl, out = [];
-    for (let i = 0; i <= 16; i++) {
-      const t = i / 16, y = mix(K.low, yl, t);
+    for (let i = 0; i <= SIDE; i++) {
+      const t = i / SIDE, y = mix(K.low, yl, t);
       // Tucked in at the sill, a line along the doors, over the wheels a little wider
       let x = w * (1 - 0.075 * clamp(1 - t * 3.2) ** 2 - 0.03 * clamp((t - 0.72) / 0.28) ** 2) + 0.009 * Math.exp(-(((t - 0.76) / 0.05) ** 2));
       for (const a of K.axles) x += 0.018 * Math.exp(-(((z - a) / 0.34) ** 2)) * clamp(1.4 - abs(y - R) * 1.6);
       out.push([x, y]);
     }
-    const start = out[16][0], xr = roofEdge(z), yr = yl + g * 0.84;
-    for (let i = 1; i <= 7; i++) { const t = i / 7; out.push([mix(start - 0.02 * min(1, t * 3), xr, t) + Math.sin(t * PI) * 0.018 * min(1, g * 2), mix(yl + 0.012 * min(1, t * 3), yr, t)]); }
-    for (let i = 1; i <= 14; i++) { const a = i / 14 * PI / 2; out.push([xr * max(0, Math.cos(a)) ** 0.62, yr + (yt - yr) * Math.sin(a) ** 0.8]); }
+    const start = out[SIDE][0], xr = roofEdge(z), yr = yl + g * 0.84;
+    for (let i = 1; i <= PANE; i++) { const t = i / PANE; out.push([mix(start - 0.02 * min(1, t * 3), xr, t) + Math.sin(t * PI) * 0.018 * min(1, g * 2), mix(yl + 0.012 * min(1, t * 3), yr, t)]); }
+    for (let i = 1; i <= ROOF; i++) { const a = i / ROOF * PI / 2; out.push([xr * max(0, Math.cos(a)) ** 0.62, yr + (yt - yr) * Math.sin(a) ** 0.8]); }
     return out;
   }
   // Skin: sections closer to each other at both ends, which are rounded
-  const stations = [], ROUND = 0.11, N = 84;
-  for (let i = 0; i <= 7; i++) stations.push(front + ROUND * (1 - Math.cos(i / 7 * PI / 2)));
+  const stations = [], ROUND = 0.11;
+  for (let i = 0; i <= E; i++) stations.push(front + ROUND * (1 - Math.cos(i / E * PI / 2)));
   for (let i = 1; i < N; i++) stations.push(mix(front + ROUND, back - ROUND, i / N));
-  for (let i = 0; i <= 7; i++) stations.push(back - ROUND * Math.cos(PI / 2 - i / 7 * PI / 2) - 0 + 0);
-  stations.splice(-8, 8, ...Array.from({ length: 8 }, (_, i) => back - ROUND * (1 - Math.sin(i / 7 * PI / 2))));
+  for (let i = 0; i <= E; i++) stations.push(back - ROUND * (1 - Math.sin(i / E * PI / 2)));
   const rows = stations.map(z => {
     const d = min(z - front, back - z), inset = d < ROUND ? ROUND - sqrt(max(0, ROUND ** 2 - (ROUND - d) ** 2)) : 0, s = section(z), mid = (s[0][1] + s.at(-1)[1]) / 2;
     const one = s.map(([x, y]) => { const f = y - mid, hh = s.at(-1)[1] - mid; return [max(0, x - inset * clamp(x / 0.2)), mid + f * (1 - inset / hh), z]; });
@@ -111,6 +119,13 @@ export function carShape(kind) {
   const bar = (q, u, v, w, h, style, i, r = 0.02) => { q.beginPath(); q.roundRect(u - w / 2, v - h / 2, w, h, min(r, w / 2, h / 2)); q.fillStyle = style[i]; q.fill(); };
   const range = (from, to, n = 30) => Array.from({ length: n + 1 }, (_, i) => mix(from, to, i / n)), up = z => belt(z) + (top(z) - belt(z)) * 0.8;
 
+  // Of an ambulance: both sides use the same drawing, so nothing on it may be read
+  const livery = (q, i) => {
+    const paint = c => [c, 'rgb(0,70,0)'], z0 = K.doors[1] + 0.06, z1 = back - 0.12, size = 0.27;
+    q.fillStyle = paint('#a81a14')[i]; q.fillRect(front + 0.5, 0.86, K.long - 0.6, 0.2);
+    for (let z = z0, n = 0; z < z1 - 0.1; z += size, n++) for (const row of [0, 1]) { q.fillStyle = paint((n + row) % 2 ? '#c9b21c' : '#1d6b3a')[i]; q.fillRect(z, 1.1 + row * 0.2, min(size, z1 - z), 0.2); }
+    for (const a of [0, PI / 3, -PI / 3]) { q.save(); q.translate(1.55, 1.98); q.rotate(a); q.fillStyle = paint('#1f4f9c')[i]; q.fillRect(-0.075, -0.27, 0.15, 0.54); q.restore(); }
+  };
   view('side', (q, i) => {
     // Sill and bumpers without paint
     q.fillStyle = TRIM[i]; q.fillRect(front - 0.05, 0, K.long + 0.1, K.low + 0.075);
@@ -123,7 +138,8 @@ export function carShape(kind) {
       line(q, points, GAP, i); if (i === 0) { q.globalAlpha = 0.25; line(q, points.map(([u, v]) => [u + 0.006, v]), ['#fff'], 0, 0.003); q.globalAlpha = 1; }
     });
     line(q, [[K.doors[0], least], [(K.tall ? K.doors[2] : K.axles[1] - R - 0.13), least]], GAP, i);
-    if (K.tall) { line(q, [[K.doors[1], belt(0) + 0.01], [K.doors[1], 1.82]], GAP, i); line(q, [[K.doors[2], belt(1)], [K.doors[2], 1.82], [K.doors[1], 1.82]], GAP, i); line(q, [[-0.2, 1.02], [2.3, 1.02]], TRIM, i, 0.03); }
+    if (K.tall) { const lid = high - 0.14; line(q, [[K.doors[1], belt(0) + 0.01], [K.doors[1], lid]], GAP, i); line(q, [[K.doors[2], belt(1)], [K.doors[2], lid], [K.doors[1], lid]], GAP, i); if (!K.livery) line(q, [[-0.2, 1.02], [2.3, 1.02]], TRIM, i, 0.03); }
+    if (K.livery) livery(q, i);
     line(q, [[front + 0.42, K.low], [front + 0.46, 0.62]], GAP, i); line(q, [[back - 0.4, K.low], [back - 0.42, 0.66]], GAP, i);   // bumpers
     line(q, range(front + 0.3, K.doors[0], 10).map(z => [z, belt(z) - 0.005]), GAP, i);   // bonnet
     // Lamps go around the corner
@@ -167,19 +183,21 @@ export function carShape(kind) {
       line(q, [[s * 0.52, yl - 0.138], [s * w, yl - 0.146]], WHITE, i, 0.01);
       bar(q, s * 0.68, 0.37, 0.15, 0.07, GAP, i, 0.03); bar(q, s * 0.68, 0.37, 0.055, 0.055, LENS, i, 0.03);
     }
-    plate(q, i, 0.49, { sedan: '4B7 1938', hatch: '7B3 5062', van: '2B9 6417' }[kind]);
+    if (K.livery) { q.fillStyle = ['#a81a14', 'rgb(0,70,0)'][i]; q.fillRect(-half, 1.0, K.wide, 0.1); }
+    plate(q, i, 0.49, { sedan: '4B7 1938', hatch: '7B3 5062', van: '2B9 6417', ambulance: '1A5 1550' }[kind]);
   });
   view('back', (q, i) => {
-    if (K.tall) { for (const s of [-1, 1]) { bar(q, s * 0.36, 1.47, 0.56, 0.42, TRIM, i, 0.06); bar(q, s * 0.36, 1.47, 0.52, 0.38, GLASS, i, 0.05); shape(q, [[s * 0.76, 0.86], [s * 0.98, 0.86], [s * 0.98, 1.5], [s * 0.78, 1.5]], RED, i, 0.01); bar(q, s * 0.86, 1.2, 0.16, 0.09, AMBER, i, 0.01); } line(q, [[0, 0.5], [0, 1.88]], GAP, i, 0.01); bar(q, 0.12, 1.02, 0.13, 0.035, TRIM, i); }
+    if (K.tall) { const pane_ = high - 0.49; for (const s of [-1, 1]) { bar(q, s * 0.36, pane_, 0.56, 0.42, TRIM, i, 0.06); bar(q, s * 0.36, pane_, 0.52, 0.38, GLASS, i, 0.05); shape(q, [[s * 0.76, 0.86], [s * 0.98, 0.86], [s * 0.98, 1.5], [s * 0.78, 1.5]], RED, i, 0.01); bar(q, s * 0.86, 1.2, 0.16, 0.09, AMBER, i, 0.01); } line(q, [[0, 0.5], [0, high - 0.08]], GAP, i, 0.01); bar(q, 0.12, 1.02, 0.13, 0.035, TRIM, i); }
     else {
       pane(q, i, K.rear);
       for (const s of [-1, 1]) { shape(q, [[s * 0.46, 0.75], [s * 0.5, 0.86], [s * 0.95, 0.88], [s * 0.95, 0.72]], RED, i, 0.012); bar(q, s * 0.62, 0.8, 0.18, 0.035, AMBER, i, 0.01); line(q, [[s * 0.52, 0.845], [s * 0.94, 0.855]], ['#d83a30', RED[1]], i, 0.012); }
       line(q, [[-0.7, 0.62], [0.7, 0.62]], GAP, i);
       bar(q, 0, 0.88, 0.09, 0.09, CHROME, i, 0.045);
     }
+    if (K.livery) for (let n = 0; n < 12; n++) { shape(q, [[-half + n * 0.18, 0.8], [-half + n * 0.18 + 0.09, 0.8], [-half + n * 0.18 + 0.19, 1.35], [-half + n * 0.18 + 0.1, 1.35]], ['#a81a14', 'rgb(0,70,0)'], i); }
     q.fillStyle = TRIM[i]; q.fillRect(-half, 0, K.wide, K.low + 0.16);
     for (const s of [-1, 1]) bar(q, s * 0.72, 0.42, 0.14, 0.04, RED, i, 0.01);
-    plate(q, i, K.tall ? 0.72 : 0.72, { sedan: '4B7 1938', hatch: '7B3 5062', van: '2B9 6417' }[kind]);
+    plate(q, i, K.tall ? 0.72 : 0.72, { sedan: '4B7 1938', hatch: '7B3 5062', van: '2B9 6417', ambulance: '1A5 1550' }[kind]);
   });
   // Dust and road dirt at the bottom
   view('side', (q, i) => { if (i) return; q.globalCompositeOperation = 'source-atop'; const d = q.createLinearGradient(0, 0.15, 0, 0.75); d.addColorStop(0, 'rgba(74,68,58,0.5)'); d.addColorStop(1, 'rgba(74,68,58,0)'); q.fillStyle = d; q.fillRect(front - 0.05, 0, K.long + 0.1, 0.8); });
@@ -200,7 +218,7 @@ export function carShape(kind) {
   const box3 = (x, y0, y1, z0, z1) => ({ min: new THREE.Vector3(-x, y0, z0), max: new THREE.Vector3(x, y1, z1) });
   const solids = K.tall ? [box3(half, 0, 1.12, front, back), box3(half - 0.06, 1.1, high, K.cabin[0], back)] : [box3(half, 0, 0.95, front, back), box3(half - 0.16, 0.9, high - 0.03, ...K.cabin)];
   const car = { kind, body: geo, map, mixed, parts, solids, long: K.long, wide: K.wide, high, section, front, back };
-  known.set(kind, car);
+  known.set(key, car);
   return car;
 }
 

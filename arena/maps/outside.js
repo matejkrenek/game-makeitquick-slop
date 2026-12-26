@@ -1,41 +1,67 @@
 // The night city around the hospital, what is seen from its windows: grounds with a car park, ambulances and tents, streets, houses, smoke and fires, and those who walk down there. Nobody gets there, bullets fly through.
-// The city is made once for the page and only lies lower under every next floor: heightOf(floor). All of it is one shape with one material that knows no lamps of the map, the light of the moon and of street lamps is painted, so it costs next to nothing. What burns and shines is a second one
+// The city is made once for the page and only lies lower under every next floor: heightOf(floor). Houses and all that stands are one shape, cars and those who walk are one more for each kind of them. None of their materials knows the lamps of the map, the light of the moon and of street lamps is painted, so it costs next to nothing. What burns and shines is another one
+// Its parts: outside/pile.js, houses.js, cars.js, passers.js
 //   surfaces: () => ({ ...materials, ...outsideMaterials() });   const world = await createOutside(scene, plan, m, rest);   world.update(dt)
 import * as THREE from 'three';
 import { canvasTexture, dice, sky } from '../../duel/maps/large/kit.js';
 import { DARK, HIGH, T } from './plan.js';
+import { carSheets, carSkins } from './outside/cars.js';
+import { EDGE, SHOP, STYLES, facades, heightWith, house } from './outside/houses.js';
+import { passerSheets } from './outside/passers.js';
+import { createGlows, createPile } from './outside/pile.js';
 import { bareTree } from './things.js';
 
 const { PI, sin, cos, abs, min, max, floor, hypot } = Math;
 export const MOON = [0.42, 0.62, -0.66];
 const FIRST = 9.5, STOREYS = 2, STOREY = 3.6, MOST = 56;   // m over the ground of the first floor, how many storeys the lift goes up, m of one, m at most: from higher up the edge of the city would be seen
 export const heightOf = n => min(MOST, FIRST + (n - 1) * STOREYS * STOREY);
+const PIECES = 8;   // parts of the city around the hospital, only those in sight are drawn
 const SIDE = 170, NEAR = 58;   // m from the middle to the edge of the city, to where the ground is drawn finely
 const AIR = [0.052, 0.074, 0.115];   // the colour of haze, the sky has the same at the horizon
 // Middles of streets. Between them are houses, in the middle the grounds of the hospital
 const XS = [-163, -109, -55, 55, 109, 163], ZS = [-155, -103, -51, 51, 103, 155], ROAD = 4.2, WALK = 6.4;   // m from the middle to the kerb and to the houses
 const PARK = [-44, -43, 26, -25], DRIVE = [-44, -25, -31, 40], WING = [33, 10, 47, 40];   // [x0, z0, x1, z1]: the car park, the way to it, a lower house of the hospital
 
-// kind of a corner: 0 = a plain thing, data.x = how much it shines. 1 = a wall with windows, data = [m along it, m up, number of the house, its style]. 2 = the ground. 3 = gives light, data = [power, how it blinks, phase]. 4 = somebody who walks: position = around where, normal = the point of the body, data = [phase, radius, leg, speed]
+// kind of a corner: 0 = a plain thing, data.x = how much it shines. 1 = a wall with windows, data = [m along it, m up, number of the house, its style + (m of a window with its wall - 1) / 4]. 2 = the ground, data.x = 1: something keeps the moon off. 3 = gives light, data = [power, how it blinks, phase]. 4 = somebody who walks. 5 = the skin of a car, data = its place in the drawings
+// CARS: place = [x, z, turn], look = [paint, 1 = burnt]. PASSERS: place = [x, z, radius, phase] of the circle they walk, gait = [first row in poses, rounds in a second, m/s, size]. flat_ = 1: the same shape lies on the ground as its shadow
 const VERTEX = `
-attribute vec4 data; attribute vec4 tint;
-uniform float time;
+uniform float time, flat_; uniform vec3 way;
 varying vec3 vAt, vN, vTint; varying vec4 vData; varying float vKind;
+#ifdef PASSERS
+attribute vec3 tint, bones, tone; attribute vec4 place, gait;
+uniform highp sampler2D poses; uniform float frames;
+mat4 boneAt(float bone, float row) { ivec2 i = ivec2(int(bone + 0.5) * 3, int(row + 0.5)); vec4 a = texelFetch(poses, i, 0), b = texelFetch(poses, i + ivec2(1, 0), 0), c = texelFetch(poses, i + ivec2(2, 0), 0); return mat4(a.x, b.x, c.x, 0.0, a.y, b.y, c.y, 0.0, a.z, b.z, c.z, 0.0, a.w, b.w, c.w, 1.0); }
+mat4 bentAt(float row) { float k = bones.z / 255.0; return boneAt(bones.x, row) * k + boneAt(bones.y, row) * (1.0 - k); }
+#else
+attribute vec4 data, tint;
+#endif
+#ifdef CARS
+attribute vec4 place, look;
+varying vec4 vLook;
+#endif
 void main() {
   vec3 p = position, n = normal;
-  if (tint.a > 3.5) {
-    float a = data.x + time * data.w / data.y, step_ = sin(time * 4.0 * data.w + data.x * 9.0), y = normal.y;
-    vec3 q = normal;
-    q.z += data.z * step_ * 0.3 * max(0.0, 1.0 - y / 0.9) + 0.13 * y;
-    q.x += 0.05 * step_ * y;
-    vec2 f = vec2(-sin(a), cos(a)), r = vec2(cos(a), sin(a));
-    p.xz += r * data.y + f * q.z + r * q.x; p.y += y;
-    n = normalize(vec3(r.x * normal.x + f.x * normal.z, 0.15, r.y * normal.x + f.y * normal.z) + 1e-4);
-  }
+#ifdef PASSERS
+  float t = fract(time * gait.y + place.w * 3.7) * frames, i = floor(t);
+  mat4 bent = bentAt(gait.x + i) * (1.0 - t + i) + bentAt(gait.x + mod(i + 1.0, frames)) * (t - i);
+  p = (bent * vec4(p, 1.0)).xyz * gait.w; n = mat3(bent) * n;
+  float a = place.w + time * gait.z / place.z; vec2 f = vec2(-sin(a), cos(a)), r = vec2(-f.y, f.x);
+  p.xz = place.xy + place.z * vec2(cos(a), sin(a)) + r * p.x - f * p.z; n.xz = r * n.x - f * n.z;
+  vTint = tint * tint * tone * 1.7; vKind = 4.0; vData = vec4(0.0);
+#else
+  vTint = tint.rgb; vKind = tint.a; vData = data;
+#endif
+#ifdef CARS
+  float c = cos(place.z), s = sin(place.z);
+  p.xz = vec2(p.x * c + p.z * s, p.z * c - p.x * s) + place.xy; n.xz = vec2(n.x * c + n.z * s, n.z * c - n.x * s);
+  vLook = look;
+#endif
+  if (flat_ > 0.5) { p.xz -= way.xz / way.y * p.y; p.y = 0.03; n = vec3(0.0, 1.0, 0.0); vKind = 2.0; vData = vec4(1.0, 0.0, 0.0, 0.0); }
   vec4 w = modelMatrix * vec4(p, 1.0);
-  vAt = vec3(w.x, p.y, w.z); vN = n; vTint = tint.rgb; vKind = tint.a; vData = data;
+  vAt = vec3(w.x, p.y, w.z); vN = n;
   gl_Position = projectionMatrix * viewMatrix * w;
 }`;
+const list4 = a => `vec4(${a.map(x => x.toFixed(3)).join(', ')})`, byStyle = fn => STYLES.slice(0, -1).map((o, i) => `style < ${i}.5 ? ${fn(o)} : `).join('') + fn(STYLES.at(-1));
 const COMMON = `
 float dice1(vec2 p) { p = fract(p * vec2(0.1031, 0.1137)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x * 7.13); }
 float cloud1(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(dice1(i), dice1(i + vec2(1.0, 0.0)), f.x), mix(dice1(i + vec2(0.0, 1.0)), dice1(i + vec2(1.0)), f.x), f.y); }
@@ -48,6 +74,9 @@ float blinks(float how, float phase, float time) {
 const FRAGMENT = `
 varying vec3 vAt, vN, vTint; varying vec4 vData; varying float vKind;
 uniform float time, lift; uniform vec3 way, air; uniform sampler2D wide, fine, lamps, shade;
+#ifdef CARS
+uniform sampler2D skins; varying vec4 vLook;
+#endif
 ${COMMON}
 // 0 outside of a to b, 1 inside, soft over e
 float inside(float v, float a, float b, float e) { return clamp((v - a) / e + 0.5, 0.0, 1.0) * clamp((b - v) / e + 0.5, 0.0, 1.0); }
@@ -76,41 +105,71 @@ void main() {
     float grit = cloud1(vAt.xz * 5.0) * 0.5 + cloud1(vAt.xz * 1.3) * 0.5, pool = cloud1(vAt.xz * 0.23 + 4.0) * 0.65 + cloud1(vAt.xz * 0.9) * 0.35;
     base *= mix(1.0, 0.6 + 0.8 * grit, exp(-far / 60.0));
     wet = smoothstep(0.52, 0.62, pool) * step(base.g, max(base.r, base.b) * 1.06);   // puddles, not on grass
-    base *= 1.0 - 0.4 * wet; moon *= dark;
+    base *= 1.0 - 0.4 * wet; moon *= dark * (1.0 - vData.x);
   } else if (vKind > 0.5 && vKind < 1.5) {
-    float id = floor(vData.z + 0.5), style = floor(vData.w + 0.5), h1 = dice1(vec2(id, 3.7)), h2 = dice1(vec2(id, 9.1));
-    vec2 cell = style < 0.5 ? vec2(2.5 + h1, 3.0) : style < 1.5 ? vec2(1.9 + 0.5 * h1, 3.3) : style < 2.5 ? vec2(1.5, 3.5) : vec2(3.3, ${STOREY.toFixed(1)});
-    vec4 hole = style < 0.5 ? vec4(0.2, 0.8, 0.3, 0.8) : style < 1.5 ? vec4(0.24, 0.76, 0.22, 0.8) : style < 2.5 ? vec4(0.04, 0.96, 0.3, 0.92) : vec4(0.22, 0.78, 0.27, 0.72);
+    float id = floor(vData.z + 0.5), style = floor(vData.w), h2 = dice1(vec2(id, 9.1)), shop = step(vData.y, 3.3) * step(0.5, style) * step(style, 2.5);
+    vec2 cell = vec2(1.0 + 4.0 * (vData.w - style), ${byStyle(o => o.high.toFixed(2))});
+    vec4 hole = shop > 0.5 ? ${list4(SHOP.hole)} : ${byStyle(o => list4(o.hole))};
+    float deep = shop > 0.5 ? ${SHOP.deep.toFixed(2)} : ${byStyle(o => o.deep.toFixed(2))};
     vec2 u = vData.xy / cell, i = floor(u), f = u - i, e = e2 / cell;
-    float pane = inside(f.x, hole.x, hole.y, e.x) * inside(f.y, hole.z, hole.w, e.y) * step(0.0, i.y) * smoothstep(1.4, 0.5, max(e.x, e.y));
-    float bar = max(inside(f.x, 0.485, 0.515, e.x + 0.01), style < 1.5 ? inside(f.y, 0.54, 0.565, e.y + 0.01) : 0.0);
-    float ledge = inside(f.y, hole.z - 0.045, hole.z, e.y) * inside(f.x, hole.x - 0.04, hole.y + 0.04, e.x);
+    // How far to the side the eye gets for every metre behind the wall
+    vec2 slope = vec2(dot(look, vec3(n.z, 0.0, -n.x)), look.y) / max(-dot(look, n), 0.06), g = f + slope * deep / cell;
+    float clear = smoothstep(1.4, 0.5, max(e.x, e.y)), front = inside(f.x, hole.x, hole.y, e.x) * inside(f.y, hole.z, hole.w, e.y) * clear;
+    float pane = front * inside(g.x, hole.x, hole.y, e.x) * inside(g.y, hole.z, hole.w, e.y), rim = front - pane;
     float r = dice1(i + vec2(id * 7.3, id * 1.9)), q = dice1(i.yx + vec2(id * 3.1, 5.0));
+    // Frames of the windows, those of shops have a few large panes
+    vec2 thin = vec2(0.035) / cell; float half_ = shop > 0.5 ? 0.34 : 0.5;
+    float bar = max(1.0 - inside(g.x, hole.x + thin.x, hole.y - thin.x, e.x), 1.0 - inside(g.y, hole.z + thin.y, hole.w - thin.y, e.y));
+    bar = max(bar, inside(g.x, half_ - thin.x * 0.7, half_ + thin.x * 0.7, e.x)); if (style < 1.5 && shop < 0.5) bar = max(bar, inside(g.y, 0.53, 0.53 + thin.y * 1.3, e.y));
     // Walls: bricks or panels, rain ran down from the windows
-    float run = cloud1(vec2(vData.x * 2.2, vData.y * 0.12 + id)), spot = cloud1(vData.xy * 0.35 + id);
-    base *= 0.72 + 0.35 * spot; base *= 1.0 - 0.35 * smoothstep(0.5, 0.85, run);
-    base *= 1.0 - (style < 0.5 ? 0.35 : 0.18) * inside(f.y, 0.0, 0.03, e.y);
-    if (style < 0.5) base *= 1.0 - 0.3 * inside(f.x, 0.0, 0.02, e.x);
-    if (style > 0.5 && style < 1.5) { vec2 b = vData.xy * vec2(4.0, 12.0); b.x += 0.5 * mod(floor(b.y), 2.0); base *= mix(1.0, 0.8 + 0.4 * dice1(floor(b) + id), smoothstep(0.5, 0.1, e2.y * 12.0)); }
-    base = mix(base, base * 1.25 + 0.01, ledge * (1.0 - pane));
+    float run = cloud1(vec2(vData.x * 2.2, vData.y * 0.12 + id)), spot = cloud1(vData.xy * 0.35 + id), grain = cloud1(vData.xy * 7.0);
+    base *= 0.72 + 0.35 * spot; base *= 1.0 - 0.35 * smoothstep(0.5, 0.85, run); base *= 0.88 + 0.24 * grain;
+    float under = inside(f.x, hole.x, hole.y, 0.12) * smoothstep(hole.z - 0.28, hole.z, f.y) * step(f.y, hole.z);
+    base *= 1.0 - 0.32 * under * cloud1(vec2(vData.x * 6.0, id));
+    if (style < 0.5) base *= 1.0 - 0.45 * max(inside(f.y, 0.0, 0.05 / cell.y, e.y), inside(f.x, 0.0, 0.05 / cell.x, e.x));
+    if (style > 0.5 && style < 1.5) {
+      vec2 b = vData.xy * vec2(4.0, 12.0); b.x += 0.5 * mod(floor(b.y), 2.0); vec2 t = fract(b);
+      float sharp = smoothstep(0.5, 0.1, e2.y * 12.0), joint = max(1.0 - inside(t.x, 0.03, 0.97, e2.x * 4.0), 1.0 - inside(t.y, 0.09, 0.91, e2.y * 12.0));
+      base *= mix(1.0, (0.72 + 0.5 * dice1(floor(b) + id)) * (1.0 - 0.45 * joint), sharp);
+    }
     // Some houses burned: soot over windows
     float burned = step(0.86, h2) * step(style, 2.5), soot = burned * smoothstep(0.35, 0.75, cloud1(i * 0.5 + id));
     base *= 1.0 - 0.8 * soot * smoothstep(0.3, 1.0, f.y);
-    // Glass: the sky in it, curtains, here and there somebody forgot the light
-    float share = style > 2.5 ? 0.16 : style > 1.5 ? 0.035 : 0.055;
-    vec3 g = mix(vec3(0.006, 0.008, 0.012), air * 1.5, pow(1.0 - abs(dot(look, n)), 3.0) * 0.8 + 0.12 * r);
-    float curtain = step(0.55, q) * inside(f.x, hole.x, mix(hole.x, hole.y, 0.2 + 0.5 * fract(q * 7.0)), e.x);
-    g = mix(g, vec3(0.03, 0.03, 0.032), curtain * 0.7);
-    if (r < share) {
-      vec3 c = style > 1.5 ? vec3(0.62, 0.85, 0.8) : q < 0.7 ? vec3(1.0, 0.62, 0.28) : q < 0.85 ? vec3(1.0, 0.82, 0.55) : vec3(0.4, 0.6, 1.0) * (0.6 + 0.6 * cloud1(vec2(time * 3.0, id)));
-      float k = 0.35 + 0.65 * smoothstep(hole.z, hole.w, f.y);
-      if (q > 0.93) k *= blinks(3.0, r * 60.0, time);
-      glow = c * k * (1.0 - 0.6 * curtain) * (0.5 + 0.7 * fract(r * 91.0)) * 0.95 * pane * (1.0 - 0.7 * bar);
+    // The wall is thick: its cut around the glass, light from below falls on the upper one
+    base = mix(base, base * (g.y < hole.z ? 1.25 : g.y > hole.w ? 0.3 : 0.55), rim); moon *= 1.0 - 0.75 * rim * step(hole.z, g.y);
+    // Glass: the sky in it, curtains, blinds, here and there somebody forgot the light and the room is seen
+    float share = shop > 0.5 ? 0.05 : style > 2.5 ? 0.16 : style > 1.5 ? 0.035 : 0.055;
+    vec3 c = vec3(0.006, 0.008, 0.012) + air * (0.10 + 0.25 * r + 1.4 * pow(1.0 - abs(dot(look, n)), 3.0));
+    float curtain = shop > 0.5 ? 0.0 : step(0.5, q) * (1.0 - inside(g.x, mix(hole.x, hole.y, 0.12 + 0.3 * fract(q * 7.0)), mix(hole.y, hole.x, 0.12 + 0.3 * fract(q * 13.0)), e.x)), fold = 0.6 + 0.4 * sin(g.x * cell.x * 42.0 + 3.0 * sin(g.y * 5.0 + r * 9.0));
+    float blind = shop > 0.5 ? 0.0 : step(q, 0.2) * step(hole.w - (hole.w - hole.z) * (0.2 + 4.0 * q), g.y), slat = 0.55 + 0.45 * inside(fract(g.y * cell.y * 14.0), 0.0, 0.7, min(e2.y * 14.0, 1.0));
+    float shut = shop * step(0.45, q), cover = max(max(curtain, blind), shut);
+    vec3 cloth = shut > 0.5 ? vec3(0.09, 0.095, 0.10) * (0.55 + 0.45 * sin(g.y * cell.y * 52.0)) : curtain > 0.5 ? mix(vec3(0.16, 0.15, 0.13), vec3(0.13, 0.08, 0.07), step(0.8, q)) * fold : vec3(0.15) * slat;
+    if (r < share && shut < 0.5) {
+      vec3 tone = style > 1.5 ? vec3(0.62, 0.85, 0.8) : q < 0.7 ? vec3(1.0, 0.62, 0.28) : q < 0.85 ? vec3(1.0, 0.82, 0.55) : vec3(0.4, 0.6, 1.0) * (0.6 + 0.6 * cloud1(vec2(time * 3.0, id)));
+      // Where the look ends in a room as large as this piece of the house
+      vec2 at = g * cell, room = vec2((slope.x > 0.0 ? cell.x - at.x : at.x) / max(abs(slope.x), 1e-3), (slope.y > 0.0 ? cell.y - at.y : at.y) / max(abs(slope.y), 1e-3));
+      float back = 3.4, t = min(back, min(room.x, room.y)); vec2 hit = at + slope * t;
+      float k = t >= back ? 0.62 + 0.25 * cloud1(hit * 3.0 + id) : room.x < room.y ? 0.45 : slope.y > 0.0 ? 1.0 : 0.22;
+      if (t >= back) { vec2 h = hit / cell; float thing = step(h.y, 0.22 + 0.4 * dice1(vec2(floor(h.x * 4.0), r * 31.0))); k *= 1.0 - 0.75 * thing; k *= 1.0 - 0.6 * inside(h.x, 0.3 + 0.3 * q, 0.5 + 0.3 * q, 0.02) * inside(h.y, 0.55, 0.75, 0.02); }
+      float lamp = slope.y > 0.0 && room.y < room.x && t < back ? smoothstep(0.75, 0.2, length(vec2(hit.x - cell.x * 0.5, t - 1.5))) : 0.0;
+      k *= 1.15 - 0.17 * t; if (q > 0.93) k *= blinks(3.0, r * 60.0, time);
+      float power = 0.55 + 0.7 * fract(r * 91.0);
+      glow = mix(tone * k * power + tone * lamp * 1.6, tone * cloth * 3.2 * power, max(curtain, blind)) * pane * (1.0 - bar);
     } else if (soot > 0.5 && r > 0.8) glow = vec3(1.0, 0.32, 0.06) * (0.35 + 0.9 * cloud1(vec2(time * 4.0 + r * 40.0, f.y * 3.0 - time * 3.0))) * pane;
-    base = mix(base, base * 0.6, bar * pane);
-    base = mix(base, g, pane * (1.0 - bar)); moon *= 1.0 - 0.9 * pane;
-    shine = 0.0; glow += g * pane * (1.0 - bar) * 0.8;
-  } else { shine = vKind > 3.5 ? 0.0 : vData.x; base *= vKind > 3.5 ? 1.0 : 0.85 + 0.3 * cloud1(vAt.xz * 2.0 + vAt.y * 1.7); }
+    base = mix(base, style > 1.5 ? vec3(0.05) : vec3(0.16, 0.155, 0.145), bar * pane); base = mix(base, cloth * 0.7, pane * (1.0 - bar) * cover);
+    base = mix(base, c, pane * (1.0 - bar) * (1.0 - cover)); moon *= 1.0 - 0.85 * pane * (1.0 - bar);
+    glow += c * pane * (1.0 - bar) * (cover > 0.5 ? 0.4 : 0.8);
+  }
+#ifdef CARS
+  else if (vKind > 4.5) {
+    vec3 more = texture2D(skins, vData.xy + vec2(0.5, 0.0)).rgb; base = texture2D(skins, vData.xy).rgb; base *= base;
+    float paint = smoothstep(0.0, 0.3, more.r), dirt = cloud1(vAt.xz * 3.0 + vAt.y * 2.0) * 0.6 + cloud1(vAt.xz * 11.0 + vAt.y * 7.0) * 0.4;
+    base = mix(base, base * vLook.rgb, paint) * (0.7 + 0.45 * dirt); base = mix(base, vec3(0.05, 0.045, 0.036), 0.5 * smoothstep(0.9, 0.2, vAt.y) * dirt);
+    shine = mix(1.0 - smoothstep(0.02, 0.5, more.g), 0.9, paint) * (1.0 - 0.35 * dirt);
+    if (vLook.a > 0.5) { base = mix(vec3(0.012), mix(vec3(0.03, 0.026, 0.024), vec3(0.085, 0.04, 0.022), smoothstep(0.35, 0.8, dirt)), max(paint, 0.15)); shine = 0.0; }
+  }
+#endif
+  else { shine = vKind > 3.5 ? 0.0 : vData.x; base *= vKind > 3.5 ? 1.0 : 0.85 + 0.3 * cloud1(vAt.xz * 2.0 + vAt.y * 1.7); }
   // Light: the moon, the sky, lamps of streets that fades with the height over the ground
   float high_ = vAt.y / 5.5;
   vec3 light = vec3(0.60, 0.74, 1.0) * moon * 0.5 + mix(vec3(0.035, 0.04, 0.05), vec3(0.10, 0.135, 0.20), n.y * 0.5 + 0.5) + lit * 3.6 * spread * exp(-high_ * high_);
@@ -159,69 +218,6 @@ void main() {
   }
 }`;
 
-// ---- Shapes. All of them go into plain lists, merged as they come
-function createPile() {
-  const at = [], normal = [], tint = [], data = [], c = new THREE.Color(), v = new THREE.Vector3(), n = new THREE.Vector3(), turned = new THREE.Matrix3();
-  let frame = new THREE.Matrix4();
-  const corner = (x, y, z, a, b, d, color, kind, q) => { at.push(x, y, z); normal.push(a, b, d); tint.push(color.r, color.g, color.b, kind); data.push(q[0] ?? 0, q[1] ?? 0, q[2] ?? 0, q[3] ?? 0); };
-  const pile = {
-    get size() { return at.length / 9; },
-    within(place, turn, fn) { const old = frame; frame = old.clone().multiply(new THREE.Matrix4().compose(v.set(...place).clone(), new THREE.Quaternion().setFromEuler(Array.isArray(turn) ? new THREE.Euler(...turn, 'YXZ') : new THREE.Euler(0, turn, 0)), new THREE.Vector3(1, 1, 1))); fn(); frame = old; },
-    quad(points, color, kind = 0, datas = []) {   // four points against the clock, seen from outside
-      c.set(color);
-      const p = points.map(o => new THREE.Vector3(...o).applyMatrix4(frame));
-      n.crossVectors(v.subVectors(p[1], p[0]), new THREE.Vector3().subVectors(p[2], p[0])).normalize();
-      for (const i of [0, 1, 2, 0, 2, 3]) corner(p[i].x, p[i].y, p[i].z, n.x, n.y, n.z, c, kind, datas[i] ?? datas[0] ?? []);
-    },
-    // A box, at = the middle of its bottom. walls = [number, style] makes its sides walls with windows
-    box(w, h, d, [x, y, z], color, { kind = 0, data = [], walls = null, top = color, small = 1, base = 0 } = {}) {   // small = how much of it is left at its top
-      const a = w / 2, b = d / 2, k = a * small, q = b * small, y1 = y + h, sides = [[[-a, b], [a, b], [k, q], [-k, q], w], [[a, b], [a, -b], [k, -q], [k, q], d], [[a, -b], [-a, -b], [-k, -q], [k, -q], w], [[-a, -b], [-a, b], [-k, q], [-k, -q], d]];
-      sides.forEach(([p0, p1, p2, p3, long], i) => {
-        const points = [[x + p0[0], y, z + p0[1]], [x + p1[0], y, z + p1[1]], [x + p2[0], y1, z + p2[1]], [x + p3[0], y1, z + p3[1]]];
-        if (walls) { const u = i * 40; pile.quad(points, color, 1, [[u, base, ...walls], [u + long, base, ...walls], [u + long, base + h, ...walls], [u, base + h, ...walls]]); } else pile.quad(points, color, kind, [data]);
-      });
-      pile.quad([[x - k, y1, z + q], [x + k, y1, z + q], [x + k, y1, z - q], [x - k, y1, z - q]], top, kind === 3 ? 3 : 0, [kind === 3 ? data : data.slice(0, 1)]);
-    },
-    // Any shape of three.js, `put` of a kit as far as bareTree() needs it
-    put(_, geo, place, { tint: color = '#fff', shine = 0 } = {}) {
-      const g = geo.index ? geo.toNonIndexed() : geo, P = g.attributes.position, N = g.attributes.normal, m = frame.clone().multiply(new THREE.Matrix4().makeTranslation(...place));
-      turned.getNormalMatrix(m); c.set(color);
-      for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(m); n.fromBufferAttribute(N, i).applyMatrix3(turned).normalize(); corner(v.x, v.y, v.z, n.x, n.y, n.z, c, 0, [shine]); }
-    },
-    // Somebody who goes around in a circle. Six boxes, only a shadow from up there
-    walker(x, z, { phase, radius, speed, color }) {
-      c.set(color);
-      const part = (w, h, d, [px, y, pz], leg = 0) => { const a = w / 2, b = d / 2, s = [[-a, y, b], [a, y, b], [a, y + h, b], [-a, y + h, b], [-a, y, -b], [a, y, -b], [a, y + h, -b], [-a, y + h, -b]].map(q => [q[0] + px, q[1], q[2] + pz]); for (const f of [[0, 1, 2, 3], [1, 5, 6, 2], [5, 4, 7, 6], [4, 0, 3, 7], [3, 2, 6, 7]]) for (const i of [0, 1, 2, 0, 2, 3]) corner(x, 0, z, ...s[f[i]], c, 4, [phase, radius, leg, speed]); };
-      part(0.15, 0.85, 0.17, [-0.1, 0, 0], 1); part(0.15, 0.85, 0.17, [0.1, 0, 0], -1); part(0.4, 0.62, 0.23, [0, 0.84, 0]); part(0.19, 0.25, 0.21, [0.03, 1.5, 0.04]); part(0.1, 0.12, 0.6, [-0.22, 1.24, 0.3]); part(0.1, 0.6, 0.12, [0.25, 0.8, 0.05]);
-    },
-    shape() {
-      const g = new THREE.BufferGeometry();
-      for (const [name, list, n] of [['position', at, 3], ['normal', normal, 3], ['tint', tint, 4], ['data', data, 4]]) g.setAttribute(name, new THREE.BufferAttribute(new Float32Array(list), n));
-      g.computeBoundingSphere(); g.computeBoundingBox();
-      return g;
-    }
-  };
-  return pile;
-}
-function createGlows() {
-  const at = [], tint = [], data = [], corners = [], index = [], c = new THREE.Color();
-  return {
-    // half = [width, height]
-    add(kind, [x, y, z], half, color, { phase = 0, blinks = 0, power = 1 } = {}) {
-      const [w, h] = Array.isArray(half) ? half : [half, half], n = at.length / 3;
-      c.set(color).multiplyScalar(power);
-      for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { at.push(x, y, z); tint.push(c.r, c.g, c.b); data.push(kind, w, phase, blinks); corners.push(a, b, h); }
-      index.push(n, n + 1, n + 2, n, n + 2, n + 3);
-    },
-    shape() {
-      const g = new THREE.BufferGeometry();
-      for (const [name, list, n] of [['position', at, 3], ['tint', tint, 3], ['data', data, 4], ['corner', corners, 3]]) g.setAttribute(name, new THREE.Float32BufferAttribute(list, n));
-      g.setIndex(index); g.computeBoundingSphere();
-      return g;
-    }
-  };
-}
-
 // ---- What is where, only numbers. The pictures of the ground and the shapes are both made from it
 let city = null;
 const cityOf = () => city ??= (() => {
@@ -236,7 +232,7 @@ const cityOf = () => city ??= (() => {
       if (away(cx, cz) > SIDE - 8) return;
       if (rnd() < 0.09) return;   // an empty place between houses
       const style = rnd() < 0.4 ? 1 : rnd() < 0.62 ? 0 : 2, tower = away(cx, cz) > 82 && rnd() < 0.24, h = tower ? rnd.of(32, 62) : max(7, tall + rnd.of(-5, 6)) * (away(cx, cz) < 80 ? 0.85 : 1);
-      houses.push({ x: cx, z: cz, w: w - 0.05, d: d - 0.05, h, style: tower ? 2 : style, id: houses.length + 1, tower });
+      houses.push({ x: cx, z: cz, w: w - 0.05, d: d - 0.05, h: heightWith(h, tower ? 2 : style), style: tower ? 2 : style, id: houses.length + 1, tower });
     };
     row(x0, x1, (u, long) => { add(u + long / 2, z0 + deep / 2, long, deep); add(u + long / 2, z1 - deep / 2, long, deep); });
     if (d > 34) row(z0 + deep, z1 - deep, (u, long) => { add(x0 + deep / 2, u + long / 2, deep, long); add(x1 - deep / 2, u + long / 2, deep, long); });
@@ -257,6 +253,7 @@ const cityOf = () => city ??= (() => {
   for (const z of ZS) for (let x = -136; x < 136; x += 7) if (away(x, z) < 135 && !cross(x, XS)) { if (rnd() < 0.3) car(x, z - 3.1, PI / 2); if (rnd() < 0.3) car(x, z + 3.1, -PI / 2); if (rnd() < 0.09) car(x, z + rnd.of(-1, 1), rnd() * 6, { burnt: rnd() < 0.4 }); }
   for (const [x, z, turn, on] of [[-34.4, -4, 0.12, true], [-40.6, 3.5, 0, false], [-35, 18, 3.3, true]]) cars.push({ x, z, turn, ambulance: true, on, tint: '#868a87' });
   // Fires: burning cars and, further away, houses
+  for (const [i, o] of cars.entries()) o.kind = o.ambulance ? 'ambulance' : ['sedan', 'hatch', 'sedan', 'van', 'hatch', 'sedan', 'hatch'][i * 5 % 7];
   for (const o of cars) if (o.burnt && away(o.x, o.z) < 90) fires.push({ x: o.x, y: 0.9, z: o.z, half: [1.3, 1.5], smoke: away(o.x, o.z) < 45 ? 9 : 14 });
   const roofs = houses.filter(o => !o.far && o.h < 24 && away(o.x, o.z) > 66);
   for (const [x, z] of [[-90, -75], [85, -80], [75, 45], [-20, 78], [20, -120], [-125, 20], [128, -20]]) { const o = roofs.reduce((a, b) => hypot(a.x - x, a.z - z) < hypot(b.x - x, b.z - z) ? a : b); fires.push({ x: o.x, y: o.h + 1.4, z: o.z, half: [3.4, 2.8], smoke: 34 }); }
@@ -264,7 +261,9 @@ const cityOf = () => city ??= (() => {
   // The lawn: trees, tents where the sick waited
   for (const [x, z] of [[31, -20], [40, -16], [45, -26], [32, -38], [44, -38], [30, 1], [44, -4], [27, 24], [27, 38], [14, 30], [16, 42], [2, 40], [-10, 41], [-24, 30], [-22, 42], [-47, -20], [-47, 14], [-47, 28]]) trees.push({ x, z, high: rnd.of(9, 13.5) });
   for (const [x, z, on] of [[36, 3, 1], [-20, 25, 1], [-11, 25, 0], [36, -28.5, 1]]) tents.push({ x, z, on: !!on });
-  for (const [x, z, r] of [[-18, -34, 3], [-2, -34, 4], [17, -33, 2], [-34, -14, 2], [-38, 12, 3], [-36, 27, 2], [36, -9, 3], [40, -20, 2], [29, 9, 1.4], [22, 33, 3], [6, 34, 2.5], [-4, 32, 2], [-16, 33, 2], [-55, -30, 3], [-55, 6, 3], [55, -20, 3], [55, 22, 3], [-28, -51, 3], [14, -51, 3], [36, -51, 2.6], [-20, 51, 3], [24, 51, 3], [0, -51, 2], [-55, 34, 2.2], [48, -34, 1.6]]) for (let k = 0, n = rnd() < 0.4 ? 3 : rnd() < 0.6 ? 2 : 1; k < n; k++) people.push({ x: x + rnd.of(-1, 1), z: z + rnd.of(-1, 1), radius: r * rnd.of(0.6, 1.1), phase: rnd() * 6.3, speed: rnd.of(0.25, 0.6), color: rnd.pick(['#4a4d4f', '#5a4a42', '#39424d', '#6b6a63']) });
+  for (const [x, z, r] of [[-18, -34, 3], [-2, -34, 4], [17, -33, 2], [-34, -14, 2], [-38, 12, 3], [-36, 27, 2], [36, -9, 3], [40, -20, 2], [29, 9, 1.4], [22, 33, 3], [6, 34, 2.5], [-4, 32, 2], [-16, 33, 2], [-55, -30, 3], [-55, 6, 3], [55, -20, 3], [55, 22, 3], [-28, -51, 3], [14, -51, 3], [36, -51, 2.6], [-20, 51, 3], [24, 51, 3], [0, -51, 2], [-55, 34, 2.2], [48, -34, 1.6]]) for (let k = 0, n = rnd() < 0.4 ? 3 : rnd() < 0.6 ? 2 : 1; k < n; k++) people.push({ x: x + rnd.of(-1, 1), z: z + rnd.of(-1, 1), radius: r * rnd.of(0.6, 1.1), phase: rnd() * 6.3, speed: rnd.of(0.25, 0.6), color: rnd.pick([1, 0.85, 1.1, 0.7]) });
+  // One in four stands, all have their size and a shade of their own
+  people.forEach((o, i) => { if (i % 4 === 3) o.speed = 0; o.size = 0.95 + (i * 7 % 10) / 80; o.tone = [o.color * (0.92 + i % 3 * 0.08), o.color, o.color * (0.92 + i % 5 * 0.04)]; });
   return { houses, lamps, cars, fires, trees, tents, people };
 })();
 
@@ -321,66 +320,40 @@ function drawShade(g, size) {
 }
 
 let made = null;
-const clock = { value: 0 }, lift = { value: 0 };
+const clock = { value: 0 }, lift = { value: 0 }, poses = { value: null }, frames = { value: 1 };
 export function outsideMaterials() {
   if (made) return made;
   const way = { value: new THREE.Vector3(...MOON).normalize() }, air = { value: new THREE.Vector3(...AIR) }, picture = (size, draw, o) => { const t = canvasTexture(size, size, draw, o); t.flipY = false; return t; };
   const wide = picture(2048, (g, n) => drawGround(g, n, SIDE)), fine = picture(2048, (g, n) => drawGround(g, n, NEAR)), lamps = picture(1024, drawLamps, { srgb: false }), shade = picture(1024, drawShade, { srgb: false });
-  const world = new THREE.ShaderMaterial({ vertexShader: VERTEX, fragmentShader: FRAGMENT, uniforms: { time: clock, lift, way, air, wide: { value: wide }, fine: { value: fine }, lamps: { value: lamps }, shade: { value: shade } } });
+  const shared = { time: clock, lift, way, air, wide: { value: wide }, fine: { value: fine }, lamps: { value: lamps }, shade: { value: shade }, skins: { value: carSkins() }, poses, frames };
+  const of = (what, flat = 0) => new THREE.ShaderMaterial({ vertexShader: VERTEX, fragmentShader: FRAGMENT, defines: what ? { [what]: 1 } : {}, uniforms: { ...shared, flat_: { value: flat } } }), world = of('');
   const glows = new THREE.ShaderMaterial({ vertexShader: GLOWS, fragmentShader: GLOWING, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, uniforms: { time: clock, air } });
-  return made = { world, glows };
+  return made = { world, glows, cars: of('CARS'), carShadows: of('CARS', 1), passers: of('PASSERS'), passerShadows: of('PASSERS', 1) };
 }
 
 // ---- Building it ----
-const SKIN = [['#8f8c84', '#7d8286', '#948a78', '#6f7674'], ['#6b4436', '#5a3a30', '#7a5a48', '#544a44'], ['#5a6168', '#4a5258', '#6c6f70', '#3f484c']];
-function house(p, glows, o, rnd) {
-  const { x, z, w, d, h, style, id } = o, tint = rnd.pick(SKIN[style]), roof = '#4c4d50';
-  p.box(w, h, d, [x, 0, z], tint, { walls: [id, style], top: roof });
-  if (o.far) { if (h > 56) { p.box(0.5, 12, 0.5, [x, h, z], '#33363a'); glows.add(0, [x, h + 12, z], 2.6, '#ff2a1a', { power: 1.6, blinks: 1, phase: id }); } return; }
-  // The edge of the roof and what stands there
-  for (const s of [-1, 1]) { p.box(w + 0.3, 0.9, 0.35, [x, h - 0.1, z + s * (d / 2 - 0.05)], tint); p.box(0.35, 0.9, d + 0.3, [x + s * (w / 2 - 0.05), h - 0.1, z], tint); }
-  p.box(3, 2.6, 3.4, [x + rnd.of(-0.25, 0.25) * w, h, z + rnd.of(-0.2, 0.2) * d], tint, { top: roof });
-  for (let i = 0, n = 1 + floor(rnd() * 4); i < n; i++) { const s = rnd.of(0.8, 1.9); p.box(s, rnd.of(0.6, 1.3), s * rnd.of(0.6, 1.2), [x + rnd.of(-0.4, 0.4) * w, h, z + rnd.of(-0.36, 0.36) * d], '#84898b', { data: [0.3] }); }
-  if (rnd() < 0.5) for (let i = 0; i < 2; i++) p.box(0.6, rnd.of(1.2, 2), 0.6, [x + rnd.of(-0.42, 0.42) * w, h, z + rnd.of(-0.42, 0.42) * d], '#5d4238');
-  if (!o.tower && rnd() < 0.28) { const a = x + rnd.of(-0.25, 0.25) * w, b = z + rnd.of(-0.25, 0.25) * d; for (const [u, v] of [[-0.9, -0.9], [0.9, -0.9], [0.9, 0.9], [-0.9, 0.9]]) p.box(0.14, 2.4, 0.14, [a + u, h, b + v], '#3a3d40'); p.within([a, h + 2.4, b], 0, () => { p.put('', new THREE.CylinderGeometry(1.4, 1.4, 2.4, 14), [0, 1.2, 0], { tint: '#59483c' }); p.put('', new THREE.ConeGeometry(1.55, 0.9, 14), [0, 2.85, 0], { tint: '#3f4246' }); }); }
-  if (rnd() < 0.5) { const a = x + rnd.of(-0.3, 0.3) * w, b = z + rnd.of(-0.3, 0.3) * d, long = o.tower ? 9 : rnd.of(2.5, 4.5); p.box(0.09, long, 0.09, [a, h, b], '#2c2f33'); for (const k of [0.6, 0.75, 0.9]) p.box(1.3 * (1.3 - k), 0.05, 0.05, [a, h + long * k, b], '#2c2f33'); }
-  if (o.tower) { p.box(w * 0.55, 3.4, d * 0.55, [x, h, z], tint, { top: roof }); glows.add(0, [x + w * 0.4, h + 2, z + d * 0.4], 2.2, '#ff2a1a', { power: 1.5, blinks: 1, phase: id }); }
-  // A shop in the ground floor: an awning, a sign that may still be lit
-  if (rnd() < 0.5 && style < 2) {
-    const s = rnd.pick([-1, 1]), along = rnd() < 0.5, tone = rnd.pick(['#ff3a2a', '#35d0ff', '#ffb14a', '#7dff9a']), on = rnd() < 0.3;
-    p.within([x + (along ? 0 : s * w / 2), 0, z + (along ? s * d / 2 : 0)], along ? s > 0 ? 0 : PI : s * PI / 2, () => { p.box(5.6, 0.12, 1.3, [0, 2.7, 0.65], '#57352c'); p.box(3.2, 0.6, 0.16, [0, 3.0, 0.1], on ? tone : '#6a6d6e', on ? { kind: 3, data: [1.3, rnd() < 0.5 ? 3 : 0, id] } : {}); });
-    if (on) glows.add(0, [x + (along ? 0 : s * (w / 2 + 0.6)), 3.3, z + (along ? s * (d / 2 + 0.6) : 0)], 4, tone, { power: 0.35, blinks: 0 });
-  }
-}
-function car(p, glows, o) {
-  const { x, z, turn, burnt, ambulance } = o, tint = burnt ? '#1b1715' : o.tint, shine = [burnt ? 0 : 1];
+// What blinks on the roof of an ambulance, all the rest of it is in outside/cars.js
+function lightBar(p, glows, { x, z, turn, on }) {
   p.within([x, 0, z], turn, () => {
-    const wheels = (a, b, r) => { for (const u of [-1, 1]) for (const v of [-1, 1]) p.box(0.22, 2 * r, 2 * r, [u * a, 0, v * b], '#0c0c0d'); };
-    if (ambulance) {
-      p.box(2.1, 2.1, 4.1, [0, 0.42, -0.9], tint, { data: [0.6] }); p.box(2, 1, 1.8, [0, 0.42, 1.95], tint, { data: [0.6] }); p.box(1.9, 0.9, 1.3, [0, 1.42, 1.5], '#14181c', { data: [1], small: 0.78 }); wheels(0.98, 1.7, 0.4);
-      p.box(2.13, 0.32, 4.13, [0, 1.15, -0.9], '#a3231a', { data: [0.6] });
-      p.box(1.5, 0.16, 0.34, [0, 2.52, 0.8], '#20262c');
-      for (const s of [-1, 1]) p.box(0.5, 0.17, 0.36, [s * 0.5, 2.52, 0.8], s > 0 ? '#ff2010' : '#2a4dff', { kind: 3, data: [o.on ? 7 : 0.03, o.on ? 2 : 0, s > 0 ? 0 : 0.5] });
-      return;
-    }
-    p.box(1.78, 0.52, 4.3, [0, 0.3, 0], tint, { data: shine, small: 0.97 }); p.box(1.62, 0.56, 2.3, [0, 0.82, -0.25], burnt ? '#0c0a0a' : '#11151a', { data: shine, small: 0.74, top: tint }); wheels(0.82, 1.35, 0.31);
-    if (!burnt) for (const s of [-1, 1]) { p.box(0.34, 0.13, 0.05, [s * 0.62, 0.58, 2.13], '#b9bdbd', { data: [1] }); p.box(0.34, 0.12, 0.05, [s * 0.62, 0.6, -2.13], '#6a0f0c', { data: [1] }); }
+    p.box(1.5, 0.07, 0.36, [0, 2.57, 0.72], '#20262c');
+    for (const s of [-1, 1]) p.box(0.56, 0.15, 0.32, [s * 0.42, 2.64, 0.72], s > 0 ? '#ff2010' : '#2a4dff', { kind: 3, data: [on ? 7 : 0.03, on ? 2 : 0, s > 0 ? 0 : 0.5], small: 0.88 });
+    p.box(0.26, 0.13, 0.3, [0, 2.64, 0.72], '#6a6f73', { data: [0.5], small: 0.9 });
   });
-  if (ambulance && o.on) for (const s of [-1, 1]) glows.add(0, [x + s * 0.5 * cos(turn), 2.7, z - s * 0.5 * sin(turn)], 5.5, s > 0 ? '#ff2010' : '#2348ff', { power: 0.9, blinks: 2, phase: s > 0 ? 0 : 0.5 });
+  if (on) for (const s of [-1, 1]) glows.add(0, [x + s * 0.5 * cos(turn), 2.8, z - s * 0.5 * sin(turn)], 5.5, s > 0 ? '#ff2010' : '#2348ff', { power: 0.9, blinks: 2, phase: s > 0 ? 0 : 0.5 });
 }
 let ready = null;
 const still = rest => ready ??= (async () => {
-  const { houses, lamps, cars, fires, trees, tents, people } = cityOf(), p = createPile(), glows = createGlows(), rnd = dice(777), up = '#fff';
+  const { houses, lamps, cars, fires, trees, tents, people } = cityOf(), p = createPile(), around = Array.from({ length: PIECES }, createPile), pieceOf = o => around[floor((Math.atan2(o.z, o.x) / (2 * PI) + 1) * PIECES) % PIECES], glows = createGlows(), rnd = dice(777), up = '#fff';
   p.quad([[-SIDE, 0, SIDE], [SIDE, 0, SIDE], [SIDE, 0, -SIDE], [-SIDE, 0, -SIDE]], up, 2);
-  for (const [i, o] of houses.entries()) { house(p, glows, o, rnd); if (i % 12 === 0) await rest(); }
+  for (const [i, o] of houses.entries()) { house(pieceOf(o), glows, o, rnd); if (i % 6 === 0) await rest(); }
   await rest();
-  for (const o of cars) car(p, glows, o);
+  for (const o of cars) if (o.ambulance) lightBar(p, glows, o);
   await rest();
-  for (const o of lamps) p.within([o.x, 0, o.z], o.turn, () => { const near = hypot(o.x, o.z) < 75; p.box(0.14, 6.4, 0.14, [0, 0, 0], '#3c4043'); p.box(1.7, 0.1, 0.1, [0.8, 6.35, 0], '#3c4043'); p.box(0.62, 0.12, 0.26, [1.6, 6.24, 0], '#3c4043'); if (!o.alive) return; if (near) p.box(0.5, 0.04, 0.2, [1.6, 6.2, 0], o.color, { kind: 3, data: [6, o.flicker ? 3 : 0, o.x] }); });
+  for (const o of lamps) { const p = pieceOf(o); p.within([o.x, 0, o.z], o.turn, () => { const near = hypot(o.x, o.z) < 75, c = '#3c4043'; if (near) { p.round(0.17, 0.7, [0, 0, 0], c, { top: 0.14, seg: 10 }); p.round(0.09, 5.4, [0, 0.7, 0], c, { top: 0.06, seg: 8 }); for (let i = 0; i < 5; i++) { const a = i / 5 * PI / 2, b = (i + 1) / 5 * PI / 2, u = [0.9 * (1 - cos(a)), 6.1 + 0.3 * sin(a)], v = [0.9 * (1 - cos(b)), 6.1 + 0.3 * sin(b)]; p.put('', new THREE.CylinderGeometry(0.05, 0.05, hypot(v[0] - u[0], v[1] - u[1]) + 0.04, 6), [(u[0] + v[0]) / 2, (u[1] + v[1]) / 2, 0], { tint: c, turn: [0, 0, -Math.atan2(v[0] - u[0], v[1] - u[1])] }); } p.box(0.5, 0.06, 0.06, [1.1, 6.37, 0], c); p.box(0.8, 0.13, 0.3, [1.6, 6.24, 0], c, { small: 0.8 }); } else { p.box(0.14, 6.4, 0.14, [0, 0, 0], c); p.box(1.7, 0.1, 0.1, [0.8, 6.35, 0], c); p.box(0.62, 0.12, 0.26, [1.6, 6.24, 0], c); } if (!o.alive) return; if (near) p.box(0.5, 0.04, 0.2, [1.6, 6.2, 0], o.color, { kind: 3, data: [6, o.flicker ? 3 : 0, o.x] }); }); }
   for (const o of lamps) if (o.alive) glows.add(0, [o.x + 1.6 * cos(o.turn), 6.15, o.z - 1.6 * sin(o.turn)], 2.6, o.color, { power: o.color === '#ff9a45' ? 1.1 : 0.55, blinks: o.flicker ? 3 : 0, phase: o.x });
   for (const o of fires) { glows.add(1, [o.x, o.y + o.half[1] * 0.9, o.z], o.half, up, { phase: o.x * 0.1 }); glows.add(0, [o.x, o.y + 1, o.z], o.half[0] * 3.4, '#ff6a1e', { power: 0.42 }); if (o.smoke) glows.add(2, [o.x, o.y + o.smoke, o.z], [o.smoke * 0.55, o.smoke], up, { phase: o.z * 0.1 }); }
   await rest();
-  for (const [i, o] of trees.entries()) { p.within([o.x, 0, o.z], i, () => bareTree(p, '', { high: o.high, thick: 0.24, seed: 11 + i, far: true, tint: '#4a4038' })); await rest(); }
+  for (const [i, o] of trees.entries()) { const p = pieceOf(o); p.within([o.x, 0, o.z], i, () => bareTree(p, '', { high: o.high, thick: 0.24, seed: 11 + i, far: true, tint: '#4a4038' })); await rest(); }
   // Tents of a field hospital, lit from inside, those who did not live to see a doctor beside them
   for (const o of tents) p.within([o.x, 0, o.z], 0, () => {
     const w = 3.2, d = 2.4;
@@ -392,26 +365,32 @@ const still = rest => ready ??= (async () => {
   });
   // The lower house of the hospital with its red cross, the fence, blocks across the drive
   const [a, b, c2, d2] = WING, wx = (a + c2) / 2, wz = (b + d2) / 2, cross = (x, y, z, turn) => p.within([x, y, z], turn, () => { for (const [w, h] of [[2.4, 0.8], [0.8, 2.4]]) p.box(w, h, 0.18, [0, -h / 2, 0], '#ff2418', { kind: 3, data: [1.7, 3, 4] }); });
-  p.box(c2 - a, 13, d2 - b, [wx, 0, wz], '#a19f92', { walls: [77, 3], top: '#4c4d50' });
-  for (const s of [-1, 1]) { p.box(c2 - a + 0.4, 1, 0.35, [wx, 12.9, wz + s * (d2 - b) / 2], '#8b8a80'); p.box(0.35, 1, d2 - b + 0.4, [wx + s * (c2 - a) / 2, 12.9, wz], '#8b8a80'); }
-  p.box(4, 2.6, 4, [wx, 13, wz + 6], '#8b8a80'); for (let i = 0; i < 4; i++) p.box(1.8, 1.2, 1.4, [wx - 4 + i * 2.6, 13, wz - 6], '#84898b', { data: [0.3] });
-  cross(a - 0.12, 10.4, 26, -PI / 2); cross(wx, 10.4, b - 0.12, PI); glows.add(0, [a - 0.8, 10.4, 26], 5, '#ff2418', { power: 0.4 });
+  const wing = { x: wx, z: wz, w: c2 - a, d: d2 - b, h: 3 * STYLES[3].high + EDGE, style: 3, id: 77 }, top = wing.h;
+  p.box(wing.w, top, wing.d, [wx, 0, wz], '#a19f92', { walls: [77, 3, STYLES[3].wide], top: '#4c4d50' }); facades(p, wing, '#a19f92', rnd);
+  for (const s of [-1, 1]) { p.box(c2 - a + 0.4, 1, 0.35, [wx, top - 0.1, wz + s * (d2 - b) / 2], '#8b8a80'); p.box(0.35, 1, d2 - b + 0.4, [wx + s * (c2 - a) / 2, top - 0.1, wz], '#8b8a80'); }
+  p.box(4, 2.6, 4, [wx, top, wz + 6], '#8b8a80'); for (let i = 0; i < 4; i++) p.box(1.8, 1.2, 1.4, [wx - 4 + i * 2.6, top, wz - 6], '#84898b', { data: [0.3] });
+  cross(a - 0.3, 9.6, 26, -PI / 2); cross(wx, 9.6, b - 0.3, PI); glows.add(0, [a - 0.9, 9.6, 26], 5, '#ff2418', { power: 0.4 });
   for (const [x0, z0, x1, z1] of [[-48, -44.6, 48, -44.6], [48, -44.6, 48, 44.6], [-48, -44.6, -48, 33], [-48, 41, -48, 44.6], [-48, 44.6, -4, 44.6], [4, 44.6, 48, 44.6]]) {
     const long = hypot(x1 - x0, z1 - z0), turn = x0 === x1 ? PI / 2 : 0;
     p.within([(x0 + x1) / 2, 0, (z0 + z1) / 2], turn, () => { p.box(long, 0.5, 0.3, [0, 0, 0], '#6d6a62'); for (const y of [0.75, 1.9]) p.box(long, 0.05, 0.05, [0, y, 0], '#2b2e31'); for (let u = -long / 2; u < long / 2; u += 0.42) p.box(0.035, 1.6, 0.035, [u, 0.5, 0], '#2b2e31'); });
   }
   for (const [x, z, t] of [[-49.5, 35, 1.5], [-49.3, 37.2, 1.7], [-49.6, 39.2, 1.4], [-32, -24, 0.1], [-35, -24.4, -0.1], [-55, -47, 0], [-52.6, -46.6, 0.2]]) p.within([x, 0, z], t, () => p.box(1.9, 0.85, 0.6, [0, 0, 0], '#8d8b82', { small: 0.6 }));
   for (const [x, z] of [[25.5, -45.6], [-28, 37]]) p.put('', new THREE.CylinderGeometry(0.3, 0.3, 0.9, 12), [x, 0.45, z], { tint: '#3d2a20' });
-  for (const o of people) p.walker(o.x, o.z, o);
   await rest();
-  return { shape: p.shape(), glows: glows.shape() };
+  const driven = carSheets(cars); await rest();
+  const walked = await passerSheets(people);
+  poses.value = walked.poses; frames.value = walked.frames;
+  await rest();
+  const shapes = [p.shape()];
+  for (const o of around) { shapes.push(o.shape()); await rest(); }
+  return { shapes, glows: glows.shape(), driven, walked: walked.sheets };
 })().catch(e => { ready = null; throw e; });
 
 // The house itself under this floor: its walls down to the ground, the dark rooms behind the gates as bays of it, stairs under the windows they climb through
 function ownWalls({ box: [x0, z0, x1, z1], gates, broken }, high) {
   const p = createPile(), wall = '#a19f92', t = T / 2, w = x1 - x0 + 2 * t, d = z1 - z0 + 2 * t, base = STOREY - high % STOREY + STOREY;
-  p.box(w, high - 0.16, d, [(x0 + x1) / 2, 0, (z0 + z1) / 2], wall, { walls: [77, 3], base });
-  for (const g of gates) p.within([g.at[0], 0, g.at[1]], g.turn, () => { const deep = DARK.deep + 0.36; p.box(DARK.wide + 0.68, high + HIGH + 4, deep, [0, 0, -t - deep / 2], wall, { walls: [78, 3], base }); });
+  p.box(w, high - 0.16, d, [(x0 + x1) / 2, 0, (z0 + z1) / 2], wall, { walls: [77, 3, STYLES[3].wide], base });
+  for (const g of gates) p.within([g.at[0], 0, g.at[1]], g.turn, () => { const deep = DARK.deep + 0.36; p.box(DARK.wide + 0.68, high + HIGH + 4, deep, [0, 0, -t - deep / 2], wall, { walls: [78, 3, STYLES[3].wide], base }); });
   const iron = '#30353a';
   for (const o of broken) p.within([o.at[0], 0, o.at[1]], o.turn, () => {
     for (let y = high - STOREY, k = 0; y > 1; y -= STOREY, k++) {
@@ -424,9 +403,9 @@ function ownWalls({ box: [x0, z0, x1, z1], gates, broken }, high) {
 }
 
 export async function createOutside(scene, plan, m, rest, n = 1) {
-  const { shape, glows } = await still(rest), high = heightOf(n);
-  const put = (g, material, order) => { const o = new THREE.Mesh(g, material); o.position.y = -high; o.updateMatrix(); o.matrixAutoUpdate = false; o.raycast = () => {}; o.renderOrder = order; o.name = 'outside'; scene.add(o); return o; };
-  const all = [put(shape, m.world, 0), put(ownWalls(plan, high), m.world, 0), put(glows, m.glows, 1)];
+  const { shapes, glows, driven, walked } = await still(rest), high = heightOf(n);
+  const put = (g, material, order) => { const o = new THREE.Mesh(g, material); o.position.y = -high; o.updateMatrix(); o.matrixAutoUpdate = false; o.raycast = () => {}; o.renderOrder = order; o.name = 'outside'; o.frustumCulled = !g.isInstancedBufferGeometry; scene.add(o); return o; };
+  const all = [...shapes.map(g => put(g, m.world, 0)), put(ownWalls(plan, high), m.world, 0), put(glows, m.glows, 1), ...driven.flatMap(o => [put(o.shape, m.cars, 0), ...o.shadow ? [put(o.shadow, m.carShadows, 0)] : []]), ...walked.flatMap(g => [put(g, m.passers, 0), put(g, m.passerShadows, 0)])];
   // Where no window is seen nothing of it is drawn, whatever camera looks. From outside of the walls, as in the Maps view, all of it is
   const holes = plan.edges.flatMap(e => e.holes.filter(h => h.kind === 'window').map(h => { const a = h.w / 2 + 0.1, [x, z] = e.turn ? [e.z, h.at] : [h.at, e.z], dx = e.turn ? T : a, dz = e.turn ? a : T; return new THREE.Box3(new THREE.Vector3(x - dx, h.y0 - 0.1, z - dz), new THREE.Vector3(x + dx, h.y1 + 0.1, z + dz)); }));
   const sight = new THREE.Frustum(), both = new THREE.Matrix4(), [x0, z0, x1, z1] = plan.box;
