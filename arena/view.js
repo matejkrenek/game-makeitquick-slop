@@ -695,12 +695,12 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
         onKill(one, part, strike, doing, by = null) {
           if (party.live && by !== null) {   // somebody else did it, this player helped
             need.killed(one.data.kind.health * one.data.grown.health); s.data.score += Math.round(one.data.kind.points * upgrades.points / 2); shop.earns(one.data.kind, { helped: true });
-            film.killed(one, Math.round(pointsOf(1, { by: finishOf(strike ?? party.kitOf(by)?.held, part), base: one.data.kind.points })), finishOf(strike ?? party.kitOf(by)?.held, part), by);
+            film.killed(one, Math.round(pointsOf(1, { by: finishOf(strike ?? party.kitOf(by)?.held, part), base: one.data.kind.points })), finishOf(strike ?? party.kitOf(by)?.held, part), by, !strike);
             return;
           }
           const play = combo.play(), how = finishOf(strike ?? shooter.kind.id, part), points = Math.round(pointsOf(1, { by: how, base: one.data.kind.points }) * upgrades.points);
           need.killed(one.data.kind.health * one.data.grown.health);
-          film.killed(one, points, how); s.data.kills++; if (how === 'head') s.data.heads++; s.data.score += points; shop.earns(one.data.kind, { how }); combo.pays(points, { times: 1, by: how });
+          film.killed(one, points, how, 'me', !strike); s.data.kills++; if (how === 'head') s.data.heads++; s.data.score += points; shop.earns(one.data.kind, { how }); combo.pays(points, { times: 1, by: how });
           if (part === 'head' && !strike) for (let i = upgrades.sum('heads'); i > 0; i--) shooter.gain(0);
           if (strike && upgrades.sum('looting')) gains(upgrades.sum('looting')); else if (Math.random() < upgrades.sum('loot')) gains(LOOT);
           if (doing) witness.kill({ ...doing, headless: one.gone.has('head'), strike, part, play, far: one.position.distanceTo(s.person.position), hp: s.data.hp / s.data.max_hp, foe: Object.keys(KINDS).find(id => KINDS[id] === one.data.kind) });
@@ -716,7 +716,7 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
         onShake(force) { stage.senses.feel({ shake: [0.35, 0.9, 0.18], punch: 0.5 }, force); },
         onBurst(one, kills, mine) { tell('burst', { kills, mine }); }
       });
-      film = createFilm(s, { shooter, body, blood, enemies, mates, sight: () => place.walls, panes: () => place.panes, waveOf: () => s.data.wave, nameOf: who => who === 'me' ? names.now.me || tr('You') : nameOf(who) });
+      film = createFilm(s, { shooter, body, blood, enemies, mates, sight: () => place.walls, panes: () => place.panes, waveOf: () => s.data.wave, hush: yes => music.hush?.(yes), nameOf: who => who === 'me' ? names.now.me || tr('You') : nameOf(who) });
       journey.begin(place); enemies.enter(place.map);
       boxes = createBoxes(s, { say, onTake: take, onPut(i, x, z) { party.say('box', { i, x, z }); }, onTook(i) { party.say('took', { i, part: upgrades.gift }); } }); boxes.enter(place.map);
       shooter.melee = { others: () => enemies.live, onHit: enemies.strike, crowd: true, grip: () => enemies.held ?? enemies.grip?.one ?? null };

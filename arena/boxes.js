@@ -1,33 +1,14 @@
-// Boxes that lie on the floor of the zombie mode: rounds and first aid. Whoever walks over one takes it. When they come and how much is in them is in supply.js
+// Boxes that lie on the floor of the zombie mode: rounds and first aid. Whoever walks over one takes it. When they come and how much is in them is in supply.js, what they look like in box-models.js
 //   const boxes = createBoxes(stage, { say, onTake: what => took it });   boxes.enter(map); boxes.put('ammo', flow, near); boxes.update(dt); boxes.paint(g, w, h);
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { write } from '../ui/draw.js';
+import { COLOR, boxMaterials, modelOf } from './box-models.js';
 import { placeFor } from './supply.js';
 
 const { min, max, sin, abs, hypot, round, PI } = Math;
 const TAKES = 1, HIGH = 1.5, RISE = 0.35, EACH = { ammo: 4, aid: 2 };   // m from which it is taken, m the feet may be over it, s it takes to appear, how many of each there are at most
 const EDGE = 26, NEAR = 3;                                               // game pixels from the edge of the picture to a mark, m from which the mark is not needed
-export const COLOR = { ammo: '#ffb547', aid: '#5dff8c' };
 
-const box = (w, h, d, [x, y, z], color, turn = 0) => {
-  const g = new THREE.BoxGeometry(w, h, d).rotateZ(turn).translate(x, y, z), c = new THREE.Color(color), list = new Float32Array(g.attributes.position.count * 3);
-  for (let i = 0; i < list.length; i += 3) c.toArray(list, i);
-  return g.setAttribute('color', new THREE.BufferAttribute(list, 3));
-};
-// [what is painted, what shines]
-export const SHAPES = {
-  // A steel can for rounds with a lid, a latch and a handle
-  ammo: () => [
-    [box(0.36, 0.2, 0.18, [0, 0.1, 0], '#4c5a33'), box(0.38, 0.045, 0.2, [0, 0.215, 0], '#5b6b3d'), box(0.03, 0.12, 0.1, [0.195, 0.17, 0], '#2c3420'), box(0.18, 0.014, 0.022, [0, 0.275, 0], '#23291a'), ...[-1, 1].map(s => box(0.014, 0.05, 0.022, [s * 0.09, 0.255, 0], '#23291a')), ...[-1, 1].map(s => box(0.37, 0.012, 0.19, [0, 0.1 + s * 0.055, 0], '#3f4b2a'))],
-    [-1, 1].flatMap(s => [-1, 0, 1].map(i => box(0.022, 0.066, 0.004, [i * 0.045, 0.1, s * 0.096], COLOR.ammo)))
-  ],
-  // A white case with a green cross, on the lid too
-  aid: () => [
-    [box(0.38, 0.22, 0.16, [0, 0.11, 0], '#d9ddd6'), box(0.386, 0.012, 0.166, [0, 0.15, 0], '#8f9791'), box(0.14, 0.016, 0.026, [0, 0.262, 0], '#3a403c'), ...[-1, 1].map(s => box(0.016, 0.045, 0.026, [s * 0.07, 0.24, 0], '#3a403c')), ...[-1, 1].map(s => box(0.04, 0.05, 0.012, [s * 0.12, 0.15, 0.084], '#6d7570'))],
-    [-1, 1].flatMap(s => [box(0.1, 0.032, 0.004, [0, 0.085, s * 0.082], COLOR.aid), box(0.032, 0.1, 0.004, [0, 0.085, s * 0.082], COLOR.aid)])
-  ]
-};
 // A soft light on the floor around it, so that it is seen in the dark
 function halo() {
   const c = document.createElement('canvas'); c.width = c.height = 64;
@@ -39,15 +20,16 @@ function halo() {
 
 // say(id, values, at) plays a sound at a place, onTake(what) = the player stands at it, true = it is taken. For others in the same game: onPut(i, x, z) = the box number i came, onTook(i) = this player has it
 export function createBoxes({ scene, person }, { say, onTake, onPut = () => {}, onTook = () => {} }) {
-  const all = [], v = new THREE.Vector3(), glow = halo(), painted = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.25 });
+  const all = [], v = new THREE.Vector3(), glow = halo(), materials = boxMaterials();
   let map = null, time = 0;
   for (const [what, n] of Object.entries(EACH)) {
-    const [body, shine] = SHAPES[what]().map(list => mergeGeometries(list)), light = new THREE.MeshBasicMaterial({ color: new THREE.Color(COLOR[what]).multiplyScalar(1.5) });
-    const floor = new THREE.PlaneGeometry(1.5, 1.5).rotateX(-PI / 2), round = new THREE.MeshBasicMaterial({ map: glow, color: COLOR[what], transparent: true, opacity: 0.4, depthWrite: false, blending: THREE.AdditiveBlending });
+    const model = modelOf(what);
+    const floor = new THREE.PlaneGeometry(1.3, 1.3).rotateX(-PI / 2), round = new THREE.MeshBasicMaterial({ map: glow, color: COLOR[what], transparent: true, opacity: 0.4, depthWrite: false, blending: THREE.AdditiveBlending });
     for (let i = 0; i < n; i++) {
-      const root = new THREE.Group(), ring = new THREE.Mesh(floor, round.clone()), solid = new THREE.Mesh(body, painted);
-      ring.position.y = 0.015; solid.receiveShadow = true;
-      root.add(solid, new THREE.Mesh(shine, light), ring); root.visible = false; scene.add(root);
+      const root = new THREE.Group(), ring = new THREE.Mesh(floor, round.clone());
+      ring.position.set(0, 0.015, 0.13);   // around the light stick
+      for (const [name, geometry] of model) { const part = new THREE.Mesh(geometry, materials[name]); part.receiveShadow = true; root.add(part); }
+      root.add(ring); root.visible = false; scene.add(root);
       all.push({ what, root, ring, on: false, age: 0 });
     }
   }
@@ -86,7 +68,7 @@ export function createBoxes({ scene, person }, { say, onTake, onPut = () => {}, 
         p.age += dt;
         const k = min(1, p.age / RISE);
         p.root.scale.setScalar(k * (2 - k));
-        p.ring.material.opacity = 0.34 + 0.12 * sin(time * 3);
+        p.ring.material.opacity = 0.26 + 0.07 * sin(time * 3);
         if (k === 1 && far(p) < TAKES && abs(person.position.y - p.root.position.y) < HIGH && onTake(p.what)) { p.on = p.root.visible = false; onTook(all.indexOf(p)); }
       }
     },

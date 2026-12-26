@@ -1,9 +1,8 @@
 // One thing of the hospital alone, for the Objects view, see hospital-exhibit.js
 //   const one = await createPiece('piece', 'bed');   what `live` of an object has to give
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createKit, dice } from '../../duel/maps/large/kit.js';
-import { COLOR, SHAPES } from '../boxes.js';
+import { boxMaterials, modelOf } from '../box-models.js';
 import { createGateDoors, hallLift, stairs } from './gates.js';
 import { clock, hangingPanel, hangingWire, ledges, page, plate, radiator, tubes } from './hospital.js';
 import { FILMS, LIT, SHEETS, film, lit, sheet } from './hospital-pictures.js';
@@ -22,7 +21,7 @@ const HOLE = { w: 1.9, y0: 0.9, y1: 2.5 }, EXIT = WORDS.indexOf('EXIT'), title =
 const wall = (kit, w, y0, y1) => kit.box('plaster', w + 0.12, y1 - y0, 0.05, [0, y0, -0.025], { edge: 0, tint: '#c3cbbd' });
 const lay = (kit, name, w, d, what) => kit.put(name, what ? mark(new THREE.PlaneGeometry(w, d).rotateX(-PI / 2), what) : new THREE.PlaneGeometry(w, d).rotateX(-PI / 2), [0, 0.004, 0], { uv: 'own' });
 // A box from the floor of the zombie mode, it is not made with the kit
-const found = what => (kit, rnd, kind, scene) => { const [body, shine] = SHAPES[what]().map(list => mergeGeometries(list)); for (const [geo, material] of [[body, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.25 })], [shine, new THREE.MeshBasicMaterial({ color: new THREE.Color(COLOR[what]).multiplyScalar(1.5) })]]) scene.add(new THREE.Mesh(geo, material)); };
+const found = what => (kit, rnd, kind, scene) => { for (const [name, geometry] of modelOf(what)) scene.add(new THREE.Mesh(geometry, boxMaterials()[name])); };
 
 // { draw(kit, rnd, kind, scene, materials), kinds: [names of its versions], flat: it lies there and has no front, back: its front already looks to -z, more: () => other materials it needs, late: draw after everything is merged }
 const PARTS = {
