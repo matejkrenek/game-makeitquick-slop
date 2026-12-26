@@ -293,6 +293,7 @@ One picture painted over a weapon and over everything that is on it. Every finis
 - `tools/blender/trouser_skins.py` has the cuts (ripstop field trousers with cargo pockets, work trousers with knee pads, jeans, joggers) and the paints. All skins of a cut share its model, normals and roughness, `trousers-cut-<cut>-*.webp`, so one more skin is only a picture of colours
 - The folds are cloth that falls on the leg by a simulation in `trousers.py`. `longer`, `drag` and `stiff` of a cut say where and how large they are. A fallen cut is kept in the folder of temporary files, so only a change of its shape takes longer
 - A new skin = an entry in `SKINS` there, a line in `duel/trousers.js` and its card by `node tools/ui/gear.mjs`. `dyed` there means light grey for the colour or the camouflage the player chose. `trousers-spots.webp` says where the four colours of a camouflage are, the same for every cut
+- Skins with drawings (`Printed`: ducks, pizza, notes, labels) draw them by `Print` in millimetres and lay them on by `stamp`, `strewn` or `ribbon`. Words on them are not texts of the game and stay in English
 - The hem lies around the shaft of the boot at 186 mm, boots stay inside of the ellipse 48 x 57 mm there. The belt is at 1000 mm, at most 20 mm from the skin: a shirt over it has to be further, one under it closer than 7 mm
 
 ### Zombies
