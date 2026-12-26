@@ -21,7 +21,7 @@ export const ODDS = { gun: 2, thing: 0.3 };   // how often a card comes next to 
 export function gearOf(pack, all, { ready = () => {}, say = () => '' } = {}) {
   const table = {}, held = kind => pack.weapon(slotOf(kind))?.id === kind.id, shown = pack.shown;
   for (const kind of all) {
-    if (kind.id !== BASE) table[`weapon:${kind.id}`] = { group: 'gear', most: 1, odds: ODDS.gun, name: kind.name, ...OTHER, ...GUNS[kind.id], needs: () => shown('weapon', kind.id) && !held(kind), ready: () => ready(kind), take: () => pack.give(kind.id) };
+    if (kind.id !== BASE) table[`weapon:${kind.id}`] = { group: 'gear', most: 1, odds: ODDS.gun, name: kind.name, ...OTHER, ...GUNS[kind.id], needs: () => shown('weapon', kind.id) && !held(kind), ready: () => ready(kind), take: () => pack.give(kind.id), there: () => held(kind) };
     for (const what in FITS) for (const option of kind[FITS[what]] ?? []) table[`${what}:${option.id}:${kind.id}`] = {
       group: 'gear', rarity: 'common', most: 1, odds: ODDS.thing, name: option.name,
       get text() { return tr('On the {0}: {1}', kind.name, say(option, kind.data) || (what === 'sight' ? tr('easier to aim') : what === 'rail' ? tr('light in the dark') : tr('steadier'))); },
