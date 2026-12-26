@@ -4,6 +4,8 @@ import * as THREE from 'three';
 import { createMotes, makeSurface, pace, rough, tiled } from 'engine';
 import { photo } from './surfaces/photo.js';
 import { blend, canvasTexture, chamfer, createKit, dice, lamp, layer, sky, soft, spotted, sunlight, upright } from './large/kit.js';
+import { LETTERS, SPAN } from './rooftop/logo.js';
+import { createPaints, sprayed, sprayedAround, weathered } from './rooftop/paint.js';
 import { APART, AREA, EDGES, LINES, SPAWNS, SURFACES, THINGS, TREAD, X, Z } from './rooftop/plan.js';
 
 const { PI, sin, cos, abs, min, max, hypot, floor } = Math;
@@ -11,6 +13,7 @@ const SUN = [0.4, 0.4, -0.86];   // across the lanes, so it blinds nobody more t
 const HAZE = '#bfa3a0', RUST = '#7d3a2b', YELLOW = '#c99524';
 const both = list => list.flatMap(({ at, r, min: a, max: b, ...o }) => at ? [{ ...o, at, r }, { ...o, at: at.map(v => -v), r }] : [{ ...o, min: a, max: b }, { ...o, min: b.map(v => -v), max: a.map(v => -v) }]);
 const POOLS = [[-7, -8.6, 1.5, 1], [-12.4, -2.2, 1.7, 1.1], [3.2, -6.4, 1.2, 0.8], [9.6, -3.4, 1.4, 1]];   // rain of the night
+const TAR = [[-10.6, 1.2, 1.5, 0.5], [-1.2, -10, 1.3, 0.45], [6.4, -4.9, 0.6, 1.3], [11.4, 3.4, 1.1, 0.6], [-13.8, -9.2, 0.7, 0.9], [1.7, -5.6, 0.5, 0.8]];   // where the roof was mended
 const DECKING = { min: [-2.9, -4.3], max: [2.7, -1.5] }, BALLAST = 1.1;
 
 export default {
@@ -29,10 +32,12 @@ export default {
 
 async function build(stage, base, m) {
   const rest = pace(), { scene } = stage, kit = createKit(stage, m, base, { quiet: ['wood2'] }), pools = POOLS.flatMap(([x, z, a, b]) => [[x, z, a, b], [-x, -z, a, b]]);
+  await m.painted;
   // ---- The roof
   kit.ground(2 * X + 2, 2 * Z + 2, 'concrete');
   scene.add(
     layer(m.roof, [-X, -Z, X, Z], () => 1, 0, 4),
+    layer(m.tar, [-X, -Z, X, Z], (x, z) => max(0, ...[1, -1].flatMap(s => TAR.map(([u, v, a, b]) => 1.2 - 0.7 * max(abs(s * x - u) / a, abs(s * z - v) / b)))), 0.002, 0.25),
     layer(m.gravel, [-X, -Z, X, Z], (x, z) => 1.25 - (Z - abs(z)) / BALLAST * 0.75, 0.004),
     layer(m.pool, [-X, -Z, X, Z], (x, z) => max(0, ...pools.map(([u, v, a, b]) => 1.15 - 0.72 * hypot((x - u) / a, (z - v) / b))), 0.008)
   );
@@ -46,6 +51,7 @@ async function build(stage, base, m) {
   kit.twice(side => { edge(kit, side); clutter(kit); });
   await rest();
   tower(kit);
+  graffiti(kit);
   await rest();
   await kit.finish();
   // ---- The city around, all of it one mesh or two
@@ -120,9 +126,9 @@ const DRAW = {
     for (const s of [-1, 1]) { kit.put('clay', upright([[0, 0.12], [0.36, 0.1], [0.4, 0.13], [0.45, 0.13], [0.45, 0.08], [0.1, 0.08]], 18), [x + s * 0.17, h, z + s * 0.12]); }
   },
   bench(kit, { w, h, d, at: [x, , z] }) {   // a bar for summer evenings
-    kit.box('wood', w, 0.06, d, [x, h - 0.06, z], { uv: 'grain', tint: '#c79a6c' }); kit.box('dark', w - 0.14, 0.08, d - 0.14, [x, 0, z], { edge: 0 }); kit.solid(w, h, d, [x, 0, z], 'wood');
-    const n = 7; for (let i = 0; i < n; i++) for (const s of [-1, 1]) kit.box('wood', w - 0.08, (h - 0.2) / n - 0.012, 0.03, [x, 0.1 + i * (h - 0.16) / n, z + s * (d / 2 - 0.03)], { uv: 'grain', edge: 0.004, tint: i % 2 ? '#9a6f49' : '#a97b52' });
-    for (const s of [-1, 1]) kit.box('wood', 0.04, h - 0.1, d - 0.06, [x + s * (w / 2 - 0.03), 0.04, z], { uv: 'grain', tint: '#8b6340' });
+    kit.box('wood', w, 0.06, d, [x, h - 0.06, z], { uv: 'grain', tint: '#a8927a' }); kit.box('dark', w - 0.14, 0.08, d - 0.14, [x, 0, z], { edge: 0 }); kit.solid(w, h, d, [x, 0, z], 'wood');
+    const n = 7; for (let i = 0; i < n; i++) for (const s of [-1, 1]) kit.box('wood', w - 0.08, (h - 0.2) / n - 0.012, 0.03, [x, 0.1 + i * (h - 0.16) / n, z + s * (d / 2 - 0.03)], { uv: 'grain', edge: 0.004, tint: i % 2 ? '#7f6c5a' : '#92806c' });
+    for (const s of [-1, 1]) kit.box('wood', 0.04, h - 0.1, d - 0.06, [x + s * (w / 2 - 0.03), 0.04, z], { uv: 'grain', tint: '#75614f' });
   },
   vent(kit, { w, h, d, at: [x, , z] }) {
     kit.box('concrete', w + 0.1, 0.1, d + 0.1, [x, 0, z]); kit.box('steel', w, h - 0.1, d - 0.02, [x, 0.1, z], { tint: '#b5b9b4', edge: 0.018 }); kit.solid(w, h, d, [x, 0, z], 'metal');
@@ -136,7 +142,7 @@ const DRAW = {
       const face = d / 2 - 0.05;
       kit.box('steel', 1.1, 2.08, 0.05, [-0.9, 0, -face], { tint: '#2f5f66', edge: 0.008 }); kit.box('steel', 1.24, 0.08, 0.09, [-0.9, 2.08, -face], { tint: '#4b5254' }); for (const s of [-1, 1]) kit.box('steel', 0.07, 2.1, 0.09, [-0.9 + s * 0.585, 0, -face], { tint: '#4b5254' });
       kit.box('steel', 0.12, 0.03, 0.06, [-0.5, 1.02, -face - 0.05], { tint: '#c8ccd0' });
-      kit.put('sign', new THREE.PlaneGeometry(1.5, 0.75), [1.15, 1.45, -face - 0.004], { turn: PI, uv: 'own' });
+      kit.put('sign', new THREE.PlaneGeometry(1, 0.5), [1.2, 1.78, -face - 0.004], { turn: PI, uv: 'own' });
       kit.box('steel', 0.3, 0.1, 0.16, [0, 2.12, -face - 0.08], { tint: '#3a3f42' }); kit.box('glow', 0.24, 0.02, 0.1, [0, 2.1, -face - 0.09], { edge: 0, uv: 'own' });
     });
   },
@@ -165,21 +171,60 @@ function edge(kit) {
     kit.put('fence', new THREE.PlaneGeometry(length, long - high - 0.1), [0, (long + high) / 2, 0.18]);
   });
   run(2 * X + 0.7, [0, 0, -Z], PI); run(2 * Z, [-X, 0, 0], -PI / 2);
-  // The bars that hold a sign, seen from behind
-  const signs = 7.5; for (let i = 0; i < 6; i++) { const x = 4 + i * 1.5; kit.box('steel', 0.09, 5.6, 0.09, [x, 0, -Z - 1], { tint: '#4b4f55', edge: 0 }); if (i < 5) kit.put('steel', new THREE.BoxGeometry(0.05, 2.4, 0.05), [x + 0.75, 4, -Z - 1], { turn: [0, 0, i % 2 ? 0.67 : -0.67], tint: '#4b4f55' }); }
-  for (const y of [2.9, 4.1, 5.4]) kit.box('steel', signs + 0.6, 0.08, 0.08, [4 + signs / 2, y, -Z - 1], { tint: '#4b4f55', edge: 0 });
-  for (const [i, word] of ['R', 'A', 'T', 'O', 'S'].entries()) kit.put('letters', letter(i), [4.7 + i * 1.53, 4.15, -Z - 1.1], { uv: 'own', turn: word ? PI : 0 });
+  sign(kit);
 }
-// One letter of the sign, the last first: from the roof it is read from behind, so it is turned
-function letter(i) { const g = new THREE.PlaneGeometry(1.5, 2), uv = g.attributes.uv; for (let k = 0; k < 4; k++) uv.setX(k, (i + 1 - uv.getX(k)) / 5); return g; }
+// The logo of the game on bars over the fence, letters of sheet metal with a dark rim, so that they are read against the sun too
+function sign(kit) {
+  const long = 12.4, x0 = 1.8, y0 = 3.55, z = -Z - 1.05, k = long / (SPAN[1] - SPAN[0]), bars = 7;
+  const path = (list, to) => { for (let i = 0; i < list.length; i += 2) to[i ? 'lineTo' : 'moveTo']((list[i] - SPAN[0]) * k, list[i + 1] * k); to.closePath(); return to; };
+  for (const [outline, ...holes] of LETTERS) {
+    const shape = path(outline, new THREE.Shape()); shape.holes = holes.map(h => path(h, new THREE.Path()));
+    kit.put('steel', new THREE.ExtrudeGeometry(shape, { depth: 0.2, bevelSize: 0.045, bevelThickness: 0.012, bevelSegments: 1 }), [x0, y0, z - 0.215], { tint: '#3a4036' });
+    kit.put('letters', new THREE.ShapeGeometry(shape), [x0, y0, z]);
+  }
+  for (let i = 0; i <= bars; i++) {
+    const x = x0 + 0.15 + i * (long - 0.3) / bars;
+    kit.box('steel', 0.09, 5.1, 0.09, [x, 0, z - 0.36], { tint: '#4b4f55', edge: 0 }); kit.put('steel', new THREE.BoxGeometry(0.06, 5.2, 0.06), [x, 2.4, z - 1.05], { turn: [0.26, 0, 0], tint: '#4b4f55' });
+    if (i < bars) kit.put('steel', new THREE.BoxGeometry(0.045, 2.1, 0.045), [x + long / bars / 2, 4.2, z - 0.38], { turn: [0, 0, i % 2 ? 0.95 : -0.95], tint: '#4b4f55' });
+  }
+  for (const y of [3.3, 3.85, 4.75]) kit.box('steel', long + 0.3, 0.07, 0.07, [x0 + long / 2, y, z - 0.28], { tint: '#4b4f55', edge: 0 });
+  // Lamps on arms that shine up on it
+  for (let i = 0; i < 5; i++) {
+    const x = x0 + 1.2 + i * (long - 2.4) / 4;
+    kit.box('steel', 0.035, 0.035, 0.85, [x, 3.31, z + 0.12], { tint: '#33383a', edge: 0 }); kit.put('steel', new THREE.BoxGeometry(0.34, 0.1, 0.16), [x, 3.36, z + 0.55], { turn: [-0.7, 0, 0], tint: '#33383a' }); kit.put('glow', new THREE.PlaneGeometry(0.28, 0.1), [x, 3.405, z + 0.513], { turn: [-0.7 - PI / 2, 0, 0], uv: 'own' });
+  }
+}
+// ---- What somebody sprayed there: [which, m wide, x, y, z, turn, on what]. North, south, east and west = the way it faces
+const S = 0, N = PI, E = PI / 2, W = -PI / 2;
+const GRAFFITI = [
+  // The lift house
+  ['stunt', 2.05, 1.08, 0.72, -1.45, N, 'wall'], ['flip', 2.05, -1.08, 0.66, 1.45, S, 'wall'], ['send', 2.6, -2.15, 1.05, -0.02, W, 'wall'], ['dead', 2.6, 2.15, 1.08, 0.02, E, 'wall'], ['mink', 0.62, -0.92, 1.45, -1.475, N, 'steel'], ['kolt', 0.8, 0.9, 1.3, 1.475, S, 'steel'],
+  // Fire walls
+  ['gravity', 1.75, -9.35, 0.48, -8.6, W, 'brick'], ['crown', 0.72, -9.35, 0.52, -6.1, W, 'brick'], ['stunt', 1.8, -9.05, 0.46, -9.2, E, 'brick'], ['smile', 0.86, -9.05, 0.47, -6.6, E, 'brick'],
+  ['dead', 1.8, 9.35, 0.47, 8.9, E, 'brick'], ['crown', 0.75, 9.35, 0.52, 6.4, E, 'brick'], ['send', 1.8, 9.05, 0.47, 9.3, W, 'brick'], ['skull', 0.85, 9.05, 0.48, 6.7, W, 'brick'],
+  // Chimneys
+  ['skull', 0.68, -7.35, 1.55, -3.4, W, 'brick'], ['mink', 0.62, -7, 1.2, -3.05, S, 'brick'], ['smile', 0.68, 7.35, 1.5, 3.4, E, 'brick'], ['crown', 0.6, 7, 1.75, 3.05, N, 'brick'],
+  // Terraces
+  ['send', 2.2, 9.3, 0.6, -8.1, W, 'concrete'], ['man', 2.7, 11.3, 0.58, -5.4, S, 'concrete'], ['stunt', 2.2, -9.3, 0.6, 8.1, E, 'concrete'], ['man', 2.7, -11.3, 0.58, 5.4, N, 'concrete'],
+  // The parapet
+  ['flip', 2.1, -12.6, 0.57, -Z, S, 'wall'], ['kolt', 1, -6.7, 0.6, -Z, S, 'wall'], ['roller', 1.7, -1.8, 0.56, -Z, S, 'wall'], ['jump', 1.4, 2.6, 0.62, -Z, S, 'wall'],
+  ['dead', 1.8, 12.6, 0.5, Z, N, 'wall'], ['slop', 1.4, 6.6, 0.6, Z, N, 'wall'], ['jump', 1.4, 1.6, 0.62, Z, N, 'wall'], ['arrow', 1.3, -3.2, 0.62, Z, N, 'wall'], ['mink', 0.8, -5.2, 0.6, Z, N, 'wall'],
+  ['man', 2.5, -X, 0.52, -5.6, E, 'wall'], ['smile', 0.85, -X, 0.54, -0.9, E, 'wall'], ['roller', 1.7, -X, 0.5, 2.6, E, 'wall'], ['flip', 2.4, X, 0.5, 5.4, W, 'wall'], ['kolt', 1.1, X, 0.56, 0.8, W, 'wall'], ['arrow', 1.5, X, 0.56, -2, W, 'wall'],
+  // Machines
+  ['slop', 0.95, -5.1, 0.72, -5.02, W, 'steel'], ['kolt', 0.95, 5.1, 0.72, 5.02, E, 'steel'], ['smile', 0.7, 12.9, 0.58, -1.85, W, 'steel'], ['mink', 0.7, -12.9, 0.62, 1.85, E, 'steel'], ['kolt', 0.76, -4.48, 1.35, -10.38, W, 'zinc'], ['crown', 0.7, 4.48, 1.4, 10.38, E, 'zinc']
+];
+function graffiti(kit) {
+  for (const [name, wide, x, y, z, turn, on] of GRAFFITI) sprayed(kit, name, wide, [x, y, z], turn, on);
+  for (const turn of [0, PI]) sprayedAround(kit, 'skull', 2.5, 1.797, [0, 6.6, 0], turn, 'wood');   // on the water tower, who got up there?
+}
 // Small things that stop nobody
 function clutter(kit) {
   const { min: [x0, z0], max: [x1, z1] } = DECKING, n = Math.round((z1 - z0) / 0.14);
-  for (let i = 0; i < n; i++) kit.box('wood', x1 - x0, 0.02, (z1 - z0) / n - 0.008, [(x0 + x1) / 2, 0, z0 + (i + 0.5) * (z1 - z0) / n], { edge: 0, uv: 'grain', tint: i % 3 ? '#8f6b4c' : '#9c7655' });
+  for (let i = 0; i < n; i++) kit.box('wood', x1 - x0, 0.02, (z1 - z0) / n - 0.008, [(x0 + x1) / 2, 0, z0 + (i + 0.5) * (z1 - z0) / n], { edge: 0, uv: 'grain', tint: i % 3 ? '#80705f' : '#93816d' });
   // Cables and pipes along the parapet, an aerial, a dish
   for (const [y, r, tint] of [[0.12, 0.05, '#a9a59c'], [0.26, 0.035, '#9a4b35']]) kit.put('steel', new THREE.CylinderGeometry(r, r, 2 * X - 8, 10).rotateZ(PI / 2), [-3.4, y, -Z + 0.1], { tint });
-  kit.put('zinc', upright([[0, 0.05], [3.2, 0.03]], 10), [8.7, 2, -Z - 0.15]); for (let i = 0; i < 5; i++) kit.box('zinc', 0.9 - i * 0.12, 0.016, 0.016, [8.7, 4 + i * 0.24, -Z - 0.15], { edge: 0 });
-  const dish = upright([[0, 0], [0.02, 0.2], [0.09, 0.4], [0.1, 0.4], [0.03, 0.2], [0.012, 0]], 26); kit.put('steel', dish, [-13.4, 1.9, -Z - 0.05], { turn: [1.1, 0.5, 0], tint: '#dcdcd6' }); kit.box('steel', 0.05, 0.8, 0.05, [-13.4, 1.1, -Z - 0.15], { tint: '#58666b', edge: 0 });
+  kit.put('zinc', upright([[0, 0.05], [4.1, 0.03]], 10), [0.6, 1.1, -Z - 0.15]); for (let i = 0; i < 5; i++) kit.box('zinc', 0.9 - i * 0.12, 0.016, 0.016, [0.6, 4 + i * 0.24, -Z - 0.15], { edge: 0 });
+  const dish = upright([[0, 0], [0.02, 0.2], [0.09, 0.4], [0.1, 0.4], [0.03, 0.2], [0.012, 0]], 26); kit.put('paint', dish, [-13.4, 1.9, -Z - 0.05], { turn: [1.1, 0.5, 0], tint: '#dcdcd6' }); kit.box('steel', 0.05, 0.8, 0.05, [-13.4, 1.1, -Z - 0.15], { tint: '#58666b', edge: 0 });
 }
 // The water tower on the lift house, seen from everywhere: where it is, is the middle
 function tower(kit) {
@@ -213,22 +258,29 @@ async function city(kit, rest) {
 
 // ---- Surfaces ----
 function createMaterials() {
-  const cloud = rough('roof-cloud', 3, 3, 5), grit = rough('roof-grit', 64, 64, 3), fine = tiled('roof-fine', 256), run = rough('roof-run', 24, 3, 3);
+  const cloud = rough('roof-cloud', 3, 3, 5), grit = rough('roof-grit', 64, 64, 3), fine = tiled('roof-fine', 256), run = rough('roof-run', 24, 3, 3), rough3 = rough('roof-tar', 6, 6, 3);
   const plain = o => new THREE.MeshStandardMaterial({ vertexColors: true, ...o }), shine = (r, g, b) => new THREE.MeshBasicMaterial({ color: new THREE.Color(r, g, b) }), make = o => makeSurface({ size: 512, vertexColors: true, ...o });
-  // Sheets of bitumen with their seams, still wet in places
-  const roof = spotted(makeSurface({ metres: 2, size: 1024, sharp: 16, close: 0.7, paint(p, x, y) {
-    const seam = min(abs(y - 0.5), 0.5 - abs(y - 0.5)) * 2, s = soft(0.03, 0.012, seam), g = grit(x, y), f = fine(x, y), c = cloud(x, y), v = 0.40 + 0.09 * c + 0.1 * g + 0.05 * f - s * 0.13;
-    p.color = [v * 1.0, v * 0.985, v * 0.97]; p.height = s * 0.004 + g * 0.0012 + f * 0.0006; p.rough = 0.78 + 0.14 * g - s * 0.3;
-  } }), { spots: 0.28, size: 5, wet: 0.32 });
-  const gravel = spotted(photo('cobble', { tone: [0.6, 0.57, 0.54], sharp: 8, close: 0.8 }), { spots: 0.2, size: 4, edge: 0.4 });
-  gravel.map.repeat.multiplyScalar(4); gravel.normalMap.repeat.multiplyScalar(4); gravel.roughnessMap.repeat.multiplyScalar(4);
+  // Rolls of bitumen a metre wide with stone chips on them, each of its own shade, black where they were melted together, still wet in places
+  const ROLLS = [0.0, 0.035, -0.03, 0.015], ENDS = [0.13, 0.62, 0.38, 0.86], lump = rough('roof-lump', 40, 40, 2);
+  const roof = spotted(makeSurface({ metres: 4, size: 1024, sharp: 16, close: 0.9, paint(p, x, y) {
+    const row = floor(y * 4), v = y * 4 - row, uneven = (lump(x, y) - 0.5) * 0.05, side = min(v, 1 - v) + uneven * 0.6, end = abs(x - ENDS[row]) * 4 + uneven, joint = min(side, end), melt = soft(0.042, 0.018, joint), lap = soft(0.0, 0.012, v) * soft(0.16, 0.1, v), g = grit(x, y), f = fine(x, y), c = cloud(x, y);
+    const k = (0.365 + ROLLS[row] + 0.12 * (c - 0.5) + 0.13 * (g - 0.5) + 0.14 * (f - 0.5)) * (1 - 0.06 * lap) * (1 - 0.62 * melt);
+    p.color = [k * 1.03, k * 0.99, k * 0.94]; p.height = lap * 0.003 + melt * 0.0025 + (1 - melt) * (g * 0.0012 + f * 0.0012); p.rough = 0.86 + 0.1 * g - melt * 0.42;
+  } }), { spots: 0.42, size: 5, wet: 0.32 });
+  const tar = spotted(make({ metres: 1.5, size: 256, close: 0.4, paint(p, x, y) { const c = cloud(x, y), l = rough3(x, y); p.color = [0.15, 0.148, 0.15].map(v => v * (0.8 + 0.5 * c)); p.height = l * 0.004; p.rough = 0.42 + 0.3 * c; } }), { spots: 0.3, size: 2, edge: 0.18 });
+  const gravel = spotted(photo('sand', { tone: [0.55, 0.52, 0.49], sharp: 8, close: 1, relief: 1.6 }), { spots: 0.45, size: 3, edge: 0.4 });
+  for (const t of [gravel.map, gravel.normalMap, gravel.roughnessMap]) t.repeat.multiplyScalar(1.5);
   const pool = spotted(makeSurface({ metres: 2, size: 64, paint(p) { p.color = [0.2, 0.2, 0.21]; p.height = 0; p.rough = 0.06; } }), { spots: 0, edge: 0.35 });
-  const brick = make({ metres: 1.04, close: 0.8, paint(p, x, y) {
-    const row = floor(y * 13), u = x * 4 + (row % 2) * 0.5, i = floor(u), a = u - i, b = y * 13 - row, joint = soft(0.09, 0.04, min(min(a, 1 - a) * 3.2, min(b, 1 - b))), t = ((((i % 4) + 4) % 4) * 7 + row * 5) % 11 / 11, g = grit(x, y);
-    p.color = blend(blend([0.56, 0.3, 0.22], [0.7, 0.41, 0.3], t * 0.8 + g * 0.2), [0.66, 0.63, 0.58], joint); p.height = (1 - joint) * 0.007 + g * 0.0014; p.rough = 0.86;
-  } });
-  const zinc = make({ metres: 1.4, close: 0.3, metalness: 1, paint(p, x, y) { const c = cloud(x, y), r = run(x, y); p.color = [0.72, 0.745, 0.765].map(v => v * (0.82 + 0.2 * c - 0.1 * r)); p.height = c * 0.0008; p.rough = 0.36 + 0.2 * c + 0.1 * r; p.metal = 0.75; } });
-  const steel = make({ metres: 1.8, close: 0.35, paint(p, x, y) { const g = grit(x, y), w = soft(0.55, 0.85, run(x, y)) * 0.18; p.color = [0.95, 0.95, 0.95].map(v => v * (0.86 + 0.14 * cloud(x, y) - w)); p.height = g * 0.0004; p.rough = 0.42 + g * 0.14 + w; } });
+  // Bricks of one kiln: most of them red, some burnt dark, some pale, with chipped edges, mortar that is falling out
+  const KILN = [[0.60, 0.31, 0.22], [0.54, 0.26, 0.19], [0.66, 0.38, 0.27], [0.36, 0.20, 0.17], [0.57, 0.33, 0.25], [0.71, 0.47, 0.35], [0.50, 0.23, 0.17]];
+  const brick = weathered(makeSurface({ size: 1024, vertexColors: true, metres: 2.08, close: 1, paint(p, x, y) {
+    const row = floor(y * 26), u = x * 8 + (row % 2) * 0.5, i = floor(u), a = u - i, b = y * 26 - row, g = grit(x, y), f = fine(x, y), l = lump(x, y), n = (((i % 8) + 8) % 8) * 13 + row * 29, own = (n * 37 % 101) / 101;
+    const near = min(min(a, 1 - a) * 3.2, min(b, 1 - b)) - (l - 0.5) * 0.12 - max(0, g - 0.66) * 0.5, joint = soft(0.125, 0.07, near), gone = soft(0.55, 0.7, cloud(x, y) * 0.6 + l * 0.4);
+    const stone = KILN[floor(own * 7)].map(v => v * (0.82 + 0.22 * g + 0.16 * f + 0.1 * ((n * 53 % 97) / 97)));
+    p.color = blend(stone, blend([0.60, 0.57, 0.52], [0.46, 0.43, 0.39], gone).map(v => v * (0.85 + 0.3 * f)), joint); p.height = (1 - joint) * (0.008 + own * 0.0025) - joint * gone * 0.004 + g * 0.0022 + f * 0.0008; p.rough = 0.84 + 0.12 * g;
+  } }), 'brick');
+  const zinc = weathered(make({ metres: 1.4, close: 0.3, metalness: 1, paint(p, x, y) { const c = cloud(x, y), r = run(x, y); p.color = [0.72, 0.745, 0.765].map(v => v * (0.82 + 0.2 * c - 0.1 * r)); p.height = c * 0.0008; p.rough = 0.36 + 0.2 * c + 0.1 * r; p.metal = 0.75; } }), 'zinc');
+  const steel = weathered(make({ metres: 1.8, close: 0.35, paint(p, x, y) { const g = grit(x, y), w = soft(0.55, 0.85, run(x, y)) * 0.18; p.color = [0.95, 0.95, 0.95].map(v => v * (0.86 + 0.14 * cloud(x, y) - w)); p.height = g * 0.0004; p.rough = 0.42 + g * 0.14 + w; } }), 'metal');
   // Raised drops against slipping
   const grate = make({ metres: 0.32, paint(p, x, y) { const u = x * 8, v = y * 8, i = floor(u), j = floor(v), a = u - i - 0.5, b = v - j - 0.5, t = (i + j) % 2 ? PI / 4 : -PI / 4, q = a * cos(t) + b * sin(t), r = -a * sin(t) + b * cos(t), h = soft(1, 0.7, hypot(q / 0.42, r / 0.13)); p.color = blend([0.4, 0.4, 0.4], [0.7, 0.7, 0.69], h * 0.7 + grit(x, y) * 0.2); p.height = h * 0.0022; p.rough = 0.5 - h * 0.15; } });
   // Windows of the city, 32 x 32 of them, a few lit, those have a picture of their own
@@ -254,14 +306,23 @@ function createMaterials() {
   striped.wrapS = striped.wrapT = THREE.RepeatWrapping; striped.repeat.set(2.4, 2.4);
   const net = canvasTexture(128, 128, (g, n) => { g.strokeStyle = '#fff'; g.lineWidth = 8; for (const [a, b, c, d] of [[0, 0, n, n], [n, 0, 0, n]]) { g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.stroke(); } });
   net.wrapS = net.wrapT = THREE.RepeatWrapping; net.repeat.set(9, 9);
+  // Glass with wire in it over a lit staircase, years of dirt in its corners
+  const glass = canvasTexture(256, 256, (g, n) => {
+    const rnd = dice(17), glow = g.createRadialGradient(n / 2, n * 0.45, 8, n / 2, n / 2, n * 0.75); glow.addColorStop(0, '#fff'); glow.addColorStop(0.55, '#d9b48a'); glow.addColorStop(1, '#6b5038');
+    g.fillStyle = glow; g.fillRect(0, 0, n, n); g.strokeStyle = 'rgba(40,28,18,.5)'; g.lineWidth = 1; for (let i = 0; i <= n; i += 10.24) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, n); g.moveTo(0, i); g.lineTo(n, i); g.stroke(); }
+    for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(50,38,26,${rnd.of(0.03, 0.16)})`; g.beginPath(); g.ellipse(rnd() * n, rnd() * n, rnd.of(2, 22), rnd.of(1, 9), rnd() * 3, 0, 7); g.fill(); }
+    for (let i = 0; i < 60; i++) { g.fillStyle = `rgba(35,26,18,${rnd.of(0.05, 0.2)})`; g.fillRect(rnd() * n, 0, rnd.of(1, 4), rnd.of(20, n)); }
+  });
+  const concrete = weathered(photo('concrete', { vertexColors: true, tone: [0.7, 0.68, 0.65], close: 0.9 }), 'wall'), plaster = weathered(photo('peeling', { vertexColors: true, tone: [0.84, 0.8, 0.74], close: 0.8 }), 'plaster'), wood = photo('timber', { vertexColors: true, tone: [0.92, 0.88, 0.82], close: 0.6, along: [0.12, 1] });
+  const paints = createPaints({ wall: { material: plaster, metres: 2.6, bright: 0.29 }, concrete: { material: concrete, metres: 2.16, bright: 0.2 }, brick: { material: brick, metres: 2.08, bright: 0.12 }, steel: { material: steel, metres: 1.8, bright: 0.68 }, zinc: { material: zinc, metres: 1.4, bright: 0.42 }, wood: { material: wood, metres: 0.5, bright: 0.1 } });
   const type = (w, h, draw) => canvasTexture(w, h, (g, a, b) => { g.textAlign = 'center'; g.textBaseline = 'middle'; draw(g, a, b); });
   return {
     roof, gravel, pool, brick, zinc, steel, grate, windows,
-    concrete: photo('concrete', { vertexColors: true, tone: [0.7, 0.68, 0.65], close: 0.8 }), plaster: photo('plaster', { vertexColors: true, tone: [0.86, 0.83, 0.79], close: 0.8 }), wood: photo('timber', { vertexColors: true, tone: [0.92, 0.88, 0.82], close: 0.6, along: [0.12, 1] }),
+    tar, concrete, plaster, wood, ...paints.materials, painted: paints.ready,
     clay: plain({ color: '#a65a3c', roughness: 0.85 }), dark: plain({ color: '#1b1d1f', roughness: 0.8 }), paint: plain({ roughness: 0.55 }), stripes: plain({ map: striped, roughness: 0.5 }),
     fence: plain({ map: net, alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.5, metalness: 0.4, color: '#8d979a' }),
-    letters: plain({ side: THREE.DoubleSide, alphaTest: 0.5, roughness: 0.5, map: type(1280, 340, (g, w, h) => { g.fillStyle = '#d8584a'; g.font = '700 330px "Barlow Condensed", "Arial Narrow", sans-serif'; [...'RATOS'].forEach((c, i) => g.fillText(c, (i + 0.5) * w / 5, h * 0.54)); }) }),
+    letters: plain({ color: '#e6e4d8', roughness: 0.5, emissive: '#e6e4d8', emissiveIntensity: 0.34 }),
     sign: plain({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, roughness: 0.7, map: type(1024, 512, (g, w, h) => { g.fillStyle = '#a8432f'; g.font = '700 400px "Barlow Condensed", "Arial Narrow", sans-serif'; g.fillText('42 F', w / 2, h * 0.54); }) }),
-    lit: shine(1.0, 0.6, 0.3), glow: shine(9, 5.4, 2.4), beacon: shine(8, 0.8, 0.4)
+    lit: new THREE.MeshBasicMaterial({ map: glass, vertexColors: true, color: new THREE.Color(1.7, 1.1, 0.62) }), glow: shine(9, 5.4, 2.4), beacon: shine(8, 0.8, 0.4)
   };
 }
