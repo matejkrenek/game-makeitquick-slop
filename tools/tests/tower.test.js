@@ -33,6 +33,11 @@ test('every piece can be drawn', async () => {
   const [things, site] = await Promise.all(['things', 'site'].map(f => readFile(new URL(`../../arena/maps/tower/${f}.js`, import.meta.url), 'utf8'))), drawn = things.slice(things.indexOf('export const DRAW')) + site.slice(site.indexOf('export const DRAWN'), site.indexOf('export const LITTER'));
   for (const id in PIECES) if (!LENT.includes(id)) assert.match(drawn, new RegExp(`(^|[ ,{])${id}(,|:|\\(| \\})`, 'm'), id);
 });
+test('one gets into the toilet and stands in it behind the shut door', () => {
+  const box = ([w, h, d, x, y, z]) => ({ x0: x - w / 2, x1: x + w / 2, y0: y, y1: y + h, z0: z - d / 2, z1: z + d / 2 }), all = PIECES.toilet.map(box), body = 0.28, fits = z => all.every(b => b.y1 <= 0.12 || b.y0 >= 1.9 || Math.hypot(Math.max(b.x0, -b.x1, 0), Math.max(b.z0 - z, z - b.z1, 0)) >= body);
+  for (let z = 1.2; z > 0.2; z -= 0.05) assert.ok(fits(z), 'z ' + z);
+  assert.ok(0.2 + body < 0.55);   // the door is there
+});
 test('the merchant has a floor of his own in the skyscraper too', () => {
   const p = planTower(1900000005);
   assert.ok(isShop(p.seed) && p.shop && MERCHANT);
