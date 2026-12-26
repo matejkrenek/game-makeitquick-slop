@@ -56,7 +56,7 @@ export function createPowers({ stage, shooter, upgrades, particles, say }) {
 
   const powers = {
     enemies: null,   // from createEnemies(), which asks for the next four
-    get harm() { return upgrades.harm; }, get strikes() { return 2 ** has('glass'); },   // times the harm of bullets and of strikes from near
+    get harm() { return upgrades.harm * (has('last') && !shooter.rounds ? 1 + has('last') : 1); }, get strikes() { return 2 ** has('glass'); },   // times the harm of bullets and of strikes from near
     get boot() { return has('boot') > 0; },
     // Share of the speed that is left behind a body
     through: usual => 1 - (1 - usual) * 0.5 ** has('pierce'),
