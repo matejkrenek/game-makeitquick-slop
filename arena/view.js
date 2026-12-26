@@ -17,19 +17,22 @@ import { createComboing } from '../range/combo.js';
 import { FIGHTERS } from '../range/fighters.js';
 import { createFocusing } from '../range/focus.js';
 import { KEYS, createShooter } from '../range/shooter.js';
+import { carried } from '../range/weapons.js';
 import { slowed } from '../ui/hud.js';
 import { CRATES, also, at, behind, controlsScreen, deadScreen, graphicsScreen, keysScreen, overScreen, pauseScreen, screen, settingsScreen } from '../ui/menu.js';
 import { LISTS, settings } from '../ui/settings.js';
 import { READY } from '../ui/levels.js';
 import { createWounds } from '../ui/wounds.js';
+import { sayEffect } from '../weapons/stats.js';
 import { bestScore, bestWave, keepBest, keepWave } from './best.js';
 import { finishOf, pointsOf } from './combo.js';
 import { createEnemies } from './enemies.js';
+import { gearOf } from './gear.js';
 import { createLevels } from './levels.js';
 import * as maps from './maps/list.js';
 import { createPack } from './pack.js';
 import { createPowers } from './powers.js';
-import { createUpgrades } from './upgrades.js';
+import { UPGRADES, createUpgrades } from './upgrades.js';
 import { KINDS, PLAYER, REST, WEAPONS, harmOf, healed, waveOf } from './waves.js';
 
 const others = () => Object.keys(LISTS.undead).length > 1 ? [['Change map', 'do:setup']] : [];   // only when there is another map
@@ -66,7 +69,7 @@ const LOBBY = ['walker', 'runner', 'brute', 'bloater'];   // who stands beside t
 // menu() = back to the main menu, or to the screen of it that is given, crates() = opens them and comes back, see game/view.js
 export function createArenaStage(host, { menu, crates, music }) {
   const heat = createHeat(), pack = createPack(), shooter = createShooter({ room: 'arena', fighter: 'player', pack }), from = new Vector3(), wounds = createWounds(shooter), veil = createVeil(maps), places = new Map(), camera = new PerspectiveCamera(40, 1, 0.05, 250);
-  const upgrades = createUpgrades({ health: () => PLAYER.health });
+  const upgrades = createUpgrades({ health: () => PLAYER.health, table: { ...UPGRADES, ...gearOf(pack, carried, { ready: kind => shooter.fetch([kind]).catch(console.error), say: sayEffect }) } });
   let powers = null, place = null, enemies = null, body = null, blood = null, wave = null, waiting = 2.5, gap = 0, over = false, changing = null, soon = 0, lobby = false, last = 0, burnt = 0, burning = 0, harmed = 0, rested = 0, before = 0;   // before = the best score when this game began
   const focus = shooter.focus = createFocusing(shooter, { may: () => !over, pays: () => 0.35 * upgrades.focus });   // there is always somebody to hit
   const combo = shooter.combo = createComboing(shooter, { may: () => !over, longer: () => upgrades.sum('combo') });

@@ -1,6 +1,10 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.34.0', date: '2026-12-26', changes: [
+    ['Upgrades against zombies can be a sight, a suppressor, a compensator, a grip, a laser or a light for the weapon you hold', 'Mezi vylepšeními proti zombíkům je i zaměřovač, tlumič, kompenzátor, rukojeť, laser nebo světlo na zbraň, kterou máš'],
+    ['With luck you also find a new weapon among them, and it is yours until you fall', 'Se štěstím mezi nimi najdeš i novou zbraň a máš ji, dokud nepadneš']
+  ] },
   { version: '0.33.0', date: '2026-12-26', changes: [
     ['Levels in the zombie mode: points fill them, the more style the faster', 'Levely v zombie módu: plní je body, čím víc stylu, tím rychleji'],
     ['Every level brings one of three small upgrades after the wave, chosen by 1, 2 and 3, and it lasts until you fall', 'Za každý level si po vlně vybereš jedno ze tří malých vylepšení klávesami 1, 2 a 3 a platí, dokud nepadneš'],

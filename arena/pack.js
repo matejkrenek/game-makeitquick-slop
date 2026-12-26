@@ -14,7 +14,7 @@ export function createPack(all = carried, own = loadout, shown = offered) {
   let now = empty();
   const tell = id => { for (const f of heard) f(id); };
   return {
-    has,
+    has, shown,
     weapon: slot => now.weapon(slot), weapons: () => now.weapons(), options: (id, what) => now.options(id, what), may: (what, id) => now.may(what, id), fitted: (id, what) => now.fitted(id, what),
     painted: id => own.painted(id),
     fit: (id, what, option) => now.fit(id, what, option),   // the player takes on or off what was won already, the hands do it

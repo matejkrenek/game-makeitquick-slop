@@ -3,9 +3,9 @@
 // What they do is asked for where it happens, every time anew, so nothing has to be put back after a game. Those that act by themselves are in powers.js
 // A new one = an entry here, its texts in lang/cs.js, and somebody who asks for its number
 
-const { max, min, floor } = Math;
+const { max } = Math;
 // A small offer comes for a level and has common ones, a big one for five waves and a boss and has the rest, so whatever changes how one plays is not common
-// gives = numbers one piece of it adds, most = how many pieces there are, rarity = how often it is offered, needs(upgrades) = only offered then
+// gives = numbers one piece of it adds, most = how many pieces there are, rarity = how often it is offered, needs(upgrades) = only offered then, odds = how often it comes next to the others of its rarity, 1 without it, ready() = it was offered, take() = it was taken. Weapons and things on them are added by gear.js
 export const UPGRADES = {
   'hollow-points': { group: 'weapon', rarity: 'common', most: 8, name: 'Hollow points', text: '+10 % weapon damage', gives: { harm: 0.1 } },
   'quick-hands': { group: 'weapon', rarity: 'common', most: 5, name: 'Quick hands', text: 'Reload 10 % faster', gives: { reload: 0.1 } },
@@ -52,6 +52,7 @@ export function createUpgrades({ random = Math.random, health = () => 100, table
   const sum = what => { let all = 0; for (const [id, n] of has) all += (table[id].gives?.[what] ?? 0) * n; return all; };
   const levelOf = id => has.get(id) ?? 0, free = id => levelOf(id) < table[id].most && (table[id].needs?.(upgrades) ?? true);
   const card = id => { const { name, text, group, rarity, most } = table[id]; return { id, name, text, group, rarity, level: levelOf(id) + 1, most }; };
+  const one = (list, share) => { let r = random() * list.reduce((all, o) => all + share(o), 0); return list.find(o => (r -= share(o)) < 0) ?? list[0]; };
   // The rarity first, then one of it. Whatever is in `without`, and then what belongs to the other size, only when there is nothing else
   function draw(n, size, without = []) {
     const list = [];
@@ -60,11 +61,11 @@ export function createUpgrades({ random = Math.random, health = () => 100, table
       const from = [left.filter(id => fits(id) && fresh(id)), left.filter(fits), left].find(l => l.length) ?? [];
       if (!from.length) break;
       const some = Object.entries(RARITY).map(([id, { odds, luck }]) => ({ of: from.filter(k => table[k].rarity === id), odds: odds * luck ** sum('luck') })).filter(r => r.of.length);
-      let r = random() * some.reduce((all, { odds }) => all + odds, 0);
-      const { of } = some.find(({ odds }) => (r -= odds) < 0) ?? some[0];
-      list.push(of[min(of.length - 1, floor(random() * of.length))]);
+      const { of } = one(some, r => r.odds);
+      list.push(one(of, id => table[id].odds ?? 1));
     }
     last = list;
+    for (const id of list) table[id].ready?.();
     return list.map(card);
   }
   const upgrades = {
@@ -73,7 +74,7 @@ export function createUpgrades({ random = Math.random, health = () => 100, table
     get rerolls() { return max(0, REROLLS + sum('rerolls') - used); },
     // Another offer, null = it cannot be changed any more
     reroll(n = 3, size = 'small') { if (upgrades.rerolls < 1) return null; used++; return draw(n, size, last); },
-    take(id) { if (!table[id] || !free(id)) return false; has.set(id, levelOf(id) + 1); upgrades.onTake?.(id, levelOf(id)); return true; },
+    take(id) { if (!table[id] || !free(id)) return false; has.set(id, levelOf(id) + 1); table[id].take?.(); upgrades.onTake?.(id, levelOf(id)); return true; },
     onTake: null,   // (id, how many of it there are now)
     has: levelOf, sum,
     get taken() { return [...has].map(([id, level]) => ({ id, name: table[id].name, level })); },
