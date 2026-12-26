@@ -30,8 +30,10 @@ export const WEAPONS = {
   'svd': { harm: 86, push: 2.2, through: 0.6, off: 1 },
   'mac-10': { harm: 30, push: 1.1, through: 0, off: 0.45 }   // eighteen of them a second
 };
-// Harm into a limb, before PLACES, after which it comes off while its owner still walks. Without a leg it crawls, without arms it only bites
-export const LIMBS = { arm: 95, fore: 70, hand: 50, thigh: 130, shin: 85, foot: 60 };
+// Harm into a whole arm or leg, before PLACES, after which the part that is hit comes off while its owner still lives: two or three shots of a pistol, one of a strong weapon. Without a leg it crawls, without arms it only bites
+export const LIMBS = { arm: 80, fore: 60, hand: 45, thigh: 85, shin: 60, foot: 45 };
+export const holds = (limb, kind) => LIMBS[limb] * max(1, kind.health / 200);   // big ones have thicker limbs
+export const LEGLESS = 0.3;   // the shot that takes a leg off leaves at least this share of its health, so that it is seen to crawl. Not when it had less already
 // Acid of the spitter: m/s, m around the place where it lands, s it stays there, harm a second for who stands in it. Its harm in the face is that of the kind
 export const SPIT = { speed: 11, wide: 0.95, stays: 4.5, burns: 11 };
 // The bloater: m its burst reaches, harm for the other zombies right beside it

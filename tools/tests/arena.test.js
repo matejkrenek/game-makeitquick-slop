@@ -48,6 +48,8 @@ test('in the first wave one shot to the head is enough for all but the bloater a
 });
 test('limbs come off before their owner dies of it, and a burst does not kill the player by itself', () => {
   for (const [part, harm] of Object.entries(LIMBS)) assert.ok(PLACES[part] && harm * PLACES[part] < KINDS.walker.health, part);
+  // The shot that takes it off comes while a walker, or one that is as weak as a runner, is still alive
+  for (const [gun, { harm }] of Object.entries(WEAPONS)) for (const part in LIMBS) { const shots = Math.ceil(LIMBS[part] / harm); for (const { health } of [KINDS.walker, KINDS.runner]) assert.ok((shots - 1) * harmOf(gun, part) < health, `${gun} ${part}`); }
   assert.ok(KINDS.bloater.harm < PLAYER.health && BURST.harm > KINDS.walker.health && SPIT.burns * SPIT.stays < PLAYER.health);
 });
 test('what comes back after a wave is there before the next one, and no more than that', () => {

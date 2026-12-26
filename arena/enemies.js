@@ -6,7 +6,7 @@ import { createFlesh } from '../sound/flesh.js';
 import { createAcid } from './acid.js';
 import { STEP, createHeights } from './heights.js';
 import { STRIKES } from './strikes.js';
-import { BOSSES, BURST, CHARGE, KINDS, LIMBS, QUAKE, SPIT, VOLLEY, WEAPONS, harmOf } from './waves.js';
+import { BOSSES, BURST, CHARGE, KINDS, LEGLESS, LIMBS, QUAKE, SPIT, VOLLEY, WEAPONS, harmOf, holds } from './waves.js';
 
 const { min, max, exp, hypot, atan2, abs, sin, cos, random, PI } = Math;
 const STOP = 1.15, NEAR = 0.85, HIGH = 2.1, LIE = 11, MOST = 42, SAME = 16;   // m, m, m over their feet they still reach, how many may lie there, how many there are, how many of one body
@@ -30,6 +30,7 @@ export const BLOWS = {
   charge: { name: 'scream', time: 1.15, lands: 0.95, far: 0, turn: 0 }, ram: { name: 'slam', time: 1.1, lands: 0.3, far: 2.3, turn: 1.2, harm: CHARGE.harm }, volley: { name: 'spit', time: 1.6, lands: 0.95, far: 0, turn: 0 }, quake: { name: 'slam', time: 1.9, lands: 1.05, far: 0, turn: 0 }, call: { name: 'scream', time: 1.8, lands: 0.5, far: 0, turn: 0 }
 };
 const LEG = /^(thigh|shin|foot)/;
+const whole = part => part.replace(/^(thigh|shin|foot)/, 'leg').replace(/^(fore|hand)/, 'arm');   // the arm or leg it belongs to
 const ALL = { ...KINDS, ...BOSSES };
 
 // say(id, values, at) plays a sound at a place, ear(point) = { distance, pan }, onHurt(harm, one) = the player is struck, onHit(one, part, dead, strike), onKill(one, part, strike: id of the one from near, how: what it was doing, null = the burst of another one did it), onBurst(one, kills, mine: the player killed it before), onLost(id, health) = one that could not get to the player is gone, it should come again, onCall(n) = a boss calls others, onShake(force) = the ground shook, powers = what upgrades of the player do, see powers.js, kinds = only these will come, their models are loaded, most = how many there are at once.
@@ -84,8 +85,8 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
   // with: id of the weapon or of the strike, blown: it was neither, dead: it is dead for whoever did it }. by = who did it, see above. true = it died of it
   function take(one, h, by = null) {
     const d = one.data, { part, way, at, power } = h, shot = !!WEAPONS[h.with], strike = STRIKES[h.with] ? h.with : null, e = { part, at, normal: h.normal ?? w.copy(way).negate().clone(), way, power, deadly: false, limp: one.limp };
-    d.lost[part] = (d.lost[part] ?? 0) + h.raw;
-    if (shot && at) mark(one, part, at, power);
+    d.lost[whole(part)] = (d.lost[whole(part)] ?? 0) + h.raw;
+    if (shot && at && !one.gone.has(part)) mark(one, part, at, power);
     if (one.limp) { if (shot && at) { one.hit(part, way, power, at); one.onHit(e); if (h.tears) tear(one, h.tears, way, power); } return false; }
     d.health -= h.harm; d.awake = true;
     e.deadly = d.health <= 0 || !!h.dead;
@@ -106,8 +107,13 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
     return died;
   }
   function struck(one, part, hit, weapon, slowed) {
-    const d = one.data, { push, off } = WEAPONS[weapon], power = push * slowed, limb = part.split('_')[0], raw = WEAPONS[weapon].harm * slowed * powers.harm, much = harmOf(weapon, part, slowed) * powers.harm, lost = (d.lost[part] ?? 0) + raw;
-    const torn = LIMBS[limb] && lost >= LIMBS[limb], limp = one.limp, comes = torn || (limp ? part === 'head' && lost > 130 : d.health <= much && (part === 'head' || LIMBS[limb]) && random() < off);
+    const d = one.data, { push, off } = WEAPONS[weapon], power = push * slowed, limb = part.split('_')[0], raw = WEAPONS[weapon].harm * slowed * powers.harm;
+    if (one.gone.has(part)) return;   // another pellet of the same shot took it already
+    const lost = (d.lost[whole(part)] ?? 0) + raw, limp = one.limp;
+    const torn = LIMBS[limb] && lost >= holds(limb, d.kind) && (limp || !d.kind.boss), spared = d.health - d.kind.health * d.grown.health * LEGLESS;
+    let much = harmOf(weapon, part, slowed) * powers.harm;
+    if (torn && !limp && !d.crawls && LEG.test(part)) much = min(much, max(spared, 0) || much);
+    const comes = torn || (limp ? part === 'head' && lost > 130 : d.health <= much && (part === 'head' || LIMBS[limb]) && random() < off);
     harm(one, { part, harm: much, raw, power, push: power * d.kind.stagger, fall: power * 1.5, way: v.copy(hit.way).clone(), at: hit.point, normal: hit.normal, tears: comes ? part : null, with: weapon });
     if (!limp) powers.hit(one, hit, much);
   }
