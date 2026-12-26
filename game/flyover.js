@@ -13,7 +13,7 @@ import { FLIGHTS, pathOf } from './flights.js';
 
 const MOST = 2;                      // maps in one visit of the game, others the next time: each takes about half a GB of the graphics card
 const HEAVY = 'christmas';            // made in the largest pieces, so it comes first, while there is only a still picture
-const SINK = [-0.1, 0.13];           // how far the picture of a map goes up in one flight, of its height: the man before it falls all the time
+const GRADE = { grade: 1, vignette: 0.6, bloom: 0.12 };   // a stronger look of a film than in the modes, see 3d/picture.js of the engine
 const [OUT, IN] = [0.3, 0.35], TURN = 1.4; // s: into the dark before a cut and out of it, from the still picture into the flight
 const STILL = 11, GROW = 0.006;      // s a still picture stays where there is no 3D, how much larger it gets in a second
 const SLOW = 0.045, LOOK = 3, COVERED = 0.4;   // s for one picture that are too many, for how many seconds it has to be like that, s after which the window was only covered
@@ -40,6 +40,7 @@ export function createFlyover(stage) {
     making = true;
     try {
       const { place } = await makeMap(id, { calm });
+      place.look = { ...place.look, ...GRADE };
       await calm();
       const map = { id, place, paths: shuffled(FLIGHTS[id]).map(f => ({ ...pathOf(f), fov: f.fov ?? 44 })) };
       await stage.prepare(place);
@@ -145,8 +146,6 @@ export function createFlyover(stage) {
       now.at(time, eye, look);
       camera.position.set(...eye); camera.lookAt(...look);
       camera.fov = now.fov; camera.aspect = w / h;
-      const high = shot.cut ? SINK[0] : 0;   // the first one goes on from its still picture
-      camera.setViewOffset(1, 1, 0, high + (SINK[1] - high) * min(1, time / now.lasts), 1, 1);
       camera.updateProjectionMatrix(); camera.updateMatrixWorld();
       shot.map.place.made?.update?.(dt, stage);
       if (stage.elsewhere?.place !== shot.map.place) stage.elsewhere = { place: shot.map.place, camera };
