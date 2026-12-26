@@ -46,3 +46,10 @@ test('a boss brings a big upgrade, chosen before the small ones', () => {
   assert.deepEqual(sizes, ['big', 'big', 'small']);
   levels.prize(); levels.reset(); assert.equal(levels.waiting, 0);
 });
+test('upgrades make more of the points, only for levels', () => {
+  const said = [], levels = createLevels({ upgrades: { offer: () => [], xp: 1.5 }, onUp: n => said.push(n) });
+  levels.update(needOf(1) / 2); assert.ok(Math.abs(levels.share - 0.75) < 1e-9);
+  levels.update(needOf(1) / 2); assert.ok(Math.abs(levels.share - 0.75) < 1e-9, 'the same points count once');
+  levels.gain(needOf(1) / 4); levels.update(needOf(1) / 2); assert.deepEqual([levels.level, said], [2, [2]]);
+  levels.reset(); levels.update(0); assert.deepEqual([levels.level, levels.share], [1, 0]);
+});

@@ -48,7 +48,7 @@ import { createEnemies } from './enemies.js';
 import { createFilm } from './film.js';
 import { guardOf } from './guard.js';
 import { AT, createJourney } from './journey.js';
-import { createLevels } from './levels.js';
+import { createLevels, needOf } from './levels.js';
 import { MERCHANT, SHOP, isShop } from './maps/plan.js';
 import { createMerchant } from './merchant.js';
 import { createShop } from './shop.js';
@@ -488,7 +488,7 @@ export function createArenaStage(host, { menu, loadout: dress, crates, music, ot
   // one = who did it, null = the player or `acid` on the ground
   function hurt(harm, one = null, by = '') {
     if (over || down || stage.person.tumble?.wakes || testing.peace && !party.guest && (one || by)) return;
-    if (one || by) { if (powers.saves(by !== 'acid')) return; harm *= upgrades.hurts * combo.harm; }
+    if (one || by) { if (powers.saves(by !== 'acid')) return; harm *= upgrades.hurts * combo.harm * powers.guard; }
     harmed += harm;
     if (by === 'acid') { burnt += harm; if (burning > 0) return; harm = burnt; burnt = 0; burning = BURNS; }
     const { data, person } = stage;
@@ -600,6 +600,7 @@ export function createArenaStage(host, { menu, loadout: dress, crates, music, ot
     wave = null; alarm.set(false); waiting = REST; rested = slow = lag = 0; mending = data.max_hp * upgrades.mends;
     if (down) rises(RISES.cleared);
     if (upgrades.sum('drop')) gains(upgrades.sum('drop'), true);
+    levels.gain(needOf(levels.level) * upgrades.sum('homework'));
     if (boss) { levels.prize(); data.boss = null; data.bosses++; keep(); pay(forBoss(data.bosses)); data.message = tr('The boss is dead'); flash = 1; }
     else { keep(); pay(forWave(data.wave)); if (!together) tell('wave', { n: data.wave, shots: witness.shots, used: witness.used, harm: harmed }); data.message = tr('Clear'); }
     enemies.sweep(); mess = SINKS;
@@ -729,7 +730,7 @@ export function createArenaStage(host, { menu, loadout: dress, crates, music, ot
         powers,
         say, ear, onHurt: hurt,
         shared: { get led() { return party.guest && !lobby; }, preys: () => lobby || ended ? [s.person] : people(), say(type, data) { if (party.live && runs()) party.say(type, data); }, zombies: () => party.zombies(), onStrange() { if (joined) party.say('sync'); } },
-        onHit(one, part, dead, strike = null, by = null) { if (by !== null) return; wounds.mark(dead); focus.hit(harmOf(strike ?? shooter.kind.id, part), { part, far: Math.hypot(one.position.x - s.person.position.x, one.position.z - s.person.position.z), strike }); },
+        onHit(one, part, dead, strike = null, by = null) { if (by !== null) return; if (strike && !one.limp) powers.struck(); wounds.mark(dead); focus.hit(harmOf(strike ?? shooter.kind.id, part), { part, far: Math.hypot(one.position.x - s.person.position.x, one.position.z - s.person.position.z), strike }); },
         onKill(one, part, strike, doing, by = null) {
           if (party.live && by !== null) {   // somebody else did it, this player helped
             need.killed(one.data.kind.health * one.data.grown.health); s.data.score += Math.round(one.data.kind.points * upgrades.points / 2); shop.earns(one.data.kind, { helped: true });
@@ -739,6 +740,8 @@ export function createArenaStage(host, { menu, loadout: dress, crates, music, ot
           const play = combo.play(), how = finishOf(strike ?? shooter.kind.id, part), points = Math.round(pointsOf(1, { by: how, base: one.data.kind.points }) * upgrades.points);
           need.killed(one.data.kind.health * one.data.grown.health);
           film.killed(one, points, how); s.data.kills++; if (how === 'head') s.data.heads++; s.data.score += points; shop.earns(one.data.kind, { how }); combo.pays(points, { times: 1, by: how });
+          levels.gain(points * (how === 'head' ? upgrades.sum('headxp') : how === 'melee' ? upgrades.sum('fistxp') : 0));
+          if (strike) { powers.slain(one); if (powers.furious && told <= 0 && !enemies.held) { s.data.hints = [['', tr('Adrenaline')]]; told = 1.6; } }
           if (part === 'head' && !strike) for (let i = upgrades.sum('heads'); i > 0; i--) shooter.gain(0);
           if (strike && upgrades.sum('looting')) gains(upgrades.sum('looting')); else if (Math.random() < upgrades.sum('loot')) gains(LOOT);
           if (doing) witness.kill({ ...doing, headless: one.gone.has('head'), strike, part, play, far: one.position.distanceTo(s.person.position), hp: s.data.hp / s.data.max_hp, foe: Object.keys(KINDS).find(id => KINDS[id] === one.data.kind) });

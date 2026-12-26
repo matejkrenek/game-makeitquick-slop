@@ -106,7 +106,7 @@ export async function createExhibit(id) {
   const shooter = { sfx: { play, fade: (...how) => sounds?.fade(...how) }, each(fn) { for (const { id, data } of carried) fn({ weapon: { spec: data.mechanics }, target(o, surface, { onHit }) { if (!handlers.has(o)) handlers.set(o, {}); handlers.get(o)[id] = onHit; } }, { id }); } };
   const none = () => {}, enemies = await createEnemies({ scene: root, person }, shooter, blood, {
     kinds: [id], most: 1, say: (cue, values) => play(cue, values), ear: () => ({ distance: FAR, pan: 0 }), onHurt: none, onHit: none, onKill: none, onBurst: none,
-    powers: { harm: 1, strikes: 1, boot: false, through: x => x, hit: none }
+    powers: { harm: 1, throws: 1, blow: () => 1, boot: false, through: x => x, hit: none }
   });
   const wall = new Mesh(new BoxGeometry(1, 1, 1), new MeshStandardMaterial({ color: '#77736a', roughness: 0.9 })), looks = { name: kind.bodies[0], dye: 0, tone: 1 };
   wall.castShadow = wall.receiveShadow = true; wall.visible = false; root.add(wall);
