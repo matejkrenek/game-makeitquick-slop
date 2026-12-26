@@ -1,6 +1,7 @@
 // What stands on a floor of the skyscraper that is being built. DRAW[id](kit, rnd, { high, walls, theme }) draws a thing around its middle, what stops people and bullets is taken from PIECES in plan.js, so the plan can be tried without it
 import * as THREE from 'three';
-import { bar, pipe } from '../things.js';
+import { bar, pipe, stands } from '../things.js';
+import { mixer } from './mixer.js';
 import { board } from './signs.js';
 import { PIECES } from './plan.js';
 import { DRAWN, PAINT, cyl, shade } from './site.js';
@@ -84,15 +85,7 @@ export const DRAW = {
     cyl(kit, 'rubber', r * 0.7, d - 0.14, [0, r, 0], { lie: 'z', seg: 24, tint: '#1f2021' });
     for (const s of [-1, 1]) kit.box('ply', 0.16, 0.12, d, [s * 0.36, 0, 0], { tint: shade(rnd, '#8a7350'), edge: 0.01, uv: 'grain' });
   },
-  mixer(kit) {
-    const o = { tint: '#c7641e', edge: 0.006 };
-    for (const s of [-1, 1]) { bar(kit, 'painted', [-0.42, 0, s * 0.32], [0, 0.72, s * 0.32], 0.025, { tint: '#2a2e30' }); bar(kit, 'painted', [0.42, 0, s * 0.32], [0, 0.72, s * 0.32], 0.025, { tint: '#2a2e30' }); }
-    for (const x of [-0.42, 0.42]) cyl(kit, 'painted', 0.022, 0.7, [x, 0.03, 0], { lie: 'z', seg: 8, tint: '#2a2e30' });
-    const g = new THREE.LatheGeometry([[0, -0.36], [0.24, -0.34], [0.37, -0.1], [0.37, 0.1], [0.22, 0.42], [0.2, 0.42], [0.34, 0.1], [0.3, 0]].map(p => new THREE.Vector2(...p)), 24);
-    kit.put('painted', g, [0, 0.82, 0], { turn: [0, 0, -0.75], ...o }); kit.put('concrete', new THREE.CircleGeometry(0.31, 20).rotateX(-PI / 2), [0.03, 0.85, 0], { turn: [0, 0, -0.75], tint: '#8d8b84' });
-    kit.box('painted', 0.3, 0.3, 0.26, [-0.42, 0.55, 0], { tint: '#2a2e30', edge: 0.02 }); cyl(kit, 'iron', 0.2, 0.03, [0.1, 0.8, 0.38], { lie: 'z', seg: 20, tint: '#8d9598' });
-    kit.put('concrete', new THREE.CircleGeometry(0.55, 16).rotateX(-PI / 2), [0.4, 0.006, 0.1], { tint: '#8d8b84' });
-  },
+  mixer,
   generator(kit) {
     const [[w, h, d]] = PIECES.generator;
     kit.box('painted', w, 0.14, d, [0, 0, 0], { tint: '#23272a' }); kit.box('painted', w - 0.1, h - 0.2, d - 0.1, [0, 0.14, 0], { tint: '#b98a1e', edge: 0.04 }); kit.box('painted', w - 0.06, 0.06, d - 0.06, [0, h - 0.06, 0], { tint: '#23272a', edge: 0.02 });
@@ -123,6 +116,7 @@ function partition(kit, rnd, [w, , d], { high, walls }) {
   for (const s of [-1, 1]) { for (let x = -w / 2 + 0.6; x < w / 2; x += 1.2) kit.box('dark', 0.008, tall, 0.004, [x, 0, s * d / 2], { edge: 0 }); for (let y = 1.25; y < tall; y += 1.25) kit.box('dark', w, 0.008, 0.004, [0, y, s * d / 2], { edge: 0 }); for (let x = -w / 2 + 0.3; x < w / 2; x += 0.6) for (const y of [0.45, 1.7, 2.95]) cyl(kit, 'dark', 0.018, 0.005, [x, y, s * d / 2], { lie: 'z', seg: 10 }); }
   if (high > 6) for (let x = -w / 2 + 0.15; x < w / 2; x += 0.3) for (const s of [-1, 1]) cyl(kit, 'rust', 0.01, rnd.of(0.5, 0.9), [x, tall + 0.3, s * 0.05], { seg: 5 });
 }
-// What stops people and bullets of a thing
-export function stop(kit, id, { high, walls }) { for (const [w, h, d, x, y, z] of PIECES[id]) kit.solid(w, h || (high > 6 ? high : high + 0.05), d, [x, y, z], SURFACE[id] ?? (walls === 'board' ? 'cardboard' : 'concrete'), !SURFACE[id] && walls === 'board' ? { hollow: 0.015 } : ['container', 'open', 'cabin', 'ducts'].includes(id) ? { hollow: 0.004 } : id === 'pipes' && y ? { hollow: 0.01 } : {}); }
+// What stops people and bullets of a thing. What is in EXACT is met by bullets as it is drawn, its parts carry `hit`
+const EXACT = ['mixer'];
+export function stop(kit, id, { high, walls }) { if (EXACT.includes(id)) { for (const [w, h, d, x, y, z] of PIECES[id]) stands(kit, w, h, d, [x, y, z], SURFACE[id]); return; } for (const [w, h, d, x, y, z] of PIECES[id]) kit.solid(w, h || (high > 6 ? high : high + 0.05), d, [x, y, z], SURFACE[id] ?? (walls === 'board' ? 'cardboard' : 'concrete'), !SURFACE[id] && walls === 'board' ? { hollow: 0.015 } : ['container', 'open', 'cabin', 'ducts'].includes(id) ? { hollow: 0.004 } : id === 'pipes' && y ? { hollow: 0.01 } : {}); }
 export { cyl, shade };
