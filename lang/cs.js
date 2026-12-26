@@ -103,8 +103,8 @@ export default {
   'Oxford': 'Polobotky', 'Brogue': 'Brogue', 'Two-tone': 'Dvoubarevné', 'High roller': 'Velký hráč', 'Jungle': 'Džungle', 'Veteran': 'Veterán',
   // Things on weapons
   'Peep sight': 'Dioptr', 'Fibre notch sight': 'Zářez s vlákny', 'Drum sight': 'Bubínkové hledí', 'Window holo sight': 'Holo okno', 'Wide holo sight': 'Široké holo', 'Micro holo sight': 'Mikro holo', 'Fibre sights': 'Mířidla s vlákny', 'Tall night sights': 'Vysoká noční mířidla', 'Ghost ring sights': 'Kruhové hledí', 'Closed holo sight': 'Uzavřené holo', 'Round holo sight': 'Kulaté holo', 'Slim holo sight': 'Tenké holo',
-  'Suppressor': 'Tlumič', 'Compensator': 'Kompenzátor', 'Muzzle brake': 'Úsťová brzda', 'Match weight': 'Závaží',
-  'recoil': 'zpětný ráz', 'push': 'náraz', 'spread': 'rozptyl', 'from the hip': 'od boku', 'aside': 'do strany',
+  'Suppressor': 'Tlumič', 'Compensator': 'Kompenzátor', 'Muzzle brake': 'Úsťová brzda', 'Match weight': 'Závaží', 'Choke': 'Choke', 'Duckbill': 'Kachní zobák',
+  'recoil': 'zpětný ráz', 'push': 'náraz', 'spread': 'rozptyl', 'from the hip': 'od boku', 'aside': 'do strany', 'pellets to the sides': 'broky do stran',
   'Laser & light': 'Laser a světlo', 'Laser or light': 'Laser nebo světlo', 'Laser or light on, off': 'Laser nebo světlo', 'Green laser': 'Zelený laser', 'Weapon light': 'Světlo',
   'Play in fullscreen?': 'Hrát na celou obrazovku?', 'You see more of the game and shortcuts of the browser do not get in the way': 'Uvidíš ze hry víc a nebudou ti překážet zkratky prohlížeče', 'In a window': 'V okně',
   'You can change it at any time at the bottom of the main menu': 'Kdykoli to změníš dole v hlavním menu', 'Leave fullscreen': 'Zpět do okna',

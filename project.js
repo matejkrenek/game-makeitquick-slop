@@ -31,7 +31,7 @@ import { ak47, ak47Magazine, firedCase762, round762 } from './weapons/ak-47/part
 import { hands } from './weapons/glock-19/grips.js';
 import { mechanics } from './weapons/glock-19/mechanics.js';
 import { shooting } from './weapons/glock-19/shooting.js';
-import { coltMuzzles, macMuzzles, muzzleObjects, pistolMuzzles } from './weapons/muzzle/muzzles.js';
+import { akMuzzles, coltMuzzles, macMuzzles, muzzleObjects, pistolMuzzles, pumpMuzzles, saigaMuzzles } from './weapons/muzzle/muzzles.js';
 import { RAILS, railObjects } from './weapons/rail/rails.js';
 import { COATS, finishes } from './weapons/finishes.js';
 import { akSights, coltSights, deagleSights, glockSights, macSights, pistolSightObjects, pumpSights, r8Sights, sightObjects } from './weapons/sights/sights.js';
@@ -91,11 +91,11 @@ extend({
       { ...glock19, mechanics, shooting, hands, moves: movesOf('glock-19'), finishes, coat: COATS.pistol, attachments: [...pistol, ...rails('glock-19')] },
       { ...czP10c, moves: movesOf('cz-p10c'), finishes, coat: COATS.pistol, attachments: [...pistol, ...rails('cz-p10c')] },
       { ...waltherPdp, moves: movesOf('walther-pdp'), finishes, coat: COATS.pistol, attachments: [...pistol, ...rails('walther-pdp')] },
-      { ...pumpShotgun, mechanics: pumpMechanics, shooting: pumpShooting, hands: pumpHands, moves: movesOf('pump-shotgun'), finishes, coat: COATS.long, attachments: [...sight(pumpSights), ...rails('pump-shotgun')] },
-      { ...saiga12, mechanics: saigaMechanics, shooting: saigaShooting, hands: saigaHands, moves: movesOf('saiga-12'), finishes, coat: COATS.long, attachments: [...sight(akSights), ...grip(saigaGrips), ...rails('saiga-12')] },
+      { ...pumpShotgun, mechanics: pumpMechanics, shooting: pumpShooting, hands: pumpHands, moves: movesOf('pump-shotgun'), finishes, coat: COATS.long, attachments: [...sight(pumpSights), { id: 'muzzle', name: 'Muzzle', options: pumpMuzzles }, ...rails('pump-shotgun')] },
+      { ...saiga12, mechanics: saigaMechanics, shooting: saigaShooting, hands: saigaHands, moves: movesOf('saiga-12'), finishes, coat: COATS.long, attachments: [...sight(akSights), { id: 'muzzle', name: 'Muzzle', options: saigaMuzzles }, ...grip(saigaGrips), ...rails('saiga-12')] },
       { ...ssg10, mechanics: ssgMechanics, shooting: ssgShooting, hands: ssgHands, moves: movesOf('ssg10'), finishes, coat: COATS.bolted, attachments: [...grip(ssgGrips), ...rails('ssg10')] },
       { ...svd, mechanics: svdMechanics, shooting: svdShooting, hands: svdHands, moves: movesOf('svd'), finishes, coat: COATS.scoped, attachments: [...grip(svdGrips), ...rails('svd')] },
-      { ...ak47, mechanics: akMechanics, shooting: akShooting, hands: akHands, moves: movesOf('ak-47'), finishes, coat: COATS.long, attachments: [...sight(akSights), ...grip(akGrips), ...rails('ak-47')] },
+      { ...ak47, mechanics: akMechanics, shooting: akShooting, hands: akHands, moves: movesOf('ak-47'), finishes, coat: COATS.long, attachments: [...sight(akSights), { id: 'muzzle', name: 'Muzzle', options: akMuzzles }, ...grip(akGrips), ...rails('ak-47')] },
       { ...deagle, mechanics: deagleMechanics, shooting: deagleShooting, hands: deagleHands, moves: movesOf('desert-eagle'), finishes, coat: COATS.open, attachments: [...sight(deagleSights), ...rails('desert-eagle')] },
       { ...colt1911, mechanics: coltMechanics, shooting: coltShooting, hands: coltHands, moves: movesOf('colt-1911'), finishes, coat: COATS.pistol, attachments: [...sight(coltSights), { id: 'muzzle', name: 'Muzzle', options: coltMuzzles }, ...rails('colt-1911')] },
       { ...r8Revolver, mechanics: r8Mechanics, shooting: r8Shooting, hands: r8Hands, moves: movesOf('r8-revolver'), finishes, coat: COATS.revolver, attachments: [...sight(r8Sights), ...rails('r8-revolver')] },

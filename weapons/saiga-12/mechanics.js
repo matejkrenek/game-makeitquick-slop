@@ -30,7 +30,7 @@ export const mechanics = {
   },
   takedown: { from: 200, best: 200, relock: 4, rail: 60 },   // it is not taken apart yet
   sounds: {
-    fire: 'saiga-fire', 'slide-rear': 'saiga-rear', 'slide-front': 'saiga-front', 'dry-fire': 'hammer-fall', 'trigger-dead': 'hammer-trigger-dead',
+    fire: 'saiga-fire', 'choke-fire': 'shotgun-choke-fire', 'duckbill-fire': 'shotgun-duckbill-fire', 'slide-rear': 'saiga-rear', 'slide-front': 'saiga-front', 'dry-fire': 'hammer-fall', 'trigger-dead': 'hammer-trigger-dead',
     'magazine-seat': 'saiga-magazine-seat', 'magazine-release': 'saiga-magazine-release',
     'round-extract': 'shotgun-extract', eject: 'shotgun-eject', 'round-chamber': 'shotgun-round-chamber',
     'case-hit': 'shotgun-case-hit', 'case-rest': 'shotgun-case-rest', 'bullet-hit': 'shotgun-pellets-hit'

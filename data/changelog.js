@@ -1,9 +1,15 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
-  { version: '0.118.0', date: '2026-12-26', changes: [
+  { version: '0.119.0', date: '2026-12-26', changes: [
     ['New weapon: the Saiga-12, a shotgun with a magazine of eight shells and no pumping. It is in crates, in duels and at the merchant of the zombies', 'Nová zbraň: Saiga-12, brokovnice se zásobníkem na osm ran, bez pumpování. Je v bednách, v 1v1 i u obchodníka u zombíků'],
-    ['It takes the sights, foregrips, laser and light of the AK-47', 'Jdou na ni mířidla, přední rukojeti, laser a světlo jako na AK-47']
+    ['It takes the sights, foregrips, laser and light of the AK-47 and the choke and duckbill of the shotgun', 'Jdou na ni mířidla, přední rukojeti, laser a světlo z AK-47 a choke a kachní zobák z brokovnice']
+  ] },
+  { version: '0.118.0', date: '2026-12-26', changes: [
+    ['Choke for the shotgun: its pellets stay close together, so it reaches further', 'Choke na brokovnici: broky zůstanou u sebe, takže dostřelí dál'],
+    ['Duckbill for the shotgun: its pellets go out in a wide row and hit more of them side by side', 'Kachní zobák na brokovnici: broky letí v široké řadě a trefí víc cílů vedle sebe'],
+    ['Muzzle brake for the AK-47, the MAC-10 and pistols: much less recoil, but very loud', 'Úsťová brzda na AK-47, MAC-10 a pistole: mnohem menší zpětný ráz, ale velký rámus'],
+    ['All three come out of crates and the merchant sells them for $450', 'Všechny tři padají z beden a obchodník je prodává za $450']
   ] },
   { version: '0.117.0', date: '2026-12-26', changes: [
     ['The Colt 1911 is back in the whole game: in crates, the loadout, duels and Assembly', 'Colt 1911 je zpátky v celé hře: v bednách, ve výbavě, v soubojích i v rozborce']
