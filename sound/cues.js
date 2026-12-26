@@ -85,6 +85,7 @@ const BODY_AT = [by('distance', 'vol', [0, 1], [8, 0.8], [20, 0.5], [40, 0.25])]
 // A zombie: twice as far is about half as loud, so that one can tell which is near. The echo stays longer than the voice, the treble goes first. DULL = without that, for what is dull already
 const DULL = [by('distance', 'vol', [0, 1.1], [1.5, 1], [3, 0.72], [6, 0.45], [12, 0.24], [25, 0.1], [40, 0.05]), by('distance', 'room', [0, 0.5], [3, 0.8], [12, 1.7], [30, 2.6])], AWAY = [...DULL, by('distance', 'lp', [0, 20000], [6, 13000], [15, 6500], [30, 3200])];
 const BY_SIZE = by('force', 'vol', [0, 0.4], [0.5, 0.7], [1, 1]);
+const CARRIES = [by('distance', 'vol', [0, 1.1], [3, 1], [8, 0.8], [16, 0.5], [30, 0.25], [50, 0.1]), by('distance', 'room', [0, 0.6], [6, 1], [20, 1.9]), by('distance', 'lp', [0, 20000], [12, 13000], [30, 5000])];   // a scream
 const VOICE = by('voice', 'pitch', [-10, -10], [10, 10]);
 export const cue = (id, name, test, ...layers) => ({ id, name, test, layers });
 const lasting = (id, name, test, ...layers) => ({ ...cue(id, name, test, ...layers), loop: true });
@@ -709,6 +710,10 @@ export const adaptive = {
     { ...cue('zombie-snarl', 'It strikes or is hurt', { voice: 0, force: 0.8, distance: 2 }, take('snarl', 0.75, { name: 'Voice', room: 0.5, vary: 1.5, loud: 2, by: [VOICE, ...SOFT, ...AWAY] })), bus: 'dummies' },
     { ...cue('zombie-howl', 'It saw somebody', { voice: 0, force: 1, distance: 12 }, take('howl', 0.62, { name: 'Voice', room: 1.1, vary: 1.5, loud: 2, by: [VOICE, ...AWAY] })), bus: 'dummies' },
     { ...cue('zombie-die', 'Its last breath', { voice: 0, force: 0.8, distance: 4 }, take('last-breath', 0.62, { name: 'Voice', room: 0.6, vary: 1.5, loud: 2, by: [VOICE, ...SOFT, ...AWAY] })), bus: 'dummies' },
+    // A siren: she breathes in for 1.5 s, then all of it comes out, heard further than anything else of the dead. Two of the recordings at once, one of them too low for a throat
+    { ...cue('shriek-breath', 'A siren breathes in', { force: 1, distance: 6 }, take('gasp', 0.95, { name: 'Breath', pitch: -8, room: 0.9, vary: 1, loud: 1, by: CARRIES }), take('groan', 0.32, { name: 'Rattle in the throat', pitch: 5, at: 0.1, room: 0.8, vary: 1, loud: 2, by: CARRIES })), bus: 'dummies' },
+    { ...cue('shriek', 'A siren screams', { voice: 0, force: 1, distance: 6 }, take('shriek', 1.05, { name: 'Voice', room: 1.3, vary: 0.6, loud: 1, by: [VOICE, ...CARRIES] }), take('shriek', 0.5, { name: 'Under it', pitch: -7, at: 0.03, room: 1.2, vary: 0.8, loud: 1, by: [VOICE, ...CARRIES] })), bus: 'dummies' },
+    { ...cue('shriek-choke', 'A siren chokes', { force: 1, distance: 5 }, take('choke', 0.9, { name: 'Throat', pitch: -1, room: 0.6, vary: 1, loud: 1, by: AWAY }), take('splat', 0.4, { name: 'Blood in it', pitch: 2, at: 0.12, room: 0.4, vary: 2, by: AWAY })), bus: 'dummies' },
     { ...cue('zombie-step', 'Step of a zombie', { force: 0.5, distance: 3, weight: 0, way: ['walk', 'crawl', 'claw'] },
       take('step-floor', 0.36, { name: 'Sole', pitch: -3, room: 0.7, vary: 2, loud: 3, when: { way: 'walk' }, by: [...SOFT, ...AWAY] }),
       take('cloth-rub', 0.3, { name: 'It drags itself', pitch: -4, lp: 4000, room: 0.5, vary: 2, loud: 3, when: { way: 'crawl' }, by: [...SOFT, ...DULL] }),

@@ -8,16 +8,16 @@ import { adaptive } from '../sound/cues.js';
 import { takes } from '../sound/takes.js';
 import { BLOWS, createEnemies } from './enemies.js';
 import { SILL } from './maps/things.js';
-import { BOSSES, CHARGE, KINDS, OVER, harmOf } from './waves.js';
+import { BOSSES, CHARGE, KINDS, OVER, harmOf, madSpeed } from './waves.js';
 
 export const ALL = { ...KINDS, ...BOSSES };
 const LIES = 7, AHEAD = 7, ROOF = 3.1, WITHIN = 0.9, HOLDS = 0.42, FAR = 2.5, GLOCK = 'glock-19', SURE = 'ak-47';   // s before another one comes when it was shot, m to the player it goes after, m to the ceiling where there is one, m to what its hands reach for, the same when it holds it, m from which it is heard, a weapon that always tears off what it hits deadly
 const CLICK = 'Click it to shoot', RULES = { game: 'As in the game', never: 'Never', first: 'The first one' };
 const PLACES = { pelvis: 'Hips', chest: 'Chest', head: 'Head', arm: 'Upper arm', fore: 'Forearm', hand: 'Hand', thigh: 'Thigh', shin: 'Shin', foot: 'Foot' };
 const LOOKS = { man: 'Man', clerk: 'Clerk', woman: 'Woman' };
-const NAMES = { swipe: 'Swipe', grab: 'Grab', quick: 'Quick swipe', slam: 'Slam', low: 'From the ground', spit: 'Spit acid', swell: 'Swell and burst', charge: 'Howl, run and ram', crash: 'Run into a wall', volley: 'Spit three at once', quake: 'Strike the ground', call: 'Call others', leap: 'Leap', snap: 'Bite', bark: 'Bark' };
-const BLOWS_OF = { walker: ['swipe', 'grab'], crawler: ['low'], runner: ['quick'], broken: ['quick'], spitter: ['spit', 'swipe', 'grab'], bloater: ['swell', 'swipe', 'grab'], brute: ['slam', 'swipe'], surgeon: ['charge', 'crash', 'slam', 'swipe'], patient: ['quake', 'call', 'slam', 'swipe'], matron: ['volley', 'slam', 'swipe'], hound: ['leap', 'snap', 'bark'] };
-const STILL = ['spit', 'swell', 'volley', 'quake', 'call', 'charge', 'crash'], TIMES = { swell: 5, charge: 5, crash: 5.5 };   // those for which it does not stretch its arms out, s until they are done again
+const NAMES = { swipe: 'Swipe', grab: 'Grab', quick: 'Quick swipe', slam: 'Slam', low: 'From the ground', spit: 'Spit acid', swell: 'Swell and burst', charge: 'Howl, run and ram', crash: 'Run into a wall', volley: 'Spit three at once', quake: 'Strike the ground', call: 'Call others', leap: 'Leap', snap: 'Bite', bark: 'Bark', shriek: 'Breathe in and scream', choke: 'Shot in the throat' };
+const BLOWS_OF = { walker: ['swipe', 'grab'], crawler: ['low'], runner: ['quick'], broken: ['quick'], siren: ['shriek', 'choke', 'swipe'], spitter: ['spit', 'swipe', 'grab'], bloater: ['swell', 'swipe', 'grab'], brute: ['slam', 'swipe'], surgeon: ['charge', 'crash', 'slam', 'swipe'], patient: ['quake', 'call', 'slam', 'swipe'], matron: ['volley', 'slam', 'swipe'], hound: ['leap', 'snap', 'bark'] };
+const STILL = ['spit', 'swell', 'volley', 'quake', 'call', 'charge', 'crash', 'shriek', 'choke'], TIMES = { swell: 5, shriek: 6.2, choke: 4, charge: 5, crash: 5.5 };   // those for which it does not stretch its arms out, s until they are done again
 const FRONT = [0, 0, 1], words = p => PLACES[p.split('_')[0]];
 
 // What it does: go(t) = share of its speed, turn(t) = rad/s, reach: arms out for the player, blow: one of BLOWS at 0.5 s, hold(t) = how much it holds the player, strikes: [[s, what of moves/undead.js]], on(one) at 0.7 s = something happens to it, gate and wall = how it comes, box: a thing in the way to climb, over: it hangs from a ceiling, alone: it does by itself what it does in the game, with the player so many m away, time: s after which it is done again, none = it goes on and on, fresh: with another body then
@@ -33,6 +33,7 @@ function movesOf(id) {
   add('On the way', 'turn', 'Turn on the spot', { time: 6, turn: t => [0, 1.4, 0, -2.4, 0, 1][Math.floor(t)] ?? 0 });
   for (const b of BLOWS_OF[id] ?? ['swipe', 'grab']) add('Strikes', b, NAMES[b] ?? b, { blow: b === 'crash' ? 'charge' : b, reach: arms && !STILL.includes(b), time: TIMES[b] ?? BLOWS[b].time + 1.1, fresh: b in TIMES, ...b === 'crash' && { wall: [6, 0.3, 2.4] } });
   if (arms && !kind.boss) add('Strikes', 'hold', 'Hold, bite and pull down', { reach: true, time: 4.6, hold: t => Math.max(0, Math.min(1, (t - 0.5) * 4, (3.9 - t) * 4)), strikes: [[1.2, { name: 'bite', time: 0.8, lands: 0.4 }], [2.1, { name: 'bite', time: 0.8, lands: 0.4 }], [3, { name: 'pull', time: 0.7, lands: 0.35 }]] });
+  if (arms && !kind.boss && id !== 'siren') add('On the way', 'mad', 'Mad from a siren', { go, on: ({ one, enemies }) => enemies.enrage([one.data.net]), time: 9, fresh: true });
   if (id === 'broken') {
     add('On the way', 'ceiling', 'Along the ceiling', { go, over: true });
     add('Strikes', 'ambush', 'Up, over the player and down', { alone: 5.5, time: 6.5, fresh: true });
@@ -61,7 +62,7 @@ const PEOPLE = Object.keys(ALL).filter(id => !ALL[id].beast), BEASTS = Object.ke
 const SOUNDS = [
   ['Voice', 'zombie-groan', 'Groan', {}, PEOPLE], ['Voice', 'zombie-snarl', 'Snarl', {}, PEOPLE], ['Voice', 'zombie-howl', 'Howl', {}, PEOPLE], ['Voice', 'zombie-die', 'Last breath', {}, PEOPLE],
   ['Voice', 'hound-growl', 'Growl', {}, BEASTS], ['Voice', 'hound-snarl', 'Leap and bite', {}, BEASTS], ['Voice', 'hound-bark', 'Bark', {}, BEASTS], ['Voice', 'hound-whine', 'Whine', {}, BEASTS], ['Moves', 'hound-step', 'Paws', { force: 0.7 }, BEASTS],
-  ['Voice', 'zombie-spit', 'Spit', {}, ['spitter', 'matron']], ['Voice', 'bloater-swell', 'Swell', {}, ['bloater']],
+  ['Voice', 'zombie-spit', 'Spit', {}, ['spitter', 'matron']], ['Voice', 'bloater-swell', 'Swell', {}, ['bloater']], ['Voice', 'shriek-breath', 'Breath', {}, ['siren']], ['Voice', 'shriek', 'Scream', {}, ['siren']], ['Voice', 'shriek-choke', 'Choke', {}, ['siren']],
   ['Moves', 'zombie-step', 'Step', { way: 'walk', force: 0.7 }, PEOPLE], ['Moves', 'zombie-step', 'Drag', { way: 'crawl', force: 0.7 }, PEOPLE], ['Moves', 'zombie-swing', 'Swing', {}, PEOPLE], ['Moves', 'zombie-step', 'Hand on the ceiling', { way: 'claw', force: 0.7 }, ['broken']], ['Moves', 'joints', 'Joints', {}, ['broken']], ['Moves', 'dig', 'Dig'],
   ['Hits', 'body-hit', 'Bullet', { force: 0.6, place: 'body' }], ['Hits', 'gore', 'Tear', { size: 1 }], ['Hits', 'gore', 'Limb lands', { size: 0, force: 0.6 }], ['Hits', 'body-fall', 'Fall', { force: 0.9 }],
   ['Hits', 'quake', 'Ground', {}, ['surgeon', 'patient']], ['Hits', 'burst', 'Burst', {}, ['bloater']], ['Hits', 'acid-land', 'Acid', {}, ['spitter', 'bloater', 'matron']]
@@ -96,7 +97,7 @@ export async function createExhibit(id) {
   }
 
   // --- The same enemies as in the game. The weapons only say what their bullets do
-  const shooter = { sfx: { play }, each(fn) { for (const { id, data } of carried) fn({ weapon: { spec: data.mechanics }, target(o, surface, { onHit }) { if (!handlers.has(o)) handlers.set(o, {}); handlers.get(o)[id] = onHit; } }, { id }); } };
+  const shooter = { sfx: { play, fade: (...how) => sounds?.fade(...how) }, each(fn) { for (const { id, data } of carried) fn({ weapon: { spec: data.mechanics }, target(o, surface, { onHit }) { if (!handlers.has(o)) handlers.set(o, {}); handlers.get(o)[id] = onHit; } }, { id }); } };
   const none = () => {}, enemies = await createEnemies({ scene: root, person }, shooter, blood, {
     kinds: [id], most: 1, say: (cue, values) => play(cue, values), ear: () => ({ distance: FAR, pan: 0 }), onHurt: none, onHit: none, onKill: none, onBurst: none,
     powers: { harm: 1, strikes: 1, boot: false, through: x => x, hit: none }
@@ -139,7 +140,7 @@ export async function createExhibit(id) {
     }
     if (kind.beast) one.manner.hunch += ((move.low ?? 0) - one.manner.hunch) * k;
     if (!one.down) one.yaw += (move.turn?.(t) ?? 0) * dt;
-    const x = -Math.sin(one.yaw), z = -Math.cos(one.yaw), speed = one.striking ? d.blow === BLOWS.leap && one.lift > 0 ? BLOWS.leap.speed[1] * 0.7 / (1 - d.slow) : 0 : (move.go?.(t) ?? 0) * (d.crawls ? Math.min(kind.speed, KINDS.crawler.speed) : kind.speed) * (1 - d.slow) * (move.box && at.y > 0.2 && at.z < -2.4 ? 0 : 1);
+    const x = -Math.sin(one.yaw), z = -Math.cos(one.yaw), speed = one.striking ? d.blow === BLOWS.leap && one.lift > 0 ? BLOWS.leap.speed[1] * 0.7 / (1 - d.slow) : 0 : (move.go?.(t) ?? 0) * (d.crawls ? Math.min(kind.speed, KINDS.crawler.speed) : d.rage > 0 ? madSpeed(kind.speed) : kind.speed) * (1 - d.slow) * (move.box && at.y > 0.2 && at.z < -2.4 ? 0 : 1);
     if (move.box && !d.up && at.y < 0.05 && at.z < 0.75 - move.wall[0] && enemies.begin(one, x, z, 1.45)) { one.move(0, 0, dt); return; }
     if (d.thrown > 0 || one.down) { d.thrown -= dt; const slower = Math.exp(-dt * 2.6); one.move(one.vx * slower, one.vz * slower, dt); } else one.move(one.vx + (x * speed - one.vx) * k, one.vz + (z * speed - one.vz) * k, dt);
     if (at.y > 0 && !hangs) enemies.fall(one, dt);

@@ -46,6 +46,8 @@ both = lambda name, k: {name.format('l'): k, name.format('r'): k}
 GAUNT = {**both('cheek/{}-cheek-volume-decr', 1), **both('cheek/{}-cheek-bones-incr', 0.8), **both('cheek/{}-cheek-inner-decr', 0.7), **both('eyes/{}-eye-bag-incr', 0.8), **both('eyes/{}-eye-push1-in', 0.6), 'head/head-fat-decr': 0.6,
          'expression/units/caucasian/eyebrows-left-down': 0.8, 'expression/units/caucasian/eyebrows-right-down': 0.8, 'expression/units/caucasian/mouth-upward-retraction': 0.45, 'expression/units/caucasian/nose-compression': 0.5}
 
+SCREAM = {**{f'expression/units/caucasian/eyebrows-{s}-inner-up': 1.0 for s in ('left', 'right')}, 'expression/units/caucasian/nose-compression': 0.7, 'expression/units/caucasian/mouth-depression-retraction': 0.5, 'expression/units/caucasian/neck-platysma': 1.0}
+
 
 def build(race, sex, age, muscle, weight, **more):
     m, w = ('minmuscle', 'averagemuscle', 'maxmuscle'), ('minweight', 'averageweight', 'maxweight')
@@ -77,6 +79,9 @@ CAST = {
     # gown = the colour of the gown it lies in a hospital with, made of the shirt of the suit. hangs = its hair hangs down whichever way the head is turned, see write()
     'broken': {'seed': 11, 'body': {**build('caucasian', 'female', 'young', 0.5, 0.0), **GAUNT, 'expression/units/caucasian/mouth-retraction': 0.5}, 'skin': 'young_lightskinned_female_diffuse', 'tone': (0.50, 0.53, 0.52), 'wear': ['male_casualsuit06', None], 'gown': (0.60, 0.66, 0.64), 'hair': 'long01', 'hangs': 1.4, 'gore': 0.9,
                'wounds': [('head', (-50, 60, -72), 26), ('chest', (40, 130, -110), 55), ('arm_L', (0, -190, -35), 40), ('fore_R', (0, -120, -30), 48), ('shin_L', (0, -260, -45), 45), ('chest', (0, -40, 90), 60)]},
+    # The siren screams and drives the others mad. bare = how high its legs are without trousers, dry = hanging hair that is not black and wet, throat = mm it swells in the shape `puff`, in place of the cheeks
+    'siren': {'seed': 21, 'body': {**build('caucasian', 'female', 'old', 0.35, 0.0), **GAUNT, **SCREAM, 'neck/neck-scale-vert-incr': 1.0}, 'skin': 'old_lightskinned_female_diffuse', 'tone': (0.60, 0.60, 0.56), 'wear': ['male_casualsuit06', None], 'gown': (0.78, 0.84, 0.80), 'bare': 690, 'hair': 'long01', 'hangs': 1.0, 'dry': True, 'throat': 42, 'gore': 1.5,
+              'wounds': [('head', (56, 42, -62), 30), ('head', (-56, 42, -62), 30), ('fore_L', (0, -120, -25), 40), ('shin_R', (10, -170, -45), 45), ('arm_R', (0, -120, -30), 36)]},
     # Bosses of the hospital. coat = the colour their clothes are painted with, mask = what a surgeon wears over the face and the head
     'surgeon': {'seed': 8, 'body': {**build('caucasian', 'male', 'old', 1.7, 1.2), **GAUNT, 'torso/torso-vshape-incr': 0.5, 'neck/neck-scale-horiz-incr': 0.6}, 'skin': 'old_lightskinned_male_diffuse', 'tone': (0.52, 0.52, 0.45), 'wear': ['male_elegantsuit01', 'shoes03'], 'hair': None, 'gore': 1.7, 'coat': (0.66, 0.72, 0.68), 'mask': (0.34, 0.50, 0.46),
                 'wounds': [('head', (62, 60, -30), 30), ('chest', (80, 120, -140), 70), ('fore_L', (0, -120, -30), 50), ('thigh_L', (0, -240, -90), 50)]},
@@ -406,6 +411,7 @@ def loose(p, g, q, out):
     return p, g
 
 
+THROAT = 42                                  # mm over the joint of the head: the middle of the throat
 ROOTS = 118                                  # mm over the joint of the head: from here down long hair hangs free
 
 
@@ -439,15 +445,15 @@ def pieces(one):
         pick = lambda s: next((os.path.join(folder, f) for f in files if f.endswith(s + '.png')), None)
         out.append(piece(what, code, p, g, q, u, mesh['texco'], picture(image or pick('_diffuse'), 'RGBA'), picture(pick('_normal')), keep, folds=picture(pick('_ao'), 'L')))
         return gone
-    topless, gown = one.get('topless'), one.get('gown')
+    topless, gown, short = one.get('topless'), one.get('gown'), one.get('bare', SHORT)
     # One without a shirt: only the trousers of the suit, the lower half of its picture
-    gone = wear('clothes', one['wear'][0], 'cloth', CLOTH, KEEP['cloth'] // (2 if topless else 1), (lambda c, t: c[:, 1] < 1075) if topless else (lambda c, t: (t[:, 1] > 0.55) | (c[:, 1] > SHORT)) if gown else None, change=(lambda p, g, q: loose(p, g, q, out)) if gown else None)
+    gone = wear('clothes', one['wear'][0], 'cloth', CLOTH, KEEP['cloth'] // (2 if topless else 1), (lambda c, t: c[:, 1] < 1075) if topless else (lambda c, t: (t[:, 1] > 0.55) | (c[:, 1] > short)) if gown else None, change=(lambda p, g, q: loose(p, g, q, out)) if gown else None)
     if topless:
         low = body.pose(body.v[:BODY], W[:BODY])[0]
         hidden.update(i for i in gone if i < BODY and low[i, 1] < 1010)
     if gown:
         low = body.pose(body.v[:BODY], W[:BODY])[0]
-        hidden.update(i for i in gone if i < BODY and low[i, 1] > SHORT + 60)
+        hidden.update(i for i in gone if i < BODY and low[i, 1] > short + 60)
     if one['wear'][1]:
         wear('clothes', one['wear'][1], 'shoes', SHOE, KEEP['shoes'])
     if one['hair']:
@@ -484,9 +490,12 @@ def pieces(one):
                 d = np.linalg.norm(x - ball[name.split('-')[1]], axis=1, keepdims=True)
                 x += (x - ball[name.split('-')[1]]) * (np.maximum(d, BALL + 1.3) / d - 1) * lid
             m = x - p
+        if one.get('throat') and 'cheek/l-cheek-volume-incr' in shape:
+            x = p - REST['head'] - [0, THROAT, 0]
+            m = unit(x * [1, 0.35, 1]) * (one['throat'] * np.exp(-(x[:, 1] / 34) ** 2) * ease(60, -30, x[:, 2]) * ease(0.12, 0.35, g[:, [2, 15]].sum(1)))[:, None]
         moves.append(m * ease(-6, 6, p[:, :1] * half) if half else m)
     # The head apart, it keeps more triangles
-    top = g[q][..., [2, 15]].sum(-1).mean(1) > 0.5
+    top = g[q][..., [2, 15]].sum(-1).mean(1) > (0.1 if one.get('throat') else 0.5)   # with the whole neck, when that swells
     skin = picture(path('skins', 'textures', one['skin'] + '.png'))
     rest = (ok & ~top).sum() * 2
     out.append(piece('body', SKIN, p, g, q[ok & top], u[ok & top], base['texco'], skin, None, HEAD, q[ok], np.array(moves)))
@@ -736,7 +745,7 @@ def paint(one, list_, maps, body):
         colour[hair] = (colour[hair] * 0.28 + np.median(lum[hair]) * np.float32([0.26, 0.24, 0.20])) * (strand ** 1.5 * (0.45 + 1.0 * grease))[:, None]
         height[hair] += (strand - 1) * 1.6 + grease * 3
         rough[hair] = 0.80 - 0.22 * grease
-        if one.get('hangs'):   # black and wet
+        if one.get('hangs') and not one.get('dry'):   # black and wet
             colour[hair] = colour[hair] * 0.22 + 0.006
             rough[hair] = 0.50 - 0.16 * grease
     # Eyes gone white, bloodshot around
