@@ -1,9 +1,20 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
-  { version: '0.64.5', date: '2026-12-26', changes: [
+  { version: '0.66.2', date: '2026-12-26', changes: [
     ['The bed of the intensive care in the hospital is drawn in detail: moulded rails, a bent mattress, folds of the blanket, wheels with brakes and a chart at the feet', 'Lůžko na JIP v nemocnici je propracované: tvarované bočnice, ohnutá matrace, záhyby deky, kolečka s brzdami a karta pacienta v nohách'],
     ['So is the wheelchair: wheels with spokes, a sagging seat, brakes, footrests and handles', 'Stejně tak invalidní vozík: kola s dráty, prověšený sedák, brzdy, stupačky a madla']
+  ] },
+  { version: '0.66.1', date: '2026-12-26', changes: [
+    ['Basins in the hospital are real ones now: a bowl with a drain, chromed taps, a mirror that may be cracked, a toothbrush somebody left. In some there is still water, or blood', 'Umyvadla v nemocnici jsou teď opravdová: mísa s odtokem, chromované baterie, zrcadlo, občas prasklé, zapomenutý kartáček. V některých zůstala voda, nebo krev'],
+    ['Washing machines in the laundry have a drum you can see into, a glass door, buttons and a display. Some are still running, from others linen hangs out', 'Pračky v prádelně mají buben, do kterého je vidět, skleněná dvířka, tlačítka a displej. Některé ještě běží, z jiných visí prádlo']
+  ] },
+  { version: '0.66.0', date: '2026-12-26', changes: [
+    ['Computers and machines in the hospital show something at last, and it moves: patient records, a night log, security cameras, Snake, motion sensors, a running pulse, a brain scan and more', 'Počítače a přístroje v nemocnici konečně něco ukazují a hýbe se to: karta pacienta, noční deník, bezpečnostní kamery, Snake, čidla pohybu, běžící tep, sken mozku a další']
+  ] },
+  { version: '0.65.0', date: '2026-12-26', changes: [
+    ['A game against zombies ends with a short film: the best moment of every player and how each of you fell, in slow motion. Space or a shot skips it', 'Hra proti zombíkům končí krátkým filmem: nejlepší moment každého hráče a jak kdo padl, zpomaleně. Mezerník nebo výstřel ho přeskočí'],
+    ['Who falls alone now sees the fall to the ground, the results come after it', 'Když padneš sám, uvidíš pád na zem a výsledky přijdou až po něm']
   ] },
   { version: '0.64.4', date: '2026-12-26', changes: [
     ['Dentist chairs in the hospital are far more detailed: stitched cushions, a water unit with a bowl, a jointed lamp, drills on hoses and a tray with tools and teeth', 'Zubařská křesla v nemocnici jsou mnohem detailnější: prošívané polstrování, plivátko, kloubová lampa, vrtačky na hadicích a tácek s nástroji a zuby']
