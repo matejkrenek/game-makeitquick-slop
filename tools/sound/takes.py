@@ -25,6 +25,7 @@ SINGLE = {
     '401346': ('dev', 'GiocoSound', 'CC0 1.0'), '321841': ('dev', 'n_audioman', 'CC BY 3.0, cut'), '421791': ('dev', 'markbolden', 'CC0 1.0'), '30934': ('dev', 'aust_paul', 'CC0 1.0'),
     '328168': ('dev', 'InspectorJ', 'CC BY 3.0, cut'), '170505': ('dev', 'SpliceSound', 'CC0 1.0'), '118985': ('eval', 'ragamuffin', 'CC0 1.0'),
     '346695': ('dev', 'Adam_N', 'CC0 1.0'), '346694': ('dev', 'Adam_N', 'CC0 1.0'), '346693': ('dev', 'Adam_N', 'CC0 1.0'), '346692': ('dev', 'Adam_N', 'CC0 1.0'), '389665': ('dev', 'TylerAM', 'CC0 1.0'),
+    '241195': ('dev', 'presidentevil4zombie', 'CC0 1.0'), '415236': ('dev', 'Cheeseness', 'CC0 1.0'),
     # Dogs
     '395921': ('dev', 'locontrario23', 'CC0 1.0'), '337167': ('dev', 'akiuee', 'CC0 1.0'), '434049': ('eval', 'klangfabrik', 'CC0 1.0'), '341090': ('dev', 'strongbot', 'CC0 1.0'), '427871': ('dev', 'larebl', 'CC0 1.0'),
     '332176': ('dev', 'ivolipa', 'CC0 1.0'), '332173': ('dev', 'ivolipa', 'CC0 1.0'), '418156': ('dev', '14FPanskaZummer_Jakub', 'CC0 1.0'), '118968': ('dev', 'esperri', 'CC0 1.0'), '118969': ('dev', 'esperri', 'CC0 1.0'),
@@ -150,6 +151,8 @@ SLIPS = {
     'slip-gravel': ('on-gravel', 260, 55), 'slip-sand': ('on-sand', 220, 110), 'slip-snow': ('on-snow', 240, 90), 'slip-dirt': ('on-dirt', 240, 80),
     'slip-grass': ('on-grass', 260, 100), 'slip-leaves': ('on-leaves', 350, 70), 'slip-mud': ('on-mud', 220, 130), 'slip-puddle': ('on-puddle', 450, 90),
 }
+# Weather and such, heard round and round: set: (source, cut bass in Hz)
+LOOPS = {'rain': ('fsd:241195', 140), 'rain-roof': ('fsd:415236', 90)}
 # Lasting sounds: one even texture made of short pieces of these recordings, without the knocks in them
 RUBS = {
     'rub-steel': (many('armas/bolt_pull_medium', 1, 2, 3, 4, 5, 6) + many('armas/bolt_push_medium', 1, 2, 5, 6), 700),
@@ -256,6 +259,16 @@ def texture(sources, hp, seconds=2.4, seed=19):
     for k in range(count):
         out[np.arange(k * hop, k * hop + size) % len(out)] += pieces[rnd.integers(len(pieces))] * window
     return out * 0.16 / np.sqrt((out * out).mean())
+
+
+def circle(x, hp, over=0.9):
+    """A whole recording of something that lasts, its end laid over its beginning, so it goes round"""
+    x = high(x, hp)[int(RATE * 0.2):-int(RATE * 0.2)]
+    n = int(RATE * over)
+    k = np.linspace(0, np.pi / 2, n)
+    out = x[:-n].copy()
+    out[:n] = out[:n] * np.sin(k) + x[-n:] * np.cos(k)
+    return np.clip(out * 0.12 / np.sqrt((out * out).mean()), -0.98, 0.98)
 
 
 def clean(x, much):
@@ -406,6 +419,9 @@ def main():
         cuts[name] = write(name, [texture([read(s) for s in sources], hp)])
         for s in sources:
             rows.append((name, s, *credit(s)))
+    for name, (source, hp) in LOOPS.items():
+        cuts[name] = write(name, [circle(read(source), hp)])
+        rows.append((name, source, *credit(source)))
     (ROOT / 'sound' / 'cuts.js').write_text('// Where each take begins and ends in the file of its set, seconds. Made by tools/sound/takes.py, do not edit\nexport const cuts = {\n'
                                              + ',\n'.join(f"  '{name}': {spans}" for name, spans in cuts.items()) + '\n};\n')
     lines = ['# Where the recordings come from', '', 'Made by `tools/sound/takes.py`, do not edit. `arms` is the npm package `@adatechnology/game-audio` ' + PACKAGES['arms'][1]

@@ -545,3 +545,5 @@ Made by `tools/sound/takes.py`, do not edit. `arms` is the npm package `@adatech
 | rub-mag | arms:armas/mag_out_light_04.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (R_6) |
 | rub-mag | arms:armas/mag_out_medium_01.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (D_5) |
 | rub-mag | arms:armas/mag_seat_medium_01.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (D_4) |
+| rain | fsd:241195 | presidentevil4zombie | CC0 1.0 | https://freesound.org/s/241195/ |
+| rain-roof | fsd:415236 | Cheeseness | CC0 1.0 | https://freesound.org/s/415236/ |

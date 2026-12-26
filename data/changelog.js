@@ -1,12 +1,16 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
-  { version: '0.121.0', date: '2026-12-26', changes: [
+  { version: '0.122.0', date: '2026-12-26', changes: [
     ['Zombies: a new map, a skyscraper under construction. An open floor high over the night city, another one every time: offices, bare concrete or steel under the sky', 'Zombíci: nová mapa, mrakodrap ve stavbě. Otevřené patro vysoko nad nočním městem, pokaždé jiné: kanceláře, holý beton nebo ocel pod nebem'],
     ['A hoist on the facade takes you to the next floor and you see the city drop away', 'Do dalšího patra tě vyveze stavební klec na fasádě a vidíš, jak pod tebou mizí město'],
     ['Kick a zombie at the railing over the edge and down into the city', 'Zombíka u zábradlí můžeš vykopnout přes okraj dolů do města'],
     ['In the skyscraper you climb onto containers and scaffolding. Zombies climb after you', 'V mrakodrapu vylezeš na kontejnery a lešení. Zombíci lezou za tebou'],
     ['Choose the map of the zombies in the menu again', 'V menu zase vybíráš mapu pro zombíky']
+  ] },
+    ['It rains on Night port: drops light up near lamps, make rings in puddles and run down the containers, and it is heard, most of all inside a container', 'V Nočním přístavu prší: kapky se rozsvěcí u lamp, dělají kruhy v kalužích a stékají po kontejnerech, a je to slyšet, nejvíc uvnitř kontejneru'],
+    ['Containers on Night port belong to companies now, such as RATOS Airlines, Mrkvička Transport, Lexiik Logistiik and (: Honzíg :) Express, and posters hang all around', 'Kontejnery v Nočním přístavu teď patří firmám, třeba RATOS Airlines, Mrkvička Transport, Lexiik Logistiik a (: Honzíg :) Express, a všude visí plakáty'],
+    ['Night port looks older and more real: rust, wet asphalt, lamps on cables, lit signs and a harbour with a ship behind the fence', 'Noční přístav vypadá starší a opravdovější: rez, mokrý asfalt, lampy na kabelech, svítící cedule a za plotem přístav s lodí']
   ] },
   { version: '0.120.0', date: '2026-12-26', changes: [
     ['Zombies: guard dogs, from wave 6. They hunt in packs of three: the leader stops in front of you and growls while the other two sneak around to your sides and leap', 'Zombíci: hlídači, od 6. vlny. Loví ve smečce po třech: vůdce se před tebou zastaví a vrčí, zatímco druzí dva tě obejdou ze stran a skočí'],

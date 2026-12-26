@@ -658,6 +658,12 @@ export const adaptive = {
     { ...cue('brass-earned', 'Brass is added', { much: 0.5 }, take('brass', 0.3, { name: 'Case', pitch: 2, vary: 1, by: [by('much', 'vol', [0, 0.7], [1, 1.2])] }), take('case-metal', 0.24, { name: 'More of them', pitch: 3, at: 0.07, vary: 2, by: [by('much', 'vol', [0, 0.3], [1, 1.2])] })), bus: 'dummies' },
     { ...cue('achievement', 'A new achievement', {}, made('win-good', 0.42, { name: 'Notes', vary: 0, loud: 0.3, room: 0.6 }), made('focus-bell', 0.2, { name: 'Bell', at: 0.3, pitch: 5, vary: 0, loud: 0.3, room: 0.6 })), bus: 'dummies' }
   ],
+  'Weather': [
+    // Soft, steps have to be heard through it. roof = 1 under a roof of tin
+    lasting('rain', 'Rain', { roof: 0 },
+      take('rain', 0.075, { name: 'All around', by: [by('roof', 'vol', [0, 1], [1, 0.3]), by('roof', 'lp', [0, 14000], [1, 1500])] }),
+      take('rain-roof', 0.085, { name: 'On the roof', by: [by('roof', 'vol', [0, 0], [0.4, 0.35], [1, 1])] }))
+  ],
   'Focus': [
     { ...cue('focus-on', 'Time slows down', { mine: true }, made('focus-down', 0.6, { name: 'Down', vary: 0.2, loud: 0.3, room: 0.5, when: { mine: true } }), made('focus-down', 0.5, { name: 'Of the other one', pitch: -4, vary: 0.2, loud: 0.3, room: 0.8, when: { mine: false } })), bus: 'dummies' },
     { ...cue('focus-off', 'Time comes back', {}, made('focus-up', 0.4, { name: 'Up', vary: 0.2, loud: 0.3, room: 0.3 })), bus: 'dummies' },
