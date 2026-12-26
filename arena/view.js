@@ -92,7 +92,7 @@ export function createArenaStage(host, { menu, crates, music }) {
   pack.on(got => shooter.equip().then(() => { const i = shooter.list.findIndex(w => w.id === got); if (i >= 0) shooter.use('weapon-' + i); }).catch(console.error));
   const journey = createJourney({
     person: { get position() { return stage.person.position; } }, others: () => enemies.live, say: (...a) => say(...a), may: () => !over,
-    build: () => nextFloor(), arrive: floor => arrive(floor),
+    build: seed => nextFloor(seed), arrive: floor => arrive(floor),
     onRide() { stage.data.hint = stage.data.message = ''; },
     onFloor(n) { stage.data.floor = n; if (stage.data.wave) stage.data.round = tr('Floor {0}', n); if (stage.data.wave) waiting = REST; else waiting = 5; stage.data.message = tr('Floor {0}', n); flash = 2.6; }
   });
@@ -123,8 +123,8 @@ export function createArenaStage(host, { menu, crates, music }) {
     pack.reset(); shooter.refill(); focus.reset(); combo.reset();
   }
   // ---- Maps are made when they are wanted, and kept
-  async function make(id, calm = null) {
-    const seed = 1 + Math.floor(Math.random() * 1e9), { map, place: made, kit } = await makeMap(id, { calm, load: id => maps.loadMap(id, seed) });
+  async function make(id, calm = null, seed = 1 + Math.floor(Math.random() * 1e9)) {   // seed = the number a floor is made from, place.map.plan.seed
+    const { map, place: made, kit } = await makeMap(id, { calm, load: id => maps.loadMap(id, seed) });
     kit.panes.onBurst = ({ point, area }) => say('glass-break', { force: Math.min(1, 0.5 + area / 8) }, point);
     const { old, surround } = surroundOf(made.made?.surround ?? kit.surround);
     return Object.assign(made, { map, old, surround, crumble: kit.crumble, panes: kit.panes, floors: [...made.floors ?? [], ...made.made?.floors ?? []] });
@@ -142,7 +142,7 @@ export function createArenaStage(host, { menu, crates, music }) {
     return there;
   }
   // ---- Floors: the next one is made while the lift goes, the one before is gone for ever
-  async function nextFloor() { const { id } = place, floor = await make(id, () => new Promise(done => setTimeout(done))); await stage.prepare(floor); return Object.assign(floor, { leave: () => stage.drop(floor) }); }
+  async function nextFloor(seed) { const { id } = place, floor = await make(id, () => new Promise(done => setTimeout(done)), seed); await stage.prepare(floor); return Object.assign(floor, { leave: () => stage.drop(floor) }); }
   async function arrive(floor) {
     const before = place, there = into(floor);
     places.set(place.id, Promise.resolve(place));
@@ -251,7 +251,7 @@ export function createArenaStage(host, { menu, crates, music }) {
     }
     enemies.last = !wave.list.length;
     if (wave.boss && !wave.list.length && !enemies.live.length) {
-      fought = data.wave; climb = true; wave = null; waiting = REST; rested = 0; levels.prize(); data.boss = null; data.bosses++; keep(); pay(forBoss(data.bosses)); data.message = tr('The boss is dead'); flash = 3; enemies.sweep();
+      fought = data.wave; climb = true; wave = null; waiting = REST; rested = 0; levels.prize(); data.boss = null; data.bosses++; keep(); pay(forBoss(data.bosses)); data.message = tr('The boss is dead'); flash = 1; enemies.sweep();
     } else if (!wave.list.length && !enemies.live.length) { wave = null; waiting = REST; rested = 0; keep(); pay(forWave(data.wave)); tell('wave', { n: data.wave, shots: witness.shots, used: witness.used, harm: harmed }); data.message = tr('Clear'); enemies.sweep(); }
   }
   const stage = createStage3d(host, {

@@ -4,7 +4,7 @@
 // Nobody can hide and nobody gets stuck: every room has two ways out at least, a way between things is wide enough or there is none, and problemsOf() walks through all of it. A floor with a problem is thrown away and another number is tried
 import { createFlow } from '../../engine/3d/flow.js';
 
-const { PI, abs, min, max, floor, round, ceil, sin, cos } = Math;
+const { PI, abs, min, max, floor, round, sin, cos } = Math;
 export const SOUTH = 17, T = 0.24, HIGH = 3.1, DARK = { wide: 4.8, deep: 2.8 };   // m: the south wall, how thick walls are, the ceiling, the dark rooms behind gates (ROOM in things.js)
 export const LIFT = { wide: 2.6, deep: 2.6, door: 1.9, high: 2.3 };
 export const LAMPS = 15;   // on every floor the same number, otherwise all materials would need other programs
@@ -218,7 +218,7 @@ export function boxesOf({ edges, items, gates, box }) {
   }
   const w = LIFT.wide / 2, back = SOUTH + T / 2 + LIFT.deep;
   add([-w - 0.2, SOUTH, -w, back + 0.2]); add([w, SOUTH, w + 0.2, back + 0.2]); add([-w, back, w, back + 0.2]);
-  void box;
+
   return boxes;
 }
 export const areaOf = ([x0, z0, x1, z1]) => ({ min: [x0 - DARK.deep - 0.6, z0 - DARK.deep - 0.6], max: [x1 + DARK.deep + 0.6, z1 + DARK.deep + 0.6] });
@@ -256,4 +256,3 @@ export function planFloor(seed) {
   for (let i = 0; i < 60; i++) { plan = draw(seed + i * 7919); if (!problemsOf(plan).length) return Object.assign(plan, { tries: i + 1 }); }
   throw new Error('No floor from ' + seed);
 }
-void ceil;

@@ -1,0 +1,64 @@
+// Floors of the hospital put together at random, and the lift between them
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { createJourney, DOORS, RIDE } from '../../arena/journey.js';
+import { LAMPS, LIFT, PIECES, ROOMS, SOUTH, planFloor, problemsOf } from '../../arena/maps/plan.js';
+
+const plans = Array.from({ length: 60 }, (_, i) => planFloor(1 + i * 104729));
+
+test('every floor is in order, and no two are the same', () => {
+  for (const p of plans) assert.deepEqual(problemsOf(p), [], 'floor ' + p.seed);
+  assert.equal(new Set(plans.map(p => JSON.stringify(p.zones))).size, plans.length);
+  const types = new Set(plans.flatMap(p => p.zones.map(o => o.type)));
+  for (const id in ROOMS) assert.ok(types.has(id), id);
+  assert.deepEqual(planFloor(5), planFloor(5));
+});
+test('there are never more lamps than every floor has', () => {
+  for (const { lit, gates, broken } of plans) { assert.ok(lit.length > 3 && lit.length <= LAMPS - 3); assert.ok(gates.length + broken.length >= 6 && gates.length + broken.length <= 12); }
+});
+test('every piece can be drawn', async () => {
+  const code = await readFile(new URL('../../arena/maps/hospital-things.js', import.meta.url), 'utf8'), drawn = code.slice(code.indexOf('export const DRAW'), code.indexOf('export function cabin'));
+  for (const id in PIECES) assert.match(drawn, new RegExp(`(^|[ ,{])${id}(,|:|\\(| \\})`, 'm'), id);
+});
+
+// The lift without a picture: person walks, floors are made at once or later
+function ride({ slow = 0 } = {}) {
+  const person = { position: { x: 0, y: 0, z: SOUTH + 1.4 } }, others = [], log = [], near = z => Math.abs(z - SOUTH) < 0.55, lift = () => ({ light: { intensity: 0 }, dim: 1, open: 1, call(go) { this.go = go; }, inside: ({ z }) => z > SOUTH + 0.5, between: ({ z }) => near(z) });
+  const place = () => ({ made: { lift: lift(), number: { show() {} } } });
+  let here = place();
+  const journey = createJourney({ person, others: () => others, say: id => log.push(id), onFloor: n => log.push('floor ' + n), build: () => new Promise(done => setTimeout(() => done(place()), slow)), arrive: async next => { here = next; journey.begin(next); } });
+  journey.begin(here);
+  const go = async s => { for (let t = 0; t < s; t += 0.05) { journey.update(0.05); if (Math.round(t * 20) % 10 === 0) await new Promise(done => setTimeout(done)); } };
+  return { journey, person, others, log, go, get lift() { return here.made.lift; } };
+}
+const OUT = SOUTH - 4, IN = SOUTH + 1.4;
+test('the lift lets the player out, shuts, waits for the boss and goes up', async () => {
+  const r = ride();
+  r.journey.start(false);
+  assert.equal(r.lift.open, 0);
+  await r.go(DOORS + 3);
+  assert.equal(r.lift.open, 1);          // it never shuts with the player inside, that would be a safe place
+  r.person.position.z = OUT; await r.go(DOORS + 2);
+  assert.ok(r.lift.open === 0 && !r.journey.busy);
+  r.person.position.z = OUT; r.journey.call(); await r.go(DOORS + 3);
+  assert.ok(r.journey.open && r.journey.busy && r.lift.open === 1);
+  r.person.position.z = SOUTH; await r.go(2);
+  assert.equal(r.lift.open, 1);          // somebody in the doorway
+  r.person.position.z = IN; await r.go(DOORS + 0.8);
+  assert.ok(r.journey.riding && r.lift.open === 0);
+  await r.go(RIDE + DOORS + 0.6);
+  assert.ok(r.journey.floor === 2 && r.lift.open === 1 && !r.journey.busy && r.log.includes('floor 2'));
+});
+test('a zombie in the cabin keeps the doors open, and a new game ends a ride', async () => {
+  const r = ride({ slow: 30 });
+  r.journey.start(false); await r.go(DOORS + 0.2);
+  r.person.position.z = OUT; r.others.push({ position: { x: 0, y: 0, z: IN } }); await r.go(4);
+  assert.equal(r.lift.open, 1);
+  r.others.length = 0; await r.go(DOORS + 2);
+  assert.equal(r.lift.open, 0);
+  r.person.position.z = IN; r.journey.start(true);
+  assert.ok(r.journey.riding);
+  r.journey.start(false); await r.go(RIDE + 2); await new Promise(done => setTimeout(done, 60)); await r.go(1);
+  assert.ok(r.journey.floor === 1 && !r.log.includes('floor 2') && LIFT.door < LIFT.wide);
+});

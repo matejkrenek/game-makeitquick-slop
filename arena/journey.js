@@ -1,6 +1,6 @@
 // The way between floors of a map that has a lift, see arena/maps/lift.js: its doors, the ride and what is made meanwhile. The cabin stands at the same place on every floor, so the player only stands in it while everything around is changed behind closed doors.
-//   const journey = createJourney({ person, others: () => enemies.live, build: () => a promise of the next floor, arrive: async floor => {}, say, onFloor: n => {} });
-//   journey.begin(place);  journey.start(ride);  journey.call();  journey.update(dt);  journey.open = it waits for the player;  journey.busy = the next wave has to wait
+//   const journey = createJourney({ person, others: () => enemies.live, build: seed => a promise of the next floor, arrive: async floor => {}, say, onFloor: n => {} });
+//   journey.begin(place);  journey.start(ride);  journey.call();  journey.go(floor, seed);  journey.update(dt);  journey.open = it waits for the player;  journey.busy = the next wave has to wait
 import { SOUTH } from './maps/plan.js';
 
 const { min, max, sin, PI } = Math;
@@ -12,12 +12,12 @@ export function createJourney({ person, others, build, arrive, say, onFloor = ()
   let lift = null, number = null, state = 'none', k = 1, t = 0, called = false, floor = 1, next = null, hum = 0, turn = 0;   // k = how far the doors are open
   const at = { x: AT[0], y: AT[1], z: AT[2] }, set = v => { k = v; lift.open = smooth(k); }, inside = () => lift.inside(person.position), between = () => lift.between(person.position);
   const move = to => { if (state === to) return; state = to; t = 0; if (to === 'opening' || to === 'closing') say('lift-door', { way: to === 'opening' ? 'open' : 'close' }, at); };
-  async function ride() {
+  async function ride(seed = 1 + Math.floor(Math.random() * 1e9)) {
     const mine = ++turn;
-    state = 'ride'; t = 0; hum = 0; onRide();
+    state = 'ride'; t = 0; hum = 0; onRide(floor, seed);
     say('lift-start', { force: 1 }, at);
     try {
-      const it = await build();
+      const it = await build(seed);
       if (mine !== turn) { it?.leave?.(); return; }
       next = it;
     } catch (e) { console.error(e); if (mine === turn) next = 'here'; }   // the same floor again is better than a lift that never opens
@@ -51,6 +51,8 @@ export function createJourney({ person, others, build, arrive, say, onFloor = ()
       set(0); number.show('1'); lift.call(false);
       if (go) ride(); else { state = 'shut'; t = 0; move('opening'); }
     },
+    // Up at once, whoever stands where: to the floor `n` that is made from `seed`, which is what onRide(n, seed) said to somebody else
+    go(n, seed) { if (!lift) return; floor = n; called = false; next = null; set(0); ride(seed); },
     // Before a game it only stands there, open
     rest() { turn++; called = false; next = null; if (lift) { set(1); state = 'none'; lift.call(false); } },
     // The boss is dead: up
