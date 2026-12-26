@@ -10,3 +10,12 @@ export const DEVICES = {
   // Heavy metal and nothing else: the hands are calm and bullets go closer together. It swings up and back slowly and comes up to the eyes late
   weight: { long: 0.058, mass: 0.32, reach: 0.235, spread: 0.25, steady: 0.15, felt: { shove: 0.8, pace: 0.6 } }
 };
+// The same for long weapons, where it sits much further from the shoulder they turn around
+export const LONG = {
+  // Pellets stay closer together, by STATS in weapons/stats.js. A little of the gas goes out through its holes
+  choke: { long: 0.064, mass: 0.12, reach: 0.87, side: 0.25, flash: 0.75, smoke: 0.9 },
+  // The mouth is a wide slot: pellets go far to the sides and hardly up and down, and so does the fire
+  duckbill: { long: 0.092, mass: 0.2, reach: 0.88, wide: 2.4, flat: 0.3, side: 0.55, flash: 0.9, jet: 1.4 },
+  // As on a pistol, but a rifle has far more gas, so less of it is enough. Loud
+  brake: { long: 0.066, mass: 0.12, reach: 0.8, keeps: 1, up: 0.02, side: 0.7, quiet: -9, flash: 0.45, smoke: 0.6, jet: 2, felt: { shove: 0.6 } }
+};

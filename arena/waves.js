@@ -12,6 +12,7 @@ export const KINDS = {
   runner: { name: 'Runner', health: 75, speed: 4.4, harm: 10, scale: 0.98, points: 20, stagger: 0.6, haste: 0.25, voice: 4, bodies: ['runner'] },
   spitter: { name: 'Spitter', health: 90, speed: 1.5, harm: 16, scale: 1, points: 25, stagger: 0.8, haste: 0.6, voice: 2, far: 13, bodies: ['spitter'] },
   broken: { name: 'Broken', health: 95, speed: 3.3, harm: 16, scale: 0.98, points: 30, stagger: 0.6, haste: 0.3, voice: 5, bodies: ['broken'] },   // comes along the ceiling, see ABOVE
+  hound: { name: 'Guard dog', health: 55, speed: 6, harm: 12, scale: 1, points: 25, stagger: 1, haste: 0.15, voice: 0, beast: true, sees: 12, bodies: ['hound'] },   // three of them in a pack, see HOUND
   bloater: { name: 'Bloater', health: 230, speed: 1, harm: 45, scale: 1.06, points: 30, stagger: 0.35, haste: 0.7, voice: -4, bodies: ['bloater'] },   // harm = of its burst, right beside it
   brute: { name: 'Brute', health: 620, speed: 2.1, harm: 34, scale: 1.24, points: 60, stagger: 0.15, haste: 0.4, voice: -7, bodies: ['brute'] }
 };
@@ -29,7 +30,9 @@ export const WEAPONS = {
   'r8-revolver': { harm: 92, push: 2, through: 0.3, off: 0.9 },
   'ssg10': { harm: 150, push: 2.8, through: 0.65, off: 1 },
   'svd': { harm: 86, push: 2.2, through: 0.6, off: 1 },
-  'mac-10': { harm: 30, push: 1.1, through: 0, off: 0.45 }   // eighteen of them a second
+  'mac-10': { harm: 30, push: 1.1, through: 0, off: 0.45 },   // eighteen of them a second
+  'saiga-12': { harm: 14, pellets: 9, push: 0.4, through: 0, off: 0.7 },   // less than of the pump, but the next shot is there at once
+  'mp5': { harm: 36, push: 1.1, through: 0, off: 0.5 }
 };
 // Harm into a whole arm or leg, before PLACES, after which the part that is hit comes off while its owner still lives: two or three shots of a pistol, one of a strong weapon. Without a leg it crawls, without arms it only bites
 export const LIMBS = { arm: 80, fore: 60, hand: 45, thigh: 85, shin: 60, foot: 45 };
@@ -48,6 +51,9 @@ export const OVER = 0.9;   // m from its place to the ceiling it hangs from, OVE
 // near = m between both, far = m at which it has lost them, high = m one may be over the other, drags = m/s they are pulled about, after = s before it strikes again, stun = s it does nothing when it was thrown off, rest = s before anybody may catch or throw over the same player again, late = s after which it lets go in any case, throws = m/s into the fall.
 // slams = m/s with which a slam of a brute or a boss throws over whoever stands there
 export const GRIP = { lasts: 2.4, first: 0.8, every: 0.85, bite: 0.35, falls: 0.5, others: 0.5, near: 0.66, far: 2.1, high: 0.45, drags: 0.3, after: 1.1, stun: 0.5, rest: 7, late: 1.5, throws: 2.2, slams: 3.2 };
+// A pack of guard dogs, see hounds.js: how many are in one, s in which they come together, m at which the leader slows down, where it stops, and nearer than which they all attack at once, s it stares at least and at most, m from the player where the others go,
+// from, to = m a leap goes, snaps = m from which it only bites, between = s between two of a pack, rests = s it runs around after a leap, dazed = s they stand confused when the leader falls, share of its harm a bite on the ground takes, shoves = m/s a leap pushes the player, lies = s it is down when it is hit in the air, leads = how much larger the leader is
+export const HOUND = { pack: 3, gathers: 9, meets: 8.5, stands: 4.6, near: 2.7, least: 2.2, stalks: 6, apart: 3.8, from: 1.8, to: 3.7, snaps: 1.45, between: 0.55, rests: [1.4, 2.8], dazed: 2.6, snap: 0.75, shoves: 2.6, lies: 1.5, leads: 1.08 };
 export const REST = 8;                                 // s between waves
 export const PLAYER = { get health() { return FIGHTERS.player.health; }, heals: 4 };   // s from nothing to full when health comes back after a wave, which it does only with an upgrade
 export const mended = (left, whole, dt) => min(left, whole / PLAYER.heals * dt);   // how much of what is still to come back comes now, whole = all the health with upgrades
@@ -65,6 +71,7 @@ const BRUTES = 0.2;   // at most this part of a wave
 // Wave n from 1: { list: kinds in the order they come, alive: the most at once, gap: s between two of them, haste, health, harm, eager: how many times quicker, tougher, stronger and more eager they are than in wave 1 }
 // Each kind has the wave where it is met first, one alone, and then its share
 const COMES = { crawler: [1, 0.08, 0.01, 0.14], runner: [2, 0.1, 0.025, 0.34], spitter: [3, 0.05, 0.012, 0.15], broken: [3, 0.04, 0.008, 0.1], bloater: [4, 0.04, 0.01, 0.12] };
+const PACKS = { first: 6, every: 4, most: 4, often: 0.65 };   // packs of dogs: the wave of the first one, in how many waves there may be one more, how many at most, how often each of them comes
 export function waveOf(n, random = Math.random) {
   const count = min(90, 16 + 4 * n), brutes = n < 5 ? 0 : min(floor(count * BRUTES), max(n % 5 ? 0 : 1, floor((n - 3) / 3))), list = [];
   for (let i = 0; i < count - brutes; i++) {
@@ -73,6 +80,12 @@ export function waveOf(n, random = Math.random) {
     list.push(kind);
   }
   Object.entries(COMES).filter(([, [first]]) => n === first).forEach(([id], i) => { list[floor(list.length / 2) + i * 3] = id; });
+  // Dogs come in the place of others, a whole pack right after each other
+  for (let i = 0; i < min(PACKS.most, floor((n - PACKS.first) / PACKS.every) + 1); i++) if (n === PACKS.first || random() < PACKS.often) {
+    const at = floor(list.length * (0.3 + 0.2 * i));
+    if (list.slice(at, at + HOUND.pack).every(id => id === 'walker' || id === 'crawler' || id === 'runner') && at + HOUND.pack <= list.length) list.splice(at, HOUND.pack, ...Array(HOUND.pack).fill('hound'));
+    else { for (let k = 0; k < HOUND.pack; k++) list.splice(max(0, list.lastIndexOf('walker')), 1); list.splice(at, 0, ...Array(HOUND.pack).fill('hound')); }
+  }
   for (let i = 0; i < brutes; i++) list.splice(round(list.length * (i + 1) / (brutes + 1)), 0, 'brute');
   return { list, alive: min(28, 10 + 2 * n), gap: max(0.35, 1.1 - 0.08 * n), haste: min(GROWS.mostHaste, 1 + GROWS.haste * (n - 1)), health: 1 + GROWS.health * (n - 1), harm: min(GROWS.mostHarm, 1 + GROWS.harm * (n - 1)), eager: min(GROWS.mostEager, 1 + GROWS.eager * (n - 1)) };
 }

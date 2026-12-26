@@ -33,7 +33,7 @@ export const grips = [
       ring: opens([41.6, 48.5, 26.8, 2.7, 0], [30, 36, 20, 0, 0]), little: opens([40.6, 46.9, 25.1, -3.4, 0], [36, 42, 23, -3, 0])
     }
   },
-  ...pistols.filter(g => ['balance', 'pouch'].includes(g.id))
+  ...pistols.filter(g => ['balance', 'pouch', 'muzzle-short'].includes(g.id))
 ];
 
 // The same arms and gloves as with the pistol. The eyes are over the bead, as far as `relief` in shooting.js. The straight stock needs a hand bent down in the wrist, as in reality, so that both elbows hang down

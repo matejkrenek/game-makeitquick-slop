@@ -7,7 +7,7 @@
 const HIDDEN = {
   maps: ['hall', 'sand', 'christmas', 'garage', 'hotel', 'park', 'cemetery', 'station'],   // of the duel and of the zombies
   weapons: ['cz-p10c', 'walther-pdp'],   // never the first pistol: everybody has it from the start and the opponent fights with it
-  attachments: ['sight-peep', 'sight-notch', 'sight-drum', 'sight-window', 'sight-box', 'sight-slim', 'muzzle-brake', 'muzzle-weight'],   // kind-id, the kind as in FITS of range/loadout.js
+  attachments: ['sight-peep', 'sight-notch', 'sight-drum', 'sight-window', 'sight-box', 'sight-slim', 'muzzle-weight'],   // kind-id, the kind as in FITS of range/loadout.js
   songs: ['phxntxm', 'no-chance', 'moonlit', 'shots-fired', 'accelerated-mind', 'special-forces', 'overpower', 'heartless', 'dont-go', 'new-mercedes', 'all-of-me', 'seeing-you-out', 'motor-on', 'northern-lights', 'zombie-incident', 'zombie-zim']   // of sound/songs.js and sound/zombies.js. Their files and credits stay
 };
 const states = { maps: new Map(), weapons: new Map(), attachments: new Map(), songs: new Map() }, heard = new Set();
