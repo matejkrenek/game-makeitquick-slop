@@ -13,7 +13,7 @@ import { FLIGHTS, pathOf } from './flights.js';
 
 const MOST = 2;                      // maps in one visit of the game, others the next time: each takes about half a GB of the graphics card
 const HEAVY = 'christmas';            // made in the largest pieces, so it comes first, while there is only a still picture
-const GRADE = { grade: 1, vignette: 0.6, bloom: 0.12 };   // a stronger look of a film than in the modes, see 3d/picture.js of the engine
+const GRADE = { grade: 1, grainy: 2.8, vignette: 0.6, bloom: 0.12 };   // a stronger look of a film and more of its grain than in the modes, see 3d/picture.js of the engine
 const [OUT, IN] = [0.3, 0.35], TURN = 1.4; // s: into the dark before a cut and out of it, from the still picture into the flight
 const STILL = 11, GROW = 0.006;      // s a still picture stays where there is no 3D, how much larger it gets in a second
 const SLOW = 0.045, LOOK = 3, COVERED = 0.4;   // s for one picture that are too many, for how many seconds it has to be like that, s after which the window was only covered
