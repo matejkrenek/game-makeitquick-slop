@@ -1,6 +1,9 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.137.4', date: '2026-12-26', changes: [
+    ['Skyscraper: nobody sits in the helicopter any more, its windows are dark and its doors are shut', 'Mrakodrap: ve vrtulníku už nikdo nesedí, má tmavá okna a zavřené dveře']
+  ] },
   { version: '0.137.3', date: '2026-12-26', changes: [
     ['Hospital: over the blocked service stairs there is a whole floor now, with a lamp and pipes under it, so the stairwell does not end in the dark', 'Nemocnice: nad zatarasenými služebními schody je teď celé patro s lampou a trubkami, takže schodiště nekončí ve tmě'],
     ['Hospital: the stairs, their rails and everything that blocks them are detailed: worn steps, beds, mattresses, cabinets with things inside, chairs and nailed boards', 'Nemocnice: schody, zábradlí i všechno, co je zatarasilo, jsou propracované: ošlapané stupně, postele, matrace, skříně s věcmi uvnitř, židle a přibitá prkna']
