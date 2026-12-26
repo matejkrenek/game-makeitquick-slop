@@ -4,6 +4,10 @@ export default [
   { version: '0.138.0', date: '2026-12-26', changes: [
     ['Skyscraper: cement floors, walls, columns and ceilings look like real ones, with joints and holes of the formwork, chipped corners, rusty iron showing through, cracks, patches, damp, puddles and tracks of wheels', 'Mrakodrap: betonové podlahy, stěny, sloupy a stropy vypadají jako skutečné, se spárami a dírami po bednění, otlučenými rohy, rezavou výztuží, prasklinami, záplatami, vlhkem, loužemi a stopami kol']
   ] },
+  { version: '0.137.3', date: '2026-12-26', changes: [
+    ['Hospital: over the blocked service stairs there is a whole floor now, with a lamp and pipes under it, so the stairwell does not end in the dark', 'Nemocnice: nad zatarasenými služebními schody je teď celé patro s lampou a trubkami, takže schodiště nekončí ve tmě'],
+    ['Hospital: the stairs, their rails and everything that blocks them are detailed: worn steps, beds, mattresses, cabinets with things inside, chairs and nailed boards', 'Nemocnice: schody, zábradlí i všechno, co je zatarasilo, jsou propracované: ošlapané stupně, postele, matrace, skříně s věcmi uvnitř, židle a přibitá prkna']
+  ] },
   { version: '0.137.2', date: '2026-12-26', changes: [
     ['Skyscraper: the helicopter is built anew, a rescue machine with pilots behind the glass, a man in the open door, a winch, an engine with exhausts, a tail rotor and a search light that turns. It flies nose first and comes closer', 'Mrakodrap: vrtulník je postavený znovu, je to záchranářský stroj s piloty za sklem, mužem v otevřených dveřích, navijákem, motorem s výfuky, ocasní vrtulí a otočným světlometem. Letí čumákem napřed a přilétá blíž']
   ] },

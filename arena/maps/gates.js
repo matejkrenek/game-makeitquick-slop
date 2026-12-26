@@ -6,11 +6,11 @@ import { mark } from './hospital-surfaces.js';
 import { leafShape, plateOf, portal } from './lift.js';
 import { stepsOf } from './gate.js';
 import { DARK, LIFT, T } from './plan.js';
-import { coat, stairwell } from './stairwell.js';
+import { HOUSE, hospitalStairs } from './hospital-stairs.js';
+import { coat } from './stairwell.js';
 import { pipe } from './things.js';
 
 const { PI, cos, sin, max, min, hypot } = Math, BACK = -T / 2;
-const HOUSE = 6.4;   // m, how high one sees up the stairs
 const NEAR = 3.1, TIME = 0.42, LINGER = 0.9;   // m from the hole where somebody opens the doors, s they take, s they stay open
 
 // Bare concrete around it, seen where walls are gone.
@@ -74,13 +74,16 @@ export function stairs(kit, { side }, rnd, n = 0) {
     kit.put('panel', pipe([[0.1, 1.02, 0.03], [0.12, 1.02, 0.09], [w - 0.12, 1.02, 0.09], [w - 0.1, 1.02, 0.03]], 0.016, 8), [0, 0, 0], { tint: '#dfe3df' }); kit.box('steel', w - 0.14, 0.06, 0.03, [w / 2, 0.99, 0.03], { tint: '#8d1c14', edge: 0.006 });
     kit.put('blood', mark(new THREE.PlaneGeometry(0.24, 0.24), 'hand'), [w * 0.7, 1.24, 0.027], { uv: 'own', turn: [0, 0, 0.3] });
   });
+  // The outer wall ends in a dark coat, see walls() in hospital.js: plaster over it
+  const skin = { tint: '#575a52', edge: 0 }, zs = BACK - 0.128, beside = DARK.wide / 2 - 0.96; for (const s of [-1, 1]) { kit.box('plaster', beside, HOUSE, 0.012, [s * (0.96 + beside / 2), 0, zs], skin); kit.box('plaster', beside, 1.2, 0.014, [s * (0.96 + beside / 2), 0, zs], { tint: '#4c6156', edge: 0 }); kit.box('plaster', beside, 0.03, 0.016, [s * (0.96 + beside / 2), 1.2, zs], { tint: '#26322c', edge: 0 }); kit.box('steel', 0.1, 2.28, 0.14, [s * 0.92, 0, BACK - 0.065], { tint: '#b9c0be' }); }
+  kit.box('plaster', 1.92, HOUSE - 2.27, 0.012, [0, 2.27, zs], skin); kit.box('steel', 1.9, 0.05, 0.14, [0, 2.25, BACK - 0.065], { tint: '#b9c0be' });
   // Both are open to the inside as far as they go, the hinge over one of them is torn off
-  wing([0.9, 0.01, BACK - 0.05], [0, 0.14, o > 0 ? 0 : -0.045]); wing([-0.9, 0.01, BACK - 0.05], [0, PI - 0.14, o < 0 ? 0 : -0.045]);
-  // The way up is shut, see stairwell.js. Pipes in the corner
+  wing([0.9, 0.01, BACK - 0.17], [0, 0.14, o > 0 ? 0 : -0.045]); wing([-0.9, 0.01, BACK - 0.17], [0, PI - 0.14, o < 0 ? 0 : -0.045]);
+  // The way up is shut, see hospital-stairs.js. Pipes in the corner
   kit.box('plaster', DARK.wide, 0.012, DARK.deep + T, [0, 0, BACK - DARK.deep / 2 + T / 2], { edge: 0, tint: '#3c3d39' });
   const [x0, z0, x1, z1] = stepsOf(o, BACK);
   kit.solid(x1 - x0, HOUSE, z1 - z0, [(x0 + x1) / 2, 0, (z0 + z1) / 2], 'concrete', { shot: false });
-  stairwell(kit, { side: o, front: BACK, high: HOUSE, name: 'plaster', tint: '#6d6f66', rnd, block: SHUT[n % 3] });
+  hospitalStairs(kit, { side: o, front: BACK, rnd, block: SHUT[n % 3] });
   for (const u of [2.18, 2.31]) kit.put('steel', new THREE.CylinderGeometry(0.04, 0.04, HOUSE, 10), [-o * u, HOUSE / 2, BACK - DARK.deep + 0.08], { tint: u > 2.2 ? '#7a3a2c' : '#6b7173' });
   kit.put('blood', mark(new THREE.PlaneGeometry(1.4, 1.4).rotateX(-PI / 2), 'wiped'), [0, 0.02, BACK - 0.8], { uv: 'own', turn: PI / 2 });
 }
