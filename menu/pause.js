@@ -5,7 +5,7 @@ import { MAPS, pictureOf } from '../duel/maps/list.js';
 import { BARE, NAMES } from '../ui/loadout.js';
 import { LISTS } from '../ui/settings.js';
 import { tr } from '../lang/index.js';
-import { esc, number, pic, t } from './kit.js';
+import { BRASS, esc, number, pic, t } from './kit.js';
 import { taken } from './taken.js';
 
 const alone = d => d.begun && !d.net;
@@ -51,9 +51,9 @@ const SIGNS = {
   best: ['#5fa8d3', 'M7 3h10v2h4v3a5 5 0 0 1-4.600 5 5.500 5.500 0 0 1-2.900 2.300V18H17v3H7v-3h3.500v-2.700A5.500 5.500 0 0 1 7.600 13 5 5 0 0 1 3 8V5h4zM5 7v1a3 3 0 0 0 2 2.800V7zm14 0h-2v3.800A3 3 0 0 0 19 8z'],
   time: ['#5fa8d3', 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1.300 4.500h2.600v5l3.700 3.700-1.800 1.800-4.500-4.500z']
 };
-export const sign = id => `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="${SIGNS[id][1]}"/></svg>`;
-// list = [[sign, name, value, how full the bar is from 0 to 1]]
-export const signs = list => `<dl class="signs" style="--n:${list.length}">${list.map(([id, name, value, share]) => `<div style="--tint:${SIGNS[id][0]}"><dd>${sign(id)}${esc(typeof value === 'number' ? number(value) : value)}</dd><dt>${esc(t(name))}</dt>${share === undefined ? '' : `<i class="done"><i style="width:${Math.max(0, Math.min(1, share)) * 100}%"></i></i>`}</div>`).join('')}</dl>`;
+const sign = id => id === 'brass' ? BRASS : `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="${SIGNS[id][1]}"/></svg>`;
+// list = [[sign, name, value, how full the bar is from 0 to 1]]. The sign 'brass' is the round that is the money
+export const signs = (list, across = list.length) => `<dl class="signs" style="--n:${across}">${list.map(([id, name, value, share]) => `<div style="--tint:${SIGNS[id]?.[0]}"><dd>${sign(id)}<span>${esc(typeof value === 'number' ? number(value) : value)}</span></dd><dt>${esc(t(name))}</dt>${share === undefined ? '' : `<i class="done"><i style="width:${Math.max(0, Math.min(1, share)) * 100}%"></i></i>`}</div>`).join('')}</dl>`;
 const view = (url, name, note = '') => `<figure style="background-image:url('${url}')"><figcaption><b>${esc(t(name))}</b><span>${esc(note)}</span></figcaption></figure>`;
 const modeOf = id => new URL(`../ui/modes/${id}.webp`, import.meta.url).href;
 const GOES = {
