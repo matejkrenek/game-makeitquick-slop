@@ -1,0 +1,10 @@
+/* Keys of the mode, two columns */
+.p-controls #panel>.slab{height:100%;padding:1.1cqw 1.8cqw 1.3cqw;display:grid;grid-template-columns:1fr 1fr;gap:0 3cqw;align-content:start}
+.p-controls h3{margin:0;padding:.5cqw 0 .45cqw;font-size:1.35cqw;line-height:1.1;font-weight:800;font-style:italic;border-bottom:1px solid color-mix(in srgb,var(--ink) 30%,transparent)}
+.p-controls .key+h3{margin-top:.8cqw}
+.p-controls .key{display:grid;grid-template-columns:12cqw 1fr;align-items:center;gap:1cqw;min-height:1.72cqw;line-height:1.15}
+.p-controls .key span{display:flex;gap:.25cqw}
+.p-controls kbd{min-width:1.6cqw;padding:.18cqw .45cqw .24cqw;text-align:center;background:var(--bone);color:var(--key);font:italic 800 max(8px,.88cqw)/1.2 Jost,sans-serif;white-space:nowrap}
+/* All of it at once on a usual screen, so it starts higher than other pages */
+.p-controls #where{top:7cqh}
+.p-controls #panel{top:15cqh;height:calc(9cqh + 31cqw)}

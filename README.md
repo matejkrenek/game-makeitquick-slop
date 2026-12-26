@@ -385,7 +385,11 @@ A duel is won by points, and points come only for a kill. Different tricks right
 ## Menu
 The new menu (Deadstunt) is HTML over the picture of the game, in `menu/`. Until all of it is written only `?menu=new` in the address shows it, `NEW_MENU` of `menu/switch.js` says so, and what stands behind it needs no version. Screens of the stage stay as they were and say which page is open, only without anything drawn on them.
 
-`menu/index.js` has what all pages share: the logo, the title, tabs, Back, keys, the song (`song.js`) and brass. Any stage can have it: `createMenu(host, { act, join })` before `createStage3d` (its keys have to come first), `menu.join(stage)` after it, `menu.show(id)` in `onScreen` and `menu.frame()` in `paint`.
+`menu/index.js` has what all pages share: the logo, the title, tabs, Back, keys, the song (`song.js`) and brass. Any stage can have it: `createMenu(host, { act, join })` before `createStage3d` (its keys have to come first), `menu.join(stage)` after it, `menu.show(id)` in `onScreen` and `menu.frame()` in `paint`. All modes are connected so. Their `screens` go through `bare([...])`, which takes the drawing off those that have a page here.
+
+`pause.js` is the pause of every mode: what a mode has more is a line in `OWN` (big words, five at most in Czech) or `SMALL` (buttons in the corner), and `controls.js` lists `data.keys` of the mode.
+
+`over.js` is what comes after a game: `over` for the end of every mode (a line in `MODES` for a new one: what it shows and what can be done next) and `films` for the replays of a match. The table in it is `data.table`, the same as `duel/board.js` draws. The largest texts of the film before it are written by `cast()` of `ui/cast.js`.
 
 A page is a file `menu/<page>.js`, its styles `menu/<page>.css` with a link in `index.html`, and a line in `menu/pages.js`. The end of the name of a screen finds it, so `menu-settings` and `range-settings` open `settings` and every `-away` opens `pause`. A page of one screen alone has its whole name there (`'duel-over'`).
 

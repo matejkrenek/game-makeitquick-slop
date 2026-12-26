@@ -9,7 +9,9 @@ import { createInside } from '../duel/outside.js';
 import { free, sees, smooth } from '../engine/3d/cameraman.js';
 import { tr } from '../lang/index.js';
 import { PALE, capWidth, keycap, measure, write } from '../ui/draw.js';
+import { cast } from '../ui/cast.js';
 import { keys } from '../ui/keys.js';
+import { NEW_MENU } from '../menu/switch.js';
 import { BEFORE, DIES, FELL, cutsOf, lengthOf, paceAt } from './cuts.js';
 import { AFTER, MOST, createMoments, scenesOf } from './moments.js';
 
@@ -300,7 +302,7 @@ export function createFilm(stage, { shooter, body, blood, enemies, mates, sight,
       const y = h - h * BAR / 2, named = min(soft(real / 0.4), soft((2.4 - real) / 0.5)), title = falls && ends ? soft((real - long + 2.1) / 0.7) * soft((long - real) / 0.5) : 0;
       g.save();
       if (named > 0) { g.globalAlpha = named; write(g, nameOf(scene.who), w / 2, y, { font: 'text', shadow: false, align: 0.5, raw: true }); }
-      if (title > 0) { g.globalAlpha = title; write(g, scene.why || 'Down|fell', w / 2, h * 0.76, { font: 'menu-name', align: 0.5, color: RED }); }
+      if (title > 0) { g.globalAlpha = title; if (NEW_MENU) cast(g, scene.why || 'Down|fell', w / 2, h * 0.76, { size: 1.67, hot: true }); else write(g, scene.why || 'Down|fell', w / 2, h * 0.76, { font: 'menu-name', align: 0.5, color: RED }); }
       const key = keys.name('jump');
       g.globalAlpha = 0.55;
       write(g, 'Skip', w - 14, y, { align: 1, color: PALE, shadow: false }); keycap(g, key, w - 18 - measure('Skip', 'small') - capWidth(key), y);
