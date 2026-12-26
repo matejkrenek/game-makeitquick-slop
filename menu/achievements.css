@@ -1,0 +1,20 @@
+/* The page Achievements, everything shared is in menu.css */
+.p-achievements #panel{display:grid;grid-template-rows:auto 1fr;gap:.7cqw}
+.sum{display:flex;align-items:center;gap:1.2cqw;padding:.7cqw .7cqw .7cqw 1.2cqw}
+.sum b{font-size:1.9cqw;line-height:1}.sum .line{flex:1;height:.6cqw;background:color-mix(in srgb,var(--ink) 15%,transparent)}.sum .line i{display:block;height:100%;background:var(--hot)}
+.feats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:6.28cqw;gap:.4cqw;align-content:start;min-height:0}
+.feat{display:flex;flex-direction:column;padding:.42cqw .5cqw;overflow:hidden}
+.feat .head{display:grid;grid-template-columns:3.5cqw minmax(0,1fr);gap:.6cqw;align-items:start}
+.feat{--rank:#a9683c}.feat[data-rank=silver]{--rank:#858f92}.feat[data-rank=gold]{--rank:#c98d1c}.feat[data-rank=platinum]{--rank:#3f8fa8}
+/* The colour behind the picture is how rare it is */
+.feat .art{width:3.5cqw;height:3.5cqw;display:grid;place-items:center;color:#fff;background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--rank) 72%,#fff),var(--rank) 78%)}
+.feat .art i{width:3.15cqw;height:3.15cqw;filter:drop-shadow(.1cqw .16cqw .16cqw #0006)}
+.feat.not .art i{opacity:.5;filter:grayscale(1)}
+.feat b.t{display:block;font-size:max(9px,.98cqw);line-height:1.1}
+.feat p{margin:.12cqw 0 0;font-size:max(8.5px,.78cqw);line-height:1.2;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.feat .end{display:flex;align-items:center;gap:.45cqw;margin-top:auto;min-height:1.45cqw;font-size:max(8.5px,.78cqw);line-height:1}
+.feat .end .line{flex:1;height:.3cqw;background:color-mix(in srgb,var(--ink) 16%,transparent)}.feat .end .line i{display:block;height:100%;background:var(--hot)}
+/* Nothing to count or claim: it goes under the picture, so a long text has the whole height */
+.feat .end:not(:has(.line,.push)){position:absolute;left:.5cqw;bottom:.42cqw;width:3.5cqw;justify-content:center;white-space:nowrap}
+.feat .push{height:1.55cqw;width:100%;padding:0 .5cqw;font-size:max(8.5px,.82cqw)}
+.feat .pay{opacity:.85}
