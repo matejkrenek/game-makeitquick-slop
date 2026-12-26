@@ -1,8 +1,11 @@
 // What stands on a floor of the skyscraper that is being built. DRAW[id](kit, rnd, { high, walls, theme }) draws a thing around its middle, what stops people and bullets is taken from PIECES in plan.js, so the plan can be tried without it
 import * as THREE from 'three';
 import { bar, pipe } from '../things.js';
+import { mixer } from './mixer.js';
 import { board } from './signs.js';
+import { generator } from './generator.js';
 import { PIECES } from './plan.js';
+import { stands } from './racks.js';
 import { DRAWN, PAINT, cyl, shade } from './site.js';
 
 const { PI, sin, cos, floor } = Math;
@@ -10,7 +13,7 @@ const SURFACE = { container: 'metal', crates: 'wood', bricks: 'concrete', brick:
   open: 'metal', cabin: 'metal', skip: 'metal', barrier: 'metal', ducts: 'metal', chiller: 'metal', forklift: 'metal', lifter: 'metal', glass: 'metal', rolls: 'cardboard', drywall: 'concrete', bench: 'wood', gas: 'metal', compressor: 'metal', tank: 'metal', deck: 'wood', shaft: 'concrete' };
 
 export const DRAW = {
-  ...DRAWN,
+  ...DRAWN, generator,
   // Ribbed sheets in a frame of beams, its doors at one end, shut for good
   container(kit, rnd, { theme }) {
     const [[w, h, d]] = PIECES.container, tint = rnd.pick(PAINT[theme]), dim = shade(rnd, tint, 0.05), o = { tint, edge: 0.005 };
@@ -48,13 +51,13 @@ export const DRAW = {
     for (const x of [-1.9, 0, 1.9]) { kit.box('ply', 0.12, 0.12, d, [x, 0, 0], { tint: '#8a7350', edge: 0.004, uv: 'grain' }); for (const s of [-1, 1]) kit.box('rust', 0.06, h - 0.05, 0.05, [x, 0, s * (d / 2 - 0.03)], { edge: 0 }); }
     for (let j = 0; j < 7; j++) for (let i = 0; i < 8; i++) cyl(kit, 'rust', 0.036, w - rnd.of(0, 0.35), [rnd.of(-0.08, 0.08), 0.16 + j * 0.078, (i - 3.5) * 0.086 + (j % 2) * 0.02], { lie: 'x', seg: 6, tint: shade(rnd, '#d8b8a4') });
   },
-  // Tubes on trestles, one slides under them
+  // Tubes on stands, one slides under them. The stands are in racks.js
   pipes(kit, rnd) {
-    const [[w, , d]] = PIECES.pipes, r = 0.145, tint = rnd.pick(['#9aa0a0', '#a2683a', '#6a8290']);
-    for (const x of [-1.75, 1.75]) { kit.box('painted', 0.12, 0.08, d, [x, 1.12, 0], { tint: '#c9a227', edge: 0.005 }); for (const s of [-1, 1]) { kit.box('painted', 0.08, 1.14, 0.08, [x, 0, s * (d / 2 - 0.06)], { tint: '#c9a227', edge: 0.005 }); kit.box('painted', 0.08, 0.6, 0.05, [x, 1.2, s * (d / 2 - 0.02)], { tint: '#c9a227', edge: 0.005 }); } bar(kit, 'painted', [x, 0.12, -d / 2 + 0.08], [x, 1, d / 2 - 0.08], 0.02, { tint: '#c9a227' }); }
+    const [[w]] = PIECES.pipes, r = 0.145, tint = rnd.pick(['#9aa0a0', '#a2683a', '#6a8290']);
+    stands(kit, rnd);
     for (const [j, n] of [3, 2].entries()) for (let i = 0; i < n; i++) { const y = 1.2 + r + j * 0.255, z = (i - (n - 1) / 2) * 0.295, long = w - rnd.of(0, 0.2); cyl(kit, 'iron', r, long, [0, y, z], { lie: 'x', seg: 20, tint: shade(rnd, tint, 0.08) }); for (const s of [-1, 1]) { cyl(kit, 'dark', r - 0.02, 0.006, [s * long / 2, y, z], { lie: 'x', seg: 20 }); cyl(kit, 'iron', r + 0.008, 0.05, [s * (long / 2 - 0.05), y, z], { lie: 'x', seg: 20, tint: '#c9ced0' }); } }
     for (const x of [-0.9, 0.9]) kit.box('stripes', 0.05, 0.012, 0.62, [x, 1.75, 0], { edge: 0 });
-    kit.put('boards', board(0.3, 0.3, 'hats'), [0.4, 1.36, d / 2 + 0.01], { uv: 'own' });
+    kit.put('boards', board(0.3, 0.3, 'hats'), [0.4, 1.36, 0.46], { uv: 'own' });
   },
   scaffold(kit, rnd) {
     const [[w, , d, , y]] = PIECES.scaffold, tint = { tint: '#a9b0b2' };
@@ -84,22 +87,7 @@ export const DRAW = {
     cyl(kit, 'rubber', r * 0.7, d - 0.14, [0, r, 0], { lie: 'z', seg: 24, tint: '#1f2021' });
     for (const s of [-1, 1]) kit.box('ply', 0.16, 0.12, d, [s * 0.36, 0, 0], { tint: shade(rnd, '#8a7350'), edge: 0.01, uv: 'grain' });
   },
-  mixer(kit) {
-    const o = { tint: '#c7641e', edge: 0.006 };
-    for (const s of [-1, 1]) { bar(kit, 'painted', [-0.42, 0, s * 0.32], [0, 0.72, s * 0.32], 0.025, { tint: '#2a2e30' }); bar(kit, 'painted', [0.42, 0, s * 0.32], [0, 0.72, s * 0.32], 0.025, { tint: '#2a2e30' }); }
-    for (const x of [-0.42, 0.42]) cyl(kit, 'painted', 0.022, 0.7, [x, 0.03, 0], { lie: 'z', seg: 8, tint: '#2a2e30' });
-    const g = new THREE.LatheGeometry([[0, -0.36], [0.24, -0.34], [0.37, -0.1], [0.37, 0.1], [0.22, 0.42], [0.2, 0.42], [0.34, 0.1], [0.3, 0]].map(p => new THREE.Vector2(...p)), 24);
-    kit.put('painted', g, [0, 0.82, 0], { turn: [0, 0, -0.75], ...o }); kit.put('concrete', new THREE.CircleGeometry(0.31, 20).rotateX(-PI / 2), [0.03, 0.85, 0], { turn: [0, 0, -0.75], tint: '#8d8b84' });
-    kit.box('painted', 0.3, 0.3, 0.26, [-0.42, 0.55, 0], { tint: '#2a2e30', edge: 0.02 }); cyl(kit, 'iron', 0.2, 0.03, [0.1, 0.8, 0.38], { lie: 'z', seg: 20, tint: '#8d9598' });
-    kit.put('concrete', new THREE.CircleGeometry(0.55, 16).rotateX(-PI / 2), [0.4, 0.006, 0.1], { tint: '#8d8b84' });
-  },
-  generator(kit) {
-    const [[w, h, d]] = PIECES.generator;
-    kit.box('painted', w, 0.14, d, [0, 0, 0], { tint: '#23272a' }); kit.box('painted', w - 0.1, h - 0.2, d - 0.1, [0, 0.14, 0], { tint: '#b98a1e', edge: 0.04 }); kit.box('painted', w - 0.06, 0.06, d - 0.06, [0, h - 0.06, 0], { tint: '#23272a', edge: 0.02 });
-    for (const s of [-1, 1]) for (let i = 0; i < 9; i++) kit.box('dark', 0.7, 0.022, 0.006, [-0.55, 0.28 + i * 0.055, s * (d / 2 - 0.049)], { edge: 0 });
-    kit.box('dark', 0.5, 0.36, 0.01, [0.6, 0.4, d / 2 - 0.047], { edge: 0 }); for (const [i, c] of ['#2c8a3f', '#a32618', '#c9ced0'].entries()) cyl(kit, 'painted', 0.02, 0.02, [0.46 + i * 0.1, 0.5, d / 2 - 0.035], { lie: 'z', tint: c });
-    cyl(kit, 'rust', 0.05, 0.4, [-0.85, h + 0.12, -0.2], {}); kit.put('rubber', pipe([[0.7, 0.35, d / 2 - 0.05], [0.9, 0.1, d / 2 + 0.1], [1.3, 0.02, d / 2 + 0.3], [1.9, 0.02, d / 2 + 0.2]], 0.018, 6, 16), [0, 0, 0], { tint: '#c0561b' });
-  }
+  mixer,
 };
 function pallet(kit, rnd, w, d) { for (const z of [-d / 2 + 0.07, 0, d / 2 - 0.07]) kit.box('ply', w, 0.09, 0.09, [0, 0, z], { tint: '#8f7a5a', edge: 0.004, uv: 'grain' }); for (let i = 0; i < 7; i++) kit.box('ply', 0.13, 0.022, d, [(i - 3) * (w - 0.13) / 6, 0.09, 0], { tint: shade(rnd, '#a18a66'), edge: 0, uv: 'grain' }); }
 // A wall of blocks that somebody has begun
@@ -124,5 +112,9 @@ function partition(kit, rnd, [w, , d], { high, walls }) {
   if (high > 6) for (let x = -w / 2 + 0.15; x < w / 2; x += 0.3) for (const s of [-1, 1]) cyl(kit, 'rust', 0.01, rnd.of(0.5, 0.9), [x, tall + 0.3, s * 0.05], { seg: 5 });
 }
 // What stops people and bullets of a thing
-export function stop(kit, id, { high, walls }) { for (const [w, h, d, x, y, z] of PIECES[id]) kit.solid(w, h || (high > 6 ? high : high + 0.05), d, [x, y, z], SURFACE[id] ?? (walls === 'board' ? 'cardboard' : 'concrete'), !SURFACE[id] && walls === 'board' ? { hollow: 0.015 } : ['container', 'open', 'cabin', 'ducts'].includes(id) ? { hollow: 0.004 } : id === 'pipes' && y ? { hollow: 0.01 } : {}); }
+// Bullets meet these as they are drawn, their parts carry `hit`
+const EXACT = ['mixer'];
+export function stop(kit, id, { high, walls }) {
+  if (EXACT.includes(id)) { for (const [w, h, d, x, y, z] of PIECES[id]) kit.solid(w, h, d, [x, y, z], SURFACE[id], { shot: false, cases: true }); return; }
+  for (const [w, h, d, x, y, z] of PIECES[id]) kit.solid(w, h || (high > 6 ? high : high + 0.05), d, [x, y, z], SURFACE[id] ?? (walls === 'board' ? 'cardboard' : 'concrete'), !SURFACE[id] && walls === 'board' ? { hollow: 0.015 } : ['container', 'open', 'cabin', 'ducts'].includes(id) ? { hollow: 0.004 } : id === 'pipes' ? y ? { hollow: 0.01 } : { shot: false, cases: true } : id === 'generator' ? { shot: false, cases: true } : {}); }
 export { cyl, shade };
