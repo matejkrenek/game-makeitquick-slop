@@ -1,5 +1,5 @@
 // Which moments of a zombie game are worth seeing once more at its end (film.js). Only arithmetic, runs in Node.
-//   const moments = createMoments({ who: 'me' or the seat of another player, most: how many stay, keep(moment), free(moment) }); moments.add({ t, points, how, shot, whom }) for each kill, moments.update(t) in every picture; moments.best = [{ kind: 'best', who, from, t: the last kill, kills: [t, ...], points, how, shot, whom: the last one, score }, ...]
+//   const moments = createMoments({ who: 'me' or the seat of another player, most: how many stay, keep(moment), free(moment) }); moments.add({ t, points, how, whom }) for each kill, moments.update(t) in every picture; moments.best = [{ kind: 'best', who, from, t: the last kill, kills: [t, ...], points, how, whom: the last one, score }, ...]
 //   keep() is called once a moment is over and it is one of the best, free() when a better one came. moments.end() = nothing more comes, moments.reset() = another game
 import { BEFORE, DIES } from './cuts.js';
 export const AFTER = DIES;                      // s after the last kill that are kept
@@ -19,10 +19,10 @@ export function createMoments({ who = 'me', most = MOST, keep = () => {}, free =
   }
   return {
     get best() { return best; },
-    add({ t, points, how = '', shot = false, whom = null }) {
+    add({ t, points, how = '', whom = null }) {
       if (now && (t - now.t > APART || t - now.from > LONG)) close();
       now ??= { kind: 'best', who, from: t, kills: [], points: 0 };
-      Object.assign(now, { t, how, shot, whom }); now.kills.push(t); now.points += points;
+      Object.assign(now, { t, how, whom }); now.kills.push(t); now.points += points;
     },
     update(t) { if (now && t - now.t > APART) close(); },
     end: close,

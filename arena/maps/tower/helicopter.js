@@ -1,13 +1,13 @@
-// The helicopter that still looks for somebody: a rescue machine with a cabin one sees into, two pilots and a man in the open door on the side that is turned to the tower. Its nose looks along +z, its open side is -x
+// The helicopter that still looks for somebody: a rescue machine with dark windows, nobody is seen in it. Its nose looks along +z, the side with the winch, turned to the tower, is -x
 //   const heli = await createHelicopter(materials, person);   scene.add(heli.all);   heli.update(t, dip, aside) = seconds and where the search light looks, rad
-// The hull is one skin over sections (HULL), its paint, joints and windows are a picture (skinSheet): windows are holes in it with glass behind. Nobody gets there, so it has no shadow and bullets do not meet it
+// The hull is one skin over sections (HULL), its paint, joints and windows are a picture (skinSheet): windows are holes in it with dark glass behind, which hides that it is empty. Nobody gets there, so it has no shadow and bullets do not meet it
 import * as THREE from 'three';
 import { canvasTexture, createKit, dice } from '../../../duel/maps/large/kit.js';
 import { bar, pipe } from '../things.js';
 import { cyl } from './site.js';
 
 const { PI, abs, sign, sin, cos, acos, hypot, max, min } = Math, FAR = { far: true, edge: 0 };
-const RED = '#a5261b', WHITE = '#d9dad4', DARK = '#23282b', STEEL = '#8b9295', BLACK = '#101315', SUIT = '#c8541a', YELLOW = '#d9a514';
+const RED = '#a5261b', WHITE = '#d9dad4', DARK = '#23282b', STEEL = '#8b9295', GLASS = '#0b0f12', BLACK = '#101315', YELLOW = '#d9a514';
 // ---- Hull ----
 // z, half of its width, top, bottom, how square it is (2 = an ellipse)
 const HULL = [[2.78, 0.03, -0.4, -0.46, 2], [2.74, 0.17, -0.27, -0.57, 2], [2.62, 0.35, -0.13, -0.7, 2.05], [2.35, 0.57, 0.1, -0.84, 2.15], [1.95, 0.75, 0.42, -0.94, 2.3], [1.45, 0.88, 0.82, -1, 2.5], [0.95, 0.94, 1.03, -1.02, 2.7], [0, 0.96, 1.1, -1.02, 2.8], [-1, 0.94, 1.1, -0.99, 2.7], [-1.7, 0.82, 1.05, -0.76, 2.5], [-2.3, 0.6, 0.96, -0.32, 2.3], [-2.9, 0.38, 0.86, 0.1, 2.1], [-3.5, 0.27, 0.79, 0.24, 2], [-5, 0.21, 0.71, 0.29, 2], [-6.75, 0.15, 0.63, 0.33, 2]];
@@ -109,8 +109,7 @@ export const skinSheet = () => canvasTexture(SIZE, SIZE, g => {
   within('fin', (w, h) => { g.fillStyle = RED; g.fillRect(0, 0, w, h); g.fillStyle = WHITE; for (const x of [0.42, 0.62, 0.82]) { g.beginPath(); g.moveTo(w * x, 0); g.lineTo(w * (x + 0.1), 0); g.lineTo(w * (x - 0.2), h * 0.55); g.lineTo(w * (x - 0.3), h * 0.55); g.fill(); } g.fillStyle = 'rgba(14,12,12,0.7)'; g.fillRect(0, h * 0.44, w, 3); for (let x = 6; x < w; x += 14) g.fillRect(x, h * 0.46, 3, 3); });
 });
 export const helicopterMaterials = () => ({
-  heli: new THREE.MeshStandardMaterial({ vertexColors: true, map: skinSheet(), alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.32, metalness: 0.1 }),
-  canopy: new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, opacity: 0.34, depthWrite: false, forceSinglePass: true, roughness: 0.06, metalness: 0.5 }),
+  heli: new THREE.MeshStandardMaterial({ vertexColors: true, map: skinSheet(), alphaTest: 0.5, roughness: 0.32, metalness: 0.1 }),
   whirl: new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, forceSinglePass: true, side: THREE.DoubleSide })
 });
 
@@ -124,8 +123,8 @@ const rod = (kit, a, b, r, tint, name = 'painted') => bar(kit, name, a, b, r, { 
 
 function shell(kit) {
   for (const side of [-1, 1]) {
-    wrap(kit, hull, 'heli', { side, nx: 88, ny: 26 }); wrap(kit, hull, 'heli', { side, out: -0.045, tint: '#4a4f52', z: [2.7, -2], nx: 40, ny: 18 });
-    wrap(kit, hull, 'canopy', { side, out: -0.02, tint: '#5f7f8c', z: [2.7, 0.42], a: [0, 2.7], nx: 30, ny: 18 }); wrap(kit, hull, 'canopy', { side, out: -0.02, tint: '#5f7f8c', z: [-1.04, -1.85], a: [0.5, 2.1], nx: 8, ny: 10 });
+    wrap(kit, hull, 'heli', { side, nx: 88, ny: 26 });
+    wrap(kit, hull, 'sheen', { side, out: -0.02, tint: GLASS, z: [2.7, 0.42], a: [0, 2.7], nx: 30, ny: 18 }); wrap(kit, hull, 'sheen', { side, out: -0.02, tint: GLASS, z: [-1.04, -1.85], a: [0.5, 2.1], nx: 8, ny: 10 });
     wrap(kit, cowl, 'heli', { side, nx: 34, ny: 14, own: 'cowl' });
     patch(kit, 'heli', 'rescue', side, [-5.1, -3.55], [0.4, 0.62], 0.006); patch(kit, 'heli', 'rescue', side, [0.5, 1.5], [-0.6, -0.39], 0.006); patch(kit, 'heli', 'danger', side, [-6.3, -5.75], [0.4, 0.58], 0.007);
     // Rails of the door, the frame between the windows, pipes for air before the nose
@@ -141,38 +140,9 @@ function shell(kit) {
     // Lights at the sides: red is left, green right
     ball(kit, 'lit', 0.05, [side * 1.33, 0.53, -5.42], side > 0 ? '#ff2010' : '#10ff58', { scale: [1, 1, 1.6] });
   }
-  patch(kit, 'heli', 'door', 1, [DOOR.z[1], DOOR.z[0]], DOOR.y, 0.012); patch(kit, 'heli', 'door', 1, [DOOR.z[1], DOOR.z[0]], DOOR.y, -0.03, [0, 0, 0], '#25282a'); patch(kit, 'canopy', 'door', 1, [DOOR.z[1] + 0.1, DOOR.z[0] - 0.1], [-0.25, 0.68], -0.01, [0, 0, 0], '#5f7f8c');
-  patch(kit, 'heli', 'door', -1, [DOOR.z[1], DOOR.z[0]], DOOR.y, 0.085, [0, 0, -1.22]); patch(kit, 'canopy', 'door', -1, [DOOR.z[1] + 0.1, DOOR.z[0] - 0.1], [-0.25, 0.68], 0.07, [0, 0, -1.22], '#5f7f8c');
+  for (const side of [-1, 1]) { patch(kit, 'heli', 'door', side, [DOOR.z[1], DOOR.z[0]], DOOR.y, 0.012); patch(kit, 'sheen', 'door', side, [DOOR.z[1] + 0.1, DOOR.z[0] - 0.1], [-0.25, 0.68], -0.01, [0, 0, 0], GLASS); }
   // What is written below it, to be read from the ground
   kit.put('heli', sheet(12, 6, (u, v) => { const x = (v - 0.5) * 0.95, z = 1.05 - u * 2; return { p: [x, hull.at(z)[3] - 0.012 + 0.07 * (x / 0.47) ** 4, z], n: new THREE.Vector3(0, -1, 0) }; }, (u, v) => on('belly', u, 1 - v)), [0, 0, 0], { ...FAR, uv: 'own' });
-}
-function person(kit, { suit = SUIT, helmet = WHITE, turn = 0, reach = [[-0.2, 0.12, 0.42], [0.2, 0.12, 0.42]], knees = [[-0.13, 0.02, 0.42], [0.13, 0.02, 0.42]], feet = [[-0.13, -0.36, 0.58], [0.13, -0.36, 0.58]] } = {}) {
-  const limb = (a, b, r, tint) => { rod(kit, a, b, r, tint); ball(kit, 'painted', r * 1.04, b, tint); }, bright = (a, b, r) => { const at = k => a.map((v, i) => v + (b[i] - v) * k); for (const k of [0.55, 0.72]) rod(kit, at(k), at(k + 0.07), r, '#c9cf9a'); };
-  kit.put('painted', new THREE.CapsuleGeometry(0.17, 0.3, 6, 14), [0, 0.3, 0], { ...FAR, tint: suit, scale: [1.12, 1, 0.78] }); kit.box('painted', 0.3, 0.34, 0.3, [0, 0.14, 0.01], { far: true, edge: 0.05, tint: '#2f3532' }); for (const s of [-1, 1]) kit.box('painted', 0.045, 0.4, 0.32, [s * 0.09, 0.12, 0.012], { far: true, edge: 0.01, tint: '#b9bf4a' });
-  for (const [i, s] of [[0, -1], [1, 1]]) { const el = [s * 0.27, 0.22, 0.14]; ball(kit, 'painted', 0.075, [s * 0.21, 0.48, 0], suit); limb([s * 0.21, 0.48, 0], el, 0.055, suit); limb(el, reach[i], 0.046, suit); ball(kit, 'painted', 0.05, reach[i], '#1d1f20'); limb([s * 0.1, 0.05, 0.02], knees[i], 0.082, suit); limb(knees[i], feet[i], 0.062, suit); bright(knees[i], feet[i], 0.066); bright(el, reach[i], 0.05); kit.box('painted', 0.12, 0.13, 0.06, [knees[i][0], knees[i][1] - 0.02, knees[i][2] + 0.06], { far: true, edge: 0.025, tint: '#1d1f20' }); kit.box('rubber', 0.1, 0.1, 0.27, [feet[i][0], feet[i][1] - 0.08, feet[i][2] + 0.05], { far: true, edge: 0.03, tint: '#17191a' }); }
-  kit.within([0, 0.68, 0.01], turn, () => { rod(kit, [0, -0.12, 0], [0, 0, 0], 0.055, '#8a6a55'); ball(kit, 'painted', 0.105, [0, 0.03, 0.02], '#a87f66'); ball(kit, 'painted', 0.142, [0, 0.07, -0.01], helmet, { scale: [1, 1, 1.1] }); ball(kit, 'sheen', 0.13, [0, 0.055, 0.035], '#14191c', { scale: [0.96, 0.62, 1.02] }); for (const s of [-1, 1]) cyl(kit, 'painted', 0.05, 0.04, [s * 0.135, 0.03, 0], { lie: 'x', seg: 12, ...FAR, tint: BLACK }); kit.put('painted', pipe([[-0.13, 0, 0.02], [-0.1, -0.07, 0.12], [-0.02, -0.06, 0.15]], 0.009, 5, 6), [0, 0, 0], { ...FAR, tint: BLACK }); });
-}
-function cabin(kit) {
-  kit.box('painted', 1.34, 0.05, 2.8, [0, -0.86, -0.15], { ...FAR, tint: '#4b5052' }); kit.box('painted', 1.55, 1.7, 0.05, [0, -0.8, -1.78], { ...FAR, tint: '#5a5f60' }); kit.box('lit', 0.5, 0.02, 0.12, [0, 0.98, -0.4], { ...FAR, tint: '#ff7a4a' }); kit.box('painted', 0.62, 0.3, 0.42, [0.35, -0.81, -1.4], { far: true, edge: 0.03, tint: '#c7462a' });
-  kit.box('lit', 1.1, 0.5, 0.012, [0, 0.1, -1.745], { ...FAR, tint: '#54321f' });
-  // The board with its screens, between the seats the one with levers
-  kit.within([0, -0.34, 1.86], [0.28, 0, 0], () => {
-    kit.box('painted', 1.12, 0.4, 0.16, [0, 0, 0], { far: true, edge: 0.03, tint: '#1a1d1f' }); kit.box('painted', 1.2, 0.03, 0.3, [0, 0.4, 0], { far: true, edge: 0.01, tint: '#121415' });
-    for (const [x, c] of [[-0.42, '#3f8f62'], [-0.2, '#3d6f9c'], [0.02, '#a0762a'], [0.23, '#3f8f62'], [0.44, '#3d6f9c']]) { kit.box('lit', 0.18, 0.15, 0.006, [x, 0.19, -0.083], { ...FAR, tint: c }); kit.box('dark', 0.13, 0.012, 0.004, [x, 0.25, -0.088], FAR); kit.box('dark', 0.012, 0.09, 0.004, [x - 0.02, 0.21, -0.088], FAR); }
-    for (let i = 0; i < 12; i++) kit.box('lit', 0.03, 0.018, 0.006, [-0.42 + i * 0.076, 0.09, -0.083], { ...FAR, tint: i % 4 === 1 ? '#ff5a2a' : '#8a7a4a' });
-  });
-  kit.box('painted', 0.24, 0.42, 1, [0, -0.81, 1.3], { far: true, edge: 0.03, tint: '#1f2325' }); for (let i = 0; i < 10; i++) kit.box('lit', 0.04, 0.008, 0.03, [i % 2 ? 0.05 : -0.05, -0.388, 0.95 + i * 0.07], { ...FAR, tint: i % 3 ? '#3d6f9c' : '#a0762a' }); kit.box('painted', 0.3, 0.05, 0.6, [0, 0.82, 0.85], { far: true, edge: 0.01, tint: '#1f2325' });
-  for (const s of [-1, 1]) {
-    kit.within([s * 0.4, -0.42, 1.02], 0, () => {
-      kit.box('rubber', 0.48, 0.12, 0.48, [0, -0.14, 0.06], { far: true, edge: 0.04, tint: '#33383b' }); kit.box('painted', 0.36, 0.28, 0.36, [0, -0.4, 0.05], { ...FAR, tint: DARK }); kit.box('rubber', 0.46, 0.72, 0.12, [0, -0.06, -0.22], { far: true, edge: 0.05, tint: '#33383b', turn: [-0.12, 0, 0] }); kit.box('rubber', 0.24, 0.18, 0.1, [0, 0.68, -0.27], { far: true, edge: 0.04, tint: '#33383b' });
-      person(kit, { suit: '#33483f', helmet: s > 0 ? WHITE : '#b8432a', turn: s > 0 ? 0.1 : -0.8, reach: [[-0.16, 0.12, 0.42], [0.07, 0.1, 0.44]] });
-      rod(kit, [0.06, -0.42, 0.42], [0.07, 0.16, 0.45], 0.016, BLACK);
-    });
-    kit.box('rubber', 0.6, 0.14, 0.45, [s * 0.4, -0.55, -1.45], { far: true, edge: 0.04, tint: '#5a3226' }); kit.box('rubber', 0.6, 0.6, 0.1, [s * 0.4, -0.4, -1.68], { far: true, edge: 0.04, tint: '#5a3226' });
-  }
-  // The man in the open door: his feet on the skid, one hand on the frame, the other on the arm of the winch
-  kit.within([-0.82, -0.72, -0.35], -PI / 2, () => person(kit, { turn: [0.3, 0.2, 0], reach: [[-0.5, 0.62, 0.02], [0.14, 0.16, 0.32]], knees: [[-0.13, 0.04, 0.4], [0.15, 0.05, 0.4]], feet: [[-0.14, -0.68, 0.38], [0.16, -0.68, 0.36]] }));
-  kit.put('painted', pipe([[-0.75, -0.3, -0.42], [-0.5, 0.2, -0.7], [-0.3, 0.9, -0.6]], 0.012, 5, 10), [0, 0, 0], { ...FAR, tint: YELLOW });
 }
 function outside(kit) {
   // Skids: runners that bend up, two bows, a step along each, shoes against wear
@@ -183,7 +153,7 @@ function outside(kit) {
     for (const z of [-1.12, 1.12]) { cyl(kit, 'iron', 0.075, 0.2, [x, -1.62, z], { lie: 'z', seg: 12, ...FAR, tint: STEEL }); rod(kit, [s * 1.12, -1.44, z * 0.7], [x, -1.6, z * 0.7], 0.022, STEEL); }
   }
   for (const z of [-1.12, 1.12]) { kit.put('painted', pipe([[-1.16, -1.6, z], [-1.02, -1.25, z], [-0.6, -1.06, z], [0.6, -1.06, z], [1.02, -1.25, z], [1.16, -1.6, z]], 0.046, 10, 30), [0, 0, 0], { ...FAR, tint: DARK }); for (const s of [-1, 1]) kit.box('iron', 0.12, 0.13, 0.16, [s * 0.5, -1.1, z], { far: true, edge: 0.02, tint: STEEL }); }
-  // The winch over the open door
+  // The winch over the door
   rod(kit, [-0.62, 1.12, 0.1], [-1.36, 1.2, 0.02], 0.05, STEEL, 'iron'); rod(kit, [-0.8, 0.75, 0.1], [-1.2, 1.16, 0.04], 0.028, STEEL, 'iron'); cyl(kit, 'painted', 0.12, 0.36, [-1.38, 1.08, 0], { lie: 'z', seg: 18, ...FAR, tint: WHITE }); cyl(kit, 'iron', 0.13, 0.04, [-1.38, 1.08, 0.14], { lie: 'z', seg: 18, ...FAR, tint: DARK }); cyl(kit, 'iron', 0.13, 0.04, [-1.38, 1.08, -0.14], { lie: 'z', seg: 18, ...FAR, tint: DARK });
   rod(kit, [-1.44, 1, 0], [-1.44, 0.42, 0], 0.007, '#b9bdbc', 'iron'); cyl(kit, 'painted', 0.035, 0.1, [-1.44, 0.4, 0], { seg: 10, ...FAR, tint: YELLOW }); kit.put('iron', new THREE.TorusGeometry(0.05, 0.013, 6, 14, 4.6), [-1.44, 0.29, 0], { ...FAR, tint: STEEL });
   // Knives for wires above and below the nose, aerials, the camera in a ball
@@ -227,7 +197,7 @@ export async function createHelicopter(m, person) {
   // Everything stands aside in one square of the kit, so each material is one mesh
   const part = async (at, ...draw) => { const o = new THREE.Group(), inner = new THREE.Group(), kit = createKit({ scene: inner, person }, m, null, { cell: 60 }); inner.position.set(-OFF, 0, -OFF); o.position.set(...at); kit.within([OFF, 0, OFF], 0, () => { for (const fn of draw) fn(kit); }); await kit.finish(); o.add(inner); all.add(o); return o; };
   const LAMP = [-0.3, -1.3, 1.75];
-  await part([0, 0, 0], shell, cabin, outside, kit => { rod(kit, [-0.3, -0.94, 1.75], [-0.3, -1.02, 1.75], 0.09, DARK); kit.box('painted', 0.56, 0.04, 0.1, [-0.3, -1.05, 1.75], { ...FAR, tint: DARK }); for (const s of [-1, 1]) kit.box('painted', 0.03, 0.3, 0.09, [-0.3 + s * 0.265, -1.34, 1.75], { ...FAR, tint: DARK }); });
+  await part([0, 0, 0], shell, outside, kit => { rod(kit, [-0.3, -0.94, 1.75], [-0.3, -1.02, 1.75], 0.09, DARK); kit.box('painted', 0.56, 0.04, 0.1, [-0.3, -1.05, 1.75], { ...FAR, tint: DARK }); for (const s of [-1, 1]) kit.box('painted', 0.03, 0.3, 0.09, [-0.3 + s * 0.265, -1.34, 1.75], { ...FAR, tint: DARK }); });
   const blades = await part([0, 2.13, -0.4], rotor), tail = await part([-0.02, ...DUCT], tailRotor), light = await part(LAMP, lamp);
   // Where the blades pass: a thin veil, darker near the hub
   const ring = new THREE.RingGeometry(0.5, 5.16, 56, 3).rotateX(-PI / 2), p = ring.attributes.position, veil = new Float32Array(p.count * 4); for (let i = 0; i < p.count; i++) { const k = hypot(p.getX(i), p.getZ(i)) / 5.16; veil.set([0.05, 0.06, 0.07, k > 0.98 ? 0.05 : 0.2 - 0.12 * k], i * 4); } ring.setAttribute('color', new THREE.BufferAttribute(veil, 4));
