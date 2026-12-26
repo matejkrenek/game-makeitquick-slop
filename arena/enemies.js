@@ -507,7 +507,9 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
       puppets.update(dt); crowd.update(dt, { watch: eyesOf }); flesh.update(dt);
     },
     // Everybody who lies there goes away
-    sweep() { for (const one of dead) one.sunk ||= 0.001; }
+    sweep() { for (const one of dead) one.sunk ||= 0.001; for (const p of crowd.pieces) p.age = Infinity; },
+    // What is left after that: limbs and acid
+    tidy() { crowd.pieces.length = 0; acid.clear(); }
   };
   return enemies;
 }
