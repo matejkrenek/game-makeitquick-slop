@@ -1,10 +1,14 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
-  { version: '0.119.0', date: '2026-12-26', changes: [
+  { version: '0.120.0', date: '2026-12-26', changes: [
     ['Zombies: the Defibrillator, a new zombie from wave 6. Its machine charges and the shock jumps into beds, carts and handrails, so stay away from metal', 'Zombíci: Defibrilátor, nový zombík od 6. vlny. Jeho přístroj se nabije a výboj skočí do postelí, vozíků a madel, drž se dál od kovu'],
     ['Zombies: a shot into the machine of the Defibrillator shorts it and stuns every zombie around', 'Zombíci: střela do přístroje Defibrilátora ho zkratuje a omráčí všechny zombíky okolo'],
     ['The handrails in the hospital are of steel', 'Madla v nemocnici jsou z oceli']
+  ] },
+  { version: '0.119.0', date: '2026-12-26', changes: [
+    ['New weapon: the Saiga-12, a shotgun with a magazine of eight shells and no pumping. It is in crates, in duels and at the merchant of the zombies', 'Nová zbraň: Saiga-12, brokovnice se zásobníkem na osm ran, bez pumpování. Je v bednách, v 1v1 i u obchodníka u zombíků'],
+    ['It takes the sights, foregrips, laser and light of the AK-47 and the choke and duckbill of the shotgun', 'Jdou na ni mířidla, přední rukojeti, laser a světlo z AK-47 a choke a kachní zobák z brokovnice']
   ] },
   { version: '0.118.0', date: '2026-12-26', changes: [
     ['Choke for the shotgun: its pellets stay close together, so it reaches further', 'Choke na brokovnici: broky zůstanou u sebe, takže dostřelí dál'],
