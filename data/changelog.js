@@ -7,6 +7,9 @@ export default [
     ['Weapons and attachments are no longer among the upgrades for levels and bosses, only the merchant has them', 'Zbraně a doplňky už nejsou mezi vylepšeními za levely a bosse, má je jen obchodník'],
     ['Seven new upgrades for better earnings: Bounty, Skull money, Payday, Haggler, Savings, Prize fighter and Trophy hunter', 'Sedm nových vylepšení na lepší výdělek: Odměna za hlavu, Hlavy se platí, Výplata, Smlouvání, Úspory, Rváč za peníze a Lovec trofejí']
   ] },
+  { version: '0.73.2', date: '2026-12-26', changes: [
+    ['Screens in the hospital show only the best: Snake, a crashed computer, brain scans, a sample under a microscope, a pulse and no pulse', 'Obrazovky v nemocnici ukazují jen to nejlepší: hada, spadlý počítač, skeny mozku, vzorek pod mikroskopem, pulz a žádný pulz']
+  ] },
   { version: '0.73.1', date: '2026-12-26', changes: [
     ['First aid and ammunition in the zombie mode have new detailed models: an open case with bandages, bottles and a syringe, and an army can full of rounds. A light stick beside them shows where they lie in the dark', 'Lékárničky a náboje v zombie módu mají nové detailní modely: otevřený kufřík s obvazy, lahvičkami a stříkačkou a armádní bedýnku plnou nábojů. Ve tmě je prozradí svítící tyčinka vedle nich']
   ] },
