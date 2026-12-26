@@ -45,8 +45,8 @@ function movesOf(id) {
     add('When it is hit', 'shot-down', 'Shot down from the ceiling', { go, over: true, on(all) { shot('chest', GLOCK)(all); shot('chest', GLOCK)(all); }, time: 6, fresh: true });
   }
   add('How it comes', 'ground', 'Out of the ground', { gate: { kind: 'ground' }, go, time: 5, fresh: true });
-  add('How it comes', 'window', 'Through a window', { gate: { kind: 'window', into: 1.3 }, wall: [0.55, 0.3, SILL], go, time: 4, fresh: true });
-  add('How it comes', 'climb', 'Up onto a thing', { box: true, wall: [1.1, 2.4, 1], go, time: crawls ? 5 : 4.4, fresh: true });
+  add('How it comes', 'window', 'Through a window', { gate: { kind: 'window', into: 1.3 }, wall: [0.4, 0.3, SILL], go, time: 4, fresh: true });
+  for (const [id, name, ...wall] of [['climb', 'Onto a table and down', 1.1, 1.3, 0.8], ['climb-high', 'Onto a high thing and down', 1.1, 1.3, 1.35], ['step', 'Onto a low thing and down', 1.1, 1.3, 0.45], ['over', 'Over a narrow thing', 1.1, 0.3, 0.9]]) add('How it comes', id, name, { box: true, wall, go, time: crawls ? 7.5 : kind.speed > 3 ? 4 : 5.5, fresh: true });
   for (const [part, name] of [['head', 'Head'], ['chest', 'Chest'], ['arm_R', 'Shoulder'], ['thigh_L', 'Leg']].slice(0, crawls ? 3 : 4)) add('When it is hit', 'hit-' + part.split('_')[0], name, { on: shot(part, GLOCK), time: 2.4, fresh: true });
   add('When it is hit', 'hit-back', 'From behind', { on: shot('chest', GLOCK, [0, 0, -1]), time: 2.4, fresh: true });
   add('When it is hit', 'kicked', 'Kicked away', { on: kick('kick-front'), time: 2.6, fresh: true });
@@ -148,9 +148,10 @@ export async function createExhibit(id) {
     }
     if (kind.beast) one.manner.hunch += ((move.low ?? 0) - one.manner.hunch) * k;
     if (!one.down) one.yaw += (move.turn?.(t) ?? 0) * dt;
-    const x = -Math.sin(one.yaw), z = -Math.cos(one.yaw), speed = one.striking ? d.blow === BLOWS.leap && one.lift > 0 ? BLOWS.leap.speed[1] * 0.7 / (1 - d.slow) : 0 : (move.go?.(t) ?? 0) * (d.crawls ? Math.min(kind.speed, KINDS.crawler.speed) : d.rage > 0 ? madSpeed(kind.speed) : d.crust?.loose ? CAST.runs : kind.speed) * (1 - d.slow) * (move.box && at.y > 0.2 && at.z < -2.4 ? 0 : 1);
-    if (move.box && !d.up && at.y < 0.05 && at.z < 0.75 - move.wall[0] && enemies.begin(one, x, z, 1.45)) { one.move(0, 0, dt); return; }
+    const x = -Math.sin(one.yaw), z = -Math.cos(one.yaw), speed = one.striking ? d.blow === BLOWS.leap && one.lift > 0 ? BLOWS.leap.speed[1] * 0.7 / (1 - d.slow) : 0 : (move.go?.(t) ?? 0) * (d.crawls ? Math.min(kind.speed, KINDS.crawler.speed) : d.rage > 0 ? madSpeed(kind.speed) : d.crust?.loose ? CAST.runs : kind.speed) * (1 - d.slow);
+    if (move.box && !d.up && at.y < 0.05 && at.z < (kind.beast ? 0.72 : d.crawls || id === 'broken' ? 0.5 : 0.24) - move.wall[0] && at.z > -move.wall[0] - move.wall[1] && enemies.begin(one, x, z, 1.45)) { one.move(0, 0, dt); return; }
     if (d.thrown > 0 || one.down) { d.thrown -= dt; const slower = Math.exp(-dt * 2.6); one.move(one.vx * slower, one.vz * slower, dt); } else one.move(one.vx + (x * speed - one.vx) * k, one.vz + (z * speed - one.vz) * k, dt);
+    if (move.box && (d.crawls || id === 'broken') && !d.up && !one.down && at.y > 0.3 && at.z < 0.1 - move.wall[0] - move.wall[1] && enemies.descend(one, x, z)) return;
     if (at.y > 0 && !hangs) enemies.fall(one, dt);
     for (const [from, how] of move.strikes ?? []) if (t - dt < from && t >= from) one.strike(how);
     if (move.blow && !done && t > 0.5) { done = true; enemies.blow(one, d.crawls && move.blow !== 'swell' ? BLOWS.low : BLOWS[move.blow], 0); }

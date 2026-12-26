@@ -12,19 +12,19 @@ const X = 32, Z = 20, { PI, sin, cos, abs, min, max, hypot, floor } = Math;
 const MAST = [0.42, 0.78, -0.36];   // the floodlight of the crane, the only one with a shadow
 const TALL = 2.59, WIDE = 2.44, SHORT = 6.06, LONG = 12.19;
 const HUES = { red: '#a1392b', blue: '#2b5f8a', green: '#3b7257', orange: '#c56a26', grey: '#8b9296', white: '#c8cac4', teal: '#2d7f85', wine: '#6c2a35' };
-// Whose a container is: its paint, its logo and its number in signs.webp. Anything else is a colour and belongs to nobody
+// Whose a container is: its paint and its number in signs.webp. Anything else is a colour and belongs to nobody
 const OWNERS = { mrkvicka: ['#b9551a', 'noMRK'], ratos: ['#c3cbd0', 'noRAT'], lexiik: ['#1f737b', 'noLEX'], honzig: ['#9c2f26', 'noHON'], stunt: ['#3b424b', 'noDED'], gouda: ['#235583', 'noGOU'] };
-// Containers of the north half: x, z, turn (0 = along x), length, owners from the ground up here and on the other half, open = one can walk through the lowest
+// Containers of the north half: x, z, turn (0 = along x), length, owners from the ground up here and on the other half (+ or - after the name = the logo is on that side of it along z, all others are plain: few and small on purpose), open = one can walk through the lowest
 const BOXES = [
-  { at: [-13.4, -4.6], turn: 0, long: LONG, load: [['ratos', 'mrkvicka'], ['lexiik', 'honzig']] },
+  { at: [-13.4, -4.6], turn: 0, long: LONG, load: [['ratos+', 'mrkvicka'], ['lexiik+', 'honzig']] },
   { at: [-4.2, -9.4], turn: 0, long: SHORT, load: [['mrkvicka'], ['gouda']], open: true },
-  { at: [-22.6, -11.4], turn: PI / 2, long: SHORT, load: [['lexiik'], ['honzig']], open: true },
-  { at: [-15.2, -14.8], turn: 0, long: SHORT, load: [['stunt', 'lexiik'], ['ratos', 'gouda']] },
+  { at: [-22.6, -11.4], turn: PI / 2, long: SHORT, load: [['lexiik+'], ['honzig+']], open: true },
+  { at: [-15.2, -14.8], turn: 0, long: SHORT, load: [['stunt+', 'lexiik'], ['ratos', 'gouda']] },
   { at: [6.6, -7.2], turn: PI / 2, long: SHORT, load: [['gouda', 'wine'], ['mrkvicka', 'stunt']] },
-  { at: [9.4, -15.4], turn: 0, long: LONG, load: [['lexiik', 'gouda', 'ratos'], ['stunt', 'mrkvicka', 'green']] },
-  { at: [16.2, -8.2], turn: PI / 2, long: SHORT, load: [['honzig'], ['stunt']], open: true },
-  { at: [25.4, -12.4], turn: PI / 2, long: LONG, load: [['mrkvicka', 'stunt'], ['gouda', 'ratos']] },
-  { at: [-28.2, -4.4], turn: PI / 2, long: SHORT, load: [['honzig', 'grey'], ['ratos', 'wine']] }
+  { at: [9.4, -15.4], turn: 0, long: LONG, load: [['lexiik', 'gouda', 'ratos'], ['stunt', 'mrkvicka+', 'green']] },
+  { at: [16.2, -8.2], turn: PI / 2, long: SHORT, load: [['honzig-'], ['stunt']], open: true },
+  { at: [25.4, -12.4], turn: PI / 2, long: LONG, load: [['mrkvicka-', 'stunt'], ['gouda', 'ratos']] },
+  { at: [-28.2, -4.4], turn: PI / 2, long: SHORT, load: [['honzig', 'grey'], ['ratos+', 'wine']] }
 ];
 // Lamps of the north half over the lanes and what they hang on: an arm from a container or two cables, [x, y, z]
 const LAMPS = [
@@ -120,8 +120,9 @@ async function build(stage, base, m) {
 
 // ---- Things ----
 // A container along x. y = where it stands, open = without its doors and with a floor to walk on
-function container(kit, long, owner, y = 0, { open = false } = {}) {
-  const [tint, number = 'noRAT'] = OWNERS[owner] ?? [HUES[owner]], logo = OWNERS[owner] && owner, ink = owner === 'ratos' || owner === 'white' || owner === 'grey' ? '#27374a' : '#e8e6dc', L = long / 2, W = WIDE / 2, H = TALL, put = (w, h, d, x, v, z, o = {}) => kit.box('steel', w, h, d, [x, y + v, z], { tint, edge: 0.012, ...o });
+function container(kit, long, whose, y = 0, { open = false } = {}) {
+  const face = { '+': 1, '-': -1 }[whose.at(-1)] ?? 0, owner = face ? whose.slice(0, -1) : whose;
+  const [tint, number = 'noRAT'] = OWNERS[owner] ?? [HUES[owner]], ink = owner === 'ratos' || owner === 'white' || owner === 'grey' ? '#27374a' : '#e8e6dc', L = long / 2, W = WIDE / 2, H = TALL, put = (w, h, d, x, v, z, o = {}) => kit.box('steel', w, h, d, [x, y + v, z], { tint, edge: 0.012, ...o });
   // Frame
   for (const x of [-1, 1]) for (const z of [-1, 1]) put(0.16, H, 0.16, x * (L - 0.08), 0, z * (W - 0.08));
   for (const z of [-1, 1]) { put(long - 0.3, 0.16, 0.1, 0, 0, z * (W - 0.06)); put(long - 0.3, 0.1, 0.08, 0, H - 0.1, z * (W - 0.05)); }
@@ -132,7 +133,7 @@ function container(kit, long, owner, y = 0, { open = false } = {}) {
   kit.put('steel', ribs(WIDE - 0.28, long - 0.24, 0.02).rotateX(-PI / 2).rotateY(PI / 2), [L - 0.12, y + H - 0.045, 0], { tint });
   // The logo and the number, painted over the ribs
   for (const z of [-1, 1]) kit.within([0, y + 0.15, z * (W - 0.06)], z > 0 ? 0 : PI, () => {
-    if (logo) painted(kit, long - 0.3, logo, long > 7 ? 5.7 : open ? 3.3 : 4.9, long > 7 ? -1.6 * z : 0, open ? 0.62 : 0.3);
+    if (z === face) painted(kit, long - 0.3, owner, 2.4, open ? 0 : 1.75 - long / 2, open ? 0.95 : 1.2);
     painted(kit, long - 0.3, number, 1.5, open ? 0 : long / 2 - 1.15, 2.02, ink);
   });
   if (open) {
@@ -150,7 +151,8 @@ function container(kit, long, owner, y = 0, { open = false } = {}) {
     kit.box('steel', 0.05, H - 0.28, WIDE / 2 - 0.18, [L - 0.05, y + 0.15, z * (WIDE / 4 - 0.08)], { tint });
     for (const u of [0.24, 0.78]) { kit.put('steel', new THREE.CylinderGeometry(0.018, 0.018, H - 0.2, 8), [L + 0.0, y + H / 2, z * u], { tint: '#a9acae' }); kit.box('steel', 0.03, 0.03, 0.3, [L + 0.02, y + 1.05, z * u - 0.1], { edge: 0, tint: '#a9acae' }); for (const v of [0.35, H - 0.45]) kit.box('steel', 0.03, 0.05, 0.1, [L + 0.0, y + v, z * u], { edge: 0, tint: '#777' }); }
   }
-  sign(kit, 'weights', 0.78, [L - 0.022, y + 1.42, -0.5], PI / 2, ink); sign(kit, number, 0.86, [L - 0.022, y + 2.12, 0.51], PI / 2, ink);
+  if (face) sign(kit, 'weights', 0.78, [L - 0.022, y + 1.42, -0.5], PI / 2, ink);
+  sign(kit, number, 0.86, [L - 0.022, y + 2.12, 0.51], PI / 2, ink);
   kit.solid(long, H, WIDE, [0, y, 0], 'metal');
 }
 // ---- Signs: a part of signs.webp, `at` = its middle, wide = m
