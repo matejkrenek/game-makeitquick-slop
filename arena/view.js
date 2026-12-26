@@ -148,7 +148,14 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
   });
   const chosen = () => party.map ?? settings.now.undead, seedOf = at => at?.map.plan?.seed ?? 0;   // the host says which map and which floor of it
   const ear = at => { const p = from.copy(at).applyMatrix4(stage.person.camera.matrixWorldInverse), distance = p.length(); return { distance, pan: distance ? 0.8 * p.x / distance : 0 }; };
-  const say = (id, values, at) => { const { distance, pan } = ear(at.isVector3 ? at : from.set(at.x ?? at[0], at.y ?? at[1], at.z ?? at[2])); shooter.sfx.play(id, { ...values, distance }, { pan }); };
+  // From a place, or from a zombie: then it goes with its mouth, or with its feet for what they do, as long as it sounds
+  const LOW = /step|dig|quake|fall/;
+  const say = (id, values, at) => {
+    const one = at.frames && at, foot = one && LOW.test(id), spot = new Vector3();
+    if (one) spot.setFromMatrixPosition(one.frames.head); else if (at.isVector3) spot.copy(at); else spot.set(at.x ?? at[0], at.y ?? at[1], at.z ?? at[2]);
+    const where = !one ? spot : foot ? one.position : () => spot.setFromMatrixPosition(one.frames.head);
+    shooter.sfx.play(id, { ...values, distance: ear(foot ? one.position : spot).distance }, { at: where });
+  };
   // The game has no end but the fall, so the best is kept on the way: whoever closes the page in the thirtieth wave does not lose it
   function keep() {
     const { score, wave: n } = stage.data;
@@ -623,6 +630,7 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
     },
     frame(dt, s) {
       const real = dt / s.loop.speed, mine = dt * s.pace, { data } = s;
+      shooter.sfx.listen(s.person.camera.matrixWorldInverse);   // zombies are heard from where they are now, also when the player turns
       focus.update(real, mine, s.person); combo.update(real, mine, s.person); witness.update(real, s.person);
       if (down) shooter.gun.trigger(false); else shooter.update(mine, s);
       place.made?.update?.(dt, s);

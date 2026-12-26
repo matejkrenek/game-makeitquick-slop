@@ -1,6 +1,10 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.57.2', date: '2026-12-26', changes: [
+    ['Zombies are heard from where they are: from the sides, from behind and from above, best in headphones. The sound stays with them when you turn', 'Zombíky slyšíš odtud, kde jsou: ze stran, zezadu i shora, nejlíp ve sluchátkách. Zvuk u nich zůstane, i když se otočíš'],
+    ['A zombie far away is much quieter and duller than one that is near', 'Vzdálený zombík je mnohem tišší a tlumenější než ten, co je blízko']
+  ] },
   { version: '0.57.1', date: '2026-12-26', changes: [
     ['Handrails in the hospital corridors no longer go across doors, where you could walk through them', 'Dřevěná madla v chodbách nemocnice už nevedou přes dveře, kde se jimi dalo projít']
   ] },

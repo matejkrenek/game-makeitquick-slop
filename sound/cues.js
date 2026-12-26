@@ -76,6 +76,8 @@ const DROP = [by('force', 'vol', [0, 0.25], [0.5, 0.65], [1, 1]), by('force', 'l
 const FALL = [by('force', 'vol', [0, 0.05], [0.3, 0.45], [1, 1]), by('force', 'pitch', [0, 1.5], [1, 0]), FAR];
 const SHOT_AT = [FAR, by('distance', 'lp', [0, 14000], [10, 9000], [25, 3500])];
 const BODY_AT = [by('distance', 'vol', [0, 1], [8, 0.8], [20, 0.5], [40, 0.25])], SOFT_AT = [...SOFT, ...BODY_AT];   // it tells the player that he hit, so it carries further than the rest
+// A zombie: twice as far is about half as loud, so that one can tell which is near. The echo stays longer than the voice, the treble goes first. DULL = without that, for what is dull already
+const DULL = [by('distance', 'vol', [0, 1.1], [1.5, 1], [3, 0.72], [6, 0.45], [12, 0.24], [25, 0.1], [40, 0.05]), by('distance', 'room', [0, 0.5], [3, 0.8], [12, 1.7], [30, 2.6])], AWAY = [...DULL, by('distance', 'lp', [0, 20000], [6, 13000], [15, 6500], [30, 3200])];
 const BY_SIZE = by('force', 'vol', [0, 0.4], [0.5, 0.7], [1, 1]);
 const VOICE = by('voice', 'pitch', [-10, -10], [10, 10]);
 const cue = (id, name, test, ...layers) => ({ id, name, test, layers });
@@ -661,17 +663,17 @@ export const adaptive = {
       take('polymer', 0.55, { name: 'Dry knock of the head', pitch: 2, lp: 5000, room: 0.3, vary: 1, when: { place: 'head' }, by: SOFT }),
       take('gear', 0.25, { name: 'Clothes', at: 0.01, vary: 1.5, loud: 2, by: SOFT })), bus: 'shot' }
   ],
-  // arena/enemies.js calls these: sfx.play('zombie-groan', { voice, force, distance }, { pan }). voice = half tones, a big one speaks low. Voices carry far, so that the player hears from where they come
+  // arena/enemies.js calls these: sfx.play('zombie-groan', { voice, force, distance }, { at }), at = where its mouth is now. voice = half tones, a big one speaks low
   'Zombies': [
-    { ...cue('zombie-groan', 'It wanders', { voice: 0, force: 0.75, distance: 6 }, take('groan', 0.62, { name: 'Voice', room: 0.7, vary: 1.5, loud: 2, by: [VOICE, ...SOFT, ...BODY_AT] })), bus: 'dummies' },
-    { ...cue('zombie-snarl', 'It strikes or is hurt', { voice: 0, force: 0.8, distance: 2 }, take('snarl', 0.75, { name: 'Voice', room: 0.5, vary: 1.5, loud: 2, by: [VOICE, ...SOFT, ...BODY_AT] })), bus: 'dummies' },
-    { ...cue('zombie-howl', 'It saw somebody', { voice: 0, force: 1, distance: 12 }, take('howl', 0.62, { name: 'Voice', room: 1.1, vary: 1.5, loud: 2, by: [VOICE, ...BODY_AT] })), bus: 'dummies' },
-    { ...cue('zombie-die', 'Its last breath', { voice: 0, force: 0.8, distance: 4 }, take('last-breath', 0.62, { name: 'Voice', room: 0.6, vary: 1.5, loud: 2, by: [VOICE, ...SOFT, ...BODY_AT] })), bus: 'dummies' },
+    { ...cue('zombie-groan', 'It wanders', { voice: 0, force: 0.75, distance: 6 }, take('groan', 0.62, { name: 'Voice', room: 0.7, vary: 1.5, loud: 2, by: [VOICE, ...SOFT, ...AWAY] })), bus: 'dummies' },
+    { ...cue('zombie-snarl', 'It strikes or is hurt', { voice: 0, force: 0.8, distance: 2 }, take('snarl', 0.75, { name: 'Voice', room: 0.5, vary: 1.5, loud: 2, by: [VOICE, ...SOFT, ...AWAY] })), bus: 'dummies' },
+    { ...cue('zombie-howl', 'It saw somebody', { voice: 0, force: 1, distance: 12 }, take('howl', 0.62, { name: 'Voice', room: 1.1, vary: 1.5, loud: 2, by: [VOICE, ...AWAY] })), bus: 'dummies' },
+    { ...cue('zombie-die', 'Its last breath', { voice: 0, force: 0.8, distance: 4 }, take('last-breath', 0.62, { name: 'Voice', room: 0.6, vary: 1.5, loud: 2, by: [VOICE, ...SOFT, ...AWAY] })), bus: 'dummies' },
     { ...cue('zombie-step', 'Step of a zombie', { force: 0.5, distance: 3, weight: 0, way: ['walk', 'crawl'] },
-      take('step-floor', 0.36, { name: 'Sole', pitch: -3, room: 0.7, vary: 2, loud: 3, when: { way: 'walk' }, by: [...SOFT, FAR] }),
-      take('cloth-rub', 0.3, { name: 'It drags itself', pitch: -4, lp: 4000, room: 0.5, vary: 2, loud: 3, when: { way: 'crawl' }, by: [...SOFT, FAR] }),
-      take('fall-weight', 0.55, { name: 'Of a brute', pitch: -3, lp: 900, room: 0.8, vary: 1, by: [by('weight', 'vol', [0, 0], [1, 1]), FAR] })), bus: 'dummies' },
-    { ...cue('zombie-swing', 'Arms through the air', { force: 0.5, distance: 1 }, take('cloth', 0.45, { name: 'Air', pitch: -1, vary: 1.5, by: [...SOFT, FAR] })), bus: 'dummies' },
+      take('step-floor', 0.36, { name: 'Sole', pitch: -3, room: 0.7, vary: 2, loud: 3, when: { way: 'walk' }, by: [...SOFT, ...AWAY] }),
+      take('cloth-rub', 0.3, { name: 'It drags itself', pitch: -4, lp: 4000, room: 0.5, vary: 2, loud: 3, when: { way: 'crawl' }, by: [...SOFT, ...DULL] }),
+      take('fall-weight', 0.55, { name: 'Of a brute', pitch: -3, lp: 900, room: 0.8, vary: 1, by: [by('weight', 'vol', [0, 0], [1, 1]), ...DULL] })), bus: 'dummies' },
+    { ...cue('zombie-swing', 'Arms through the air', { force: 0.5, distance: 1 }, take('cloth', 0.45, { name: 'Air', pitch: -1, vary: 1.5, by: [...SOFT, ...AWAY] })), bus: 'dummies' },
     // A limb comes off, size = 1, or falls to the ground, 0
     { ...cue('gore', 'Something tears off', { force: 1, size: 1, distance: 4 },
       take('splat', 0.8, { name: 'Wet', pitch: -2, room: 0.4, vary: 2, loud: 2, by: [...SOFT, ...BODY_AT] }),
@@ -679,11 +681,11 @@ export const adaptive = {
     { ...cue('burst', 'A bloater bursts', { force: 1, distance: 4 },
       made('burst-air', 0.9, { name: 'Push of air', vary: 0.8, loud: 1, room: 1, by: BODY_AT }), take('splat', 1, { name: 'Wet', pitch: -7, room: 0.7, vary: 1, by: BODY_AT }), take('splat', 0.8, { name: 'More of it', pitch: -3, at: 0.09, room: 0.7, vary: 2, by: BODY_AT }),
       take('fall-weight', 0.9, { name: 'Weight', pitch: -4, room: 0.8, by: BODY_AT })), bus: 'shot' },
-    { ...cue('bloater-swell', 'A bloater is about to burst', { force: 1, distance: 2 }, made('swell', 0.6, { name: 'Gurgle', vary: 0.6, loud: 1, room: 0.4, by: BODY_AT }), take('groan', 0.5, { name: 'Voice', pitch: -7, vary: 1, room: 0.4, by: BODY_AT })), bus: 'dummies' },
-    { ...cue('zombie-spit', 'It spits', { force: 1, distance: 7 }, take('snarl', 0.5, { name: 'Throat', pitch: -5, vary: 1, room: 0.5, by: BODY_AT }), take('splat', 0.45, { name: 'Out of the mouth', pitch: 3, at: 0.72, vary: 2, room: 0.5, by: BODY_AT })), bus: 'dummies' },
+    { ...cue('bloater-swell', 'A bloater is about to burst', { force: 1, distance: 2 }, made('swell', 0.6, { name: 'Gurgle', vary: 0.6, loud: 1, room: 0.4, by: AWAY }), take('groan', 0.5, { name: 'Voice', pitch: -7, vary: 1, room: 0.4, by: AWAY })), bus: 'dummies' },
+    { ...cue('zombie-spit', 'It spits', { force: 1, distance: 7 }, take('snarl', 0.5, { name: 'Throat', pitch: -5, vary: 1, room: 0.5, by: AWAY }), take('splat', 0.45, { name: 'Out of the mouth', pitch: 3, at: 0.72, vary: 2, room: 0.5, by: AWAY })), bus: 'dummies' },
     { ...cue('acid-land', 'Acid hits something', { force: 1, distance: 3 }, take('splat', 0.5, { name: 'Wet', pitch: 2, vary: 2, room: 0.4, by: SOFT_AT }), made('acid', 0.4, { name: 'It burns', at: 0.03, vary: 1, loud: 2, room: 0.3, by: SOFT_AT })), bus: 'dummies' },
     { ...cue('dig', 'It digs itself out of the ground', { force: 1, distance: 6 },
-      ...[0, 0.55, 1.05, 1.6].map((at, i) => take('slip-dirt', 0.75, { name: 'Earth ' + (i + 1), at, pitch: -4 + i, room: 0.4, vary: 2, loud: 3, by: BODY_AT })), take('land-dirt', 0.6, { name: 'Lid of earth', pitch: -5, at: 0.02, room: 0.5, by: BODY_AT })), bus: 'dummies' },
+      ...[0, 0.55, 1.05, 1.6].map((at, i) => take('slip-dirt', 0.75, { name: 'Earth ' + (i + 1), at, pitch: -4 + i, room: 0.4, vary: 2, loud: 3, by: AWAY })), take('land-dirt', 0.6, { name: 'Lid of earth', pitch: -5, at: 0.02, room: 0.5, by: AWAY })), bus: 'dummies' },
     { ...cue('quake', 'A boss strikes the ground', { force: 1, distance: 4 },
       made('ground-hit', 1, { name: 'Ground', vary: 0.8, loud: 1, room: 1, by: BODY_AT }), take('fall-weight', 0.9, { name: 'Weight', pitch: -5, room: 0.8, by: BODY_AT }), take('debris', 0.5, { name: 'Bits of it', at: 0.08, pitch: -2, vary: 1.5, room: 0.6, by: SOFT_AT })), bus: 'shot' },
     { ...cue('lift-bell', 'The lift is here', { force: 1, distance: 6 }, made('lift-ding', 0.5, { name: 'Bell', vary: 0, room: 0.8, by: SOFT_AT })), bus: 'dummies' },
