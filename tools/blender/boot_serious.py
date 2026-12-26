@@ -243,7 +243,7 @@ oxford = Oxford('oxford')
 SKINS = {
     **GOOFY,
     'oxford': Skin(oxford, dyed_polish, dyed=True, dirt=0, worn=0.04),
-    'agent': Skin(oxford, polished(INK, (0.0035, 0.0035, 0.0045), (0.008, 0.008, 0.009), INK, (0.19, 0.195, 0.21), (0.012, 0.013, 0.017), bottom=(0.020, 0.020, 0.022)), dirt=0, worn=0.03),
+    'agent': Skin(oxford, polished(INK, (0.0035, 0.0035, 0.0045), (0.008, 0.008, 0.009), INK, (0.075, 0.077, 0.084), (0.012, 0.013, 0.017), bottom=(0.020, 0.020, 0.022)), dirt=0, worn=0.03),
     'brogue': Skin(oxford, polished((0.185, 0.068, 0.020), (0.045, 0.014, 0.006), (0.030, 0.014, 0.008), (0.060, 0.026, 0.011), (0.30, 0.16, 0.06), (0.030, 0.035, 0.060), more=punched), dirt=0, worn=0.06),
     'spectator': Skin(oxford, polished(IVORY, (0.30, 0.25, 0.17), (0.012, 0.011, 0.011), INK, (0.06, 0.055, 0.05), INK, cap=INK, quarter=IVORY, tongue=IVORY), dirt=0, worn=0.0),
     'roller': Skin(oxford, polished((0.075, 0.007, 0.012), (0.010, 0.002, 0.003), (0.36, 0.21, 0.055), (0.012, 0.010, 0.010), GOLD, (0.014, 0.012, 0.013), bottom=GOLD), dirt=0, worn=0.03),
