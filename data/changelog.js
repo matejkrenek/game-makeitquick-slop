@@ -1,6 +1,9 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.64.3', date: '2026-12-26', changes: [
+    ['The machine with a screen in the hospital is a real anaesthetic machine: drawers, gas bottles, dials, bellows, hoses with a mask and a screen on an arm', 'Přístroj s obrazovkou v nemocnici je opravdový anesteziologický přístroj: zásuvky, lahve s plynem, budíky, měch, hadice s maskou a obrazovka na rameni']
+  ] },
   { version: '0.64.2', date: '2026-12-26', changes: [
     ['Vending machines in the hospital are full of real goods behind glass: crisps, chocolate bars, biscuits, cans and bottles, each machine sells something else', 'Automaty v nemocnici mají za sklem skutečné zboží: chipsy, tyčinky, sušenky, plechovky a lahve, v každém je něco jiného']
   ] },
