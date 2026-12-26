@@ -6,9 +6,10 @@ const SHOWN = 2.2, TOGETHER = 0.9, HEARD = 1.5, VOID = 1.1;   // s the points of
 const STAIRS = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26];   // half tones of the pentatonic scale: every new kind of move sounds higher than the one before, a repeated one does not, and nothing is out of tune
 const stair = n => STAIRS[Math.min(STAIRS.length, n) - 1];
 
-// may() = whether moves count now
-export function createComboing({ sfx }, { may = () => true } = {}) {
+// may() = whether moves count now, longer() = s more to continue one than usual
+export function createComboing({ sfx }, { may = () => true, longer = () => 0 } = {}) {
   const combo = createCombo({
+    longer,
     onStep(times, n, more) { beat = 0; best = Math.max(best, times); sfx.play('combo-step', { note: stair(n), much: Math.min(1, (times - 1) / 3), big: more >= 1 }); },
     onWarn() { sfx.play('combo-warn', {}); },
     onLost(times, repeated) { lost = { times, repeated, age: 0 }; if (repeated) sfx.play('combo-void', {}); else if (times >= HEARD) sfx.play('combo-lost', {}); }

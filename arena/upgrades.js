@@ -10,19 +10,19 @@ export const UPGRADES = {
   'quick-hands': { group: 'weapon', rarity: 'common', most: 4, name: 'Quick hands', text: 'Reload 20 % faster', gives: { reload: 0.2 } },
   'extended-magazine': { group: 'weapon', rarity: 'common', most: 4, name: 'Extended magazine', text: '+30 % rounds in magazines', gives: { rounds: 0.3 } },
   'steady-grip': { group: 'weapon', rarity: 'common', most: 3, name: 'Steady grip', text: '25 % less recoil', gives: { steady: 1 } },
-  'piercing': { group: 'weapon', rarity: 'rare', most: 3, name: 'Piercing rounds', text: 'Bullets fly on through one more zombie', gives: { pierce: 1 } },
+  'piercing': { group: 'weapon', rarity: 'rare', most: 3, name: 'Piercing rounds', text: 'Bullets go through zombies', gives: { pierce: 1 } },
 
   'fire': { group: 'ammo', rarity: 'rare', most: 3, name: 'Incendiary rounds', text: 'Shots set zombies on fire', gives: { fire: 1 } },
   'shock': { group: 'ammo', rarity: 'rare', most: 3, name: 'Electric rounds', text: 'Shots jump to one more zombie', gives: { shock: 1 } },
   'blast': { group: 'ammo', rarity: 'epic', most: 3, name: 'Explosive rounds', text: 'Some shots explode', gives: { blast: 1 } },
 
   'thick-skin': { group: 'body', rarity: 'common', most: 5, name: 'Thick skin', text: '+20 health', gives: { health: 20 } },
-  'field-dressing': { group: 'body', rarity: 'common', most: 4, name: 'Field dressing', text: 'Heal more after a wave', gives: { heal: 1 } },
+  'padding': { group: 'body', rarity: 'common', most: 4, name: 'Padding', text: 'Zombies hurt you 10 % less', gives: { armour: 0.1 } },
   'riot-vest': { group: 'body', rarity: 'rare', most: 2, name: 'Riot vest', text: 'Stops one hit in every wave', gives: { shield: 1 } },
   'second-chance': { group: 'body', rarity: 'epic', most: 1, name: 'Second chance', text: 'Get up once when they kill you', gives: { lives: 1 } },
 
   'light-feet': { group: 'move', rarity: 'common', most: 3, name: 'Light feet', text: 'Move 10 % faster', gives: { speed: 0.1 } },
-  'wall-runner': { group: 'move', rarity: 'common', most: 2, name: 'Wall runner', text: 'Run along walls longer', gives: { wall: 1 } },
+  'wall-runner': { group: 'move', rarity: 'common', most: 2, name: 'Wall runner', text: 'Run along walls 40 % longer', gives: { wall: 1 } },
   'low-sweep': { group: 'move', rarity: 'rare', most: 1, name: 'Low sweep', text: 'Sliding knocks zombies down', gives: { sweep: 1 } },
   'rebound': { group: 'move', rarity: 'rare', most: 1, name: 'Rebound', text: 'Jumping off a wall loads your weapons', gives: { rebound: 1 } },
   'shockwave': { group: 'move', rarity: 'rare', most: 2, name: 'Shockwave', text: 'Landing a flip throws zombies away', gives: { wave: 1 } },
@@ -78,6 +78,7 @@ export function createUpgrades({ random = Math.random, health = () => 100, table
     get points() { return 1 + sum('points'); },                          // times the points of a kill
     get harm() { return (1 + sum('harm')) * 2 ** sum('glass'); },        // times the harm of weapons
     get health() { return Math.round((health() + sum('health')) * 0.5 ** sum('glass')); },
+    get hurts() { return 1 - sum('armour'); },                           // share of the harm the player gets
     get reload() { return 1 + sum('reload'); },
     get rounds() { return 1 + sum('rounds'); },
     get steady() { return 0.75 ** sum('steady'); },                      // share of the recoil that is left

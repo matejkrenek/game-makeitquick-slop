@@ -60,12 +60,16 @@ export function createShooter({ room = 'range', table = false, from = null, grou
   const bodied = () => !!stage.outside || stage.person.embodied;   // the hands belong to a body: somebody who is seen, or true first person
   // Read every frame, not in the fixed steps, those are rare in slow motion
   const pressed = (s, action) => { const now = s.input.down(action), was = before[action]; before[action] = now; return now && !was; };
+  // What the player got better at, see `boost` below. Only magazines get larger: a tube and a cylinder are loaded by moves that know how many rounds there are
+  let boost = { reload: 1, rounds: 1, steady: 1 };
+  const boxed = ({ data: { mechanics } }) => !mechanics.cylinder && !mechanics.magazine.tube, fullOf = kind => boxed(kind) ? Math.round(kind.full * boost.rounds) : kind.full;
+  const strengthen = ({ gun, kind }) => { const { steady: k } = boost; gun.weapon.extra = fullOf(kind) - kind.full; gun.boost = k === 1 ? null : { rise: k, side: k, shove: k }; };
   // Moves from now on, as quick as this weapon is tuned
   const quickened = (moves, k = 1) => tempo(moves, k, gun.weapon.spec).map(([t, ...rest]) => [gun.weapon.state.t + t, ...rest]);
   function timesOf(moves, style) {
     const { state, spec, charged } = gun.weapon, rounds = state.magazine?.mag.count ?? 0;
     const open = spec.slide?.sear ? !charged && (!rounds || state.slide.x === 0) : state.stop.held || !state.chamber;   // a bolt that waits at its sear is ready, one on its way with rounds under it gets there
-    const { reload, work: pump } = kind.paces, k = moves === kind.pump ? pump : moves === kind.reload || moves === kind.unload || moves === kind.finish ? reload : 1;
+    const { reload, work: pump } = kind.paces, k = moves === kind.pump ? pump : moves === kind.reload || moves === kind.unload || moves === kind.finish ? reload * boost.reload : 1;
     return quickened(moves({ had: !!state.magazine, open, held: state.stop.held, calm: quiet > CALM, rounds, filled: !!state.chambers?.some(Boolean), cocked: !!state.hammer?.cocked, style }), k);
   }
   function begin(moves, style) {
@@ -260,7 +264,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     gun.extra.open = 0;
     gun.attach('muzzle', to ? option : null, root);
   }
-  const fill = ({ gun, kind }) => gun.weapon.set({ rounds: kind.full, chamber: true, auto: !!kind.modes });
+  const fill = ({ gun, kind }) => gun.weapon.set({ rounds: fullOf(kind), chamber: true, auto: !!kind.modes });
   // Everything about one weapon: { kind = its entry in weapons.js, gun, optic = its sight, under = its grip under the handguard, rail = its laser or light, end, idle, quirks = moves of idle, work = taking it apart }. It is loaded once and kept
   async function load(kind, held) {
     const { id, like, data } = kind, { hands: { grips } } = data, gun = await createFirearm(stage, data, { held }), stores = [];
@@ -279,7 +283,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       gun.carried = carry = { magazine: e.magazine, at: [0, 0, 0] };   // the hand has it now
     });
     gun.beam.on = lit;
-    fill(o);
+    strengthen(o); fill(o);
     clothe(o);
     around(gun);
     o.end.ready = loadEnds(o);
@@ -329,7 +333,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       else if (what === 'fling') fling = value;
       else if (what === 'carry') {
         const [time, off = [0, 0, 0], lean = 1] = [value].flat();
-        gun.carried = carry = { magazine: kind.fills && filling.take() || weapon.magazine(kind.full), at: kind.from, from: weapon.state.t, time, off, lean };
+        gun.carried = carry = { magazine: kind.fills && filling.take() || weapon.magazine(fullOf(kind)), at: kind.from, from: weapon.state.t, time, off, lean };
       } else if (what === 'stow') Object.assign(carry, { from: weapon.state.t, time: value, off: [0, 0, 0], lean: 1, away: true });
       else if (what === 'show') {
         carry.shown ??= { at: carry.at.map(x => { const g = glide(1); g.set(x); return g; }), turn: (carry.turn ?? [0, 0, 0]).map(x => { const g = glide(1); g.set(x); return g; }) };
@@ -383,7 +387,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     fling = 0;
   }
   function fall(node, velocity, spin, rounds) {
-    const load = rounds / gun.weapon.spec.magazine.rounds;
+    const load = Math.min(1, rounds / gun.weapon.spec.magazine.rounds);
     drops.add(node, velocity, spin, (at, land) => {
       const p = at.applyMatrix4(stage.person.camera.matrixWorldInverse), distance = p.length();
       sfx.play('magazine-land', { force: land.force, load, surface: land.surface, distance }, { pan: distance ? 0.8 * p.x / distance : 0 });
@@ -429,6 +433,8 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     melee: null,
     faces: () => [],   // others in the way of a push that this one only shows, without `melee`: whoever is a double of the player
     focus: null,   // the slow motion that has to be earned, see focus.js, set by the place. null = T is free, as on the range
+    // How many times quicker the hands load, how many times more rounds are in a magazine and the share of the recoil that is left, for a place where the player gets better, see arena/upgrades.js. A magazine that is in a weapon stays as it is
+    get boost() { return boost; }, set boost(to) { boost = { reload: 1, rounds: 1, steady: 1, ...to }; for (const o of made.values()) strengthen(o); },
     combo: null,   // moves that multiply the points of a kill, see combo.js, set by the place
     onStrike: null,   // (id, seed) one began
     onStunt: null,    // (id, seed) a roll or a flip began
@@ -460,7 +466,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     get lit() { return lit; }, set lit(yes) { if (yes === lit) return; lit = yes; for (const { gun } of made.values()) gun.beam.on = lit; },   // whether the laser or the light on any of the weapons shines
     get mode() { return shooter.shown !== now ? '' : kind.modes ? gun.weapon.state.auto ? 'Automatic' : 'Single shots' : kind.cocks ? gun.weapon.state.hammer.cocked ? 'Hammer cocked' : 'Double action' : ''; },
     // drum = the rounds are in a cylinder, none of them is in a chamber of its own. loaded = the next pull may shoot
-    get load() { const { chamber, magazine } = gun.weapon.state, drum = !!gun.weapon.spec.cylinder, live = chamber?.kind === 'live'; return { count: magazine?.mag.count ?? 0, chamber: live ? 1 : 0, magazine: !!magazine, full: kind.full, drum, loaded: drum || gun.weapon.spec.slide?.sear ? gun.weapon.ready : live }; },
+    get load() { const { chamber, magazine } = gun.weapon.state, drum = !!gun.weapon.spec.cylinder, live = chamber?.kind === 'live'; return { count: magazine?.mag.count ?? 0, chamber: live ? 1 : 0, magazine: !!magazine, full: fullOf(kind), drum, loaded: drum || gun.weapon.spec.slide?.sear ? gun.weapon.ready : live }; },
     get empty() { return !shooter.rounds && idle(); },
     // What is chosen in the menu, by the names of its rows
     choices: Object.defineProperties({
@@ -581,11 +587,12 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     // Another place: how it sounds there and what is under the feet. surround(gun) as in arm(), old = what bullets hit until now
     move({ room, ground: under, floors: parts = [], old, surround }) { sfx.room(room); ground = under; floors = parts; drops.clear(); around = surround; for (const { gun: g } of made.values()) { g.forget(old); surround(g); } },
     get dropped() { return drops.list.map(d => d.root); },   // what fell out of the hands
-    // Full weapons again, for a new game
+    // Full weapons again, for a new game. false = the hands are busy
     refill() {
       if (looking) stopLooking();
-      if (script || carry) return;   // the hands finish what they do, that ends with a full magazine too
+      if (script || carry) return false;   // the hands finish what they do, that ends with a full magazine too
       for (const o of made.values()) fill(o);
+      pumps = false;
     },
     // Everything at once as at the start, whatever the hands were doing. keep = what fell out of them stays on the ground
     renew({ keep = false } = {}) {

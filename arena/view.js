@@ -14,6 +14,7 @@ import { createOwnBody, shootsSelf } from '../game/body.js';
 import { LOOK } from '../game/look.js';
 import { createHeat, tensionOf } from '../game/tension.js';
 import { createComboing } from '../range/combo.js';
+import { FIGHTERS } from '../range/fighters.js';
 import { createFocusing } from '../range/focus.js';
 import { KEYS, createShooter } from '../range/shooter.js';
 import { slowed } from '../ui/hud.js';
@@ -24,6 +25,7 @@ import { bestScore, keepBest } from './best.js';
 import { finishOf, pointsOf } from './combo.js';
 import { createEnemies } from './enemies.js';
 import * as maps from './maps/list.js';
+import { createPowers } from './powers.js';
 import { createUpgrades } from './upgrades.js';
 import { KINDS, PLAYER, REST, WEAPONS, harmOf, waveOf } from './waves.js';
 
@@ -57,17 +59,17 @@ const LOBBY = ['walker', 'runner', 'brute', 'bloater'];   // who stands beside t
 // menu() = back to the main menu, or to the screen of it that is given, loadout() and crates() = open them and come back, see game/view.js
 export function createArenaStage(host, { menu, loadout, crates, music }) {
   const heat = createHeat(), shooter = createShooter({ room: 'arena', fighter: 'player' }), from = new Vector3(), wounds = createWounds(shooter), veil = createVeil(maps), places = new Map(), camera = new PerspectiveCamera(40, 1, 0.05, 250);
-  let place = null, enemies = null, body = null, blood = null, wave = null, waiting = 2.5, gap = 0, calm = 0, over = false, changing = null, soon = 0, lobby = false, last = 0, burnt = 0, burning = 0, harmed = 0;
-  const focus = shooter.focus = createFocusing(shooter, { may: () => !over, pays: 0.35 });   // there is always somebody to hit
-  const combo = shooter.combo = createComboing(shooter, { may: () => !over });
   const upgrades = createUpgrades({ health: () => PLAYER.health });
+  let powers = null, place = null, enemies = null, body = null, blood = null, wave = null, waiting = 2.5, gap = 0, calm = 0, over = false, changing = null, soon = 0, lobby = false, last = 0, burnt = 0, burning = 0, harmed = 0;
+  const focus = shooter.focus = createFocusing(shooter, { may: () => !over, pays: () => 0.35 * upgrades.focus });   // there is always somebody to hit
+  const combo = shooter.combo = createComboing(shooter, { may: () => !over, longer: () => upgrades.sum('combo') });
   const tell = achieve(shooter.sfx), witness = createWitness(shooter, { tell });   // for achievements
   const chosen = () => settings.now.undead;
   const ear = at => { const p = from.copy(at).applyMatrix4(stage.person.camera.matrixWorldInverse), distance = p.length(); return { distance, pan: distance ? 0.8 * p.x / distance : 0 }; };
   const say = (id, values, at) => { const { distance, pan } = ear(at.isVector3 ? at : from.set(at.x ?? at[0], at.y ?? at[1], at.z ?? at[2])); shooter.sfx.play(id, { ...values, distance }, { pan }); };
   function reset() {
     unstand();
-    enemies.clear(); wave = null; waiting = 3; over = false; wounds.clear(); blood.clear(); place.crumble.clear(); place.panes.clear(); shooter.tidy(); upgrades.reset(); calm = burnt = burning = 0;
+    enemies.clear(); wave = null; waiting = 3; over = false; wounds.clear(); blood.clear(); place.crumble.clear(); place.panes.clear(); shooter.tidy(); upgrades.reset(); powers.reset(); calm = burnt = burning = 0;
     Object.assign(stage.data, { hp: PLAYER.health, max_hp: PLAYER.health, wave: 0, left: 0, kills: 0, score: 0, earned: 0, message: '', hint: '' });
     const { person } = stage, [x, z] = place.start;
     person.position.set(x, 0, z); person.yaw = place.map.yaw ?? 0; person.pitch = 0; person.leaning = 0; person.crouching = false;
@@ -117,16 +119,26 @@ export function createArenaStage(host, { menu, loadout, crates, music }) {
     stage.eyes = camera;
   }
   function unstand() { if (!lobby) return; lobby = false; body.show(true); if (stage.eyes === camera) stage.eyes = null; }
-  const pay = n => { stage.data.earned += collection.earn(n); if (n) shooter.sfx.play('brass-earned', { much: Math.min(1, n / 60) }); };
+  // What the player took changes what does not ask by itself
+  upgrades.onTake = () => {
+    const { data, person } = stage, { player } = FIGHTERS, { speed: k, health, reload, rounds, steady } = upgrades, more = health - data.max_hp;
+    data.max_hp = health; data.hp = Math.min(health, data.hp + Math.max(0, more));
+    person.tune({ speed: player.speed * k, runSpeed: player.runSpeed * k, aimSpeed: player.aimSpeed * k, lowSpeed: player.lowSpeed * k });
+    const larger = rounds > shooter.boost.rounds;
+    shooter.boost = { reload, rounds, steady };
+    if (larger) shooter.refill();
+  };
+  const pay = all => { const n = Math.round(all * upgrades.brass); stage.data.earned += collection.earn(n); if (n) shooter.sfx.play('brass-earned', { much: Math.min(1, n / 60) }); };
   // one = who did it, null = the player or `acid` on the ground
   function hurt(harm, one = null, by = '') {
     if (over) return;
+    if (one || by) { if (powers.saves(by !== 'acid')) return; harm *= upgrades.hurts; }
     harmed += harm;
     if (by === 'acid') { burnt += harm; if (burning > 0) return; harm = burnt; burnt = 0; burning = BURNS; }
     const { data, person } = stage;
     data.hp = Math.max(0, data.hp - harm); calm = 0;
     wounds.hurt(stage, (one ?? person).position, harm);
-    if (data.hp > 0) return;
+    if (data.hp > 0 || powers.rises()) return;
     over = true;
     const best = bestScore(place.id), record = data.score > best;
     if (record) keepBest(place.id, data.score);
@@ -144,13 +156,15 @@ export function createArenaStage(host, { menu, loadout, crates, music }) {
     const { x, z } = stage.person.position, far = place.map.gates.filter(g => g.kind !== 'window' || kind !== 'crawler').map(g => ({ g, d: Math.hypot(g.at[0] - x, g.at[1] - z) })).filter(o => o.d > FAR).sort((a, b) => a.d - b.d).slice(0, FEW);
     return far[Math.floor(Math.random() * far.length)]?.g;
   }
+  // A curse calls more of the same ones
+  function more(list) { for (let n = Math.round(list.length * (upgrades.crowd - 1)); n > 0; n--) list.splice(Math.floor(Math.random() * (list.length + 1)), 0, list[Math.floor(Math.random() * list.length)]); }
   function send(dt) {
     const { data } = stage;
     if (!wave) {
       waiting -= dt;
       data.hint = data.wave ? tr('Next one in {0}', Math.max(1, Math.ceil(waiting))) : '';
       if (waiting > 0) return;
-      wave = waveOf(++data.wave); gap = 0.8; wave.shown = 2.4; enemies.wave = wave; witness.fresh(); harmed = 0;
+      wave = waveOf(++data.wave); gap = 0.8; wave.shown = 2.4; enemies.wave = wave; more(wave.list); powers.wave(); witness.fresh(); harmed = 0;
       data.message = tr('Wave {0}', data.wave); data.hint = '';
       shooter.sfx.play('wave-start', { force: 1 });
     }
@@ -180,7 +194,9 @@ export function createArenaStage(host, { menu, loadout, crates, music }) {
       shooter.each(gun => gun.weapon.on(e => { if (e.name === 'fire') heat.add(); }));
       blood = createBlood(s.scene); wet(); blood.follow(body);
       shootsSelf(shooter, body, ({ part, id, share, way, place }) => { if (over) return; body.hit(part, way, WEAPONS[id].push, place); hurt(harmOf(id, part, share)); });
-      enemies = await createEnemies(s, shooter, blood, {
+      powers = createPowers({ stage: s, shooter, upgrades, particles: blood.particles, say });
+      enemies = powers.enemies = await createEnemies(s, shooter, blood, {
+        powers,
         say, ear, onHurt: hurt,
         onHit(one, part, dead, strike = null) { wounds.mark(dead); focus.hit(harmOf(strike ?? shooter.kind.id, part), { part, far: Math.hypot(one.position.x - s.person.position.x, one.position.z - s.person.position.z), strike }); },
         onKill(one, part, strike, doing) {
@@ -192,7 +208,7 @@ export function createArenaStage(host, { menu, loadout, crates, music }) {
       });
       enemies.enter(place.map);
       shooter.melee = { others: () => enemies.live, onHit: enemies.strike };
-      Object.assign(stage, { enemies, body, blood, shooter, upgrades, reset, send: n => { stage.data.wave = n - 1; wave = null; waiting = 0; } });   // for tests
+      Object.assign(stage, { enemies, body, blood, shooter, upgrades, powers, reset, send: n => { stage.data.wave = n - 1; wave = null; waiting = 0; } });   // for tests
       stand();
       settings.on(follow);
     },
@@ -206,6 +222,7 @@ export function createArenaStage(host, { menu, loadout, crates, music }) {
       send(dt);
       burning -= dt;
       enemies.update(dt, !over);
+      powers.update(dt);
       shooter.after(mine, s);
       body.draw(mine);
       blood.update(dt);
