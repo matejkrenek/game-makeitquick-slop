@@ -69,7 +69,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
   function timesOf(moves, style) {
     const { state, spec, charged } = gun.weapon, rounds = state.magazine?.mag.count ?? 0;
     const open = spec.slide?.sear ? !charged && (!rounds || state.slide.x === 0) : state.stop.held || !state.chamber;   // a bolt that waits at its sear is ready, one on its way with rounds under it gets there
-    const { reload, work: pump } = kind.paces, k = moves === kind.pump ? pump : moves === kind.reload || moves === kind.unload || moves === kind.finish ? reload * boost.reload : 1;
+    const { reload, work: pump } = kind.paces, k = moves === kind.pump && !spec.cylinder ? pump : moves === kind.pump || moves === kind.reload || moves === kind.unload || moves === kind.finish ? reload * boost.reload : 1;   // what breaks open is loaded after a shot, not pumped
     return quickened(moves({ had: !!state.magazine, open, held: state.stop.held, calm: quiet > CALM, wastes: !!shooter.supply, rounds, spare: shooter.supply?.left(kind) ?? Infinity, filled: !!state.chambers?.some(Boolean), cocked: !!state.hammer?.cocked, style }), k);
   }
   function begin(moves, style) {

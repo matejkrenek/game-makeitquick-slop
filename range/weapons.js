@@ -8,6 +8,7 @@
 //   pull = s that a click of the trigger lasts at least, for a long pull that has to end with a shot, cocks = how a thumb cocks the hammer and lets it down, mend = what puts it together when looking at it was broken off, see revolver.js
 //   like = its hands are those of another weapon, so changes of grips saved for that one hold for it too. How they move is in ways.js
 //   paces = how many times quicker hands load it, work its pump or bolt and change it for another one, for tuning, see tempo.js
+//   pack = rounds a box counts for one of its magazines, where one alone would be too little, see arena/supply.js, blast = what it shoots goes off where it hits, see arena/blast.js
 //   coat = how it takes the paint of finishes.js, every weapon can have all of them
 //   stripping = where its units are taken and how they lie on the mat, for taking it apart at the table, see workbench.js
 import { glock19 } from '../weapons/glock-19/parts.js';
@@ -40,6 +41,10 @@ import { hands as r8Hands } from '../weapons/r8-revolver/grips.js';
 import { mechanics as r8Mechanics } from '../weapons/r8-revolver/mechanics.js';
 import { r8Revolver } from '../weapons/r8-revolver/parts.js';
 import { shooting as r8Shooting } from '../weapons/r8-revolver/shooting.js';
+import { m79 } from '../weapons/m79/parts.js';
+import { hands as m79Hands } from '../weapons/m79/grips.js';
+import { mechanics as m79Mechanics } from '../weapons/m79/mechanics.js';
+import { shooting as m79Shooting } from '../weapons/m79/shooting.js';
 import { ssg10 } from '../weapons/ssg10/parts.js';
 import { hands as ssgHands } from '../weapons/ssg10/grips.js';
 import { mechanics as ssgMechanics } from '../weapons/ssg10/mechanics.js';
@@ -55,6 +60,7 @@ import { RAILS } from '../weapons/rail/rails.js';
 import { coltMuzzles, macMuzzles, pistolMuzzles } from '../weapons/muzzle/muzzles.js';
 import { akGrips, ssgGrips, svdGrips } from '../weapons/foregrips/foregrips.js';
 import { bolting, inspectingBolt, reloadingBolt, unloadingBolt } from './bolt.js';
+import { breaking } from './breakopen.js';
 import { idlePistol, idleRifle } from './idle.js';
 import { inspecting, inspectingRifle } from './inspects.js';
 import { classic, massive, quick, steady } from './ways.js';
@@ -63,8 +69,8 @@ import { openBolt } from './openbolt.js';
 import { reloading, reloadingMarksman, reloadingRifle, unloading, unloadingRifle } from './moves.js';
 import { wheelgun } from './revolver.js';
 
-const coatOf = { 'ak-47': COATS.long, 'pump-shotgun': COATS.long, 'desert-eagle': COATS.open, 'ssg10': COATS.bolted, 'svd': COATS.scoped, 'r8-revolver': COATS.revolver, 'mac-10': COATS.machine };
-const IN_GAME = ['glock-19', 'cz-p10c', 'walther-pdp', 'pump-shotgun', 'desert-eagle', 'ak-47', 'colt-1911', 'r8-revolver', 'ssg10', 'svd', 'mac-10'];
+const coatOf = { 'ak-47': COATS.long, 'pump-shotgun': COATS.long, 'desert-eagle': COATS.open, 'ssg10': COATS.bolted, 'svd': COATS.scoped, 'r8-revolver': COATS.revolver, 'mac-10': COATS.machine, 'm79': COATS.breaking };
+const IN_GAME = ['glock-19', 'cz-p10c', 'walther-pdp', 'pump-shotgun', 'desert-eagle', 'ak-47', 'colt-1911', 'r8-revolver', 'ssg10', 'svd', 'mac-10', 'm79'];
 export const arsenal = [
   {
     id: 'glock-19', name: 'Glock 19', data: { ...glock19, mechanics: glockMechanics, shooting: glockShooting, hands: glockHands },
@@ -122,6 +128,10 @@ export const arsenal = [
   {
     id: 'mac-10', slot: 'long', name: 'MAC-10', small: true, data: { ...mac10, mechanics: macMechanics, shooting: macShooting, hands: macHands }, ...openBolt,
     full: 30, sights: [], muzzles: macMuzzles, from: [-0.16, -0.38, 0.14], under: [0, -0.2, 0.04], modes: true
+  },
+  {
+    id: 'm79', slot: 'long', name: 'M79', data: { ...m79, mechanics: m79Mechanics, shooting: m79Shooting, hands: m79Hands }, ...breaking,
+    full: 1, pack: 2, blast: true, sights: [], from: [-0.18, -0.3, 0.2], under: [0, 0.1, 0.05]
   }
 ].map(kind => ({ ...kind, paces: { reload: 1, work: 1, draw: 1 }, rails: RAILS[kind.id] ?? [], finishes, data: { ...kind.data, coat: coatOf[kind.id] ?? COATS.pistol } }));
 for (const { id, data } of arsenal) data.inside = inside[id];   // what is inside of it and nobody sees is not drawn

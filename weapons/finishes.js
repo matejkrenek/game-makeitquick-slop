@@ -31,6 +31,7 @@ export const COATS = {
   long: { bare: new RegExp(`^(${INSIDE})$`), scale: 1.5, areas: { barrel: /^(barrel|gas_tube|mag_tube|mag_cap)$/, body: /^handguard_(lower|upper)$/ } },
   scoped: { bare: new RegExp(`^(${INSIDE}|scope_glass|scope_cup)$`), scale: 1.5, areas: { barrel: /^barrel$/, body: /^rear_block$/, things: /^scope$/ } },   // a long weapon with a scope of its own
   revolver: { bare: new RegExp(`^(${INSIDE}|trigger|hammer|loader_.*|sight_insert)$`), areas: { barrel: /^barrel$/ } },   // steel in the hand of the lockwork, and the loader is not a part of it
+  breaking: { bare: new RegExp(`^(${INSIDE}|trigger|loader.*)$`), scale: 1.5, areas: { barrel: /^barrel$/, body: /^forend$/, things: /^leaf$/ } },   // breaks open, the grenade in the hand is not a part of it
   bolted: { bare: new RegExp(`^(${INSIDE}|bolt_.*|trigger|scope_glass)$`), scale: 1.5, areas: { barrel: /^barrel$/, things: /^scope$/ } }   // a bolt action: the whole bolt stays as it is
 };
 export const finishOf = id => finishes.find(f => f.id === id) ?? null;
