@@ -208,32 +208,35 @@ function cushion(kit, rnd, tint, k) {
   const cell = (list, i, j, a, m) => { const b = a + 1, c = a + m, d = c + 1; if ((i - j + 8 * step) % step === 0 || ((i + j + 1) % step && (i + j) % 2)) list.push(a, b, d, a, d, c); else list.push(a, b, c, b, d, c); };
   for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) cell(index, i, j, j * n + i, n);
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(index); g.computeVertexNormals(); kit.put('leather', g, [0, 0, 0], { tint });
-  kit.shape(new THREE.BoxGeometry(w, h, 0.08), [0, 0, 0.04], 'cloth');
-  for (let j = 4; j < nv; j += 4) for (let i = 4; i < nu; i += 4) if ((i % step === 0) === (j % step === 0) && rnd() < 0.94) kit.put('leather', new THREE.SphereGeometry(0.0125, 7, 2, 0, 2 * PI, 0, PI / 2).rotateX(PI / 2), [(i / nu - 0.5) * w, (j / nv - 0.5) * h, deep(i, j) - 0.001], { scale: [1, 1, 0.62], tint: '#6f654e' });
+  for (let j = 4; j < nv; j += 4) for (let i = 4; i < nu; i += 4) if ((i % step === 0) === (j % step === 0) && rnd() < 0.94) kit.put('leather', new THREE.ConeGeometry(0.0125, 0.007, 7, 1, true).rotateX(PI / 2), [(i / nu - 0.5) * w, (j / nv - 0.5) * h, deep(i, j) + 0.0035], { tint: '#6f654e' });
   // A stain over a x b cells of the grid, it is cut into the same triangles, so nothing of the cover comes through
   const stain = (i0, j0, a, b, what, name) => { const p = [], uv = [], list = []; for (let j = 0; j <= b; j++) for (let i = 0; i <= a; i++) { p.push(((i0 + i) / nu - 0.5) * w, ((j0 + j) / nv - 0.5) * h, deep(i0 + i, j0 + j) + 0.002); uv.push(i / a, j / b); } for (let j = 0; j < b; j++) for (let i = 0; i < a; i++) cell(list, i0 + i, j0 + j, j * (a + 1) + i, a + 1); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(list); g.computeVertexNormals(); kit.put(name, mark(g, what), [0, 0, 0], { uv: 'own' }); };
   return { at, stain };
 }
-export function padding(kit, rnd) {
-  const tint = '#bdb296', Y = 0.12, { w, h } = PAD, tall = 2 * h + 0.012;
-  for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) kit.within([(i - 0.5) * (w + 0.006), Y + h / 2 + j * (h + 0.012), 0], 0, () => {
+// One column of it, two cushions high, or only the upper one over something that stands there
+export const COLUMN = 0.63, padded = { full: [0.07, 2.25], upper: [1.12, 2.25] };
+export function column(kit, rnd, upper = false) {
+  const tint = '#bdb296', Y = 0.12, { w, h } = PAD, tall = 2 * h + 0.012, low = upper ? Y + h + 0.006 : Y;
+  kit.shape(new THREE.BoxGeometry(COLUMN, Y + tall - low, 0.08), [0, (Y + tall + low) / 2, 0.04], 'cloth');
+  for (let j = upper ? 1 : 0; j < 2; j++) kit.within([0, Y + h / 2 + j * (h + 0.012), 0], 0, () => {
     const { at, stain } = cushion(kit, rnd, tint, 1 - j);
-    if (rnd() < 0.3) stain(1 + floor(rnd() * 5), 2 + floor(rnd() * 16), 10, 13, ...rnd.pick([['dirt', 'grime'], ['dirt2', 'grime'], ['splash', 'dried'], ['wiped', 'dried']]));
-    else if (rnd() < 0.2) stain(2 + floor(rnd() * 8), 6 + floor(rnd() * 16), 5, 6, 'hand', 'dried');
-    if (rnd() < 0.2) {
+    if (rnd() < 0.22) stain(1 + floor(rnd() * 5), 2 + floor(rnd() * 16), 10, 13, ...rnd.pick([['dirt', 'grime'], ['dirt2', 'grime'], ['splash', 'dried'], ['wiped', 'dried']]));
+    else if (rnd() < 0.12) stain(2 + floor(rnd() * 8), 6 + floor(rnd() * 16), 5, 6, 'hand', 'dried');
+    if (rnd() < 0.14) {
       // Torn open: the lips of the cover stand up around the foam
       const x = rnd.of(-0.1, 0.1), y = rnd.of(-0.3, 0.3), a = rnd.of(0.1, 0.15), lean = rnd.of(-0.5, 0.5), rim = t => { const u = cos(t) * a, v = sin(t) * a * 0.34 * (1 + 0.28 * sin(t * 5 + y * 30)); return [x + u * cos(lean) - v * sin(lean), y + u * sin(lean) + v * cos(lean)]; };
       kit.put('cloth', form((u, v) => { const [px, py] = rim(u * 2 * PI), q = 1 - v, ax = x + (px - x) * q, ay = y + (py - y) * q; return [ax, ay, at(px, py) + 0.004 + 0.03 * dome(q) + 0.007 * sin(ax * 170 + ay * 90) * sin(ay * 210) * (1 - q)]; }, 20, 6, { round: true, shade: (u, v) => 0.62 + 0.38 * v }), [0, 0, 0], { tint: '#b39c66' });
       kit.put('leather', form((u, v) => { const t = u * 2 * PI, [px, py] = rim(t), q = 1 + 0.32 * (1 - v) + 0.05 * sin(t * 9), ax = x + (px - x) * q, ay = y + (py - y) * q; return [ax, ay, at(ax, ay) + (v < 0.3 ? 0.001 : 0.018 + 0.008 * sin(t * 4 + x * 40))]; }, 26, 3, { round: true, shade: (u, v) => 0.8 - 0.3 * v }), [0, 0, 0], { tint });
-    } else if (rnd() < 0.24) {
+    } else if (rnd() < 0.16) {
       // Days somebody counted
       const x = rnd.of(-0.2, 0.02), y = rnd.of(-0.2, 0.3); for (let q = 0, m = 4 + floor(rnd() * 11); q < m; q++) { const five = q % 5 === 4, u = x + floor(q / 5) * 0.085 + (five ? 0.022 : q % 5 * 0.0145), lean = five ? 1.1 : rnd.of(-0.1, 0.1); kit.put('gloom', form((a, b) => { const l = (b - 0.5) * (five ? 0.075 : 0.062), px = u + sin(lean) * l + (a - 0.5) * 0.0042 * (1.3 - b * 0.6), py = y + cos(lean) * l; return [px, py, at(px, py) + 0.0025]; }, 1, 5), [0, 0, 0], { tint: '#6a5a48' }); }
     }
   });
-  // Piping between them and a frame with nails
-  for (const x of [-0.316 * 2, 0, 0.316 * 2]) kit.put('leather', sweep([Y, Y + tall].map(y => V([x, y, 0.014])), ring(0.008, 6)), [0, 0, 0], { tint: '#8a7f66' }); kit.put('leather', sweep([-0.63, 0.63].map(x => V([x, Y + tall / 2, 0.014])), ring(0.008, 6)), [0, 0, 0], { tint: '#8a7f66' });
-  for (const y of [Y - 0.022, Y + tall + 0.022]) { kit.box('trim', 1.262, 0.044, 0.03, [0, y - 0.022, 0.015], wooden('#5a4a38', { edge: 0.006 })); for (let i = 0; i < 8; i++) cyl(kit, 'steel', 0.006, 0.004, [-0.56 + i * 0.16, y, 0.0315], { lie: 'z', tint: '#8f8a7a', seg: 5 }); }
+  // Piping at its sides and between the two, and boards with nails
+  for (const x of [-1, 1]) kit.put('leather', sweep([low, Y + tall].map(y => V([x * COLUMN / 2, y, 0.014])), ring(0.008, 4)), [0, 0, 0], { tint: '#8a7f66' }); if (!upper) kit.put('leather', sweep([-1, 1].map(x => V([x * COLUMN / 2, Y + tall / 2, 0.014])), ring(0.008, 5)), [0, 0, 0], { tint: '#8a7f66' });
+  for (const y of [low - 0.022, Y + tall + 0.022]) { kit.box('trim', COLUMN + 0.002, 0.044, 0.03, [0, y - 0.022, 0.015], wooden('#5a4a38', { edge: 0 })); for (let i = 0; i < 4; i++) kit.put('steel', new THREE.CircleGeometry(0.0065, 6), [(i - 1.5) * 0.16, y, 0.0306], { tint: '#8f8a7a' }); }
 }
+export function padding(kit, rnd) { for (const s of [-1, 1]) kit.within([s * COLUMN / 2, 0, 0], 0, () => column(kit, rnd)); }
 const dome = q => Math.sqrt(max(0, 1 - q * q));
 
 // ---- Wall bars

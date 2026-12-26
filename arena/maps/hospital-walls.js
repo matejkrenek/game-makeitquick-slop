@@ -2,7 +2,7 @@
 //   dress(kit, plan, rnd, written)   written = places of texts on walls [{ x, z }], nothing is hung over them
 import * as THREE from 'three';
 import { upright } from '../../duel/maps/large/kit.js';
-import { hooks, padding, tools, wallBars } from './hospital-fine.js';
+import { COLUMN, column, hooks, padded, padding, tools, wallBars } from './hospital-fine.js';
 import { cube, cyl, drape, teddy } from './hospital-rooms.js';
 import { LIT, SHEETS as S, film, lit, sheet, telly } from './hospital-pictures.js';
 import { WORDS, board } from './hospital-surfaces.js';
@@ -65,7 +65,7 @@ export const ON = {
   radiology: ['lightbox', 'lightbox', 'danger', 'body', 'whiteboard', 'danger', 'lightbox', 'vent', 'hooks'], pharmacy: ['cupboard', 'shelf', 'cupboard', 'poster', 'calendar', 'shelf', 'notices', 'aid', 'danger'], care: ['gases', 'gases', 'lightbox', 'gases', 'soap', 'whiteboard', 'aid', 'gases', 'vent', 'poster'], emergency: ['gases', 'lightbox', 'aid', 'gases', 'poster', 'phone', 'whiteboard', 'soap', 'gases', 'plan'],
   children: ['drawings', 'drawings', 'picture', 'drawings', 'eyes', 'drawings', 'hooks', 'drawings', 'poster', 'drawings'], chapel: ['glass', 'glass', 'saint', 'glass', 'saint', 'cross', 'glass', 'saint', 'notices', 'glass'], laundry: ['pipes', 'hooks', 'shelf', 'pipes', 'fuses', 'vent', 'poster', 'hooks', 'vent', 'shelf'], boiler: ['pipes', 'tools', 'voltage', 'pipes', 'fuses', 'extinguisher', 'pipes', 'vent', 'tools', 'voltage', 'pipes'],
   dentist: ['lightbox', 'poster', 'cupboard', 'eyes', 'soap', 'picture', 'cupboard', 'calendar', 'poster'], washroom: ['pipes', 'soap', 'poster', 'soap', 'vent', 'pipes', 'hooks', 'vent'], therapy: ['ladder', 'ladder', 'body', 'poster', 'ladder', 'hooks', 'whiteboard', 'poster', 'tv'], archive: ['notices', 'fuses', 'picture', 'vent', 'calendar', 'pipes', 'extinguisher'], kitchen: ['cupboard', 'shelf', 'cupboard', 'poster', 'extinguisher', 'vent', 'shelf', 'calendar', 'hooks'],
-  staff: ['hooks', 'notices', 'picture', 'calendar', 'cupboard', 'hooks', 'poster', 'picture', 'plan'], isolation: ['padding', 'padding', 'padding', 'padding', 'padding', 'padding', 'padding', 'padding', 'cross', 'padding', 'padding', 'padding', 'body']
+  staff: ['hooks', 'notices', 'picture', 'calendar', 'cupboard', 'hooks', 'poster', 'picture', 'plan'], isolation: ['padding', 'cross', 'body']
 };
 // Things that hide the wall behind them up to this height, others about 1.1 m
 const TALL = { locker: 2, wide: 2, files: 1.95, shelf: 2.1, long: 2.1, vending: 1.9, drawers: 2.3, tray: 2.3, curtain: 2.1, monitor: 1.95, fume: 3.1, stove: 3.1, xray: 2.6, bay: 2.1, care: 2, oxygen: 1.5, switchboard: 3.1, tank: 3.1, pump: 1.7, washers: 3.1, cubicles: 2.1, sinks: 2.05, urinals: 1.5, bookcase: 2.05, stacks: 2.1, stafflockers: 2, fridge: 2.05, buffet: 1.55, tv: 1.5, bunk: 1.8, kiosk: 1.7, altar: 3, stall: 3.1, armoury: 3.1, boxes: 1.65, pallet: 1.15, heap: 1.5, balls: 1.5, ventilator: 1.5, dental: 2.1, pillar: 3.1, strapped: 1.7, dollhouse: 1.5, bench: 1.35, treadmill: 1.4, sofa: 0.95, cleaning: 1.5, bedside: 1.2, bed: 1.15, restraint: 1.15 };
@@ -104,6 +104,7 @@ export function dress(kit, plan, rnd, written = []) {
   zones.forEach((zone, i) => {
     const mine = sides.filter(o => o.zone === i), long = mine.reduce((n, o) => n + o.to - o.from, 0), list = ON[zone.type] ?? ON.office, n = Math.round(zone.kind === 'corridor' ? long / 2.6 : max(7, long / 3.4));
     if (!mine.length) return;
+    if (zone.type === 'isolation') mine.forEach(o => cover(kit, o, rnd));
     // What gives oxygen belongs over a bed
     for (const it of items) if (it.zone === i && ['bed', 'bedside', 'care', 'smallbed'].includes(it.id) && zone.type !== 'children') for (const o of mine) if (o.taken.length && abs(sin(it.turn - o.turn)) < 0.1 && cos(it.turn - o.turn) > 0) { const u = it.at[o.e.turn ? 1 : 0], near = abs((o.e.turn ? it.at[0] : it.at[1]) - o.face) < 1.4; if (near && it.id !== 'care' && rnd() < 0.8) place(o, 'gases', u); }
     for (let k = 0; k < n; k++) for (let t = 0; t < 7; t++) { const o = mine[floor(rnd() * mine.length)]; if (place(o, list[k % list.length], rnd.of(o.from, o.to))) break; }
@@ -111,6 +112,11 @@ export function dress(kit, plan, rnd, written = []) {
   });
   zones.forEach((zone, i) => scatter(kit, plan, zone, i, rnd));
   above(kit, plan, rnd);
+}
+// All of a wall behind cushions, wherever it is free
+function cover(kit, o, rnd) {
+  const put = []; for (let u = o.from + COLUMN / 2; u + COLUMN / 2 <= o.to;) { const fits = Object.keys(padded).find(k => free(o, u - COLUMN / 2, u + COLUMN / 2, ...padded[k])); if (!fits) { u += 0.04; continue; } on(kit, o, u, () => column(kit, rnd, fits === 'upper')); put.push([u - COLUMN / 2, u + COLUMN / 2, ...padded[fits]]); u += COLUMN; }
+  o.taken.push(...put);
 }
 export function handrail(kit, long) { kit.box('trim', long - 0.1, 0.11, 0.035, [0, 0.86, 0.085], { tint: '#6b5138', edge: 0.012 }); for (let k = 0, n = Math.ceil(long / 1.6) + 1; k < n; k++) kit.box('steel', 0.04, 0.05, 0.07, [(-0.5 + k / (n - 1)) * (long - 0.4), 0.89, 0.035], some('#8d9896')); }
 // Something to hold on to along a corridor, wherever the wall is free
