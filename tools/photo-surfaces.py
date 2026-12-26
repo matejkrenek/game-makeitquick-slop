@@ -17,8 +17,12 @@ PHOTOS = {
 AMBIENT = {
     'glazed': ['Tiles133C', 1.8, False, 1024], 'terrazzo': ['Tiles040', 2.4, False, 1024], 'checker': ['Tiles012', 1.6, False, 1024], 'speckled': ['Terrazzo001', 1.2, False, 1024],
     'peeling': ['PaintedPlaster015', 2.6, False, 1024], 'panels': ['OfficeCeiling001', 3.6, False, 1024], 'enamel': ['PaintedMetal012', 1.8, False, 1024],
+    'marble': ['Marble004', 2, False, 1024], 'blackmarble': ['Marble017', 2, False, 512], 'travertine': ['Travertine009', 1.6, False, 1024], 'veneer': ['Wood048', 1.5, False, 1024], 'wallpaint': ['Plaster001', 2, False, 512],
+    'linen': ['Fabric036', 0.35, False, 512], 'knit': ['Fabric018', 0.16, False, 512], 'hide': ['Leather028', 0.7, False, 512], 'pile': ['Carpet012', 1, False, 512],
 }
-CALM = {'enamel': 0.42, 'speckled': 0.5}   # these are shown with only a part of their contrast, on things of every colour it would be too much
+SLABS = {'marble', 'blackmarble'}               # cut into 2 x 2 slabs, each one a different part of the stone, with thin joints
+GREY = {'linen', 'knit', 'hide', 'pile', 'wallpaint'}   # only light and dark, their colour is the tint of the thing
+CALM = {'enamel': 0.42, 'speckled': 0.5, 'veneer': 0.6}   # these are shown with only a part of their contrast, on things of every colour it would be too much
 here = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'duel', 'maps', 'surfaces')
 source, total, lines = sys.argv[1], 0, []
 light = lambda v: np.where(v <= 0.04045, v / 12.92, ((v + 0.055) / 1.055) ** 2.4)
@@ -112,6 +116,18 @@ for name, (id, metres, turned, size) in {**PHOTOS, **AMBIENT}.items():
         continue
     color, bumps, arm = read(id, 'Diffuse', size, turned), read(id, 'nor_gl', size, turned), read(id, 'arm', size // 2, turned)
     if turned: bumps = np.stack([1 - bumps[..., 1], bumps[..., 0], bumps[..., 2]], -1)   # what went to the right goes up now
+    if name in SLABS:
+        half, rnd = size // 2, np.random.default_rng(8)
+        whole, dents = read(id, 'Diffuse', half * 3 // 2, False), read(id, 'nor_gl', half * 3 // 2, False)
+        color, bumps = np.zeros((size, size, 3), np.float32), np.zeros((size, size, 3), np.float32)
+        for k in range(4):
+            at, off, turn = np.s_[k // 2 * half:(k // 2 + 1) * half, k % 2 * half:(k % 2 + 1) * half], rnd.integers(0, half * 3 // 2, 2), 2 * (k % 2)
+            color[at] = np.rot90(np.roll(whole, off, (0, 1))[:half, :half], turn) * rnd.uniform(0.94, 1.0)
+            flat = np.roll(dents, off, (0, 1))[:half, :half]; bumps[at] = flat if not turn else np.rot90(np.stack([1 - flat[..., 0], 1 - flat[..., 1], flat[..., 2]], -1), 2)
+        d = np.abs((np.arange(size) + 0.5) % half - half / 2) - half / 2 + size / 1024 * 1.6; joint = np.clip(np.maximum(d[None, :], d[:, None]) * 1024 / size, 0, 1)[..., None]
+        color = color * (1 - joint) + np.array([0.42, 0.39, 0.35]) * joint * color.mean() ** 0.5
+        arm[..., 1] = np.clip(arm[..., 1], 0.12, 1)
+    if name in GREY and color is not None: grey = color.mean(-1, keepdims=True); color = np.clip(np.repeat((1 + (grey / grey.mean() - 1) * (0.4 if name == 'pile' else 1)) * 0.72, 3, -1), 0, 1)
     mean, sheet = None, np.full((size * 5 // 2, size, 3), 0.5, np.float32)
     if color is not None:
         shade = read(id, 'arm', size, turned)[..., :1]
