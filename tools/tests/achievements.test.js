@@ -39,9 +39,9 @@ test('a kill counts for what it was', () => {
   assert.deepEqual(by({ ...sniper, scoped: true }), []); assert.deepEqual(by(sniper), ['noscope']);
   assert.deepEqual(by({ ...sniper, spin: 360, air: true }), ['air', 'noscope', 'noscope-air', 'noscope-spin']);
   assert.deepEqual(by({ far: FAR, last: true }), ['far', 'last-round']);
-  assert.deepEqual(by({ times: 5, moves: ['slide', 'jump', 'vault', 'dodge', 'frontflip', 'roll-back'] }), ['combo-2', 'combo-3', 'combo-5', 'roll', 'sink']);
+  assert.deepEqual(by({ times: 3, moves: ['slide', 'jump', 'vault', 'dodge', 'frontflip', 'roll-back'] }), ['combo-2', 'combo-3', 'combo-5', 'roll', 'sink']);
   assert.deepEqual(by({ part: 'head', moves: ['slide', 'jump'] }), ['textbook']); assert.deepEqual(by({ part: 'head', moves: ['jump', 'slide'] }), []);
-  assert.deepEqual(by({ ...near('kick-side'), times: 5 }), ['boot', 'combo-2', 'combo-3', 'combo-5', 'ten']);
+  assert.deepEqual(by({ ...near('kick-side'), times: 3 }), ['boot', 'combo-2', 'combo-3', 'combo-5', 'ten']);
   assert.deepEqual(by({ ...near('kick-side'), foe: 'brute', hp: 0.05, focus: 2 }), ['barely', 'boot', 'brute', 'focus', 'focus-two']);
 });
 test('zombies have their own', () => {

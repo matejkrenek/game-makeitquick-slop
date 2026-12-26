@@ -218,7 +218,7 @@ export const elements = {
         g.restore();
         return;
       }
-      const color = times >= 3 ? WARM : times >= 2 ? BLUE : WHITE, size = 1.1 + 0.08 * min(4, times - 1);
+      const color = times >= 2.2 ? WARM : times >= 1.6 ? BLUE : WHITE, size = 1.1 + 0.13 * min(3, times - 1);
       if (moves.length !== m.count) { m.age = moves.length > (m.count ?? 0) ? 0 : 1; m.count = moves.length; }   // the list holds only the last ones, then `beat` tells of a new one
       m.age = min(m.age + dt, beat);
       if (guards) put(g, caps(tr('Less damage')), x + 1, y - 5, { font: 'hud-caps', shadow: true });

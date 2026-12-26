@@ -1,6 +1,11 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.146.0', date: '2026-12-26', changes: [
+    ['Combos: every move adds less and the highest combo is ×4 instead of ×5, so it takes a long and varied line to get there', 'Komba: každý trik přidá míň a nejvyšší kombo je ×4 místo ×5, takže je na něj potřeba dlouhá a pestrá série'],
+    ['Combos: wall jumps and wall runs can follow each other from wall to wall as long as you want, repeating them no longer ends the combo. Three of anything else in a row still do', 'Komba: odrazy od zdi a běhy po zdi na sebe můžou navazovat ze zdi na zeď, jak dlouho chceš, jejich opakování už kombo neukončí. Třikrát cokoli jiného za sebou ho ukončí dál'],
+    ['Achievements for combos ask for ×1.5, ×2 and ×3 now. What you have already earned stays yours', 'Achievementy za komba teď chtějí ×1.5, ×2 a ×3. Co už máš splněné, ti zůstává']
+  ] },
   { version: '0.145.1', date: '2026-12-26', changes: [
     ['Replays: shots through your own eyes show your whole arms again, not only the gloves, also in the film after you die', 'Záznamy: v záběrech tvýma očima jsou zase vidět celé ruce, ne jen rukavice, i ve filmu po tvé smrti']
   ] },
