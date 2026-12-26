@@ -67,10 +67,11 @@ export const screens = () => [
     ['hud-level', { a: 'lb', x: 11, y: -36, w: 92, h: 14 }],
     ['hud-upgrades', { a: 'cc', x: 0, y: -12, w: 464, h: 160 }],
     ['hud-brass', { a: 'lb', x: 11, y: -54, w: 90, h: 14 }],
-    ['hud-health', { a: 'cb', x: -76, y: -10, w: 92, h: 30 }],
-    ['hud-rounds', { a: 'cb', x: 76, y: -10, w: 92, h: 30 }],
-    ['hud-weapons', { a: 'rb', x: -11, y: -8, w: 130, h: 100 }],
-    ['hud-focus', { a: 'cb', x: 0, y: -10, w: 44, h: 30 }],
+    ['hud-health', { a: 'cb', x: -76, y: -10, w: 92, h: 30, show: 'stands' }],
+    ['hud-rounds', { a: 'cb', x: 76, y: -10, w: 92, h: 30, show: 'stands' }],
+    ['hud-weapons', { a: 'rb', x: -11, y: -8, w: 130, h: 100, show: 'stands' }],
+    ['hud-watched', { a: 'cb', x: 0, y: -10, w: 130, h: 30, show: 'watches' }],
+    ['hud-focus', { a: 'cb', x: 0, y: -10, w: 44, h: 30, show: 'stands' }],
     ['hud-combo', { a: 'cc', x: 150, y: 24, w: 120, h: 72 }],
     ['hud-hints', { a: 'cb', x: 0, y: -52, w: 300, h: 14 }],
     ['hud-taken', { a: 'lt', x: 10, y: 24, w: 124, h: 100 }]
@@ -367,7 +368,7 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
   }
   function rises(share = 1) {
     const { person, data } = stage;
-    down = false; up = 0; spectate.leave(); wounds.clear(); focus.fresh();
+    down = data.watching = false; up = 0; spectate.leave(); wounds.clear(); focus.fresh();
     for (const action of ['aim', 'run']) stage.input.off(action);   // where one press begins them
     person.stand(); person.focus = null; person.hand.visible = true; body.rise(); body.show(true);
     shooter.renew({ keep: true, same: true });
@@ -377,7 +378,13 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
   function lies(real, s) {
     const { data } = s;
     stood += real;
-    if (stood > 1.6) { const who = mates.list.find(m => m.foe === spectate.who && !m.down) ?? mates.list.find(m => !m.down); if (who && spectate.who !== who.foe) spectate.follow(who.foe); if (spectate.who) { spectate.turn(s.input.down('shove')); spectate.frame(real); } }
+    if (stood > 1.6) {
+      const fight = mates.list.filter(m => !m.down).map(m => m.foe);
+      if (fight.length && !fight.includes(spectate.who)) spectate.follow(fight[0]);
+      if (spectate.who) { spectate.pick(s.input, s.ui.screen === 'arena' ? fight : []); spectate.turn(s.input.down('shove')); spectate.frame(real); }
+      const m = mates.list.find(m => m.foe === spectate.who), of = m && party.of(m.seat);
+      data.watching = !!spectate.who; data.watched = of ? { name: nameOf(m.seat), hp: m.down ? 0 : of.hp, max_hp: of.max } : null;
+    }
     up = Math.max(0, Math.min(1, up + (mates.helps(s.person.position) ? real : -real) / RISES.takes));
     data.message = tr('You are down'); data.hint = up > 0 ? tr('Somebody gets you up, {0} %', Math.round(up * 100)) : tr('Somebody has to come and get you up');
     if (up >= 1) rises(RISES.health);
@@ -563,7 +570,7 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
   const stage = createStage3d(host, {
     look: LOOK,
     live: ['arena'], guard: true, away: 'arena-away', person: { x: 0, z: 0 },
-    data: { hints: [], fps: 0, hp: PLAYER.health, max_hp: PLAYER.health, wave: 0, round: '', boss: null, bosses: 0, floor: 1, level: 1, levels, left: 0, kills: 0, heads: 0, falls: 0, score: 0, earned: 0, message: '', hint: '', result: '', mates: [], ping: '', net: '', friend: '', code: '', guest: false, standing: 'Paused', invite: '', search: '', seek: 'Search for players', best: 0, furthest: 0, record: '', loading: false, begun: false, shooter },
+    data: { hints: [], fps: 0, hp: PLAYER.health, max_hp: PLAYER.health, wave: 0, round: '', boss: null, bosses: 0, floor: 1, level: 1, levels, left: 0, kills: 0, heads: 0, falls: 0, score: 0, earned: 0, message: '', hint: '', result: '', mates: [], watching: false, watched: null, ping: '', net: '', friend: '', code: '', guest: false, standing: 'Paused', invite: '', search: '', seek: 'Search for players', best: 0, furthest: 0, record: '', loading: false, begun: false, shooter },
     actions: { ...shooter.actions, ...PICKS, board: ['Tab'], ...testing.actions },
     async build(s) {
       const { person } = s, turn = person.look;
@@ -670,7 +677,7 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
       if (screen !== 'arena') return;
       slowed(g, w, h, focus.deep);
       if (!over && !down && !shooter.asked) boxes.paint(g, w, h);
-      wounds.paint(g, w, h, down ? 0 : s.data.hp);
+      if (spectate.who) spectate.paint(g, w, h); else wounds.paint(g, w, h, down ? 0 : s.data.hp);
       for (const { foe, seat, down: fell } of mates.list) {
         const { x, y, z } = foe.person.position, camera = s.eyes ?? s.person.camera;
         if (foe === spectate.who) continue;
