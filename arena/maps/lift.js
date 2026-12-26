@@ -17,7 +17,7 @@ export function createDoors(scene, m, kit) {
     scene.add(o);
     return o;
   });
-  light.position.set(0, 2.3, SOUTH + T / 2 + LIFT.deep / 2); scene.add(light);
+  light.position.set(0, 2.3, SOUTH + T / 2 + LIFT.deep / 2); scene.add(light); scene.userData.lamps?.add(light);
   const sign = [-0.42, 0.42].map(x => mesh(new THREE.SphereGeometry(0.05, 14, 8, 0, 2 * Math.PI, 0, Math.PI / 2).rotateX(-Math.PI / 2), m.lampRed, x, 2.68, SOUTH - T / 2));
   for (const [z, turn, y] of [[SOUTH - T / 2 - 0.012, Math.PI, 2.68], [SOUTH + T / 2 + 0.004, 0, 2.42]]) mesh(new THREE.PlaneGeometry(0.42, 0.24).rotateY(turn), m.number, 0, y, z);
   const { y: low } = wall.min, { y: high } = wall.max;

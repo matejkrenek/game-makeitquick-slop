@@ -1,6 +1,7 @@
 // Everything that stands in the hospital, drawn around its middle with the back to -z. PIECES in plan.js says how large each is, DRAW has the same names. Everything goes into a kit of duel/maps/large/kit.js
 import * as THREE from 'three';
 import { soft, upright } from '../../duel/maps/large/kit.js';
+import { mark } from './hospital-surfaces.js';
 import { HIGH, LIFT, SOUTH, T } from './plan.js';
 import { bar, pipe, stands } from './things.js';
 
@@ -15,7 +16,7 @@ function bed(kit, rnd, { sheet = true } = {}) {
   for (const s of [-1, 1]) kit.box('steel', 0.05, 0.07, 2.0, [s * 0.44, 0.42, 0], o); kit.box('steel', 0.88, 0.04, 1.96, [0, 0.44, 0], { tint: '#8b9390' });
   for (const [z, h] of [[-1.0, 1.08], [1.0, 0.86]]) { tube(kit, [[-0.44, 0.2, z], [-0.44, h - 0.06, z], [-0.38, h, z], [0.38, h, z], [0.44, h - 0.06, z], [0.44, 0.2, z]], 0.02, FRAME); for (const u of [-0.22, 0, 0.22]) kit.put('steel', new THREE.CylinderGeometry(0.01, 0.01, h - 0.45, 6), [u, (h + 0.45) / 2, z], o); }
   kit.box('cloth', 0.86, 0.15, 1.9, [0, 0.48, 0], { tint: '#b7b7a5', edge: 0.04, hit: 'cloth' }); kit.box('cloth', 0.56, 0.1, 0.34, [rnd.of(-0.08, 0.08), 0.63, -0.72], { tint: '#d3d3c6', edge: 0.045, turn: rnd.of(-0.2, 0.2) });
-  if (sheet) { const g = new THREE.PlaneGeometry(1.04, 1.2, 14, 14).rotateX(-PI / 2), p = g.attributes.position, k = rnd() * 9; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); p.setY(i, 0.645 + 0.02 * sin(x * 13 + z * 7 + k) + 0.014 * sin(z * 19 + k) - 0.55 * max(0, abs(x) - 0.42)); } g.computeVertexNormals(); kit.put('cloth', g, [0, 0, 0.35], { tint: rnd.pick(['#8fae9f', '#9fb1bd', '#c3c1ae']) }); }
+  if (sheet) { const g = new THREE.PlaneGeometry(1.04, 1.2, 14, 14).rotateX(-PI / 2), p = g.attributes.position, k = rnd() * 9; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); p.setY(i, 0.672 + 0.02 * sin(x * 13 + z * 7 + k) + 0.014 * sin(z * 19 + k) - 0.55 * max(0, abs(x) - 0.42)); } g.computeVertexNormals(); kit.put('cloth', g, [0, 0, 0.35], { tint: rnd.pick(['#8fae9f', '#9fb1bd', '#c3c1ae']) }); }
   stands(kit, 0.94, 0.66, 2.06, [0, 0, 0], 'cloth');
 }
 function gurney(kit) {
@@ -161,7 +162,6 @@ export function cabin(kit) {
   // Beside the door inside: buttons and the number of the floor
   for (const s of [-1, 1]) kit.block('steel', (W - door) / 2, H, 0.06, [s * (door / 2 + (W - door) / 4), 0, z0 + 0.03], 'metal', { tint: '#666f6c', edge: 0 });
   kit.box('steel', 0.24, 0.8, 0.02, [1.12, 0.95, z0 + 0.07], { tint: '#9aa29f', edge: 0.006 }); for (let j = 0; j < 6; j++) for (const s of [-1, 1]) kit.put(j === 4 && s > 0 ? 'lampRed' : 'white2', new THREE.CylinderGeometry(0.022, 0.022, 0.014, 14).rotateX(PI / 2), [1.12 + s * 0.05, 1.05 + j * 0.1, z0 + 0.086], { uv: 'own', tint: '#d9dcd4' });
-  kit.put('blood', quarter(new THREE.PlaneGeometry(0.9, 0.9), 2), [W / 2 - 0.022, 1.2, z + 0.5], { uv: 'own', turn: -PI / 2 }); kit.put('blood', quarter(new THREE.PlaneGeometry(1.3, 1.3).rotateX(-PI / 2), 1), [-0.5, 0.02, z + 0.5], { uv: 'own', turn: 2 });
+  kit.put('blood', mark(new THREE.PlaneGeometry(0.24, 0.24), 'hand'), [W / 2 - 0.022, 1.2, z + 0.5], { uv: 'own', turn: -PI / 2 }); kit.put('blood', mark(new THREE.PlaneGeometry(1.3, 1.3).rotateX(-PI / 2), 'splash'), [-0.5, 0.02, z + 0.5], { uv: 'own', turn: 2 });
 }
 // One of four pictures of blood or grime
-export const quarter = (g, i) => { const uv = g.attributes.uv; for (let q = 0; q < uv.count; q++) uv.setXY(q, (uv.getX(q) + i % 2) / 2, (uv.getY(q) + (i >> 1)) / 2); return g; };

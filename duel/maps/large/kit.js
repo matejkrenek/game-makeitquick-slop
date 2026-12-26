@@ -189,7 +189,7 @@ export function layer(material, [x0, z0, x1, z1], strong, y = 0.004, grain = 0.5
   o.receiveShadow = true; o.matrixAutoUpdate = false; o.raycast = () => {};
   return o;
 }
-const NOISE = `
+export const NOISE = `
 float dice2(vec2 p) { p = fract(p * vec2(0.1031, 0.1137)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x * 7.13); }
 float cloud2(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(dice2(i), dice2(i + vec2(1.0, 0.0)), f.x), mix(dice2(i + vec2(0.0, 1.0)), dice2(i + vec2(1.0)), f.x), f.y); }`;
 // Large spots of light and dark, so that a repeating picture is not seen on a wide ground. edge = the material of a layer(): how uneven its border is, null = it covers everything. wet = share of the ground that shines
