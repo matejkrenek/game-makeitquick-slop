@@ -4,8 +4,8 @@ Needs numpy, scipy, pillow, rectpack, meshoptimizer, and bpy for the occlusion. 
 Bodies, clothes, hair and skins are the graphical assets of MakeHuman (CC0, see hand_base.py).
 
 Every body is stretched to the joints of the dummy, limb by limb, so 3d/puppet.js moves it and it falls exactly like the dummy. It stands straight with its arms down and looks to -Z, metres.
-Attributes of the only mesh: skinIndex are numbers of parts in the order of PARTS of puppet.js, 15 is the jaw; _mark = [cloth that can be dyed, glow of the eyes, hair, 1].
-`extras` of the mesh: jaw = its joint, eyes = middle of the left and of the right eyeball, face = what the face can do, see FACE and write(), lod = indices of a coarse shape on the same points, for shadows and far away, hair = { long, middle, round }: hair that hangs down however the head is turned: _mark.z is how far below its roots a point is, 1 = `long` m, and the skull is an egg with this middle and these radii, soft = { triangles of each part, first and count } of the index, which is sorted by the parts.
+Attributes of the only mesh: skinIndex are numbers of parts in the order of PARTS of puppet.js, 15 is the jaw; _mark = [cloth that can be dyed, glow of the eyes, hair, 1, or the number of the plate / 255 for a crust].
+`extras` of the mesh: jaw = its joint, eyes = middle of the left and of the right eyeball, face = what the face can do, see FACE and write(), lod = indices of a coarse shape on the same points, for shadows and far away, hair = { long, middle, round }: hair that hangs down however the head is turned: _mark.z is how far below its roots a point is, 1 = `long` m, and the skull is an egg with this middle and these radii, soft = { triangles of each part, first and count } of the index, which is sorted by the parts, plates = a crust around the body that breaks off piece by piece, see PLATES: [{ name, parts it covers, middle, size: half of its box, near: numbers of the plates beside it }].
 """
 import base64
 import ctypes
@@ -38,7 +38,7 @@ path = lambda *a: os.path.join(DATA, *a)
 MM = 101.0                                   # the same size as the dummy
 
 PARTS = ['pelvis', 'chest', 'head', *(f'{n}_{s}' for n in ('arm', 'fore', 'hand', 'thigh', 'shin', 'foot') for s in 'LR'), 'jaw']
-SKIN, CLOTH, SHOE, HAIR, EYE, TEETH = range(6)
+SKIN, CLOTH, SHOE, HAIR, EYE, TEETH, CRUST = range(7)
 
 # --- The cast. body = targets and how much of each, wear = clothes, tris = how many triangles; bare(y, x) = where cloth is torn away
 OLD, YOUNG = 'macrodetails/{}-{}-old', 'macrodetails/{}-{}-young'
@@ -77,6 +77,9 @@ CAST = {
     # gown = the colour of the gown it lies in a hospital with, made of the shirt of the suit. hangs = its hair hangs down whichever way the head is turned, see write()
     'broken': {'seed': 11, 'body': {**build('caucasian', 'female', 'young', 0.5, 0.0), **GAUNT, 'expression/units/caucasian/mouth-retraction': 0.5}, 'skin': 'young_lightskinned_female_diffuse', 'tone': (0.50, 0.53, 0.52), 'wear': ['male_casualsuit06', None], 'gown': (0.60, 0.66, 0.64), 'hair': 'long01', 'hangs': 1.4, 'gore': 0.9,
                'wounds': [('head', (-50, 60, -72), 26), ('chest', (40, 130, -110), 55), ('arm_L', (0, -190, -35), 40), ('fore_R', (0, -120, -30), 48), ('shin_L', (0, -260, -45), 45), ('chest', (0, -40, 90), 60)]},
+    # plaster = in a hard crust from head to feet, see PLATES
+    'cast': {'seed': 12, 'body': {**build('caucasian', 'male', 'young', 1.2, 0.3), **GAUNT, 'expression/units/caucasian/mouth-retraction': 0.7}, 'skin': 'young_lightskinned_male_diffuse2', 'tone': (0.60, 0.50, 0.46), 'wear': ['male_casualsuit06', None], 'topless': True, 'hair': None, 'gore': 0.8, 'coat': (0.42, 0.47, 0.46), 'plaster': (0.66, 0.62, 0.53),
+             'wounds': [('head', (55, 110, -50), 44), ('chest', (70, 130, -110), 75), ('chest', (-60, -20, -110), 62), ('chest', (20, 120, 120), 80), ('arm_R', (30, -110, -30), 52), ('arm_L', (-20, -160, -30), 48), ('fore_R', (0, -90, -30), 44), ('thigh_L', (0, -200, -80), 66), ('thigh_R', (30, -120, -70), 52), ('shin_R', (0, -160, -50), 50)]},
     # Bosses of the hospital. coat = the colour their clothes are painted with, mask = what a surgeon wears over the face and the head
     'surgeon': {'seed': 8, 'body': {**build('caucasian', 'male', 'old', 1.7, 1.2), **GAUNT, 'torso/torso-vshape-incr': 0.5, 'neck/neck-scale-horiz-incr': 0.6}, 'skin': 'old_lightskinned_male_diffuse', 'tone': (0.52, 0.52, 0.45), 'wear': ['male_elegantsuit01', 'shoes03'], 'hair': None, 'gore': 1.7, 'coat': (0.66, 0.72, 0.68), 'mask': (0.34, 0.50, 0.46),
                 'wounds': [('head', (62, 60, -30), 30), ('chest', (80, 120, -140), 70), ('fore_L', (0, -120, -30), 50), ('thigh_L', (0, -240, -90), 50)]},
@@ -98,8 +101,8 @@ FACE = [
 ]
 # How many triangles each piece keeps, and how dense its texture is
 HEAD = 2900
-KEEP = {'body': 4500, 'cloth': 2900, 'shoes': 500, 'hair': 750, 'eyes': 120, 'teeth': 460}
-DENSE = {'body': 1.0, 'cloth': 0.72, 'shoes': 0.6, 'hair': 0.8, 'eyes': 2.0, 'teeth': 1.5}
+KEEP = {'crust': 5600, 'body': 4500, 'cloth': 2900, 'shoes': 500, 'hair': 750, 'eyes': 120, 'teeth': 460}
+DENSE = {'crust': 0.62, 'rim': 0.4, 'stick': 0.5, 'body': 1.0, 'cloth': 0.72, 'shoes': 0.6, 'hair': 0.8, 'eyes': 2.0, 'teeth': 1.5}
 
 base, targets = np.load(path('3dobjs', 'base.npz')), np.load(TARGETS)
 rig = json.load(open(path('rigs', 'default.mhskel')))
@@ -406,6 +409,160 @@ def loose(p, g, q, out):
     return p, g
 
 
+# The crust: every plate has a point around which it lies, mm, among those of the same shell. A shell is a tube of its own, so an arm does not stick to the trunk. Not more than 24 of them, they are bits of one number in the engine
+OFF, THICK = 25, 21                          # mm from the skin to the outside of the crust, and from there to the end of its broken edge
+SHELLS = {
+    'trunk': (('pelvis', 'chest', 'head', 'jaw'), {'face_R': (70, 1660, -70), 'face_L': (-70, 1660, -70), 'skull': (0, 1690, 110), 'jaw': (0, 1556, -75), 'chest_R': (90, 1375, -110), 'chest_L': (-90, 1385, -110), 'belly': (0, 1165, -120), 'back': (15, 1385, 120), 'loin': (-10, 1140, 120), 'pelvis': (0, 945, -110), 'seat': (0, 940, 120)}),
+    **{f'arm_{s}': ((f'arm_{s}', f'fore_{s}', f'hand_{s}'), {f'arm_{s}': (190 * o, 1350, -22), f'elbow_{s}': (190 * o, 1157, -22), f'fore_{s}': (190 * o, 975, -22)}) for s, o in (('L', -1), ('R', 1))},
+    **{f'leg_{s}': ((f'thigh_{s}', f'shin_{s}', f'foot_{s}'), {f'thigh_{s}': (111 * o, 800, 4), f'knee_{s}': (111 * o, 509, 4), f'shin_{s}': (111 * o, 215, 4)}) for s, o in (('L', -1), ('R', 1))}
+}
+PLATES = [n for _, seeds in SHELLS.values() for n in seeds]
+shell_of = lambda o: next(k for k, (_, seeds) in SHELLS.items() if PLATES[o['plate'][0]] in seeds)
+
+
+def crust(one, list_, p, g):
+    """Plaster around the body whose pieces are `list_`, p and g = all points of its skin. The pieces it returns have `plate`, the number of the plate of each point"""
+    q = base['fvert'][(base['fvert'].max(1) < BODY)]
+    P, G, F = p[:BODY], g[:BODY], triangles(q, q)[0]
+    skin = normals(P, F)
+    eyes = next(o['p'] for o in list_ if o['name'] == 'eyes')
+    eyes = [(eyes[eyes[:, 0] * s > 0].min(0) + eyes[eyes[:, 0] * s > 0].max(0)) / 2 for s in (-1, 1)]
+    mouth = np.array([0, eyes[0][1] - 66, eyes[0][2] - 12])
+    out, link = [], bpy.context.scene.collection.objects.link
+    def shaped(p, f, *changes):
+        mesh = bpy.data.meshes.new('crust'); mesh.from_pydata(p.tolist(), [], f.tolist())
+        o = bpy.data.objects.new('crust', mesh); link(o)
+        for kind, values in changes:
+            m = o.modifiers.new(kind, kind)
+            for k, v in values.items():
+                setattr(m, k, v)
+        done = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
+        done.calc_loop_triangles()
+        v, t = np.zeros(len(done.vertices) * 3), np.zeros(len(done.loop_triangles) * 3, int)
+        done.vertices.foreach_get('co', v); done.loop_triangles.foreach_get('vertices', t)
+        bpy.data.objects.remove(o)
+        return v.reshape(-1, 3), t.reshape(-1, 3)
+    def used(p, f):
+        keep, f = np.unique(f, return_inverse=True)
+        return p[keep], f.reshape(-1, 3), keep
+    for parts, seeds in SHELLS.values():
+        mine = G[:, [PARTS.index(n) for n in parts]].sum(1) > 0.3
+        v, f, own = used(P, F[mine[F].all(1)])
+        tree = cKDTree(v)                      # an arm hangs beside the hips, but it does not go with them
+        inside, n = BVHTree.FromPolygons([tuple(x) for x in v], f.tolist()), normals(v, f)
+        v, f = shaped(v + n * OFF, f, ('SOLIDIFY', {'thickness': 18, 'offset': -1}), ('REMESH', {'mode': 'VOXEL', 'voxel_size': 8}), ('SMOOTH', {'iterations': 9, 'factor': 0.6}))
+        # Only its outside, without the holes for the eyes, the mouth, the hands and the toes
+        near = [inside.find_nearest(Vector(x)) for x in v]
+        far = np.array([(np.array(x) - np.array(h[0])) @ np.array(h[1]) for x, h in zip(v, near)])
+        rag = lambda size, k: (noise(v, size, 3, 90) - 0.5) * k
+        lost = far < OFF * 0.45
+        for e in eyes:
+            lost |= np.linalg.norm((v - e) * [0.85, 1.15, 0.5], axis=1) + rag(30, 16) < 27
+        lost |= np.linalg.norm((v - mouth) * [0.8, 1.1, 0.45], axis=1) + rag(34, 18) < 36
+        if parts[0].startswith('arm'):
+            lost |= v[:, 1] + rag(40, 26) < REST['hand_R'][1] + 12
+        if parts[0].startswith('thigh'):
+            lost |= (v[:, 2] + rag(40, 20) < REST['foot_R'][2] - 118) & (v[:, 1] < 140)
+            v[:, 1] = np.maximum(v[:, 1], 3)
+        f = f[~lost[f].any(1)]
+        label = connected_components(coo_matrix((np.ones(len(f) * 2), (np.r_[f[:, 0], f[:, 1]], np.r_[f[:, 1], f[:, 2]])), (len(v), len(v))), False)[1]
+        f = f[label[f[:, 0]] == np.bincount(label[f[:, 0]]).argmax()]
+        n = normals(v, f)
+        v = v + n * ((noise(v, 90, 3, 91) - 0.5) * 9 + (noise(v, 24, 3, 92) - 0.5) * 3)[:, None]
+        # Which plate: the nearest point, along a ragged line
+        bent = v + (np.stack([noise(v, 75, 4, 93 + k) for k in range(3)], 1) - 0.5) * 95
+        which = np.argmin([np.linalg.norm((bent - at) * [1, 0.85 if parts[0] == 'pelvis' else 1, 1], axis=1) for at in seeds.values()], 0)
+        plate = np.array([np.bincount(which[t]).argmax() for t in f])
+        size = [np.linalg.norm(np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]]), axis=1).sum() for t in (f[plate == k] for k in range(len(seeds)))]
+        for k, name in enumerate(seeds):
+            if not (plate == k).any(): print('EMPTY', name); continue
+            a, t, _ = used(v, f[plate == k])
+            label = connected_components(coo_matrix((np.ones(len(t) * 2), (np.r_[t[:, 0], t[:, 1]], np.r_[t[:, 1], t[:, 2]])), (len(a), len(a))), False)[1]
+            a, t, _ = used(a, t[np.bincount(label[t[:, 0]])[label[t[:, 0]]] > 60])
+            # Its edge without the steps of the grid, then as few triangles as it needs
+            e = np.sort(np.concatenate([t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]]), 1)
+            e, count = np.unique(e, axis=0, return_counts=True)
+            e = e[count == 1]
+            for _ in range(3):
+                total, many = np.zeros_like(a), np.zeros(len(a))
+                for i, j in (e.T, e.T[::-1]):
+                    np.add.at(total, i, a[j]); np.add.at(many, i, 1)
+                line = many > 0
+                a[line] += (total[line] / many[line, None] - a[line]) * 0.6
+            smooth = normals(a, t)
+            keep = max(60, KEEP['crust'] * size[k] / AREA * (2.2 if seeds[name][1] > 1500 else 1))
+            b, t = shaped(a, t, ('DECIMATE', {'ratio': min(1, keep / len(t))}))
+            b, t, _ = used(b, t)
+            n = smooth[cKDTree(a).query(b)[1]]
+            at = own[tree.query(b, k=6)[1]]
+            down = -unit(skin[at].mean(1) + n * 0.4)
+            w = G[at].mean(1)
+            if name not in ('jaw',):   # only the chin goes with the jaw
+                w[:, PARTS.index('head')] += w[:, PARTS.index('jaw')]; w[:, PARTS.index('jaw')] = 0
+            number = PLATES.index(name)
+            out.append(flat('crust', b, n, w, t, number))
+            # Its broken edge goes down to the skin
+            e = np.concatenate([t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]])
+            known = {(i, j) for i, j in e}
+            e = np.array([(i, j) for i, j in e if (j, i) not in known])
+            q = np.concatenate([b[e[:, 1]], b[e[:, 0]], b[e[:, 0]] + down[e[:, 0]] * THICK, b[e[:, 1]] + down[e[:, 1]] * THICK])
+            m, i = len(e), np.arange(len(e))
+            side = unit(np.cross(b[e[:, 1]] - b[e[:, 0]], -down[e[:, 0]]))
+            t = np.concatenate([np.stack([i, i + m, i + 2 * m], 1), np.stack([i, i + 2 * m, i + 3 * m], 1)])
+            long = np.append(0, np.cumsum(np.linalg.norm(b[e[:, 1]] - b[e[:, 0]], axis=1)))
+            col, row = np.arange(m) % 24, np.arange(m) // 24
+            uv = lambda x, y: np.stack([(col + x) / 25, (row + y * 0.8) / (m // 24 + 1)], 1)
+            rim = {'name': 'rim', 'kind': CRUST, 'face': None, 'p': q, 'g': np.concatenate([w[e[:, 1]], w[e[:, 0]], w[e[:, 0]], w[e[:, 1]]]), 'n': np.tile(side, (4, 1)), 't': np.concatenate([uv(1, 0), uv(0, 0), uv(0, 1), uv(1, 1)]), 'f': t, 'colour': None, 'bumps': None, 'folds': None, 'plate': np.full(len(q), number)}
+            out.append(rim)
+    return out + splint()
+
+
+# How the engine holds an arm that is tied up, see `splint` in 3d/moves/undead.js: up, out, bent in the elbow
+TIED = (0.62, 0.86, 1.2)
+
+
+def splint():
+    """Two sticks from the trunk to the left arm. They stand as they do when it is held out, and are taken back to the arm that hangs down"""
+    up, wide, bent = TIED
+    A, E = REST['arm_L'] - 0, REST['fore_L'] - 0
+    arm = turn([1, 0, 0], up) @ turn([0, 0, 1], -wide)
+    fore, elbow = arm @ turn([1, 0, 0], bent), A + arm @ (E - A)
+    out, round_ = [], np.arange(9) / 8 * 2 * np.pi
+    for a, b, part in (((-150, 1040, -45), (-352, 1262, -112), 'arm_L'), ((-105, 1130, -135), (-418, 1318, -232), 'fore_L')):
+        a, b = np.array(a, float), np.array(b, float)
+        way = unit(b - a)
+        x = unit(np.cross(way, [0, 0, 1])); y = np.cross(way, x)
+        n = np.cos(round_)[:, None] * x + np.sin(round_)[:, None] * y
+        back = (lambda q, o=0: (q - A * o) @ arm + A * o) if part == 'arm_L' else (lambda q, o=0: (q - elbow * o) @ fore + E * o)   # its turn undone
+        p, m = np.concatenate([a + n * 12, back(b + n * 11, 1)]), np.concatenate([n, back(n)])
+        g = np.zeros((18, len(PARTS))); g[:9, PARTS.index('chest')] = 1; g[9:, PARTS.index(part)] = 1
+        i = np.arange(8)
+        f = np.concatenate([np.stack([i, i + 1, i + 10], 1), np.stack([i, i + 10, i + 9], 1)])
+        if np.cross(p[f[0, 1]] - p[f[0, 0]], (a - p[f[0, 0]]) + way * 100) @ n[0] < 0:
+            f = f[:, ::-1]
+        uv = np.stack([np.tile(round_ / 7, 2), np.repeat([0, 1], 9)], 1)
+        out.append({'name': 'stick', 'kind': CRUST, 'face': None, 'p': p, 'g': g, 'n': m, 't': uv, 'f': f, 'colour': None, 'bumps': None, 'folds': None, 'plate': np.full(18, PLATES.index('elbow_L'))})
+    return out
+
+
+AREA = 4.4e6                                 # twice the area of all plates, about
+
+
+def flat(name, p, n, g, f, number):
+    """A plate with a map of its own: cut where it turns away too far"""
+    mesh = bpy.data.meshes.new('flat'); mesh.from_pydata(p.tolist(), [], f.tolist())
+    o = bpy.data.objects.new('flat', mesh); bpy.context.scene.collection.objects.link(o)
+    bpy.context.view_layer.objects.active = o; o.select_set(True)
+    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
+    bpy.ops.uv.smart_project(angle_limit=1.25, island_margin=0.01)
+    bpy.ops.object.mode_set(mode='OBJECT')
+    uv = np.zeros(len(mesh.loops) * 2); mesh.uv_layers.active.data.foreach_get('uv', uv)
+    bpy.data.objects.remove(o)
+    pairs, index = np.unique(np.concatenate([f.reshape(-1, 1), np.round(uv.reshape(-1, 2), 5)], 1), axis=0, return_inverse=True)
+    at = pairs[:, 0].astype(int)
+    return {'name': name, 'kind': CRUST, 'face': None, 'p': p[at], 'g': g[at], 'n': n[at], 't': pairs[:, 1:], 'f': index.reshape(-1, 3), 'colour': None, 'bumps': None, 'folds': None, 'plate': np.full(len(at), number)}
+
+
 ROOTS = 118                                  # mm over the joint of the head: from here down long hair hangs free
 
 
@@ -419,6 +576,15 @@ def hanging(p, g, more):
     p[:, 2] -= low * 0.22 * ease(20, 90, p[:, 2])     # off the shoulders and the back
     p[:, 1] += low * (more * ends - 1)
     return p, g
+
+
+def tight(p, body):
+    """Trousers pressed to the skin, there is a crust over them"""
+    skin, q = body.pose(body.v[:BODY], W[:BODY])[0], base['fvert'][base['fvert'].max(1) < BODY]
+    n, (far, at) = normals(skin, triangles(q, q)[0]), cKDTree(skin).query(p, k=4)
+    k = 1 / (far + 1)
+    k = (k / k.sum(1, keepdims=True))[..., None]
+    return p + ((skin[at] * k).sum(1) + unit((n[at] * k).sum(1)) * 7 - p) * ease(8, 14, far[:, 0])[:, None]
 
 
 def pieces(one):
@@ -441,7 +607,7 @@ def pieces(one):
         return gone
     topless, gown = one.get('topless'), one.get('gown')
     # One without a shirt: only the trousers of the suit, the lower half of its picture
-    gone = wear('clothes', one['wear'][0], 'cloth', CLOTH, KEEP['cloth'] // (2 if topless else 1), (lambda c, t: c[:, 1] < 1075) if topless else (lambda c, t: (t[:, 1] > 0.55) | (c[:, 1] > SHORT)) if gown else None, change=(lambda p, g, q: loose(p, g, q, out)) if gown else None)
+    gone = wear('clothes', one['wear'][0], 'cloth', CLOTH, KEEP['cloth'] // (2 if topless else 1), (lambda c, t: c[:, 1] < 1075) if topless else (lambda c, t: (t[:, 1] > 0.55) | (c[:, 1] > SHORT)) if gown else None, change=(lambda p, g, q: loose(p, g, q, out)) if gown else (lambda p, g, q: (tight(p, body), g)) if one.get('plaster') else None)
     if topless:
         low = body.pose(body.v[:BODY], W[:BODY])[0]
         hidden.update(i for i in gone if i < BODY and low[i, 1] < 1010)
@@ -491,6 +657,8 @@ def pieces(one):
     rest = (ok & ~top).sum() * 2
     out.append(piece('body', SKIN, p, g, q[ok & top], u[ok & top], base['texco'], skin, None, HEAD, q[ok], np.array(moves)))
     out.append(piece('body', SKIN, p, g, q[ok & ~top], u[ok & ~top], base['texco'], skin, None, min(rest, KEEP['body'] - HEAD + (900 if topless else 0)), q[ok]))
+    if one.get('plaster'):
+        out += crust(one, out, p, g)
     return body, out
 
 
@@ -652,13 +820,14 @@ def paint(one, list_, maps, body):
                 else:
                     to[mine, c] = v * 2 - 1 if what == 'bumps' else v
     folds = np.clip(folds[:, 0], 0.35, 1)
-    skin, cloth_, shoe, hair, eye, teeth = (kind == k for k in range(6))
+    skin, cloth_, shoe, hair, eye, teeth, crust_ = (kind == k for k in range(7))
     seed = one['seed']
     rnd = np.random.default_rng(seed)
     part = lambda *names: g[:, [PARTS.index(k) for k in names]].sum(1)
     lum = colour @ np.float32([0.3, 0.59, 0.11])
     height = np.zeros(len(p), np.float32)        # mm
     rough = np.where(skin, 0.58, np.where(cloth_, 0.92, np.where(shoe, 0.6, np.where(hair, 0.55, np.where(eye, 0.12, 0.5))))).astype(np.float32)
+    rough[crust_] = 0.92
     # Logos on the shirt go away
     if 'casualsuit0' in one['wear'][0]:
         hue = colour.max(1) - colour.min(1)
@@ -762,10 +931,15 @@ def paint(one, list_, maps, body):
         colour = mix(colour, np.float32(one['mask'])[None] * fold[:, None], worn)
         height = height * (1 - worn) + worn * (3 + 1.2 * np.sin(p[:, 1] / 3.4) * over)
         rough = rough + (0.92 - rough) * worn
+    if crust_.any():
+        plaster(one, colour, height, rough, crust_, p, n, np.array([o['name'] == 'rim' for o in list_])[which], eyes)
+        wood = np.array([o['name'] == 'stick' for o in list_])[which]
+        grain = noise(t[wood][:, [1, 0, 0]] * [40, 260, 1], 26, 4, 71)
+        colour[wood] = np.float32([0.30, 0.19, 0.10]) * (0.45 + 0.9 * grain)[:, None]; height[wood] = grain * 1.2; rough[wood] = 0.82
     # --- Dirt: mud from the ground up, dust in patches, dark in the folds
     mud = ease(0.52, 0.78, noise(bent, 90, 6, seed + 11) * 0.7 + 0.55 * ease(520, 40, p[:, 1]) + 0.18 * part('hand_L', 'hand_R'))
     dust = patch(170, 0.45, 0.85, 16) * (0.6 + 0.4 * noise(p, 6, 3, 17))
-    keeps = np.where(cloth_ | shoe, 1, np.where(skin, 0.55, 0.35)) * ~eye * ~teeth
+    keeps = np.where(cloth_ | shoe, 1, np.where(skin, 0.55, np.where(crust_, 0.6, 0.35))) * ~eye * ~teeth
     colour = mix(colour, np.float32([0.31, 0.265, 0.20]) * (0.7 + 0.5 * noise(p, 22, 4, 12))[:, None], dust * 0.50 * keeps)
     colour = mix(colour, np.float32([0.20, 0.155, 0.11]) * (0.55 + 0.9 * noise(p, 12, 4, 18))[:, None], mud * 0.8 * keeps)
     height += mud * keeps * noise(p, 10, 3, 19) * 1.2
@@ -776,7 +950,7 @@ def paint(one, list_, maps, body):
         near, d, down, away = wound(p, n, g, name, at, r, 0 if name == 'head' else (i + seed) % 2, seed * 100 + i * 10)
         size[near] = np.where(d > deep[near], r, size[near])
         deep[near] = np.maximum(deep[near], d); run[near] = np.maximum(run[near], down); far[near] = np.minimum(far[near], away)
-    hard = eye | teeth | hair
+    hard = eye | teeth | hair | crust_
     deep[hard] = -9
     # Small holes in the cloth, wide or long
     hole = np.where(cloth_ & (deep > -8), deep * size + 9 + (noise(p, 30, 4, 45) - 0.5) * 26, -99)          # mm inside its edge
@@ -808,6 +982,9 @@ def paint(one, list_, maps, body):
     fresh = np.maximum(fresh, spray * 0.9)
     edge = dried * (1 - dried) * 4                # a stain dries darkest on its edge
     keeps = np.where(hair, 0.5, np.where(teeth, 0.3, 1)) * ~eye
+    if crust_.any():   # what ran out of the wounds below stays in there, only the mouth and a few drops reached it
+        clean = 1 - ease(105, 45, np.linalg.norm(m * [1, 0.45, 1], axis=1))
+        dried, fresh = np.where(crust_, dried * 0.30 * (1 - clean) + dried * 0.12, dried), np.where(crust_, np.maximum(fresh * (1 - clean) * 0.55, spray * 0.7), fresh)
     brown = np.float32([0.155, 0.048, 0.034]) * (0.55 + 0.9 * noise(p, 18, 5, 33))[:, None] * (1 - 0.35 * edge)[:, None]
     red = np.float32([0.205, 0.022, 0.018]) * (0.6 + 0.7 * noise(p, 14, 3, 37))[:, None]
     if one.get('acid'):
@@ -860,6 +1037,7 @@ def paint(one, list_, maps, body):
     colour = mix(colour, flesh * (1 - 0.5 * pit)[:, None], in_)
     rough += (0.52 - 0.12 * clot - rough + (fibre - 0.5) * 0.2) * in_
     height += in_ * (-1.6 - np.minimum(size * 0.10, 6) * ease(0, 0.9, pit) + (fibre - 0.5) * 1.5 + (lumps - 0.5) * 3 + fat * 0.7)
+    ao = np.where(np.array([o['name'] == 'rim' for o in list_])[which], ao * 0.62, ao)
     colour *= np.where(teeth, 0.9, 0.70 + 0.30 * ao)[:, None]
     bump = mix(bump, [0, 0, 1], np.maximum(in_, gap) * 0.7)
     colour, rough = throat(colour, rough, skin, teeth, p, n, mouth)
@@ -883,16 +1061,64 @@ def paint(one, list_, maps, body):
     return np.concatenate([np.clip(fill(colour), 0, 1), al[..., None]], -1), b * 0.5 + 0.5, np.stack([fill(ao), np.clip(fill(rough), 0.08, 1), np.zeros_like(al)], -1)
 
 
+def plaster(one, colour, height, rough, mine, p, n, rim, eyes):
+    """Bandages soaked in plaster, wound around the body and gone hard long ago: yellow, stained from inside, full of cracks. Its broken edge is white and the gauze looks out of it"""
+    q, edge, seed = p[mine], rim[mine], one['seed'] + 90
+    bent = q + (np.stack([noise(q, 80, 3, seed + k) for k in range(3)], 1) - 0.5) * 60
+    # Every turn of the bandage lies over the one below it
+    lay = (bent @ turn([0.3, 0, 1], 0.22))[:, 1] / 62 + (noise(q, 160, 2, seed + 4) - 0.5) * 1.6
+    k = lay % 1
+    over = ease(0, 0.05, k) * ease(1.0, 0.25, k)
+    weave = 0.5 + 0.25 * (np.sin(bent[:, 1] * 2.3) + np.sin((bent[:, 0] + bent[:, 2]) * 2.3))
+    smooth = ease(0.35, 0.65, noise(q, 70, 4, seed + 5))      # where a hand rubbed plaster over it
+    c = np.float32(one['plaster']) * (0.80 + 0.32 * noise(q, 55, 5, seed + 6))[:, None] * (0.93 + 0.10 * over)[:, None]
+    c = mix(c, c * [0.80, 0.68, 0.46], ease(0.45, 0.85, noise(bent, 130, 5, seed + 7)) * 0.75)       # it went yellow
+    c = mix(c, c * [0.62, 0.56, 0.50], ease(0.09, 0.0, np.minimum(k, 1 - k)) * (1 - smooth) * 0.6)
+    def cracks(count, wide, warp, k):      # on the borders between random points
+        at = np.random.default_rng(seed + k).uniform(q.min(0) - 30, q.max(0) + 30, (count, 3))
+        x = q + (np.stack([noise(q, 60, 4, seed + k + i) for i in range(3)], 1) - 0.5) * warp
+        far = cKDTree(at).query(x, k=2, workers=-1)[0]
+        return ease(wide, wide * 0.3, far[:, 1] - far[:, 0])
+    crack = cracks(360, 3.4, 45, 8) * ease(0.44, 0.55, noise(q, 140, 3, seed + 9))
+    small = cracks(5200, 2.6, 22, 11) * ease(0.64, 0.76, noise(q, 90, 3, seed + 10))
+    c = mix(c, [0.045, 0.030, 0.022], np.clip(crack + small * 0.8, 0, 1) * 0.92)
+    chip = ease(0.70, 0.73, noise(q, 26, 4, seed + 12))
+    c = mix(c, np.float32([0.70, 0.67, 0.60]) * (0.8 + 0.3 * noise(q, 5, 2, seed + 13))[:, None], chip * 0.8)
+    # What came through from inside, the most around the eyes and on the chest
+    soak = ease(0.82, 0.97, noise(bent, 120, 5, seed + 14) + 0.10 * ease(1000, 1300, q[:, 1]) * ease(0.2, -0.5, n[mine][:, 2]))
+    ring = soak * (1 - soak) * 4
+    c = mix(c, c * [0.62, 0.26, 0.17], np.clip(soak * 0.75 + ring * 0.35, 0, 1))
+    near = np.min([np.linalg.norm((q - e) * [0.9, 0.62, 0.5], axis=1) for e in eyes], 0)
+    c = mix(c, c * [0.40, 0.16, 0.12], ease(50, 22, near + (noise(q, 24, 4, seed + 15) - 0.5) * 34) * 0.5)
+    h = over * 1.5 * (1 - 0.7 * smooth) + (weave - 0.5) * 0.35 * (1 - smooth) + (noise(q, 12, 4, seed + 16) - 0.5) * 1.6 - crack * 2.2 - small * 1.2 - chip * 1.1
+    # The edge: chalk in crumbs, layers of gauze
+    layers = 0.5 + 0.5 * np.sin((noise(q, 30, 2, seed + 17) * 9 + q[:, 1] * 0.5))
+    white = np.float32([0.60, 0.55, 0.46]) * (0.45 + 0.6 * noise(q, 7, 4, seed + 18))[:, None] * (0.8 + 0.25 * layers)[:, None]
+    colour[mine] = np.where(edge[:, None], white, c)
+    height[mine] = np.where(edge, (noise(q, 7, 4, seed + 18) - 0.5) * 3.5, h)
+    rough[mine] = 0.93 - 0.18 * soak * ~edge
+
+
 def occlusion(list_):
     """How much of the sky each point sees, among all pieces."""
-    v, f, n = [], [], 0
-    for o in list_:
-        v.append(o['p']); f.append(o['f'] + n); n += len(o['p'])
-    tree = BVHTree.FromPolygons([tuple(x) for x in np.concatenate(v)], np.concatenate(f).tolist())
+    def among(some):
+        v, f, n = [], [], 0
+        for o in some:
+            v.append(o['p']); f.append(o['f'] + n); n += len(o['p'])
+        return BVHTree.FromPolygons([tuple(x) for x in np.concatenate(v)], np.concatenate(f).tolist())
+    # What is under a crust is painted as it looks without it, and a broken edge as if the next plate was gone
+    crusts = [o for o in list_ if o['kind'] == CRUST]
+    bare = among([o for o in list_ if o['kind'] != CRUST])
+    shells = {}                                # an arm is not always beside the hips, so every shell is alone
+    for o in crusts:
+        if o['name'] == 'crust':
+            shells.setdefault(shell_of(o), []).append(o)
+    shells = {k: among(some) for k, some in shells.items()}
     k = np.arange(28) + 0.5
     z = 1 - k / 28
     ways = np.stack([np.sqrt(1 - z * z) * np.cos(k * 2.39996), np.sqrt(1 - z * z) * np.sin(k * 2.39996), z], 1)
     for o in list_:
+        tree = shells[shell_of(o)] if o['kind'] == CRUST else bare
         out = np.ones(len(o['p']))
         for i, (p, m) in enumerate(zip(o['p'], o['n'])):
             a = unit(np.cross(m, [0, 1, 0] if abs(m[1]) < 0.9 else [1, 0, 0]))
@@ -931,6 +1157,8 @@ def write(name, list_, body, images):
     f = np.concatenate(f).astype(np.uint32)
     # Only cloth of the upper half takes dye well
     colour = np.stack([kind == CLOTH, kind == EYE, kind == HAIR, np.ones(len(kind), bool)], 1).astype(np.uint8) * 255
+    plate = np.concatenate([o.get('plate', np.full(len(o['p']), 255)) for o in list_])
+    colour[:, 3] = plate
     hair = None
     if CAST[name[7:]].get('hangs'):
         roots, skull = (REST['head'][1] + ROOTS) / 1000, p[(kind == SKIN) & (g[:, PARTS.index('head')] > 0.9) & (p[:, 1] > body.jaw[1] / 1000)]
@@ -952,7 +1180,7 @@ def write(name, list_, body, images):
     by = np.argsort(main, kind='stable')
     f, main = f[by], main[by]
     soft = {PARTS[i]: [int(np.searchsorted(main, i) * 3), int((main == i).sum() * 3)] for i in range(15)}
-    low = simpler(f.ravel(), p, None, 1500, 0.05)
+    low = simpler(f[plate[f[:, 0]] == 255].ravel(), p, None, 1500, 0.05)   # a crust makes nearly the same shadow as what is in it
     data, views, accessors = b'', [], []
     def add(a, kind_, type_, normalized=False, target=34962, **more):
         nonlocal data
@@ -969,6 +1197,13 @@ def write(name, list_, body, images):
                   'TEXCOORD_0': add(np.round(np.stack([uv[:, 0], uv[:, 1]], 1) * 65535).clip(0, 65535).astype(np.uint16), 5123, 'VEC2', True),
                   'JOINTS_0': add(order.astype(np.uint8), 5121, 'VEC4'), 'WEIGHTS_0': add(q.astype(np.uint8), 5121, 'VEC4', True), '_MARK': add(colour, 5121, 'VEC4', True)}
     index = add(f.ravel().astype(np.uint16), 5123, 'SCALAR', target=34963)
+    plates = []
+    for i, n_ in enumerate(PLATES if (plate < 255).any() else []):
+        at = p[plate == i]
+        if not len(at): continue
+        others = [int(j) for j in np.unique(plate) if j not in (i, 255) and cKDTree(at).query(p[plate == j])[0].min() < 0.03]
+        share = g[plate == i].mean(0)
+        plates.append({'name': n_, 'parts': [PARTS[2 if k == 15 else k] for k in np.argsort(-share) if share[k] > 0.12], 'middle': ((at.min(0) + at.max(0)) / 2).round(4).tolist(), 'size': (np.ptp(at, 0) / 2).round(4).tolist(), 'near': others})
     files = []
     for what, image, size, quality in (('colour', images[0], SIZE, 72), ('normal', images[1], SIZE // 2, 80), ('packed', images[2], SIZE // 4, 74)):
         im = Image.fromarray((image * 255 + 0.5).astype(np.uint8), 'RGBA' if image.shape[2] == 4 else 'RGB')
@@ -988,7 +1223,7 @@ def write(name, list_, body, images):
     eye = p[kind == EYE]
     eyes = [((eye[eye[:, 0] * s > 0].min(0) + eye[eye[:, 0] * s > 0].max(0)) / 2).round(5).tolist() for s in (-1, 1)]
     gltf = {'asset': {'version': '2.0', 'generator': 'zombies.py'}, 'extensionsUsed': ['KHR_mesh_quantization', 'EXT_texture_webp'], 'extensionsRequired': ['KHR_mesh_quantization', 'EXT_texture_webp'], 'scene': 0, 'scenes': [{'nodes': [0]}], 'nodes': [{'name': name, 'mesh': 0}],
-            'meshes': [{'name': name, 'primitives': [{'attributes': attributes, 'indices': index, 'material': 0}], 'extras': {'jaw': (body.jaw / 1000).round(4).tolist(), 'eyes': eyes, 'face': face, 'soft': soft, 'lod': lod, **({'hair': hair} if hair else {})}}],
+            'meshes': [{'name': name, 'primitives': [{'attributes': attributes, 'indices': index, 'material': 0}], 'extras': {'jaw': (body.jaw / 1000).round(4).tolist(), 'eyes': eyes, 'face': face, 'soft': soft, 'lod': lod, **({'hair': hair} if hair else {}), **({'plates': plates} if plates else {})}}],
             'materials': [{'name': name, 'alphaMode': 'MASK', 'alphaCutoff': 0.45, 'doubleSided': False, 'normalTexture': {'index': 1}, 'occlusionTexture': {'index': 2}, 'pbrMetallicRoughness': {'baseColorTexture': {'index': 0}, 'metallicRoughnessTexture': {'index': 2}, 'metallicFactor': 0}}],
             'textures': [{'extensions': {'EXT_texture_webp': {'source': i}}, 'sampler': 0} for i in range(3)], 'images': [{'mimeType': 'image/webp', 'uri': x} for x in files], 'samplers': [{'magFilter': 9729, 'minFilter': 9987}],
             'accessors': accessors, 'bufferViews': views, 'buffers': [{'byteLength': len(data), 'uri': 'data:application/octet-stream;base64,' + base64.b64encode(data).decode()}]}
