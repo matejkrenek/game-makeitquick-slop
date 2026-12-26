@@ -17,7 +17,7 @@ export const PAINT = [['#8f3b26', '#2e5a78', '#5d6a3c'], ['#a8842c', '#37505c', 
 export const cyl = (kit, name, r, long, at, { lie = '', seg = 14, r2 = r, ...o } = {}) => { const g = new THREE.CylinderGeometry(r2, r, long, seg); if (lie === 'x') g.rotateZ(PI / 2); if (lie === 'z') g.rotateX(PI / 2); kit.put(name, g, at, o); };
 export const shade = (rnd, c, much = 0.12) => '#' + new THREE.Color(c).multiplyScalar(1 + rnd.of(-much, much)).getHexString();
 // A wheel that stands across z: tyre with a profile, rim, bolts
-function wheel(kit, r, wide, [x, y, z], rim = PALE) {
+export function wheel(kit, r, wide, [x, y, z], rim = PALE) {
   const e = wide * 0.28, side = [[r * 0.55, -wide / 2], [r - e, -wide / 2], [r, -wide / 2 + e], [r, wide / 2 - e], [r - e, wide / 2], [r * 0.55, wide / 2]].map(p => new THREE.Vector2(...p));
   kit.put('rubber', new THREE.LatheGeometry(side, 22).rotateX(PI / 2), [x, y, z], { tint: '#1a1b1c' });
   cyl(kit, 'iron', r * 0.58, wide * 0.7, [x, y, z], { lie: 'z', seg: 18, tint: rim }); cyl(kit, 'iron', r * 0.2, wide * 0.92, [x, y, z], { lie: 'z', seg: 10, tint: GREY });
@@ -116,15 +116,6 @@ export const DRAWN = {
     for (const y of [0.4, 1.1, 2.08]) kit.box('iron', 0.1, 0.09, 0.66, [0.78, y, 0], { tint: '#383d40', edge: 0.006 }); for (const y of [0.2, 0.52]) kit.box('iron', 0.05, 0.08, 0.86, [0.88, y, 0], { tint: '#565d60' });
     for (const s of [-1, 1]) { wheel(kit, 0.3, 0.2, [0.42, 0.3, s * 0.48], body.tint); wheel(kit, 0.23, 0.17, [-0.88, 0.23, s * 0.46], body.tint); kit.box('lit', 0.03, 0.1, 0.14, [0.62, 1.5, s * 0.42], { edge: 0.004, tint: '#8f8a7c' }); }
     kit.box('stripes', 0.006, 0.18, 0.8, [-1.234, 0.62, 0], { edge: 0 });
-  },
-  // A platform on scissors, folded
-  lifter(kit, rnd) {
-    const [[w, h, d]] = PIECES.lifter, blue = { tint: rnd.pick(['#2f6a9a', ORANGE, '#3f7a52']), edge: 0.02 };
-    kit.box('painted', w - 0.1, 0.34, d - 0.16, [0, 0.14, 0], blue); for (const a of [-1, 1]) for (const b of [-1, 1]) wheel(kit, 0.17, 0.12, [a * (w / 2 - 0.3), 0.17, b * (d / 2 - 0.07)]);
-    for (let i = 0; i < 4; i++) for (const s of [-1, 1]) for (const k of [-1, 1]) bar(kit, 'iron', [-w / 2 + 0.16, 0.52 + i * 0.1 + (k > 0 ? 0 : 0.09), s * 0.26], [w / 2 - 0.16, 0.52 + i * 0.1 + (k > 0 ? 0.09 : 0), s * 0.26], 0.022, { tint: '#6d7477' });
-    kit.box('painted', w, 0.07, d, [0, 0.95, 0], blue); kit.box('iron', w - 0.06, 0.012, d - 0.06, [0, 1.02, 0], { tint: '#6d7477', edge: 0 });
-    for (const a of [-1, 1]) for (const b of [-1, 1]) kit.box('painted', 0.04, h - 1.02, 0.04, [a * (w / 2 - 0.02), 1.02, b * (d / 2 - 0.02)], { tint: YELLOW, edge: 0.004 }); for (const b of [-1, 1]) kit.box('painted', w, 0.035, 0.035, [0, h - 0.04, b * (d / 2 - 0.02)], { tint: YELLOW, edge: 0.004 });
-    kit.box('painted', 0.12, 0.14, 0.24, [w / 2 - 0.1, h - 0.14, d / 2 - 0.16], { tint: BLACK, edge: 0.015 }); kit.box('stripes', w - 0.2, 0.08, 0.006, [0, 0.955, d / 2 + 0.002], { edge: 0 });
   },
   glass,   // glass.js
   // Rolls of insulation, two rows
