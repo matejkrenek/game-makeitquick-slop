@@ -1,6 +1,9 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.127.2', date: '2026-12-26', changes: [
+    ['Zombies: a hitch at the start of the game is gone', 'Zombíci: zmizelo zaseknutí na začátku hry']
+  ] },
   { version: '0.127.1', date: '2026-12-26', changes: [
     ['The M249 takes no attachments any more, only skins', 'Na M249 už nejdou žádné doplňky, jen skiny']
   ] },
