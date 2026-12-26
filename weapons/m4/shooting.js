@@ -10,6 +10,7 @@ export const shooting = {
   muzzle: 'socket_muzzle', port: 'socket_eject',
   zero: 15, spread: 0.00045, loose: 0.0145, bloom: 0.014, drag: 0.0013,
   bullet: { mass: 0.004, radius: 0.0028 },   // kg and m, says what it flies through
+  body: { mass: 3.4, bullet: 0.004, powder: 0.0017, wrist: 0.33, hands: 0.1, high: 0.045, arms: 5 },   // kg and metres, for things on the muzzle
   finger: { slack: 400, press: 190 },
   fire: 1.15,
   case: { radius: 0.0048, length: 0.0447, mass: 0.006, away: [4.4, 1.5, 0.8], spin: [10, 58, 14], vary: 0.22 },
