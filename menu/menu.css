@@ -1,4 +1,4 @@
-/* The main menu over the picture of the game, see menu/index.js. #game is 16 : 9 and everything in it is measured by it: cqw and cqh are hundredths of its width and height */
+/* The main menu over the picture of the game, see menu/index.js. #frame is 16 : 9 and everything in it is measured by it: cqw and cqh are hundredths of its width and height */
 .ds-menu,.ds-menu *{box-sizing:border-box;min-width:0}
 .ds-menu{position:absolute;inset:0;z-index:2;display:grid;place-items:center;container-type:size;overflow:hidden;user-select:none;pointer-events:none;
   --hot:#b23a2c;--loud_:#e5523f;--deep:#6d1f15;--deeper:#250704;--onhot:#fbeee8;--base:#c9c8be;--thick:95%;--ink:#1a1a17;--line:#dde0cc;--bone:#1a1a17;--key:#e8e6dc;--pale:#3b3b36;--bright:#000;--gold:#ffc83d;--light:#e6e4d8;
@@ -11,8 +11,8 @@
 .ds-menu :is(button,a,input,label,.roll,.slab,#music,#over>*){pointer-events:auto}
 .ds-menu.asks *{pointer-events:none!important}
 .ds-menu :focus-visible{outline:.16cqw solid var(--loud_);outline-offset:.1cqw}
-#game{position:relative;width:min(100cqw,177.778cqh);aspect-ratio:16/9;container-type:size}
-#game>*{position:absolute}
+#frame{position:relative;width:min(100cqw,177.778cqh);aspect-ratio:16/9;container-type:size}
+#frame>*{position:absolute}
 #shade{position:absolute;inset:0}
 .l2 #shade{background:radial-gradient(120% 110% at 60% 45%,#0a100a00 55%,#0a100aa6),linear-gradient(90deg,#0a120b8c,#0a120b00 34%),linear-gradient(0deg,#0a120be6,#0a120b00 38%)}
 .modes #shade{background:radial-gradient(120% 110% at 50% 48%,#0a100a66 40%,#0a100ad0)}
@@ -56,16 +56,16 @@
 .modes .leave{position:absolute;left:0;bottom:-4.6cqw;font-size:1.35cqw;line-height:1}
 .modes .leave:is(.on,:hover,:focus-visible){color:var(--onhot)}
 .modes .leave.go{translate:-.6cqw 0}
-#panel,#tabs{display:none}
+#panel,#heads{display:none}
 .page #panel{display:block;left:15cqw;top:24cqh;z-index:3;width:70cqw;height:31cqw;color:var(--ink);font-size:max(9px,1.02cqw);line-height:1.3;font-style:normal;font-weight:500}
-.page #tabs{display:flex;right:15cqw;top:15.5cqh;height:2.6cqw;gap:.35cqw;z-index:3;font-size:1.1cqw;line-height:1}
-#tabs button{display:flex;align-items:center;gap:.5cqw;padding:0 1cqw;color:#e6e4d8;background:#0a100a66;box-shadow:inset 0 0 0 1px #e6e4d83d;transition:background .12s}
-#tabs button:hover{background:#e6e4d82b}
-#tabs button[aria-selected=true]{background:#e6e4d8;color:#1a1a17;box-shadow:none}
-#tabs sup{font-size:.8em;line-height:1;vertical-align:0;background:#e6e4d8;color:#1a1a17;padding:.12em .4em .16em}
-#tabs button[aria-selected=true] sup{background:#1a1a17;color:#e6e4d8}
+.page #heads{display:flex;right:15cqw;top:15.5cqh;height:2.6cqw;gap:.35cqw;z-index:3;font-size:1.1cqw;line-height:1}
+#heads button{display:flex;align-items:center;gap:.5cqw;padding:0 1cqw;color:#e6e4d8;background:#0a100a66;box-shadow:inset 0 0 0 1px #e6e4d83d;transition:background .12s}
+#heads button:hover{background:#e6e4d82b}
+#heads button[aria-selected=true]{background:#e6e4d8;color:#1a1a17;box-shadow:none}
+#heads sup{font-size:.8em;line-height:1;vertical-align:0;background:#e6e4d8;color:#1a1a17;padding:.12em .4em .16em}
+#heads button[aria-selected=true] sup{background:#1a1a17;color:#e6e4d8}
 #panel b{font-weight:800;font-style:italic}
-#panel button{color:inherit}
+:where(#panel) button{color:inherit}
 
 /* What pages are made of: a plate, a button (dark, never red but for Open of the crates), a price, a list that rolls, a picture of kit.js */
 .slab{position:relative;background:color-mix(in srgb,var(--base) var(--thick),transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--line) 20%,transparent)}

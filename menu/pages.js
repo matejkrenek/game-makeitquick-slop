@@ -1,14 +1,17 @@
 // Pages of the menu by the name of their screen without `menu-`. A new page = its file, its styles in index.html and a line here. What a page is: README.md, Menu
+import { achievements } from './achievements.js';
 import { consent, welcome } from './ask.js';
 import { changes } from './changes.js';
 import { crates } from './crates.js';
 import { credits } from './credits.js';
 import { home } from './home.js';
+import { merchant } from './merchant.js';
 import { modes } from './modes.js';
 import { settings } from './settings.js';
 
 export const PAGES = {
-  '': home, consent, welcome, modes, crates, settings, changes, credits,
+  '': home, achievements, consent, welcome, modes, crates, settings, changes, credits,
+  shop: merchant,
   empty: { title: '', draw() {} }
 };
 // Screens that open the page of another one. The same names count behind the name of any mode: duel-away is the page `pause`, and a page of one screen alone has its whole name here, such as 'duel-over'
