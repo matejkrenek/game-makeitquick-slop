@@ -15,8 +15,11 @@ import { tr } from '../lang/index.js';
 import { loadModes } from '../ui/modes.js';
 import { settings } from '../ui/settings.js';
 import { createLoading } from '../menu/loading.js';
+import { menuSounds } from '../menu/sounds.js';
 import { NEW_MENU } from '../menu/switch.js';
 import { createDebug } from './debug.js';
+import { isHorde } from './find.js';
+import { find } from './finding.js';
 import { music } from './music.js';
 import { telemetry } from './telemetry.js';
 
@@ -129,25 +132,39 @@ export function createGameView(root) {
     const found = joinRoom(code, { ...GAME, relay: RELAY });
     try { await to(await found.catch(() => null), found); } finally { data.code_said = said; data.joining = waits = false; }
   }
+  // Players nobody knows were found, room = the one with them already in it. What the player does meanwhile is over, only what is just being made is waited for
+  find.found = async (room, game) => {
+    const { data } = places.range.stage;
+    room.hold();
+    if (NEW_MENU) menuSounds().play('found');
+    while (waits) await new Promise(done => setTimeout(done, 50));
+    if (!seen) { room.leave(); return; }
+    if (room.closed || room.players.size < 2) { room.leave(); find.start(); return; }   // they did not wait
+    waits = data.joining = true;
+    try { await to(room, room, game); } catch (e) { room.leave(); failed('duel')(e); } finally { data.joining = waits = false; }
+  };
+  // Before the new menu it is said by the place where the search began, which is the only one where it can go on
+  find.hear(() => { if (NEW_MENU || !find.failed || !['duel', 'arena'].includes(now)) return; const { stage } = places[now], why = Object.assign(new Error(find.failed), { code: find.failed }); find.stop(); stage.meet(Promise.reject(why), stage.playing?.()); stage.show(now + '-friend'); });
   // The code was written where something else is played
   function moved(room) { to(room).catch(failed('duel')); }
-  const modeOf = room => room.data?.game === ZOMBIES ? 'arena' : room.data?.game === 'teams' ? 'teams' : 'free';
-  // room = null: it did not open, found says why
-  async function to(room, found = room) {
-    if (room) cover?.open(modeOf(room), room.data?.map);
-    try { await enter(room, found); } finally { cover?.close(); }
+  const modeOf = game => isHorde(game) ? 'arena' : game === 'teams' ? 'teams' : 'free';
+  // room = null: it did not open, found says why. game = who is there is unknown and this is what was looked for
+  async function to(room, found = room, game = null) {
+    if (room) cover?.open(modeOf(game ?? room.data?.game), room.data?.map);
+    try { await enter(room, found, game); } finally { cover?.close(); }
   }
-  async function enter(room, found) {
-    const name = room?.data?.game === ZOMBIES ? 'arena' : 'duel', from = now, off = [];
-    // What the host changes while the place is made
-    for (const type of ['map', 'to', 'arms', 'game']) if (room) off.push(room.on(type, d => { if (name === 'arena') { if (type === 'map' && d) Object.assign(room.data, { map: d.map, seed: d.seed }); } else room.data[type] = d; }));
-    try { await (name === 'arena' ? horde() : fresh()); await places[name].stage.equip(); } catch (e) { room?.leave(); return failed(name)(e); }
-    for (const f of off) f?.();
+  async function enter(room, found, game) {
+    const name = (game ? isHorde(game) : room?.data?.game === ZOMBIES) ? 'arena' : 'duel', from = now, same = name === from;
+    room?.hold();   // what the others say while the place is made
+    if (same) leave();
+    try { await (name === 'arena' ? horde() : fresh()); await places[name].stage.equip(); } catch (e) { room?.leave(); if (same) menu(); return failed(name)(e); }
     if (!seen || now !== from) { room?.leave(); return; }
-    leave();
-    telemetry.opened(name === 'arena' ? 'zombies' : room?.data?.game === 'teams' ? 'teams' : 'free', true);
+    if (!same) leave();
+    telemetry.opened(name === 'arena' ? 'zombies' : (game ?? room?.data?.game) === 'teams' ? 'teams' : 'free', true);
     await run(name, name + '-friend');
-    await places[name].stage.join(found);
+    const { stage } = places[name];
+    await (game ? stage.meet(found, game) : stage.join(found));
+    room?.flow();
   }
   async function fresh() {
     if (places.duel) return;
