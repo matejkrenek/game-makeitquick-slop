@@ -1,11 +1,11 @@
-// What the new look is made of on the canvas, the same as menu/menu.css has for pages: flat slabs with a thin line, light badges, keys, thick bars. Measures are game pixels, the screen is 360 high
+// What the new look is made of on the canvas, the same as menu/menu.css has for pages: flat slabs with a thin line, dark badges, keys, thick bars. Measures are game pixels, the screen is 360 high
 //   slab(g, x, y, w, h, { light, color })   badge(g, text, x, y, { align, color, ink, raw })   key(g, name, x, y)   bar(g, x, y, w, h, share, { color, lost, right })   head(g, text, x, y, { size, color, align })   brass(g, x, y, h)
 // The font is Jost: 'small', 'text' and 'num' of ui/draw.js, 'name' = 9 leaned and heavy, 'head' = 24 leaned and heavy
 import { TIERS } from '../collection/tiers.js';
 import { tr } from '../lang/index.js';
 import { flat, lift, measure, write } from './draw.js';
 
-export const BONE = '#e6e4d8', INK = '#1a1a17', HOT = '#e5523f', PAINT = '#b23a2c', GOLD = '#ffc83d', BASE = '#c9c8be', SOFT = 'rgba(230,228,216,.88)', DARK = 'rgba(16,20,14,.74)', EMPTY = 'rgba(16,20,14,.6)';
+export const BONE = '#e6e4d8', INK = '#1a1a17', HOT = '#e5523f', PAINT = '#b23a2c', GOLD = '#ffc83d', BASE = '#c9c8be', SOFT = 'rgba(230,228,216,.88)', DARK = 'rgba(16,20,14,.86)', EMPTY = 'rgba(16,20,14,.6)';
 const { max, min } = Math;
 
 // Dark over the running game, light where the player only reads
@@ -13,11 +13,13 @@ export function slab(g, x, y, w, h, { light = false, color = light ? BASE : DARK
   g.fillStyle = color; g.fillRect(x, y, w, h);
   g.strokeStyle = light ? 'rgba(26,26,23,.2)' : 'rgba(230,228,216,.2)'; g.lineWidth = 0.5; g.strokeRect(x + 0.25, y + 0.25, w - 0.5, h - 0.5);
 }
+// Dark as everything over the running game, darker than a slab, so that it is seen on one
+const LABEL = '#12150f', line = (g, x, y, w, h, color) => { g.strokeStyle = color; g.lineWidth = 0.6; g.strokeRect(x + 0.3, y + 0.3, w - 0.6, h - 0.6); };
 export const badgeWide = text => measure(text, 'name') + 9;
-// A short word on a light plate, y = its middle. Returns how wide it is
-export function badge(g, text, x, y, { align = 0, color = BONE, ink = INK, raw = false } = {}) {
+// A short word on a small dark plate, y = its middle. Returns how wide it is
+export function badge(g, text, x, y, { align = 0, color = LABEL, ink = BONE, raw = false } = {}) {
   const w = badgeWide(text), left = x - w * align;
-  g.fillStyle = color; g.fillRect(left, y - 6, w, 12);
+  g.fillStyle = color; g.fillRect(left, y - 6, w, 12); line(g, left, y - 6, w, 12, 'rgba(230,228,216,.3)');
   write(g, text, left + w / 2, y, { font: 'name', align: 0.5, color: ink, shadow: false, raw });
   return w;
 }

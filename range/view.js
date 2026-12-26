@@ -30,6 +30,7 @@ import { telemetry } from '../game/telemetry.js';
 import { FIRST } from '../ui/keys.js';
 import { achieve, claim, claimAll } from '../achievements/own.js';
 import { achievementsScreen, at, behind, changesScreen, characterScreen, consentScreen, controlsScreen, cratesScreen, creditsScreen, graphicsScreen, keysScreen, loadoutScreen, mainScreen, modesScreen, packs, pauseScreen, QUIET, screen, settingsScreen, welcomeScreen } from '../ui/menu.js';
+import { hudOf } from '../ui/places.js';
 
 // What the loadout has ready besides clothes, only what the player owns
 function stock() {
@@ -66,14 +67,14 @@ const OWN = ['', 'consent', 'welcome', 'modes', 'loadout', 'character', 'crates'
 export const screens = () => [
   ...NEW_MENU ? OWN.map(id => screen(id ? 'menu-' + id : 'menu', id || 'menu', TURNS[id] ? [TURNS[id]] : [])) : oldScreens(),
   ...bare([
-  screen('range', 'Range', [
+  screen('range', 'Range', hudOf([
     ['text', { name: 'Speed', a: 'lt', x: 10, y: 6, w: 60, h: 12, text: '{fps} fps', font: 'small', color: '#9aa097', edge: 'none' }],
     ['hud-plate', { a: 'ct', x: 0, y: 7, w: 66, h: 40, over: 'Paper', value: 'holes', under: 'holes' }],
     ['hud-rounds', { a: 'cb', x: 0, y: -10, w: 92, h: 30 }],
     ['hud-weapons', { a: 'rb', x: -11, y: -8, w: 130, h: 100 }],
     ['text', { name: 'Slow motion', a: 'lb', x: 11, y: -10, w: 200, h: 14, text: '{slow}', font: 'small' }],
     ['hud-hints', { a: 'cb', x: 0, y: -52, w: 400, h: 14 }]
-  ]),
+  ])),
   pauseScreen('range-away', 'Range', [['New paper', 'do:paper']]),
   settingsScreen('range-settings', 'Range, settings'),
   graphicsScreen('range-graphics', 'Range, graphics'),
