@@ -1,9 +1,12 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
-  { version: '0.95.0', date: '2026-12-26', changes: [
+  { version: '0.96.0', date: '2026-12-26', changes: [
     ['The pause looks like the main menu: everything to choose from is on the left under each other', 'Pauza vypadá jako hlavní menu: všechny volby jsou vlevo pod sebou'],
     ['On the right of the pause are your weapons with what is on them, how the game goes and your upgrades', 'Vpravo jsou v pauze tvoje zbraně i s doplňky, jak si ve hře vedeš a tvoje vylepšení']
+  ] },
+  { version: '0.95.0', date: '2026-12-26', changes: [
+    ['In the menu you fly again: flips and kicks one after another without ever landing, now with your own weapon and its skin', 'V menu zase lítáš: salta a kopy jedno za druhým a nikdy nedopadneš, teď už s vlastní zbraní a jejím skinem']
   ] },
   { version: '0.94.3', date: '2026-12-26', changes: [
     ['No pencil beside your name in the corner of the menu, a click on it still changes it', 'U tvého jména v rohu menu už není tužka, kliknutím ho změníš dál']
