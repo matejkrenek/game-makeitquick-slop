@@ -1,6 +1,7 @@
 // The page Settings of the menu: Game, Keys and Graphics. What there is to set is the same as in ui/menu.js, how it is kept is in ui/settings.js, ui/graphics.js and ui/keys.js
 import { desktop } from 'engine';
 import { esc, t } from './kit.js';
+import { telemetry } from '../game/telemetry.js';
 import { keys } from '../ui/keys.js';
 import { BINDS, GRAPHICS, SETTINGS } from '../ui/menu.js';
 import { LISTS, RANGES, settings as chosen } from '../ui/settings.js';
@@ -31,14 +32,14 @@ const binds = () => BINDS.flat().map(([text, of]) => { const asked = keys.asking
 
 export const settings = {
   title: 'Settings', place: 'film',
-  watch: data => { const { choices } = data.shooter; return [keys.asking, tab, data.measured, ...tab === 'keys' ? BINDS.flat().map(([, of]) => keys.name(of)) : (tab === 'game' ? SETTINGS : GRAPHICS.filter(r => r && !r[2])).map(([, of]) => choices[of] ?? chosen.now[of])].join('\n'); },
+  watch: data => { const { choices } = data.shooter; return [keys.asking, tab, telemetry.able, ...tab === 'keys' ? BINDS.flat().map(([, of]) => keys.name(of)) : (tab === 'game' ? SETTINGS : GRAPHICS.filter(r => r && !r[2])).map(([, of]) => choices[of] ?? chosen.now[of])].join('\n'); },
   draw(page) {
     const { box, data } = page;
     page.tabs(TABS.map(([id, name]) => [id, t(name)]), tab, id => { tab = id; if (keys.asking) keys.asking = ''; page.redraw(); });
     clearInterval(clock);
     const how = t(keys.asking ? 'Press a key or a mouse button. Esc leaves it as it was' : 'Click a key and press another one'), reset = t('Default keys');
     if (tab === 'keys') box.innerHTML = `<div class="slab binds">${binds()}<div class="tip"><span>${how}</span><button class="push" data-f="keys-reset" data-do="keys-reset">${reset}</button></div></div>`;
-    else if (tab === 'game') box.innerHTML = `<div class="slab sets">${rows(SETTINGS.filter(([, , more]) => !more?.show || data[more.show]), page)}</div>`;
+    else if (tab === 'game') box.innerHTML = `<div class="slab sets">${rows(SETTINGS.filter(([, , more]) => more?.show !== 'measured' || telemetry.able), page)}</div>`;
     else {
       box.innerHTML = `<div class="slab sets">${rows(GRAPHICS.filter(r => r && !r[2]), page)}<div class="tip"><span>${t(desktop?.free ? 'Unlimited draws more pictures than your monitor shows' : 'Never faster than your monitor refreshes, a limit only slows it down')}</span><span class="drawn"></span></div></div>`;
       const drawn = box.querySelector('.drawn'), tell = () => { drawn.textContent = `${t('Now')}: ${data.shooter.choices.drawn}`; };
