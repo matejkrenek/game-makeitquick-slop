@@ -2,6 +2,7 @@
 // What they show is in the data of the stage: data.table as duel/board.js wants it, data.films as duel/finale.js makes them
 import { tr } from '../lang/index.js';
 import { BRASS, esc, number, t } from './kit.js';
+import { taken } from './taken.js';
 
 const CUP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v2h4v3a5 5 0 0 1-4.600 5A5.500 5.500 0 0 1 13.500 15.300V18H17v3H7v-3h3.500v-2.700A5.500 5.500 0 0 1 7.600 13 5 5 0 0 1 3 8V5h4zM5 7v1a3 3 0 0 0 2 2.800V7zm14 0h-2v3.800A3 3 0 0 0 19 8z"/></svg>';
 const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500 20 12 7 19.500z"/></svg>', SAVE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m-5-4.500 5 5 5-5M4.500 20.500h15" fill="none" stroke="currentColor" stroke-width="2.600"/></svg>';
@@ -35,7 +36,7 @@ function arena(data) {
   const men = data.table?.sides[0].men ?? [], alone = men.length < 2, best = alone && data.fresh ? `<span class="record">${CUP}<small>${t('New record')}</small>${number(data.score)}</span>` : '';
   return `<header class="fate lost"><h2>${esc(tr('Wave {0}', data.wave))}</h2><p>${esc(t(data.result))}</p>${best}</header>
     <section class="sums">${alone ? `<div class="slab pair one"><div class="first"><span>${t('Score')}</span><b>${number(data.score)}</b></div>${data.fresh ? '' : `<div><span>${t('Best score here')}</span><b>${said(data.best)}</b></div>`}<div><span>${t('Furthest wave here')}</span><b>${number(data.furthest)}</b></div></div>` : table(data.table, CROWD)}
-    ${stats([...alone ? [['Kills', data.kills], ['Headshots', data.heads]] : [], ['Bosses down', data.bosses], ['Level', data.level], ['Best protection', t(data.combo)]])}${earned(data)}</section>`;
+    ${stats([...alone ? [['Kills', data.kills], ['Headshots', data.heads]] : [], ['Bosses down', data.bosses], ['Level', data.level], ['Best protection', t(data.combo)]])}${earned(data)}${taken(data.levels)}</section>`;
 }
 
 // Alone with nobody to beat: one number large, others beside it
