@@ -1,9 +1,13 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
-  { version: '0.76.0', date: '2026-12-26', changes: [
+  { version: '0.77.0', date: '2026-12-26', changes: [
     ['All posters and papers on the walls of the hospital are new: seven advertisements that are not quite serious, an eye chart, a calendar with notes and metal signs with rust. They are folded, stained, torn and held by tape', 'Všechny plakáty a papíry na zdech nemocnice jsou nové: sedm ne úplně vážných reklam, oční tabule, kalendář s poznámkami a plechové cedule s rzí. Jsou přeložené, zašlé, potrhané a drží na lepicí pásce'],
     ['Nine drawings in crayon, in the handwriting of children, hang where children were', 'Tam, kde byly děti, visí devět kreseb voskovkami i s dětským písmem']
+  ] },
+  { version: '0.76.0', date: '2026-12-26', changes: [
+    ['Dress shoes for a suit in the crates: Oxfords in any colour, Agent, Brogue, Two-tone and High roller', 'Společenské polobotky k obleku v bednách: polobotky v libovolné barvě, Agent, Brogue, Dvoubarevné a Velký hráč'],
+    ['Six new boots of the army: Field, Covert, Jungle, Parade, Veteran and Arctic', 'Šestery nové armádní boty: Polní maskáče, Utajení, Džungle, Přehlídka, Veterán a Arktida']
   ] },
   { version: '0.75.1', date: '2026-12-26', changes: [
     ['Laundry carts and baskets, wall bars and boards with tools in the hospital have new detailed models, and on the hooks hang real coats, scarves, umbrellas and stethoscopes', 'Prádelní vozíky a koše, žebřiny a tabule s nářadím v nemocnici mají nové detailní modely a na věšácích visí opravdové kabáty, šály, deštníky a stetoskopy'],
