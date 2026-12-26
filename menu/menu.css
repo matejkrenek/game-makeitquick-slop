@@ -84,7 +84,7 @@
 #panel b{font-weight:800;font-style:italic}
 :where(#panel) button{color:inherit}
 
-/* What pages are made of, black with light letters: a plate, a button (light, never red but for Open of the crates), a price, a list that rolls, a picture of kit.js */
+/* What pages are made of, black with light letters and never a border (only what is chosen has a frame): a plate, a button (light, never red but for Open of the crates), a price, a list that rolls, a picture of kit.js */
 .slab{position:relative;background:color-mix(in srgb,var(--base) var(--thick),transparent)}
 .ds-menu .push{display:inline-flex;align-items:center;justify-content:center;gap:.5cqw;height:2.6cqw;padding:0 1.2cqw;background:var(--bone);color:var(--key);font-weight:800;font-style:italic;font-size:1.15cqw;line-height:1;white-space:nowrap}
 .ds-menu .push:hover{background:var(--bright)}
@@ -102,7 +102,7 @@
 /* The song: only its picture, name and author. What it can do comes over it with the mouse, a focus, or always where there is no mouse */
 #music{right:3.75cqw;bottom:2.4cqh;z-index:3;display:flex;flex-direction:row-reverse;align-items:center;gap:1.1cqw;font-size:max(10px,1.2cqw);line-height:1.2;text-align:right;text-shadow:.1cqw .12cqw .1cqw #060a06cc}
 #music svg{display:block;fill:#f3f0e4;stroke:#1c1f18;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
-#cover{position:relative;flex:none;width:4.6cqw;height:4.6cqw;min-width:30px;min-height:30px;box-shadow:inset 0 0 0 1px #e6e4d82e}
+#cover{position:relative;flex:none;width:4.6cqw;height:4.6cqw;min-width:30px;min-height:30px}
 #art{display:block;width:100%;height:100%;filter:saturate(.7) contrast(1.05);transition:filter .2s}
 #music.quiet #art{filter:saturate(.15) brightness(.7)}
 #cover b{position:absolute;inset:0;display:grid;place-items:center;background:#0a120b80;opacity:0;transition:opacity .12s}
