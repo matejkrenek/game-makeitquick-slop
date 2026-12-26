@@ -2,11 +2,11 @@
 //   npm start                                                    in another terminal
 //   node tools/ui/modes.mjs [id ...] [--three=<folder>]          needs Playwright. --three = an unpacked npm package three, where its CDN cannot be reached
 import { createRequire } from 'node:module';
-import { sizes, write } from './sizes.mjs';
+import { SCREEN, sizes, write } from './sizes.mjs';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const args = process.argv.slice(2), three = args.find(a => a.startsWith('--three='))?.slice(8), named = args.filter(a => !a.startsWith('--'));
-const HOME = 'http://localhost:8080/', SIZE = { width: 2560, height: 1440 }, SMALL = [960, 540];
+const HOME = 'http://localhost:8080/', SMALL = [960, 540];
 
 // What is seen in each of them. They run in the page: step(frames) moves the game without drawing it, look(x, y, z) turns the eyes there
 const SHOTS = {
@@ -64,8 +64,8 @@ const SHOTS = {
 };
 
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-await Promise.all((named.length ? named : Object.keys(SHOTS)).map(async id => {
-  const page = await browser.newPage({ viewport: SIZE });
+for (const id of named.length ? named : Object.keys(SHOTS)) {
+  const page = await browser.newPage(SCREEN);
   page.on('pageerror', e => console.error(e.message));
   if (three) await page.route('https://cdn.jsdelivr.net/npm/three@*/**', r => r.fulfill({ path: `${three}/${r.request().url().split(/three@[^/]+\//)[1]}`, contentType: 'text/javascript' }));
   await page.route('**/modes.html', async r => r.fulfill({ contentType: 'text/html', body: (await (await fetch(HOME)).text()).replace(/<script type="module">[^]*?<\/script>/, '') }));
@@ -83,7 +83,7 @@ await Promise.all((named.length ? named : Object.keys(SHOTS)).map(async id => {
   const urls = await page.evaluate(async ([shot, small, sizes]) => {
     await import('/only-project.js');
     const host = document.body.appendChild(document.createElement('div'));
-    host.style.cssText = 'position:fixed;inset:0';
+    host.style.cssText = 'position:fixed;left:0;top:0;width:640px;height:360px';   // small until the picture is taken, a mode draws itself while it opens
     document.getElementById('loading')?.remove();
     let stage = null, render = null;
     const step = n => { for (let i = 0; i < n; i++) tick(1000 / 60); };
@@ -100,12 +100,15 @@ await Promise.all((named.length ? named : Object.keys(SHOTS)).map(async id => {
       return window.stage = stage;
     };
     await (0, eval)(`({ ${shot} })`)[/^async (\w+)/.exec(shot)[1]]({ step, look, open });
+    host.style.width = '100%'; host.style.height = '100%';
+    while (stage.canvas.width < innerWidth) await new Promise(done => setTimeout(done, 50));
     stage.picture.look.grain = stage.picture.look.film = 0;
+    stage.picture.shock = null; stage.picture.rush = 0;   // a shot smears the edges
     for (let i = 0; i < 2; i++) render.call(stage.picture, stage.scene, stage.person.camera, stage.person.heldCamera);
     return (0, eval)(sizes)(stage.canvas, small, 'image/webp');
   }, [SHOTS[id].toString(), SMALL, `(${sizes})`]);
   write('ui/modes', id, urls);
   await page.close();
   console.log(id);
-}));
+}
 await browser.close();
