@@ -130,8 +130,8 @@ export function createShooter({ room = 'range', table = false, from = null, grou
   const SLIDES = { ...FLAT, turn: [4, 0, 0] }, up = new Vector3(), side = new Vector3(), ahead = new Vector3(), basis = new Matrix4(), CLIMBS = 0.5;   // on a wall he runs along, the fingers look ahead and up by this
   let landed = false, left = null, over = null;   // left = the plan or the run along a wall whose hand has already let go, over = the one it leans for
   function leanSeen(person) {
-    const { vault, wallrun } = person, on = vault?.plan ?? wallrun, free = on && on !== left && idle(), { hands } = gun, arm = hands?.arms.left;
-    const at = !free ? null : vault ? handOn(vault, 0, spot, true) : calm() ? handOnWall(wallrun, person.position, person.height, spot) : null;
+    const { vault, wallrun } = person, on = vault?.plan ?? wallrun ?? (calm() ? shooter.tends : null), free = on && on !== left && idle(), { hands } = gun, arm = hands?.arms.left;
+    const at = !free ? null : on.tends ? Object.assign(spot, { x: on.x, y: on.y, z: on.z, hooked: 0 }) : vault ? handOn(vault, 0, spot, true) : calm() ? handOnWall(wallrun, person.position, person.height, spot) : null;
     if (!on) left = null;
     if (leaning && on && on !== over) letGo();   // from the wall straight to an edge
     if (at && !leaning) {
@@ -145,10 +145,11 @@ export function createShooter({ room = 'range', table = false, from = null, grou
   }
   function letGo() {
     const { hands } = gun, arm = hands.arms.left;
-    Object.assign(arm, arm.free); leaning = false; left = over;
+    Object.assign(arm, arm.free); leaning = false; left = over.tends ? null : over;
     if (hooked) { hooked = false; hands.hold('left', 'support', { time: 0.24, free: true }); }
     if (hands.gripOf('left') === 'vault') hands.add({ ...FLAT, way: OFF });   // up first, the fingers do not go through what they leave
     if (hands.gripOf('left') === 'vault') hands.hold('left', 'support', { time: over.back ? 0.36 : 0.3, free: true });
+    over = null;
   }
   function touch() {
     const { hands } = gun, arm = hands.arms.left, { dx, dz, back } = over, { root } = hands.arms;
@@ -163,10 +164,10 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     const far = reach.length(), long = arm.length * LONG;
     if (far > long) ledge.position.addScaledVector(reach, long / far - 1); else landed = true;
     ledge.updateMatrixWorld();
-    if (landed && far > long + LOSES) letGo();
+    if (landed && far > long + LOSES && !over.tends) letGo();
   }
   function lean(person) {
-    if (bodied()) { leanSeen(person); return; }
+    if (bodied() || shooter.tends || leaning && over?.tends) { leanSeen(person); return; }
     const at = person.vault && idle() ? handOn(person.vault, 0.14, spot) : null, { hands } = gun, arm = hands?.arms.left;
     if (at) {
       const { position } = ledge, { dx, dz, back } = person.vault.plan;
@@ -481,6 +482,8 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     asked: false,     // true = the player chooses something by keys 1 to 3, they do not change the weapon now
     onStrike: null,   // (id, seed) one began
     onStunt: null,    // (id, seed) a roll or a flip began
+    // Where the left hand goes when it is not needed for the weapon, such as to somebody on the ground: { tends: true, x, y, z in the world, dx, dz = the way there }, the same object as long as it goes on. null = nowhere
+    tends: null,
     // seed = any number, the same one makes a strike look the same again
     strike(id, seed = Math.random()) {
       const how = BLOWS[id], { person } = stage;
@@ -508,11 +511,11 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     get out() { return !!shooter.supply && shooter.supply.left(kind) <= 0; },   // nothing is left to load
     // Rounds of all weapons the player has with them, in magazines
     get magazines() { return set.reduce((n, o) => n + (roundsOf(o.gun) + (shooter.supply?.left(o.kind) ?? Infinity)) / o.kind.full, 0); },
-    // A box of rounds for all of them, most for the one in the hand. Returns how many that one got, null = there is no room for any
-    restock() {
+    // A box of rounds for all of them, most for the one in the hand, part = how much of the box. Returns how many that one got, null = there is no room for any
+    restock(part = 1) {
       const { supply } = shooter, kinds = [kind, ...set.map(o => o.kind).filter(k => k !== kind)];
       if (!kinds.some(k => supply.room(k) > 0)) return null;
-      const [n] = supply.add(kinds);
+      const [n] = supply.add(kinds, part);
       if (owned) owned.n += n;
       return n;
     },
@@ -780,11 +783,11 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       play(gun.weapon, dt);
       count();
       // A firmer hold now and then, when nothing else goes on
-      const { person } = s, needed = !idle() || busy > 0 || wanted || person.aim > 0.02 || person.carry > 0.1 || person.airborne || person.sliding || person.dodging || person.stunting || person.striking || person.lying?.pace > 0.1 || balancing || person.vaulting > 0.02;
+      const { person } = s, needed = !idle() || busy > 0 || wanted || person.aim > 0.02 || person.carry > 0.1 || person.airborne || person.sliding || person.dodging || person.stunting || person.striking || person.lying?.pace > 0.1 || balancing || leaning || person.vaulting > 0.02;
       set[now].idle.update(dt, person.speed < 0.3, needed);
     },
     after(dt, s) {
-      if (leaning && bodied()) touch();
+      if (leaning && over) touch();
       for (const o of set) o.gun.update(dt);
       drops.update(dt);
       voice?.update(dt / (s.loop.speed * s.pace));
