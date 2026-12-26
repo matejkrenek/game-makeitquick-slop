@@ -15,6 +15,8 @@ import { FIGHTERS } from './fighters.js';
 import { WEAPONS, harmOf } from '../arena/waves.js';
 import { createOwnBody, shootsSelf } from '../game/body.js';
 import { tr } from '../lang/index.js';
+import { createMenu } from '../menu/index.js';
+import { NEW_MENU } from '../menu/switch.js';
 import { createWounds } from '../ui/wounds.js';
 import { createHeat } from '../game/tension.js';
 import { PLAY, createSheet } from '../duel/sheet.js';
@@ -27,7 +29,7 @@ import { createShowcase } from '../game/showcase.js';
 import { telemetry } from '../game/telemetry.js';
 import { FIRST } from '../ui/keys.js';
 import { achieve, claim, claimAll } from '../achievements/own.js';
-import { achievementsScreen, behind, changesScreen, characterScreen, consentScreen, controlsScreen, cratesScreen, creditsScreen, graphicsScreen, keysScreen, loadoutScreen, mainScreen, modesScreen, packs, pauseScreen, screen, settingsScreen, welcomeScreen } from '../ui/menu.js';
+import { achievementsScreen, at, behind, changesScreen, characterScreen, consentScreen, controlsScreen, cratesScreen, creditsScreen, graphicsScreen, keysScreen, loadoutScreen, mainScreen, modesScreen, packs, pauseScreen, QUIET, screen, settingsScreen, welcomeScreen } from '../ui/menu.js';
 
 // What the loadout has ready besides clothes, only what the player owns
 function stock() {
@@ -43,7 +45,7 @@ function stock() {
 // Filling magazines (F) and taking the weapon apart (N) at the table are hidden from the player, they were not fun. true brings both back with their keys and hints
 const TABLE_WORK = false;
 const CONTROLS = [[...KEYS[0], [['@paper'], 'New paper, in the range'], [['@slow', 'Wheel'], 'Slow motion and how slow, in the range']], [...KEYS[1], ...TABLE_WORK ? [[['U'], 'Table: magazine'], [['N'], 'Table: take apart']] : []]];
-export const screens = () => [
+const oldScreens = () => [
   mainScreen('menu', 'Main menu', 'MakeItQuick'),
   consentScreen('menu-consent', 'Before the main menu, question'),
   welcomeScreen('menu-welcome', 'Main menu, first time'),
@@ -57,7 +59,12 @@ export const screens = () => [
   graphicsScreen('menu-graphics', 'Main menu, graphics'),
   keysScreen('menu-keys', 'Main menu, keys'),
   controlsScreen('menu-controls', 'Main menu, controls', CONTROLS),
-  creditsScreen('menu-credits', 'Main menu, credits'),
+  creditsScreen('menu-credits', 'Main menu, credits')
+];
+// The new menu is HTML over the picture (menu/), of its screens only what turns the weapon and the man by the mouse is drawn here
+const OWN = ['', 'consent', 'welcome', 'modes', 'loadout', 'character', 'crates', 'achievements', 'changes', 'settings', 'graphics', 'keys', 'credits'], TURNS = { loadout: ['loadout-turn', at(334, 60, 286, 240)], character: ['look-turn', at(390, 20, 210, 330)] };
+export const screens = () => [
+  ...NEW_MENU ? OWN.map(id => screen(id ? 'menu-' + id : 'menu', id || 'menu', TURNS[id] ? [TURNS[id]] : [])) : oldScreens(),
   screen('range', 'Range', [
     ['text', { name: 'Speed', a: 'lt', x: 10, y: 6, w: 60, h: 12, text: '{fps} fps', font: 'small', color: '#9aa097', edge: 'none' }],
     ['hud-plate', { a: 'ct', x: 0, y: 7, w: 66, h: 40, over: 'Paper', value: 'holes', under: 'holes' }],
@@ -109,10 +116,12 @@ export function createRangeStage(host, { menu, arena, free, teams, join, assembl
     blood = createBlood(stage.scene); blood.follow(body);
     shootsSelf(shooter, body, ({ part, id, share, way, place }) => { body.hit(part, way, WEAPONS[id].push, place); wounds.hurt(stage, stage.person.position, harmOf(id, part, share)); });
   }
-  const sheet = createSheet(host, code => join(code), PLAY);
+  const sheet = NEW_MENU ? null : createSheet(host, code => join(code), PLAY);
+  // Pages say do:<id> as the screens drawn on the canvas do, their sounds are their own
+  const page = NEW_MENU ? createMenu(host, { join, act: id => onUse({ snd: QUIET }, 'do', id, stage) }) : null;
   const stage = createStage3d(host, {
     look: LOOK,
-    live: ['range'], guard: true, away: 'range-away', light: [0, 1.5, 0.1], data: { fps: 0, holes: 0, slow: '', hints: [], begun: false, loading: false, free_loading: false, teams_loading: false, code_said: 'Code of a friend', range_loading: false, assembly_loading: false, tutorial_loading: false, packing: false, visiting: false, arena_best: '', crate: '', won: null, used: false, shooter }, person: { x: 0, z: 0.05 },
+    live: ['range'], guard: true, away: 'range-away', light: [0, 1.5, 0.1], data: { fps: 0, holes: 0, slow: '', hints: [], begun: false, loading: false, free_loading: false, teams_loading: false, code_said: 'Code of a friend', range_loading: false, assembly_loading: false, tutorial_loading: false, joining: false, packing: false, visiting: false, arena_best: '', crate: '', won: null, used: false, shooter }, person: { x: 0, z: 0.05 },
     actions: { ...shooter.actions, paper: [...FIRST.paper, 'Pad3'] },
     async build(s) {
       shooter.join(s);
@@ -145,9 +154,10 @@ export function createRangeStage(host, { menu, arena, free, teams, join, assembl
       s.data.fps = s.loop.fps;
     },
     paint(g, w, h, s, real) {
+      page?.frame();
       if (s.ui.screen === 'range') return wounds.paint(g, w, h, 100);
       if (!out) return;
-      if (FLOWN.includes(s.ui.screen)) return flyover.paint(g, w, h, real, s.ui.screen === 'menu' ? undefined : 0);
+      if (FLOWN.includes(s.ui.screen)) return flyover.paint(g, w, h, real, page || s.ui.screen !== 'menu' ? 0 : undefined);
       const t = performance.now(); (showcase.on ? showcase : portrait.on ? portrait : crate.on ? crate : table)?.look(Math.min(0.1, (t - seen) / 1000)); seen = t;
     },
     onScreen(id, s) {
@@ -156,11 +166,12 @@ export function createRangeStage(host, { menu, arena, free, teams, join, assembl
       out = id.startsWith('menu');
       onMenu(out);
       flyover.show(FLOWN.includes(id));
-      sheet.show(id === 'menu-modes');
+      sheet?.show(id === 'menu-modes');
+      page?.show(id);
       if (id === 'range') flyover.leave();
       body?.show(!out);   // nobody stands at the table behind the menu
       music.menu(id !== 'range', !out);
-      behind(s, !['range', 'menu', 'menu-loadout', 'menu-character', 'menu-crates'].includes(id));
+      behind(s, !(page && out) && !['range', 'menu', 'menu-loadout', 'menu-character', 'menu-crates'].includes(id));
       // What goes away first gives back the lamps
       if (showcase.on && !hangs) showcase.show(false);
       if (portrait.on && !stands) portrait.show(false);
@@ -173,45 +184,46 @@ export function createRangeStage(host, { menu, arena, free, teams, join, assembl
       if (out && !was) { table?.show(true); const best = bestScore(); s.data.arena_best = best ? tr('Best {0}', best) : ''; }
       if (id === 'range') { s.data.begun = true; if (was) { table.look(0); table.leave(); } } else { shooter.letGo(); if (was && !out) table?.show(false); }
     },
-    onUse(el, kind, id, s) {
-      if (kind !== 'do') return;
-      if (id.startsWith('claim')) {
-        const much = id === 'claim-all' ? claimAll() : claim(id === 'claim' ? el.now : id.slice(6));
-        s.uiSounds.use(el, much > 0);
-        if (much) shooter.sfx.play('brass-earned', { much: Math.min(1, much / 60) });
-        return false;
-      }
-      if (id === 'knock') { crate.knock(); return false; }
-      if (id === 'allow' || id === 'refuse') { if (s.ui.time > ASKED) { s.uiSounds.use(el); telemetry.answer(id === 'allow'); menu.first(); } return false; }
-      if (s.ui.screen === 'menu-welcome' && s.ui.time <= ASKED) return false;
-      if (id === 'crate-open') { s.uiSounds.use(el, open(s.data)); return false; }
-      s.uiSounds.use(el);
-      if (packs(id, s.ui.screen)) return false;
-      if (id === 'continue') s.enter('range');
-      else if (id === 'range') play();
-      else if (id === 'arena') arena();
-      else if (id === 'free') free();
-      else if (id === 'teams') teams();
-      else if (id === 'assembly') assembly();
-      else if (id === 'tutorial') tutorial();
-      else if (id === 'untaught') untaught();
-      else if (id === 'menu') menu();
-      else if (id === 'loadout') { if (out) s.show('menu-loadout'); else loadout(); }
-      else if (id === 'settings' || id === 'controls' || id === 'modes' || id === 'achievements') s.show((out ? 'menu-' : 'range-') + id);
-      else if (id === 'credits' || id === 'changes') s.show('menu-' + id);
-      else if (id === 'crates') { before = s.ui.screen; s.show('menu-crates'); }
-      else if (id === 'crate-use') { use(s.data.won); s.data.used = true; }
-      else if (id === 'crate-skip') crate.skip();
-      else if (id === 'crate-close') { crate.close(); s.data.crate = ''; }
-      else if (id === 'back' && s.ui.screen === 'menu-crates' && ['menu-loadout', 'menu-character'].includes(before)) { s.show(before); before = ''; }
-      else if (id === 'back') { before = ''; if (out) back(); else s.show('range-away'); }
-      else if (id.startsWith('slot-')) { const to = id === 'slot-character' ? 'menu-character' : 'menu-loadout'; if (s.ui.screen !== to) s.show(to); }
-      else if (id === 'music') music.toggle();
-      else if (id === 'paper') { range.newPaper(); s.enter('range'); }
-      else shooter.use(id);
+    onUse
+  });
+  function onUse(el, kind, id, s) {
+    if (kind !== 'do') return;
+    if (id.startsWith('claim')) {
+      const much = id === 'claim-all' ? claimAll() : claim(id === 'claim' ? el.now : id.slice(6));
+      s.uiSounds.use(el, much > 0);
+      if (much) shooter.sfx.play('brass-earned', { much: Math.min(1, much / 60) });
       return false;
     }
-  });
+    if (id === 'knock') { crate.knock(); return false; }
+    if (id === 'allow' || id === 'refuse') { if (s.ui.time > ASKED) { s.uiSounds.use(el); telemetry.answer(id === 'allow'); menu.first(); } return false; }
+    if (s.ui.screen === 'menu-welcome' && s.ui.time <= ASKED) return false;
+    if (id === 'crate-open') { s.uiSounds.use(el, open(s.data)); return false; }
+    s.uiSounds.use(el);
+    if (packs(id, s.ui.screen)) return false;
+    if (id === 'continue') s.enter('range');
+    else if (id === 'range') play();
+    else if (id === 'arena') arena();
+    else if (id === 'free') free();
+    else if (id === 'teams') teams();
+    else if (id === 'assembly') assembly();
+    else if (id === 'tutorial') tutorial();
+    else if (id === 'untaught') untaught();
+    else if (id === 'menu') menu();
+    else if (id === 'loadout') { if (out) s.show('menu-loadout'); else loadout(); }
+    else if (id === 'settings' || id === 'controls' || id === 'modes' || id === 'achievements') s.show((out ? 'menu-' : 'range-') + id);
+    else if (id === 'credits' || id === 'changes') s.show('menu-' + id);
+    else if (id === 'crates') { before = s.ui.screen; s.show('menu-crates'); }
+    else if (id === 'crate-use') { use(s.data.won); s.data.used = true; }
+    else if (id === 'crate-skip') crate.skip();
+    else if (id === 'crate-close') { crate.close(); s.data.crate = ''; }
+    else if (id === 'back' && s.ui.screen === 'menu-crates' && ['menu-loadout', 'menu-character'].includes(before)) { s.show(before); before = ''; }
+    else if (id === 'back') { before = ''; if (out) back(); else s.show('range-away'); }
+    else if (id.startsWith('slot-')) { const to = id === 'slot-character' ? 'menu-character' : 'menu-loadout'; if (s.ui.screen !== to) s.show(to); }
+    else if (id === 'music') music.toggle();
+    else if (id === 'paper') { range.newPaper(); s.enter('range'); }
+    else shooter.use(id);
+    return false;
+  }
   // Pays for a crate and opens it. false = it cannot be, or the last one was seen only a moment ago
   function open(data) {
     if (data.crate === 'opening' || data.crate === 'won' && performance.now() - since < 600) return false;
@@ -221,5 +233,6 @@ export function createRangeStage(host, { menu, arena, free, teams, join, assembl
     crate.open(item);
     return true;
   }
+  page?.join(stage);
   return Object.assign(stage, { sound: shooter.sound, arm, equip: () => arm().then(() => shooter.equip()) });
 }

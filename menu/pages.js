@@ -1,0 +1,17 @@
+// Pages of the menu by the name of their screen without `menu-`. A new page = its file, its styles in index.html and a line here. What a page is: README.md, Menu
+import { consent, welcome } from './ask.js';
+import { home } from './home.js';
+import { modes } from './modes.js';
+
+export const PAGES = {
+  '': home, consent, welcome, modes,
+  empty: { title: '', draw() {} }
+};
+// Screens that open the page of another one. The same names count behind the name of any mode: duel-away is the page `pause`, and a page of one screen alone has its whole name here, such as 'duel-over'
+const SAME = { character: 'loadout', keys: 'settings', graphics: 'settings', away: 'pause' };
+// The name of the page of a screen, null = that screen is still drawn on the canvas. A page of the main menu that is not written yet is at least empty
+export function pageOf(id) {
+  const name = id === 'menu' ? '' : id.slice(id.indexOf('-') + 1), all = SAME[name] ?? name;
+  if (Object.hasOwn(PAGES, id)) return id;
+  return id !== 'menu' && !id.includes('-') ? null : Object.hasOwn(PAGES, all) ? all : id.startsWith('menu') ? 'empty' : null;
+}
