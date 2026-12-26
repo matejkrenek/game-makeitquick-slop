@@ -15,7 +15,7 @@ import { cage, createHoist, STOREY } from './tower/hoist.js';
 import { towerMaterials } from './tower/materials.js';
 import { sign } from './tower/signs.js';
 import { AREA, BOX, CORE, DOOR, KINDS, LAMPS, LENT, POSTS, RAIL, planTower, shellOf } from './tower/plan.js';
-import { stairwell, well } from './stairwell.js';
+import { UPWARD, coreStairs, stairMaterials } from './tower/stairs.js';
 import { createAround } from './tower/around.js';
 import { LITTER, cyl, ladder, shade } from './tower/site.js';
 import { DRAW, stop } from './tower/things.js';
@@ -33,7 +33,7 @@ export default (seed = 7, storey = 1) => {
     room: 'field', ground: 'concrete',
     floors: [rect([-LIFT.wide / 2, SOUTH - T / 2, LIFT.wide / 2, SOUTH + T / 2 + LIFT.deep], 'metal'), ...plan.shop ? [] : doors.map(roomOf).map(r => rect(r, 'concrete'))],
     look: { exposure: 1.25, bloom: 0.16, aoReach: [0.6, 0.02], air: { beams: 0.2, lamps: 0.5, thick: 0.004, reach: 40, tint: '#c9d8ee' } },
-    surfaces: () => ({ ...createMaterials(), ...outsideMaterials(), ...windowMaterials(), ...liftMaterials(), ...towerMaterials() }), build: (stage, base, m) => build(stage, base, m, plan, gates, storey)
+    surfaces: () => ({ ...createMaterials(), ...outsideMaterials(), ...windowMaterials(), ...liftMaterials(), ...towerMaterials(), ...stairMaterials() }), build: (stage, base, m) => build(stage, base, m, plan, gates, storey)
   };
 };
 
@@ -180,10 +180,9 @@ function posts(kit, { kind, lit, theme }, { high, open }, rnd) {
     kit.put('rubber', pipe([[0.1, 2.9, z + 0.05], [0.16, 2.2, z + 0.03], [0.14, 1, z + 0.03], [0.2, 0.05, z + 0.05], [0.7, 0.02, z + 0.4]], 0.012, 6, 20), [0, 0, 0], { tint: '#c0561b' });
   });
 }
-// The core: a box of concrete, two doorways to its stairs. UPWARD = m, how high one sees up in it
-const UPWARD = 5.55;
+// The core: a box of concrete, two doorways to its stairs, which go up to the next floor, see tower/stairs.js
 function core(kit, plan, { high, open }, rnd) {
-  const { at, turn } = plan.core, tall = open ? 5.6 : high, o = { tint: '#9d9a91', edge: 0 }, W = CORE.x, D = CORE.z, wing = W - DOOR / 2;
+  const { at, turn } = plan.core, tall = open ? UPWARD + 0.1 : high, o = { tint: '#9d9a91', edge: 0 }, W = CORE.x, D = CORE.z, wing = W - DOOR / 2;
   for (const { what, min: a, max: b } of shellOf(plan)) if (what === 'core') { const top = min(b.y, tall); if (a.y > 2.4) continue;
     const w = b.x - a.x, d = b.z - a.z, x = (a.x + b.x) / 2, z = (a.z + b.z) / 2;
     kit.box('concrete', w, top - a.y, d, [x, a.y, z], o);
@@ -194,8 +193,7 @@ function core(kit, plan, { high, open }, rnd) {
       // Its stairs go on through the ceiling and are shut with what was at hand
       const front = D - CORE.thick / 2, own = dice(plan.seed % 9973 + 31 * i + 3);
       kit.box('concrete', 2 * W - 0.6, 0.006, D - 0.1, [0, 0, D / 2], { tint: '#3a3935', edge: 0 });
-      well(kit, { front, high: UPWARD, name: 'concrete', tint: '#5d5b55', over: 2.3 });
-      stairwell(kit, { side: plan.doors[i].side, front, high: UPWARD, name: 'concrete', tint: '#77746c', rnd: own, block: ['cement', 'closed'][(plan.seed + i) % 2], rail: '#8a6f1c' });
+      coreStairs(kit, { side: plan.doors[i].side, front, rnd: own, block: ['cement', 'closed'][(plan.seed + i) % 2] });
       for (const s of [-1, 1]) kit.box('iron', 0.07, 2.3, 0.34, [s * (DOOR / 2 - 0.02), 0, D], { tint: '#5a5f61' }); kit.box('iron', DOOR, 0.07, 0.34, [0, 2.26, D], { tint: '#5a5f61' });
       sign(kit, 0.55, 'stairs', [-DOOR / 2 - 0.55, 1.75, D + 0.152]);
       const u = rnd.of(1.3, wing + 0.6); kit.put('grime', mark(new THREE.PlaneGeometry(1.4, 2.4), 'run'), [u, 2.9, D + 0.154], { uv: 'own' });
