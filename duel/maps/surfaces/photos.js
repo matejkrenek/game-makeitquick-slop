@@ -25,5 +25,6 @@ export const PHOTOS = {
   enamel: { metres: 1.8, mean: [0.61, 0.6001, 0.5939] },
   marks: { metres: 1, mean: [1, 1, 1] },
   films: { metres: 1, mean: [1, 1, 1] },
+  posters: { metres: 1, mean: [1, 1, 1] },
   writing: { metres: 1, mean: [1, 1, 1] }
 };
