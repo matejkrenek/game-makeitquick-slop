@@ -211,7 +211,7 @@ class Helmet(Cut):
     STRAPS = ((-42, 34), (-24, -58)), ((48, 30), (-24, -58)), ((-24, -58), (-104, -128))
 
     def __init__(self, name, goggles=False):
-        self.name, self.goggles, self.count = name, goggles, 7600 if goggles else 6400
+        self.name, self.goggles, self.count = name, goggles, 5600
         self.room = ((-122, -150, -200 if goggles else -150), (122, 205 if goggles else 158, 152))
 
     def crown(self, q):

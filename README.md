@@ -259,7 +259,8 @@ One picture painted over a weapon and over everything that is on it. Every finis
 ### Ski masks
 `python tools/blender/masks.py <makehuman data> <targets.npz> [skins]` makes `mask-cut-<cut>.gltf.json` and `mask-<skin>-colour.webp`, all of them in about 4 minutes; `1024` as the last argument is a draft. They fit the fighter instead of his own mask by `figure.wear('mask', ...)` of the engine.
 - `tools/blender/mask_skins.py` has the cuts (knitted, knitted with a hole for each eye, fleece with flat seams, the same with a panel of mesh) and the paints. All skins of a cut share its model, normals and roughness, `mask-cut-<cut>-*.webp`, so one more skin is only a picture of colours
-- A new skin = an entry in `SKINS` there and a line in `duel/masks.js` with its cut, then `node tools/ui/gear.mjs`. `dyed` there means light grey for the colour the player chose, the others have colours of their own
+- `mask_serious.py` has the ones with things on them: sunglasses with an earpiece, a gas mask. `things` are their fields, `on(at)` says which of them a point is on
+- A new skin = an entry in `SKINS` there and a line in `duel/masks.js` with its cut, then `node tools/ui/gear.mjs`. Add `paint` to the arguments when its cut is there already, only the picture of colours is made then. `dyed` there means light grey for the colour the player chose, the others have colours of their own
 - Patterns of knitted masks are written as letters, one for every stitch. Drawings on fleece are `Sheet`: shapes and strokes in mm around the head and over the eyes
 - `putMask(figure, id, colour)` of `duel/masks.js` puts one on. The Objects view has them all under Character, Ski mask
 
@@ -276,6 +277,8 @@ One picture painted over a weapon and over everything that is on it. Every finis
 - A new skin = an entry in `SKINS` there, a line in `duel/hats.js` and a run of `tools/ui/gear.mjs`. A new cut = a class with its parts as distance fields and the height of its threads
 - Hats have to cover every ski mask. The script reads all `mask-*` and says which of them looks out and where, so run it also after a new cut of a mask
 - `hat_show.py` has the hats one wears to be seen: bucket, cowboy, propeller, frog, cone, duck, crown, and more paints of the older cuts. They were made with `1024`, that is enough for them
+- `hat_serious.py` has those for suits and the army: fedora, flat cap, peaked cap, helmet, helmet with night vision goggles, also made with `1024`. `KINDS` there are the colours of camouflages, shared with the other clothes. Outfits that belong together have the same id everywhere: `agent`, `field`, `covert`
+- Pictures of hats and masks are at most 1280 wide in the game, because the artifact is nearly full: `python3 tools/ui/smaller.py hat mask` does that after a run with larger ones. Nobody sees the difference in the loadout
 - A new skin of an old cut: add `paint` to the arguments. It makes only the picture of colours and leaves the cut as it is, because another version of Blender lays the pictures out differently
 - `putHat(figure, id, colour)` of `duel/hats.js` puts one on. The Objects view has them all under Character, Hats
 
