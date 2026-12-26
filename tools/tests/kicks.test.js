@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
 import { KICKS, SHOVES, swell, whomStrikes } from '../../engine/3d/strikes.js';
 import { createFlow } from '../../engine/3d/flow.js';
-import { STRIKES, kickOf, pushed, shoveOf, shovesAt } from '../../arena/strikes.js';
+import { STRIKES, kickOf, pushed, shoveOf, shovesAt, stepTo } from '../../arena/strikes.js';
 import { KINDS, harmOf, pushOf } from '../../arena/waves.js';
 import { createBrain } from '../../duel/brain.js';
 
@@ -150,4 +150,28 @@ test('A push in a crowd moves three at once, the first one hardest, and tears of
   assert.equal(held[0].hit.one, behind); assert.ok(held[0].hit.way.z > 0.99); assert.equal(held.length, 3);
   assert.deepEqual(pushed('kick-knee', whom, behind, from.position).map(h => h.hit.one), [behind]);
   assert.equal(pushed('kick-front', whom).length, 1);
+});
+
+// Somebody on the ground whose head is there, the body lies away from the player
+const lying = (x, z, more = {}) => ({ position: { x, y: 0, z: z - 0.5 }, parts: { head: { x, y: 0.3, z }, chest: { x, y: 0.25, z: z - 0.4 }, pelvis: { x, y: 0.2, z: z - 0.8 } }, ...more });
+test('a stomp is for heads on the ground: near, in front, and not of the dead', () => {
+  const { reach } = STRIKES['kick-stomp'], hit = (...others) => whomStrikes(me, reach, others);
+  const [{ part, way }] = hit(lying(0.2, -1)); assert.equal(part, 'head'); assert.ok(way.y < -0.5, 'down');
+  for (const one of [someone(0, -1), lying(0, -2.1), lying(0, 1), lying(0, -1, { limp: true }), lying(0, -1, { climb: 0.5 }), lying(0, -1, { gone: new Set(['head']) })]) assert.equal(hit(one).length, 0);
+  const near = lying(0.3, -0.7); assert.equal(hit(lying(0, -1.2), near)[0].one, near);
+  assert.equal(whomStrikes(me, reach, [near], () => false).length, 0);
+});
+test('F stamps on it when the player looks down or nobody stands there', () => {
+  const p = { ...me, height: 1.62, speed: 0, airborne: false }, down = lying(0, -1), pick = (pitch, others, more) => kickOf({ ...p, pitch, ...more }, others, { low: true, random: () => 0.1 });
+  assert.equal(pick(-0.9, [down, someone(0, -1.2)]), 'kick-stomp'); assert.equal(pick(0, [down]), 'kick-stomp'); assert.equal(pick(-0.9, [down], { speed: 5 }), 'kick-stomp');
+  assert.notEqual(pick(0, [down, someone(0, -1.2)]), 'kick-stomp'); assert.notEqual(pick(-0.9, [down], { airborne: true }), 'kick-stomp');
+  assert.notEqual(kickOf({ ...p, pitch: -0.9 }, [down], { random: () => 0.1 }), 'kick-stomp');
+});
+test('the body comes as near to the head as the leg needs it', () => {
+  for (const [x, z] of [[0, -1.95], [0, -1.3], [0.7, -0.8], [0, -0.45], [-0.5, -0.5]]) {
+    const p = createPerson(), far = Math.hypot(x, z); let at = null;
+    p.onStrikeLand = () => { at = Math.hypot(x - p.position.x, z - p.position.z); return true; };
+    p.strike({ ...KICKS.stomp, go: stepTo(far, KICKS.stomp.lands), way: [x / far, z / far] }); run(p, 1);
+    assert.ok(at > 0.35 && at < 0.65, `from ${far.toFixed(2)} it is ${at.toFixed(2)}`);
+  }
 });
