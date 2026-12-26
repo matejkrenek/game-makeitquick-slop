@@ -7,7 +7,7 @@ import { createGateDoors, hallLift, stairs } from './gates.js';
 import { hangingPanel, hangingWire, ledges, plate, tubes } from './hospital.js';
 import { clock, duct, fan, radiator } from './hospital-fittings.js';
 import { LIE, page } from './hospital-floor.js';
-import { FILMS, LIT, SHEETS, film, lit, sheet } from './hospital-pictures.js';
+import { FILMS, LIT, SHEETS, film, lit, sheet, sheetOf } from './hospital-pictures.js';
 import { display } from './hospital-screens.js';
 import { MORE } from './hospital-rooms.js';
 import { MARKS, WORDS, WRITTEN, createMaterials, mark, writing } from './hospital-surfaces.js';
@@ -48,7 +48,7 @@ const KINDS = {
   piece: id => ({ ...['vending', 'washer', 'washers', 'stall'].includes(id) ? { more: windowMaterials } : {}, ...['shelf', 'long'].includes(id) ? { kinds: ['Storage', 'Pharmacy'] } : {}, rooms: standsIn(id), draw: (kit, rnd, kind) => ({ ...DRAW, ...MORE })[id](kit, rnd, kind?.toLowerCase() ?? standsIn(id)[0]) }),
   wall: id => ({ rooms: inRooms(ON, id), draw(kit, rnd) { const [w, y0, y1, draw] = HANG[id]; wall(kit, w, y0, y1); draw(kit, rnd, (...all) => rnd.pick(all)); } }),
   floor: id => ({ flat: true, more: windowMaterials, rooms: inRooms(FLOOR, id), draw: LIE[id] }),
-  sheet: id => ({ draw(kit) { wall(kit, 0.45, 1, 1.72); kit.put('posters', sheet(SHEETS[id], 0.45, 0.6), [0, 1.36, 0.004], { uv: 'own' }); } }),
+  sheet: id => ({ draw(kit) { wall(kit, 0.45, 1, 1.72); kit.put(sheetOf(SHEETS[id]), sheet(SHEETS[id], 0.45, 0.6), [0, 1.36, 0.004], { uv: 'own' }); } }),
   lit: id => ({ draw(kit) { const [w, h] = id === 'window' ? [0.86, 1.48] : [0.42, 0.52]; kit.box('steel', w + 0.06, h + 0.06, 0.04, [0, 0, -0.022], { tint: '#2a2f30', edge: 0.006 }); kit.put(...id in LIT ? ['shown', lit(LIT[id], w, h)] : ['films', film(FILMS[id], w, h)], [0, h / 2 + 0.03, 0.001], { uv: 'own' }); } }),
   screen: id => ({ draw(kit) { kit.box('steel', 0.62, 0.45, 0.04, [0, 0, -0.022], { tint: '#2a2f30', edge: 0.006 }); kit.put('screens', display(id, 0.58, 0.4), [0, 0.225, 0.001], { uv: 'own' }); } }),
   part: id => PARTS[id]

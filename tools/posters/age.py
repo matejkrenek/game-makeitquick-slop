@@ -1,16 +1,19 @@
-# python tools/posters/age.py <folder of draw.mjs>   makes duel/maps/surfaces/posters.webp: every paper gets creases, stains, torn corners and tape, every sign of metal chips, rust and screws.
-# The picture is as photoSurface() wants it: colours, bumps, roughness, one under another. Papers are 4 in a row, three rows, under them drawings of children, 5 in a row, two rows. All squeezed into a square, see sheet() in arena/maps/hospital-pictures.js
+# python tools/posters/age.py <folder of draw.mjs>   makes duel/maps/surfaces/posters.webp and posters2.webp: every paper gets creases, stains, torn corners and tape, every sign of metal chips, rust and screws.
+# The picture is as photoSurface() wants it: colours, bumps, roughness, one under another. Papers are 4 in a row, three rows, under them drawings of children, 5 in a row, two rows. In the second picture are 30 papers, 6 in a row. All squeezed into a square, see sheet() in arena/maps/hospital-pictures.js
 import os, sys
 import numpy as np
 from PIL import Image, ImageFilter
 
-SIZE = 2560
+SIZE, MORE = 2560, 3000
 BIG = ['eyes', 'smoking', 'calendar', 'voltage', 'danger', 'pills', 'scale', 'grass', 'stare', 'straftat', 'mac', 'gold']
 SMALL = ['house', 'family', 'monster', 'dino', 'bed', 'rainbow', 'cat', 'needle', 'robot']
-PLATES = {'smoking', 'voltage', 'danger'}
-FOLDED = {'eyes': (1, 1), 'pills': (1, 2), 'grass': (1, 1), 'mac': (1, 2), 'stare': (0, 1), 'straftat': (1, 1), 'house': (1, 0), 'dino': (0, 1), 'needle': (1, 1), 'monster': (1, 1)}
+SECOND = ['skill', 'mewing', 'wifi', 'milk', 'energy', 'jab', 'aura', 'delulu', 'rizz', 'rot', 'legday', 'hydrate', 'kidney', 'bitr', 'reviews', 'wanted', 'film', 'basement', 'band', 'ai', 'shrimp', 'paylater', 'diploma', 'employee', 'menu', 'slivovice', 'bite', 'parking', 'fire', 'feed']
+PLATES = {'smoking', 'voltage', 'danger', 'bite', 'parking', 'fire', 'feed'}
+DULL = {'eyes', 'calendar', 'wifi', 'aura', 'wanted', 'diploma', 'menu'}      # paper that does not shine
+FOLDED = {'eyes': (1, 1), 'pills': (1, 2), 'grass': (1, 1), 'mac': (1, 2), 'stare': (0, 1), 'straftat': (1, 1), 'house': (1, 0), 'dino': (0, 1), 'needle': (1, 1), 'monster': (1, 1),
+    'skill': (0, 1), 'mewing': (1, 1), 'wifi': (1, 1), 'milk': (0, 2), 'jab': (1, 2), 'aura': (0, 2), 'rizz': (1, 0), 'rot': (1, 1), 'legday': (1, 1), 'kidney': (0, 1), 'reviews': (1, 1), 'wanted': (1, 1), 'film': (1, 2), 'band': (1, 1), 'shrimp': (0, 1), 'employee': (1, 0), 'slivovice': (1, 1)}
 source, here = sys.argv[1], os.path.dirname(os.path.abspath(__file__))
-to = os.path.join(here, '..', '..', 'duel', 'maps', 'surfaces', 'posters.webp')
+to = os.path.join(here, '..', '..', 'duel', 'maps', 'surfaces')
 
 def soft(a, r):
     lo, hi = float(a.min()), float(a.max()) or 1; k = max(hi - lo, 1e-6)
@@ -59,7 +62,7 @@ def aged(name, seed):
             t = rnd.random() * 3; d = np.abs((x - p * W) * np.sin(t) + (y - q * H) * np.cos(t)) / W; m = np.hypot(x - p * W, y - q * H) / W < 0.03; slot = step(0.0032, 0.0022, d) * head * m; c = np.where((head * m)[..., None] > 0.5, (np.asarray([0.5, 0.49, 0.46]) * (0.75 + 0.4 * fine[..., None])) * (1 - 0.75 * slot[..., None]), c); height += np.sqrt(np.clip(1 - (near / 0.0185) ** 2, 0, 1)) * m * 7 - slot * 4
         height += 3 * soft(big, 20)
     else:
-        rough = np.full((H, W), 0.78 if small or name in ('eyes', 'calendar') else 0.42, np.float32)
+        rough = np.full((H, W), 0.78 if small or name in DULL else 0.42, np.float32)
         # Folds: the ink has cracked along them
         for n, along, size in ((FOLDED.get(name, (0, 0))[0], u, W), (FOLDED.get(name, (0, 0))[1], v, H)):
             for k in range(n): d = (along - (k + 1) / (n + 1) + 0.0016 * (fine - 0.5)) * size; crack = np.exp(-(d / 1.3) ** 2) * step(0.36, 0.6, grain + 0.35 * fine); c = over(c, [0.93, 0.91, 0.85], crack * 0.75); c *= (1 - 0.14 * np.exp(-((d - 5) / 5) ** 2))[..., None]; height += 7 * np.exp(-np.abs(d) / 9) * (1 if k % 2 else -1); rough += 0.25 * np.exp(-(d / 4) ** 2)
@@ -86,18 +89,20 @@ def aged(name, seed):
             k1 = 0.62 + 0.25 * fine; c = np.where((tape & (a > 0.5))[..., None], c * (1 - k1[..., None]) + np.asarray(film) * k1[..., None], np.where(tape[..., None], np.asarray(film) * (0.72 + 0.35 * fine[..., None]), c)); a[tape] = 1; rough[tape] = 0.35; height += tape * 1.6 + tape * 1.2 * np.sin(e * 0.5 + 6 * fine)
     return np.clip(c, 0, 1), a, height, np.clip(rough, 0.05, 1), rim
 
-sheet, normal, rough = np.zeros((SIZE, SIZE, 4), np.uint8), np.full((SIZE, SIZE, 3), (128, 128, 255), np.uint8), np.full((SIZE, SIZE), 200, np.uint8)
-sheet[..., :3] = 190
-for i, name in enumerate(BIG + SMALL):
-    c, a, h, r, _ = aged(name, 100 + i); H, W = a.shape
-    if i < 12: w, t = SIZE // 4, SIZE // 4; x0, y0 = i % 4 * w, i // 4 * t
-    else: w, t = SIZE // 5, SIZE // 8; x0, y0 = (i - 12) % 5 * w, SIZE * 3 // 4 + (i - 12) // 5 * t
-    # Slopes in shares of the real size, so that squeezing does not change them
-    dy, dx = np.gradient(soft(h, 0.8) * (1.0 if name in SMALL else 0.75)); n = np.dstack([-dx, dy, np.ones_like(h)]); n /= np.linalg.norm(n, axis=-1, keepdims=True)
-    fit = lambda b, how=Image.LANCZOS: np.asarray(Image.fromarray((np.clip(b, 0, 1) * 255).astype(np.uint8)).resize((w, t), how))
-    sheet[y0:y0 + t, x0:x0 + w, :3], sheet[y0:y0 + t, x0:x0 + w, 3] = fit(c), fit(a, Image.BILINEAR); normal[y0:y0 + t, x0:x0 + w] = fit(n / 2 + 0.5, Image.BILINEAR); rough[y0:y0 + t, x0:x0 + w] = fit(r, Image.BILINEAR)
-    Image.fromarray(np.dstack([(c * (0.75 + 0.5 * (n @ np.array([-0.4, 0.5, 0.6]))[..., None]).clip(0, 1.3)).clip(0, 1) * 255, a * 255]).astype(np.uint8)).save(os.path.join(source, 'aged-' + name + '.png'))   # to look at
-half = SIZE // 2; whole = np.zeros((SIZE * 5 // 2, SIZE, 4), np.uint8); whole[..., :3], whole[..., 3] = 128, 255
-whole[:SIZE], whole[SIZE:2 * SIZE, :, :3], whole[2 * SIZE:, :half, :3] = sheet, normal, np.asarray(Image.fromarray(rough).resize((half, half), Image.BILINEAR))[..., None]
-Image.fromarray(whole).save(to, quality=82, method=6, exact=True, alpha_quality=90)
-print(os.path.getsize(to) // 1000, 'KB')
+def picture(file, SIZE, places, seed):      # places = [name, x, y, w, h] in pixels
+    sheet, normal, rough = np.zeros((SIZE, SIZE, 4), np.uint8), np.full((SIZE, SIZE, 3), (128, 128, 255), np.uint8), np.full((SIZE, SIZE), 200, np.uint8)
+    sheet[..., :3] = 190
+    for i, (name, x0, y0, w, t) in enumerate(places):
+        c, a, h, r, _ = aged(name, seed + i)
+        # Slopes in shares of the real size, so that squeezing does not change them
+        dy, dx = np.gradient(soft(h, 0.8) * (1.0 if name in SMALL else 0.75)); n = np.dstack([-dx, dy, np.ones_like(h)]); n /= np.linalg.norm(n, axis=-1, keepdims=True)
+        fit = lambda b, how=Image.LANCZOS: np.asarray(Image.fromarray((np.clip(b, 0, 1) * 255).astype(np.uint8)).resize((w, t), how))
+        sheet[y0:y0 + t, x0:x0 + w, :3], sheet[y0:y0 + t, x0:x0 + w, 3] = fit(c), fit(a, Image.BILINEAR); normal[y0:y0 + t, x0:x0 + w] = fit(n / 2 + 0.5, Image.BILINEAR); rough[y0:y0 + t, x0:x0 + w] = fit(r, Image.BILINEAR)
+        Image.fromarray(np.dstack([(c * (0.75 + 0.5 * (n @ np.array([-0.4, 0.5, 0.6]))[..., None]).clip(0, 1.3)).clip(0, 1) * 255, a * 255]).astype(np.uint8)).save(os.path.join(source, 'aged-' + name + '.png'))   # to look at
+    half = SIZE // 2; whole = np.zeros((SIZE * 5 // 2, SIZE, 4), np.uint8); whole[..., :3], whole[..., 3] = 128, 255
+    whole[:SIZE], whole[SIZE:2 * SIZE, :, :3], whole[2 * SIZE:, :half, :3] = sheet, normal, np.asarray(Image.fromarray(rough).resize((half, half), Image.BILINEAR))[..., None]
+    file = os.path.join(to, file); Image.fromarray(whole).save(file, quality=82, method=6, exact=True, alpha_quality=90); print(file, os.path.getsize(file) // 1000, 'KB')
+
+only = sys.argv[2:]      # python age.py <folder> second   makes only that picture
+if not only or 'first' in only: q = SIZE // 4; picture('posters.webp', SIZE, [(n, i % 4 * q, i // 4 * q, q, q) for i, n in enumerate(BIG)] + [(n, i % 5 * SIZE // 5, SIZE * 3 // 4 + i // 5 * SIZE // 8, SIZE // 5, SIZE // 8) for i, n in enumerate(SMALL)], 100)
+if not only or 'second' in only: w, t = MORE // 6, MORE // 5; picture('posters2.webp', MORE, [(n, i % 6 * w, i // 6 * t, w, t) for i, n in enumerate(SECOND)], 200)
