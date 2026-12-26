@@ -6,7 +6,7 @@ import { DRAW, bed, cupboard, drip, locker, stool } from './hospital-things.js';
 import { ROOM, STEPS } from './gate.js';
 import { bar, pipe } from './things.js';
 import { LITTER, cyl, shade } from './tower/site.js';
-import { board } from './tower/materials.js';
+import { board } from './tower/signs.js';
 
 const { PI, atan2, hypot } = Math, HALF = ROOM.wide / 2, UP = 0.2, RUN = 0.23, FIRST = 7, SECOND = 14, THICK = 0.2;   // m: a step; how many of them to the landing and from there to the next one
 const TURN = STEPS.from + (FIRST - 1) * RUN, LAND = FIRST * UP, END = TURN - (SECOND - 1) * RUN, TOP = LAND + SECOND * UP, SLOPE = atan2(UP, RUN);   // x where the first landing begins and its height, the same of the second one, how steep
