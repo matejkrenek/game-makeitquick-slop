@@ -92,9 +92,9 @@ function partition(kit, rnd, [w, , d], { high, walls }) {
 }
 // What stops people and bullets of a thing
 // Bullets meet these as they are drawn, their parts carry `hit`
-const EXACT = ['mixer', 'glass', 'compressor', 'deck', 'shaft', 'forklift', 'skip', 'tank', 'barrier', 'gas'];
+const EXACT = ['mixer', 'glass', 'compressor', 'deck', 'shaft', 'forklift', 'skip', 'tank', 'barrier', 'gas', 'ducts', 'rolls'];
 export function stop(kit, id, { high, walls }) {
   if (id === 'drums') return;   // each barrel has its own box, see barrels.js
   if (EXACT.includes(id)) { for (const [w, h, d, x, y, z] of PIECES[id]) kit.solid(w, h || high + 0.05, d, [x, y, z], SURFACE[id], { shot: false, cases: true }); return; }
-  for (const [w, h, d, x, y, z] of PIECES[id]) kit.solid(w, h || (high > 6 ? high : high + 0.05), d, [x, y, z], SURFACE[id] ?? (walls === 'board' ? 'cardboard' : 'concrete'), !SURFACE[id] && walls === 'board' ? { hollow: 0.015 } : ['container', 'open', 'cabin', 'ducts'].includes(id) ? { hollow: 0.004 } : id === 'pipes' ? y ? { hollow: 0.01 } : { shot: false, cases: true } : id === 'generator' ? { shot: false, cases: true } : {}); }
+  for (const [w, h, d, x, y, z] of PIECES[id]) kit.solid(w, h || (high > 6 ? high : high + 0.05), d, [x, y, z], SURFACE[id] ?? (walls === 'board' ? 'cardboard' : 'concrete'), !SURFACE[id] && walls === 'board' ? { hollow: 0.015 } : ['container', 'open', 'cabin'].includes(id) ? { hollow: 0.004 } : id === 'pipes' ? y ? { hollow: 0.01 } : { shot: false, cases: true } : id === 'generator' ? { shot: false, cases: true } : {}); }
 export { cyl, shade };
