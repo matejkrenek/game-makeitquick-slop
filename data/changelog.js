@@ -1,6 +1,10 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.76.0', date: '2026-12-26', changes: [
+    ['Dress shoes for a suit in the crates: Oxfords in any colour, Agent, Brogue, Two-tone and High roller', 'Společenské polobotky k obleku v bednách: polobotky v libovolné barvě, Agent, Brogue, Dvoubarevné a Velký hráč'],
+    ['Six new boots of the army: Field, Covert, Jungle, Parade, Veteran and Arctic', 'Šestery nové armádní boty: Polní maskáče, Utajení, Džungle, Přehlídka, Veterán a Arktida']
+  ] },
   { version: '0.75.1', date: '2026-12-26', changes: [
     ['Laundry carts and baskets, wall bars and boards with tools in the hospital have new detailed models, and on the hooks hang real coats, scarves, umbrellas and stethoscopes', 'Prádelní vozíky a koše, žebřiny a tabule s nářadím v nemocnici mají nové detailní modely a na věšácích visí opravdové kabáty, šály, deštníky a stetoskopy'],
     ['The isolation room has quilted cushions along all of its walls, some of them torn or scratched', 'Izolace má po celých stěnách prošívané polstrování, místy roztržené nebo poškrábané']
