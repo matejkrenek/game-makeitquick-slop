@@ -8,12 +8,13 @@ import { RISES } from './waves.js';
 const { hypot, abs, random, PI } = Math, ROOM = 0.62;   // m between the middles of two players
 const NOWHERE = { free: () => true, aim() {}, way: () => [0, 0], distance: () => Infinity };
 
-export function createMates(stage, { shooter, party, blood, walls, zombies = () => [] }) {
+// onDown(seat), onUp(seat) = one of them fell, stands again or is gone
+export function createMates(stage, { shooter, party, blood, walls, zombies = () => [], onDown = () => {}, onUp = () => {} }) {
   const all = new Map(), owners = new Set(), v = new Vector3();   // all: by seats { seat, foe: null until it is made, seen, down, hp, worn }
   let place = null, making = null, loud = true, on = false, floor = 0;
   // Nobody here thinks for them, so the map does not have to be known
   const ground = () => ({ flow: NOWHERE, sight: walls(), spots: [], lines: [] });
-  const hide = m => { m.seen = m.down = false; m.foe?.leave(); };
+  const hide = m => { if (m.down) onUp(m.seat); m.seen = m.down = false; m.foe?.leave(); };
   async function make(m) {
     const { surround, room, ground: under, floors } = place, foe = await createOpponent(stage, { player: shooter, surround, ground: ground(), room, under, floors });
     foe.side = 'me'; foe.shooter.faces = zombies;   // whom a hand or a foot goes to
@@ -34,6 +35,7 @@ export function createMates(stage, { shooter, party, blood, walls, zombies = () 
     const { foe, seat } = m, { x, y, z, yaw } = party.at(seat) ?? party.of(seat);
     foe.start({ x, z, yaw }); foe.person.position.y = y;
     for (const mesh of foe.figure.targets) mesh.layers.disableAll();   // bullets of friends fly past
+    if (m.down) onUp(seat);
     m.seen = true; m.down = false; m.hp = party.of(seat).hp;
     foe.figure.show(true);
   }
@@ -60,7 +62,7 @@ export function createMates(stage, { shooter, party, blood, walls, zombies = () 
         const kit = party.kitOf(m.seat);
         if (kit && kit !== m.worn) { m.worn = kit; m.foe.dress(kit).catch(console.error); }
         if (!m.seen) stand(m);
-        if (s.down && !m.down) { m.down = true; const a = random() * 2 * PI; m.foe.die('chest', v.set(Math.sin(a), 0, Math.cos(a)).clone(), 1); }
+        if (s.down && !m.down) { m.down = true; const a = random() * 2 * PI; m.foe.die('chest', v.set(Math.sin(a), 0, Math.cos(a)).clone(), 1); onDown(m.seat); }
         else if (!s.down && m.down) stand(m);
         else if (s.hp < m.hp - 1 && !m.down) m.foe.figure.hit('chest', v.set(Math.sin(m.foe.person.yaw), 0, Math.cos(m.foe.person.yaw)).clone(), 0.7);
         m.hp = s.hp;

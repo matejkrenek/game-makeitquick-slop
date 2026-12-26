@@ -1,5 +1,5 @@
 // What a spitter spits: a lump of acid that flies in an arc, burns whom it hits, and stays on the ground for a while as a pool nobody wants to stand in.
-//   const acid = createAcid(scene, { walls: person.walls, heights, particles: blood.particles, onHit(harm, one), say }); acid.throw(one, from, to, harm);   every frame: acid.update(dt, person, onBurn)
+//   const acid = createAcid(scene, { walls: person.walls, heights, particles: blood.particles, onHit(harm, one), say }); acid.throw(one, from, to, harm);   every frame: acid.update(dt, person, onBurn);   acid.tape = how it is drawn, one of the `extras` of a replay (3d/replay.js of the engine)
 import * as THREE from 'three';
 import { rough } from 'engine';
 import { SPIT } from './waves.js';
@@ -25,8 +25,20 @@ export function createAcid(scene, { walls, heights, particles, onHit, say }) {
     puff(p.setY(y + 0.05), 22, { spread: 1.3, up: 1.2 });
     say('acid-land', { force: 1 }, p);
   }
+  function draw(lumps, pools) {
+    drops.count = lumps.length;
+    lumps.forEach((l, i) => { const long = 1.35 + 0.15 * Math.sin(l.age * 30); drops.setMatrixAt(i, m.compose(l.at, q.setFromUnitVectors(UP, v.copy(l.v).normalize()), size.set(0.06, 0.06 * long, 0.06))); });
+    flat.count = pools.length;
+    pools.forEach((o, i) => { const k = SPIT.wide * min(1, 0.35 + o.age * 3) * (1 - max(0, o.age - SPIT.stays)); flat.setMatrixAt(i, m.compose(v.copy(o.at).setY(o.at.y + 0.018 + i * 0.0006), still.setFromAxisAngle(UP, o.turn), size.set(k, 1, k))); });
+    drops.instanceMatrix.needsUpdate = flat.instanceMatrix.needsUpdate = true;
+  }
+  const NONE = { lumps: [], pools: [] };
+  const tape = {
+    take: () => lumps.length || pools.length ? { lumps: lumps.map(l => ({ at: l.at.clone(), v: l.v.clone(), age: l.age })), pools: pools.map(({ at, turn, age }) => ({ at, turn, age })) } : NONE,
+    copy: moment => moment, show: a => draw(a.lumps, a.pools)
+  };
   return {
-    pools, lumps, puff,
+    pools, lumps, puff, tape,
     throw(one, from, to, harm) {
       if (lumps.length >= FLYING) return;
       const far = hypot(to.x - from.x, to.z - from.z), t = max(0.12, far / SPIT.speed);
@@ -54,11 +66,7 @@ export function createAcid(scene, { walls, heights, particles, onHit, say }) {
         }
       }
       if (burns) onBurn(SPIT.burns * dt);
-      drops.count = lumps.length;
-      lumps.forEach((l, i) => { const long = 1.35 + 0.15 * Math.sin(l.age * 30); drops.setMatrixAt(i, m.compose(l.at, q.setFromUnitVectors(UP, v.copy(l.v).normalize()), size.set(0.06, 0.06 * long, 0.06))); });
-      flat.count = pools.length;
-      pools.forEach((o, i) => { const k = SPIT.wide * min(1, 0.35 + o.age * 3) * (1 - max(0, o.age - SPIT.stays)); flat.setMatrixAt(i, m.compose(v.copy(o.at).setY(o.at.y + 0.018 + i * 0.0006), still.setFromAxisAngle(UP, o.turn), size.set(k, 1, k))); });
-      drops.instanceMatrix.needsUpdate = flat.instanceMatrix.needsUpdate = true;
+      draw(lumps, pools);
     },
     clear() { lumps.length = pools.length = drops.count = flat.count = 0; }
   };
