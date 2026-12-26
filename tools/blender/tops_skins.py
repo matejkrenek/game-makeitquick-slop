@@ -48,6 +48,7 @@ class Flat:
             grid = grid[tuple(ndimage.distance_transform_edt(~on, return_distances=False, return_indices=True))]
             self.phase = ndimage.map_coordinates(grid, [(t - self.low[1]) * k + m, (s - self.low[0]) * k + m], order=1, mode='nearest')
         self.turn = getattr(g, 'edge', 0)        # where the cloth of a hood goes over its edge
+        self.gorge = getattr(g, 'gorge', 0)      # and where a lapel is sewn to its collar
         # The lowest point of the neckline in the middle, on the front and back
         if self.trunk:
             middle = np.abs(uv[:, 0]) < 6
@@ -324,7 +325,7 @@ def spots(at, cut):
     if isinstance(cut, Knit):
         _, c, r = stitches(at, Knit.WIDE, Knit.TALL)
         s, t = (c + 0.5) * Knit.WIDE, np.abs(r + 0.5) * Knit.TALL
-    shift = {'front': 0, 'back': 5, 'sleeve': 11, 'hood': 17}[at.name]
+    shift = {'front': 0, 'back': 5, 'sleeve': 11, 'hood': 17}.get(at.name, 23 + len(at.name))
     a, b = s * 0.75 + 15 * noise(s, t, 60, 2, shift + 1), t * 1.2 + 15 * noise(s, t, 60, 2, shift + 2)
     one = lambda size, more, seed: ease(more, more + 0.05, noise(a, b, size, 3, seed + shift))
     return [one(105, 0.02, 20), one(96, 0.30, 30), one(80, 0.52, 40)]

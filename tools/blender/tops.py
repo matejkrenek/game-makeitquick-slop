@@ -6,9 +6,12 @@ Every model has two meshes with the same pictures: `shirt` for the man seen from
 Pictures: <cut>-normal, <cut>-packed (shade of folds and threads, roughness, metal), <cut>-spots (where the colours of a camouflage are, see dye.js), top-<skin>-colour.
 """
 import base64
+import hashlib
 import json
 import os
+import pickle
 import sys
+import tempfile
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -19,9 +22,9 @@ from scipy import ndimage
 from scipy.spatial import cKDTree
 
 from tops_body import MIRROR, Man, ease, unit
-from tops_cloth import drawn, edges_of, normals_of, smoothed
+from tops_cloth import border_of, drawn, edges_of, normals_of, smoothed
 from tops_shape import FITS, garment
-from tops_prints import CUTS, SKINS
+from tops_tailor import CUTS, SKINS
 from tops_skins import Flat, spots
 
 MODELS = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'models'))
@@ -39,8 +42,15 @@ class Page:
         box = {k: (p['uv'].min(0), p['uv'].max(0)) for k, p in g.pieces.items()}
         w, h = ({k: b[1][i] - b[0][i] for k, b in box.items()} for i in (0, 1))
         hem = h.get('hem', 0)
-        self.k = k = min((size - 3 * GAP) / (w['sleeve'] * SLEEVE + max(w['front'], w['back'])), (size - 5 * GAP) / (h['front'] + h['back'] + hem), (size - 6 * GAP) / ((h['sleeve'] + h['cuff'] + h['collar']) * SLEEVE + hem + h.get('hood', 0) * ROUGH))
-        x, self.place = w['sleeve'] * SLEEVE * k + 2 * GAP, {}
+        self.patches = sorted(getattr(g, 'patches', ()), key=lambda n: -h[n])
+        k = min((size - 3 * GAP) / (w['sleeve'] * SLEEVE + max(w['front'], w['back'])), (size - 5 * GAP) / (h['front'] + h['back'] + hem), (size - 6 * GAP) / ((h['sleeve'] + h['cuff'] + h['collar']) * SLEEVE + hem + h.get('hood', 0) * ROUGH))
+        while not self._lay(w, h, box, k, hem):
+            k *= 0.98
+        self.k = k
+        say('one point is', round(1 / k, 2), 'mm, on sleeves', round(1 / k / SLEEVE, 2), 'on patches', round(1 / k / self.fine, 2) if self.patches else '')
+
+    def _lay(self, w, h, box, k, hem):
+        size, x, self.place = self.size, w['sleeve'] * SLEEVE * k + 2 * GAP, {}
         def put(name, x, y, k):
             low, high = box[name]
             self.place[name] = dict(k=k, x=x, y=y, w=int(np.ceil(w[name] * k)) + 1, h=int(np.ceil(h[name] * k)) + 1, left=low[0], low=low[1], high=high[1], sleeve=name == 'sleeve')
@@ -49,9 +59,22 @@ class Page:
         z = put('collar', GAP, put('cuff', GAP, put('sleeve', GAP, GAP, k * SLEEVE), k * SLEEVE), k * SLEEVE)
         if 'hood' in box:
             put('hood', GAP, z, k * ROUGH)
+        end = size - GAP
         if hem:
-            put('hem', GAP, size - GAP - hem * k, k)
-        say('one point is', round(1 / k, 2), 'mm, on sleeves', round(1 / k / SLEEVE, 2))
+            end = put('hem', GAP, size - GAP - hem * k, k) - hem * k - 2 * GAP
+        # What is sewn on lies in rows under the sleeve, as large as it can be
+        for self.fine in (1.25, 1.1, 1.0, 0.9, 0.8) if self.patches else ():
+            q, left, top, row = k * self.fine, GAP, z, 0
+            for name in self.patches:
+                if left + w[name] * q + GAP > x:
+                    left, top, row = GAP, top + row + GAP, 0
+                put(name, left, top, q)
+                left, row = left + w[name] * q + GAP, max(row, h[name] * q)
+                if left > x:
+                    row = size
+            if top + row <= end:
+                return True
+        return not self.patches
 
     def points(self, name, uv):
         """Places in the picture, in points"""
@@ -167,8 +190,8 @@ def simple(g, name, to, count):
     return dict(points=out[0], uv=out[1], weights=out[2], normals=unit(out[3]), faces=f)
 
 
-def rim(part, name, thick, deep):
-    """The edge of a band turns inside, so that the cloth has a thickness. It takes the ribs in a mirror"""
+def rim(part, name, thick, deep, free=None):
+    """The edge of a band turns inside, so that the cloth has a thickness. It takes the ribs in a mirror. free = which points are on the edge, for a piece that is no band"""
     p, uv, n, f = part['points'], part['uv'], part['normals'], part['faces']
     e, _ = edges_of(f)
     pairs = np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]])
@@ -176,7 +199,8 @@ def rim(part, name, thick, deep):
     for a, b in pairs.tolist():
         count[min(a, b), max(a, b)] = count.get((min(a, b), max(a, b)), 0) + 1
     high = uv[:, 1].max() if name == 'collar' else uv[:, 1].min()
-    edge = np.array([(a, b) for a, b in pairs.tolist() if count[min(a, b), max(a, b)] == 1 and abs(uv[a, 1] - high) < 2 and abs(uv[b, 1] - high) < 2])
+    at_end = lambda a, b: free[a] and free[b] if free is not None else abs(uv[a, 1] - high) < 2 and abs(uv[b, 1] - high) < 2
+    edge = np.array([(a, b) for a, b in pairs.tolist() if count[min(a, b), max(a, b)] == 1 and at_end(a, b)])
     ends = np.unique(edge)
     new = np.full(len(p), -1)
     # Away from the edge along the cloth
@@ -197,11 +221,36 @@ def rim(part, name, thick, deep):
     return dict(points=np.concatenate(points), uv=np.concatenate(uvs), normals=np.concatenate(normals), weights=np.concatenate(weights), faces=np.concatenate(faces), outer=len(f))
 
 
+def once(name, key, make):
+    """What takes long and seldom changes is kept in the folder of temporary files. key = the code and numbers it is made from"""
+    here = os.path.dirname(os.path.abspath(__file__))
+    key = hashlib.sha1(repr(key).encode() + b''.join(open(os.path.join(here, f), 'rb').read().split(b'SHEETS = ')[-1] for f in ('tops_shape.py', 'tops_cloth.py', 'tops_body.py'))).hexdigest()[:16]
+    file = os.path.join(tempfile.gettempdir(), f'tops-{name}-{key}.pickle')
+    if not os.path.exists(file):
+        made = make()
+        with open(file + str(os.getpid()), 'wb') as f:
+            pickle.dump(made, f)
+        os.replace(file + str(os.getpid()), file)
+        return made
+    with open(file, 'rb') as f:
+        return pickle.load(f)
+
+
+def fallen(man, fit):
+    def make():
+        g = garment(man, fit, say=say)
+        del g.man
+        return g, man.ring
+    g, man.ring = once('cloth', sorted(fit.items()), make)
+    g.man = man
+    return g
+
+
 class Shape:
     """A cut: its nets, and what every point of the pictures knows about the cloth"""
     def __init__(self, man, cut, size):
         self.cut, self.fit, fit = cut, FITS[cut.fit], FITS[cut.fit]
-        self.g = g = garment(man, fit, say=say)
+        self.g = g = fallen(man, fit)
         say(cut.name, 'fell')
         if cut.swell:                        # pockets and patches that are thicker than a picture can show
             cut.swell(g)
@@ -209,13 +258,22 @@ class Shape:
         self.page = Page(g, size)
         to, fine = kept(g, 15.0), kept(g, 10.0)
         areas = {k: self._area(g, k) for k in g.pieces}
-        trunk = sum(a for k, a in areas.items() if k not in ('sleeve', 'cuff', 'hood'))
-        low = {k: simple(g, k, to, int(fit['triangles'][0] * a / trunk) if k not in ('sleeve', 'cuff') else int(fit['triangles'][1] * a / (areas['sleeve'] + areas['cuff']))) for k, a in areas.items()}
+        patches = getattr(g, 'patches', {})
+        trunk = sum(a for k, a in areas.items() if k not in ('sleeve', 'cuff', 'hood', *patches))
+        low = {k: simple(g, k, to, int(fit['triangles'][0] * a / trunk) if k not in ('sleeve', 'cuff') else int(fit['triangles'][1] * a / (areas['sleeve'] + areas['cuff']))) for k, a in areas.items() if k not in patches}
         if 'hood' in low:
             low['hood'] = simple(g, 'hood', to, 1300)
         thick = fit['thick'] * 0.75
         low['collar'] = simple(g, 'collar', to, 420)              # it bends much, long triangles would show what is turned inside
         self.low = {k: rim(p, k, thick, 7 if k == 'collar' else 14) if k in ('hem', 'cuff', 'collar') else dict(p, outer=len(p['faces'])) for k, p in low.items()}
+        if fit['ribs'][0] == 0 and fit['over']:                 # the edge of a jacket goes around and up again
+            ends = np.unique(border_of(g.faces[np.isin(g.sheet, range(6))]))
+            ends = cKDTree(g.points[ends[(g.home[ends, 1] < man.line - 80) & (np.abs(g.home[ends, 0]) < 260)]])
+            for k in ('front', 'back'):
+                self.low[k] = rim(low[k], k, 3.0, 14, ends.query(low[k]['points'])[0] < 0.6)
+        for k, p in patches.items():
+            points, normals, weights, _ = p['nets'][0]
+            self.low[k] = dict(points=points, uv=p['uv'], normals=normals, weights=weights, faces=p['faces'], outer=len(p['faces']))
         near = {k: simple(g, k, fine, int(fit['near'] * areas[k] / (areas['sleeve'] + areas['cuff']))) for k in ('sleeve', 'cuff')}
         self.near = {'sleeve': dict(near['sleeve'], outer=0), 'cuff': rim(near['cuff'], 'cuff', thick, 30)}
         say('triangles', {k: len(p['faces']) for k, p in self.low.items()}, 'first person', {k: len(p['faces']) for k, p in self.near.items()})
@@ -249,7 +307,13 @@ class Shape:
         mask = owner >= 0
         o, q = f[owner[mask]], share[mask][:, :, None]
         mix = lambda a: (a[o] * q).sum(1)
-        high, deep = unit(mix(n)), mix(deep[:, None])[:, 0]
+        high, deep, where = unit(mix(n)), mix(deep[:, None])[:, 0], mix(p)
+        # It is darker beside things that are sewn on
+        close = np.ones(len(o))
+        for k, other in getattr(g, 'patches', {}).items():
+            if k != name and name not in ('sleeve', 'cuff'):
+                tree = cKDTree(np.concatenate([np.r_[a, a[other['faces']].mean(1), a[other['faces'][:, [0, 1]]].mean(1), a[other['faces'][:, [1, 2]]].mean(1), a[other['faces'][:, [2, 0]]].mean(1)] for a, *_ in other['nets']]))
+                close = np.minimum(close, 0.45 + 0.55 * ease(2, 20, tree.query(where, distance_upper_bound=30, workers=-1)[0].clip(0, 30)))
         # The simple net
         f = low['faces'][:low['outer']]
         owner, share = drawn(page.points(name, low['uv'])[f] - [x0, y0], w, h, 5)
@@ -265,7 +329,7 @@ class Shape:
         up = np.cross(flat, right) * -np.sign((np.cross(flat, right) * down).sum(1))[:, None]
         # The same axes on the fine net, where threads lie
         r2 = unit(right - high * (right * high).sum(1)[:, None]); u2_ = np.cross(high, r2) * np.sign((np.cross(high, r2) * up).sum(1))[:, None]
-        return dict(mask=mask, at=(x0, y0), high=high, deep=deep, axes=(right, up, flat), own=(r2, u2_))
+        return dict(mask=mask, at=(x0, y0), high=high, deep=deep, close=close, axes=(right, up, flat), own=(r2, u2_))
 
     def lay(self, name, picture, values):
         s = self.sheets[name]
@@ -305,7 +369,7 @@ class Shape:
             self.lay(name, normal, np.round((local * 0.5 + 0.5) * 255).astype(np.uint8))
             low = ndimage.gaussian_filter(h, 2.2 / step)
             deep = np.clip(1 + 0.42 * np.clip((h - low) / 0.9, -1, 0.25), 0, 1)                      # between threads
-            fold = np.clip(1 + 0.075 * np.minimum(sheet['deep'], 0), 0.42, 1)
+            fold = np.clip(1 + 0.075 * np.minimum(sheet['deep'], 0), 0.42, 1) * sheet['close']
             sheet['fold'] = fold
             values = np.stack([half_(deep)[m] * fold, half_(np.broadcast_to(rough, h.shape))[m], half_(np.broadcast_to(metal, h.shape))[m]], 1)
             self.lay(name, packed, np.round(np.clip(values, 0, 1) * 255).astype(np.uint8))
@@ -331,7 +395,17 @@ class Shape:
     def mesh(self, bones, first):
         parts = []
         man = self.g.man
+        patches = {} if first else getattr(self.g, 'patches', {})
+        right, left = ([man.bones.index(s + b) for b in ('Shoulder', 'Arm', 'ForeArm', 'ForeArmRoll')] for s in ('Right', 'Left'))
+        other = np.arange(len(man.bones)); other[right], other[left] = left, right
+        for name, p in patches.items():
+            uv, w = (self.page.points(name, p['uv']) + 0.5) / self.page.size, None
+            for points, normals, own, turned in p['nets']:
+                w = w[:, other] if turned else own
+                parts.append((points, normals, uv, w, p['faces'][:, ::-1] if turned else p['faces']))
         for name, p in (self.near if first else self.low).items():
+            if name in patches:
+                continue
             uv = (self.page.points(name, p['uv']) + 0.5) / self.page.size
             w = p['weights']
             if first:                        # the shoulder goes with the upper arm
@@ -339,12 +413,9 @@ class Shape:
                 w = np.c_[1 - w[:, k[1:]].sum(1), w[:, k[1:]]]
             parts.append((p['points'], p['normals'], uv, w, p['faces']))
             if name in ('sleeve', 'cuff') and not first:
-                w = w.copy()
-                right, left = ([man.bones.index(s + b) for b in ('Shoulder', 'Arm', 'ForeArm', 'ForeArmRoll')] for s in ('Right', 'Left'))
-                w[:, right], w[:, left] = p['weights'][:, left], p['weights'][:, right]
-                parts.append((p['points'] * MIRROR, p['normals'] * MIRROR, uv, w, p['faces'][:, ::-1]))
+                parts.append((p['points'] * MIRROR, p['normals'] * MIRROR, uv, w[:, other], p['faces'][:, ::-1]))
         if first:                            # the sleeve goes on a little behind the eyes
-            p, n, uv, w, f = parts[0]
+            p, n, uv, w, f = parts[0]            # the sleeve
             pairs = np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]])
             book = {}
             for a, b in pairs.tolist():
@@ -440,7 +511,7 @@ if __name__ == '__main__':
     size = next((int(a) for a in sys.argv[3:] if a.isdigit()), 2048)
     named = [a for a in sys.argv[3:] if not a.isdigit()]
     cuts = [c for c in CUTS if not named or c in named or any(SKINS[k].cut.name == c for k in named if k in SKINS)]
-    man = Man(data, targets)
+    man = once('body', (os.path.getsize(targets), os.path.abspath(data)), lambda: Man(data, targets))
     say('body')
     bones = skeleton(man)
     for c in cuts:
