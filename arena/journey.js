@@ -3,18 +3,20 @@
 //   journey.begin(place);  journey.start(ride);  journey.call();  journey.go(floor, seed);  journey.update(dt);  journey.open = it waits for the player;  journey.busy = the next wave has to wait
 import { SOUTH } from './maps/plan.js';
 
+const SPEED = 2.7, SOFT = 1, BRAKE = 1.5, STOREY = 3.6;   // m/s of the ride, s until it goes that fast, s it takes to stop, m between floors, SHAFT in arena/maps/lift.js
+
 const { min, max, sin, PI } = Math;
 export const DOORS = 1.15, RIDE = 4.2, LINGER = 1.2;   // s the doors take, the shortest ride, s they stay open after the player left
 export const AT = [0, 1.25, SOUTH];   // where the player is shown the way to
 const smooth = k => k * k * (3 - 2 * k);
 
-export function createJourney({ person, others, build, arrive, say, onFloor = () => {}, onRide = () => {}, may = () => true }) {
-  let lift = null, number = null, state = 'none', k = 1, t = 0, called = false, floor = 1, next = null, hum = 0, turn = 0;   // k = how far the doors are open
+export function createJourney({ person, others, build, arrive, say, feel = () => {}, onFloor = () => {}, onRide = () => {}, may = () => true }) {
+  let lift = null, number = null, state = 'none', k = 1, t = 0, called = false, floor = 1, next = null, hum = 0, turn = 0, gone = 0, brake = null, scare = 0;   // k = how far the doors are open
   const at = { x: AT[0], y: AT[1], z: AT[2] }, set = v => { k = v; lift.open = smooth(k); }, inside = () => lift.inside(person.position), between = () => lift.between(person.position);
   const move = to => { if (state === to) return; state = to; t = 0; if (to === 'opening' || to === 'closing') say('lift-door', { way: to === 'opening' ? 'open' : 'close' }, at); };
   async function ride(seed = 1 + Math.floor(Math.random() * 1e9)) {
     const mine = ++turn;
-    state = 'ride'; t = 0; hum = 0; onRide(floor, seed);
+    state = 'ride'; t = 0; hum = 0; gone = 0; brake = null; scare = 1.5 + Math.random() * 1.2; onRide(floor, seed); feel(1);
     say('lift-start', { force: 1 }, at);
     try {
       const it = await build(seed);
@@ -23,10 +25,10 @@ export function createJourney({ person, others, build, arrive, say, onFloor = ()
     } catch (e) { console.error(e); if (mine === turn) next = 'here'; }   // the same floor again is better than a lift that never opens
   }
   async function land() {
-    const it = next, mine = turn; next = null; state = 'landing';
+    const it = next, mine = turn; next = null; state = 'landing'; feel(0.8);
     if (it !== 'here') await arrive(it);
     if (mine !== turn) return;
-    number.show(String(floor)); lift.call(false);
+    number.show(String(floor)); lift.call(false); lift.ride?.(null); lift.shine?.(1);
     say('lift-bell', { force: 1 }, at);
     onFloor(floor);
     move('opening');
@@ -38,7 +40,7 @@ export function createJourney({ person, others, build, arrive, say, onFloor = ()
     get riding() { return state === 'ride' || state === 'landing'; },
     // Another place around the player. Zombies look for their ways while the doors are open, so whoever calls this does it before enemies.enter()
     begin(place) {
-      lift = place.made?.lift ?? null; number = place.made?.number ?? null;
+      lift?.ride?.(null); lift = place.made?.lift ?? null; number = place.made?.number ?? null;
       if (!lift) { state = 'none'; called = false; turn++; return; }
       set(state === 'landing' ? 0 : 1);
     },
@@ -48,13 +50,13 @@ export function createJourney({ person, others, build, arrive, say, onFloor = ()
     start(go) {
       turn++; floor = 1; called = false; next = null;
       if (!lift) return;
-      set(0); number.show('1'); lift.call(false);
+      set(0); number.show('1'); lift.call(false); lift.ride?.(null);
       if (go) ride(); else { state = 'shut'; t = 0; move('opening'); }
     },
     // Up at once, whoever stands where: to the floor `n` that is made from `seed`, which is what onRide(n, seed) said to somebody else
     go(n, seed) { if (!lift) return; floor = n; called = false; next = null; set(0); ride(seed); },
     // Before a game it only stands there, open
-    rest() { turn++; called = false; next = null; if (lift) { set(1); state = 'none'; lift.call(false); } },
+    rest() { turn++; called = false; next = null; if (lift) { set(1); state = 'none'; lift.call(false); lift.ride?.(null); lift.shine?.(1); } },
     // The boss is dead: up
     call() { if (!lift) return; called = true; lift.call(true); say('lift-bell', { force: 1 }, at); move('opening'); },
     update(dt) {
@@ -72,11 +74,18 @@ export function createJourney({ person, others, build, arrive, say, onFloor = ()
         if (called) { called = false; floor++; ride(); } else move('shut');
       } else if (state === 'ride') {
         // The number changes on the way and the cabin hums
-        if ((hum -= dt) < 0) { hum = 0.9; say('lift-hum', { force: min(1, t) }, at); }
+        if ((hum -= dt) < 0) { hum = 0.9; say('lift-hum', { force: min(1, t) }, at); feel(0.12); }
         number.show(t % 0.5 < 0.25 ? '↑' : String(floor));
-        if (next && t > RIDE) land();
+        // What goes by behind the windows of the doors. When the next floor is ready it stops just where a floor of the shaft is
+        if (next && !brake && t > RIDE - BRAKE) brake = { from: gone, at: t, to: STOREY * Math.ceil((gone + 0.4 * SPEED * BRAKE) / STOREY) };
+        if (brake) { const q = min(1, (t - brake.at) / BRAKE), way = brake.to - brake.from, v = SPEED * BRAKE; gone = brake.from + v * q * (1 - q) ** 2 + way * q * q * (3 - 2 * q); } else gone += dt * SPEED * min(1, t / SOFT);
+        lift.ride?.(gone);
+        // Once on the way it jerks and the light goes out for a moment
+        const dark = t - scare;
+        if (dark >= 0 && dark - dt < 0) { say('lift-start', { force: 0.7 }, at); feel(1.3); }
+        lift.shine?.(dark > 0 && dark < 0.34 ? 0.02 : dark > 0 && dark < 1.1 ? (sin(dark * 61) + sin(dark * 37) > 0 ? 0.9 : 0.12) : 0.94 + 0.06 * sin(t * 2 * PI * 7));
+        if (brake && t >= brake.at + BRAKE) land();
       }
-      if (journey.riding) lift.light.intensity = lift.dim * (0.9 + 0.1 * sin(t * 2 * PI * 7));
     }
   };
   return journey;
