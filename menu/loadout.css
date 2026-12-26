@@ -2,7 +2,7 @@
 .p-loadout :is(#where,#panel,#words){left:3.75cqw}
 .p-loadout #shade{background:linear-gradient(90deg,#070a06e8 0,#070a06c4 34%,#070a0600 58%),radial-gradient(120% 110% at 60% 48%,#0a100a00 55%,#0a100ab0)}
 .p-loadout #panel{width:46.8cqw;display:grid;grid-template-columns:13.2cqw 1fr;gap:1.1cqw}
-.p-loadout #tabs{right:auto;left:16cqw}
+.p-loadout #heads{right:auto;left:16cqw}
 .p-loadout .slots{display:grid;grid-auto-rows:minmax(0,1fr);gap:.45cqw;min-height:0}
 .p-loadout #panel .slot{color:#f3f0e4}
 .p-loadout .slot{position:relative;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-end;padding:0 .7cqw .5cqw;line-height:1.12;text-align:left;background:#0a100ab8;text-shadow:0 .05em .2em #000a,0 0 .5em #0006}
