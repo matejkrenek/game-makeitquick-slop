@@ -92,6 +92,19 @@ function strap(kit, x, circles, { wide = 0.032, tint = BLACK, name = 'iron' } = 
 
 // ---- Parts of pipes ----
 const joint = (kit, at, way, r, { long = 0.07, more = 0.009, ...o } = {}) => { const h = long / 2, b = more * 0.5; lathe(kit, 'tube', [[r, -h], [r + b, -h], [r + more, -h + b], [r + more, h - b], [r + b, h], [r, h]], at, way, o); };
+// What holds two steel pipes of the water against fire together: a housing in two halves over a ring of rubber, an ear on each side with a bolt through it
+function coupling(kit, at, way, r, { long = 0.07, tint = RED } = {}) {
+  const h = max(0.03, long / 2), e = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(UP, vec(way).clone().normalize()), 'YXZ'), out = r + 0.013;
+  kit.within(vec(at).toArray(), [e.x, e.y, e.z], () => {
+    lathe(kit, 'rubber', [[r, -h - 0.004], [r + 0.004, -h - 0.004], [r + 0.004, h + 0.004], [r, h + 0.004]], [0, 0, 0], UP, { seg: 16, tint: BLACK });
+    lathe(kit, 'tube', [[r + 0.003, -h], [out - 0.004, -h], [out, -h + 0.005], [out, -h + 0.014], [out - 0.004, -h + 0.018], [out - 0.004, h - 0.018], [out, h - 0.014], [out, h - 0.005], [out - 0.004, h], [r + 0.003, h]], [0, 0, 0], UP, { seg: 20, tint });
+    for (const s of [-1, 1]) {
+      for (const q of [-1, 1]) kit.box('tube', 0.036, h * 1.5, 0.017, [s * (out + 0.011), -h * 0.75, q * 0.0105], { tint, edge: 0.004 });
+      kit.box('dark', 0.03, h * 1.4, 0.004, [s * (out + 0.009), -h * 0.7, 0], { edge: 0 });
+      const x = s * (out + 0.013); rod(kit, 'iron', 0.0055, [x, 0, -0.034], [x, 0, 0.04], { tint: ZINC }); rod(kit, 'iron', 0.011, [x, 0, 0.019], [x, 0, 0.03], { tint: '#c3c9ca' }); lathe(kit, 'iron', [[0.011, 0], [0.0105, 0.006], [0.006, 0.01], [0, 0.011]], [x, 0, -0.019], [0, 0, -1], { seg: 10, tint: '#c3c9ca' });
+    }
+  });
+}
 // Two discs with a seal between them and bolts through both
 function flange(kit, at, way, r, o = {}) {
   const wide = r * 1.75 + 0.012, thick = 0.016, p = vec(at), t = vec(way).clone().normalize(), turn = new THREE.Quaternion().setFromUnitVectors(UP, t), n = r > 0.05 ? 8 : 6;
@@ -117,17 +130,17 @@ function hanger(kit, [x, y, z], along, r, top) {
 }
 // A pipe from corner to corner, always at a right angle or along a slope. top = the ceiling it hangs from, every = m between joints, ends = what is on its two ends: 'cap' = plastic, 'open', null = it goes into something
 export function pipeRun(kit, corners, r, { tint = STEEL, name = 'tube', bend = r * 2.2, every = 3, top = 0, ends = [null, null], cap = '#c9a227', seg = r > 0.04 ? 14 : 9, hit = r > 0.04 ? 'metal' : null, fat = 0.009, held = 2.1, text = null } = {}) {
-  const c = corners.map(vec), n = c.length, points = [c[0]], o = { tint, seg };
+  const c = corners.map(vec), n = c.length, points = [c[0]], o = { tint, seg }, join = r > 0.04 && name === 'tube' && tint === RED ? coupling : joint;
   for (let i = 1; i < n - 1; i++) {
     const a = c[i - 1].clone().sub(c[i]).normalize(), b = c[i + 1].clone().sub(c[i]).normalize();
     for (let k = 0; k <= 6; k++) { const q = k / 6 * PI / 2; points.push(c[i].clone().addScaledVector(a, bend * (1 - sin(q))).addScaledVector(b, bend * (1 - cos(q)))); }
-    for (const w of [a, b]) joint(kit, c[i].clone().addScaledVector(w, bend + 0.012), w, r, { ...o, more: fat, long: 0.05 });
+    for (const w of [a, b]) join(kit, c[i].clone().addScaledVector(w, bend + 0.012), w, r, { ...o, more: fat, long: 0.05 });
   }
   points.push(c[n - 1]);
   kit.put(name, sweep(points, r, { seg, caps: !!hit }), [0, 0, 0], { uv: 'own', tint, hit });
   for (let i = 0; i + 1 < n; i++) {
     const a = c[i], way = c[i + 1].clone().sub(a), long = way.length(), at = d => a.clone().addScaledVector(way, d / long), along = abs(way.x) > abs(way.z) ? 'x' : 'z', flat = abs(way.y) < 0.1 * long;
-    for (let d = every; d < long - 0.4; d += every) joint(kit, at(d), way, r, { ...o, more: fat });
+    for (let d = every; d < long - 0.4; d += every) join(kit, at(d), way, r, { ...o, more: fat });
     if (top && flat) for (let k = 0, m = max(1, ceil(long / held)); k < m; k++) hanger(kit, at((k + 0.4) * long / m).toArray(), along, r, top);
     if (text && long > 3) band(kit, at(min(long * 0.3 + 0.5, long - 0.6)), way, r, text);
   }
@@ -199,7 +212,7 @@ export function ceiling(kit, plan, { high, open }, rnd) {
   for (const [a, b] of outside(plan, 'z', main, Z0 + 0.7, SOUTH - 0.6)) pipeRun(kit, [[main, y, a], [main, y, b]], 0.045, { tint: RED, top: high, ends: [a === Z0 + 0.7 ? 'cap' : null, b === SOUTH - 0.6 ? 'cap' : null], text: 'fire' });
   for (let z = Z0 + 2.4; z < SOUTH - 1.5; z += 3.4) for (const s of [-1, 1]) {
     const to = middle + s * half, line = [main + s * 0.045, to]; if (inside(main, z) || outside(plan, 'x', z, min(...line), max(...line)).length !== 1 || (inside(to, z) || inside(middle, z))) continue;
-    joint(kit, [main, y, z], [0, 0, 1], 0.045, { long: 0.12, more: 0.012, tint: RED, seg: 14 }); pipeRun(kit, [[line[0], y, z], [to, y, z]], 0.017, { tint: RED, top: high, ends: [null, 'cap'], every: 2.4, held: 2.6, fat: 0.006 });
+    coupling(kit, [main, y, z], [0, 0, 1], 0.045, { long: 0.12 }); pipeRun(kit, [[line[0], y, z], [to, y, z]], 0.017, { tint: RED, top: high, ends: [null, 'cap'], every: 2.4, held: 2.6, fat: 0.006 });
     for (let u = main + s * 1.2; s * (to - u) > 0.2; u += s * 2.4) { joint(kit, [u, y, z], [1, 0, 0], 0.017, { long: 0.06, more: 0.007, tint: RED, seg: 9 }); rod(kit, 'tube', 0.012, [u, y, z], [u, y - 0.1, z], { tint: RED, seg: 7 }); lathe(kit, 'iron', [[0, -0.05], [0.02, -0.05], [0.021, -0.047], [0.005, -0.044], [0.004, -0.02], [0.011, -0.016], [0.013, 0]], [u, y - 0.1, z], [0, 1, 0], { seg: 9, tint: BRASS }); }
   }
   // Cold and hot water beside a beam: copper, black sleeves on what is finished
