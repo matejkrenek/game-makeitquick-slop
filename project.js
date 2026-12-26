@@ -84,7 +84,7 @@ import { spare, spareTakes } from './sound/spare.js';
 import { takes } from './sound/takes.js';
 import { akGrips, m4Grips, foregripObjects, saigaGrips, ssgGrips, svdGrips } from './weapons/foregrips/foregrips.js';
 import { tables } from './data/tuning.js';
-import { maps } from './duel/maps/shown.js';
+import { mapObjects, maps } from './duel/maps/shown.js';
 import { hospitalObjects } from './arena/maps/hospital-exhibit.js';
 
 const inFolder = (folder, ...things) => things.map(t => ({ ...t, folder }));
@@ -130,7 +130,8 @@ extend({
       ...pieces.map(({ id, name }) => ({ id: 'fighter-' + id, name, live: () => import('./duel/clothes.js').then(m => m.createPiece(id)) }))),
     ...inFolder('Zombies', ...Object.entries({ ...KINDS, ...BOSSES }).map(([id, { name }]) => ({ id: 'zombie-' + id, name, live: () => import('./arena/exhibit.js').then(m => m.createExhibit(id)) }))),
     ...hospitalObjects(),
-    ...inFolder('Other', { id: 'target', name: 'Paper target', side: 'Back', build: createTarget })
+    ...inFolder('Other', { id: 'target', name: 'Paper target', side: 'Back', build: createTarget }),
+    ...mapObjects   // what stands on maps finds itself, see duel/maps/found.js
   ],
   fonts, elements: { ...hud, ...levels, ...lessons, ...menu, ...NEW_HUD && play, ...offer }, conditions: {
     many: ['The duel has more than two fighters', d => d.many], rounds: ['Rounds of two are counted, it is no training with a dummy', d => !d.dummy && !d.many],

@@ -92,6 +92,7 @@ export function stairs(kit, { side }, rnd, n = 0) {
 export function createGateDoors(scene, m, gates) {
   const w = LIFT.door / 2, all = gates.filter(g => g.hall).map(g => {
     const root = new THREE.Group();
+    root.name = 'liftDoors';   // so they are in the Objects view
     root.position.set(g.at[0], 0, g.at[1]); root.rotation.y = g.turn; scene.add(root);
     const leaves = [-1, 1].map(s => { const o = leafShape(m, s, 1); o.position.z = 0.045; root.add(o); return o; });
     root.updateMatrixWorld(true);
