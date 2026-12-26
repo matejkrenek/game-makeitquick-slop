@@ -5,6 +5,10 @@ export default [
     ['Skyscraper: the two towers next door are built anew. Floors with everything the builders left there, scaffolding behind torn tarpaulins, flats and offices behind the glass, a mast with its cage, nets and signs for help', 'Mrakodrap: dva sousední mrakodrapy jsou postavené znovu. Patra se vším, co tam po stavbařích zůstalo, lešení za potrhanými plachtami, byty a kanceláře za sklem, stavební výtah s klecí, záchytné sítě a nápisy s prosbou o pomoc'],
     ['Skyscraper: the fire on their floors really burns, with smoke, and lamps light up what is around them', 'Mrakodrap: oheň v jejich patrech opravdu hoří a kouří a lampy osvětlují, co je kolem nich']
   ] },
+  { version: '0.141.3', date: '2026-12-26', changes: [
+    ['Skyscraper: the tarpaulin beside the hoist is real cloth now, with folds, eyelets and ropes, tears you can see through, patches and bags of sand on its end. Bullets hit it where you see it', 'Mrakodrap: plachta vedle výtahu je teď opravdová látka se záhyby, oky a provazy, trhlinami, kterými je vidět ven, záplatami a pytli s pískem na konci. Kulky ji trefí tam, kde ji vidíš'],
+    ['Skyscraper: the foil at the edge of the floor is folded, torn and taped, it shines and moves in the wind', 'Mrakodrap: fólie u kraje patra je zvrásněná, potrhaná a slepená páskou, leskne se a hýbe se ve větru']
+  ] },
   { version: '0.141.2', date: '2026-12-26', changes: [
     ['Skyscraper: seven kinds of buckets instead of a plain one: with mortar and a trowel, open paint, an old zinc one full of nails, a stack of empty ones, a tub of rubble, water for tilers and shut pails', 'Mrakodrap: místo jednoduchého kýble je tu sedm druhů: s maltou a zednickou lžící, otevřená barva, starý pozinkovaný plný hřebíků, stoh prázdných, vana se sutí, voda pro obkladače a zavřené kbelíky']
   ] },
