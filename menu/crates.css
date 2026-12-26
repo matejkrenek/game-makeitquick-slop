@@ -14,8 +14,8 @@
 .p-crates .drops h3 b{color:var(--glow)}.p-crates .drops h3 em{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-style:normal;font-size:max(9px,.95cqw)}
 .p-crates .drops h3 span{font-size:max(9px,.95cqw);font-variant-numeric:tabular-nums;opacity:.85}
 .p-crates .drops section>div{display:grid;grid-template-columns:repeat(8,1fr);grid-auto-rows:3.5cqw;gap:.3cqw;margin-top:.3cqw}
-.p-crates .crate-thing{position:relative;display:grid;place-items:center;overflow:hidden;background:color-mix(in srgb,var(--tier) 42%,var(--base))}
-.p-crates .crate-thing:hover{background:color-mix(in srgb,var(--tier) 66%,var(--base))}
+.p-crates .crate-thing{position:relative;display:grid;place-items:center;overflow:hidden;background:radial-gradient(70% 75% at 50% 42%,#ffffff2b,#fff0) color-mix(in srgb,var(--tier) 42%,var(--base))}
+.p-crates .crate-thing:hover{background-color:color-mix(in srgb,var(--tier) 66%,var(--base))}
 .p-crates .crate-thing.now{box-shadow:inset 0 0 0 .22cqw var(--hot),inset 0 0 0 .32cqw #f3f0e4}
 .p-crates .crate-thing .mine{position:absolute;right:.15cqw;top:.15cqw;width:.95cqw;height:.95cqw;background:#0b0e09;fill:none;stroke:#e6e4d8;stroke-width:1.8}
 .p-crates .won{position:absolute;width:max-content;left:62.2cqw;translate:-50% 0;bottom:-3cqw;display:grid;justify-items:center;gap:.4cqw;text-align:center;text-shadow:0 .06em .1em #060a06,0 0 .35em #060a06,0 0 .8em #060a06;animation:crate-in .5s .15s both}
