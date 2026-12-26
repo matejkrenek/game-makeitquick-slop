@@ -1,6 +1,9 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.91.4', date: '2026-12-26', changes: [
+    ['The note about a new achievement looks like its card in the menu: the picture flips in, its rarity is behind it and the brass it pays is under it', 'Oznámení o novém achievementu vypadá jako jeho karta v menu: obrázek přiletí saltem, za ním je barva vzácnosti a pod ním mosaz, kterou dostaneš']
+  ] },
   { version: '0.91.3', date: '2026-12-26', changes: [
     ['The original sounds are back: combos, points for a kill, a new level, upgrades and the menu', 'Zpátky jsou původní zvuky: komba, body za zabití, nový level, vylepšení i menu']
   ] },

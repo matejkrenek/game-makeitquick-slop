@@ -20,8 +20,7 @@ import { elements as wardrobeElements, mirror } from './wardrobe.js';
 
 const INK = '#f1efe9', DIM = 'rgba(241,239,233,.5)', LINE = 'rgba(241,239,233,.3)';
 export const QUIET = { press: '', hover: '' };
-// Over each of them comes a note about a new achievement
-export const screen = (id, name, els) => ({ id, name, under: '', pan: 0, music: '', v: VERSION, els: [...els, ['achieved', { name: 'A new achievement', a: 'rt', x: -10, y: 44, w: 190, h: 38 }]].map(([type, el], i) => ({ id: `${id}-${i}`, ...E(type, el) })) });
+export const screen = (id, name, els) => ({ id, name, under: '', pan: 0, music: '', v: VERSION, els: els.map(([type, el], i) => ({ id: `${id}-${i}`, ...E(type, el) })) });
 // More elements on a screen that is already made
 export const also = (made, ...els) => ({ ...made, els: [...made.els, ...els.map(([type, el], i) => ({ id: `${made.id}-also-${i}`, ...E(type, el) }))] });
 // From the left top corner of a picture 640 x 360. It is kept in the middle of a wider or a narrower one

@@ -1,16 +1,14 @@
-// The HUD in the new look: the same elements as in ui/hud.js, ui/levels.js, ui/crates.js, ui/shop.js and ui/achievements.js, reading the same data. project.js puts it over the old one
-import { fresh } from '../achievements/own.js';
+// The HUD in the new look: the same elements as in ui/hud.js, ui/levels.js, ui/crates.js and ui/shop.js, reading the same data. project.js puts it over the old one
 import { FINISH, trickOf } from '../arena/combo.js';
 import { GUARD, guardOf } from '../arena/guard.js';
 import { tr } from '../lang/index.js';
 import { capWidth, fitText, flat, keycap, lift, measure, silhouette, wrap, write } from './draw.js';
 import { keys } from './keys.js';
-import { medal } from './medals.js';
 import { BONE, DARK, EMPTY, GOLD, HOT, INK, PAINT, SOFT, badge, bar, brass, head, paintOf, slab } from './plates.js';
 import { dollars } from './shop.js';
 import { loadIcons, upgradeIcon } from './upgrade-icons.js';
 
-const { ceil, floor, max, min, round } = Math, CASH = '#a5e08c', note = { since: 0 };
+const { ceil, floor, max, min, round } = Math, CASH = '#a5e08c';
 const grouped = n => String(round(n)).replace(/\B(?=(\d{3})+$)/g, ' ');
 const say = (text, data) => tr(text).replace(/\{(\w+)\}/g, (all, k) => data[k]);
 // What was there a moment ago: it waits and then runs out. m = memory, now = 0 to 1
@@ -314,29 +312,6 @@ export const elements = {
       if (over) tip(g, b, ...over);
       if (peek) { g.save(); g.fillStyle = BONE; g.strokeStyle = '#000'; g.lineWidth = 0.5; g.translate(b.x + peek[0], b.y + peek[1]); g.beginPath(); g.moveTo(0, 0); g.lineTo(0, 9); g.lineTo(2.3, 7); g.lineTo(6.3, 6.5); g.closePath(); g.fill(); g.stroke(); g.restore(); }
       else if (!left) write(g, 'What it does', b.x + keycap(g, keys.name('board'), b.x, low + 9) + 4, low + 9);
-    }
-  },
-  // The note about a new achievement. It has its own clock, because the menu of one place and the fight of another both draw it
-  'achieved': {
-    name: 'A new achievement', size: [190, 38], make: {}, props: [],
-    draw(g, b) {
-      const [item] = fresh;
-      if (!item) { note.since = 0; return; }
-      const now = performance.now() / 1000;
-      note.since ||= now;
-      const t = now - note.since, long = fresh.length > 1 ? 2.4 : 4.2;   // s, less when others wait
-      if (t > long) { fresh.shift(); note.since = 0; return; }
-      const k = min(1, t / 0.28, (long - t) / 0.28), x = b.x + (1 - k) ** 2 * 40, right = x + b.w - 8, pays = `+${item.pays}`, inside = b.w - 49;
-      g.save(); g.globalAlpha *= k;
-      slab(g, x, b.y, b.w, b.h, { light: true });
-      medal(g, item, x + 20, b.y + b.h / 2, 14 * (1 + 0.35 * max(0, 1 - t / 0.35) ** 2));
-      write(g, 'Achievement', x + 41, b.y + 8, { color: '#3b3b36', shadow: false });
-      write(g, fitText(tr(item.name), 'name', inside), x + 41, b.y + 18.5, { font: 'name', color: INK, shadow: false, raw: true });
-      const text = tr(item.note, ...item.with ?? []), small = max(0.76, min(1, inside / measure(text, 'small')));
-      g.save(); g.translate(x + 41, b.y + 29.5); g.scale(small, small); write(g, fitText(text, 'small', inside / small), 0, 0, { color: '#3b3b36', shadow: false, raw: true }); g.restore();
-      write(g, pays, right, b.y + 8, { font: 'name', align: 1, color: INK, shadow: false, raw: true });
-      brass(g, right - measure(pays, 'name') - 13, b.y + 8, 12);
-      g.restore();
     }
   }
 };

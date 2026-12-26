@@ -4,7 +4,8 @@ import { achievements as own } from '../achievements/own.js';
 import { CELLS, SIZE } from '../ui/pictures/achievements.js';
 import { BRASS, esc, t } from './kit.js';
 
-const SHEET = new URL('../ui/pictures/achievements.webp', import.meta.url).href, cells = Object.values(CELLS), WIDE = Math.max(...cells.map(c => c[0])) / SIZE, HIGH = Math.max(...cells.map(c => c[1])) / SIZE;   // columns and rows after the first one
+export const SHEET = new URL('../ui/pictures/achievements.webp', import.meta.url).href;
+const cells = Object.values(CELLS), WIDE = Math.max(...cells.map(c => c[0])) / SIZE, HIGH = Math.max(...cells.map(c => c[1])) / SIZE;   // columns and rows after the first one
 let group = 'all', order = null;   // the order stays while a kind is open, so nothing runs away from the mouse
 
 const place = i => i.claimed ? 1 : i.done ? 0 : 2;
@@ -17,8 +18,10 @@ function state(item) {
   if (done) return `<button class="push" data-f="claim-${id}" data-do="claim" data-id="${id}">${t('Claim')} ${pays(item.pays)}</button>`;
   return goal > 1 ? `${line(now, goal)}<span>${now} / ${goal}</span>${pays(item.pays)}` : pays(item.pays);
 }
+// The picture, the name and what it was for, also in the note about a new one (won.js)
+export const what = item => `<div class="what"><div class="art">${picture(item.icon)}</div><div><b class="t">${esc(t(item.name))}</b><p>${esc(t(item.note, ...item.with ?? []))}</p></div></div>`;
 // One without a button can be reached by the arrows too, that is how the list rolls without a mouse
-const card = item => `<div class="feat slab ${item.done ? '' : 'not'}" data-rank="${item.rank}" ${item.done && !item.claimed ? '' : `data-f="feat-${item.id}" tabindex="0"`}><div class="what"><div class="art">${picture(item.icon)}</div><div><b class="t">${esc(t(item.name))}</b><p>${esc(t(item.note, ...item.with ?? []))}</p></div></div><div class="end">${state(item)}</div></div>`;
+const card = item => `<div class="feat slab ${item.done ? '' : 'not'}" data-rank="${item.rank}" ${item.done && !item.claimed ? '' : `data-f="feat-${item.id}" tabindex="0"`}>${what(item)}<div class="end">${state(item)}</div></div>`;
 
 export const achievements = {
   title: 'Achievements', place: 'film',
