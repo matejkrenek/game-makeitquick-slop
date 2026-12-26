@@ -681,6 +681,9 @@ export const adaptive = {
       ...[0, 0.55, 1.05, 1.6].map((at, i) => take('slip-dirt', 0.75, { name: 'Earth ' + (i + 1), at, pitch: -4 + i, room: 0.4, vary: 2, loud: 3, by: BODY_AT })), take('land-dirt', 0.6, { name: 'Lid of earth', pitch: -5, at: 0.02, room: 0.5, by: BODY_AT })), bus: 'dummies' },
     { ...cue('player-hurt', 'The player is hit', { force: 0.7 },
       take('mat', 0.9, { name: 'Blow', pitch: -5, by: SOFT }), take('polymer', 0.4, { name: 'Plastic', pitch: -5, lp: 4000, by: SOFT }), take('gear', 0.3, { name: 'Jacket', by: SOFT })), bus: 'body' },
+    { ...cue('level-up', 'A new level', {}, made('win-small', 0.4, { name: 'Notes', pitch: 5, vary: 0, loud: 0.3, room: 0.6 }), made('focus-bell', 0.2, { name: 'Bell', at: 0.16, pitch: 7, vary: 0, loud: 0.3, room: 0.6 })), bus: 'dummies' },
+    { ...cue('upgrade-offer', 'Upgrades to choose from', {}, ...[0, 0.06, 0.12].map((at, i) => made('combo-pluck', 0.34, { name: 'Card ' + (i + 1), at, pitch: [0, 4, 7][i], vary: 0, loud: 0.3, room: 0.4 })), take('polymer', 0.2, { name: 'Cards', pitch: 4, vary: 1 })), bus: 'dummies' },
+    { ...cue('upgrade-taken', 'One of them is taken', { rarity: 1 }, take('carrier-front', 0.34, { name: 'It locks', pitch: -2, room: 0.4 }), made('win-good', 0.42, { name: 'Notes', at: 0.04, vary: 0, loud: 0.3, room: 0.7, by: [by('rarity', 'pitch', [0, -5], [2, 2])] }), made('crate-boom', 0.35, { name: 'Of an epic one', vary: 0.3, loud: 0.5, when: { rarity: 2 } })), bus: 'dummies' },
     // Upgrades, arena/powers.js
     { ...cue('shock', 'A shot jumps to another one', { force: 1, distance: 5 }, made('spark-jump', 0.42, { name: 'Electricity', vary: 2, loud: 1, room: 0.4, by: BODY_AT })), bus: 'dummies', gap: 0.06 },
     { ...cue('fire-catch', 'It burns', { force: 1, distance: 5 }, made('fire-whoosh', 0.5, { name: 'Flames', vary: 2, loud: 1, room: 0.4, by: BODY_AT })), bus: 'dummies', gap: 0.08 },
