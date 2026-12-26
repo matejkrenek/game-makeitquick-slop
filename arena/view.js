@@ -66,9 +66,10 @@ export function createArenaStage(host, { menu, loadout, crates, music }) {
   let place = null, enemies = null, body = null, blood = null, wave = null, waiting = 2.5, gap = 0, calm = 0, over = false, changing = null, soon = 0, lobby = false, last = 0, burnt = 0, burning = 0, harmed = 0, rested = 0;
   const focus = shooter.focus = createFocusing(shooter, { may: () => !over, pays: 0.35 });   // there is always somebody to hit
   const combo = shooter.combo = createComboing(shooter, { may: () => !over });
+  const upgrades = createUpgrades({ health: () => PLAYER.health });
   const tell = achieve(shooter.sfx), witness = createWitness(shooter, { tell });   // for achievements
-  // Points of this run bring levels, and each of them an upgrade after the wave. What there is to choose from: upgrades.js
-  const upgrades = createUpgrades(shooter), levels = createLevels({
+  // Points of this run bring levels, and each of them one of the upgrades after the wave
+  const levels = createLevels({
     upgrades,
     onUp(level) { stage.data.level = level; shooter.sfx.play('level-up', {}); },
     onOffer() { shooter.sfx.play('upgrade-offer', {}); },
@@ -203,7 +204,7 @@ export function createArenaStage(host, { menu, loadout, crates, music }) {
         say, ear, onHurt: hurt,
         onHit(one, part, dead, strike = null) { wounds.mark(dead); focus.hit(harmOf(strike ?? shooter.kind.id, part), { part, far: Math.hypot(one.position.x - s.person.position.x, one.position.z - s.person.position.z), strike }); },
         onKill(one, part, strike, doing) {
-          const play = combo.play(), by = finishOf(strike ?? shooter.kind.id, part), points = pointsOf(play.times, { by, base: one.data.kind.points });
+          const play = combo.play(), by = finishOf(strike ?? shooter.kind.id, part), points = Math.round(pointsOf(play.times, { by, base: one.data.kind.points }) * upgrades.points);
           s.data.kills++; s.data.score += points; combo.pays(points, { ...play, by });
           if (doing) witness.kill({ ...doing, headless: one.gone.has('head'), strike, part, play, far: one.position.distanceTo(s.person.position), hp: s.data.hp / PLAYER.health, foe: Object.keys(KINDS).find(id => KINDS[id] === one.data.kind) });
         },
