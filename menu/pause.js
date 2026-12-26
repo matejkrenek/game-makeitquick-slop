@@ -9,7 +9,7 @@ import { esc, number, pic, t } from './kit.js';
 import { taken } from './taken.js';
 
 const alone = d => d.begun && !d.net;
-// Words of a place between Controls and Main menu: [text, what it does, when]. What is about the match is a button beside the player in the corner
+// Words of a place between Settings and Main menu: [text, what it does, when]. What is about the match is a button beside the player in the corner, and so are Controls in every mode
 const OWN = {
   range: [['New paper', 'paper']],
   arena: [['Start again', 'again', d => !d.guest]],
@@ -25,10 +25,10 @@ const PACKS = ['range', 'duel', 'assembly'];   // where the loadout may be chang
 export const placeOf = id => id.split('-')[0];
 export const wordsOf = (id, data) => {
   const place = placeOf(id);
-  return [['Continue', 'continue'], ...PACKS.includes(place) ? [['Loadout', 'loadout']] : [], ['Settings', 'settings'], ['Controls', 'controls'], ...(OWN[place] ?? []).filter(([, , when]) => !when || when(data)), ['Main menu', 'menu']].map(([text, act]) => [text, act]);
+  return [['Continue', 'continue'], ...PACKS.includes(place) ? [['Loadout', 'loadout']] : [], ['Settings', 'settings'], ...(OWN[place] ?? []).filter(([, , when]) => !when || when(data)), ['Main menu', 'menu']].map(([text, act]) => [text, act]);
 };
 
-const WAITS = ['loadout', 'settings', 'controls', 'menu'];   // these do not go back to the game
+const WAITS = ['loadout', 'settings', 'menu'];   // these do not go back to the game
 // tight = two beside each other with only what is on them, when the rest needs the place
 function gun({ id, name, on, skins }, i, { held, packs, tight }) {
   const skin = skins.length > 1 ? tr('{0} skins', skins.length) : skins[0], parts = [...on, ...skin ? [['finish', skin]] : []];
@@ -80,7 +80,7 @@ export const pause = {
     const small = [
       d.calls && `<button class="code" data-f="code" data-do="code" aria-label="${esc(`${t('Code for a friend')} ${d.calls}`)}"><span>${esc(copied ? t('Copied') : t('Code for a friend'))}</span><b>${esc(d.calls)}</b></button>`,
       place === 'duel' && d.trades && `<button data-f="trade" data-do="trade">${esc(t(d.swap))}</button>`,
-      ...(SMALL[place] ?? []).filter(([, , when]) => !when || when(d)).map(([text, act]) => `<button data-f="${act}" data-do="${act}">${esc(t(text))}</button>`)
+      ...[...SMALL[place] ?? [], ['Controls', 'controls']].filter(([, , when]) => !when || when(d)).map(([text, act]) => `<button data-f="${act}" data-do="${act}">${esc(t(text))}</button>`)
     ].filter(Boolean).join('');
     box.innerHTML = `${place === 'tutorial' ? '' : `<div class="guns ${tight ? 'tight' : ''}">${carries.map((one, i) => gun(one, i, { held, packs, tight })).join('')}</div>`}${GOES[place](d)}${ups ? `<h3>${esc(t('Upgrades'))}</h3>${ups}` : ''}`;
     // Beside the player in the corner, which is not a part of the page
