@@ -1,10 +1,10 @@
 // Stairs behind a gate that go on up: a flight to a landing, another one back over it, a third one that is lost in the dark. Nobody gets there, the first flight and the landing are packed with whatever was at hand, but one sees that a floor is above
 //   stairwell(kit, { side, front, high, name, tint, rnd, block })   inside of kit.within(gate), side = the one where nobody comes, front = z of the inner face of the wall with the hole, high = m to where it ends in the dark, name = material of the steps, block = one of BLOCKS
+// The stairs of the hospital are in hospital-stairs.js, from here they have only coat()
 // What stops people is `stepsOf` in gate.js. The map gives it walls with `well()`
 import * as THREE from 'three';
-import { DRAW, bed, cupboard, drip, locker, stool } from './hospital-things.js';
 import { ROOM, STEPS } from './gate.js';
-import { bar, pipe } from './things.js';
+import { pipe } from './things.js';
 import { LITTER, cyl, shade } from './tower/site.js';
 import { board } from './tower/signs.js';
 
@@ -71,28 +71,6 @@ export function stairwell(kit, { side: o, front, high, name, tint, rnd, block, r
 // ---- What the way is shut with ----
 const plank = (kit, rnd, long, at, turn) => kit.box('ply' in kit.materials ? 'ply' : 'wood', long, 0.2, 0.03, at, { turn, tint: shade(rnd, '#a58c62', 0.2), edge: 0.003, uv: 'grain', hit: 'wood' });
 export const BLOCKS = {
-  // A bed on its side, lockers on the landing
-  beds(kit, rnd, on, o) {
-    on.slope(0.48, 0.42, 0, [0, PI / 2, 0], () => kit.within([0, 0, 0], [0, 0, 1.25], () => kit.within([0, -0.35, 0], 0, () => bed(kit, rnd))));
-    on.land(0.42, 0.45, o > 0 ? -PI / 2 : PI / 2, () => locker(kit, 0.8, 1.9, 0.42)); on.land(0.36, -0.44, [0.0, o * -PI / 2 + 0.12, 0], () => locker(kit, 0.82, 1.55, 0.45, '#b4bcb6'));
-    on.foot(-0.3, -0.45, [0, 0.12, 0], () => kit.within([0, 0.36, 0], [0, 0, PI / 2 - 0.12], () => kit.within([0, -0.42, 0], 0, () => cupboard(kit, 0.72)))); on.foot(-0.62, 0.05, [0, 0.7, 0], () => kit.within([0, 0.2, 0], [PI / 2, 0, 0], () => stool(kit)));
-  },
-  // Lockers slid down the steps, a wheelchair and chairs thrown over them
-  lockers(kit, rnd, on, o) {
-    on.slope(0.42, 0.02, -0.12, [0, 0.1, 0], () => kit.within([0, 0.21, 0], [PI / 2, 0, PI / 2], () => kit.within([0, -0.95, 0], 0, () => locker(kit, 0.8, 1.9, 0.42))));
-    on.slope(0.28, 0.75, 0.1, [0.5, o * 0.9, 2.4], () => kit.within([0, -0.4, 0], 0, () => DRAW.wheelchair(kit, rnd)));
-    on.slope(0.8, 0.5, 0, [0.3, o * 1.2, 0.2], () => cupboard(kit, 0.9));
-    on.land(0.42, 0.42, o * -PI / 2 + 0.15, () => locker(kit, 0.85, 1.9, 0.4, '#8aa39b')); on.land(0.34, -0.42, o * -PI / 2, () => cupboard(kit, 0.85)); on.land(0.34, -0.42, 0, () => kit.within([0, 1.12, 0], [2.9, 0.6, 0.1], () => kit.within([0, -0.3, 0], 0, () => stool(kit))));
-    on.foot(-0.2, -0.45, 0.4, () => kit.within([0, 0.03, 0], [PI / 2 - 0.05, 0.3, 0], () => drip(kit)));
-  },
-  // Boards nailed across, behind them what was in the ward
-  boards(kit, rnd, on, o) {
-    for (const z of [0.0, -0.86]) kit.within([0, 0, 0], 0, () => on.foot(0.02, z - 0.03, 0, () => kit.box('wood', 0.09, 2.05, 0.09, [0, 0, 0], { tint: '#7d6844', edge: 0.004, uv: 'grain', hit: 'wood' })));
-    for (let i = 0; i < 5; i++) on.foot(-0.05, -0.45, PI / 2, () => plank(kit, rnd, rnd.of(1.02, 1.2), [rnd.of(-0.04, 0.04), 0.22 + i * 0.36, 0], [0, 0, rnd.of(-0.13, 0.13)]));
-    on.slope(0.55, 0.4, 0, [0, PI / 2, 0], () => kit.within([0, 0, 0], [0, 0, -1.3], () => kit.within([0, -0.35, 0], 0, () => bed(kit, rnd, { sheet: false }))));
-    on.slope(0.62, 1.1, 0, [0.4, 0.8, 2.6], () => kit.within([0, -0.4, 0], 0, () => stool(kit)));
-    on.land(0.4, 0.42, o * -PI / 2, () => cupboard(kit, 0.85)); on.land(0.4, 0.42, 0, () => kit.within([0, 0.9, 0], 0.3, () => stool(kit))); on.land(0.42, -0.42, o * -PI / 2 - 0.1, () => locker(kit, 0.8, 1.9, 0.42));
-  },
   // On a building site: bags of cement on the steps, sheets that lean on them, boards and a barrow
   cement(kit, rnd, on, o) {
     for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) on.step(i, (j % 2 ? 0.02 : -0.02), rnd.of(-0.08, 0.08), () => { for (const s of [-1, 1]) if (j < 3 || rnd() < 0.6) kit.box('card', 0.4, 0.135, 0.43, [0, j * 0.13, s * 0.22], { tint: shade(rnd, '#8f8776', 0.09), edge: 0.045, hit: 'sand' }); });

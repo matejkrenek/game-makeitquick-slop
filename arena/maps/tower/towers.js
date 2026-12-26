@@ -73,9 +73,9 @@ function lighter(kit, [w, d]) {
   };
   return k;
 }
-const rod = (k, name, a, b, r, o = {}) => { const [x, y, z] = b.map((v, i) => v - a[i]), long = hypot(x, y, z); k.put(name, new THREE.CylinderGeometry(r, r, long, o.seg ?? 5, 1, true).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(x / long, y / long, z / long))), a.map((v, i) => (v + b[i]) / 2), o); };
+const rod = (k, name, a, b, r, o = {}) => { const [x, y, z] = b.map((v, i) => v - a[i]), long = hypot(x, y, z); k.put(name, new THREE.CylinderGeometry(r, r, long, o.seg ?? 4, 1, true).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(x / long, y / long, z / long))), a.map((v, i) => (v + b[i]) / 2), o); };
 // Cloth that hangs: folds down along it, blown out in the middle. loose = m its lower corner is blown up and out
-function hanging(w, h, rnd, { fold = 0.05, blow = 0.12, loose = 0, nx = 14, ny = 6 } = {}) {
+function hanging(w, h, rnd, { fold = 0.05, blow = 0.12, loose = 0, nx = 10, ny = 5 } = {}) {
   const g = new THREE.PlaneGeometry(w, h, nx, ny), p = g.attributes.position, a = rnd() * 7, f = rnd.of(4, 6.5);
   for (let i = 0; i < p.count; i++) { const u = p.getX(i) / w + 0.5, v = 0.5 - p.getY(i) / h, l = loose * v * v * u * u; p.setXYZ(i, p.getX(i) - l * 0.5, p.getY(i) + l * 0.8, fold * sin(u * f * w + a + v) * (0.35 + v) + blow * sin(PI * u) * sin(PI * v) + l); }
   g.computeVertexNormals();
@@ -124,7 +124,7 @@ function openWall(k, rnd, { long, fine, burnt, seen, paint }) {
   if (rnd() < 0.8) k.within([x, 0, 0], 0, () => { k.box('iron', 3, 0.14, 2.6, [0, -0.15, 1.2], { tint: '#6d7578' }); for (const s of [-1, 1]) { rod(k, 'painted', [s * 1.45, 0, 2.4], [s * 1.45, HIGH, -0.2], 0.03, { tint: paint }); for (const y of [0.5, 1.05]) rod(k, 'painted', [s * 1.46, y, 0], [s * 1.46, y, 2.45], 0.025, { tint: paint }); for (const z of [0.1, 1.3, 2.45]) rod(k, 'painted', [s * 1.46, 0, z], [s * 1.46, 1.08, z], 0.025, { tint: paint }); } for (const y of [0.5, 1.05]) rod(k, 'painted', [-1.46, y, 2.45], [1.46, y, 2.45], 0.025, { tint: paint }); k.within([0, 0, 1.2], 0.1, () => LEFT[rnd.pick(['blocks', 'bags', 'boards'])](k, rnd)); });
 }
 // Scaffolding with its floors, ladders and braces, and what hangs before it
-function scaffold(k, rnd, { long, fine, seen, up }) {
+function scaffold(k, rnd, { long, fine, seen, up, calm }) {
   const n = round(long / 2.6), step = long / n, near = 0.3, off = 1.15, o = { tint: STEEL };
   if (!seen || !fine) { k.put('tarp', new THREE.PlaneGeometry(long, STOREY), [0, STOREY / 2, seen ? off + 0.1 : near], { tint: '#9aa6aa' }); if (seen) for (const s of [-1, 1]) k.put('tarp', new THREE.PlaneGeometry(off, STOREY), [s * long / 2, STOREY / 2, off / 2], { turn: s * PI / 2, tint: '#7f8b90' }); return; }
   for (let i = 0; i <= n; i++) { const x = (i - n / 2) * step; for (const z of [near, off]) rod(k, 'iron', [x, 0, z], [x, STOREY, z], 0.03, o); for (const y of [0.05, 1.85]) rod(k, 'iron', [x, y, near - 0.3], [x, y, off + 0.12], 0.025, o); }
@@ -134,7 +134,7 @@ function scaffold(k, rnd, { long, fine, seen, up }) {
   const at = (floor(rnd() * n) - n / 2 + 0.5) * step; for (const s of [-1, 1]) rod(k, 'iron', [at + s * 0.2, 0.1, 0.5], [at + s * 0.2, 2.6, 0.95], 0.025, { tint: YELLOW }); for (let i = 1; i < 9; i++) rod(k, 'iron', [at - 0.2, 0.1 + i * 0.28, 0.5 + i * 0.05], [at + 0.2, 0.1 + i * 0.28, 0.5 + i * 0.05], 0.016, { tint: YELLOW });
   // The tarpaulins: one for every bay, some torn off, one is loose and shows what is behind it
   const gone = 1 + floor(rnd() * (n - 2)), loose = (gone + 2 + floor(rnd() * (n - 4))) % n;
-  for (let i = 0; i < n; i++) { const x = (i - n / 2 + 0.5) * step; if (i === gone) { for (const s of [-1, 1]) k.put('tarp', hanging(0.4, rnd.of(1.2, 2.6), rnd, { nx: 4, fold: 0.1 }), [x + s * (step / 2 - 0.2), STOREY - 0.8, off + 0.1], { tint: '#8b979b' }); continue; } k.put('tarp', hanging(step + 0.08, STOREY, rnd, { loose: i === loose ? 1.6 : rnd() < 0.25 ? 0.35 : 0, fold: 0.045, blow: rnd.of(0.06, 0.2) }), [x, STOREY / 2, off + 0.09 + (i % 2) * 0.02], { tint: shade(rnd, '#a3afb3', 0.1) }); }
+  for (let i = 0; i < n; i++) { const x = (i - n / 2 + 0.5) * step, still = calm && abs(x) < 6.5; if (i === gone && !still) { for (const s of [-1, 1]) k.put('tarp', hanging(0.4, rnd.of(1.2, 2.6), rnd, { nx: 4, fold: 0.1 }), [x + s * (step / 2 - 0.2), STOREY - 0.8, off + 0.1], { tint: '#8b979b' }); continue; } k.put('tarp', hanging(step + 0.08, STOREY, rnd, { loose: still ? 0 : i === loose ? 1.6 : rnd() < 0.25 ? 0.35 : 0, fold: 0.045, blow: still ? 0.05 : rnd.of(0.06, 0.2) }), [x, STOREY / 2, off + 0.09 + (i % 2) * 0.02], { tint: shade(rnd, '#a3afb3', 0.1) }); }
   for (const s of [-1, 1]) k.put('tarp', hanging(off - 0.2, STOREY, rnd, { nx: 6 }), [s * long / 2, STOREY / 2, off / 2 + 0.12], { turn: s * PI / 2, tint: '#93a0a4' });
 }
 // Glass from floor to ceiling in a frame. on = share of rooms with the light on
@@ -164,7 +164,7 @@ function glassWall(k, rnd, { long, fine, seen, on, frame, fins }) {
 // A room behind the glass with the light on: a flat or an office somebody left in a hurry
 const WALLS = ['#b9a884', '#8fa093', '#a88f80', '#9aa3aa', '#b5b0a2'], CLOTH = ['#6d2f28', '#3f5a52', '#8a7a55', '#4a5468'];
 function room(k, rnd, { a, b }) {
-  const w = b - a, D = 3.9, x = (a + b) / 2, cold = rnd() < 0.3, office = cold && rnd() < 0.8, wall = rnd.pick(WALLS), light = cold ? '#bcd4f0' : '#ffb868', bulb = k.lamp([x, HIGH - 0.6, -D / 2], light, cold ? 6.5 : 7.5);
+  const w = b - a, D = 3.9, x = (a + b) / 2, cold = rnd() < 0.3, office = cold && rnd() < 0.8, wall = rnd.pick(WALLS), light = cold ? '#bcd4f0' : '#ffb868', bulb = k.lamp([x, HIGH - 0.6, -D / 2], light, cold ? 15 : 17);
   k.within([x, 0, 0], 0, () => k.inside([bulb], 0.05, () => {
     k.box('card', w, 0.02, D, [0, 0.005, -D / 2 - 0.1], { tint: office ? '#6a7078' : '#7a5c3c', seg: [4, 1, 4] }); k.box('card', w, 0.03, D, [0, HIGH - 0.05, -D / 2 - 0.1], { tint: '#c9c5ba', seg: [4, 1, 4] });
     k.box('card', w, HIGH, 0.08, [0, 0, -D - 0.1], { tint: wall, seg: [6, 4, 1] }); for (const s of [-1, 1]) k.box('card', 0.08, HIGH, D - 0.2, [s * (w / 2 - 0.04), 0, -D / 2 - 0.15], { tint: wall, seg: [1, 4, 5] });
@@ -203,7 +203,7 @@ function hoist(k, rnd, { x, out, fine, paint, floors }) {
     }
     // The cage stands where it stopped, its light still burns
     const y = floors.indexOf('o') * STOREY + 0.9, w = 1.5, d = 2.4;
-    k.within([1.5, y, 1.5], 0, () => k.inside([k.lamp([0, 2, 0], '#ffd9a0', 2.5)], 0.7, () => {
+    k.within([1.5, y, 1.5], 0, () => k.inside([k.lamp([0, 2, 0], '#ffd9a0', 4)], 0.7, () => {
       k.box('iron', w, 0.12, d, [0, 0, 0], { tint: '#5a5f61' }); k.box('painted', w + 0.06, 0.1, d + 0.06, [0, 2.35, 0], o); for (const a of [-1, 1]) for (const b of [-1, 0, 1]) k.box('painted', 0.07, 2.35, 0.07, [a * w / 2, 0, b * d / 2], o);
       for (const q of [0.12, 1.1]) { for (const a of [-1, 1]) k.box('painted', 0.05, 0.07, d, [a * w / 2, q, 0], o); for (const b of [-1, 1]) k.box('painted', w, 0.07, 0.05, [0, q, b * d / 2], o); }
       for (const a of [-1, 1]) { k.box('painted', 0.02, 0.95, d, [a * w / 2, 0.15, 0], { tint: shade(rnd, paint) }); k.put('wire', new THREE.PlaneGeometry(d, 1.2), [a * w / 2, 1.75, 0], { turn: PI / 2 }); } k.box('painted', w, 0.95, 0.02, [0, 0.15, d / 2], { tint: shade(rnd, paint) }); k.put('wire', new THREE.PlaneGeometry(w, 1.2), [0, 1.75, d / 2]);
@@ -216,7 +216,7 @@ function hoist(k, rnd, { x, out, fine, paint, floors }) {
 function chute(k, rnd, { x, out, fine }) {
   const long = 1.2, seg = fine ? 14 : 8;
   k.within([x, 0, out + 0.75], 0, () => { for (let i = 0; i < LOOP / long; i++) {
-    const y = i * long, tint = shade(rnd, i % 7 === 3 ? '#8f2f1c' : '#c08a1c', 0.12); cyl(k, 'plastic', 0.27, long + 0.08, [0, y + long / 2, 0], { r2: 0.38, seg, tint });
+    const y = i * long, tint = shade(rnd, i % 7 === 3 ? '#8f2f1c' : '#c08a1c', 0.12); k.put('plastic', new THREE.CylinderGeometry(0.38, 0.27, long + 0.08, seg, 1, true), [0, y + long / 2, 0], { tint });
     if (!fine) continue;
     cyl(k, 'plastic', 0.4, 0.09, [0, y + long - 0.03, 0], { seg, tint: shade(rnd, '#8a6216', 0.1) }); for (const s of [-1, 1]) { rod(k, 'iron', [s * 0.41, y - 0.12, 0], [s * 0.41, y + long - 0.05, 0], 0.014, { tint: '#6d7477', seg: 3 }); k.box('iron', 0.07, 0.1, 0.1, [s * 0.4, y + long - 0.1, 0], { tint: '#5a5f61' }); }
     if (i % 3 === 0) for (const s of [-1, 1]) rod(k, 'iron', [s * 0.36, y, 0], [s * 0.6, y + 0.2, -0.85], 0.028, { tint: STEEL });
@@ -248,14 +248,14 @@ function blaze(k, rnd, x, fine) {
 async function loop(m, person, o, fine, rest) {
   const scene = new THREE.Group(), kit = createKit({ scene, person }, m, null, { cell: FAR }), k = lighter(kit, o.size), [w, d] = o.size, { floors, seed, front, side, frame, fins, paint } = o;
   const walls = [[0, w, d], [PI, w, d], [PI / 2, d, w], [-PI / 2, d, w]].map(([turn, long, deep]) => ({ turn, long, out: deep / 2, seen: turn === front || turn === side, front: turn === front }));
-  const [main] = walls.filter(v => v.front), on = ({ turn, out }, y, fn) => k.within([sin(turn) * out, y, cos(turn) * out], turn, fn), seg = fine ? 1.5 : 4;
+  const [main] = walls.filter(v => v.front), on = ({ turn, out }, y, fn) => k.within([sin(turn) * out, y, cos(turn) * out], turn, fn), seg = fine ? 2 : 4;
   for (let i = 0; i < TIMES; i++) {
     const what = floors[i], y = i * STOREY, open = 'olf'.includes(what), rnd = dice(seed * 1009 + i * 131 + 7), blazing = main.long * 0.16;
     kit.within([FAR, 0, FAR], 0, () => {
       // Lamps of this storey: on the front and on the side, before anything they shine on is made
       const lamps = [];
-      if (what === 'l') for (const v of walls) if (v.seen) for (const u of [-0.32, 0.02, 0.34]) on(v, y, () => lamps.push(k.lamp([u * v.long, 2.3, -2.6], rnd() < 0.75 ? '#ffb765' : '#d5e2ff', 7)));
-      if (what === 'f') on(main, y, () => { for (const [u, h] of [[-1, 0.9], [1, 1.5]]) lamps.push(k.lamp([blazing + u, h, -1.8], '#ff5a14', 15)); });
+      if (what === 'l') for (const v of walls) if (v.seen) for (const u of [-0.32, 0.02, 0.34]) on(v, y, () => lamps.push(k.lamp([u * v.long, 2.3, -2.6], rnd() < 0.75 ? '#ffb765' : '#d5e2ff', 24)));
+      if (what === 'f') on(main, y, () => { for (const [u, h] of [[-1, 0.9], [1, 1.5]]) lamps.push(k.lamp([blazing + u, h, -1.8], '#ff5a14', 38)); });
       k.inside(lamps, null, () => {
         const sx = max(2, round(w / seg)), sz = max(2, round(d / seg)), bare = open || fine;
         k.box('concrete', w, SLAB, d, [0, y - SLAB, 0], { tint: '#99968d', seg: [bare ? sx : 1, 1, bare ? sz : 1] });
@@ -268,7 +268,7 @@ async function loop(m, person, o, fine, rest) {
           if (fine && open) for (const v of walls) if (v.seen) k.within([sin(v.turn) * v.out * 0.36, 0, cos(v.turn) * v.out * 0.36], v.turn, () => { for (const u of [-1.7, 0.2, 1.8]) { k.box('dark', 1.05, 2.15, 0.02, [u, 0, 0.015]); k.box('iron', 1.25, 0.1, 0.1, [u, 2.15, 0.03], { tint: '#6d7477' }); for (const s of [-1, 1]) k.box('iron', 0.1, 2.15, 0.1, [u + s * 0.57, 0, 0.03], { tint: '#6d7477' }); } k.box('stripes', 1.2, 0.14, 0.03, [0.2, 0.95, 0.06]); });
         });
         for (const v of walls) on(v, y, () => {
-          const p = { long: v.long, seen: v.seen, fine, frame, fins, paint, up: i };
+          const p = { long: v.long, seen: v.seen, fine, frame, fins, paint, up: i, calm: v.front };
           if (open) openWall(k, rnd, { ...p, burnt: what === 'f' && v.front }); else if (what === 't') scaffold(k, rnd, p); else glassWall(k, rnd, { ...p, on: what === 'b' ? 0.72 : 0.12 });
           if (!v.seen) return;
           if (what === 'l') { for (const u of [-0.32, 0.02, 0.34]) if (fine) flood(k, [u * v.long, 0, -2.4], rnd.of(-0.6, 0.6) + PI * floor(rnd() * 2)); else k.box('flood', 0.8, 0.26, 0.05, [u * v.long, 2, -2.4], { uv: 'own' });
@@ -280,7 +280,7 @@ async function loop(m, person, o, fine, rest) {
           if (i === floors.indexOf('tt') + 1) { const z = 1.62, shine = [-2.6, 2.6].map(u => k.lamp([u, 5.2, z + 1.8], '#ffe0b0', 9)); k.inside(shine, 0.8, () => { k.box('iron', 8.4, 8.4, 0.1, [0, -3.9, z - 0.07], { tint: '#2a2e30' }); k.put('boards', board(8, 8, o.sign), [0, 0.3, z], { uv: 'own', tint: '#b5b5ae' }); for (const s of [-1, 1]) { k.box('iron', 0.12, 8.6, 0.16, [s * 4.2, -4, z], { tint: '#5a5f61' }); k.box('iron', 8.5, 0.12, 0.16, [0, s * 4.2 + 0.24, z], { tint: '#5a5f61' }); } }); for (const u of [-2.6, 2.6]) { rod(k, 'iron', [u, 4.5, z], [u, 5, z + 1.1], 0.03, { tint: '#3a3d3f' }); k.box('painted', 0.8, 0.12, 0.22, [u, 4.96, z + 1.1], { tint: '#23272a' }); k.box('flood', 0.7, 0.02, 0.16, [u, 4.935, z + 1.1], { uv: 'own' }); } }
           if (!fine) return;
           if (i === floors.lastIndexOf('o')) { k.put('cloth', banner(4.6, 1.15, 'help'), [-v.long * 0.12, 0.55, 0.06], { uv: 'own' }); catcher(k, { long: v.long - 7 }); }
-          if (i === floors.lastIndexOf('l')) k.put('cloth', banner(3.8, 0.95, 'alive'), [v.long * 0.05, 0.6, 0.06], { uv: 'own' });
+          if (i === floors.lastIndexOf('l')) k.put('cloth', banner(3.8, 0.95, 'alive'), [-v.long * 0.3, 0.6, 0.06], { uv: 'own' });
           if (i === floors.indexOf('g')) cradle(k, rnd, { x: v.long * 0.24, y: 0.7, top: 2 * STOREY });
           if (i === floors.indexOf('t')) k.put('cloth', banner(9, 2.25, fins ? 'sold' : 'ratos'), [v.long * 0.08, 2, 1.62], { uv: 'own' });
         });
