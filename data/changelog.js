@@ -6,6 +6,9 @@ export default [
     ['The loadout opens from the pause of the zombies and the tutorial too, among the zombies only skins and clothes of it count', 'Výbava jde otevřít i z pauzy zombíků a tutoriálu, u zombíků z ní platí jen skiny a oblečení'],
     ['New match, Skip this lesson and Team names are small buttons at the top beside Controls', 'Nový zápas, Přeskočit lekci a Názvy týmů jsou malá tlačítka nahoře vedle Ovládání']
   ] },
+  { version: '0.102.1', date: '2026-12-26', changes: [
+    ['The fighter in the main menu faces you all the time and moves more naturally: a flying kick, a side flip and a dive, slowly one after another', 'Bojovník v hlavním menu je pořád čelem k tobě a hýbe se přirozeněji: kop ve skoku, salto stranou a skok po hlavě, pomalu jedno po druhém']
+  ] },
   { version: '0.102.0', date: '2026-12-26', changes: [
     ['Feedback in the main menu: rate the game, report a bug or write what you would change', 'Zpětná vazba v hlavním menu: ohodnoť hru, nahlas chybu nebo napiš, co bys změnil'],
     ['After about every third game the menu asks how you liked it, only if you share your progress', 'Asi po každé třetí hře se menu zeptá, jak se ti líbila, jen když posíláš svůj postup'],

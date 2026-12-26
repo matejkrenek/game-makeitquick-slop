@@ -1,4 +1,4 @@
-// The man behind the main menu: in front of the camera of flyover.js he kicks and flips in the air, one after another, and never lands. He is dressed as the player is and holds what the player takes into the game, with its skin.
+// The man behind the main menu: in front of the camera of flyover.js he leaps, kicks, flips and dives in the air, slowly and with his front to the player, and never lands. He is dressed as the player is and holds what the player takes into the game, with its skin.
 //   const acrobat = createAcrobat(stage); await acrobat.make(calm); await acrobat.join(map, camera) before { id, place } is seen with him; acrobat.paint(map, camera, dt) every picture of it, returns the camera that sees him or null
 //   acrobat.stale = the weapon was changed: await acrobat.make(calm) again and join() all maps, until then he is not there
 // He is drawn as things in the hand are, over the place, so he never gets into a wall. Lamps of the place shine on him and three of his own, which shine on nothing else
@@ -11,21 +11,20 @@ import { createShooter } from '../range/shooter.js';
 import { settings } from '../ui/settings.js';
 
 const { floor, max, min, sin, tan, PI } = Math;
-const HELD = 1, X = 0.37, Y = -0.04, FAR = 2.65;   // layer of the engine, where the middle of him is: -1 to 1 of the picture, m from the camera
+const HELD = 1, X = 0.34, Y = -0.04, FAR = 2.65;   // layer of the engine, where the middle of him is: -1 to 1 of the picture, m from the camera
 const COMES = 1.3;                                 // s he flies in at first
-// The flight is made of moves of the game, only their parts in the air, each slow at its best place and mixed into the next one for MIX s. STEP = s between pictures of the moves as they are done, STARTS and ENDS = s when a move begins and when he has finished it, KEPT = pictures of the whole flight kept in a second
-const STEP = 1 / 120, STARTS = 0.4, ENDS = 2, MIX = 0.62, KEPT = 15, RAD = PI / 180;
-// keys = [s of this part, s of the move]. legs = degrees by which the leg he would stand on is drawn up in the thigh, the knee and the foot. From the start to the end: yaw = where he faces, -90 = to the right, -180 = to us, roll = how he leans in the picture, + = to the left
+// The flight is made of a few long moves of the game, only their parts in the air, each slow at its best place and mixed into the next one for MIX s. STEP = s between pictures of the moves as they are done, STARTS and ENDS = s when a move begins and when he has finished it, KEPT = pictures of the whole flight kept in a second
+const STEP = 1 / 120, STARTS = 0.4, ENDS = 2, MIX = 1.3, KEPT = 15, RAD = PI / 180;
+// go(t, person, shooter) = what he does t s after STARTS, now(s) is true once, it returns what person.update() gets. keys = [s of this part, s of the move]
+// legs = degrees by which the leg he would stand on is drawn up in the thigh, the knee and the foot in the middle of the part. From the start to the end: yaw = where he faces, -90 = to the right, -180 = to us, so it stays near that: nobody wants to look at his back. roll = how he leans in the picture, + = to the left
+const AHEAD = { x: 0, y: -1 }, now = (t, s) => t >= s && t < s + STEP * 0.99;
 const FLIGHT = [
-  { id: 'kick-high', keys: [[0, 0.575], [0.6, 0.66], [0.95, 0.71], [2.7, 0.75], [3.5, 0.81], [4.2, 0.86]], legs: [62, -112, -28], yaw: [-92, -150], roll: [0, 34] },
-  { id: 'flip-back', keys: [[0, 0.7], [0.7, 0.79], [1.7, 0.875], [2.6, 0.97], [3.4, 1.07], [4, 1.15]], yaw: [-128, -112], roll: [14, -4] },
-  { id: 'kick-spin', keys: [[0, 0.63], [0.8, 0.76], [1.3, 0.81], [2.5, 0.86], [3.3, 0.93], [4, 1]], legs: [50, -105, -28], yaw: [-140, -72], roll: [-6, 22] },
-  { id: 'flip-front', keys: [[0, 0.68], [0.8, 0.78], [2, 0.93], [2.9, 1.03], [3.5, 1.09], [4, 1.15]], yaw: [-122, -140], roll: [4, 10] },
-  { id: 'kick-side', keys: [[0, 0.56], [0.65, 0.65], [1, 0.695], [2.5, 0.75], [3.3, 0.81], [4, 0.87]], legs: [66, -120, -28], yaw: [-88, -152], roll: [4, 38] },
-  { id: 'flip-side', keys: [[0, 0.68], [0.7, 0.75], [1.9, 0.86], [2.8, 0.96], [3.3, 1.02], [3.8, 1.09]], yaw: [-150, -118], roll: [10, 4] }
+  { id: 'kick', go(t, person, shooter) { if (now(t, 0.3)) person.jump(); if (now(t, 0.42)) shooter.strike('kick-front'); return [t < 0.6 ? AHEAD : undefined, false, t < 0.6]; }, keys: [[0, 0.74], [2.4, 0.88], [3.6, 0.99], [4.4, 1.05], [6.6, 1.12], [8, 1.24]], legs: [6, -52, -24], yaw: [-168, -138], roll: [-6, 14] },
+  { id: 'flip', go(t, person) { if (now(t, 0)) person.stunt('flip-side', {}); return []; }, keys: [[0, 0.52], [1.4, 0.66], [3.2, 0.84], [4.8, 1.0], [6.4, 1.2]], yaw: [-155, -165], roll: [8, -6] },
+  { id: 'dive', go(t, person) { if (now(t, 0.35)) person.lie(); return [t < 0.6 ? AHEAD : undefined, true, t < 0.6]; }, keys: [[0, 0.84], [1.6, 0.96], [3, 1.06], [6, 1.13], [7.2, 1.17]], yaw: [-152, -160], roll: [0, 18] }
 ];
-// From the middle of him, as the camera sees it: before him on the left, behind him on the right, from below
-const LAMPS = [['#ffeccc', 9, [-1.7, 1.5, 1.5], 0.5, 4.2], ['#a8e6d2', 20, [1.5, 1.2, -1.6], 0.55, 3.6], ['#cfe4d8', 1.5, [0.6, -1.4, 1.6], 0.55, 3.6]];
+// From the middle of him, as the camera sees it: before him from the left, where his front is, behind him on the right, from below
+const LAMPS = [['#ffeccc', 22, [-1.1, 1.2, 2.1], 0.5, 4.2], ['#a8e6d2', 20, [1.5, 1.2, -1.6], 0.55, 3.6], ['#cfe4d8', 1.5, [0.6, -1.4, 1.6], 0.55, 3.6]];
 // How strong they are in maps that are darker or lighter than most
 const LIGHT = { port: 1.8, rooftop: 1.2, sawmill: 1.8, mall: 0.7 };
 const nothing = () => {}, silent = { play: nothing, loop: () => ({ set: nothing, stop: nothing }), fade: nothing, prepare: nothing, volume: nothing, ears: nothing, calm: nothing, stop: nothing };
@@ -43,6 +42,16 @@ function along(keys, t) {
 const soft = k => k * k * (3 - 2 * k);
 // Poses are lists of [place, turn], the first one is his hip, the others are from what they hang on
 const mix = (a, b, k) => a.map(([p, q], i) => [p.clone().lerp(b[i][0], k), q.clone().slerp(b[i][1], k)]);
+// The same from one move into another: mid = both poses in the middle of it. A bone which has about half a turn to go keeps the way round it has there, otherwise it would jump to the other one
+const pass = (a, b, k, mid) => a.map(([p, q], i) => {
+  const from = q.clone(), to = b[i][1].clone(), [c, d] = mid.map(pose => pose[i][1]);
+  if (from.dot(c) < 0) negate(from);
+  if (to.dot(d) * (c.dot(d) < 0 ? -1 : 1) < 0) negate(to);
+  // slerp() of three.js takes the shorter way, so where that is the other one it goes there in two halves
+  if (from.dot(to) < 0) { const half = new THREE.Quaternion(from.x + to.x, from.y + to.y, from.z + to.z, from.w + to.w).normalize(); return [p.clone().lerp(b[i][0], k), k < 0.5 ? from.slerp(half, 2 * k) : half.slerp(to, 2 * k - 1)]; }
+  return [p.clone().lerp(b[i][0], k), from.slerp(to, k)];
+});
+const negate = q => q.set(-q.x, -q.y, -q.z, -q.w);
 const turned = (x, y, z, order) => new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, z, order));
 
 export function createAcrobat({ picture }) {
@@ -81,13 +90,12 @@ export function createAcrobat({ picture }) {
     const hung = [...gloves[0].map(o => [o, skeleton.RightHand]), ...gloves[1].map(o => [o, skeleton.LeftHand]), ...things.map(o => [o, skeleton.RightHand])];
     const poseOf = m => { const pose = [new THREE.Vector3(), new THREE.Quaternion()]; m.decompose(...pose, v); return pose; };
     const moves = {}, [hip, ...others] = bones, across = new THREE.Vector3();
-    for (const { id, legs } of FLIGHT) {
+    for (const { id, go } of FLIGHT) {
       const list = moves[id] = [];
       actor.input.clear(); person.stand(); person.position.set(0, 0, 0); person.yaw = person.pitch = 0; person.clumsy = {};
       for (let i = 0; i < 4; i++) person.update(0.25);
       for (let i = 1; i * STEP <= ENDS; i++) {
-        if (i === STARTS / STEP) legs ? shooter.strike(id) : person.stunt(id, {});
-        person.update(STEP); shooter.update(STEP, actor); figure.pose(STEP, shooter.gun.hands.arms); shooter.after(STEP, actor); figure.draw(STEP);
+        person.update(STEP, ...go(i * STEP - STARTS, person, shooter)); shooter.update(STEP, actor); figure.pose(STEP, shooter.gun.hands.arms); shooter.after(STEP, actor); figure.draw(STEP);
         body.updateMatrixWorld(true);
         list.push([poseOf(hip.matrixWorld), ...others.map(o => [o.position.clone(), o.quaternion.clone()]), ...hung.map(([o, on]) => poseOf(back.copy(on.matrixWorld).invert().multiply(o.matrixWorld)))]);
         if (i % 10 === 9) await calm();
@@ -95,31 +103,56 @@ export function createAcrobat({ picture }) {
     }
     // The line across his hips, as his hip has it when he stands
     across.set(1, 0, 0).applyQuaternion(q.copy(moves[FLIGHT[0].id][0][0][1]).invert());
-    const limb = ['LeftUpLeg', 'LeftLeg', 'LeftFoot'].map(name => bones.indexOf(skeleton[name]));
+    const limb = ['RightUpLeg', 'RightLeg', 'RightFoot'].map(name => bones.indexOf(skeleton[name]));
     // One part of the flight t s after its start
     function part({ id, keys, legs, yaw, roll }, t) {
-      const list = moves[id], x = max(0, min(list.length - 1.001, along(keys, t) / STEP - 1)), i = floor(x), pose = mix(list[i], list[i + 1], x - i), k = max(0, min(1, t / keys.at(-1)[0]));
+      const list = moves[id], x = max(0, min(list.length - 1.001, along(keys, t) / STEP - 1)), i = floor(x), pose = mix(list[i], list[i + 1], x - i), k = max(0, min(1, t / keys.at(-1)[0])), drawn = soft(min(1, 3 * k, 3 * (1 - k)));
       const axis = across.clone();
-      legs?.forEach((angle, n) => { const [, turn] = pose[limb[n]]; turn.premultiply(q.setFromAxisAngle(axis, angle * RAD)); axis.applyQuaternion(q.copy(turn).invert()); });
+      legs?.forEach((angle, n) => { const [, turn] = pose[limb[n]]; turn.premultiply(q.setFromAxisAngle(axis, angle * drawn * RAD)); axis.applyQuaternion(q.copy(turn).invert()); });
       pose[0][1].premultiply(turned(0, (yaw[0] + (yaw[1] - yaw[0]) * k) * RAD, (roll[0] + (roll[1] - roll[0]) * k) * RAD, 'ZYX'));
       return pose;
     }
-    const lasts = FLIGHT.map(({ keys }) => keys.at(-1)[0]), all = lasts.reduce((a, b) => a + b), frames = [];
+    const lasts = FLIGHT.map(({ keys }) => keys.at(-1)[0]), all = lasts.reduce((a, b) => a + b), frames = [], middles = [];
+    // Where the left hand is on the weapon, seen from the right one
+    const [arm, fore, left] = ['LeftArm', 'LeftForeArm', 'LeftHand'].map(name => skeleton[name]);
+    function gripOf(pose) {
+      others.forEach((o, n) => { o.position.copy(pose[n + 1][0]); o.quaternion.copy(pose[n + 1][1]); });
+      hip.updateMatrixWorld(true);
+      return poseOf(back.copy(skeleton.RightHand.matrixWorld).invert().multiply(left.matrixWorld));
+    }
+    // From one move into another it stays there: the elbow opens or closes, then the whole arm turns to it
+    function hold(grip, pose) {
+      const spot = o => o.getWorldPosition(new THREE.Vector3()), aim = world.multiplyMatrices(skeleton.RightHand.matrixWorld, grip).clone(), to = new THREE.Vector3().setFromMatrixPosition(aim);
+      const s = spot(arm), e = spot(fore), upper = e.distanceTo(s), lower = spot(left).distanceTo(e), far = min((upper + lower) * 0.999, to.distanceTo(s));
+      const a = s.clone().sub(e).normalize(), b = spot(left).sub(e).normalize(), axis = new THREE.Vector3().crossVectors(a, b).normalize();
+      const bends = (o, by) => { o.getWorldQuaternion(q).premultiply(by); o.quaternion.copy(o.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(q)); o.updateMatrixWorld(true); };
+      bends(fore, new THREE.Quaternion().setFromAxisAngle(axis, Math.acos(max(-1, min(1, (upper * upper + lower * lower - far * far) / (2 * upper * lower)))) - a.angleTo(b)));
+      bends(arm, new THREE.Quaternion().setFromUnitVectors(spot(left).sub(s).normalize(), to.sub(s).normalize()));
+      left.quaternion.copy(fore.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(q.setFromRotationMatrix(aim))); left.updateMatrixWorld(true);
+      for (const o of [arm, fore, left]) pose[others.indexOf(o) + 1][1].copy(o.quaternion);
+    }
     for (let n = 0; n < Math.round(all * KEPT); n++) {
       const t = n / KEPT, w = 2 * PI * t / all, many = FLIGHT.length;
       let i = 0, u = t;
       while (u >= lasts[i]) u -= lasts[i++];
       let pose = part(FLIGHT[i], u);
       const was = (i + many - 1) % many;
-      if (u < MIX / 2) pose = mix(part(FLIGHT[was], lasts[was] + u), pose, soft(0.5 + u / MIX));
-      else if (u > lasts[i] - MIX / 2) pose = mix(pose, part(FLIGHT[(i + 1) % many], u - lasts[i]), soft(0.5 - (lasts[i] - u) / MIX));
+      const over = u < MIX / 2 ? [was, i, u] : u > lasts[i] - MIX / 2 ? [i, (i + 1) % many, u - lasts[i]] : null;
+      let grip = null;
+      if (over) {
+        const [from, to, late] = over, a = part(FLIGHT[from], lasts[from] + late), b = part(FLIGHT[to], late), k = soft(0.5 + late / MIX);
+        pose = pass(a, b, k, middles[from] ??= [part(FLIGHT[from], lasts[from]), part(FLIGHT[to], 0)]);
+        const [[p, q], [there, turns]] = [a, b].map(gripOf);
+        grip = place.compose(p.lerp(there, k), q.slerp(turns, k), ONE).clone();
+      }
       const [at, turn] = pose[0];
-      turn.premultiply(turned(5 * RAD * sin(3 * w), 6 * RAD * sin(2 * w + 1), 4 * RAD * sin(5 * w)));
+      turn.premultiply(turned(4 * RAD * sin(2 * w), 5 * RAD * sin(w + 1), 3 * RAD * sin(3 * w)));
       // Not his hip but nearly the middle of him stays on the spot, and he drifts a little
       others.forEach((o, n) => { o.position.copy(pose[n + 1][0]); o.quaternion.copy(pose[n + 1][1]); });
       put(hip, place.compose(at.set(0, 0, 0), turn, ONE)); hip.updateMatrixWorld(true);
-      for (const name of ['Head', 'LeftFoot', 'RightFoot', 'Hips']) at.addScaledVector(skeleton[name].getWorldPosition(v), -0.2);
-      at.add(v.set(0.05 * sin(3 * w + 0.6), 0.055 * sin(5 * w), 0.06 * sin(2 * w)));
+      if (grip) hold(grip, pose);
+      for (const name of ['Head', 'LeftFoot', 'RightFoot', 'Hips', 'LeftHand', 'RightHand']) at.addScaledVector(skeleton[name].getWorldPosition(v), -0.16);
+      at.add(v.set(0.05 * sin(2 * w + 0.6), 0.05 * sin(4 * w), 0.05 * sin(w)));
       frames.push(pose);
       if (n % 10 === 9) await calm();
     }
