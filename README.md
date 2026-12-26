@@ -28,6 +28,9 @@ Artifact: https://claude.ai/artifact/BZoMEXYp75W8p7UamRmfK6
 ### GitHub Pages
 https://matejkrenek.github.io/game-makeitquick-slop/ is the game for players: no editors, saves stay in the browser. `.github/workflows/pages.yml` publishes it after every change of `main`, by hand it is started in Actions, Pages, Run workflow. The code of the last three days stays there too, so a page that was open before still loads its maps. The editors are not there at all and nothing opens them, they are in the artifact and after `npm start` (Developer mode in `engine/README.md`). Edits made in the artifact's editors are only in its database, the page does not have them until they are in the code.
 
+### Own domain
+`.github/workflows/hosting.yml` sends the same page to a web hosting after every Pages, once the repository has the secrets `FTP_SERVER`, `FTP_USER`, `FTP_PASSWORD` and `FTP_FOLDER` (A hosting of your own in the README of the engine). To send it at once start Pages by hand. Saves stay in the browser under the address, so the domain and github.io have each their own. When the domain becomes the main address, change `url` in `export/export.json` and `PAGE` in `duel/friend.js`.
+
 ## Export
 `npm run export` lists what the game can be exported to, `npm run export -- web desktop steam itch` makes it in `dist/`. On GitHub the same is in Actions, Export, Run workflow, the files are then at the bottom of the finished run. The name, icon and other settings are in `export/`, everything is described in `engine/README.md`, Export. Actions, Steam sends it to a branch of Steam, once there are ids of Steam in `export/export.json` and the two secrets.
 

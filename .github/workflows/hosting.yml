@@ -1,0 +1,23 @@
+# Sends the page that Pages has just published to the web hosting with the game's own domain too. It runs apart from Pages and cannot stop it
+# The work is done by the workflow of the engine. Until the secrets FTP_SERVER, FTP_USER, FTP_PASSWORD and FTP_FOLDER are set it does nothing, see A hosting of your own in engine/README.md
+name: Hosting
+
+on:
+  workflow_run:
+    workflows: [Pages]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: hosting
+  cancel-in-progress: false
+
+jobs:
+  hosting:
+    if: github.event.workflow_run.conclusion == 'success'
+    uses: matejkrenek/game-slopforge-engine/.github/workflows/hosting.yml@main
+    secrets: inherit
