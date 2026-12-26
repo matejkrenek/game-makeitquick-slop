@@ -1,6 +1,11 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.46.0', date: '2026-12-26', changes: [
+    ['There is a city at night behind the windows of the hospital: streets, burning cars, ambulances and those who walk among them. With every ride up you see it from higher', 'Za okny nemocnice je noční město: ulice, hořící auta, sanitky a ti, kdo mezi nimi bloudí. S každou jízdou nahoru ho vidíš z větší výšky'],
+    ['Windows of the hospital have real glass that breaks when you shoot it, bars, blinds and curtains', 'Okna nemocnice mají opravdové sklo, které jde rozstřelit, mříže, žaluzie a závěsy'],
+    ['A new lift: a cabin of steel, doors with narrow windows and the shaft behind them. On the way it jerks and the light goes out for a moment', 'Nový výtah: ocelová kabina, dveře s úzkými okénky a za nimi ubíhající šachta. Cestou sebou škubne a na chvíli zhasne']
+  ] },
   { version: '0.45.0', date: '2026-12-26', changes: [
     ['Zombies move like the dead: they drag a leg behind them, their heads and arms hang and twitch, and each body walks in its own way', 'Zombíci se hýbou jako mrtví: táhnou za sebou nohu, hlava a ruce jim visí a škubou sebou a každé tělo chodí po svém'],
     ['Those without legs haul themselves over the ground hand over hand and reach for your ankles', 'Ti bez nohou se po zemi přitahují rukama a sahají ti po kotnících'],
