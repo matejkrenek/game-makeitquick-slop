@@ -6,7 +6,7 @@ import { createFlesh } from '../sound/flesh.js';
 import { createAcid } from './acid.js';
 import { STEP, createHeights } from './heights.js';
 import { STRIKES } from './strikes.js';
-import { BOSSES, BURST, CHARGE, KINDS, LIMBS, QUAKE, SPIT, VOLLEY, WEAPONS, harmOf } from './waves.js';
+import { BOSSES, BURST, CHARGE, KINDS, LEGLESS, LIMBS, QUAKE, SPIT, VOLLEY, WEAPONS, harmOf, holds } from './waves.js';
 
 const { min, max, exp, hypot, atan2, abs, sin, cos, random, PI } = Math;
 const STOP = 1.15, NEAR = 0.85, HIGH = 2.1, LIE = 11, MOST = 42, SAME = 16;   // m, m, m over their feet they still reach, how many may lie there, how many there are, how many of one body
@@ -78,19 +78,22 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
     onKill(one, part, strike, doing);
   }
   function struck(one, part, hit, weapon, slowed) {
-    const d = one.data, { push, off } = WEAPONS[weapon], power = push * slowed, limb = part.split('_')[0], raw = WEAPONS[weapon].harm * slowed * powers.harm, harm = harmOf(weapon, part, slowed) * powers.harm;
-    d.lost[part] = (d.lost[part] ?? 0) + raw;
-    const torn = LIMBS[limb] && d.lost[part] >= LIMBS[limb];
+    const d = one.data, { push, off } = WEAPONS[weapon], power = push * slowed, limb = part.split('_')[0], raw = WEAPONS[weapon].harm * slowed * powers.harm, all = part.replace(/^(thigh|shin|foot)/, 'leg').replace(/^(fore|hand)/, 'arm');
+    if (one.gone.has(part)) return;   // another pellet of the same shot took it already
+    d.lost[all] = (d.lost[all] ?? 0) + raw;
+    const torn = LIMBS[limb] && d.lost[all] >= holds(limb, d.kind) && (one.limp || !d.kind.boss), spared = d.health - d.kind.health * d.grown.health * LEGLESS;
+    let harm = harmOf(weapon, part, slowed) * powers.harm;
+    if (torn && !one.limp && !d.crawls && LEG.test(part)) harm = min(harm, max(spared, 0) || harm);
     mark(one, part, hit.point, power);
     const e = { part, at: hit.point, normal: hit.normal, way: hit.way, power, deadly: false, limp: one.limp };
-    if (one.limp) { one.hit(part, hit.way, power, hit.point); one.onHit(e); if (torn || part === 'head' && d.lost[part] > 130) tear(one, part, hit.way, power); return; }
+    if (one.limp) { one.hit(part, hit.way, power, hit.point); one.onHit(e); if (torn || part === 'head' && d.lost[all] > 130) tear(one, part, hit.way, power); return; }
     d.health -= harm; d.awake = true;
     e.deadly = d.health <= 0;
     one.onHit(e);
     if (e.deadly) { die(one, part, power * 1.5, null, { way: v.copy(hit.way).clone(), power, at: hit.point, tears: torn || (part === 'head' || LIMBS[limb]) && random() < off ? part : null }); powers.hit(one, hit, harm); return; }
     one.hit(part, hit.way, power * d.kind.stagger, hit.point);
     d.slow = min(0.85, d.slow + 0.45 * power * d.kind.stagger * (LEG.test(part) ? 1.5 : 1));
-    if (torn && !d.kind.boss) tear(one, part, hit.way, power);
+    if (torn) tear(one, part, hit.way, power);
     if (random() < (d.kind.boss ? 0.06 : 0.25)) voice(one, 'zombie-snarl', 0.6);
     onHit(one, part, false);
     powers.hit(one, hit, harm);

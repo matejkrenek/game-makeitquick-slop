@@ -1,6 +1,9 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.39.1', date: '2026-12-26', changes: [
+    ['Legs and arms of zombies really come off now: two or three shots of a pistol, one of a strong weapon, and without a leg they crawl on', 'Zombíkům jde opravdu ustřelit noha i ruka: dvě až tři rány z pistole, jedna ze silné zbraně, a bez nohy se plazí dál']
+  ] },
   { version: '0.39.0', date: '2026-12-26', changes: [
     ['Against zombies you lose the rounds left in a magazine when you change it, so load at the right moment', 'Když proti zombíkům přebiješ, přijdeš o náboje, které v zásobníku zbyly. Vybírej si, kdy přebít'],
     ['Boxes of rounds have no marks on the screen any more, look for their light', 'Bedýnky s náboji už nemají na obrazovce značky, hledej je podle světla']
