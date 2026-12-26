@@ -38,10 +38,12 @@ test('limbs come off before their owner dies of it, and a burst does not kill th
   assert.ok(KINDS.bloater.harm < PLAYER.health && BURST.harm > KINDS.walker.health && SPIT.burns * SPIT.stays < PLAYER.health);
 });
 test('between waves the player is healed whole before the next one comes', () => {
-  let hp = 1;
-  for (let t = 0; t < REST; t += 1 / 60) hp = healed(hp, 1 / 60);
-  assert.equal(hp, PLAYER.health);
-  assert.ok(healed(1, 0.5) > 1 && healed(1, 0.5) < PLAYER.health);
+  for (const whole of [PLAYER.health, PLAYER.health * 2]) {
+    let hp = 1;
+    for (let t = 0; t < REST; t += 1 / 60) hp = healed(hp, whole, 1 / 60);
+    assert.equal(hp, whole);
+  }
+  assert.ok(healed(1, PLAYER.health, 0.5) > 1 && healed(1, PLAYER.health, 0.5) < PLAYER.health);
 });
 test('every body has its model, and the best score belongs to a map', async () => {
   for (const { bodies } of Object.values(KINDS)) for (const name of bodies) await access(new URL(`../../models/zombie-${name}.gltf.json`, import.meta.url));
