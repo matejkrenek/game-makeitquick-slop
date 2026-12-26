@@ -17,7 +17,7 @@ function music() {
 }
 
 export const CREDITS = [
-  { name: 'MakeItQuick', rows: [
+  { name: 'Deadstunt', rows: [
     row('Creative director', 'Matěj “RATOS” Křenek'),
     row('Technical realization', 'Claude, AI by Anthropic'),
     row('Special thanks', '(: Honzíg :), Lexiik, Mrkvička'),
@@ -46,6 +46,7 @@ export const CREDITS = [
     row('Base of the body and hands', 'MakeHuman', FREE, 'http://www.makehumancommunity.org'),
     row('Photos weapons were drawn after', 'Rama, Land68, Fdik, Shistorybuff and others', 'Wikimedia', 'https://commons.wikimedia.org'),
     row('Fonts', 'Barlow, Jeremy Tribby', OFL, 'https://github.com/jpt/barlow'),
+    row('', 'Jost, Owen Earl', OFL, 'https://github.com/indestructible-type/Jost'),
     row('', 'Saira, Omnibus-Type', OFL, 'https://github.com/Omnibus-Type/Saira'),
     row('', 'Inter, Rasmus Andersson', OFL, 'https://rsms.me/inter/'),
     row('', 'Jost*, Owen Earl', OFL, 'https://indestructibletype.com/Jost.html'),

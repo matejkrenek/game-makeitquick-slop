@@ -59,6 +59,10 @@ export function createFlyover(stage) {
     from.position.set(...eye); from.lookAt(...look); from.updateMatrixWorld();
     await acrobat?.join(map, from);
   }
+  // Another weapon in his hands
+  async function renew() {
+    try { await acrobat.make(calm); for (const map of [...maps]) if (acrobat && maps.includes(map)) await meet(map); } catch (e) { console.error(e); }
+  }
   // The maps come back one after another
   async function again() {
     for (;;) {
@@ -147,6 +151,7 @@ export function createFlyover(stage) {
       camera.updateProjectionMatrix(); camera.updateMatrixWorld();
       shot.map.place.made?.update?.(dt, stage);
       if (stage.elsewhere?.place !== shot.map.place) stage.elsewhere = { place: shot.map.place, camera };
+      if (acrobat?.stale) renew();
       stage.elsewhere.held = acrobat?.paint(shot.map, camera, dt) ?? null;
     }
   };
