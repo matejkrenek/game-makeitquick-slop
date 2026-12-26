@@ -41,7 +41,8 @@
 #me b.none{opacity:.7}
 #me input{all:unset;box-sizing:border-box;width:11cqw;font-weight:800;font-style:italic;line-height:1.4;cursor:text;user-select:text;border-bottom:1px solid var(--hot)}
 #me input::placeholder{color:inherit;opacity:.6}
-#foot button{padding:.6cqw 0}
+#foot button{padding:.6cqw 0;display:flex;align-items:center;gap:.5cqw}
+#foot svg{width:1.15cqw;height:1.15cqw;min-width:10px;min-height:10px;fill:none;stroke:currentColor;stroke-width:3.4;filter:drop-shadow(.1cqw .12cqw .05cqw #060a06cc)}
 #foot button:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:.3em;text-decoration-thickness:.12em}
 
 /* Words of the first page and of Back: cast in bone, the chosen one is red, grows, and one letter of it turns over */

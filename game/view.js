@@ -10,6 +10,7 @@ import { createDuelStage } from '../duel/view.js';
 import { createRangeStage } from '../range/view.js';
 import { undress } from '../collection/own.js';
 import { createTutorialStage } from '../tutorial/view.js';
+import { asksWhole, toldWhole } from '../menu/ask.js';
 import { isNew, known } from '../tutorial/first.js';
 import { tr } from '../lang/index.js';
 import { settings } from '../ui/settings.js';
@@ -224,10 +225,12 @@ export function createGameView(root) {
   function untaught() { offers = false; known(); places.range.stage.show('menu'); }
   const first = () => offers ? 'menu-welcome' : 'menu';
   menu.first = () => places.range.stage.show(first());
+  const asked = () => telemetry.asks && !wants ? 'menu-consent' : first();
+  menu.sized = () => { toldWhole(); places.range.stage.show(asked()); };
   function open() {
     left();
     telemetry.begin();
-    return run(now, now === 'range' && screen === 'menu' ? (telemetry.asks && !wants ? 'menu-consent' : first()) : places[now].stage.home?.() ?? now + '-away').then(() => {
+    return run(now, now === 'range' && screen === 'menu' ? (asksWhole() ? 'menu-fullscreen' : asked()) : places[now].stage.home?.() ?? now + '-away').then(() => {
       cover.warm(); won.warm();
       if (ready || !seen) return;
       // Who comes to a friend gets the duel first

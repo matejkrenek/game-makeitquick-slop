@@ -18,6 +18,7 @@ import { wonLow } from './won.js';
 
 const WAYS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], KeyA: [-1, 0], KeyD: [1, 0], KeyW: [0, -1], KeyS: [0, 1] };
 const LEAP = 170;   // ms a chosen word jumps before anything happens
+const corners = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`, LARGER = corners('M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15'), SMALLER = corners('M9 3V9H3M21 9H15V3M15 21V15H21M3 15H9V21');
 const FRAME = `<div id="shade"></div><div id="frame"><h1 id="name"><img src="${picture('logo')}" alt="Deadstunt" draggable="false"></h1><h2 id="where"></h2><div id="heads" role="tablist"></div><nav id="words"></nav><div id="panel"></div><div id="quick"></div><div id="corner"><div id="brass"></div><div id="me"></div></div><div id="music"></div><div id="foot"></div><div id="over"></div></div>`;
 
 export function createMenu(host, { act, join }) {
@@ -53,14 +54,14 @@ export function createMenu(host, { act, join }) {
     said = language.id;
     $('where').textContent = typeof def.title === 'function' ? def.title(stage.data) : t(def.title ?? '');
     page.menu.replaceChildren();
-    $('foot').innerHTML = `<button data-f="changes" data-do="changes">${esc(VERSION)}</button><button data-f="credits" data-do="credits">${esc(t('Credits'))}</button>${telemetry.reachable ? `<button data-f="feedback" data-do="feedback">${esc(t('Feedback'))}</button>` : ''}`;
+    $('foot').innerHTML = `<button data-f="changes" data-do="changes">${esc(VERSION)}</button><button data-f="credits" data-do="credits">${esc(t('Credits'))}</button>${telemetry.reachable ? `<button data-f="feedback" data-do="feedback">${esc(t('Feedback'))}</button>` : ''}${fullscreen.able ? `<button data-f="fullscreen" data-do="fullscreen">${fullscreen.on ? SMALLER : LARGER}${esc(t(fullscreen.on ? 'Leave fullscreen' : 'Fullscreen'))}</button>` : ''}`;
     def.draw(page);
     if (def.back === 'back') page.menu.insertAdjacentHTML('beforeend', `<button class="item leave" data-f="back" data-do="back">${word(t(stage.data.packing ? 'Loading…' : 'Back'))}</button>`);
     if (anew !== true) [...page.box.querySelectorAll('[data-roll]')].forEach((el, i) => { el.scrollTop = rolls[i] ?? 0; });
     pick(on);
     if (name) root.querySelector(`[data-f="${CSS.escape(name)}"]`)?.focus({ preventScroll: true, focusVisible: !!shown });
   }
-  const watched = () => `${def.watch?.(stage.data) ?? ''} ${stage.data.packing}`;
+  const watched = () => `${def.watch?.(stage.data) ?? ''} ${stage.data.packing} ${fullscreen.on}`;
 
   // The chosen word or card of the first two pages, others have none
   const words = () => def?.layout === 'modes page' ? [] : [...page.menu.children];
@@ -99,6 +100,7 @@ export function createMenu(host, { act, join }) {
     if ('me' in b.dataset) { me.write(); return; }
     const { do: does } = b.dataset;
     if (!does) return;
+    if (does === 'fullscreen') { fullscreen.toggle(); return; }
     if (def.does?.[does]) { def.does[does](b, page); return; }
     if (!b.matches('.item') || 'now' in b.dataset) { act(does); return; }
     // The browser lets the mouse be taken only soon after a click, so nothing waits for longer

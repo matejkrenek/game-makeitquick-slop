@@ -1,6 +1,9 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.103.0', date: '2026-12-26', changes: [
+    ['The first time you open the game it offers fullscreen, later it is at the bottom of the main menu', 'Při prvním spuštění hra nabídne celou obrazovku, později je dole v hlavním menu']
+  ] },
   { version: '0.102.1', date: '2026-12-26', changes: [
     ['The fighter in the main menu faces you all the time and moves more naturally: a flying kick, a side flip and a dive, slowly one after another', 'Bojovník v hlavním menu je pořád čelem k tobě a hýbe se přirozeněji: kop ve skoku, salto stranou a skok po hlavě, pomalu jedno po druhém']
   ] },
