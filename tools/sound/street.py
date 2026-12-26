@@ -1,8 +1,8 @@
 """The sounds of rewards: moves of a combo, points for a kill, a new level and upgrades. Heavy and out of the street, in E minor like both themes.
-There are three kits, `beat` (808, drums, dirty cowbell, scratch), `clean` (the same tunes, round and without noise) and `steel` (doors, bolts, concrete). The game has one of them, another one is put there by running this:
+There are three kits, `beat` (808, drums, dirty cowbell, scratch), `dark` (a growling 808, a hard kick, low blows, no bells and no noise) and `steel` (doors, bolts, concrete). The game has one of them, another one is put there by running this:
 
     pip install numpy scipy        (and ffmpeg)
-    python tools/sound/street.py beat|clean|steel [folder for the downloaded package]
+    python tools/sound/street.py beat|dark|steel [folder for the downloaded package]
 
 Writes sound/street.mp4 and sound/street.js. Which event plays what is in sound/cues.js. Recordings are from the same package as in takes.py, only CC0 ones.
 """
@@ -140,55 +140,61 @@ def steel():
     yield 'epic', room(mix((rack(-6), 0, .8), (chain(-8), .14, .4), (suck(a - .12, 3000), .12, .45), (rec('explosoes-fogo/explosion_big_04', 2.2, -2, 3, lp=6000), a, .8), (slam(-4, 1.2), a, 1), (sub(1.9, 130, 29), a, 1.2),
         (rec('impactos/masonry_blunt_close_01', .5, -6, 6), a, .7), (rubble(-6), a + .14, .6), (rec('impactos/rubble_falling_close_01', .9, -5, 1.5), a + .3, .4), (slam(-9, 1.0), a + .55, .7)), .26)
 
-# ---- The clean kit: the same tunes on a round 808, a soft kick, a snap of fingers and a muted bell. Nothing in it is noise or distorted ----
-def round808(m, d, slide=None): return b808(m, d, 2.1, slide, .55) * .8
-def soft(d=.2):   # a kick without a click
-    x = T(d); return end(np.sin(2 * np.pi * np.cumsum(50 + 95 * np.exp(-x * 34)) / SR) * np.exp(-x * 15), .002)
-def snap():   # two short woody tones, as fingers or the rim of a drum
-    x = T(.09); return end(unit(np.sin(2 * np.pi * 1720 * x) * np.exp(-x * 95) + .7 * np.sin(2 * np.pi * 1130 * x + 1) * np.exp(-x * 70) + .5 * np.sin(2 * np.pi * 420 * x) * np.exp(-x * 60)) * 1.9, .001)
-def bell(m, d=.35):   # a cowbell under a hand: its two tones, round
-    x = T(d); f = hz(m); s = sum(g * np.sin(2 * np.pi * f * r * x) * np.exp(-x / d * k) for r, g, k in ((1, 1, 4), (1.481, .6, 5), (2, .4, 7), (2.96, .3, 10), (4.2, .14, 16))); return end(unit(s) * 1.6, .002)
-def keys(ms, d=.7):   # a dark chord
-    x = T(d); s = sum(np.sin(2 * np.pi * hz(m) * (1 + e) * x) + .35 * np.sin(4 * np.pi * hz(m) * (1 + e) * x) * np.exp(-x * 5) + .15 * np.sin(6 * np.pi * hz(m) * x) * np.exp(-x * 9) for m in ms for e in (-.002, .002)); return end(unit(s) * 1.5 * np.exp(-x / d * 3), .006, .1)
-def bend(x, d, by=-5):   # its pitch falls
-    k = T(d) / d; return end(np.interp(np.cumsum(2 ** (by * k ** 1.5 / 12)), np.arange(len(x)), x, right=0) * (1 - k) ** .7, b=.05)
-def clean_step(n):
-    much = n / 11; p = [(soft(), 0, .5 + .35 * much), (bell(E2 + 24 + STEPS[n], .28 + .14 * much), 0, .5), (round808(E1 + 12 + [0, 3, 5, 7][n % 4], .3 + .2 * much), 0, .25 + .4 * much)]
-    if n >= 4: p.append((snap(), 0, .16 + .16 * much))
-    return room(mix(*p), .08)
-def clean():
-    for n in range(len(STEPS)): yield f'step-{n}', clean_step(n)
-    yield 'flip', room(mix((bell(E2 + 38, .35), 0, .6), (snap(), 0, .4)), .1)
-    yield 'warn', room(mix((bell(E2 + 12, .12), 0, .6), (bell(E2 + 12, .16), S16, .75), (soft(.12), 0, .4), (soft(.12), S16, .5)), .06)
-    tail = mix((keys([E2 + 12, E2 + 19], 1.2), 0, .6), (round808(E1 + 12, 1.2), 0, .8))
-    yield 'lost', room(bend(tail, .5), .08)
-    yield 'void', room(mix((snap(), 0, .45), (bend(tail, .55, -12), .06, .9), (soft(), .06, .7)), .08)
-    for n in (0, 3, -2): yield 'kill', room(mix((soft(.24), 0, 1), (snap(), 0, .4), (round808(E1 + 12, .4), 0, .6), (bell(E2 + 24 + n, .22), 0, .28)), .1)
-    yield 'kill-big', room(mix((soft(.26), 0, 1), (snap(), 0, .45), (round808(E1, 1.2), 0, .95), (keys([E2 + 12, E2 + 19, E2 + 24, E2 + 27], .7), 0, .4), (bell(E2 + 24, .2), S16, .4), (bell(E2 + 31, .4), S16 * 2, .5), (soft(), S16 * 2, .5)), .14)
-    yield 'kill-head', room(mix((bell(E2 + 36, .4), 0, .5), (soft(.24), 0, 1), (snap(), 0, .55), (round808(E1 + 12, .5), 0, .65)), .12)
-    yield 'kill-melee', room(mix((soft(.28), 0, 1), (rec('impactos/fabric_hit_heavy_02', .25, -3, lp=1800), 0, .5), (round808(E1 + 7, .6, (.05, E1, .2)), .01, .9), (snap(), 0, .25)), .1)
-    yield 'level', room(mix((bell(E2 + 19, .14), 0, .3), (bell(E2 + 22, .14), S16, .38), (soft(.24), S16 * 2, .9), (snap(), S16 * 2, .4), (round808(E1 + 12, .22), S16 * 2, .7), (bell(E2 + 24, .2), S16 * 2, .45),
-        (bell(E2 + 31, .18), S16 * 4, .45), (soft(), S16 * 4, .4), (bell(E2 + 34, .18), S16 * 5, .45),
-        (soft(.26), S16 * 6, 1), (snap(), S16 * 6, .5), (keys([E2 + 12, E2 + 15, E2 + 19, E2 + 24], 1.0), S16 * 6, .5), (round808(E1, 1.35), S16 * 6, 1), (bell(E2 + 36, .6), S16 * 6, .45)), .16)
-    yield 'offer', room(mix(*[(x, i * .085, g) for i, g in enumerate((.6, .75, 1)) for x in (snap() * .4, bell(E2 + 24 + (0, 3, 7)[i], .2) * .5, soft(.14) * .5)], (round808(E1 + 12, .4), .17, .5)), .1)
-    yield 'swap', room(mix((bell(E2 + 27, .12), 0, .4), (bell(E2 + 24, .12), .07, .4), (snap(), .14, .5), (soft(), .14, .8), (bell(E2 + 31, .2), .14, .45)), .1)
-    yield 'common', room(mix((snap(), 0, .4), (soft(.24), S16, .9), (round808(E1 + 12, .45), S16, .75), (bell(E2 + 24, .25), S16, .4)), .1)
-    yield 'rare', room(mix((snap(), 0, .4), (soft(.24), S16, .9), (round808(E1 + 12, .24), S16, .8), (bell(E2 + 27, .18), S16, .4), (soft(.26), S16 * 3, 1), (snap(), S16 * 3, .45), (round808(E1 + 3, .9), S16 * 3, .95), (keys([E2 + 15, E2 + 19, E2 + 22, E2 + 27], .7), S16 * 3, .45), (bell(E2 + 34, .35), S16 * 3, .45)), .14)
-    a = S16 * 3
-    yield 'epic', room(mix((snap(), 0, .4), (bell(E2 + 19, .14), S16, .35), (bell(E2 + 22, .14), S16 * 2, .42), (soft(.28), a, 1), (snap(), a, .5), (round808(E1, 2.0, (S16 * 6, E1 + 12, .16)), a, 1.1), (keys([E2 + 12, E2 + 15, E2 + 19, E2 + 24], 1.7), a, .5),
-        *[(bell(E2 + 24 + n, .26), a + S16 * k, .42) for k, n in ((2, 12), (3, 10), (4, 7), (6, 12), (7, 15), (8, 19))], (soft(), a + S16 * 3, .6), (soft(), a + S16 * 6, .8), (snap(), a + S16 * 4, .45), (snap(), a + S16 * 8, .45)), .16)
+# ---- The dark kit: a growling 808, a hard kick and low blows. No bells and no tune above them, no claps, hats or scratches of noise ----
+def punch(k=7, d=.3):   # a kick like a fist: its edge is a falling tone and real wood, not hiss
+    x = T(d); s = np.sin(2 * np.pi * np.cumsum(46 + 210 * np.exp(-x * 32) + 1500 * np.exp(-x * 190)) / SR) * np.exp(-x * 9)
+    return end(unit(drive(s, k) + mix((np.zeros(len(x)), 0, 1), (rec('impactos/wood_blunt_heavy_close_02', .2, 3, 6), 0, .5))[:len(x)]))
+def knock(st=0): return unit(mix((rec('impactos/wood_blunt_medium_close_02', .16, -3 + st, 5), 0, 1), (rec('impactos/metal_blunt_medium_close_03', .1, -7 + st, 4), 0, .5)))   # dry, in place of a snare
+def growl(m, d, k=5, slide=None, open_=2600):   # an 808 with teeth: the clean sub below, saws that close above it
+    x = T(d); note = np.full(len(x), float(m))
+    if slide: at, to, long = slide; note = m + (to - m) * np.clip((x - at) / long, 0, 1)
+    f = hz(note) * (1 + 1.6 * np.exp(-x * 60)); ph = np.cumsum(f) / SR; low = np.sin(2 * np.pi * ph)
+    saws = sum(2 * ((ph * (1 + e) + a) % 1) - 1 for e, a in ((-.006, 0), (0, .3), (.007, .6))) / 3
+    a, b = filt(saws, open_, 'low'), filt(saws, 420, 'low'); close = np.exp(-x / d * 5); teeth = drive(a * close + b * (1 - close), k)
+    return end(drive(low * 1.1 + .55 * filt(teeth, 140, 'high'), 2.4) * np.exp(-x / d * 2.4), b=.07)
+def braam(d=1.2, m=E1 + 12, k=4):   # low brass of a whole street
+    x = T(d); s = sum(g * (2 * ((np.cumsum(hz(m + n) * (1 + e) * (1 - .012 * np.exp(-x * 14))) / SR + a) % 1) - 1) for n, g in ((0, 1), (7, .6), (12, .7), (15, .3)) for e, a in ((-.006, 0), (.001, .4), (.008, .7)))
+    k2 = np.exp(-x / d * 4); s = unit(s); s = drive(filt(s, 2400, 'low') * k2 + filt(s, 600, 'low') * (1 - k2), k); return end(unit(s) * np.minimum(1, x / .008) * np.exp(-x / d * 2.6), b=.1)
+def fall(x, d, by=-12):   # its pitch falls
+    k = T(d) / d; return end(np.interp(np.cumsum(2 ** (by * k ** 1.4 / 12)), np.arange(len(x)), x, right=0) * (1 - k) ** .6, b=.05)
+def dark_step(n):
+    much = n / 11; p = [(punch(5 + 5 * much, .22 + .08 * much), 0, .75 + .25 * much), (growl(E1 + 12 + STEPS[n] * 20 / 27, .26 + .22 * much, 4 + 5 * much, None, 1800 + 2600 * much), 0, .6 + .2 * much)]
+    if n >= 3: p.append((knock(n / 4), 0, .3 + .3 * much))
+    if n >= 7: p.append((sub(.5, 100, 41), 0, .5))
+    return room(mix(*p), .1)
+def dark():
+    for n in range(len(STEPS)): yield f'step-{n}', dark_step(n)
+    yield 'flip', room(mix((punch(9), 0, .9), (knock(2), 0, .7), (growl(E1 + 19, .3, 8), 0, .6)), .12)
+    yield 'warn', room(mix((punch(5, .12), 0, .7), (knock(-2), 0, .6), (punch(5, .16), S16, .9), (knock(-2), S16, .8)), .08)
+    tail = mix((braam(1.3), 0, .7), (growl(E1 + 12, 1.3, 5), 0, .8))
+    yield 'lost', room(fall(tail, .55), .1)
+    yield 'void', room(mix((punch(9), 0, 1), (knock(-5), 0, .8), (fall(tail, .75, -24), .02, 1), (sub(.7, 70, 28), .02, .7)), .14)
+    for n in (0, 3, -2): yield 'kill', room(mix((punch(9), 0, 1), (knock(n / 2), 0, .6), (growl(E1 + 12 + n, .42, 6), 0, .75)), .12)
+    yield 'kill-big', room(mix((punch(12, .34), 0, 1), (knock(-3), 0, .7), (rec('impactos/metal_thin_close_14', .5, -6, 4), 0, .4), (growl(E1, 1.3, 9), 0, 1), (braam(1.0), 0, .75), (punch(9), S16 * 3, .8), (growl(E1 + 12, .5, 7, (.04, E1, .16)), S16 * 3, .6)), .18)
+    yield 'kill-head', room(mix((punch(12), 0, 1), (rec('impactos/crack_close_04', .12, -5, 4), 0, .45), (knock(4), 0, .7), (growl(E1 + 12, .55, 9), 0, .9)), .14)
+    yield 'kill-melee', room(mix((punch(12, .34), 0, 1), (rec('impactos/fabric_hit_heavy_02', .3, -4, 6, lp=2500), 0, .9), (rec('impactos/wood_blunt_heavy_close_01', .3, -2, 7), 0, .8), (growl(E1 + 10, .65, 7, (.03, E1, .2)), .01, .9)), .14)
+    yield 'level', room(mix((punch(8), 0, .8), (knock(-2), 0, .5), (growl(E1 + 12, .2, 6), 0, .6), (punch(8), S16 * 1.5, .85), (knock(0), S16 * 1.5, .5), (growl(E1 + 15, .2, 7), S16 * 1.5, .65),
+        (punch(14, .4), S16 * 4, 1.1), (knock(-4), S16 * 4, .8), (rec('impactos/metal_thin_close_14', .7, -7, 4), S16 * 4, .4), (growl(E1, 1.6, 9), S16 * 4, 1.1), (braam(1.5), S16 * 4, .95), (sub(1.4, 120, 34), S16 * 4, .6)), .2)
+    yield 'offer', room(mix(*[(x, i * .1, g) for i, g in enumerate((.6, .78, 1)) for x in (punch(5 + 2 * i, .16) * .9, knock(i * 2 - 2) * .7)], (growl(E1 + 12, .45, 6), .2, .8)), .12)
+    yield 'swap', room(mix((fall(growl(E1 + 24, .4, 7), .2, -14), 0, .7), (punch(8), .2, 1), (knock(1), .2, .7), (growl(E1 + 15, .28, 6), .2, .6)), .12)
+    yield 'common', room(mix((rack(-5), 0, .4), (punch(9), .125, 1), (knock(-1), .125, .5), (growl(E1 + 12, .5, 6), .125, .85)), .12)
+    a = .125
+    yield 'rare', room(mix((rack(-5), 0, .45), (punch(9), a, .9), (growl(E1 + 12, .2, 7), a, .75), (punch(12, .34), a + S16 * 2, 1), (knock(-3), a + S16 * 2, .7), (growl(E1 + 3, 1.0, 9, (.3, E1, .15)), a + S16 * 2, 1), (braam(.9, E1 + 15), a + S16 * 2, .7)), .18)
+    a = .36
+    yield 'epic', room(mix((rack(-7), 0, .5), (fall(braam(.6)[::-1], a - .02, 5), .02, .45), (punch(16, .45), a, 1.2), (knock(-6), a, .8), (rec('explosoes-fogo/explosion_big_04', 1.8, -3, 3, lp=1800), a, .5), (growl(E1, 2.1, 10, (S16 * 7, E1 - 4, .3)), a, 1.15), (braam(1.9), a, 1), (sub(1.9, 130, 30), a, .7),
+        *[(x, a + S16 * k, g) for k, n, g in ((3, 0, .7), (6, 3, .8), (9, -2, .9)) for x in (punch(10), growl(E1 + 12 + n, .3, 8) * .7, knock(n) * .5)]), .22)
 
 def master(x, k=2, edge=1.1):   # all of them equally dense, nothing under 32 Hz that only eats room
     x = unit(filt(x, 32, 'high')); x = x - .4 * filt(x, 75, 'low', 1) + edge * filt(x, 1500, 'high', 1) + .35 * filt(x, [180, 700], 'band', 1)   # small speakers: less of what they do not play, more edge
     x = drive(unit(x), k) * .89; e = np.sqrt(np.convolve(x * x, np.ones(480) / 480, 'same')); last = np.nonzero(e > e.max() * .003)[0][-1]
     return end(x[:last], b=.05)
 def main():
-    kit = {'beat': beat, 'steel': steel, 'clean': clean}[sys.argv[1]]
+    kit = {'beat': beat, 'steel': steel, 'dark': dark}[sys.argv[1]]
     if not SRC.exists():
         with urllib.request.urlopen('https://registry.npmjs.org/@adatechnology/game-audio/-/game-audio-0.16.10.tgz') as r, tarfile.open(fileobj=io.BytesIO(r.read())) as t: t.extractall(CACHE, filter='data')
     spans, parts, at = {}, [], 0
     for id, x in kit():
-        x = master(x, *((1.2, 1.4) if kit is clean else (5,) if kit is steel and id.startswith(('step', 'warn', 'lost', 'void')) else ()));   # knocks of steel are only peaks, pressed they are as loud as the drums
+        x = master(x, *((2.6, 1.2) if kit is dark else (5,) if kit is steel and id.startswith(('step', 'warn', 'lost', 'void')) else ()));   # knocks of steel are only peaks, pressed they are as loud as the drums
         spans.setdefault(id, []).append([round(at / SR, 5), round((at + len(x)) / SR, 5)]); parts += [x, np.zeros(SR // 100)]; at += len(x) + SR // 100
     pcm = (np.concatenate(parts) * 32767).round().astype('<i2').tobytes()
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 's16le', '-ar', str(SR), '-ac', '1', '-i', '-', '-c:a', 'flac', '-compression_level', '12', '-f', 'mp4', '-movflags', '+faststart', str(ROOT / 'sound' / 'street.mp4')], input=pcm, check=True)
