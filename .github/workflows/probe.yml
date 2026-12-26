@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        kind: [watch, patient]
+        kind: [before, before-patient, after, after-patient]
     steps:
       - run: git config --global core.autocrlf false
       - uses: actions/checkout@v6
@@ -20,6 +20,11 @@ jobs:
           submodules: true
           token: ${{ secrets.ENGINE_TOKEN || github.token }}
           persist-credentials: false
+      - if: startsWith(matrix.kind, 'before')
+        run: git -C engine fetch origin main; git -C engine checkout bac22b9
+      - if: startsWith(matrix.kind, 'after')
+        run: git -C engine fetch origin eed528e7eda90d5048dcd0920497abe29e5a0cb6; git -C engine checkout eed528e7eda90d5048dcd0920497abe29e5a0cb6
+      - run: node tools/probe/open.cjs
       - run: node engine/tools/site.mjs . _site
       - run: npm i --no-save playwright-core@1.56
       - run: node tools/probe/probe.cjs ${{ matrix.kind }}

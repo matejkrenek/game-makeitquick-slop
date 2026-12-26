@@ -4,10 +4,9 @@ http.createServer((q, r) => { const f = path.join('_site', decodeURIComponent(q.
 fs.mkdirSync('_out', { recursive: true });
 const t0 = Date.now(), say = (...a) => console.log(((Date.now() - t0) / 1000).toFixed(1).padStart(6), ...a);
 (async () => {
-  const b = await chromium.launchPersistentContext(path.resolve('_profile'), { channel: 'chrome', headless: false, viewport: { width: 1280, height: 720 }, ignoreDefaultArgs: ['--disable-gpu', '--enable-unsafe-swiftshader'], args: ['--use-gl=angle', '--use-angle=d3d11-warp', '--ignore-gpu-blocklist', '--disable-gpu-compositing', '--enable-logging', `--log-file=${path.resolve('_out/chrome.log')}`, ...(kind === 'patient' ? ['--disable-gpu-watchdog'] : [])] });
+  const b = await chromium.launchPersistentContext(path.resolve('_profile'), { channel: 'chrome', headless: false, viewport: { width: 1280, height: 720 }, ignoreDefaultArgs: ['--disable-gpu', '--enable-unsafe-swiftshader'], args: ['--use-gl=angle', '--use-angle=d3d11-warp', '--ignore-gpu-blocklist', '--disable-gpu-compositing', '--enable-logging', `--log-file=${path.resolve('_out/chrome.log')}`, ...(kind.endsWith('patient') ? ['--disable-gpu-watchdog'] : [])] });
   const p = await b.newPage();
-  p.on('console', m => /error|warn/.test(m.type()) && say('>', m.text().slice(0, 300))); p.on('pageerror', e => say('!', e.stack.slice(0, 400)));
-  await p.route('**/game/view.js*', async r => { const t = await (await r.fetch()).text(), to = t.replace('let places = null,', 'globalThis.__go = { get places() { return places; }, get opens() { return opens; } }; let places = null,'); if (to === t) say('view.js was not opened'); await r.fulfill({ contentType: 'text/javascript', body: to }); });
+  p.on('console', m => /error|warn/.test(m.type()) && !/toNonIndexed|AudioContext|willRead|X3595/.test(m.text()) && say('>', m.text().slice(0, 300))); p.on('pageerror', e => say('!', e.stack.slice(0, 400)));
   await p.addInitScript(() => {
     localStorage.setItem('settings', JSON.stringify({ undead: 'hospital', asked: 'yes' })); localStorage.setItem('fullscreen', 'asked');
     window.__did = { link: 0, draw: 0, open: 0, most: 0 }; addEventListener('webglcontextlost', () => { __did.lost = (__did.lost ?? 0) + 1; }, true);
