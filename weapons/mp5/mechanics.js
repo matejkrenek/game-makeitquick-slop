@@ -30,7 +30,7 @@ export const mechanics = {
   },
   takedown: { from: 200, best: 200, relock: 4, rail: 60 },   // it is not taken apart yet
   sounds: {
-    fire: 'mp5-fire', 'slide-rear': 'mp5-bolt-rear', 'slide-front': 'mp5-bolt-front', 'slide-grab': 'mp5-handle-grab', 'slide-catch': 'mp5-handle-notch', 'slide-drop': 'mp5-handle-slap',
+    fire: 'mp5-fire', 'quiet-fire': 'mp5-quiet-fire', 'compensator-fire': 'mp5-compensator-fire', 'brake-fire': 'mp5-brake-fire', 'weight-fire': 'mp5-weight-fire', 'slide-rear': 'mp5-bolt-rear', 'slide-front': 'mp5-bolt-front', 'slide-grab': 'mp5-handle-grab', 'slide-catch': 'mp5-handle-notch', 'slide-drop': 'mp5-handle-slap',
     'dry-fire': 'hammer-fall', 'trigger-dead': 'hammer-trigger-dead', 'magazine-seat': 'mp5-magazine-seat', 'magazine-release': 'mp5-magazine-release'
   },
   moves: [

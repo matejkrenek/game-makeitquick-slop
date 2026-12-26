@@ -74,7 +74,7 @@ import { COATS, finishes } from '../weapons/finishes.js';
 import { inside } from '../weapons/inside.js';
 import { akSights, m4Sights, coltSights, deagleSights, glockSights, macSights, mp5Sights, pumpSights, r8Sights } from '../weapons/sights/sights.js';
 import { RAILS } from '../weapons/rail/rails.js';
-import { akMuzzles, m4Muzzles, coltMuzzles, macMuzzles, pistolMuzzles, pumpMuzzles, saigaMuzzles } from '../weapons/muzzle/muzzles.js';
+import { akMuzzles, m4Muzzles, coltMuzzles, macMuzzles, mp5Muzzles, pistolMuzzles, pumpMuzzles, saigaMuzzles } from '../weapons/muzzle/muzzles.js';
 import { akGrips, m4Grips, saigaGrips, ssgGrips, svdGrips } from '../weapons/foregrips/foregrips.js';
 import { beltFed } from './belt.js';
 import { bolting, inspectingBolt, reloadingBolt, unloadingBolt } from './bolt.js';
@@ -157,7 +157,7 @@ export const arsenal = [
     full: SHELLS, reload: reloadingShotgun, unload: unloadingRifle, inspect: inspectingRifle, sights: akSights, muzzles: saigaMuzzles, grips: saigaGrips, idle: idleRifle, from: [-0.18, -0.32, 0.2], under: [-0.02, -0.14, -0.04]
   }, {
     id: 'mp5', slot: 'long', name: 'MP5', data: { ...mp5, mechanics: mp5Mechanics, shooting: mp5Shooting, hands: mp5Hands }, ...slapped,
-    full: 30, sights: mp5Sights, from: [-0.18, -0.32, 0.18], under: [-0.01, -0.14, -0.02], modes: true
+    full: 30, sights: mp5Sights, muzzles: mp5Muzzles, from: [-0.18, -0.32, 0.18], under: [-0.01, -0.14, -0.02], modes: true
   },
   {
     id: 'm4', slot: 'long', name: 'M4', data: { ...m4, mechanics: m4Mechanics, shooting: m4Shooting, hands: m4Hands },
