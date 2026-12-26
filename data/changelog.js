@@ -1,6 +1,9 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.145.1', date: '2026-12-26', changes: [
+    ['Zombies start again on every map, they stopped with "This did not load"', 'Zombíci se zase spustí na všech mapách, končili hláškou „Tohle se nenačetlo“']
+  ] },
   { version: '0.145.0', date: '2026-12-26', changes: [
     ['Skyscraper: the stairs behind the gates lead up to a floor above, with a ceiling, rails and a door nailed shut, and its hole is half covered with boards', 'Mrakodrap: schody za branami vedou do patra nad nimi, se stropem, zábradlím a zatlučenými dveřmi, a jeho otvor je napůl zakrytý prkny'],
     ['The stairs themselves are detailed: every step has its own edge, screws, chips and dirt, the rails are screwed to them', 'Samotné schody jsou propracované: každý má svou hranu, šrouby, otlučená místa a špínu, zábradlí je k nim přišroubované'],
