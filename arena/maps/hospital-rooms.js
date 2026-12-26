@@ -1,10 +1,12 @@
 // More things of the hospital, those that make one room different from another: intensive care, children, a chapel, laundry, a boiler room and so on. Written like hospital-things.js: around the middle, the back to -z, sizes in PIECES of plan.js
 import * as THREE from 'three';
+import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { soft, upright } from '../../duel/maps/large/kit.js';
 import { FRAME, STEEL, bed, body, bottle, cupboard, curtain, drip, gurney, legs, locker, monitor, stool, tube, wheels } from './hospital-things.js';
 import { lit, sheet, telly } from './hospital-pictures.js';
+import { mark } from './hospital-surfaces.js';
 import { HIGH } from './plan.js';
-import { bar, barrel, pipe, stands } from './things.js';
+import { arc, bar, barrel, pipe, slab, stands } from './things.js';
 
 const { PI, sin, cos, abs, max, min, floor } = Math, DARK = '#23282b', WOOD = '#7b5a3c', PASTEL = ['#c9705a', '#d6ab4a', '#5f93a8', '#7fa36a', '#a679a0', '#cfc7b0'];
 const M = (tint = STEEL, o) => ({ tint, hit: 'metal', ...o }), grain = (tint = WOOD, o) => ({ tint, uv: 'grain', hit: 'wood', ...o }), some = (tint, o) => ({ tint, edge: 0, ...o });
@@ -32,6 +34,73 @@ function ventilator(kit) {
   for (const s of [-1, 1]) kit.put('plastic', pipe([[s * 0.1, 0.8, 0.2], [s * 0.16, 0.6, 0.3], [s * 0.28, 0.75, 0.22], [s * 0.26, 1.0, 0.12]], 0.018, 7, 20), [0, 0, 0], { tint: '#a9c3cc' });
   stands(kit, 0.56, 1.2, 0.5, [0, 0, 0], 'metal');
 }
+// A plate with round corners, w x h, d thick, its middle on 0, `e` is cut off its edges. flat = it lies, h goes to the front
+function plate(w, h, d, r = 0.02, { e = 0.004, flat = false } = {}) { const u = w / 2 - r, v = h / 2 - r, n = r > 0.025 ? 5 : r > 0.012 ? 3 : 2, g = slab([...arc(r, 0, PI / 2, n, u, v), ...arc(r, PI / 2, PI, n, -u, v), ...arc(r, PI, 1.5 * PI, n, -u, -v), ...arc(r, 1.5 * PI, 2 * PI, n, u, -v)], d, e); return flat ? g.rotateX(-PI / 2) : g; }
+// A hose with rings, as those for breathing have
+function ringed(points, r, seg = 8) {
+  const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p)), false, 'catmullrom', 0.4), n = Math.round(curve.getLength() / 0.011), g = new THREE.TubeGeometry(curve, n, r, seg), p = g.attributes.position, c = new THREE.Vector3(), q = new THREE.Vector3();
+  for (let i = 0; i <= n; i++) { curve.getPointAt(i / n, c); for (let j = 0; j <= seg; j++) { const k = i * (seg + 1) + j; q.fromBufferAttribute(p, k).sub(c).multiplyScalar(i % 2 ? 1.1 : 0.87).add(c); p.setXYZ(k, q.x, q.y, q.z); } }
+  return g;
+}
+// A knob that is turned, its front to +z, with a white line on it
+const knob = (kit, r, long, [x, y, z], tint, at = 0.5) => { cyl(kit, 'plastic', r, long, [x, y, z + long / 2], { lie: 'z', tint, seg: 20 }); cyl(kit, 'plastic', r * 1.16, long * 0.3, [x, y, z + long * 0.15], { lie: 'z', tint, seg: 20 }); kit.put('white2', new THREE.BoxGeometry(r * 0.16, r * 0.85, 0.002), [x + sin(at) * r * 0.45, y + cos(at) * r * 0.45, z + long + 0.0005], { turn: [0, 0, -at], tint: '#e8ebe6' }); };
+// The machine that puts people to sleep: drawers under a steel top, on it what cleans the breath and the bellows, behind them the wall with its gases and over it a screen on an arm
+function sleeper(kit, rnd) {
+  const LIGHT = '#d5dbd8', GREY = '#8d999c', NAVY = '#33505e', o = { tint: LIGHT, hit: 'metal' }, WARE = { tint: '#cdd3d1' };
+  // Castors with two wheels and a brake, the thick foot
+  for (const a of [-1, 1]) for (const b of [-1, 1]) { const x = a * 0.235, z = b * 0.2; for (const s of [-1, 1]) { cyl(kit, 'rubber', 0.05, 0.02, [x + s * 0.019, 0.05, z], { lie: 'x', tint: '#1c1e1f', seg: 20 }); cyl(kit, 'plastic', 0.031, 0.024, [x + s * 0.02, 0.05, z], { lie: 'x', tint: '#7c878a', seg: 14 }); } kit.put('plastic', new THREE.CylinderGeometry(0.056, 0.056, 0.014, 14, 1, false, 0, PI).rotateZ(PI / 2).rotateX(-PI / 2), [x, 0.055, z], { tint: DARK }); cyl(kit, 'steel', 0.016, 0.04, [x, 0.08, z], M()); if (b > 0) kit.put('plastic', new THREE.BoxGeometry(0.03, 0.008, 0.05), [x, 0.085, z + 0.058], { turn: [0.35, 0, 0], tint: '#b0392b' }); }
+  kit.put('plastic', plate(0.6, 0.53, 0.06, 0.05, { flat: true, e: 0.008 }), [0, 0.142, 0], M('#4a565b')); kit.put('rubber', plate(0.612, 0.542, 0.018, 0.055, { flat: true }), [0, 0.142, 0], { tint: '#1d2122' });
+  // The body with three drawers
+  for (const s of [-1, 1]) { kit.put('trim', plate(0.44, 0.63, 0.034, 0.03).rotateY(PI / 2), [s * 0.268, 0.487, -0.015], o); kit.put('trim', plate(0.3, 0.42, 0.006, 0.02, { e: 0.002 }).rotateY(PI / 2), [s * 0.286, 0.5, -0.03], { tint: '#bcc5c3' }); for (let i = 0; i < 7; i++) kit.box('dark', 0.002, 0.006, 0.16, [s * 0.2895, 0.34 + i * 0.016, -0.03], { edge: 0 }); }
+  kit.box('trim', 0.51, 0.62, 0.4, [0, 0.175, -0.03], M('#5d696d', { edge: 0.004 }));
+  let y = 0.182; const ajar = floor(rnd() * 5);
+  [0.25, 0.18, 0.16].forEach((h, i) => { const out = i === ajar ? 0.07 : 0, z = 0.186 + out; kit.put('trim', plate(0.494, h - 0.01, 0.026, 0.014), [0, y + h / 2, z], o); if (out) { for (const s of [-1, 1]) kit.box('steel', 0.006, h * 0.6, 0.08, [s * 0.23, y + 0.02, 0.21], some(GREY)); kit.box('steel', 0.46, 0.006, 0.08, [0, y + 0.02, 0.21], some(GREY)); }
+    kit.put('dark', plate(0.2, 0.032, 0.004, 0.015, { e: 0.001 }), [0, y + h - 0.038, z + 0.013], {}); kit.put('steel', pipe([[-0.092, y + h - 0.034, z + 0.012], [-0.08, y + h - 0.034, z + 0.03], [0.08, y + h - 0.034, z + 0.03], [0.092, y + h - 0.034, z + 0.012]], 0.0065, 8, 24), [0, 0, 0], M()); kit.box('paper', 0.075, 0.022, 0.0015, [-0.185, y + h - 0.045, z + 0.013], some('#e6e4d6')); kit.box('dark', 0.05, 0.002, 0.001, [-0.19, y + h - 0.036, z + 0.0147], { edge: 0 }); y += h; });
+  cyl(kit, 'steel', 0.011, 0.008, [0.2, 0.735, 0.202], { lie: 'z', tint: '#b9a566', seg: 16 }); kit.box('dark', 0.003, 0.011, 0.001, [0.2, 0.7295, 0.2062], { edge: 0 });
+  // The top with a rim, handles to push it by
+  kit.put('steel', plate(0.62, 0.55, 0.026, 0.035, { flat: true, e: 0.006 }), [0, 0.815, 0], M('#c9d0ce')); for (const [w, d, x, z] of [[0.57, 0.012, 0, 0.262], [0.012, 0.5, -0.297, 0], [0.012, 0.5, 0.297, 0]]) kit.box('steel', w, 0.012, d, [x, 0.826, z], M('#dbe0de', { edge: 0.004 }));
+  for (const s of [-1, 1]) kit.put('steel', pipe([[s * 0.29, 0.75, -0.14], [s * 0.325, 0.75, -0.13], [s * 0.325, 0.75, 0.13], [s * 0.29, 0.75, 0.14]], 0.011, 10, 24), [0, 0, 0], M());
+  // The wall behind
+  kit.put('trim', plate(0.56, 0.6, 0.19, 0.03, { e: 0.008 }), [0, 1.125, -0.165], o); kit.put('plastic', plate(0.52, 0.27, 0.008, 0.018, { e: 0.002 }), [0, 1.275, -0.068], { tint: NAVY }); kit.put('plastic', plate(0.52, 0.25, 0.006, 0.018, { e: 0.002 }), [0, 0.985, -0.069], { tint: '#aab5b5' });
+  kit.put('trim', plate(0.6, 0.24, 0.03, 0.04, { flat: true, e: 0.008 }), [0, 1.438, -0.16], M('#bcc5c3'));
+  // Gases: glass tubes with floats, a knob in its colour under each
+  kit.put('plastic', plate(0.142, 0.185, 0.02, 0.01), [-0.175, 1.305, -0.058], { tint: '#e3e7e2' }); [['#e9ece6', 0.35], ['#2f6fb0', 0.6], ['#23282b', 0.22]].forEach(([tint, k], i) => { const x = -0.22 + i * 0.045; cyl(kit, 'glass', 0.0095, 0.15, [x, 1.232, -0.044], { tint: '#6f8a8c', seg: 12 }); for (const e of [1.228, 1.38]) cyl(kit, 'steel', 0.0125, 0.01, [x, e, -0.044], { tint: STEEL, seg: 12 }); ball(kit, 'plastic', 0.0075, [x, 1.24 + 0.13 * k, -0.0375], { tint: '#d8402c', seg: 10 }); for (let j = 0; j < 11; j++) kit.box('dark', j % 5 ? 0.006 : 0.011, 0.0014, 0.001, [x + 0.02, 1.245 + j * 0.0125, -0.0475], { edge: 0 }); knob(kit, 0.0155, 0.03, [x, 1.178, -0.064], tint, i * 1.7); });
+  // Two bottles that turn liquid into gas, each with a wheel of its own colour on the top
+  kit.box('steel', 0.23, 0.02, 0.03, [0.03, 1.305, -0.055], M('#9aa5a3', { edge: 0.004 })); [['#d9b32a', 0.4], ['#7a3f8f', -0.9]].forEach(([tint, a], i) => { const x = -0.03 + i * 0.112, z = -0.015; kit.put('trim', plate(0.092, 0.135, 0.09, 0.016, { e: 0.006 }), [x, 1.235, z], M('#c4ccca')); kit.box('plastic', 0.07, 0.028, 0.003, [x, 1.265, z + 0.044], some(tint)); kit.box('dark', 0.013, 0.052, 0.003, [x - 0.022, 1.185, z + 0.0445], { edge: 0 }); kit.box('glass', 0.008, 0.03, 0.002, [x - 0.022, 1.188, z + 0.0465], some(tint)); cyl(kit, 'steel', 0.008, 0.02, [x + 0.02, 1.19, z + 0.055], { lie: 'z', tint: STEEL, seg: 12 });
+    cyl(kit, 'plastic', 0.041, 0.012, [x, 1.302, z], { tint: DARK, seg: 24 }); cyl(kit, 'plastic', 0.038, 0.034, [x, 1.314, z], { tint, seg: 24 }); for (let j = 0; j < 12; j++) kit.put('plastic', new THREE.BoxGeometry(0.005, 0.03, 0.005), [x + 0.0385 * sin(j * PI / 6), 1.331, z + 0.0385 * cos(j * PI / 6)], { turn: [0, j * PI / 6, 0], tint }); cyl(kit, 'plastic', 0.024, 0.008, [x, 1.348, z], { tint: '#e3e7e2', seg: 20 }); kit.put('dark', new THREE.BoxGeometry(0.004, 0.003, 0.02), [x + 0.012 * sin(a), 1.3565, z + 0.012 * cos(a)], { turn: [0, a, 0] }); });
+  // How much is left in the bottles, and what the pressure in the lungs is
+  dial(kit, [0.208, 1.355, -0.05], 0.032); dial(kit, [0.208, 1.28, -0.05], 0.032); dial(kit, [0.208, 1.195, -0.05], 0.04);
+  // What cleans the breath: lime in two glasses, over them two valves under small domes
+  const X = -0.17, Z = 0.105, glass = (y, used) => { cyl(kit, 'glass', 0.068, 0.085, [X, y, Z], { tint: '#dcdacd', seg: 24 }); cyl(kit, 'glass', 0.0686, used, [X, y + 0.085 - used, Z], { tint: '#9a86b8', seg: 24 }); for (let j = 0; j < 7; j++) kit.box('dark', j % 3 ? 0.012 : 0.02, 0.0014, 0.001, [X - 0.012, y + 0.012 + j * 0.01, Z + 0.0675], { edge: 0 }); };   // it turns violet when it is used up
+  cyl(kit, 'plastic', 0.076, 0.022, [X, 0.828, Z], { tint: GREY, seg: 28, hit: 'metal' }); glass(0.85, 0.018); cyl(kit, 'plastic', 0.073, 0.012, [X, 0.935, Z], { tint: GREY, seg: 28 }); glass(0.947, 0.052); kit.put('trim', plate(0.2, 0.165, 0.042, 0.04, { flat: true, e: 0.006 }), [X, 1.053, Z - 0.01], M('#bcc5c3'));
+  for (const s of [-1, 1]) { kit.put('steel', pipe([[X + s * 0.078, 0.83, Z], [X + s * 0.078, 1.035, Z]], 0.005, 8), [0, 0, 0], M()); const x = X + s * 0.05, z = Z - 0.035; cyl(kit, 'steel', 0.031, 0.018, [x, 1.074, z], M(STEEL, { seg: 24 })); kit.put('glass', new THREE.SphereGeometry(0.027, 20, 8, 0, 2 * PI, 0, PI / 2), [x, 1.092, z], { tint: '#a9bcbd' }); cyl(kit, 'plastic', 0.015, 0.03, [x, 1.053, Z + 0.09], { lie: 'z', tint: s > 0 ? '#2f6fb0' : '#dfe3df', seg: 16 }); }
+  cyl(kit, 'steel', 0.012, 0.02, [X, 1.074, Z + 0.035], M()); cyl(kit, 'plastic', 0.021, 0.026, [X, 1.09, Z + 0.035], { tint: '#c9552e', seg: 18 });   // lets out what is too much
+  // Hoses down to the mask that lies on the top, the bag hangs on the left
+  const Y = [0.09, 0.862, 0.2]; for (const s of [-1, 1]) kit.put('plastic', ringed([[X + s * 0.05, 1.053, Z + 0.1], [X + s * 0.05, 1.045, Z + 0.15], [X + s * 0.055 + 0.03, 0.93, 0.29 + s * 0.012], [-0.02, 0.862 + s * 0.012, 0.272 + s * 0.004], [Y[0] - 0.04, 0.858, Y[2] + 0.018 + s * 0.013]], 0.0125), [0, 0, 0], { tint: s > 0 ? '#8fb4cc' : '#d5dcda' });
+  cyl(kit, 'plastic', 0.016, 0.04, [Y[0] - 0.02, 0.858, Y[2] + 0.012], { lie: 'x', tint: '#e3e7e2' }); kit.put('glass', upright([[0, 0], [0, 0.012], [0.02, 0.014], [0.026, 0.03], [0.045, 0.043], [0.05, 0.044]], 22), [Y[0], 0.862, Y[2]], { turn: [0, 0, -1.25], tint: '#9fc0bd' }); kit.put('rubber', new THREE.TorusGeometry(0.044, 0.01, 10, 26).rotateY(PI / 2), [Y[0] + 0.05, 0.878, Y[2]], { turn: [0, 0, 0.32], scale: [1, 1, 1.1], tint: '#3c5a63' });
+  kit.put('steel', pipe([[X - 0.08, 1.05, Z], [X - 0.13, 1.05, Z + 0.01], [X - 0.142, 1.02, Z + 0.015], [X - 0.142, 0.95, Z + 0.015]], 0.011, 10, 24), [0, 0, 0], M()); kit.put('rubber', upright([[0, 0], [0.004, 0.02], [0.03, 0.045], [0.08, 0.056], [0.14, 0.048], [0.2, 0.026], [0.235, 0.016], [0.27, 0.015], [0.27, 0]], 24), [X - 0.142, 0.7, Z + 0.015], { tint: '#2f6b5a', scale: [0.62, 1, 1] }); cyl(kit, 'plastic', 0.0175, 0.02, [X - 0.142, 0.945, Z + 0.015], { tint: DARK, seg: 16 });
+  // The bellows between four rods. It stopped somewhere on its way
+  const bx = 0.19, bz = 0.075, folds = 8, high = rnd.of(0.1, 0.16), step = high / folds;
+  kit.put('plastic', plate(0.19, 0.19, 0.036, 0.03, { flat: true, e: 0.006 }), [bx, 0.846, bz], M('#4a565b')); kit.put('rubber', upright([[0, 0], ...Array.from({ length: folds }, (_, i) => [[i * step, 0.05], [(i + 0.5) * step, 0.066]]).flat(), [high, 0.05], [high + 0.012, 0.05], [high + 0.012, 0]], 22), [bx, 0.864, bz], { tint: '#1f2527' }); cyl(kit, 'plastic', 0.054, 0.008, [bx, 0.876 + high, bz], { tint: '#d8dcd6', seg: 28 });
+  for (let i = 0; i < 4; i++) { const a = PI / 4 + i * PI / 2; cyl(kit, 'steel', 0.0045, 0.2, [bx + 0.082 * cos(a), 0.86, bz + 0.082 * sin(a)], M(STEEL, { seg: 8 })); } for (const h of [0.93, 1.0]) kit.put('steel', new THREE.TorusGeometry(0.082, 0.0022, 4, 24).rotateX(PI / 2), [bx, h, bz], { tint: STEEL }); cyl(kit, 'plastic', 0.09, 0.016, [bx, 1.055, bz], { tint: GREY, seg: 32 }); cyl(kit, 'plastic', 0.03, 0.012, [bx, 1.071, bz], { tint: DARK, seg: 20 });
+  // Left on the top: a syringe and a blade with its lamp
+  kit.within([0.03, 0.828, 0.09], 0.5, () => { cyl(kit, 'glass', 0.007, 0.07, [0, 0.008, 0], { lie: 'z', tint: '#c9d4d2', seg: 12 }); cyl(kit, 'plastic', 0.0035, 0.05, [0, 0.008, 0.055], { lie: 'z', tint: '#e8ebe6', seg: 8 }); cyl(kit, 'plastic', 0.009, 0.003, [0, 0.009, 0.08], { lie: 'z', tint: '#e8ebe6', seg: 12 }); cyl(kit, 'steel', 0.001, 0.035, [0, 0.008, -0.052], { lie: 'z', tint: STEEL, seg: 5 }); });
+  kit.within([0.05, 0.83, 0.0], -0.9, () => { cyl(kit, 'steel', 0.013, 0.11, [0, 0.013, 0], M(GREY, { lie: 'x', seg: 14 })); kit.put('steel', pipe([[-0.055, 0.015, 0], [-0.062, 0.02, 0.03], [-0.05, 0.018, 0.1]], 0.006, 8, 14), [0, 0, 0], M()); });
+  // The screen on its arm: a frame, keys under the picture, a wheel to choose with
+  cyl(kit, 'plastic', 0.04, 0.03, [0, 1.453, -0.16], { tint: DARK, seg: 22 }); cyl(kit, 'steel', 0.02, 0.1, [0, 1.47, -0.16], M(STEEL, { seg: 18 })); kit.put('plastic', plate(0.06, 0.13, 0.045, 0.02), [0, 1.61, -0.14], { turn: [0.25, 0, 0], tint: '#5d696d' });
+  kit.within([0, 1.72, -0.08], [-0.1, rnd.of(-0.22, 0.22), 0], () => {
+    kit.put('plastic', plate(0.51, 0.375, 0.035, 0.024, { e: 0.007 }), [0, 0, 0], M('#d0d6d3')); kit.put('plastic', plate(0.4, 0.27, 0.03, 0.03, { e: 0.01 }), [0, 0, -0.026], { tint: GREY }); for (let i = 0; i < 9; i++) kit.box('dark', 0.24, 0.005, 0.002, [0, 0.02 + i * 0.011, -0.0415], { edge: 0 });
+    kit.put('plastic', plate(0.465, 0.305, 0.006, 0.012, { e: 0.002 }), [0, 0.022, 0.018], { tint: '#15191a' }); kit.box('screen', 0.42, 0.28, 0.004, [0, -0.118, 0.0205], { edge: 0, uv: 'own' });
+    for (let i = 0; i < 7; i++) kit.put('plastic', plate(0.032, 0.015, 0.006, 0.004, { e: 0.0015 }), [-0.2 + i * 0.041, -0.157, 0.019], { tint: i ? '#6f7b7e' : '#b0392b' }); knob(kit, 0.0165, 0.02, [0.2, -0.157, 0.0165], '#3a4549', 1.1); kit.box('lampGreen', 0.008, 0.004, 0.002, [0.15, -0.159, 0.0175], { edge: 0, uv: 'own' });
+    kit.put('plastic', plate(0.09, 0.022, 0.03, 0.01), [0, 0.195, 0], { tint: '#d8702c' });   // the lamp of its alarm
+  });
+  kit.put('rubber', pipe([[0.06, 1.62, -0.13], [0.12, 1.52, -0.21], [0.13, 1.45, -0.2]], 0.006, 7, 16), [0, 0, 0], { tint: DARK });
+  // Behind: two bottles of gas under their clamps, hoses in the colours of the gases, sockets and the cable
+  for (const [x, tint] of [[-0.12, '#e3e6df'], [0.12, '#2f6fb0']]) { kit.put('steel', upright([[0, 0], [0, 0.04], [0.012, 0.052], [0.44, 0.052], [0.49, 0.035], [0.505, 0.018], [0.54, 0.018], [0.54, 0]], 22), [x, 0.2, -0.265], M('#39434a')); kit.put('steel', upright([[0.36, 0.0535], [0.44, 0.0535], [0.49, 0.0365], [0.505, 0.0185]], 22), [x, 0.2, -0.265], { tint }); kit.box('steel', 0.06, 0.05, 0.075, [x, 0.72, -0.262], M('#a3aeb0', { edge: 0.006 })); cyl(kit, 'steel', 0.006, 0.07, [x, 0.745, -0.31], { lie: 'z', tint: STEEL, seg: 8 }); kit.put('steel', new THREE.TorusGeometry(0.053, 0.005, 6, 24).rotateX(PI / 2), [x, 0.42, -0.265], { tint: STEEL }); kit.put('rubber', pipe([[x, 0.75, -0.29], [x * 1.3, 0.84, -0.33], [x * 1.2, 0.98, -0.3], [x, 1.0, -0.25]], 0.009, 8, 22), [0, 0, 0], { tint }); }
+  kit.put('plastic', plate(0.46, 0.4, 0.008, 0.02, { e: 0.002 }), [0, 1.2, -0.262], { tint: '#bcc5c3' }); for (let i = 0; i < 9; i++) kit.box('dark', 0.16, 0.007, 0.002, [0, 1.22 + i * 0.016, -0.2675], { edge: 0 }); for (let i = 0; i < 3; i++) { kit.put('plastic', plate(0.055, 0.055, 0.008, 0.01, { e: 0.002 }), [-0.07 + i * 0.07, 1.12, -0.268], { tint: '#e3e7e2' }); for (const s of [-1, 1]) cyl(kit, 'dark', 0.004, 0.002, [-0.07 + i * 0.07 + s * 0.01, 1.12, -0.2728], { lie: 'z', seg: 8 }); }
+  kit.put('rubber', pipe([[0.17, 1.08, -0.265], [0.2, 0.9, -0.31], [0.235, 0.5, -0.29], [0.22, 0.2, -0.3], [0.12, 0.012, -0.3], [-0.05, 0.008, -0.31], [-0.16, 0.008, -0.27]], 0.0055, 7, 60), [0, 0, 0], { tint: '#1c1e1f' });
+  stands(kit, 0.62, 1.25, 0.56, [0, 0.08, 0], 'metal');
+}
 // A pole with a monitor and pumps on it
 function vitals(kit, picture = 4) { cyl(kit, 'steel', 0.018, 1.6, [0, 0.05, 0], M()); for (const a of [0, 1, 2, 3]) bar(kit, 'steel', [0, 0.08, 0], [0.22 * cos(a * PI / 2 + 0.4), 0.03, 0.22 * sin(a * PI / 2 + 0.4)], 0.013, { tint: STEEL }); kit.box('plastic', 0.4, 0.3, 0.1, [0, 1.55, 0.03], M('#2b3133', { edge: 0.02 })); kit.put('shown', lit(picture, 0.34, 0.23), [0, 1.71, 0.083], { uv: 'own' }); for (const y of [1.05, 1.26]) { kit.box('plastic', 0.2, 0.15, 0.13, [0, y, 0.06], { tint: '#c3cbc8', edge: 0.015 }); kit.box('lampGreen', 0.05, 0.015, 0.004, [0.04, y + 0.1, 0.126], { edge: 0, uv: 'own' }); } }
 // Beds of the intensive care: a thick frame, the back up
@@ -53,10 +122,127 @@ const handwheel = (kit, at, r = 0.1, tint = '#9a2a1c') => { kit.put('steel', new
 const cushion = (kit, w, h, d, at, tint, turn = 0) => kit.put('leather', new THREE.BoxGeometry(w, h, d), at, { tint, turn, hit: 'cloth' });
 const bucket = (kit, [x, y, z], tint = '#b3693c') => { kit.put('plastic', upright([[0, 0], [0, 0.11], [0.26, 0.145], [0.26, 0.135], [0.02, 0.1], [0.02, 0]], 16), [x, y, z], { tint }); kit.put('steel', new THREE.TorusGeometry(0.14, 0.004, 4, 14, PI), [x, y + 0.24, z], { turn: [0.9, 0.4, 0], tint: STEEL }); };
 
+// ---- The dentist
+// A cushion along a path of [y, z] from the head to the feet, both ends round. w = its width at 0 to 1 of the path, thick, dish = how much its sides rise, seams = where it is sewn across (0 to 1), below = m under the path, plain = a hard shell without seams.
+// Gives spot(s, u, lift): a point `lift` m over it, not in its seams, s = 0 to 1 along, u = -1 to 1 across
+const ACROSS = [-1, -0.98, -0.9, -0.76, -0.66, -0.62, -0.58, -0.35, 0, 0.35, 0.58, 0.62, 0.66, 0.76, 0.9, 0.98, 1], UNDER = [0.93, 0.6, -0.6, -0.93];
+function pad(kit, name, path, { w, thick = 0.1, dish = 0.02, seams = [], below = 0, plain = false, round = 0.05, rings = 12, ...o }) {
+  const curve = new THREE.CatmullRomCurve3(path.map(([y, z]) => new THREE.Vector3(0, y, z)), false, 'centripetal'), long = curve.getLength(), wide = typeof w === 'function' ? w : () => w, across = plain ? ACROSS.filter((_, i) => i % 2 === 0) : ACROSS;
+  const point = (s, u, up = 1, lift = null) => {
+    const k = min(1, min(s, 1 - s) * long / round), q = Math.sqrt(max(0, 1 - (1 - k) ** 2)), c = curve.getPointAt(s), t = curve.getTangentAt(s);
+    let n = up * thick / 2 * q * Math.sqrt(1 - abs(u) ** 6) - below + (lift ?? 0);
+    if (up > 0 && !plain) { n += dish * q * (1.4 * u * u - 0.4); if (lift === null) for (const at of seams) n -= 0.013 * Math.exp(-(((s - at) * long / 0.009) ** 2)); if (lift === null) n -= 0.007 * q * Math.exp(-(((abs(u) - 0.62) / 0.02) ** 2)); }
+    return [u * (wide(s) / 2 - round * (1 - q)), c.y + n * t.z, c.z - n * t.y];
+  };
+  const ends = [0, 0.05, 0.2, 0.5, 1].map(k => k * round / long), along = [...ends, ...ends.map(v => 1 - v), ...Array.from({ length: rings }, (_, i) => (i + 1) / (rings + 1)).filter(v => v > ends[4] && v < 1 - ends[4] && seams.every(at => abs(at - v) * long > 0.022)), ...seams.flatMap(at => [-0.018, -0.008, 0, 0.008, 0.018].map(v => at + v / long))].sort((a, b) => a - b);
+  const pos = along.flatMap(s => [...across.map(u => point(s, u)), ...UNDER.map(u => point(s, u, -1))]).flat(), index = [], n = across.length + UNDER.length;
+  for (let j = 0; j + 1 < along.length; j++) for (let i = 0; i < n; i++) { const a = j * n + i, b = j * n + (i + 1) % n; index.push(a, a + n, b, b, a + n, b + n); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(index); g.computeVertexNormals(); kit.put(name, g, [0, 0, 0], o);
+  return { spot: (s, u, lift) => point(s, u, 1, lift), rim: () => { const all = along.filter((s, i) => i % 2 === 0 && s > 0 && s < 1); return [point(0, 0.7), ...all.map(s => point(s, 1)), point(1, 0.7), point(1, -0.7), ...all.reverse().map(s => point(s, -1)), point(0, -0.7)]; } };
+}
+// A pipe that bends evenly
+const bent = (points, r, seg = 8, n = points.length * 4) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p)), false, 'centripetal'), n, r, seg);
+// Something flat that lies on a cushion and follows it: from s0 to s1 along, u0 to u1 across
+function lying(kit, name, { spot }, [s0, s1], [u0, u1], { lift = 0.003, what, ...o } = {}) {
+  const g = new THREE.PlaneGeometry(1, 1, 10, 8), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) p.setXYZ(i, ...spot(s0 + (0.5 - p.getY(i)) * (s1 - s0), u0 + (p.getX(i) + 0.5) * (u1 - u0), lift));
+  g.computeVertexNormals(); kit.put(name, what ? mark(g, what) : g, [0, 0, 0], o);
+}
+// A block with round corners seen from above, `at` = the middle of its bottom
+function rounded(kit, name, w, h, d, r, [x, y, z], { cut = 0.008, ...o } = {}) {
+  const s = new THREE.Shape(), a = w / 2 - cut, b = d / 2 - cut, q = max(0.002, min(r, a, b) - cut);
+  s.moveTo(-a + q, -b); s.lineTo(a - q, -b); s.absarc(a - q, -b + q, q, -PI / 2, 0); s.lineTo(a, b - q); s.absarc(a - q, b - q, q, 0, PI / 2); s.lineTo(-a + q, b); s.absarc(-a + q, b - q, q, PI / 2, PI); s.lineTo(-a, -b + q); s.absarc(-a + q, -b + q, q, PI, 1.5 * PI);
+  kit.put(name, toCreasedNormals(new THREE.ExtrudeGeometry(s, { depth: h - 2 * cut, bevelThickness: cut, bevelSize: cut, bevelSegments: cut > 0.01 ? 2 : 1, curveSegments: w > 0.24 ? 5 : 3 }).rotateX(-PI / 2), 0.7), [x, y + cut, z], o);
+}
+const turn = (kit, name, profile, at, { seg = 14, ...o } = {}) => kit.put(name, upright(profile, seg, 0.0015), at, o);   // a turned part that stands, [height, radius]
+// ribs = how much of its thickness every other ring of a ribbed one loses
+function hose(kit, points, r, { n = 18, ribs = 0, ...o } = {}) {
+  const g = bent(points, r, 5, n), p = g.attributes.position, v = g.attributes.normal;
+  if (ribs) for (let i = 0; i < p.count; i++) if (floor(i / 6) % 2) p.setXYZ(i, p.getX(i) - v.getX(i) * r * ribs, p.getY(i) - v.getY(i) * r * ribs, p.getZ(i) - v.getZ(i) * r * ribs);
+  kit.put('rubber', g, [0, 0, 0], { tint: '#3b4144', ...o });
+}
+// What hangs in the holder of the doctor, its head up, the hose out of its end. 0, 1 = drills, 2 = a straight one, 3 = water and air, 4 = scaler
+function drill(kit, kind) {
+  const metal = M('#dfe4e1', { seg: 8 });
+  if (kind === 3) { turn(kit, 'steel', [[0, 0], [0, 0.009], [0.08, 0.011], [0.1, 0.013], [0.12, 0.011], [0.125, 0]], [0, 0, 0], metal); kit.put('steel', bent([[0, 0.12, 0], [0, 0.17, 0.002], [0, 0.2, 0.03]], 0.0035, 6, 8), [0, 0, 0], metal); for (const s of [-1, 1]) cyl(kit, 'plastic', 0.004, 0.006, [s * 0.005, 0.104, 0.014], { lie: 'z', tint: s < 0 ? '#3f79a8' : '#c9c9c0', seg: 8 }); return; }
+  turn(kit, 'steel', [[0, 0], [0, 0.008], [0.02, 0.0105], [0.022, 0.0085], [0.026, 0.0085], [0.028, 0.0105], [0.07, 0.0115], [0.1, 0.0085], [0.135, 0.006], [0.14, 0]], [0, 0, 0], metal);
+  turn(kit, 'plastic', [[0, 0.0112], [0.004, 0.0118], [0.008, 0.0112]], [0, 0.05, 0], { tint: ['#3f79a8', '#b23a2c', '#c79a35', '', '#4d8a5a'][kind], seg: 10 });
+  if (kind < 2) kit.within([0, 0.142, 0.004], [1.25, 0, 0], () => { turn(kit, 'steel', [[-0.009, 0], [-0.009, 0.0075], [0.007, 0.0085], [0.009, 0.006], [0.009, 0]], [0, 0, 0], metal); cyl(kit, 'steel', 0.0013, 0.02, [0, 0.008, 0], { tint: '#c9a24a', seg: 5 }); });
+  else kit.put('steel', bent(kind === 2 ? [[0, 0.135, 0], [0, 0.165, 0]] : [[0, 0.135, 0], [0, 0.15, 0.002], [0, 0.158, 0.012], [0, 0.166, 0.009]], 0.0018, 5, 6), [0, 0, 0], metal);
+}
+function dental(kit, rnd) {
+  const skin = rnd.pick(['#3f6e66', '#6b3a34', '#38546f']), dark = `#${new THREE.Color(skin).multiplyScalar(0.45).getHexString()}`, white = '#cdd3cd', grey = '#8f9a98', shell = { tint: white, hit: 'metal' }, sat = { tint: skin, hit: 'cloth' }, X = 0.12;
+  kit.within([X, 0, 0], 0, () => {
+    // It stands on a plate, a bellows hides what lifts it
+    rounded(kit, 'steel', 0.5, 0.028, 0.98, 0.14, [0, 0, 0.06], M('#59646a')); rounded(kit, 'plastic', 0.36, 0.13, 0.62, 0.1, [0, 0.028, -0.02], { ...shell, cut: 0.03 });
+    for (let i = 0; i < 7; i++) rounded(kit, 'rubber', i % 2 ? 0.2 : 0.235, 0.032, i % 2 ? 0.36 : 0.395, 0.05, [0, 0.15 + i * 0.03, 0], { tint: '#2b3032', cut: 0.01, hit: 'metal' });
+    rounded(kit, 'plastic', 0.32, 0.09, 0.6, 0.08, [0, 0.355, 0.05], { ...shell, cut: 0.025 });
+    for (const s of [-1, 1]) for (const z of [-0.34, 0.46]) turn(kit, 'steel', [[0, 0.017], [0.008, 0.015], [0.01, 0]], [s * 0.18, 0.028, z], { tint: STEEL, seg: 6 });
+    // The seat goes on under the legs, the back is wide at the shoulders
+    const legs = [[0.525, -0.16], [0.505, 0.02], [0.54, 0.26], [0.52, 0.42], [0.42, 0.7], [0.335, 1.0]], back = [[1.0, -0.74], [0.86, -0.56], [0.7, -0.37], [0.575, -0.2], [0.55, -0.12]], head = [[1.185, -0.985], [1.12, -0.9], [1.075, -0.8]];
+    const wide = t => 0.53 - 0.15 * soft(0.45, 1, t), shoulders = t => 0.42 + 0.13 * soft(0, 0.3, t) - 0.05 * soft(0.45, 0.95, t);
+    pad(kit, 'plastic', legs, { w: t => wide(t) + 0.024, thick: 0.05, below: 0.06, plain: true, ...shell }); pad(kit, 'plastic', back, { w: t => shoulders(t) + 0.024, thick: 0.07, below: 0.062, plain: true, ...shell });
+    const seat = pad(kit, 'leather', legs, { w: wide, thick: 0.1, dish: 0.028, seams: [0.36, 0.68, 0.84], ...sat }), rest = pad(kit, 'leather', back, { w: shoulders, thick: 0.1, dish: 0.03, seams: [0.3, 0.52, 0.74], ...sat });
+    const pillow = pad(kit, 'leather', head, { w: 0.29, thick: 0.085, dish: 0.045, seams: [0.5], rings: 8, ...sat }); pad(kit, 'plastic', head, { w: 0.2, thick: 0.03, below: 0.045, plain: true, rings: 5, ...shell });
+    for (const one of [seat, rest, pillow]) { const rim = one.rim(); kit.put('leather', new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rim.map(p => new THREE.Vector3(...p)), true, 'centripetal'), Math.round(rim.length * 1.6), 0.0055, 4, true), [0, 0, 0], { tint: dark }); }
+    // The head rest slides on two bars and tilts by a knob
+    for (const s of [-1, 1]) { bar(kit, 'steel', [s * 0.05, 0.86, -0.63], [s * 0.05, 1.075, -0.905], 0.008, M('#dfe4e1')); cyl(kit, 'plastic', 0.024, 0.03, [s * 0.1, 1.055, -0.905], { lie: 'x', tint: DARK, seg: 12 }); } cyl(kit, 'steel', 0.013, 0.2, [0, 1.055, -0.905], { lie: 'x', tint: grey });
+    // Where the back turns
+    for (const s of [-1, 1]) { cyl(kit, 'plastic', 0.062, 0.03, [s * 0.262, 0.47, -0.13], { lie: 'x', tint: white, seg: 20, hit: 'metal' }); cyl(kit, 'steel', 0.03, 0.036, [s * 0.262, 0.47, -0.13], { lie: 'x', tint: '#59646a', seg: 14 }); }
+    // Arms
+    for (const s of [-1, 1]) { kit.put('steel', bent([[s * 0.2, 0.42, 0.06], [s * 0.3, 0.43, 0.05], [s * 0.322, 0.52, 0.02], [s * 0.322, 0.7, -0.07]], 0.0145, 8, 16), [0, 0, 0], M('#dfe4e1')); kit.within([s * 0.322, 0, 0], 0, () => { pad(kit, 'plastic', [[0.7, -0.27], [0.715, -0.1], [0.7, 0.16]], { w: 0.05, thick: 0.022, plain: true, round: 0.02, rings: 5, tint: DARK }); pad(kit, 'leather', [[0.727, -0.28], [0.742, -0.1], [0.722, 0.175]], { w: t => 0.062 + 0.014 * soft(0.4, 1, t), thick: 0.042, dish: 0.004, round: 0.03, rings: 7, ...sat }); }); }
+    // Paper for the head, tape over a tear, a clear cover under the shoes, and what is left of the last one who sat here
+    lying(kit, 'paper', pillow, [0.06, 0.94], [-0.68, 0.68], { lift: 0.004, tint: '#c9c8bb' }); lying(kit, 'rubber', seat, [0.86, 0.985], [-0.93, 0.93], { tint: '#22282a', lift: 0.004 });
+    if (rnd() < 0.7) { const s = rnd.of(0.14, 0.26), u = rnd.of(-0.4, 0.2); lying(kit, 'plastic', seat, [s, s + 0.042], [u, u + 0.55], { tint: '#8d9290' }); }
+    if (rnd() < 0.75) { lying(kit, 'dried', pillow, [0.1, 0.92], [-0.6, 0.5], { lift: 0.006, what: 'splash', uv: 'own' }); lying(kit, 'dried', rest, [0.02, 0.36], [-0.75, 0.55], { lift: 0.004, what: rnd.pick(['splash', 'wiped']), uv: 'own' }); }
+    // The pedal of the drills
+    kit.within([0.31, 0, 0.62], rnd.of(-0.5, 0.5), () => { turn(kit, 'plastic', [[0, 0], [0, 0.1], [0.018, 0.1], [0.036, 0.075], [0.04, 0]], [0, 0, 0], { tint: '#59646a', seg: 22, hit: 'metal' }); turn(kit, 'steel', [[0.036, 0.05], [0.05, 0.046], [0.052, 0]], [0, 0, 0], M('#dfe4e1', { seg: 18 })); rounded(kit, 'rubber', 0.045, 0.014, 0.09, 0.02, [0, 0.03, 0.075], { tint: '#1c1e1f', cut: 0.004 }); }); hose(kit, [[0.29, 0.02, 0.54], [0.27, 0.01, 0.42], [0.31, 0.01, 0.28], [0.22, 0.02, 0.18]], 0.006, { tint: '#17191a' });
+  });
+  // The column with water: a bowl to spit in, a cup under its tap
+  const U = -0.4, metal = M('#dfe4e1');
+  kit.within([U, 0, -0.34], 0, () => {
+    rounded(kit, 'dark', 0.2, 0.05, 0.42, 0.05, [0, 0, 0], { hit: 'metal' }); rounded(kit, 'plastic', 0.25, 0.7, 0.48, 0.07, [0, 0.045, 0], { ...shell, cut: 0.018 }); rounded(kit, 'plastic', 0.27, 0.05, 0.5, 0.075, [0, 0.75, 0], { tint: '#aeb8b5', cut: 0.014, hit: 'metal' });
+    for (const s of [-1, 1]) { rounded(kit, 'plastic', 0.012, 0.5, 0.36, 0.005, [s * 0.123, 0.13, 0], { tint: '#d9dcd4', cut: 0.004 }); kit.box('dark', 0.014, 0.012, 0.09, [s * 0.124, 0.58, 0], { edge: 0.003 }); } kit.box('dark', 0.13, 0.05, 0.004, [0, 0.62, 0.241], { edge: 0 }); for (let i = 0; i < 3; i++) kit.box(i ? 'plastic' : 'lampGreen', 0.022, 0.014, 0.006, [-0.036 + i * 0.036, 0.638, 0.242], { edge: 0, tint: ['', '#c7a035', '#9aa5a3'][i], uv: i ? 'metres' : 'own' });
+    turn(kit, 'white2', [[0, 0.05], [0.015, 0.06], [0.05, 0.085], [0.085, 0.118], [0.097, 0.124], [0.1, 0.118], [0.085, 0.106], [0.04, 0.055], [0.022, 0.022], [0.02, 0]], [0, 0.8, 0.1], { tint: '#dfe2da', seg: 28, hit: 'tile' }); cyl(kit, 'steel', 0.02, 0.004, [0, 0.82, 0.1], { tint: '#59605e', seg: 12 });
+    tube(kit, [[-0.07, 0.8, -0.02], [-0.07, 0.95, -0.01], [-0.055, 0.965, 0.03], [-0.045, 0.93, 0.05]], 0.0065, '#dfe4e1'); if (rnd() < 0.8) kit.put('dried', mark(new THREE.PlaneGeometry(0.1, 0.1).rotateX(-PI / 2), 'pool'), [0.01, 0.826, 0.1], { uv: 'own' });
+    turn(kit, 'steel', [[0, 0], [0, 0.04], [0.006, 0.042], [0.008, 0]], [0.06, 0.8, -0.1], metal); turn(kit, 'plastic', [[0, 0.024], [0.075, 0.033], [0.078, 0.034], [0.078, 0.031], [0.004, 0.022], [0.004, 0]], [0.06, 0.808, -0.1], { tint: '#b9c9cc' }); tube(kit, [[0.06, 0.8, -0.18], [0.06, 0.95, -0.18], [0.06, 0.965, -0.13], [0.06, 0.93, -0.105]], 0.0065, '#dfe4e1');
+    // Two that suck, in a holder on the side, with ribbed hoses
+    rounded(kit, 'plastic', 0.06, 0.04, 0.17, 0.02, [-0.115, 0.76, 0.12], { tint: grey, cut: 0.006 });
+    for (const [i, r] of [[0, 0.012], [1, 0.008]]) { const z = 0.08 + i * 0.075; turn(kit, 'plastic', [[0, 0], [0, r * 1.2], [0.05, r * 1.5], [0.06, r], [0.12, r], [0.122, 0]], [-0.12, 0.78, z], { tint: i ? '#9aa5a3' : '#59646a', seg: 10 }); hose(kit, [[-0.12, 0.78, z], [-0.135, 0.5, z + 0.03], [-0.13, 0.24, z + 0.01], [-0.11, 0.17, z - 0.07], [-0.1, 0.24, z - 0.12]], r * 0.9, { tint: '#aab3b0', n: 36, ribs: 0.22 }); }
+  });
+  // The lamp: a post, two arms with joints and a mirror that throws the light on a mouth
+  const P = [U - 0.02, -0.52], joint = (at, r = 0.032, h = 0.06) => turn(kit, 'plastic', [[0, 0], [0, r * 0.9], [0.006, r], [h - 0.006, r], [h, r * 0.9], [h, 0]], at, { tint: grey, seg: 16, hit: 'metal' });
+  turn(kit, 'steel', [[0, 0.04], [0.02, 0.038], [0.03, 0.024], [1.0, 0.021]], [P[0], 0.8, P[1]], M(STEEL, { seg: 14 })); joint([P[0], 1.78, P[1]], 0.034, 0.075);
+  const E = [-0.12, 1.83, -0.74], L = [X, 1.72, -0.3]; kit.put('plastic', bent([[P[0], 1.835, P[1]], [-0.28, 1.84, -0.65], E], 0.021, 10, 12), [0, 0, 0], shell); joint([E[0], E[1] - 0.05, E[2]], 0.03, 0.12);
+  kit.put('plastic', bent([[E[0], 1.86, E[2]], [-0.03, 1.96, -0.62], [0.09, 1.98, -0.42], [X, 1.94, -0.31]], 0.019, 10, 18), [0, 0, 0], shell); bar(kit, 'steel', [X, 1.95, -0.305], [X, 1.8, -0.3], 0.011, metal); joint([X, 1.915, -0.306], 0.025, 0.05);
+  kit.within(L, [0.42, 0, 0], () => {
+    const wide = { scale: [1.3, 1, 0.92] };
+    turn(kit, 'plastic', [[0, 0.13], [0.012, 0.136], [0.03, 0.128], [0.062, 0.085], [0.078, 0.04], [0.08, 0]], [0, 0, 0], { ...shell, seg: 26, ...wide }); turn(kit, 'mirror', [[0.002, 0.129], [0.03, 0.11], [0.05, 0.06], [0.055, 0]].reverse(), [0, 0, 0], { seg: 26, ...wide });
+    kit.put('tube', new THREE.CapsuleGeometry(0.016, 0.07, 4, 10).rotateZ(PI / 2), [0, 0.022, 0], { uv: 'own' }); rounded(kit, 'steel', 0.13, 0.005, 0.045, 0.02, [0, -0.008, 0], { tint: '#9aa5a3', cut: 0.0015 }); for (const s of [-1, 1]) { bar(kit, 'steel', [s * 0.055, -0.004, 0], [s * 0.1, 0.03, 0], 0.003, { tint: STEEL, seg: 5 }); kit.put('steel', bent([[s * 0.165, 0.02, -0.045], [s * 0.215, 0.005, -0.045], [s * 0.225, 0, 0], [s * 0.215, 0.005, 0.045], [s * 0.165, 0.02, 0.045]], 0.0085, 8, 16), [0, 0, 0], { tint: DARK, hit: 'metal' }); }
+  });
+  // The table of the doctor on its arm: drills in front, a tray with tools, buttons
+  const D = [-0.2, 0.93, 0.36]; joint([U - 0.03, 0.7, -0.045], 0.036, 0.12); kit.put('plastic', bent([[U - 0.03, 0.795, -0.045], [U - 0.05, 0.81, 0.08], [U + 0.02, 0.83, 0.25], [D[0] - 0.04, 0.86, D[2] - 0.02]], 0.02, 10, 16), [0, 0, 0], shell); joint([D[0] - 0.02, 0.85, D[2]], 0.034, 0.08);
+  kit.within(D, rnd.of(-0.05, 0.05), () => {
+    rounded(kit, 'plastic', 0.54, 0.05, 0.3, 0.05, [0, 0, 0], { ...shell, cut: 0.014 }); rounded(kit, 'plastic', 0.5, 0.03, 0.07, 0.02, [0, 0.006, 0.165], { tint: grey, cut: 0.006, hit: 'metal' });
+    // A tray, on it a mirror, a probe, pliers and rolls of cotton
+    rounded(kit, 'steel', 0.32, 0.006, 0.2, 0.02, [-0.08, 0.05, -0.03], M('#b9c2bf', { cut: 0.002 })); for (const [w, d, x, z] of [[0.32, 0.005, 0, 0.1], [0.32, 0.005, 0, -0.1], [0.005, 0.2, 0.16, 0], [0.005, 0.2, -0.16, 0]]) kit.box('steel', w, 0.014, d, [x - 0.08, 0.053, z - 0.03], { tint: STEEL, edge: 0.0015 });
+    const tool = (x, tip) => kit.within([x, 0.061, -0.03], rnd.of(-0.12, 0.12), () => { bar(kit, 'steel', [0, 0, 0.075], [0, 0, -0.035], 0.0032, metal); bar(kit, 'steel', [0, 0, -0.035], [0, 0.005, -0.068], 0.0016, { ...metal, seg: 5 }); tip(); });
+    tool(-0.2, () => kit.put('mirror', new THREE.CylinderGeometry(0.011, 0.011, 0.002, 14), [0, 0.008, -0.077], { turn: [0.5, 0, 0] })); tool(-0.175, () => kit.put('steel', bent([[0, 0.005, -0.068], [0.004, 0.006, -0.08], [0.012, 0.004, -0.078]], 0.0012, 4, 6), [0, 0, 0], metal)); tool(-0.15, () => ball(kit, 'steel', 0.004, [0, 0.005, -0.07], { ...metal, seg: 6 }));
+    kit.within([-0.085, 0.062, -0.02], rnd.of(-0.5, 0.3), () => { for (const s of [-1, 1]) kit.put('steel', bent([[s * 0.022, 0, 0.075], [s * 0.017, 0.002, 0.03], [s * 0.002, 0.003, -0.012], [-s * 0.009, 0.003, -0.03], [-s * 0.002, 0.006, -0.055]], 0.0042, 6, 14), [0, 0, 0], metal); cyl(kit, 'steel', 0.007, 0.01, [0, -0.002, -0.012], { tint: '#8d9794', seg: 10 }); });
+    for (let i = 0; i < 4; i++) cyl(kit, 'cloth', 0.006, 0.03, [0.0 + (i % 2) * 0.016, 0.063 + (i > 2 ? 0.01 : 0), -0.09 + (i >> 1) * 0.036], { lie: 'z', tint: i === 1 ? '#8a4a40' : '#d9dad0', seg: 8 }); kit.put('dried', mark(new THREE.PlaneGeometry(0.12, 0.12).rotateX(-PI / 2), 'splash'), [-0.04, 0.0585, 0.0], { uv: 'own' });
+    for (let i = 0, n = floor(rnd.of(2, 6)); i < n; i++) kit.within([rnd.of(-0.03, 0.05), 0.06, rnd.of(-0.01, 0.05)], rnd() * 6, () => { ball(kit, 'white2', 0.0055, [0, 0.003, 0], { tint: '#d8cda6', seg: 7 }); for (const s of [-1, 1]) bar(kit, 'white2', [s * 0.0025, 0.003, 0], [s * 0.0035, 0.002, 0.013], 0.0018, { tint: '#b89a68', seg: 4 }); });   // teeth
+    rounded(kit, 'dark', 0.13, 0.008, 0.2, 0.015, [0.18, 0.049, -0.03], { cut: 0.003 }); for (let i = 0; i < 5; i++) kit.box(i < 3 ? 'lampGreen' : 'plastic', 0.012, 0.003, 0.03, [0.144 + i * 0.018, 0.056, -0.095], { edge: 0, uv: i < 3 ? 'own' : 'metres', tint: i < 3 ? '#fff' : '#2b3133' }); for (let i = 0; i < 9; i++) cyl(kit, 'plastic', 0.0095, 0.005, [0.148 + (i % 3) * 0.032, 0.056, -0.04 + floor(i / 3) * 0.032], { tint: i === 8 ? '#a33a2a' : i === 2 ? '#c7a035' : '#aeb8b5', seg: 10 });
+    kit.put('steel', bent([[0.265, 0.02, 0.09], [0.3, 0.02, 0.085], [0.305, 0.02, 0], [0.3, 0.02, -0.085], [0.265, 0.02, -0.09]], 0.008, 8, 18), [0, 0, 0], metal);
+    for (let i = 0; i < 5; i++) { const x = -0.19 + i * 0.095, low = rnd.of(0.3, 0.42), aside = rnd.of(-0.03, 0.03); turn(kit, 'rubber', [[0, 0.013], [0.012, 0.017], [0.014, 0.012]], [x, 0.034, 0.17], { tint: DARK, seg: 12 }); kit.within([x, -0.01, 0.166], [0.22, rnd.of(-0.2, 0.2), 0], () => drill(kit, i)); hose(kit, [[x, -0.008, 0.166], [x, -0.1, 0.17], [x + aside, -low, 0.13], [x + aside * 0.5, -low + 0.03, 0.03], [x * 0.8, -0.12, -0.06], [x * 0.7, 0.004, -0.08]], 0.0055, { n: 20 }); }
+  });
+  stands(kit, 0.62, 0.62, 1.9, [X, 0, 0], 'cloth'); stands(kit, 0.3, 1.0, 1.05, [U, 0, -0.06], 'metal');
+}
+
 export const MORE = {
   // ---- Doctors
   care: (kit, rnd) => { kit.within([0.1, 0, 0.05], 0, () => careBed(kit, rnd)); kit.within([-0.78, 0, -0.72], 0.35, () => ventilator2(kit)); kit.within([0.86, 0, -0.75], -0.35, () => vitals(kit, rnd.pick([4, 5]))); kit.within([0.86, 0, 0.1], 0, () => drip(kit)); kit.put('plastic', pipe([[-0.55, 1.0, -0.6], [-0.3, 1.25, -0.5], [0.02, 1.08, -0.45]], 0.016, 6, 18), [0, 0, 0], { tint: '#a9c3cc' }); stands(kit, 2.2, 1.2, 0.7, [0, 0, -0.75], 'metal'); },
   ventilator,
+  monitor: sleeper,
   // A stretcher between two curtains, open to the room
   bay: (kit, rnd) => { const tint = rnd.pick(['#7fa08d', '#87a0b0', '#a08f6a', '#5f8f86']); for (const s of [-1, 1]) if (s < 0 || rnd() < 0.6) kit.within([s * 1.08, 0, -0.1], PI / 2, () => curtain(kit, rnd.pick([2, 1.3]), tint)); kit.within([0.1, 0, 0], 0, () => gurney(kit)); if (rnd() < 0.3) body(kit, [0.1, 0.81, 0]); else drape(kit, 0.9, 1.3, [0.1, 0.82, 0.2], { over: 0.31, tint: '#b9beb0', seed: rnd() * 9 }); kit.within([-0.55, 0, -0.75], 0, () => vitals(kit, 5)); kit.within([0.72, 0, -0.85], 0, () => locker(kit, 0.42, 0.8, 0.4, '#c9cbbd', 1)); },
   // A red cart with drawers and a machine that starts hearts
@@ -65,9 +251,7 @@ export const MORE = {
   // A table for pictures of bones with the lamp on an arm over it
   xray: (kit, rnd) => { kit.box('steel', 0.5, 0.62, 1.1, [0.15, 0, 0.1], M('#8f9a98', { edge: 0.03 })); kit.box('plastic', 0.76, 0.09, 2.05, [0.15, 0.7, 0.03], M('#c3cbc8', { edge: 0.03 })); kit.box('dark', 0.56, 0.004, 1.9, [0.15, 0.79, 0.03], { edge: 0 }); kit.box('steel', 0.2, 2.5, 0.2, [-0.52, 0, -0.55], M('#a7b4b4')); kit.box('steel', 0.3, 0.1, 0.5, [-0.5, 0, -0.55], M('#6f7c86')); kit.box('steel', 0.8, 0.13, 0.14, [-0.12, 1.78, -0.55], M('#a7b4b4')); kit.box('plastic', 0.3, 0.32, 0.5, [0.15, 1.6, -0.45], M('#d3d9d6', { edge: 0.05 })); cyl(kit, 'steel', 0.12, 0.14, [0.15, 1.47, -0.45], { top: 0.08, tint: '#3a4142' }); kit.put('rubber', pipe([[0.25, 1.85, -0.5], [0.1, 2.3, -0.7], [-0.35, 2.35, -0.65], [-0.5, 2.48, -0.55]], 0.025, 7, 20), [0, 0, 0], { tint: '#1c1e1f' }); if (rnd() < 0.4) body(kit, [0.15, 0.795, 0.05]); stands(kit, 0.8, 0.8, 2.08, [0.15, 0, 0.03], 'metal'); stands(kit, 0.34, 2.5, 0.5, [-0.47, 0, -0.55], 'metal'); },
   fume: (kit, rnd) => { kit.block('steel', 1.6, 0.84, 0.76, [0, 0, 0], 'metal', { tint: '#8fa09a' }); kit.box('dark', 1.6, 0.05, 0.78, [0, 0.84, 0]); for (const s of [-1, 1]) { kit.box('steel', 0.06, 1.3, 0.76, [s * 0.77, 0.89, 0], M('#b4bcb6')); kit.box('steel', 0.7, 0.68, 0.014, [s * 0.38, 0.08, 0.382], { tint: '#a7b8b1', edge: 0.004 }); } kit.box('steel', 1.6, 1.3, 0.04, [0, 0.89, -0.36], M('#5a6461')); kit.box('steel', 1.6, 0.35, 0.76, [0, 1.95, 0], M('#b4bcb6')); kit.box('steel', 1.46, 0.05, 0.03, [0, 1.42, 0.35], M()); kit.box('glow', 1.1, 0.02, 0.06, [0, 1.93, 0.1], { edge: 0, uv: 'own' }); cyl(kit, 'steel', 0.16, HIGH - 2.3, [0.3, 2.3, -0.1], M('#8d99a1')); for (let i = 0; i < 6; i++) bottle(kit, rnd, [rnd.of(-0.6, 0.6), 0.89, rnd.of(-0.2, 0.15)]); kit.put('glass', upright([[0, 0], [0, 0.09], [0.02, 0.1], [0.17, 0.03], [0.26, 0.03], [0.26, 0]], 16), [0.2, 0.89, 0.05], { tint: '#7fae4a' }); stands(kit, 1.6, 2.3, 0.78, [0, 0, 0], 'metal'); },
-  dental: (kit, rnd) => { const skin = rnd.pick(['#4f7a72', '#6b3a34', '#3d5a73']); cyl(kit, 'steel', 0.34, 0.06, [0.05, 0, 0.05], M('#8f9a98', { seg: 24 })); kit.box('steel', 0.26, 0.4, 0.4, [0.05, 0.05, 0.05], M('#c3cbc8', { edge: 0.04 })); cushion(kit, 0.54, 0.13, 0.62, [0.05, 0.52, 0.12], skin); cushion(kit, 0.5, 0.11, 0.72, [0.05, 0.4, 0.72], skin, [0.34, 0, 0]); cushion(kit, 0.52, 0.12, 0.78, [0.05, 0.75, -0.48], skin, [0.62, 0, 0]); cushion(kit, 0.28, 0.1, 0.24, [0.05, 1.03, -0.84], skin, [0.62, 0, 0]); for (const s of [-1, 1]) { kit.box('steel', 0.05, 0.05, 0.42, [0.05 + s * 0.31, 0.72, 0.02], M('#5a6461', { edge: 0.015 })); bar(kit, 'steel', [0.05 + s * 0.31, 0.72, 0], [0.05 + s * 0.24, 0.5, 0], 0.015, { tint: STEEL }); }
-    // The post with the lamp, and a tray with drills
-    kit.box('plastic', 0.24, 0.9, 0.3, [-0.4, 0, -0.35], M('#c3cbc8', { edge: 0.04 })); kit.put('white2', upright([[0, 0], [0, 0.05], [0.06, 0.12], [0.06, 0.11], [0.01, 0.04], [0.01, 0]], 16), [-0.4, 0.9, -0.35], { tint: '#d9dcd4' }); tube(kit, [[-0.46, 0.8, -0.46], [-0.46, 1.9, -0.46], [-0.3, 2.05, -0.4], [0, 1.95, -0.3]], 0.02); kit.box('steel', 0.3, 0.09, 0.17, [0.05, 1.85, -0.3], M('#d3d9d6', { edge: 0.03 })); kit.box('tube', 0.2, 0.006, 0.1, [0.05, 1.846, -0.3], { edge: 0, uv: 'own' }); tube(kit, [[-0.4, 0.85, -0.25], [-0.42, 1.02, 0.1], [-0.3, 1.02, 0.35]], 0.018); kit.box('steel', 0.42, 0.025, 0.3, [-0.26, 1.02, 0.4], M()); for (let i = 0; i < 5; i++) { cyl(kit, 'steel', 0.009, 0.15, [-0.42 + i * 0.07, 1.05, 0.5], { lie: 'z', tint: '#e0e4e0', seg: 7 }); kit.put('rubber', pipe([[-0.42 + i * 0.07, 1.04, 0.56], [-0.42 + i * 0.07, 0.75, 0.5], [-0.42, 0.62, 0.05]], 0.006, 4, 10), [0, 0, 0], { tint: DARK }); } stands(kit, 0.62, 0.62, 1.9, [0.05, 0, 0], 'cloth'); stands(kit, 0.34, 1.0, 0.8, [-0.38, 0, 0], 'metal'); },
+  dental,
   restraint: (kit, rnd) => { bed(kit, rnd, { sheet: false }); for (const z of [-0.5, 0.05, 0.6]) { const loose = rnd() < 0.5; if (!loose) kit.box('leather', 0.92, 0.02, 0.075, [0, 0.635, z], { tint: '#5a3a22', edge: 0 }); for (const s of [-1, 1]) { if (loose) kit.put('leather', pipe([[s * 0.36, 0.64, z], [s * 0.47, 0.6, z], [s * 0.5, 0.3, z + 0.05], [s * 0.46, 0.12, z]], 0.017, 5), [0, 0, 0], { tint: '#5a3a22' }); kit.box('steel', 0.05, 0.03, 0.09, [s * 0.3, 0.65, z], some(STEEL)); } } },
   // A chair that nobody sat on of their own will
   strapped: (kit, rnd) => { const t = '#6b4a30'; for (const a of [-1, 1]) for (const b of [-1, 1]) kit.box('wood', 0.07, b < 0 ? 1.35 : 0.68, 0.07, [a * 0.31, 0, b * 0.3 - 0.04], grain(t)); kit.box('wood', 0.62, 0.05, 0.6, [0, 0.45, -0.04], grain(t)); for (let i = 0; i < 4; i++) kit.box('wood', 0.6, 0.13, 0.03, [0, 0.62 + i * 0.18, -0.34], grain(t)); for (const s of [-1, 1]) { kit.box('wood', 0.1, 0.04, 0.62, [s * 0.31, 0.68, -0.02], grain('#7a5638')); for (const z of [0.02, 0.18]) kit.put('leather', new THREE.TorusGeometry(0.058, 0.011, 5, 14), [s * 0.31, 0.72, z], { tint: '#3a2417' }); kit.put('leather', new THREE.TorusGeometry(0.06, 0.012, 5, 14).rotateX(PI / 2), [s * 0.2, 0.16, 0.32], { tint: '#3a2417' }); } kit.box('leather', 0.62, 0.07, 0.012, [0, 1.0, -0.31], { tint: '#3a2417', edge: 0 }); kit.put('steel', new THREE.SphereGeometry(0.13, 14, 7, 0, 2 * PI, 0, PI / 2), [0, 1.5, -0.2], M('#8d9896')); tube(kit, [[0, 1.62, -0.2], [0.02, 1.75, -0.3], [0.1, 1.5, -0.42], [0.12, 0.02, -0.4]], 0.01, '#1c1e1f'); kit.box('wood', 0.7, 0.06, 0.24, [0, 0.1, 0.34], grain(t)); stands(kit, 0.72, 0.72, 0.8, [0, 0, 0], 'wood'); stands(kit, 0.68, 0.65, 0.12, [0, 0.72, -0.34], 'wood'); },

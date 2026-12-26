@@ -1,8 +1,18 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
-  { version: '0.64.3', date: '2026-12-26', changes: [
+  { version: '0.65.1', date: '2026-12-26', changes: [
     ['X-rays in the hospital are real ones: a chest, a skull, a hand and a scan of a head', 'Rentgenové snímky v nemocnici jsou skutečné: hrudník, lebka, ruka a CT hlavy']
+  ] },
+  { version: '0.65.0', date: '2026-12-26', changes: [
+    ['A game against zombies ends with a short film: the best moment of every player and how each of you fell, in slow motion. Space or a shot skips it', 'Hra proti zombíkům končí krátkým filmem: nejlepší moment každého hráče a jak kdo padl, zpomaleně. Mezerník nebo výstřel ho přeskočí'],
+    ['Who falls alone now sees the fall to the ground, the results come after it', 'Když padneš sám, uvidíš pád na zem a výsledky přijdou až po něm']
+  ] },
+  { version: '0.64.4', date: '2026-12-26', changes: [
+    ['Dentist chairs in the hospital are far more detailed: stitched cushions, a water unit with a bowl, a jointed lamp, drills on hoses and a tray with tools and teeth', 'Zubařská křesla v nemocnici jsou mnohem detailnější: prošívané polstrování, plivátko, kloubová lampa, vrtačky na hadicích a tácek s nástroji a zuby']
+  ] },
+  { version: '0.64.3', date: '2026-12-26', changes: [
+    ['The machine with a screen in the hospital is a real anaesthetic machine: drawers, gas bottles, dials, bellows, hoses with a mask and a screen on an arm', 'Přístroj s obrazovkou v nemocnici je opravdový anesteziologický přístroj: zásuvky, lahve s plynem, budíky, měch, hadice s maskou a obrazovka na rameni']
   ] },
   { version: '0.64.2', date: '2026-12-26', changes: [
     ['Vending machines in the hospital are full of real goods behind glass: crisps, chocolate bars, biscuits, cans and bottles, each machine sells something else', 'Automaty v nemocnici mají za sklem skutečné zboží: chipsy, tyčinky, sušenky, plechovky a lahve, v každém je něco jiného']
