@@ -9,7 +9,7 @@ import { makeMap } from './make.js';
 
 const ROUNDS = 4, nothing = () => {};
 // Functions that draw a part of the building, or only put other things somewhere. They are off in the list, the switch under it shows them
-const BUILDING = new Set(['wall', 'lay', 'side', 'inside', 'hung', 'front', 'fill', 'frame', 'step', 'place', 'piece', 'deck', 'ledge', 'platform', 'slope', 'rim', 'core', 'posts', 'railing', 'darkRoom', 'sprayedAround', 'hole', 'tubes', 'rod', 'bar', 'wheel', 'litter', 'beam', 'leg', 'long', 'short', 'fascia', 'downlight', 'ceiling', 'upper', 'slab', 'lintel', 'pier', 'grille', 'cyl', 'pipe', 'bare', 'clip', 'band', 'leaf', 'tube', 'sleeve', 'border', 'sprayed', 'torn', 'plate', 'cast', 'patch', 'ring', 'weight', 'worn', 'flat', 'about', 'rows', 'shell']);
+const BUILDING = new Set(['wall', 'lay', 'side', 'inside', 'hung', 'front', 'fill', 'frame', 'step', 'place', 'piece', 'deck', 'ledge', 'platform', 'slope', 'rim', 'core', 'posts', 'railing', 'darkRoom', 'sprayedAround', 'hole', 'tubes', 'rod', 'bar', 'wheel', 'litter', 'beam', 'leg', 'long', 'short', 'fascia', 'downlight', 'ceiling', 'upper', 'slab', 'lintel', 'pier', 'grille', 'cyl', 'pipe', 'bare', 'clip', 'band', 'leaf', 'tube', 'sleeve', 'border', 'sprayed', 'torn', 'plate', 'cast', 'patch', 'ring', 'weight', 'worn', 'flat', 'about', 'rows', 'shell', 'aged', 'mark', 'cap', 'archStones']);
 // Parts of a thing that is in the list whole, and helpers that draw any round shape: never shown
 const PARTS = new Set(['chassis', 'lathe']);
 // Those that have a folder with nicer names already

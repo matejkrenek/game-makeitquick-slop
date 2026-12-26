@@ -1,7 +1,7 @@
 // Buildings of Desert town: houses to walk through, broken walls with arches, and fronts of houses around the map. The layout is the map's, here is only how they look and what stops people and bullets on them
 //   house(kit, rnd, { x: [x0, x1], z: [z0, z1], high, mat, openings: [{ side: 's', at, w, y0, y1, arch }] })     side: s looks to +z, n to -z, e to +x, w to -x. y0 = 0 is a door
 //   ruin(kit, rnd, { x0, x1, z, thick, holes, top }), ruinZ(kit, rnd, { z0, z1, x, ... })
-//   front(kit, rnd, mat, x0, x1, z, high, { door, windows: [[x, y, w, h]], beams, rug })     its face is at z and looks to +z
+//   houseFront(kit, rnd, mat, x0, x1, z, high, { door, windows: [[x, y, w, h]], beams, rug })     its face is at z and looks to +z
 // Whatever number of random numbers they use, each takes one of `rnd`, so nothing else on the map changes with them
 import * as THREE from 'three';
 import { chamfer, dice, upright } from '../large/kit.js';
@@ -235,7 +235,7 @@ export function ruinZ(kit, rnd, { z0, z1, x, ...o }) { kit.within([x, 0, 0], -PI
 
 // ---- Fronts of the houses around ----
 // awning and rug over the door and on the wall are things of others, the map puts them there. crown = 'cap', 'steps' or 'pierced', what is on top
-export function front(kit, seed, mat, x0, x1, z, high, { door = null, windows = [], beams = true, crown = null, body = 3.4 } = {}) {
+export function houseFront(kit, seed, mat, x0, x1, z, high, { door = null, windows = [], beams = true, crown = null, body = 3.4 } = {}) {
   const rnd = own(seed), deep = 0.3, set = 0.17, trim = mat === 'white' ? '#7fa9b8' : rnd.pick(['white', 'white', '#86aebb']), wide = x1 - x0, mid = (x0 + x1) / 2;
   const holes = windows.map(([at, y, w = 0.7, h = 0.95]) => ({ at, w, y0: y, y1: y + h, arch: rnd() < 0.7 }));
   if (door !== null) holes.push({ at: door, w: 1.2, y0: 0, y1: 2.3, arch: true });
