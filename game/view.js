@@ -86,7 +86,7 @@ export function createGameView(root) {
     if (places.arena) return;
     const el = host();
     try {
-      const stage = createArenaStage(el, { menu, loadout, crates, music }), made = stage.start('arena-ready');
+      const stage = createArenaStage(el, { menu, crates, music }), made = stage.start('arena-ready');
       stage.stop();
       await made;
       places.arena = { el, stage };

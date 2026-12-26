@@ -24,6 +24,7 @@ import { bestScore, keepBest } from './best.js';
 import { finishOf, pointsOf } from './combo.js';
 import { createEnemies } from './enemies.js';
 import * as maps from './maps/list.js';
+import { createPack } from './pack.js';
 import { KINDS, PLAYER, REST, WEAPONS, harmOf, waveOf } from './waves.js';
 
 const others = () => Object.keys(LISTS.undead).length > 1 ? [['Change map', 'do:setup']] : [];   // only when there is another map
@@ -43,7 +44,7 @@ export const screens = () => [
     ['hud-hints', { a: 'cb', x: 0, y: -52, w: 300, h: 14 }]
   ]),
   deadScreen('arena-ready', 'Zombies', 'Zombies'),
-  pauseScreen('arena-away', 'Zombies', [['Start again', 'do:again'], ...others()]),
+  pauseScreen('arena-away', 'Zombies', [['Start again', 'do:again'], ...others()], [['Gloves', 'gloves']], undefined, [], '', false),
   settingsScreen('arena-settings', 'Zombies, settings'),
   graphicsScreen('arena-graphics', 'Zombies, graphics'),
   keysScreen('arena-keys', 'Zombies, keys'),
@@ -53,13 +54,15 @@ export const screens = () => [
 const REST_OF_CHOICE = 250, FAR = 9, FEW = 5, BURNS = 0.4;   // ms a choice of a map has to stay before it is loaded, m from the player to a gate that is used, how many of the nearest ones are, s between two burns by acid
 const LOBBY = ['walker', 'runner', 'brute', 'bloater'];   // who stands beside the first screen
 
-// menu() = back to the main menu, or to the screen of it that is given, loadout() and crates() = open them and come back, see game/view.js
-export function createArenaStage(host, { menu, loadout, crates, music }) {
-  const heat = createHeat(), shooter = createShooter({ room: 'arena', fighter: 'player' }), from = new Vector3(), wounds = createWounds(shooter), veil = createVeil(maps), places = new Map(), camera = new PerspectiveCamera(40, 1, 0.05, 250);
+// menu() = back to the main menu, or to the screen of it that is given, crates() = opens them and comes back, see game/view.js
+export function createArenaStage(host, { menu, crates, music }) {
+  const heat = createHeat(), pack = createPack(), shooter = createShooter({ room: 'arena', fighter: 'player', pack }), from = new Vector3(), wounds = createWounds(shooter), veil = createVeil(maps), places = new Map(), camera = new PerspectiveCamera(40, 1, 0.05, 250);
   let place = null, enemies = null, body = null, blood = null, wave = null, waiting = 2.5, gap = 0, calm = 0, over = false, changing = null, soon = 0, lobby = false, last = 0, burnt = 0, burning = 0, harmed = 0;
   const focus = shooter.focus = createFocusing(shooter, { may: () => !over, pays: 0.35 });   // there is always somebody to hit
   const combo = shooter.combo = createComboing(shooter, { may: () => !over });
   const tell = achieve(shooter.sfx), witness = createWitness(shooter, { tell });   // for achievements
+  // What was won goes into the hands at once, a new weapon comes up by itself. Only the bare pistol is left for a new game
+  pack.on(got => shooter.equip().then(() => { const i = shooter.list.findIndex(w => w.id === got); if (i >= 0) shooter.use('weapon-' + i); }).catch(console.error));
   const chosen = () => settings.now.undead;
   const ear = at => { const p = from.copy(at).applyMatrix4(stage.person.camera.matrixWorldInverse), distance = p.length(); return { distance, pan: distance ? 0.8 * p.x / distance : 0 }; };
   const say = (id, values, at) => { const { distance, pan } = ear(at.isVector3 ? at : from.set(at.x ?? at[0], at.y ?? at[1], at.z ?? at[2])); shooter.sfx.play(id, { ...values, distance }, { pan }); };
@@ -69,7 +72,7 @@ export function createArenaStage(host, { menu, loadout, crates, music }) {
     Object.assign(stage.data, { hp: PLAYER.health, max_hp: PLAYER.health, wave: 0, left: 0, kills: 0, score: 0, earned: 0, message: '', hint: '' });
     const { person } = stage, [x, z] = place.start;
     person.position.set(x, 0, z); person.yaw = place.map.yaw ?? 0; person.pitch = 0; person.leaning = 0; person.crouching = false;
-    shooter.refill(); focus.reset(); combo.reset();
+    pack.reset(); shooter.refill(); focus.reset(); combo.reset();
   }
   // ---- Maps are made when they are wanted, and kept
   async function make(id, calm = null) {
@@ -190,7 +193,7 @@ export function createArenaStage(host, { menu, loadout, crates, music }) {
       });
       enemies.enter(place.map);
       shooter.melee = { others: () => enemies.live, onHit: enemies.strike };
-      Object.assign(stage, { enemies, body, blood, shooter, reset, send: n => { stage.data.wave = n - 1; wave = null; waiting = 0; } });   // for tests
+      Object.assign(stage, { enemies, body, blood, shooter, pack, reset, send: n => { stage.data.wave = n - 1; wave = null; waiting = 0; } });   // for tests
       stand();
       settings.on(follow);
     },
@@ -244,7 +247,6 @@ export function createArenaStage(host, { menu, loadout, crates, music }) {
       else if (id === 'again') { reset(); s.enter('arena'); }
       else if (id === 'setup') { reset(); s.data.begun = false; stand(); s.show('arena-ready'); }
       else if (id === 'settings' || id === 'controls') s.show('arena-' + id);
-      else if (id === 'loadout') loadout();
       else if (id === 'crates') crates();
       else if (id === 'music') music.toggle();
       else if (id === 'play') { if (!s.data.loading) { reset(); s.enter('arena'); } }
