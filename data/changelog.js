@@ -6,6 +6,13 @@ export default [
     ['The loadout opens from the pause of the zombies and the tutorial too, among the zombies only skins and clothes of it count', 'Výbava jde otevřít i z pauzy zombíků a tutoriálu, u zombíků z ní platí jen skiny a oblečení'],
     ['New match, Skip this lesson and Team names are small buttons at the top beside Controls', 'Nový zápas, Přeskočit lekci a Názvy týmů jsou malá tlačítka nahoře vedle Ovládání']
   ] },
+  { version: '0.101.2', date: '2026-12-26', changes: [
+    ['Songs of the game itself have its logo as their picture', 'Písničky přímo ke hře mají jako obrázek její logo'],
+    ['A sharper icon of the game on the tab of the browser', 'Ostřejší ikona hry na záložce prohlížeče']
+  ] },
+  { version: '0.101.1', date: '2026-12-26', changes: [
+    ['The game goes from loading straight to the menu, without the logo of the studio', 'Hra jde z načítání rovnou do menu, bez loga studia']
+  ] },
   { version: '0.101.0', date: '2026-12-26', changes: [
     ['After a game in any mode the menu is under each other on the left as in the pause, without the map and difficulty', 'Po hře ve všech módech je nabídka vlevo pod sebou jako v pauze, bez mapy a obtížnosti'],
     ['On the right are all players with their pictures, a few numbers with signs, the brass earned and a new best score', 'Vpravo jsou všichni hráči s obrázky, pár čísel s ikonkami, získaná mosaz a nové nejlepší skóre'],

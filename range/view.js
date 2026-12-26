@@ -76,7 +76,7 @@ function createMeter() {
 const TAKE = [['Left button', 'Hold to take a round'], ['Space', 'Do it for me'], ['U', 'Stop']];
 const HINTS = { free: TAKE, reach: TAKE, carry: [['', 'Bring it over the magazine']], offer: [['', 'Down to press, then right to slide it in']] };
 
-const ASKED = 0.7;   // s before the question or the tutorial can be answered, so that a click that skips the logo does not do it
+const ASKED = 0.7;   // s before the question or the tutorial can be answered, so that a click made while the game was loading does not do it
 // Screens of the main menu with a flight through the maps behind them, the others show something on the table
 const FLOWN = ['menu', 'menu-consent', 'menu-welcome', 'menu-modes', 'menu-achievements', 'menu-changes', 'menu-settings', 'menu-graphics', 'menu-keys', 'menu-controls', 'menu-credits'];
 
