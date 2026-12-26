@@ -1,6 +1,16 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.136.3', date: '2026-12-26', changes: [
+    ['Skyscraper: the racks of glass are built anew, steel frames on wheels with bare panes, double glazing or finished windows, belts and labels', 'Mrakodrap: stojany na sklo jsou postavené znovu, ocelové rámy na kolečkách s tabulemi, dvojskly nebo hotovými okny, s popruhy a štítky'],
+    ['The glass on them is real: a bullet cracks it, the next one or a kick breaks it, and you can shoot through', 'Sklo na nich je opravdové: kulka ho nakřápne, další nebo kop ho rozbije a dá se střílet skrz']
+  ] },
+  { version: '0.136.2', date: '2026-12-26', changes: [
+    ['Skyscraper: the stands that hold pipes are detailed and come in three kinds, welded steel, scaffold tubes and timber, and bullets fly between their legs', 'Mrakodrap: stojany s trubkami jsou propracované a jsou tří druhů, ze svařené oceli, z lešenářských trubek a ze dřeva, a kulky mezi jejich nohama proletí']
+  ] },
+  { version: '0.136.1', date: '2026-12-26', changes: [
+    ['Skyscraper: the generator is built anew, with an engine behind a missing door, a control panel, sockets with a cable, an exhaust, rust and oil under it', 'Mrakodrap: generátor je postavený znovu, má motor za chybějícími dveřmi, ovládací panel, zásuvky s kabelem, výfuk, rez a pod sebou olej']
+  ] },
   { version: '0.136.0', date: '2026-12-26', changes: [
     ['Zombies: stairs in the hospital and the skyscraper no longer end at a wall, they go on up and are shut with beds, lockers, boards, cement and scaffolding', 'Zombíci: schody v nemocnici a mrakodrapu už nekončí ve zdi, vedou dál nahoru a jsou zatarasené postelemi, skříňkami, prkny, cementem a lešením']
   ] },
