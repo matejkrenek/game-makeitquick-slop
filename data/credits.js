@@ -1,7 +1,7 @@
 // The screen Credits of the main menu, drawn by ui/credits.js: groups from the top down, each { name, rows: [{ what, who, note, page }] }.
 // what = on the left, note = the licence on the right, page = a click opens it, raw = names, the same in every language. Neither the studio nor the engine is named here, that is on purpose.
 // Songs come from sound/songs.js by themselves. Any other thing made by somebody else needs a row here, and one under CC BY must never lose it (tools/tests/credits.test.js)
-import { SONGS } from '../sound/songs.js';
+import { SONGS, ZOMBIES } from '../sound/songs.js';
 import { THEME, THEMES } from '../sound/theme.js';
 
 const row = (what, who, note = '', page = '') => ({ what, who, note, page });
@@ -11,7 +11,7 @@ const freesound = (name, note = FREE) => ({ ...row('', name, note, `https://free
 // The author is written only at the first of their songs
 function music() {
   const by = new Map();
-  for (const song of SONGS.filter(s => s.page)) by.set(song.by, [...by.get(song.by) ?? [], song]);
+  for (const song of [...SONGS, ...ZOMBIES].filter(s => s.page)) by.set(song.by, [...by.get(song.by) ?? [], song]);
   return [...by].flatMap(([author, songs]) => songs.map((s, i) => ({ ...row(i ? '' : author, s.title, s.licence, s.page), raw: true })));
 }
 
