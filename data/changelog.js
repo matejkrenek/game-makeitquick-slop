@@ -5,6 +5,10 @@ export default [
     ['Phonk against zombies instead of the eerie music: it grows with the fight, from a quiet beat between waves to a drop when they are close', 'Proti zombíkům hraje místo tísnivé hudby phonk a graduje s bojem: od klidného beatu mezi vlnami až po drop, když jsou blízko'],
     ['Every wave has another song, and bosses have their own, harder from half of their health', 'Každá vlna má jinou skladbu a bossové mají vlastní, od poloviny jejich života ještě tvrdší']
   ] },
+  { version: '0.57.2', date: '2026-12-26', changes: [
+    ['Zombies are heard from where they are: from the sides, from behind and from above, best in headphones. The sound stays with them when you turn', 'Zombíky slyšíš odtud, kde jsou: ze stran, zezadu i shora, nejlíp ve sluchátkách. Zvuk u nich zůstane, i když se otočíš'],
+    ['A zombie far away is much quieter and duller than one that is near', 'Vzdálený zombík je mnohem tišší a tlumenější než ten, co je blízko']
+  ] },
   { version: '0.57.1', date: '2026-12-26', changes: [
     ['Handrails in the hospital corridors no longer go across doors, where you could walk through them', 'Dřevěná madla v chodbách nemocnice už nevedou přes dveře, kde se jimi dalo projít']
   ] },
