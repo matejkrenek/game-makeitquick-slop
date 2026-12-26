@@ -1,6 +1,10 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.118.0', date: '2026-12-26', changes: [
+    ['New weapon: the Saiga-12, a shotgun with a magazine of eight shells and no pumping. It is in crates, in duels and at the merchant of the zombies', 'Nová zbraň: Saiga-12, brokovnice se zásobníkem na osm ran, bez pumpování. Je v bednách, v 1v1 i u obchodníka u zombíků'],
+    ['It takes the sights, foregrips, laser and light of the AK-47', 'Jdou na ni mířidla, přední rukojeti, laser a světlo jako na AK-47']
+  ] },
   { version: '0.117.0', date: '2026-12-26', changes: [
     ['The Colt 1911 is back in the whole game: in crates, the loadout, duels and Assembly', 'Colt 1911 je zpátky v celé hře: v bednách, ve výbavě, v soubojích i v rozborce']
   ] },

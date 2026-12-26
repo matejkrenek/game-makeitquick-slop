@@ -1,7 +1,7 @@
 """Every part of the Saiga-12, a self-loading 12 gauge shotgun on the action of the AK, a game model by its looks. The inside is made up and simplified.
 Millimetres, Blender axes: +X shooter's right, +Y muzzle, +Z up, origin on the bore axis at the back of the chamber.
 What it shares with the AK-47 (hammer, trigger, guard, sights, spring) comes from ak47_parts.py, so hands of the AK fit it. Its own are the wide barrel, the long port, the box for eight shells and the black polymer.
-Drawn from its published sizes: barrel 430 mm, shells 12/70. Outlines are in points of the side view of the AK, see `at` there."""
+Not measured on a picture, the proportions are those of the AK here around a 12 gauge shell. Outlines are in points of the side view of the AK, see `at` there."""
 import math
 
 import fast_simplification

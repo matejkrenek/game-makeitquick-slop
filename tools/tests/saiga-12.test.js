@@ -6,7 +6,7 @@ import { createPistol } from '../../engine/weapon/index.js';
 import { inspectingRifle } from '../../range/inspects.js';
 import { reloadingShotgun, unloadingRifle } from '../../range/moves.js';
 import { WEAPONS } from '../../arena/waves.js';
-import { isShown, offeredDead } from '../../data/shown.js';
+import { isShown } from '../../data/shown.js';
 import { shooting as pump } from '../../weapons/pump-shotgun/shooting.js';
 import { ROUNDS, mechanics as spec } from '../../weapons/saiga-12/mechanics.js';
 import { saiga12 } from '../../weapons/saiga-12/parts.js';
@@ -65,9 +65,9 @@ test('it shoots as quickly as the finger pulls, about five times a second, and n
   for (let i = 0; i <= ROUNDS; i++) { weapon.pull(spec.trigger.travel, 400); weapon.update(0.1); weapon.free(); weapon.update(0.1); }
   assert.ok(count('fire') === ROUNDS + 1 && !said.includes('slide-stuck'));
 });
-test('one shot is weaker than of the pump, only the merchant of the zombies has it', () => {
+test('one shot is weaker than of the pump, and it is offered everywhere', () => {
   const whole = id => WEAPONS[id].harm * WEAPONS[id].pellets;
   assert.equal(shooting.pellets.count, WEAPONS['saiga-12'].pellets);
   assert.ok(whole('saiga-12') < whole('pump-shotgun') && shooting.pellets.spread >= pump.pellets.spread);
-  assert.ok(!isShown('weapons', 'saiga-12') && offeredDead('weapon', 'saiga-12'));
+  assert.ok(isShown('weapons', 'saiga-12'));
 });
