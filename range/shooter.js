@@ -254,7 +254,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
   }
   function moveFit() {
     if (!fit) return;
-    const { root, way, from, option } = fit, body = root.getObjectByName('body'), hand = gun.nodes.muzzle_hand, f = fittingAt(way, from === null ? 0 : gun.weapon.state.t - from, option.turns);
+    const { root, way, from, option } = fit, body = root.getObjectByName('body'), hand = gun.nodes.muzzle_hand, f = fittingAt(way, from === null ? 0 : gun.weapon.state.t - from, option.turns, option.belt);
     if (from !== null) body.visible = true;
     body.position.set(...f.at); body.rotation.set(...f.turn, 'YXZ');
     hand.position.copy(body.position); hand.rotation.set(f.turn[0], f.turn[1], f.hand, 'YXZ');

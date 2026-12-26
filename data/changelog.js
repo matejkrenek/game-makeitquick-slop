@@ -1,6 +1,45 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.119.0', date: '2026-12-26', changes: [
+    ['Zombies: a new map, a skyscraper under construction. An open floor high over the night city, another one every time: offices, bare concrete or steel under the sky', 'Zombíci: nová mapa, mrakodrap ve stavbě. Otevřené patro vysoko nad nočním městem, pokaždé jiné: kanceláře, holý beton nebo ocel pod nebem'],
+    ['A hoist on the facade takes you to the next floor and you see the city drop away', 'Do dalšího patra tě vyveze stavební klec na fasádě a vidíš, jak pod tebou mizí město'],
+    ['Kick a zombie at the railing over the edge and down into the city', 'Zombíka u zábradlí můžeš vykopnout přes okraj dolů do města'],
+    ['In the skyscraper you climb onto containers and scaffolding. Zombies climb after you', 'V mrakodrapu vylezeš na kontejnery a lešení. Zombíci lezou za tebou'],
+    ['Choose the map of the zombies in the menu again', 'V menu zase vybíráš mapu pro zombíky']
+  ] },
+  { version: '0.118.0', date: '2026-12-26', changes: [
+    ['Choke for the shotgun: its pellets stay close together, so it reaches further', 'Choke na brokovnici: broky zůstanou u sebe, takže dostřelí dál'],
+    ['Duckbill for the shotgun: its pellets go out in a wide row and hit more of them side by side', 'Kachní zobák na brokovnici: broky letí v široké řadě a trefí víc cílů vedle sebe'],
+    ['Muzzle brake for the AK-47, the MAC-10 and pistols: much less recoil, but very loud', 'Úsťová brzda na AK-47, MAC-10 a pistole: mnohem menší zpětný ráz, ale velký rámus'],
+    ['All three come out of crates and the merchant sells them for $450', 'Všechny tři padají z beden a obchodník je prodává za $450']
+  ] },
+  { version: '0.117.0', date: '2026-12-26', changes: [
+    ['The Colt 1911 is back in the whole game: in crates, the loadout, duels and Assembly', 'Colt 1911 je zpátky v celé hře: v bednách, ve výbavě, v soubojích i v rozborce']
+  ] },
+  { version: '0.116.0', date: '2026-12-26', changes: [
+    ['The micro holo sight fits the shotgun, the MAC-10 and the revolver in the loadout and in duels too, not only against zombies', 'Mikro holo jde na brokovnici, MAC-10 a revolver i ve výbavě a v 1v1, nejen proti zombíkům'],
+    ['The wide holo sight for the AK-47 and the Desert Eagle comes from crates and works in every mode', 'Široké holo na AK-47 a Desert Eagle padá z beden a funguje ve všech módech']
+  ] },
+  { version: '0.115.0', date: '2026-12-26', changes: [
+    ['Zombies: the Broken one, from wave 3. She crawls along the ceiling, hangs down over you and lets herself fall on you', 'Zombíci: Zlomená, od 3. vlny. Leze po stropě, svěsí se nad tebou a pustí se na tebe'],
+    ['Cracking joints and scratching overhead give her away. Step aside in time, or shoot or kick her down and finish her on the ground', 'Prozradí ji praskání kloubů a škrábání nad hlavou. Včas uhni, nebo ji sestřel či skopni a dodělej na zemi']
+  ] },
+  { version: '0.114.0', date: '2026-12-26', changes: [
+    ['Zombies: the merchant has the micro holo sight for the shotgun, the MAC-10 and the revolver too', 'Zombíci: obchodník má mikro holo i na brokovnici, MAC-10 a revolver'],
+    ['Zombies: a new wide holo sight for the AK-47 and the Desert Eagle, with a green arrow and a large window', 'Zombíci: nové široké holo na AK-47 a Desert Eagle, se zelenou šipkou a velkým oknem']
+  ] },
+  { version: '0.113.0', date: '2026-12-26', changes: [
+    ['Zombies: the merchant sells the Colt 1911, a pistol with harder shots than the Glock but only seven of them', 'Zombíci: obchodník prodává Colt 1911, pistoli s tvrdšími ranami než Glock, ale jen se sedmi náboji']
+  ] },
+  { version: '0.112.0', date: '2026-12-26', changes: [
+    ['The sign over the Rooftop map says DEADSTUNT now, in large metal letters', 'Nad mapou Rooftop je teď nápis DEADSTUNT z velkých plechových písmen'],
+    ['Rooftop is covered in graffiti, bullets tear it off with the wall', 'Rooftop je posprejovaný graffiti, kulky ho odlupují i se zdí'],
+    ['Rooftop looks older and more real: new bricks, peeling plaster, rust, rain stains, patched roof and wired glass', 'Rooftop vypadá starší a opravdovější: nové cihly, oprýskaná omítka, rez, stopy deště, záplatovaná střecha a sklo s drátem']
+  ] },
+  { version: '0.111.0', date: '2026-12-26', changes: [
+    ['Under your name in the corner of the menu you see how long you have played. It counts from this version on, only while the game is in sight', 'Pod svým jménem v rohu menu vidíš, jak dlouho hraješ. Počítá se od této verze a jen když je hra vidět']
+  ] },
   { version: '0.110.1', date: '2026-12-26', changes: [
     ['Find a game no longer stops when the server that connects players fails for a moment', 'Hledání hry už neskončí, když server, který spojuje hráče, na chvíli vypadne']
   ] },

@@ -11,7 +11,7 @@ const object = text => plain(parsed(text)), word = text => /^[\w-]{1,40}$/.test(
 const KEPT = {
   collection: object, settings: object, loadout: object, keys: object, names: object, find: object, 'zombies-points': object, 'zombies-wave': object,
   'music-2': text => object(text) && Array.isArray(parsed(text).heard ?? []),
-  skin: word, senses3d: word, tutorial: word
+  playtime: time, skin: word, senses3d: word, tutorial: word
 };
 const EACH = { 'assembly-best-': time, 'strip-': object };   // one for every weapon, beginnings of the names
 const SAVES = { achievements: object };                       // those kept by openSave() of the engine, they have names of their own on some addresses
