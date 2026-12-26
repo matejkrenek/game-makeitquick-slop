@@ -1,14 +1,14 @@
 // What stands close around the skyscraper: two more towers that nobody finished (towers.js), a helicopter that still looks for somebody. The city far below is ../outside.js
-//   const around = await createAround(scene, materials, person);   around.rise(h) = we are h m up;   around.update(dt)
+//   const around = await createAround(scene, materials, person, afar);   around.rise(h) = we are h m up;   around.update(dt)
 // The towers look the same every LOOP metres, so they go by however long the hoist rides
 import * as THREE from 'three';
 import { createHelicopter } from './helicopter.js';
 import { LOOP, createTowers } from './towers.js';
 
 const { PI, sin, cos } = Math, ROOFS = 42;   // m over the street under which the helicopter would meet houses
-export async function createAround(scene, m, person) {
+export async function createAround(scene, m, person, afar) {
   const towers = new THREE.Group(), quiet = o => o.traverse(x => { x.raycast = () => {}; x.castShadow = false; });
-  const near = await createTowers(towers, m, person), heli = await createHelicopter(m, person);
+  const near = await createTowers(towers, m, person, afar), heli = await createHelicopter(m, person);
   quiet(towers); quiet(heli.all); scene.add(towers, heli.all);
   let t = 0, up = 0;
   const around = {

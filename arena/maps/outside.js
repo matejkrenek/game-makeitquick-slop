@@ -3,7 +3,7 @@
 // Its parts: outside/pile.js, houses.js, cars.js, passers.js
 //   surfaces: () => ({ ...materials, ...outsideMaterials() });   const world = await createOutside(scene, plan, m, rest);   world.update(dt)
 import * as THREE from 'three';
-import { OUTSIDE } from 'engine';
+import { OUTSIDE, layered } from 'engine';
 import { canvasTexture, dice, sky } from '../../duel/maps/large/kit.js';
 import { DARK, HIGH, T } from './plan.js';
 import { carSheets, carSkins } from './outside/cars.js';
@@ -448,22 +448,50 @@ function ownWalls({ box: [x0, z0, x1, z1], gates, broken }, high) {
   return p.shape();
 }
 
+// Seen from an open house: all of the city is one shape, and every PLOT metres of it are simpler by themselves or left out, see afar.js of the engine
+const PLOT = 12;
+let whole = null;
+const wholeOf = (shapes, rest) => whole ??= (async () => {
+  const plots = new Map(), names = Object.keys(shapes[0].attributes);
+  let corners = 0;
+  for (const g of shapes) {
+    const { index, attributes: { position } } = g;
+    for (let i = 0; i < index.count; i += 3) {
+      const at = [0, 1, 2].map(k => index.getX(i + k)), key = [0, 2].map(axis => Math.floor(at.reduce((n, c) => n + position.getComponent(c, axis), 0) / 3 / PLOT)).join();
+      if (!plots.has(key)) plots.set(key, []);
+      plots.get(key).push([g, at]);
+      if (i % 30000 === 0) await rest();
+    }
+    corners += index.count;
+  }
+  const all = new THREE.BufferGeometry(), parts = [];
+  for (const name of names) all.setAttribute(name, new THREE.BufferAttribute(new Float32Array(corners * shapes[0].attributes[name].itemSize), shapes[0].attributes[name].itemSize));
+  let to = 0;
+  for (const list of plots.values()) {
+    parts.push({ from: to, count: list.length * 3 });
+    for (const [{ attributes }, at] of list) for (const c of at) { for (const name of names) { const { array, itemSize } = attributes[name]; for (let k = 0; k < itemSize; k++) all.attributes[name].array[to * itemSize + k] = array[c * itemSize + k]; } to++; }
+    await rest();
+  }
+  const making = layered(all, parts);
+  for (;;) { const o = making.next(); if (o.done) return o.value; await rest(); }
+})().catch(e => { whole = null; throw e; });
+
 // own = false: another house stands there and builds its walls itself. It is open, so the city is always drawn, and rise(m) says how high it is now
 export async function createOutside(scene, plan, m, rest, n = 1, rooms = null, afar = null, { own = true } = {}) {
   const { shapes, glows, driven, walked } = await still(rest);
   let high = heightOf(n);
   const put = (g, material, order) => { const o = new THREE.Mesh(g, material); o.position.y = -high; o.updateMatrix(); o.matrixAutoUpdate = false; o.raycast = () => {}; o.renderOrder = order; o.name = 'outside'; o.frustumCulled = !g.isInstancedBufferGeometry; scene.add(o); return o; };
-  const all = [...shapes.map(g => put(g, m.world, 0)), ...own ? [put(ownWalls(plan, high), m.world, 0)] : [], put(glows, m.glows, 1), ...driven.list.map(o => put(o.shape, m[o.what], o.what === 'carGlass' ? 0.5 : 0)), ...walked.flatMap(g => [put(g, m.passers, 0), put(g, m.passerShadows, 0)])];
+  const all = [...(own ? shapes : [await wholeOf(shapes, rest)]).map(g => put(g, m.world, 0)), ...own ? [put(ownWalls(plan, high), m.world, 0)] : [], put(glows, m.glows, 1), ...driven.list.map(o => put(o.shape, m[o.what], o.what === 'carGlass' ? 0.5 : 0)), ...walked.flatMap(g => [put(g, m.passers, 0), put(g, m.passerShadows, 0)])];
   // Cars and those who walk are drawn many times from one shape, a simpler one would forget where they are
   for (const o of all) { rooms?.add(o, OUTSIDE); await rest(); if (afar && !o.isInstancedMesh && !o.geometry.isInstancedBufferGeometry) for (const _ of afar.add(o)) await rest(); }
   // Before every picture: which cars are near enough for their finest shape
-  if (afar) { const { look } = afar; afar.look = (camera, pixels, instead) => { driven.look(camera, pixels, high); look(camera, pixels, instead); }; }
+  if (afar) { const { look } = afar; afar.look = (camera, pixels, ...how) => { driven.look(camera, pixels, high); look(camera, pixels, ...how); }; }
   // Where no window is seen nothing of it is drawn, whatever camera looks. From outside of the walls, as in the Maps view, all of it is
   const holes = !own ? [] : plan.edges.flatMap(e => e.holes.filter(h => h.kind === 'window').map(h => { const a = h.w / 2 + 0.1, [x, z] = e.turn ? [e.z, h.at] : [h.at, e.z], dx = e.turn ? T : a, dz = e.turn ? a : T; return new THREE.Box3(new THREE.Vector3(x - dx, h.y0 - 0.1, z - dz), new THREE.Vector3(x + dx, h.y1 + 0.1, z + dz)); }));
   const sight = new THREE.Frustum(), both = new THREE.Matrix4(), [x0, z0, x1, z1] = plan.box;
   for (const o of all) o.onBeforeRender = (r, s, camera) => {
     lift.value = high;
-    if (!own) { o.geometry.setDrawRange(0, Infinity); return; }   // the hospital may have left it empty, the shapes are the same ones
+    if (!own) { o.geometry.setDrawRange(0, o.geometry.runs?.whole ?? Infinity); return; }   // the hospital may have left it empty, the shapes are the same ones
     const e = camera.matrixWorld.elements, indoors = e[12] > x0 && e[12] < x1 && e[14] > z0 && e[14] < z1 && e[13] < HIGH;
     if (indoors) sight.setFromProjectionMatrix(both.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     o.geometry.setDrawRange(0, !indoors || holes.some(b => sight.intersectsBox(b)) ? Infinity : 0);
