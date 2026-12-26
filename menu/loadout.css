@@ -17,8 +17,8 @@
 .p-loadout .slot:not(.on) .worn{filter:brightness(.84) saturate(.9)}
 .p-loadout .slot:hover .worn{filter:none}
 .p-loadout .slot:is(:hover,.on) .worn .pic{scale:1.08}
-.p-loadout .slot.empty{box-shadow:inset 0 0 0 1px #e6e4d830}
-.p-loadout .slot.empty:hover{background:#2b3029d0}
+.p-loadout .slot.empty{background:#23271fc7}
+.p-loadout .slot.empty:hover{background:#363b32e0}
 .p-loadout .slot.on::before{content:"";position:absolute;inset:0;z-index:1;box-shadow:inset 0 0 0 .2cqw #e6e4d8;pointer-events:none}
 .p-loadout .slot.on::after{content:"";position:absolute;left:100%;top:50%;translate:-1px -50%;border:.55cqw solid transparent;border-left-color:#e6e4d8;border-right:0}
 .p-loadout .worn .paint{position:absolute;inset:0}
@@ -37,7 +37,7 @@
 .p-loadout .tile::after{content:none}
 .p-loadout .tile:not(.no):hover{background-color:color-mix(in srgb,var(--ground) 88%,#fff)}
 .p-loadout .tile>.pic{margin:auto;filter:drop-shadow(.1cqw .15cqw .15cqw #0004)}
-.p-loadout .tile>.paint{flex:1;margin:.2cqw 0 .3cqw;box-shadow:inset 0 0 0 1px #0003}
+.p-loadout .tile>.paint{flex:1;margin:.2cqw 0 .3cqw}
 .p-loadout .tile :is(b,small){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
 .p-loadout .tile b{font-size:max(9px,.95cqw);line-height:1.15}
 .p-loadout .tile.no{cursor:default;background:color-mix(in srgb,var(--ground) 58%,#15180f)}
@@ -49,13 +49,13 @@
 /* Colours of a piece that can be dyed */
 .p-loadout .dyes header{font-size:max(8px,.88cqw);margin-bottom:.35cqw}
 .p-loadout .dyes>div{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:.4cqw;padding-right:.4cqw}
-.p-loadout .dye{position:relative;height:2cqw;box-shadow:inset 0 0 0 1px #e6e4d840}
+.p-loadout .dye{position:relative;height:2cqw}
 .p-loadout .dye:not(.no):hover{box-shadow:inset 0 0 0 .14cqw var(--bright)}
 .p-loadout .dye.no{opacity:.42;cursor:default}
 .p-loadout .dye .bolt{position:absolute;inset:0;margin:auto;width:.95cqw;height:.95cqw;fill:#fff;filter:drop-shadow(0 0 .15cqw #000)}
 .p-loadout .dye.on{box-shadow:inset 0 0 0 .22cqw var(--hot),inset 0 0 0 .32cqw var(--bright)}
 /* What of the weapon a skin goes on */
-.p-loadout .areas{display:flex;gap:.35cqw}
-.p-loadout .areas button{flex:1;height:2.1cqw;padding:0 .6cqw;text-align:center;background:#0a100a99;box-shadow:inset 0 0 0 1px #e6e4d83d;font-size:max(8px,.92cqw);line-height:1;white-space:nowrap}
+.p-loadout .areas{display:flex;padding-right:.4cqw;gap:.35cqw}
+.p-loadout .areas button{flex:1;height:2.1cqw;padding:0 .6cqw;text-align:center;background:#23271fc7;font-size:max(8px,.92cqw);line-height:1;white-space:nowrap}
 .p-loadout .areas button:hover{background:#e6e4d82b}
-.p-loadout #panel .areas button[aria-pressed=true]{background:#e6e4d8;color:#1a1a17;box-shadow:none}
+.p-loadout #panel .areas button[aria-pressed=true]{background:#e6e4d8;color:#1a1a17}
