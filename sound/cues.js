@@ -227,6 +227,27 @@ export const adaptive = {
       take('mag-release', 0.52, { name: 'Lever', pitch: -3 }), take('steel', 0.1, { name: 'Steel box', pitch: -3, lp: 7000 })),
     cue('selector', 'Fire selector', {}, take('mag-release', 0.34, { name: 'Lever', pitch: 2 }), take('steel', 0.1, { name: 'Receiver rings', pitch: 5, hp: 900 }))
   ],
+  // The M4: a dry crack, higher and shorter than of the AK-47, and light alloy instead of stamped steel
+  'Carbine': [
+    { ...cue('m4-fire', 'Carbine shot', { last: false },
+      take('crisp', 0.72, { name: 'Crack', pitch: -1, room: 0.35, vary: 0.3, loud: 0.6 }),
+      take('rifle', 0.3, { name: 'Edge', pitch: 1, room: 0.3, vary: 0.3, loud: 0.5 }),
+      take('rifle-body', 0.95, { name: 'Boom', lp: 2100, pitch: -1, room: 0.35, vary: 0.4, loud: 0.9 }),
+      take('rifle-open', 0.72, { name: 'Roll after the shot', at: 0.03, lp: 5600, room: 0.2, vary: 0.5, loud: 1, by: [by('open', 'vol', [0, 0.6], [1, 1])] })
+    ), bus: 'shot', duck: { to: 0.4, hold: 0.03, back: 0.2 } },
+    cue('m4-dry-fire', 'Carbine hammer without a shot', { force: 0.7, on: ['empty', 'case'] },
+      take('hammer', 0.74, { name: 'Hammer', pitch: 1, by: SOFT }), take('mag-knock', 0.24, { name: 'Weight', pitch: -4, lp: 2600, by: SOFT })),
+    cue('m4-rear', 'Carbine bolt at the back', { force: 0.8 },
+      take('slide-rear', 0.5, { name: 'Buffer', pitch: -1, by: HIT }), take('mag-knock', 0.2, { name: 'Weight in the tube', pitch: -5, lp: 2200, by: SOFT })),
+    cue('m4-front', 'Carbine bolt closes', { force: 0.9 },
+      take('carrier-front', 0.62, { name: 'Lugs lock', pitch: 1, by: HIT }), take('slide-front', 0.26, { name: 'Steel', pitch: 1, by: HIT }), take('steel', 0.09, { name: 'Spring in the tube', pitch: 4, hp: 900, by: SOFT })),
+    cue('m4-catch', 'Carbine bolt stays open', { force: 0.5, byHand: false },
+      take('slide-catch', 0.56, { name: 'Bolt catch', pitch: 0, by: HIT }), take('mag-knock', 0.16, { name: 'Weight', pitch: -5, lp: 2400, by: SOFT })),
+    cue('m4-magazine-seat', 'Alloy magazine clicks in', { force: 0.6, load: 1 },
+      take('mag-seat', 0.7, { name: 'Pushed home', pitch: -1, by: HIT }), take('steel', 0.08, { name: 'Alloy box', pitch: 1, lp: 6000, at: 0.02, by: SOFT })),
+    cue('m4-magazine-release', 'Button, alloy magazine slides out', { force: 0.4, load: 0.5 },
+      take('mag-release', 0.5, { name: 'Button', pitch: 0 }), take('steel', 0.06, { name: 'Alloy box', pitch: 1, lp: 6000 }))
+  ],
   // Sounds of the Desert Eagle, used the same way. One heavy boom that rolls away longer than of the other weapons
   'Magnum': [
     { ...cue('magnum-fire', 'Magnum shot', { last: false },

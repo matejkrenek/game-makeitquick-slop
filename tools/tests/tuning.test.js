@@ -63,7 +63,7 @@ test('recoil of a weapon that is already in the hand changes', () => {
   back('weapons', 'glock-19'); assert.equal(most(), usual);
 });
 test('automatic fire is as quick as the table says', () => {
-  for (const id of ['ak-47', 'mac-10']) for (const rate of [300, table('weapons').rows.find(r => r.id === id).rate, 900, 1400]) {
+  for (const id of ['ak-47', 'mac-10', 'm4']) for (const rate of [300, table('weapons').rows.find(r => r.id === id).rate, 900, 1400]) {
     change('weapons', id, { rate });
     const { mechanics } = kind(id).data, w = createWeapon(mechanics, { random: () => 0.5 }), shots = [];
     w.set({ rounds: 20, chamber: true, auto: true }); w.on(e => { if (e.name === 'fire') shots.push(e.t); }); w.pull(mechanics.trigger.travel, 250);

@@ -29,7 +29,7 @@ test('parts that share a material are painted by their areas, and things on the 
   await wrap(coat, null); assert.ok(![receiver, guard, barrel, nut, sight].some(isPainted));
 });
 test('every weapon has the parts its areas are made of', () => {
-  const text = readFileSync(new URL('../../project.js', import.meta.url), 'utf8'), models = { 'glock-19': 'pistol', 'cz-p10c': 'pistol', 'walther-pdp': 'pistol', 'colt-1911': 'pistol', 'mac-10': 'machine', 'desert-eagle': 'open', 'r8-revolver': 'revolver', 'ak-47': 'long', 'pump-shotgun': 'long', 'svd': 'scoped', 'ssg10': 'bolted' };
+  const text = readFileSync(new URL('../../project.js', import.meta.url), 'utf8'), models = { 'glock-19': 'pistol', 'cz-p10c': 'pistol', 'walther-pdp': 'pistol', 'colt-1911': 'pistol', 'mac-10': 'machine', 'desert-eagle': 'open', 'r8-revolver': 'revolver', 'ak-47': 'long', 'm4': 'long', 'pump-shotgun': 'long', 'svd': 'scoped', 'ssg10': 'bolted' };
   for (const [id, kind] of Object.entries(models)) {
     assert.ok(text.includes(`COATS.${kind}`), kind);
     const { nodes } = JSON.parse(readFileSync(new URL(`../../models/${id}.gltf.json`, import.meta.url), 'utf8')), { areas, bare } = COATS[kind];
