@@ -1,6 +1,9 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.130.0', date: '2026-12-26', changes: [
+    ['The MP5 takes a suppressor, a compensator and a muzzle brake', 'Na MP5 jde nasadit tlumič, kompenzátor a úsťová brzda']
+  ] },
   { version: '0.129.0', date: '2026-12-26', changes: [
     ['Zombies: the Siren, a new zombie from wave 5. She stays behind, breathes in and screams, and whoever hears her runs mad for a while: faster, with burning eyes, bullets do not slow them', 'Zombíci: Siréna, nový zombík od 5. vlny. Drží se vzadu, nadechne se a zaječí, a kdo ji slyší, na chvíli se rozběsní: je rychlejší, hoří mu oči a střely ho nezpomalí'],
     ['Zombies: a shot into her throat or a kick stops the scream', 'Zombíci: střela do krku nebo kopnutí její jek utne']
