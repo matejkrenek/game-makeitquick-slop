@@ -7,7 +7,7 @@ import { alone, pace, turned } from 'engine';
 import { breakMerged, breaksOf } from '../../../arena/kit.js';
 import { slabsOf } from './slabs.js';
 
-const HIDDEN = new THREE.MeshBasicMaterial({ visible: false }), { PI, abs, max, min, floor, sin, cos } = Math, ONE = new THREE.Vector3(1, 1, 1);
+const HIDDEN = new THREE.MeshBasicMaterial({ visible: false }), FEW = 1200, { PI, abs, max, min, floor, sin, cos } = Math, ONE = new THREE.Vector3(1, 1, 1);
 
 // Always the same numbers, so a map looks the same every time
 export function dice(s) { const next = () => (s = (s * 16807) % 2147483647) / 2147483647; next.of = (a, b) => a + (b - a) * next(); next.pick = list => list[floor(next() * list.length)]; return next; }
@@ -35,8 +35,8 @@ export function chamfer(w, h, d, e = 0.01) {
   return g;
 }
 
-// base = the kit of the arena, for what hides but does not stop. cell = side of a square that is one mesh, m. rooms = createRooms() of the engine: what lies in one of them whole is a mesh of its own, and is not drawn while nobody sees into it
-export function createKit(stage, materials, base = null, { cell = 24, quiet = [], rooms = null } = {}) {
+// base = the kit of the arena, for what hides but does not stop. cell = side of a square that is one mesh, m. rooms = createRooms() of the engine: what lies in one of them whole is a mesh of its own, and is not drawn while nobody sees into it. afar = createAfar() of the engine: simpler from a distance
+export function createKit(stage, materials, base = null, { cell = 24, quiet = [], rooms = null, afar = null } = {}) {
   const { scene, person } = stage, piles = new Map(), hits = new Map(), shapes = [], stops = [], color = new THREE.Color(), rnd = dice(4711), p = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), n = new THREE.Vector3();
   let frame = new THREE.Matrix4();
   const matrix = ([x, y, z], turn = 0, scale = 1) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(Array.isArray(turn) ? new THREE.Euler(...turn, 'YXZ') : new THREE.Euler(0, turn, 0)), Array.isArray(scale) ? new THREE.Vector3(...scale) : ONE.clone().multiplyScalar(scale));
@@ -144,6 +144,11 @@ export function createKit(stage, materials, base = null, { cell = 24, quiet = []
     async finish() {
       const rest = pace();
       let count = 0;
+      // A few triangles of a room cost less when they are always drawn, together with those of others, than a draw of their own
+      for (const [key, { name, far, room, list }] of [...piles]) if (room >= 0 && list.reduce((n, g) => n + g.attributes.position.count, 0) < 3 * FEW) {
+        piles.delete(key);
+        for (const g of list) { const at = g.boundingBox.getCenter(p), all = [name, far, floor(at.x / cell), floor(at.z / cell)].join(); if (!piles.has(all)) piles.set(all, { name, far, room: -1, list: [] }); piles.get(all).list.push(g); }
+      }
       for (const { name, far, room, list } of piles.values()) {
         await rest();
         const o = new THREE.Mesh(mergeGeometries(list), materials[name]);
@@ -155,6 +160,7 @@ export function createKit(stage, materials, base = null, { cell = 24, quiet = []
         let from = 0;
         for (const g of list) { const { count } = g.attributes.position, { pane } = g.userData; if (pane) base.panes.add({ ...pane, mesh: o, from, count }); from += count; }
         for (const g of list) g.dispose();
+        if (afar) for (const _ of afar.add(o)) await rest();
       }
       piles.clear();
       for (const { surface, list } of hits.values()) {

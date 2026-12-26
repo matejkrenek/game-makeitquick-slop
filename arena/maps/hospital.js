@@ -1,7 +1,7 @@
 // Map of the zombie mode: an abandoned hospital, inside. Every floor is another one: plan.js draws up its rooms and corridors from a number, here they are built. things of the rooms are in hospital-things.js, materials in hospital-surfaces.js
 // The moon shines in through the windows, elsewhere old lamps are dying. They come from the ends of the corridors and from dark rooms, and climb in through broken windows. The lift takes the player to the next floor
 import * as THREE from 'three';
-import { createLamps, createMotes, createRooms, pace } from 'engine';
+import { createAfar, createLamps, createMotes, createRooms, pace } from 'engine';
 import { createKit, dice, lamp, sunlight } from '../../duel/maps/large/kit.js';
 import { frame, wall } from '../../duel/maps/large/build.js';
 import { lightOf } from './hospital-light.js';
@@ -53,7 +53,7 @@ async function build(stage, base, shared, plan, gates, storey) {
   // Materials that know the lamps of this floor and what stands in their way
   const lamps = createLamps(scene, { around: { ...await lightOf(plan, bulbs.map(o => ({ ...o, power: o.power * (o.alarm ? 0.3 : 1), color: new THREE.Color(o.color).toArray() })), rest), own: 0.4 } }), m = { ...shared };
   for (const name in m) if (!['lawn', 'bark'].includes(name)) m[name] = lamps.on(m[name]);
-  const rooms = roomsOf(plan), kit = createKit(stage, m, base, { quiet: ['lino', 'check', 'white', 'blood', 'dried', 'wet', 'grime', 'glow', 'beacon', 'gloom', 'pane', 'shard', 'panel', 'posters', 'shown', 'films', 'goods', 'telly', 'screens', 'flame', 'wares'], rooms }), rnd = dice(plan.seed % 99991 + 17);
+  const rooms = roomsOf(plan), afar = createAfar(), kit = createKit(stage, m, base, { quiet: ['lino', 'check', 'white', 'blood', 'dried', 'wet', 'grime', 'glow', 'beacon', 'gloom', 'pane', 'shard', 'panel', 'posters', 'shown', 'films', 'goods', 'telly', 'screens', 'flame', 'wares'], rooms, afar }), rnd = dice(plan.seed % 99991 + 17);
   kit.ground(56, 56, 'tile');
   for (const o of zones) {
     const [x0, z0, x1, z1] = o.rect, look = ROOMS[o.type]?.look ?? 'check', { ground } = ROOMS[o.type] ?? { ground: 'tile' };
@@ -72,14 +72,14 @@ async function build(stage, base, shared, plan, gates, storey) {
   dress(kit, plan, dice(plan.seed % 9973 + 5), written);
   await rest();
   ledges(kit, plan);
-  const world = plan.shop ? { update() {} } : await createOutside(scene, plan, m, rest, storey, rooms);   // the merchant has no windows
+  const world = plan.shop ? { update() {} } : await createOutside(scene, plan, m, rest, storey, rooms, afar);   // the merchant has no windows
   await rest();
   await kit.finish();
   await rest();
   const doors = createDoors(scene, m, kit), halls = createGateDoors(scene, m, plan.gates), night = new THREE.HemisphereLight(theme.sky, '#74786e', 0.88), light = lights(scene, plan, bulbs, m, lamps, night);
   const moon = sunlight(scene, '#b4cdff', 7, MOON, [23, 20], { high: HIGH });
   scene.add(night);
-  rooms.keep(scene);
+  rooms.keep(scene); scene.userData.afar = afar;
   scene.environmentIntensity = AROUND;
   scene.fog = new THREE.FogExp2('#0f1716', 0.014);
   const warn = signals(scene, plan.gates.map((d, i) => ({ at: [d.at[0] + (T / 2 + 0.06) * sin(d.turn), d.hall ? 2.95 : 2.72, d.at[1] + (T / 2 + 0.06) * cos(d.turn)], turn: d.turn, shape: new THREE.SphereGeometry(0.085, 14, 8, 0, 2 * PI, 0, PI / 2).rotateX(PI / 2), gate: gates[i] })));
