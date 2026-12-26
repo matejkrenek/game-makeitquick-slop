@@ -1,6 +1,9 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.73.1', date: '2026-12-26', changes: [
+    ['First aid and ammunition in the zombie mode have new detailed models: an open case with bandages, bottles and a syringe, and an army can full of rounds. A light stick beside them shows where they lie in the dark', 'Lékárničky a náboje v zombie módu mají nové detailní modely: otevřený kufřík s obvazy, lahvičkami a stříkačkou a armádní bedýnku plnou nábojů. Ve tmě je prozradí svítící tyčinka vedle nich']
+  ] },
   { version: '0.73.0', date: '2026-12-26', changes: [
     ['The film at the end of a zombie game is far more dramatic: through the eyes of each player, through the eyes of a zombie, with the bullet to its target and from the ground up at those who got you', 'Film na konci hry proti zombíkům je mnohem dramatičtější: očima každého hráče, očima zombíka, s kulkou až k cíli a ze země vzhůru na ty, kdo tě dostali'],
     ['Time slows at every kill, a heart beats before a fall, and the last one loses its colours and music', 'Při každém zabití se čas zpomalí, před pádem tluče srdce a poslední pád ztratí barvy i hudbu'],
