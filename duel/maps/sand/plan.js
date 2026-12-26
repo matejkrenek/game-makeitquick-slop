@@ -40,7 +40,7 @@ export const POLES = [[3.25, -3.68]];
 export const SAIL = [[-4.45, 3.3, -2.45], [3.1, 3.68, -3.5], [4.45, 3.3, 2.45], [-3.1, 3.68, 3.5]], ROPES = [[-9.75, 3.15, -5.65], [3.25, 3.72, -3.68], [9.75, 3.15, 5.65], [-3.25, 3.72, 3.68]];   // its corners and where each is tied: houses and poles
 export const PENNANTS = [[[-9.9, 3.25, -10.9], [-13, 3.4, -Z]], [[2.6, 4.1, -Z], [-1, 3.15, -10.9]], [[13.7, 3.3, -6.1], [X, 3.5, -8]]];   // strings of small flags, from and to
 
-// Houses around, each side as if it was the one at -Z: from, to, height, colour and what is on the front (see front() in buildings.js), cloth = an awning over the door
+// Houses around, each side as if it was the one at -Z: from, to, height, colour and what is on the front (see houseFront() in buildings.js), cloth = an awning over the door
 export const FRONTS = [
   { turn: 0, at: Z, list: [
     [-21.3, -15, 4.3, 'rose', { door: -17.2, windows: [[-19.6, 2.35], [-16, 2.75, 0.5, 0.7]], cloth: { of: 'red' } }],
