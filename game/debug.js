@@ -94,7 +94,7 @@ export function createDebug(root, { train, zombies }) {
     gifts(...counts.map(([, b]) => b)), el('p', {}, 'They appear in front of you once the game goes on. N in the game calls the last kind again'),
     gifts(...Object.entries(CALLS).map(([id, { name }]) => does(name, t => t.call(id, many))), does('Remove all', t => t.clear())),
     el('h2', {}, 'Wave'), gifts(...waves.map(([, b]) => b)), el('p', {}, 'Zombies you call are as tough as in this wave'),
-    gifts(gives('Start this wave', t => t.start(tests.wave)), gives('Start the boss after it', t => t.boss(tests.wave)), gives('Lift to the next floor', t => t.climb())),
+    gifts(gives('Start this wave', t => t.start(tests.wave)), gives('Start the boss after it', t => t.boss(tests.wave)), gives('Lift to the next floor', t => t.climb()), gives('Alarm on or off', t => t.alarm(), 'The power goes out, red lights and a siren. After it is switched off by a click or by the end of a wave it is calm again')),
     el('h2', {}, 'Gifts'),
     gifts(gives('+1 level', t => t.level(1)), gives('+5 levels', t => t.level(5)), gives('Big reward', t => t.prize(), 'As for a boss'), gives('Heal me', t => t.heal())),
     el('p', {}, 'Upgrades: a click gives one, the right button takes it back'), taken);

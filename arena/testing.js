@@ -51,6 +51,7 @@ export function createTesting() {
     // The boss that comes after wave n, or after the next one that has any
     boss(n) { spoiled = tests.waves = true; its.stage.boss(Math.ceil(n / STAGE) * STAGE); },
     climb() { spoiled = true; its.journey.call(); },   // the lift to the next floor
+    alarm() { spoiled = true; its.alarm.set(!its.alarm.on); },   // the power goes out, or comes back
     heal() { spoiled = true; its.stage.data.hp = its.stage.data.max_hp; },
     level(n) { spoiled = true; its.levels.raise(n); },
     prize() { spoiled = true; its.levels.prize(); },
