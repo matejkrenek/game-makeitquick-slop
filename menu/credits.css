@@ -2,7 +2,7 @@
 .p-credits #where,.p-credits #name{visibility:hidden}
 .p-credits #panel{top:0;height:86cqh;color:#f0eee4;text-shadow:0 .06em .2em #060a06d0;-webkit-mask-image:linear-gradient(#0000,#000 16%,#000 84%,#0000);mask-image:linear-gradient(#0000,#000 16%,#000 84%,#0000)}
 .p-credits #shade{background:#0a100a94}
-.p-credits #menu{height:33cqw}
+.p-credits #words{height:33cqw}
 .cast{height:100%;overflow-y:auto;scrollbar-width:none;outline:none!important}
 .cast::-webkit-scrollbar{display:none}
 .cast img{display:block;width:38cqw;margin:48cqh auto 3cqw}
