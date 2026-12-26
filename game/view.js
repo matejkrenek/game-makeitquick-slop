@@ -1,9 +1,11 @@
 // The game: the main menu over a flight through the maps (flyover.js), and its modes. Every place is made once, only one of them runs.
 // The menu needs only a still picture of a map: weapons of the range, the first map to fly through and then other maps are made while the player is in it, so that they open at once. The zombies, the duel and the assembly are made when they are first wanted,
 // their maps change inside of them. The first time the logo of the studio (engine/studio/) covers it, over that is the loading page (index.html) until the menu is ready
-import { createStudioLogo, loading } from 'engine';
+import { createStudioLogo, joinRoom, loading } from 'engine';
 import { createArenaStage } from '../arena/view.js';
 import { createAssemblyStage } from '../assembly/view.js';
+import { GAME, ZOMBIES } from '../duel/friend.js';
+import { RELAY } from '../duel/relay.js';
 import { createDuelStage } from '../duel/view.js';
 import { createRangeStage } from '../range/view.js';
 import { undress } from '../collection/own.js';
@@ -87,7 +89,7 @@ export function createGameView(root) {
     if (places.arena) return;
     const el = host();
     try {
-      const stage = createArenaStage(el, { menu, crates, music }), made = stage.start('arena-ready');
+      const stage = createArenaStage(el, { menu, crates, music, other: moved }), made = stage.start('arena-ready');
       stage.stop();
       await made;
       places.arena = { el, stage };
@@ -104,23 +106,34 @@ export function createGameView(root) {
     leave();
     await run('duel', places.duel.stage.home());
   }
-  // The room of a friend, who says what is played there
+  // The room of a friend, who says what is played there. What goes wrong is said by the screen of the duel
   async function join(code) {
     const { data } = places.range.stage, said = data.code_said;
     if (waits) return;
     waits = true; data.code_said = 'Loading…';
-    try { await fresh(); await places.duel.stage.equip(); } catch (e) { return failed('duel')(e); } finally { data.code_said = said; waits = false; }
-    if (!seen || now !== 'range') return;
+    const found = joinRoom(code, { ...GAME, relay: RELAY });
+    try { await to(await found.catch(() => null), found); } finally { data.code_said = said; waits = false; }
+  }
+  // The code was written where something else is played
+  function moved(room) { to(room).catch(failed('duel')); }
+  // room = null: it did not open, found says why
+  async function to(room, found = room) {
+    const name = room?.data?.game === ZOMBIES ? 'arena' : 'duel', from = now, off = [];
+    // What the host changes while the place is made
+    for (const type of ['map', 'to', 'arms', 'game']) if (room) off.push(room.on(type, d => { if (name === 'arena') { if (type === 'map' && d) Object.assign(room.data, { map: d.map, seed: d.seed }); } else room.data[type] = d; }));
+    try { await (name === 'arena' ? horde() : fresh()); await places[name].stage.equip(); } catch (e) { room?.leave(); return failed(name)(e); }
+    for (const f of off) f?.();
+    if (!seen || now !== from) { room?.leave(); return; }
     leave();
-    await run('duel', 'duel-friend');
-    await places.duel.stage.join(code);
+    await run(name, name + '-friend');
+    await places[name].stage.join(found);
   }
   const teams = () => duel('teams');
   async function fresh() {
     if (places.duel) return;
     const el = host();
     try {
-      const stage = createDuelStage(el, { menu, loadout, crates, music }), made = stage.start();
+      const stage = createDuelStage(el, { menu, loadout, crates, music, other: moved }), made = stage.start();
       stage.stop();
       await made;
       places.duel = { el, stage };

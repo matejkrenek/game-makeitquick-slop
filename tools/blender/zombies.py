@@ -5,7 +5,7 @@ Bodies, clothes, hair and skins are the graphical assets of MakeHuman (CC0, see 
 
 Every body is stretched to the joints of the dummy, limb by limb, so 3d/puppet.js moves it and it falls exactly like the dummy. It stands straight with its arms down and looks to -Z, metres.
 Attributes of the only mesh: skinIndex are numbers of parts in the order of PARTS of puppet.js, 15 is the jaw; _mark = [cloth that can be dyed, glow of the eyes, hair, 1].
-`extras` of the mesh: jaw = its joint, lod = indices of a coarse shape on the same points, for shadows and far away, soft = { triangles of each part, first and count } of the index, which is sorted by the parts.
+`extras` of the mesh: jaw = its joint, eyes = middle of the left and of the right eyeball, face = what the face can do, see FACE and write(), lod = indices of a coarse shape on the same points, for shadows and far away, soft = { triangles of each part, first and count } of the index, which is sorted by the parts.
 """
 import base64
 import ctypes
@@ -81,8 +81,20 @@ CAST = {
     'patient': {'seed': 10, 'body': {**build('caucasian', 'male', 'old', 1.9, 1.9), 'torso/torso-muscle-dorsi-incr': 0.8, 'neck/neck-scale-horiz-incr': 1.4, 'neck/neck-scale-depth-incr': 1.0, 'head/head-square': 0.6, 'stomach/stomach-pregnant-incr': 0.4, **both('eyes/{}-eye-push1-in', 1), 'asym/asym-cheek-1-l': 1, 'asym/asym-brown-1-r': 1}, 'skin': 'middleage_lightskinned_male_diffuse2', 'tone': (0.58, 0.52, 0.50), 'wear': ['male_casualsuit06', None], 'topless': True, 'hair': None, 'boils': True, 'gore': 1.3,
                 'wounds': [('head', (40, 150, -40), 60), ('chest', (0, 120, -180), 95), ('chest', (-120, 200, -120), 60), ('arm_L', (-20, -120, -50), 85), ('fore_R', (0, -120, -40), 70), ('thigh_R', (0, -200, -100), 70)]}
 }
+# What the face can do, in the order 3d/face.js of the engine knows: targets of MakeHuman and how much of each at 1. half = only the left (-1) or the right (1) half of the face
+UNIT = 'expression/units/caucasian/'
+FACE = [
+    ('shut_L', {UNIT + 'eye-left-closure': 1}, 0), ('shut_R', {UNIT + 'eye-right-closure': 1}, 0),
+    ('angry', {UNIT + 'eyebrows-left-down': 0.9, UNIT + 'eyebrows-right-down': 0.9, UNIT + 'nose-compression': 1}, 0),
+    ('pain', {UNIT + 'eyebrows-left-inner-up': 1.3, UNIT + 'eyebrows-right-inner-up': 1.3, UNIT + 'eyebrows-left-up': 0.6, UNIT + 'eyebrows-right-up': 0.6}, 0),
+    *((f'snarl_{s}', {UNIT + 'mouth-upward-retraction': 0.7, UNIT + f'nose-{side}-elevation': 1, UNIT + f'nose-{side}-dilatation': 1}, o) for s, side, o in (('L', 'left', -1), ('R', 'right', 1))),
+    ('stretch', {UNIT + 'mouth-depression-retraction': 0.8, UNIT + 'mouth-retraction': 0.7, UNIT + 'neck-platysma': 0.9}, 0),
+    ('pucker', {UNIT + 'mouth-protusion': 0.6, UNIT + 'mouth-pursing': 0.55}, 0),
+    ('puff', {'cheek/l-cheek-volume-incr': 1.6, 'cheek/r-cheek-volume-incr': 1.6, UNIT + 'mouth-compression': 0.4}, 0)
+]
 # How many triangles each piece keeps, and how dense its texture is
-KEEP = {'body': 3900, 'cloth': 2900, 'shoes': 500, 'hair': 750, 'eyes': 120, 'teeth': 460}
+HEAD = 2900
+KEEP = {'body': 4500, 'cloth': 2900, 'shoes': 500, 'hair': 750, 'eyes': 120, 'teeth': 460}
 DENSE = {'body': 1.0, 'cloth': 0.72, 'shoes': 0.6, 'hair': 0.8, 'eyes': 2.0, 'teeth': 1.5}
 
 base, targets = np.load(path('3dobjs', 'base.npz')), np.load(TARGETS)
@@ -308,18 +320,22 @@ def simpler(index, p, extra, keep, error, still=False):
     return out[:call(*first, extra.ctypes.data_as(numbers), size(4 * len(weigh)), weigh.ctypes.data_as(numbers), size(len(weigh)), None, size(keep * 3), number(error), ctypes.c_uint(int(still)), None)]
 
 
-def piece(name, kind, p, g, quads, uvs, texco, colour, bumps=None, keep=1000, sew=None):
-    """Points split where the map is cut, made simpler. colour, bumps = pictures, sew = the points look where they do with these quads, which go on in another piece"""
+def piece(name, kind, p, g, quads, uvs, texco, colour, bumps=None, keep=1000, sew=None, moves=None):
+    """Points split where the map is cut, made simpler. colour, bumps = pictures, sew = the points look where they do with these quads, which go on in another piece, moves = how far each point goes with every shape of FACE"""
     f, t = triangles(quads, uvs)
-    n = normals(p, f if sew is None else triangles(sew, sew)[0])
+    whole = f if sew is None else triangles(sew, sew)[0]
+    n = normals(p, whole)
     pairs, back = np.unique(np.stack([f.ravel(), t.ravel()], 1), axis=0, return_inverse=True)
     P, G, N, T = p[pairs[:, 0]], g[pairs[:, 0]], n[pairs[:, 0]], texco[pairs[:, 1]]
     index = back.reshape(-1).astype(np.uint32)
     if len(index) // 3 > keep:
         extra = np.concatenate([N * 0.6, T * 2.0, G * 0.35], 1) * 0.12
+        if moves is not None:   # lids and lips keep the points they need to move
+            extra = np.concatenate([extra, np.linalg.norm(moves, axis=2).T[pairs[:, 0]] * [0.09 if n.startswith('shut') else 0.03 for n, *_ in FACE]], 1)
         index = simpler(index, P / np.ptp(P, 0).max(), extra, keep, 0.2, sew is not None)
     used, index = np.unique(index, return_inverse=True)
-    return {'name': name, 'kind': kind, 'p': P[used], 'g': G[used], 'n': N[used], 't': T[used], 'f': index.reshape(-1, 3), 'colour': colour, 'bumps': bumps}
+    face = None if moves is None else np.stack([np.stack([m, normals(p + m, whole) - n], 1)[pairs[used, 0]] for m in moves], 1)   # points, shapes, [way, change of the normal]
+    return {'name': name, 'kind': kind, 'face': face, 'p': P[used], 'g': G[used], 'n': N[used], 't': T[used], 'f': index.reshape(-1, 3), 'colour': colour, 'bumps': bumps}
 
 
 def pieces(one):
@@ -355,12 +371,36 @@ def pieces(one):
     lost = np.zeros(len(p), bool)
     lost[list(hidden)] = True
     ok = (q.max(1) < BODY) & ~lost[q].all(1)
+    moves = []
+    edge = np.concatenate([np.stack([q[ok][:, a], q[ok][:, b]], 1) for a, b in ((0, 1), (1, 2), (2, 3), (3, 0), (1, 0), (2, 1), (3, 2), (0, 3))])
+    many = np.maximum(np.bincount(edge[:, 0], minlength=len(p)), 1)[:, None]
+    around = lambda x: np.stack([np.bincount(edge[:, 0], x[edge[:, 1], k], len(p)) for k in range(3)], 1) / many
+    e = next(o['p'] for o in out if o['name'] == 'eyes')
+    ball = {side: (e[e[:, 0] * o > 0].min(0) + e[e[:, 0] * o > 0].max(0)) / 2 for side, o in (('left', -1), ('right', 1))}
+    BALL = np.ptp(e[e[:, 0] > 0], 0).max() / 2
+    for _, shape, half in FACE:
+        v = body.raw.copy()
+        for name, share in shape.items():
+            v[targets[f'targets/{name}.index']] += targets[f'targets/{name}.vector'].astype(float) * 1e-3 * share
+        m = body.pose(body.game(v), W)[0] - p
+        if 'mouth' in ''.join(shape):   # skin gives way softly, otherwise a cheek folds over the lip
+            for _ in range(6):
+                m = m * 0.4 + around(m) * 0.6
+        if name.endswith('closure'):   # over the eyeball, which bulges out under it, without the folds it has when it is open
+            lid = ease(0.3, 2.5, np.linalg.norm(m, axis=1))[:, None]
+            x = p + m
+            for _ in range(8):
+                x += (around(x) - x) * lid * 0.5
+                d = np.linalg.norm(x - ball[name.split('-')[1]], axis=1, keepdims=True)
+                x += (x - ball[name.split('-')[1]]) * (np.maximum(d, BALL + 1.3) / d - 1) * lid
+            m = x - p
+        moves.append(m * ease(-6, 6, p[:, :1] * half) if half else m)
     # The head apart, it keeps more triangles
     top = g[q][..., [2, 15]].sum(-1).mean(1) > 0.5
     skin = picture(path('skins', 'textures', one['skin'] + '.png'))
     rest = (ok & ~top).sum() * 2
-    out.append(piece('body', SKIN, p, g, q[ok & top], u[ok & top], base['texco'], skin, None, 2300, q[ok]))
-    out.append(piece('body', SKIN, p, g, q[ok & ~top], u[ok & ~top], base['texco'], skin, None, min(rest, KEEP['body'] - 2300 + (900 if topless else 0)), q[ok]))
+    out.append(piece('body', SKIN, p, g, q[ok & top], u[ok & top], base['texco'], skin, None, HEAD, q[ok], np.array(moves)))
+    out.append(piece('body', SKIN, p, g, q[ok & ~top], u[ok & ~top], base['texco'], skin, None, min(rest, KEEP['body'] - HEAD + (900 if topless else 0)), q[ok]))
     return body, out
 
 
@@ -597,6 +637,7 @@ def paint(one, list_, maps, body):
     height = height * (1 - m) + ease(-0.15, 0.03, raw) * 1.5 - m * 3.5 + m * (fibre - 0.5) * 4 - ease(0.3, 0.9, raw) * 3
     # Threads around the holes of cloth
     height += np.where(cloth_ | shoe, (noise(p, 5, 2, 50) - 0.5) * 0.6 + (noise(p, 60, 3, 51) - 0.5) * 3.0, 0)
+    colour, rough = throat(colour, rough, skin, teeth, p, n, mouth)
     colour *= (0.76 + 0.24 * ao)[:, None]
     # --- Out: whole pictures, empty places filled by their neighbours
     def whole(x):
@@ -635,6 +676,22 @@ def occlusion(list_):
             seen = sum(tree.ray_cast(at, Vector(w), 160)[0] is None for w in d)
             out[i] = seen / 28
         o['ao'] = out
+    # Skin of the lids is folded away behind the eyes that are open. It gets the light it has when they are shut
+    shut = [o for o in list_ if o['face'] is not None]
+    for o in shut:
+        way = o['face'][:, 0, 0] + o['face'][:, 1, 0]
+        lid = ease(0.2, 1.5, np.linalg.norm(way, axis=1))
+        o['ao'] = o['ao'] + (np.maximum(o['ao'], 0.7) - o['ao']) * lid
+
+
+def throat(colour, rough, skin, teeth, p, n, mouth):
+    """The inside of the mouth: dark, wet only a little, so that nothing shines in there when it opens"""
+    d = (p - mouth) / [36, 44, 76] - [0, 0, 0.62]
+    within = np.sum(n * unit(mouth + [0, 0, 28] - p), 1)   # its walls look to the middle, the face looks away from it
+    deep = teeth * ease(14, 30, p[:, 2] - mouth[2])
+    colour, rough = mix(colour, colour * [0.34, 0.16, 0.15], deep), rough + (0.85 - rough) * deep
+    k = skin * ease(1.1, 0.8, np.linalg.norm(d, axis=1)) * ease(0.0, 0.3, within) * ease(4, 9, p[:, 2] - mouth[2])
+    return mix(colour, np.float32([0.11, 0.022, 0.02]) * (0.5 + 0.8 * noise(p, 12, 3, 70))[:, None], k), rough + (0.75 - rough) * k
 
 
 def write(name, list_, body, images):
@@ -686,15 +743,24 @@ def write(name, list_, body, images):
         file = f'{name}_{what}.webp'
         im.save(os.path.join(MODELS, file), quality=quality, method=6, alpha_quality=60, exact=True)
         files.append(file)
-    lod = base64.b64encode(low.astype('<u2').tobytes()).decode()
+    text = lambda *a: base64.b64encode(b''.join(x.tobytes() for x in a)).decode()
+    lod = text(low.astype('<u2'))
+    # The face: numbers of the points that move, then for each of them and each shape its way (127 = `far` m) and the change of its normal (127 = 2)
+    move = np.concatenate([np.zeros((len(o['p']), len(FACE), 2, 3)) if o['face'] is None else o['face'] for o in list_])
+    move[:, :, 0] /= 1000
+    points = np.flatnonzero(np.linalg.norm(move[:, :, 0], axis=2).max(1) > 1e-4)
+    far = float(np.abs(move[:, :, 0]).max())
+    face = {'shapes': [n for n, *_ in FACE], 'far': round(far, 5), 'count': len(points), 'data': text(points.astype('<u2'), np.round(move[points] / np.array([far, 2])[:, None] * 127).clip(-127, 127).astype(np.int8))}
+    eye = p[kind == EYE]
+    eyes = [((eye[eye[:, 0] * s > 0].min(0) + eye[eye[:, 0] * s > 0].max(0)) / 2).round(5).tolist() for s in (-1, 1)]
     gltf = {'asset': {'version': '2.0', 'generator': 'zombies.py'}, 'extensionsUsed': ['KHR_mesh_quantization', 'EXT_texture_webp'], 'extensionsRequired': ['KHR_mesh_quantization', 'EXT_texture_webp'], 'scene': 0, 'scenes': [{'nodes': [0]}], 'nodes': [{'name': name, 'mesh': 0}],
-            'meshes': [{'name': name, 'primitives': [{'attributes': attributes, 'indices': index, 'material': 0}], 'extras': {'jaw': (body.jaw / 1000).round(4).tolist(), 'soft': soft, 'lod': lod}}],
+            'meshes': [{'name': name, 'primitives': [{'attributes': attributes, 'indices': index, 'material': 0}], 'extras': {'jaw': (body.jaw / 1000).round(4).tolist(), 'eyes': eyes, 'face': face, 'soft': soft, 'lod': lod}}],
             'materials': [{'name': name, 'alphaMode': 'MASK', 'alphaCutoff': 0.45, 'doubleSided': False, 'normalTexture': {'index': 1}, 'occlusionTexture': {'index': 2}, 'pbrMetallicRoughness': {'baseColorTexture': {'index': 0}, 'metallicRoughnessTexture': {'index': 2}, 'metallicFactor': 0}}],
             'textures': [{'extensions': {'EXT_texture_webp': {'source': i}}, 'sampler': 0} for i in range(3)], 'images': [{'mimeType': 'image/webp', 'uri': x} for x in files], 'samplers': [{'magFilter': 9729, 'minFilter': 9987}],
             'accessors': accessors, 'bufferViews': views, 'buffers': [{'byteLength': len(data), 'uri': 'data:application/octet-stream;base64,' + base64.b64encode(data).decode()}]}
     with open(os.path.join(MODELS, name + '.gltf.json'), 'w') as out:
         json.dump(gltf, out, separators=(',', ':'))
-    say(name, len(f), 'triangles', len(p), 'points,', len(low) // 3, 'coarse,', [round(os.path.getsize(os.path.join(MODELS, x)) / 1024) for x in (name + '.gltf.json', *files)], 'KB')
+    say(name, len(f), 'triangles', len(p), 'points,', len(low) // 3, 'coarse,', len(points), 'in the face,', [round(os.path.getsize(os.path.join(MODELS, x)) / 1024) for x in (name + '.gltf.json', *files)], 'KB')
 
 
 for name in [a for a in sys.argv[3:] if a in CAST] or CAST:

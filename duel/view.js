@@ -14,10 +14,10 @@ import { FOCUS, createFocusing } from '../range/focus.js';
 import { KEYS, createShooter } from '../range/shooter.js';
 import { carried } from '../range/weapons.js';
 import { tr } from '../lang/index.js';
-import { LIME, capWidth, keycap, measure, write } from '../ui/draw.js';
+import { capWidth, keycap, measure, write } from '../ui/draw.js';
 import { keys } from '../ui/keys.js';
 import { LONG, TEAMS, names } from '../ui/names.js';
-import { slowed } from '../ui/hud.js';
+import { overHead, slowed } from '../ui/hud.js';
 import { settings } from '../ui/settings.js';
 import { collection } from '../collection/own.js';
 import { forDuel } from '../collection/rewards.js';
@@ -44,6 +44,7 @@ import { BODY, createOpponent } from './opponent.js';
 import { RELAY } from './relay.js';
 import { createSearch } from './search.js';
 import { createSheet } from './sheet.js';
+import { seenAs as stateOf } from './seen.js';
 import { createSpectate } from './spectate.js';
 import { createVeil } from './veil.js';
 import { createWatch } from './watch.js';
@@ -84,8 +85,8 @@ export const screens = () => [
   filmsScreen('duel-films', '1 v 1, replays')
 ];
 
-// menu() = back to the main menu, or to the screen of it that is given, loadout() and crates() = open them and come back, see game/view.js. It begins on the map from the settings and follows them while its first screen is open: only the map is changed, fighters and weapons stay
-export function createDuelStage(host, { menu, loadout, crates, music }) {
+// menu() = back to the main menu, or to the screen of it that is given, loadout() and crates() = open them and come back, other(room) = the code was of the zombies, see game/view.js. It begins on the map from the settings and follows them while its first screen is open: only the map is changed, fighters and weapons stay
+export function createDuelStage(host, { menu, loadout, crates, music, other: elsewhere = () => {} }) {
   const heat = createHeat(8);
   let met = 0;   // s for which the music still remembers that the player saw him
   const shooter = createShooter({ room: 'arena', fighter: 'player' }), wounds = createWounds(shooter), veil = createVeil(), places = new Map();
@@ -168,6 +169,7 @@ export function createDuelStage(host, { menu, loadout, crates, music }) {
   const friend = createFriend({
     net: { createRoom, joinRoom, createTrail }, match, lasts: FOCUS, names: () => names.now, harm: harmOf, kit: id => id === 'me' ? foe && shooter.kit : fighters().find(f => f.id === id)?.kit,   // the weapons may still be loading
     on: {
+      other: elsewhere,
       change() {
         const { data } = stage, { status } = friend;
         Object.assign(data, { net: status, again: friend.waits ? friend.say(many ? 'Your friends want to play again' : 'Your friend wants to play again') : '', friend: friend.waits && !many ? friend.say('Your friend is ready') : friend.text, whom: whom(), code: friend.code, guest: friend.guest, goal: goal(), unknown: friend.unknown, arms: ARMS[arms().rule], standing: status ? 'The duel goes on' : 'Paused', invite: friend.invite && !friend.full ? tr('Code for a friend: {0}', friend.invite) : '' });
@@ -522,11 +524,6 @@ export function createDuelStage(host, { menu, loadout, crates, music }) {
     const p = heard.copy(point).applyMatrix4(stage.person.camera.matrixWorldInverse), distance = p.length();
     return { distance, pan: distance > 0.01 ? 0.8 * p.x / distance : 0 };
   }
-  // Where somebody is and what they do, as friends are told: of = this stage or the one of a bot, vy = how quickly they rise
-  function stateOf({ person, input }, vy, beam = true) {
-    const { position: { x, y, z }, gait, lying, tumble } = person;
-    return { x, y, z, yaw: person.yaw, pitch: person.pitch, vx: gait.vx, vy, vz: gait.vz, leaning: person.leaning, crouching: person.crouching, sliding: person.sliding, dodging: !!person.dodging, air: person.airborne, aim: input.down('aim'), beam: beam !== false, run: input.down('run') && person.speed > 0.5, ready: person.ready, vaulting: !!person.vault, walling: !!person.wallrun, thrown: person.thrown, falls: !!tumble, onBack: !!tumble && tumble.name !== 'front', lying: !!lying?.on, axis: lying?.axis ?? 0, spin: lying?.spin ?? 0, zoom: person.magnified, climb: person.climbing?.plan.seed ?? '' };
-  }
   const risen = {};
   function riseOf({ id, person: { position: { y } } }, dt) { const one = risen[id] ??= { y, vy: 0 }; if (dt) { one.vy = (y - one.y) / dt; one.y = y; } return one.vy; }
   // Two bodies cannot be at one place
@@ -579,14 +576,7 @@ export function createDuelStage(host, { menu, loadout, crates, music }) {
   // The teammate is known by a sign over the head, also behind a wall
   function badge(g, w, h, camera) {
     const { mate } = more;
-    if (mate.figure.limp) return;
-    const { head } = mate.figure.one.parts, p = at.set(head.x, head.y + 0.42, head.z), far = p.distanceTo(camera.position);
-    if (p.project(camera).z > 1) return;
-    const x = (p.x + 1) / 2 * w, y = (1 - p.y) / 2 * h;
-    g.save(); g.globalAlpha = far < 1.5 ? 0.35 : 0.9; g.fillStyle = LIME;
-    g.beginPath(); g.moveTo(x - 3.5, y - 3); g.lineTo(x + 3.5, y - 3); g.lineTo(x, y + 1.5); g.fill();
-    write(g, nameOf('mate'), x, y - 9, { align: 0.5, color: LIME, raw: true });
-    g.restore();
+    if (!mate.figure.limp) overHead(g, w, h, camera, mate.figure.one.parts.head, nameOf('mate'));
   }
   const lobbied = screen => ['duel-ready', 'duel-friend', 'duel-names'].includes(screen);   // both stand beside these
   // Names as the menu shows them, and as they are over the fight

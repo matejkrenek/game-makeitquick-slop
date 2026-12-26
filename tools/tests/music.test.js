@@ -2,9 +2,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { stat } from 'node:fs/promises';
+import { CREDITS } from '../../data/credits.js';
 import { SONGS } from '../../sound/songs.js';
 import { fromName, readTags } from '../../game/tags.js';
-import { BEAT, LEAD, PHASES, THEME } from '../../sound/theme.js';
+import { BEAT, LEAD, PHASES, THEME, THEMES } from '../../sound/theme.js';
 import { changeOf, nextBeat, phaseOf } from '../../game/theme.js';
 import { mayChange, pick } from '../../game/shuffle.js';
 import { createHeat, tensionOf } from '../../game/tension.js';
@@ -55,6 +56,11 @@ test('every phase of the main theme has its file, as long as the game thinks', a
     const seconds = (await stat(new URL(url))).size * 8 / 128000;   // all are mp3 of 128 kb/s
     assert.ok(seconds > long + 2 * LEAD - 0.01 && seconds < long + 2 * LEAD + 0.15, `${id}: ${seconds} s`);
   }
+});
+test('the other theme songs have their files, authors and a place in the credits', async () => {
+  const rows = CREDITS.flatMap(group => group.rows);
+  assert.equal(new Set([THEME, ...THEMES, ...SONGS].map(s => s.id)).size, 1 + THEMES.length + SONGS.length);
+  for (const s of THEMES) assert.ok(s.about && s.by === THEME.by && (await stat(new URL(s.url))).size > 1e6 && rows.some(r => r.who === s.title), s.id);
 });
 test('phases of the theme follow the tension and do not flicker', () => {
   assert.deepEqual([0, 0.2, 0.5, 0.9].map(k => phaseOf('calm', k)), ['calm', 'tense', 'fight', 'fury']);

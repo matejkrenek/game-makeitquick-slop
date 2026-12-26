@@ -27,7 +27,7 @@ function ride({ slow = 0 } = {}) {
   const person = { position: { x: 0, y: 0, z: SOUTH + 1.4 } }, others = [], log = [], near = z => Math.abs(z - SOUTH) < 0.55, lift = () => ({ light: { intensity: 0 }, dim: 1, open: 1, call(go) { this.go = go; }, inside: ({ z }) => z > SOUTH + 0.5, between: ({ z }) => near(z) });
   const place = () => ({ made: { lift: lift(), number: { show() {} } } });
   let here = place();
-  const journey = createJourney({ person, others: () => others, say: id => log.push(id), onFloor: n => log.push('floor ' + n), build: () => new Promise(done => setTimeout(() => done(place()), slow)), arrive: async next => { here = next; journey.begin(next); } });
+  const journey = createJourney({ people: () => [person], others: () => others, say: id => log.push(id), onFloor: n => log.push('floor ' + n), build: () => new Promise(done => setTimeout(() => done(place()), slow)), arrive: async next => { here = next; journey.begin(next); } });
   journey.begin(here);
   const go = async s => { for (let t = 0; t < s; t += 0.05) { journey.update(0.05); if (Math.round(t * 20) % 10 === 0) await new Promise(done => setTimeout(done)); } };
   return { journey, person, others, log, go, get lift() { return here.made.lift; } };
