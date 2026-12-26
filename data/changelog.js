@@ -1,6 +1,9 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.80.1', date: '2026-12-26', changes: [
+    ['Zombie mode is much faster in the hospital: rooms, zombies and parts of the city that you cannot see are not drawn and things far away are simpler, everything looks the same', 'Zombie mód je v nemocnici mnohem rychlejší: pokoje, zombíci a části města, na které není vidět, se nekreslí a vzdálené věci jsou jednodušší, vypadá všechno stejně']
+  ] },
   { version: '0.80.0', date: '2026-12-26', changes: [
     ['A serious line of hats in the crates: fedoras, tweed flat caps, peaked caps of officers, combat helmets with a headset and a helmet with night vision goggles', 'Seriózní řada čepic v bednách: fedory, tvídové bekovky, důstojnické čepice, bojové helmy se sluchátky a helma s brýlemi pro noční vidění'],
     ['New masks: an agent with sunglasses and an earpiece, gas masks and two army camouflages', 'Nové masky: agent se slunečními brýlemi a sluchátkem v uchu, plynové masky a dvoje armádní maskáče']
