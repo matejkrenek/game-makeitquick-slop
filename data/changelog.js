@@ -1,6 +1,14 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.97.0', date: '2026-12-26', changes: [
+    ['A new HUD: smaller, black and in a narrow font', 'Nový HUD: menší, černý a s úzkým písmem'],
+    ['On the right you see the rounds as they lie in the magazine and how it gets empty', 'Vpravo vidíš náboje, jak leží v zásobníku a jak ubývají'],
+    ['On the left is your card with a picture, life and focus, over it your friends', 'Vlevo je tvoje karta s obrázkem, životy a fokusem, nad ní kamarádi'],
+    ['The score at the top has pictures and names of players and shows who is close to the win', 'Skóre nahoře má obrázky a jména hráčů a ukazuje, kdo má blízko k výhře'],
+    ['The scoreboard on Tab is smaller, with pictures of players and ping in colours', 'Tabulka na Tab je menší, s obrázky hráčů a barevným pingem'],
+    ['The combo is smaller, in the same place', 'Kombo je menší, na stejném místě']
+  ] },
   { version: '0.96.2', date: '2026-12-26', changes: [
     ['The note about a new achievement is lower and has a smaller picture', 'Oznámení o novém achievementu je nižší a má menší obrázek']
   ] },
