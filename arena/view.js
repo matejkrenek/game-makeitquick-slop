@@ -508,7 +508,7 @@ export function createArenaStage(host, { menu, loadout: dress, crates, music, ot
     data.furthest = bestWave(place.id);
     const men = party.guest || party.hosting ? everybody() : crewed ?? everybody();   // when the host has left nobody is there any more
     data.table = tableOf(men.map(m => ({ ...m, down: false })), ENDED);
-    shooter.letGo(); shooter.asked = false;
+    shooter.letGo(); shooter.asked = false; reels.soon();
     // The fall is still seen, then the film and after it the results
     if (data.hp <= 0 && !down) { sinks(); film.fell('me', why); }
     enemies.free(); enemies.tame = true;   // they come, but it is over
@@ -753,8 +753,8 @@ export function createArenaStage(host, { menu, loadout: dress, crates, music, ot
         onBurst(one, kills, mine) { tell('burst', { kills, mine }); }
       });
       const called = who => who === 'me' ? names.now.me || tr('You') : nameOf(who);
-      film = createFilm(s, { shooter, body, blood, enemies, mates, sight: () => place.walls, panes: () => place.panes, moves: () => place.made?.moving?.map(o => o.root) ?? [], waveOf: () => s.data.wave, hush: yes => music.hush?.(yes), maskOf: who => who === 'me' ? faceOf(settings.now) : maskOf(who), nameOf: called });
-      reels = createReels(s, { film, nameOf: called, mood: (scene, dt = 0) => { alarm.jump((scene?.t ?? film.time) >= dark); shines(dt); } });
+      film = createFilm(s, { shooter, body, blood, enemies, mates, sight: () => place.walls, panes: () => place.panes, moves: () => place.made?.moving?.map(o => o.root) ?? [], waveOf: () => s.data.wave, maskOf: who => who === 'me' ? faceOf(settings.now) : maskOf(who), nameOf: called });
+      reels = createReels(s, { film, music, nameOf: called, mood: (scene, dt = 0) => { alarm.jump((scene?.t ?? film.time) >= dark); shines(dt); } });
       climbs(); journey.begin(place); enemies.enter(place.map, place.made?.rooms, place.made?.metal);
       boxes = createBoxes(s, { say, onTake: take, onPut(i, x, z) { party.say('box', { i, x, z }); }, onTook(i) { party.say('took', { i, part: upgrades.gift }); } }); boxes.enter(place.map);
       shooter.melee = { others: () => enemies.live, onHit: enemies.strike, crowd: true, grip: () => enemies.held ?? enemies.grip?.one ?? null };
