@@ -9,7 +9,7 @@ let group = 'all', order = null;   // the order stays while a kind is open, so n
 
 const place = i => i.claimed ? 1 : i.done ? 0 : 2;
 const pays = n => `<span class="pay">${n}${BRASS}</span>`;
-const line = (now, goal) => `<span class="line"><i style="width:${now / goal * 100}%"></i></span>`;
+const line = (now, goal) => `<span class="much"><i style="width:${now / goal * 100}%"></i></span>`;
 const picture = icon => { const [x, y] = CELLS[icon]; return `<i style="background-image:url('${SHEET}');background-size:${(WIDE + 1) * 100}% ${(HIGH + 1) * 100}%;background-position:${x / SIZE / WIDE * 100}% ${y / SIZE / HIGH * 100}%"></i>`; };
 function state(item) {
   const { id, done, claimed, now, goal } = item;
