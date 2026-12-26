@@ -11,7 +11,7 @@ import { STRIKES } from './strikes.js';
 import { cleaned } from '../ui/names.js';
 import { tr } from '../lang/index.js';
 import { createHerd, pack, unpack } from './herd.js';
-import { BOSSES, KINDS, WEAPONS } from './waves.js';
+import { BLASTS, BOSSES, KINDS, WEAPONS } from './waves.js';
 
 export const PLAYERS = 4;
 const EVERY = 1 / 40, HERD = 1 / 20;             // s between two messages where a player is, and where the zombies are
@@ -58,6 +58,7 @@ export const WORDS = {
   box: ['host', boxOf],
   took: ['all', d => whole(d?.i, 20) ? { i: d.i, part: share(d.part, 1) ? d.part : 0, seat: whole(d.seat, PLAYERS) ? d.seat : null } : null],   // whoever says it stood at the box, part = how much of it the others get as well
   harm: ['all', harmFrom],
+  blast: ['all', d => BLASTS[d?.id] && point(d.at) && point(d.normal) ? few(d, ['at', 'normal', 'id']) : null, URGENT],   // a grenade of whoever says it went off there
   chip: ['all', biteOf],
   glass: ['all', shardsOf, URGENT],
   sync: ['guest', () => ({})]

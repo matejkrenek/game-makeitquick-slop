@@ -29,8 +29,15 @@ export const WEAPONS = {
   'r8-revolver': { harm: 92, push: 2, through: 0.3, off: 0.9 },
   'ssg10': { harm: 150, push: 2.8, through: 0.65, off: 1 },
   'svd': { harm: 86, push: 2.2, through: 0.6, off: 1 },
-  'mac-10': { harm: 30, push: 1.1, through: 0, off: 0.45 }   // eighteen of them a second
+  'mac-10': { harm: 30, push: 1.1, through: 0, off: 0.45 },   // eighteen of them a second
+  'm79': { harm: 60, push: 2.4, through: 0, off: 0.9 }   // only the blow of the grenade itself, its explosion is in BLASTS
 };
+// What explodes, by the id of its weapon. harm = of a player who is right in it, wherever it hits: a healthy one lives when the grenade only fell beside them, a direct hit kills because it strikes as well. zombies = the same for a zombie, own = for the one who shot it in the zombie mode.
+// near and reach = m where all of it is felt and where it ends, glass = m within which panes break, push, fells, throws and stun as in STRIKES
+export const BLASTS = {
+  'm79': { harm: 85, zombies: 560, own: 60, near: 0.8, reach: 4.6, glass: 4, push: 2.4, fells: 4.2, throws: 5, stun: 0.4 }
+};
+export const blastId = weapon => weapon + '-blast', blastOf = id => id.endsWith('-blast') ? BLASTS[id.slice(0, -6)] : undefined;   // how a hit by an explosion is called where others have the id of a weapon
 // Harm into a whole arm or leg, before PLACES, after which the part that is hit comes off while its owner still lives: two or three shots of a pistol, one of a strong weapon. Without a leg it crawls, without arms it only bites
 export const LIMBS = { arm: 80, fore: 60, hand: 45, thigh: 85, shin: 60, foot: 45 };
 export const holds = (limb, kind) => LIMBS[limb] * max(1, kind.health / 200);   // big ones have thicker limbs
@@ -53,9 +60,9 @@ export const PLAYER = { get health() { return FIGHTERS.player.health; }, heals: 
 export const mended = (left, whole, dt) => min(left, whole / PLAYER.heals * dt);   // how much of what is still to come back comes now, whole = all the health with upgrades
 
 // weapon = also the id of a strike from near, which takes the same wherever it hits
-export const harmOf = (weapon, part, slowed = 1) => STRIKES[weapon] ? STRIKES[weapon].harm * slowed : WEAPONS[weapon].harm * PLACES[part.split('_')[0]] * slowed;
+export const harmOf = (weapon, part, slowed = 1) => STRIKES[weapon] ? STRIKES[weapon].harm * slowed : blastOf(weapon) ? blastOf(weapon).harm * slowed : WEAPONS[weapon].harm * PLACES[part.split('_')[0]] * slowed;
 
-export const pushOf = (weapon, deadly = false) => { const it = STRIKES[weapon] ?? WEAPONS[weapon]; return deadly && it?.fells || it?.push; };
+export const pushOf = (weapon, deadly = false) => { const it = STRIKES[weapon] ?? blastOf(weapon) ?? WEAPONS[weapon]; return deadly && it?.fells || it?.push; };
 
 // Zombies grow with the waves. Each number is what one more wave adds, 0.025 = 2.5 % of wave 1. Only a little: waves are also larger and have worse kinds, and all of it multiplies. Health has no end, but it takes 40 waves to double. Harm has one, so that nothing kills a healthy player at once.
 // haste = how much quicker they walk, eager = how much sooner they strike and spit again, the strike itself takes as long as ever and can be seen coming

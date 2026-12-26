@@ -13,15 +13,18 @@ export const SUPPLY = {
 };
 const LOW = 0.5, POOR = 1, SOON = 2;   // health under which another first aid kit comes, magazines for all weapons together under which rounds come at once, s it takes
 
+// Rounds that count as one magazine. A weapon that takes a single one says how many it is instead
+export const packOf = ({ full, pack = full }) => pack;
+
 export function createSupply() {
-  const has = new Map(), most = ({ full }) => Math.round(SUPPLY.most * supply.more * full);
+  const has = new Map(), most = kind => Math.round(SUPPLY.most * supply.more * packOf(kind));
   const supply = {
     more: 1, box: 1, keeps: 0,   // for upgrades: times as many rounds the player can carry, and as many in a box, share of those left in a magazine that a reload keeps
-    left: kind => has.get(kind.id) ?? SUPPLY.start * kind.full,
+    left: kind => has.get(kind.id) ?? SUPPLY.start * packOf(kind),
     set(kind, n) { has.set(kind.id, max(0, n)); },
     room: kind => max(0, most(kind) - supply.left(kind)),
     // A box for these weapons, the first one is in the hand, part = how much of the box. Returns how many rounds each of them got
-    add: (kinds, part = 1) => kinds.map((kind, i) => { const n = min(supply.room(kind), round(part * SUPPLY.box * supply.box * kind.full * (i ? SUPPLY.share : 1))); supply.set(kind, supply.left(kind) + n); return n; }),
+    add: (kinds, part = 1) => kinds.map((kind, i) => { const n = min(supply.room(kind), round(part * SUPPLY.box * supply.box * packOf(kind) * (i ? SUPPLY.share : 1))); supply.set(kind, supply.left(kind) + n); return n; }),
     reset() { has.clear(); supply.more = supply.box = 1; supply.keeps = 0; }
   };
   return supply;

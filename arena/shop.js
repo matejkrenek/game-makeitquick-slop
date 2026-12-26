@@ -15,6 +15,7 @@ export const GUNS = {
   'desert-eagle': { price: 1300, text: 'A much stronger pistol instead of yours' },
   'r8-revolver': { price: 1200, text: 'A strong revolver instead of your pistol' },
   'ssg10': { price: 1600, text: 'One hard shot goes through more of them' },
+  'm79': { price: 3000, text: 'One grenade blows up a crowd, stand back' },
   'svd': { price: 3000, text: 'Hard shots, one after another' },
   'ak-47': { price: 2200, text: 'Automatic rifle, goes through zombies' }
 };

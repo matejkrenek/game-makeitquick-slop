@@ -7,7 +7,7 @@ from PIL import Image
 
 HOME = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 SIZE, WIDE = 256, 14
-KINDS = 'mask', 'hat', 'top', 'trousers', 'boots', 'glock-19', 'cz-p10c', 'walther-pdp', 'pump-shotgun', 'desert-eagle', 'ak-47', 'colt-1911', 'ssg10', 'svd', 'r8-revolver', 'mac-10'
+KINDS = 'mask', 'hat', 'top', 'trousers', 'boots', 'glock-19', 'cz-p10c', 'walther-pdp', 'pump-shotgun', 'desert-eagle', 'ak-47', 'colt-1911', 'ssg10', 'svd', 'r8-revolver', 'mac-10', 'm79'
 files = sorted(f for kind in KINDS for what in ('colour', 'normal', 'packed') for f in glob.glob(os.path.join(HOME, 'models', f'{kind}-*{what}.webp')))
 sheet, cells = Image.new('RGB', (WIDE * SIZE, -(-len(files) // WIDE) * SIZE)), []
 for i, file in enumerate(files):

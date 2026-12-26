@@ -9,10 +9,11 @@ import { asking, telemetry } from '../game/telemetry.js';
 import { createWitness } from '../achievements/witness.js';
 import { FINISH, finishOf } from '../arena/combo.js';
 import { STRIKES, toss } from '../arena/strikes.js';
-import { WEAPONS, harmOf, pushOf } from '../arena/waves.js';
+import { BLASTS, WEAPONS, blastId, blastOf, harmOf, pushOf } from '../arena/waves.js';
 import { createOwnBody, shootsSelf } from '../game/body.js';
 import { createHeat, tensionOf } from '../game/tension.js';
 import { createComboing } from '../range/combo.js';
+import { away, boom, breaks, caught, heart, bodyOf, scorches } from '../range/blast.js';
 import { FOCUS, createFocusing } from '../range/focus.js';
 import { KEYS, createShooter } from '../range/shooter.js';
 import { carried } from '../range/weapons.js';
@@ -186,10 +187,14 @@ export function createDuelStage(host, { menu, loadout, crates, music, other: els
       round(places) { given = places; },
       chip(bite) { place?.crumble.apply(bite); },
       glass(bite) { if (film) film.after(() => place?.panes.apply(bite)); else place?.panes.apply(bite); },   // what breaks during a replay would be whole again after it
+      blast({ at, normal, id, by }) {
+        const blast = { at: new Vector3(...at), normal: new Vector3(...normal), id };
+        if (film) film.after(() => { every().find(f => f.id === by)?.shooter.blow(blast); boom(stage, shooter.sfx, blast.at); });
+      },
       focus({ who, from }) { focus.begin(who === 'me' ? 'me' : 'foe', from); },
       hurt(e) {
         const way = new Vector3(...e.way), power = pushOf(e.weapon, e.dead), blunt = !!STRIKES[e.weapon], by = every().find(f => f.id === e.by), one = every().find(f => f.id === e.who);
-        if (e.who === 'me') { suffer(e.part, way, e.hp, power, e.self ? { ...wound, self: true } : { blunt, by }); thrown(way, e.weapon); }
+        if (e.who === 'me') { suffer(e.part, way, e.hp, power, e.self ? { ...blastOf(e.weapon) ? {} : wound, self: true } : { blunt, by }); thrown(way, e.weapon); }
         else {
           if (e.by === 'me') wounds.mark(e.dead); else if (!e.dead && (e.self || !friend.mine(e.by))) one.figure.hit(e.part, way, power);   // nobody here has seen it yet
           if (e.dead) one.die(e.part, way, power, { blunt }); else if (!e.self) one.startle(way, e.weapon, (by ?? stage).person.position);
@@ -309,7 +314,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, other: els
     if (many || NEW_HUD) standings();
   }
   // What a match left in the map is gone: blood, holes, broken walls and glass, cases, magazines and weapons on the ground. Only a new match begins like this, between rounds just the bodies go and the mess grows
-  function tidy() { impacts.clear(); blood.clear(); place.crumble.clear(); place.panes.clear(); shooter.tidy(); for (const f of every()) f.shooter.tidy(); }
+  function tidy() { impacts.clear(); blood.clear(); place.crumble.clear(); place.panes.clear(); scorches(stage.scene).clear(); shooter.tidy(); for (const f of every()) f.shooter.tidy(); }
   // All on their feet, healthy and with everything in their hands. The first place is the one of the player, others as in fighters()
   function rise([mine, ...others]) {
     const { person } = stage;
@@ -366,6 +371,22 @@ export function createDuelStage(host, { menu, loadout, crates, music, other: els
     if (friend.on) { wound = place; friend.own(part, id, share, way.toArray()); return; }
     if (suffer(part, way, Math.max(0, stage.data.hp - harmOf(id, part, share)), WEAPONS[id].push, { ...place, self: true })) falls('me', 'foe', undefined, '', true);
   }
+  // A grenade of `by` went off, without `by` one of the player. Its game takes the harm from everybody who is near, also from who shot it, but never from their team
+  function goesOff(blast, gun, by = null) {
+    const { person } = stage, it = BLASTS[blast.id], at = heart(blast), solids = [...place.walls], side = by?.side ?? 'me', id = blastId(blast.id);
+    if (by) boom(stage, shooter.sfx, blast.at);
+    breaks(place, blast, gun);
+    if (friend.on) friend.blast({ at: blast.at.toArray(), normal: blast.normal.toArray(), id: blast.id }, by?.id ?? 'me');
+    if (match.phase !== 'fight') return;
+    const mine = !down && (!by || side !== 'me') ? caught(at, bodyOf(person), solids, it) : 0;   // all of them were where they are now, whoever falls first
+    const met = fighters().filter(f => !f.figure.limp && (f === by || f.side !== side)).map(f => [f, caught(at, bodyOf(f.person), solids, it)]);
+    for (const [f, share] of met) if (share) f.caught(blast.id, share, away(at, f.person.position), by ?? f.first);
+    if (!mine || match.phase !== 'fight') return;
+    const way = away(at, person.position), hp = Math.max(0, stage.data.hp - harmOf(id, 'chest', mine));
+    if (friend.on) { friend.claim('chest', id, mine, way.toArray(), by ? by.combo.play() : undefined, { who: 'me', by: by?.id ?? 'me' }); return; }
+    if (!suffer('chest', way, hp, hp ? it.push * mine : it.fells, by ? { by } : { self: true })) toss(person, way, { throws: it.throws * mine, stun: it.stun * mine });
+    else if (by) falls('me', by.id, by.combo.play(), ''); else falls('me', 'foe', undefined, '', true);
+  }
   // The opponent kicked the player. A friend says it like any other hit
   function kicked({ part, at, way }, id, by) {
     if (down || match.phase !== 'fight' || friend.on && !friend.mine(by.id)) return;
@@ -374,7 +395,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, other: els
     const hp = Math.max(0, stage.data.hp - harmOf(id, part));
     if (suffer(part, to, hp, pushOf(id, !hp), { at: new Vector3(...at), normal: to.clone().negate(), blunt: true, by })) falls('me', by.id, by.combo.play(), finishOf(id, part)); else thrown(to, id);
   }
-  function thrown(way, id) { const s = STRIKES[id]; if (s && !down) toss(stage.person, way, s); }
+  function thrown(way, id) { const s = STRIKES[id] ?? blastOf(id); if (s && !down) toss(stage.person, way, s); }
   // The player has `hp` left after a hit, true = none. self = nobody else did it, by = who did
   function suffer(part, way, hp, power = 1, { self = false, by = foe, ...place } = {}) {
     const { data, person } = stage, harm = Math.max(0, data.hp - hp);
@@ -417,6 +438,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, other: els
     aims[id] = createAims(ground.sight);
     // Friends see what the bots of the host do
     const tells = (what, seed) => { if (many && friend.on && friend.mine(id)) friend.did(what, one.shooter.kind.id, seed, id); };
+    one.shooter.onBlast = (blast, gun) => goesOff(blast, gun, one);
     impacts.follow(one);
     one.shooter.each(gun => { owners.set(gun, id); gun.weapon.on(e => { if (e.name === 'fire') tells('fire'); }); });
     owners.set(one.person, id);
@@ -430,6 +452,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, other: els
   }
   // Somebody hit the fighter `whom`, by = another one or, without `id`, the player
   function landed(whom, part, dead, strike = null, was, by = {}) {
+    if (by === whom) { if (dead) falls(whom.id, many ? whom.id : 'me', undefined, '', true); return; }   // the own grenade
     if (by.id) { if (dead) falls(whom.id, by.id, by.combo.play(), finishOf(strike ?? by.shooter.kind.id, part)); return; }
     if (whom === foe) watch.hit(part, dead, strike, was);
     const { data, person } = stage, a = person.position, b = whom.person.position;
@@ -687,6 +710,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, other: els
       await buildBody(s);
       shooter.melee = { others: () => down ? [] : against('me').map(f => f.figure.one), onHit: (hit, id) => against('me').find(f => f.figure.one === hit.one)?.strike(hit, id) };
       strikes(foe);
+      shooter.onBlast = goesOff;
       shooter.onStrike = (id, seed) => { friend.did(id, shooter.kind.id, seed); watch.did(id, seed); };
       shooter.onStunt = (id, seed) => { friend.did(id, shooter.kind.id, seed); watch.did(id, seed); };
       blood = createBlood(s.scene);

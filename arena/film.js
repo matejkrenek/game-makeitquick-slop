@@ -7,6 +7,7 @@ import { createCameraman, createReplay } from 'engine';
 import { LatheGeometry, Mesh, MeshStandardMaterial, PerspectiveCamera, Quaternion, Vector2 } from 'three';
 import { createInside } from '../duel/outside.js';
 import { free, sees, smooth } from '../engine/3d/cameraman.js';
+import { scorches } from '../range/blast.js';
 import { credit, skip } from '../ui/footage.js';
 import { cast } from '../ui/cast.js';
 import { keys } from '../ui/keys.js';
@@ -39,14 +40,14 @@ export function createFilm(stage, { shooter, body, blood, enemies, mates, sight,
   const roots = () => [person.hand, body.body.root, ...body.targets, ...mates.list.flatMap(({ foe }) => [foe.person.hand, foe.figure.body.root, ...foe.figure.targets])];
   const replay = createReplay({ fighters: { me: { person, figure: body } }, roots: () => moving ?? roots(), loose: () => [...shooters].flatMap(s => s.dropped), seconds: SECONDS, extras: [enemies.crowd.tape, enemies.acid.tape, men] });
   let moving = null;   // the same for one picture
-  const strewn = () => [blood, panes(), ...[...guns].map(gun => gun.bodies)].filter(Boolean);
+  const strewn = () => [blood, panes(), scorches(stage.scene), ...[...guns].map(gun => gun.bodies)].filter(Boolean);
 
   // Where a zombie was heard then, not where its head is now
   const placed = ([id, values, how]) => typeof how?.at === 'function' ? [id, values, { ...how, at: (p => p?.clone?.() ?? { ...p })(how.at()) }] : [id, values, ...how ? [how] : []];
   function listen(s) {
     if (shooters.has(s)) return;
     shooters.add(s);
-    s.each(gun => { guns.add(gun); for (const what of ['shot', 'chamber', 'streak', 'hit']) replay.tap(gun.gunfire, what); replay.tap(gun.bodies, 'add'); });
+    s.each(gun => { guns.add(gun); for (const what of ['shot', 'chamber', 'streak', 'hit', 'burst']) replay.tap(gun.gunfire, what); replay.tap(gun.bodies, 'add'); });
     replay.tap(s.sfx, 'play', { may: id => !QUIET.test(id), as: placed }); replay.tap(s.sfx, 'fade');
   }
   listen(shooter);
