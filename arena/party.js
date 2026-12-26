@@ -21,7 +21,7 @@ const EXTRA = { hp: 100, max: 100, up: 0, seed: 0, crowd: 1, mags: 9, level: 1, 
 // ---- What may come from another browser, each of them returns it cleaned or null
 const whole = (v, most = 1e6) => Number.isInteger(v) && v >= 0 && v <= most, word = v => typeof v === 'string' && v.length < 40, point = l => Array.isArray(l) && l.length === 3 && l.every(good), share = (v, most) => Number.isFinite(v) && v >= 0 && v <= most;
 const PART = /^(pelvis|chest|head|(arm|fore|hand|thigh|shin|foot)_[LR])$/, isPart = v => typeof v === 'string' && PART.test(v), few = (o, keys) => Object.fromEntries(keys.filter(k => o[k] !== undefined).map(k => [k, o[k]]));
-const GAITS = ['shamble', 'run', 'crawl'], SHAPE = ['limp', 'hunch', 'reach', 'wild', 'sway', 'wide', 'stiff', 'droop', 'neck', 'twist'], FROM = ['door', 'ground', 'window', 'here'];
+const GAITS = ['shamble', 'run', 'crawl', 'hound'], SHAPE = ['limp', 'hunch', 'reach', 'wild', 'sway', 'wide', 'stiff', 'droop', 'neck', 'twist'], FROM = ['door', 'ground', 'window', 'here'];
 // One zombie as it looks, for a game where it is not yet
 export function lookOf(d) {
   if (!d || !whole(d.net) || !(KINDS[d.id] || BOSSES[d.id]) || ![d.x, d.y, d.z, d.yaw, d.voice].every(good) || !share(d.scale, 3) || !share(d.pace, 10) || !word(d.body) || !whole(d.dye, 20) || !whole(d.tone, 20) || !share(d.health, 1e7) || !FROM.includes(d.from)) return null;

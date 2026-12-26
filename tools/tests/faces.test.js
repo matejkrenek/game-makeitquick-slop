@@ -9,11 +9,13 @@ const models = new URL('../../models/', import.meta.url), at = name => SHAPES.in
 const figure = () => ({ frames: { head: new THREE.Matrix4().makeTranslation(0, 1.5, 0) }, manner: { gait: 'shamble' }, reach: 0, hits: 0, struck: 0, swing: null, limp: false, jaw: 0.1 });
 const run = (face, one, s, each = () => {}) => { for (let t = 0; t < s; t += 1 / 60) { each(t); face.update(1 / 60, one, new THREE.Vector3(0, 1.6, -3)); for (const x of face.moods) assert.ok(x >= -0.451 && x <= 1.001, `a shape is at ${x}`); for (const x of face.eyes) assert.ok(Math.abs(x) < 0.55, `an eye is turned by ${x}`); } };
 
-test('every zombie has a face the engine can move', async () => {
+test('every zombie with a human body has a face the engine can move', async () => {
   const files = (await readdir(models)).filter(f => /^zombie-.*\.gltf\.json$/.test(f));
   assert.ok(files.length >= 10);
   for (const f of files) {
-    const gltf = JSON.parse(await readFile(new URL(f, models))), { face, eyes } = gltf.meshes[0].extras, raw = Buffer.from(face.data, 'base64'), points = gltf.accessors[0].count;
+    const gltf = JSON.parse(await readFile(new URL(f, models)));
+    if (gltf.meshes[0].extras.rest) continue;   // an animal, see restOf() in 3d/hound.js: it only opens its mouth
+    const { face, eyes } = gltf.meshes[0].extras, raw = Buffer.from(face.data, 'base64'), points = gltf.accessors[0].count;
     assert.deepEqual(face.shapes, SHAPES, f);
     assert.equal(raw.length, face.count * (2 + SHAPES.length * 6), f);
     assert.ok(face.count <= 2048, `${f}: a picture as wide as this many points is not possible everywhere`);
