@@ -5,6 +5,10 @@ export default [
     ['Everything that lies on the floor of the hospital has a new detailed model: patient records one can read, tins, medicine with labels, crumpled linen, shoes, toys, tools of a surgeon, a mop with its bucket and more', 'Všechno, co leží na zemi v nemocnici, má nový detailní model: chorobopisy, které se dají číst, konzervy, léky s etiketami, zmuchlané prádlo, boty, hračky, nástroje chirurga, mop s kbelíkem a další'],
     ['Fans, air ducts, radiators and clocks of the hospital are made anew too, down to their screws', 'I větráky, vzduchotechnika, radiátory a hodiny v nemocnici jsou úplně nové, do posledního šroubku']
   ] },
+  { version: '0.75.1', date: '2026-12-26', changes: [
+    ['Laundry carts and baskets, wall bars and boards with tools in the hospital have new detailed models, and on the hooks hang real coats, scarves, umbrellas and stethoscopes', 'Prádelní vozíky a koše, žebřiny a tabule s nářadím v nemocnici mají nové detailní modely a na věšácích visí opravdové kabáty, šály, deštníky a stetoskopy'],
+    ['The isolation room has quilted cushions along all of its walls, some of them torn or scratched', 'Izolace má po celých stěnách prošívané polstrování, místy roztržené nebo poškrábané']
+  ] },
   { version: '0.75.0', date: '2026-12-26', changes: [
     ['Serious trousers in the crates: suit trousers with pressed creases that fall over the shoe, in agent black, pinstripe, tweed, gala with a satin stripe, parade with a gold one, or in your own colour', 'Seriózní kalhoty v bednách: oblekové s puky, které padají přes botu, v agentské černé, s proužkem, tvídové, gala se saténovým lampasem, přehlídkové se zlatým, nebo ve tvé barvě'],
     ['Army trousers in a new field camouflage and covert ones, black on black', 'Armádní kalhoty v nových polních maskáčích a utajené, černé na černé']
