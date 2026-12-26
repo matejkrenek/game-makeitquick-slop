@@ -21,7 +21,7 @@ function picture(item, w, h) {
 }
 function drop(item, won) {
   const mine = collection.owns(item.kind, item.value), name = `${t(item.of)}: ${t(item.name)}`;
-  return `<span class="drop ${won?.id === item.id ? 'now' : ''}" role="img" data-name="${esc(name)}" aria-label="${esc(mine ? `${name}, ${t('you have it')}` : name)}">${picture(item, 4, 3.1)}${mine ? TICK : ''}</span>`;
+  return `<span class="crate-thing ${won?.id === item.id ? 'now' : ''}" role="img" data-name="${esc(name)}" aria-label="${esc(mine ? `${name}, ${t('you have it')}` : name)}">${picture(item, 4, 3.1)}${mine ? TICK : ''}</span>`;
 }
 // The rarest first
 function drops(won) {
@@ -37,7 +37,7 @@ function note() {
 }
 function cameOut({ won, used }) {
   const tier = TIERS[won.tier];
-  const under = won.again ? `<p>${esc(t('Duplicate'))} <span class="pay">+${won.back}${BRASS}</span></p>` : used ? `<p>${esc(t('In use'))}</p>` : `<button class="push" data-f="use" data-do="crate-use">${esc(t('Use it now'))}</button>`;
+  const under = won.again ? `<p>${esc(t('Duplicate'))} <span class="pay">+${won.back}${BRASS}</span></p>` : used ? `<p>${esc(t('In use'))}</p>` : `<button class="push" data-f="use" data-do="crate-use" data-press="equip">${esc(t('Use it now'))}</button>`;
   return `<div class="won" style="--tier:${tier.tint}"><span class="kind_">${esc(t(tier.name))} · ${esc(t(won.of))}</span><h3>${esc(t(won.name))}</h3>${under}</div>`;
 }
 
@@ -51,13 +51,13 @@ export const crates = {
       return;
     }
     const won = data.crate === 'won' ? data.won : null, can = collection.crates > 0 && !collection.done;
-    box.innerHTML = `<div class="act"><button class="push open" data-f="open" data-do="crate-open" ${can ? '' : 'disabled'}>${esc(t(won ? 'Open another' : 'Open'))} <span class="pay">${collection.price}${BRASS}</span></button><p>${esc(note())}</p></div>
+    box.innerHTML = `<div class="crate-buy"><button class="push open" data-f="open" data-do="crate-open" data-press="buy" ${can ? '' : 'disabled'}>${esc(t(won ? 'Open another' : 'Open'))} <span class="pay">${collection.price}${BRASS}</span></button><p>${esc(note())}</p></div>
       <div class="drops roll" tabindex="0" role="group" aria-label="${esc(t('What can come out'))}">${drops(won)}</div>${won ? cameOut(data) : ''}`;
     const list = box.querySelector('.drops');
     list.scrollTop = at;
     list.onscroll = () => { at = list.scrollTop; };
     // The name of what is under the mouse is in the line over its rarity
-    list.onpointerover = list.onpointerleave = e => { const one = e.type === 'pointerover' && e.target.closest('.drop'); for (const h of list.querySelectorAll('h3 em')) h.textContent = one && h.closest('section').contains(one) ? one.dataset.name : ''; };
+    list.onpointerover = list.onpointerleave = e => { const one = e.type === 'pointerover' && e.target.closest('.crate-thing'); for (const h of list.querySelectorAll('h3 em')) h.textContent = one && h.closest('section').contains(one) ? one.dataset.name : ''; };
     if (won && seen !== won) {
       const place = list.querySelector('.now')?.getBoundingClientRect(), all = list.getBoundingClientRect();
       if (place) list.scrollTo({ top: at + place.top - all.top - all.height / 2, behavior: calm() ? 'auto' : 'smooth' });
@@ -68,6 +68,9 @@ export const crates = {
   key(e, page) {
     const opening = page.data.crate === 'opening';
     if (opening && e.key === 'Escape') { page.act('crate-skip'); return true; }
+    // Arrows roll the list that has the focus, at its end they leave it
+    const list = document.activeElement, way = { ArrowDown: 1, KeyS: 1, ArrowUp: -1, KeyW: -1 }[e.code];
+    if (way && list?.matches('.drops') && (way > 0 ? list.scrollTop < list.scrollHeight - list.clientHeight - 2 : list.scrollTop > 1)) { list.scrollBy({ top: way * list.clientHeight * 0.3, behavior: calm() ? 'auto' : 'smooth' }); return true; }
     if (e.key !== ' ') return false;
     if (opening) { if (!e.repeat) page.act('knock'); return true; }
     if (document.activeElement?.closest('button')) return false;

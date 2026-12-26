@@ -1,23 +1,29 @@
+/* Dark on the left for what is written there, the crate on the right stays clear */
+.p-crates #shade{background:linear-gradient(90deg,#070a06e8 0,#070a06c4 34%,#070a0600 58%),radial-gradient(120% 110% at 60% 48%,#0a100a00 55%,#0a100ab0)}
+.p-crates :is(#where,#panel,#words){left:3.75cqw}
+@keyframes crate-in{from{opacity:0}}
+
 /* Crates: the button and all that can come out on the left, the crate stands on the range */
 .p-crates #panel{width:35.5cqw;color:#e6e4d8;text-shadow:0 .05em .14em #060a06c0;display:grid;grid-template-rows:auto 1fr;gap:1.2cqw}
-.p-crates .act .push{width:100%;height:3.9cqw;font-size:1.75cqw;text-shadow:none;justify-content:space-between;padding:0 1.4cqw}
+.p-crates .crate-buy .push{width:100%;height:3.9cqw;font-size:1.75cqw;text-shadow:none;justify-content:space-between;padding:0 1.4cqw}
 .p-crates .push.open{background:var(--hot);color:var(--onhot)!important}.p-crates .push.open:hover{background:color-mix(in srgb,var(--hot) 86%,#fff)}
-.p-crates .act p{margin:.8cqw 0 0;line-height:1.3;opacity:.85}
+.p-crates .crate-buy p{margin:.8cqw 0 0;line-height:1.3;opacity:.85}
 .p-crates .drops{min-height:0;padding-right:.5cqw;scrollbar-color:#e6e4d866 transparent;position:relative}
 .p-crates .drops section+section{margin-top:1cqw}
 .p-crates .drops h3{position:sticky;top:0;z-index:1;margin:0;padding:.3cqw .6cqw .4cqw;display:flex;align-items:baseline;gap:.9cqw;background:#0b0e09;font-size:1.25cqw;line-height:1.2;font-weight:500;white-space:nowrap;text-shadow:none}
 .p-crates .drops h3 b{color:var(--glow)}.p-crates .drops h3 em{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-style:normal;font-size:max(9px,.95cqw)}
 .p-crates .drops h3 span{font-size:max(9px,.95cqw);font-variant-numeric:tabular-nums;opacity:.85}
 .p-crates .drops section>div{display:grid;grid-template-columns:repeat(8,1fr);grid-auto-rows:3.5cqw;gap:.3cqw;margin-top:.3cqw}
-.p-crates .drop{position:relative;display:grid;place-items:center;overflow:hidden;background:color-mix(in srgb,var(--tier) 42%,var(--base))}
-.p-crates .drop:hover{background:color-mix(in srgb,var(--tier) 66%,var(--base))}
-.p-crates .drop.now{box-shadow:inset 0 0 0 .22cqw var(--hot),inset 0 0 0 .32cqw #f3f0e4}
-.p-crates .drop .mine{position:absolute;right:.15cqw;top:.15cqw;width:.95cqw;height:.95cqw;background:#0b0e09;fill:none;stroke:#e6e4d8;stroke-width:1.8}
-.p-crates .won{position:absolute;width:max-content;left:62.2cqw;translate:-50% 0;bottom:-3cqw;display:grid;justify-items:center;gap:.4cqw;text-align:center;text-shadow:0 .06em .1em #060a06,0 0 .35em #060a06,0 0 .8em #060a06;animation:in .5s .15s both}
+.p-crates .crate-thing{position:relative;display:grid;place-items:center;overflow:hidden;background:color-mix(in srgb,var(--tier) 42%,var(--base))}
+.p-crates .crate-thing:hover{background:color-mix(in srgb,var(--tier) 66%,var(--base))}
+.p-crates .crate-thing.now{box-shadow:inset 0 0 0 .22cqw var(--hot),inset 0 0 0 .32cqw #f3f0e4}
+.p-crates .crate-thing .mine{position:absolute;right:.15cqw;top:.15cqw;width:.95cqw;height:.95cqw;background:#0b0e09;fill:none;stroke:#e6e4d8;stroke-width:1.8}
+.p-crates .won{position:absolute;width:max-content;left:62.2cqw;translate:-50% 0;bottom:-3cqw;display:grid;justify-items:center;gap:.4cqw;text-align:center;text-shadow:0 .06em .1em #060a06,0 0 .35em #060a06,0 0 .8em #060a06;animation:crate-in .5s .15s both}
 .p-crates .won h3{margin:0;font-size:1.7cqw;line-height:1;text-transform:uppercase;font-weight:800;font-style:italic}
 .p-crates .won p{margin:0;font-size:max(9px,.9cqw)}.p-crates .won .push{height:1.9cqw;padding:0 .8cqw;margin-top:.15cqw;font-size:max(9px,.88cqw);text-shadow:none}
 .p-crates .kind_{font-weight:800;font-style:italic;font-size:max(8.5px,.78cqw);padding:.15cqw .45cqw .2cqw;color:#fff;background:var(--tier);line-height:1.2;text-shadow:none}
-/* While it opens: the whole picture takes the blows, only Skip is over it */
-.p-crates:has(.knock) :is(#menu,#where){visibility:hidden}
+/* While it opens: the whole picture takes the blows, only Skip is over it. How much brass there is would tell about a duplicate too early */
+.p-crates:has(.knock) :is(#words,#where,#brass,#music){visibility:hidden}
 .p-crates .knock{position:absolute;left:-3.75cqw;top:-24cqh;width:100cqw;height:100cqh;background:none;cursor:pointer;outline:none!important}
-.p-crates .skip{position:absolute;left:0;bottom:-3cqw;text-shadow:none}
+.p-crates .knock:hover{background:none}
+.p-crates .skip{position:absolute;box-shadow:inset 0 0 0 1px #e6e4d83d;left:0;bottom:-3cqw;text-shadow:none}
