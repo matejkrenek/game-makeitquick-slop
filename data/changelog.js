@@ -1,6 +1,9 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.84.0', date: '2026-12-26', changes: [
+    ['The game looks like an old film, with green shadows and coarse grain. It can be switched off in Settings, Graphics', 'Hra vypadá jako starý film, se zelenými stíny a hrubým zrnem. Vypnout to jde v Nastavení, Grafika']
+  ] },
   { version: '0.83.0', date: '2026-12-26', changes: [
     ['Thirty more posters and signs in the hospital: pills against a skill issue, a jawline clinic, an aura test, a dating application for zombies, reviews of patients, a horror film, a concert in the morgue and many more', 'Třicet dalších plakátů a cedulí v nemocnici: prášky na skill issue, klinika na čelist, test aury, seznamka pro zombíky, recenze pacientů, horor, koncert v márnici a spousta dalších']
   ] },
