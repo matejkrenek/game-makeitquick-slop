@@ -1,4 +1,4 @@
-// The debug menu. Over the main menu: training with a dummy where the player sees themselves (duel/watch.js), marks where bullets hit (duel/impacts.js), gifts of brass, crates and every single thing, how good the next crates are, and the way back to what the player really had. In the zombie mode: testing of it (arena/testing.js), any kind of zombie, waves, levels and upgrades.
+// The debug menu. Over the main menu: training with a dummy where the player sees themselves or tries combos (duel/watch.js), marks where bullets hit (duel/impacts.js), gifts of brass, crates and every single thing, how good the next crates are, and the way back to what the player really had. In the zombie mode: testing of it (arena/testing.js), any kind of zombie, waves, levels and upgrades.
 // Players never get it, debug.players.js is in their page instead of this file. It is there only with the editors (developer mode of the engine) and only over screens of the main menu, because places take weapons when they are entered from there, and of the zombie mode, where the key under Esc also stops the game and goes on with it.
 //   const debug = createDebug(root, { train() { opens the duel }, zombies() { opens the zombie mode }, asks() { the questions after a game } }); debug.show(true); debug.show(true, stage of the zombie mode)   // the button Debug in the right bottom corner, or the key under Esc
 // Create it before the stages, so that it gets its keys first
@@ -114,12 +114,14 @@ export function createDebug(root, { train, zombies, asks }) {
       return b;
     }))), ...part('Weapons of the merchant', goods('weapon')), ...things.length ? part('On your weapons', things) : []);
   }
+  const trains = (name, how) => button(name, () => { Object.assign(training, { dummy: true, ...how }); unfold(false); train(); });
   const home = el('div', {},
     el('h2', {}, 'Zombies'), gifts(button('Test zombies', () => { tests.on = true; unfold(false); zombies(); }), button('Show the film at the end', () => { filmed = true; unfold(false); zombies(); })),
     el('p', {}, 'No waves and no attacks until you switch them on. Debug, or the key under Esc in the game, calls zombies and gives levels and upgrades. For the film after a game it plays a short one by itself'),
     el('h2', {}, 'See yourself'),
-    el('div', { className: 'gifts' }, button('Train with a dummy', () => { Object.assign(training, { dummy: true, view: 'behind', chain: true }); unfold(false); train(); })),
-    el('p', {}, 'Keys in every Free for all of two: P view, O dummy, J dummy in front of me, U chain of moves, T slow motion'),
+    el('div', { className: 'gifts' }, trains('Train with a dummy', { view: 'behind', chain: true, combos: false }), trains('Test combos on a dummy', { view: 'own', chain: false, combos: true })),
+    el('p', {}, 'With combos, moves multiply the points of the next kill as in a match, and the dummy shows what each one brought'),
+    el('p', {}, 'Keys in every Free for all of two: P view, O dummy, J dummy in front of me, M combos on or off, U chain of moves, T slow motion'),
     el('h2', {}, 'Hitboxes'), el('div', { className: 'gifts' }, impacts),
     el('p', {}, 'Where bullets hit in a match without friends, N turns it on and off there. Green: exact, yellow: up to 8 cm from what is seen, red: nothing seen there, pink: seen, but no hitbox'),
     el('h2', {}, 'Questions'), el('div', { className: 'gifts' }, button('Ask how the game was', () => { unfold(false); asks(); })),
