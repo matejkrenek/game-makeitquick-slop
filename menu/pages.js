@@ -1,6 +1,6 @@
 // Pages of the menu by the name of their screen without `menu-`. A new page = its file, its styles in index.html and a line here. What a page is: README.md, Menu
 import { achievements } from './achievements.js';
-import { consent, welcome } from './ask.js';
+import { consent, welcome, whole } from './ask.js';
 import { changes } from './changes.js';
 import { controls } from './controls.js';
 import { crates } from './crates.js';
@@ -17,7 +17,7 @@ import { pick } from './pick.js';
 import { settings } from './settings.js';
 
 export const PAGES = {
-  '': home, achievements, consent, welcome, modes, crates, loadout, lobby, names, pause, controls, pick, over, films, settings, changes, credits,
+  '': home, achievements, fullscreen: whole, consent, welcome, modes, crates, loadout, lobby, names, pause, controls, pick, over, films, settings, changes, credits,
   shop: merchant,
   empty: { title: '', draw() {} }
 };

@@ -98,6 +98,8 @@ export default {
   'Suppressor': 'Tlumič', 'Compensator': 'Kompenzátor', 'Muzzle brake': 'Úsťová brzda', 'Match weight': 'Závaží',
   'recoil': 'zpětný ráz', 'push': 'náraz', 'spread': 'rozptyl', 'from the hip': 'od boku', 'aside': 'do strany',
   'Laser & light': 'Laser a světlo', 'Laser or light': 'Laser nebo světlo', 'Laser or light on, off': 'Laser nebo světlo', 'Green laser': 'Zelený laser', 'Weapon light': 'Světlo',
+  'Play in fullscreen?': 'Hrát na celou obrazovku?', 'You see more of the game and shortcuts of the browser do not get in the way': 'Uvidíš ze hry víc a nebudou ti překážet zkratky prohlížeče', 'In a window': 'V okně',
+  'You can change it at any time at the bottom of the main menu': 'Kdykoli to změníš dole v hlavním menu', 'Leave fullscreen': 'Zpět do okna',
   'Grip': 'Rukojeť', 'No grip': 'Bez rukojeti', 'Stubby grip': 'Krátká', 'Angled grip': 'Šikmá', 'Vertical grip': 'Svislá', 'Whole weapon': 'Celá zbraň', 'Body': 'Tělo', 'Barrel': 'Hlaveň', 'Attachments': 'Doplňky', 'Slide|part': 'Závěr', 'Upper part': 'Horní část',
 
   // Crates

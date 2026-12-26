@@ -1,4 +1,5 @@
-// What is asked before the first page: whether the game may tell how far one got (game/telemetry.js), and the tutorial for who is here for the first time (tutorial/first.js)
+// What is asked before the first page: whether to play in fullscreen (only a click can turn it on), whether the game may tell how far one got (game/telemetry.js), and the tutorial for who is here for the first time (tutorial/first.js)
+import { desktop, fullscreen } from 'engine';
 import { LANGUAGES, language } from '../lang/index.js';
 import { settings } from '../ui/settings.js';
 import { esc, t } from './kit.js';
@@ -25,3 +26,18 @@ export const welcome = {
   },
   does: { speak({ dataset: { id } }) { settings.set('language', id); } }
 };
+export const whole = {
+  title: '', place: 'film', layout: 'modes ask', back: 'sized',
+  draw({ box }) {
+    box.innerHTML = `<h2>${esc(t('Play in fullscreen?'))}</h2><p>${esc(t('You see more of the game and shortcuts of the browser do not get in the way'))}</p><footer>${push('fullscreen-yes', t('Fullscreen'), 'main')}${push('fullscreen-no', t('In a window'), 'faint')}</footer>
+      <small>${esc(t('You can change it at any time at the bottom of the main menu'))}</small>`;
+  },
+  does: {
+    'fullscreen-yes'(button, page) { if (!fullscreen.on) fullscreen.toggle(); page.act('sized'); },
+    'fullscreen-no'(button, page) { fullscreen.stay(); page.act('sized'); }
+  }
+};
+// Once in a browser that allows it. An app has a window of its own, and where nothing is remembered it would be asked every time
+const ASKED = 'fullscreen';
+export const asksWhole = () => { try { return !desktop && fullscreen.able && !fullscreen.on && localStorage.getItem(ASKED) === null; } catch { return false; } };
+export const toldWhole = () => { try { localStorage.setItem(ASKED, 'asked'); } catch {} };
