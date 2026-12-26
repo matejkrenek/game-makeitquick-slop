@@ -35,22 +35,6 @@
 .p-pause figcaption{position:absolute;z-index:1;inset:auto 1cqw .6cqw;display:flex;justify-content:space-between;align-items:baseline;gap:1cqw;line-height:1.15;font-weight:800;font-style:italic;text-shadow:0 .05em .2em #000a}
 .p-pause figcaption b{font-size:1.7cqw}
 .p-pause figcaption span{font-size:1.2cqw}
-/* Who is here. The line under a side grows with its points, --team is the colour it has in the lobby too */
-.p-pause .board{--team:#5fa8d3;width:100%;border-spacing:0 .2cqw;table-layout:fixed;font-variant-numeric:tabular-nums}
-.p-pause .board :is(.me,.own){--team:#ffc83d}
-.p-pause .board th:first-child{width:44%;text-align:left}
-.p-pause .board :is(th,td){padding:0;text-align:right;font-weight:inherit;white-space:nowrap}
-.p-pause .board tr>:last-child{padding-right:.8cqw}
-.p-pause .board thead{font-size:max(8.5px,.85cqw);line-height:1;opacity:.75}
-.p-pause .board tbody tr{height:2.5cqw;font-size:1.15cqw;background:linear-gradient(var(--team),var(--team)) 0 100%/var(--near,0%) .16cqw no-repeat,#10120fd9}
-.p-pause .board tbody th{overflow:hidden;text-overflow:ellipsis;font-weight:800;font-style:italic}
-.p-pause .board tbody td:nth-child(2){font-weight:800;font-style:italic;font-size:1.35cqw}
-.p-pause .board .me{color:#fff;background-color:#2a2d27e6}
-.p-pause .board .down{opacity:.55}
-.p-pause .board .head{display:inline-block;width:2.5cqw;height:2.5cqw;margin-right:.7cqw;vertical-align:middle;background:url(../ui/pictures/avatars.webp) 0 0/400% 100%}
-.p-pause .board.sides .head{box-shadow:inset .2cqw 0 0 var(--team)}
-.p-pause .board .team{height:2.1cqw;background-color:color-mix(in srgb,var(--team) 24%,#10120f)}
-.p-pause .board .team th{padding-left:.8cqw;text-transform:uppercase}
 /* Numbers of the game, each with its sign and colour */
 .p-pause .signs{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:.4cqw;margin:0}
 .p-pause .signs>div{position:relative;padding:.55cqw .7cqw .7cqw;background:#10120fd9}
