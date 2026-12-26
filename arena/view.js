@@ -415,7 +415,7 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
       if (fight.length && !fight.includes(spectate.who)) spectate.follow(fight[0]);
       if (spectate.who) { spectate.pick(s.input, s.ui.screen === 'arena' ? fight : []); spectate.turn(s.input.down('shove')); spectate.frame(real); }
       const m = mates.list.find(m => m.foe === spectate.who), of = m && party.of(m.seat);
-      data.watching = !!spectate.who; data.watched = of ? { name: nameOf(m.seat), hp: m.down ? 0 : of.hp, max_hp: of.max } : null;
+      data.watching = !!spectate.who; data.watched = of ? { name: nameOf(m.seat), mask: maskOf(m.seat), hp: m.down ? 0 : of.hp, max_hp: of.max } : null;
     }
     up = Math.max(0, Math.min(1, up + (mates.helps(s.person.position) ? real : -real) / RISES.takes));
     data.message = tr('You are down'); data.hint = up > 0 ? tr('Somebody gets you up, {0} %', Math.round(up * 100)) : tr('Somebody has to come and get you up');
@@ -432,7 +432,7 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
     party.tell(real, { ...stateOf(s, vy, shooter.lit), present: !over && !lobby, down, up, hp: data.hp, max: data.max_hp, seed: seedOf(place), crowd: upgrades.crowd, sooner: upgrades.sooner, mags: Math.min(9, shooter.magazines), level: levels.level, kills: data.kills, heads: data.heads, falls: data.falls, score: data.score, ping: Math.round(party.ping * 1000), busy: !wave && levels.waiting > 0, light: carries(), rounds: load.count + load.chamber, spare: load.spare ?? 0 });
     if (mates.list.length) together = true;
     if (online() && runs()) crewed = everybody();
-    data.mates = mates.list.map(({ seat, down }) => { const { hp, max, up, rounds, spare, level } = party.of(seat); return { name: nameOf(seat), hp: down ? 0 : hp, whole: max, down, up, level, rounds, spare, weapon: party.kitOf(seat)?.held, taken: cardsOf(party.takenOf(seat)) }; });
+    data.mates = mates.list.map(({ seat, down }) => { const { hp, max, up, rounds, spare, level } = party.of(seat); return { name: nameOf(seat), mask: maskOf(seat), hp: down ? 0 : hp, whole: max, down, up, level, rounds, spare, weapon: party.kitOf(seat)?.held, taken: cardsOf(party.takenOf(seat)) }; });
     data.ping = party.status === 'here' ? `${Math.round(party.ping * 1000)} ms` : '';
     if (!party.hosting || !runs()) return;
     party.drive(real, () => enemies.where());
@@ -441,10 +441,11 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
     lying = down && !mates.people().length ? lying + real : 0;
     if (lying > SAYS_OVER) { party.say('over'); finish(cause); }
   }
+  const maskOf = seat => party.kitOf(seat)?.look?.mask;   // for the picture of a player
   // What everybody did in this game, for the scoreboard: while its key is held and at the end
   function everybody() {
-    const { data } = stage, many = online(), me = { name: names.now.me || tr('You'), me: true, down, kills: data.kills, heads: data.heads, score: data.score, falls: data.falls, combo: shield() || '0 %', ping: party.hosting ? 'host' : `${Math.round(party.ping * 1000)} ms` };
-    return [me, ...!many ? [] : party.others.map(seat => { const o = party.of(seat), here = !!o?.present; return { name: nameOf(seat), down: !here || o.down, kills: o?.kills ?? 0, heads: o?.heads ?? 0, score: o?.score ?? 0, falls: o?.falls ?? 0, ping: !here ? 'in the menu' : seat === 0 ? 'host' : `${o.ping} ms` }; })].sort((a, b) => b.kills - a.kills || b.score - a.score);
+    const { data } = stage, many = online(), me = { name: names.now.me || tr('You'), mask: settings.now.mask, me: true, down, kills: data.kills, heads: data.heads, score: data.score, falls: data.falls, combo: shield() || '0 %', ping: party.hosting ? 'host' : `${Math.round(party.ping * 1000)} ms` };
+    return [me, ...!many ? [] : party.others.map(seat => { const o = party.of(seat), here = !!o?.present; return { name: nameOf(seat), mask: maskOf(seat), down: !here || o.down, kills: o?.kills ?? 0, heads: o?.heads ?? 0, score: o?.score ?? 0, falls: o?.falls ?? 0, ping: !here ? 'in the menu' : seat === 0 ? 'host' : `${o.ping} ms` }; })].sort((a, b) => b.kills - a.kills || b.score - a.score);
   }
   const tableOf = (men, columns) => { const { data } = stage; return { title: [tr('Floor {0}', data.floor), data.wave ? tr('Wave {0}', data.wave) : ''].filter(Boolean).join('   ·   '), columns: men.length > 1 ? columns : ALONE, sides: [{ men }], men: men.length, note: men.length > 1 ? tr('Killed together: {0}', men.reduce((n, m) => n + m.kills, 0)) : '' }; };
   function showBoard(g, w, h, { data }) { if (data.board && !over) paintBoard(g, w, h, { ...tableOf(everybody(), TOGETHER), code: party.code, wide: 300 }); }

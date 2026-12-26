@@ -47,7 +47,7 @@ function paintNew(g, w, h, { title, columns = COLUMNS, sides, teams, code = '', 
   const places = columns.map(([name, , what], i) => [name, widths[i], what]).reverse().map(([name, long, what]) => { const end = edge; edge -= long; return [name, end, what]; }), names = edge - x - FACE - 14;
   g.fillStyle = 'rgba(8,8,8,.88)'; g.fillRect(x, y, wide, high);
   y += 11; put(title, x + 9, { font: 'hud-num', raw: true });
-  if (code) { put(code, right - 9, { font: 'hud-num', align: 1, color: full ? DIM : GOLD, raw: true }); put(full ? 'Room is full' : 'Code for a friend', right - 14 - measure(code, 'hud-num'), { font: 'small', align: 1, color: DIM }); }
+  if (code) { put(code, right - 9, { font: 'hud-num', align: 1, color: full ? DIM : LIME, raw: true }); put(full ? 'Room is full' : 'Code for a friend', right - 14 - measure(code, 'hud-num'), { font: 'small', align: 1, color: DIM }); }
   y += 14; for (const [name, end] of places) put(name, end, { align: 1, font: 'small', color: DIM });
   y += 12;
   for (const [i, { name, points, own, men }] of sides.entries()) {
@@ -59,7 +59,7 @@ function paintNew(g, w, h, { title, columns = COLUMNS, sides, teams, code = '', 
     }
     for (const one of men) {
       if (one.me) { g.fillStyle = 'rgba(230,228,216,.12)'; g.fillRect(x, y - LINE / 2, wide, LINE); }
-      avatar(g, one.name, x + 9, y - FACE / 2, FACE, one);
+      avatar(g, one.mask, x + 9, y - FACE / 2, FACE, one);
       g.save(); if (one.down) g.globalAlpha *= 0.45;
       put(fitText(one.name, 'hud-name', names), x + 14 + FACE, { raw: true });
       for (const [, end, what] of places) {
