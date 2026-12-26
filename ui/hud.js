@@ -204,7 +204,7 @@ export const elements = {
     }
   },
   // Keys that are wanted right now: data.hints = [[key, what it does], ...], in the middle under the sights
-  // The others in a game of zombies: { name, hp, whole, down, up: how far somebody got them up, weapon: in the hand, rounds: in it, spare: beside it, taken: upgrades as cards }
+  // The others in a game of zombies: { name, hp, whole, down, up: how far somebody got them up, level, weapon: in the hand, rounds: in it, spare: beside it, taken: upgrades as cards }
   'hud-mates': {
     name: 'Friends', size: [104, 150], make: {}, props: [],
     draw(g, b, el, { data }) {
@@ -217,6 +217,7 @@ export const elements = {
         }
         write(g, m.rounds, b.x, y + 14, { font: 'digits', color: m.rounds ? PALE : RED, raw: true });
         write(g, `/ ${m.spare}`, b.x + 14, y + 14, { color: m.spare ? 'rgba(233,239,230,.75)' : RED, raw: true });
+        write(g, tr('Level {0}', m.level), b.x + 53, y + 14, { align: 0.5, raw: true });
         if (m.weapon) { lift(g); silhouette(g, m.weapon, b.x + b.w, y + 14, 30, 10); flat(g); }
         y += 22;
         y += smallIcons(g, m.taken, b.x, y, b.w) + 13;
