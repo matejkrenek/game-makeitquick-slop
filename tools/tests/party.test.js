@@ -100,6 +100,19 @@ test('harm goes to all with the seat of who did it, and only the host speaks of 
   b.party.say('over'); b.party.say('gone', { net: 3 });
   assert.equal(a.said('over').length + a.said('gone').length, 0);
 });
+test('a machine shorted by one is shorted for all, also for who comes later', async () => {
+  const { all: [a, b, c] } = await group(3);
+  b.party.say('short', { net: 4 }); b.party.say('short', { net: 'x' });
+  for (const one of [a, c]) assert.deepEqual(one.said('short').map(([, d]) => d), [{ net: 4 }]);
+  const look = { net: 1, id: 'shocker', x: 1, y: 0, z: 2, yaw: 0, voice: 1, scale: 1, pace: 1, body: 'patient', dye: 0, tone: 0, health: 90, from: 'door', manner: { gait: 'shamble' }, grown: { haste: 1, health: 1, harm: 1, eager: 1 }, gone: [] };
+  assert.deepEqual([true, undefined, 1].map(broken => lookOf({ ...look, broken }).broken), [true, false, false]);
+});
+test('whom a siren drives mad is known to all, only the host says it', async () => {
+  const { all: [a, b, c] } = await group(3);
+  a.party.say('rage', { all: [3, 7, 12] }); b.party.say('rage', { all: [1] });
+  for (const one of [b, c]) assert.deepEqual(one.said('rage').map(([, d]) => d.all), [[3, 7, 12]]);
+  assert.equal(a.said('rage').length, 0);
+});
 test('what is not as it should be is not let in', async () => {
   const { world, all: [a, b] } = await group(2), [guest] = world.guests.values(), hears = (type, d) => { const n = b.words.length; guest.tell(type, d); return b.words.length > n; };
   assert.ok(!hears('harm', null) && !hears('harm', { net: 1, part: 'wing', harm: 1, raw: 1, power: 1 }) && !hears('harm', { net: 1, part: 'head', harm: -5, raw: 1, power: 1 }));

@@ -41,11 +41,14 @@ export const RAILS = {
   'desert-eagle': railsOf({ at: [0, -0.026, -0.092] }),
   'r8-revolver': railsOf({ parent: 'barrel', at: [0, -0.0288, -0.115] }),
   'mac-10': railsOf({ parent: 'lower_receiver', at: [0, -0.031, -0.082] }),
+  'mp5': railsOf({ parent: 'receiver', at: [-0.018, 0.028, -0.146], roll: LEFT, barrel: { high: 0.018, r: 0.0083 } }),
   'ak-47': railsOf({ parent: 'barrel', at: [-0.018, 0, -0.234], roll: LEFT, barrel: { high: 0.018, r: 0.0074 } }),
   'pump-shotgun': railsOf({ parent: 'magazine', at: [-0.018, 0, -0.33], roll: LEFT, barrel: { high: 0.018, r: 0.0123 } }),
   'saiga-12': railsOf({ parent: 'barrel', at: [-0.0205, 0, -0.232], roll: LEFT, barrel: { high: 0.0205, r: 0.0118 } }),
   'ssg10': railsOf({ parent: 'barrel', at: [-0.021, 0, -0.225], roll: LEFT, barrel: { high: 0.021, r: 0.0155 } }),
-  'svd': railsOf({ parent: 'barrel', at: [-0.018, 0, -0.4], roll: LEFT, barrel: { high: 0.018, r: 0.0068 } })
+  'svd': railsOf({ parent: 'barrel', at: [-0.018, 0, -0.4], roll: LEFT, barrel: { high: 0.018, r: 0.0068 } }),
+  'm4': railsOf({ parent: 'handguard_lower', at: [-0.0276, 0.0008, -0.166], roll: LEFT }),   // it has rails of its own
+  'm79': railsOf({ parent: 'barrel', at: [-0.0275, 0, -0.262], roll: LEFT, barrel: { high: 0.0275, r: 0.0238 } })
 };
 
 // The Objects view

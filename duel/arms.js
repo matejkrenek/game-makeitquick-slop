@@ -5,7 +5,7 @@ import { isShown, shownOf } from '../data/shown.js';
 
 export const KINDS = {
   pistol: { 'glock-19': 'Glock 19', 'cz-p10c': 'CZ P-10 C', 'walther-pdp': 'Walther PDP', 'desert-eagle': 'Desert Eagle', 'colt-1911': 'Colt 1911', 'r8-revolver': 'R8 Revolver' },
-  long: { 'ak-47': 'AK-47', 'pump-shotgun': 'Remington 870', 'ssg10': 'SSG 10', 'svd': 'Dragunov SVD', 'mac-10': 'MAC-10', 'saiga-12': 'Saiga-12' }
+  long: { 'ak-47': 'AK-47', 'pump-shotgun': 'Remington 870', 'ssg10': 'SSG 10', 'svd': 'Dragunov SVD', 'mac-10': 'MAC-10', 'm249': 'M249', 'saiga-12': 'Saiga-12', 'mp5': 'MP5', 'm4': 'M4', 'm79': 'M79' }
 };
 const ALL = { ...KINDS.pistol, ...KINDS.long };
 export const ARMS = { own: 'Own loadout', pistol: 'Random pistol', long: 'Random rifle', ...ALL };

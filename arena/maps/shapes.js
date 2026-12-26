@@ -45,3 +45,11 @@ export function tub(w, d, r, levels, { n = 5, band = false } = {}) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(index);
   return toCreasedNormals(g, 0.6);
 }
+// A grid bent into any form: at(u, v) = [x, y, z] for u and v of 0 to 1, shade(u, v) = how bright it is there. Its front is where u goes to the right and v up. round = u of 0 and of 1 is the same place
+export function form(at, nu, nv, { shade, round = false } = {}) {
+  const pos = [], uv = [], col = [], index = [], m = round ? nu : nu + 1;
+  for (let j = 0; j <= nv; j++) for (let i = 0; i < m; i++) { const u = i / nu, v = j / nv, k = shade?.(u, v) ?? 1; pos.push(...at(u, v)); uv.push(u, v); col.push(k, k, k); }
+  for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = j * m + i, b = j * m + (i + 1) % m; index.push(a, b, b + m, a, b + m, a + m); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(index); g.computeVertexNormals();
+  return g;
+}

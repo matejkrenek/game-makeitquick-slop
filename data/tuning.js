@@ -18,7 +18,7 @@ const { ceil, round } = Math;
 const offered = { k: 'shown', label: 'Offered to the player', at: 'state.shown', type: 'check', hint: 'A hidden one stays in the editors and with those who already have it, but the game does not offer it' };
 
 // Seconds between two shots of automatic fire: what the springs do, which `slide.pace` makes quicker, and what always takes the same. Measured, `npm test` checks it
-const CYCLE = { 'ak-47': { springs: 0.0884, rest: 0.0076 }, 'mac-10': { springs: 0.0537, rest: 0.0008 } };
+const CYCLE = { 'ak-47': { springs: 0.0884, rest: 0.0076 }, 'mac-10': { springs: 0.0537, rest: 0.0008 }, 'm249': { springs: 0.079, rest: 0.0009 }, 'mp5': { springs: 0.0674, rest: 0.0076 }, 'm4': { springs: 0.0758, rest: 0.0063 } };
 const rate = { show: (pace, { id }) => { const { springs, rest } = CYCLE[id]; return round(60 / (rest + springs / pace)); }, take: (rpm, { id }) => { const { springs, rest } = CYCLE[id]; return springs / (60 / rpm - rest); } };
 const box = ({ data: { mechanics } }) => !mechanics.cylinder && !mechanics.magazine.tube;   // shells of a tube and rounds of a cylinder are loaded by moves that know how many there are
 
@@ -64,7 +64,7 @@ const weapons = tuned({
     range('loose', 'More of it from the hip (cm)', 'shooting.loose', 0, 80, 0.5, { times: 1000, or: 0, hint: 'At 10 m, none of it while aiming. More on the run, less in a crouch or lying' }),
     range('bloom', 'More of it after quick shots (cm)', 'shooting.bloom', 0, 80, 0.5, { times: 1000, or: 0, hint: 'At 10 m after many shots, over the sights only a seventh of it' }),
     range('pattern', 'Pellets spread at 10 m (cm)', 'shooting.pellets.spread', 0, 150, 1, { times: 1000 }),
-    range('speed', 'Speed of the bullet (m/s)', 'mechanics.bullet.speed', 50, 1500, 5, { times: 0.001 }),
+    range('speed', 'Speed of the bullet (m/s)', 'mechanics.bullet.speed', 20, 1500, 5, { times: 0.001 }),
     range('drag', 'Slowed by the air in 10 m (%)', 'shooting.drag', 0, 30, 0.1, { times: 1000, hint: 'A slower bullet falls more and harms less' }),
     title('Fire and loading'),
     range('rate', 'Rate of automatic fire (a minute)', 'auto.pace', 200, 1500, 10, { or: 1, times: rate }),

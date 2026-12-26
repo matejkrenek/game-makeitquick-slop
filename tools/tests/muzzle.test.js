@@ -97,7 +97,8 @@ test('every pistol has its own shot through every thing', () => {
   for (const [file, pre] of [['cz-p10c', 'cz-'], ['walther-pdp', 'pdp-']]) for (const what of ['quiet', 'compensator', 'brake', 'weight']) assert.ok(source(`weapons/${file}/feel.js`).includes(`'${what}-fire': '${pre}${what}-fire'`), pre + what);
   for (const what of ['quiet', 'compensator', 'brake', 'weight']) assert.ok(source('weapons/colt-1911/mechanics.js').includes(`'${what}-fire': 'colt-${what}-fire'`), 'colt-' + what);
   for (const what of ['quiet', 'compensator', 'brake', 'weight']) assert.ok(source('weapons/mac-10/mechanics.js').includes(`'${what}-fire': 'mac-${what}-fire'`), 'mac-' + what);
-  for (const pre of ['', 'cz-', 'pdp-', 'colt-', 'mac-']) assert.ok(cues.includes(`...devices('${pre}'`), pre);
+  for (const what of ['quiet', 'compensator', 'brake', 'weight']) assert.ok(source('weapons/mp5/mechanics.js').includes(`'${what}-fire': 'mp5-${what}-fire'`), 'mp5-' + what);
+  for (const pre of ['', 'cz-', 'pdp-', 'colt-', 'mac-', 'mp5-']) assert.ok(cues.includes(`...devices('${pre}'`), pre);
 });
 test('on the shotgun the choke keeps pellets together, the duckbill sends them to the sides, on a rifle the brake takes the kick', () => {
   const on = (id, { mechanics, shooting }) => createMuzzleDevice(LONG[id], { body: shooting.body, speed: mechanics.bullet.speed / 1000 }), shotgun = { mechanics: pump, shooting: pumpShooting }, bill = on('duckbill', shotgun), choke = on('choke', shotgun), brake = on('brake', { mechanics: rifle, shooting: rifleShooting });

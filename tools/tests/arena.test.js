@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { access, readFile } from 'node:fs/promises';
 import { createHeights } from '../../arena/heights.js';
 import { bestScore, bestWave, keepBest, keepWave } from '../../arena/best.js';
-import { BOSSES, BURST, CHARGE, GROWS, KINDS, LIMBS, PLACES, PLAYER, QUAKE, REST, SPIT, STAGE, WEAPONS, bossRound, harmOf, isBossAfter, mended, waveOf } from '../../arena/waves.js';
+import { BOSSES, BURST, CHARGE, GROWS, JOLT, KINDS, LIMBS, PLACES, PLAYER, QUAKE, REST, SPIT, STAGE, WEAPONS, bossRound, harmOf, isBossAfter, mended, waveOf } from '../../arena/waves.js';
+import { metalOf, touches, within } from '../../arena/metal.js';
 import { createFlow } from '../../engine/3d/flow.js';
 
 const box = (min, max) => ({ min: { x: min[0], y: min[1], z: min[2] }, max: { x: max[0], y: max[1], z: max[2] } });
@@ -18,7 +19,7 @@ test('every wave is larger, kinds come one after another', () => {
     before = list.length;
   }
   assert.ok(waveOf(1).list.length === 20 && waveOf(1).list.every(k => ['walker', 'crawler'].includes(k)));
-  for (const [n, kind] of [[2, 'runner'], [3, 'spitter'], [4, 'bloater'], [5, 'brute']]) for (let i = 0; i < 20; i++) {
+  for (const [n, kind] of [[2, 'runner'], [3, 'spitter'], [4, 'bloater'], [4, 'cast'], [5, 'brute'], [7, 'shocker']]) for (let i = 0; i < 20; i++) {
     assert.ok(waveOf(n).list.includes(kind), `${kind} in wave ${n}`);
     assert.ok(waveOf(n - 1).list.every(k => k !== kind), `${kind} before wave ${n}`);
   }
@@ -117,4 +118,14 @@ test('a boss comes after every five waves, they take turns and none kills a heal
     assert.ok(!KINDS[id] && k.health > 2 * KINDS.brute.health && k.scale < 1.35, id);   // it has to fit through a door
     for (const name of k.bodies) await access(new URL(`../../models/zombie-${name}.gltf.json`, import.meta.url));
   }
+});
+test('a shock is live only in the metal near it, and one of them kills nobody who is healthy', () => {
+  const rail = box([-10, 0.86, 2], [10, 0.97, 2.1]), bed = box([1, 0, -1], [2, 0.95, 1]), far = box([8, 0, 8], [9, 1, 9]), above = box([-1, 2.6, -1], [1, 2.8, 1]);
+  const hot = within([rail, bed, far, above], { x: 0, y: 0, z: 0 }, JOLT.reach);
+  assert.deepEqual(hot, [box([-JOLT.reach, 0.86, 2], [JOLT.reach, 0.97, 2.1]), bed]);
+  assert.ok(touches(hot, { x: 0, y: 0, z: 1.6 }, JOLT.near) && touches(hot, { x: 1.5, y: 0.95, z: 0 }, JOLT.near), 'beside a rail and on a bed');
+  assert.ok(!touches(hot, { x: -1, y: 0, z: 0.5 }, JOLT.near) && !touches(hot, { x: JOLT.reach + 1, y: 0, z: 1.8 }, JOLT.near), 'in the middle, and by the same rail further away');
+  assert.deepEqual(metalOf([{ ...bed, surface: 'metal' }, { ...far, surface: 'wood' }, { ...above, surface: 'metal' }]).length, 1);
+  assert.ok(KINDS.shocker.harm * JOLT.harm * GROWS.mostHarm < PLAYER.health);
+  assert.ok(JOLT.charges + JOLT.apart >= 0.5, 'never more than two flashes in a second');
 });

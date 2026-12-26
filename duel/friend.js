@@ -10,13 +10,14 @@
 // arms = what the next round is fought with, see arms.js. The host draws it and says it right after a round began, so that all have the weapon ready when the next one does
 // names() = what this player is called and what the teams of an own room are at first, see ui/names.js. The host says to all how everybody and both teams are called. Teams change in a match too, then with the next round: people keep what they did, points stay with the team
 // access() = who may come to an own room: 'public' = whoever searches finds it, also in the middle of a match, 'friends' = only with the code, 'private' = nobody else. friend.opens() when it changes
-// on = { change(), left(), game(game), map(id), arms(), kit(kit, id), round(places), hurt({ who, by, hp, part, way, weapon, dead, self, goesOn }), chip(bite), glass(bite), focus({ who, from }), skip() }
+// on = { change(), left(), game(game), map(id), arms(), kit(kit, id), round(places), hurt({ who, by, hp, part, way, weapon, dead, self, goesOn }), chip(bite), glass(bite), blast({ at, normal, id, by }), focus({ who, from }), skip() }
 // Focus slows the time of all. The host alone says when one begins, `from` = that moment on the clock of the room, lasts = s in which another one cannot
 import { STUNTS } from '../engine/3d/stunts.js';
 import { WALLRUNS } from '../engine/3d/wallrun.js';
 import { PLAIN, finishOf, playOf } from '../arena/combo.js';
 import { FIGHTERS } from '../range/fighters.js';
 import { STRIKES } from '../arena/strikes.js';
+import { BLASTS } from '../arena/waves.js';
 import { OWN, armsOf } from './arms.js';
 import { FIRST_TO, OTHERS, SIDES } from './match.js';
 import { tr } from '../lang/index.js';
@@ -25,7 +26,7 @@ import { goodLook } from './wardrobe.js';
 import { RELAY } from './relay.js';
 import { AREAS } from '../weapons/finishes.js';
 
-export const GAME = { game: 'makeitquick', version: 53 };   // raise the version whenever messages change, only the same ones meet
+export const GAME = { game: 'makeitquick', version: 59 };   // raise the version whenever messages change, only the same ones meet
 export const ZOMBIES = 'zombies';   // `game` in the data of a room of arena/party.js, a code says by it what is played there
 export const CODE = 6;   // letters of the code that brings a friend
 export const PAGE = 'https://matejkrenek.github.io/game-makeitquick-slop/';   // where the game may connect players, an artifact may not
@@ -73,7 +74,12 @@ export function biteOf(d) {
 // A pane of glass that broke, see 3d/panes.js of the engine
 export function shardsOf(d) {
   if (!d || ![d.p, d.w].every(l => Array.isArray(l) && l.length === 3 && l.every(good)) || !Number.isInteger(d.i) || d.i < 0 || !good(d.k) || d.k < 0 || d.k > 20 || Math.hypot(...d.w) > 2) return null;
-  return { i: d.i, p: d.p, w: d.w, k: d.k };
+  return { i: d.i, p: d.p, w: d.w, k: d.k, ...d.c === 1 && { c: 1 } };   // c = only a hole with cracks around it
+}
+// A grenade that went off, see range/blast.js. id = of its weapon, by = the seat of who shot it
+export function blastFrom(d) {
+  if (!d || ![d.at, d.normal].every(l => Array.isArray(l) && l.length === 3 && l.every(good)) || !Object.hasOwn(BLASTS, d.id) || !Number.isInteger(d.by) || d.by < 0 || d.by > 9) return null;
+  return { at: d.at, normal: d.normal, id: d.id, by: d.by };
 }
 export function kitOf(d) {
   if (!d || ![d.held, d.gloves].every(name) || !Array.isArray(d.weapons)) return null;
@@ -291,6 +297,8 @@ export function createFriend({ net, match, harm, kit, on, lasts = 1.5, names = (
     did(what, weapon, seed, id = 'me') { if (room && status === 'here' && match.phase !== 'idle' && match.phase !== 'done') said('act', { t: room.time(), n: match.round, seat: seatOf(id), what, weapon, seed }, { urgent: true }); },
     // A bullet of this player or of a bot broke something of the map, bite = see 3d/crumble.js of the engine
     chip(bite) { if (room && status === 'here') said('chip', { match: bout, ...bite }); },
+    // A grenade of this player or of a bot of the host went off, the others only see it: whom it hurt says claim()
+    blast(d, id = 'me') { if (room && status === 'here') said('blast', { match: bout, ...d, by: seatOf(id) }, { urgent: true }); },
     // The same for a pane of glass
     glass(bite) { if (room && status === 'here') said('glass', { match: bout, ...bite }, { urgent: true }); },
     get now() { return room ? room.time() : null; },   // s, the same moment for all
@@ -399,11 +407,11 @@ export function createFriend({ net, match, harm, kit, on, lasts = 1.5, names = (
       seen[n].acts.push(one); seen[n].acts.sort((a, b) => a.t - b.t);   // an urgent one may overtake another
       return one;
     };
-    for (const [type, of, how] of [['chip', biteOf], ['glass', shardsOf, { urgent: true }]]) hear(type, (d, g, id) => {
+    for (const [type, of, how] of [['chip', biteOf], ['glass', shardsOf, { urgent: true }], ['blast', blastFrom, { urgent: true }]]) hear(type, (d, g, id) => {
       const b = d?.match === bout && (!g || g.plays) && of(d);
       if (!b) return;
       if (room.hosting) cast(type, { match: bout, ...b }, how, id);
-      on[type]?.(b);
+      on[type]?.(type === 'blast' ? { ...b, by: inside(b.by) ? localOf(b.by) : 'foe' } : b);
     });
     if (room.hosting) {
       hear('me', (d, g, id) => { const s = g?.plays && arrived(g.seat, d); if (s) cast('at' + g.seat, { t: d.t, n: d.n, ...s }, { fast: true }, id); });

@@ -3,7 +3,7 @@
 import { loadModel } from 'engine';
 import { Group } from 'three';
 import { STATS } from '../stats.js';
-import { DEVICES, LONG } from './devices.js';
+import { DEVICES, LONG, STOCKED } from './devices.js';
 
 const MODEL = new URL('../../models/muzzle.gltf.json', import.meta.url).href, LONGER = new URL('../../models/muzzle-long.gltf.json', import.meta.url).href;
 const REACH = 0.17;   // m, how long the Glock is without it, for the pose
@@ -25,13 +25,14 @@ export function screwed({ id, name, sound, also, grip = 'muzzle-short', turns = 
   };
 }
 // All of them for one weapon, place = { at, reach } when they are not those of the Glock
-const muzzlesOf = place => [
-  screwed({ id: 'suppressor', name: 'Suppressor', sound: 'quiet-fire', grip: 'suppressor', turns: 4, ...place }),
-  screwed({ id: 'compensator', name: 'Compensator', sound: 'compensator-fire', ...place }),
-  screwed({ id: 'brake', name: 'Muzzle brake', sound: 'brake-fire', ...place }),
-  screwed({ id: 'weight', name: 'Match weight', sound: 'weight-fire', ...place })
+const muzzlesOf = ({ devices = DEVICES, ...place } = {}) => [
+  screwed({ id: 'suppressor', name: 'Suppressor', sound: 'quiet-fire', device: devices.suppressor, grip: 'suppressor', turns: 4, ...place }),
+  screwed({ id: 'compensator', name: 'Compensator', sound: 'compensator-fire', device: devices.compensator, ...place }),
+  screwed({ id: 'brake', name: 'Muzzle brake', sound: 'brake-fire', device: devices.brake, ...place }),
+  screwed({ id: 'weight', name: 'Match weight', sound: 'weight-fire', device: devices.weight, ...place })
 ];
 export const pistolMuzzles = muzzlesOf(), coltMuzzles = muzzlesOf({ at: [0, 0.013, -0.1146], reach: 0.19 }), macMuzzles = muzzlesOf({ at: [0, 0, -0.146], reach: 0.17 });
+export const mp5Muzzles = muzzlesOf({ at: [0, 0, -0.2245], reach: 0.225, devices: STOCKED, held: [[0.02, 0.62, 0.3], [0.08, -0.04, 0.12], 0.6], belt: [-0.14, -0.32, 0.35] });
 
 // The shotgun and rifles have their own, a longer weapon comes further back to the hand. place = { at, reach }, and { hide } of a rifle: its own nut
 const far = { model: LONGER, held: [[0.02, 0.62, 0.3], [0.13, -0.06, 0.3], 0.7], belt: [-0.12, -0.3, 0.5] };
@@ -40,7 +41,7 @@ export const shotgunMuzzles = place => [
   screwed({ id: 'duckbill', name: 'Duckbill', sound: 'duckbill-fire', device: LONG.duckbill, thread: 'thread_shotgun', ...far, ...place })
 ];
 export const rifleMuzzles = place => [screwed({ id: 'brake', name: 'Muzzle brake', sound: 'brake-fire', device: LONG.brake, thread: 'thread_rifle', ...far, ...place })];
-export const pumpMuzzles = shotgunMuzzles({ at: [0, 0, -0.444], reach: 0.44 }), saigaMuzzles = shotgunMuzzles({ at: [0, 0, -0.43], reach: 0.43 }), akMuzzles = rifleMuzzles({ at: [0, 0, -0.4139], reach: 0.42, hide: ['muzzle_nut'] });
+export const pumpMuzzles = shotgunMuzzles({ at: [0, 0, -0.444], reach: 0.44 }), saigaMuzzles = shotgunMuzzles({ at: [0, 0, -0.43], reach: 0.43 }), akMuzzles = rifleMuzzles({ at: [0, 0, -0.4139], reach: 0.42, hide: ['muzzle_nut'] }), m4Muzzles = rifleMuzzles({ at: [0, 0, -0.367], reach: 0.375, hide: ['flash_hider'] });
 
 // The Objects view
 const part = (id, name, note, away, more) => ({ id, name, note, away, group: 'parts', ...more });

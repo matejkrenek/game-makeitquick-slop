@@ -341,6 +341,32 @@ Made by `tools/sound/takes.py`, do not edit. `arms` is the npm package `@adatech
 | splat-1 | arms:impactos/flesh_fruit_splat_close_01.ogg | OwlishMedia | CC0 1.0 | https://opengameart.org/content/sound-effects-pack |
 | splat-2 | arms:impactos/flesh_fruit_splat_close_02.ogg | OwlishMedia | CC0 1.0 | https://opengameart.org/content/sound-effects-pack |
 | splat-3 | arms:impactos/flesh_fruit_splat_close_03.ogg | OwlishMedia | CC0 1.0 | https://opengameart.org/content/sound-effects-pack |
+| joint-1 | fsd:387892 | bajko | CC0 1.0 | https://freesound.org/s/387892/ |
+| joint-2 | fsd:387892 | bajko | CC0 1.0 | https://freesound.org/s/387892/ |
+| joint-3 | fsd:387892 | bajko | CC0 1.0 | https://freesound.org/s/387892/ |
+| joint-4 | fsd:387897 | bajko | CC0 1.0 | https://freesound.org/s/387897/ |
+| joint-5 | fsd:387897 | bajko | CC0 1.0 | https://freesound.org/s/387897/ |
+| joint-6 | fsd:325316 | kemcdonald11 | CC0 1.0 | https://freesound.org/s/325316/ |
+| joint-7 | fsd:325316 | kemcdonald11 | CC0 1.0 | https://freesound.org/s/325316/ |
+| joint-8 | fsd:325316 | kemcdonald11 | CC0 1.0 | https://freesound.org/s/325316/ |
+| joint-9 | fsd:71221 | adegenerate | CC0 1.0 | https://freesound.org/s/71221/ |
+| joint-10 | fsd:71221 | adegenerate | CC0 1.0 | https://freesound.org/s/71221/ |
+| joint-11 | fsd:71221 | adegenerate | CC0 1.0 | https://freesound.org/s/71221/ |
+| joint-12 | fsd:402759 | AnusProductions | CC0 1.0 | https://freesound.org/s/402759/ |
+| joint-13 | fsd:402759 | AnusProductions | CC0 1.0 | https://freesound.org/s/402759/ |
+| bone-1 | fsd:403642 | LamaMakesMusic | CC0 1.0 | https://freesound.org/s/403642/ |
+| bone-2 | fsd:403643 | LamaMakesMusic | CC0 1.0 | https://freesound.org/s/403643/ |
+| bone-3 | fsd:403644 | LamaMakesMusic | CC0 1.0 | https://freesound.org/s/403644/ |
+| bone-4 | fsd:403645 | LamaMakesMusic | CC0 1.0 | https://freesound.org/s/403645/ |
+| bone-5 | fsd:145361 | kleanthism | CC0 1.0 | https://freesound.org/s/145361/ |
+| bone-6 | fsd:144159 | cinevid | CC0 1.0 | https://freesound.org/s/144159/ |
+| slap-1 | fsd:369117 | newagesoup | CC0 1.0 | https://freesound.org/s/369117/ |
+| slap-2 | fsd:369115 | newagesoup | CC0 1.0 | https://freesound.org/s/369115/ |
+| slap-3 | fsd:369130 | newagesoup | CC0 1.0 | https://freesound.org/s/369130/ |
+| nails-1 | fsd:431535 | AnnaFalzzzz | CC0 1.0 | https://freesound.org/s/431535/ |
+| nails-2 | fsd:431535 | AnnaFalzzzz | CC0 1.0 | https://freesound.org/s/431535/ |
+| nails-3 | fsd:431535 | AnnaFalzzzz | CC0 1.0 | https://freesound.org/s/431535/ |
+| nails-4 | fsd:431535 | AnnaFalzzzz | CC0 1.0 | https://freesound.org/s/431535/ |
 | case-concrete-1 | arms:armas/casing_drop_concreto_01.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
 | case-concrete-2 | arms:armas/casing_drop_concreto_01.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
 | case-concrete-3 | arms:armas/casing_drop_concreto_02.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
@@ -375,6 +401,16 @@ Made by `tools/sound/takes.py`, do not edit. `arms` is the npm package `@adatech
 | hound-whine-2 | fsd:118969 | esperri | CC0 1.0 | https://freesound.org/s/118969/ |
 | hound-whine-3 | fsd:118969 | esperri | CC0 1.0 | https://freesound.org/s/118969/ |
 | hound-whine-4 | fsd:118968 | esperri | CC0 1.0 | https://freesound.org/s/118968/ |
+| shriek-1 | fsd:104031 | RutgerMuller | CC0 1.0 | https://freesound.org/s/104031/ |
+| shriek-2 | fsd:241592 | pushkin | CC0 1.0 | https://freesound.org/s/241592/ |
+| shriek-3 | fsd:82420 | Vampirella17 | CC0 1.0 | https://freesound.org/s/82420/ |
+| shriek-4 | fsd:433735 | Voices_Of_Marz | CC0 1.0 | https://freesound.org/s/433735/ |
+| gasp-1 | fsd:65620 | otherthings | CC0 1.0 | https://freesound.org/s/65620/ |
+| gasp-2 | fsd:169931 | u3190 | CC0 1.0 | https://freesound.org/s/169931/ |
+| gasp-3 | fsd:204606 | pikachu09 | CC0 1.0 | https://freesound.org/s/204606/ |
+| choke-1 | fsd:252242 | Reitanna | CC0 1.0 | https://freesound.org/s/252242/ |
+| choke-2 | fsd:252241 | Reitanna | CC0 1.0 | https://freesound.org/s/252241/ |
+| choke-3 | fsd:157835 | Tonsofpaperbrokenpen | CC0 1.0 | https://freesound.org/s/157835/ |
 | on-asphalt-1 | arms:personagem/footstep_concrete_run_01.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
 | on-asphalt-2 | arms:personagem/footstep_concrete_run_02.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
 | on-asphalt-3 | arms:personagem/footstep_concrete_run_03.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |

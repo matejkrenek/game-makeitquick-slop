@@ -29,8 +29,11 @@ export const COATS = {
   machine: { bare: new RegExp(`^(${INSIDE}|barrel|mag_body)$`), areas: { barrel: /^upper_receiver$/ }, called: { barrel: 'Upper part' } },   // the MAC-10, nearly all of its barrel is inside
   open: { bare: new RegExp(`^(${INSIDE}|mag_body)$`), areas: { barrel: /^barrel$/ } },
   long: { bare: new RegExp(`^(${INSIDE})$`), scale: 1.5, areas: { barrel: /^(barrel|gas_tube|mag_tube|mag_cap)$/, body: /^handguard_(lower|upper)$/ } },
+  belted: { bare: new RegExp(`^(${INSIDE}|charging_handle|flash_hider|gas_regulator|feed_tray)$`), scale: 1.5, areas: { barrel: /^(barrel|heat_shield)$/, body: /^(handguard|feed_cover|gas_tube)$/ } },   // the M249, its box takes the paint too
   scoped: { bare: new RegExp(`^(${INSIDE}|scope_glass|scope_cup)$`), scale: 1.5, areas: { barrel: /^barrel$/, body: /^rear_block$/, things: /^scope$/ } },   // a long weapon with a scope of its own
+  roller: { bare: new RegExp(`^(${INSIDE}|hammer)$`), scale: 1.5, areas: { barrel: /^(barrel|cocking_tube|front_base)$/ } },   // the MP5, the cocking tube covers its barrel
   revolver: { bare: new RegExp(`^(${INSIDE}|trigger|hammer|loader_.*|sight_insert)$`), areas: { barrel: /^barrel$/ } },   // steel in the hand of the lockwork, and the loader is not a part of it
+  breaking: { bare: new RegExp(`^(${INSIDE}|trigger|loader.*)$`), scale: 1.5, areas: { barrel: /^barrel$/, body: /^forend$/, things: /^leaf$/ } },   // breaks open, the grenade in the hand is not a part of it
   bolted: { bare: new RegExp(`^(${INSIDE}|bolt_.*|trigger|scope_glass)$`), scale: 1.5, areas: { barrel: /^barrel$/, things: /^scope$/ } }   // a bolt action: the whole bolt stays as it is
 };
 export const finishOf = id => finishes.find(f => f.id === id) ?? null;
