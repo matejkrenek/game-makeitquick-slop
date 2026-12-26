@@ -4,6 +4,7 @@ import { cast, worn } from './cement.js';
 import { bar, pipe } from '../things.js';
 import { SMALL, cable } from './lines.js';
 import { glass } from './glass.js';
+import { lunch } from './lunch.js';
 import { board } from './signs.js';
 import { PIECES } from './plan.js';
 import { bucket, pail } from './buckets.js';
@@ -202,7 +203,7 @@ export const LITTER = {
   heap(kit, rnd) { const g = new THREE.SphereGeometry(0.75, 18, 8, 0, 2 * PI, 0, PI / 2).scale(1, 0.26, 0.85), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const k = 1 + 0.12 * sin(p.getX(i) * 13 + p.getZ(i) * 9); p.setY(i, p.getY(i) * k); } g.computeVertexNormals(); kit.put('concrete', g, [0, 0, 0], { tint: rnd.pick(['#a39373', '#8d8b84']) }); },
   wood(kit, rnd) { for (let i = 0; i < 7; i++) kit.box('ply', rnd.of(1, 2.1), 0.045, 0.09, [rnd.of(-0.1, 0.1), i > 3 ? 0.045 : 0, ((i % 4) - 1.5) * 0.13], { tint: shade(rnd, '#a58c62', 0.2), edge: 0.003, uv: 'grain', turn: rnd.of(-0.12, 0.12) }); },
   blocks(kit, rnd) { for (let i = 0; i < 5; i++) kit.box('concrete', 0.4, 0.19, 0.19, [rnd.of(-0.35, 0.35), i > 3 ? 0.19 : 0, (i % 4 - 1.5) * 0.24], { tint: shade(rnd, '#a9a59a', 0.1), edge: 0.008, turn: rnd.of(-0.6, 0.6) }); },
-  lunch(kit, rnd) { for (const [x, z] of [[0, 0], [0.5, 0.35]]) { kit.box('plastic', 0.36, 0.28, 0.28, [x, 0, z], { tint: '#24508a', edge: 0.02 }); for (const s of [-1, 1]) kit.box('dark', 0.13, 0.04, 0.004, [x, 0.2, z + s * 0.141], { edge: 0 }); } cyl(kit, 'plastic', 0.035, 0.1, [0.1, 0.33, 0], { r2: 0.042, tint: '#d7dad8', seg: 12 }); cyl(kit, 'iron', 0.032, 0.115, [0.3, 0.033, -0.2], { lie: 'x', seg: 12, tint: '#8f1f16' }); kit.box('card', 0.2, 0.05, 0.14, [-0.08, 0.28, 0.02], { tint: '#b7a98a', edge: 0.01, turn: 0.4 }); },
+  lunch,
   barrow(kit, rnd) { const o = { tint: rnd.pick(['#3f6b4a', '#b8411f', GREY]), edge: 0.02 }; kit.put('painted', new THREE.CylinderGeometry(0.42, 0.24, 0.3, 4, 1, true).rotateY(PI / 4).scale(1.25, 1, 0.85), [0, 0.5, 0], o); kit.box('concrete', 0.62, 0.03, 0.42, [0, 0.52, 0], { tint: '#8d8b84', edge: 0 }); kit.box('painted', 0.42, 0.02, 0.28, [0, 0.35, 0], o); for (const s of [-1, 1]) { bar(kit, 'iron', [0.62, 0.2, s * 0.05], [-0.95, 0.56, s * 0.28], 0.018, { tint: BLACK }); bar(kit, 'iron', [-0.3, 0.4, s * 0.2], [-0.34, 0.01, s * 0.24], 0.016, { tint: BLACK }); } wheel(kit, 0.19, 0.09, [0.66, 0.19, 0]); }
 };
 // A ladder that leans on a wall behind it, `high` m long
