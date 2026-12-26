@@ -40,7 +40,7 @@ export const shotgunMuzzles = place => [
   screwed({ id: 'duckbill', name: 'Duckbill', sound: 'duckbill-fire', device: LONG.duckbill, thread: 'thread_shotgun', ...far, ...place })
 ];
 export const rifleMuzzles = place => [screwed({ id: 'brake', name: 'Muzzle brake', sound: 'brake-fire', device: LONG.brake, thread: 'thread_rifle', ...far, ...place })];
-export const pumpMuzzles = shotgunMuzzles({ at: [0, 0, -0.444], reach: 0.44 }), saigaMuzzles = shotgunMuzzles({ at: [0, 0, -0.43], reach: 0.43 }), akMuzzles = rifleMuzzles({ at: [0, 0, -0.4139], reach: 0.42, hide: ['muzzle_nut'] });
+export const pumpMuzzles = shotgunMuzzles({ at: [0, 0, -0.444], reach: 0.44 }), saigaMuzzles = shotgunMuzzles({ at: [0, 0, -0.43], reach: 0.43 }), akMuzzles = rifleMuzzles({ at: [0, 0, -0.4139], reach: 0.42, hide: ['muzzle_nut'] }), m4Muzzles = rifleMuzzles({ at: [0, 0, -0.367], reach: 0.375, hide: ['flash_hider'] });
 
 // The Objects view
 const part = (id, name, note, away, more) => ({ id, name, note, away, group: 'parts', ...more });
