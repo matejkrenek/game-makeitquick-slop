@@ -1,9 +1,12 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
-  { version: '0.66.2', date: '2026-12-26', changes: [
+  { version: '0.66.3', date: '2026-12-26', changes: [
     ['The bed of the intensive care in the hospital is drawn in detail: moulded rails, a bent mattress, folds of the blanket, wheels with brakes and a chart at the feet', 'Lůžko na JIP v nemocnici je propracované: tvarované bočnice, ohnutá matrace, záhyby deky, kolečka s brzdami a karta pacienta v nohách'],
     ['So is the wheelchair: wheels with spokes, a sagging seat, brakes, footrests and handles', 'Stejně tak invalidní vozík: kola s dráty, prověšený sedák, brzdy, stupačky a madla']
+  ] },
+  { version: '0.66.2', date: '2026-12-26', changes: [
+    ['X-rays in the hospital are real ones: a chest, a skull, a hand and a scan of a head', 'Rentgenové snímky v nemocnici jsou skutečné: hrudník, lebka, ruka a CT hlavy']
   ] },
   { version: '0.66.1', date: '2026-12-26', changes: [
     ['Basins in the hospital are real ones now: a bowl with a drain, chromed taps, a mirror that may be cracked, a toothbrush somebody left. In some there is still water, or blood', 'Umyvadla v nemocnici jsou teď opravdová: mísa s odtokem, chromované baterie, zrcadlo, občas prasklé, zapomenutý kartáček. V některých zůstala voda, nebo krev'],

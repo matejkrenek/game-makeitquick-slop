@@ -1,14 +1,16 @@
-// Pictures in the hospital, drawn once for the page: `posters` hang on walls and lie on tables, `shown` shine by themselves (screens, X-rays, coloured glass), `goods` are what the vending machine sells
-//   kit.put('posters', sheet(3, 0.42, 0.56), at, { uv: 'own' });   kit.put('shown', lit(0, 0.4, 0.5), at, { uv: 'own' });   kit.put('telly', telly('old', 0.5, 0.4), at, { uv: 'own' })
+// Pictures in the hospital, drawn once for the page: `posters` hang on walls and lie on tables, `shown` shines by itself (coloured glass), `films` are real X-rays on a lamp, `goods` are what the vending machine sells
+//   kit.put('posters', sheet(3, 0.42, 0.56), at, { uv: 'own' });   kit.put('shown', lit(LIT.window, 0.86, 1.48), at, { uv: 'own' });   kit.put('films', film(FILMS.chest, 0.42, 0.52), at, { uv: 'own' });   kit.put('telly', telly('old', 0.5, 0.4), at, { uv: 'own' })
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { NOISE, canvasTexture, dice } from '../../duel/maps/large/kit.js';
+import { photo } from '../../duel/maps/surfaces/photo.js';
 
 const { PI, sin, cos, floor } = Math, FONT = '"Barlow Condensed", "Arial Narrow", sans-serif';
-export const SHEETS = { eyes: 0, body: 1, hands: 2, escape: 3, smoking: 4, heart: 5, missing: 6, calendar: 7, house: 8, family: 9, monster: 10, note: 11, lake: 12, saint: 13, danger: 14, voltage: 15 }, LIT = { chest: 0, skull: 1, hand: 2, window: 3, brain: 7 };
+export const SHEETS = { eyes: 0, body: 1, hands: 2, escape: 3, smoking: 4, heart: 5, missing: 6, calendar: 7, house: 8, family: 9, monster: 10, note: 11, lake: 12, saint: 13, danger: 14, voltage: 15 }, LIT = { window: 0 }, FILMS = { chest: 0, skull: 1, hand: 2, brain: 3 };
 const cut = (g, i, cols, rows) => { const uv = g.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, (i % cols + 0.004 + uv.getX(k) * 0.992) / cols, 1 - (floor(i / cols) + 0.996 - uv.getY(k) * 0.992) / rows); return g; };
 export const sheet = (i, w, h) => cut(new THREE.PlaneGeometry(w, h), i, 4, 4);
-export const lit = (i, w, h) => cut(new THREE.PlaneGeometry(w, h), i, 4, 2);
+export const lit = (i, w, h) => cut(new THREE.PlaneGeometry(w, h), i, 1, 1);
+export const film = (i, w, h) => cut(new THREE.PlaneGeometry(w, h), i, 2, 2);   // 0.42 x 0.52
 
 // The screen of a television without a signal: 'old' = snow, 'flat' = words that float over blue. u from 2 on says that it is the flat one
 export const telly = (kind, w, h) => { const g = new THREE.PlaneGeometry(w, h), uv = g.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setX(k, uv.getX(k) + (kind === 'flat' ? 2 : 0)); return g; };
@@ -38,20 +40,10 @@ function posters(g, w, h) {
   ];
   all.forEach((draw, i) => { g.save(); g.translate(i % 4 * w / 4, floor(i / 4) * h / 4); g.beginPath(); g.rect(0, 0, w / 4, h / 4); g.clip(); g.scale(w / 1200, h / 1600); draw(); g.globalAlpha = 1; for (let k = 0; k < 9; k++) { const x = rnd() * 300, y = rnd() * 400, r = rnd.of(30, 120), s = g.createRadialGradient(x, y, 0, x, y, r); s.addColorStop(0, 'rgba(70,52,24,0.2)'); s.addColorStop(1, 'rgba(70,52,24,0)'); g.fillStyle = s; g.fillRect(x - r, y - r, 2 * r, 2 * r); } g.restore(); });
 }
-// Each into 200 x 200
+// Coloured glass of a chapel, 200 x 200
 function shown(g, w, h) {
-  const rnd = dice(77), line = (points, width, c) => { g.strokeStyle = c; g.lineWidth = width; g.lineCap = g.lineJoin = 'round'; g.beginPath(); points.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](x, y)); g.stroke(); }, blob = (x, y, rx, ry, c) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.fill(); }, fill = c => { g.fillStyle = c; g.fillRect(0, 0, 200, 200); }, bone = 'rgba(205,228,238,0.75)', flesh = 'rgba(150,185,205,0.2)';
-  const film = () => fill('#0c1a24');
-  const all = [
-    () => { film(); blob(100, 110, 74, 88, flesh); line([[100, 12], [100, 196]], 13, bone); for (let i = 0; i < 9; i++) for (const s of [-1, 1]) { const y = 34 + i * 16, a = 44 + 22 * sin((i + 1) / 10 * PI); line([[100, y], [100 + s * a * 0.7, y - 4], [100 + s * a, y + 16], [100 + s * a * 0.72, y + 30]], 5, 'rgba(190,215,228,0.45)'); } blob(118, 120, 30, 36, 'rgba(190,215,228,0.35)'); for (const s of [-1, 1]) line([[100 + s * 8, 26], [100 + s * 80, 14]], 8, bone); },
-    () => { film(); blob(100, 84, 62, 66, 'rgba(180,208,222,0.55)'); blob(100, 84, 54, 58, 'rgba(12,26,36,0.4)'); for (const s of [-1, 1]) blob(100 + s * 24, 96, 15, 14, '#081219'); blob(100, 122, 7, 12, '#081219'); blob(100, 158, 32, 24, 'rgba(180,208,222,0.45)'); for (let i = 0; i < 8; i++) { g.fillStyle = bone; g.fillRect(72 + i * 7.2, 144, 5, 11); g.fillRect(74 + i * 6.8, 157, 5, 9); } line([[60, 40], [86, 62], [78, 76]], 2, '#081219'); },
-    () => { film(); blob(100, 140, 44, 44, flesh); const f = [[-38, 60, -0.3], [-15, 34, -0.1], [8, 28, 0.03], [30, 42, 0.16]]; for (const [x, y, a] of f) { const pts = Array.from({ length: 4 }, (_, i) => [100 + x * (0.6 + i * 0.16) + a * i * 9, 148 - i * (148 - y) / 3.4]); pts.slice(1).forEach((p, i) => { line([pts[i], p].map(([u, v], k) => [u, v + (k ? 5 : -5)]), 8, bone); }); } line([[70, 158], [40, 130]], 8, bone); line([[36, 124], [22, 100]], 7, bone); for (let i = 0; i < 6; i++) blob(80 + i % 3 * 18, 164 + floor(i / 3) * 14, 8, 7, bone); for (const s of [-1, 1]) line([[100 + s * 13, 186], [100 + s * 14, 200]], 13, bone); },
-    // Coloured glass of a chapel
-    () => { fill('#0a0c10'); const c = ['#a3261a', '#1f4f9a', '#c9962c', '#2a7a4a', '#5a2a7a', '#b8602a']; for (let j = 0; j < 10; j++) for (let i = 0; i < 8; i++) { const k = 3; g.fillStyle = rnd.pick(c); g.globalAlpha = rnd.of(0.45, 1); g.beginPath(); g.moveTo(i * 25 + k, j * 20 + k); g.lineTo(i * 25 + 23, j * 20 + k); g.lineTo(i * 25 + 23, j * 20 + 18); g.lineTo(i * 25 + k, j * 20 + 18); g.fill(); } g.globalAlpha = 1; line([[100, 22], [100, 178]], 28, '#0a0c10'); line([[50, 72], [150, 72]], 28, '#0a0c10'); line([[100, 24], [100, 176]], 18, '#e8c766'); line([[52, 72], [148, 72]], 18, '#e8c766'); },
-    () => {}, () => {}, () => {},   // free
-    () => { film(); for (let i = 0; i < 9; i++) { const x = 34 + i % 3 * 66, y = 34 + floor(i / 3) * 66, k = 0.7 + 0.3 * sin(i / 8 * PI); g.strokeStyle = bone; g.lineWidth = 4; g.beginPath(); g.ellipse(x, y, 24 * k, 29 * k, 0, 0, 7); g.stroke(); blob(x, y, 20 * k, 25 * k, 'rgba(120,150,170,0.45)'); for (const s of [-1, 1]) blob(x + s * 5 * k, y, 3 * k, 9 * k, '#081219'); if (i > 3 && i < 7) blob(x + 9, y - 6, 6, 5, '#e8f4fa'); } }
-  ];
-  all.forEach((draw, i) => { g.save(); g.translate(i % 4 * w / 4, floor(i / 4) * h / 2); g.beginPath(); g.rect(0, 0, w / 4, h / 2); g.clip(); g.scale(w / 800, h / 400); draw(); g.restore(); });
+  const rnd = dice(77), line = (points, width, c) => { g.strokeStyle = c; g.lineWidth = width; g.lineCap = g.lineJoin = 'round'; g.beginPath(); points.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](x, y)); g.stroke(); };
+  g.scale(w / 200, h / 200); g.fillStyle = '#0a0c10'; g.fillRect(0, 0, 200, 200); const c = ['#a3261a', '#1f4f9a', '#c9962c', '#2a7a4a', '#5a2a7a', '#b8602a']; for (let j = 0; j < 10; j++) for (let i = 0; i < 8; i++) { const k = 3; g.fillStyle = rnd.pick(c); g.globalAlpha = rnd.of(0.45, 1); g.beginPath(); g.moveTo(i * 25 + k, j * 20 + k); g.lineTo(i * 25 + 23, j * 20 + k); g.lineTo(i * 25 + 23, j * 20 + 18); g.lineTo(i * 25 + k, j * 20 + 18); g.fill(); } g.globalAlpha = 1; line([[100, 22], [100, 178]], 28, '#0a0c10'); line([[50, 72], [150, 72]], 28, '#0a0c10'); line([[100, 24], [100, 176]], 18, '#e8c766'); line([[52, 72], [148, 72]], 18, '#e8c766');
 }
 
 // ---- What the vending machine sells ----
@@ -172,6 +164,7 @@ export const createPictures = () => ({
   telly: television(),
   posters: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, map: canvasTexture(1536, 2048, posters) }),
   goods: new THREE.MeshBasicMaterial({ vertexColors: true, map: canvasTexture(2048, 1024, goods), color: new THREE.Color(1.15, 1.15, 1.1) }),
-  shown: new THREE.MeshBasicMaterial({ vertexColors: true, map: canvasTexture(1024, 512, shown), color: new THREE.Color(1.5, 1.5, 1.5) }),
+  shown: new THREE.MeshBasicMaterial({ vertexColors: true, map: canvasTexture(256, 256, shown), color: new THREE.Color(1.5, 1.5, 1.5) }),
+  films: new THREE.MeshBasicMaterial({ vertexColors: true, map: photo('films').map, color: new THREE.Color(1.5, 1.5, 1.5) }),
   flame: new THREE.MeshBasicMaterial({ color: new THREE.Color(9, 3.6, 0.9) })
 });
