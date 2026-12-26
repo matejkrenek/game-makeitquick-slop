@@ -252,6 +252,8 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
   // What it wears, each number is a place in DYES and TONES
   function bodyOf(name, one, kind, tough, dye, tone) { return crowd.add(name, one, { dye: DYES[dye] ?? DYES[0], tone: TONES[tone] ?? TONES[0], glow: (kind.boss ? 1.5 : kind === KINDS.runner ? 0.9 : 0.4) * min(2.5, tough) }); }
   const any = list => Math.floor(random() * list.length);
+  // Whose eyes it watches
+  function eyesOf(one) { const { position: { x, y, z }, height } = one.data.prey ?? person; return w.set(x, y + height, z); }
   function dataOf(id, kind, body, more) { return { id, kind, body, prey: person, by: null, tired: some(2, 4), dazed: 0, charge: null, slow: 0, thrown: 0, wait: some(0, 0.6), wander: random() * 6, talks: some(0.5, 5), lost: {}, burst: false, fuse: 0, digs: 0, fall: createFall(say), ...more }; }
   // It is there: what is heard and seen of it
   function comes(one, from) {
@@ -487,7 +489,7 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
       for (let i = dead.length - 1; i >= 0; i--) if (dead[i].sunk > 0.5) clean(dead.splice(i, 1)[0]);
       for (const list of [live, dead]) for (const one of list) one.data.fall.update(dt);
       acid.update(dt, person, harm => onHurt(harm * wave.harm, null, 'acid'));
-      puppets.update(dt); crowd.update(dt); flesh.update(dt);
+      puppets.update(dt); crowd.update(dt, { watch: eyesOf }); flesh.update(dt);
     },
     // Everybody who lies there goes away
     sweep() { for (const one of dead) one.sunk ||= 0.001; }

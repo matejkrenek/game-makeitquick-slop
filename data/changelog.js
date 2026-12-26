@@ -1,6 +1,10 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.44.0', date: '2026-12-26', changes: [
+    ['Zombies have living faces: their eyes watch you, they blink, bare their teeth when they are near and scream when they strike', 'Zombíci mají živé obličeje: sledují tě očima, mrkají, zblízka cení zuby a při útoku řvou'],
+    ['You see it in their faces when you hit them, and their eyes roll up when they die', 'Zásah je jim vidět ve tváři a po smrti obrátí oči v sloup']
+  ] },
   { version: '0.43.0', date: '2026-12-26', changes: [
     ['Zombies can catch you: one holds you and bites until you push it off with V, kick it or shoot it', 'Zombíci tě můžou chytit: drží tě a kouše, dokud ho neodstrčíš klávesou V, neodkopneš nebo nezastřelíš'],
     ['Whoever does not get it off in time is pulled down on the back, and can shoot from there', 'Kdo se včas nevysvobodí, toho strhne na záda. Střílet jde i odtud'],
