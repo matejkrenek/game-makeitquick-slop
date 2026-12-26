@@ -25,7 +25,7 @@ export const HOSPITAL = {
     files: 'Files and papers', rubble: 'Rubble', shards: 'Broken glass', bottles: 'Bottles', pills: 'Pills', linen: 'Linen', toys: 'Toys', ball: 'Ball and a drawing', shoes: 'Shoes', crutches: 'Crutches', fallen: 'Fallen drip', cable: 'Cable', cans: 'Cans and a tray', bucket: 'Bucket', bones: 'Tools of a surgeon' },
     part: { puddle: 'Puddle', ammo: 'Box of rounds', firstaid: 'First aid' } },
   'Hospital building': { part: {
-    door: 'Door', gate: 'Gate of the zombies', window: 'Window', broken: 'Broken window', ledge: 'Landing of the fire stairs', lift: 'Lift', lamp: 'Lamp', fan: 'Fan', duct: 'Air duct', hot: 'Pipes of the boiler room', tray: 'Tray with cables', panel: 'Panel that hangs down', wire: 'Wire that hangs down', radiator: 'Radiator', rail: 'Handrail', clock: 'Clock' } }
+    door: 'Door', gate: 'Service stairs', halllift: 'Broken lift', window: 'Window', broken: 'Broken window', ledge: 'Landing of the fire stairs', lift: 'Lift', lamp: 'Lamp', fan: 'Fan', duct: 'Air duct', hot: 'Pipes of the boiler room', tray: 'Tray with cables', panel: 'Panel that hangs down', wire: 'Wire that hangs down', radiator: 'Radiator', rail: 'Handrail', clock: 'Clock' } }
 };
 export const hospitalObjects = () => Object.entries(HOSPITAL).flatMap(([folder, kinds]) => Object.entries(kinds).flatMap(([kind, names]) => Object.entries(names).map(([id, name]) => ({
   id: `hospital-${kind}-${id}`, name, folder, side: kind === 'floor' || FLAT.has(id) ? 'Top' : 'Front', live: () => import('./hospital-pieces.js').then(m => m.createPiece(kind, id))
