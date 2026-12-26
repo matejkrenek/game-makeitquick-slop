@@ -25,6 +25,8 @@ const bigger = (moves, { rounds, length, travel, open }) => {
 export const reloadingRifle = (now, random) => loosely(timed(RIFLE_RELOAD, now, random), random, 0.6);
 // The same moves with ten rounds in a heavier rifle, a little slower
 export const reloadingMarksman = (now, random) => loosely(timed(RIFLE_RELOAD.map(m => m[1] === 'insert' ? [m[0], 'insert', 10] : m), now, random, 1.08), random, 0.6);
+// And with eight thick shells: the box is heavy and wide, so it goes in a little slower too
+export const reloadingShotgun = (now, random) => loosely(timed(RIFLE_RELOAD.map(m => m[1] === 'insert' ? [m[0], 'insert', 8] : m), now, random, 1.06), random, 0.6);
 // The M4 stays open after the last round, so nobody pulls its handle then: the magazine falls out by itself and the palm slaps the bolt catch. Without a magazine it was closed, then the handle has to be pulled
 export const reloadingCarbine = (now, random) => loosely(timed([...CARBINE_RELOAD, ...now.open && !now.held ? CARBINE_PULL : CARBINE_SLAP], now, random), random, 0.6);
 export const unloadingCarbine = (now, random) => loosely(timed(RIFLE_UNLOAD.map(m => m[1] === 'drag' ? [m[0], 'drag', 96] : m), now, random), random, 0.5);

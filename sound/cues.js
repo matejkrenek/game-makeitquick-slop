@@ -135,6 +135,15 @@ const MAC = [
   take('shot-open', 0.4, { name: 'Echo of the land', at: 0.04, pitch: -2, room: 0, vary: 0.5, loud: 1, by: [by('open', 'vol', [0, 0.1], [1, 1])] })
 ];
 
+// The same 9 mm from a longer barrel and a closed bolt: tighter and brighter than the MAC-10, without its slam of steel
+const MP5 = [
+  take('crisp', 0.85, { name: 'Crack', pitch: 1, hp: 500, room: 0.5, vary: 0.35, loud: 0.6 }),
+  take('shot', 0.6, { name: 'Body', pitch: 1, hp: 180, lp: 8000, room: 0.5, vary: 0.4, loud: 0.8 }),
+  take('shot-low', 0.75, { name: 'Weight', lp: 600, pitch: -2, room: 0.4, vary: 0.5, loud: 1 }),
+  take('carrier-front', 0.18, { name: 'Bolt', pitch: 3, at: 0.03, room: 0.2, vary: 0.8, loud: 1 }),
+  take('shot-open', 0.4, { name: 'Echo of the land', at: 0.04, pitch: 1, room: 0, vary: 0.5, loud: 1, by: [by('open', 'vol', [0, 0.1], [1, 1])] })
+];
+
 // The same shots through other things on the muzzle. They must be told apart without looking, and the loudest shots are all squeezed to the same loudness, so each one has another colour and length
 const other = (layers, { pitch = 0, vol = 1, low = 1, hp, lp, room = 1 }) => layers.map(l => l.when ? l : { ...l, pitch: (l.pitch ?? 0) + pitch, vol: l.vol * (l.lp < 1000 ? low : vol), room: (l.room ?? 0) * room, ...(hp && !(l.lp < 1000) && { hp: Math.max(hp, l.hp ?? 0) }), ...(lp && { lp: Math.min(lp, l.lp ?? 20000) }) });
 const shot = (id, name, duck, ...layers) => ({ ...cue(id, name, { last: false }, ...layers), bus: 'shot', duck });
@@ -316,6 +325,24 @@ export const adaptive = {
     cue('mac-magazine-release', 'Heel catch, long magazine slides', { force: 0.4, load: 0.5 },
       take('mag-click', 0.42, { name: 'Catch', pitch: -4 }), take('heavy-out', 0.44, { name: 'Magazine slides out', pitch: -3 }))
   ],
+  // The MP5: a light bolt with rollers. The handle clicks into its notch and the slap that lets it go is the loudest thing of the reload
+  'MP5': [
+    { ...cue('mp5-fire', 'MP5 shot', { last: false }, ...MP5), bus: 'shot', duck: { to: 0.28, hold: 0.04, back: 0.26 } },
+    cue('mp5-bolt-rear', 'Light bolt at the back', { force: 0.6 },
+      take('slide-rear', 0.36, { name: 'Steel', pitch: 2, by: HIT }), take('mag-knock', 0.14, { name: 'Weight', pitch: -3, lp: 2400, by: SOFT })),
+    cue('mp5-bolt-front', 'Rollers lock', { force: 0.9, fed: true, byHand: true },
+      take('carrier-front', 0.58, { name: 'Steel', pitch: 3, by: HIT }), take('hammer', 0.18, { name: 'Rollers', pitch: 2, at: 0.004, by: SOFT }), take('steel', 0.14, { name: 'Receiver rings', pitch: 1, by: SOFT }),
+      take('steel', 0.14, { name: 'Empty chamber rings', pitch: 4, hp: 900, by: SOFT, when: { fed: false } })),
+    cue('mp5-handle-grab', 'Fingers hook the handle', { force: 0.4 }, take('glove', 0.18, { name: 'Glove', by: SOFT }), take('click', 0.12, { name: 'Handle folds out', pitch: -2 })),
+    cue('mp5-handle-notch', 'Handle hangs in its notch', { force: 0.5, byHand: true },
+      take('slide-catch', 0.46, { name: 'Handle in the notch', pitch: 1, by: HIT }), take('steel', 0.14, { name: 'Tube rings', pitch: 2, by: SOFT })),
+    cue('mp5-handle-slap', 'Palm slaps the handle', { force: 0.7 },
+      take('mag-knock', 0.4, { name: 'Palm', pitch: -2, lp: 2600 }), take('slide-catch', 0.4, { name: 'Handle leaves the notch', pitch: 4 }), take('glove', 0.2, { name: 'Glove' })),
+    cue('mp5-magazine-seat', 'Curved magazine clicks in', { force: 0.6, load: 1 },
+      take('mag-seat', 0.62, { name: 'Pushed home', pitch: -1, by: HIT }), take('steel', 0.14, { name: 'Steel box', pitch: -1, lp: 7000, at: 0.02, by: SOFT }), take('mag-click', 0.36, { name: 'Catch', pitch: 0, at: 0.02, by: SOFT })),
+    cue('mp5-magazine-release', 'Paddle, curved magazine slides', { force: 0.4, load: 0.5 },
+      take('mag-release', 0.48, { name: 'Paddle', pitch: 0 }), take('steel', 0.1, { name: 'Steel box', pitch: -1, lp: 7000 }))
+  ],
   // The R8 revolver. Everything goes off at once and there is no slide after it, so the shot is short and bare. The rest is small and precise: the lockwork, the cylinder that clicks from chamber to chamber, brass
   'Revolver': [
     { ...cue('revolver-fire', 'Revolver shot', { last: false },
@@ -389,6 +416,24 @@ export const adaptive = {
     ), bus: 'shot', duck: { to: 0.25, hold: 0.06, back: 0.35 } },
     cue('marksman-rear', 'Dragunov carrier at the back', { force: 0.8 },
       take('slide-rear', 0.6, { name: 'Steel', pitch: -5, by: HIT }), take('steel', 0.2, { name: 'Long barrel rings', pitch: -4, by: SOFT }))
+  ],
+  // The Saiga-12: the shells of the pump shotgun, but a shorter and harder blast, because the next one may come in a fifth of a second, and the steel of its carrier right after it. Hulls and pellets are those of the pump shotgun
+  'Saiga': [
+    { ...cue('saiga-fire', 'Saiga shot', { last: false },
+      take('blast', 1.05, { name: 'Blast', pitch: -1, room: 0.45, vary: 0.4, loud: 0.6 }),
+      take('boom', 0.6, { name: 'Push', lp: 300, pitch: 1, room: 0.3, vary: 0.5, loud: 0.8 }),
+      take('shotgun', 0.75, { name: 'Edge', pitch: -2, lp: 10000, room: 0.4, vary: 0.35, loud: 0.6 }),
+      take('rifle-body', 0.45, { name: 'Gas in the tube', lp: 1500, pitch: -6, room: 0.35, vary: 0.4, loud: 0.8 }),
+      take('shotgun-open', 0.5, { name: 'Roll after the shot', at: 0.05, lp: 4400, pitch: -4, room: 0.25, vary: 0.5, loud: 0.8, by: [by('open', 'vol', [0, 0.25], [1, 1])] })
+    ), bus: 'shot', duck: { to: 0.25, hold: 0.04, back: 0.25 } },
+    cue('saiga-rear', 'Saiga carrier at the back', { force: 0.8 },
+      take('slide-rear', 0.66, { name: 'Steel', pitch: -5, by: HIT }), take('mag-knock', 0.24, { name: 'Weight', pitch: -8, lp: 2200, by: SOFT }), take('steel', 0.14, { name: 'Receiver rings', pitch: -4, by: SOFT })),
+    cue('saiga-front', 'Saiga carrier closes', { force: 0.9 },
+      take('carrier-front', 0.7, { name: 'Steel', pitch: -3, by: HIT }), take('mag-knock', 0.24, { name: 'Weight', pitch: -7, lp: 2400, by: SOFT }), take('steel', 0.12, { name: 'Dust cover', pitch: 1, hp: 900, by: SOFT })),
+    cue('saiga-magazine-seat', 'Box of shells clicks in', { force: 0.6, load: 1 },
+      take('heavy-seat', 0.7, { name: 'Pushed home', pitch: -4, by: HIT }), take('polymer', 0.22, { name: 'Plastic box', pitch: -5, at: 0.015, by: SOFT }), take('mag-knock', 0.26, { name: 'Weight of shells', pitch: -8, lp: 2200, at: 0.03, by: SOFT })),
+    cue('saiga-magazine-release', 'Box of shells swings out', { force: 0.4, load: 0.5 },
+      take('mag-release', 0.5, { name: 'Lever', pitch: -4 }), take('polymer', 0.18, { name: 'Plastic box', pitch: -5 }))
   ],
   // The pump shotgun, used by weapons/pump-shotgun: a thick low blast instead of a crack, then the two strokes of the pump. Its forend is the slide of the engine
   'Shotgun': [
@@ -664,6 +709,12 @@ export const adaptive = {
     { ...cue('brass-earned', 'Brass is added', { much: 0.5 }, take('brass', 0.3, { name: 'Case', pitch: 2, vary: 1, by: [by('much', 'vol', [0, 0.7], [1, 1.2])] }), take('case-metal', 0.24, { name: 'More of them', pitch: 3, at: 0.07, vary: 2, by: [by('much', 'vol', [0, 0.3], [1, 1.2])] })), bus: 'dummies' },
     { ...cue('achievement', 'A new achievement', {}, made('win-good', 0.42, { name: 'Notes', vary: 0, loud: 0.3, room: 0.6 }), made('focus-bell', 0.2, { name: 'Bell', at: 0.3, pitch: 5, vary: 0, loud: 0.3, room: 0.6 })), bus: 'dummies' }
   ],
+  'Weather': [
+    // Soft, steps have to be heard through it. roof = 1 under a roof of tin
+    lasting('rain', 'Rain', { roof: 0 },
+      take('rain', 0.075, { name: 'All around', by: [by('roof', 'vol', [0, 1], [1, 0.3]), by('roof', 'lp', [0, 14000], [1, 1500])] }),
+      take('rain-roof', 0.085, { name: 'On the roof', by: [by('roof', 'vol', [0, 0], [0.4, 0.35], [1, 1])] }))
+  ],
   'Focus': [
     { ...cue('focus-on', 'Time slows down', { mine: true }, made('focus-down', 0.6, { name: 'Down', vary: 0.2, loud: 0.3, room: 0.5, when: { mine: true } }), made('focus-down', 0.5, { name: 'Of the other one', pitch: -4, vary: 0.2, loud: 0.3, room: 0.8, when: { mine: false } })), bus: 'dummies' },
     { ...cue('focus-off', 'Time comes back', {}, made('focus-up', 0.4, { name: 'Up', vary: 0.2, loud: 0.3, room: 0.3 })), bus: 'dummies' },
@@ -721,6 +772,11 @@ export const adaptive = {
       take('on-wood', 0.34, { name: 'Hand on a ceiling', pitch: 4, room: 0.9, vary: 3, loud: 3, when: { way: 'claw' }, by: [...SOFT, ...AWAY] }),
       take('drag', 0.3, { name: 'Nails', at: 0.03, pitch: 9, room: 0.8, vary: 3, loud: 3, when: { way: 'claw' }, by: [...SOFT, ...AWAY] }),
       take('fall-weight', 0.55, { name: 'Of a brute', pitch: -3, lp: 900, room: 0.8, vary: 1, by: [by('weight', 'vol', [0, 0], [1, 1]), ...DULL] })), bus: 'dummies' },
+    { ...cue('hound-growl', 'A guard dog growls', { voice: 0, force: 0.9, distance: 5 }, take('hound-growl', 0.85, { name: 'Voice', pitch: -2, room: 0.6, vary: 1, loud: 2, by: [VOICE, ...SOFT, ...AWAY] })), bus: 'dummies' },
+    { ...cue('hound-snarl', 'It leaps or bites', { voice: 0, force: 0.9, distance: 2 }, take('hound-snarl', 0.85, { name: 'Voice', pitch: -2, room: 0.5, vary: 1, loud: 2, by: [VOICE, ...SOFT, ...AWAY] })), bus: 'dummies' },
+    { ...cue('hound-bark', 'It tells the others to attack', { voice: 0, force: 1, distance: 6 }, take('hound-bark', 0.85, { name: 'First', pitch: -1.5, room: 1, vary: 0.8, loud: 1, by: [VOICE, ...AWAY] }), take('hound-bark', 0.9, { name: 'Second', pitch: -2, at: 0.27, room: 1, vary: 0.8, loud: 1, by: [VOICE, ...AWAY] })), bus: 'dummies' },
+    { ...cue('hound-whine', 'It is hurt or lost', { voice: 0, force: 0.8, distance: 3 }, take('hound-whine', 0.6, { name: 'Voice', pitch: -2, room: 0.6, vary: 1, loud: 2, by: [VOICE, ...SOFT, ...AWAY] })), bus: 'dummies' },
+    { ...cue('hound-step', 'Paws', { force: 0.5, distance: 3 }, take('step-floor', 0.2, { name: 'Paw', pitch: 3, hp: 180, room: 0.5, vary: 2, loud: 3, by: [...SOFT, ...AWAY] }), take('polymer', 0.12, { name: 'Claws', pitch: 9, hp: 1500, room: 0.5, vary: 3, loud: 4, by: [...SOFT, ...AWAY] })), bus: 'dummies' },
     { ...cue('joints', 'Joints that bend the wrong way', { force: 0.8, distance: 4 },
       ...[0, 0.07, 0.11, 0.21, 0.26].map((at, i) => take(i % 2 ? 'polymer' : 'striker', i % 2 ? 0.5 : 0.42, { name: 'Crack ' + (i + 1), at, pitch: [-5, 7, -8, 4, -3][i], room: 0.7, vary: 4, loud: 4, by: [...SOFT, ...AWAY] })),
       take('knee', 0.4, { name: 'Bone', at: 0.12, pitch: 7, room: 0.6, vary: 3, loud: 2, by: [...SOFT, ...AWAY] })), bus: 'dummies' },
