@@ -582,7 +582,7 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
       });
       journey.begin(place); enemies.enter(place.map);
       boxes = createBoxes(s, { say, onTake: take, onPut(i, x, z) { party.say('box', { i, x, z }); }, onTook(i) { party.say('took', { i }); } }); boxes.enter(place.map);
-      shooter.melee = { others: () => enemies.live, onHit: enemies.strike };
+      shooter.melee = { others: () => enemies.live, onHit: enemies.strike, crowd: true, grip: () => enemies.held ?? enemies.grip?.one ?? null };
       Object.assign(stage, { party, mates, search, hurt, boxes, enemies, body, blood, shooter, pack, upgrades, powers, levels, testing, reset, journey, send: n => { stage.data.wave = fought = n - 1; wave = null; waiting = rested = 0; }, boss: n => { stage.data.wave = n; fought = 0; wave = null; waiting = rested = 0; } });   // for tests
       testing.join({ stage, enemies, upgrades, powers, levels, shooter, journey });
       stand(); mates.move({ ...place, old: [] }); mates.tend(); shares();
