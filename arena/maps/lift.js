@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { makeSurface, rough } from 'engine';
 import { blend, canvasTexture, clamp, dice, soft } from '../../duel/maps/large/kit.js';
-import { quarter } from './hospital-things.js';
+import { mark } from './hospital-surfaces.js';
 import { HIGH, LIFT, SOUTH, T } from './plan.js';
 import { pipe } from './things.js';
 
@@ -86,7 +86,7 @@ export function cabin(kit) {
   // A mirror in a frame, dirty and cracked by a blow
   kit.box('mirror', 2.36, 1.16, 0.01, [0, 1.12, far - 0.012], { edge: 0, uv: 'own' });
   for (const y of [1.07, 2.27]) kit.box('panel', 2.5, 0.06, 0.03, [0, y, far - 0.02], sheet); for (const s of [-1, 1]) kit.box('panel', 0.07, 1.26, 0.03, [s * 1.21, 1.07, far - 0.02], sheet);
-  for (const [x, q, w] of [[-0.62, 2, 1.1], [0.5, 3, 1.15]]) kit.put('grime', quarter(new THREE.PlaneGeometry(w, 1.14), q), [x, 1.7, far - 0.02], { uv: 'own', turn: PI });
+  for (const [x, q, w] of [[-0.62, 'dirt', 1.1], [0.5, 'dirt2', 1.15]]) kit.put('grime', mark(new THREE.PlaneGeometry(w, 1.14), q), [x, 1.7, far - 0.02], { uv: 'own', turn: PI });
   const rnd = dice(63), [cx, cy] = [0.52, 1.62];
   for (let i = 0; i < 15; i++) { let a = i / 15 * 2 * PI + rnd.of(-0.15, 0.15), x = cx, y = cy; for (let k = 0; k < 4; k++) { const l = rnd.of(0.06, 0.2), x1 = x + cos(a) * l, y1 = y + sin(a) * l; if (abs(x1) > 1.15 || y1 < 1.15 || y1 > 2.24) break; kit.put('dark', new THREE.BoxGeometry(l, 0.0022, 0.002).rotateZ(a), [(x + x1) / 2, (y + y1) / 2, far - 0.019], { tint: '#8a9490' }); x = x1; y = y1; a += rnd.of(-0.4, 0.4); } }
   // Rails on brackets
@@ -106,7 +106,7 @@ export function cabin(kit) {
   kit.box('panel', 0.27, 0.54, 0.012, [-1.125, 0.98, IN + 0.08], { tint: '#e2e5e2', edge: 0.004 }); kit.put('prints', print(0.25, 0.52, [0, 0, 0.5, 1]), [-1.125, 1.25, IN + 0.087], { uv: 'own' });
   for (let j = 0; j < 6; j++) for (const s of [0, 1]) { const at = [-1.25 + 0.25 * (s ? 0.875 : 0.385), 1.25 - 0.26 + 0.52 * (1 - (905 - j * 128) / 1024), IN + 0.092]; kit.put('panel', new THREE.CylinderGeometry(0.017, 0.019, 0.014, 20).rotateX(PI / 2), at, { tint: '#f0f2ef' }); if (j === 3 && s) kit.put('key', new THREE.TorusGeometry(0.0185, 0.0024, 6, 24), [at[0], at[1], at[2] + 0.005], { uv: 'own' }); }
   kit.put('prints', print(0.27, 0.27, [0.5, 0.5, 1, 1]), [1.125, 1.62, IN + 0.077], { uv: 'own' }); kit.put('prints', print(0.27, 0.27, [0.5, 0, 1, 0.5]), [1.127, 1.27, IN + 0.08], { uv: 'own', turn: [0.02, 0, 0.09] });
-  kit.put('blood', quarter(new THREE.PlaneGeometry(0.9, 0.9), 2), [W / 2 - 0.024, 1.2, z + 0.5], { uv: 'own', turn: -PI / 2 }); kit.put('blood', quarter(new THREE.PlaneGeometry(1.3, 1.3).rotateX(-PI / 2), 1), [-0.5, 0.021, z + 0.5], { uv: 'own', turn: 2 });
+  kit.put('blood', mark(new THREE.PlaneGeometry(0.24, 0.24), 'hand'), [W / 2 - 0.024, 1.2, z + 0.5], { uv: 'own', turn: -PI / 2 }); kit.put('blood', mark(new THREE.PlaneGeometry(1.3, 1.3).rotateX(-PI / 2), 'splash'), [-0.5, 0.021, z + 0.5], { uv: 'own', turn: 2 });
   portal(kit, sheet);
 }
 // How it looks from the foyer: a portal of steel, a box with the number over it, a plate with buttons
@@ -141,7 +141,7 @@ export function createDoors(scene, m, kit) {
   const leaves = [-1, 1].flatMap(out => [-1, 1].map(s => leafOf(s, out)));
   const shaft = mesh(new THREE.PlaneGeometry(LIFT.door, LIFT.high), m.shaft, 0, LIFT.high / 2, SOUTH - 0.004);
   shaft.visible = false;
-  light.position.set(0, 2.05, IN + LIFT.deep / 2); scene.add(light);
+  light.position.set(0, 2.05, IN + LIFT.deep / 2); scene.add(light); scene.userData.lamps?.add(light);
   // Arrows on both sides of the number, and the ring of the button
   const arrow = new THREE.CircleGeometry(0.075, 3).rotateZ(PI / 2).rotateY(PI), sign = [-0.42, 0.42].map(x => mesh(arrow, m.lampRed, x, LIFT.high + 0.26, FRONT - 0.093));
   sign.push(mesh(new THREE.TorusGeometry(0.035, 0.0035, 6, 28), m.lampRed, -LIFT.door / 2 - 0.42, 1.27, FRONT - 0.028));

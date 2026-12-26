@@ -39,6 +39,7 @@ export const CREDITS = [
   ] },
   { name: 'Pictures and tools', rows: [
     row('Photographed surfaces', 'Poly Haven', FREE, 'https://polyhaven.com'),
+    row('', 'ambientCG', FREE, 'https://ambientcg.com'),
     row('Base of the body and hands', 'MakeHuman', FREE, 'http://www.makehumancommunity.org'),
     row('Photos weapons were drawn after', 'Rama, Land68, Fdik, Shistorybuff and others', 'Wikimedia', 'https://commons.wikimedia.org'),
     row('Fonts', 'Barlow, Jeremy Tribby', OFL, 'https://github.com/jpt/barlow'),
