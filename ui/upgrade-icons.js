@@ -1,10 +1,8 @@
-// Icons of the upgrades of the zombie mode. A weapon and a thing on it is its picture from the loadout, the others are drawn here on a field 24 x 24.
+// Icons of the upgrades of the zombie mode. Drawn here on a field 24 x 24.
 //   upgradeIcon(g, { id, group }, x, y, w, h)
 // A new upgrade of arena/upgrades.js needs an entry in ICONS: s = lines, f = filled, c = its own colour, otherwise it has that of its group. No DOM until something is drawn
-import { picture } from './cards.js';
-
 const { min, cos, sin, PI } = Math;
-const TINTS = { weapon: '#e9efe6', ammo: '#ffb26b', body: '#8fe3a0', move: '#7fd4ff', style: '#ff9bd2', luck: '#ffd95e', curse: '#ff5a3d' };
+const TINTS = { weapon: '#e9efe6', ammo: '#ffb26b', body: '#8fe3a0', move: '#7fd4ff', style: '#ff9bd2', luck: '#ffd95e', cash: '#9be886', curse: '#ff5a3d' };
 const HEART = 'M12 21.5C5 16 1.5 12.500 1.500 8A5.300 5.300 0 0 1 12 6.200 5.300 5.300 0 0 1 22.500 8c0 4.500-3.500 8-10.500 13.500z', SHIELD = 'M12 1.500l8.500 3v7c0 5-3.500 9-8.500 11-5-2-8.500-6-8.500-11v-7z';
 const star = (n, out, into) => 'M' + Array.from({ length: n * 2 }, (_, i) => { const a = i * PI / n - PI / 2, r = i % 2 ? into : out; return `${(12 + r * cos(a)).toFixed(2)} ${(12 + r * sin(a)).toFixed(2)}`; }).join('L') + 'z';
 const dots = (r, ...at) => at.map(([x, y]) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0z`).join('');
@@ -29,6 +27,13 @@ export const ICONS = {
   'fire': { c: '#ff8a3d', f: 'M12.500 1c.8 4.500 7 7 7 13.500a7.500 7.500 0 0 1-15 .5c0-3.500 2-5.500 3-8 .9 1.200 1.500 2.500 1.800 4C11.500 9 12.800 5 12.500 1zM12 21.500a3.500 3.500 0 0 0 3.500-3.500c0-2.500-2-3.500-3-5.500-1.500 2-4 3.200-4 5.700A3.500 3.500 0 0 0 12 21.500z' },
   'shock': { c: '#7fc8ff', f: 'M14.500 1L4.500 13.500h6L8.500 23 19.500 9.500h-6.500z' },
   'blast': { c: '#ff6a4d', f: star(9, 11.5, 5.8) + dots(2.6, [12, 12]) },
+  'bounty': { s: 'M2 12a10 10 0 1 0 20 0a10 10 0 1 0-20 0M16 8.500c-.8-1.500-2.200-2-4-2-2.200 0-4 .9-4 2.700 0 4 8 1.600 8 5.600 0 1.800-1.800 2.700-4 2.700-1.800 0-3.200-.5-4-2M12 4v16' },
+  'skull-money': { f: 'M9 1.500c4.500 0 7.500 2.700 7.500 6.500 0 2.500-1.200 4-3 5.200V17h-9v-3.800C2.700 12 1.500 10.500 1.500 8c0-3.800 3-6.500 7.500-6.500zM17 14h6v2.200h-6zM17 17.300h6v2.200h-6zM17 20.600h6v2.200h-6z' + dots(1.8, [6, 8.600], [12, 8.600]) },
+  'payday': { s: 'M2.500 5h19v16.500h-19zM2.500 10h19M7.500 1.500v6M16.500 1.500v6', f: 'M10.700 12h2.600v2.200h2.500v1.700h-5.200v.6h5.200v3.400h-2.500V21h-2.600v-1.100H8.200v-1.700h5.200v-.6H8.200v-3.400h2.500z' },
+  'haggler': { f: 'M2 2h9.500L22.500 13 13 22.500 2 11.500z' + dots(1.9, [6.500, 6.500]) },
+  'savings': { f: 'M4 7.500h11a6 6 0 0 1 4.500 3H22v5h-2.500a6 6 0 0 1-2.500 2.500V21.500h-3.500V19H9v2.500H5.500V18a6 6 0 0 1-3-5c0-2.500.5-4 1.500-5.500z' + dots(2, [10, 3.800]) },
+  'prize-fighter': { f: 'M5 3h9c3.500 0 6 2.500 6 6v3c0 2.500-1 4-2.500 5.200H7.500C5 15.500 4 13.500 4 11zM7.500 18.700h10V23h-10z', s: 'M2 5v6a3 3 0 0 0 3 3h4' },
+  'trophy-hunter': { f: 'M6 2h12v2h4v3c0 3-2 5-4.700 5.300A6 6 0 0 1 13.200 15v3H17v3.500H7V18h3.800v-3a6 6 0 0 1-4.100-2.700C4 12 2 10 2 7V4h4zM4 6v1c0 1.500.8 2.600 2 3V6zM18 6v4c1.200-.4 2-1.500 2-3V6z' },
   'thick-skin': { f: HEART + 'M10.700 8v3.200H7.500v2.600h3.200V17h2.600v-3.200h3.200v-2.600h-3.200V8z' },
   'padding': { s: SHIELD },
   'second-wind': { s: HEART + 'M5.500 12h3.500l1.500-3 2.500 6 1.800-3h3.700' },
@@ -51,13 +56,10 @@ export const ICONS = {
   'glass-cannon': { f: HEART + 'M12.500 5.500l-3 5 4 2.500-2.500 7 6.500-8-4-2.500 2-3.500z' },
   'dinner-bell': { f: 'M12 1a2 2 0 0 1 2 2c3.500 1 5 4 5 8 0 4 1 5.500 2.500 7.500h-19C4 16.500 5 15 5 11c0-4 1.500-7 5-8a2 2 0 0 1 2-2zM9 20h6a3 3 0 0 1-6 0z' }
 };
-// What picture of the loadout it is, null = none: 'weapon:ak-47' is the weapon, 'sight:micro:glock-19' the thing, see arena/gear.js
-export const pictureOf = id => { const [what, which] = id.split(':'); return which ? what === 'weapon' ? which : `${what}-${which}` : null; };
 
 const made = new Map(), path = d => { if (!made.has(d)) made.set(d, new Path2D(d)); return made.get(d); };
 export function upgradeIcon(g, { id, group }, x, y, w, h) {
-  const pic = pictureOf(id), icon = ICONS[id];
-  if (pic) { picture(g, pic, x, y, w, h); return; }
+  const icon = ICONS[id];
   if (!icon) return;
   const k = min(w, h) / 24;
   g.save();
