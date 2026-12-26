@@ -389,7 +389,7 @@ The new menu (Deadstunt) is HTML over the picture of the game, in `menu/`. Until
 
 `menu/index.js` has what all pages share: the logo, the title, tabs, Back, keys, the song (`song.js`) and brass. Any stage can have it: `createMenu(host, { act, join })` before `createStage3d` (its keys have to come first), `menu.join(stage)` after it, `menu.show(id)` in `onScreen` and `menu.frame()` in `paint`. All modes are connected so. Their `screens` go through `bare([...])`, which takes the drawing off those that have a page here.
 
-`pause.js` is the pause of every mode: what a mode has more is a line in `OWN` (words on the left) or `SMALL` (buttons beside the player in the corner), `GOES` says how the game goes, and `controls.js` lists `data.keys` of the mode.
+`pause.js` is the pause of every mode: what a mode has more is a line in `OWN` (words on the left) or `SMALL` (buttons beside the player in the corner, where Controls always are), `GOES` says how the game goes, and `controls.js` lists `data.keys` of the mode.
 
 `over.js` is what comes after a game: `over` for the end of every mode (a line in `MODES` for a new one: what it shows and what can be done next) and `films` for the replays of a match. The table in it is `data.table`, the same as `duel/board.js` draws. The largest texts of the film before it are written by `cast()` of `ui/cast.js`.
 

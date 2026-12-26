@@ -1,8 +1,11 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
-  { version: '0.100.1', date: '2026-12-26', changes: [
+  { version: '0.100.2', date: '2026-12-26', changes: [
     ['The mask in the picture of a player has the colour the player wears', 'Kukla na obrázku hráče má barvu, kterou má hráč na sobě']
+  ] },
+  { version: '0.100.1', date: '2026-12-26', changes: [
+    ['Controls in the pause are a small button at the top beside your name', 'Ovládání je v pauze malé tlačítko nahoře vedle tvého jména']
   ] },
   { version: '0.100.0', date: '2026-12-26', changes: [
     ['Replays have the look of the new HUD: pictures and health of everybody, who scored and for how much, and how much of it is left', 'Záznamy mají vzhled nového HUDu: obrázky a životy všech, kdo a za kolik bodů skóroval a kolik záznamu zbývá'],
