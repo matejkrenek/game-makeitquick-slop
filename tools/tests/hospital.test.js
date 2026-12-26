@@ -71,6 +71,13 @@ test('it stops at the merchant without counting a floor, and waits there for who
   r.person.position.z = IN; await r.go(DOORS + RIDE + DOORS + 2.4);
   assert.ok(journey.floor === 2 && r.log.includes('floor 2'));
 });
+test('only a lift that says so is too high for a new game, and it hears which ride goes to the first floor', async () => {
+  const r = ride(); assert.ok(!r.journey.high); r.lift.high = true; assert.ok(r.journey.high);
+  const rides = []; r.lift.ride = (gone, first, to) => { if (gone !== null) rides.push([gone, first, to]); };
+  r.journey.start(true); await r.go(RIDE); assert.ok(rides.length && rides.every(o => o[1]) && rides.at(-1)[2] > rides.at(-1)[0]);
+  await r.go(2); const { length } = rides; r.lift.ride = (gone, first) => { if (gone !== null) rides.push([gone, first]); };
+  r.journey.go(2, 5); await r.go(1); assert.ok(rides.length > length && !rides.at(-1)[1]);
+});
 test('the merchant has a room of his own: no gates, the lift where it is on every floor', () => {
   const shop = planFloor(SHOP + 3), floor = planFloor(3);
   assert.ok(isShop(shop.seed) && !isShop(floor.seed) && shop.gates.length === 0 && shop.lit.length <= LAMPS);

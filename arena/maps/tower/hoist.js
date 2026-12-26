@@ -10,7 +10,7 @@ import { bar, pipe } from '../things.js';
 import { BOX } from './plan.js';
 import { board, sign } from './signs.js';
 
-const AWAY = -60, { PI, abs, exp, sin, cos } = Math, IN = SOUTH + T / 2, FRONT = SOUTH - T / 2, H = 2.55;
+const AWAY = -60, { PI, abs, exp, max, sin, cos } = Math, IN = SOUTH + T / 2, FRONT = SOUTH - T / 2, H = 2.55;
 export const STOREY = 3.6;   // m, the same as SHAFT in ../lift.js
 const FIRST = 7.2, BENDS = 44, MOST = 78;   // m over the street on the first floor (two storeys, so floors of the towers next door meet the ground), from where on it sinks slower and slower, how high it looks at most: from higher up one would see where the city ends
 // Round parts, [radius, height] from the middle of the top down to the rim
@@ -225,7 +225,7 @@ export async function createHoist({ scene, person }, m, kit, city, storey, aroun
   let open = 1;
   const hoist = {
     wall, leaves, light, dim: 6,
-    get high() { return level.at > FIRST; },   // a new game does not begin up here
+    get high() { return max(level.at, level.now) > FIRST; },   // a new game does not begin up here
     get open() { return open; },
     set open(k) {
       open = k;
