@@ -31,7 +31,7 @@
 .p-loadout .choice header span{margin-left:auto}
 .p-loadout .roll{scrollbar-color:#e6e4d866 transparent}
 .p-loadout .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:6.8cqw;gap:.45cqw;align-content:start;padding-right:.4cqw}
-.p-loadout .tiles.wide{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:8.6cqw}
+.p-loadout .tiles.wide{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(8.6cqw,1fr);align-content:stretch}
 /* How rare it is = the colour of the whole tile */
 .p-loadout .tile{--ground:color-mix(in srgb,var(--tier) 42%,var(--base));background:radial-gradient(70% 75% at 50% 42%,#ffffff2b,#fff0) var(--ground);position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:.1cqw;padding:.4cqw .6cqw .5cqw;overflow:hidden;line-height:1.12;text-align:left}
 .p-loadout .tile::after{content:none}

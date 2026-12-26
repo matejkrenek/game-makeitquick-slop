@@ -61,8 +61,8 @@ function gun() {
   const several = part => part === 'finish' && skinNow() === undefined;
   const slots = [slot('weapon', worn('weapon', weapon?.id, weapon?.id), 'Weapon', weapon?.name ?? 'None yet', what === 'weapon'), ...partsOf(weapon).map(part => slot(part, worn(part, optionOf(part)?.id, `${part}-${optionOf(part)?.id}`), NAMES[part], several(part) ? 'Several' : short(optionOf(part)?.name) ?? BARE[part], what === part))].join('');
   if (what === 'weapon' || !weapon) {
-    const list = kept.list(where);
-    return { slots, head: SLOTS[where], count: count('weapon', list), wide: true, list: sorted('weapon', list).map(({ id, name }) => tile({ kind: 'weapon', id, name, on: weapon?.id === id, picture: pic(id, 14, 5) })).join('') };
+    const list = kept.list(where), high = list.length > 4 ? 5.6 : 8.5;   // rows fill the whole height, so fewer of them are higher
+    return { slots, head: SLOTS[where], count: count('weapon', list), wide: true, list: sorted('weapon', list).map(({ id, name }) => tile({ kind: 'weapon', id, name, on: weapon?.id === id, picture: pic(id, 14, high) })).join('') };
   }
   const list = kept.options(weapon.id, what), now = what === 'finish' ? skinNow() : kept.fitted(weapon.id, what), option = now && list.find(o => o.id === now), areas = what === 'finish' ? areasOf(weapon) : [];
   return {
