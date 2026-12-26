@@ -305,7 +305,7 @@ export const creditsScreen = (id, name) => screen(id, name, [
 export { CRATES };
 export const overScreen = (id, name, title, rows, list = []) => screen(id, name, [
   ['menu-back', {}], ['menu-title', { ...at(50, 48, 300, 30), text: title }], ...items([['Play again', 'do:again'], ...list, ...MORE, ...LEAVE]), ['brass', { ...at(500, 24, 90, 16), right: true }],
-  ...rows.map(([text, value], i) => ['menu-row', { name: text, ...at(254, 98 + i * 22, 336, 21), text, value }])
+  ...rows.map(([text, value, y, more], i) => ['menu-row', { name: text, ...at(254, y ?? 98 + i * 22, 336, 21), text, value, ...more }])
 ]);
 // The end of a duel: how it went and its replays, films.js. again = the friend wants another one
 export const resultsScreen = (id, name) => screen(id, name, [

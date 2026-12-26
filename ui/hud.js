@@ -2,6 +2,7 @@
 // They read data.shooter (range/shooter.js) and plain values of the place: hp, max_hp, wave, left, score, plate
 import { FINISH, trickOf } from '../arena/combo.js';
 import { GUARD, guardOf } from '../arena/guard.js';
+import { paintBoard } from '../duel/board.js';
 import { tr } from '../lang/index.js';
 import { LIME, PALE, RED, WARM, capWidth, fitText, keycap, lift, flat, measure, silhouette, write } from './draw.js';
 import { keys } from './keys.js';
@@ -207,6 +208,11 @@ export const elements = {
   },
   // Keys that are wanted right now: data.hints = [[key, what it does], ...], in the middle under the sights
   // The others in a game of zombies: { name, hp, whole, down, up: how far somebody got them up, level, weapon: in the hand, rounds: in it, spare: beside it, taken: upgrades as cards }
+  // The end of a zombie game: what everybody did, data.table as duel/board.js wants it
+  'menu-table': {
+    name: 'Scoreboard at the end', size: [336, 128], make: {}, props: [],
+    draw(g, b, el, { data: { table } }) { if (table) paintBoard(g, b.w, b.h, { ...table, wide: b.w, at: [b.x, b.y] }); }
+  },
   'hud-mates': {
     name: 'Friends', size: [104, 150], make: {}, props: [],
     draw(g, b, el, { data }) {
