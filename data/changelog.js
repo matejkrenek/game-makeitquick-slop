@@ -1,11 +1,27 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
-  { version: '0.75.0', date: '2026-12-26', changes: [
+  { version: '0.78.0', date: '2026-12-26', changes: [
     ['Twenty new gloves in the crates', 'Dvacet nových rukavic v bednách'],
     ['For agents and soldiers: black driving gloves with a silver snap, thin leather of an assassin, white ones for a tailcoat, four camouflages and black for the night', 'Pro agenty a vojáky: černé řidičské se stříbrným cvočkem, tenká kůže nájemného vraha, bílé k fraku, čtyři maskáče a černé na noc'],
     ['For a show: a television show, gloves of banknotes with golden knuckles, a mirror ball and bones as on an X-ray', 'Na parádu: televizní show, rukavice z bankovek se zlatými klouby, diskokoule a kosti jako na rentgenu'],
     ['For fun: cat paws with claws, hands from a cartoon, yellow ones for washing up, a monster with googly eyes, hot dogs with mustard, a watermelon, a cow and a stitched zombie', 'Pro legraci: kočičí tlapky s drápky, ruce z kresleného filmu, žluté na nádobí, příšerka s vykulenýma očima, párky s hořčicí, meloun, kráva a sešitý zombík']
+  ] },
+  { version: '0.77.0', date: '2026-12-26', changes: [
+    ['Everything that lies on the floor of the hospital has a new detailed model: patient records one can read, tins, medicine with labels, crumpled linen, shoes, toys, tools of a surgeon, a mop with its bucket and more', 'Všechno, co leží na zemi v nemocnici, má nový detailní model: chorobopisy, které se dají číst, konzervy, léky s etiketami, zmuchlané prádlo, boty, hračky, nástroje chirurga, mop s kbelíkem a další'],
+    ['Fans, air ducts, radiators and clocks of the hospital are made anew too, down to their screws', 'I větráky, vzduchotechnika, radiátory a hodiny v nemocnici jsou úplně nové, do posledního šroubku']
+  ] },
+  { version: '0.76.0', date: '2026-12-26', changes: [
+    ['Dress shoes for a suit in the crates: Oxfords in any colour, Agent, Brogue, Two-tone and High roller', 'Společenské polobotky k obleku v bednách: polobotky v libovolné barvě, Agent, Brogue, Dvoubarevné a Velký hráč'],
+    ['Six new boots of the army: Field, Covert, Jungle, Parade, Veteran and Arctic', 'Šestery nové armádní boty: Polní maskáče, Utajení, Džungle, Přehlídka, Veterán a Arktida']
+  ] },
+  { version: '0.75.1', date: '2026-12-26', changes: [
+    ['Laundry carts and baskets, wall bars and boards with tools in the hospital have new detailed models, and on the hooks hang real coats, scarves, umbrellas and stethoscopes', 'Prádelní vozíky a koše, žebřiny a tabule s nářadím v nemocnici mají nové detailní modely a na věšácích visí opravdové kabáty, šály, deštníky a stetoskopy'],
+    ['The isolation room has quilted cushions along all of its walls, some of them torn or scratched', 'Izolace má po celých stěnách prošívané polstrování, místy roztržené nebo poškrábané']
+  ] },
+  { version: '0.75.0', date: '2026-12-26', changes: [
+    ['Serious trousers in the crates: suit trousers with pressed creases that fall over the shoe, in agent black, pinstripe, tweed, gala with a satin stripe, parade with a gold one, or in your own colour', 'Seriózní kalhoty v bednách: oblekové s puky, které padají přes botu, v agentské černé, s proužkem, tvídové, gala se saténovým lampasem, přehlídkové se zlatým, nebo ve tvé barvě'],
+    ['Army trousers in a new field camouflage and covert ones, black on black', 'Armádní kalhoty v nových polních maskáčích a utajené, černé na černé']
   ] },
   { version: '0.74.1', date: '2026-12-26', changes: [
     ['Writing on the walls of the hospital is really smeared there in blood by hand: strokes of fingers that run dry, trickles down the wall, smudges and hand prints', 'Nápisy na zdech nemocnice jsou opravdu namazané krví rukou: tahy prstů, které zasychají, stékající kapky, šmouhy a otisky dlaní'],
