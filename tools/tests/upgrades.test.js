@@ -1,8 +1,8 @@
 // Upgrades of a game with zombies: what is offered, taken and what it makes
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { RARITY, REROLLS, UPGRADES, createUpgrades } from '../../arena/upgrades.js';
+import { CELLS } from '../../ui/pictures/upgrades.js';
 
 const GROUPS = ['weapon', 'ammo', 'body', 'move', 'style', 'luck', 'cash', 'curse'];
 test('every upgrade has all it needs', () => {
@@ -55,8 +55,7 @@ test('healing at once is offered only to who is hurt', () => {
   up.take('second-wind'); up.take('second-wind'); assert.equal(up.mends, 0.5);
 });
 test('what the player has is shown by an icon, what is used up at once is not', () => {
-  const src = readFileSync(new URL('../../ui/upgrade-icons.js', import.meta.url), 'utf8');   // it needs a browser
-  for (const id of Object.keys(UPGRADES)) assert.ok(src.includes(`\n  '${id}': {`), `${id} has no icon in ui/upgrade-icons.js`);
+  for (const id of Object.keys(UPGRADES)) assert.ok(CELLS[id], `${id} has no picture in ui/pictures/upgrades.webp, see tools/blender/upgrades`);
   const up = createUpgrades();
   up.take('patch-up'); up.take('fire'); up.take('fire');
   assert.deepEqual(up.taken.map(({ id, level, most }) => [id, level, most]), [['fire', 2, 3]]);

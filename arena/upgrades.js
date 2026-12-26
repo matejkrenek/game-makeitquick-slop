@@ -1,7 +1,7 @@
 // What the player gets better at during one game with zombies: the table of it, what is offered and what it all makes together. Only data and arithmetic, runs in Node.
 //   const upgrades = createUpgrades(); upgrades.offer(3, 'small'); upgrades.take('fire'); upgrades.sum('fire'); upgrades.harm; upgrades.reset();
 // What they do is asked for where it happens, every time anew, so nothing has to be put back after a game. Those that act by themselves are in powers.js
-// A new one = an entry here, its texts in lang/cs.js, and somebody who asks for its number, and an icon in ui/upgrade-icons.js
+// A new one = an entry here, its texts in lang/cs.js, and somebody who asks for its number, and a picture made by tools/blender/upgrades
 
 const { max } = Math;
 // A small offer comes for a level and has common ones, a big one for five waves and a boss and has the rest, so whatever changes how one plays is not common
