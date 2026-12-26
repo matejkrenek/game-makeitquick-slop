@@ -19,7 +19,7 @@ test('every wave is larger, kinds come one after another', () => {
     before = list.length;
   }
   assert.ok(waveOf(1).list.length === 20 && waveOf(1).list.every(k => ['walker', 'crawler'].includes(k)));
-  for (const [n, kind] of [[2, 'runner'], [3, 'spitter'], [4, 'bloater'], [5, 'brute'], [7, 'shocker']]) for (let i = 0; i < 20; i++) {
+  for (const [n, kind] of [[2, 'runner'], [3, 'spitter'], [4, 'bloater'], [4, 'cast'], [5, 'brute'], [7, 'shocker']]) for (let i = 0; i < 20; i++) {
     assert.ok(waveOf(n).list.includes(kind), `${kind} in wave ${n}`);
     assert.ok(waveOf(n - 1).list.every(k => k !== kind), `${kind} before wave ${n}`);
   }

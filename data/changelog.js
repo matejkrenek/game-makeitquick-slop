@@ -1,6 +1,42 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.132.1', date: '2026-12-26', changes: [
+    ['Zombies: the map is chosen by its picture, as in the other modes', 'Zombíci: mapa se vybírá podle obrázku jako v ostatních módech']
+  ] },
+  { version: '0.132.0', date: '2026-12-26', changes: [
+    ['Zombies: the plaster patient, from wave 4. He is in plaster from head to feet, limps stiffly with one arm in a splint, and bullets only break pieces off him', 'Zombíci: sádrový pacient, od 4. vlny. Je v sádře od hlavy k patě, ztuhle kulhá s jednou rukou v dlaze a střely z něj jen lámou kusy'],
+    ['When enough of the plaster is gone, he tears himself out and runs. Aim where it is missing or into his mouth, a shotgun and kicks break it the fastest', 'Když mu dost sádry odpadne, vytrhne se z ní a rozběhne se. Miř tam, kde chybí, nebo do pusy, nejrychleji ji láme brokovnice a kopy'],
+    ['A zombie whose whole arm was shot off no longer has a thin one hanging there', 'Zombíkovi po ustřelení celé ruky už nevisí z ramene tenký zbytek']
+  ] },
+  { version: '0.131.0', date: '2026-12-26', changes: [
+    ['New weapon: the M79 grenade launcher. One grenade blows up a whole crowd, then it needs a reload', 'Nová zbraň: granátomet M79. Jeden granát smete celý dav, pak se musí nabít'],
+    ['The explosion hurts you too when you stand close, throws bodies, breaks glass and leaves a black mark', 'Výbuch zblízka zraní i tebe, odhazuje těla, rozbíjí sklo a nechá černou skvrnu'],
+    ['It is in crates, the loadout and all duels, and the merchant sells it for $3000', 'Je v bednách, ve výbavě i ve všech soubojích a obchodník ho prodává za $3000']
+  ] },
+  { version: '0.130.0', date: '2026-12-26', changes: [
+    ['The MP5 takes a suppressor, a compensator and a muzzle brake', 'Na MP5 jde nasadit tlumič, kompenzátor a úsťová brzda']
+  ] },
+  { version: '0.129.0', date: '2026-12-26', changes: [
+    ['Zombies: the Siren, a new zombie from wave 5. She stays behind, breathes in and screams, and whoever hears her runs mad for a while: faster, with burning eyes, bullets do not slow them', 'Zombíci: Siréna, nový zombík od 5. vlny. Drží se vzadu, nadechne se a zaječí, a kdo ji slyší, na chvíli se rozběsní: je rychlejší, hoří mu oči a střely ho nezpomalí'],
+    ['Zombies: a shot into her throat or a kick stops the scream', 'Zombíci: střela do krku nebo kopnutí její jek utne']
+  ] },
+  { version: '0.128.1', date: '2026-12-26', changes: [
+    ['Zombies: a hitch at the start of the game is gone', 'Zombíci: zmizelo zaseknutí na začátku hry']
+  ] },
+  { version: '0.128.0', date: '2026-12-26', changes: [
+    ['New weapon: the M4, an automatic rifle. It shoots quicker than the AK-47, kicks less and is more accurate, but its hits are weaker', 'Nová zbraň: automatická puška M4. Střílí rychleji než AK-47, méně kope a je přesnější, ale má slabší zásah'],
+    ['It comes from crates, can be chosen for a duel and the merchant sells it for $2200', 'Padá z beden, jde vybrat pro 1v1 a obchodník ji prodává za $2200'],
+    ['It takes sights, a muzzle brake, grips, a laser and a light', 'Jdou na ni mířidla, úsťová brzda, rukojeti, laser i světlo']
+  ] },
+  { version: '0.127.1', date: '2026-12-26', changes: [
+    ['The M249 takes no attachments any more, only skins', 'Na M249 už nejdou žádné doplňky, jen skiny']
+  ] },
+  { version: '0.127.0', date: '2026-12-26', changes: [
+    ['The Mall looks new: marble, real seats, shelves full of clothes, shoes, books and toys, and small sale signs', 'Mall vypadá nově: mramor, pořádné sedačky, regály plné oblečení, bot, knih a hraček a malé cedule slev'],
+    ['The Mall has new posters and shops with jokes, look at the books and into the windows upstairs', 'Mall má nové plakáty a obchody s vtípky, prohlédni si knihy i výlohy nahoře'],
+    ['Glass breaks into real pieces: the first shots only crack it, then it falls down and some of it stays in the frame', 'Sklo se rozbije na opravdové střepy: první rány ho jen naprasknou, pak se sesype a kousky zůstanou v rámu']
+  ] },
   { version: '0.126.0', date: '2026-12-26', changes: [
     ['A new weapon, the M249 machine gun: a hundred rounds in one belt, automatic fire only. It is in crates, the loadout, duels and at the merchant of the zombies', 'Nová zbraň, kulomet M249: sto nábojů v jednom pásu, střílí jen dávkou. Je v bednách, ve výbavě, v 1v1 a u obchodníka v zombie módu'],
     ['It is heavy and slow to aim, and a new belt takes time: the cover goes up, a new box in, the belt into the weapon and the cover slams shut', 'Je těžký, pomalu míří a nový pás chvíli trvá: zvednout víko, nasadit bednu, vložit pás a víko zaklapnout']

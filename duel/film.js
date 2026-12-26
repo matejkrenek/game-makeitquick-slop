@@ -7,6 +7,7 @@
 import { createCameraman, createReplay } from 'engine';
 import { PerspectiveCamera } from 'three';
 import { finishName } from '../arena/combo.js';
+import { scorches } from '../range/blast.js';
 import { tr } from '../lang/index.js';
 import { credit, fighter, passed, skip } from '../ui/footage.js';
 import { keys } from '../ui/keys.js';
@@ -25,10 +26,10 @@ export function createFilm(stage, { shooter, foes, among, body, blood, sight, pa
     roots: () => { const n = among().length; return moving[n] ??= rootsOf(among()); }, loose: () => all.flatMap(s => s.dropped), seconds: MOST + 3
   });
   // What a fight leaves behind in the map. It stays there for the whole match, so a film first puts away what came after its beginning, the replay leaves it there again, and then the map is as it was
-  const strewn = () => [blood, panes(), ...[...guns].map(gun => gun.bodies)].filter(Boolean);
+  const strewn = () => [blood, panes(), scorches(stage.scene), ...[...guns].map(gun => gun.bodies)].filter(Boolean);
   const moving = [], rootsOf = foes => [person.hand, ...foes.map(f => f.person.hand), body.body.root, ...foes.map(f => f.figure.body.root), ...body.targets, ...foes.flatMap(f => f.figure.targets)];
   for (const s of all) {
-    s.each(gun => { guns.add(gun); for (const what of ['shot', 'chamber', 'streak', 'hit']) replay.tap(gun.gunfire, what); replay.tap(gun.bodies, 'add'); });
+    s.each(gun => { guns.add(gun); for (const what of ['shot', 'chamber', 'streak', 'hit', 'burst']) replay.tap(gun.gunfire, what); replay.tap(gun.bodies, 'add'); });
     replay.tap(s.sfx, 'play', { may: id => !QUIET.test(id) }); replay.tap(s.sfx, 'fade');
   }
   for (const figure of [body, ...foes.map(f => f.figure)]) replay.tap(figure, 'onHit');   // blood and the sound of it
