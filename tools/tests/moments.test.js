@@ -3,14 +3,15 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
 import { createReplay } from '../../engine/3d/replay.js';
-import { AGO, MOST, createMoments, scenesOf } from '../../arena/moments.js';
+import { BEFORE, DIES, FELL, cutsOf, lengthOf, paceAt } from '../../arena/cuts.js';
+import { MOST, createMoments, scenesOf } from '../../arena/moments.js';
 
 const play = kills => { const kept = new Set(), m = createMoments({ keep: it => kept.add(it), free: it => kept.delete(it) }); for (const [t, points] of kills) { m.update(t); m.add({ t, points }); } m.end(); return { m, kept }; };
 
 test('kills right after each other are one moment and worth more than the same ones alone', () => {
   const { m } = play([[1, 50], [1.5, 50], [2, 50], [10, 50], [20, 50]]);
   assert.equal(m.best.length, MOST);
-  assert.equal(m.best[0].kills, 3); assert.equal(m.best[0].from, 1); assert.equal(m.best[0].t, 2);
+  assert.equal(m.best[0].kills.length, 3); assert.equal(m.best[0].from, 1); assert.equal(m.best[0].t, 2);
   assert.ok(m.best[0].score > 150);
 });
 test('only the best stay, the others are free again', () => {
@@ -23,11 +24,22 @@ test('a moment is no longer than a few seconds', () => { const { m } = play(Arra
 test('the film goes in the order of time, alone it has two moments and the fall, with others one and all falls', () => {
   const best = [{ who: 'me', t: 50, from: 49, score: 5 }, { who: 'me', t: 20, from: 19, score: 9 }], fall = (who, t) => ({ kind: 'fall', who, t });
   assert.deepEqual(scenesOf(best, [fall('me', 60)]).map(s => s.t), [20, 50, 60]);
-  assert.deepEqual(scenesOf(best, [fall('me', 60), fall(1, 55)], true).map(s => [s.t, !!s.short]), [[20, false], [55, true], [60, true]]);
-  assert.deepEqual(scenesOf(best, [fall('me', 50 + AGO / 2)]).map(s => s.t), [20, 50 + AGO / 2]);   // it is in the fall already
+  assert.deepEqual(scenesOf(best, [fall('me', 60), fall(1, 55)], true).map(s => [s.t, !!s.short]), [[20, true], [55, true], [60, false]]);
+  assert.deepEqual(scenesOf(best, [fall('me', 50 + BEFORE / 2)]).map(s => s.t), [20, 50 + BEFORE / 2]);   // it is in the fall already
   assert.deepEqual(scenesOf([], []), []);
   // Everybody has a moment, also who did less than the best of others
   assert.deepEqual(scenesOf([...best, { who: 1, t: 30, from: 29, score: 2 }], [fall('me', 60), fall(1, 55)], true).map(s => [s.who, s.t]), [['me', 20], [1, 30], [1, 55], ['me', 60]]);
+});
+test('views follow one another without a gap, a kill is seen through the eyes and with the bullet, a fall from the ground', () => {
+  const best = { kind: 'best', t: 20, from: 18.5, kills: [18.5, 19.2, 20], bullet: true }, fall = { kind: 'fall', t: 20 };
+  const views = (scene, since = 10) => { const cuts = cutsOf(scene, since, 20 + (scene.kind === 'fall' ? FELL : DIES)); cuts.forEach((c, i) => { assert.ok(c.to > c.from); if (i) assert.ok(Math.abs(c.from - cuts[i - 1].to) < 1e-9); for (let t = c.from; t < c.to; t += 0.002) assert.ok(paceAt(c, t) > 0.02 && paceAt(c, t) <= 1); }); return cuts.map(c => c.view).join(); };
+  assert.equal(views(best), 'low,eyes,bullet,fall'); assert.equal(views({ ...best, short: true }), 'eyes,bullet,fall');
+  assert.equal(views({ ...best, eyes: false, bullet: false }), 'low,fall');
+  assert.equal(views(fall), 'eyes,them,eyes,down,above'); assert.equal(views({ ...fall, short: true }), 'eyes,them,eyes,down');
+  assert.equal(views(fall, 19.9), 'eyes,down,above');   // somebody fell as soon as the game began
+  const s = (scene, until) => lengthOf(cutsOf(scene, 10, until));
+  assert.ok(s(best, 20 + DIES) < 11 && s({ ...best, short: true }, 20 + DIES) < 9 && s(fall, 20 + FELL) < 10.5 && s({ ...fall, short: true }, 20 + FELL) < 5.5, [s(best, 20 + DIES), s({ ...best, short: true }, 20 + DIES), s(fall, 20 + FELL), s({ ...fall, short: true }, 20 + FELL)].join());
+  const eyes = cutsOf(best, 10, 21)[1]; assert.ok(paceAt(eyes, 19.2) < 0.35 && paceAt(eyes, 18.9) > 0.55);   // time is slow at every kill
 });
 
 function world(options) {
