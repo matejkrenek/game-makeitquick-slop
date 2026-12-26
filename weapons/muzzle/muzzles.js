@@ -3,23 +3,23 @@
 import { loadModel } from 'engine';
 import { Group } from 'three';
 import { STATS } from '../stats.js';
-import { DEVICES } from './devices.js';
+import { DEVICES, LONG } from './devices.js';
 
-const MODEL = new URL('../../models/muzzle.gltf.json', import.meta.url).href;
+const MODEL = new URL('../../models/muzzle.gltf.json', import.meta.url).href, LONGER = new URL('../../models/muzzle-long.gltf.json', import.meta.url).href;
 const REACH = 0.17;   // m, how long the Glock is without it, for the pose
 
 // id = the group in the model and the name in DEVICES, sound = id of the shot through it, none = that of the weapon, also = a sound heard with it,
-// grip = grip of the left hand that turns it, its part is `muzzle_hand`, turns = how many turns it takes, model = its own file, at = the middle of the end of the barrel from the zero of the part `barrel`, reach = m, how long the weapon is without it
-export function screwed({ id, name, sound, also, grip = 'muzzle-short', turns = 3, model = MODEL, at = [0, 0.0145, -0.0917], reach = REACH }) {
-  const device = DEVICES[id];
+// grip = grip of the left hand that turns it, its part is `muzzle_hand`, turns = how many turns it takes, model = its own file, at = the middle of the end of the barrel from the zero of the part `barrel`, reach = m, how long the weapon is without it,
+// device = what it does, thread = the part of the model that is the end of the barrel, hide = parts of the weapon it takes the place of, held and belt = where the weapon and the thing are while the hand works, see range/fitting.js
+export function screwed({ id, name, sound, also, grip = 'muzzle-short', turns = 3, model = MODEL, at = [0, 0.0145, -0.0917], reach = REACH, device = DEVICES[id], thread = 'muzzle_thread', hide, held, belt }) {
   return {
-    id, name, parent: 'barrel', at, device, stats: STATS[id], muzzle: id + '_front', sound, also, grip, turns, files: [model], pose: { length: reach + device.long },
+    id, name, parent: 'barrel', at, device, stats: STATS[id], muzzle: id + '_front', sound, also, grip, turns, hide, held, belt, files: [model], pose: { length: reach + device.long },
     // The end of the barrel stays where it is, the group `body` is what is screwed on it. The hand holds the empty group `muzzle_hand`, so that it can let go and turn back, see range/fitting.js
     async build() {
       const file = await loadModel(model), root = new Group(), body = new Group(), hand = new Group();
       body.name = 'body'; hand.name = 'muzzle_hand';
       body.add(file.part(id));
-      root.add(file.part('muzzle_thread'), body, hand);
+      root.add(file.part(thread), body, hand);
       return root;
     }
   };
@@ -33,9 +33,18 @@ const muzzlesOf = place => [
 ];
 export const pistolMuzzles = muzzlesOf(), coltMuzzles = muzzlesOf({ at: [0, 0.013, -0.1146], reach: 0.19 }), macMuzzles = muzzlesOf({ at: [0, 0, -0.146], reach: 0.17 });
 
+// The shotgun and rifles have their own, a longer weapon comes further back to the hand. place = { at, reach }, and { hide } of a rifle: its own nut
+const far = { model: LONGER, held: [[0.02, 0.62, 0.3], [0.13, -0.06, 0.3], 0.7], belt: [-0.12, -0.3, 0.5] };
+export const shotgunMuzzles = place => [
+  screwed({ id: 'choke', name: 'Choke', sound: 'choke-fire', device: LONG.choke, thread: 'thread_shotgun', ...far, ...place }),
+  screwed({ id: 'duckbill', name: 'Duckbill', sound: 'duckbill-fire', device: LONG.duckbill, thread: 'thread_shotgun', ...far, ...place })
+];
+export const rifleMuzzles = place => [screwed({ id: 'brake', name: 'Muzzle brake', sound: 'brake-fire', device: LONG.brake, thread: 'thread_rifle', ...far, ...place })];
+export const pumpMuzzles = shotgunMuzzles({ at: [0, 0, -0.444], reach: 0.44 }), akMuzzles = rifleMuzzles({ at: [0, 0, -0.4139], reach: 0.42, hide: ['muzzle_nut'] });
+
 // The Objects view
 const part = (id, name, note, away, more) => ({ id, name, note, away, group: 'parts', ...more });
-const alone = (id, name, parts) => ({ id, name, row: { table: 'attachments', id: 'muzzle-' + id }, model: MODEL, only: id, width: 0.0145, side: 'Left', groups: { parts: 'Parts' }, parts });
+const alone = (id, name, parts, more) => ({ id, name, row: { table: 'attachments', id: 'muzzle-' + id }, model: MODEL, only: id, width: 0.0145, side: 'Left', groups: { parts: 'Parts' }, parts, ...more });
 const writing = id => part('markings_' + id, 'Writing', '', undefined, { layer: 'markings' });
 export const muzzleObjects = [
   alone('suppressor', 'Suppressor', [
@@ -50,5 +59,11 @@ export const muzzleObjects = [
   alone('weight', 'Match weight', [
     part('weight_body', 'Body', 'Heavy metal. The hands shake less with it and bullets go closer together, but the weapon is slower.'),
     part('weight_bands', 'Bands', 'Brass, only for looks.', [0, 0.03, 0])
-  ])
+  ]),
+  alone('choke', 'Choke', [
+    part('choke_body', 'Body', 'It gets narrower inside and presses the pellets together, so they stay close to each other much further. The holes let gas out.'),
+    part('choke_band', 'Band', 'Brass, only for looks.', [0, 0.03, 0])
+  ], { model: LONGER }),
+  alone('duckbill', 'Duckbill', [part('duckbill_body', 'Body', 'The pellets are pressed flat between its jaws, so they go out in a wide row instead of a circle.')], { model: LONGER, width: 0.0255 }),
+  { ...alone('brake', 'Rifle muzzle brake', [part('brake_body', 'Body', 'Two rooms open to the sides. Gas hits their front walls and pulls the rifle forward, so it kicks less. Very loud.')], { model: LONGER }), id: 'rifle-brake' }
 ];
