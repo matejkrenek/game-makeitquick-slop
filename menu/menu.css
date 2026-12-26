@@ -47,6 +47,12 @@
 .l2 .item.big{text-shadow:.006em .004em var(--edge),.012em .007em var(--side),.02em .011em var(--side),.028em .015em var(--side),.036em .019em var(--side),.044em .023em var(--side),.052em .027em var(--side),.06em .031em var(--side),.066em .034em var(--edge),.08em .07em .09em #060a06a0}
 .l2 .item.on{font-size:var(--grow)}
 .l2 .item.go{translate:0 -1.6cqh}
+/* On the first page they stand under each other on the left, the man has the rest */
+.p-home #words{right:auto;bottom:13.5cqh;height:auto;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:1.15cqw}
+.p-home .item{font-size:2.9cqw}
+.p-home .item.on{font-size:min(7.4cqw,calc(var(--grow)*1.4))}
+.p-home .item.go{translate:1.2cqw 0}
+.p-home #shade{background:linear-gradient(90deg,#0a120bd0,#0a120b80 26%,#0a120b00 52%),linear-gradient(0deg,#0a120ba6,#0a120b00 24%)}
 
 /* A page behind the first one: its name, tabs, what it is about and Back under it */
 #where{display:none;left:15cqw;top:15.5cqh;z-index:3;margin:0;font:inherit;font-size:2.2cqw;line-height:2.6cqw;text-transform:uppercase;text-shadow:var(--shadow)}

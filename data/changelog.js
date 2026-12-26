@@ -3,7 +3,9 @@
 export default [
   { version: '0.91.0', date: '2026-12-26', changes: [
     ['The game is called Deadstunt now, with a new logo and icon. Everything you have saved stays', 'Hra se teď jmenuje Deadstunt a má nové logo a ikonu. Vše, co máš uložené, zůstává'],
-    ['A completely new menu: you kick and flip in the air in front of the maps, dressed as you are in the loadout', 'Úplně nové menu: před mapami ve vzduchu kopeš a děláš salta, oblečený jako ve výbavě'],
+    ['A completely new menu: you leap in front of the maps, dressed as in the loadout and with your weapon and its skin', 'Úplně nové menu: skáčeš v něm před mapami, oblečený jako ve výbavě a se svou zbraní i jejím skinem'],
+    ['Find a game looks for players in more modes at once, and Edit beside it says which modes and how many players', 'Hledat hru hledá hráče ve více módech naráz a vedle v Upravit si vybereš módy a počet hráčů'],
+    ['New lobby before a match: players, teams, the code for friends and the rules on one page', 'Nové lobby před zápasem: hráči, týmy, kód pro kamarády i pravidla na jedné stránce'],
     ['New screens for modes, loadout, crates, achievements, settings, changes and credits', 'Nové obrazovky módů, výbavy, beden, achievementů, nastavení, změn a titulků'],
     ['The pause, the end of a game, the choice of upgrades and the merchant have the new look too', 'Nový vzhled má i pauza, konec hry, výběr vylepšení a obchodník'],
     ['New light sounds of the menu and a new loading screen', 'Nové lehké zvuky menu a nová načítací obrazovka']

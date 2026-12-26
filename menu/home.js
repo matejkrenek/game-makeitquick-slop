@@ -1,4 +1,4 @@
-// The first page of the menu: words in a row, the chosen one grows
+// The first page of the menu: words under each other, the chosen one grows
 import { collection } from '../collection/own.js';
 import { t } from './kit.js';
 
