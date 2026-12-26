@@ -47,5 +47,10 @@ export const PHOTOS = {
   posters2: { metres: 1, mean: [1, 1, 1] },
   posters3: { metres: 1, mean: [1, 1, 1] },
   writing: { metres: 1, mean: [1, 1, 1] },
-  cement: { metres: 1, mean: [1, 1, 1] }
+  cement: { metres: 1, mean: [1, 1, 1] },
+  mudplaster: { metres: 3, mean: [0.282, 0.2078, 0.126] },
+  mudbrick: { metres: 1.5, mean: [0.1853, 0.1096, 0.0524] },
+  paintedwood: { metres: 1, mean: [0.0829, 0.1172, 0.1219] },
+  cane: { metres: 1.3, mean: [0.1722, 0.1352, 0.0763] },
+  mudmarks: { metres: 1, mean: [1, 1, 1] }
 };
