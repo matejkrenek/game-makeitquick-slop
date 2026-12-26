@@ -7,8 +7,8 @@ import sys
 from PIL import Image
 
 MODELS = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'models'))
-OLD, PARTY = {'packed': 1024}, {'packed': 1024, 'normal': 1536, 'colour': 1536}       # the largest size, PARTY for the loud ones of party.py, whose patterns are large
-LOUD = 'showtime', 'jackpot', 'disco', 'xray', 'toon', 'paws', 'dishes', 'googly'
+OLD, PARTY = {'packed': 1024, 'normal': 1536}, {'packed': 1024, 'normal': 1536, 'colour': 1536}       # the largest size, PARTY for those with large patterns or none
+LOUD = 'assassin', 'showtime', 'jackpot', 'disco', 'xray', 'toon', 'paws', 'dishes', 'googly'
 
 
 def lighter(skin=None):

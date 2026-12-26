@@ -191,9 +191,10 @@ CAGE = 0.5, 1.2   # mm: how far over the simple shape rays start, how far they l
 SAMPLES = {'colour': 6, 'packed': 14, 'normal': 14, 'kind': 2}
 
 
-def bake(group, objects, size, high=None, kind=False):
+def bake(group, objects, size, high=None, kind=False, only=None):
     """Bakes a group of parts into three pictures. `high` = { low mesh name: detailed mesh }. Parts stand apart, so they do not shade each other.
-    kind = the alpha of the colour says what the surface is, from `kind` of the materials: 0 smooth rubber, 0.5 plain, 1 soft cloth. It is stored as 0.5 to 1, so that no colour is lost"""
+    kind = the alpha of the colour says what the surface is, from `kind` of the materials: 0 smooth rubber, 0.5 plain, 1 soft cloth. It is stored as 0.5 to 1, so that no colour is lost
+    only = names of the pictures that are wanted"""
     scene = bpy.context.scene
     scene.render.engine = 'CYCLES'
     scene.cycles.device = 'CPU'
@@ -210,6 +211,8 @@ def bake(group, objects, size, high=None, kind=False):
     images = {}
     solid = [o for o in objects if o.name not in high]
     for what in ('colour', 'packed', 'normal', *(['kind'] if kind else [])):
+        if only and what not in only:
+            continue
         image = images[what] = bpy.data.images.new(f'{group}_{what}', size, size, alpha=kind and what == 'colour')
         image.colorspace_settings.name = 'sRGB' if what == 'colour' else 'Non-Color'
         scene.cycles.samples = SAMPLES[what]

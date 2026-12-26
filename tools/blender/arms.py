@@ -1,12 +1,15 @@
 """Makes the shooter's right arm: a tactical glove and a sleeve on a skeleton, models/arm.gltf.json with textures. The engine mirrors it for the left arm (3d/arms.js).
 python tools/blender/arms.py [texture size] [skin]     about 4 minutes, `512` a quick draft
 With the name of a skin from skins.py it makes only that glove, models/arm-<skin>.gltf.json, to be put on instead of this one. `glove` instead of a name makes only the first glove again, into the pictures and the geometry of arm.gltf.json, the sleeve stays.
+A skin with `over` is only another picture of colours for the glove of that name, models/arm-<skin>-colour.webp, and takes about a minute.
 Folds of the material are found by physics, see wrinkles.py. Where a glove has holes, the bare hand under it is a second mesh `skin`, see shell.py.
 Needs the same packages as glock19.py. The hand under the glove is hand_base.json (MakeHuman, CC0), see hand_base.py. The sleeve is a cloth simulation, see sleeve.py.
 
 Rest position: wrist at zero, fingers to -Z, back of the hand up +Y, thumb to -X, arm along +Z. Bones: upper, fore, twist (the lower half of the forearm, follows the roll of the hand),
 hand, thumb1 to little3. In every bone +Y runs along it to its end and +Z is the back of the finger, so a turn about +X bends it to the palm by a negative angle.
 """
+import base64
+import json
 import os
 import sys
 import time
@@ -15,13 +18,14 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
 import numpy as np
 from mathutils import Matrix, Vector
+from PIL import Image
 from scipy.spatial import cKDTree
 
 import sleeve
 import surface
 from hand import FINGERS, base, ease, frame, groove, unit
 from lighter import lighter
-from save import replace_mesh, save
+from save import MODELS, replace_mesh, save
 from shell import TONE, UNDER, cut_open, skin_details, skin_material
 from shirt import TINT, shirt_material
 from skins import SKINS
@@ -32,6 +36,7 @@ SIZE = int(sys.argv[1]) if len(sys.argv) > 1 and sys.argv[1].isdigit() else 2048
 SKIN = next((a for a in sys.argv if a in SKINS and a != 'tactical'), None)
 AGAIN = 'glove' in sys.argv          # only the glove of arm.gltf.json
 KIND = SKINS[SKIN or 'tactical']
+OVER = KIND.get('over')
 LOOK = 'look' in sys.argv            # stops before baking and leaves the detailed shape in the scene, for a preview
 start = time.time()
 say = lambda *a: print(f'[{time.time() - start:5.1f} s]', *a, flush=True)
@@ -208,6 +213,27 @@ def displaced(name, levels, with_fine, details, smooth, over=None):
     return out, masks
 
 
+def made_before(name):
+    """The glove of a model that is in the game, in millimetres."""
+    with open(os.path.join(MODELS, name + '.gltf.json')) as f:
+        gltf = json.load(f)
+    data = base64.b64decode(gltf['buffers'][0]['uri'].split(',')[1])
+    part = gltf['meshes'][next(n for n in gltf['nodes'] if n['name'] == 'glove')['mesh']]['primitives'][0]
+    def numbers(i):
+        a, wide = gltf['accessors'][i], {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3}[gltf['accessors'][i]['type']]
+        kind = {5123: np.uint16, 5125: np.uint32, 5126: np.float32}[a['componentType']]
+        return np.frombuffer(data, kind, a['count'] * wide, gltf['bufferViews'][a['bufferView']].get('byteOffset', 0) + a.get('byteOffset', 0)).reshape(-1, wide)
+    at, way, flat = (numbers(part['attributes'][k]) for k in ('POSITION', 'NORMAL', 'TEXCOORD_0'))
+    corners = numbers(part['indices']).reshape(-1, 3)
+    o = add('glove', at * 1000.0, corners.tolist())
+    uv = o.data.uv_layers.new(name='UVMap')
+    order = np.empty(len(o.data.loops), int)
+    o.data.loops.foreach_get('vertex_index', order)
+    uv.data.foreach_set('uv', np.c_[flat[order, 0], 1 - flat[order, 1]].ravel())
+    o.data.normals_split_custom_set_from_vertices(way.tolist())
+    return o
+
+
 FINE = 2 if SIZE > 600 or LOOK else 1
 glove, masks = displaced('glove', 0, False, KIND['details'], hand, folded)
 LIES, SMOOTH = arrays(glove)[0], arrays(hand)[0]
@@ -241,6 +267,21 @@ if 'open' in masks:
     skin_low.name = 'skin'
 bpy.data.objects.remove(folded)
 bpy.data.objects.remove(hand)
+if OVER:
+    # Its shape is the one that is in the game, with the same places in the pictures
+    for o in [o for o in (glove, skin_low if 'open' in masks else None, skin_detailed if 'open' in masks else None) if o]:
+        bpy.data.objects.remove(o)
+    glove = made_before('arm' if OVER == 'tactical' else 'arm-' + OVER)
+    detailed.data.materials.append(KIND['material']('glove'))
+    glove.data.materials.append(detailed.data.materials[0])
+    surface.SAMPLES.update(colour=6)
+    surface.CAGE = KIND['cage']
+    image = bake('glove', [glove], SIZE, {'glove': detailed}, kind=True, only=('colour', 'kind'))['colour']
+    pixels = np.empty(SIZE * SIZE * 4, np.float32)
+    image.pixels.foreach_get(pixels)
+    Image.fromarray((np.clip(pixels.reshape(SIZE, SIZE, 4)[::-1], 0, 1) * 255 + 0.5).astype(np.uint8)).save(os.path.join(MODELS, f'arm-{SKIN}-colour.webp'), 'WEBP', quality=86, method=6, exact=True)
+    say('saved')
+    sys.exit()
 glove = modified(glove, 'DECIMATE', ratio=0.55 if len(glove.data.polygons) < 40000 else 0.4)
 glove.name = 'glove'
 for o in (glove, *([skin_low] if 'open' in masks else [])):

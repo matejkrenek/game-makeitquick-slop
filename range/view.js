@@ -1,5 +1,5 @@
 // Range view: the player stands at the table, walks, leans, aims and shoots weapons from weapons.js into the paper
-import { createBlood, createStage3d, warmFinish } from 'engine';
+import { createBlood, createStage3d, warmFinish, warmPiece } from 'engine';
 import { LOOK } from '../game/look.js';
 import { buildRange } from './build.js';
 import { bestScore } from '../arena/best.js';
@@ -32,7 +32,7 @@ import { achievementsScreen, behind, changesScreen, characterScreen, controlsScr
 function stock() {
   closet.owns = collection.owns;
   const mine = what => ({ id }) => collection.owns(what, id);
-  closet.add('gloves', skins.filter(s => s.model).filter(mine('gloves')).map(({ id, model }) => ({ id, files: [String(model)] })), 'character');
+  closet.add('gloves', skins.filter(s => s.model).filter(mine('gloves')).map(({ id, model, map }) => ({ id, files: [String(model)], ...map && { go: () => warmPiece({ model, map }) } })), 'character');
   const weapons = carried.filter(mine('weapon')).filter(({ id }) => isShown('weapons', id));
   closet.add('weapon', weapons.map(({ id, data }) => ({ id, files: [String(data.model)] })), 'weapons');
   closet.add('thing', weapons.flatMap(kind => Object.entries(FITS).flatMap(([what, list]) => (kind[list] ?? []).filter(({ id }) => loadout.may(what, id)))).map(({ id, files }) => ({ id, files })), 'weapons');
