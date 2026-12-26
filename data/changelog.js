@@ -6,6 +6,9 @@ export default [
     ['Messages such as a new wave or who fell are on a leaning plate, the points stand apart', 'Zprávy jako nová vlna nebo kdo padl jsou na šikmém štítku, body jsou zvlášť'],
     ['What an upgrade does looks the same while you play as in the pause', 'Popisek vylepšení vypadá při hře stejně jako v pauze']
   ] },
+  { version: '0.98.1', date: '2026-12-26', changes: [
+    ['The score is not in the pause any more, it is on the HUD', 'Skóre už v pauze není, je na HUDu']
+  ] },
   { version: '0.98.0', date: '2026-12-26', changes: [
     ['The pause has the logo, a picture of the map and weapons without frames', 'V pauze je logo, obrázek mapy a zbraně bez rámečků'],
     ['The table of players is not in the pause any more, it is always on Tab', 'Tabulka hráčů už v pauze není, je vždycky na Tab'],
