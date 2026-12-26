@@ -37,3 +37,29 @@ test('without upgrades bullets are as they were', () => {
   assert.equal(wounded.length, 0);
   upgrades.take('piercing'); assert.equal(powers.through(0), 0.5);
 });
+test('strikes from near hurt and throw more, most of all who is nearly dead', () => {
+  const { upgrades, powers } = game();
+  assert.ok(powers.blow(1) === 1 && powers.blow(0.2) === 1 && powers.throws === 1);
+  upgrades.take('heavy-hands'); upgrades.take('butcher'); upgrades.take('sledgehammer');
+  assert.ok(Math.abs(powers.blow(1) - 1.2) < 1e-9 && Math.abs(powers.blow(0.2) - 2.4) < 1e-9 && powers.throws === 1.25 && powers.harm === 1);
+});
+test('after a strike the player is hurt less, after a kill by it weapons hurt more, both only for a while', () => {
+  const { upgrades, powers, data } = game(), one = { position: new Vector3() };
+  data.hp = 50;
+  powers.struck(); powers.slain(one); assert.ok(powers.guard === 1 && powers.harm === 1 && data.hp === 50 && !powers.furious, 'nothing without upgrades');
+  powers.reset();
+  for (const id of ['close-guard', 'adrenaline', 'bloodthirst']) upgrades.take(id);
+  assert.ok(powers.guard === 1 && powers.harm === 1);
+  powers.struck(); assert.ok(powers.guard === 0.9 && powers.harm === 1);
+  powers.slain(one); assert.ok(powers.harm === 1.4 && data.hp === 55);
+  data.hp = 118; powers.slain(one); assert.equal(data.hp, 120);
+  powers.update(3.5); assert.ok(powers.guard === 1 && powers.harm === 1.4);
+  powers.update(1); assert.equal(powers.harm, 1);
+});
+test('a kill by a strike knocks down those around, once and only the near ones', () => {
+  const { upgrades, powers, wounded } = game(), at = (x, z = 0) => ({ position: new Vector3(x, 0, z) });
+  powers.enemies.live.push(at(1), at(6));
+  powers.slain(at(0)); powers.update(0.1); assert.equal(wounded.length, 0);
+  upgrades.take('wrecking-ball'); powers.slain(at(0)); assert.equal(wounded.length, 0, 'not in the middle of the strike');
+  powers.update(0.1); powers.update(0.1); assert.equal(wounded.length, 1);
+});

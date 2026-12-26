@@ -5,7 +5,7 @@
 
 const { max } = Math;
 // A small offer comes for a level and has common ones, a big one for five waves and a boss and has the rest, so whatever changes how one plays is not common
-// gives = numbers one piece of it adds, most = how many pieces there are, rarity = how often it is offered, needs(upgrades) = only offered then, odds = how often it comes next to the others of its rarity, 1 without it, once = used up at once. Weapons and things on them are not here, the merchant sells them, see shop.js. The group cash is about what he is paid with
+// gives = numbers one piece of it adds, most = how many pieces there are, rarity = how often it is offered, needs(upgrades) = only offered then, odds = how often it comes next to the others of its rarity, 1 without it, once = used up at once. Weapons and things on them are not here, the merchant sells them, see shop.js. The group cash is about what he is paid with, learn about levels, melee about strikes from near
 export const UPGRADES = {
   'hollow-points': { group: 'weapon', rarity: 'common', most: 8, name: 'Hollow points', text: '+10 % weapon damage', gives: { harm: 0.1 } },
   'quick-hands': { group: 'weapon', rarity: 'common', most: 5, name: 'Quick hands', text: 'Reload 10 % faster', gives: { reload: 0.1 } },
@@ -59,6 +59,19 @@ export const UPGRADES = {
   'prize-fighter': { group: 'cash', rarity: 'rare', most: 1, name: 'Prize fighter', text: 'Kills by hand or foot pay double', gives: { fists: 1 } },
   'trophy-hunter': { group: 'cash', rarity: 'rare', most: 2, name: 'Trophy hunter', text: 'Bosses pay twice as much', gives: { trophy: 1 } },
 
+  'quick-learner': { group: 'learn', rarity: 'common', most: 5, name: 'Quick learner', text: '+10 % XP', gives: { xp: 0.1 } },
+  'head-count': { group: 'learn', rarity: 'common', most: 4, name: 'Head count', text: 'Kills by a head shot give 20 % more XP', gives: { headxp: 0.2 } },
+  'hard-knocks': { group: 'learn', rarity: 'common', most: 4, name: 'Hard knocks', text: 'Kills by hand or foot give 30 % more XP', gives: { fistxp: 0.3 } },
+  'homework': { group: 'learn', rarity: 'rare', most: 2, name: 'Homework', text: '30 % of a level after every wave', gives: { homework: 0.3 } },
+
+  'heavy-hands': { group: 'melee', rarity: 'common', most: 6, name: 'Heavy hands', text: '+20 % damage by hand and foot', gives: { blows: 0.2 } },
+  'sledgehammer': { group: 'melee', rarity: 'common', most: 3, name: 'Sledgehammer', text: 'Your blows throw zombies 25 % further', gives: { throws: 0.25 } },
+  'close-guard': { group: 'melee', rarity: 'common', most: 4, name: 'Close guard', text: '10 % less harm for 3 s after your blow', gives: { guard: 0.1 } },
+  'bloodthirst': { group: 'melee', rarity: 'rare', most: 3, name: 'Bloodthirst', text: 'Kills by hand or foot heal 5 health', gives: { drinks: 5 } },
+  'adrenaline': { group: 'melee', rarity: 'rare', most: 2, name: 'Adrenaline', text: '+40 % weapon damage 4 s after a melee kill', gives: { fury: 0.4 } },
+  'butcher': { group: 'melee', rarity: 'rare', most: 1, name: 'Butcher', text: 'Blows hurt zombies under half health 2× more', gives: { finish: 1 } },
+  'wrecking-ball': { group: 'melee', rarity: 'epic', most: 2, name: 'Wrecking ball', text: 'A kill by hand or foot knocks others down', gives: { wreck: 1 } },
+
   'glass-cannon': { group: 'curse', rarity: 'epic', most: 1, name: 'Glass cannon', text: 'Double damage, half the health', gives: { glass: 1 } },
   'dinner-bell': { group: 'curse', rarity: 'epic', most: 2, name: 'Dinner bell', text: '40 % more zombies, 50 % more points', gives: { crowd: 0.4, points: 0.5 } }
 };
@@ -110,6 +123,7 @@ export function createUpgrades({ random = Math.random, health = () => 100, wound
     reset() { has.clear(); used = 0; last = []; upgrades.onTake?.('', 0); },
     // What it makes together
     get points() { return 1 + sum('points'); },                          // times the points of a kill
+    get xp() { return 1 + sum('xp'); },                                  // times the points on the way to a level, the score stays
     get harm() { return (1 + sum('harm')) * 2 ** sum('glass'); },        // times the harm of weapons
     get health() { return Math.round((health() + sum('health')) * 0.5 ** sum('glass')); },
     get hurts() { return 1 - sum('armour'); },                           // share of the harm the player gets
