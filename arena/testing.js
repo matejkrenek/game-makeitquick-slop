@@ -2,6 +2,7 @@
 // Players never get it, testing.players.js is in their page instead of this file, and it works only with the editors (developer mode of the engine).
 //   The debug menu (game/debug.js) sets `tests` and calls what createTesting() gives, N in the game calls the last kind again. A new kind of KINDS or BOSSES and a new upgrade are there by themselves
 import { dev } from 'engine';
+import { createAct } from './acting.js';
 import { WARM, keycap, measure, write } from '../ui/draw.js';
 import { BOSSES, KINDS, STAGE, waveOf } from './waves.js';
 
@@ -12,16 +13,16 @@ const NEAR = 4, FAR = 8, APART = 1, TRIES = 60, PATIENCE = 3;   // m from the pl
 
 export function createTesting() {
   const heard = new Set(), queue = [];   // queue = ids of kinds that wait for the next picture of the running game
-  let its = null, spoiled = false, waited = 0;
-  const on = () => dev.on && tests.on, { hypot, sin, cos, random } = Math;
+  let its = null, spoiled = false, waited = 0, act = null;   // act = the game plays its own end
+  const on = () => dev.on && (tests.on || !!act), { hypot, sin, cos, random } = Math;
 
   // A free place the player sees when possible: before the eyes, and the way there on foot is not much longer than the straight one
-  function placeOf() {
+  function placeOf(near = NEAR, far = FAR) {
     const { stage: { person }, enemies: { flow, live } } = its, { x, z } = person.position;
     if (flow.free(x, z)) flow.aim(x, z);   // those who only stand do not look for the way
     let spare = null;
     for (let i = 0; i < TRIES; i++) {
-      const a = person.yaw + (random() - 0.5) * (i < TRIES / 2 ? 1.2 : 6.28), d = NEAR + random() * (FAR - NEAR), at = [x - sin(a) * d, z - cos(a) * d];
+      const a = person.yaw + (random() - 0.5) * (i < TRIES / 2 ? 1.2 : 6.28), d = near + random() * (far - near), at = [x - sin(a) * d, z - cos(a) * d];
       if (!flow.free(...at) || live.some(o => hypot(o.position.x - at[0], o.position.z - at[1]) < APART)) continue;
       const way = flow.distance(...at), place = { at, way: [sin(a), cos(a)], wide: 0 };
       if (way < d * 1.25 + 0.5) return place;
@@ -32,15 +33,15 @@ export function createTesting() {
   const testing = {
     actions: { testAgain: ['KeyN'] },
     get on() { return on(); },
-    get holds() { return on() && !tests.waves; },     // no wave comes
-    get peace() { return on() && !tests.attacks; },   // nobody attacks
-    get stands() { return on() && !tests.walks; },
-    get immortal() { return on() && tests.immortal; },
+    get holds() { return on() && (!tests.waves || !!act); },     // no wave comes
+    get peace() { return on() && !tests.attacks && !act; },   // nobody attacks
+    get stands() { return on() && !tests.walks && !act; },
+    get immortal() { return on() && tests.immortal && !act; },
     get counts() { return !spoiled && !on(); },       // whether this game may pay and be remembered
     get waiting() { return queue.length; },
     // Once everything is there: { stage, enemies, upgrades, powers, levels, shooter, journey, shop }
     join(parts) { its = parts; },
-    reset() { spoiled = queue.length > 0; },   // another game. Who was called before it begins comes into it
+    reset() { spoiled = queue.length > 0; act = null; },   // another game. Who was called before it begins comes into it
     watch(f) { heard.add(f); },     // f(id) = another screen of the zombie mode is open
     screen(id) { for (const f of heard) f(id); },
 
@@ -52,6 +53,15 @@ export function createTesting() {
     boss(n) { spoiled = tests.waves = true; its.stage.boss(Math.ceil(n / STAGE) * STAGE); },
     climb() { spoiled = true; its.journey.call(); },   // the lift to the next floor
     alarm() { spoiled = true; its.alarm.set(!its.alarm.on); },   // the power goes out, or comes back
+    // The film at the end at once: a game that goes on ends with what was in it, when nobody was killed in it yet or there is none the game plays one by itself
+    film() {
+      const { stage, enemies } = its, goes = stage.runs();
+      if (goes && (stage.data.kills || stage.party.live)) { spoiled = true; stage.enter('arena'); act = () => stage.hurt(1e4, enemies.live[0] ?? null); return; }
+      if (stage.party.live) return;   // friends would see the player play alone
+      if (!goes) stage.play(); else stage.enter('arena');
+      queue.length = 0; spoiled = true;
+      act = createAct({ stage, enemies, call: (id, near, far) => { const at = placeOf(near, far); return !!at && !!enemies.add(id, at); } });
+    },
     heal() { spoiled = true; its.stage.data.hp = its.stage.data.max_hp; },
     level(n) { spoiled = true; its.levels.raise(n); },
     prize() { spoiled = true; its.levels.prize(); },
@@ -80,6 +90,7 @@ export function createTesting() {
         data.boss = big ? { name: big.data.kind.name, hp: big.data.health, whole: big.data.kind.health * big.data.grown.health } : null;
       }
       if (journey.riding) return;   // nobody sees them from the lift
+      if (act) { act(dt); return; }
       if (!queue.length) { waited = 0; return; }
       const place = placeOf();
       if (place && enemies.add(queue[0], place)) { queue.shift(); waited = 0; } else if ((waited += dt) > PATIENCE) queue.length = waited = 0;   // so many of them cannot be there at once
@@ -90,6 +101,7 @@ export function createTesting() {
     helped(n) { if (testing.holds) for (let i = 0; i < n; i++) queue.push('walker'); },
     paint(g, w) {
       if (!on()) return;
+      if (act) { write(g, 'Testing: the end plays by itself', w - 10, 12, { color: WARM, align: 1, raw: true }); return; }
       const x = w - 10, words = [tests.waves ? 'waves' : 'no waves', tests.attacks ? 'they attack' : 'they do not attack'].join(', ');
       write(g, `Testing: ${words}`, x, 12, { color: WARM, align: 1, raw: true });
       const again = `${CALLS[tests.last].name} again`;

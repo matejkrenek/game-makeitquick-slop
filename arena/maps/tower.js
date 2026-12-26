@@ -15,6 +15,7 @@ import { cast, trodden, worn } from './tower/cement.js';
 import { cage, createHoist, STOREY } from './tower/hoist.js';
 import { ceiling, ground } from './tower/lines.js';
 import { towerMaterials } from './tower/materials.js';
+import { mixed, poster } from './tower/posters.js';
 import { sign } from './tower/signs.js';
 import { AREA, BAYS, BOX, CORE, DOOR, KINDS, LAMPS, LENT, POSTS, RAIL, planTower, shellOf } from './tower/plan.js';
 import { stairwell, well } from './stairwell.js';
@@ -51,7 +52,7 @@ function things(one, kit, rnd, round) {
 
 async function build(stage, base, m, plan, gates, storey) {
   const rest = pace(), { scene, person } = stage, how = { ...KINDS[plan.kind], theme: plan.theme }, afar = createAfar(), rnd = dice(plan.seed % 99991 + 17);
-  const kit = createKit({ scene, person }, m, base, { quiet: ['slab', 'blood', 'dried', 'wet', 'grime', 'wire', 'net', 'flood', 'floodBad', 'cagelight', 'pit', 'boards', 'bands', 'labels', 'mixer', 'racks', 'glow', 'gloom', 'tarp', 'canvas', 'halvor', 'tape', 'sheet', 'lit', 'shown', 'films', 'goods', 'telly', 'screens', 'wares', 'loo', 'dome'], afar });
+  const kit = createKit({ scene, person }, m, base, { quiet: ['slab', 'blood', 'dried', 'wet', 'grime', 'wire', 'net', 'flood', 'floodBad', 'cagelight', 'pit', 'boards', 'pasted', 'bands', 'labels', 'mixer', 'racks', 'glow', 'gloom', 'tarp', 'canvas', 'halvor', 'tape', 'sheet', 'lit', 'shown', 'films', 'goods', 'telly', 'screens', 'wares', 'loo', 'dome'], afar });
   shell(kit, plan, how);
   floor(kit, plan, how, rnd);
   await rest();
@@ -198,6 +199,7 @@ function posts(kit, { kind, lit, theme }, { high, open }, rnd) {
 // The core: a box of concrete, two doorways to its stairs. UPWARD = m, how high one sees up in it
 const UPWARD = 5.55;
 function core(kit, plan, { high, open }, rnd) {
+  const names = mixed(dice(plan.seed % 9967 + 5)), paste = (w, at, turn) => kit.within(at, turn, () => { kit.put('pasted', poster(names.pop(), w), [0, 0, 0], { uv: 'own' }); kit.shape(new THREE.BoxGeometry(w, w * 4 / 3, 0.2), [0, 0, -0.1], 'concrete'); });   // all six of them, each once. Bullets meet the paper, or their marks would be hidden behind it
   const { at, turn } = plan.core, tall = open ? 5.6 : high, W = CORE.x, D = CORE.z, wing = W - DOOR / 2, parts = shellOf(plan).filter(o => o.what === 'core');
   for (const { min: a, max: b } of parts) { const top = min(b.y, tall); if (a.y > 2.4) continue;
     const w = b.x - a.x, d = b.z - a.z, x = (a.x + b.x) / 2, z = (a.z + b.z) / 2;
@@ -206,7 +208,8 @@ function core(kit, plan, { high, open }, rnd) {
     cast(kit, w, top - a.y, d, [x, a.y, z], { tint: '#bfbbb1', rnd, free: a.y ? [0, 0, 0, 0] : free, from: [x - at[0], z - at[1]] });
   }
   kit.within([at[0], 0, at[1]], turn, () => {
-    for (const t of [0, PI]) { kit.within([0, 0, 0], t, () => worn(kit, rnd, 2 * W, tall, D + CORE.thick / 2, { keep: [[-DOOR / 2 - 1, 0, DOOR / 2 + 0.45, 2.7]] })); kit.within([0, 0, 0], t + PI / 2, () => worn(kit, rnd, 2 * D, tall, W)); }
+    for (const t of [0, PI]) { kit.within([0, 0, 0], t, () => worn(kit, rnd, 2 * W, tall, D + CORE.thick / 2, { keep: [[-DOOR / 2 - 1, 0, DOOR / 2 + 0.45, 2.7], [DOOR / 2 + 0.4, 0.75, DOOR / 2 + 1.86, 2.7]] })); kit.within([0, 0, 0], t + PI / 2, () => worn(kit, rnd, 2 * D, tall, W, { keep: [-2.05, 2.05].map(v => [v - 1.12, 0.46, v + 1.12, 3.44]) })); }
+    for (const s of [-1, 1]) for (const v of [-2.05, 2.05]) paste(2.2, [s * (W + 0.003), 1.95, v], [0, s * PI / 2, 0]);   // the long sides without doors, beside the pipes that go up their middle (lines.js)
     for (const [i, t] of [0, PI].entries()) kit.within([0, 0, 0], t, () => {
       // Its stairs go on through the ceiling and are shut with what was at hand
       const front = D - CORE.thick / 2, own = dice(plan.seed % 9973 + 31 * i + 3);
@@ -215,6 +218,7 @@ function core(kit, plan, { high, open }, rnd) {
       stairwell(kit, { side: plan.doors[i].side, front, high: UPWARD, name: 'concrete', tint: '#77746c', rnd: own, block: ['cement', 'closed'][(plan.seed + i) % 2], rail: '#8a6f1c' });
       for (const s of [-1, 1]) kit.box('iron', 0.07, 2.3, 0.34, [s * (DOOR / 2 - 0.02), 0, D], { tint: '#5a5f61' }); kit.box('iron', DOOR, 0.07, 0.34, [0, 2.26, D], { tint: '#5a5f61' });
       sign(kit, 0.55, 'stairs', [-DOOR / 2 - 0.55, 1.75, D + 0.152]);
+      paste(1.4, [DOOR / 2 + 1.13, 1.72, D + 0.153], [0, 0, 0.015 - 0.03 * i]);
       const u = rnd.of(1.3, wing + 0.6); kit.put('grime', mark(new THREE.PlaneGeometry(1.4, 2.4), 'run'), [u, 2.9, D + 0.154], { uv: 'own' });
       if (rnd() < 0.7) kit.put('blood', mark(new THREE.PlaneGeometry(0.24, 0.24), 'hand'), [DOOR / 2 + 0.2, 1.2, D + 0.155], { uv: 'own', turn: [0, 0, rnd.of(-0.5, 0.5)] });
     });
