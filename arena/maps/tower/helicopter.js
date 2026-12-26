@@ -144,7 +144,7 @@ function shell(kit) {
   patch(kit, 'heli', 'door', 1, [DOOR.z[1], DOOR.z[0]], DOOR.y, 0.012); patch(kit, 'heli', 'door', 1, [DOOR.z[1], DOOR.z[0]], DOOR.y, -0.03, [0, 0, 0], '#25282a'); patch(kit, 'canopy', 'door', 1, [DOOR.z[1] + 0.1, DOOR.z[0] - 0.1], [-0.25, 0.68], -0.01, [0, 0, 0], '#5f7f8c');
   patch(kit, 'heli', 'door', -1, [DOOR.z[1], DOOR.z[0]], DOOR.y, 0.085, [0, 0, -1.22]); patch(kit, 'canopy', 'door', -1, [DOOR.z[1] + 0.1, DOOR.z[0] - 0.1], [-0.25, 0.68], 0.07, [0, 0, -1.22], '#5f7f8c');
   // What is written below it, to be read from the ground
-  kit.put('heli', sheet(12, 6, (u, v) => { const x = (v - 0.5) * 0.95, z = 1.05 - u * 2; return { p: [x, hull.at(z)[3] - 0.012 + 0.07 * (x / 0.47) ** 4, z], n: new THREE.Vector3(0, -1, 0) }; }, (u, v) => on('belly', u, v)), [0, 0, 0], { ...FAR, uv: 'own' });
+  kit.put('heli', sheet(12, 6, (u, v) => { const x = (v - 0.5) * 0.95, z = 1.05 - u * 2; return { p: [x, hull.at(z)[3] - 0.012 + 0.07 * (x / 0.47) ** 4, z], n: new THREE.Vector3(0, -1, 0) }; }, (u, v) => on('belly', u, 1 - v)), [0, 0, 0], { ...FAR, uv: 'own' });
 }
 function person(kit, { suit = SUIT, helmet = WHITE, turn = 0, reach = [[-0.2, 0.12, 0.42], [0.2, 0.12, 0.42]], knees = [[-0.13, 0.02, 0.42], [0.13, 0.02, 0.42]], feet = [[-0.13, -0.36, 0.58], [0.13, -0.36, 0.58]] } = {}) {
   const limb = (a, b, r, tint) => { rod(kit, a, b, r, tint); ball(kit, 'painted', r * 1.04, b, tint); }, bright = (a, b, r) => { const at = k => a.map((v, i) => v + (b[i] - v) * k); for (const k of [0.55, 0.72]) rod(kit, at(k), at(k + 0.07), r, '#c9cf9a'); };
