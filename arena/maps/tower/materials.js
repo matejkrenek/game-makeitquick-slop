@@ -4,6 +4,7 @@ import { photo } from '../../../duel/maps/surfaces/photo.js';
 import { canvasTexture, dice } from '../../../duel/maps/large/kit.js';
 import { cementMaterials } from './cement.js';
 import { gensetSheet } from './generator.js';
+import { helicopterMaterials } from './helicopter.js';
 import { STOREY } from './hoist.js';
 import { lineMaterials } from './lines.js';
 import { labelSheet } from './glass.js';
@@ -50,6 +51,7 @@ void main() {
   gl_FragColor = vec4(c, 1.0);
 }` });
   return made = {
+    ...helicopterMaterials(),
     ...lineMaterials(),
     mixer: plain({ map: mixerSheet(), alphaTest: 0.5, roughness: 0.55 }),
     ...cementMaterials(), concrete: photo('concrete', { vertexColors: true, tone: [0.66, 0.65, 0.62] }), ply: photo('planks', { vertexColors: true, tone: [0.82, 0.72, 0.55], close: 0.4, along: [0.12, 1] }),

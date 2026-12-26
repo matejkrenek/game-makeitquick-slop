@@ -4,6 +4,9 @@ export default [
   { version: '0.138.0', date: '2026-12-26', changes: [
     ['Skyscraper: cement floors, walls, columns and ceilings look like real ones, with joints and holes of the formwork, chipped corners, rusty iron showing through, cracks, patches, damp, puddles and tracks of wheels', 'Mrakodrap: betonové podlahy, stěny, sloupy a stropy vypadají jako skutečné, se spárami a dírami po bednění, otlučenými rohy, rezavou výztuží, prasklinami, záplatami, vlhkem, loužemi a stopami kol']
   ] },
+  { version: '0.137.2', date: '2026-12-26', changes: [
+    ['Skyscraper: the helicopter is built anew, a rescue machine with pilots behind the glass, a man in the open door, a winch, an engine with exhausts, a tail rotor and a search light that turns. It flies nose first and comes closer', 'Mrakodrap: vrtulník je postavený znovu, je to záchranářský stroj s piloty za sklem, mužem v otevřených dveřích, navijákem, motorem s výfuky, ocasní vrtulí a otočným světlometem. Letí čumákem napřed a přilétá blíž']
+  ] },
   { version: '0.137.1', date: '2026-12-26', changes: [
     ['Skyscraper: bands on pipes and signs on boards say what they should again', 'Mrakodrap: pruhy na trubkách a cedulky na rozvaděčích zase ukazují to, co mají']
   ] },
