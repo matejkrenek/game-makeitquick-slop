@@ -6,7 +6,7 @@ import { tr } from '../lang/index.js';
 import { capWidth, fitText, flat, keycap, lift, measure, silhouette, wrap, write } from './draw.js';
 import { keys } from './keys.js';
 import { medal } from './medals.js';
-import { BONE, DARK, EMPTY, GOLD, HOT, INK, PAINT, SOFT, badge, bar, brass, head, paintOf, slab } from './plates.js';
+import { BONE, DARK, EMPTY, GOLD, HOT, SOFT, badge, bar, brass, head, paintOf, slab } from './plates.js';
 import { dollars } from './shop.js';
 import { loadIcons, upgradeIcon } from './upgrade-icons.js';
 
@@ -144,21 +144,20 @@ export const elements = {
       write(g, say(el.under, data), mid, b.y + 34.5, { align: 0.5, shadow: false, color: SOFT, raw: true });
     }
   },
-  // More than two in a match, the own side is the first one and light. Who is out of this round is dark and crossed
+  // More than two in a match, the own side is the first one, with a red edge. Who is out of this round is dark and crossed
   'hud-standings': {
     name: 'Standings', size: [204, 42], make: { over: '', under: '' }, props: [],
     draw(g, { x, y, w }, el, { data }) {
       const all = data.standings ?? [], many = all.length || 1, broad = max(w, many * 66), gap = 3, wide = (broad - gap * (many - 1)) / many, left = x + (w - broad) / 2, top = y + 14;
-      const by = badge(g, say(el.over, data), left, y + 5, { raw: true });
-      write(g, say(el.under, data), left + by + 5, y + 5, { raw: true });
+      badge(g, [say(el.over, data), say(el.under, data)].filter(Boolean).join(' · '), left, y + 5, { raw: true });
       all.forEach(({ name: whole, points, out, men }, i) => {
-        const at = left + i * (wide + gap), mid = at + wide / 2, dots = men?.length > 1 ? 7 + men.length * 6 : 0, name = fitText(whole, 'small', wide - 10 - dots), long = measure(name, 'small'), ink = i ? BONE : INK, start = mid - (long + dots) / 2;
+        const at = left + i * (wide + gap), mid = at + wide / 2, dots = men?.length > 1 ? 7 + men.length * 6 : 0, name = fitText(whole, 'small', wide - 10 - dots), long = measure(name, 'small'), ink = BONE, start = mid - (long + dots) / 2;
         g.save(); if (out) g.globalAlpha *= 0.55;
-        slab(g, at, top, wide, 30, { color: i ? DARK : BONE });
+        slab(g, at, top, wide, 30, { color: i ? DARK : 'rgba(16,20,14,.96)' }); if (!i) { g.fillStyle = HOT; g.fillRect(at, top, wide, 1.8); }
         head(g, points, mid, top + 11, { size: 0.7, align: 0.5, color: ink, raw: true });
         write(g, name, start, top + 23.5, { shadow: false, color: ink, raw: true });
-        if (dots) men.forEach((up, k) => { g.fillStyle = up ? i ? BONE : PAINT : i ? 'rgba(230,228,216,.25)' : 'rgba(26,26,23,.2)'; g.fillRect(start + long + 6 + k * 6, top + 21.5, 4.4, 4.4); });
-        if (out) { g.fillStyle = i ? HOT : PAINT; g.globalAlpha = 1; g.fillRect(start - 3, top + 23, long + 6, 1.2); }
+        if (dots) men.forEach((up, k) => { g.fillStyle = up ? BONE : 'rgba(230,228,216,.25)'; g.fillRect(start + long + 6 + k * 6, top + 21.5, 4.4, 4.4); });
+        if (out) { g.fillStyle = HOT; g.globalAlpha = 1; g.fillRect(start - 3, top + 23, long + 6, 1.2); }
         g.restore();
       });
     }
@@ -241,7 +240,7 @@ export const elements = {
       if (level !== m.level) { m.level = level; m.seen = 0; }
       m.seen = (m.seen ?? 0) + (share - (m.seen ?? 0)) * min(1, dt * 8);
       write(g, tr('Level {0}', level), b.x, b.y + 3, { font: 'name', color: k ? GOLD : BONE, raw: true });
-      if (waiting) badge(g, `+${waiting}`, b.x + b.w, b.y + 2, { align: 1, color: GOLD, raw: true });
+      if (waiting) badge(g, `+${waiting}`, b.x + b.w, b.y + 2, { align: 1, ink: GOLD, raw: true });
       bar(g, b.x, b.y + 10.5 - k, b.w, 3 + 2 * k, m.seen, { color: waiting ? GOLD : BONE });
     }
   },
@@ -328,13 +327,13 @@ export const elements = {
       if (t > long) { fresh.shift(); note.since = 0; return; }
       const k = min(1, t / 0.28, (long - t) / 0.28), x = b.x + (1 - k) ** 2 * 40, right = x + b.w - 8, pays = `+${item.pays}`, inside = b.w - 49;
       g.save(); g.globalAlpha *= k;
-      slab(g, x, b.y, b.w, b.h, { light: true });
+      slab(g, x, b.y, b.w, b.h, { color: 'rgba(16,20,14,.92)' });
       medal(g, item, x + 20, b.y + b.h / 2, 14 * (1 + 0.35 * max(0, 1 - t / 0.35) ** 2));
-      write(g, 'Achievement', x + 41, b.y + 8, { color: '#3b3b36', shadow: false });
-      write(g, fitText(tr(item.name), 'name', inside), x + 41, b.y + 18.5, { font: 'name', color: INK, shadow: false, raw: true });
+      write(g, 'Achievement', x + 41, b.y + 8, { color: SOFT, shadow: false });
+      write(g, fitText(tr(item.name), 'name', inside), x + 41, b.y + 18.5, { font: 'name', shadow: false, raw: true });
       const text = tr(item.note, ...item.with ?? []), small = max(0.76, min(1, inside / measure(text, 'small')));
-      g.save(); g.translate(x + 41, b.y + 29.5); g.scale(small, small); write(g, fitText(text, 'small', inside / small), 0, 0, { color: '#3b3b36', shadow: false, raw: true }); g.restore();
-      write(g, pays, right, b.y + 8, { font: 'name', align: 1, color: INK, shadow: false, raw: true });
+      g.save(); g.translate(x + 41, b.y + 29.5); g.scale(small, small); write(g, fitText(text, 'small', inside / small), 0, 0, { color: SOFT, shadow: false, raw: true }); g.restore();
+      write(g, pays, right, b.y + 8, { font: 'name', align: 1, color: GOLD, shadow: false, raw: true });
       brass(g, right - measure(pays, 'name') - 13, b.y + 8, 12);
       g.restore();
     }

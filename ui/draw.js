@@ -57,7 +57,7 @@ export const capWidth = key => NEW_HUD ? Math.max(11, 6 + wide(tr(key), 'digits'
 // A key as it looks on the keyboard, returns how wide it is
 export function keycap(g, key, x, y) {
   const w = capWidth(key);
-  if (NEW_HUD) { lift(g); g.fillStyle = PALE; g.fillRect(x, y - 5.5, w, 11); flat(g); write(g, key, x + w / 2, y, { font: 'digits', align: 0.5, shadow: false, color: '#1a1a17' }); return w; }
+  if (NEW_HUD) { lift(g); g.fillStyle = '#12150f'; g.fillRect(x, y - 5.5, w, 11); flat(g); g.strokeStyle = 'rgba(230,228,216,.55)'; g.lineWidth = 0.6; g.strokeRect(x + 0.3, y - 5.2, w - 0.6, 10.4); write(g, key, x + w / 2, y, { font: 'digits', align: 0.5, shadow: false }); return w; }
   g.fillStyle = 'rgba(12,15,13,.8)'; g.strokeStyle = 'rgba(233,239,230,.75)'; g.lineWidth = 0.6;
   g.beginPath(); g.roundRect(x, y - 5.5, w, 11, 1.6); g.fill(); g.stroke();
   write(g, key, x + w / 2, y, { font: 'digits', align: 0.5, shadow: false });
