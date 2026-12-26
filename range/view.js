@@ -24,9 +24,10 @@ import { inUse, use } from '../collection/use.js';
 import { createCrate } from '../game/crate.js';
 import { createPortrait } from '../game/portrait.js';
 import { createShowcase } from '../game/showcase.js';
+import { telemetry } from '../game/telemetry.js';
 import { FIRST } from '../ui/keys.js';
 import { achieve, claim, claimAll } from '../achievements/own.js';
-import { achievementsScreen, behind, changesScreen, characterScreen, controlsScreen, cratesScreen, creditsScreen, graphicsScreen, keysScreen, loadoutScreen, mainScreen, modesScreen, packs, pauseScreen, screen, settingsScreen } from '../ui/menu.js';
+import { achievementsScreen, behind, changesScreen, characterScreen, consentScreen, controlsScreen, cratesScreen, creditsScreen, graphicsScreen, keysScreen, loadoutScreen, mainScreen, modesScreen, packs, pauseScreen, screen, settingsScreen } from '../ui/menu.js';
 
 // What the loadout has ready besides clothes, only what the player owns
 function stock() {
@@ -44,6 +45,7 @@ const TABLE_WORK = false;
 const CONTROLS = [[...KEYS[0], [['@paper'], 'New paper, in the range'], [['@slow', 'Wheel'], 'Slow motion and how slow, in the range']], [...KEYS[1], ...TABLE_WORK ? [[['U'], 'Table: magazine'], [['N'], 'Table: take apart']] : []]];
 export const screens = () => [
   mainScreen('menu', 'Main menu', 'MakeItQuick'),
+  consentScreen('menu-consent', 'Before the main menu, question'),
   modesScreen('menu-modes', 'Main menu, modes'),
   loadoutScreen('menu-loadout', 'Main menu, loadout'),
   characterScreen('menu-character', 'Main menu, character'),
@@ -90,8 +92,9 @@ function createMeter() {
 const TAKE = [['Left button', 'Hold to take a round'], ['Space', 'Do it for me'], ['U', 'Stop']];
 const HINTS = { free: TAKE, reach: TAKE, carry: [['', 'Bring it over the magazine']], offer: [['', 'Down to press, then right to slide it in']] };
 
+const ASKED = 0.7;   // s before the question can be answered, so that a click that skips the logo does not do it
 // Screens of the main menu with a flight through the maps behind them, the others show something on the table
-const FLOWN = ['menu', 'menu-modes', 'menu-achievements', 'menu-changes', 'menu-settings', 'menu-graphics', 'menu-keys', 'menu-controls', 'menu-credits'];
+const FLOWN = ['menu', 'menu-consent', 'menu-modes', 'menu-achievements', 'menu-changes', 'menu-settings', 'menu-graphics', 'menu-keys', 'menu-controls', 'menu-credits'];
 
 // The range is also what is seen behind the loadout and the crates, and it has the main menu. menu(), arena(), free(), teams(), join(code), assembly(), range() and loadout() are what the game does when they are asked for, back() = from a screen of the menu, packed() = the loadout was left, onMenu(yes) = the main menu is seen or not, see game/view.js.
 // data.visiting = the loadout is open from the pause of some place
@@ -178,6 +181,7 @@ export function createRangeStage(host, { menu, arena, free, teams, join, assembl
         return false;
       }
       if (id === 'knock') { crate.knock(); return false; }
+      if (id === 'allow' || id === 'refuse') { if (s.ui.time > ASKED) { s.uiSounds.use(el); telemetry.answer(id === 'allow'); s.show('menu'); } return false; }
       if (id === 'crate-open') { s.uiSounds.use(el, open(s.data)); return false; }
       s.uiSounds.use(el);
       if (packs(id, s.ui.screen)) return false;

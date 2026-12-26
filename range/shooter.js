@@ -549,6 +549,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       get sprint() { return settings.say('sprint'); },
       get mask() { return settings.say('mask'); },
       get language() { return settings.say('language'); },
+      get telemetry() { return settings.say('telemetry'); },
       get level() { return settings.say('level'); },
       get map() { return settings.say('map'); },
       get undead() { return settings.say('undead'); },

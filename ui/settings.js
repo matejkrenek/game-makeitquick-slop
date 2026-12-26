@@ -21,6 +21,8 @@ export const LISTS = {
   aiming: { hold: 'Hold', toggle: 'Toggle' },   // the key of aiming is held, or one press begins and another one ends
   sprint: { hold: 'Hold', toggle: 'Toggle' },
   language: Object.fromEntries(Object.entries(LANGUAGES).map(([id, { name }]) => [id, name])),
+  telemetry: { off: 'Off', on: 'On' },   // the player lets the game send how far they got, see game/reports.js
+  asked: { no: '', yes: '' },   // whether they have answered that question, it is on no screen
   level: { easy: 'Easy', normal: 'Normal', hard: 'Hard' },   // of the opponent, numbers in duel/brain.js
   get map() { return { random: 'Random', ...Object.fromEntries(shownOf('maps', Object.keys(MAPS)).map(id => [id, MAPS[id].name])) }; },   // of the duel, random = another one for every match
   get undead() { return Object.fromEntries(shownOf('maps', Object.keys(DEAD)).map(id => [id, DEAD[id].name])); },   // the map of the zombie mode
@@ -28,7 +30,7 @@ export const LISTS = {
   points: { 500: '500', 1000: '1000', 1500: '1500', 2000: '2000', 3000: '3000' },   // that win a duel
   get arms() { return offeredArms(); }   // what a duel is fought with
 };
-const FIRST = { volume: 1, music: 0.8, sense: 1, ...START, eyes: 'body', around: 'on', aiming: 'hold', sprint: 'hold', language: 'en', level: 'normal', map: 'hall', undead: 'hospital', players: '3', points: '1000', arms: 'own' };
+const FIRST = { volume: 1, music: 0.8, sense: 1, ...START, eyes: 'body', around: 'on', aiming: 'hold', sprint: 'hold', language: 'en', telemetry: 'off', asked: 'no', level: 'normal', map: 'hall', undead: 'hospital', players: '3', points: '1000', arms: 'own' };
 // What is chosen may be hidden (data/shown.js): then this counts instead, and the choice is still kept for when it comes back
 const INSTEAD = { map: () => Object.keys(LISTS.map)[1], undead: () => Object.keys(LISTS.undead)[0], arms: () => 'own' };
 
