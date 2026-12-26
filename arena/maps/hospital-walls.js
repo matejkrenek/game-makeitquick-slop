@@ -5,7 +5,7 @@ import { upright } from '../../duel/maps/large/kit.js';
 import { COLUMN, column, hooks, padded, padding, tools, wallBars } from './hospital-fine.js';
 import { cube, cyl, drape, teddy } from './hospital-rooms.js';
 import { LIT, SHEETS as S, film, lit, sheet, telly } from './hospital-pictures.js';
-import { WORDS, board } from './hospital-surfaces.js';
+import { signBoard } from './hospital-signs.js';
 import { FRAME, STEEL, bottle, tube } from './hospital-things.js';
 import { HIGH, SOUTH, T, middle, placeOf } from './plan.js';
 import { bar, pipe } from './things.js';
@@ -68,7 +68,7 @@ export const ON = {
   staff: ['hooks', 'notices', 'picture', 'calendar', 'cupboard', 'hooks', 'poster', 'picture', 'plan'], isolation: ['padding', 'cross', 'body']
 };
 // Things that hide the wall behind them up to this height, others about 1.1 m
-const TALL = { locker: 2, wide: 2, files: 1.95, shelf: 2.1, long: 2.1, vending: 1.9, drawers: 2.3, tray: 2.3, curtain: 2.1, monitor: 1.95, fume: 3.1, stove: 3.1, xray: 2.6, bay: 2.1, care: 2, oxygen: 1.5, switchboard: 3.1, tank: 3.1, pump: 1.7, washers: 3.1, cubicles: 2.1, sinks: 2.05, urinals: 1.5, bookcase: 2.05, stacks: 2.1, stafflockers: 2, fridge: 2.05, buffet: 1.55, tv: 1.5, bunk: 1.8, kiosk: 1.7, altar: 3, stall: 3.1, armoury: 3.1, boxes: 1.65, pallet: 1.15, heap: 1.5, balls: 1.5, ventilator: 1.5, dental: 2.1, pillar: 3.1, strapped: 1.7, dollhouse: 1.5, bench: 1.35, treadmill: 1.4, sofa: 0.95, cleaning: 1.5, bedside: 1.2, bed: 1.15, restraint: 1.15 };
+export const TALL = { locker: 2, wide: 2, files: 1.95, shelf: 2.1, long: 2.1, vending: 1.9, drawers: 2.3, tray: 2.3, curtain: 2.1, monitor: 1.95, fume: 3.1, stove: 3.1, xray: 2.6, bay: 2.1, care: 2, oxygen: 1.5, switchboard: 3.1, tank: 3.1, pump: 1.7, washers: 3.1, cubicles: 2.1, sinks: 2.05, urinals: 1.5, bookcase: 2.05, stacks: 2.1, stafflockers: 2, fridge: 2.05, buffet: 1.55, tv: 1.5, bunk: 1.8, kiosk: 1.7, altar: 3, stall: 3.1, armoury: 3.1, boxes: 1.65, pallet: 1.15, heap: 1.5, balls: 1.5, ventilator: 1.5, dental: 2.1, pillar: 3.1, strapped: 1.7, dollhouse: 1.5, bench: 1.35, treadmill: 1.4, sofa: 0.95, cleaning: 1.5, bedside: 1.2, bed: 1.15, restraint: 1.15 };
 
 // Both sides of every wall, with what is on them already: from, to, low and high
 function sidesOf({ edges, zones, items, gates }, written) {
@@ -80,7 +80,7 @@ function sidesOf({ edges, zones, items, gates }, written) {
       if (zone < 0) continue;
       const face = e.z + s * T / 2, taken = e.holes.map(h => [h.at - h.w / 2 - (h.kind === 'gate' ? 0.75 : h.kind === 'window' ? 0.32 : 0.14), h.at + h.w / 2 + (h.kind === 'gate' ? 0.75 : h.kind === 'window' ? 0.32 : 0.14), 0, h.kind === 'window' ? 2.55 : HIGH]), [k, q] = e.turn ? [0, 1] : [1, 0];
       for (const it of items) if (it.zone === zone && (s > 0 ? it.rect[k] - face : face - it.rect[k + 2]) < 0.32) taken.push([it.rect[q] - 0.04, it.rect[q + 2] + 0.04, 0, TALL[it.id] ?? 1.1]);
-      for (const o of written) if (abs((e.turn ? o.x : o.z) - face) < 0.1) { const u = e.turn ? o.z : o.x; taken.push([u - 1.35, u + 1.35, 1.6, 2.4]); }
+      for (const o of written) if (abs((e.turn ? o.x : o.z) - face) < 0.1) { const u = e.turn ? o.z : o.x; taken.push([u - 0.85, u + 0.85, 1.05, 2.45]); }
       list.push({ e, s, zone, face, taken, from: e.from + T / 2 + 0.05, to: e.to - T / 2 - 0.05, turn: e.turn ? s * PI / 2 : s > 0 ? 0 : PI });
     }
   }
@@ -97,7 +97,7 @@ export function dress(kit, plan, rnd, written = []) {
     o.taken.push([u - w / 2 - 0.12, u + w / 2 + 0.12, y0, y1]);
     // The picture that was seen here least often
     const use = (...all) => { const i = all.map(v => [(seen.get(v) ?? 0) + rnd() * 0.5, v]).sort((a, b) => a[0] - b[0])[0][1]; seen.set(i, (seen.get(i) ?? 0) + 1); return i; };
-    on(kit, o, u, () => id === 'arrow' ? arrow(kit, o, u, lift) : draw(kit, rnd, use));
+    on(kit, o, u, () => id === 'arrow' ? arrow(kit, o, u, lift, rnd) : draw(kit, rnd, use));
     return true;
   };
   doors(kit, plan, sides, rnd);
@@ -130,15 +130,12 @@ function rail(kit, o) {
     from = max(from, b);
   }
 }
-// The way to the lift, on a green board
-function arrow(kit, o, u, [lx, lz]) {
-  arrowBoard(kit, (o.e.turn ? -o.s * (lz - u) : o.s * (lx - u)) > 0 ? 1 : -1);
+// The way to the lift, on a red board
+function arrow(kit, o, u, [lx, lz], rnd) {
+  arrowBoard(kit, (o.e.turn ? -o.s * (lz - u) : o.s * (lx - u)) > 0 ? 1 : -1, rnd);
 }
 // s = 1 to the right, -1 to the left
-export function arrowBoard(kit, s) {
-  kit.box('steel', 1.0, 0.26, 0.02, [0, 1.82, 0.012], { tint: '#7a2a1c', edge: 0.005 }); kit.put('sign', board(WORDS.indexOf('LIFT'), 1.15, 0.17), [-s * 0.13, 1.95, 0.034], { uv: 'own', tint: '#f0e6da' });
-  const g = new THREE.Shape(); g.moveTo(0.09, 0); g.lineTo(-0.05, 0.075); g.lineTo(-0.05, 0.03); g.lineTo(-0.13, 0.03); g.lineTo(-0.13, -0.03); g.lineTo(-0.05, -0.03); g.lineTo(-0.05, -0.075); kit.put('trim', new THREE.ShapeGeometry(g), [s * 0.33, 1.95, 0.0235], { tint: '#f0e6da', turn: [0, 0, s > 0 ? 0 : PI] });
-}
+export const arrowBoard = (kit, s, rnd) => kit.within([0, 1.95, 0], 0, () => signBoard(kit, rnd, { word: 'LIFT', w: 1, h: 0.27, red: true, end: s > 0 ? 'right' : 'left' }));
 
 // ---- Doors that stand open along the wall, and one here and there that hangs or lies
 export function leaf(kit, w, tint) {

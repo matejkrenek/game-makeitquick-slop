@@ -5,9 +5,10 @@ import { createLamps, createMotes, pace } from 'engine';
 import { createKit, dice, lamp, sunlight } from '../../duel/maps/large/kit.js';
 import { frame, wall } from '../../duel/maps/large/build.js';
 import { lightOf } from './hospital-light.js';
-import { WORDS, board, createMaterials, mark } from './hospital-surfaces.js';
+import { SIDE, WRITTEN, createMaterials, mark, writing } from './hospital-surfaces.js';
+import { signBoard } from './hospital-signs.js';
 import { MORE } from './hospital-rooms.js';
-import { dress } from './hospital-walls.js';
+import { TALL, dress } from './hospital-walls.js';
 import { DRAW, bag } from './hospital-things.js';
 import { createGateDoors, hallLift, stairs } from './gates.js';
 import { cabin, createDoors, liftMaterials } from './lift.js';
@@ -150,7 +151,7 @@ function walls(kit, { edges, zones }, theme, rnd) {
     wall(kit, 'plaster', { x0: e.from + T / 2, x1: e.to - T / 2, z, high: HIGH, thick: T, holes: e.holes, turn, surface: 'concrete', skin });
     for (const h of e.holes) {
       frame(kit, 'steel', { ...h, z, thick: T, turn, wide: 0.09, out: 0.025, tint: h.y0 ? '#8f9690' : h.kind === 'lift' ? '#a9b3b0' : '#7d8d88', hit: 'metal' });
-      if (h.kind === 'door') sign(kit, e, h, zones);
+      if (h.kind === 'door') sign(kit, e, h, zones, rnd);
       if (!h.y0) continue;
       kit.solid(...size(h.w, h.y1 - h.y0, T), at(h.at, h.y0, 0), 'metal', { shot: false });
       const into = e.low < 0 ? 1 : -1, [x, z0] = placeOf(e, h.at);
@@ -171,13 +172,13 @@ function walls(kit, { edges, zones }, theme, rnd) {
   }
 }
 // What is behind a door is written over it, for who stands in the corridor. The foyer is where the lift is
-function sign(kit, e, h, zones) {
+function sign(kit, e, h, zones, rnd) {
   const inCorridor = [e.low, e.high].findIndex(i => zones[i].kind === 'corridor');
   if (inCorridor < 0) return;
   const { type } = zones[inCorridor ? e.low : e.high], word = type === 'foyer' ? 'LIFT' : ROOMS[type].name, s = inCorridor ? 1 : -1, [x, z] = placeOf(e, h.at), turn = e.turn ? s * PI / 2 : s > 0 ? 0 : PI;
-  kit.within([x, h.y1 + 0.16, z], turn, () => plate(kit, word));
+  kit.within([x, h.y1 + 0.16, z], turn, () => plate(kit, word, rnd));
 }
-export function plate(kit, word) { kit.box('steel', 1.2, 0.22, 0.03, [0, 0, T / 2 + 0.015], { tint: word === 'LIFT' ? '#7a2a1c' : '#2f5a55', edge: 0.006 }); kit.put('sign', board(WORDS.indexOf(word), 1.1, 0.16), [0, 0.11, T / 2 + 0.034], { uv: 'own', tint: '#dff0e8' }); }
+export const plate = (kit, word, rnd) => kit.within([0, 0.12, T / 2], 0, () => signBoard(kit, rnd, { word, w: 1.24, h: 0.24, red: word === 'LIFT', end: word === 'LIFT' ? 'down' : 'number' }));
 export const hangingPanel = (kit, x, z) => kit.put('panels', new THREE.BoxGeometry(0.58, 0.02, 0.58), [x + 0.05, HIGH - 0.26, z], { turn: [0, 0, 1.15], tint: '#a9ab9e' });
 export const hangingWire = (kit, x, z) => kit.put('rubber', pipe([[x, HIGH, z], [x + 0.1, HIGH - 0.4, z + 0.04], [x + 0.02, HIGH - 0.75, z + 0.1], [x + 0.16, HIGH - 0.95, z]], 0.011, 5), [0, 0, 0], { tint: '#1a1c1e' });
 // The red light of the alarm beside a lamp, dark most of the time
@@ -226,11 +227,12 @@ function traces(kit, { edges, zones, items, seed }, rnd) {
     if (rnd() < 0.5) { const s = rnd.of(1, 1.6); about('blood', 'splash', s, s, 0, rnd.of(1.2, 1.6), 0.004, rnd() * 6); about('dried', 'splash', 0.8, 1, rnd.of(-0.2, 0.2), 1, 0.003, rnd() * 6); about('blood', 'wiped', 0.95, 0.5, rnd.of(-0.1, 0.1), 0.62, 0.005, PI / 2); }
     else { const y = rnd.of(1.15, 1.5); for (let i = 0, n = 1 + floor(rnd() * 3); i < n; i++) about(rnd() < 0.5 ? 'blood' : 'dried', 'hand', 0.23, 0.23, -0.35 + i * 0.32 + rnd.of(-0.06, 0.06), y + rnd.of(-0.18, 0.18), 0.004 + i * 0.0005, rnd.of(-0.5, 0.5)); if (rnd() < 0.5) about('dried', 'wiped', 0.7, 0.26, 0.1, y - 0.35, 0.003, PI / 2 + rnd.of(-0.2, 0.2)); }
   }
-  // Written with fingers, one of each at most
-  const free = spots(1.45), written = [], said = ['THEY HEAR YOU', 'DO NOT SLEEP', 'NO WAY OUT', 'HE IS STILL OPERATING'];
-  for (const text of said) if (free.length && rnd() < 0.7) { const [o] = free.splice(floor(rnd() * free.length), 1), w = 2.6; written.push(o); on('sign', o, 1.95, w, board(WORDS.indexOf(text), w, w * 0.19), 0.006, '#6a0a06'); }
+  // Written with fingers, one of each at most, and nothing high stands before it
+  const hidden = o => items.some(it => it.zone === o.zone && (TALL[it.id] ?? 1.1) > 1.15 && [0, 1].every(k => { const at = k ? o.z : o.x, reach = o.out[k] ? 0.7 : 0.75; return it.rect[k] < at + reach && it.rect[k + 2] > at - reach; }));
+  const free = spots(0.85).filter(o => !hidden(o)), written = [];
+  for (const text of WRITTEN) if (free.length && rnd() < 0.7) { const [o] = free.splice(floor(rnd() * free.length), 1); written.push(o); on('written', o, 2.44 - SIDE / 2, SIDE, writing(text), 0.006); }
   // Clocks that stopped at the same time
-  for (const o of spots(0.5).filter((_, i) => i % 19 === 3).slice(0, 3)) kit.within([o.x, 0, o.z], o.turn, () => clock(kit));
+  for (const o of spots(0.5).filter((o, i) => i % 19 === 3 && !written.some(w => abs(w.x - o.x) + abs(w.z - o.z) < 1.2)).slice(0, 3)) kit.within([o.x, 0, o.z], o.turn, () => clock(kit));
   for (const e of edges) for (const h of e.holes) if (h.kind === 'window' && !h.broken) {   // radiators
     const s = e.low < 0 ? 1 : -1, [x, z] = placeOf(e, h.at), p = e.turn ? [x + s * (T / 2 + 0.07), z] : [x, z + s * (T / 2 + 0.07)];
     if (!items.some(it => p[0] > it.rect[0] - 0.5 && p[0] < it.rect[2] + 0.5 && p[1] > it.rect[1] - 0.5 && p[1] < it.rect[3] + 0.5)) kit.within([p[0], 0, p[1]], e.turn ? s * PI / 2 : s > 0 ? 0 : PI, () => radiator(kit));

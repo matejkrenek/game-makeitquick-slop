@@ -2,7 +2,7 @@
 // The weapons on the wall are their pictures from the loadout, ui/pictures/gear.webp, a new weapon hangs there when it is named in WALL. From the counter nobody can tell
 import * as THREE from 'three';
 import { CELLS } from '../../ui/pictures/gear.js';
-import { board, WORDS } from './hospital-surfaces.js';
+import { lettering } from './hospital-signs.js';
 import { HIGH, PIECES } from './plan.js';
 import { bar } from './things.js';
 
@@ -51,7 +51,7 @@ export function stall(kit, rnd) {
   for (const u of [-M / 3, 0, M / 3]) { kit.box('pane', M / 3 - 0.07, end - top - 0.24, 0.03, [u, top + 0.24, 0], { edge: 0, uv: 'own' }); kit.box('steel', M / 3 - 0.07, 0.03, 0.06, [u, top + 0.22, 0], { tint: IRON }); }
   kit.shape(new THREE.BoxGeometry(M, end - top - 0.24, 0.04), [0, (top + end + 0.24) / 2, 0], 'tile');
   // Who he is, in light
-  kit.box('steel', 2.3, 0.4, 0.05, [0, end + 0.13, 0.06], { tint: '#1f2425', edge: 0.01 }); kit.put('sign', board(WORDS.indexOf('MERCHANT'), 2.1, 0.3), [0, end + 0.33, 0.09], { uv: 'own', tint: '#ffcf7a' });
+  kit.box('steel', 2.3, 0.4, 0.05, [0, end + 0.13, 0.06], { tint: '#1f2425', edge: 0.01 }); kit.put('sign', lettering('MERCHANT', 0.33), [0, end + 0.33, 0.09], { uv: 'own', tint: '#ffcf7a' });
   for (const s of [-1, 1]) kit.box('tube2', 0.03, 0.34, 0.02, [s * 1.1, end + 0.16, 0.09], { edge: 0, uv: 'own' });
   // On the counter: a mat, a till, rounds that stand there and a lamp
   kit.box('rubber', 1.1, 0.008, 0.42, [0, top, 0.1], { tint: '#2f4a3c', edge: 0 });

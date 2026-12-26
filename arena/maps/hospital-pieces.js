@@ -8,7 +8,7 @@ import { clock, hangingPanel, hangingWire, ledges, page, plate, radiator, tubes 
 import { FILMS, LIT, SHEETS, film, lit, sheet } from './hospital-pictures.js';
 import { display } from './hospital-screens.js';
 import { MORE } from './hospital-rooms.js';
-import { MARKS, WORDS, board, createMaterials, mark } from './hospital-surfaces.js';
+import { MARKS, WORDS, WRITTEN, createMaterials, mark, writing } from './hospital-surfaces.js';
 import { DRAW, bag, body } from './hospital-things.js';
 import { FLOOR, HANG, LIE, ON, arrowBoard, cableTray, duct, fan, handrail, hotPipes, leaf } from './hospital-walls.js';
 import { cabin, createDoors, liftMaterials } from './lift.js';
@@ -27,9 +27,9 @@ const found = what => (kit, rnd, kind, scene) => { for (const [name, geometry] o
 const PARTS = {
   bag: { draw: (kit, rnd) => bag(kit, Math.floor(rnd() * 97)) }, body: { draw: kit => body(kit, [0, 0, 0]) },
   page: { flat: true, draw: kit => page(kit, [0, 0.004, 0]) },
-  plate: { kinds: WORDS.slice(0, EXIT).concat('LIFT').map(title), draw: (kit, rnd, kind) => plate(kit, kind.toUpperCase()) },
-  arrow: { kinds: ['To the right', 'To the left'], draw(kit, rnd, kind) { const [w, y0, y1] = HANG.arrow; wall(kit, w, y0, y1); arrowBoard(kit, kind === 'To the left' ? -1 : 1); } },
-  blood: { kinds: WORDS.slice(WORDS.indexOf('LIFT') + 1).map(title), draw(kit, rnd, kind) { wall(kit, 2.7, 1.6, 2.3); kit.put('sign', board(WORDS.indexOf(kind.toUpperCase()), 2.6, 2.6 * 0.19), [0, 1.95, 0.006], { uv: 'own', tint: '#6a0a06' }); } },
+  plate: { kinds: WORDS.slice(0, EXIT).concat('LIFT').map(title), draw: (kit, rnd, kind) => plate(kit, kind.toUpperCase(), rnd) },
+  arrow: { kinds: ['To the right', 'To the left'], draw(kit, rnd, kind) { const [w, y0, y1] = HANG.arrow; wall(kit, w, y0, y1); arrowBoard(kit, kind === 'To the left' ? -1 : 1, rnd); } },
+  blood: { kinds: WRITTEN, draw(kit, rnd, kind) { wall(kit, 1.7, 0.8, 2.5); kit.put('written', writing(kind), [0, 1.65, 0.006], { uv: 'own' }); } },
   marks: { flat: true, kinds: MARKS.map(title), draw(kit, rnd, kind) { const what = kind.toLowerCase(), i = MARKS.indexOf(what); lay(kit, i < 5 ? 'grime' : 'blood', ...what === 'hand' ? [0.23, 0.23] : [1.2, 1.2], what); } },
   puddle: { flat: true, draw: kit => lay(kit, 'wet', 2.8, 1.8) }, ammo: { draw: found('ammo') }, firstaid: { draw: found('aid') },
   door: { kinds: ['Blue', 'Brown', 'Green', 'Children', 'Boiler room', 'Chapel', 'Isolation'], draw: (kit, rnd, kind) => leaf(kit, 0.78, { Blue: '#6f8f94', Brown: '#8a7f62', Green: '#7f9a86', Children: '#b98a3a', 'Boiler room': '#5f6664', Chapel: '#5f4530', Isolation: '#8a8f8a' }[kind]) },

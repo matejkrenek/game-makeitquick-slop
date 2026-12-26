@@ -129,5 +129,6 @@ if sheet is not None or 'marks' in known: lines.append('  marks: { metres: 1, me
 sheet = films()
 if sheet is not None: print('films', write('films', sheet, 80), 'KB')
 if sheet is not None or 'films' in known: lines.append('  films: { metres: 1, mean: [1, 1, 1] }')
+if 'writing' in known: lines.append('  writing: { metres: 1, mean: [1, 1, 1] }')   # made by blood-writing.py
 open(os.path.join(here, 'photos.js'), 'w', encoding='utf-8', newline='\n').write('// Written by tools/photo-surfaces.py. metres = size of the picture, mean = its average colour as light\nexport const PHOTOS = {\n' + ',\n'.join(lines) + '\n};\n')
 print(round(total / 1e6, 2), 'MB')
