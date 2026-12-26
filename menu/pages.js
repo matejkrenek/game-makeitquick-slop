@@ -13,10 +13,11 @@ import { modes } from './modes.js';
 import { names } from './names.js';
 import { films, over } from './over.js';
 import { pause } from './pause.js';
+import { pick } from './pick.js';
 import { settings } from './settings.js';
 
 export const PAGES = {
-  '': home, achievements, consent, welcome, modes, crates, loadout, lobby, names, pause, controls, over, films, settings, changes, credits,
+  '': home, achievements, consent, welcome, modes, crates, loadout, lobby, names, pause, controls, pick, over, films, settings, changes, credits,
   shop: merchant,
   empty: { title: '', draw() {} }
 };
