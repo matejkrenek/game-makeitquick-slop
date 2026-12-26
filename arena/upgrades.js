@@ -5,7 +5,7 @@
 
 const { max } = Math;
 // A small offer comes for a level and has common ones, a big one for five waves and a boss and has the rest, so whatever changes how one plays is not common
-// gives = numbers one piece of it adds, most = how many pieces there are, rarity = how often it is offered, needs(upgrades) = only offered then, odds = how often it comes next to the others of its rarity, 1 without it, ready() = it was offered, take() = it was taken, once = used up at once, there() = the player still has it. Weapons and things on them are added by gear.js
+// gives = numbers one piece of it adds, most = how many pieces there are, rarity = how often it is offered, needs(upgrades) = only offered then, odds = how often it comes next to the others of its rarity, 1 without it, once = used up at once. Weapons and things on them are not here, the merchant sells them, see shop.js. The group cash is about what he is paid with
 export const UPGRADES = {
   'hollow-points': { group: 'weapon', rarity: 'common', most: 8, name: 'Hollow points', text: '+10 % weapon damage', gives: { harm: 0.1 } },
   'quick-hands': { group: 'weapon', rarity: 'common', most: 5, name: 'Quick hands', text: 'Reload 10 % faster', gives: { reload: 0.1 } },
@@ -51,6 +51,14 @@ export const UPGRADES = {
   'team-player': { group: 'luck', rarity: 'common', most: 4, name: 'Team player', text: 'Friends get 25 % of the boxes you take', gives: { gift: 0.25 }, needs: up => up.friends },
   'scavenger': { group: 'luck', rarity: 'common', most: 4, name: 'Scavenger', text: '+10 % brass', gives: { brass: 0.1 } },
 
+  'bounty': { group: 'cash', rarity: 'common', most: 5, name: 'Bounty', text: '+15 % cash for zombies', gives: { cash: 0.15 } },
+  'skull-money': { group: 'cash', rarity: 'common', most: 4, name: 'Skull money', text: 'Kills by a head shot pay 25 % more', gives: { skulls: 0.25 } },
+  'payday': { group: 'cash', rarity: 'common', most: 5, name: 'Payday', text: '+$75 after every wave', gives: { payday: 75 } },
+  'haggler': { group: 'cash', rarity: 'common', most: 4, name: 'Haggler', text: 'The merchant is 8 % cheaper', gives: { haggle: 0.08 } },
+  'savings': { group: 'cash', rarity: 'rare', most: 2, name: 'Savings', text: '+10 % cash after every wave, $300 at most', gives: { saves: 0.1 } },
+  'prize-fighter': { group: 'cash', rarity: 'rare', most: 1, name: 'Prize fighter', text: 'Kills by hand or foot pay double', gives: { fists: 1 } },
+  'trophy-hunter': { group: 'cash', rarity: 'rare', most: 2, name: 'Trophy hunter', text: 'Bosses pay twice as much', gives: { trophy: 1 } },
+
   'glass-cannon': { group: 'curse', rarity: 'epic', most: 1, name: 'Glass cannon', text: 'Double damage, half the health', gives: { glass: 1 } },
   'dinner-bell': { group: 'curse', rarity: 'epic', most: 2, name: 'Dinner bell', text: '40 % more zombies, 50 % more points', gives: { crowd: 0.4, points: 0.5 } }
 };
@@ -80,7 +88,6 @@ export function createUpgrades({ random = Math.random, health = () => 100, wound
       list.push(one(of, id => table[id].odds ?? 1));
     }
     last = list;
-    for (const id of list) table[id].ready?.();
     return list.map(card);
   }
   const upgrades = {
@@ -89,15 +96,15 @@ export function createUpgrades({ random = Math.random, health = () => 100, wound
     get rerolls() { return max(0, REROLLS + sum('rerolls') - used); },
     // Another offer, null = it cannot be changed any more
     reroll(n = 3, size = 'small') { if (upgrades.rerolls < 1) return null; used++; return draw(n, size, last); },
-    take(id) { if (!table[id] || !free(id)) return false; has.set(id, levelOf(id) + 1); table[id].take?.(); upgrades.onTake?.(id, levelOf(id)); return true; },
+    take(id) { if (!table[id] || !free(id)) return false; has.set(id, levelOf(id) + 1); upgrades.onTake?.(id, levelOf(id)); return true; },
     // One piece less, for testing
     drop(id) { const n = levelOf(id); if (!n) return false; if (n > 1) has.set(id, n - 1); else has.delete(id); upgrades.onTake?.('', 0); return true; },
     // The whole table as cards, level = how many the player has, free = it can be taken now. For testing
     get all() { return Object.keys(table).map(id => ({ ...card(id), level: levelOf(id), free: free(id) })); },
     onTake: null,   // (id, how many of it there are now)
     has: levelOf, sum,
-    // What the player has as cards, level = how many of it. Without what is used up at once and a weapon that was changed for another one
-    get taken() { return [...has].filter(([id]) => !table[id].once && (table[id].there?.() ?? true)).map(([id, level]) => ({ ...card(id), level })); },
+    // What the player has as cards, level = how many of it. Without what is used up at once
+    get taken() { return [...has].filter(([id]) => !table[id].once).map(([id, level]) => ({ ...card(id), level })); },
     // The same of somebody else in this game, have = { id: how many }
     cards: have => Object.entries(have).filter(([id]) => Object.hasOwn(table, id)).map(([id, level]) => ({ ...card(id), level })),
     reset() { has.clear(); used = 0; last = []; upgrades.onTake?.('', 0); },
