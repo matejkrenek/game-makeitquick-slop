@@ -1,6 +1,10 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.91.6', date: '2026-12-26', changes: [
+    ['Before a match weapons are chosen by pictures like maps: your own, a random pistol, a random rifle or one weapon', 'Před zápasem vybíráš zbraně podle obrázků jako mapy: vlastní, náhodná pistole, náhodná puška nebo jedna zbraň'],
+    ['Before a match Play is red and each team has a head in its own colour', 'Před zápasem je Hrát červené a každý tým má hlavičku ve své barvě']
+  ] },
   { version: '0.91.5', date: '2026-12-26', changes: [
     ['Cards and panels are black instead of white on every screen of the menu, in upgrades and at the merchant', 'Karty a panely jsou místo bílých černé, ve všech obrazovkách menu, u vylepšení i u obchodníka']
   ] },
