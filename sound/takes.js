@@ -5,6 +5,8 @@ const FREE = 'The Free Firearm Sound Library by Ben Jaszczak, CC0', KENNEY = 'Ke
 const set = (id, name, source) => { const file = new URL(`./takes/${id}.mp4`, import.meta.url).href; return [id, { name, source, files: cuts[id].length > 1 ? cuts[id].map(span => file + '#t=' + span) : [file] }]; };
 
 export const takes = Object.fromEntries([
+  set('rain', 'Rain outdoors', 'presidentevil4zombie, CC0'),
+  set('rain-roof', 'Rain on a roof of tin', 'Cheeseness, CC0'),
   set('shot', '9 mm pistol', FREE),
   set('shot-body', '.45 pistol', FREE),
   set('shot-low', 'Shotgun, for its weight', FREE),
