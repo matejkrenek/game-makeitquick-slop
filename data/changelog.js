@@ -1,8 +1,11 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.104.3', date: '2026-12-26', changes: [
+    ['No thin borders on the cards of modes, in the lobby, the pause and windows, nor on badges and keys in the game', 'Bez tenkých rámečků jsou i karty módů, lobby, pauza a okna, a ve hře štítky a klávesy']
+  ] },
   { version: '0.104.2', date: '2026-12-26', changes: [
-    ['Dark cards, badges and your name in the menu and in the game have no thin borders', 'Tmavé karty, štítky i tvoje jméno v menu a ve hře jsou bez tenkých rámečků']
+    ['No thin borders around tabs, panels and colours in the menu, the loadout and at the merchant', 'Bez tenkých rámečků kolem záložek, panelů a barev v menu, ve výbavě i u obchodníka']
   ] },
   { version: '0.104.1', date: '2026-12-26', changes: [
     ['The note about a new achievement has no frame', 'Oznámení o novém achievementu nemá rámeček']
