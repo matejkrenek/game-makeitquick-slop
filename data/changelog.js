@@ -1,6 +1,11 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.51.0', date: '2026-12-26', changes: [
+    ['13 new kinds of rooms in the hospital: intensive care, emergency, children, a chapel, laundry, a boiler room, a dentist, washrooms, therapy, an archive, a kitchen, a staff room and isolation', 'V nemocnici je 13 nových druhů místností: intenzivní péče, pohotovost, dětské oddělení, kaple, prádelna, kotelna, zubař, umývárny, rehabilitace, archiv, kuchyně, sesterna a izolace'],
+    ['Every floor is another department, so with a ride up the hospital really changes', 'Každé patro patří jinému oddělení, takže se nemocnice po jízdě výtahem opravdu promění'],
+    ['Almost 60 new things in rooms and corridors, posters, boards and X-rays on walls, open doors, and small things lying on the floor', 'Skoro 60 nových věcí v pokojích a na chodbách, na stěnách plakáty, nástěnky a rentgeny, otevřené dveře a drobnosti rozházené po zemi']
+  ] },
   { version: '0.50.0', date: '2026-12-26', changes: [
     ['Zombies have a scoreboard: hold Tab to see kills, headshots and score, with friends also who fell how many times and how many you killed together', 'Zombíci mají tabulku hráčů: podrž Tab a uvidíš zabití, zásahy do hlavy a skóre, s kamarády i kdo kolikrát padl a kolik jste jich zabili dohromady'],
     ['Until you have an upgrade, you can look around while holding Tab', 'Dokud nemáš žádné vylepšení, můžeš se při držení Tabu rozhlížet']
