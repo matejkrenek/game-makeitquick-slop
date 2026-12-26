@@ -1,6 +1,9 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.71.1', date: '2026-12-26', changes: [
+    ['First aid and ammunition in the zombie mode have new detailed models: an open case with bandages, bottles and a syringe, and an army can full of rounds. A light stick beside them shows where they lie in the dark', 'Lékárničky a náboje v zombie módu mají nové detailní modely: otevřený kufřík s obvazy, lahvičkami a stříkačkou a armádní bedýnku plnou nábojů. Ve tmě je prozradí svítící tyčinka vedle nich']
+  ] },
   { version: '0.71.0', date: '2026-12-26', changes: [
     ['Seventeen new hats in the crates. Some of them are not quite serious: a rubber duck, a traffic cone, a frog, a cap with a propeller and a fried egg', 'Sedmnáct nových čepic v bednách. Některé nejsou úplně vážné: gumová kachnička, dopravní kužel, žába, kšiltovka s vrtulí a volské oko'],
     ['A bucket hat and a cowboy hat come in any colour, and there is a royal crown for the lucky ones', 'Rybářský a kovbojský klobouk jdou obarvit a na šťastlivce čeká královská koruna']
