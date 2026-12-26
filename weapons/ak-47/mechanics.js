@@ -28,7 +28,7 @@ export const mechanics = {
     rounds: 30, pitch: 5.6, length: OUT, hand: 900, fast: 1400, cling: 3, rise: 0.012
   },
   takedown: { from: 200, best: 200, relock: 4, rail: 60 },   // it is not taken apart yet
-  sounds: { fire: 'rifle-fire', 'slide-rear': 'carrier-rear', 'slide-front': 'carrier-front', 'dry-fire': 'hammer-fall', 'trigger-dead': 'hammer-trigger-dead', 'magazine-seat': 'steel-magazine-seat', 'magazine-release': 'steel-magazine-release' },
+  sounds: { fire: 'rifle-fire', 'brake-fire': 'rifle-brake-fire', 'slide-rear': 'carrier-rear', 'slide-front': 'carrier-front', 'dry-fire': 'hammer-fall', 'trigger-dead': 'hammer-trigger-dead', 'magazine-seat': 'steel-magazine-seat', 'magazine-release': 'steel-magazine-release' },
   moves: [
     { part: 'bolt_carrier', by: 'slide', move: [0, 0, 1], curve: [[0, 0], [TRAVEL, TRAVEL]] },
     { part: 'bolt', by: 'slide', move: [0, 0, 1], curve: [[LAG, 0], [TRAVEL, TRAVEL - LAG]] },

@@ -2,14 +2,13 @@
 // The second sheet, ui/pictures/colours.webp and colours.js, has every colour of clothes on the piece the player starts with, for the screen Crates.
 // Run it after a change of a model or for a new weapon, sight, thing on the muzzle, laser or light, finish, gloves, mask, hat, top, trousers, boots or their colour, it takes all of them from range/weapons.js grips.js of the Glock and finishes.js:
 //   npm start                                            in another terminal
-//   node tools/ui/gear.mjs [--only=gear|colours] [--new] [--three=<folder>]   needs Playwright. --three = an unpacked npm package three, where its CDN cannot be reached.
-//                                                        --new = only what the sheets do not have yet is drawn, the rest is taken from them: all of it at once needs about 8 GB of memory
+//   node tools/ui/gear.mjs [--only=gear|colours] [--add] [--three=<folder>]   needs Playwright. --add = only pictures that are missing are made, the others are taken from the sheet as it is, quick and with little memory, --three = an unpacked npm package three, where its CDN cannot be reached
 import { createRequire } from 'node:module';
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
-const option = name => process.argv.find(a => a.startsWith(`--${name}=`))?.slice(name.length + 3), three = option('three'), only = option('only'), added = process.argv.includes('--new'), HOME = 'http://localhost:8080/';
+const option = name => process.argv.find(a => a.startsWith(`--${name}=`))?.slice(name.length + 3), three = option('three'), only = option('only'), add = process.argv.includes('--add'), HOME = 'http://localhost:8080/';
 
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), page = await browser.newPage();
 page.on('pageerror', e => console.error(e));
@@ -20,7 +19,7 @@ await page.route('**/gear.html', async r => {
 });
 await page.goto(HOME + 'gear.html');
 for (const sheet of ['gear', 'colours'].filter(s => !only || s === only)) {
-const { url, cells } = await page.evaluate(async ([colours, had]) => {
+const { url, cells } = await page.evaluate(async ([colours, add]) => {
   const T = await import('three'), { RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js'), { arsenal } = await import('/range/weapons.js'), { FITS } = await import('/range/loadout.js'), { assemble } = await import('/game/showcase.js'), { hands, skins } = await import('/weapons/glock-19/grips.js'), { masks } = await import('/duel/masks.js'), { hats } = await import('/duel/hats.js'), { tops } = await import('/duel/tops.js'), { trousers } = await import('/duel/trousers.js'), { bootColours, boots } = await import('/duel/boots.js'), { finishes } = await import('/weapons/finishes.js'), { box: block, createCoat, dye, loadModel, loadPicture } = await import('engine');
   // From where it is looked at: weapons and things on the muzzle from their left side, sights from behind, gloves from above, masks and hats from the front, boots from their outer side
   const FROM = { weapon: [-1, 0.16, -0.3], sight: [-0.55, 0.42, 1], muzzle: [-1, 0.3, -0.55], rail: [-1, 0.3, -0.75], grip: [-1, 0.12, 0.45], glove: [0.12, 1, 0.25], mask: [0.45, 0.1, -1], hat: [-0.7, 0.3, -1], top: [0.35, 0.1, -1], legs: [0.45, 0.1, -1], boots: [1, 0.42, -0.62], finish: [-1, 0.22, -0.2] }, SIZE = { weapon: [480, 200], sight: [180, 120], muzzle: [180, 120], rail: [180, 120], grip: [180, 120], glove: [120, 120], mask: [120, 120], hat: [120, 120], top: [120, 120], legs: [120, 120], boots: [120, 120], finish: [120, 90] }, WIDE = 1440, FINE = 2;
@@ -35,9 +34,9 @@ const { url, cells } = await page.evaluate(async ([colours, had]) => {
     }]);
   } else await gear();
   async function gear() {
-  for (const kind of arsenal) {   // show() waits for its pictures, without them it is white
+  for (const kind of arsenal) {   // show() waits for its pictures, without them it is white. A muzzle brake looks as on a pistol, which comes first
     things.set(kind.id, ['weapon', async () => { const made = await assemble(kind); await made.show(); return made.root; }]);
-    for (const what in FITS) for (const option of kind[FITS[what]] ?? []) things.set(`${what}-${option.id}`, [what, option.build]);
+    for (const what in FITS) for (const option of kind[FITS[what]] ?? []) if (what !== 'muzzle' || !things.has(`muzzle-${option.id}`)) things.set(`${what}-${option.id}`, [what, option.build]);
   }
   // A finish on a small plate
   for (const finish of finishes) things.set('finish-' + finish.id, ['finish', async () => {
@@ -75,9 +74,10 @@ const { url, cells } = await page.evaluate(async ([colours, had]) => {
   sheet.width = WIDE; sheet.height = y + row;
   const g = sheet.getContext('2d');
   g.imageSmoothingQuality = 'high';
-  const before = Object.keys(had).length && await createImageBitmap(await (await fetch(`/ui/pictures/${colours ? 'colours' : 'gear'}.webp`)).blob());
+  const old = add ? (await import(`/ui/pictures/${colours ? 'colours' : 'gear'}.js`)).CELLS : {}, before = new Image();
+  if (add) { before.src = `/ui/pictures/${colours ? 'colours' : 'gear'}.webp`; await before.decode(); }
   for (const [id, [what, build]] of list) {
-    if (had[id]?.[2] === cells[id][2] && had[id][3] === cells[id][3]) { g.drawImage(before, ...had[id], ...cells[id]); continue; }
+    if (old[id]) { const [x, y, w, h] = old[id]; g.drawImage(before, x, y, w, h, ...cells[id]); continue; }
     const root = await build(), [w, h] = SIZE[what], from = new T.Vector3(...FROM[what]).normalize();
     scene.add(root); root.updateMatrixWorld(true);
     // Iron sights stand far apart on a weapon, here the front one comes to the rear one
@@ -102,7 +102,7 @@ const { url, cells } = await page.evaluate(async ([colours, had]) => {
     root.removeFromParent();
   }
   return { url: sheet.toDataURL('image/webp', 0.9), cells };
-}, [sheet === 'colours', added ? await import(`../../ui/pictures/${sheet}.js`).then(m => m.CELLS) : {}]);
+}, [sheet === 'colours', add]);
 const save = (name, data) => writeFileSync(fileURLToPath(new URL(`../../ui/pictures/${name}`, import.meta.url)), data);
 save(`${sheet}.webp`, Buffer.from(url.split(',')[1], 'base64'));
 save(`${sheet}.js`, `// Made by tools/ui/gear.mjs: where each picture is in ${sheet}.webp, [x, y, width, height]\nexport const CELLS = {\n${Object.entries(cells).map(([id, c]) => `  '${id}': [${c.join(', ')}]`).join(',\n')}\n};\n`);

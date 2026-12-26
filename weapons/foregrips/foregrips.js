@@ -20,7 +20,7 @@ const gripsOf = (part, at, angled = at) => [
   under('angled', 'Angled grip', part, angled),
   under('vertical', 'Vertical grip', part, at)
 ];
-export const akGrips = gripsOf('handguard_lower', [0, -0.0262, -0.135], [0, -0.0255, -0.142]), svdGrips = gripsOf('handguard', [0, -0.0142, -0.134]), ssgGrips = gripsOf('forend', [0, -0.0512, -0.1]);
+export const akGrips = gripsOf('handguard_lower', [0, -0.0262, -0.135], [0, -0.0255, -0.142]), svdGrips = gripsOf('handguard', [0, -0.0142, -0.134]), saigaGrips = gripsOf('handguard_lower', [0, -0.0305, -0.135]), ssgGrips = gripsOf('forend', [0, -0.0512, -0.1]);
 
 // The Objects view
 const alone = (id, name, body, note) => ({

@@ -49,6 +49,10 @@ import { ssg10 } from '../weapons/ssg10/parts.js';
 import { hands as ssgHands } from '../weapons/ssg10/grips.js';
 import { mechanics as ssgMechanics } from '../weapons/ssg10/mechanics.js';
 import { shooting as ssgShooting } from '../weapons/ssg10/shooting.js';
+import { hands as saigaHands } from '../weapons/saiga-12/grips.js';
+import { ROUNDS as SHELLS, mechanics as saigaMechanics } from '../weapons/saiga-12/mechanics.js';
+import { saiga12 } from '../weapons/saiga-12/parts.js';
+import { shooting as saigaShooting } from '../weapons/saiga-12/shooting.js';
 import { hands as svdHands } from '../weapons/svd/grips.js';
 import { mechanics as svdMechanics } from '../weapons/svd/mechanics.js';
 import { svd } from '../weapons/svd/parts.js';
@@ -57,8 +61,8 @@ import { COATS, finishes } from '../weapons/finishes.js';
 import { inside } from '../weapons/inside.js';
 import { akSights, coltSights, deagleSights, glockSights, sawSights, macSights, pumpSights, r8Sights } from '../weapons/sights/sights.js';
 import { RAILS } from '../weapons/rail/rails.js';
-import { coltMuzzles, macMuzzles, pistolMuzzles } from '../weapons/muzzle/muzzles.js';
-import { akGrips, ssgGrips, svdGrips } from '../weapons/foregrips/foregrips.js';
+import { akMuzzles, coltMuzzles, macMuzzles, pistolMuzzles, pumpMuzzles, saigaMuzzles } from '../weapons/muzzle/muzzles.js';
+import { akGrips, saigaGrips, ssgGrips, svdGrips } from '../weapons/foregrips/foregrips.js';
 import { beltFed } from './belt.js';
 import { bolting, inspectingBolt, reloadingBolt, unloadingBolt } from './bolt.js';
 import { idlePistol, idleRifle } from './idle.js';
@@ -66,11 +70,11 @@ import { inspecting, inspectingRifle } from './inspects.js';
 import { classic, massive, quick, steady } from './ways.js';
 import { finishing, inspectingPump, pumping, reloadingShells, unloadingShells } from './pump.js';
 import { openBolt } from './openbolt.js';
-import { reloading, reloadingMarksman, reloadingRifle, unloading, unloadingRifle } from './moves.js';
+import { reloading, reloadingMarksman, reloadingRifle, reloadingShotgun, unloading, unloadingRifle } from './moves.js';
 import { wheelgun } from './revolver.js';
 
-const coatOf = { 'ak-47': COATS.long, 'pump-shotgun': COATS.long, 'desert-eagle': COATS.open, 'ssg10': COATS.bolted, 'svd': COATS.scoped, 'r8-revolver': COATS.revolver, 'mac-10': COATS.machine, 'm249': COATS.belted };
-const IN_GAME = ['glock-19', 'cz-p10c', 'walther-pdp', 'pump-shotgun', 'desert-eagle', 'ak-47', 'colt-1911', 'r8-revolver', 'ssg10', 'svd', 'mac-10', 'm249'];
+const coatOf = { 'ak-47': COATS.long, 'pump-shotgun': COATS.long, 'saiga-12': COATS.long, 'desert-eagle': COATS.open, 'ssg10': COATS.bolted, 'svd': COATS.scoped, 'r8-revolver': COATS.revolver, 'mac-10': COATS.machine, 'm249': COATS.belted };
+const IN_GAME = ['glock-19', 'cz-p10c', 'walther-pdp', 'pump-shotgun', 'desert-eagle', 'ak-47', 'colt-1911', 'r8-revolver', 'ssg10', 'svd', 'mac-10', 'm249', 'saiga-12'];
 export const arsenal = [
   {
     id: 'glock-19', name: 'Glock 19', data: { ...glock19, mechanics: glockMechanics, shooting: glockShooting, hands: glockHands },
@@ -92,11 +96,11 @@ export const arsenal = [
   },
   {
     id: 'pump-shotgun', slot: 'long', name: 'Remington 870', data: { ...pumpShotgun, mechanics: pumpMechanics, shooting: pumpShooting, hands: pumpHands },
-    full: 6, reload: reloadingShells, unload: unloadingShells, inspect: inspectingPump, pump: pumping, finish: finishing, sights: pumpSights, idle: idleRifle, slim: -0.03
+    full: 6, reload: reloadingShells, unload: unloadingShells, inspect: inspectingPump, pump: pumping, finish: finishing, sights: pumpSights, muzzles: pumpMuzzles, idle: idleRifle, slim: -0.03
   },
   {
     id: 'ak-47', slot: 'long', name: 'AK-47', data: { ...ak47, mechanics: akMechanics, shooting: akShooting, hands: akHands },
-    full: 30, reload: reloadingRifle, unload: unloadingRifle, inspect: inspectingRifle, sights: akSights, grips: akGrips, idle: idleRifle, from: [-0.18, -0.3, 0.2], under: [-0.02, -0.12, -0.04], modes: true
+    full: 30, reload: reloadingRifle, unload: unloadingRifle, inspect: inspectingRifle, sights: akSights, muzzles: akMuzzles, grips: akGrips, idle: idleRifle, from: [-0.18, -0.3, 0.2], under: [-0.02, -0.12, -0.04], modes: true
   },
   {
     id: 'desert-eagle', name: 'Desert Eagle', data: { ...deagle, mechanics: deagleMechanics, shooting: deagleShooting, hands: deagleHands },
@@ -132,6 +136,10 @@ export const arsenal = [
   {
     id: 'm249', slot: 'long', name: 'M249', data: { ...m249, mechanics: sawMechanics, shooting: sawShooting, hands: sawHands }, ...beltFed,
     full: 100, auto: true, sights: sawSights, from: [-0.18, -0.32, 0.2], under: [-0.02, -0.14, 0], slim: -0.04, supply: { start: 1, box: 0.75, most: 2 }
+  },
+  {
+    id: 'saiga-12', slot: 'long', name: 'Saiga-12', data: { ...saiga12, mechanics: saigaMechanics, shooting: saigaShooting, hands: saigaHands },
+    full: SHELLS, reload: reloadingShotgun, unload: unloadingRifle, inspect: inspectingRifle, sights: akSights, muzzles: saigaMuzzles, grips: saigaGrips, idle: idleRifle, from: [-0.18, -0.32, 0.2], under: [-0.02, -0.14, -0.04]
   }
 ].map(kind => ({ ...kind, paces: { reload: 1, work: 1, draw: 1 }, rails: RAILS[kind.id] ?? [], finishes, data: { ...kind.data, coat: coatOf[kind.id] ?? COATS.pistol } }));
 for (const { id, data } of arsenal) data.inside = inside[id];   // what is inside of it and nobody sees is not drawn

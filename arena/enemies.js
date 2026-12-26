@@ -1,18 +1,19 @@
 // The zombies: they come out of the gates or out of the ground, find the player around everything, strike, spit and burst, lose limbs and fall where they were shot. All numbers are in waves.js
 import * as THREE from 'three';
-import { createCrowd, createFlow, createPuppets, loadModel } from 'engine';
+import { createCrowd, createFlow, createHounds, createPuppets, loadModel } from 'engine';
 import { createFall } from '../sound/fall.js';
 import { createFlesh } from '../sound/flesh.js';
 import { createAbove } from './above.js';
 import { createAcid } from './acid.js';
 import { STEP, createHeights } from './heights.js';
 import { createHold, stands } from './hold.js';
+import { createHounds as createPacks } from './hounds.js';
 import { CROWD, STRIKES } from './strikes.js';
-import { ABOVE, BOSSES, BURST, CHARGE, GRIP, KINDS, LEGLESS, LIMBS, QUAKE, SPIT, VOLLEY, WEAPONS, harmOf, holds } from './waves.js';
+import { ABOVE, BOSSES, BURST, CHARGE, GRIP, HOUND, KINDS, LEGLESS, LIMBS, QUAKE, SPIT, VOLLEY, WEAPONS, harmOf, holds } from './waves.js';
 
 const { min, max, exp, hypot, atan2, abs, sin, cos, random, PI } = Math;
-const STOP = 1.15, NEAR = 0.85, HIGH = 2.1, LIE = 11, MOST = 42, SAME = 16;   // m, m, m over their feet they still reach, how many may lie there, how many there are, how many of one body
-const CLIMBS = 1.45, AGAIN = 0.15;   // m they climb over to somebody behind a thing, onto what the player stands on they get however high it is, s between two looks for a way
+const STOP = 1.15, NEAR = 0.85, HIGH = 2.1, LIE = 11, MOST = 42, SAME = 16, DOGS = 12;   // m, m, m over their feet they still reach, how many may lie there, how many there are, how many of one body, how many on four legs
+const CLIMBS = 1.45, AGAIN = 0.15, THINKS = 0.1;   // m they climb over to somebody behind a thing, onto what the player stands on they get however high it is, s between two looks for a way, s between two thoughts of a dog
 const LOST = 10, TOO_LONG = 25;   // s without a step after which one that the player cannot see, and one that they can, comes again from elsewhere
 const HOLDS = 0.2, DIGS = 2.6, FUSE = 0.85;   // m in front of the middle of the player their hands go to, s out of the ground, s a bloater needs beside the player
 const turnTo = (a, b) => { const d = b - a; return d - Math.round(d / (2 * PI)) * 2 * PI; }, pick = list => list[Math.floor(random() * list.length)], some = (a, b) => a + random() * (b - a);
@@ -21,8 +22,10 @@ const BODIES = {
   man: { gait: 'shamble', limp: 0.95, hunch: 0.34, reach: 0.45, stiff: 0.5, droop: 0.75, neck: 0.42, twist: 0.2 }, clerk: { gait: 'shamble', limp: -0.45, hunch: 0.06, reach: 0.95, stiff: 1, droop: 0.1, neck: 0.62, wild: 0.7, sway: 0.7 }, woman: { gait: 'shamble', limp: 0.4, hunch: 0.62, reach: 0, sway: 1, stiff: 0.2, droop: 1, neck: 0.25, wild: 0.45 },
   runner: { gait: 'run', hunch: 0.35, wild: 0.8, reach: 0.2 }, spitter: { gait: 'shamble', limp: 0.3, hunch: 0.55, reach: 0.3, stiff: 0.3, droop: 0.5, neck: 0.35, wild: 0.6 }, bloater: { gait: 'shamble', limp: 0, hunch: -0.05, reach: 0.1, sway: 1.6, wide: 0.42, stiff: 0.9, droop: 0.4 }, brute: { gait: 'shamble', limp: 0, hunch: 0.36, reach: 0.12, wide: 0.32, sway: 1.2, stiff: 0.3, droop: 0.3, neck: 0.1 },
   broken: { gait: 'spider', limp: 0.5, hunch: 0.3, reach: 0.3, wild: 0.9, sway: 1, stiff: 0.2, droop: 0.4, neck: 0.5 },
-  surgeon: { gait: 'shamble', limp: 0, hunch: 0.2, reach: 0.3, wide: 0.15 }, matron: { gait: 'shamble', limp: 0.2, hunch: 0.3, reach: 0.2, sway: 1, wide: 0.15 }, patient: { gait: 'shamble', limp: 0.6, hunch: 0.46, reach: 0.4, wide: 0.25, droop: 0.6, neck: 0.4 }
+  surgeon: { gait: 'shamble', limp: 0, hunch: 0.2, reach: 0.3, wide: 0.15 }, matron: { gait: 'shamble', limp: 0.2, hunch: 0.3, reach: 0.2, sway: 1, wide: 0.15 }, patient: { gait: 'shamble', limp: 0.6, hunch: 0.46, reach: 0.4, wide: 0.25, droop: 0.6, neck: 0.4 },
+  hound: { gait: 'hound', hunch: 0 }   // on four legs, see 3d/hound.js of the engine
 };
+const GROWLS = { 'zombie-groan': 'hound-growl', 'zombie-snarl': 'hound-snarl', 'zombie-howl': 'hound-bark', 'zombie-die': 'hound-whine' }, EYES = 0.72;   // what a dog is heard with instead, m its eyes are over the ground
 // Their clothes and skin are never quite the same. A bit of light over 1: they have to be seen in the dark
 const lit = (k, list) => list.map(c => new THREE.Color(c).multiplyScalar(k)), DYES = lit(1.7, ['#ffffff', '#ffffff', '#b9c2a4', '#93a2b8', '#bf9b86', '#8b877c', '#a8655c', '#7f9a90']), TONES = lit(1.9, ['#e4f0dc', '#d9ead6', '#cfe3cf', '#d2dfe6', '#ecdcc6', '#c0d1b4']);
 // time and lands in s, far = m it reaches, turn = rad to each side, floors = whoever stands there is thrown over
@@ -34,7 +37,9 @@ export const BLOWS = {
   // From the ceiling: it hangs down and reaches for the player, then it falls on them
   dangle: { time: 0.62, lands: 0.55, far: 0, turn: 0 }, pounce: { time: 0.95, lands: 0.5, far: 1.2, turn: 4, harm: ABOVE.harm },
   // Of bosses: before it runs, what it does when it gets there, three of them at once, the ground, a call for others
-  charge: { name: 'scream', time: 1.15, lands: 0.95, far: 0, turn: 0 }, ram: { name: 'slam', time: 1.1, lands: 0.3, far: 2.3, turn: 1.2, harm: CHARGE.harm, floors: true }, volley: { name: 'spit', time: 1.6, lands: 0.95, far: 0, turn: 0 }, quake: { name: 'slam', time: 1.9, lands: 1.05, far: 0, turn: 0 }, call: { name: 'scream', time: 1.8, lands: 0.5, far: 0, turn: 0 }
+  charge: { name: 'scream', time: 1.15, lands: 0.95, far: 0, turn: 0 }, ram: { name: 'slam', time: 1.1, lands: 0.3, far: 2.3, turn: 1.2, harm: CHARGE.harm, floors: true }, volley: { name: 'spit', time: 1.6, lands: 0.95, far: 0, turn: 0 }, quake: { name: 'slam', time: 1.9, lands: 1.05, far: 0, turn: 0 }, call: { name: 'scream', time: 1.8, lands: 0.5, far: 0, turn: 0 },
+  // Of dogs: go = s when it leaves the ground, until then it still turns to the player, speed = the least and the most m/s in the air, short = m before the player it comes down
+  leap: { name: 'pounce', time: 1.05, lands: 0.6, go: 0.3, speed: [4, 9], short: 0.7, far: 1.35, turn: 1.1, high: 1.3 }, snap: { time: 0.75, lands: 0.32, far: 1.6, turn: 0.8, high: 1.2, harm: HOUND.snap }, bark: { time: 0.6, lands: 0.15, far: 0, turn: 0 }
 };
 const LEG = /^(thigh|shin|foot)/;
 const whole = part => part.replace(/^(thigh|shin|foot)/, 'leg').replace(/^(fore|hand)/, 'arm');   // the arm or leg it belongs to
@@ -49,16 +54,18 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
   const eyes = { x: 0, z: 0 };   // where the player had them when it was found out who can be seen. From another place others are
   let rooms = null, flow = null, hush = 0, count = 0, strange = 0, wave = { haste: 1, health: 1, harm: 1, eager: 1 }, last = false, aims = new Map();   // aims = by persons where they were when they last looked for the way there, see aim(). count = the number of the last one that came
   const url = name => new URL(`../models/${name}.gltf.json`, import.meta.url), names = Object.keys(BODIES).filter(name => kinds.some(id => ALL[id].bodies.includes(name))), [bones, ...shapes] = await Promise.all([loadModel(url('dummy')), ...names.map(n => loadModel(url('zombie-' + n)))]);
-  const puppets = createPuppets(scene, bones, {
-    draw: false, most, solids: person.walls,
-    onStep(one, foot, speed) { if (one.position.distanceToSquared(person.position) < 150) say('zombie-step', { force: min(1, 0.35 + speed / 5), weight: one.data.kind.scale > 1.1 ? 1 : 0, way: one.over > 0.5 ? 'claw' : one.data.crawls ? 'crawl' : 'walk' }, one); },
+  const moved = {
+    solids: person.walls,
+    onStep(one, foot, speed) { if (one.position.distanceToSquared(person.position) < 150) if (one.data.kind.beast) { if (speed < 3 || foot < 2) say('hound-step', { force: min(1, 0.3 + speed / 7) }, one); } else say('zombie-step', { force: min(1, 0.35 + speed / 5), weight: one.data.kind.scale > 1.1 ? 1 : 0, way: one.over > 0.5 ? 'claw' : one.data.crawls ? 'crawl' : 'walk' }, one); },
     onLand: land,
     onThud(one, part, speed, at) { one.data.fall.thud(part, speed, at); }
-  });
+  };
+  const puppets = createPuppets(scene, bones, { draw: false, most, ...moved }), dogs = names.includes('hound') ? createHounds(shapes[names.indexOf('hound')], { most: DOGS, ...moved }) : null, movedBy = kind => kind.beast ? dogs : puppets;
   const crowd = createCrowd(scene, Object.fromEntries(names.map((n, i) => [n, shapes[i]])), { rest: puppets.rest, most: SAME });
   const flesh = createFlesh({ play: (...how) => shooter.sfx.play(...how), ear }), heights = createHeights(() => person.walls), acid = createAcid(scene, { heights, walls: person.walls, particles: blood.particles, onHit: onHurt, say });
   const all = [];
-  puppets.prepare(most, one => { all.push(one); blood.follow(one); flesh.follow(one); });
+  const meet = one => { all.push(one); blood.follow(one); flesh.follow(one); };
+  puppets.prepare(most, meet); dogs?.prepare(min(most, DOGS), meet);
   shooter.each((gun, { id }) => {
     const through = () => powers.through(WEAPONS[id].through);
     for (const one of all) for (const o of one.targets) gun.target(o, 'foam', { through, marks: 0, onHit: hit => struck(one, o.userData.part, hit, id, min(1, hit.speed * 1000 / gun.weapon.spec.bullet.speed)) });
@@ -69,9 +76,10 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
     strike(one, what) { one.data.blow = BLOWS[what]; one.strike({ name: what, ...BLOWS[what] }); voice(one, 'zombie-snarl', 1); },
     onDown: (one, x, z) => floor(x, z, GRIP.throws)
   });
+  const straight = (x0, z0, x1, z1) => flow.free(x1, z1) && heights.over(x0, z0, x1, z1, STEP + 0.05), packs = createPacks({ clear: straight, voice: (one, id) => voice(one, id, 1), blow: (one, id) => blow(one, BLOWS[id], 0) });
   const above = createAbove({ createFlow, walls: () => person.walls, heights, blow: (one, id) => blow(one, BLOWS[id], 0), drop: (one, dt) => fall(one, dt), crack: (one, force) => say('joints', { force }, one) });
   // m from where it is to its eyes
-  const eyeOf = one => one.over > 0.5 ? 0.1 : one.data.crawls ? 0.35 : one.manner.gait === 'spider' ? 0.7 : 1.62 * one.scale;
+  const eyeOf = one => one.data.kind.beast ? EYES * one.scale : one.over > 0.5 ? 0.1 : one.data.crawls ? 0.35 : one.manner.gait === 'spider' ? 0.7 : 1.62 * one.scale;
   // On all fours, but upright while it holds somebody
   function carry(one) { if (one.data.kind === KINDS.broken && !one.data.crawls) one.manner.gait = one.data.holds || one.hold > 0.05 ? 'shamble' : 'spider'; }
   // Off the feet, on the back or on the chest by where it comes from
@@ -87,7 +95,7 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
     if (crushed) splash(one, at);
     blood.hit(one, { part: LEG.test(part) ? 'pelvis' : 'chest', at, normal: up, way, power: 1.6, limp: one.limp });
     say('gore', { force: 1, size: 1 }, at);
-    if (one.limp || !LEG.test(part)) return;
+    if (one.limp || d.kind.beast || !LEG.test(part)) return;
     d.crawls = true; d.thrown = max(d.thrown, 0.45);
     one.manner = { gait: 'crawl', wild: one.manner.wild };
   }
@@ -104,7 +112,7 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
     one.sunk = one.climb < 1 ? one.sunk : 0;
     if (tears) tear(one, tears, way, power, crushed);
     one.fall({ part, way, power: how, at });
-    if (d.body.off.has('head')) say('gore', { force: 0.8, size: 1 }, one); else say('zombie-die', { voice: d.voice, force: 0.8 }, one);
+    if (d.body.off.has('head')) say('gore', { force: 0.8, size: 1 }, one); else say(d.kind.beast ? 'hound-whine' : 'zombie-die', { voice: d.voice, force: 0.8 }, one);
     if (d.kind === KINDS.bloater && !d.burst && !shared.led) d.fuse = 0.06;
     onHit(one, part, true, strike, by);
     onKill(one, part, strike, doing, by);
@@ -121,6 +129,7 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
     if (shot && at) one.onHit(e);
     if (e.deadly) { d.health = min(0, d.health); die(one, part, h.fall, strike, { way, power, at, tears: h.tears, crushed: h.crushed, blown: h.blown }, by); return true; }
     if (h.push) one.hit(part, way, h.push, at);
+    if (d.kind.beast) { d.hurt = true; if (one.lift > 0.08 && !one.down) { d.leap = null; d.thrown = HOUND.lies; one.knock(way.x * 2.2 + one.vx * 0.3, way.z * 2.2 + one.vz * 0.3, [0, 0, 0].map(() => some(-1, 1))); voice(one, 'hound-whine', 1); } }   // out of the air it falls on its side
     if (shot) d.slow = min(0.85, d.slow + 0.45 * power * d.kind.stagger * (LEG.test(part) ? 1.5 : 1));
     if (h.throws) { one.vx = way.x * h.throws; one.vz = way.z * h.throws; d.thrown = h.stun; if (h.floors) one.knock(one.vx, one.vz, [0, 0, 0].map(() => some(-1, 1))); }
     if (h.tears && !d.kind.boss) tear(one, h.tears, way, power);
@@ -144,7 +153,7 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
     const lost = (d.lost[whole(part)] ?? 0) + raw, limp = one.limp;
     const torn = LIMBS[limb] && lost >= holds(limb, d.kind) && (limp || !d.kind.boss), spared = d.health - d.kind.health * d.grown.health * LEGLESS;
     let much = harmOf(weapon, part, slowed) * powers.harm;
-    if (torn && !limp && !d.crawls && LEG.test(part)) much = min(much, max(spared, 0) || much);
+    if (torn && !limp && !d.crawls && (d.kind.beast || LEG.test(part))) much = min(much, max(spared, 0) || much);
     const comes = torn || (limp ? part === 'head' && lost > 130 : d.health <= much && (part === 'head' || LIMBS[limb]) && random() < off);
     harm(one, { part, harm: much, raw, power, push: power * d.kind.stagger, fall: power * 1.5, way: v.copy(hit.way).clone(), at: hit.point, normal: hit.normal, tears: comes ? part : null, with: weapon });
     if (!limp) powers.hit(one, hit, much);
@@ -185,7 +194,7 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
     }
     onBurst(one, dead.length - before, mine);
   }
-  function voice(one, id, force = 0.8) { if (hush > 0 && id !== 'zombie-howl') return; hush = 0.28; one.data.talks = some(3.5, 10); say(id, { voice: one.data.voice, force }, one); }
+  function voice(one, id, force = 0.8) { if (one.data.kind.beast) id = GROWLS[id] ?? id; if (hush > 0 && id !== 'zombie-howl' && id !== 'hound-bark') return; hush = 0.28; one.data.talks = some(3.5, 10); say(id, { voice: one.data.voice, force }, one); }
 
   // A blow is where it goes. What flies, runs or bursts after it is up to the game that leads them
   function land(one) {
@@ -196,9 +205,11 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
     if (!b.far && b !== BLOWS.quake) { if (!shared.led) act(one, b); return; }
     if (b === BLOWS.quake) { quake(one, hypot(dx, dz)); return; }
     if (b === BLOWS.slam || b === BLOWS.ram) say('body-fall', { force: 1 }, one);
+    if (d.kind.beast && abs(p.y - one.position.y) > b.high) return;
     if (hypot(dx, dz) > b.far * one.scale + (p.y > one.position.y + 0.4 ? 0.2 : 0) || p.y - one.position.y > HIGH || one.position.y - p.y > 1.6 || abs(turnTo(one.yaw, atan2(-dx, -dz))) > b.turn) return;
     if ((b === BLOWS.grab || b === BLOWS.pounce) && hold.take(one)) return;
-    const arms = ['L', 'R'].filter(s => !one.gone.has('fore_' + s)).length, mercy = hold.one || person.tumble ? GRIP.others : 1;
+    if (b === BLOWS.leap && !hold.one && stands(person)) { const far = hypot(dx, dz) || 1; person.shove(dx / far * HOUND.shoves, dz / far * HOUND.shoves, 0.15); }
+    const arms = d.kind.beast ? 2 : ['L', 'R'].filter(s => !one.gone.has('fore_' + s)).length, mercy = hold.one || person.tumble ? GRIP.others : 1;
     if (b.floors && !hold.rests && !hold.one && stands(person)) floor(dx / (hypot(dx, dz) || 1), dz / (hypot(dx, dz) || 1), GRIP.slams);
     onHurt(mercy * (d.kind === KINDS.bloater || d.kind === KINDS.spitter ? 10 : d.kind.harm * (b.harm ?? 1) * (arms ? 1 : 0.6)) * d.grown.harm, one);
   }
@@ -206,6 +217,7 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
     const d = one.data, to = d.prey ?? person, p = to.position, dx = p.x - one.position.x, dz = p.z - one.position.z;
     if (b === BLOWS.charge) { d.charge = { t: 0, x: dx, z: dz }; return; }
     if (b === BLOWS.call) { onCall(QUAKE.calls); return; }
+    if (d.kind.beast) return;
     const many = b === BLOWS.volley, far = hypot(dx, dz) || 1, late = far / SPIT.speed * (many ? 0.5 : 0.55), { vx, vz } = to.gait, much = d.kind.harm * d.grown.harm * (many ? VOLLEY.harm : 1);   // it guesses where the player will be, not quite well
     const balls = Array.from({ length: many ? VOLLEY.balls : 1 }, (_, i) => {
       const side = many ? (i - (VOLLEY.balls - 1) / 2) * VOLLEY.apart : 0, off = many ? 0 : 0.25;
@@ -251,8 +263,8 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
     const id = Object.keys(BLOWS).find(k => BLOWS[k] === b);
     d.blow = b; d.wait = b.time + again / d.grown.eager;
     if (!shared.led) tell('blow', { net: d.net, blow: id });
-    one.strike({ name: b.name ?? id, time: b.time, lands: b.lands });
-    if (b === BLOWS.charge || b === BLOWS.call) voice(one, 'zombie-howl', 1); else if (b === BLOWS.spit || b === BLOWS.volley) say('zombie-spit', { force: 1 }, one); else if (b === BLOWS.dangle) { say('joints', { force: 1 }, one); voice(one, 'zombie-howl', 0.8); } else if (b === BLOWS.swell) say('bloater-swell', { force: 1 }, one); else { say('zombie-swing', { force: min(1, d.kind.harm / 28) }, one); if (random() < 0.6) voice(one, 'zombie-snarl'); }
+    one.strike({ name: b.name ?? id, time: b.time, lands: b.lands, go: b.go });
+    if (d.kind.beast) voice(one, b === BLOWS.bark ? 'hound-bark' : 'hound-snarl', 1); else if (b === BLOWS.charge || b === BLOWS.call) voice(one, 'zombie-howl', 1); else if (b === BLOWS.spit || b === BLOWS.volley) say('zombie-spit', { force: 1 }, one); else if (b === BLOWS.dangle) { say('joints', { force: 1 }, one); voice(one, 'zombie-howl', 0.8); } else if (b === BLOWS.swell) say('bloater-swell', { force: 1 }, one); else { say('zombie-swing', { force: min(1, d.kind.harm / 28) }, one); if (random() < 0.6) voice(one, 'zombie-snarl'); }
   }
   // Earth that is thrown up where one digs itself out
   function dirt(one, n) {
@@ -269,9 +281,9 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
     if ((d.stays.time += dt) < LOST || far < 3) return false;
     return d.stays.time > TOO_LONG || !heights.sight(x, y + 1.5, z, p.x, p.y + to.height, p.z);
   }
-  function clean(one) { one.data.body?.remove(); puppets.remove(one); }
+  function clean(one) { one.data.body?.remove(); movedBy(one.data.kind).remove(one); }
   // What it wears, each number is a place in DYES and TONES
-  function bodyOf(name, one, kind, tough, dye, tone) { return crowd.add(name, one, { dye: DYES[dye] ?? DYES[0], tone: TONES[tone] ?? TONES[0], glow: (kind.boss ? 1.5 : kind === KINDS.runner || kind === KINDS.broken ? 0.9 : 0.4) * min(2.5, tough) }); }
+  function bodyOf(name, one, kind, tough, dye, tone) { return crowd.add(name, one, { dye: DYES[dye] ?? DYES[0], tone: TONES[tone] ?? TONES[0], glow: (kind.boss || kind.beast ? 1.5 : kind === KINDS.runner || kind === KINDS.broken ? 0.9 : 0.4) * min(2.5, tough) }); }
   const any = list => Math.floor(random() * list.length);
   // Whose eyes it watches
   function eyesOf(one) { const { position: { x, y, z }, height } = one.data.prey ?? person; return w.set(x, y + height, z); }
@@ -296,11 +308,11 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
     if (find(look.net)) return true;
     const room = of => { const old = dead.find(o => !(o.data.fuse > 0) && (!of || o.data.body.name === of)); if (!old) return false; dead.splice(dead.indexOf(old), 1); clean(old); return true; };
     if (live.length + dead.length >= most && !room()) return false;
-    const one = puppets.add({ x: look.x, z: look.z, yaw: look.yaw, scale: look.scale });
+    const from = { x: look.x, z: look.z, yaw: look.yaw, scale: look.scale }, { beast } = kind, one = movedBy(kind).add(from) ?? (beast && room(look.body) ? dogs.add(from) : null);
     if (!one) return false;
     let body = null;
     do body = BODIES[look.body] && bodyOf(look.body, one, kind, look.grown.health, look.dye, look.tone); while (!body && BODIES[look.body] && room(look.body));
-    if (!body) { puppets.remove(one); return !BODIES[look.body]; }
+    if (!body) { movedBy(kind).remove(one); return !BODIES[look.body]; }
     one.position.y = look.y; one.manner = { ...look.manner };
     one.data = dataOf(look.id, kind, body, { net: look.net, dye: look.dye, tone: look.tone, health: look.health, grown: look.grown, crawls: look.crawls, pace: look.pace, voice: look.voice, missing: 0 });
     for (const part of look.gone) if (!one.gone.has(part)) body.sever(part, null, 1, { flies: false });
@@ -381,7 +393,7 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
   function begin(one, x, z, limit) {
     const d = one.data, at = one.position, q = 0.42, to = heights.top(at.x + x * q, at.z + z * q, limit, 0.06);
     if (one.striking || to <= at.y + STEP || heights.blocked(at.x + x * 0.5, at.z + z * 0.5, to, 0.1)) return false;
-    d.up = { x, z, from: at.y, to, t: 0, gone: 0, far: 0.55, time: (0.7 + 0.55 * (to - at.y)) / (d.kind === KINDS.runner ? 1.7 : 1) };
+    d.up = { x, z, from: at.y, to, t: 0, gone: 0, far: 0.55, time: (0.7 + 0.55 * (to - at.y)) / (d.kind.speed > 4 ? 1.7 : 1) };
     voice(one, 'zombie-snarl', 0.6);
     return true;
   }
@@ -394,7 +406,7 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
     tame: false,   // true = they come to the player, but do not attack
     // Who holds the player: null, or { one, t: s since it began, left: s until it pulls them down }. held = only the zombie, free(one, { way, throws }) = off with it
     get grip() { const { one } = hold; return one && { one, t: one.data.holds.t, left: hold.left }; }, get held() { return hold.one; }, free: (...how) => hold.free(...how),
-    live, dead, all, puppets, crowd, strike, wound, burst, acid, get flow() { return flow; },
+    live, dead, all, packs, crowd, strike, wound, burst, acid, get flow() { return flow; },
     // Another map: { area, ... } with the walls of the player already changed. seen = its rooms, see createRooms() of the engine, for those behind walls
     enter({ area }, seen = null) { enemies.clear(); above.enter(area); if (rooms) rooms.others = null; rooms = seen; if (rooms) rooms.others = (leave, x, z) => { if (hypot(x - eyes.x, z - eyes.z) < 0.5) crowd.leaveUnseen(leave); }; flow = createFlow({ ...area, solids: person.walls, radius: 0.34 }); },
     set wave(w) { wave = w; },   // how they have grown, see waveOf() in waves.js. Whoever is already there stays as it came
@@ -404,19 +416,15 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
     add(id, { at: [x, z], way: [dx, dz], wide = 0.5, kind: from = 'door', into = 0 }, looks = {}) {
       const kind = ALL[id], side = some(-wide, wide);
       if (live.length + dead.length >= most) return null;
-      const one = puppets.add({ x: x - dz * side, z: z + dx * side, yaw: atan2(-dx, -dz), scale: kind.scale * some(0.96, 1.04) });
-      if (!one) return null;
+      const first = kind.beast && packs.starts(), one = movedBy(kind).add({ x: x - dz * side, z: z + dx * side, yaw: atan2(-dx, -dz), scale: kind.scale * some(0.96, 1.04) * (first ? HOUND.leads : 1) });
+      const room = () => { const old = dead.find(o => !o.sunk && !(o.data.fuse > 0) && kind.bodies.includes(o.data.body.name)); if (old) old.sunk = 0.001; return null; };   // too many of that model: those of it who lie there make room
+      if (!one) return room();
       const { name: only = null, dye = kind.boss || id === 'broken' ? 0 : any(DYES), tone = any(TONES) } = looks;
       let body = null;
       for (const name of only ? [only] : [...kind.bodies].sort(() => random() - 0.5)) if (body = bodyOf(name, one, kind, wave.health, dye, tone)) break;
-      if (!body) {   // too many of that model: those of it who lie there make room
-        puppets.remove(one);
-        const old = dead.find(o => !o.sunk && !(o.data.fuse > 0) && kind.bodies.includes(o.data.body.name));
-        if (old) old.sunk = 0.001;
-        return null;
-      }
+      if (!body) { movedBy(kind).remove(one); return room(); }
       const shape = BODIES[body.name], crawls = id === 'crawler';
-      one.manner = crawls ? { gait: 'crawl', wild: 0.4 } : { ...shape, limp: (shape.limp ?? 0) * some(0.7, 1.25) * (random() < 0.5 ? -1 : 1), hunch: shape.hunch + some(-0.08, 0.1), reach: shape.reach * some(0.6, 1.2), ...shape.neck && { neck: shape.neck * some(0.5, 1.15) * (random() < 0.5 ? -1 : 1) }, ...shape.twist && { twist: shape.twist * some(-1, 1) }, stiff: (shape.stiff ?? 0.5) * some(0.7, 1.1) };
+      one.manner = kind.beast ? { ...shape } : crawls ? { gait: 'crawl', wild: 0.4 } : { ...shape, limp: (shape.limp ?? 0) * some(0.7, 1.25) * (random() < 0.5 ? -1 : 1), hunch: shape.hunch + some(-0.08, 0.1), reach: shape.reach * some(0.6, 1.2), ...shape.neck && { neck: shape.neck * some(0.5, 1.15) * (random() < 0.5 ? -1 : 1) }, ...shape.twist && { twist: shape.twist * some(-1, 1) }, stiff: (shape.stiff ?? 0.5) * some(0.7, 1.1) };
       one.data = dataOf(id, kind, body, { net: ++count, dye, tone, health: kind.health * wave.health * (kind.boss ? wave.tough ?? 1 : 1), grown: wave, crawls, pace: some(0.88, 1.14) * (1 + (wave.haste - 1) * kind.haste), voice: kind.voice + some(-1.5, 1.5) + (body.name === 'woman' ? 4 : 0) });
       if (crawls) for (const part of pick([['thigh_L', 'shin_R'], ['shin_L', 'thigh_R'], ['shin_L', 'shin_R']])) body.sever(part, null, 1, { flies: false });
       if (from === 'window') {   // over the sill and down on the other side
@@ -424,6 +432,7 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
         one.data.up = { x: dx, z: dz, from: 0, to: 0.7, t: 0, gone: 0, far: into, time: kind === KINDS.runner ? 1.3 : 2.1, window: true, hunch: one.manner.hunch ?? 0 };
         one.data.fx = at.x + dx * into; one.data.fz = at.z + dz * into;
       }
+      if (kind.beast) packs.join(one);
       comes(one, from);
       tell('add', describe(one, from));
       return one;
@@ -439,7 +448,7 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
     harmed(h, by) { const one = find(h.net); if (one) take(one, { ...h, way: new THREE.Vector3(...h.way), at: h.at && new THREE.Vector3(...h.at) }, by); },
     // For pack() of herd.js
     where: () => live.map(o => ({ net: o.data.net, x: o.position.x, y: o.position.y, z: o.position.z, yaw: o.yaw, climb: o.climb, hunch: o.manner.hunch, runs: o.manner.gait === 'run', over: o.over, leaps: o.leaps })),
-    clear() { hold.clear(); aims = new Map(); late.length = 0; strange = 0; for (const one of [...live, ...dead]) clean(one); live.length = dead.length = 0; crowd.clear(); acid.clear(); },
+    clear() { hold.clear(); aims = new Map(); late.length = 0; strange = 0; for (const one of [...live, ...dead]) clean(one); packs.clear(); live.length = dead.length = 0; crowd.clear(); acid.clear(); },
     // chase = false: the player is dead or not there yet, they only stand. steer(one, dt) = somebody else says where each of them goes and what it does, see exhibit.js
     update(dt, chase = true, steer = null) {
       hush -= dt; hold.update(dt);
@@ -447,6 +456,7 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
       chase &&= (!!flow || !!steer) && preys.length > 0;
       if (shared.led) follow(dt);
       else if (chase && !steer) { for (const who of aims.keys()) if (!preys.includes(who)) aims.delete(who); for (const who of preys) { if (!aims.has(who)) aims.set(who, { stood: null }); aim(who, aims.get(who)); } }
+      if (!shared.led) packs.update(dt, live);
       if (!shared.led) for (const one of [...live]) {
         const d = one.data, at = one.position, K = d.kind, to = preyOf(one, dt, preys), p = to.position, { x: goalX, z: goalZ, limit = 0, stood = null } = aims.get(to) ?? {}, dx = p.x - at.x, dz = p.z - at.z, far = hypot(dx, dz) || 1e-6;
         if (!live.includes(one)) continue;   // a burst took it in this very frame
@@ -467,10 +477,13 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
         // Straight to the player where that goes over things, else along the ground. Who is off the way the others walk goes back to where it left it
         const open = flow.free(at.x, at.z), low = at.y < 0.05, off = !open || !low;
         if (!off) { d.fx = at.x; d.fz = at.z; }
-        if (!chase) d.hunts = false; else if ((d.looks = (d.looks ?? random() * AGAIN) - dt) < 0) { d.looks = AGAIN; d.hunts = (off || !!stood) && far < 7 && heights.over(at.x, at.z, p.x, p.z, max(limit, at.y + 0.05)); d.seen = far < max(3, K.far ?? K.sees ?? 0) && heights.sight(at.x, at.y + (d.crawls ? 0.6 : d.roof ? 0.8 : 1.5 * one.scale), at.z, p.x, p.y + to.height * 0.45, p.z); }
+        if (!chase) d.hunts = false; else if ((d.looks = (d.looks ?? random() * AGAIN) - dt) < 0) { d.looks = AGAIN; d.hunts = (off || !!stood) && far < 7 && heights.over(at.x, at.z, p.x, p.z, max(limit, at.y + 0.05)); d.seen = far < max(3, K.far ?? K.sees ?? 0) && heights.sight(at.x, at.y + (d.crawls || K.beast ? 0.6 : d.roof ? 0.8 : 1.5 * one.scale), at.z, p.x, p.y + to.height * 0.45, p.z); }
         if (chase) flow.aim(goalX, goalZ);
+        if (K.beast) { if (chase && d.pack && (d.thinks = (d.thinks ?? random() * THINKS) - dt) < 0) { d.plan = packs.plan(one, to, THINKS - d.thinks, { far, dx, dz, high: p.y - at.y, seen: d.seen, busy: one.striking || one.down || d.thrown > 0 || d.wait > 0 }); d.thinks = THINKS; } else if (d.plan) d.plan.strike = null; }
+        const plan = chase && K.beast ? d.plan ?? null : null;
         const bx = d.fx - at.x, bz = d.fz - at.z, back = hypot(bx, bz);
         let [wx, wz] = d.hunts ? [dx / far, dz / far] : off && back > 0.1 && chase ? [bx / back, bz / back] : flow.way(at.x, at.z);
+        if (plan?.goal) { const gx = plan.goal[0] - at.x, gz = plan.goal[1] - at.z, g = max(0.3, hypot(gx, gz)); wx = gx / g; wz = gz / g; }
         const tx = wx, tz = wz;
         // Not quite straight, and not through each other
         const drift = sin(d.wander * 1.3) * 0.22 * min(1, far / 6), ox = wx;
@@ -478,7 +491,7 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
         wx += -wz * drift; wz += ox * drift;
         for (const o of live) {
           if (o === one || o.over > 0.5) continue;
-          const ex = at.x - o.position.x, ez = at.z - o.position.z, room = 0.4 * (one.scale + o.scale);
+          const ex = at.x - o.position.x, ez = at.z - o.position.z, room = (K.beast && o.data.kind.beast ? 0.55 : 0.4) * (one.scale + o.scale);
           if (abs(ex) > room || abs(ez) > room) continue;
           const e = hypot(ex, ez);
           if (e < room && e > 1e-4) { const k = (room - e) / room * 3.5; px += ex / e * k; pz += ez / e * k; }
@@ -486,6 +499,7 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
         const sees = d.seen && far < (K.far ?? 3), high = p.y - at.y, stop = (d.crawls ? 0.95 : STOP) * one.scale, close = sees && far < stop + 0.12 + (high > 0.4 ? 0.2 : 0) && high < (d.crawls ? 0.9 : HIGH) && high > -1.6, spits = K.far && !one.gone.has('head') && !d.crawls && sees && far > 3.2;
         let speed = (d.crawls ? min(K.speed, KINDS.crawler.speed) * (one.gone.has('fore_L') || one.gone.has('fore_R') ? 0.55 : 1) : K.speed) * d.pace * (1 - d.slow) * (one.striking ? d.blow === BLOWS.quick ? 0.6 : 0.3 : 1);
         if (close || !chase || spits && (far < (last ? 3.6 : 7) || one.striking) || d.dazed > 0 || one.striking && !d.blow.far) speed = 0;
+        if (plan) { speed = d.calm ? K.speed * 0.5 * d.pace * (far < 2.5 ? 0 : 1) : one.striking ? d.blow === BLOWS.snap ? 1 : 0 : K.speed * d.pace * (1 - d.slow) * plan.speed; one.manner.hunch += (plan.hunch - one.manner.hunch) * (1 - exp(-dt * 5)); }
         const { charge } = d, treads = d.crawls && far < 2.8 && !!to.striking?.at;   // a foot comes down on somebody here, so it is not pushed away
         if (charge && d.calm) stopCharge(one, false);
         else if (charge && !one.striking) {   // straight on, it hardly turns: a step aside is enough
@@ -493,23 +507,25 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
           charge.x = -sin(turned); charge.z = -cos(turned); wx = charge.x; wz = charge.z; px = pz = 0; speed = CHARGE.speed; one.manner.gait = 'run';
           if (far < BLOWS.ram.far * one.scale * 0.85 && abs(turnTo(now, aim)) < 1.2) { stopCharge(one, false); blow(one, BLOWS.ram, 0.8); } else if ((charge.t += dt) > CHARGE.lasts) stopCharge(one, false);
         }
-        const long = max(1, hypot(wx, wz)), k = 1 - exp(-dt * 6);
+        const long = max(1, hypot(wx, wz)), k = 1 - exp(-dt * (K.beast ? 9 : 6));
         let vx = one.vx + (wx / long * speed + px - one.vx) * k, vz = one.vz + (wz / long * speed + pz - one.vz) * k;
         if (d.thrown > 0 || one.down) { d.thrown -= dt; const slower = exp(-dt * 2.6); vx = one.vx * slower; vz = one.vz * slower; } else if (treads) vx = vz = 0; else if (far < NEAR * one.scale) { vx -= dx / far * 1.2; vz -= dz / far * 1.2; }   // the player pushes into it
+        if (d.leap && d.thrown <= 0) { const { leap } = d, { t } = leap, { go, lands, speed: [least, most], short } = BLOWS.leap; leap.t += dt; if (t < go) { leap.x = dx / far; leap.z = dz / far; leap.speed = min(most, max(least, (far - short) / (lands - go))); } const flies = t < go ? 0 : t < lands ? leap.speed : 2.5, aside = t > lands && far < NEAR ? 3 : 0; if (one.striking) { vx = leap.x * flies - dx / far * aside; vz = leap.z * flies - dz / far * aside; } else { packs.struck(one, d.leap.x, d.leap.z); d.leap = null; } }
         const wide = d.hunts || off, fits = (x, z) => wide ? !heights.blocked(x, z, at.y) : flow.free(x, z);
         if (!fits(at.x + vx * dt, at.z + vz * dt) && (wide || open)) {
           if (d.charge?.t > 0.15) { stopCharge(one, true); one.move(0, 0, dt); continue; }
-          if (wide && speed > 0 && d.thrown <= 0 && !one.down && begin(one, tx, tz, limit)) { one.move(0, 0, dt); continue; }
+          if (wide && speed > 0 && d.thrown <= 0 && !one.down && !plan?.goal && !d.leap && begin(one, tx, tz, limit)) { one.move(0, 0, dt); continue; }
           // Whoever is already in a wall gets out of it
           if (wide && !fits(at.x, at.z)) { d.stuck = (d.stuck ?? 0) + dt; if (d.stuck < 0.6) vx = vz = 0; } else if (fits(at.x + vx * dt, at.z)) vz = 0; else if (fits(at.x, at.z + vz * dt)) vx = 0; else vx = vz = 0;
         } else d.stuck = 0;
         one.move(vx, vz, dt);
         if (at.y > 0 || d.hunts) fall(one, dt);
-        const face = d.charge ? atan2(-d.charge.x, -d.charge.z) : chase && (sees && far < 3.5 || spits || speed === 0) ? atan2(-dx, -dz) : chase && hypot(vx, vz) > 0.1 ? atan2(-vx, -vz) : one.yaw;
-        if (!one.down) one.yaw += turnTo(one.yaw, face) * (1 - exp(-dt * (K === KINDS.runner || d.roof ? 8 : 4.5)));
+        const face = d.leap ? atan2(-d.leap.x, -d.leap.z) : plan && !d.calm ? plan.stares ? atan2(-dx, -dz) : hypot(vx, vz) > 0.3 ? atan2(-vx, -vz) : one.yaw : d.charge ? atan2(-d.charge.x, -d.charge.z) : chase && (sees && far < 3.5 || spits || speed === 0) ? atan2(-dx, -dz) : chase && hypot(vx, vz) > 0.1 ? atan2(-vx, -vz) : one.yaw;
+        if (!one.down) one.yaw += turnTo(one.yaw, face) * (1 - exp(-dt * (K === KINDS.runner || K.beast || d.roof ? 8 : 4.5)));
         one.reach = chase && far < 3 && !d.crawls ? 1 : 0;
         one.look = atan2(high + to.height - eyeOf(one), far) * 0.6;
         if (d.calm || one.down || d.thrown > 0 || d.wait > 0 || d.dazed > 0 || d.charge || one.striking) continue;
+        if (K.beast) { if (plan?.strike) { blow(one, BLOWS[plan.strike], 0); if (plan.strike === 'leap') d.leap = { t: 0, x: dx / far, z: dz / far, speed: 0 }; } continue; }
         if (K.boss && d.tired <= 0 && trick(one, far)) continue;
         if (K === KINDS.bloater && far < 1.9 && high < HIGH) blow(one, BLOWS.swell, 9);
         else if (close) blow(one, d.crawls ? BLOWS.low : K === KINDS.runner || d.roof ? BLOWS.quick : K === KINDS.brute || K.boss ? random() < 0.6 ? BLOWS.slam : BLOWS.swipe : random() < 0.4 ? BLOWS.grab : BLOWS.swipe, some(0.15, 0.7));
@@ -524,7 +540,7 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
       // To all sides, so that whoever turns around at once finds them there. A little further than they reach: until the next picture everybody moves
       let sees = null;
       if (rooms) { const { x, z } = person.camera.position; eyes.x = x; eyes.z = z; rooms.look(x, z); sees = one => rooms.sees(one.position.x, one.position.z, 1.4 * one.scale); }
-      puppets.update(dt, sees); crowd.update(dt, { watch: eyesOf, sees }); flesh.update(dt);
+      puppets.update(dt, sees); dogs?.update(dt, sees); crowd.update(dt, { watch: eyesOf, sees }); flesh.update(dt);
     },
     // Everybody who lies there goes away
     sweep() { for (const one of dead) one.sunk ||= 0.001; for (const p of crowd.pieces) p.age = Infinity; },

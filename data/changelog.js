@@ -1,9 +1,28 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
-  { version: '0.118.0', date: '2026-12-26', changes: [
+  { version: '0.122.0', date: '2026-12-26', changes: [
     ['A new weapon, the M249 machine gun: a hundred rounds in one belt, automatic fire only. It is in crates, the loadout, duels and at the merchant of the zombies', 'Nová zbraň, kulomet M249: sto nábojů v jednom pásu, střílí jen dávkou. Je v bednách, ve výbavě, v 1v1 a u obchodníka v zombie módu'],
     ['It is heavy and slow to aim, and a new belt takes time: the cover goes up, a new box in, the belt into the weapon and the cover slams shut', 'Je těžký, pomalu míří a nový pás chvíli trvá: zvednout víko, nasadit bednu, vložit pás a víko zaklapnout']
+  ] },
+  { version: '0.121.0', date: '2026-12-26', changes: [
+    ['It rains on Night port: drops light up near lamps, make rings in puddles and run down the containers, and it is heard, most of all inside a container', 'V Nočním přístavu prší: kapky se rozsvěcí u lamp, dělají kruhy v kalužích a stékají po kontejnerech, a je to slyšet, nejvíc uvnitř kontejneru'],
+    ['Containers on Night port belong to companies now, such as RATOS Airlines, Mrkvička Transport, Lexiik Logistiik and (: Honzíg :) Express, and posters hang all around', 'Kontejnery v Nočním přístavu teď patří firmám, třeba RATOS Airlines, Mrkvička Transport, Lexiik Logistiik a (: Honzíg :) Express, a všude visí plakáty'],
+    ['Night port looks older and more real: rust, wet asphalt, lamps on cables, lit signs and a harbour with a ship behind the fence', 'Noční přístav vypadá starší a opravdovější: rez, mokrý asfalt, lampy na kabelech, svítící cedule a za plotem přístav s lodí']
+  ] },
+  { version: '0.120.0', date: '2026-12-26', changes: [
+    ['Zombies: guard dogs, from wave 6. They hunt in packs of three: the leader stops in front of you and growls while the other two sneak around to your sides and leap', 'Zombíci: hlídači, od 6. vlny. Loví ve smečce po třech: vůdce se před tebou zastaví a vrčí, zatímco druzí dva tě obejdou ze stran a skočí'],
+    ['Shoot or kick a dog out of its leap. When the leader dies, the others stand confused for a while', 'Psa můžeš sestřelit nebo skopnout ve skoku. Když padne vůdce, ostatní jsou chvíli zmatení']
+  ] },
+  { version: '0.119.0', date: '2026-12-26', changes: [
+    ['New weapon: the Saiga-12, a shotgun with a magazine of eight shells and no pumping. It is in crates, in duels and at the merchant of the zombies', 'Nová zbraň: Saiga-12, brokovnice se zásobníkem na osm ran, bez pumpování. Je v bednách, v 1v1 i u obchodníka u zombíků'],
+    ['It takes the sights, foregrips, laser and light of the AK-47 and the choke and duckbill of the shotgun', 'Jdou na ni mířidla, přední rukojeti, laser a světlo z AK-47 a choke a kachní zobák z brokovnice']
+  ] },
+  { version: '0.118.0', date: '2026-12-26', changes: [
+    ['Choke for the shotgun: its pellets stay close together, so it reaches further', 'Choke na brokovnici: broky zůstanou u sebe, takže dostřelí dál'],
+    ['Duckbill for the shotgun: its pellets go out in a wide row and hit more of them side by side', 'Kachní zobák na brokovnici: broky letí v široké řadě a trefí víc cílů vedle sebe'],
+    ['Muzzle brake for the AK-47, the MAC-10 and pistols: much less recoil, but very loud', 'Úsťová brzda na AK-47, MAC-10 a pistole: mnohem menší zpětný ráz, ale velký rámus'],
+    ['All three come out of crates and the merchant sells them for $450', 'Všechny tři padají z beden a obchodník je prodává za $450']
   ] },
   { version: '0.117.0', date: '2026-12-26', changes: [
     ['The Colt 1911 is back in the whole game: in crates, the loadout, duels and Assembly', 'Colt 1911 je zpátky v celé hře: v bednách, ve výbavě, v soubojích i v rozborce']

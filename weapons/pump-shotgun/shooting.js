@@ -11,6 +11,7 @@ export const shooting = {
   bullet: { mass: 0.0035, radius: 0.0042 },   // kg and m, says what it flies through
   // Nine balls, 36 cm to each side at 9 m: wider than a real open barrel, so that it is felt indoors. The holes are drawn larger too
   pellets: { count: 9, radius: 0.0042, spread: 0.04, mark: 0.011 },
+  body: { mass: 3.6, bullet: 0.0315, powder: 0.0024, wrist: 0.35, hands: 0.1, high: 0.04, arms: 5 },   // kg and metres, for things on the muzzle
   finger: { slack: 420, press: 200 },
   fire: 1.9,
   case: { radius: 0.0103, length: 0.0688, mass: 0.011, away: [3.4, 1.5, 0.7], spin: [6, 30, 9], vary: 0.25 },
