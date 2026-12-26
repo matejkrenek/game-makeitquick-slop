@@ -10,6 +10,12 @@ export default {
   'Never faster than your monitor refreshes, a limit only slows it down': 'Nikdy rychleji než tvůj monitor, limit hru jen zpomalí',
   'This did not load: {0}': 'Tohle se nenačetlo: {0}',
 
+  // Saved game in the settings
+  'Saved game': 'Uložená hra', 'Take your progress with you': 'Vezmi si postup s sebou', 'Your progress is saved only in this browser. Download it as a file and upload it in another browser or on another address of the game.': 'Postup se ukládá jen v tomhle prohlížeči. Stáhni si ho jako soubor a nahraj ho v jiném prohlížeči nebo na jiné adrese hry.',
+  'Your own songs and the settings of graphics are not in the file.': 'Vlastní písničky a nastavení grafiky v souboru nejsou.', 'Download the save': 'Stáhnout uloženou hru', 'Upload a save': 'Nahrát uloženou hru', 'The save is downloaded': 'Uložená hra je stažená', 'It was not downloaded': 'Nestáhlo se to',
+  'This is not a saved game of Deadstunt, or the file is damaged': 'Tohle není uložená hra Deadstunt, nebo je soubor poškozený', 'Replace your progress?': 'Nahradit tvůj postup?', 'What you have here now will be lost for good. The game then loads again.': 'O to, co tu máš teď, nadobro přijdeš. Hra se pak znovu načte.',
+  'Here now': 'Teď tady', 'In the file': 'V souboru', 'Things from crates': 'Věci z beden', 'Saved on': 'Uloženo', 'Replace': 'Nahradit', 'The save did not fit in this browser, nothing has changed': 'Uložená hra se do prohlížeče nevešla, nic se nezměnilo',
+
   // Pages of the menu
   'New': 'Nová', 'previous': 'předchozí', 'next': 'další', 'Press a key or a mouse button. Esc leaves it as it was': 'Stiskni klávesu nebo tlačítko myši. Esc ji nechá, jak byla', 'Click a key and press another one': 'Klikni na klávesu a stiskni jinou',
   // Keys and what they do
