@@ -76,7 +76,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     if (leaning) lean({ vault: null });
     if (looking && moves !== kind.inspect) stopLooking();
     if (script) return;
-    const left = gun.weapon.state.magazine?.mag, tube = !!gun.weapon.spec.magazine.tube, lost = moves === kind.reload && !tube && left?.count || 0;
+    const left = gun.weapon.state.magazine?.mag, tube = !!gun.weapon.spec.magazine.tube, rest = moves === kind.reload && !tube && left?.count || 0, lost = Math.ceil(rest * (1 - (shooter.supply?.keeps ?? 0)));
     if (moves === kind.reload && shooter.out) { sfx.play('glove-grip', { force: 0.4 }); return; }
     if (shooter.supply && lost && lost >= Math.min(fullOf(kind), shooter.supply.left(kind))) return;   // nobody throws away more rounds than the new magazine would have
     balance(false);
@@ -488,7 +488,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     get prizes() { return achievements.waiting.length; },   // achievements that wait to be paid
     // Rounds in the weapon, the one in the chamber too
     get rounds() { return roundsOf(gun); },
-    // Rounds beside the weapons, { left(kind), set(kind, n) } of arena/supply.js, set by the place. null = there is always another full magazine
+    // Rounds beside the weapons, { left(kind), set(kind, n), room(kind), add(kinds), keeps: share of a magazine that a reload does not throw away } of arena/supply.js, set by the place. null = there is always another full magazine
     supply: null,
     get out() { return !!shooter.supply && shooter.supply.left(kind) <= 0; },   // nothing is left to load
     // Rounds of all weapons the player has with them, in magazines
@@ -500,6 +500,13 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       const [n] = supply.add(kinds);
       if (owned) owned.n += n;
       return n;
+    },
+    // So many magazines more beside the weapon in the hand, or beside every one, at least a round. Returns how many rounds the one in the hand got
+    gain(magazines, every = false) {
+      const { supply } = shooter, got = kind => { const n = Math.min(supply.room(kind), Math.max(1, Math.round(magazines * kind.full))); supply.set(kind, supply.left(kind) + n); if (owned?.kind === kind) owned.n += n; return n; };
+      if (!supply) return 0;
+      if (every) for (const o of set) if (o.kind !== kind) got(o.kind);
+      return got(kind);
     },
     // For the screens, see ui/: all weapons, the number of the one in the hand or picked in the menu, how it shoots, what is in it
     get list() { return set.length ? set.map(o => o.kind) : first; },
