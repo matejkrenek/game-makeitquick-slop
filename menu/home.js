@@ -1,0 +1,15 @@
+// The first page of the menu: words in a row, the chosen one grows
+import { collection } from '../collection/own.js';
+import { t } from './kit.js';
+
+const WORDS = [['Play', 'modes'], ['Loadout', 'loadout'], ['Crates', 'crates'], ['Achievements', 'achievements'], ['Settings', 'settings']];
+
+export const home = {
+  title: '', place: 'film', layout: 'l2', back: '',
+  watch: ({ shooter }) => `${shooter.crates} ${shooter.prizes} ${collection.brass}`,
+  draw(page) {
+    const { shooter } = page.data;
+    const counts = { crates: shooter.crates, achievements: shooter.prizes };
+    page.words(WORDS.map(([name, id]) => [t(name), id, { count: counts[id] }]));
+  }
+};

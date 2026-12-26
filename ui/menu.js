@@ -17,7 +17,8 @@ import { elements as shopElements } from './shop.js';
 import { SLOTS } from '../range/loadout.js';
 import { elements as wardrobeElements, mirror } from './wardrobe.js';
 
-const INK = '#f1efe9', DIM = 'rgba(241,239,233,.5)', LINE = 'rgba(241,239,233,.3)', QUIET = { press: '', hover: '' };
+const INK = '#f1efe9', DIM = 'rgba(241,239,233,.5)', LINE = 'rgba(241,239,233,.3)';
+export const QUIET = { press: '', hover: '' };
 // Over each of them comes a note about a new achievement
 export const screen = (id, name, els) => ({ id, name, under: '', pan: 0, music: '', v: VERSION, els: [...els, ['achieved', { name: 'A new achievement', a: 'rt', x: -10, y: 44, w: 190, h: 38 }]].map(([type, el], i) => ({ id: `${id}-${i}`, ...E(type, el) })) });
 // More elements on a screen that is already made
