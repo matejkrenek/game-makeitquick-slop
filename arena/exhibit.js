@@ -11,7 +11,7 @@ import { SILL } from './maps/things.js';
 import { BOSSES, CHARGE, KINDS, harmOf } from './waves.js';
 
 export const ALL = { ...KINDS, ...BOSSES };
-const LIES = 7, AHEAD = 7, FAR = 2.5, GLOCK = 'glock-19', SURE = 'ak-47';   // s before another one comes when it was shot, m to the player it goes after, m from which it is heard, a weapon that always tears off what it hits deadly
+const LIES = 7, AHEAD = 7, WITHIN = 0.9, HOLDS = 0.42, FAR = 2.5, GLOCK = 'glock-19', SURE = 'ak-47';   // s before another one comes when it was shot, m to the player it goes after, m to what its hands reach for, the same when it holds it, m from which it is heard, a weapon that always tears off what it hits deadly
 const CLICK = 'Click it to shoot', RULES = { game: 'As in the game', never: 'Never', first: 'The first one' };
 const PLACES = { pelvis: 'Hips', chest: 'Chest', head: 'Head', arm: 'Upper arm', fore: 'Forearm', hand: 'Hand', thigh: 'Thigh', shin: 'Shin', foot: 'Foot' };
 const LOOKS = { man: 'Man', clerk: 'Clerk', woman: 'Woman' };
@@ -20,7 +20,7 @@ const BLOWS_OF = { walker: ['swipe', 'grab'], crawler: ['low'], runner: ['quick'
 const STILL = ['spit', 'swell', 'volley', 'quake', 'call', 'charge', 'crash'], TIMES = { swell: 5, charge: 5, crash: 5.5 };   // those for which it does not stretch its arms out, s until they are done again
 const FRONT = [0, 0, 1], words = p => PLACES[p.split('_')[0]];
 
-// What it does: go(t) = share of its speed, turn(t) = rad/s, reach: arms out for the player, blow: one of BLOWS at 0.5 s, on(one) at 0.7 s = something happens to it, gate and wall = how it comes, box: a thing in the way to climb, time: s after which it is done again, none = it goes on and on, fresh: with another body then
+// What it does: go(t) = share of its speed, turn(t) = rad/s, reach: arms out for the player, blow: one of BLOWS at 0.5 s, hold(t) = how much it holds the player, strikes: [[s, what of moves/undead.js]], on(one) at 0.7 s = something happens to it, gate and wall = how it comes, box: a thing in the way to climb, time: s after which it is done again, none = it goes on and on, fresh: with another body then
 function movesOf(id) {
   const kind = ALL[id], crawls = id === 'crawler', go = () => 1, list = [], add = (group, id, name, how) => list.push({ group, id, name, ...how });
   const shot = (part, weapon, way = FRONT, kills = false) => ({ one, hit }) => hit(one, part, weapon, way, kills), off = (...parts) => ({ one, enemies }) => parts.forEach(p => enemies.tear(one, p, new Vector3(0.4, 0, 1).normalize(), 1));
@@ -31,6 +31,7 @@ function movesOf(id) {
   add('On the way', 'stop', 'Stop and go', { time: 6, go: t => t % 3 < 1.8 ? 1 : 0 });
   add('On the way', 'turn', 'Turn on the spot', { time: 6, turn: t => [0, 1.4, 0, -2.4, 0, 1][Math.floor(t)] ?? 0 });
   for (const b of BLOWS_OF[id] ?? ['swipe', 'grab']) add('Strikes', b, NAMES[b] ?? b, { blow: b === 'crash' ? 'charge' : b, reach: !crawls && !STILL.includes(b), time: TIMES[b] ?? BLOWS[b].time + 1.1, fresh: b in TIMES, ...b === 'crash' && { wall: [6, 0.3, 2.4] } });
+  if (!crawls && !kind.boss) add('Strikes', 'hold', 'Hold, bite and pull down', { reach: true, time: 4.6, hold: t => Math.max(0, Math.min(1, (t - 0.5) * 4, (3.9 - t) * 4)), strikes: [[1.2, { name: 'bite', time: 0.8, lands: 0.4 }], [2.1, { name: 'bite', time: 0.8, lands: 0.4 }], [3, { name: 'pull', time: 0.7, lands: 0.35 }]] });
   add('How it comes', 'ground', 'Out of the ground', { gate: { kind: 'ground' }, go, time: 5, fresh: true });
   add('How it comes', 'window', 'Through a window', { gate: { kind: 'window', into: 1.3 }, wall: [0.55, 0.3, SILL], go, time: 4, fresh: true });
   add('How it comes', 'climb', 'Up onto a thing', { box: true, wall: [1.1, 2.4, 1], go, time: crawls ? 5 : 4.4, fresh: true });
@@ -111,7 +112,8 @@ export async function createExhibit(id) {
   // Instead of the way to the player
   function steer(one, dt) {
     const { data: d, position: at } = one, k = 1 - Math.exp(-dt * 6);
-    one.reach = move.reach && !d.crawls ? 1 : 0; one.look = 0;
+    one.reach = move.reach && !d.crawls ? 1 : 0; one.look = 0; one.hold = move.hold?.(t) ?? 0;
+    if (move.reach || d.crawls && move.blow) (one.prey ??= new Vector3()).set(at.x - Math.sin(one.yaw) * (move.hold ? HOLDS : WITHIN), d.crawls ? 0.3 : 1.36, at.z - Math.cos(one.yaw) * (move.hold ? HOLDS : WITHIN)); else one.prey = null;   // as if the player stood there
     if (d.charge && !one.striking) {
       const wallAhead = move.wall && at.z < 0.6 - move.wall[0];
       one.manner.gait = 'run'; one.move(one.vx * (1 - k), one.vz + (-CHARGE.speed - one.vz) * k, dt);
@@ -123,6 +125,7 @@ export async function createExhibit(id) {
     if (move.box && !d.up && at.y < 0.05 && at.z < 0.75 - move.wall[0] && enemies.begin(one, x, z, 1.45)) { one.move(0, 0, dt); return; }
     if (d.thrown > 0 || one.down) { d.thrown -= dt; const slower = Math.exp(-dt * 2.6); one.move(one.vx * slower, one.vz * slower, dt); } else one.move(one.vx + (x * speed - one.vx) * k, one.vz + (z * speed - one.vz) * k, dt);
     if (at.y > 0) enemies.fall(one, dt);
+    for (const [from, how] of move.strikes ?? []) if (t - dt < from && t >= from) one.strike(how);
     if (move.blow && !done && t > 0.5) { done = true; enemies.blow(one, d.crawls && move.blow !== 'swell' ? BLOWS.low : BLOWS[move.blow], 0); }
   }
   // Something happens to it as a part of a move, its health stays as it is
