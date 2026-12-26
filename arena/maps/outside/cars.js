@@ -1,7 +1,7 @@
 // Cars of the city outside of the hospital: the shapes and drawings of duel/maps/cars.js with fewer triangles and a smaller drawing. All cars of one shape are drawn at once.
 // Every kind is there three times: `fine` for those within some 30 m, with glass one can see through, seats, a door that stands open and things on the roof, `near`, and `far`. look() says before every picture which car gets which one, so from high up all of them are simple. Until it is asked all are `near`
 //   const skins = carSkins();   the drawings of all of them in one picture: colours on its left half, on the right one red = share of the paint, green = roughness
-//   const { list, look } = carSheets(cars)      list = [{ shape, what: 'cars' | 'carGlass' | 'carShadows' }]    look(camera, high): high = of the picture in pixels, m = m the camera is over the street
+//   const { list, look } = carSheets(cars)      list = [{ shape, what: 'cars' | 'carGlass' | 'carShadows' }]    look(camera, high, m): high = of the picture in pixels, m = how many m the floor is over the street
 import * as THREE from 'three';
 import { carShape } from '../../../duel/maps/cars.js';
 import { createPile } from './pile.js';
@@ -136,7 +136,7 @@ export function* carSheets(cars) {
     for (const [tier] of TIERS) {
       const p = createPile(), from = shapeOf(p, kind, tier), shape = p.shape(), one = tiers[tier] = crowd(shape, tier === 'near');
       list.push({ shape: one.shape, what: 'cars' });
-      if (from !== null) { const { index, ...rest } = shape, pane = crowd({ attributes: shape.attributes, index: new THREE.BufferAttribute(index.array.slice(from), 1) }); glass.push(pane); list.push({ shape: pane.shape, what: 'carGlass' }); }
+      if (from !== null) { const { index } = shape, pane = crowd({ attributes: shape.attributes, index: new THREE.BufferAttribute(index.array.slice(from), 1) }); glass.push(pane); list.push({ shape: pane.shape, what: 'carGlass' }); }
       if (tier === 'far') { const s = tiers.shadow = crowd(shape, true); list.push({ shape: s.shape, what: 'carShadows' }); }
       yield;
     }
