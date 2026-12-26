@@ -61,7 +61,7 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
   const url = name => new URL(`../models/${name}.gltf.json`, import.meta.url), names = Object.keys(BODIES).filter(name => kinds.some(id => ALL[id].bodies.includes(name))), [bones, ...shapes] = await Promise.all([loadModel(url('dummy')), ...names.map(n => loadModel(url('zombie-' + n)))]);
   const moved = {
     solids: person.walls,
-    onStep(one, foot, speed) { if (one.position.distanceToSquared(person.position) < 150) if (one.data.kind.beast) { if (speed < 3 || foot < 2) say('hound-step', { force: min(1, 0.3 + speed / 7) }, one); } else say('zombie-step', { force: min(1, 0.35 + speed / 5), weight: one.data.kind.scale > 1.1 ? 1 : 0, way: one.over > 0.5 ? 'claw' : one.data.crawls ? 'crawl' : 'walk' }, one); },
+    onStep(one, foot, speed) { if (one.position.distanceToSquared(person.position) < 150) if (one.data.kind.beast) { if (speed < 3 || foot < 2) say('hound-step', { force: min(1, 0.3 + speed / 7) }, one); } else say('zombie-step', { force: min(1, 0.35 + speed / 5), weight: one.data.kind.scale > 1.1 ? 1 : 0, way: one.manner?.gait === 'spider' ? 'claw' : one.data.crawls ? 'crawl' : 'walk' }, one); },
     onLand: land,
     onThud(one, part, speed, at) { one.data.fall.thud(part, speed, at); }
   };
