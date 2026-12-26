@@ -121,5 +121,17 @@ export const CELLS = {
   'boots-flames': [360, 1970, 120, 120],
   'boots-splash': [480, 1970, 120, 120],
   'boots-snow': [600, 1970, 120, 120],
-  'boots-santa': [720, 1970, 120, 120]
+  'boots-santa': [720, 1970, 120, 120],
+  'boots-hazard': [840, 1970, 120, 120],
+  'boots-leopard': [960, 1970, 120, 120],
+  'boots-pizza': [1080, 1970, 120, 120],
+  'boots-contestant': [1200, 1970, 120, 120],
+  'boots-cashout': [1320, 1970, 120, 120],
+  'boots-glitch': [0, 2090, 120, 120],
+  'boots-toon': [120, 2090, 120, 120],
+  'boots-clown': [240, 2090, 120, 120],
+  'boots-cow': [360, 2090, 120, 120],
+  'boots-melon': [480, 2090, 120, 120],
+  'boots-bunny': [600, 2090, 120, 120],
+  'boots-duck': [720, 2090, 120, 120]
 };
