@@ -96,7 +96,7 @@ const people = tuned({
   things: [{ id: 'player', name: 'Player', of: { me: FIGHTERS.player, arena: PLAYER } }, { id: 'bot', name: 'Opponent (bot)', of: { me: FIGHTERS.bot } }],
   fields: [
     title('Health'),
-    range('health', 'Health', 'me.health', 10, 1000, 5), range('heals', 'Heals after a wave of zombies in (s)', 'arena.heals', 0.5, 8, 0.5),
+    range('health', 'Health', 'me.health', 10, 1000, 5), range('heals', 'Second wind heals all in (s)', 'arena.heals', 0.5, 8, 0.5),
     title('Speed (m/s)'),
     range('speed', 'Walking', 'me.speed', 0.5, 6, 0.1), range('run', 'Running', 'me.runSpeed', 2, 12, 0.1), range('aim', 'While aiming', 'me.aimSpeed', 0.2, 6, 0.1), range('low', 'In a crouch', 'me.lowSpeed', 0.2, 5, 0.1), range('leap', 'Jump off the ground', 'me.leap', 1.5, 6, 0.1, { hint: '2.9 is 43 cm high' }),
     title('Slide'),

@@ -37,8 +37,8 @@ export const SPIT = { speed: 11, wide: 0.95, stays: 4.5, burns: 11 };
 // The bloater: m its burst reaches, harm for the other zombies right beside it
 export const BURST = { reach: 3.6, harm: 170 };
 export const REST = 8;                                 // s between waves
-export const PLAYER = { get health() { return FIGHTERS.player.health; }, heals: 4 };   // heals only between waves, from nothing to full in so many seconds
-export const healed = (hp, whole, dt) => min(whole, hp + whole / PLAYER.heals * dt);   // whole = with upgrades
+export const PLAYER = { get health() { return FIGHTERS.player.health; }, heals: 4 };   // s from nothing to full when health comes back after a wave, which it does only with an upgrade
+export const mended = (left, whole, dt) => min(left, whole / PLAYER.heals * dt);   // how much of what is still to come back comes now, whole = all the health with upgrades
 
 // weapon = also the id of a strike from near, which takes the same wherever it hits
 export const harmOf = (weapon, part, slowed = 1) => STRIKES[weapon] ? STRIKES[weapon].harm * slowed : WEAPONS[weapon].harm * PLACES[part.split('_')[0]] * slowed;

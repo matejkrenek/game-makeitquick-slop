@@ -1,6 +1,11 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.36.0', date: '2026-12-26', changes: [
+    ['Against zombies health no longer comes back by itself after a wave, find first aid or choose healing', 'Proti zombíkům se životy po vlně už nedoplňují samy, hledej lékárničky nebo si vyber léčení'],
+    ['New small upgrades: health back after every wave, or all of it at once and only once', 'Nová malá vylepšení: část životů po každé vlně, nebo jednorázově všechny'],
+    ['Two more small upgrades against zombies: carry more rounds, and first aid that heals more', 'Dvě další malá vylepšení proti zombíkům: uneseš víc nábojů a lékárnička víc vyléčí']
+  ] },
   { version: '0.35.0', date: '2026-12-26', changes: [
     ['Rounds are no longer endless against zombies: beside the magazine is how many you have left', 'Proti zombíkům už nejsou náboje nekonečné: vedle zásobníku vidíš, kolik ti jich zbývá'],
     ['Boxes of rounds appear around the map, the more zombies fall, the more of them. With almost nothing left another one always comes', 'Po mapě se objevují bedýnky s náboji, čím víc zombíků padne, tím víc jich je. Když ti skoro nic nezbývá, vždycky přijde další'],
