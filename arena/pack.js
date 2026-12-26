@@ -10,12 +10,12 @@ export const BASE = 'glock-19';
 
 export function createPack(all = carried, own = loadout, shown = offeredDead) {
   const heard = new Set(), won = new Set(), key = (kind, id) => `${kind}:${id}`, has = (kind, id) => kind === 'weapon' && id === BASE || won.has(key(kind, id));
-  const empty = () => createLoadout(all, null, has, (kind, id) => kind === 'weapon' && id === BASE || shown(kind, id));   // not kept anywhere
+  const empty = () => createLoadout(all, null, has, (kind, id, weapon) => kind === 'weapon' && id === BASE || shown(kind, id, weapon));   // not kept anywhere
   let now = empty();
   const tell = id => { for (const f of heard) f(id); };
   return {
     has, shown,
-    weapon: slot => now.weapon(slot), weapons: () => now.weapons(), options: (id, what) => now.options(id, what), may: (what, id) => now.may(what, id), fitted: (id, what) => now.fitted(id, what),
+    weapon: slot => now.weapon(slot), weapons: () => now.weapons(), options: (id, what) => now.options(id, what), may: (what, id, weapon) => now.may(what, id, weapon), fitted: (id, what) => now.fitted(id, what),
     painted: id => own.painted(id),
     fit: (id, what, option) => now.fit(id, what, option),   // the player takes on or off what was won already, the hands do it
     // false = there is no such weapon, or the player holds it already

@@ -2,7 +2,7 @@
 // Zero of a sight is the middle of the top of the rail, muzzle to -Z, up +Y. `line` = height of the line of sight over the rail, `glass` = where the pane is along the barrel.
 // `files` of an option = the models it is built from, so that the loadout can have them ready
 // A new weapon: put options from onRail() into its `attachments` (format in engine/3d/weapons.js)
-import { ExtrudeGeometry, Group, Mesh, MeshStandardMaterial, Shape, Vector2 } from 'three';
+import { CylinderGeometry, ExtrudeGeometry, Group, Mesh, MeshStandardMaterial, Shape, Vector2 } from 'three';
 import { fitOptic, loadModel } from 'engine';
 
 const file = name => new URL(`../../models/sight-${name}.gltf.json`, import.meta.url).href, load = name => loadModel(file(name));
@@ -111,6 +111,19 @@ const slideSightsOf = on => pistolSights.map(s => {
 });
 export const slideSights = slideSightsOf(GLOCK);
 
+// What a sight stands on where there is no rail: `outline` across the barrel, mm from the middle of the bottom of the sight, `long` along it, `from` its front end, screws = [side, height, along] of their heads on its sides
+function mount(outline, long, from, screws = []) {
+  const shape = new Shape(outline.map(([x, y]) => new Vector2(x / 1000, y / 1000))), edge = 0.0004, steel = new MeshStandardMaterial({ color: '#36383b', metalness: 0.35, roughness: 0.5 });
+  const geometry = new ExtrudeGeometry(shape, { depth: long / 1000 - 2 * edge, bevelThickness: edge, bevelSize: edge, bevelOffset: -edge, bevelSegments: 2 }).translate(0, 0, from / 1000 + edge);
+  const mesh = new Mesh(geometry, steel);
+  mesh.name = 'saddle'; mesh.castShadow = mesh.receiveShadow = true;
+  for (const [x, y, z] of screws) {
+    const head = new Mesh(new CylinderGeometry(0.0027, 0.003, 0.0012, 18).rotateZ(-Math.sign(x) * Math.PI / 2), steel);
+    head.position.set((x + Math.sign(x) * 0.5) / 1000, y / 1000, z / 1000); mesh.add(head);
+  }
+  return mesh;
+}
+
 // Pistols with the slide of the Glock carry the micro one just in front of their own rear sight, and all that are made for a slide
 const LINE = [0, 0.0248, 0.0186];
 export const glockSights = [{
@@ -118,13 +131,7 @@ export const glockSights = [{
 }, ...slideSights];
 
 // The slide of the Colt is round on its top, so the holographic ones stand on a saddle in the place of its rear sight. Its dovetails are further forward
-function saddle() {
-  const shape = new Shape([[-12.4, -7.2], [-12.4, -1.4], [-11, 0], [11, 0], [12.4, -1.4], [12.4, -7.2]].map(([x, y]) => new Vector2(x / 1000, y / 1000))), long = 0.0444, edge = 0.0004;
-  const geometry = new ExtrudeGeometry(shape, { depth: long - 2 * edge, bevelThickness: edge, bevelSize: edge, bevelOffset: -edge, bevelSegments: 2 }).translate(0, 0, edge - 0.0217);
-  const mesh = new Mesh(geometry, new MeshStandardMaterial({ color: '#36383b', metalness: 0.35, roughness: 0.5 }));
-  mesh.name = 'saddle'; mesh.castShadow = mesh.receiveShadow = true;
-  return mesh;
-}
+const saddle = () => mount([[-12.4, -7.2], [-12.4, -1.4], [-11, 0], [11, 0], [12.4, -1.4], [12.4, -7.2]], 44.4, -21.7);
 const COLT = { top: [0, 0.0128, 0.0332], rear: 0.0493, eye: 0.4655, eyeOptic: 0.4655, front: -0.0258, back: -0.017, under: saddle, hide: ['rear_sight'] }, COLT_LINE = [0, COLT.top[1] + 0.0142, COLT.top[2] - 0.0144];
 async function microOnColt() { const root = await buildSight('micro', { bare: true }); root.add(saddle()); return root; }
 export const coltSights = [{
@@ -136,6 +143,21 @@ export const akSights = onRail({ parent: 'dust_cover', at: [0, 0.0433, 0.0773], 
 
 // The Desert Eagle has a rail on its barrel. Held in stretched arms, so the eye is far from the glass
 export const deagleSights = onRail({ parent: 'barrel', at: [0, 0.0133, -0.071], relief: 0.52 });
+
+// Weapons with a bare top carry the micro one, each on its own mount. at = the middle of the bottom of the sight, on = the mount from there, eye = the eye behind the zero of the weapon
+const microOn = ({ parent, at, on, eye, hide = [] }) => {
+  const line = [0, at[1] + 0.0142, at[2] - 0.0144], far = eye - line[2];
+  async function build() { const root = await buildSight('micro', { bare: true }); root.add(on()); return root; }
+  return [{ id: 'micro', name: 'Micro holo sight', parent, at, hide, files: [file('micro')], build, pose: { sight: line, relief: far }, eye: { at: line, far } }];
+};
+// The pump shotgun: a bridge over the round top of the receiver, screwed to its sides
+export const pumpSights = microOn({ parent: 'receiver', at: [0, 0.0196, 0.111], eye: 0.42, on: () => mount([
+  [-19.3, -17], [-19.3, -9.6], [-16.4, -4.6], [-12.6, -1.2], [-10.4, 0], [10.4, 0], [12.6, -1.2], [16.4, -4.6], [19.3, -9.6], [19.3, -17], [17.4, -17], [17.4, -12.4], [16, -9.6], [14, -7.2], [11, -5.3], [8, -4.6], [-8, -4.6], [-11, -5.3], [-14, -7.2], [-16, -9.6], [-17.4, -12.4], [-17.4, -17]
+], 58, -29, [-19, 19].flatMap(z => [[-19.3, -13.2, z], [19.3, -13.2, z]])) });
+// The MAC-10: a block between the front sight and the way of the cocking knob, high enough to look over the knob and both sights
+export const macSights = microOn({ parent: 'upper_receiver', at: [0, 0.0405, -0.0495], eye: 0.476, on: () => mount([[-15.5, -8.3], [-15.5, -6], [-11.6, -2], [-11.6, -1], [-10.6, 0], [10.6, 0], [11.6, -1], [11.6, -2], [15.5, -6], [15.5, -8.3]], 50, -25) });
+// The revolver: a plate along the top of the frame in the place of its rear sight
+export const r8Sights = microOn({ parent: 'frame', at: [0, 0.0172, -0.0195], eye: 0.4298, hide: ['rear_sight'], on: () => mount([[-8.6, -7], [-8.6, -4], [-10.4, -2.2], [-10.4, -0.8], [-9.6, 0], [9.6, 0], [10.4, -0.8], [10.4, -2.2], [8.6, -4], [8.6, -7], [7.2, -7], [7.2, -4.8], [-7.2, -4.8], [-7.2, -7]], 58, -26) });
 
 // The Objects view: every sight on a piece of rail
 export const sightObjects = sights.map(s => ({
