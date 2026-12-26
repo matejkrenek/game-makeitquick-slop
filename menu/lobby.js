@@ -25,7 +25,7 @@ function man(p) {
 function crew(d, place) {
   if (d.teams) {
     const side = (own, name) => `<section class="slab"><h3>${own || d.titles ? field(own ? 'mine' : 'theirs', name, t(own ? 'Your team' : 'Other team')) : esc(name)}</h3><ul>${d.people.filter(p => (p.side === 'me') === own).map(man).join('')}</ul></section>`;
-    return `<div class="crew two">${side(true, d.name_mine)}${side(false, d.name_theirs)}</div>`;
+    return `<div class="crew sides">${side(true, d.name_mine)}${side(false, d.name_theirs)}</div>`;
   }
   const more = place === 'arena' && !d.unknown && ['waiting', 'here'].includes(d.net) ? Array.from({ length: Math.max(0, HORDE - d.people.length) }, () => ({ free: true })) : [];
   return `<div class="crew"><section class="slab"><ul>${[...d.people, ...more].map(man).join('')}</ul></section></div>`;
@@ -35,7 +35,7 @@ function crew(d, place) {
 const chips = (text, of, list, now, frozen) => `<div class="rule"><b>${esc(t(text))}</b>${frozen ? `<span>${esc(t(list[now] ?? now))}</span>` : `<div class="chips" role="radiogroup" aria-label="${esc(t(text))}">${Object.entries(list).map(([id, name]) => `<button role="radio" data-f="${of}-${id}" data-do="set" data-of="${of}" data-id="${id}" aria-checked="${id === now}">${esc(t(name))}</button>`).join('')}</div>`}</div>`;
 function stepper(text, of) {
   const list = LISTS[of], turn = (by, sign, name) => `<button data-f="${of}${by}" data-do="turn" data-of="${of}" data-by="${by}" aria-label="${esc(`${t(text)}: ${t(name)}`)}">${sign}</button>`;
-  return `<div class="rule"><b>${esc(t(text))}</b><div class="chips step">${turn(-1, '‹', 'Previous')}<span>${esc(t(list[settings.now[of]]))}</span>${turn(1, '›', 'Next')}</div></div>`;
+  return `<div class="rule"><b>${esc(t(text))}</b><div class="chips turns">${turn(-1, '‹', 'Previous')}<span>${esc(t(list[settings.now[of]]))}</span>${turn(1, '›', 'Next')}</div></div>`;
 }
 function maps(place, d) {
   if (place === 'arena' || d.guest) return d.guest && place !== 'arena' ? `<div class="rule"><b>${esc(t('Map'))}</b><span>${esc(t(d.place))}</span></div>` : Object.keys(LISTS.undead).length > 1 && !d.guest ? chips('Map', 'undead', Object.fromEntries(shownOf('maps', Object.keys(DEAD)).map(id => [id, DEAD[id].name])), settings.now.undead) : '';
