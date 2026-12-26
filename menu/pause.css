@@ -4,13 +4,13 @@
 .p-pause #where{display:block;left:3.75cqw;top:4.6cqh;font-size:5cqw;line-height:1}
 .p-pause #shade{background:linear-gradient(0deg,#0a120be6,#0a120b00 45%),linear-gradient(180deg,#0a120b8c,#0a120b00 40%)}
 .p-pause .guns{display:flex;gap:.6cqw}
-.p-pause #panel .gun{position:relative;display:flex;flex-direction:column;width:17cqw;height:9.4cqw;padding:.7cqw 1cqw .8cqw;text-align:left;color:var(--ink);line-height:1.15}
+.p-pause #panel .gun{position:relative;display:flex;flex-direction:column;width:17cqw;height:9.4cqw;padding:.7cqw 1cqw .8cqw;text-align:left;color:var(--ink);line-height:1.15;background-image:radial-gradient(70% 75% at 50% 42%,#ffffff2b,#fff0)}
 .p-pause .gun .pic{margin:auto}
 .p-pause .gun b{font-size:1.35cqw}
 .p-pause .gun small{font-size:max(8px,.85cqw);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.p-pause #panel button.gun:hover{background:#e6e4da}
+.p-pause #panel button.gun:hover{background-color:#23271f}
 .p-pause .gun.held{box-shadow:inset 0 0 0 .2cqw var(--hot)}
-.p-pause .side{position:absolute;right:0;top:-11.6cqh;display:flex;gap:.35cqw;height:2.6cqw;font-size:1.1cqw;line-height:1}
+.p-pause .side{position:absolute;right:0;top:-8.6cqh;display:flex;gap:.35cqw;height:2.6cqw;font-size:1.1cqw;line-height:1}
 .p-pause #panel .side button{display:flex;align-items:center;gap:.7cqw;padding:0 1cqw;font-weight:800;font-style:italic;color:#e6e4d8;background:#0a100a8c;box-shadow:inset 0 0 0 1px #e6e4d83d;white-space:nowrap;transition:background .12s}
 .p-pause #panel .side button:hover{background:#e6e4d82b}
 .p-pause #panel .side .code{color:#1a1a17;background:#e6e4d8;box-shadow:none}

@@ -7,7 +7,9 @@ import { PAGE } from '../duel/friend.js';
 import { find } from '../game/finding.js';
 import { LONG } from '../ui/names.js';
 import { LISTS, settings } from '../ui/settings.js';
-import { esc, t } from './kit.js';
+import { KINDS } from '../duel/arms.js';
+import { loadout } from '../range/loadout.js';
+import { esc, pic, t } from './kit.js';
 import { clockOf, failedText, ticks } from './quick.js';
 
 const DICE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M4 4H20V20H4ZM8.500 7A1.500 1.500 0 1 0 8.500 10 1.500 1.500 0 1 0 8.500 7ZM12 10.500A1.500 1.500 0 1 0 12 13.500 1.500 1.500 0 1 0 12 10.500ZM15.500 14A1.500 1.500 0 1 0 15.500 17 1.500 1.500 0 1 0 15.500 14Z"/></svg>';
@@ -16,16 +18,16 @@ const placeOf = id => id.split('-')[0], alone = id => id.endsWith('-ready');
 let copied = '', clock = 0, timer = null;
 
 // ---- Who is here
-const field = (which, value, label, empty = '') => `<input data-f="name-${which}" data-name="${which}" value="${esc(value)}" placeholder="${esc(empty)}" maxlength="${LONG}" autocomplete="off" spellcheck="false" aria-label="${esc(label)}" title="${esc(t('Click a name to change it'))}">`;
+const field = (which, value, label) => `<input data-f="name-${which}" data-name="${which}" value="${esc(value)}" maxlength="${LONG}" autocomplete="off" spellcheck="false" aria-label="${esc(label)}" title="${esc(t('Click a name to change it'))}">`;
 function man(p) {
   if (p.free) return `<li class="vacant"><span>${esc(t('Free place'))}</span></li>`;
   const sign = p.host ? t('host') : p.bot ? t('bot') : '', state = p.ready ? t('Ready') : p.playing ? t('Playing') : '';
-  return `<li class="${p.me ? 'own' : ''} ${p.bot ? 'bot' : ''}">${p.me ? field('me', p.name, t('Your name'), t('You')) : `<span>${esc(p.name)}</span>`}${sign ? `<small>${esc(sign)}</small>` : ''}${state ? `<em>${esc(state)}</em>` : ''}${p.ping ? `<small class="ping" data-ping="${esc(p.id)}">${p.ping} ms</small>` : ''}</li>`;
+  return `<li class="${p.me ? 'own' : ''} ${p.bot ? 'bot' : ''}"><span>${esc(p.name || t('You'))}</span>${sign ? `<small>${esc(sign)}</small>` : ''}${state ? `<em>${esc(state)}</em>` : ''}${p.ping ? `<small class="ping" data-ping="${esc(p.id)}">${p.ping} ms</small>` : ''}</li>`;
 }
 function crew(d, place) {
   if (d.teams) {
-    const side = (own, name) => `<section class="slab"><h3>${own || d.titles ? field(own ? 'mine' : 'theirs', name, t(own ? 'Your team' : 'Other team')) : esc(name)}</h3><ul>${d.people.filter(p => (p.side === 'me') === own).map(man).join('')}</ul></section>`;
-    return `<div class="crew two">${side(true, d.name_mine)}${side(false, d.name_theirs)}</div>`;
+    const side = (own, name) => `<section class="slab ${own ? 'ours' : 'others'}"><h3>${own || d.titles ? field(own ? 'mine' : 'theirs', name, t(own ? 'Your team' : 'Other team')) : esc(name)}</h3><ul>${d.people.filter(p => (p.side === 'me') === own).map(man).join('')}</ul></section>`;
+    return `<div class="crew sides">${side(true, d.name_mine)}${side(false, d.name_theirs)}</div>`;
   }
   const more = place === 'arena' && !d.unknown && ['waiting', 'here'].includes(d.net) ? Array.from({ length: Math.max(0, HORDE - d.people.length) }, () => ({ free: true })) : [];
   return `<div class="crew"><section class="slab"><ul>${[...d.people, ...more].map(man).join('')}</ul></section></div>`;
@@ -33,19 +35,24 @@ function crew(d, place) {
 
 // ---- What is played. The host chooses, the others see it
 const chips = (text, of, list, now, frozen) => `<div class="rule"><b>${esc(t(text))}</b>${frozen ? `<span>${esc(t(list[now] ?? now))}</span>` : `<div class="chips" role="radiogroup" aria-label="${esc(t(text))}">${Object.entries(list).map(([id, name]) => `<button role="radio" data-f="${of}-${id}" data-do="set" data-of="${of}" data-id="${id}" aria-checked="${id === now}">${esc(t(name))}</button>`).join('')}</div>`}</div>`;
-function stepper(text, of) {
-  const list = LISTS[of], turn = (by, sign, name) => `<button data-f="${of}${by}" data-do="turn" data-of="${of}" data-by="${by}" aria-label="${esc(`${t(text)}: ${t(name)}`)}">${sign}</button>`;
-  return `<div class="rule"><b>${esc(t(text))}</b><div class="chips step">${turn(-1, '‹', 'Previous')}<span>${esc(t(list[settings.now[of]]))}</span>${turn(1, '›', 'Next')}</div></div>`;
+// One weapon has its picture, a choice by chance several of its kind, the own loadout the two the player carries
+function arsenal() {
+  const picture = id => {
+    const some = KINDS[id] ? shownOf('weapons', Object.keys(KINDS[id])).slice(0, 3) : id === 'own' ? loadout.weapons().map(w => w.id) : null;
+    return some ? `<i class="heap ${id}">${some.map(w => pic(w, 4, 1.65)).join('')}</i>` : pic(id, 5.8, 2.3);
+  };
+  return `<div class="arsenal" role="radiogroup" aria-label="${esc(t('Weapons'))}">${Object.entries(LISTS.arms).map(([id, name]) => `<button role="radio" data-f="arms-${id}" data-do="set" data-of="arms" data-id="${id}" aria-checked="${settings.now.arms === id}">${picture(id)}<b>${esc(t(name))}</b></button>`).join('')}</div>`;
 }
+const same = (text, value) => `<div class="rule"><b>${esc(t(text))}</b><span>${esc(t(value))}</span></div>`;
 function maps(place, d) {
-  if (place === 'arena' || d.guest) return d.guest && place !== 'arena' ? `<div class="rule"><b>${esc(t('Map'))}</b><span>${esc(t(d.place))}</span></div>` : Object.keys(LISTS.undead).length > 1 && !d.guest ? chips('Map', 'undead', Object.fromEntries(shownOf('maps', Object.keys(DEAD)).map(id => [id, DEAD[id].name])), settings.now.undead) : '';
+  if (place === 'arena' || d.guest) return d.guest && place !== 'arena' ? same('Map', d.place) : Object.keys(LISTS.undead).length > 1 && !d.guest ? chips('Map', 'undead', Object.fromEntries(shownOf('maps', Object.keys(DEAD)).map(id => [id, DEAD[id].name])), settings.now.undead) : '';
   return `<div class="maps" role="radiogroup" aria-label="${esc(t('Map'))}">${['random', ...shownOf('maps', Object.keys(MAPS))].map(id => `<button role="radio" data-f="map-${id}" data-do="set" data-of="map" data-id="${id}" aria-checked="${settings.now.map === id}" ${id === 'random' ? '' : `style="background-image:url('${pictureOf(id)}')"`}>${id === 'random' ? DICE : ''}<b>${esc(t(LISTS.map[id]))}</b></button>`).join('')}</div>`;
 }
 function rules(place, d, ready) {
   if (place === 'arena') return maps(place, d);
   const sizes = !d.teams && !d.unknown ? chips('Players', 'players', LISTS.players, d.guest ? d.size : settings.now.players, d.guest) : '';
   const bots = ready || d.people.some(p => p.bot && !p.free);
-  return maps(place, d) + sizes + chips('Points to win', 'points', LISTS.points, String(d.guest ? d.goal : settings.now.points), d.guest) + (d.guest ? `<div class="rule"><b>${esc(t('Weapons'))}</b><span>${esc(t(d.arms))}</span></div>` : stepper('Weapons', 'arms')) + (bots && !d.net ? chips('Opponent difficulty', 'level', LISTS.level, settings.now.level) : '');
+  return maps(place, d) + (d.guest ? same('Weapons', d.arms) : arsenal()) + sizes + chips('Points to win', 'points', LISTS.points, String(d.guest ? d.goal : settings.now.points), d.guest) + (bots && !d.net ? chips('Opponent difficulty', 'level', LISTS.level, settings.now.level) : '');
 }
 
 // ---- How others come
@@ -79,7 +86,6 @@ export const lobby = {
     // Only a click may take the mouse, so it goes straight on
     play(button, page) { page.act(placeOf(page.id) === 'arena' ? 'play' : 'continue'); },
     set({ dataset: { of, id } }) { settings.set(of, id); },
-    turn({ dataset: { of, by } }) { settings.turn(of, +by); },
     copy(button, page) {
       const { code } = page.data;
       navigator.clipboard.writeText(code).then(() => { copied = code; clearTimeout(clock); clock = setTimeout(() => { copied = ''; }, 2500); }, () => {});   // where it cannot be copied it can be read

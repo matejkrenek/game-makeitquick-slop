@@ -11,8 +11,10 @@ import { smallIcons } from './levels.js';
 const DARK = 'rgba(0,0,0,.45)', PLATE = 'rgba(12,15,13,.8)', { max, min, round } = Math;
 const grouped = n => String(round(n)).replace(/\B(?=(\d{3})+$)/g, ' ');   // toLocaleString() would stop the picture when it is first asked
 
+// The combo looks the same in the new HUD, so it has fonts and colours of its own
+const GREEN = '#c9ff5e', ORANGE = '#ffb26b', CRIMSON = '#ff5a3d', LIGHT = '#e9efe6';
 // Numbers `k` times as large, from the left
-function large(g, text, x, y, k, color) { g.save(); g.translate(x, y); g.scale(k, k); write(g, text, 0, 0, { font: 'num', color }); g.restore(); }
+function large(g, text, x, y, k, color) { g.save(); g.translate(x, y); g.scale(k, k); write(g, text, 0, 0, { font: 'combo-num', color }); g.restore(); }
 
 // Somebody's health in one line with the name, y = its middle. lost = what they had a moment ago
 export function life(g, { name, hp, whole, lost = hp }, x, y, w) {
@@ -112,32 +114,32 @@ export const elements = {
       if (paid) {
         const { age, points, kills } = paid;
         g.save(); g.globalAlpha *= min(1, (1 - age) / 0.25);
-        large(g, `+${points}`, b.x, b.y + 12, 1.5 * pop(age * 2.2), LIME);
+        large(g, `+${points}`, b.x, b.y + 12, 1.5 * pop(age * 2.2), GREEN);
         const under = [kills > 1 && tr('{0} kills', kills), paid.times > 1 && tr('combo ×{0}', paid.times.toFixed(1)), ...Object.entries(paid.by).map(([by, n]) => n > 1 ? `${n} ${tr(FINISH[by].many)}` : `${tr(FINISH[by].short)} ×${FINISH[by].times}`)].filter(Boolean).join('   ');
-        if (under) write(g, under, b.x, b.y + 32, { font: 'text' });
+        if (under) write(g, under, b.x, b.y + 32, { font: 'combo' });
         g.restore();
         if (!data.wave && !data.goes) return;   // nothing else goes on after the last kill of a round
       }
       const y = b.y + (paid ? guards ? 55 : 46 : 0);
       if (!on) {
         if (lost?.repeated && !paid) {
-          g.save(); g.globalAlpha *= min(1, (1.1 - lost.age) / 0.3); large(g, worth(lost.times), b.x, y + 12, 1.3, RED);
-          g.fillStyle = RED; g.fillRect(b.x - 3, y + 11.5, 50 * min(1, lost.age / 0.12), 2);
-          write(g, 'Repeated', b.x, y + 32, { font: 'text', color: RED }); g.restore();
-        } else if (lost && !paid) { g.save(); g.globalAlpha *= max(0, 1 - lost.age / 0.5) * 0.6; large(g, worth(lost.times), b.x, y + 12 + 14 * lost.age, 1.2, PALE); g.restore(); }
+          g.save(); g.globalAlpha *= min(1, (1.1 - lost.age) / 0.3); large(g, worth(lost.times), b.x, y + 12, 1.3, CRIMSON);
+          g.fillStyle = CRIMSON; g.fillRect(b.x - 3, y + 11.5, 50 * min(1, lost.age / 0.12), 2);
+          write(g, 'Repeated', b.x, y + 32, { font: 'combo', color: CRIMSON }); g.restore();
+        } else if (lost && !paid) { g.save(); g.globalAlpha *= max(0, 1 - lost.age / 0.5) * 0.6; large(g, worth(lost.times), b.x, y + 12 + 14 * lost.age, 1.2, LIGHT); g.restore(); }
         return;
       }
-      const color = times >= 3 ? WARM : times >= 2 ? LIME : PALE;
-      if (guards) write(g, 'Less damage', b.x, y - 5, { font: 'text' });
+      const color = times >= 3 ? ORANGE : times >= 2 ? GREEN : LIGHT;
+      if (guards) write(g, 'Less damage', b.x, y - 5, { font: 'combo' });
       large(g, guards ? less(1 - harm) : worth(times), b.x, y + 12, (1.35 + 0.12 * min(4, times - 1)) * pop(beat), color);
       g.fillStyle = DARK; g.fillRect(b.x, y + 27, 64, 2.4);
       g.fillStyle = color; g.fillRect(b.x, y + 27, 64 * left, 2.4);
-      if (risk) { const x = b.x + 70; write(g, tr('{0} again ends it', tr(risk)), x, y + 28, { font: 'text', color: RED }); }
+      if (risk) { const x = b.x + 70; write(g, tr('{0} again ends it', tr(risk)), x, y + 28, { font: 'combo', color: CRIMSON }); }
       moves.slice(-3).reverse().forEach(({ id, more }, i) => {
         g.save(); g.globalAlpha *= [1, 0.6, 0.35][i];
         const name = trickOf(id);
-        write(g, name, b.x, y + 38 + i * 10.5, { font: 'text' });
-        if (more > 0) write(g, guards ? less(GUARD.each * more) : `+${more.toFixed(1)}`, b.x + measure(name, 'text') + 5, y + 38 + i * 10.5, { color });
+        write(g, name, b.x, y + 38 + i * 10.5, { font: 'combo' });
+        if (more > 0) write(g, guards ? less(GUARD.each * more) : `+${more.toFixed(1)}`, b.x + measure(name, 'combo') + 5, y + 38 + i * 10.5, { font: 'combo-small', color });
         g.restore();
       });
     }

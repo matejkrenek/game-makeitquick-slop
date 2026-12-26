@@ -14,6 +14,7 @@ import { FLIGHTS, pathOf } from './flights.js';
 
 const MOST = 2;                      // maps in one visit of the game, others the next time: each takes about half a GB of the graphics card
 const HEAVY = 'christmas';            // made in the largest pieces, so it comes first, while there is only a still picture
+const GRADE = { grade: 1, vignette: 0.6, bloom: 0.12 };   // a stronger look of a film than in the modes, see 3d/picture.js of the engine
 const DIM = 0.36;                    // how dark it is
 const [OUT, IN] = NEW_MENU ? [0.3, 0.35] : [0.8, 1], TURN = 1.4; // s: into the dark before a cut and out of it, from the still picture into the flight
 const STILL = 11, GROW = 0.006;      // s a still picture stays where there is no 3D, how much larger it gets in a second
@@ -41,6 +42,7 @@ export function createFlyover(stage) {
     making = true;
     try {
       const { place } = await makeMap(id, { calm });
+      place.look = { ...place.look, ...GRADE };
       await calm();
       const map = { id, place, paths: shuffled(FLIGHTS[id]).map(f => ({ ...pathOf(f), fov: f.fov ?? 44 })) };
       await stage.prepare(place);
@@ -58,6 +60,10 @@ export function createFlyover(stage) {
     const from = new PerspectiveCamera(map.paths[0].fov, camera.aspect, 0.05, 250);
     from.position.set(...eye); from.lookAt(...look); from.updateMatrixWorld();
     await acrobat?.join(map, from);
+  }
+  // Another weapon in his hands
+  async function renew() {
+    try { await acrobat.make(calm); for (const map of [...maps]) if (acrobat && maps.includes(map)) await meet(map); } catch (e) { console.error(e); }
   }
   // The maps come back one after another
   async function again() {
@@ -147,6 +153,7 @@ export function createFlyover(stage) {
       camera.updateProjectionMatrix(); camera.updateMatrixWorld();
       shot.map.place.made?.update?.(dt, stage);
       if (stage.elsewhere?.place !== shot.map.place) stage.elsewhere = { place: shot.map.place, camera };
+      if (acrobat?.stale) renew();
       stage.elsewhere.held = acrobat?.paint(shot.map, camera, dt) ?? null;
     }
   };

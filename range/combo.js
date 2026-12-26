@@ -2,11 +2,11 @@
 // In the zombie mode they keep the player safer instead (`guards`, arena/guard.js): harm of a hit times combo.harm.
 //   const combo = shooter.combo = createComboing(shooter, { may: () => yes }); in frame(): combo.update(real, dt of the player, person); combo.pays(points, play) after a kill, combo.clear() a new round
 import { FINISH, createCombo, moving } from '../arena/combo.js';
-import { NOTES } from '../sound/street.js';
 import { GUARD, escapeOf, guardOf, leftOf } from '../arena/guard.js';
 
 const SHOWN = 2.2, TOGETHER = 0.9, HEARD = 1.5, VOID = 1.1;   // s the points of a kill are seen, s in which more kills are added up, a smaller combo ends without a sound, s it is seen that a combo ended by repeating
-const stair = n => NOTES[Math.min(NOTES.length, n) - 1];   // half tones of the minor pentatonic scale: every new kind of move sounds higher than the one before, a repeated one does not, and nothing is out of tune
+const STAIRS = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26];   // half tones of the pentatonic scale: every new kind of move sounds higher than the one before, a repeated one does not, and nothing is out of tune
+const stair = n => STAIRS[Math.min(STAIRS.length, n) - 1];
 
 // may() = whether moves count now, longer() = s more to continue one than usual, guards = moves take harm away and do not multiply points
 export function createComboing({ sfx }, { may = () => true, longer = () => 0, guards = false } = {}) {

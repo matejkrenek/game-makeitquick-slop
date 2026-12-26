@@ -43,12 +43,12 @@ export function brass(g, x, y, h = 12) {
   lift(g); g.imageSmoothingQuality = 'high'; g.drawImage(round, x, y - h / 2, w, h); flat(g);
   return w;
 }
-// Paint of a tile by how rare the thing is: common, rare, epic...
+// Paint of a black tile by how rare the thing is: common, rare, epic... dark = the player does not have it
 const paints = new Map();
 export function paintOf(rarity = 'common', dark = false) {
   const id = rarity + dark;
   if (!paints.has(id)) {
-    const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), a = rgb((TIERS.find(t => t.id === rarity) ?? TIERS[0]).tint), b = rgb(dark ? '#1b2019' : BASE), k = dark ? 0.62 : 0.42;
+    const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), a = rgb((TIERS.find(t => t.id === rarity) ?? TIERS[0]).tint), b = rgb('#10120f'), k = dark ? 0.3 : 0.42;
     paints.set(id, `rgb(${a.map((v, i) => Math.round(v * k + b[i] * (1 - k)))})`);
   }
   return paints.get(id);

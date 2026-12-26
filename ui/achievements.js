@@ -1,6 +1,6 @@
-// Achievements on the screen: a note about a new one, over every screen of the game, and the page in the main menu where the player takes what they pay
+// The page of achievements in the old main menu, where the player takes what they pay. The note about a new one is menu/won.js
 import { GROUPS } from '../achievements/list.js';
-import { achievements, fresh } from '../achievements/own.js';
+import { achievements } from '../achievements/own.js';
 import { small, tabs } from './cards.js';
 import { brassIcon } from './crates.js';
 import { measure, write } from './draw.js';
@@ -8,9 +8,8 @@ import { medal } from './medals.js';
 import { tr } from '../lang/index.js';
 
 const INK = '#f1efe9', DIM = 'rgba(241,239,233,.65)', GOLD = '#ffdf94', LINE = 'rgba(241,239,233,.3)', { ceil, exp, floor, max, min } = Math;
-const SHOWN = 4.2, HURRY = 2.4, MOVE = 0.28;   // s a note stays, s when others wait after it, s it comes and goes
 const COLUMNS = 2, HIGH = 41, GAP = 6, BAR = 8, BUTTON = 58;   // game pixels
-let page = Object.keys(GROUPS)[0], since = 0;
+let page = Object.keys(GROUPS)[0];
 const waits = group => achievements.list.filter(i => i.group === group && i.done && !i.claimed).length;
 
 // What can be taken is first, then what is still to be done. The order stays while the page is open, so nothing runs away from the mouse
@@ -30,28 +29,6 @@ function under(el, b, p) {
 }
 
 export const elements = {
-  // The note. It has its own clock, because the menu of one place and the fight of another both draw it
-  'achieved': {
-    name: 'A new achievement', size: [190, 38], make: {}, props: [],
-    draw(g, b) {
-      const [item] = fresh;
-      if (!item) { since = 0; return; }
-      const now = performance.now() / 1000;
-      since ||= now;
-      const t = now - since, long = fresh.length > 1 ? HURRY : SHOWN;
-      if (t > long) { fresh.shift(); since = 0; return; }
-      const k = min(1, t / MOVE, (long - t) / MOVE), x = b.x + (1 - k) ** 2 * 40, mid = b.y + b.h / 2;
-      g.save(); g.globalAlpha *= k;
-      g.fillStyle = 'rgba(12,15,13,.86)'; g.fillRect(x, b.y, b.w, b.h);
-      medal(g, item, x + 20, mid, 14 * (1 + 0.35 * max(0, 1 - t / 0.35) ** 2));
-      const pays = `+${item.pays}`, right = x + b.w - 7, room = b.w - 40 - 7;
-      small(g, 'Achievement', x + 40, b.y + 7.5, { color: DIM });
-      small(g, pays, right, b.y + 7.5, { color: GOLD, align: 1 }); brassIcon(g, right - measure(pays, 'menu') * 0.74 - 6, b.y + 7, 7);
-      g.save(); g.translate(x + 40, b.y + 18.5); const s = min(0.86, room / measure(item.name, 'menu-on')); g.scale(s, s); write(g, item.name, 0, 0, { font: 'menu-on', color: INK }); g.restore();
-      small(g, tr(item.note, ...item.with ?? []), x + 40, b.y + 30, { color: DIM, wide: room });
-      g.restore();
-    }
-  },
   // How many of all the player has
   'feats-count': {
     name: 'How many achievements', size: [200, 14], make: {}, props: [],

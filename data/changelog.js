@@ -1,6 +1,47 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.94.1', date: '2026-12-26', changes: [
+    ['Sharper pictures of the first loading and of the loading of every map and mode', 'Ostřejší obrázky úvodního načítání i načítání všech map a módů'],
+    ['A smaller label of the map while a mode loads', 'Menší štítek s názvem mapy při načítání módu']
+  ] },
+  { version: '0.94.0', date: '2026-12-26', changes: [
+    ['Your name and picture are in the corner of the menu, beside the brass, before a match and in the pause too. A click on them changes the name', 'V rohu menu vedle mosazi je tvůj obrázek a jméno, i před zápasem a v pauze. Kliknutím jméno změníš']
+  ] },
+  { version: '0.93.0', date: '2026-12-26', changes: [
+    ['Before a match weapons are chosen by pictures like maps: your own, a random pistol, a random rifle or one weapon', 'Před zápasem vybíráš zbraně podle obrázků jako mapy: vlastní, náhodná pistole, náhodná puška nebo jedna zbraň'],
+    ['Before a match Play is red and each team has a head in its own colour', 'Před zápasem je Hrát červené a každý tým má hlavičku ve své barvě']
+  ] },
+  { version: '0.92.0', date: '2026-12-26', changes: [
+    ['In the menu you do not fall any more, you are alive: you walk about, look around, look your weapon over, and now and then comes a flip, a roll, a slide or a few kicks. Not every flip goes well', 'V menu už nepadáš, ale žiješ: chodíš, rozhlížíš se, prohlížíš si zbraň a občas hodíš salto, kotoul, skluz nebo pár kopů. Některé salto ale nevyjde']
+  ] },
+  { version: '0.91.6', date: '2026-12-26', changes: [
+    ['The flights through maps behind the menu look more like a film: deeper contrast, cold shadows and warm light', 'Průlety mapami za menu vypadají víc jako film: větší kontrast, studené stíny a teplé světlo']
+  ] },
+  { version: '0.91.5', date: '2026-12-26', changes: [
+    ['Cards and panels are black instead of white on every screen of the menu, in upgrades and at the merchant', 'Karty a panely jsou místo bílých černé, ve všech obrazovkách menu, u vylepšení i u obchodníka']
+  ] },
+  { version: '0.91.4', date: '2026-12-26', changes: [
+    ['The note about a new achievement looks like its card in the menu: the picture flips in, its rarity is behind it and the brass it pays is under it', 'Oznámení o novém achievementu vypadá jako jeho karta v menu: obrázek přiletí saltem, za ním je barva vzácnosti a pod ním mosaz, kterou dostaneš']
+  ] },
+  { version: '0.91.3', date: '2026-12-26', changes: [
+    ['The original sounds are back: combos, points for a kill, a new level, upgrades and the menu', 'Zpátky jsou původní zvuky: komba, body za zabití, nový level, vylepšení i menu']
+  ] },
+  { version: '0.91.2', date: '2026-12-26', changes: [
+    ['In the menu you face the other way and fall all the time without ever landing', 'V menu jsi otočený na druhou stranu a pořád padáš, ale nikdy nedopadneš']
+  ] },
+  { version: '0.91.1', date: '2026-12-26', changes: [
+    ['The note about a new achievement shows the same picture as the menu', 'Oznámení o novém achievementu ukazuje stejný obrázek jako menu']
+  ] },
+  { version: '0.91.0', date: '2026-12-26', changes: [
+    ['The game is called Deadstunt now, with a new logo and icon. Everything you have saved stays', 'Hra se teď jmenuje Deadstunt a má nové logo a ikonu. Vše, co máš uložené, zůstává'],
+    ['A completely new menu: you leap in front of the maps, dressed as in the loadout and with your weapon and its skin', 'Úplně nové menu: skáčeš v něm před mapami, oblečený jako ve výbavě a se svou zbraní i jejím skinem'],
+    ['Find a game looks for players in more modes at once, and Edit beside it says which modes and how many players', 'Hledat hru hledá hráče ve více módech naráz a vedle v Upravit si vybereš módy a počet hráčů'],
+    ['New lobby before a match: players, teams, the code for friends and the rules on one page', 'Nové lobby před zápasem: hráči, týmy, kód pro kamarády i pravidla na jedné stránce'],
+    ['New screens for modes, loadout, crates, achievements, settings, changes and credits', 'Nové obrazovky módů, výbavy, beden, achievementů, nastavení, změn a titulků'],
+    ['The pause, the end of a game, the choice of upgrades and the merchant have the new look too', 'Nový vzhled má i pauza, konec hry, výběr vylepšení a obchodník'],
+    ['New light sounds of the menu and a new loading screen', 'Nové lehké zvuky menu a nová načítací obrazovka']
+  ] },
   { version: '0.90.2', date: '2026-12-26', changes: [
     ['Combos, kills, a new level and upgrades hit with a growling bass and a hard kick', 'Komba, zabití, nový level a vylepšení teď udeří vrčícím basem a tvrdým kopákem']
   ] },

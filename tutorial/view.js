@@ -1,5 +1,4 @@
 // Tutorial view: how the player moves, one lesson after another in a yard where a gate opens behind each part. lessons.js says what is taught, plan.js where it stands, place.js draws it, hud.js shows the lesson, first.js offers it to a new player
-import { NOTES } from '../sound/street.js';
 import { createStage3d } from 'engine';
 import { LOOK } from '../game/look.js';
 import { createOwnBody } from '../game/body.js';
@@ -9,20 +8,21 @@ import { tr } from '../lang/index.js';
 import { bare, createMenu } from '../menu/index.js';
 import { NEW_MENU } from '../menu/switch.js';
 import { behind, controlsScreen, graphicsScreen, keysScreen, overScreen, pauseScreen, QUIET, screen, settingsScreen } from '../ui/menu.js';
+import { hudOf } from '../ui/places.js';
 import { known } from './first.js';
 import { LESSONS, createCourse } from './lessons.js';
 import { buildYard } from './place.js';
 import { START, Z } from './plan.js';
 
-const FAST = 3.4, END = 1.6, OFF = 0.35;   // m/s that count as a sprint, s after the last lesson, s after a run along a wall when a vault still belongs to it
+const FAST = 3.4, END = 1.6, OFF = 0.35, NOTES = [0, 2, 4, 7, 9];   // m/s that count as a sprint, s after the last lesson, s after a run along a wall when a vault still belongs to it, notes of the lessons
 
 export const screens = () => bare([
-  screen('tutorial', 'Tutorial', [
+  screen('tutorial', 'Tutorial', hudOf([
     ['text', { name: 'Speed', a: 'lt', x: 10, y: 6, w: 60, h: 12, text: '{fps} fps', font: 'small', color: '#9aa097', edge: 'none' }],
     ['tutorial-lesson', { a: 'ct', x: 0, y: 14, w: 320, h: 84 }],
     ['hud-rounds', { a: 'cb', x: 0, y: -10, w: 92, h: 30 }],
     ['hud-hints', { a: 'cb', x: 0, y: -52, w: 400, h: 14 }]
-  ]),
+  ])),
   pauseScreen('tutorial-away', 'Tutorial', [['Skip this lesson', 'do:next'], ['Start again', 'do:again']], [], 'Paused', [], '', false),
   settingsScreen('tutorial-settings', 'Tutorial, settings'),
   graphicsScreen('tutorial-graphics', 'Tutorial, graphics'),
@@ -39,7 +39,7 @@ export function createTutorialStage(host, { menu, music }) {
   const course = createCourse({ onDone(done, last) {
     yard.open(done.id);
     Object.assign(lesson, { was: done, since: 0 });
-    shooter.sfx.play('combo-step', { note: NOTES[3 + course.at % 5], much: 1, big: last });
+    shooter.sfx.play('combo-step', { note: 7 + NOTES[course.at % 5], much: 1, big: last });
     if (last) { ends = END; shooter.sfx.play('achievement'); }
   } });
   // Moves tell what they are, see did() in shooter.js

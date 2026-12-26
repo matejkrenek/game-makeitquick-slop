@@ -6,12 +6,14 @@ import { NEW_HUD } from '../menu/switch.js';
 // The HUD is in Saira, menus in Barlow. Both are loaded by index.html. The engine draws its own texts in the first five
 const saira = (name, size, weight = 500) => ({ name, family: 'Saira Semi Condensed', weight, size, cap: size * 0.7, line: size * 1.25 });
 const barlow = (name, size, weight = 500) => ({ name, family: 'Barlow Condensed', weight, size, cap: size * 0.7, line: size * 1.25 });
-// The new look has one font in two weights, see ui/plates.js
+// The new menu has one font in two weights, see ui/plates.js. The new HUD has a narrow one
 const jost = (name, size, weight = 500) => ({ name, family: 'Jost', weight, size, cap: size * 0.7, line: size * 1.25 }), HEAVY = 'italic 800';
+const sofia = (name, size, weight = 600) => ({ name, family: 'Sofia Sans Extra Condensed', weight, size, cap: size * 0.7, line: size * 1.2 });
 export const fonts = {
   small: saira('Small', 8), text: saira('Text', 9.5), big: saira('Large', 15, 600), digits: saira('Digits', 8, 600), num: saira('Numbers', 20, 600),
   menu: barlow('Menu', 11.5), 'menu-small': barlow('Menu, small', 8.5), 'menu-item': barlow('Menu item', 15), 'menu-on': barlow('Menu item, chosen', 15, 600), 'menu-title': barlow('Menu title', 26, 600), 'menu-name': barlow('Name of the game', 34, 600), 'menu-play': barlow('Play', 25, 600),
-  ...NEW_HUD && { small: jost('Small', 8.6), text: jost('Text', 10), big: jost('Large', 15, HEAVY), digits: jost('Digits', 8.6, HEAVY), num: jost('Numbers', 21, HEAVY) },
+  ...NEW_HUD && { small: sofia('Small', 9), text: sofia('Text', 10), big: sofia('Large', 16, 800), digits: sofia('Digits', 9, 800), num: sofia('Numbers', 22, HEAVY) },
+  'hud-name': sofia('Name on the HUD', 11, 800), 'hud-num': sofia('Number on the HUD', 15, HEAVY), combo: saira('Combo', 9.5), 'combo-num': saira('Combo, numbers', 20, 600), 'combo-small': saira('Combo, small', 8),
   name: jost('Name', 9, HEAVY), head: jost('Heading', 24, HEAVY)   // of the new menu, see ui/cast.js and ui/plates.js
 };
 // LIME = good or the player's own, WARM = careful, RED = bad
@@ -34,7 +36,7 @@ export function fitText(text, font, width) {
   while (n > 1 && wide(text.slice(0, n) + '…', font) > width) n--;
   return text.slice(0, n).trimEnd() + '…';
 }
-export function lift(g) { g.shadowColor = NEW_HUD ? 'rgba(6,10,6,.95)' : 'rgba(0,0,0,.75)'; g.shadowBlur = (NEW_HUD ? 3.2 : 2.4) * g.getTransform().a; g.shadowOffsetY = 0.4 * g.getTransform().a; }
+export function lift(g) { g.shadowColor = 'rgba(0,0,0,.75)'; g.shadowBlur = 2.4 * g.getTransform().a; g.shadowOffsetY = 0.4 * g.getTransform().a; }
 export function flat(g) { g.shadowColor = 'transparent'; g.shadowBlur = g.shadowOffsetY = 0; }
 
 // Side pictures made by tools/ui/silhouettes.mjs. A weapon without one is written by its name
