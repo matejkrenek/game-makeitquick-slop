@@ -212,6 +212,7 @@ function drillCase(kit, rnd) {
   kit.within([0, h + 0.002, -d / 2 - 0.01], [1.2, 0, 0], () => kit.within([0, -h, -d / 2 - 0.004], 0, () => { half(); plate(kit, 'rubber', w - 0.025, d - 0.025, 0.012, [0, h - 0.024, 0], { r: 0.025, cut: 0.004, n: 4, tint: foam, turn: [-PI / 2, 0, 0] }); for (let i = 0; i < 9; i++) kit.box('rubber', w - 0.06, 0.007, 0.014, [0, h - 0.0195, (i - 4) * 0.034], { tint: foam, edge: 0.003 }); plate(kit, 'plastic', 0.2, 0.07, 0.004, [0, 0.001, 0], { r: 0.01, tint: BLACK, turn: [PI / 2, 0, 0] }); kit.put('boards', board(0.1, 0.1, 'load'), [0.12, h - 0.0115, 0.04], { uv: 'own', turn: [-PI / 2, 0, 0.05] }); }));
   left(kit, rnd, 0.34, ['tape', 'level', 'hammer', 'driver']);
 }
+export { clasp, cyl, dirty, grip, plate, turned };
 export const steelBox = steel;
 export const BOXES = { steel(kit, rnd) { steel(kit, rnd); left(kit, rnd, 0.27); }, trays, plastic, bag, tower, case: drillCase };
 const turns = new WeakMap();
