@@ -4,6 +4,9 @@ export default [
   { version: '0.95.0', date: '2026-12-26', changes: [
     ['In the menu you fly again: flips and kicks one after another without ever landing, now with your own weapon and its skin', 'V menu zase lítáš: salta a kopy jedno za druhým a nikdy nedopadneš, teď už s vlastní zbraní a jejím skinem']
   ] },
+  { version: '0.94.2', date: '2026-12-26', changes: [
+    ['Before a match pictures of weapons have a dark background and names of teams are not underlined', 'Před zápasem mají obrázky zbraní tmavé pozadí a jména týmů nejsou podtržená']
+  ] },
   { version: '0.94.1', date: '2026-12-26', changes: [
     ['Sharper pictures of the first loading and of the loading of every map and mode', 'Ostřejší obrázky úvodního načítání i načítání všech map a módů'],
     ['A smaller label of the map while a mode loads', 'Menší štítek s názvem mapy při načítání módu']
