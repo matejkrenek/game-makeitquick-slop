@@ -4,10 +4,11 @@ import * as THREE from 'three';
 import { columns } from './pile.js';
 
 const { PI, abs, min, max, floor, round, hypot } = Math;
-// By style: 0 panels, 1 bricks, 2 offices, 3 the hospital. wide = about how many m a window takes with the wall around it, high = m of a storey, hole = [left, right, bottom, top] shares of that, deep = m the glass lies in the wall. The shader has the same numbers
+// By style: 0 panels, 1 bricks, 2 offices, 3 and 4 the hospital. wide = about how many m a window takes with the wall around it, high = m of a storey, hole = [left, right, bottom, top] shares of that, deep = m the glass lies in the wall. The shader has the same numbers
 export const STYLES = [
   { wide: 2.9, high: 3, hole: [0.2, 0.8, 0.3, 0.8], deep: 0.16 }, { wide: 2.1, high: 3.3, hole: [0.24, 0.76, 0.22, 0.8], deep: 0.26 },
-  { wide: 1.5, high: 3.5, hole: [0.05, 0.95, 0.28, 0.94], deep: 0.07 }, { wide: 3.3, high: 3.6, hole: [0.22, 0.78, 0.27, 0.72], deep: 0.2 }
+  { wide: 1.5, high: 3.5, hole: [0.05, 0.95, 0.28, 0.94], deep: 0.07 }, { wide: 3.3, high: 3.6, hole: [0.22, 0.78, 0.27, 0.72], deep: 0.2 },
+  { wide: 3.3, high: 3.6, hole: [0.22, 0.78, 0.27, 0.72], deep: 0.03 }   // the same with windows of outside/hospital.js: this is only their glass
 ];
 export const SHOP = { hole: [0.05, 0.95, 0.14, 0.84], deep: 0.3 }, EDGE = 0.6;   // the ground floor of houses with shops, m of the wall over the last storey
 export const heightWith = (h, style) => max(2, round((h - EDGE) / STYLES[style].high)) * STYLES[style].high + EDGE;
@@ -16,7 +17,7 @@ const STONE = ['#a19c90', '#8d877b', '#77756f'], IRON = '#23262a', METAL = '#7c8
 
 const lighter = (c, k) => '#' + new THREE.Color(c).multiplyScalar(k).getHexString();
 // Stairs for fires: landings under the windows with rails, steps between them, the last ladder hangs over the street
-function stairs(p, x, floors, H, one) {
+export function stairs(p, x, floors, H, one) {
   const w = one * 1.7, deep = 1.05;
   for (let i = 1; i < floors; i++) {
     const y = i * H + 0.16;
@@ -44,7 +45,7 @@ function balcony(p, x, y, w, tone, rnd) {
   else if (k < 0.42) { p.box(w * 0.8, 0.02, 0.02, [x, y + 1.75, 0.8], IRON); for (let i = 0; i < 4; i++) if (rnd() < 0.8) p.box(0.42, rnd.of(0.45, 0.85), 0.02, [x - w * 0.3 + i * w * 0.2, y + rnd.of(0.95, 1.2), 0.8], rnd.pick(['#a9a79c', '#6d7f92', '#8a4a42', '#5c6a55'])); }
   else if (k < 0.55) { p.round(0.17, 0.35, [x + w * 0.3, y, 0.8], '#6a4434', { top: 0.22 }); p.put('', new THREE.IcosahedronGeometry(0.32, 1), [x + w * 0.3, y + 0.55, 0.8], { tint: '#2c3423' }); }
 }
-const cooler = (p, x, y, z) => { p.box(0.82, 0.56, 0.36, [x, y, z + 0.18], '#8e9290', { data: [0.3] }); p.put('', new THREE.CylinderGeometry(0.21, 0.21, 0.02, 12), [x - 0.13, y + 0.28, z + 0.37], { tint: '#191b1d', turn: [PI / 2, 0, 0] }); p.box(0.7, 0.05, 0.3, [x, y - 0.05, z + 0.16], IRON); };
+export const cooler = (p, x, y, z) => { p.box(0.82, 0.56, 0.36, [x, y, z + 0.18], '#8e9290', { data: [0.3] }); p.put('', new THREE.CylinderGeometry(0.21, 0.21, 0.02, 12), [x - 0.13, y + 0.28, z + 0.37], { tint: '#191b1d', turn: [PI / 2, 0, 0] }); p.box(0.7, 0.05, 0.3, [x, y - 0.05, z + 0.16], IRON); };
 
 // One wall, seen from outside: x to the right from its middle, z out of it
 function facade(p, long, h, { style, id }, tint, rnd) {
@@ -79,11 +80,11 @@ function facade(p, long, h, { style, id }, tint, rnd) {
   p.box(long, 0.32, 0.12, [0, 0, 0.05], '#3e3f3e');
   if (style < 2) { const x = (rnd() < 0.5 ? -1 : 1) * (long / 2 - 0.7); p.round(0.055, h - 0.6, [x, 0.2, 0.12], IRON, { seg: 6 }); p.box(0.26, 0.26, 0.2, [x, h - 0.62, 0.12], IRON); }
 }
-export function facades(p, o, tint, rnd) {
+export function facades(p, o, tint, rnd, which = [0, 1, 2, 3]) {   // which = sides: to +z, +x, -z, -x
   const { x, z, w, d } = o;
   [[0, 1, w, d], [1, 0, d, w], [0, -1, w, d], [-1, 0, d, w]].forEach(([u, v, long, deep], i) => {
     const cx = x + u * deep / 2, cz = z + v * deep / 2;
-    if (hypot(cx, cz) < NEAR && u * cx + v * cz < 14) p.within([cx, 0, cz], i * PI / 2, () => { p.flat = true; facade(p, long, o.h, o, tint, rnd); p.flat = false; });
+    if (which.includes(i) && hypot(cx, cz) < NEAR && u * cx + v * cz < 14) p.within([cx, 0, cz], i * PI / 2, () => { p.flat = true; facade(p, long, o.h, o, tint, rnd); p.flat = false; });
   });
 }
 const pipe = (p, x, y, z, h) => { p.round(0.11, h, [x, y, z], METAL, { shine: 0.3 }); p.round(0.2, 0.14, [x, y + h, z], METAL, { top: 0.06, shine: 0.3 }); };
