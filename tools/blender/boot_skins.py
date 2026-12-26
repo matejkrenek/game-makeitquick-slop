@@ -42,8 +42,8 @@ class Smooth:
 
 class Box:
     """The space around the right boot as a grid."""
-    def __init__(self):
-        self.low = np.array([134.0, -20, -254])
+    def __init__(self, front):
+        self.low = np.array([134.0, -20, front])
         self.x, self.y, self.z = (a.astype(np.float32) for a in np.meshgrid(*[np.arange(a, b, FINE) for a, b in zip(self.low, (278, 236, 80))], indexing='ij'))
 
     def smooth(self, d):
@@ -202,6 +202,7 @@ class Cut:
     OUTER = (214, 233, 246, 255, 254, 246, 239, 235, 226)
     INNER = (190, 172, 161, 156, 160, 169, 170, 173, 184)
     TOPS = (30, 42, 51, 63, 92, 132, 152, 152, 142)
+    FRONT, LEG = -254, None                  # where the field begins, and from where to where a boot with something high on its toes becomes the shaft
     FLOOR, WELT, WIDER = -14, 15, 4.5        # the ground, the upper edge of the sole, how much wider it is than the boot
 
     def __init__(self, name):
@@ -210,7 +211,7 @@ class Cut:
     @property
     def box(self):
         if self._box is None:
-            self._box = Box()
+            self._box = Box(self.FRONT)
         return self._box
 
     def spring(self, z):
