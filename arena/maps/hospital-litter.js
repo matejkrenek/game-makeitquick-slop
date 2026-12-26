@@ -29,7 +29,7 @@ function draw(g) {
   const scrawl = (x, x1, y, c = '#1f3a7a', high = 7) => { const p = []; for (let u = x, k = rnd() * 9; u < x1; u += 2.2) { k += 0.75 + rnd() * 0.5; if (rnd() < 0.045) { if (p.length > 2) line(p, 1.8, c); p.length = 0; u += 8; } p.push([u + 2.5 * cos(k), y - high * 0.4 + high * 0.5 * sin(k) * (rnd() < 0.12 ? 2.1 : 1)]); } if (p.length > 1) line(p, 1.8, c); };
   const stamp = (t, x, y, turn, c, size = 34) => { g.save(); g.translate(x, y); g.rotate(turn); g.globalAlpha = 0.75; g.font = `800 ${size}px ${FONT}`; const w = g.measureText(t).width + 22; g.strokeStyle = c; g.lineWidth = 4; g.strokeRect(-w / 2, -size * 0.62, w, size * 1.24); text(t, 0, size * 0.36, size, c, { align: 'center', weight: 800 }); g.restore(); };
   const ring = (x, y, r) => { g.strokeStyle = 'rgba(96,58,24,0.4)'; g.lineWidth = 6; g.beginPath(); g.arc(x, y, r, 0.3, 6); g.stroke(); };
-  const head = title => { fill('#1f4f5a', 0, 0, 400, 46); text('CITY HOSPITAL', 18, 33, 27, '#eef2ec', { weight: 800 }); text(title, 384, 32, 20, '#cfe0dc', { align: 'right', max: 200 }); };
+  const head = title => { fill('#1f4f5a', 0, 0, 400, 46); text('CITY HOSPITAL', 18, 33, 27, '#eef2ec', { weight: 800, max: 180 }); text(title, 384, 32, 20, '#cfe0dc', { align: 'right', max: 160 }); };
   const field = (name, x, y, w, value) => { text(name, x, y - 21, 11, '#6a7076'); line([[x, y], [x + w, y]], 1.4, '#8d9296'); if (value) type(value, x + 4, y - 5); else scrawl(x + 6, x + w * rnd.of(0.5, 0.9), y - 3); };
   const art = {
     record() {

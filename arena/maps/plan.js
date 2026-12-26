@@ -21,7 +21,8 @@ export const PIECES = {
   washers: [2.76, 0.86], sheets: [2.4, 0.3], basket: [0.92, 0.66], ironing: [1.5, 0.42], boiler: [1.5, 2.6], tank: [1.04, 1.04], pump: [1.3, 0.72], switchboard: [2.4, 0.46], generator: [2.3, 1.1], drums: [1.24, 1.24], pallet: [1.25, 0.85], boxes: [1.3, 0.9],
   cubicles: [2.94, 1.5], sinks: [2.4, 0.56], bath: [0.86, 1.76], urinals: [2.2, 0.42], bars: [0.8, 2.8], treadmill: [0.84, 1.8], balls: [1.6, 0.66], bike: [0.56, 1.1],
   stacks: [3.1, 0.62], reading: [1.4, 0.7], bookcase: [1.7, 0.4], meeting: [2.6, 1.3], copier: [0.9, 0.7], stove: [1.9, 0.86], steeltable: [2.2, 0.8], fridge: [1.5, 0.8], buffet: [2.8, 0.9],
-  sofa: [2, 0.86], stafflockers: [2.2, 0.5], tv: [1.3, 0.46], coffee: [1.1, 0.6], bunk: [1, 2.05], kiosk: [1.1, 0.66], bin: [0.5, 0.5], cleaning: [0.6, 1.16], heap: [2.2, 1]
+  sofa: [2, 0.86], stafflockers: [2.2, 0.5], tv: [1.3, 0.46], coffee: [1.1, 0.6], bunk: [1, 2.05], kiosk: [1.1, 0.66], bin: [0.5, 0.5], cleaning: [0.6, 1.16], heap: [2.2, 1],
+  stall: [9.76, 0.7], armoury: [5.2, 0.34]
 };
 // ---- Rooms. least = m it needs to both sides, often = how likely it is, most = how many on a floor, windows = whether it has any, ground = what steps sound like, wall and mid = [what, how many at least, at most]
 // rows = things one behind another over the whole room, front = what they face. line = things side by side along the two long walls
@@ -290,7 +291,23 @@ function draw(seed) {
   for (const o of zones) if (o.kind === 'corridor' && wide(o.rect) > deep(o.rect)) for (let x = o.rect[0] + 6; x < o.rect[2] - 4; x += 0.5) { const z = middle(o.rect)[1], near = items.filter(it => meets(it.rect, [x - 3.6, z - 0.9, x + 0.9, z + 0.9])).length + (lit.some(l => Math.hypot(l.at[0] - x, l.at[1] - z) < 3) ? 0 : 0.5); if (!show || near < show.near) show = { near, at: [x, z] }; }
   return { seed, department, zones, box, edges, gates, broken, items, lit, off, show: show.at, theme: rnd.int(0, 3), start: [0, SOUTH + T / 2 + LIFT.deep / 2 + 0.1] };
 }
+// ---- The merchant between two floors: one room before the lift, no ways in for zombies. Numbers from SHOP are his, so whoever sends or keeps the number of a floor needs nothing more
+export const SHOP = 1.9e9, isShop = seed => seed >= SHOP;
+const BACK = SOUTH - 8.4, STALL = BACK + 2.5;   // m: the wall behind him, the middle of his counter
+export const MERCHANT = { at: [0, STALL - 1.05], face: [0, 1.5, STALL], reach: 1.9 };   // where he stands, what the player is shown the way to, m from the counter to where one can talk to him
+export function planShop(seed) {
+  const rnd = chance(seed), box = [-5, BACK, 5, SOUTH], zones = [{ kind: 'foyer', type: 'shop', rect: [...box] }], edges = edgesOf(zones, box), items = [];
+  edges.find(e => !e.turn && e.z === SOUTH).holes.push({ kind: 'lift', at: 0, w: LIFT.door, y1: LIFT.high });
+  const put = (id, at, turn = 0) => { const it = { id, at, turn, zone: 0 }; items.push(Object.assign(it, { rect: rectOf(it) })); }, wall = 5 - T / 2, side = (id, s, z) => put(id, [s * (wall - PIECES[id][1] / 2 - 0.03), z], s > 0 ? -PI / 2 : PI / 2);
+  put('armoury', [0, BACK + T / 2 + 0.2]); put('stall', [0, STALL]);
+  put('shelf', [-4 + 0.55, BACK + T / 2 + 0.32]); put('boxes', [3.9, BACK + T / 2 + 0.5]);   // behind the counter
+  const s = rnd.pick([-1, 1]);
+  side('sofa', s, STALL + 2.1); side('bin', s, STALL + 3.9); side(rnd.pick(['drums', 'pallet']), -s, STALL + 1.6); side(rnd.pick(['vending', 'stafflockers', 'files']), -s, STALL + 3.7);
+  const lamp = (x, z, power, far) => ({ zone: 0, at: [x, z], along: true, need: 1, power, far });
+  return { seed, department: 0, zones, box, edges, gates: [], broken: [], items, lit: [lamp(0, STALL - 1, 15, 7), lamp(-2.6, STALL + 2.9, 13, 8), lamp(2.6, STALL + 2.9, 13, 8)], off: [], show: [0, STALL + 2.6], theme: 2, start: [0, SOUTH + T / 2 + LIFT.deep / 2 + 0.1], shop: true };
+}
 export function planFloor(seed) {
+  if (isShop(seed)) return planShop(seed);
   let plan = null;
   for (let i = 0; i < 60; i++) { plan = draw(seed + i * 7919); if (!problemsOf(plan).length) return Object.assign(plan, { tries: i + 1 }); }
   throw new Error('No floor from ' + seed);
