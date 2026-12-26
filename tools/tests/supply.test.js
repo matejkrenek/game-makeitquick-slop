@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { SUPPLY, createNeed, createSupply, placeFor } from '../../arena/supply.js';
 import { reloadingShells } from '../../range/pump.js';
+import { styleOf } from '../../range/reloads.js';
 import { createFlow } from '../../engine/3d/flow.js';
 
 const glock = { id: 'glock-19', full: 15 }, ak = { id: 'ak-47', full: 30 };
@@ -49,4 +50,8 @@ test('a shotgun takes no more shells than there are', () => {
   const shells = now => reloadingShells(now, () => 0.5).filter(m => m[1] === 'shell').length;
   assert.equal(shells({ rounds: 1, open: false }), 5);
   assert.equal(shells({ rounds: 1, open: false, spare: 2 }), 2);
+});
+test('a magazine that would be kept is dropped where its rounds are lost', () => {
+  const now = { had: true, open: false, calm: true, rounds: 9 }, kept = more => Array.from({ length: 200 }, () => styleOf({ ...now, ...more }).out).includes('keep');
+  assert.ok(kept({})); assert.ok(!kept({ wastes: true }));
 });

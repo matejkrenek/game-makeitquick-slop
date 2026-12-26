@@ -81,11 +81,11 @@ export function createBoxes({ scene, person }, { say, onTake }) {
         if (k === 1 && far(p) < TAKES && abs(person.position.y - p.root.position.y) < HIGH && onTake(p.what)) p.on = p.root.visible = false;
       }
     },
-    // Marks over them, at the edge of the picture when they are out of sight
+    // Marks over first aid, at the edge of the picture when they are out of sight
     paint(g, w, h) {
       const { camera } = person;
       for (const p of all) {
-        if (!p.on || far(p) < NEAR) continue;
+        if (!p.on || p.what !== 'aid' || far(p) < NEAR) continue;
         v.copy(p.root.position); v.y += 0.62; v.applyMatrix4(camera.matrixWorldInverse);
         const behind = v.z > -0.1;
         let x, y;
@@ -94,7 +94,7 @@ export function createBoxes({ scene, person }, { say, onTake }) {
         const mid = hypot(px - w / 2, py - h / 2);
         g.save();
         g.globalAlpha *= (0.35 + 0.5 * min(1, mid / 90)) * min(1, p.age / RISE);   // never bright over the sights
-        icon(g, p.what, px, py);
+        icon(g, px, py);
         write(g, `${round(far(p))} m`, px, py + 11.5, { align: 0.5, raw: true });
         g.restore();
       }
@@ -102,10 +102,8 @@ export function createBoxes({ scene, person }, { say, onTake }) {
   };
   return boxes;
 }
-function icon(g, what, x, y) {
-  g.fillStyle = 'rgba(12,15,13,.8)'; g.strokeStyle = COLOR[what]; g.lineWidth = 0.8;
+function icon(g, x, y) {
+  g.fillStyle = 'rgba(12,15,13,.8)'; g.strokeStyle = COLOR.aid; g.lineWidth = 0.8;
   g.beginPath(); g.roundRect(x - 6.5, y - 6.5, 13, 13, 2.5); g.fill(); g.stroke();
-  g.fillStyle = COLOR[what];
-  if (what === 'aid') { g.fillRect(x - 1.3, y - 4, 2.6, 8); g.fillRect(x - 4, y - 1.3, 8, 2.6); return; }
-  for (const u of [-3, 0, 3]) { g.beginPath(); g.moveTo(x + u - 1, y + 3.8); g.lineTo(x + u - 1, y - 1.6); g.quadraticCurveTo(x + u, y - 5.4, x + u + 1, y - 1.6); g.lineTo(x + u + 1, y + 3.8); g.fill(); }
+  g.fillStyle = COLOR.aid; g.fillRect(x - 1.3, y - 4, 2.6, 8); g.fillRect(x - 4, y - 1.3, 8, 2.6);
 }

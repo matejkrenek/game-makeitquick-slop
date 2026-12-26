@@ -1,6 +1,10 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.38.0', date: '2026-12-26', changes: [
+    ['Against zombies you lose the rounds left in a magazine when you change it, so load at the right moment', 'Když proti zombíkům přebiješ, přijdeš o náboje, které v zásobníku zbyly. Vybírej si, kdy přebít'],
+    ['Boxes of rounds have no marks on the screen any more, look for their light', 'Bedýnky s náboji už nemají na obrazovce značky, hledej je podle světla']
+  ] },
   { version: '0.37.0', date: '2026-12-26', changes: [
     ['The hospital is another one in every game: its rooms, corridors and things are put together anew', 'Nemocnice je v každé hře jiná: pokoje, chodby i vybavení se skládají znovu'],
     ['After every five waves a boss comes. There are three, and each fights in its own way', 'Po každých pěti vlnách přijde boss. Jsou tři a každý bojuje jinak'],
