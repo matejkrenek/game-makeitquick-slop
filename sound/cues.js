@@ -200,8 +200,9 @@ export const adaptive = {
     quiet('cz-quiet-fire', 'CZ through the suppressor', 3, 'crisp-close', take('crisp-close', 0.12, { name: 'Light steel', pitch: 4, room: 0.3 })),
     quiet('pdp-quiet-fire', 'Walther through the suppressor', -4, 'slide-catch', take('shot-low', 0.12, { name: 'Weight of the slide', lp: 380, pitch: -6, room: 0.3, loud: 1 })),
     quiet('colt-quiet-fire', 'Colt through the suppressor', -6, 'slide-catch', take('steel', 0.12, { name: 'Steel frame', pitch: -3, room: 0.3, loud: 1 }), take('shot-low', 0.16, { name: 'Weight of the bullet', lp: 320, pitch: -7, room: 0.3, loud: 1 })),
+    quiet('mp5-quiet-fire', 'MP5 through the suppressor', 1, 'carrier-front', take('carrier-front', 0.24, { name: 'Bolt', pitch: 3, at: 0.03, room: 0.25, vary: 0.8, loud: 1 })),
     quiet('mac-quiet-fire', 'MAC-10 through the suppressor', -5, 'heavy-close', take('heavy-close', 0.26, { name: 'Bolt slams shut', pitch: -3, room: 0.25, vary: 0.8, loud: 1 }), take('mag-knock', 0.14, { name: 'Sheet steel', pitch: -5, lp: 2600, room: 0.2 })),
-    ...devices('', 'Glock', GLOCK), ...devices('cz-', 'CZ', CZ), ...devices('pdp-', 'Walther', WALTHER), ...devices('colt-', 'Colt', COLT), ...devices('mac-', 'MAC-10', MAC),
+    ...devices('', 'Glock', GLOCK), ...devices('cz-', 'CZ', CZ), ...devices('pdp-', 'Walther', WALTHER), ...devices('colt-', 'Colt', COLT), ...devices('mac-', 'MAC-10', MAC), ...devices('mp5-', 'MP5', MP5),
     // Tight and hard, all of it at once
     shot('shotgun-choke-fire', 'Shotgun through the choke', { to: 0.15, hold: 0.07, back: 0.3 }, ...other(PUMP, { pitch: 3, vol: 0.75, low: 0.6, hp: 260, room: 0.7 }),
       take('crisp', 0.6, { name: 'Edge', hp: 1800, pitch: -1, room: 0.4, vary: 0.4, loud: 0.8 }), take('magnum', 0.4, { name: 'Punch', pitch: 2, room: 0.4, vary: 0.4, loud: 1 })),
