@@ -14,7 +14,7 @@ import { carried } from './weapons.js';
 import { createDrops } from './drops.js';
 import { FIGHTERS } from './fighters.js';
 import { at as tempo } from './tempo.js';
-import { STRIKES, kickOf, shoveOf } from '../arena/strikes.js';
+import { STRIKES, kickOf, pushed, shoveOf } from '../arena/strikes.js';
 import { clear } from '../duel/brain.js';
 import { fitting, fittingAt } from './fitting.js';
 import { putBack } from './inspects.js';
@@ -426,12 +426,15 @@ export function createShooter({ room = 'range', table = false, from = null, grou
   const idle = () => !script && !carry && !working() && !swap.on && !shove.on;
   const calm = () => idle() && busy <= 0 && !stage.input.down('fire') && !stage.input.down('aim');
   const balances = person => (person.sliding || person.wallrun?.kind.hand === 'out') && !person.vault && gun.hands.grips.has('balance') && calm() && !person.focus;
+  const handy = () => idle() || looking || shove.on, gripped = () => shooter.melee?.grip?.() ?? null;   // handy = hands that can push
   // F and V: a press during a strike waits for its end
   function strikes(dt, wanted) {
     const { person } = stage, now = person.striking;
     if (now) since = 0; else since += dt;
     if (wanted) asks = wanted;
     if (!asks || now && now.t < now.kind.free) return;
+    // Whoever is held gets free also with hands that load: then the leg does it
+    if (asks === 'shove' && gripped() && !handy()) { shooter.strike('kick-knee'); asks = null; return; }
     const others = shooter.melee?.others() ?? [], again = since < AGAIN;
     shooter.strike(asks === 'kick' ? kickOf(person, others, { again: again && lastStrike.startsWith('kick') && lastStrike !== 'kick-spin', last: lastKick }) : shoveOf(person, others, { long: !!long(), again: again && lastStrike.startsWith('shove'), last: lastPush }));
     asks = null;
@@ -440,12 +443,12 @@ export function createShooter({ room = 'range', table = false, from = null, grou
   function lands({ id }) {
     const { melee } = shooter, { person } = stage, { reach, push } = STRIKES[id];
     if (!melee) return;
-    const all = whomStrikes(person, reach, melee.others(), (a, b) => clear(a, b, person.walls));
+    const whom = reach => whomStrikes(person, reach, melee.others(), (a, b) => clear(a, b, person.walls)), all = melee.crowd ? pushed(id, whom, gripped(), person.position) : whom(reach).map(hit => ({ hit, id }));
     if (all.length) shooter.combo?.did(soundOf(id) ? 'push' : 'kick');   // first, so that a kill by it counts it too
-    for (const hit of all) melee.onHit(hit, id);
+    for (const { hit, id } of all) melee.onHit(hit, id);
     if (!all.length) return false;
     const how = soundOf(id);
-    sfx.play(how ? 'shove-hit' : 'kick-hit', { force: Math.min(1, push / (how ? 1.5 : 2)), ...how ?? { place: all[0].part === 'head' ? 'head' : 'body' } });
+    sfx.play(how ? 'shove-hit' : 'kick-hit', { force: Math.min(1, push / (how ? 1.5 : 2)), ...how ?? { place: all[0].hit.part === 'head' ? 'head' : 'body' } });
     stage.senses.feel({ shake: [0.35, 0.2, 0.4], punch: 0.5 }, 0.6);
     return true;
   }
@@ -454,7 +457,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
   // A move begins, its id in arena/style.js
   const did = id => { shooter.focus?.did(id); shooter.combo?.did(id); };
   const shooter = {
-    // Strikes from near. melee = { others: () => puppets or `one` of figures that may be hit, onHit({ one, part, at, way }, id) }, set by the place, null = it hits nobody. What it does to them is up to the place, see arena/strikes.js
+    // Strikes from near. melee = { others: () => puppets or `one` of figures that may be hit, onHit({ one, part, at, way }, id) }, set by the place, null = it hits nobody. crowd: true = a push moves more of them at once, grip() = the one that holds the player or null: V gets it off whatever the hands do and wherever the player looks. What it does to them is up to the place, see arena/strikes.js
     melee: null,
     faces: () => [],   // others in the way of a push that this one only shows, without `melee`: whoever is a double of the player
     focus: null,   // the slow motion that has to be earned, see focus.js, set by the place. null = T is free, as on the range
@@ -468,7 +471,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     strike(id, seed = Math.random()) {
       const how = BLOWS[id], { person } = stage;
       // Hands that load or change the weapon have no time for it. One who is led did it already in the other game
-      if (!how || how.hands && !person.led && !(idle() || looking || shove.on)) return false;
+      if (!how || how.hands && !person.led && !handy()) return false;
       if (!person.strike({ ...how, ...varyOf(how, seed) })) return false;
       if (looking) stopLooking();
       lastStrike = id;
@@ -696,7 +699,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       const { climbing } = s.person;
       if (!climbing) rungs = []; else while (rungs.length && climbing.t >= rungs[0][0]) rungs.shift()[1]();
       const kicks = pressed(s, 'kick'), shoves = pressed(s, 'shove');
-      strikes(dt, !working() && (kicks ? 'kick' : shoves && (idle() || looking || shove.on) ? 'shove' : null));
+      strikes(dt, !working() && (kicks ? 'kick' : shoves && (handy() || gripped()) ? 'shove' : null));
       if (balancing) {   // it shakes with the ground and rises as the slide slows down
         sway += dt;
         const slower = Math.max(0, 1 - s.person.speed / 6);

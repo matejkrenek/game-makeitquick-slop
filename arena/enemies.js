@@ -5,7 +5,7 @@ import { createFall } from '../sound/fall.js';
 import { createFlesh } from '../sound/flesh.js';
 import { createAcid } from './acid.js';
 import { STEP, createHeights } from './heights.js';
-import { STRIKES } from './strikes.js';
+import { CROWD, STRIKES } from './strikes.js';
 import { BOSSES, BURST, CHARGE, KINDS, LEGLESS, LIMBS, QUAKE, SPIT, VOLLEY, WEAPONS, harmOf, holds } from './waves.js';
 
 const { min, max, exp, hypot, atan2, abs, sin, cos, random, PI } = Math;
@@ -123,10 +123,11 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
     if (!live.includes(one)) return false;
     return harm(one, { part: 'chest', harm: much, raw: 0, power, push: power * d.kind.stagger, fall: power * 1.5, way, at: null, blown: true, tears: d.health <= much && power > 1.5 && random() < 0.5 ? pick(['arm_L', 'arm_R', 'shin_L', 'shin_R']) : null, throws: flies ? throws * heavy : 0, stun: 0.45, floors: floors && !d.crawls && d.kind.stagger > 0.2 });
   }
-  // A strike of the player from near, hit = as whomStrikes() of the engine gives it. Heavy ones are thrown less
+  // A strike of the player from near, hit = as whomStrikes() of the engine gives it. Heavy ones are thrown less, but whoever holds the player always lets go
   function strike({ one, part, at, way: { x, y, z } }, id) {
-    const d = one.data, { push, fells, throws, stun, floors } = STRIKES[id], heavy = max(0.3, d.kind.stagger) / one.scale, much = powers.boot && id.startsWith('kick') && d.kind.health <= 100 ? 1e6 : harmOf(id, part) * powers.strikes;
-    harm(one, { part, harm: much, raw: 0, power: 1, push: push * heavy, fall: fells * 1.3, way: new THREE.Vector3(x, y, z).normalize(), at: new THREE.Vector3(...at), tears: d.health <= much && part === 'head' && STRIKES[id].harm >= 35 && random() < 0.5 ? 'head' : null, throws: throws * heavy * hypot(x, y, z), stun, floors: floors && !d.crawls && one.climb >= 1 && d.kind.stagger > 0.2, with: id });
+    const d = one.data, { push, fells, throws, stun, floors } = STRIKES[id], held = one === enemies.held, heavy = max(held ? CROWD.off[0] : 0.3, d.kind.stagger) / one.scale, speed = max(throws, held ? CROWD.off[1] : 0) * heavy, much = powers.boot && id.startsWith('kick') && d.kind.health <= 100 ? 1e6 : harmOf(id, part) * powers.strikes;
+    if (held) enemies.free(one, { way: { x, z }, throws: speed });
+    harm(one, { part, harm: much, raw: 0, power: 1, push: push * heavy, fall: fells * 1.3, way: new THREE.Vector3(x, y, z).normalize(), at: new THREE.Vector3(...at), tears: d.health <= much && part === 'head' && STRIKES[id].harm >= 35 && random() < 0.5 ? 'head' : null, throws: speed * hypot(x, y, z), stun: stun * (held || id.startsWith('shove') ? CROWD.lasts : 1), floors: floors && !d.crawls && one.climb >= 1 && d.kind.stagger > 0.2, with: id });
   }
   // A bloater goes off: whoever is near gets its share
   function burst(one) {

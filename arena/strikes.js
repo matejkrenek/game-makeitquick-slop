@@ -21,6 +21,19 @@ export function toss(person, { x, z }, { throws, stun, floors }) {
   if (floors) person.knock(x * throws, z * throws, [0, 0, 0].map(() => Math.random() * 2 - 1));
   else person.shove(x * throws, z * throws, stun);
 }
+// Hands in a crowd: a push there reaches further and to the sides, most = how many it moves at once, the others get no more than the open palm.
+// lasts = times longer they stumble than a person does, off = share of a throw even the heaviest one takes when it is torn off the player whom it holds, and m/s it is at least
+export const CROWD = { far: 1.6, wide: 1.05, most: 3, lasts: 1.6, off: [0.6, 6] };
+// Whom a push hits in a crowd, whom(reach) = as whomStrikes() of the engine gives them, grip = who holds the player: it is always the first one, wherever the player looks. Gives [{ hit, id }]
+export function pushed(id, whom, grip = null, from = null) {
+  const { reach } = STRIKES[id], first = grip ? [torn(grip, from)] : whom(reach), all = [...first];
+  if (id.startsWith('shove')) for (const hit of whom({ ...reach, far: Math.max(reach.far, CROWD.far), wide: CROWD.wide, many: true })) if (all.length < CROWD.most && !all.some(o => o.one === hit.one)) all.push(hit);
+  return all.map((hit, i) => ({ hit, id: i ? 'shove-palm' : id }));
+}
+function torn(one, from) {
+  const { x, z } = one.position, d = Math.hypot(x - from.x, z - from.z) || 1, way = { x: (x - from.x) / d, y: 0.08, z: (z - from.z) / d }, { chest } = one.parts;
+  return { one, part: 'chest', at: [chest.x - way.x * 0.12, chest.y + 0.15, chest.z - way.z * 0.12], way, far: d };
+}
 const CHEST = 0.95;   // m between the middles of both, nearer there is no room to stretch an arm
 
 // The nearest one in front, null = nobody
