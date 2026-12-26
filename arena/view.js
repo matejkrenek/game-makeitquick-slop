@@ -662,7 +662,7 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
   const stage = createStage3d(host, {
     look: LOOK,
     live: ['arena'], guard: true, away: 'arena-away', person: { x: 0, z: 0 },
-    data: { keys: KEYS, sofar: () => ({ sides: [{ men: everybody() }] }), hints: [], fps: 0, hp: PLAYER.health, max_hp: PLAYER.health, wave: 0, round: '', boss: null, bosses: 0, floor: 1, level: 1, levels, left: 0, kills: 0, heads: 0, falls: 0, score: 0, earned: 0, cash: 0, message: '', hint: '', result: '', mates: [], people: [], unknown: false, watching: false, watched: null, ping: '', net: '', friend: '', code: '', guest: false, standing: 'Paused', invite: '', calls: '', search: '', seek: 'Search for players', best: 0, fresh: false, furthest: 0, record: '', loading: false, begun: false, shooter },
+    data: { keys: KEYS, sofar: () => ({ sides: [{ men: everybody() }], map: place?.id }), hints: [], fps: 0, hp: PLAYER.health, max_hp: PLAYER.health, wave: 0, round: '', boss: null, bosses: 0, floor: 1, level: 1, levels, left: 0, kills: 0, heads: 0, falls: 0, score: 0, earned: 0, cash: 0, message: '', hint: '', result: '', mates: [], people: [], unknown: false, watching: false, watched: null, ping: '', net: '', friend: '', code: '', guest: false, standing: 'Paused', invite: '', calls: '', search: '', seek: 'Search for players', best: 0, fresh: false, furthest: 0, record: '', loading: false, begun: false, shooter },
     actions: { ...shooter.actions, ...PICKS, board: ['Tab'], ...testing.actions },
     async build(s) {
       const { person } = s, turn = person.look;
