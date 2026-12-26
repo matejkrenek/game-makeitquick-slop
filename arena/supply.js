@@ -7,9 +7,9 @@ const { min, max, round } = Math;
 export const SUPPLY = {
   start: 3, box: 2, most: 6,   // magazines beside the weapon at the start, in a box, and the most the player can carry
   share: 0.5,                   // part of a box that a weapon gets which is not in the hand
-  every: 750,                   // health of dead zombies after which another box of rounds comes, so tougher waves bring more of them
-  out: 3,                       // boxes of rounds that lie on the map at most
-  heals: 0.4, rest: 25          // part of the whole health in a first aid kit, s at least between two of them
+  every: 1500,                  // health of dead zombies after which another box of rounds comes, so tougher waves bring more of them
+  out: 2,                       // boxes of rounds that lie on the map at most
+  heals: 0.4, rest: 60          // part of the whole health in a first aid kit, s at least between two of them, also when a new wave begins
 };
 const LOW = 0.5, POOR = 1, SOON = 2;   // health under which another first aid kit comes, magazines for all weapons together under which rounds come at once, s it takes
 
@@ -35,7 +35,7 @@ export function createNeed() {
     update(dt, { on, magazines, health, ammo, aid }) {
       const list = [];
       calm = max(0, calm - dt);
-      if (on && !begun) { if (!ammo) list.push({ what: 'ammo', near: false }); if (!aid) { list.push({ what: 'aid', near: false }); calm = SUPPLY.rest; } }
+      if (on && !begun) { if (!ammo) list.push({ what: 'ammo', near: false }); if (!aid && !calm) { list.push({ what: 'aid', near: false }); calm = SUPPLY.rest; } }
       begun = on;
       if (dead >= SUPPLY.every) { dead -= SUPPLY.every; if (ammo + list.length < SUPPLY.out) list.push({ what: 'ammo', near: false }); }
       // Nobody is left without a round: another box comes as long as none lies there
