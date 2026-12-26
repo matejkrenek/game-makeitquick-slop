@@ -157,9 +157,30 @@ def unwrap(objects, margin):
             o.data.uv_layers.remove(o.data.uv_layers[0])
         o.data.uv_layers.new(name='UVMap')
     bpy.context.view_layer.objects.active = objects[0]
+    # Every finger on its own: two that stand side by side would lie over each other in one piece and share their colours
+    pieces = 1
+    for o in objects:
+        names = [g.name.rstrip('123') if g.name[-1] in '123' else '' for g in o.vertex_groups]
+        kinds = sorted({k for k in names if k})
+        weights = np.zeros((len(o.data.vertices), len(kinds) + 1))
+        for i, v in enumerate(o.data.vertices):
+            for g in v.groups:
+                weights[i, kinds.index(names[g.group]) + 1 if names[g.group] else 0] += g.weight
+        o['pieces'] = [int(weights[list(p.vertices)].sum(0).argmax()) for p in o.data.polygons]
+        pieces = max(pieces, len(kinds) + 1)
+    bpy.context.tool_settings.mesh_select_mode = False, False, True
+    for k in range(pieces):
+        for o in objects:
+            o.data.vertices.foreach_set('select', np.zeros(len(o.data.vertices), bool))
+            o.data.edges.foreach_set('select', np.zeros(len(o.data.edges), bool))
+            o.data.polygons.foreach_set('select', np.array(o['pieces']) == k)
+        bpy.ops.object.mode_set(mode='EDIT')
+        bpy.ops.uv.smart_project(angle_limit=1.05, island_margin=0.0, scale_to_bounds=False)
+        bpy.ops.object.mode_set(mode='OBJECT')
+    for o in objects:
+        del o['pieces']
     bpy.ops.object.mode_set(mode='EDIT')
     bpy.ops.mesh.select_all(action='SELECT')
-    bpy.ops.uv.smart_project(angle_limit=1.05, island_margin=0.0, scale_to_bounds=False)
     bpy.ops.uv.select_all(action='SELECT')
     bpy.ops.uv.average_islands_scale()
     bpy.ops.uv.pack_islands(rotate=True, margin_method='FRACTION', margin=margin, shape_method='AABB')

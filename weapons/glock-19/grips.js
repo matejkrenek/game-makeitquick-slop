@@ -216,7 +216,8 @@ export const skins = [
   { id: 'tactical', name: 'Tactical' },
   { id: 'rubber', name: 'Black rubber', model: address('arm-rubber') },
   { id: 'christmas', name: 'Christmas', model: address('arm-christmas') },
-  ...[['night', 'Night city'], ['glacier', 'Glacier'], ['lava', 'Lava'], ['viper', 'Viper'], ['cognac', 'Cognac'], ['tartan', 'Tartan'], ['street', 'Street fight'], ['wave', 'Big wave'], ['toxic', 'Toxic'], ['regal', 'Royal gold']]
+  ...[['night', 'Night city'], ['glacier', 'Glacier'], ['lava', 'Lava'], ['viper', 'Viper'], ['cognac', 'Cognac'], ['tartan', 'Tartan'], ['street', 'Street fight'], ['wave', 'Big wave'], ['toxic', 'Toxic'], ['regal', 'Royal gold'],
+    ['showtime', 'Showtime'], ['jackpot', 'Jackpot'], ['disco', 'Disco'], ['xray', 'X-ray'], ['toon', 'Cartoon'], ['paws', 'Cat paws'], ['dishes', 'Washing up'], ['googly', 'Googly eyes']]
     .map(([id, name]) => ({ id, name, model: address('arm-' + id) }))
 ];
 // Both hands at the start on the range, `wrist` = how far it bends (engine/3d/arms.js): elbows go apart as in a real stance, and for the Objects view the place of the eyes over the sights

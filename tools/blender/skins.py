@@ -14,6 +14,7 @@ import numpy as np
 from cuts import driver, sport, tactical, wraps
 from finishes import cognac, cloth, field, glacier, lava, night, regal, skin, street, tartan, toxic, viper, wave
 from hand import FINGERS, across_hand, around_finger, ease, groove, noise3, palm_side, places
+from party import bones, cartoon, disco, dishes, googly, household, jackpot, mirrors, monster, paw, showtime, tabby, toon, xray
 from surface import attr, make
 
 
@@ -141,5 +142,9 @@ SKINS = {
         ('night', SPORT, night), ('glacier', SPORT, glacier), ('lava', SPORT, lava),
         ('viper', DRIVER, viper), ('cognac', DRIVER, cognac), ('tartan', DRIVER, tartan),
         ('street', WRAPS, street), ('wave', WRAPS, wave),
-        ('toxic', ARMOUR, toxic), ('regal', ARMOUR, regal))}
+        ('toxic', ARMOUR, toxic), ('regal', ARMOUR, regal),
+        # Loud and funny ones, party.py
+        ('showtime', SPORT, showtime), ('jackpot', ARMOUR, jackpot), ('disco', (mirrors, 1.0, (1.2, 3.0), KNITTED), disco), ('xray', (bones, 1.0, (1.2, 3.0), KNITTED), xray),
+        ('toon', (cartoon, 1.0, (1.4, 3.4), (0.16, 13, 1.6, 0.08)), toon), ('paws', (paw, 1.0, (1.4, 3.2), BOUND), tabby),
+        ('dishes', (household, 0.8, (1.6, 4.0), THIN), dishes), ('googly', (monster, 1.0, (1.2, 3.0), KNITTED), googly))}
 }
