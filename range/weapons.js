@@ -55,7 +55,7 @@ import { svd } from '../weapons/svd/parts.js';
 import { shooting as svdShooting } from '../weapons/svd/shooting.js';
 import { COATS, finishes } from '../weapons/finishes.js';
 import { inside } from '../weapons/inside.js';
-import { akSights, coltSights, deagleSights, glockSights } from '../weapons/sights/sights.js';
+import { akSights, coltSights, deagleSights, glockSights, macSights, pumpSights, r8Sights } from '../weapons/sights/sights.js';
 import { RAILS } from '../weapons/rail/rails.js';
 import { coltMuzzles, macMuzzles, pistolMuzzles } from '../weapons/muzzle/muzzles.js';
 import { akGrips, ssgGrips, svdGrips } from '../weapons/foregrips/foregrips.js';
@@ -92,7 +92,7 @@ export const arsenal = [
   },
   {
     id: 'pump-shotgun', slot: 'long', name: 'Remington 870', data: { ...pumpShotgun, mechanics: pumpMechanics, shooting: pumpShooting, hands: pumpHands },
-    full: 6, reload: reloadingShells, unload: unloadingShells, inspect: inspectingPump, pump: pumping, finish: finishing, sights: [], idle: idleRifle, slim: -0.03
+    full: 6, reload: reloadingShells, unload: unloadingShells, inspect: inspectingPump, pump: pumping, finish: finishing, sights: pumpSights, idle: idleRifle, slim: -0.03
   },
   {
     id: 'ak-47', slot: 'long', name: 'AK-47', data: { ...ak47, mechanics: akMechanics, shooting: akShooting, hands: akHands },
@@ -115,7 +115,7 @@ export const arsenal = [
   },
   {
     id: 'r8-revolver', name: 'R8 Revolver', data: { ...r8Revolver, mechanics: r8Mechanics, shooting: r8Shooting, hands: r8Hands }, ...wheelgun,
-    full: 8, pull: 0.16, sights: [], from: [-0.16, -0.34, 0.14], under: [0, -0.14, 0.05]
+    full: 8, pull: 0.16, sights: r8Sights, from: [-0.16, -0.34, 0.14], under: [0, -0.14, 0.05]
   },
   {
     id: 'ssg10', slot: 'long', name: 'SSG 10', data: { ...ssg10, mechanics: ssgMechanics, shooting: ssgShooting, hands: ssgHands },
@@ -127,7 +127,7 @@ export const arsenal = [
   },
   {
     id: 'mac-10', slot: 'long', name: 'MAC-10', small: true, data: { ...mac10, mechanics: macMechanics, shooting: macShooting, hands: macHands }, ...openBolt,
-    full: 30, sights: [], muzzles: macMuzzles, from: [-0.16, -0.38, 0.14], under: [0, -0.2, 0.04], modes: true
+    full: 30, sights: macSights, muzzles: macMuzzles, from: [-0.16, -0.38, 0.14], under: [0, -0.2, 0.04], modes: true
   },
   {
     id: 'm79', slot: 'long', name: 'M79', data: { ...m79, mechanics: m79Mechanics, shooting: m79Shooting, hands: m79Hands }, ...breaking,
