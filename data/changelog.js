@@ -1,6 +1,9 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.148.1', date: '2026-12-26', changes: [
+    ['Skyscraper: barriers, the cage with gas bottles, cones, tins of paint, shovels and the weights on the tarpaulins are drawn in detail and in more kinds. Bullets go through the wire of the cage and over the slopes of a barrier', 'Mrakodrap: zábrany, klec s plynovými lahvemi, kužely, plechovky s barvou, lopaty a závaží na plachtách jsou detailní a je jich víc druhů. Střely proletí drátem klece i kolem šikmých stěn zábran']
+  ] },
   { version: '0.148.0', date: '2026-12-26', changes: [
     ['Zombies: the film at the end and its replays play the main theme, and it ends when you fall. Saved videos sound the same', 'Zombíci: ve filmu na konci hry i v jeho záznamech hraje hlavní téma a skončí, když padneš. Stažená videa zní stejně']
   ] },
