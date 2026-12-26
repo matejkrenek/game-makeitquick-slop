@@ -17,7 +17,8 @@ function state(item) {
   if (done) return `<button class="push" data-f="claim-${id}" data-do="claim" data-press="unlock" data-id="${id}">${t('Claim')} ${pays(item.pays)}</button>`;
   return goal > 1 ? `${line(now, goal)}<span>${now} / ${goal}</span>${pays(item.pays)}` : pays(item.pays);
 }
-const card = item => `<div class="feat slab ${item.done ? '' : 'not'}" data-rank="${item.rank}"><div class="head"><div class="art">${picture(item.icon)}</div><div><b class="t">${esc(t(item.name))}</b><p>${esc(t(item.note, ...item.with ?? []))}</p></div></div><div class="end">${state(item)}</div></div>`;
+// One without a button can be reached by the arrows too, that is how the list rolls without a mouse
+const card = item => `<div class="feat slab ${item.done ? '' : 'not'}" data-rank="${item.rank}" ${item.done && !item.claimed ? '' : `data-f="feat-${item.id}" tabindex="0"`}><div class="what"><div class="art">${picture(item.icon)}</div><div><b class="t">${esc(t(item.name))}</b><p>${esc(t(item.note, ...item.with ?? []))}</p></div></div><div class="end">${state(item)}</div></div>`;
 
 export const achievements = {
   title: 'Achievements', place: 'film',
