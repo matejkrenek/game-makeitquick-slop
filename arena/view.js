@@ -37,6 +37,7 @@ import { LISTS, settings } from '../ui/settings.js';
 import { READY } from '../ui/levels.js';
 import { counter } from '../ui/shop.js';
 import { names } from '../ui/names.js';
+import { hudOf } from '../ui/places.js';
 import { createWounds } from '../ui/wounds.js';
 import { underfoot } from '../sound/grounds.js';
 import { sayEffect } from '../weapons/stats.js';
@@ -64,7 +65,7 @@ import { BOSSES, KINDS, PLAYER, REST, RISES, WEAPONS, bossRound, forPlayers, har
 
 const others = () => Object.keys(LISTS.undead).length > 1 ? [['Change map', 'do:setup']] : [];   // only when there is another map
 export const screens = () => bare([
-  screen('arena', 'Zombies', [
+  screen('arena', 'Zombies', hudOf([
     ['text', { name: 'Speed', a: 'lt', x: 10, y: 6, w: 60, h: 12, text: '{fps} fps', font: 'small', color: '#9aa097', edge: 'none' }],
     ['text', { name: 'Ping', a: 'lt', x: 56, y: 6, w: 60, h: 12, text: '{ping}', font: 'small', color: '#9aa097', edge: 'none' }],
     ['text', { name: 'Search', a: 'lt', x: 110, y: 6, w: 160, h: 12, text: '{search}', font: 'small', color: '#9aa097', edge: 'none' }],
@@ -86,7 +87,7 @@ export const screens = () => bare([
     ['hud-combo', { a: 'cc', x: 150, y: 24, w: 120, h: 72 }],
     ['hud-hints', { a: 'cb', x: 0, y: -52, w: 300, h: 14 }],
     ['hud-taken', { a: 'lt', x: 10, y: 24, w: 124, h: 100 }]
-  ]),
+  ])),
   deadScreen('arena-ready', 'Zombies', 'Zombies'),
   partyScreen('arena-friend', 'Zombies with friends', 'Zombies'),
   also(pauseScreen('arena-away', 'Zombies', [['Start again', 'do:again', { show: 'net_host' }], ...others()], [['Gloves', 'gloves']], '{standing}', [], '{invite}', false), ['upgrades-taken', at(50, 252, 190, 90)]),

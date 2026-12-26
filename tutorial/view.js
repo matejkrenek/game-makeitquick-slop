@@ -8,6 +8,7 @@ import { tr } from '../lang/index.js';
 import { bare, createMenu } from '../menu/index.js';
 import { NEW_MENU } from '../menu/switch.js';
 import { behind, controlsScreen, graphicsScreen, keysScreen, overScreen, pauseScreen, QUIET, screen, settingsScreen } from '../ui/menu.js';
+import { hudOf } from '../ui/places.js';
 import { known } from './first.js';
 import { LESSONS, createCourse } from './lessons.js';
 import { buildYard } from './place.js';
@@ -16,12 +17,12 @@ import { START, Z } from './plan.js';
 const FAST = 3.4, END = 1.6, OFF = 0.35, NOTES = [0, 2, 4, 7, 9];   // m/s that count as a sprint, s after the last lesson, s after a run along a wall when a vault still belongs to it, notes of the lessons
 
 export const screens = () => bare([
-  screen('tutorial', 'Tutorial', [
+  screen('tutorial', 'Tutorial', hudOf([
     ['text', { name: 'Speed', a: 'lt', x: 10, y: 6, w: 60, h: 12, text: '{fps} fps', font: 'small', color: '#9aa097', edge: 'none' }],
     ['tutorial-lesson', { a: 'ct', x: 0, y: 14, w: 320, h: 84 }],
     ['hud-rounds', { a: 'cb', x: 0, y: -10, w: 92, h: 30 }],
     ['hud-hints', { a: 'cb', x: 0, y: -52, w: 400, h: 14 }]
-  ]),
+  ])),
   pauseScreen('tutorial-away', 'Tutorial', [['Skip this lesson', 'do:next'], ['Start again', 'do:again']], [], 'Paused', [], '', false),
   settingsScreen('tutorial-settings', 'Tutorial, settings'),
   graphicsScreen('tutorial-graphics', 'Tutorial, graphics'),

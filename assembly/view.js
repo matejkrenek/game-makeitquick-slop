@@ -16,6 +16,7 @@ import { keys } from '../ui/keys.js';
 import { bare, createMenu } from '../menu/index.js';
 import { NEW_MENU } from '../menu/switch.js';
 import { behind, controlsScreen, graphicsScreen, keysScreen, overScreen, pauseScreen, pickScreen, QUIET, screen, settingsScreen } from '../ui/menu.js';
+import { hudOf } from '../ui/places.js';
 import { keepBest } from './best.js';
 import { createHandwork } from './hands.js';
 import { ROUNDS, START } from './desk.js';
@@ -31,7 +32,7 @@ const KEPT = ['fire', 'slow', 'help'];   // controls of the shooter that mean so
 
 export const screens = () => bare([
   pickScreen('assembly-pick', 'Assembly', 'Assembly', Object.keys(ROUTINES).length),
-  screen('assembly', 'Assembly', [
+  screen('assembly', 'Assembly', hudOf([
     ['text', { name: 'Speed', a: 'lt', x: 10, y: 6, w: 60, h: 12, text: '{fps} fps', font: 'small', color: '#9aa097', edge: 'none' }],
     ['assembly-steps', { a: 'ct', x: 0, y: 10, w: 220, h: 26 }],
     ['hud-rounds', { a: 'cb', x: 0, y: -10, w: 92, h: 30, show: 'testing' }],
@@ -39,7 +40,7 @@ export const screens = () => bare([
     ['assembly-act', { a: 'cb', x: 0, y: -30, w: 360, h: 44 }],
     ['hud-hints', { a: 'cb', x: 0, y: -10, w: 400, h: 14, load: false, show: 'working' }],
     ['hud-hints', { name: 'What to do with it', a: 'cb', x: 0, y: -52, w: 400, h: 14, load: false, show: 'testing' }]
-  ]),
+  ])),
   pauseScreen('assembly-away', 'Assembly', [['Start again', 'do:again']], [['Gloves', 'gloves']]),
   settingsScreen('assembly-settings', 'Assembly, settings'),
   graphicsScreen('assembly-graphics', 'Assembly, graphics'),
