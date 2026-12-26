@@ -1,10 +1,29 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
-  { version: '0.124.0', date: '2026-12-26', changes: [
+  { version: '0.128.0', date: '2026-12-26', changes: [
     ['New weapon: the M4, an automatic rifle. It shoots quicker than the AK-47, kicks less and is more accurate, but its hits are weaker', 'Nová zbraň: automatická puška M4. Střílí rychleji než AK-47, méně kope a je přesnější, ale má slabší zásah'],
     ['It comes from crates, can be chosen for a duel and the merchant sells it for $2200', 'Padá z beden, jde vybrat pro 1v1 a obchodník ji prodává za $2200'],
     ['It takes sights, a muzzle brake, grips, a laser and a light', 'Jdou na ni mířidla, úsťová brzda, rukojeti, laser i světlo']
+  ] },
+  { version: '0.127.0', date: '2026-12-26', changes: [
+    ['The Mall looks new: marble, real seats, shelves full of clothes, shoes, books and toys, and small sale signs', 'Mall vypadá nově: mramor, pořádné sedačky, regály plné oblečení, bot, knih a hraček a malé cedule slev'],
+    ['The Mall has new posters and shops with jokes, look at the books and into the windows upstairs', 'Mall má nové plakáty a obchody s vtípky, prohlédni si knihy i výlohy nahoře'],
+    ['Glass breaks into real pieces: the first shots only crack it, then it falls down and some of it stays in the frame', 'Sklo se rozbije na opravdové střepy: první rány ho jen naprasknou, pak se sesype a kousky zůstanou v rámu']
+  ] },
+  { version: '0.126.0', date: '2026-12-26', changes: [
+    ['A new weapon, the M249 machine gun: a hundred rounds in one belt, automatic fire only. It is in crates, the loadout, duels and at the merchant of the zombies', 'Nová zbraň, kulomet M249: sto nábojů v jednom pásu, střílí jen dávkou. Je v bednách, ve výbavě, v 1v1 a u obchodníka v zombie módu'],
+    ['It is heavy and slow to aim, and a new belt takes time: the cover goes up, a new box in, the belt into the weapon and the cover slams shut', 'Je těžký, pomalu míří a nový pás chvíli trvá: zvednout víko, nasadit bednu, vložit pás a víko zaklapnout']
+  ] },
+  { version: '0.125.0', date: '2026-12-26', changes: [
+    ['Zombies: the Broken one crawls in a new way, on hands and feet that hold on, with hips and a back that wind after them', 'Zombíci: Zlomená leze úplně jinak, ruce a nohy se drží a boky a záda se za nimi kroutí'],
+    ['Her long hair falls, flies behind her and lies on the ground like real hair, and so does her gown', 'Její dlouhé vlasy padají, vlají a leží na zemi jako skutečné, a košile taky'],
+    ['New sounds of her: real bones that crack, bare hands and nails', 'Má nové zvuky: opravdové praskání kostí, dlaně a nehty']
+  ] },
+  { version: '0.124.0', date: '2026-12-26', changes: [
+    ['Zombies: the Defibrillator, a new zombie from wave 7. Its machine charges and the shock jumps into beds, carts and handrails, so stay away from metal', 'Zombíci: Defibrilátor, nový zombík od 7. vlny. Jeho přístroj se nabije a výboj skočí do postelí, vozíků a madel, drž se dál od kovu'],
+    ['Zombies: a shot into the machine of the Defibrillator shorts it and stuns every zombie around', 'Zombíci: střela do přístroje Defibrilátora ho zkratuje a omráčí všechny zombíky okolo'],
+    ['The handrails in the hospital are of steel', 'Madla v nemocnici jsou z oceli']
   ] },
   { version: '0.123.0', date: '2026-12-26', changes: [
     ['Zombies: a new map, a skyscraper under construction. An open floor high over the night city, another one every time: offices, bare concrete or steel under the sky', 'Zombíci: nová mapa, mrakodrap ve stavbě. Otevřené patro vysoko nad nočním městem, pokaždé jiné: kanceláře, holý beton nebo ocel pod nebem'],

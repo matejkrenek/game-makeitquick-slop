@@ -52,6 +52,11 @@ export const soundFolders = {
     s('acid', 'Acid burns', CLEAN, hiss(9000, 3800, 0, 0.9, 0.7, { hp: 2400, fade: 1.6 }), hiss(5200, 2600, 0.05, 0.6, 0.4, { hp: 1500 })),
     // Upgrades against zombies, see arena/powers.js
     s('spark-jump', 'Electricity jumps', CLEAN, tone('saw', 118, 92, 0, 0.17, 0.5, { attack: 0.002, fade: 1.2, hp: 600, vib: 9, vibRate: 63 }), hiss(12000, 5200, 0, 0.05, 0.8, { hp: 4000 }), hiss(10000, 4200, 0.07, 0.09, 0.5, { hp: 3500 })),
+    // The machine of the Defibrillator, arena/defib.js: it charges for 1.5 s, the shock, a bullet shorts it
+    s('cart-wheels', 'Wheels of the cart', CLEAN, ...[0, 0.07, 0.17, 0.23, 0.34, 0.45, 0.52].flatMap((at, i) => [thump(150 + 23 * (i % 3), 80, at, 0.05, 0.5 - 0.05 * (i % 4)), hiss(5200, 1900, at, 0.025, 0.32, { hp: 900 })]), tone('triangle', 1480, 1760, 0.06, 0.17, 0.1, { attack: 0.05, fade: 1, vib: 0.5, vibRate: 31 }), tone('triangle', 1690, 1390, 0.33, 0.2, 0.08, { attack: 0.06, fade: 1, vib: 0.6, vibRate: 27 }), ...[0.09, 0.31, 0.5].map(at => ring(2300, at, 0.09, 0.05))),
+    s('volts-rise', 'It charges', CLEAN, tone('sine', 420, 2350, 0, 1.5, 0.34, { attack: 0.12, fade: 0, vib: 0.12, vibRate: 19 }), tone('triangle', 842, 4700, 0, 1.5, 0.09, { attack: 0.3, fade: 0 }), tone('saw', 100, 100, 0, 1.5, 0.22, { attack: 0.4, fade: 0, lp: 700, lpTo: 2600, vib: 3, vibRate: 50 }), ...[0.75, 0.92, 1.07, 1.19, 1.29, 1.37, 1.44].map(at => hiss(11000, 5000, at, 0.03, 0.4, { hp: 4000 }))),
+    s('volts-hit', 'The shock', CLEAN, thump(170, 38, 0, 0.42, 1), tone('saw', 100, 62, 0, 0.34, 0.6, { attack: 0.002, fade: 1.2, lp: 4200, vib: 11, vibRate: 71 }), hiss(13000, 3200, 0, 0.09, 1, { hp: 1800 }), hiss(10000, 4200, 0.08, 0.26, 0.5, { hp: 3200, fade: 1.6 }), ring(620, 0.01, 0.5, 0.16)),
+    s('volts-die', 'It is shorted', CLEAN, hiss(12000, 1800, 0, 0.16, 1, { hp: 900 }), thump(210, 48, 0, 0.3, 0.9), tone('saw', 1900, 42, 0.02, 1.1, 0.4, { attack: 0.002, fade: 1.3, lp: 3600, lpTo: 300, vib: 5, vibRate: 37 }), ...[0.2, 0.31, 0.47, 0.7, 0.98].map((at, i) => hiss(11000, 4600, at, 0.05, 0.55 - 0.08 * i, { hp: 3200 }))),
     s('fire-whoosh', 'Something catches fire', CLEAN, hiss(700, 2600, 0, 0.42, 0.7, { attack: 0.1, fade: 1.6 }), thump(110, 60, 0, 0.2, 0.4)),
     s('gun-paper', 'Bullet through paper', CLEAN, hiss(9000, 2500, 0, 0.035, 0.9, { hp: 900 }), thump(420, 160, 0, 0.03, 0.5))
   ]
@@ -324,6 +329,36 @@ export const adaptive = {
       take('heavy-seat', 0.6, { name: 'Pushed home', pitch: -3, by: HIT }), take('steel', 0.16, { name: 'Steel box', pitch: -6, lp: 6000, at: 0.02, by: SOFT }), take('mag-click', 0.4, { name: 'Catch', pitch: -3, at: 0.024, by: SOFT })),
     cue('mac-magazine-release', 'Heel catch, long magazine slides', { force: 0.4, load: 0.5 },
       take('mag-click', 0.42, { name: 'Catch', pitch: -4 }), take('heavy-out', 0.44, { name: 'Magazine slides out', pitch: -3 }))
+  ],
+  // The M249: a rifle shot that is cut short by the next one, over a heavy bolt that never stops. The cover, the box and the belt of brass are half of its voice
+  'M249': [
+    { ...cue('saw-fire', 'M249 shot', { last: false },
+      take('crisp', 0.85, { name: 'Crack', pitch: -2, hp: 300, room: 0.55, vary: 0.45, loud: 0.8 }),
+      take('rifle', 0.6, { name: 'Bark', pitch: 1, lp: 7500, room: 0.5, vary: 0.4, loud: 0.8 }),
+      take('shot-low', 0.8, { name: 'Weight', lp: 480, pitch: -5, room: 0.4, vary: 0.5, loud: 1 }),
+      take('heavy-close', 0.34, { name: 'Bolt slams shut', pitch: -5, room: 0.2, vary: 0.8, loud: 1 }),
+      take('rifle-open', 0.45, { name: 'Echo of the land', at: 0.05, pitch: 1, room: 0, vary: 0.5, loud: 1, by: [by('open', 'vol', [0, 0.1], [1, 1])] })
+    ), bus: 'shot', duck: { to: 0.2, hold: 0.05, back: 0.35 } },
+    cue('saw-sear-break', 'Sear lets the heavy bolt go', { force: 0.4 }, take('hammer', 0.24, { name: 'Sear', pitch: 0, by: SOFT })),
+    cue('saw-sear-catch', 'Heavy bolt caught at the back', { force: 0.5, byHand: false },
+      take('slide-catch', 0.6, { name: 'Sear', pitch: -5, by: HIT }), take('steel', 0.2, { name: 'Receiver rings', pitch: -6, lp: 5000, by: SOFT }), take('mag-knock', 0.2, { name: 'Weight', pitch: -8, lp: 1900, by: SOFT })),
+    cue('saw-bolt-rear', 'Heavy bolt hits the back', { force: 0.7 },
+      take('pump-rear', 0.42, { name: 'Steel', pitch: -1, by: HIT }), take('mag-knock', 0.26, { name: 'Weight', pitch: -9, lp: 1900, by: SOFT })),
+    cue('saw-bolt-front', 'Heavy bolt slams shut', { force: 0.9, byHand: false },
+      take('heavy-close', 0.7, { name: 'Steel', pitch: -5, by: HIT }), take('carrier-front', 0.3, { name: 'Lugs', pitch: -4, by: HIT }), take('steel', 0.14, { name: 'Receiver rings', pitch: -4, by: SOFT })),
+    cue('saw-handle-grab', 'Fingers hook the handle', { force: 0.4 }, take('glove', 0.2, { name: 'Glove', by: SOFT }), take('click', 0.16, { name: 'Handle', pitch: -6 })),
+    cue('saw-dry-fire', 'Heavy bolt slams on nothing', { force: 0.7, on: ['empty', 'case'] },
+      take('heavy-close', 0.66, { name: 'Bolt', pitch: -6 }), take('steel', 0.26, { name: 'Empty chamber rings', pitch: -3, hp: 600 }), take('mag-knock', 0.26, { name: 'Weight', pitch: -9, lp: 1900 })),
+    cue('saw-trigger-dead', 'Heavy trigger with the bolt closed', { on: ['open', 'uncocked'] }, take('hammer', 0.36, { name: 'Trigger bar', pitch: 1 }), take('mag-knock', 0.1, { name: 'Receiver', pitch: -2 })),
+    cue('saw-box-seat', 'Box hangs under the weapon', { force: 0.6, load: 1 },
+      take('heavy-seat', 0.56, { name: 'Pushed home', pitch: -5, by: HIT }), take('polymer', 0.4, { name: 'Plastic box', pitch: -5, at: 0.008, by: SOFT }), take('mag-click', 0.44, { name: 'Catch', pitch: -5, at: 0.03, by: SOFT }),
+      take('brass', 0.2, { name: 'Belt moves in it', at: 0.03, pitch: -4, by: [by('load', 'vol', [0, 0.1], [1, 1])] })),
+    cue('saw-box-release', 'Box let go', { force: 0.4, load: 0.5 }, take('mag-click', 0.44, { name: 'Catch', pitch: -6 }), take('heavy-out', 0.4, { name: 'Hooks slide out', pitch: -5 })),
+    cue('saw-box-out', 'Box is off', { force: 0.4, load: 0.5 }, take('polymer', 0.36, { name: 'Plastic box', pitch: -4 })),
+    cue('lid-open', 'Feed cover goes up', { force: 0.5 }, take('mag-click', 0.42, { name: 'Latches', pitch: -3 }), take('steel', 0.24, { name: 'Cover on its hinge', pitch: -5, lp: 6000, at: 0.02, by: SOFT }), take('pump-rear', 0.26, { name: 'Stops', pitch: -2, at: 0.05, by: SOFT })),
+    cue('lid-shut', 'Feed cover slammed shut', { force: 0.8 },
+      take('heavy-close', 0.62, { name: 'Cover', pitch: -7, by: HIT }), take('steel', 0.24, { name: 'Sheet steel', pitch: -4, by: SOFT }), take('mag-click', 0.4, { name: 'Latches', pitch: -2, at: 0.012 })),
+    cue('belt-laid', 'Belt lies in the tray', { force: 0.4 }, take('brass', 0.34, { name: 'Brass on steel', pitch: -3 }), take('mag-click', 0.24, { name: 'Pawl', pitch: 2, at: 0.03 }))
   ],
   // The MP5: a light bolt with rollers. The handle clicks into its notch and the slap that lets it go is the loudest thing of the reload
   'MP5': [
@@ -769,8 +804,9 @@ export const adaptive = {
     { ...cue('zombie-step', 'Step of a zombie', { force: 0.5, distance: 3, weight: 0, way: ['walk', 'crawl', 'claw'] },
       take('step-floor', 0.36, { name: 'Sole', pitch: -3, room: 0.7, vary: 2, loud: 3, when: { way: 'walk' }, by: [...SOFT, ...AWAY] }),
       take('cloth-rub', 0.3, { name: 'It drags itself', pitch: -4, lp: 4000, room: 0.5, vary: 2, loud: 3, when: { way: 'crawl' }, by: [...SOFT, ...DULL] }),
-      take('on-wood', 0.34, { name: 'Hand on a ceiling', pitch: 4, room: 0.9, vary: 3, loud: 3, when: { way: 'claw' }, by: [...SOFT, ...AWAY] }),
-      take('drag', 0.3, { name: 'Nails', at: 0.03, pitch: 9, room: 0.8, vary: 3, loud: 3, when: { way: 'claw' }, by: [...SOFT, ...AWAY] }),
+      take('slap', 0.3, { name: 'Bare hand', pitch: 1, room: 0.9, vary: 2.5, loud: 3, when: { way: 'claw' }, by: [...SOFT, ...AWAY] }),
+      take('nails', 0.26, { name: 'Nails', at: 0.012, pitch: -3, room: 0.8, vary: 3, loud: 4, when: { way: 'claw' }, by: [...SOFT, ...AWAY] }),
+      take('nails', 0.16, { name: 'Nails after it', at: 0.045, pitch: 1, room: 0.8, vary: 4, loud: 5, when: { way: 'claw' }, by: [...SOFT, ...AWAY] }),
       take('fall-weight', 0.55, { name: 'Of a brute', pitch: -3, lp: 900, room: 0.8, vary: 1, by: [by('weight', 'vol', [0, 0], [1, 1]), ...DULL] })), bus: 'dummies' },
     { ...cue('hound-growl', 'A guard dog growls', { voice: 0, force: 0.9, distance: 5 }, take('hound-growl', 0.85, { name: 'Voice', pitch: -2, room: 0.6, vary: 1, loud: 2, by: [VOICE, ...SOFT, ...AWAY] })), bus: 'dummies' },
     { ...cue('hound-snarl', 'It leaps or bites', { voice: 0, force: 0.9, distance: 2 }, take('hound-snarl', 0.85, { name: 'Voice', pitch: -2, room: 0.5, vary: 1, loud: 2, by: [VOICE, ...SOFT, ...AWAY] })), bus: 'dummies' },
@@ -778,8 +814,9 @@ export const adaptive = {
     { ...cue('hound-whine', 'It is hurt or lost', { voice: 0, force: 0.8, distance: 3 }, take('hound-whine', 0.6, { name: 'Voice', pitch: -2, room: 0.6, vary: 1, loud: 2, by: [VOICE, ...SOFT, ...AWAY] })), bus: 'dummies' },
     { ...cue('hound-step', 'Paws', { force: 0.5, distance: 3 }, take('step-floor', 0.2, { name: 'Paw', pitch: 3, hp: 180, room: 0.5, vary: 2, loud: 3, by: [...SOFT, ...AWAY] }), take('polymer', 0.12, { name: 'Claws', pitch: 9, hp: 1500, room: 0.5, vary: 3, loud: 4, by: [...SOFT, ...AWAY] })), bus: 'dummies' },
     { ...cue('joints', 'Joints that bend the wrong way', { force: 0.8, distance: 4 },
-      ...[0, 0.07, 0.11, 0.21, 0.26].map((at, i) => take(i % 2 ? 'polymer' : 'striker', i % 2 ? 0.5 : 0.42, { name: 'Crack ' + (i + 1), at, pitch: [-5, 7, -8, 4, -3][i], room: 0.7, vary: 4, loud: 4, by: [...SOFT, ...AWAY] })),
-      take('knee', 0.4, { name: 'Bone', at: 0.12, pitch: 7, room: 0.6, vary: 3, loud: 2, by: [...SOFT, ...AWAY] })), bus: 'dummies' },
+      take('bone', 0.62, { name: 'Bones', pitch: -2, room: 0.7, vary: 3, loud: 3, by: [by('force', 'vol', [0, 0], [0.5, 0.35], [1, 1]), ...AWAY] }),
+      ...[0, 0.085, 0.13, 0.24].map((at, i) => take('joint', 0.55, { name: 'Joint ' + (i + 1), at, pitch: [-3, 1, -5, -2][i], room: 0.7, vary: 3, loud: 4, by: [...SOFT, ...AWAY] })),
+      take('knee', 0.3, { name: 'Weight', at: 0.01, pitch: -2, room: 0.5, vary: 3, loud: 2, by: [...SOFT, ...AWAY] })), bus: 'dummies' },
     { ...cue('zombie-swing', 'Arms through the air', { force: 0.5, distance: 1 }, take('cloth', 0.45, { name: 'Air', pitch: -1, vary: 1.5, by: [...SOFT, ...AWAY] })), bus: 'dummies' },
     // A limb comes off, size = 1, or falls to the ground, 0
     { ...cue('gore', 'Something tears off', { force: 1, size: 1, distance: 4 },
@@ -791,6 +828,11 @@ export const adaptive = {
     { ...cue('bloater-swell', 'A bloater is about to burst', { force: 1, distance: 2 }, made('swell', 0.6, { name: 'Gurgle', vary: 0.6, loud: 1, room: 0.4, by: AWAY }), take('groan', 0.5, { name: 'Voice', pitch: -7, vary: 1, room: 0.4, by: AWAY })), bus: 'dummies' },
     { ...cue('zombie-spit', 'It spits', { force: 1, distance: 7 }, take('snarl', 0.5, { name: 'Throat', pitch: -5, vary: 1, room: 0.5, by: AWAY }), take('splat', 0.45, { name: 'Out of the mouth', pitch: 3, at: 0.72, vary: 2, room: 0.5, by: AWAY })), bus: 'dummies' },
     { ...cue('acid-land', 'Acid hits something', { force: 1, distance: 3 }, take('splat', 0.5, { name: 'Wet', pitch: 2, vary: 2, room: 0.4, by: SOFT_AT }), made('acid', 0.4, { name: 'It burns', at: 0.03, vary: 1, loud: 2, room: 0.3, by: SOFT_AT })), bus: 'dummies' },
+    { ...cue('defib-roll', 'The cart of a Defibrillator rolls', { force: 0.8, distance: 4 }, made('cart-wheels', 0.42, { name: 'A wheel squeaks', vary: 1.6, room: 0.6, by: SOFT_AT })), bus: 'shot', gap: 0.2 },
+    { ...cue('defib-charge', 'The machine of a Defibrillator charges', { force: 1, distance: 4 }, made('volts-rise', 0.55, { name: 'It whines higher and higher', vary: 0, room: 0.5, by: SOFT_AT })), bus: 'shot' },
+    { ...cue('defib-shock', 'The shock jumps into metal', { force: 1, distance: 3 }, made('volts-hit', 0.95, { name: 'Electricity', vary: 0.5, loud: 1, room: 0.9, by: SOFT_AT }), take('steel', 0.4, { name: 'Metal rings', pitch: -7, at: 0.02, vary: 1.5, room: 0.8, by: SOFT_AT })), bus: 'shot' },
+    { ...cue('defib-short', 'A bullet shorts the machine', { force: 1, distance: 4 }, made('volts-die', 0.95, { name: 'It dies', vary: 0.4, loud: 1, room: 0.9, by: SOFT_AT }), take('steel', 0.5, { name: 'Case', pitch: -5, vary: 1, room: 0.6, by: SOFT_AT })), bus: 'shot' },
+    { ...cue('defib-hit', 'A bullet hits the machine or its cart', { force: 1, distance: 4 }, take('steel', 0.55, { name: 'Sheet metal', pitch: -2, vary: 2, loud: 1, room: 0.5, by: SOFT_AT })), bus: 'shot', gap: 0.03 },
     { ...cue('dig', 'It digs itself out of the ground', { force: 1, distance: 6 },
       ...[0, 0.55, 1.05, 1.6].map((at, i) => take('slip-dirt', 0.75, { name: 'Earth ' + (i + 1), at, pitch: -4 + i, room: 0.4, vary: 2, loud: 3, by: AWAY })), take('land-dirt', 0.6, { name: 'Lid of earth', pitch: -5, at: 0.02, room: 0.5, by: AWAY })), bus: 'dummies' },
     { ...cue('quake', 'A boss strikes the ground', { force: 1, distance: 4 },

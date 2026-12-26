@@ -14,7 +14,7 @@ import { TALL, dress } from './hospital-walls.js';
 import { DRAW, bag } from './hospital-things.js';
 import { createGateDoors, hallLift, stairs } from './gates.js';
 import { cabin, createDoors, liftMaterials } from './lift.js';
-import { HIGH, LAMPS, LIFT, ROOMS, SOUTH, T, areaOf, middle, placeOf, planFloor } from './plan.js';
+import { HIGH, LAMPS, LIFT, METAL, ROOMS, SOUTH, T, areaOf, middle, placeOf, planFloor } from './plan.js';
 import { MOON, createOutside, outsideMaterials } from './outside.js';
 import { doorGate, flicker, pipe, pulse, roomOf, signals, windowGate } from './things.js';
 import { brokenWindow, wholeWindow, windowMaterials } from './windows.js';
@@ -71,7 +71,7 @@ async function build(stage, base, shared, plan, gates, storey) {
   cabin(kit);
   const written = traces(kit, plan, rnd);
   await rest();
-  dress(kit, plan, dice(plan.seed % 9973 + 5), written);
+  const rails = dress(kit, plan, dice(plan.seed % 9973 + 5), written);
   await rest();
   ledges(kit, plan);
   const world = plan.shop ? { update() {} } : await createOutside(scene, plan, m, rest, storey, rooms, afar);   // the merchant has no windows
@@ -87,13 +87,16 @@ async function build(stage, base, shared, plan, gates, storey) {
   const warn = signals(scene, plan.gates.map((d, i) => ({ at: [d.at[0] + (T / 2 + 0.06) * sin(d.turn), d.hall ? 2.95 : 2.72, d.at[1] + (T / 2 + 0.06) * cos(d.turn)], turn: d.turn, shape: new THREE.SphereGeometry(0.085, 14, 8, 0, 2 * PI, 0, PI / 2).rotateX(PI / 2), gate: gates[i] })));
   const motes = createMotes(scene, { sun: moon, lamps: [light.middle], count: 700, box: [13, 3, 13], size: 0.0055, color: [0.8, 0.9, 1], dim: 0.05, drift: [0.015, -0.008, 0.01] });
   return {
-    surround(gun) { kit.surround(gun); doors.surround(gun); for (const o of halls.leaves) gun.target(o, 'metal', { still: false }); }, lift: doors, halls, rooms, number: m.number, beacons: plan.lit.map(o => new THREE.Vector3(...beaconAt(o))),
+    surround(gun) { kit.surround(gun); doors.surround(gun); for (const o of halls.leaves) gun.target(o, 'metal', { still: false }); }, lift: doors, halls, rooms, metal: [...items.filter(it => METAL[it.id]).map(it => footprint(it)), ...rails], number: m.number, beacons: plan.lit.map(o => new THREE.Vector3(...beaconAt(o))),
     // An alarm, see arena/alarm.js. seen = the scene this floor is shown in, which has the light from everywhere for itself
     mood(now, seen = scene) { light.mood(now, seen); },
     // who = where all are who walk there, the doors at the ends of corridors open for them
     update(dt, stage, who, say) { motes.update(dt); warn.update(dt); light.update(dt); world.update(dt); halls.update(dt, who, say); }
   };
 }
+
+// The box around a thing that is of metal, for shocks
+const footprint = ({ id, rect: [x0, z0, x1, z1] }) => ({ min: new THREE.Vector3(x0, 0, z0), max: new THREE.Vector3(x1, METAL[id], z1) });
 
 // ---- Light. Always the same number of lamps, see LAMPS in plan.js
 function bulbsOf(plan, theme) {

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createJourney, DOORS, PATIENCE, RIDE } from '../../arena/journey.js';
 import { HOSPITAL, hospitalObjects } from '../../arena/maps/hospital-exhibit.js';
-import { LAMPS, LIFT, MERCHANT, PIECES, ROOMS, SHOP, SOUTH, isShop, planFloor, problemsOf } from '../../arena/maps/plan.js';
+import { LAMPS, LIFT, MERCHANT, METAL, PIECES, ROOMS, SHOP, SOUTH, isShop, planFloor, problemsOf } from '../../arena/maps/plan.js';
 
 const plans = Array.from({ length: 60 }, (_, i) => planFloor(1 + i * 104729));
 
@@ -14,6 +14,10 @@ test('every floor is in order, and no two are the same', () => {
   const types = new Set(plans.flatMap(p => p.zones.map(o => o.type)));
   for (const id in ROOMS) assert.ok(types.has(id), id);
   assert.deepEqual(planFloor(5), planFloor(5));
+});
+test('what a shock jumps into is a piece of the hospital, and every floor has some', () => {
+  for (const id in METAL) assert.ok(PIECES[id] && METAL[id] > 0.5 && METAL[id] < 2.4, id);
+  for (const p of plans) assert.ok(p.items.filter(it => METAL[it.id]).length > 5, 'floor ' + p.seed);
 });
 test('there are never more lamps than every floor has', () => {
   for (const { lit, gates, broken } of plans) { assert.ok(lit.length > 3 && lit.length <= LAMPS - 3); assert.ok(gates.length + broken.length >= 6 && gates.length + broken.length <= 12); }
