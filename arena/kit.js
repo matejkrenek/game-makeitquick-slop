@@ -38,6 +38,7 @@ export function createKit(stage) {
       o.position.set(x, y, z); o.rotation.y = turn; o.castShadow = cast; o.receiveShadow = true;
       parent.add(o); o.updateWorldMatrix(true, false);
       if (hit) things.push(o);
+      scene.userData.spotter?.put((geo.index ? geo.toNonIndexed() : geo.clone()).applyMatrix4(o.matrixWorld), mat);
       const wall = solid ? person.solid(o, names.get(mat)) : null;
       if (breaks) {
         crumble.add({ mesh: o, target: o, walls: wall ? [wall] : [], ...breaksOf({ ...breaks }, geo, o.matrixWorld) });

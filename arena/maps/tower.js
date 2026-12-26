@@ -34,6 +34,7 @@ export default (seed = 7, storey = 1) => {
   const plan = planTower(seed), doors = plan.doors ?? [], edges = plan.edges ?? [], rect = ([a, b, c, d], ground) => ({ ground, min: [a, b], max: [c, d] });
   const gates = plan.shop ? [] : [...doors.map(doorGate), ...plan.holes.map(({ at }, i) => ({ kind: 'ground', at, way: [[0, 1], [1, 0], [0, -1], [-1, 0]][(seed + i) % 4], wide: 0.4 })), ...edges.map(windowGate)], [x, z] = plan.shop ? plan.show : [0, 12.6];
   return {
+    things,
     area: AREA, start: plan.start, yaw: 0, gates, air: 13, plan, climbs: true, edge: plan.shop ? null : [X0, Z0, X1, 99], light: [0, 1.7, 13],
     show: plan.shop ? { at: [x, z], yaw: 0, eye: [x - 0.9, 1.5, z + 1.4], look: [x - 0.4, 1.35, z - 3], fov: 46 } : { at: [10, -16.9], yaw: PI / 2, eye: [13.4, 1.6, -17], look: [3, 1.35, -17.4], fov: 58 },
     room: 'field', ground: 'concrete',
@@ -42,6 +43,13 @@ export default (seed = 7, storey = 1) => {
     surfaces: () => ({ ...createMaterials(), ...outsideMaterials(), ...windowMaterials(), ...liftMaterials(), ...towerMaterials() }), build: (stage, base, m) => build(stage, base, m, plan, gates, storey)
   };
 };
+
+// All that may ever stand or lie on a floor, for the Objects view, see duel/maps/found.js
+function things(one, kit, rnd, round) {
+  const kinds = Object.values(KINDS), how = { ...kinds[round % kinds.length], theme: round % 3 };
+  for (const id in DRAW) one(id, () => DRAW[id](kit, rnd, how));
+  for (const id in LITTER) one(id, () => LITTER[id](kit, rnd));
+}
 
 async function build(stage, base, m, plan, gates, storey, lifters = []) {
   const rest = pace(), { scene, person } = stage, how = { ...KINDS[plan.kind], theme: plan.theme }, afar = createAfar(), rnd = dice(plan.seed % 99991 + 17);
