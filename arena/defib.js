@@ -9,7 +9,7 @@ import { JOLT } from './waves.js';
 
 const { min, max, hypot, atan2, sin, cos, sqrt, exp, random, PI } = Math;
 const MANY = 6, ROPE = 1.25, SLACK = 1.75, THICK = 0.0075, BENDS = 14, TURNS = 5, WIRES = MANY * (4 * BENDS + 2 * TURNS), BITS = 1500;   // machines at once, m between it and its cart, length of a cable, its radius, parts of one and of its curve around the body, parts of all arcs
-const AGAIN = 0.07, BLUE = [5, 9, 22], FAR = -1000, SMOKES = 6, JERK = 0.2;                                          // s after which an arc has another shape, s a broken machine smokes, s between two jerks of who is stunned
+const AGAIN = 0.07, BLUE = [5, 9, 22], FAR = -1000, SMOKES = 6, JERK = 0.2, PULLS = 70, ROLLS = 5, WHEELS = 0.75;   // s after which an arc has another shape, s a broken machine smokes, s between two jerks of who is stunned, how hard the cables pull at the cart and how soon it stops without them, m it rolls from one sound of its wheels to the next
 const NONE = { machines: [], arcs: [] }, some = (a, b) => a + random() * (b - a), turnTo = (a, b) => { const d = b - a; return d - Math.round(d / (2 * PI)) * 2 * PI; };
 
 export function createDefib(scene, { person, heights, particles, say, hush = () => {}, onHurt = () => {}, onStun = () => {} }) {
@@ -71,7 +71,7 @@ export function createDefib(scene, { person, heights, particles, say, hush = () 
       const it = pool.find(it => !it.one) ?? pool.find(it => it.one.limp);
       if (!it) return false;
       const { x, y, z } = one.position, s = sin(one.yaw), c = cos(one.yaw);
-      Object.assign(it, { one, x: x + s * ROPE * 0.95, y, z: z + c * ROPE * 0.95, yaw: one.yaw, way: [], broken: false, t: null, hot: [], full: 0, smoke: 0, crackle: 0, lean: 0, seed: random() * 9 });
+      Object.assign(it, { one, x: x + s * ROPE * 0.95, y, z: z + c * ROPE * 0.95, yaw: one.yaw, way: [], broken: false, t: null, hot: [], full: 0, smoke: 0, crackle: 0, fast: 0, leans: 0, rolled: random() * WHEELS, lean: 0, seed: random() * 9 });
       return true;
     },
     leave(one) { const it = of(one); if (it) { stops(it); free(it); } stunned.delete(one); },
@@ -161,13 +161,15 @@ export function createDefib(scene, { person, heights, particles, say, hush = () 
     tape: { take: () => now, copy: moment => moment, show: a => draw(a) }
   };
 
-  // The cart goes where its owner went, so it never cuts a corner. It moves only when the cables are tight
+  // The cart goes where its owner went, so it never cuts a corner. The cables pull at it like springs: its owner hauls it by every step, it rolls after them and slows down again
   function follow(it, dt) {
     const { one, way } = it, at = one.position, last = way.at(-1) ?? it;
     if (it.lean > 0.05) it.lean += (0.05 - it.lean) * (1 - exp(-dt * 7));
     if (one.limp) return;
     if (hypot(at.x - last.x, at.z - last.z) > 0.12) way.push({ x: at.x, y: at.y, z: at.z });
-    let much = min(hypot(at.x - it.x, at.z - it.z) - ROPE, 1);
+    const chest = one.frames.chest.elements, far = hypot(at.x - it.x, at.z - it.z), ahead = -((chest[12] - at.x) * sin(one.yaw) + (chest[14] - at.z) * cos(one.yaw)), tight = far - ROPE + 1.5 * (ahead - (it.leans += (ahead - it.leans) * (1 - exp(-dt * 1.5))));   // how the trunk surges with the steps
+    it.fast = max(0, it.fast + (tight > 0 ? tight * PULLS * dt : 0)) * exp(-dt * ROLLS);
+    let much = min(max(it.fast * dt, far - ROPE - 0.3), max(0, far - ROPE + 0.2), 1);
     const x0 = it.x, z0 = it.z;
     while (much > 1e-4 && way.length) {
       const to = way[0], far = hypot(to.x - it.x, to.z - it.z);
@@ -175,6 +177,7 @@ export function createDefib(scene, { person, heights, particles, say, hush = () 
       const k = much / far; it.x += (to.x - it.x) * k; it.z += (to.z - it.z) * k; it.y += (to.y - it.y) * k; much = 0;
     }
     if (way.length > 60) way.shift();
+    if ((it.rolled += hypot(it.x - x0, it.z - z0)) > WHEELS) { it.rolled = 0; say('defib-roll', { force: min(1, 0.45 + it.fast * 0.35) }, new THREE.Vector3(it.x, it.y + 0.1, it.z)); }
     if (hypot(it.x - x0, it.z - z0) > dt * 0.1) it.yaw += turnTo(it.yaw, atan2(-(at.x - it.x), -(at.z - it.z))) * (1 - exp(-dt * 5));
   }
   function charges(it, dt) {

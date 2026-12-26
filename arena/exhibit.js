@@ -53,7 +53,7 @@ function movesOf(id) {
 
 // [group, id of cues.js, name of its recordings, values, only for these kinds]
 const SOUNDS = [
-  ['Voice', 'zombie-groan', 'Groan'], ['Voice', 'zombie-snarl', 'Snarl'], ['Voice', 'zombie-howl', 'Howl'], ['Voice', 'zombie-die', 'Last breath'], ['Voice', 'zombie-spit', 'Spit', {}, ['spitter', 'matron']], ['Voice', 'bloater-swell', 'Swell', {}, ['bloater']], ['Machine', 'defib-hit', 'Bullet into it', {}, ['shocker']],
+  ['Voice', 'zombie-groan', 'Groan'], ['Voice', 'zombie-snarl', 'Snarl'], ['Voice', 'zombie-howl', 'Howl'], ['Voice', 'zombie-die', 'Last breath'], ['Voice', 'zombie-spit', 'Spit', {}, ['spitter', 'matron']], ['Voice', 'bloater-swell', 'Swell', {}, ['bloater']], ['Machine', 'defib-roll', 'Wheels', {}, ['shocker']], ['Machine', 'defib-hit', 'Bullet into it', {}, ['shocker']],
   ['Moves', 'zombie-step', 'Step', { way: 'walk', force: 0.7 }], ['Moves', 'zombie-step', 'Drag', { way: 'crawl', force: 0.7 }], ['Moves', 'zombie-swing', 'Swing'], ['Moves', 'dig', 'Dig'],
   ['Hits', 'body-hit', 'Bullet', { force: 0.6, place: 'body' }], ['Hits', 'gore', 'Tear', { size: 1 }], ['Hits', 'gore', 'Limb lands', { size: 0, force: 0.6 }], ['Hits', 'body-fall', 'Fall', { force: 0.9 }],
   ['Hits', 'quake', 'Ground', {}, ['surgeon', 'patient']], ['Hits', 'burst', 'Burst', {}, ['bloater']], ['Hits', 'acid-land', 'Acid', {}, ['spitter', 'bloater', 'matron']]

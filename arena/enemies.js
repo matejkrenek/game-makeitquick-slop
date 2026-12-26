@@ -23,12 +23,14 @@ const BODIES = {
   runner: { gait: 'run', hunch: 0.35, wild: 0.8, reach: 0.2 }, spitter: { gait: 'shamble', limp: 0.3, hunch: 0.55, reach: 0.3, stiff: 0.3, droop: 0.5, neck: 0.35, wild: 0.6 }, bloater: { gait: 'shamble', limp: 0, hunch: -0.05, reach: 0.1, sway: 1.6, wide: 0.42, stiff: 0.9, droop: 0.4 }, brute: { gait: 'shamble', limp: 0, hunch: 0.36, reach: 0.12, wide: 0.32, sway: 1.2, stiff: 0.3, droop: 0.3, neck: 0.1 },
   surgeon: { gait: 'shamble', limp: 0, hunch: 0.2, reach: 0.3, wide: 0.15 }, matron: { gait: 'shamble', limp: 0.2, hunch: 0.3, reach: 0.2, sway: 1, wide: 0.15 }, patient: { gait: 'shamble', limp: 0.6, hunch: 0.46, reach: 0.4, wide: 0.25, droop: 0.6, neck: 0.4 }
 };
+// Who carries itself differently from others with the same body: a Defibrillator leans into the weight it hauls, its arms hang with the paddles and are pulled back by the cables
+const HABITS = { shocker: { limp: 0.75, hunch: 0.6, reach: 0.12, sway: 0.75, wide: 0.2, stiff: 0.35, droop: 0.5, neck: 0.3, twist: 0.28 } };
 // Their clothes and skin are never quite the same. A bit of light over 1: they have to be seen in the dark
 const lit = (k, list) => list.map(c => new THREE.Color(c).multiplyScalar(k)), DYES = lit(1.7, ['#ffffff', '#ffffff', '#b9c2a4', '#93a2b8', '#bf9b86', '#8b877c', '#a8655c', '#7f9a90']), TONES = lit(1.9, ['#e4f0dc', '#d9ead6', '#cfe3cf', '#d2dfe6', '#ecdcc6', '#c0d1b4']);
 // time and lands in s, far = m it reaches, turn = rad to each side, floors = whoever stands there is thrown over
 export const BLOWS = {
   swipe: { time: 1, lands: 0.44, far: 1.6, turn: 0.9 }, grab: { time: 1.25, lands: 0.56, far: 1.6, turn: 0.75 }, quick: { name: 'swipe', time: 0.72, lands: 0.3, far: 1.65, turn: 0.9 }, slam: { time: 1.6, lands: 0.8, far: 2.1, turn: 1, floors: true },
-  low: { name: 'swipe', time: 1.05, lands: 0.5, far: 1.45, turn: 0.9 }, spit: { time: 1.35, lands: 0.75, far: 0, turn: 0 }, swell: { name: 'scream', time: FUSE + 0.4, lands: FUSE, far: 0, turn: 0 }, shock: { name: 'scream', time: JOLT.charges + 0.45, lands: JOLT.charges, far: 0, turn: 0 },
+  low: { name: 'swipe', time: 1.05, lands: 0.5, far: 1.45, turn: 0.9 }, spit: { time: 1.35, lands: 0.75, far: 0, turn: 0 }, swell: { name: 'scream', time: FUSE + 0.4, lands: FUSE, far: 0, turn: 0 }, shock: { name: 'slam', time: JOLT.charges + 0.6, lands: JOLT.charges, far: 0, turn: 0 },
   // Of one that holds somebody, see hold.js
   bite: { time: 0.8, lands: 0.4, far: 0, turn: 0 }, pull: { time: 0.7, lands: 0.35, far: 0, turn: 0 },
   // Of bosses: before it runs, what it does when it gets there, three of them at once, the ground, a call for others
@@ -416,7 +418,7 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
         if (old) old.sunk = 0.001;
         return null;
       }
-      const shape = BODIES[body.name], crawls = id === 'crawler';
+      const shape = { ...BODIES[body.name], ...HABITS[id] }, crawls = id === 'crawler';
       one.manner = crawls ? { gait: 'crawl', wild: 0.4 } : { ...shape, limp: (shape.limp ?? 0) * some(0.7, 1.25) * (random() < 0.5 ? -1 : 1), hunch: shape.hunch + some(-0.08, 0.1), reach: shape.reach * some(0.6, 1.2), ...shape.neck && { neck: shape.neck * some(0.5, 1.15) * (random() < 0.5 ? -1 : 1) }, ...shape.twist && { twist: shape.twist * some(-1, 1) }, stiff: (shape.stiff ?? 0.5) * some(0.7, 1.1) };
       one.data = dataOf(id, kind, body, { net: ++count, dye, tone, health: kind.health * wave.health * (kind.boss ? wave.tough ?? 1 : 1), grown: wave, crawls, pace: some(0.88, 1.14) * (1 + (wave.haste - 1) * kind.haste), voice: kind.voice + some(-1.5, 1.5) + (body.name === 'woman' ? 4 : 0) });
       if (crawls) for (const part of pick([['thigh_L', 'shin_R'], ['shin_L', 'thigh_R'], ['shin_L', 'shin_R']])) body.sever(part, null, 1, { flies: false });
