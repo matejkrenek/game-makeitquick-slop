@@ -1,6 +1,9 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.104.8', date: '2026-12-26', changes: [
+    ['The chosen map, weapon and mode before a match are red instead of a frame around them', 'Vybraná mapa, zbraň a mód před zápasem jsou červené místo rámečku kolem']
+  ] },
   { version: '0.104.7', date: '2026-12-26', changes: [
     ['The chosen card of a mode has no frame either, it is only red', 'Ani vybraná karta módu nemá rámeček, je jen červená']
   ] },
