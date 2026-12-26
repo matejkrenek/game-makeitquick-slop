@@ -1,5 +1,5 @@
 // What the new look is made of on the canvas, the same as menu/menu.css has for pages: flat slabs with a thin line, light badges, keys, thick bars. Measures are game pixels, the screen is 360 high
-//   slab(g, x, y, w, h, { light, color })   badge(g, text, x, y, { align, color, ink, raw })   key(g, name, x, y)   bar(g, x, y, w, h, share, { color, lost, right })   head(g, text, x, y, { size, color, align })
+//   slab(g, x, y, w, h, { light, color })   badge(g, text, x, y, { align, color, ink, raw })   key(g, name, x, y)   bar(g, x, y, w, h, share, { color, lost, right })   head(g, text, x, y, { size, color, align })   brass(g, x, y, h)
 // The font is Jost: 'small', 'text' and 'num' of ui/draw.js, 'name' = 9 leaned and heavy, 'head' = 24 leaned and heavy
 import { TIERS } from '../collection/tiers.js';
 import { tr } from '../lang/index.js';
@@ -32,8 +32,15 @@ export function bar(g, x, y, w, h, share, { color = BONE, lost = 0, right = fals
 export function head(g, text, x, y, { size = 1, color = BONE, align = 0, font = 'head', raw = false } = {}) {
   g.save(); g.translate(x, y); g.scale(size, size); write(g, (raw ? String(text) : tr(text)).toUpperCase(), 0, 0, { font, color, align, raw: true }); g.restore();
 }
-// Anything with a soft shadow under it
-export function lifted(g, draw) { lift(g); draw(); flat(g); }
+// The brass round, x = its left end, y = its middle, h = how high it is. Returns how wide it is
+let round = null;
+export function brass(g, x, y, h = 12) {
+  if (!round) { round = new Image(); round.src = new URL('../menu/pictures/brass.webp', import.meta.url).href; }
+  if (!round.complete || !round.naturalWidth) return h * 0.8;
+  const w = h * round.naturalWidth / round.naturalHeight;
+  lift(g); g.imageSmoothingQuality = 'high'; g.drawImage(round, x, y - h / 2, w, h); flat(g);
+  return w;
+}
 // Paint of a tile by how rare the thing is: common, rare, epic...
 const paints = new Map();
 export function paintOf(rarity = 'common', dark = false) {

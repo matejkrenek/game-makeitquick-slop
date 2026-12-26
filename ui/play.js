@@ -3,11 +3,10 @@ import { fresh } from '../achievements/own.js';
 import { FINISH, trickOf } from '../arena/combo.js';
 import { GUARD, guardOf } from '../arena/guard.js';
 import { tr } from '../lang/index.js';
-import { brassIcon } from './crates.js';
 import { capWidth, fitText, flat, keycap, lift, measure, silhouette, wrap, write } from './draw.js';
 import { keys } from './keys.js';
 import { medal } from './medals.js';
-import { BONE, DARK, EMPTY, GOLD, HOT, INK, PAINT, SOFT, badge, bar, head, paintOf, slab } from './plates.js';
+import { BONE, DARK, EMPTY, GOLD, HOT, INK, PAINT, SOFT, badge, bar, brass, head, paintOf, slab } from './plates.js';
 import { dollars } from './shop.js';
 import { loadIcons, upgradeIcon } from './upgrade-icons.js';
 
@@ -252,9 +251,9 @@ export const elements = {
     draw(g, b, el, { data, memory: m, dt }) {
       const k = added(m, data.earned, dt, 2.4), y = b.y + b.h / 2, text = String(data.earned);
       if (!data.earned) return;
-      brassIcon(g, b.x + 1, y, 9 + k * 1.5);
-      write(g, text, b.x + 10, y, { font: 'name', raw: true });
-      if (k && m.more > 0) { g.globalAlpha *= k; write(g, `+${m.more}`, b.x + 15 + measure(text, 'name'), y, { font: 'name', color: GOLD, raw: true }); }
+      brass(g, b.x - 1 - k * 0.7, y, 13 + k * 1.5);
+      write(g, text, b.x + 12, y, { font: 'name', raw: true });
+      if (k && m.more > 0) { g.globalAlpha *= k; write(g, `+${m.more}`, b.x + 17 + measure(text, 'name'), y, { font: 'name', color: GOLD, raw: true }); }
     }
   },
   // Money of this game. data.cash
@@ -336,7 +335,7 @@ export const elements = {
       const text = tr(item.note, ...item.with ?? []), small = max(0.76, min(1, inside / measure(text, 'small')));
       g.save(); g.translate(x + 41, b.y + 29.5); g.scale(small, small); write(g, fitText(text, 'small', inside / small), 0, 0, { color: '#3b3b36', shadow: false, raw: true }); g.restore();
       write(g, pays, right, b.y + 8, { font: 'name', align: 1, color: INK, shadow: false, raw: true });
-      brassIcon(g, right - measure(pays, 'name') - 7, b.y + 8, 8.5);
+      brass(g, right - measure(pays, 'name') - 13, b.y + 8, 12);
       g.restore();
     }
   }
