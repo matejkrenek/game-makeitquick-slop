@@ -5,6 +5,9 @@ export default [
     ['Skyscraper: every floor is twice as large, with more to climb, vault and slide under, more lamps and more places where zombies climb over the edge', 'Mrakodrap: každé patro je dvakrát větší, je na něm víc věcí na výlezy, přeskoky a skluzy, víc lamp a víc míst, kudy zombíci lezou přes okraj'],
     ['Skyscraper: the biggest zombies no longer get stuck in the stairs', 'Mrakodrap: největší zombíci se už nezasekávají na schodech']
   ] },
+  { version: '0.137.2', date: '2026-12-26', changes: [
+    ['Skyscraper: the helicopter is built anew, a rescue machine with pilots behind the glass, a man in the open door, a winch, an engine with exhausts, a tail rotor and a search light that turns. It flies nose first and comes closer', 'Mrakodrap: vrtulník je postavený znovu, je to záchranářský stroj s piloty za sklem, mužem v otevřených dveřích, navijákem, motorem s výfuky, ocasní vrtulí a otočným světlometem. Letí čumákem napřed a přilétá blíž']
+  ] },
   { version: '0.137.1', date: '2026-12-26', changes: [
     ['Skyscraper: bands on pipes and signs on boards say what they should again', 'Mrakodrap: pruhy na trubkách a cedulky na rozvaděčích zase ukazují to, co mají']
   ] },
