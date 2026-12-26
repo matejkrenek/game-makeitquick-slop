@@ -1,6 +1,9 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.42.0', date: '2026-12-26', changes: [
+    ['New theme song Stack It, the music of the new trailer', 'Nová hlavní písnička Stack It, hudba z nového traileru']
+  ] },
   { version: '0.41.0', date: '2026-12-26', changes: [
     ['V pushes back up to three zombies in front of you at once, and they need longer to come back', 'V odstrčí až tři zombíky před tebou najednou a trvá jim déle, než se vrátí']
   ] },
