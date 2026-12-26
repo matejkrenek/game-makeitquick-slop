@@ -81,6 +81,11 @@ test('rounds and upgrades of everybody are known to all, also to who comes later
   await late.party.join('abc234'); await tick();
   assert.deepEqual(late.party.takenOf(1), { 'fire': 2, 'weapon:ak-47': 1 });
 });
+test('who takes a box says how much of it the others get', async () => {
+  const { all: [host, a, b] } = await group(3);
+  a.party.say('took', { i: 2, part: 0.5 }); a.party.say('took', { i: 3 }); a.party.say('took', { i: 1, part: 9 });
+  for (const one of [host, b]) assert.deepEqual(one.said('took').map(([, d, seat]) => [d.i, d.part, seat]), [[2, 0.5, 1], [3, 0, 1], [1, 0, 1]]);
+});
 test('harm goes to all with the seat of who did it, and only the host speaks of zombies', async () => {
   const { all: [a, b, c] } = await group(3), harm = { net: 3, part: 'head', harm: 128, raw: 32, power: 1, push: 1, fall: 1.5, way: [0, 0, -1], at: [1, 1.6, 2], tears: null, throws: 0, stun: 0, with: 'glock-19', dead: true };
   b.party.say('harm', harm);

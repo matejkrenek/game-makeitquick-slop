@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createJourney, DOORS, RIDE } from '../../arena/journey.js';
+import { HOSPITAL, hospitalObjects } from '../../arena/maps/hospital-exhibit.js';
 import { LAMPS, LIFT, PIECES, ROOMS, SOUTH, planFloor, problemsOf } from '../../arena/maps/plan.js';
 
 const plans = Array.from({ length: 60 }, (_, i) => planFloor(1 + i * 104729));
@@ -67,4 +68,15 @@ test('a zombie in the cabin keeps the doors open, and a new game ends a ride', a
   assert.ok(r.journey.riding);
   r.journey.start(false); await r.go(RIDE + 2); await new Promise(done => setTimeout(done, 60)); await r.go(1);
   assert.ok(r.journey.floor === 1 && !r.log.includes('floor 2') && LIFT.door < LIFT.wide);
+});
+test('everything in the hospital is in the Objects view', async () => {
+  const read = async name => await readFile(new URL(`../../arena/maps/${name}.js`, import.meta.url), 'utf8'), [walls, pictures] = await Promise.all(['hospital-walls', 'hospital-pictures'].map(read));
+  const named = kind => Object.values(HOSPITAL).flatMap(o => Object.keys(o[kind] ?? {})).sort(), inside = (text, from) => text.slice(text.indexOf(from), text.indexOf('\n};', text.indexOf(from)));
+  const keys = (text, from) => [...inside(text, from).matchAll(/^  (\w+): /gm)].map(m => m[1]), listed = name => [...pictures.match(new RegExp(name + ' = \\{([^}]*)\\}'))[1].matchAll(/(\w+):/g)].map(m => m[1]).sort();
+  assert.deepEqual(named('piece'), Object.keys(PIECES).sort());
+  assert.deepEqual(named('wall'), keys(walls, 'export const HANG').filter(id => !['poster', 'arrow'].includes(id)).sort());   // these two are among papers and signs
+  assert.deepEqual(named('floor'), keys(walls, 'export const LIE').sort());
+  assert.deepEqual(named('sheet'), listed('SHEETS')); assert.deepEqual(named('lit'), listed('LIT'));
+  const ids = hospitalObjects().map(o => o.id);
+  assert.equal(new Set(ids).size, ids.length);
 });
