@@ -5,7 +5,7 @@
 // Everybody has a seat, 0 is the host. Guests are connected to the host only, who passes on what the others should see.
 // The host alone moves the zombies and says when a wave, a box, a boss or a floor comes. Everybody says whom the own bullets hit, all count the same harm, and everybody alone knows the own health
 // on = { change(), left(why) the room is over, map(id, seed), kit(kit, seat), came(seat) = a guest is here and listens, gone(seat), word(type, data, seat), focus({ seat, from }), other(room) = the code was of another game }
-import { ACTS, CODE, GAME, SAID, STRANGER, ZOMBIES, biteOf, good, kitOf, packState, shardsOf, spoken, stateOf, strangers, wayOf } from '../duel/friend.js';
+import { ACTS, CODE, GAME, SAID, ZOMBIES, biteOf, good, kitOf, packState, searched, shardsOf, spoken, stateOf, strangers, wayOf } from '../duel/friend.js';
 import { RELAY } from '../duel/relay.js';
 import { STRIKES } from './strikes.js';
 import { cleaned } from '../ui/names.js';
@@ -63,8 +63,8 @@ export const WORDS = {
   sync: ['guest', () => ({})]
 };
 
-export function createParty({ net, names = () => ({ me: '' }), kit = () => null, taken = () => ({}), on = {}, lasts = 1.5 }) {
-  let room = null, turn = 0, status = '', text = '', about = { map: null, seed: 0 }, unknown = false, seat = 0, wait = 0, herdWait = 0, look = 0, slowed = -Infinity, patience = null, worn = '';
+export function createParty({ net, names = () => ({ me: '' }), kit = () => null, taken = () => ({}), on = {}, lasts = 1.5, access = () => 'public' }) {   // access = as in duel/friend.js
+  let room = null, turn = 0, status = '', text = '', about = { map: null, seed: 0 }, unknown = false, seat = 0, wait = 0, herdWait = 0, look = 0, slowed = -Infinity, worn = '', own = '';   // own = the code of a room that was found, if the host wants friends in it
   let crew = [];                  // by seats: null or { name, greeted, trail, acts, last: the newest state, kit, id: of the room, ping }
   const herd = createHerd(net.createTrail);
   const fire = (what, ...v) => on[what]?.(...v), words = t => unknown ? strangers(t, false) : t, set = (s, t) => { status = s; text = words(t); fire('change'); };
@@ -72,9 +72,19 @@ export function createParty({ net, names = () => ({ me: '' }), kit = () => null,
   const seatOf = id => crew.findIndex(m => m?.id === id), guests = () => crew.map((m, n) => [m, n]).filter(([m, n]) => m && n !== seat && n !== 0);
   const cast = (type, data, how = {}, but = null) => { for (const [m, n] of guests()) if (m.greeted && n !== but) room.send(type, data, { ...how, to: m.id }); };
   const tellCrew = () => { for (const [m, n] of guests()) room.send('crew', { you: n, men: crew.map(o => o && { name: o.name, ping: Math.round(o.ping * 1000) / 1000 }) }, { to: m.id }); };
-  const reset = () => { crew = []; seat = 0; worn = ''; slowed = -Infinity; herd.clear(); clearTimeout(patience); };
+  const reset = () => { crew = []; seat = 0; worn = ''; slowed = -Infinity; herd.clear(); };
   const here = () => { const n = guests().length; return !room?.hosting ? unknown ? 'You are in a game with others' : 'You are in the game of your friend' : tr(words(n === 1 ? 'A friend is here' : '{0} friends are here'), n); };
-  const reason = why => unknown && why === 'closed' ? 'The others have left' : unknown && why === 'absent' ? 'The others did not come' : SAID[why] ?? SAID.lost, ENDS = { closed: 'The host has left, the game is over' };
+  const reason = why => unknown && why === 'closed' ? 'The others have left' : SAID[why] ?? SAID.lost, ENDS = { closed: 'The host has left, the game is over' };
+
+  // Who may come into the room of this host
+  function opens() {
+    if (!room?.hosting) return;
+    const who = access(), now = room;
+    now.locked = who === 'private';
+    now.offer?.(who === 'public' ? unknown ? {} : { game: searched(ZOMBIES), max: PLAYERS } : null);
+    if (unknown && who === 'friends' && !own) { own = ' '; now.invite({ game: GAME.game, letters: CODE }).then(code => { if (room === now) { own = code; fire('change'); } }, e => { console.error(e); if (room === now) own = ''; }); }
+  }
+  const invited = () => access() === 'private' ? 'Nobody else may come into this game' : unknown ? 'Somebody else may come' : 'Tell this code to your friends, they may come at any time';
 
   const party = {
     herd,
@@ -82,7 +92,8 @@ export function createParty({ net, names = () => ({ me: '' }), kit = () => null,
     get text() { return text; }, words, get unknown() { return unknown; },
     get hosting() { return !!room?.hosting; }, get guest() { return status === 'joining' || !!room && !room.hosting; },
     get live() { return !!room && (status === 'here' || status === 'waiting'); },   // there is a room, somebody may come at any time
-    get code() { return room && !unknown && party.live && !party.full ? spoken(room.code) : ''; },
+    get code() { return !room || !party.live || party.full || room.hosting && access() === 'private' ? '' : !unknown ? spoken(room.code) : room.hosting && access() === 'friends' ? spoken(own).trim() : ''; },
+    opens() { opens(); if (room?.hosting) { if (status === 'waiting') set('waiting', invited()); else fire('change'); } },
     get full() { return crew.filter(Boolean).length >= PLAYERS; },
     get map() { return party.guest ? about.map : null; }, get seed() { return party.guest ? about.seed : 0; },   // those of the host
     get seat() { return seat; },
@@ -100,8 +111,6 @@ export function createParty({ net, names = () => ({ me: '' }), kit = () => null,
     // The host plays elsewhere, or on another floor
     pick(what) { if (room && !room.hosting) return; const same = what.map === about.map && what.seed === about.seed; about = { ...what }; if (!room || same) return; Object.assign(room.data, about); cast('map', about); },
     renamed() { worn = ''; if (room?.hosting) { crew[0].name = cleaned(names().me); tellCrew(); fire('change'); } },
-    // This player wants to begin. Somebody unknown who does not say a word is not waited for
-    expects(yes) { clearTimeout(patience); if (!yes || !unknown || room?.hosting) return; patience = setTimeout(() => { if (room) over('absent'); }, STRANGER * 1000); patience.unref?.(); },
     say(type, data = {}, { to = null } = {}) {
       const [who, , how] = WORDS[type];
       if (!room || status !== 'here' || who === 'host' && !room.hosting) return;
@@ -149,6 +158,7 @@ export function createParty({ net, names = () => ({ me: '' }), kit = () => null,
   async function open(as, said, make, stranger = false) {
     const mine = ++turn, old = room;
     room = null; old?.leave(); reset(); unknown = stranger;
+    own = '';
     set(as, said);
     let made;
     try { made = await make(); if (made.closed) throw Object.assign(new Error('closed'), { code: 'closed' }); } catch (e) {
@@ -165,7 +175,8 @@ export function createParty({ net, names = () => ({ me: '' }), kit = () => null,
       crew = [Object.assign(member('host'), { name: cleaned(names().me), greeted: true })];
       listen();
       for (const p of room.players.values()) if (p !== room.me) came(p);
-      if (!guests().length) set('waiting', 'Tell this code to your friends, they may come at any time');
+      if (!guests().length) set('waiting', invited());
+      opens();
       return;
     }
     seat = 1; crew = [member('host'), member(room.me?.id)];   // until the host says it
@@ -234,7 +245,7 @@ export function createParty({ net, names = () => ({ me: '' }), kit = () => null,
         if (!live() || n < 0) return;
         crew[n] = null;
         tellCrew(); fire('gone', n);
-        if (guests().length) set('here', here()); else set('waiting', unknown ? 'The others have left, the game goes on' : 'Your friends have left. The code still works');
+        if (guests().length) set('here', here()); else set('waiting', unknown ? 'The others have left, somebody else may come' : 'Your friends have left. The code still works');
       });
     } else {
       for (let n = 0; n < PLAYERS; n++) hear('at' + n, d => { if (n !== seat) arrived(n, d); });
@@ -244,7 +255,6 @@ export function createParty({ net, names = () => ({ me: '' }), kit = () => null,
       hear('kit', d => { const k = kitOf(d), n = d?.seat; if (!k || !whole(n, PLAYERS - 1) || n === seat || !crew[n]) return; wears(crew[n], k, d); crew[n].name = cleaned(d.name); fire('kit', k, n); });
       hear('crew', d => {
         if (!d || !whole(d.you, PLAYERS - 1) || !d.you || !Array.isArray(d.men) || d.men.length > PLAYERS) return;
-        clearTimeout(patience);
         const before = crew, kept = before[seat], lost = [];
         if (d.you !== seat) { before[d.you] = kept; if (seat !== 0) before[seat] = null; seat = d.you; }
         crew = Array.from({ length: PLAYERS }, (_, n) => { const m = n === seat || n === 0 || d.men[n] ? before[n] ?? member() : null; if (before[n] && !m) lost.push(n); if (m && d.men[n]) { m.name = cleaned(d.men[n].name); m.ping = share(d.men[n].ping, 60) ? d.men[n].ping : 0; } return m; });

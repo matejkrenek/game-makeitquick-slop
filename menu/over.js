@@ -19,19 +19,21 @@ function table({ sides, teams }, columns) {
   return `<table class="men"><thead>${head(columns)}</thead>${sides.map(s => `<tbody><tr class="side ${s.points === most ? 'first' : ''}"><th scope="rowgroup">${esc(s.name)}</th><td>${number(s.points)}</td><td></td><td></td></tr>${s.men.map(m => row(m, columns)).join('')}</tbody>`).join('')}</table>`;
 }
 const brass = ({ earned }) => ['brass', 'Brass from this game', `+${number(earned)}`];
-const page = (title, note, right, lost = false) => `<header class="fate ${lost ? 'lost' : ''} ${title.length > 18 ? 'long' : ''}"><h2>${esc(title)}</h2>${note ? `<p>${esc(t(note))}</p>` : ''}</header><section class="sums">${right}</section>`;
+// With others: who begins the next game, or that they have left
+const LOST = ['failed', 'left', 'page'], company = d => !d.net ? '' : d.guest && !LOST.includes(d.net) ? 'Waiting for the host to play again' : d.friend;
+const page = (title, note, right, lost = false, more = '') => `<header class="fate ${lost ? 'lost' : ''} ${title.length > 18 ? 'long' : ''}"><h2>${esc(title)}</h2>${note ? `<p>${esc(t(note))}</p>` : ''}${more ? `<p class="next" role="status">${esc(t(more))}</p>` : ''}</header><section class="sums">${right}</section>`;
 const none = value => value === 'none' ? '–' : t(value);
 
 // The number of Hits is a text such as '42 %'
 function duel(data) {
   const share = parseFloat(data.accuracy);
-  return page(t(data.result), data.again, `${data.table ? table(data.table, DUEL) : ''}${signs([['heads', 'Headshots', data.heads], ['aim', 'Hits', none(data.accuracy), (share || 0) / 100], ['combo', 'Best combo', none(data.combo)], brass(data)], 2)}`, !data.won);
+  return page(t(data.result), '', `${data.table ? table(data.table, DUEL) : ''}${signs([['heads', 'Headshots', data.heads], ['aim', 'Hits', none(data.accuracy), (share || 0) / 100], ['combo', 'Best combo', none(data.combo)], brass(data)], 2)}`, !data.won, company(data));
 }
 // The best score belongs to who plays alone
 function arena(data) {
   const men = data.table?.sides[0].men ?? [], rest = [['boss', 'Bosses down', data.bosses], ['level', 'Level', data.level], ['round', 'Furthest wave here', data.furthest]];
   const numbers = men.length > 1 ? signs([brass(data), ...rest], 2) : signs([data.fresh ? ['best', 'New best score', data.score] : ['best', 'Best score here', data.best], brass(data)]) + signs(rest);
-  return page(t(data.result), tr('Wave {0}', data.wave), `${data.table ? table(data.table, CROWD) : ''}${numbers}${taken(data.levels)}`, true);
+  return page(t(data.result), tr('Wave {0}', data.wave), `${data.table ? table(data.table, CROWD) : ''}${numbers}${taken(data.levels)}`, true, company(data));
 }
 // The weapon that was put together looks as in the pause
 const assembly = ({ shooter, ...data }) => page(t('It works'), '', `<div class="guns">${gun(shooter.carries[shooter.shown], 0, { held: 0 })}</div>` + signs([['time', 'Time', data.took], ['best', 'Best time', none(data.best)], ['aim', 'Holes in the paper', data.hits]]));
@@ -39,9 +41,12 @@ const tutorial = data => page(t('You are ready'), '', signs([['time', 'Time', da
 
 // How each mode draws it and what can be done next. The click on `again` takes the mouse at once
 const AGAIN = ['Play again', 'again', { now: true }], crates = data => ['Crates', 'crates', { count: data.shooter?.crates }], LEAVE = ['Main menu', 'menu'];
+// Of players in a room only the host begins again, the others come with them. When the room is gone they may look for another one
+const together = (data, more) => LOST.includes(data.net) ? [['Find a game', 'search'], ...more, ['Cancel', 'menu']] : [...data.guest ? [] : [AGAIN], ...more, ...data.guest ? [] : [['Change map', 'setup']], ['Cancel', 'menu']];
+const replays = data => data.films?.length ? [['Replays', 'films']] : [];
 const MODES = {
-  'duel-over': [duel, data => [AGAIN, ...data.films?.length ? [['Replays', 'films']] : [], ...data.net ? [] : [crates(data)], ['Change map', 'setup'], LEAVE]],
-  'arena-over': [arena, data => [AGAIN, crates(data), ['Change map', 'setup'], LEAVE]],
+  'duel-over': [duel, data => data.net ? together(data, replays(data)) : [AGAIN, ...replays(data), crates(data), ['Change map', 'setup'], LEAVE]],
+  'arena-over': [arena, data => data.net ? together(data, []) : [AGAIN, crates(data), ['Change map', 'setup'], LEAVE]],
   'assembly-over': [assembly, data => [AGAIN, crates(data), ['Choose a weapon', 'pick'], LEAVE]],
   'tutorial-over': [tutorial, data => [AGAIN, crates(data), ['Choose a mode', 'modes'], LEAVE]]
 };
@@ -62,7 +67,7 @@ function countUp(page) {
 
 export const over = {
   title: '', place: 'game', layout: 'l2', back: '',
-  watch: data => [data.result, data.again, data.films?.length, data.earned, data.net, data.best, data.shooter?.crates].join('|'),
+  watch: data => [data.result, data.guest, data.friend, data.films?.length, data.earned, data.net, data.best, data.shooter?.crates].join('|'),
   draw(page) {
     const [draw, next] = MODES[page.id], { data } = page;
     page.box.innerHTML = draw(data);

@@ -28,3 +28,5 @@ export function word(text) {
   const letters = [...text], over = Math.max(0, letters.length - 2);
   return `<span aria-label="${esc(text)}">${letters.map((c, i) => c === ' ' ? ' ' : `<i${i === over ? ' class="u"' : ''}>${esc(c)}</i>`).join('')}</span>`;
 }
+// One of a few: the list { value: name }, a click sends `set` of the page with data-of and data-id. frozen = it is only read
+export const chips = (text, of, list, now, frozen) => `<div class="rule"><b>${esc(t(text))}</b>${frozen ? `<span>${esc(t(list[now] ?? now))}</span>` : `<div class="chips" role="radiogroup" aria-label="${esc(t(text))}">${Object.entries(list).map(([id, name]) => `<button role="radio" data-f="${of}-${id}" data-do="set" data-of="${of}" data-id="${id}" aria-checked="${id === now}">${esc(t(name))}</button>`).join('')}</div>`}</div>`;

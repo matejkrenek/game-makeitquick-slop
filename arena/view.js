@@ -53,6 +53,7 @@ import { createMerchant } from './merchant.js';
 import { createShop } from './shop.js';
 import * as maps from './maps/list.js';
 import { createMates } from './mates.js';
+import { pull } from '../game/pull.js';
 import { createParty } from './party.js';
 import { createBoxes } from './boxes.js';
 import { SUPPLY, createNeed, createSupply } from './supply.js';
@@ -109,8 +110,9 @@ export function createArenaStage(host, { menu, loadout: dress, crates, music, ot
   // With others, see "Together" below
   let down = false, up = 0, cause = '', joined = false, since = 0, together = false, said = null, began = '', slow = 0, lag = 0, lying = 0, tells = 0, slower = -1, spoke = false, held = null, mess = 0, vy = 0, high = 0, stood = 0, crewed = null;   // crewed = everybody() of the last picture with others, down = the player fell and others still stand, up = how far somebody got them up, joined = this guest is in the game of the host, since = waves that were over before, said = how the game of the host stands, began = the wave a guest is in, slow and lag = s the next wave waits for those who choose or who are still on the way here, lying = s for which nobody stands, slower = seat of who slows the time, held = what was said while a floor is made, mess = s until the map is clean again after a wave
   const known = new WeakMap(), cardsOf = have => { if (!known.has(have)) known.set(have, upgrades.cards(have)); return known.get(have); };   // upgrades of the others as cards, made once for every change
+  let asked = 0;   // s to the next question of a guest who waits in the menu
   const pace = { pace: 1 }, asks = new Set();   // seats of guests who want to know how the game stands
-  const party = createParty({ net: { createRoom, joinRoom, createTrail }, names: () => names.now, kit: () => enemies && shooter.kit, taken: () => Object.fromEntries(upgrades.taken.map(one => [one.id, one.level])), lasts: FOCUS, on: {
+  const party = createParty({ net: { createRoom, joinRoom, createTrail }, names: () => names.now, kit: () => enemies && shooter.kit, taken: () => Object.fromEntries(upgrades.taken.map(one => [one.id, one.level])), lasts: FOCUS, access: () => settings.now.access, on: {
     change: () => { film ? film.after(changed) : changed(); }, other,
     left() { if (joined && runs()) finish('The host has left, the game is over'); else if (stage.data.begun && !lobby && !over) { quit(); if (stage.loop.running) stage.show('arena-friend'); } changed(); },
     map() { follow(); },
@@ -120,7 +122,7 @@ export function createArenaStage(host, { menu, loadout: dress, crates, music, ot
     focus({ seat, from }) { if (!runs()) return; slower = seat; focus.begin(seat === party.seat ? 'me' : 'foe', from); },
     word(type, d, seat) {
       if (type === 'sync') { asks.add(seat); return; }
-      if (type === 'game') { enters(d).catch(console.error); return; }
+      if (type === 'game') { taken(d); return; }
       if (held) { if (type !== 'now') held.push([type, d, seat]); return; }
       if (runs()) hears[type]?.(d, seat);
     }
@@ -281,12 +283,13 @@ export function createArenaStage(host, { menu, loadout: dress, crates, music, ot
   function changed() {
     if (!stage?.data) return;
     const { data } = stage, live = party.live;
-    Object.assign(data, { net: party.status, friend: party.text, code: party.code, guest: party.guest, unknown: party.unknown, standing: online() ? 'The game goes on' : 'Paused', invite: party.code ? tr('Code for a friend: {0}', party.code) : '', calls: party.code });
+    Object.assign(data, { net: party.status, friend: party.text, running: party.guest && !!party.of(0)?.present, code: party.code, guest: party.guest, unknown: party.unknown, standing: online() ? 'The game goes on' : 'Paused', invite: party.code ? tr('Code for a friend: {0}', party.code) : '', calls: party.code });
     data.people = attending();
     if (!live) { data.mates = []; data.ping = ''; }
     mates?.tend();
     goesOn(); follow();
   }
+  { let who = ''; settings.on(now => { if (now.access === who) return; who = now.access; party.opens(); }); }
   // Nothing stops under a menu while others play
   function goesOn() { if ((online() || stage.ui?.screen === 'arena-shop') && runs() && stage.loop.running) { stage.loop.paused = false; stage.sfx.mute(false); } }
   // Somebody unknown who looks for others too, see game/finding.js. The player may fight alone meanwhile
@@ -295,14 +298,20 @@ export function createArenaStage(host, { menu, loadout: dress, crates, music, ot
   function quit() { if (party.hosting && runs()) party.say('over'); if (!stage.data.begun) return; reset(); stage.data.begun = false; stand(); }
   function alone() { party.leave(); }
   function play(again) {
+    if (party.guest) return;   // only the host begins
     if (['failed', 'left', 'page'].includes(party.status)) party.leave();
     reset();
     if (party.on) stage.data.begun = true;   // the others may answer before the screen has changed
-    if (party.guest) { journey.start(false); party.expects(true); stage.data.hint = tr(party.words('Waiting for your friend')); }
-    else if (online()) party.say('game', { ...standing(), fresh: true });   // before a ride begins
-    if (!party.guest) journey.start(again || inShop());   // nobody begins at the merchant
+    if (online()) party.say('game', { ...standing(), fresh: true });   // before a ride begins
+    journey.start(again || inShop());   // nobody begins at the merchant
     stage.enter('arena');
-    if (party.guest) party.say('sync');
+  }
+  // The host has begun, or this guest came into the middle: from the menu before a game or from the results straight into it
+  const waits = () => stage.loop.running && !changing && (over || !stage.data.begun && !stage.data.loading && lobbied(stage.ui.screen));
+  function taken(d) {
+    if (!party.guest) return;
+    if (waits()) { reset(); stage.data.begun = true; journey.start(false); pull(stage, 'arena'); }
+    enters(d).catch(console.error);
   }
   // Where a game begins: all of them in the cabin, each in another corner
   function cabin() { const [x, z] = place.start, n = party.seat, far = online() ? 0.55 : 0; stage.person.position.set(x + (n % 2 ? far : -far), 0, z + (n > 1 ? far : -far)); }
@@ -313,7 +322,6 @@ export function createArenaStage(host, { menu, loadout: dress, crates, music, ot
   // Everything at once: the game of the host begins, this guest comes into it, or something was missed
   async function enters(d) {
     if (!party.guest || !stage.data.begun || lobby || over || held) return;
-    party.expects(false);
     const first = !joined || d.fresh;
     if (d.seed && d.seed !== seedOf(place) && !journey.riding || party.map && party.map !== place.id) {
       held = [];
@@ -758,8 +766,9 @@ export function createArenaStage(host, { menu, loadout: dress, crates, music, ot
       last = now;
       if (!spoke && !ended && enemies && party.live) party.tell(dt, idle());
       spoke = false;
+      if (party.guest && enemies && waits() && party.of(0)?.present && (asked -= dt) <= 0) { asked = 0.5; party.say('sync'); }   // the host plays already
       if (lobbied(screen) && enemies) {
-        if ((polled -= dt) <= 0) { polled = 0.5; s.data.people = attending(); }   // pings
+        if ((polled -= dt) <= 0) { polled = 0.5; s.data.people = attending(); s.data.running = party.guest && !!party.of(0)?.present; }   // pings
         if (lobby && !s.arriving && !s.still) { enemies.update(dt, false); blood.update(dt); place.made?.update?.(dt, s); }
         veil.paint(g, w, h, dt, chosen(), !s.data.loading);
         s.still = s.data.loading && veil.covers;
@@ -805,7 +814,7 @@ export function createArenaStage(host, { menu, loadout: dress, crates, music, ot
       else if (id === 'again') play(true);
       else if (id === 'setup') { quit(); s.show(stage.home()); }
       else if (id === 'friend') { find.stop(); quit(); party.host({ map: place.id, seed: seedOf(place) }); s.show('arena-friend'); }
-      else if (id === 'search') { if (find.on) find.stop(); else { if (party.on) party.leave(); find.start([ZOMBIES]); shares(); s.show('arena-ready'); } }
+      else if (id === 'search') { if (find.on) find.stop(); else { if (over) quit(); if (party.on) party.leave(); find.start([ZOMBIES]); shares(); s.show('arena-ready'); } }
       else if (id === 'alone') { alone(); s.show('arena-ready'); }
       else if (id === 'copy') navigator.clipboard.writeText(party.code).then(() => 'Copied. Send it to your friend and wait here', () => 'It cannot be copied here, tell it to your friend').then(said => { if (party.code) s.data.friend = said; });
       else if (id === 'settings' || id === 'controls') s.show('arena-' + id);

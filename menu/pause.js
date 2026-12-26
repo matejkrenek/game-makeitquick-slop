@@ -5,6 +5,8 @@ import { MAPS, pictureOf } from '../duel/maps/list.js';
 import { BARE, NAMES } from '../ui/loadout.js';
 import { tr } from '../lang/index.js';
 import { BRASS, esc, number, pic, t } from './kit.js';
+import { settings } from '../ui/settings.js';
+import { accessOf } from './access.js';
 import { taken } from './taken.js';
 
 const alone = d => d.begun && !d.net;
@@ -68,7 +70,7 @@ const GOES = {
 let copied = false, clock = 0, calls = null;
 export const pause = {
   title: d => d.net && d.standing ? t(d.standing) : '', place: 'game', layout: 'l2', back: 'continue',
-  watch: d => JSON.stringify([d.begun, d.guest, d.calls, d.trades, d.swap, d.standing, d.shooter.shown, d.shooter.carries, d.levels?.level, d.levels?.taken?.map(one => [one.id, one.level]), copied,
+  watch: d => JSON.stringify([d.begun, d.guest, d.calls, d.trades, d.swap, d.standing, d.shooter.shown, d.shooter.carries, d.levels?.level, d.levels?.taken?.map(one => [one.id, one.level]), copied, d.net, settings.now.access,
     d.round, d.wave, d.place, d.goal, d.kills, d.heads, d.shots, d.sofar?.()]),
   draw(page) {
     // The mouse can be taken only by the click itself
@@ -80,13 +82,14 @@ export const pause = {
       place === 'duel' && d.trades && `<button data-f="trade" data-do="trade">${esc(t(d.swap))}</button>`,
       ...[...SMALL[place] ?? [], ['Controls', 'controls']].filter(([, , when]) => !when || when(d)).map(([text, act]) => `<button data-f="${act}" data-do="${act}">${esc(t(text))}</button>`)
     ].filter(Boolean).join('');
-    box.innerHTML = `<div class="guns ${tight ? 'tight' : ''}">${carries.map((one, i) => gun(one, i, { held, packs, tight })).join('')}</div>${GOES[place](d)}${ups ? `<h3>${esc(t('Upgrades'))}</h3>${ups}` : ''}`;
+    box.innerHTML = `<div class="guns ${tight ? 'tight' : ''}">${carries.map((one, i) => gun(one, i, { held, packs, tight })).join('')}</div>${GOES[place](d)}${d.begun && accessOf(d) ? `<div class="rules lets">${accessOf(d)}</div>` : ''}${ups ? `<h3>${esc(t('Upgrades'))}</h3>${ups}` : ''}`;
     // Beside the player in the corner, which is not a part of the page
     calls?.remove();
     calls = document.createElement('div'); calls.className = 'calls'; calls.innerHTML = small;
     box.parentElement.querySelector('#corner').prepend(calls);
   },
   does: {
+    set({ dataset: { of, id } }) { settings.set(of, id); },
     // Straight to the weapon in the loadout
     gun({ dataset: { i } }, page) { page.act('weapon-' + i); page.act('loadout'); },
     code(button, page) {

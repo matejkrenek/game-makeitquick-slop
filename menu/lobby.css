@@ -74,6 +74,13 @@
 .ds-menu #panel .chips button[aria-checked=true]{background:var(--light);color:var(--key);text-shadow:none}
 .ds-menu #panel .push.play{align-self:flex-start;height:4cqw;margin-top:.5cqw;padding:0 3.4cqw;font-size:2.2cqw;text-transform:uppercase}
 
+/* A guest waits here for the host */
+.p-lobby .awaits{align-self:flex-start;margin:.5cqw 0 0;padding:.9cqw 1.6cqw 1cqw;font-size:1.7cqw;line-height:1.1;font-weight:800;font-style:italic}
+.chips+small{margin-left:1cqw;font-size:max(8px,.88cqw);opacity:.8}
+.rules .rule:has(.chips+small){grid-template-columns:13cqw max-content 1fr;margin-bottom:.35cqw}
+.rules.lets .rule:has(.chips+small){grid-template-columns:1fr max-content;margin:0}
+.lets .chips+small{grid-column:1/-1;margin:.4cqw 0 0;text-align:right}
+
 /* Names in the pause */
 .names{padding:1cqw 1.4cqw;pointer-events:auto}
 .names .rule{display:grid;grid-template-columns:12cqw 1fr;align-items:center;height:3.2cqw;font-size:1.25cqw}

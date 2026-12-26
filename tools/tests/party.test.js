@@ -131,13 +131,12 @@ test('the code of a duel is handed over', async () => {
   await a.party.join('abc234');
   assert.ok(a.other && !a.party.on);
 });
-test('a stranger who never begins is not waited for', async () => {
+test('strangers are told the map of the host and get no code', async () => {
   const world = rooms(), a = player(world.net), b = player(world.net);
   await a.party.meet(world.net.createRoom({ data: { game: 'zombies' }, max: 4 }), { map: 'hospital', seed: 7 });
   await b.party.meet(world.net.joinRoom(), { map: 'hospital', seed: 8 });
   await tick();
   assert.deepEqual([a.party.hosting, b.party.guest, b.party.seed, a.party.code, a.party.unknown], [true, true, 7, '', true]);
-  b.party.expects(true); b.party.expects(false);   // no timer is left
 });
 
 test('zombies are told as whole numbers and move smoothly', () => {
