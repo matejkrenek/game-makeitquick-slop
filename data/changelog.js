@@ -1,6 +1,11 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.99.0', date: '2026-12-26', changes: [
+    ['A new look of the combo: a large multiplier, the last trick on a plate and what the points of a kill were for', 'Nový vzhled komba: velký násobič, poslední trik na štítku a za co byly body za zabití'],
+    ['Messages such as a new wave or who fell are on a leaning plate, the points stand apart', 'Zprávy jako nová vlna nebo kdo padl jsou na šikmém štítku, body jsou zvlášť'],
+    ['What an upgrade does looks the same while you play as in the pause', 'Popisek vylepšení vypadá při hře stejně jako v pauze']
+  ] },
   { version: '0.98.0', date: '2026-12-26', changes: [
     ['The pause has the logo, a picture of the map and weapons without frames', 'V pauze je logo, obrázek mapy a zbraně bez rámečků'],
     ['The table of players is not in the pause any more, it is always on Tab', 'Tabulka hráčů už v pauze není, je vždycky na Tab'],

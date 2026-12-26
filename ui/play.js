@@ -206,7 +206,7 @@ export const elements = {
       if (guards) put(g, caps(tr('Less damage')), x + 1, y - 5, { font: 'hud-caps', shadow: true });
       worth(times, y + 10, size * pop(beat), color, 1 - harm);
       pieces(g, x, y + 21, 58, 2.2, left, left, color);
-      if (risk) tag(g, tr('{0} again ends it', tr(risk)), x + 64, y + 22, { color: '#b23a2c' });
+      if (risk) tag(g, tr('{0} again ends it', tr(risk)), x + 64, y + 10, { color: '#b23a2c' });
       const k = eased(m.age / 0.16);
       moves.slice(-3).reverse().forEach(({ id, more }, i) => {
         const name = trickOf(id), gain = more > 0 ? guards ? `−${share(GUARD.each * more)} %` : `+${more.toFixed(1)}` : '', at = y + 32 + (i ? 1 : 0) + (i - (i ? 1 - k : 0)) * 9.5;
