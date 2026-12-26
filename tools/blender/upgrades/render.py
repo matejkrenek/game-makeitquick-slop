@@ -1,11 +1,11 @@
 # python render.py <folder> <pixels> <samples> [ids]   realistic pictures on a clear background, `render.py out 256 12 fire` is a quick look, 448 48 is what the game has.
-# An id is looked for in models.py (upgrades, all of them without ids), then in achievements.py. look.py shows them small, sheet.py puts the upgrades into the game
+# An id is looked for in models.py (upgrades, all of them without ids), then in achievements.py and loadout.py (parts of the loadout in the menu, part-*). look.py shows them small, sheet.py puts the upgrades into the game
 import bpy, sys, os, math
 from mathutils import Matrix
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from kit import *; import models; I,TURN=dict(models.I),dict(models.TURN)
 OUT,SIZE,SAMP=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]); ids=sys.argv[4:] or list(I)
-if any(i not in I for i in ids): import achievements as more; I,TURN={**more.I,**I},{**more.TURN,**TURN}
+if any(i not in I for i in ids): import loadout as more; I,TURN={**more.I,**I},{**more.TURN,**TURN}   # it brings the achievements too
 os.makedirs(OUT,exist_ok=True)
 import numpy as np
 bpy.ops.wm.read_factory_settings(use_empty=True); S=bpy.context.scene
@@ -13,7 +13,8 @@ def lin(h): return tuple(((c/12.92) if c<=.04045 else ((c+.055)/1.055)**2.4) for
 # colour, metal, roughness, wear: 0 none, else how much bare steel shows through the paint
 M=dict(steel=('#8d9296',1,.24,0),blued=('#9aa0a4',1,.3,0),gun=('#74797e',1,.33,0),dark=('#0c0d0c',0,.6,0),brass=('#f0bb55',1,.21,0),copper=('#d9552b',1,.2,0),gold=('#f2b233',1,.17,0),lead=('#6d6a66',.6,.5,0),iron=('#77706a',1,.42,0),
  paint=('#b3170f',0,.3,1),white=('#ece8dc',0,.35,1),olive=('#566038',0,.42,1),yellow=('#e9ae12',0,.36,1),blue=('#1f6fae',0,.28,0),navy=('#123f66',0,.35,0),chrome=('#c9ccce',1,.13,0),rubber=('#1f201f',0,.55,0),red=('#b8140e',0,.24,0),
- bone=('#ddd0ae',0,.5,0,1),wood=('#9a6433',0,.55,0,1),plank=('#6f4522',0,.6,0,1),canvas=('#77704a',0,.9,0,1),strap=('#2f3126',0,.85,0,1),leather=('#5b3018',0,.42,0,1),paper=('#dcc592',0,.8,0,1),card=('#c79a5e',0,.8,0,1),ink=('#2a1c12',0,.8,0),gauze=('#ebe7da',0,.9,0,1),concrete=('#8f8d86',0,.85,0,1),brick=('#97412a',0,.85,0,1),mortar=('#8a857a',0,.95,0,1),pink=('#e28a95',0,.18,0),shoe=('#e9e6dc',0,.55,0,1),cash=('#6d8f5c',0,.75,0,1),cashdark=('#2f4d2c',0,.75,0),cloth=('#b3201a',0,.85,0,1),sink=('#d3d7d8',1,.3,0),ivory=('#f0ece0',0,.22,0),leaf=('#3f8a2a',0,.45,0),stem=('#8fbf62',0,.5,0))
+ bone=('#ddd0ae',0,.5,0,1),wood=('#9a6433',0,.55,0,1),plank=('#6f4522',0,.6,0,1),canvas=('#77704a',0,.9,0,1),strap=('#2f3126',0,.85,0,1),leather=('#5b3018',0,.42,0,1),paper=('#dcc592',0,.8,0,1),card=('#c79a5e',0,.8,0,1),ink=('#2a1c12',0,.8,0),gauze=('#ebe7da',0,.9,0,1),concrete=('#8f8d86',0,.85,0,1),brick=('#97412a',0,.85,0,1),mortar=('#8a857a',0,.95,0,1),pink=('#e28a95',0,.18,0),shoe=('#e9e6dc',0,.55,0,1),cash=('#6d8f5c',0,.75,0,1),cashdark=('#2f4d2c',0,.75,0),cloth=('#b3201a',0,.85,0,1),sink=('#d3d7d8',1,.3,0),ivory=('#f0ece0',0,.22,0),leaf=('#3f8a2a',0,.45,0),stem=('#8fbf62',0,.5,0),
+ tan=('#b58d5a',0,.6,0,1),cap=('#b3201a',0,.8,0,1),capdark=('#6e1410',0,.8,0,1),wool=('#76808d',0,.95,0,1),wooldark=('#4b535e',0,.95,0,1),skin=('#c08a66',0,.6,0),hood=('#d08a24',0,.9,0,1),hooddark=('#a3661a',0,.9,0,1),denim=('#3a659c',0,.85,0,1),denimlight=('#9db6cf',0,.85,0,1))
 def mat(n,plain=False):
     f,me,ro,we,di=(*M[n],0)[:5]; m=bpy.data.materials.new(n); m.use_nodes=True; N,K=m.node_tree.nodes,m.node_tree.links; b=N['Principled BSDF']; co=N.new('ShaderNodeTexCoord')
     def noise(sc,de=8,ro=.6,st=(1,1,1)):
@@ -38,7 +39,7 @@ def special(n,fn):
 def glass(tint,ro=.03):
     def f(N,K,b): b.inputs['Base Color'].default_value=lin(tint); b.inputs['Transmission Weight'].default_value=1; b.inputs['Roughness'].default_value=ro; b.inputs['IOR'].default_value=1.38
     return f
-special('glass',glass('#eef6f0')); special('redglass',glass('#ff8a78')); special('serum',lambda N,K,b:(b.inputs['Base Color'].__setattr__('default_value',lin('#f0a51c')),b.inputs['Roughness'].__setattr__('default_value',.15),b.inputs['Emission Color'].__setattr__('default_value',lin('#f0a51c')),b.inputs['Emission Strength'].__setattr__('default_value',.45)))
+special('glass',glass('#eef6f0')); special('lens',lambda N,K,b:(b.inputs['Base Color'].__setattr__('default_value',lin('#6fb7c4')),b.inputs['Roughness'].__setattr__('default_value',.12),b.inputs['Alpha'].__setattr__('default_value',.55))); special('redglass',glass('#ff8a78')); special('serum',lambda N,K,b:(b.inputs['Base Color'].__setattr__('default_value',lin('#f0a51c')),b.inputs['Roughness'].__setattr__('default_value',.15),b.inputs['Emission Color'].__setattr__('default_value',lin('#f0a51c')),b.inputs['Emission Strength'].__setattr__('default_value',.45)))
 def flame(N,K,b):   # white at the root, red at the tips, see-through at the edge
     t=N.new('ShaderNodeTexCoord'); x=N.new('ShaderNodeSeparateXYZ'); K.new(t.outputs['Generated'],x.inputs[0]); r=N.new('ShaderNodeValToRGB'); e=r.color_ramp.elements; e[0].color=(1,.45,.05,1); e[1].color=(.5,.012,0,1); q=e.new(.45); q.color=(1,.13,.005,1); K.new(x.outputs[1],r.inputs[0])
     lw=N.new('ShaderNodeLayerWeight'); lw.inputs[0].default_value=.55; mx=N.new('ShaderNodeMix'); mx.data_type='RGBA'; mx.inputs[7].default_value=(.55,.012,0,1); K.new(lw.outputs['Facing'],mx.inputs[0]); K.new(r.outputs[0],mx.inputs[6])
