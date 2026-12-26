@@ -19,7 +19,9 @@ export function createLost(root, stageOf) {
   document.head.append(style);
   let el = null, since = 0, warned = false;
   const line = (tag, text) => { const one = document.createElement(tag); one.textContent = text; return one; };
-  const about = stage => { const { w, h } = stage.picture.size; return line('small', [stage.picture.card, `${w} × ${h}`, stage.quality, stage.data.sofar?.()?.map, VERSION].filter(Boolean).join(' · ')); };
+  // Only for whoever repairs the game: shaders made + those still being made, pictures sent, pictures drawn before it fell
+  const did = fell => fell ? [`${fell.programs - fell.undone}+${fell.undone} P`, `${fell.megabytes} MB`, `${fell.frames} F`] : [];
+  const about = stage => { const { w, h } = stage.picture.size; return line('small', [stage.picture.card, `${w} × ${h}`, stage.quality, stage.data.sofar?.()?.map, VERSION, ...did(stage.picture.fell)].filter(Boolean).join(' · ')); };
   function push(text, does) { const button = line('button', tr(text)); button.onclick = does; return button; }
   function open(stage, title, text, button) {
     el = document.createElement('div');

@@ -1,6 +1,9 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.150.6', date: '2026-12-26', changes: [
+    ['Loading of a mode is gentler on the graphics card, so the browser on Windows should fail less often', 'Načítání módu je šetrnější ke grafické kartě, takže by prohlížeč ve Windows měl míň často spadnout']
+  ] },
   { version: '0.150.5', date: '2026-12-26', changes: [
     ['The game starts also in the first minutes after a new version comes out', 'Hra se spustí i v prvních minutách po vydání nové verze']
   ] },
