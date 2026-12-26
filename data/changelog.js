@@ -1,6 +1,10 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.69.0', date: '2026-12-26', changes: [
+    ['Seventeen new hats in the crates. Some of them are not quite serious: a rubber duck, a traffic cone, a frog, a cap with a propeller and a fried egg', 'Sedmnáct nových čepic v bednách. Některé nejsou úplně vážné: gumová kachnička, dopravní kužel, žába, kšiltovka s vrtulí a volské oko'],
+    ['A bucket hat and a cowboy hat come in any colour, and there is a royal crown for the lucky ones', 'Rybářský a kovbojský klobouk jdou obarvit a na šťastlivce čeká královská koruna']
+  ] },
   { version: '0.68.0', date: '2026-12-26', changes: [
     ['Twelve new pairs of boots in the crates. Seven are not quite serious: duck slippers, bunny slippers, clown shoes, watermelon, cow, pizza and boots out of a cartoon', 'Dvanáct nových párů bot v bednách. Sedm z nich není úplně vážných: kachní a králičí bačkory, klaunské boty, meloun, kráva, pizza a boty jako z kresleného filmu'],
     ['Sneakers of a game show in three looks: Contestant, Cashout in gold and Glitch. And boots with a leopard pattern and with hazard stripes', 'Tenisky jako z televizní soutěže ve třech podobách: Soutěžící, zlatá Výplata a Glitch. A k tomu boty s levhartím vzorem a s výstražnými pruhy']

@@ -272,9 +272,11 @@ One picture painted over a weapon and over everything that is on it. Every finis
 
 ### Hats
 `python tools/blender/hats.py <makehuman data> <targets.npz> [skins]` makes `hat-cut-<cut>.gltf.json` and `hat-<skin>-colour.webp`, about a minute for each cut; `768` as the last argument is a draft. It uses the way of `masks.py` from fields to a mesh and pictures.
-- `tools/blender/hat_skins.py` has the cuts (cap, cap backwards, trucker cap, beanie, the same with a pompom, boonie hat, beret, ushanka, Santa) and the paints. As with the masks, skins of a cut share its model and normals, `hat-cut-<cut>-*.webp`
+- `tools/blender/hat_skins.py` has the common cuts (cap, cap backwards, trucker cap, beanie, the same with a pompom, boonie hat, beret, ushanka, Santa) and the paints. As with the masks, skins of a cut share its model and normals, `hat-cut-<cut>-*.webp`
 - A new skin = an entry in `SKINS` there, a line in `duel/hats.js` and a run of `tools/ui/gear.mjs`. A new cut = a class with its parts as distance fields and the height of its threads
 - Hats have to cover every ski mask. The script reads all `mask-*` and says which of them looks out and where, so run it also after a new cut of a mask
+- `hat_show.py` has the hats one wears to be seen: bucket, cowboy, propeller, frog, cone, duck, crown, and more paints of the older cuts. They were made with `1024`, that is enough for them
+- A new skin of an old cut: add `paint` to the arguments. It makes only the picture of colours and leaves the cut as it is, because another version of Blender lays the pictures out differently
 - `putHat(figure, id, colour)` of `duel/hats.js` puts one on. The Objects view has them all under Character, Hats
 
 ### Tops
