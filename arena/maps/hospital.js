@@ -45,7 +45,7 @@ async function build(stage, base, shared, plan, gates, storey) {
   // Materials that know the lamps of this floor and what stands in their way
   const lamps = createLamps(scene, { around: { ...await lightOf(plan, bulbs.map(o => ({ ...o, power: o.power * (o.alarm ? 0.3 : 1), color: new THREE.Color(o.color).toArray() })), rest), own: 0.4 } }), m = { ...shared };
   for (const name in m) if (!['lawn', 'bark'].includes(name)) m[name] = lamps.on(m[name]);
-  const kit = createKit(stage, m, base, { quiet: ['lino', 'check', 'white', 'blood', 'dried', 'wet', 'grime', 'glow', 'gloom', 'pane', 'shard', 'panel', 'posters', 'shown', 'flame'] }), rnd = dice(plan.seed % 99991 + 17);
+  const kit = createKit(stage, m, base, { quiet: ['lino', 'check', 'white', 'blood', 'dried', 'wet', 'grime', 'glow', 'gloom', 'pane', 'shard', 'panel', 'posters', 'shown', 'films', 'flame'] }), rnd = dice(plan.seed % 99991 + 17);
   kit.ground(56, 56, 'tile');
   for (const o of zones) {
     const [x0, z0, x1, z1] = o.rect, look = ROOMS[o.type]?.look ?? 'check', { ground } = ROOMS[o.type] ?? { ground: 'tile' };
