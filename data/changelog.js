@@ -1,6 +1,9 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.101.1', date: '2026-12-26', changes: [
+    ['The game goes from loading straight to the menu, without the logo of the studio', 'Hra jde z načítání rovnou do menu, bez loga studia']
+  ] },
   { version: '0.101.0', date: '2026-12-26', changes: [
     ['After a game in any mode the menu is under each other on the left as in the pause, without the map and difficulty', 'Po hře ve všech módech je nabídka vlevo pod sebou jako v pauze, bez mapy a obtížnosti'],
     ['On the right are all players with their pictures, a few numbers with signs, the brass earned and a new best score', 'Vpravo jsou všichni hráči s obrázky, pár čísel s ikonkami, získaná mosaz a nové nejlepší skóre'],
