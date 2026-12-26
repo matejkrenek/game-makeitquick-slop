@@ -3,7 +3,7 @@
 import { tr } from '../lang/index.js';
 import { avatar } from '../ui/avatars.js';
 import { BRASS, esc, number, t } from './kit.js';
-import { sign, signs } from './pause.js';
+import { gun, sign, signs } from './pause.js';
 import { taken } from './taken.js';
 
 const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500 20 12 7 19.500z"/></svg>', SAVE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m-5-4.500 5 5 5-5M4.500 20.500h15" fill="none" stroke="currentColor" stroke-width="2.600"/></svg>';
@@ -33,7 +33,8 @@ function arena(data) {
   const men = data.table?.sides[0].men ?? [], best = men.length > 1 ? '' : data.fresh ? line('fresh', 'best', 'New best score', `<b>${number(data.score)}</b>`) : line('', 'best', 'Best score here', `<b>${said(data.best)}</b>`);
   return page(tr('Wave {0}', data.wave), data.result, `${data.table ? table(data.table, CROWD) : ''}${best}${signs([['boss', 'Bosses down', data.bosses], ['level', 'Level', data.level], ['round', 'Furthest wave here', data.furthest]])}${earned(data)}${taken(data.levels)}`, true);
 }
-const assembly = data => page(t('It works'), data.weapon, signs([['time', 'Time at the table', data.took], ['best', 'Best time', none(data.best)], ['aim', 'Holes in the paper', data.hits]]));
+// The weapon that was put together looks as in the pause
+const assembly = ({ shooter, ...data }) => page(t('It works'), '', `<div class="guns">${gun(shooter.carries[shooter.shown], 0, { held: 0 })}</div>` + signs([['time', 'Time', data.took], ['best', 'Best time', none(data.best)], ['aim', 'Holes in the paper', data.hits]]));
 const tutorial = data => page(t('You are ready'), '', signs([['time', 'Time', data.took], ['steps', 'Lessons', data.learned]]));
 
 // How each mode draws it and what can be done next. The click on `again` takes the mouse at once

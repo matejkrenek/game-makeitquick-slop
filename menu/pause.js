@@ -30,7 +30,7 @@ export const wordsOf = (id, data) => {
 
 const WAITS = ['loadout', 'settings', 'menu'];   // these do not go back to the game
 // tight = two beside each other with only what is on them, when the rest needs the place
-function gun({ id, name, on, skins }, i, { held, packs, tight }) {
+export function gun({ id, name, on, skins }, i, { held, packs, tight }) {
   const skin = skins.length > 1 ? tr('{0} skins', skins.length) : skins[0], parts = [...on, ...skin ? [['finish', skin]] : []];
   const rows = tight ? `<small>${esc(parts.filter(([, it]) => it).map(([, it]) => t(it)).join(' · '))}</small>` : parts.map(([what, it]) => `<small class="${it ? '' : 'bare'}"><i>${esc(t(NAMES[what]))}</i><em>${esc(t(it ?? BARE[what]))}</em></small>`).join('');
   const inside = `${pic(id, tight ? 12 : 11.5, tight ? 4.4 : 6)}<span><b>${esc(t(name))}</b>${rows}</span>`, now = i === held ? 'held' : '';
