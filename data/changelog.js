@@ -1,8 +1,11 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
-  { version: '0.141.1', date: '2026-12-26', changes: [
+  { version: '0.141.2', date: '2026-12-26', changes: [
     ['Skyscraper: detailed barrels. Oil with a pump, fuel, water, scrap, embers or one on its side with a tap, each with its own dents, rust and labels', 'Mrakodrap: detailní sudy. Olej s pumpou, nafta, voda, odpad, žhavé uhlíky nebo ležící sud s kohoutkem, každý s vlastními promáčklinami, rzí a štítky']
+  ] },
+  { version: '0.141.1', date: '2026-12-26', changes: [
+    ['Skyscraper: five kinds of lunches instead of two plain boxes: a cooler with cans in ice, a steel box with a flask, a soft bag, plastic boxes with pasta and stacked tins. Leftovers and a newspaper lie around them', 'Mrakodrap: místo dvou obyčejných krabic je tu pět druhů svačin: chladicí box s plechovkami v ledu, plechový kufřík s termoskou, měkká taška, plastové krabičky s těstovinami a jídlonosič. Kolem leží zbytky jídla a noviny']
   ] },
   { version: '0.141.0', date: '2026-12-26', changes: [
     ['Skyscraper: every floor is twice as large, with more to climb, vault and slide under, more lamps and more places where zombies climb over the edge', 'Mrakodrap: každé patro je dvakrát větší, je na něm víc věcí na výlezy, přeskoky a skluzy, víc lamp a víc míst, kudy zombíci lezou přes okraj'],
