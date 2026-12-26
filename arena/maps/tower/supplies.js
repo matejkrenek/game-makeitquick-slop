@@ -8,7 +8,7 @@ const { PI, atan2, hypot, abs, sin, cos, min, max, ceil, floor, sign: way } = Ma
 export const dim = (c, k) => '#' + new THREE.Color(c).multiplyScalar(k).getHexString();
 
 // Rows of the photo of planks that are one board, as [v0, v1] in m. A plank that is drawn over more of them looks like a stack
-const ROWS = [[485, 528], [528, 570], [570, 609], [100, 145], [146, 190], [692, 734], [735, 774]].map(r => r.map(p => 1.87 * (1 - p / 800)));
+export const ROWS = [[485, 528], [528, 570], [570, 609], [100, 145], [146, 190], [692, 734], [735, 774]].map(r => r.map(p => 1.87 * (1 - p / 800)));
 // A board: long x wide x thick along x, y, z around its middle, bent a little, its ends are cut rough. nails = on which faces, 0 = none
 export function lumber(kit, rnd, [long, wide, thick], at = [0, 0, 0], { turn = 0, tint = WOOD, nails = 1, much = 0.16 } = {}) {
   const n = max(2, min(8, ceil(long / 0.25))), g = new THREE.BoxGeometry(long, wide, thick, n, 1, 1), { position: p, normal, uv } = g.attributes, [v0, v1] = rnd.pick(ROWS), far = rnd() * 7, bow = rnd.of(-0.006, 0.006) * long, twist = rnd.of(-0.02, 0.02), tips = [0, 0, 0, 0].map(() => rnd.of(-0.012, 0.004));
