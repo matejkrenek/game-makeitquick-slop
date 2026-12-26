@@ -1,2 +1,2 @@
-// The new menu (Deadstunt) is written in parts, so until all of it is here only ?menu=new in the address shows it
+// The new menu (Deadstunt). It is on for everybody, what is behind a false here goes away with the old screens
 export const NEW_MENU = true;
