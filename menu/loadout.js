@@ -96,9 +96,15 @@ export const loadout = {
     listen(page);
     const you = isMan(page);
     if (you && mirror.piece) cloth = mirror.piece;
-    page.tabs([['long', 'Long'], ['pistol', 'Pistol'], ['character', 'Character']], you ? 'character' : desk.slot, id => { page.act('slot-' + id); });
+    page.tabs([['long', t('Long')], ['pistol', t('Pistol')], ['character', t('Character')]], you ? 'character' : desk.slot, id => { page.act('slot-' + id); });
     const { slots, head, count: has, note = '', over = '', list, under = '', wide } = you ? man() : gun();
     page.box.innerHTML = `<div class="slots">${slots}</div><div class="choice ${under ? 'dyed' : ''} ${over ? 'parted' : ''}"><header><b>${esc(t(head))}</b>${note ? `<em>${esc(note)}</em>` : ''}<span>${has}</span></header>${over}<div class="tiles roll ${wide ? 'wide' : ''}" data-roll="${esc(you ? cloth : desk.slot + desk.what)}">${list}</div>${under}</div>`;
+  },
+  // From any part right to what is chosen of it, also when no tile is beside that part
+  key(e, page) {
+    if (!['ArrowRight', 'KeyD'].includes(e.code) || !document.activeElement?.matches('.slot')) return false;
+    (page.box.querySelector('.tile.on') ?? page.box.querySelector('.tile'))?.focus({ focusVisible: true });
+    return true;
   },
   does: {
     // The same part again: the camera goes back to all of it
@@ -115,7 +121,9 @@ export const loadout = {
       else kept.fit(weapon.id, kind, value);
       page.redraw();
     },
-    not() {}
+    not() {},
+    // All parts are seen at once here, so Back does not go through them
+    back(b, page) { mirror.open(''); desk.open(desk.slot); page.act('back'); }
   },
   leave() { shown = null; mirror.open(''); desk.onNear?.(desk.what, null); }
 };
