@@ -1,16 +1,19 @@
 // What the floors of the hospital are made of. Computed once for the page: the next floor is only other shapes, nothing new goes to the graphics card but them
 import * as THREE from 'three';
 import { makeSurface, rough } from 'engine';
+import { createPictures } from './hospital-pictures.js';
 import { photo } from '../../duel/maps/surfaces/photo.js';
 import { NOISE, canvasTexture, dice, spotted } from '../../duel/maps/large/kit.js';
 
 const { PI, sin, abs } = Math;
-export const WORDS = ['RECEPTION', 'WARD', 'LABORATORY', 'SURGERY', 'STORAGE', 'CANTEEN', 'MORGUE', 'OFFICE', 'RADIOLOGY', 'PHARMACY', 'EXIT', 'LIFT', 'THEY HEAR YOU', 'DO NOT SLEEP', 'NO WAY OUT', 'HE IS STILL OPERATING'];
+export const WORDS = ['RECEPTION', 'WARD', 'LABORATORY', 'SURGERY', 'STORAGE', 'CANTEEN', 'MORGUE', 'OFFICE', 'RADIOLOGY', 'PHARMACY', 'INTENSIVE CARE', 'EMERGENCY', 'CHILDREN', 'CHAPEL', 'LAUNDRY', 'BOILER ROOM', 'DENTIST', 'WASHROOM', 'THERAPY', 'ARCHIVE', 'KITCHEN', 'STAFF ROOM', 'ISOLATION', 'EXIT', 'LIFT', 'THEY HEAR YOU', 'DO NOT SLEEP', 'NO WAY OUT', 'HE IS STILL OPERATING'];
+const PRINTED = WORDS.indexOf('LIFT') + 1;   // the rest is written with fingers
+// One of them on a plane w x h
+export function board(i, w, h) { const g = new THREE.PlaneGeometry(w, h), uv = g.attributes.uv; for (let k = 0; k < 4; k++) uv.setY(k, 1 - (i + 1 - uv.getY(k)) / WORDS.length); return g; }
 // Marks in their picture, from the top on the left
 const MARKS = ['run', 'run2', 'pipe', 'dirt', 'dirt2', 'hand', 'wiped', 'splash', 'pool'];
 // A flat shape shows only the mark `name`
 export const mark = (g, name) => { const uv = g.attributes.uv, i = MARKS.indexOf(name); for (let k = 0; k < uv.count; k++) uv.setXY(k, (uv.getX(k) + i % 3) / 3, (uv.getY(k) + 2 - Math.floor(i / 3)) / 3); return g; };
-const PRINTED = 12;   // the rest is written with fingers
 // What years do to a place, by where in it a pixel is: `wall` = dirt creeps up from the floor and damp comes down from the ceiling, `floor` = worn paths and dust that takes the shine, `ceiling` = brown rings of water, `thing` = a little of everything.
 // It never repeats, so nobody sees that the photographs under it do. power = how much of it
 const AGES = {
@@ -57,6 +60,7 @@ function make() {
   const night = canvasTexture(64, 128, (g, w, h) => { const s = g.createLinearGradient(0, 0, 0, h); s.addColorStop(0, '#16233c'); s.addColorStop(1, '#31486a'); g.fillStyle = s; g.fillRect(0, 0, w, h); });
   const screen = canvasTexture(256, 192, (g, w, h) => { g.fillStyle = '#04120e'; g.fillRect(0, 0, w, h); g.strokeStyle = '#4dffb0'; g.lineWidth = 3; g.beginPath(); for (let x = 0; x < w; x += 2) { const k = x % 86, y = k > 36 && k < 50 ? -46 * sin((k - 36) / 14 * 2 * PI) : 0; g.lineTo(x, h * 0.45 + y); } g.stroke(); g.fillStyle = '#4dffb0'; g.font = '700 30px monospace'; g.fillText('NO SIGNAL', 20, h - 18); });
   const m = {
+    ...createPictures(),
     tiles, check, white, lino, plaster, panels, steel, cloth, lawn: spotted(photo('grass', { tone: [0.1, 0.11, 0.08], close: 0.3 }), { spots: 0.3 }), bark: photo('bark', { metres: 1.1, vertexColors: true, tone: [0.3, 0.25, 0.21] }), wood: photo('planks', { vertexColors: true, tone: [0.8, 0.76, 0.7], close: 0.4, along: [0.12, 1] }), leather: photo('leather', { metres: 0.5, vertexColors: true, roughness: 0.95 }),
     card: photo('plaster', { vertexColors: true, tone: [0.95, 0.95, 0.95], close: 0.3 }), trim: aged(plain({ roughness: 0.55 }), 'thing'), white2: aged(plain({ roughness: 0.25 }), 'thing', 0.7), plastic: aged(plain({ roughness: 0.45 }), 'thing', 0.8), rubber: plain({ roughness: 0.85 }), dark: plain({ color: '#0b0d0d', roughness: 0.6 }), gloom: plain({ color: '#17191a', roughness: 1, envMapIntensity: 0.05 }), glow: shine(7, 8, 7.4), lampRed: shine(5, 0.35, 0.15), lampGreen: shine(0.3, 5, 1.2), hollow: shine(0.004, 0.005, 0.005), paper: plain({ roughness: 0.9 }), glass: plain({ roughness: 0.08, metalness: 0.1 }), mirror: plain({ color: '#cfd8d4', roughness: 0.06, metalness: 1 }), stripes: plain({ color: '#b08a1c', roughness: 0.6 }),
     tube: shine(9, 11, 10), tube1: shine(9, 11, 10), tube2: shine(11, 9, 6), off: plain({ color: '#7d8682', roughness: 0.3 }), exit: shine(0.05, 0.75, 0.32), screen: new THREE.MeshBasicMaterial({ map: screen, color: new THREE.Color(1.6, 1.6, 1.6) }), night: new THREE.MeshBasicMaterial({ map: night }),
