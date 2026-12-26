@@ -36,7 +36,7 @@
 /* The player: a picture and the name, which is written right there */
 #me .slab{display:flex;align-items:center;gap:.7cqw;height:3cqw;padding:0 .9cqw 0 .35cqw;font-size:max(10px,1.3cqw);line-height:1;color:var(--ink)}
 #me button:hover{background:#23271f}
-#me .face{flex:none;display:grid;width:2.3cqw;height:2.3cqw;overflow:hidden;background:radial-gradient(75% 75% at 50% 40%,#6b7263,#2c3129)}
+#me .face{flex:none;width:2.3cqw;height:2.3cqw}
 #me b{font-weight:800;white-space:nowrap;line-height:1.4}
 #me b.none{opacity:.7}
 #me input{all:unset;box-sizing:border-box;width:11cqw;font-weight:800;font-style:italic;line-height:1.4;cursor:text;user-select:text;border-bottom:1px solid var(--hot)}
@@ -57,11 +57,11 @@
 .l2 .item.big{text-shadow:.006em .004em var(--edge),.012em .007em var(--side),.02em .011em var(--side),.028em .015em var(--side),.036em .019em var(--side),.044em .023em var(--side),.052em .027em var(--side),.06em .031em var(--side),.066em .034em var(--edge),.08em .07em .09em #060a06a0}
 .l2 .item.on{font-size:var(--grow)}
 .l2 .item.go{translate:0 -1.6cqh}
-/* On the first page and in a pause they stand under each other on the left */
-:is(.p-home,.p-pause) #words{right:auto;bottom:13.5cqh;height:auto;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:1.15cqw}
-:is(.p-home,.p-pause) .item{font-size:2.9cqw}
-:is(.p-home,.p-pause) .item.on{font-size:min(7.4cqw,calc(var(--grow)*1.4))}
-:is(.p-home,.p-pause) .item.go{translate:1.2cqw 0}
+/* On the first page, in a pause and after a game they stand under each other on the left */
+:is(.p-home,.p-pause,.p-over) #words{right:auto;bottom:13.5cqh;height:auto;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:1.15cqw}
+:is(.p-home,.p-pause,.p-over) .item{font-size:2.9cqw}
+:is(.p-home,.p-pause,.p-over) .item.on{font-size:min(7.4cqw,calc(var(--grow)*1.4))}
+:is(.p-home,.p-pause,.p-over) .item.go{translate:1.2cqw 0}
 .p-home #shade{background:linear-gradient(90deg,#0a120bd0,#0a120b80 26%,#0a120b00 52%),linear-gradient(0deg,#0a120ba6,#0a120b00 24%)}
 
 /* A page behind the first one: its name, tabs, what it is about and Back under it */
@@ -87,6 +87,9 @@
 .slab{position:relative;background:color-mix(in srgb,var(--base) var(--thick),transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--line) 20%,transparent)}
 .ds-menu .push{display:inline-flex;align-items:center;justify-content:center;gap:.5cqw;height:2.6cqw;padding:0 1.2cqw;background:var(--bone);color:var(--key);font-weight:800;font-style:italic;font-size:1.15cqw;line-height:1;white-space:nowrap}
 .ds-menu .push:hover{background:var(--bright)}
+/* What a page is there for, one on each: red. Other buttons are light */
+.ds-menu .push.main,.ds-menu #panel .push.main,#quick #find{background:var(--hot);color:var(--onhot)}
+.ds-menu .push.main:hover,.ds-menu #panel .push.main:hover,#quick #find:hover{background:color-mix(in srgb,var(--hot) 86%,#fff)}
 .ds-menu .push:disabled{opacity:.35;pointer-events:none}
 .push img,.pay img{height:1.35em;width:1.35em;object-fit:contain}
 .pay{display:inline-flex;align-items:center;gap:.25em;white-space:nowrap;font-weight:800;font-style:italic}

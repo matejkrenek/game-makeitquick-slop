@@ -26,7 +26,7 @@ function deal(one) {
   const { shop } = counter, fixed = one.what === 'weapon' || one.what === 'finish', short_ = one.price - shop.cash;
   const what = one.on ? fixed ? '' : 'Take off' : free(one) ? one.what === 'weapon' ? 'Take' : 'Put on' : 'Buy';
   const button = !what ? `<p class="has">${esc(t('In use'))}</p>` : poor(one) ? `<button class="push" disabled>${esc(t('{0} more needed', dollars(short_)))}</button>`
-    : `<button class="push ${what === 'Buy' ? 'buy' : ''}" data-f="deal" data-do="deal">${esc(t(what))}${what === 'Buy' ? `<span>${dollars(one.price)}</span>` : ''}</button>`;
+    : `<button class="push ${what === 'Buy' ? 'main buy' : ''}" data-f="deal" data-do="deal">${esc(t(what))}${what === 'Buy' ? `<span>${dollars(one.price)}</span>` : ''}</button>`;
   return `<div class="deal"><h3>${esc(t(one.name))}</h3>${one.text ? `<p>${esc(t(one.text))}</p>` : ''}${button}</div>`;
 }
 

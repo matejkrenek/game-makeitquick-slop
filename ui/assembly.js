@@ -1,24 +1,10 @@
-// Weapon assembly: the card of a weapon that can be chosen and the line of what the hands do now
+// Weapon assembly: the line of what the hands do now
 import { write } from './draw.js';
-import { picture } from './cards.js';
-import { carried } from '../range/weapons.js';
 import { NEW_HUD } from '../menu/switch.js';
 
 const INK = '#f1efe9', FONT = NEW_HUD ? 'big' : 'menu-on', { max, min } = Math;
 
 export const elements = {
-  // of = which one of data.picks
-  'assembly-weapon': {
-    name: 'Weapon to take apart', size: [172, 112], make: { of: 0, action: '' }, props: [], step: () => false,
-    draw(g, b, el, { state, memory: m, dt, data }) {
-      const one = carried.find(w => w.id === data.picks?.[el.of]), k = m.lit = max(0, min(1, (m.lit ?? 0) + (state ? dt * 9 : -dt * 6))), under = b.y + b.h - 26;
-      if (!one) return;
-      g.fillStyle = `rgba(241,239,233,${0.07 + 0.08 * k})`; g.fillRect(b.x, b.y, b.w, b.h);
-      g.save(); g.globalAlpha *= 0.85 + 0.15 * k; picture(g, one.id, b.x + 14 - 3 * k, b.y + 8 - 2 * k, b.w - 28 + 6 * k, b.h - 42 + 4 * k); g.restore();
-      g.fillStyle = INK; g.globalAlpha = 0.25 + 0.75 * k; g.fillRect(b.x, under, b.w, 0.6 + 0.9 * k); g.globalAlpha = 1;
-      write(g, one.name, b.x + 9, under + 13, { font: FONT, color: INK });
-    }
-  },
   // data: chapter, steps = when each chapter begins, at and length in s
   'assembly-steps': {
     name: 'What the hands do', size: [220, 26], make: {}, props: [],

@@ -12,11 +12,9 @@ import { undress } from '../collection/own.js';
 import { createTutorialStage } from '../tutorial/view.js';
 import { isNew, known } from '../tutorial/first.js';
 import { tr } from '../lang/index.js';
-import { loadModes } from '../ui/modes.js';
 import { settings } from '../ui/settings.js';
 import { createLoading } from '../menu/loading.js';
 import { menuSounds } from '../menu/sounds.js';
-import { NEW_MENU } from '../menu/switch.js';
 import { createWon } from '../menu/won.js';
 import { createDebug } from './debug.js';
 import { isHorde } from './find.js';
@@ -31,7 +29,7 @@ export function createGameView(root) {
   let wants = new URLSearchParams(location.search).has('friend');   // somebody came to play with a friend
   let offers = !wants && isNew();   // the tutorial is offered in the place of the menu, asked before anything is saved
   let places = null, now = 'range', screen = 'menu', visit = '', seen = false, ready = null, waits = false, logo = null;
-  const cover = NEW_MENU ? createLoading(root) : null;   // over everything while a mode is made
+  const cover = createLoading(root);   // over everything while a mode is made
   const won = createWon(root);   // the note about a new achievement
   const debug = createDebug(root, { train() { places.range.stage.show('menu-modes'); settings.set('players', '2'); opens.free(); }, zombies() { places.range.stage.show('menu-modes'); opens.arena(); } });   // gifts, not in the page for players
   const failed = name => e => { console.error(e); note.textContent = tr('This did not load: {0}', e.message); root.append(note); };
@@ -138,22 +136,20 @@ export function createGameView(root) {
   find.found = async (room, game) => {
     const { data } = places.range.stage;
     room.hold();
-    if (NEW_MENU) menuSounds().play('found');
+    menuSounds().play('found');
     while (waits) await new Promise(done => setTimeout(done, 50));
     if (!seen) { room.leave(); return; }
     if (room.closed || room.players.size < 2) { room.leave(); find.start(); return; }   // they did not wait
     waits = data.joining = true;
     try { await to(room, room, game); } catch (e) { room.leave(); failed('duel')(e); } finally { data.joining = waits = false; }
   };
-  // Before the new menu it is said by the place where the search began, which is the only one where it can go on
-  find.hear(() => { if (NEW_MENU || !find.failed || !['duel', 'arena'].includes(now)) return; const { stage } = places[now], why = Object.assign(new Error(find.failed), { code: find.failed }); find.stop(); stage.meet(Promise.reject(why), stage.playing?.()); stage.show(now + '-friend'); });
   // The code was written where something else is played
   function moved(room) { to(room).catch(failed('duel')); }
   const modeOf = game => isHorde(game) ? 'arena' : game === 'teams' ? 'teams' : 'free';
   // room = null: it did not open, found says why. game = who is there is unknown and this is what was looked for
   async function to(room, found = room, game = null) {
-    if (room) cover?.open(modeOf(game ?? room.data?.game), room.data?.map);
-    try { await enter(room, found, game); } finally { cover?.close(); }
+    if (room) cover.open(modeOf(game ?? room.data?.game), room.data?.map);
+    try { await enter(room, found, game); } finally { cover.close(); }
   }
   async function enter(room, found, game) {
     const name = (game ? isHorde(game) : room?.data?.game === ZOMBIES) ? 'arena' : 'duel', from = now, same = name === from;
@@ -194,7 +190,7 @@ export function createGameView(root) {
     if (places.assembly) return;
     const el = host();
     try {
-      const stage = createAssemblyStage(el, { menu, loadout, music }), made = stage.start('assembly-pick');
+      const stage = createAssemblyStage(el, { menu, loadout, crates, music }), made = stage.start('assembly-pick');
       stage.stop();
       await made;
       places.assembly = { el, stage };
@@ -218,7 +214,7 @@ export function createGameView(root) {
     if (places.tutorial) return;
     const el = host();
     try {
-      const stage = createTutorialStage(el, { menu, loadout, music }), made = stage.start('tutorial-away');
+      const stage = createTutorialStage(el, { menu, loadout, crates, music }), made = stage.start('tutorial-away');
       stage.stop();
       await made;
       places.tutorial = { el, stage };
@@ -232,8 +228,7 @@ export function createGameView(root) {
     left();
     telemetry.begin();
     return run(now, now === 'range' && screen === 'menu' ? (telemetry.asks && !wants ? 'menu-consent' : first()) : places[now].stage.home?.() ?? now + '-away').then(() => {
-      loadModes();
-      cover?.warm(); won.warm();
+      cover.warm(); won.warm();
       if (ready || !seen) return;
       // Who comes to a friend gets the duel first
       const first = wants ? opens.free() : Promise.resolve();

@@ -1,22 +1,24 @@
 // The player in the corner of the menu, right of the brass: a picture and the name. A click on it writes another name, and this is the only place where it can be changed.
 // It is seen with the brass on every page but the merchant and questions, menu.css says so. Whoever has to know of a new name listens to names.on() of ui/names.js
 import { language } from '../lang/index.js';
+import { avatar, faceOf } from '../ui/avatars.js';
 import { LONG, names } from '../ui/names.js';
-import { PARTS, wornNow } from '../ui/wardrobe.js';
-import { esc, pic, t } from './kit.js';
+import { settings } from '../ui/settings.js';
+import { esc, t } from './kit.js';
 
-const MASK = PARTS.find(({ id }) => id === 'mask').picture;
 // What the player looks like: the mask that is worn. A picture of an account, such as from Steam, belongs here once there is one
-const face = () => `<span class="face">${pic(MASK + wornNow('mask'), 2.3, 2.3)}</span>`;
+const face = () => '<canvas class="face" width="96" height="96"></canvas>';
 
 export function createMe(box) {
-  let seen = '', writes = false;
+  let seen = '', writes = false, painted = false;
   const field = () => box.querySelector('input');
   function draw() {
     const { me } = names.now;
     box.innerHTML = writes ? `<label class="slab">${face()}<input data-f="me" value="${esc(me)}" placeholder="${esc(t('Your name'))}" maxlength="${LONG}" autocomplete="off" spellcheck="false" aria-label="${esc(t('Your name'))}"></label>`
       : `<button class="slab" data-f="me" data-me title="${esc(t('Change your name'))}">${face()}<b class="${me ? '' : 'none'}">${esc(me || t('Your name'))}</b></button>`;
+    paint();
   }
+  const paint = () => { painted = avatar(box.querySelector('.face').getContext('2d'), faceOf(settings.now), 0, 0, 96); };
   // keeps = what was written counts
   function close(keeps = true) {
     if (!writes) return;
@@ -36,8 +38,9 @@ export function createMe(box) {
       return true;
     },
     frame() {
-      const now = [language.id, names.now.me, wornNow('mask')].join('|');
+      const now = [language.id, names.now.me, faceOf(settings.now)].join('|');
       if (now !== seen && !writes) { const had = box.contains(document.activeElement); seen = now; draw(); if (had) box.firstElementChild.focus({ preventScroll: true, focusVisible: false }); }
+      if (!painted) paint();   // the pictures were still loading
     }
   };
 }

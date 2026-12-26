@@ -4,14 +4,11 @@
 //   lobby.stand() on a map, await lobby.calm() before they are first seen; lobby.live(dt, whether the opponents are there) in every picture while the game stands; lobby.paint(g, w, h, names of the opponents, of the player); lobby.leave() = the player is behind the own eyes again
 import { PerspectiveCamera, Vector3 } from 'three';
 import { pace } from 'engine';
-import { NEW_MENU } from '../menu/switch.js';
-import { write } from '../ui/draw.js';
 import { createOutside } from './outside.js';
 import { pairOf } from './pair.js';
 
 const MENU = 0.41, HALF = 0.4, LOW = 0.045;   // of the height of the picture: how far right of the middle they stand, what they need to the edge, what is left under them for their names
 const TURN = 0.4;   // rad they are turned to each other, so that a weapon is not before a face
-const OVER = 1.98;   // m, of a name over a head
 const SETTLE = 20, SPEND = 6;   // steps until they stand calm, ms for them in one picture: with five people all at once is a third of a second
 const quiet = { wheel: 0, move: { x: 0, y: 0 }, down: () => false, hit: () => false };
 
@@ -52,12 +49,6 @@ export function createLobby(stage, { foes, body, shooter, rise, place }) {
     live(dt, two = both) {
       for (const from = performance.now(); still > 0 && performance.now() - from < SPEND;) { still--; step(1 / 30, both); }
       step(dt, two);
-    },
-    // Names at their feet, of those behind over their heads
-    paint(g, w, h, names, me = 'You') {
-      if (NEW_MENU || !spots || stage.eyes !== camera) return;   // there they are in the list beside
-      for (const [who, [x, z]] of [[me, spots.left], ...both ? [[names[0], spots.right]] : []]) { at.set(x, 0, z).project(camera); write(g, who, (at.x + 1) / 2 * w, Math.min(h - 9, (1 - at.y) / 2 * h + 16), { font: 'big', align: 0.5, raw: true }); }
-      if (both) for (const [i, [x, z]] of spots.back.entries()) { at.set(x, OVER, z).project(camera); write(g, names[i + 1], (at.x + 1) / 2 * w, (1 - at.y) / 2 * h, { font: names.length > 2 ? 'text' : 'big', align: 0.5, raw: true }); }
     },
     leave() { still = 0; outside(false); if (stage.eyes === camera) stage.eyes = null; }
   };

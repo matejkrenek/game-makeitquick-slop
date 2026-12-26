@@ -20,7 +20,7 @@ export const welcome = {
   watch: data => `${data.tutorial_loading}`,
   draw({ box, data }) {
     const other = Object.keys(LANGUAGES).map(id => `<button role="radio" data-f="to-${id}" data-do="speak" data-id="${id}" aria-checked="${language.id === id}">${esc(LANGUAGES[id].name)}</button>`).join('');
-    box.innerHTML = `<h2>${esc(t('First time here?'))}</h2><p>${esc(t('Learn the moves in about five minutes'))}</p><footer>${push('tutorial', t(data.tutorial_loading ? 'Loading…' : 'Start the tutorial'))}${push('untaught', t('Skip it'), 'faint')}</footer>
+    box.innerHTML = `<h2>${esc(t('First time here?'))}</h2><p>${esc(t('Learn the moves in about five minutes'))}</p><footer>${push('tutorial', t(data.tutorial_loading ? 'Loading…' : 'Start the tutorial'), 'main')}${push('untaught', t('Skip it'), 'faint')}</footer>
       <small>${esc(t('You find it later under Play'))}</small><div class="tongues" role="radiogroup" aria-label="${esc(t('Language'))}">${other}</div>`;
   },
   does: { speak({ dataset: { id } }) { settings.set('language', id); } }
