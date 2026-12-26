@@ -1,6 +1,34 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.141.3', date: '2026-12-26', changes: [
+    ['Skyscraper: the tarpaulin beside the hoist is real cloth now, with folds, eyelets and ropes, tears you can see through, patches and bags of sand on its end. Bullets hit it where you see it', 'Mrakodrap: plachta vedle výtahu je teď opravdová látka se záhyby, oky a provazy, trhlinami, kterými je vidět ven, záplatami a pytli s pískem na konci. Kulky ji trefí tam, kde ji vidíš'],
+    ['Skyscraper: the foil at the edge of the floor is folded, torn and taped, it shines and moves in the wind', 'Mrakodrap: fólie u kraje patra je zvrásněná, potrhaná a slepená páskou, leskne se a hýbe se ve větru']
+  ] },
+  { version: '0.141.2', date: '2026-12-26', changes: [
+    ['Skyscraper: seven kinds of buckets instead of a plain one: with mortar and a trowel, open paint, an old zinc one full of nails, a stack of empty ones, a tub of rubble, water for tilers and shut pails', 'Mrakodrap: místo jednoduchého kýble je tu sedm druhů: s maltou a zednickou lžící, otevřená barva, starý pozinkovaný plný hřebíků, stoh prázdných, vana se sutí, voda pro obkladače a zavřené kbelíky']
+  ] },
+  { version: '0.141.1', date: '2026-12-26', changes: [
+    ['Skyscraper: five kinds of lunches instead of two plain boxes: a cooler with cans in ice, a steel box with a flask, a soft bag, plastic boxes with pasta and stacked tins. Leftovers and a newspaper lie around them', 'Mrakodrap: místo dvou obyčejných krabic je tu pět druhů svačin: chladicí box s plechovkami v ledu, plechový kufřík s termoskou, měkká taška, plastové krabičky s těstovinami a jídlonosič. Kolem leží zbytky jídla a noviny']
+  ] },
+  { version: '0.141.0', date: '2026-12-26', changes: [
+    ['Skyscraper: every floor is twice as large, with more to climb, vault and slide under, more lamps and more places where zombies climb over the edge', 'Mrakodrap: každé patro je dvakrát větší, je na něm víc věcí na výlezy, přeskoky a skluzy, víc lamp a víc míst, kudy zombíci lezou přes okraj'],
+    ['Skyscraper: the biggest zombies no longer get stuck in the stairs', 'Mrakodrap: největší zombíci se už nezasekávají na schodech']
+  ] },
+  { version: '0.140.0', date: '2026-12-26', changes: [
+    ['Skyscraper: the portable toilets are modelled anew, inside too, and you can open them, walk in and shut the door behind you (F). Friends see the door move as well', 'Mrakodrap: toitoiky mají úplně nový model i zevnitř a dají se otevřít, můžeš vejít a zavřít za sebou (F). Kamarádi dveře vidí taky'],
+    ['Nobody is safe in there: a zombie that comes for you tears the door open', 'Nikdo v nich ale není v bezpečí: zombík, který si pro tebe přijde, dveře vytrhne']
+  ] },
+  { version: '0.139.1', date: '2026-12-26', changes: [
+    ['Skyscraper: nobody sits in the helicopter any more, its windows are dark and its doors are shut', 'Mrakodrap: ve vrtulníku už nikdo nesedí, má tmavá okna a zavřené dveře']
+  ] },
+  { version: '0.139.0', date: '2026-12-26', changes: [
+    ['Skyscraper: cement floors, walls, columns and ceilings look like real ones, with joints and holes of the formwork, chipped corners, rusty iron showing through, cracks, patches, damp, puddles and tracks of wheels', 'Mrakodrap: betonové podlahy, stěny, sloupy a stropy vypadají jako skutečné, se spárami a dírami po bednění, otlučenými rohy, rezavou výztuží, prasklinami, záplatami, vlhkem, loužemi a stopami kol']
+  ] },
+  { version: '0.138.0', date: '2026-12-26', changes: [
+    ['Zombies: the film at the end can be watched once more and downloaded as a video, whole or each of its scenes', 'Zombíci: film na konci hry si můžeš pustit znovu a stáhnout jako video, celý i po jednotlivých scénách'],
+    ['Zombies: the film at the end has no slow motion any more', 'Zombíci: film na konci hry už nemá zpomalené záběry']
+  ] },
   { version: '0.137.3', date: '2026-12-26', changes: [
     ['Hospital: over the blocked service stairs there is a whole floor now, with a lamp and pipes under it, so the stairwell does not end in the dark', 'Nemocnice: nad zatarasenými služebními schody je teď celé patro s lampou a trubkami, takže schodiště nekončí ve tmě'],
     ['Hospital: the stairs, their rails and everything that blocks them are detailed: worn steps, beds, mattresses, cabinets with things inside, chairs and nailed boards', 'Nemocnice: schody, zábradlí i všechno, co je zatarasilo, jsou propracované: ošlapané stupně, postele, matrace, skříně s věcmi uvnitř, židle a přibitá prkna']

@@ -72,7 +72,7 @@ function jar(kit, id, [x, z], { lies = true, way = 0, open = false } = {}) {
   if (id === 'saline') put('chrome', [[h * 0.855, r * 0.5], [h * 0.87, r * 0.62], [h * 0.93, r * 0.62], [h * 0.93, r * 0.4]], { tint: CHROME, seg: 12 });
 }
 // open = its lid is bent up, flat = somebody stepped on it
-function can(kit, rnd, id, [x, z], { lies = false, open = false, crushed = 0 } = {}) {
+export function can(kit, rnd, id, [x, z], { lies = false, open = false, crushed = 0 } = {}) {
   const drink = id === 'kola', r = drink ? 0.031 : 0.037, h = drink ? 0.115 : 0.105, way = rnd() * 2 * PI, y = lies ? r * (1 - crushed * 0.4) : 0, o = { turn: way, hit: 'metal' };
   const lay = g => { if (crushed) { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const k = crushed * (1 - (2 * p.getY(i) / h - 1) ** 2 * 0.55); p.setX(i, p.getX(i) * (1 - k * 0.5) + 0.004 * sin(p.getY(i) * 170)); p.setZ(i, p.getZ(i) * (1 + k * 0.2)); } g.computeVertexNormals(); } return lies ? g.translate(0, -h / 2, 0).rotateZ(PI / 2) : g; };
   kit.put('chrome', lay(upright(drink ? [[0, 0], [0, r * 0.8], [0.007, r]] : [[0, 0], [0.002, r * 0.88], [0, r], [0.004, r * 1.02], [0.006, r]], 16, 0.0008)), [x, y, z], { tint: '#b4bab7', ...o });

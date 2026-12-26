@@ -7,6 +7,7 @@ import { chamfer, createKit, upright as turned } from '../../../duel/maps/large/
 import { LIFT, SOUTH, T } from '../plan.js';
 import { mark } from '../hospital-surfaces.js';
 import { bar, pipe } from '../things.js';
+import { BOX } from './plan.js';
 import { board, sign } from './signs.js';
 
 const AWAY = -60, { PI, abs, exp, sin, cos } = Math, IN = SOUTH + T / 2, FRONT = SOUTH - T / 2, H = 2.55;
@@ -177,7 +178,7 @@ function leafOf(m, s) {
 }
 // The facade beside the cage, more storeys of it than one can see: the tarpaulin, pipes of the scaffolding with planks, the mast on which the cage climbs, a lamp on every storey
 async function facade(scene, m, person) {
-  const moving = new THREE.Group(), kit = createKit({ scene: moving, person }, m, null, { cell: 60 }), z = IN + 0.02, from = -14, to = 8, high = (to - from) * STOREY, iron = { tint: '#8d9598', far: true }, X0 = LIFT.wide / 2 + 0.02, X1 = 17.5;
+  const moving = new THREE.Group(), kit = createKit({ scene: moving, person }, m, null, { cell: 60 }), z = IN + 0.02, from = -14, to = 8, high = (to - from) * STOREY, iron = { tint: '#8d9598', far: true }, X0 = LIFT.wide / 2 + 0.02, X1 = BOX[2] + 0.5;
   for (const s of [-1, 1]) kit.put('tarp', new THREE.PlaneGeometry(X1 - X0, high), [s * (X0 + X1) / 2, (from + to) / 2 * STOREY, z], { far: true });
   for (const s of [-1, 1]) for (let x = 2.7; x < X1; x += 2.6) for (const d of [0.3, 1.15]) if (d < 1 || x > 3) kit.put('iron', new THREE.CylinderGeometry(0.03, 0.03, high, 7), [s * x, (from + to) / 2 * STOREY, z + d], iron);
   for (let i = from; i < to; i++) for (const s of [-1, 1]) {
