@@ -12,6 +12,7 @@ import { labelSheet } from './glass.js';
 import { rackSheet } from './racks.js';
 import { mixerSheet } from './mixer.js';
 import { signSheet } from './signs.js';
+import { toiletSheet } from './toilet.js';
 
 const { PI, floor, sin } = Math;
 let made = null;
@@ -61,6 +62,7 @@ void main() {
     tarp: plain({ map: tarp, roughness: 0.75 }), stripes: plain({ map: stripes, roughness: 0.55 }), boards: plain({ map: boards, roughness: 0.5 }), racks: plain({ map: rackSheet(), roughness: 0.5 }), pit, genset: plain({ map: gensetSheet(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1, roughness: 0.6 }),
     labels: plain({ map: labelSheet(), roughness: 0.55 }),
     sheet: grid(foil, { roughness: 0.3 }), wire: grid(wire(256, 0.4, 8, 0.0034, '#6f7679')), net: grid(wire(256, 0.6, 8, 0.007, '#b85c22')), lattice: plain({ map: lattice, alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.55, metalness: 0.2 }),
+    loo: plain({ map: toiletSheet(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, roughness: 0.5 }), dome: plain({ roughness: 0.4, emissive: '#aebfc4', emissiveIntensity: 0.12 }),   // see toilet.js
     cagelight: new THREE.MeshBasicMaterial({ color: new THREE.Color(9, 7.8, 5.6) }), flood: new THREE.MeshBasicMaterial({ color: new THREE.Color(14, 11.5, 8) }), floodBad: new THREE.MeshBasicMaterial({ color: new THREE.Color(14, 11.5, 8) }), warn: new THREE.MeshBasicMaterial({ color: new THREE.Color(5, 0.25, 0.1) }),
     lit: new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(1.9, 1.75, 1.5) }), beam: new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, forceSinglePass: true, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, fog: false }), sheen: plain({ roughness: 0.08, metalness: 0.35 })
   };
