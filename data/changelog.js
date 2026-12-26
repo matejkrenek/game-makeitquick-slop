@@ -1,6 +1,10 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.137.0', date: '2026-12-26', changes: [
+    ['Zombies: the film at the end can be watched once more and downloaded as a video, whole or each of its scenes', 'Zombíci: film na konci hry si můžeš pustit znovu a stáhnout jako video, celý i po jednotlivých scénách'],
+    ['Zombies: the film at the end has no slow motion any more', 'Zombíci: film na konci hry už nemá zpomalené záběry']
+  ] },
   { version: '0.136.1', date: '2026-12-26', changes: [
     ['Skyscraper: the generator is built anew, with an engine behind a missing door, a control panel, sockets with a cable, an exhaust, rust and oil under it', 'Mrakodrap: generátor je postavený znovu, má motor za chybějícími dveřmi, ovládací panel, zásuvky s kabelem, výfuk, rez a pod sebou olej']
   ] },
