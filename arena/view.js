@@ -354,7 +354,7 @@ export function createArenaStage(host, { menu, loadout: dress, crates, music, ot
   // What the others say, see WORDS of party.js
   const hears = {
     now(d) { said = d; },
-    add: look => enemies.come(look), gone: ({ net }) => enemies.gone(net), blow: ({ net, blow }) => enemies.blown(net, blow), spit: ({ net, balls, harm }) => enemies.spits(net, balls, harm), burst: ({ net }) => enemies.bursts(net), short: ({ net }) => enemies.shorted(net),
+    add: look => enemies.come(look), gone: ({ net }) => enemies.gone(net), blow: ({ net, blow }) => enemies.blown(net, blow), spit: ({ net, balls, harm }) => enemies.spits(net, balls, harm), burst: ({ net }) => enemies.bursts(net), short: ({ net }) => enemies.shorted(net), rage: ({ all }) => enemies.maddens(all),
     grip: ({ net, on }, seat) => { if (seat !== party.seat) enemies.grips(net, on ? mates.of(seat)?.foe?.person ?? null : null); },
     harm: (h, seat) => enemies.harmed(h, seat === party.seat ? null : seat),
     clear: ({ boss }) => cleared(boss),
@@ -713,6 +713,7 @@ export function createArenaStage(host, { menu, loadout: dress, crates, music, ot
           stage.senses.feel({ shake: [0.3, 0.5, 0.25], punch: 0.5 }, 0.8);
         },
         onShake(force) { stage.senses.feel({ shake: [0.35, 0.9, 0.18], punch: 0.5 }, force); },
+        onScream(force, first) { if (!over) stage.senses.feel(first ? { shake: [0.25, 0.3, 0.2], punch: 0.4, daze: 0.8, strain: 0.7, ring: 0.8 } : { shake: [0.05, 0.05, 0.08], daze: 0.32, strain: 0.04 }, force); },
         onBurst(one, kills, mine) { tell('burst', { kills, mine }); }
       });
       film = createFilm(s, { shooter, body, blood, enemies, mates, sight: () => place.walls, panes: () => place.panes, waveOf: () => s.data.wave, hush: yes => music.hush?.(yes), maskOf: who => who === 'me' ? faceOf(settings.now) : maskOf(who), nameOf: who => who === 'me' ? names.now.me || tr('You') : nameOf(who) });
