@@ -1,9 +1,14 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
-  { version: '0.73.0', date: '2026-12-26', changes: [
+  { version: '0.74.0', date: '2026-12-26', changes: [
     ['Eight new gloves in the crates: a television show, gloves of banknotes with golden knuckles, a mirror ball and bones as on an X-ray', 'Osm nových rukavic v bednách: televizní show, rukavice z bankovek se zlatými klouby, diskokoule a kosti jako na rentgenu'],
     ['Half of them are not serious at all: cat paws with claws, white gloves from a cartoon, yellow ones for washing up with foam on them and a monster with googly eyes', 'Půlka z nich vůbec není vážná: kočičí tlapky s drápky, bílé rukavice z kresleného filmu, žluté na nádobí i s pěnou a příšerka s vykulenýma očima']
+  ] },
+  { version: '0.73.0', date: '2026-12-26', changes: [
+    ['The film at the end of a zombie game is far more dramatic: through the eyes of each player, through the eyes of a zombie, with the bullet to its target and from the ground up at those who got you', 'Film na konci hry proti zombíkům je mnohem dramatičtější: očima každého hráče, očima zombíka, s kulkou až k cíli a ze země vzhůru na ty, kdo tě dostali'],
+    ['Time slows at every kill, a heart beats before a fall, and the last one loses its colours and music', 'Při každém zabití se čas zpomalí, před pádem tluče srdce a poslední pád ztratí barvy i hudbu'],
+    ['The Down key has its right name in Czech again', 'Klávesa Dolů se zase jmenuje správně']
   ] },
   { version: '0.72.0', date: '2026-12-26', changes: [
     ['14 new tops in crates: a game show jersey, a printed tuxedo, a printed body of a bodybuilder, a holiday shirt, a shark, a pizza, a hoodie of banknotes, a cat with laser eyes, rubber ducks and a high visibility shirt', '14 nových vršků v bednách: dres ze soutěže, natištěný smoking, natištěné tělo kulturisty, havajská košile, žralok, pizza, mikina z bankovek, kočka s laserovýma očima, gumové kačenky a reflexní triko'],
