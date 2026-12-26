@@ -37,6 +37,11 @@ export const soundFolders = {
     // The zombie mode, see arena/: the bell of a wave, a bloater before and when it bursts, acid on the ground
     s('omen', 'Low bell', CLEAN, ring(98, 0, 2.6, 0.7), ring(147, 0, 1.8, 0.35), tone('sine', 49, 49, 0, 2.8, 0.7, { attack: 0.01, fade: 2 }), hiss(900, 120, 0, 0.5, 0.25)),
     s('burst-air', 'Push of air', CLEAN, thump(150, 34, 0, 0.55, 1), hiss(2600, 220, 0, 0.32, 0.6)),
+    // The lift of the hospital: its bell, doors, motor, and the ground when a boss strikes it
+    s('lift-ding', 'Bell of a lift', CLEAN, ring(1318, 0, 1.3, 0.5), ring(988, 0.32, 1.6, 0.5), tone('sine', 659, 659, 0, 0.9, 0.25, { fade: 3 }), tone('sine', 494, 494, 0.32, 1.2, 0.25, { fade: 3 })),
+    s('lift-slide', 'Doors of a lift', CLEAN, hiss(1500, 700, 0, 1.05, 0.35, { attack: 0.12, fade: 0.6 }), tone('saw', 64, 58, 0, 1.05, 0.12, { attack: 0.1, fade: 0.4, lp: 420, vib: 0.6, vibRate: 13 }), thump(120, 60, 1.02, 0.12, 0.7)),
+    s('lift-motor', 'Motor of a lift', CLEAN, tone('saw', 49, 49, 0, 1.3, 0.2, { attack: 0.3, fade: 0.8, lp: 260, vib: 0.2, vibRate: 7 }), tone('sine', 98, 98, 0, 1.3, 0.22, { attack: 0.3, fade: 0.8 }), hiss(420, 380, 0, 1.3, 0.12, { attack: 0.3, fade: 0.8 })),
+    s('ground-hit', 'The ground is struck', CLEAN, thump(95, 28, 0, 0.9, 1), hiss(1100, 140, 0, 0.6, 0.45)),
     s('swell', 'Gurgle', CLEAN, tone('saw', 70, 210, 0, 0.9, 0.3, { attack: 0.15, fade: 0.3, lp: 500, lpTo: 1500, res: 0.4, vib: 5, vibRate: 17 }), hiss(500, 2600, 0, 0.9, 0.2, { attack: 0.4, fade: 0.2 })),
     s('acid', 'Acid burns', CLEAN, hiss(9000, 3800, 0, 0.9, 0.7, { hp: 2400, fade: 1.6 }), hiss(5200, 2600, 0.05, 0.6, 0.4, { hp: 1500 })),
     // Upgrades against zombies, see arena/powers.js
@@ -679,6 +684,12 @@ export const adaptive = {
     { ...cue('acid-land', 'Acid hits something', { force: 1, distance: 3 }, take('splat', 0.5, { name: 'Wet', pitch: 2, vary: 2, room: 0.4, by: SOFT_AT }), made('acid', 0.4, { name: 'It burns', at: 0.03, vary: 1, loud: 2, room: 0.3, by: SOFT_AT })), bus: 'dummies' },
     { ...cue('dig', 'It digs itself out of the ground', { force: 1, distance: 6 },
       ...[0, 0.55, 1.05, 1.6].map((at, i) => take('slip-dirt', 0.75, { name: 'Earth ' + (i + 1), at, pitch: -4 + i, room: 0.4, vary: 2, loud: 3, by: BODY_AT })), take('land-dirt', 0.6, { name: 'Lid of earth', pitch: -5, at: 0.02, room: 0.5, by: BODY_AT })), bus: 'dummies' },
+    { ...cue('quake', 'A boss strikes the ground', { force: 1, distance: 4 },
+      made('ground-hit', 1, { name: 'Ground', vary: 0.8, loud: 1, room: 1, by: BODY_AT }), take('fall-weight', 0.9, { name: 'Weight', pitch: -5, room: 0.8, by: BODY_AT }), take('debris', 0.5, { name: 'Bits of it', at: 0.08, pitch: -2, vary: 1.5, room: 0.6, by: SOFT_AT })), bus: 'shot' },
+    { ...cue('lift-bell', 'The lift is here', { force: 1, distance: 6 }, made('lift-ding', 0.5, { name: 'Bell', vary: 0, room: 0.8, by: SOFT_AT })), bus: 'dummies' },
+    { ...cue('lift-door', 'Doors of the lift', { distance: 3, way: ['open', 'close'] }, made('lift-slide', 0.6, { name: 'They slide', vary: 0.4, room: 0.5, by: BODY_AT }), take('polymer', 0.5, { name: 'They meet', pitch: -8, at: 1.08, room: 0.6, when: { way: 'close' }, by: BODY_AT })), bus: 'dummies' },
+    { ...cue('lift-start', 'The lift sets off', { force: 1, distance: 1 }, take('fall-weight', 0.6, { name: 'Jerk', pitch: -6, room: 0.5, by: SOFT_AT }), take('steel', 0.3, { name: 'Cables', pitch: -9, at: 0.1, room: 0.7, by: SOFT_AT })), bus: 'dummies' },
+    { ...cue('lift-hum', 'The lift goes', { force: 1, distance: 1 }, made('lift-motor', 0.5, { name: 'Motor', vary: 0.2, by: SOFT_AT })), bus: 'dummies' },
     { ...cue('player-hurt', 'The player is hit', { force: 0.7 },
       take('mat', 0.9, { name: 'Blow', pitch: -5, by: SOFT }), take('polymer', 0.4, { name: 'Plastic', pitch: -5, lp: 4000, by: SOFT }), take('gear', 0.3, { name: 'Jacket', by: SOFT })), bus: 'body' },
     { ...cue('box-comes', 'A box appears', { force: 0.7, distance: 8 }, take('polymer', 0.5, { name: 'Case', pitch: -5, room: 0.8, vary: 1, by: BODY_AT }), take('steel', 0.24, { name: 'Handle', at: 0.06, pitch: -4, room: 0.8, vary: 1, by: BODY_AT })), bus: 'dummies' },

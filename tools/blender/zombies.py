@@ -72,7 +72,14 @@ CAST = {
                 'wounds': [('head', (60, 110, -50), 40), ('chest', (-90, 40, -190), 85), ('arm_L', (-20, -150, -40), 60), ('fore_R', (0, -120, -30), 45), ('chest', (90, 170, -110), 50)]},
     'brute': {'seed': 7, 'body': {**build('caucasian', 'male', 'young', 2.0, 1.55), 'torso/torso-vshape-incr': 0.9, 'torso/torso-muscle-dorsi-incr': 0.8, 'torso/torso-muscle-pectoral-incr': 0.6, 'neck/neck-scale-horiz-incr': 1.0, 'neck/neck-scale-depth-incr': 0.6, 'head/head-scale-horiz-decr': 0.5, 'head/head-square': 0.8, **both('eyes/{}-eye-push1-in', 1),
                                    'expression/units/caucasian/eyebrows-left-down': 1, 'expression/units/caucasian/eyebrows-right-down': 1}, 'skin': 'middleage_lightskinned_male_diffuse', 'tone': (0.50, 0.44, 0.42), 'wear': ['male_casualsuit04', 'shoes04'], 'hair': None, 'gore': 1.2, 'dark': 0.45,
-              'wounds': [('head', (50, 140, -50), 50), ('chest', (90, 150, -150), 85), ('arm_R', (30, -110, -50), 75), ('fore_L', (0, -130, -40), 60), ('chest', (-40, 40, -150), 60), ('thigh_R', (0, -200, -100), 70)]}
+              'wounds': [('head', (50, 140, -50), 50), ('chest', (90, 150, -150), 85), ('arm_R', (30, -110, -50), 75), ('fore_L', (0, -130, -40), 60), ('chest', (-40, 40, -150), 60), ('thigh_R', (0, -200, -100), 70)]},
+    # Bosses of the hospital. coat = the colour their clothes are painted with, mask = what a surgeon wears over the face and the head
+    'surgeon': {'seed': 8, 'body': {**build('caucasian', 'male', 'old', 1.7, 1.2), **GAUNT, 'torso/torso-vshape-incr': 0.5, 'neck/neck-scale-horiz-incr': 0.6}, 'skin': 'old_lightskinned_male_diffuse', 'tone': (0.52, 0.52, 0.45), 'wear': ['male_elegantsuit01', 'shoes03'], 'hair': None, 'gore': 1.7, 'coat': (0.66, 0.72, 0.68), 'mask': (0.34, 0.50, 0.46),
+                'wounds': [('head', (62, 60, -30), 30), ('chest', (80, 120, -140), 70), ('fore_L', (0, -120, -30), 50), ('thigh_L', (0, -240, -90), 50)]},
+    'matron': {'seed': 9, 'body': {**build('caucasian', 'female', 'old', 1.0, 1.75), 'neck/neck-double-incr': 1.6, 'neck/neck-scale-horiz-incr': 1.0, 'head/head-fat-incr': 0.5, **both('eyes/{}-eye-bag-incr', 1), **both('eyes/{}-eye-push1-in', 0.6)}, 'skin': 'middleage_lightskinned_female_diffuse', 'tone': (0.50, 0.57, 0.38), 'wear': ['female_elegantsuit01', 'shoes03'], 'hair': 'bob02', 'acid': True, 'gore': 1.2, 'coat': (0.70, 0.72, 0.70),
+               'wounds': [('head', (-50, 90, -50), 36), ('chest', (-70, 90, -150), 70), ('arm_L', (0, -130, -30), 50), ('shin_R', (0, -150, -50), 55)]},
+    'patient': {'seed': 10, 'body': {**build('caucasian', 'male', 'old', 1.9, 1.9), 'torso/torso-muscle-dorsi-incr': 0.8, 'neck/neck-scale-horiz-incr': 1.4, 'neck/neck-scale-depth-incr': 1.0, 'head/head-square': 0.6, 'stomach/stomach-pregnant-incr': 0.4, **both('eyes/{}-eye-push1-in', 1), 'asym/asym-cheek-1-l': 1, 'asym/asym-brown-1-r': 1}, 'skin': 'middleage_lightskinned_male_diffuse2', 'tone': (0.58, 0.52, 0.50), 'wear': ['male_casualsuit06', None], 'topless': True, 'hair': None, 'boils': True, 'gore': 1.3,
+                'wounds': [('head', (40, 150, -40), 60), ('chest', (0, 120, -180), 95), ('chest', (-120, 200, -120), 60), ('arm_L', (-20, -120, -50), 85), ('fore_R', (0, -120, -40), 70), ('thigh_R', (0, -200, -100), 70)]}
 }
 # How many triangles each piece keeps, and how dense its texture is
 KEEP = {'body': 3900, 'cloth': 2900, 'shoes': 500, 'hair': 750, 'eyes': 120, 'teeth': 460}
@@ -514,6 +521,9 @@ def paint(one, list_, maps, body):
         colour[cloth_] = colour[cloth_] * 0.8 + one['light']
     if one.get('dark'):
         colour[cloth_ & (p[:, 1] > 1010)] *= [one['dark'] * 1.5, one['dark'] * 1.25, one['dark'] * 0.95]
+    if one.get('coat'):   # washed too often, folds stay as they were
+        flat = np.median(lum[cloth_])
+        colour[cloth_] = np.float32(one['coat']) * np.clip(0.94 + (lum[cloth_] - flat) * 1.4, 0.55, 1.1)[:, None]
     weave = 0.82 + 0.36 * noise(p * [1, 0.6, 1], 6, 3, 61)
     colour[cloth_] = np.clip(colour[cloth_] * 0.98 + lum[cloth_, None] * 0.14 + 0.03, 0, 0.72) * weave[cloth_, None]
     colour[hair] = colour[hair] * 0.6 + lum[hair, None] * [0.22, 0.20, 0.16]
@@ -526,6 +536,18 @@ def paint(one, list_, maps, body):
     white = mix(white, [0.16, 0.16, 0.15], ease(2.6, 1.8, e))
     colour = np.where(eye[:, None], white, colour)
     colour[teeth] = colour[teeth] * [0.72, 0.60, 0.40] * (0.5 + 0.6 * noise(p[teeth], 14, 3, 7))[:, None]
+    # A mask over the nose and the mouth and a cap, painted on the skin
+    if one.get('mask'):
+        eye_y, eye_z = eyes[0][1], eyes[0][2]
+        head = skin & (g[:, PARTS.index('head')] + g[:, PARTS.index('jaw')] > 0.6)
+        over = ease(eye_y - 15, eye_y - 20, p[:, 1] + 0.12 * np.abs(p[:, 0])) * ease(eye_y - 128, eye_y - 120, p[:, 1]) * ease(eye_z + 98, eye_z + 90, p[:, 2])
+        band = ease(4, 2.5, np.abs(p[:, 1] - eye_y + 32 - 0.25 * (p[:, 2] - eye_z - 90))) * (p[:, 2] > eye_z + 60)
+        cap = ease(eye_y + 46, eye_y + 50, p[:, 1] + 0.32 * (p[:, 2] - eye_z))
+        worn = np.maximum(np.maximum(over, band), cap) * head
+        fold = 0.86 + 0.14 * np.sin(p[:, 1] / 3.4) * over + 0.2 * (noise(p, 20, 3, 62) - 0.5)
+        colour = mix(colour, np.float32(one['mask'])[None] * fold[:, None], worn)
+        height = height * (1 - worn) + worn * (3 + 1.2 * np.sin(p[:, 1] / 3.4) * over)
+        rough = rough + (0.92 - rough) * worn
     # --- Dirt, more towards the ground
     dirt = ease(0.42, 0.75, noise(p, 170, 5, seed + 11) + 0.30 * ease(620, 60, p[:, 1])) * np.where(cloth_ | shoe, 0.72, np.where(skin, 0.30, 0.2)) * ~eye
     colour = mix(colour, np.float32([0.30, 0.245, 0.175]) * (0.6 + 0.8 * noise(p, 22, 3, 12))[:, None], dirt)
