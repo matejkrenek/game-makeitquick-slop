@@ -44,7 +44,7 @@ const inRooms = (list, id) => Object.entries(list).filter(([, all]) => all.inclu
 const standsIn = id => [...Object.entries(ROOMS).filter(([, o]) => [...(o.mid ?? []), ...(o.wall ?? [])].some(([what]) => what === id) || o.line?.includes(id) || o.rows === id || o.front === id).map(([room]) => room), ...HALLWAY.some(([what]) => what === id) ? ['corridor'] : []];
 const KINDS = {
   // Shelves of the pharmacy have medicine on them
-  piece: id => ({ ...['vending', 'washer', 'washers'].includes(id) ? { more: windowMaterials } : {}, ...['shelf', 'long'].includes(id) ? { kinds: ['Storage', 'Pharmacy'] } : {}, rooms: standsIn(id), draw: (kit, rnd, kind) => ({ ...DRAW, ...MORE })[id](kit, rnd, kind?.toLowerCase() ?? standsIn(id)[0]) }),
+  piece: id => ({ ...['vending', 'washer', 'washers', 'stall'].includes(id) ? { more: windowMaterials } : {}, ...['shelf', 'long'].includes(id) ? { kinds: ['Storage', 'Pharmacy'] } : {}, rooms: standsIn(id), draw: (kit, rnd, kind) => ({ ...DRAW, ...MORE })[id](kit, rnd, kind?.toLowerCase() ?? standsIn(id)[0]) }),
   wall: id => ({ rooms: inRooms(ON, id), draw(kit, rnd) { const [w, y0, y1, draw] = HANG[id]; wall(kit, w, y0, y1); draw(kit, rnd, (...all) => rnd.pick(all)); } }),
   floor: id => ({ flat: true, rooms: inRooms(FLOOR, id), draw: LIE[id] }),
   sheet: id => ({ draw(kit) { wall(kit, 0.45, 1, 1.72); kit.put('posters', sheet(SHEETS[id], 0.45, 0.6), [0, 1.36, 0.004], { uv: 'own' }); } }),

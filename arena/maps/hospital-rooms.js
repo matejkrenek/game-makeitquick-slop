@@ -6,6 +6,7 @@ import { soft, upright } from '../../duel/maps/large/kit.js';
 import { FRAME, STEEL, bed, bend, body, bottle, cupboard, curtain, drip, gurney, legs, locker, monitor, mould, ring, rod, corners, stool, sweep, tube, tyre, under, wheels } from './hospital-things.js';
 import { sheet, telly } from './hospital-pictures.js';
 import { display } from './hospital-screens.js';
+import { armoury, stall } from './hospital-shop.js';
 import { mark } from './hospital-surfaces.js';
 import { HIGH } from './plan.js';
 import { arc, bar, barrel, pipe, slab, stands } from './things.js';
@@ -454,6 +455,8 @@ function dental(kit, rnd) {
 }
 
 export const MORE = {
+  // ---- The merchant, see hospital-shop.js
+  stall, armoury,
   // ---- Doctors
   care: (kit, rnd) => { kit.within([0.1, 0, 0.05], 0, () => careBed(kit, rnd)); kit.within([-0.78, 0, -0.72], 0.35, () => ventilator2(kit)); kit.within([0.86, 0, -0.75], -0.35, () => vitals(kit, rnd.pick(['pulse', 'flat']))); kit.within([0.86, 0, 0.1], 0, () => drip(kit)); stands(kit, 2.2, 1.2, 0.7, [0, 0, -0.75], 'metal'); },
   ventilator,

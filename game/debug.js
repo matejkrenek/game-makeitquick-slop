@@ -94,23 +94,22 @@ export function createDebug(root, { train, zombies }) {
     gifts(...counts.map(([, b]) => b)), el('p', {}, 'They appear in front of you once the game goes on. N in the game calls the last kind again'),
     gifts(...Object.entries(CALLS).map(([id, { name }]) => does(name, t => t.call(id, many))), does('Remove all', t => t.clear())),
     el('h2', {}, 'Wave'), gifts(...waves.map(([, b]) => b)), el('p', {}, 'Zombies you call are as tough as in this wave'),
-    gifts(gives('Start this wave', t => t.start(tests.wave)), gives('Start the boss after it', t => t.boss(tests.wave)), gives('Lift to the next floor', t => t.climb()), gives('Alarm on or off', t => t.alarm(), 'The power goes out, red lights and a siren. After it is switched off by a click or by the end of a wave it is calm again')),
+    gifts(gives('Start this wave', t => t.start(tests.wave)), gives('Start the boss after it', t => t.boss(tests.wave)), gives('Lift', t => t.climb(), 'To the merchant, from him to the next floor'), gives('Alarm on or off', t => t.alarm(), 'The power goes out, red lights and a siren. After it is switched off by a click or by the end of a wave it is calm again')),
     el('h2', {}, 'Gifts'),
-    gifts(gives('+1 level', t => t.level(1)), gives('+5 levels', t => t.level(5)), gives('Big reward', t => t.prize(), 'As for a boss'), gives('Heal me', t => t.heal())),
+    gifts(gives('+1 level', t => t.level(1)), gives('+5 levels', t => t.level(5)), gives('Big reward', t => t.prize(), 'As for a boss'), gives('+$1000', t => t.cash(1000)), gives('Heal me', t => t.heal())),
     el('p', {}, 'Upgrades: a click gives one, the right button takes it back'), taken);
   const goes = () => arena.data.begun && arena.ui.screen !== 'arena-over';
   // Weapons come and go, so it is made anew
   function table() {
-    const list = arena.testing.upgrades, groups = Map.groupBy(list.filter(u => u.group !== 'gear' || u.free || u.id.startsWith('weapon:')), u => u.group === 'gear' ? u.id.startsWith('weapon:') ? 'Weapons to take' : 'On your weapons' : u.group[0].toUpperCase() + u.group.slice(1));
-    const held = arena.pack.weapons().map(w => 'weapon:' + w.id);
-    taken.replaceChildren(...[...groups].flatMap(([name, all]) => [el('h2', {}, name), gifts(...all.map(u => {
-      const gear = u.group === 'gear', has = gear ? held.includes(u.id) : u.level > 0;
-      const b = button(gear || !u.level ? u.name : `${u.name} ${u.level}/${u.most}`, () => { arena.testing.give(u.id); refresh(); }, { title: tr(u.text) });
-      b.classList.toggle('full', gear ? has : !u.free);
-      b.setAttribute('aria-pressed', has); b.disabled = !goes();
-      if (!gear) b.addEventListener('contextmenu', e => { e.preventDefault(); arena.testing.drop(u.id); refresh(); });
+    const { upgrades, shop } = arena.testing, on = goes(), part = (name, buttons) => [el('h2', {}, name), gifts(...buttons)];
+    const goods = (what, prefix = '') => shop.goods(what).map(o => { const b = button(prefix + o.name, () => { arena.testing.free(o.what, o.id); refresh(); }, { title: tr(o.text) }); b.classList.toggle('full', o.on); b.setAttribute('aria-pressed', o.on); b.disabled = !on; return b; });
+    const things = shop.guns.flatMap(gun => { shop.gun = gun.id; return shop.shelves.filter(s => s.id !== 'weapon' && s.id !== 'finish').flatMap(s => { const list = goods(s.id, `${gun.name}, `); for (const b of list) b.addEventListener('click', () => { shop.gun = gun.id; }, { capture: true }); return list; }); });
+    taken.replaceChildren(...[...Map.groupBy(upgrades, u => u.group[0].toUpperCase() + u.group.slice(1))].flatMap(([name, all]) => part(name, all.map(u => {
+      const b = button(u.level ? `${u.name} ${u.level}/${u.most}` : u.name, () => { arena.testing.give(u.id); refresh(); }, { title: tr(u.text) });
+      b.classList.toggle('full', !u.free); b.setAttribute('aria-pressed', u.level > 0); b.disabled = !on;
+      b.addEventListener('contextmenu', e => { e.preventDefault(); arena.testing.drop(u.id); refresh(); });
       return b;
-    }))]));
+    }))), ...part('Weapons of the merchant', goods('weapon')), ...things.length ? part('On your weapons', things) : []);
   }
   const home = el('div', {},
     el('h2', {}, 'Zombies'), gifts(button('Test zombies', () => { tests.on = true; unfold(false); zombies(); })),

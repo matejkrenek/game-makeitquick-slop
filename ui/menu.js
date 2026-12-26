@@ -13,6 +13,7 @@ import { MODES, cellOf, elements as modeElements } from './modes.js';
 import { HIGH, WIDE, elements as playerElements } from './player.js';
 import { LISTS, RANGES, settings } from './settings.js';
 import { fill as withKeys, keys } from './keys.js';
+import { elements as shopElements } from './shop.js';
 import { SLOTS } from '../range/loadout.js';
 import { elements as wardrobeElements, mirror } from './wardrobe.js';
 
@@ -158,7 +159,7 @@ const own = {
     }
   }
 };
-export const elements = { ...own, ...achievementElements, ...assemblyElements, ...changeElements, ...crateElements, ...creditElements, ...filmElements, ...loadoutElements, ...wardrobeElements, ...modeElements, ...playerElements };
+export const elements = { ...own, ...achievementElements, ...assemblyElements, ...changeElements, ...crateElements, ...creditElements, ...filmElements, ...loadoutElements, ...wardrobeElements, ...modeElements, ...playerElements, ...shopElements };
 
 const items = (list, top = 98) => list.map(([text, action, more], i) => ['menu-item', { name: text, ...at(50, top + i * 23, 130, 22), text, action, ...more }]);
 // Music, in the main menu and in every pause at the same place
@@ -196,6 +197,14 @@ export const pauseScreen = (id, name, list, choices = CHOICES, title = 'Paused',
   ['menu-back', {}], ['menu-title', { ...at(50, 48, 300, 30), text: title, first: name }], ...items([['{go}', 'do:continue'], ...packs ? [PACK] : [], ...MORE, ...list, ...LEAVE]), ...items(instead, 190), ...note ? [['menu-text', { ...at(50, 78, 300, 14), text: note }]] : [],
   ...Object.values(SLOTS).map((name, i) => ['menu-weapon', { name, ...at(254 + i * 175, 88, 161, 70), i, action: 'do:weapon-' + i, key: String(i + 1) }]),
   ...choices.map(([text, of], i) => ['menu-row', { name: text, ...at(254, 186 + i * 22, 336, 21), text, of }]), PLAYER
+]);
+// The merchant between two floors of the zombie mode, see shop.js
+export const shopScreen = (id, name) => screen(id, name, [
+  ['menu-back', {}], ['loadout-shade', {}], ['menu-title', { ...at(50, 20, 200, 30), text: 'Merchant' }], ['hud-cash', { ...at(490, 26, 100, 18), right: true }],
+  ...Object.values(SLOTS).map((name, i) => ['shop-gun', { name, ...at(50 + i * 138, 58, 132, 34), i }]),
+  ['shop-tabs', at(50, 100, 270, 16)], ['shop-grid', { ...at(50, 122, 270, 204), action: 'do:deal' }],
+  ['shop-one', at(340, 176, 250, 122)], ['shop-deal', { ...at(340, 300, 250, 26), action: 'do:deal' }],
+  ...items([['Leave', 'do:continue', { key: 'Esc' }]], 332)
 ]);
 const cratesBeside = y => [['menu-item', { name: 'Crates', ...at(120, y, 130, 22), text: 'Crates', action: 'do:crates', count: 'crates' }], ['brass', at(200, y + 3, 90, 16)]];
 const slots = person => Object.entries({ ...SLOTS, character: 'Character' }).map(([slot, name], i) => ['loadout-slot', { name, ...at(50 + i * 92, 54, 86, 38), slot, person, action: 'do:slot-' + slot, key: String(i + 1) }]);
