@@ -1,9 +1,13 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
-  { version: '0.137.4', date: '2026-12-26', changes: [
+  { version: '0.138.1', date: '2026-12-26', changes: [
     ['Skyscraper: the tarpaulin beside the hoist is real cloth now, with folds, eyelets and ropes, tears you can see through, patches and bags of sand on its end. Bullets hit it where you see it', 'Mrakodrap: plachta vedle výtahu je teď opravdová látka se záhyby, oky a provazy, trhlinami, kterými je vidět ven, záplatami a pytli s pískem na konci. Kulky ji trefí tam, kde ji vidíš'],
     ['Skyscraper: the foil at the edge of the floor is folded, torn and taped, it shines and moves in the wind', 'Mrakodrap: fólie u kraje patra je zvrásněná, potrhaná a slepená páskou, leskne se a hýbe se ve větru']
+  ] },
+  { version: '0.138.0', date: '2026-12-26', changes: [
+    ['Zombies: the film at the end can be watched once more and downloaded as a video, whole or each of its scenes', 'Zombíci: film na konci hry si můžeš pustit znovu a stáhnout jako video, celý i po jednotlivých scénách'],
+    ['Zombies: the film at the end has no slow motion any more', 'Zombíci: film na konci hry už nemá zpomalené záběry']
   ] },
   { version: '0.137.3', date: '2026-12-26', changes: [
     ['Hospital: over the blocked service stairs there is a whole floor now, with a lamp and pipes under it, so the stairwell does not end in the dark', 'Nemocnice: nad zatarasenými služebními schody je teď celé patro s lampou a trubkami, takže schodiště nekončí ve tmě'],
