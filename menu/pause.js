@@ -37,13 +37,12 @@ function gun({ id, name, on, skins }, i, { held, packs, tight }) {
   return packs ? `<button class="gun ${now}" data-f="gun-${i}" data-do="gun" data-i="${i}" title="${esc(t('Loadout'))}">${inside}</button>` : `<div class="gun ${now}">${inside}</div>`;
 }
 
-// ---- How the game goes, only a few numbers: the table of players is on its key (Tab)
+// ---- How the game goes, only a few numbers: the score is on the HUD, the table of players is on its key (Tab)
 // Each number has its sign and colour, and a bar where it goes to some end
 const SIGNS = {
   round: ['#5fa8d3', 'M5 2h2v20H5zM8 3h12l-3 4.500 3 4.500H8z'],
   heads: ['#e5523f', 'M12 2a9 8.500 0 0 0-5 15.500V21h2.500v-2h1.500v2h2v-2h1.500v2H17v-3.500A9 8.500 0 0 0 12 2ZM8.500 9a2 2 0 1 1 0 4 2 2 0 0 1 0-4Zm7 0a2 2 0 1 1 0 4 2 2 0 0 1 0-4Z'],
   aim: ['#8fd36f', 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 3a7 7 0 1 1 0 14 7 7 0 0 1 0-14Zm0 3.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7Z'],
-  score: ['#ffc83d', 'm12 2 3 6.800 7.300.700-5.500 4.900 1.600 7.200L12 17.800l-6.400 3.800 1.600-7.200-5.500-4.900 7.300-.700z'],
   kills: ['#e5523f', 'M4 2.500 12 10.500l8-8 1.500 1.500-8 8 8 8-1.500 1.500-8-8-8 8L2.500 20l8-8-8-8z'],
   level: ['#8fd36f', 'm12 2 9 9h-5v5H8v-5H3zM8 18h8v3H8z'],
   steps: ['#8fd36f', 'M3 11.500 5.500 9l4.500 4.500L18.500 5 21 7.500l-11 11z']
@@ -55,13 +54,13 @@ const view = (url, name, note = '') => `<figure style="background-image:url('${u
 const modeOf = id => new URL(`../ui/modes/${id}.webp`, import.meta.url).href;
 const GOES = {
   duel(d) {
-    const { map, hits, points } = d.sofar(), { shots } = d;
+    const { map, hits } = d.sofar(), { shots } = d;
     return (map ? view(pictureOf(map), MAPS[map].name, t('first to {0}', number(+d.goal))) : '')
-      + signs([['round', 'Round', d.round], ['score', 'Points', points, points / d.goal], ['heads', 'Headshots', d.heads], ['aim', 'Hits', shots ? `${Math.round(hits / shots * 100)} %` : '–', shots ? hits / shots : 0]]);
+      + signs([['round', 'Round', d.round], ['heads', 'Headshots', d.heads], ['aim', 'Hits', shots ? `${Math.round(hits / shots * 100)} %` : '–', shots ? hits / shots : 0]]);
   },
   arena(d) {
     const { map } = d.sofar();
-    return (map ? view(pictureOfDead(map), DEAD[map].name, t('Floor {0}', d.floor)) : '') + signs([['round', 'Wave', d.wave], ['score', 'Score', d.score], ['kills', 'Kills', d.kills], ['level', 'Level', d.levels.level, d.levels.share]]);
+    return (map ? view(pictureOfDead(map), DEAD[map].name, t('Floor {0}', d.floor)) : '') + signs([['round', 'Wave', d.wave], ['kills', 'Kills', d.kills], ['level', 'Level', d.levels.level, d.levels.share]]);
   },
   range: d => view(modeOf('range'), 'Range') + signs([['aim', 'Holes in the paper', d.holes]]),
   assembly(d) { const at = Math.max(1, d.steps.filter(from => from <= d.at).length), all = d.steps.length; return view(modeOf('assembly'), d.chapter || 'Assembly') + signs([['steps', 'Step', `${at} / ${all}`, at / all]]); },
@@ -72,7 +71,7 @@ let copied = false, clock = 0, calls = null;
 export const pause = {
   title: d => d.net && d.standing ? t(d.standing) : '', place: 'game', layout: 'l2', back: 'continue',
   watch: d => JSON.stringify([d.begun, d.guest, d.calls, d.trades, d.swap, d.standing, d.shooter.shown, d.shooter.carries, d.levels?.level, d.levels?.taken?.map(one => [one.id, one.level]), copied,
-    d.round, d.wave, d.place, d.goal, d.score, d.kills, d.heads, d.shots, d.sofar?.()]),
+    d.round, d.wave, d.place, d.goal, d.kills, d.heads, d.shots, d.sofar?.()]),
   draw(page) {
     // The mouse can be taken only by the click itself
     page.words(wordsOf(page.id, page.data).map(([text, act]) => [t(text), act, { now: !WAITS.includes(act) }]));

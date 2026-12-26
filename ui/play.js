@@ -1,8 +1,9 @@
 // The HUD of Deadstunt: small, a narrow font, white marks and blue for what is ready or was just earned, black plates only at the top and on the scoreboard. The same elements and data as in ui/hud.js, ui/levels.js, ui/crates.js and ui/shop.js, project.js puts it over them. Where each one is: ui/places.js
+import { FINISH, trickOf } from '../arena/combo.js';
+import { GUARD, guardOf } from '../arena/guard.js';
 import { tr } from '../lang/index.js';
 import { avatar } from './avatars.js';
 import { LIME as BLUE, WARM, capWidth, fitText, flat, keycap, lift, measure, wrap, write } from './draw.js';
-import { elements as old } from './hud.js';
 import { keys } from './keys.js';
 import { names } from './names.js';
 import { BONE, HOT, SOFT, paintOf, slab } from './plates.js';
@@ -27,24 +28,22 @@ function added(m, now, dt, time) {
   return min(1, m.time / 0.4);
 }
 // Upgrades the player has, STEP from one to another
-const TILE = 15, STEP = 17, TIP = 160;
+const TILE = 15, STEP = 17;
 function placesOf(b, taken) {
   const row = max(1, floor((b.w + STEP - TILE) / STEP));
   return taken.map((_, i) => [b.x + i % row * STEP, b.y + floor(i / row) * STEP]);
 }
-function marks(g, { rarity, most = 1, level }, x, y) { if (most > 1 && most <= 10) for (let i = 0; i < most; i++) { g.fillStyle = i < level ? BONE : 'rgba(230,228,216,.25)'; g.fillRect(x + i * 9, y, 7, 2); } }
 function tile(g, one, x, y, size, on = false) {
-  g.fillStyle = paintOf(one.rarity, !on); g.fillRect(x, y, size, size);
+  g.fillStyle = paintOf(one.rarity); g.fillRect(x, y, size, size); if (on) { g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(x, y, size, size); }
   upgradeIcon(g, one, x + size * 0.05, y + size * 0.05, size * 0.9, size * 0.9);
 }
+// What an upgrade does, the same as under the mouse in the pause: .about in menu/taken.css, 1 cqw there = 6.4 here
 function tip(g, b, one, x, y) {
-  const lines = wrap(one.text, 'text', TIP - 16).slice(0, 3), counts = one.most > 1 && one.most <= 10, high = 25 + lines.length * 11.5 + (counts ? 8 : 0);
-  const left = max(b.x, min(x, b.x + max(b.w, TIP) - TIP)), top = y + TILE + 3 + high > 354 ? y - 3 - high : y + TILE + 3;
-  slab(g, left, top, TIP, high, { color: 'rgba(16,20,14,.95)' });
-  g.fillStyle = paintOf(one.rarity); g.fillRect(left, top, 2.5, high);
-  write(g, fitText(tr(one.name), 'hud-name', TIP - 16), left + 9, top + 10, { font: 'hud-name', shadow: false, raw: true });
-  lines.forEach((line, i) => write(g, line, left + 9, top + 23 + i * 11.5, { font: 'text', color: SOFT, shadow: false, raw: true }));
-  if (counts) marks(g, one, left + 9, top + high - 7);
+  const name = tr(one.name), lines = wrap(one.text, 'about', 117.8), wide = max(measure(name, 'about-name'), ...lines.map(line => measure(line, 'about'))) + 10.2, first = 9.4, step = 8.15, high = first + lines.length * step + 7.7;
+  const left = max(b.x, x), top = y + TILE + 2.6 + high > 354 ? y - 2.6 - high : y + TILE + 2.6;
+  g.fillStyle = 'rgba(11,14,9,.95)'; g.fillRect(left, top, wide, high);
+  write(g, name, left + 5.1, top + 3.5 + first / 2, { font: 'about-name', color: BONE, shadow: false, raw: true });
+  lines.forEach((line, i) => write(g, line, left + 5.1, top + 3.5 + first + (i + 0.5) * step, { font: 'about', color: BONE, shadow: false, raw: true }));
 }
 function plate(g, x, y, w, h) { g.fillStyle = BLACK; g.fillRect(x, y, w, h); }
 const put = (g, text, x, y, more) => write(g, text, x, y, { font: 'hud-name', color: BONE, shadow: false, raw: true, ...more });
@@ -99,17 +98,43 @@ function cartridge(g, x, y, w, h) {
   g.moveTo(neck + x + w * 0.04, y - r * 0.8); g.quadraticCurveTo(x + w * 0.88, y - r * 0.75, x + w, y); g.quadraticCurveTo(x + w * 0.88, y + r * 0.75, neck + x + w * 0.04, y + r * 0.8); g.closePath();
 }
 
+// A word in capitals on a small leaning plate, x = its left end, y = its middle. more = what is written after it in `tint`. Returns how wide it is
+const TAG = 10.5, LEAN = 0.22, caps = text => String(text).toUpperCase();
+const tagWide = (text, more = '') => 9 + measure(caps(text), 'hud-caps') + (more ? 4 + measure(more, 'hud-caps') : 0);
+function tag(g, text, x, y, { more = '', tint = BLUE, color = 'rgba(8,8,8,.82)', h = TAG } = {}) {
+  const w = tagWide(text, more), d = h * LEAN;
+  g.fillStyle = color; g.beginPath(); g.moveTo(x + d, y - h / 2); g.lineTo(x + w + d, y - h / 2); g.lineTo(x + w, y + h / 2); g.lineTo(x, y + h / 2); g.fill();
+  put(g, caps(text), x + 4.5 + d / 2, y + 0.3, { font: 'hud-caps', color: WHITE });
+  if (more) put(g, more, x + w - 4.5 + d / 2, y + 0.3, { font: 'hud-caps', color: tint, align: 1 });
+  return w;
+}
+const eased = t => 1 - (1 - max(0, min(1, t))) ** 3;
+// A large number with a smaller sign before it, y = its middle. Returns how wide it is
+function number(g, sign, text, x, y, k, color, unit = '') {
+  g.save(); g.translate(x, y); g.scale(k, k);
+  const a = sign ? measure(sign, 'big') + 1 : 0, b = measure(text, 'num');
+  if (sign) put(g, sign, 0, 1.6, { font: 'big', color, shadow: true });
+  put(g, text, a, 0, { font: 'num', color, shadow: true });
+  if (unit) put(g, unit, a + b + 1.5, 1.6, { font: 'big', color, shadow: true });
+  g.restore();
+  return (a + b + (unit ? 1.5 + measure(unit, 'big') : 0)) * k;
+}
+
 export const elements = {
-  // The message under the top of the screen: a wave, who won a round
+  // The message under the top of the screen: a wave, who fell, who won a round. What follows three spaces are the points for it, they stand apart in a red plate
   'hud-message': {
-    name: 'Message', size: [420, 16], make: { text: '' }, props: [],
+    name: 'Message', size: [420, 14], make: { text: '' }, props: [],
     draw(g, b, el, { data, memory: m, dt }) {
       const text = say(el.text, data);
       if (text !== m.text) { m.text = text; m.age = 0; }
       m.age += dt;
       if (!text) return;
-      const k = min(1, m.age / 0.12); g.globalAlpha *= k;
-      write(g, text, b.x + b.w / 2, b.y + b.h / 2 - 3 * (1 - k), { font: 'big', align: 0.5, color: WHITE, raw: true });
+      const [what, ...rest] = text.split('   '), more = rest.join(' ').trim(), h = b.h, d = h * LEAN, y = b.y + h / 2, first = measure(caps(what), 'hud-title') + 16, second = more ? measure(caps(more), 'hud-title') + 13 : 0;
+      const wide = first + (second ? second + 1.5 : 0), x = b.x + (b.w - wide) / 2 - d / 2, open = eased(m.age / 0.2), late = eased((m.age - 0.12) / 0.2);
+      const part = (from, w, color, k) => { g.fillStyle = color; g.beginPath(); g.moveTo(from + d, y - h / 2); g.lineTo(from + w * k + d, y - h / 2); g.lineTo(from + w * k, y + h / 2); g.lineTo(from, y + h / 2); g.closePath(); g.fill(); };
+      part(x, first, 'rgba(8,8,8,.8)', open);
+      g.save(); g.beginPath(); g.rect(x, y - h, first * open + d, h * 2); g.clip(); put(g, caps(what), x + 8 + d / 2 - 8 * (1 - open), y + 0.4, { font: 'hud-title', color: WHITE }); g.restore();
+      if (more && late) { const from = x + first + 1.5; part(from, second, '#b23a2c', late); g.save(); g.beginPath(); g.rect(from, y - h, second * late + d, h * 2); g.clip(); put(g, caps(more), from + 6.5 + d / 2, y + 0.4, { font: 'hud-title', color: WHITE }); g.restore(); }
     }
   },
   'hud-health': {
@@ -156,8 +181,60 @@ export const elements = {
       if (m.time) { g.globalAlpha *= min(1, m.time / 0.4); write(g, now, edge, bottom - 30, { font: 'text', align: 1, raw: true }); }
     }
   },
-  // The same as in the old HUD, only smaller and in the font and colours of this one
-  'hud-combo': { ...old['hud-combo'], draw(g, b, el, all) { g.save(); g.translate(b.x, b.y + 12); g.scale(0.85, 0.85); old['hud-combo'].draw(g, { ...b, x: 0, y: -12 }, el, all); g.restore(); } },
+  // Beside the sights. What the next kill is multiplied by, or against zombies how much less harm the player gets, how long it still counts and the last moves, the newest one on a plate. After a kill the points with what they were for
+  'hud-combo': {
+    name: 'Combo', size: [120, 72], make: {}, props: [],
+    draw(g, b, el, { data, memory: m, dt }) {
+      const { combo, asked } = data.shooter;
+      if (!combo || asked || data.board) return;   // cards of upgrades or the scoreboard are in its place
+      const { paid, lost, on, times, left, moves, beat, risk, guards, harm } = combo, share = v => String(round(100 * v)), pop = t => 1 + 0.3 * max(0, 1 - t / 0.16) ** 2, x = b.x;
+      const worth = (t, y, k, color, less = guardOf(t)) => guards ? number(g, '−', share(less), x, y, k, color, '%') : number(g, '×', t.toFixed(1), x, y, k, color);
+      if (paid) {
+        const { points, kills, by } = paid, age = paid.age * 2.2;   // s
+        g.save(); g.globalAlpha *= min(1, (1 - paid.age) / 0.2);
+        number(g, '+', grouped(points * eased(age / 0.25)), x, b.y + 10, 1.35 * pop(age), WHITE);
+        const reasons = [kills > 1 && [tr('{0} kills', kills)], paid.times > 1 && [tr('Combo'), `×${paid.times.toFixed(1)}`], ...Object.entries(by).map(([id, n]) => [n > 1 ? tr(FINISH[id].many) : tr(FINISH[id].short), n > 1 ? String(n) : `×${FINISH[id].times}`, true])].filter(Boolean);
+        let at = x;
+        reasons.forEach(([text, more, hot], i) => {
+          const k = eased((age - 0.08 - i * 0.07) / 0.16);
+          if (k) { g.save(); g.globalAlpha *= k; tag(g, text, at - 8 * (1 - k), b.y + 29, { more, tint: hot ? WHITE : BLUE, color: hot ? '#b23a2c' : undefined }); g.restore(); }
+          at += tagWide(text, more) + 2;
+        });
+        g.restore();
+        if (!data.wave && !data.goes) return;   // nothing else goes on after the last kill of a round
+      }
+      const y = b.y + (paid ? 50 : 0);
+      if (!on) {
+        m.count = 0;
+        if (paid || !lost) return;
+        g.save();
+        if (lost.repeated) {
+          const shake = max(0, 1 - lost.age / 0.25) * Math.sin(lost.age * 70) * 2.5;
+          g.globalAlpha *= min(1, (1.1 - lost.age) / 0.3); g.translate(shake, 0);
+          const wide = worth(lost.times, y + 10, 1.15, HOT);
+          g.fillStyle = WHITE; g.fillRect(x - 3, y + 9.4, (wide + 6) * eased(lost.age / 0.14), 1.6);
+          tag(g, tr('Repeated'), x, y + 29, { color: '#b23a2c' });
+        } else { g.globalAlpha *= max(0, 1 - lost.age / 0.5) * 0.6; worth(lost.times, y + 10 + 14 * lost.age, 1.1, WHITE); }
+        g.restore();
+        return;
+      }
+      const color = times >= 3 ? WARM : times >= 2 ? BLUE : WHITE, size = 1.1 + 0.08 * min(4, times - 1);
+      if (moves.length !== m.count) { m.age = moves.length > (m.count ?? 0) ? 0 : 1; m.count = moves.length; }   // the list holds only the last ones, then `beat` tells of a new one
+      m.age = min(m.age + dt, beat);
+      if (guards) put(g, caps(tr('Less damage')), x + 1, y - 5, { font: 'hud-caps', shadow: true });
+      worth(times, y + 10, size * pop(beat), color, 1 - harm);
+      pieces(g, x, y + 21, 58, 2.2, left, left, color);
+      if (risk) tag(g, tr('{0} again ends it', tr(risk)), x + 64, y + 10, { color: '#b23a2c' });
+      const k = eased(m.age / 0.16);
+      moves.slice(-3).reverse().forEach(({ id, more }, i) => {
+        const name = trickOf(id), gain = more > 0 ? guards ? `−${share(GUARD.each * more)} %` : `+${more.toFixed(1)}` : '', at = y + 32 + (i ? 1 : 0) + (i - (i ? 1 - k : 0)) * 9.5;
+        g.save();
+        if (!i) { g.globalAlpha *= k; tag(g, tr(name), x - 12 * (1 - k), at, { more: gain, tint: color }); }
+        else { g.globalAlpha *= [0, 0.62, 0.34][i]; put(g, caps(tr(name)), x + 5, at, { font: 'hud-caps', shadow: true }); }
+        g.restore();
+      });
+    }
+  },
   'hud-boss': {
     name: 'Boss', size: [180, 14], make: {}, props: [],
     draw(g, b, el, { data: { boss }, memory: m, dt }) {
@@ -277,7 +354,7 @@ export const elements = {
         const [x, y] = places[i], on = !!peek && b.x + peek[0] >= x && b.x + peek[0] < x + STEP && b.y + peek[1] >= y && b.y + peek[1] < y + STEP;
         tile(g, one, x, y, TILE, on);
         if (on) { over = [one, x, y]; g.strokeStyle = BONE; g.lineWidth = 1.2; g.strokeRect(x + 0.6, y + 0.6, TILE - 1.2, TILE - 1.2); }
-        if (one.level > 1) write(g, one.level, x + TILE - 1.5, y + TILE - 5, { font: 'digits', align: 1, raw: true });
+        if (one.level > 1) { g.fillStyle = '#0b0e09'; g.fillRect(x + TILE - 5.6, y + TILE - 6, 5.6, 6); write(g, one.level, x + TILE - 2.8, y + TILE - 2.9, { font: 'about', align: 0.5, color: BONE, shadow: false, raw: true }); }
       });
       if (over) tip(g, b, ...over);
       if (peek) { g.save(); g.fillStyle = BONE; g.strokeStyle = '#000'; g.lineWidth = 0.5; g.translate(b.x + peek[0], b.y + peek[1]); g.beginPath(); g.moveTo(0, 0); g.lineTo(0, 9); g.lineTo(2.3, 7); g.lineTo(6.3, 6.5); g.closePath(); g.fill(); g.stroke(); g.restore(); }

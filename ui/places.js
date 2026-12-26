@@ -7,7 +7,7 @@ const PLACES = {
   'hud-rounds': { a: 'rb', x: -14, y: -13, w: 90, h: 90 },
   'hud-plate': { a: 'ct', x: 0, y: 8, w: 66, h: 14 }, 'hud-standings': { a: 'ct', x: 0, y: 8, w: 204, h: 17, show: undefined }, 'hud-boss': { a: 'ct', x: 0, y: 25, w: 180, h: 14 },
   'hud-taken': { a: 'lt', x: 12, y: 10, w: 124, h: 100 },
-  Message: { y: 44, h: 16 }, Detail: { y: 61 }, 'Next wave': { y: 61 }, Search: { a: 'rt', x: -12, y: 8, w: 160, align: 1 }
+  Message: { y: 44, h: 14 }, Detail: { y: 61 }, 'Next wave': { y: 61 }, Search: { a: 'rt', x: -12, y: 8, w: 160, align: 1 }
 };
 // The score is on the plate at the top, focus on the card of the player, ping on the scoreboard, the name of a weapon beside the rounds
 const GONE = ['hud-score', 'hud-focus', 'hud-weapons'], SPEED = /\{(fps|ping)\}/;   // the last one = the line with pictures per second
