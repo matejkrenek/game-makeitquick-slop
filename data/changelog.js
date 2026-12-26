@@ -7,6 +7,9 @@ export default [
     ['Whoever falls is got up by a friend who stands beside them for three seconds, or after the wave', 'Kdo padne, toho zvedne kamarád, když u něj tři vteřiny stojí, nebo vstane po vlně'],
     ['With more players more zombies come and bosses last longer', 'Ve víc hráčích chodí víc zombíků a bossové víc vydrží']
   ] },
+  { version: '0.39.2', date: '2026-12-26', changes: [
+    ['Fewer boxes of rounds and first aid kits come against zombies, so save both', 'Proti zombíkům se objevuje méně bedýnek s náboji i lékárniček, tak s nimi šetři']
+  ] },
   { version: '0.39.1', date: '2026-12-26', changes: [
     ['Legs and arms of zombies really come off now: two or three shots of a pistol, one of a strong weapon, and without a leg they crawl on', 'Zombíkům jde opravdu ustřelit noha i ruka: dvě až tři rány z pistole, jedna ze silné zbraně, a bez nohy se plazí dál']
   ] },
