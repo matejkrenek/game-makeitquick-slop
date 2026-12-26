@@ -539,7 +539,7 @@ def crew(at, h):
 
 CUTS.update({c.name: c for c in (jersey, puffer)})
 PRINTS = (
-    Skin('contestant', jersey, contestant, 0.05), Skin('tuxedo', jersey, tuxedo, 0.05), Skin('muscles', jersey, muscles, 0.04), Skin('aloha', jersey, aloha, 0.05),
+    Skin('jersey', jersey, contestant, 0.05), Skin('tuxedo', jersey, tuxedo, 0.05), Skin('muscles', jersey, muscles, 0.04), Skin('aloha', jersey, aloha, 0.05),
     Skin('puffer', puffer, dyed_puffer, 0.04), Skin('bee', puffer, bee, 0.04), Skin('retro', puffer, retro, 0.04), Skin('golden', puffer, golden, 0.04),
     Skin('shark', fleece, shark, 0.10), Skin('pizza', fleece, pizza, 0.08), Skin('cash', fleece, cash, 0.08),
     Skin('laser', knit, laser_cat), Skin('ducks', knit, ducks), Skin('crew', combat, crew, 0.05),

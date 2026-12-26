@@ -139,7 +139,7 @@ export const CELLS = {
   'top-dye': [1080, 2090, 120, 120],
   'top-ranger': [1200, 2090, 120, 120],
   'top-highland': [1320, 2090, 120, 120],
-  'top-contestant': [0, 2210, 120, 120],
+  'top-jersey': [0, 2210, 120, 120],
   'top-tuxedo': [120, 2210, 120, 120],
   'top-muscles': [240, 2210, 120, 120],
   'top-aloha': [360, 2210, 120, 120],
