@@ -29,7 +29,7 @@ import { KEYS, createShooter } from '../range/shooter.js';
 import { carried } from '../range/weapons.js';
 import { overHead, showWay, slowed } from '../ui/hud.js';
 import { bare, createMenu } from '../menu/index.js';
-import { NEW_MENU } from '../menu/switch.js';
+import { NEW_HUD, NEW_MENU } from '../menu/switch.js';
 import { CRATES, also, at, behind, controlsScreen, deadScreen, graphicsScreen, keysScreen, overScreen, partyScreen, pauseScreen, QUIET, screen, settingsScreen, shopScreen } from '../ui/menu.js';
 import { keys } from '../ui/keys.js';
 import { LISTS, settings } from '../ui/settings.js';
@@ -70,7 +70,7 @@ export const screens = () => bare([
     ['hud-mates', { a: 'rt', x: -11, y: 4, w: 104, h: 150 }],
     ['hud-plate', { a: 'ct', x: 0, y: 7, w: 66, h: 40, over: '{round}', value: 'left', under: 'left', show: 'fighting' }],
     ['hud-boss', { a: 'ct', x: 0, y: 51, w: 220, h: 14 }],
-    [NEW_MENU ? 'hud-message' : 'text', { name: 'Message', a: 'ct', x: 0, y: 66, w: 420, h: 24, text: '{message}', font: 'num', align: 0.5 }],
+    [NEW_HUD ? 'hud-message' : 'text', { name: 'Message', a: 'ct', x: 0, y: 66, w: 420, h: 24, text: '{message}', font: 'num', align: 0.5 }],
     ['text', { name: 'Next wave', a: 'ct', x: 0, y: 90, w: 420, h: 14, text: '{hint}', font: 'text', align: 0.5 }],
     ['hud-score', { a: 'lb', x: 11, y: -8, w: 120, h: 16 }],
     ['hud-level', { a: 'lb', x: 11, y: -36, w: 92, h: 14 }],
