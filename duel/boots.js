@@ -6,7 +6,9 @@ const kinds = {
   combat: ['Combat', 'combat', ['#131313', '#1c1b19', '#4a4a4a']],
   tactical: ['Light', 'tactical', ['#121212', '#1a1a1a', '#333333']],
   high: ['Canvas', 'high', ['#c9c6be', '#cfccc4', '#8a8a8a']],
-  oxblood: ['Oxblood', 'combat'], croc: ['Crocodile', 'croc'], desert: ['Desert', 'tactical'], woodland: ['Woodland', 'tactical'], neon: ['Neon', 'tactical'], checker: ['Checker', 'high'], flames: ['Flames', 'high'], splash: ['Paint splash', 'high'], snow: ['Winter', 'winter'], santa: ['Santa', 'winter']
+  oxblood: ['Oxblood', 'combat'], croc: ['Crocodile', 'croc'], desert: ['Desert', 'tactical'], woodland: ['Woodland', 'tactical'], neon: ['Neon', 'tactical'], checker: ['Checker', 'high'], flames: ['Flames', 'high'], splash: ['Paint splash', 'high'], snow: ['Winter', 'winter'], santa: ['Santa', 'winter'],
+  hazard: ['Hazard', 'tactical'], leopard: ['Leopard', 'combat'], pizza: ['Pizza', 'high'], contestant: ['Contestant', 'show'], cashout: ['Cashout', 'show'], glitch: ['Glitch', 'show'],
+  toon: ['Cartoon', 'toon'], clown: ['Clown', 'toon'], cow: ['Cow', 'toon'], melon: ['Watermelon', 'toon'], bunny: ['Bunny slippers', 'bunny'], duck: ['Duck slippers', 'duck']
 };
 export const boots = Object.entries(kinds).map(([id, [name, cut, rest]]) => ({ id, name, cut, dyed: !!rest, piece: { model: file(`cut-${cut}.gltf.json`), map: file(id + '-colour.webp') }, spots: rest ? file(`cut-${cut}-spots.webp`) : null, rest }));
 export const bootsOf = id => boots.find(b => b.id === id) ?? boots[0];

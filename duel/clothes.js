@@ -65,7 +65,7 @@ async function skinned(list, part, key, size, { spots, shape = g => g, dress = (
 export async function createPiece(id) {
   if (id === 'gloves') return gloves();
   if (id === 'mask') return skinned(masks, 'mask', 'hood', [0.24, 0.38, 0.28]);
-  if (id === 'cap') return skinned(hats, 'cap', 'cap', [0.34, 0.24, 0.36]);
+  if (id === 'cap') return skinned(hats, 'cap', 'cap', [0.34, 0.36, 0.36]);
   if (id === 'shirt') return skinned(tops, 'shirt', 'shirt', [1.0, 0.68, 0.5], { dress: (material, top, colour) => dye(material, top.dyed ? coloursOf(colour) : null, top.spots) });
   if (id === 'trousers') return skinned(trousers, 'trousers', 'trousers', [0.6, 0.95, 0.4], { spots: TROUSER_SPOTS });
   return skinned(boots, 'boots', 'boots', [0.27, 0.28, 0.36], { shape: together, dress: (material, pair, colour) => dye(material, bootColours(pair, colour), pair.spots) });
