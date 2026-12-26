@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { MERCHANT, isShop } from '../../arena/maps/plan.js';
-import { AREA, BOX, KINDS, LAMPS, LENT, PIECES, boxesOf, highestOf, planTower, problemsOf } from '../../arena/maps/tower/plan.js';
+import { AREA, BOX, KINDS, LAMPS, LENT, PIECES, boxesOf, kindOf, pickTower, highestOf, planTower, problemsOf } from '../../arena/maps/tower/plan.js';
 
 const plans = Array.from({ length: 60 }, (_, i) => planTower(1 + i * 104729));
 
@@ -51,4 +51,9 @@ test('the merchant has a floor of his own in the skyscraper too', () => {
   const p = planTower(1900000005);
   assert.ok(isShop(p.seed) && p.shop && MERCHANT);
   assert.ok(boxesOf(p).length > 4 && AREA);
+});
+test('a game begins at the bottom of the house, never under the open sky, further up every look comes', () => {
+  for (let i = 0; i < 200; i++) assert.ok(!KINDS[kindOf(pickTower(1))].open);
+  assert.equal(new Set(Array.from({ length: 200 }, () => kindOf(pickTower(2)))).size, 3);
+  for (const p of plans) assert.equal(p.kind, kindOf(p.seed));   // also when the first tries were thrown away
 });

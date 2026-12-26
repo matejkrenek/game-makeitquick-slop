@@ -161,7 +161,7 @@ export const DRAWN = {
     kit.box('trim', 0.34, 0.26, 0.01, [0, 0.62, d / 2 - 0.004], { tint: '#d9dbd6', edge: 0 }); cyl(kit, 'plastic', 0.045, 0.12, [0, 0.2, d / 2 + 0.03], { lie: 'z', tint: BLACK }); kit.box('plastic', 0.14, 0.02, 0.03, [0, 0.26, d / 2 + 0.06], { tint: '#a3261a' });
   },
   deck,   // deck.js
-  shaft   // shaft.js
+  shaft,   // shaft.js
 };
 
 // ---- Small things on the ground ----

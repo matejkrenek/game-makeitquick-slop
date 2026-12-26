@@ -5,8 +5,9 @@ import { STRIKES } from './strikes.js';
 import { STYLES } from './style.js';
 
 // Whoever repeats loses the combo: the third trick of one kind in a row, or a sequence of two or three tricks right after itself (flip, roll, flip, roll). Jumps between them do not count, and a frontflip and a backflip are the same kind. Until something else comes, more of the same brings nothing.
-// lasts = s from the end of a move to the next one or to the kill. The same kind again in one combo adds `again` of what it did before and leaves `fewer` of the time, so nobody keeps a combo by one key
-export const COMBO = { most: 5, lasts: 3, again: 0.5, fewer: 0.6 };
+// Moves with `chains` in STYLES are the exception: when a repeated sequence is made only of them, it goes on, so one can go from wall to wall. They still add less each time, so they keep a combo and hardly raise it
+// lasts = s from the end of a move to the next one or to the kill. The same kind again in one combo adds `again` of what it did before and leaves `fewer` of the time, so nobody keeps a combo by one key. holds = share of the time that a move with `chains` always leaves
+export const COMBO = { most: 4, lasts: 3, again: 0.5, fewer: 0.6, holds: 0.5 };
 export const KILL = 75;    // points for one without a combo, in a duel. Kinds of dummies have their own, see waves.js
 // What the last hit was, if it brings more: times = on top of the combo, short and many = what the screen says. Only one counts, a kick into the head is a kick
 export const FINISH = {
@@ -31,8 +32,10 @@ export const PLAIN = Object.freeze({ times: 1, ago: 0, moves: Object.freeze([]) 
 export const trickOf = id => STYLES[id].trick ?? STYLES[id].name;
 export const kindOf = id => STYLES[id].kind ?? id;
 const NAMES = { flip: 'Flip', roll: 'Roll' };
-// Whether the end of a list of kinds only repeats what was just before it
-export const repeats = list => [[1, 3], [2, 2], [3, 2]].some(([long, times]) => list.length >= long * times && list.slice(-long * (times - 1)).every((k, i) => k === list[list.length - long * times + i]));
+// Whether every move of this kind may be repeated
+export const chains = kind => Object.keys(STYLES).every(id => kindOf(id) !== kind || !!STYLES[id].chains);
+// Whether the end of a list of kinds only repeats what was just before it. free = kinds that may do it among themselves
+export const repeats = (list, free = () => false) => [[1, 3], [2, 2], [3, 2]].some(([long, times]) => list.length >= long * times && !list.slice(-long).every(free) && list.slice(-long * (times - 1)).every((k, i) => k === list[list.length - long * times + i]));
 
 // onStep(times, n: how many different kinds are in it, more: how much it added), onWarn(kind) = one more of this kind would end it, onLost(times, repeated) = the time ran out, the player fell or only repeated, longer() = s more than COMBO.lasts
 export function createCombo({ longer = () => 0, onStep = () => {}, onWarn = () => {}, onLost = () => {} } = {}) {
@@ -49,11 +52,11 @@ export function createCombo({ longer = () => 0, onStep = () => {}, onWarn = () =
     did(id) {
       const s = STYLES[id];
       if (!s?.combo || s.follows && !moves.length) return 0;
-      const kind = kindOf(id), n = used[kind] ?? 0, was = combo.times, time = (COMBO.lasts + longer()) * COMBO.fewer ** n;
+      const kind = kindOf(id), n = used[kind] ?? 0, was = combo.times, time = (COMBO.lasts + longer()) * Math.max(COMBO.fewer ** n, chains(kind) ? COMBO.holds : 0);
       idle = 0;
       if (!s.follows) {
         trail = [...trail, kind].slice(-6);
-        if (repeats(trail)) { end(true, empty); return 0; }
+        if (repeats(trail, chains)) { end(true, empty); return 0; }
       }
       used[kind] = n + 1;
       sum = Math.min(COMBO.most, sum + s.combo * COMBO.again ** n);
@@ -63,7 +66,7 @@ export function createCombo({ longer = () => 0, onStep = () => {}, onWarn = () =
       if (moves.length > MOVES) moves.splice(1, 1);   // the first one says when it began
       onStep(combo.times, Object.keys(used).length, more);
       const before = risk;
-      risk = [...new Set(trail)].find(k => repeats([...trail, k])) ?? null;
+      risk = [...new Set(trail)].find(k => repeats([...trail, k], chains)) ?? null;
       if (risk && risk !== before) onWarn(risk);
       return more;
     },
