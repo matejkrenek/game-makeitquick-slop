@@ -1,9 +1,13 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
-  { version: '0.63.0', date: '2026-12-26', changes: [
+  { version: '0.64.0', date: '2026-12-26', changes: [
     ['A game against zombies ends with a short film: the best moment of every player and how each of you fell, in slow motion. Space or a shot skips it', 'Hra proti zombíkům končí krátkým filmem: nejlepší moment každého hráče a jak kdo padl, zpomaleně. Mezerník nebo výstřel ho přeskočí'],
     ['Who falls alone now sees the fall to the ground, the results come after it', 'Když padneš sám, uvidíš pád na zem a výsledky přijdou až po něm']
+  ] },
+  { version: '0.63.0', date: '2026-12-26', changes: [
+    ['Getting a friend up in the zombie mode has an animation: you go down on a knee, put a hand on them and they rise from the ground', 'Oživení kamaráda v zombie módu má animaci: klekneš si, položíš na něj ruku a on se zvedne ze země'],
+    ['A step, a shot or aiming gets you off the knee at once and the getting up goes on. Zombies cannot hurt you while you rise', 'Krokem, výstřelem nebo zamířením hned vstaneš z kleku a zvedání běží dál. Než se zvedneš ze země, zombíci tě nezraní']
   ] },
   { version: '0.62.0', date: '2026-12-26', changes: [
     ['With friends against zombies, rounds and first aid are again only for whoever takes them', 'Když hraješ s kamarády proti zombíkům, náboje a lékárničky má zase jen ten, kdo je sebere'],

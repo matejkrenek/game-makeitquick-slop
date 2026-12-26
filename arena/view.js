@@ -178,7 +178,7 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
     unstand();
     if (stage.data.begun && !over && stage.data.wave) settle();
     ended = null; film.reset(); ending = 0; enemies.tame = false;
-    if (down) rises(); spectate.leave();
+    if (down) rises(1, false); spectate.leave();
     testing.reset();
     joined = together = false; since = slow = lag = lying = up = 0; began = cause = ''; said = null; asks.clear();
     before = bestScore(place.id);
@@ -346,7 +346,7 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
     harm: (h, seat) => enemies.harmed(h, seat === party.seat ? null : seat),
     clear: ({ boss }) => cleared(boss),
     call() { journey.call(); },
-    ride({ floor, seed }) { if (down) rises(RISES.cleared); cabin(); journey.go(floor, seed); },
+    ride({ floor, seed }) { if (down) rises(RISES.cleared, false); cabin(); journey.go(floor, seed); },
     over() { finish(cause || 'They got you'); },
     box: ({ i, x, z }) => boxes.place(i, x, z), took({ i, part }, seat) { const p = boxes.list[i]; if (!p?.on) return; boxes.drop(i); const text = part && gets(p.what, part); if (text) shows(p.what, `${nameOf(seat)}: ${text}`); },
     chip: bite => place.crumble.apply(bite), glass: bite => place.panes.apply(bite)
@@ -381,11 +381,14 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
     person.focus = { eye: [x + 0.25 * s, y + 0.2, z + 0.25 * c], yaw: person.yaw, pitch: 0.14, fov: person.fov };
     stage.data.hints = []; told = 0;
   }
-  function rises(share = 1) {
+  // wakes = gets up from the ground, false = stands there at once
+  function rises(share = 1, wakes = true) {
     const { person, data } = stage;
     down = data.watching = false; up = 0; spectate.leave(); film.rose('me'); wounds.clear(); focus.fresh();
     for (const action of ['aim', 'run']) stage.input.off(action);   // where one press begins them
-    person.stand(); person.focus = null; person.hand.visible = true; body.rise(); body.show(true);
+    person.focus = null; if (wakes) person.wake(); else person.stand();
+    person.hand.visible = true; body.rise({ blend: wakes ? RISES.blends : 0 }); body.show(true);
+    if (wakes) { const ground = underfoot(place, person); shooter.sfx.play('crawl', { force: 0.7, ground }); shooter.sfx.play('step', { force: 0.4, ground }, { delay: 0.75 }); }
     shooter.renew({ keep: true, same: true });
     data.hp = data.max_hp * share; data.hint = data.message = '';
   }
@@ -456,7 +459,7 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
   const pay = all => { if (!testing.counts) return; const n = Math.round(all * upgrades.brass); stage.data.earned += collection.earn(n); if (n) shooter.sfx.play('brass-earned', { much: Math.min(1, n / 60) }); };
   // one = who did it, null = the player or `acid` on the ground
   function hurt(harm, one = null, by = '') {
-    if (over || down || testing.peace && !party.guest && (one || by)) return;
+    if (over || down || stage.person.tumble?.wakes || testing.peace && !party.guest && (one || by)) return;
     if (one || by) { if (powers.saves(by !== 'acid')) return; harm *= upgrades.hurts * combo.harm; }
     harmed += harm;
     if (by === 'acid') { burnt += harm; if (burning > 0) return; harm = burnt; burnt = 0; burning = BURNS; }
@@ -493,6 +496,7 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
       return;
     }
     focus.update(real, mine, s.person); place.made?.update?.(dt, s); place.crumble.update(dt); place.panes.update(dt);
+    mates.helping(mine, { body, down });   // lets go of whoever was being got up
     body.pose(mine, shooter.gun.hands.arms);
     mates.update(dt, { x: s.person.position.x, eye: s.person.position.y + s.person.height, z: s.person.position.z });
     enemies.update(dt);
@@ -674,6 +678,7 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
       if (ended) { ends(dt, real, mine, s); if (party.live && film.on) party.tell(real, idle()); return; }
       shooter.sfx.listen(s.person.camera.matrixWorldInverse);   // zombies are heard from where they are now, also when the player turns
       focus.update(real, mine, s.person); combo.update(real, mine, s.person); witness.update(real, s.person);
+      mates.helping(mine, { body, down });
       if (down) shooter.gun.trigger(false); else shooter.update(mine, s);
       place.made?.update?.(dt, s);
       place.crumble.update(dt); place.panes.meet(people(), dt); place.panes.update(dt);

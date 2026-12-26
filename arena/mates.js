@@ -3,14 +3,16 @@
 //   in every picture: mates.see(on, seed); mates.apart(yes); mates.update(dt, me);   mates.list = those who are in the game here now: { seat, foe, down };  mates.people() = persons of those who stand
 import { Vector3 } from 'three';
 import { createOpponent } from '../duel/opponent.js';
+import { createHelp } from './help.js';
 import { RISES } from './waves.js';
 
-const { hypot, abs, random, PI } = Math, ROOM = 0.62;   // m between the middles of two players
+const { hypot, abs, random } = Math, ROOM = 0.62;   // m between the middles of two players
 const NOWHERE = { free: () => true, aim() {}, way: () => [0, 0], distance: () => Infinity };
 
 // onDown(seat), onUp(seat) = one of them fell, stands again or is gone
 export function createMates(stage, { shooter, party, blood, walls, zombies = () => [], onDown = () => {}, onUp = () => {} }) {
   const all = new Map(), owners = new Set(), v = new Vector3();   // all: by seats { seat, foe: null until it is made, seen, down, hp, worn }
+  const help = createHelp(stage, shooter);
   let place = null, making = null, loud = true, on = false, floor = 0;
   // Nobody here thinks for them, so the map does not have to be known
   const ground = () => ({ flow: NOWHERE, sight: walls(), spots: [], lines: [] });
@@ -31,9 +33,10 @@ export function createMates(stage, { shooter, party, blood, walls, zombies = () 
   async function build() {
     for (let m; m = [...all.values()].find(m => !m.foe && party.others.includes(m.seat));) await make(m);
   }
-  function stand(m) {
+  // wakes = somebody got them up from the ground
+  function stand(m, wakes = false) {
     const { foe, seat } = m, { x, y, z, yaw } = party.at(seat) ?? party.of(seat);
-    foe.start({ x, z, yaw }); foe.person.position.y = y;
+    foe.start({ x, y, z, yaw, wakes: wakes ? RISES.blends : 0 });
     for (const mesh of foe.figure.targets) mesh.layers.disableAll();   // bullets of friends fly past
     if (m.down) onUp(seat);
     m.seen = true; m.down = false; m.hp = party.of(seat).hp;
@@ -62,8 +65,8 @@ export function createMates(stage, { shooter, party, blood, walls, zombies = () 
         const kit = party.kitOf(m.seat);
         if (kit && kit !== m.worn) { m.worn = kit; m.foe.dress(kit).catch(console.error); }
         if (!m.seen) stand(m);
-        if (s.down && !m.down) { m.down = true; const a = random() * 2 * PI; m.foe.die('chest', v.set(Math.sin(a), 0, Math.cos(a)).clone(), 1); onDown(m.seat); }
-        else if (!s.down && m.down) stand(m);
+        if (s.down && !m.down) { m.down = true; const a = m.foe.person.yaw + (random() - 0.5) * 0.7; m.foe.die('chest', v.set(Math.sin(a), 0, Math.cos(a)).clone(), 1); onDown(m.seat); }
+        else if (!s.down && m.down) stand(m, s.falls);
         else if (s.hp < m.hp - 1 && !m.down) m.foe.figure.hit('chest', v.set(Math.sin(m.foe.person.yaw), 0, Math.cos(m.foe.person.yaw)).clone(), 0.7);
         m.hp = s.hp;
       }
@@ -78,6 +81,11 @@ export function createMates(stage, { shooter, party, blood, walls, zombies = () 
     },
     // pace(seat) = how fast their time runs
     update(dt, me, pace = () => 1) { for (const { foe, seat } of mates.list) { foe.actor.pace = pace(seat); foe.update(dt * foe.actor.pace, me, true); } },
+    // Hands and knees of all who help somebody up, before they move. body = the own one, down = whether this player lies there
+    helping(dt, { body, down }) {
+      const all = mates.list.map(m => ({ person: m.foe.person, one: m.foe.figure.one, shooter: m.foe.shooter, down: m.down }));
+      help.update(dt, { person: stage.person, one: body.one, shooter, down }, on ? all : []);
+    },
     // Whether somebody who stands is near enough to get up who lies at p
     helps: p => mates.people().some(({ position: o }) => hypot(o.x - p.x, o.z - p.z) < RISES.near && abs(o.y - p.y) < 1.5),
     // What their weapons left on the ground here
