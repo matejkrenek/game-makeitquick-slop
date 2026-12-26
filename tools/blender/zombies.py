@@ -1,5 +1,5 @@
 """Makes the zombies, models/zombie-<name>.gltf.json with textures: bodies in torn clothes, bent by the 15 parts of the dummy (dummy.py) and a jaw.
-python tools/blender/zombies.py <folder data of makehuman-data 1.1.1 from Ubuntu> <targets.npz of the package makehuman 1.3.2 from PyPI> [names] [size of the texture, 1024]
+python tools/blender/zombies.py <folder data of makehuman-data 1.1.1 from Ubuntu> <targets.npz of the package makehuman 1.3.2 from PyPI> [names] [size of the texture, 2048]
 Needs numpy, scipy, pillow, rectpack, meshoptimizer, and bpy for the occlusion. Blender draws nothing here: textures are painted point by point on the finished shape, so rot, blood and dirt go over seams and from cloth to skin.
 Bodies, clothes, hair and skins are the graphical assets of MakeHuman (CC0, see hand_base.py).
 
@@ -24,10 +24,11 @@ from rectpack import newPacker
 from scipy import ndimage
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
+from scipy.spatial import cKDTree
 
 DATA, TARGETS = sys.argv[1:3]
 MODELS = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'models'))
-SIZE = next((int(a) for a in sys.argv[3:] if a.isdigit()), 1024)
+SIZE = next((int(a) for a in sys.argv[3:] if a.isdigit()), 2048)
 start = time.time()
 say = lambda *a: print(f'[{time.time() - start:5.1f} s]', *a, flush=True)
 unit = lambda v: v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-9)
@@ -302,7 +303,10 @@ def normals(p, f):
 
 
 def picture(file, mode='RGB'):
-    return np.asarray(Image.open(file).convert(mode), np.float32) / 255 if file and os.path.exists(file) else None
+    if not file or not os.path.exists(file):
+        return None
+    out = np.asarray(Image.open(file).convert(mode), np.float32) / 255
+    return out if out.ndim == 3 else out[..., None]
 
 
 def simpler(index, p, extra, keep, error, still=False):
@@ -320,8 +324,8 @@ def simpler(index, p, extra, keep, error, still=False):
     return out[:call(*first, extra.ctypes.data_as(numbers), size(4 * len(weigh)), weigh.ctypes.data_as(numbers), size(len(weigh)), None, size(keep * 3), number(error), ctypes.c_uint(int(still)), None)]
 
 
-def piece(name, kind, p, g, quads, uvs, texco, colour, bumps=None, keep=1000, sew=None, moves=None):
-    """Points split where the map is cut, made simpler. colour, bumps = pictures, sew = the points look where they do with these quads, which go on in another piece, moves = how far each point goes with every shape of FACE"""
+def piece(name, kind, p, g, quads, uvs, texco, colour, bumps=None, keep=1000, sew=None, moves=None, folds=None):
+    """Points split where the map is cut, made simpler. colour, bumps, folds = pictures, sew = the points look where they do with these quads, which go on in another piece, moves = how far each point goes with every shape of FACE"""
     f, t = triangles(quads, uvs)
     whole = f if sew is None else triangles(sew, sew)[0]
     n = normals(p, whole)
@@ -335,7 +339,7 @@ def piece(name, kind, p, g, quads, uvs, texco, colour, bumps=None, keep=1000, se
         index = simpler(index, P / np.ptp(P, 0).max(), extra, keep, 0.2, sew is not None)
     used, index = np.unique(index, return_inverse=True)
     face = None if moves is None else np.stack([np.stack([m, normals(p + m, whole) - n], 1)[pairs[used, 0]] for m in moves], 1)   # points, shapes, [way, change of the normal]
-    return {'name': name, 'kind': kind, 'face': face, 'p': P[used], 'g': G[used], 'n': N[used], 't': T[used], 'f': index.reshape(-1, 3), 'colour': colour, 'bumps': bumps}
+    return {'name': name, 'kind': kind, 'face': face, 'p': P[used], 'g': G[used], 'n': N[used], 't': T[used], 'f': index.reshape(-1, 3), 'colour': colour, 'bumps': bumps, 'folds': folds}
 
 
 def pieces(one):
@@ -352,7 +356,7 @@ def pieces(one):
             hidden.update(gone)
         files = os.listdir(folder)
         pick = lambda s: next((os.path.join(folder, f) for f in files if f.endswith(s + '.png')), None)
-        out.append(piece(what, code, p, g, q, u, mesh['texco'], picture(image or pick('_diffuse'), 'RGBA'), picture(pick('_normal')), keep))
+        out.append(piece(what, code, p, g, q, u, mesh['texco'], picture(image or pick('_diffuse'), 'RGBA'), picture(pick('_normal')), keep, folds=picture(pick('_ao'), 'L')))
         return gone
     topless = one.get('topless')
     # One without a shirt: only the trousers of the suit, the lower half of its picture
@@ -370,6 +374,8 @@ def pieces(one):
     q, u = base['fvert'], base['fuvs']
     lost = np.zeros(len(p), bool)
     lost[list(hidden)] = True
+    if one['wear'][0].startswith('male') and not topless:   # the neck goes on under the collar, otherwise there is a hole when the head bows. A blouse is too tight for it
+        lost &= ~((p[:, 1] > REST['head'][1] - 150) & (np.abs(p[:, 0]) < 105))
     ok = (q.max(1) < BODY) & ~lost[q].all(1)
     moves = []
     edge = np.concatenate([np.stack([q[ok][:, a], q[ok][:, b]], 1) for a, b in ((0, 1), (1, 2), (2, 3), (3, 0), (1, 0), (2, 1), (3, 2), (0, 3))])
@@ -434,7 +440,7 @@ def pack(list_):
             todo.append((o, mine, low, high - low, k * np.sqrt(real / max(flat, 1e-9))))
     a, b = 0.05, 3.0
     best = None
-    PAD = 3
+    PAD = 3 * SIZE // 1024
     for _ in range(12):
         k = (a + b) / 2
         packer = newPacker(rotation=False)
@@ -485,27 +491,66 @@ NOISE = np.random.default_rng(5).random((64, 64, 64), np.float32)
 
 
 def noise(p, size, octaves=4, seed=0):
-    """0 to 1, size in mm of its largest waves."""
+    """0 to 1, size in mm of its largest waves. Every octave is turned another way, so no grid is seen."""
     out, k, total = 0, 1.0, 0
     for i in range(octaves):
-        q = p / size * 2 ** i + seed * 7.31 + i * 13.7
+        q = p @ TURNS[i % len(TURNS)] / size * 2 ** i + seed * 7.31 + i * 13.7
+        q = np.floor(q) + ease(0, 1, q % 1)
         out = out + k * ndimage.map_coordinates(NOISE, q.T, order=1, mode='grid-wrap')
         total += k; k *= 0.55
     return np.clip((out / total - 0.5) * 1.9 + 0.5, 0, 1)
 
 
+TURNS = [np.eye(3)] + [turn(np.random.default_rng(i).normal(size=3), 1.1 * i) for i in range(1, 6)]
 mix = lambda a, b, k: a + (np.asarray(b, np.float32) - a) * np.asarray(k)[:, None]
+# Wavy lines that branch, such as veins and cracks: 1 in the middle of a line. thin = near 1
+lines = lambda p, size, thin, seed, octaves=3: ease(thin, 1, 1 - np.abs(noise(p, size, octaves, seed) - 0.5) * 2)
+
+
+def drops(p, some, count, small, large, rnd):
+    """Drops of blood on random places among the points `some`: how deep in a drop each point is, over 0 = in it"""
+    at = p[rnd.choice(some, min(count, len(some)), replace=False)]
+    size = small + (large - small) * rnd.random(len(at)) ** 4
+    far, which = cKDTree(at).query(p, k=3, distance_upper_bound=large * 1.5, workers=-1)
+    return (1 - far / np.append(size, 1)[which]).max(1)
+
+
+def wound(p, n, g, part, at, r, shape, seed):
+    """Where a wound is: which points are near it, how deep in the flesh they are (0 its edge, 1 the bottom) and how far below it blood runs. shape: 0 bitten out, 1 torn by claws"""
+    c = REST[part] + np.array(at, float)
+    mine = g[:, PARTS.index(part)]
+    first = np.argmin(np.where(mine > 0.5, np.linalg.norm(p - c, axis=1), 1e9))
+    o, N = p[first], n[first]
+    near = np.flatnonzero((np.abs(p - o).max(1) < r * 7) & (n @ N > -0.1) & (mine > 0.02))
+    q, P = p[near] - o, p[near]
+    U = unit(np.array([0, 1, 0]) - N * N[1])
+    side, up, out = q @ np.cross(U, N), q @ U, q @ N
+    rnd = np.random.default_rng(seed)
+    x, y = side + (noise(P, r * 0.9, 5, seed) - 0.5) * r * 0.9, up + (noise(P, r * 0.9, 5, seed + 1) - 0.5) * r * 0.9
+    if shape == 1:
+        a = rnd.uniform(0.35, 0.8) * rnd.choice([-1, 1])
+        x, y = x * np.cos(a) + y * np.sin(a), y * np.cos(a) - x * np.sin(a)
+        deep = np.max([1 - np.abs(x - (k - 1) * r * 0.52 - 0.1 * r * np.sin(y / r * 2 + k)) / np.maximum(r * 0.20 * (1 - ((y - rnd.uniform(-0.2, 0.2) * r) / r / rnd.uniform(1.1, 1.6)) ** 2), 0.5) for k in range(3)], 0)
+        deep = np.where(np.abs(y) < r * 1.7, deep, -9)
+    else:
+        deep = 1 - np.sqrt(x * x + (y * rnd.uniform(0.7, 1)) ** 2 + (out * 0.5) ** 2) / r
+        deep += (noise(P, r * 0.35, 4, seed + 2) - 0.5) * 0.55
+    # Blood that ran down: every stream is of another length and thins out
+    lane = np.stack([(side + (noise(P, 60, 2, seed + 4) - 0.5) * 16) / 7, 0 * side, 0 * side], 1)
+    long = r * (0.6 + 6 * noise(lane, 1, 2, seed + 5) ** 2.2)
+    run = ease(1, 0.72, -up / long) * ease(0.95, 0.65, np.abs(side) / r) * ease(r * 0.5, 0, up) * ease(0.40, 0.55, noise(lane, 1.3, 2, seed + 6) + 0.25 * ease(-r * 1.6, 0, up))
+    return near, np.clip(deep, -9, 1), run, np.linalg.norm(q, axis=1) / r
 
 
 def paint(one, list_, maps, body):
     ok = maps['which'] >= 0
     p, n, t, kind, which, g, ao = (maps[k][ok] for k in ('p', 'n', 't', 'kind', 'which', 'g', 'ao'))
-    colour, bump, alpha = np.zeros((len(p), 3), np.float32), np.tile(np.float32([0, 0, 1]), (len(p), 1)), np.ones(len(p), np.float32)
+    colour, bump, alpha, folds = np.zeros((len(p), 3), np.float32), np.tile(np.float32([0, 0, 1]), (len(p), 1)), np.ones(len(p), np.float32), np.ones((len(p), 1), np.float32)
     for i, o in enumerate(list_):
         mine = which == i
         if not mine.any():
             continue
-        for what, to in (('colour', colour), ('bumps', bump)):
+        for what, to in (('colour', colour), ('bumps', bump), ('folds', folds)):
             im = o[what]
             if im is None:
                 continue
@@ -521,12 +566,15 @@ def paint(one, list_, maps, body):
                 if c == 3:
                     alpha[mine] = v
                 else:
-                    to[mine, c] = v if what == 'colour' else v * 2 - 1
+                    to[mine, c] = v * 2 - 1 if what == 'bumps' else v
+    folds = np.clip(folds[:, 0], 0.35, 1)
     skin, cloth_, shoe, hair, eye, teeth = (kind == k for k in range(6))
     seed = one['seed']
+    rnd = np.random.default_rng(seed)
+    part = lambda *names: g[:, [PARTS.index(k) for k in names]].sum(1)
     lum = colour @ np.float32([0.3, 0.59, 0.11])
     height = np.zeros(len(p), np.float32)        # mm
-    rough = np.where(skin, 0.62, np.where(cloth_, 0.9, np.where(shoe, 0.6, np.where(hair, 0.7, np.where(eye, 0.12, 0.6))))).astype(np.float32)
+    rough = np.where(skin, 0.58, np.where(cloth_, 0.92, np.where(shoe, 0.6, np.where(hair, 0.55, np.where(eye, 0.12, 0.5))))).astype(np.float32)
     # Logos on the shirt go away
     if 'casualsuit0' in one['wear'][0]:
         hue = colour.max(1) - colour.min(1)
@@ -537,25 +585,46 @@ def paint(one, list_, maps, body):
             shirt = cloth_ & (p[:, 1] > 1010) & (lum < 0.99) & ((hue > 0.0) & (np.abs(p[:, 0]) < 240) & (p[:, 1] > 1100))
             flat = np.median(colour[cloth_ & (p[:, 1] > 1100)], 0)
             colour[shirt] = flat * (0.92 + 0.16 * noise(p[shirt], 40, 3, 2))[:, None]
-    # --- Dead skin
+        lum = colour @ np.float32([0.3, 0.59, 0.11])
+    # --- Dead skin: the photograph without its warmth, then what death does to it. Made for all points, cloth has holes
     tone = np.float32(one['tone'])
-    mean = {i: lum[(which == i)].mean() for i in np.unique(which[skin])}
-    level = np.array([mean.get(i, 1) for i in range(len(list_))])[which]
-    grain = np.clip(lum / level, 0.35, 1.5) ** 1.35
-    pores = 0.80 + 0.40 * noise(p, 5, 3, seed + 60)
-    tone = tone * 1.25
-    grain = grain * pores
-    dead = tone * grain[:, None] * 0.84 + colour * 0.18
-    livid = ease(0.52, 0.80, noise(p, 150, 4, seed))
-    dead = mix(dead, tone * [0.62, 0.50, 0.60] * grain[:, None], livid * 0.75)
-    dead = mix(dead, tone * [1.12, 1.08, 0.72] * grain[:, None], ease(0.55, 0.85, noise(p, 110, 4, seed + 3)) * 0.6)
-    vein = 1 - np.abs(noise(p, 75, 3, seed + 5) - 0.5) * 2
-    vein = ease(0.93, 0.995, vein) * ease(0.35, 0.6, noise(p, 130, 2, seed + 6))
-    dead = mix(dead, tone * [0.36, 0.38, 0.52], vein * 0.7)
-    height += np.where(skin, vein * 0.5 + (noise(p, 9, 3, 8) - 0.5) * 0.5 + (noise(p, 40, 3, 9) - 0.5) * 1.6 + (grain - 1) * 1.6, 0)
+    tone = (tone * 0.55 + tone.mean() * 0.45) * [0.92, 0.88, 0.86]
+    photo = np.ones_like(colour)
+    for i in np.unique(which[skin]):
+        photo[which == i] = np.clip(colour[which == i] / np.median(colour[(which == i)], 0), 0.12, 1.3)
+    grain = photo @ np.float32([0.3, 0.59, 0.11])
+    photo = grain[:, None] + (photo - grain[:, None]) * (0.55 * ease(0, 0.12, photo[:, 0] - photo[:, 1]))[:, None]   # lips and creases keep some of their colour
+    dead = tone * photo ** 1.35
+    bent = p + (np.stack([noise(p, 90, 3, seed + k) for k in (70, 71, 72)], 1) - 0.5) * 30
+    patch = lambda size, a, b, k: ease(a, b, noise(bent, size, 5, seed + k))
+    low = np.clip(part('hand_L', 'hand_R', 'foot_L', 'foot_R') + part('fore_L', 'fore_R', 'shin_L', 'shin_R') * 0.45, 0, 1)   # blood sinks where it can
+    dead = mix(dead, dead * [1.10, 1.04, 0.74], patch(120, 0.35, 0.9, 3) * 0.6)
+    dead = mix(dead, dead * [0.80, 0.55, 0.62], np.clip(patch(130, 0.45, 0.95, 0) * 0.6 + low * patch(60, 0.15, 0.8, 1) * 0.8, 0, 0.9))
+    dead = mix(dead, dead * [0.62, 0.72, 0.52], patch(90, 0.5, 0.95, 4) * 0.7)
+    dead = mix(dead, dead * [0.45, 0.36, 0.44], patch(48, 0.66, 0.98, 7) * 0.8)       # bruises
+    dead *= (0.88 + 0.24 * noise(p, 9, 3, seed + 60))[:, None]
+    spot = drops(p, np.flatnonzero(skin), 700, 0.8, 5, rnd)
+    dead = mix(dead, dead * [0.50, 0.36, 0.30], ease(0, 0.5, spot) * 0.6)
+    web = np.maximum(lines(bent, 95, 0.95, seed + 5, 4), 0.75 * lines(bent, 42, 0.94, seed + 6, 3)) * patch(120, 0.40, 0.62, 8)
+    around = ease(0.75, 0.97, 1 - np.abs(noise(bent, 95, 4, seed + 5) - 0.5) * 2) * patch(120, 0.40, 0.62, 8)
+    dead = mix(dead, dead * [0.66, 0.62, 0.74], around * 0.5)
+    dead = mix(dead, tone * [0.26, 0.22, 0.36], web * 0.72)
+    # Dry skin that peels off in flakes, darker and raw under it
+    peel = noise(p, 22, 5, seed + 9) - 0.12 + 0.36 * (noise(p, 110, 3, seed + 10) - 0.5)
+    under = ease(0.69, 0.71, peel) * skin
+    dead = mix(dead, dead * [0.92, 0.50, 0.42], under * 0.75)
+    dead = mix(dead, dead * 1.0 + 0.10, ease(0.64, 0.69, peel) * (1 - ease(0.69, 0.70, peel)) * 0.8)
+    crack = lines(p, 7, 0.86, seed + 12, 2) * patch(100, 0.5, 0.75, 13)
+    dead = mix(dead, dead * 0.6, crack * 0.6)
+    height += np.where(skin, web * 0.5 + (noise(p, 3.2, 2, 8) - 0.5) * 0.35 + (noise(p, 40, 3, 9) - 0.5) * 1.6 + np.clip(grain - 1, -0.5, 0.3) * 2.2 - crack * 0.5 + ease(0.62, 0.69, peel) * 0.5 - under * 1.0, 0)
+    rough += np.where(skin, (noise(p, 60, 4, 14) - 0.5) * 0.30 + under * -0.12 + (1 - np.clip(grain, 0.5, 1)) * 0.3, 0)
+    nails = ease(REST['hand_R'][1] - 150, REST['hand_R'][1] - 185, p[:, 1]) * part('hand_L', 'hand_R')
+    dead = mix(dead, dead * [0.34, 0.28, 0.26], nails * 0.8)
     eyes = [list_[i]['p'][list_[i]['p'][:, 0] * s > 0].mean(0) for i, o in enumerate(list_) if o['name'] == 'eyes' for s in (1, -1)]
     socket = sum(np.exp(-(np.linalg.norm((p - e) * [1, 1.15, 0.6], axis=1) / 23) ** 2) for e in eyes)
-    dead = mix(dead, tone * [0.30, 0.20, 0.22], np.clip(socket, 0, 1) * 0.86)
+    dead = mix(dead, dead * [0.50, 0.33, 0.35], np.clip(socket, 0, 1) * 0.85)
+    rim_ = sum(np.exp(-((np.linalg.norm(p - e, axis=1) - 15) / 3) ** 2) for e in eyes)
+    dead = mix(dead, tone * [0.62, 0.20, 0.17], np.clip(rim_, 0, 1) * 0.55)
     colour = np.where(skin[:, None], dead, colour)
     if one.get('light'):   # a black suit has no picture to speak of
         colour[cloth_] = colour[cloth_] * 0.8 + one['light']
@@ -564,18 +633,34 @@ def paint(one, list_, maps, body):
     if one.get('coat'):   # washed too often, folds stay as they were
         flat = np.median(lum[cloth_])
         colour[cloth_] = np.float32(one['coat']) * np.clip(0.94 + (lum[cloth_] - flat) * 1.4, 0.55, 1.1)[:, None]
-    weave = 0.82 + 0.36 * noise(p * [1, 0.6, 1], 6, 3, 61)
-    colour[cloth_] = np.clip(colour[cloth_] * 0.98 + lum[cloth_, None] * 0.14 + 0.03, 0, 0.72) * weave[cloth_, None]
-    colour[hair] = colour[hair] * 0.6 + lum[hair, None] * [0.22, 0.20, 0.16]
+    # Cloth worn for months: threads, bleached where it rubs, grey in the folds
+    flat = p @ turn([0, 1, 0], 0.6)
+    thread = noise(flat * [1, 0.16, 1], 2.6, 2, 61) * 0.5 + noise(flat * [0.3, 1, 0.3], 2.6, 2, 62) * 0.5
+    worn = patch(90, 0.5, 0.8, 15) * ease(0.75, 1, folds) * ease(0.35, 0.65, noise(flat * [1, 0.3, 1], 14, 4, 63))
+    body_ = colour[cloth_]
+    body_ = np.clip(body_ * 0.62 + lum[cloth_, None] * [0.36, 0.34, 0.29], 0, 0.56) * 0.86 + 0.015
+    body_ = mix(body_, body_ * 0.75 + 0.14, worn[cloth_] * 0.55)
+    colour[cloth_] = body_ * (0.80 + 0.40 * thread[cloth_, None]) * (0.86 + 0.28 * noise(bent[cloth_], 200, 4, seed + 64))[:, None]
+    colour[cloth_ | shoe] *= folds[cloth_ | shoe, None] ** 0.8
+    height += np.where(cloth_, (thread - 0.5) * 0.7 + (noise(p, 70, 3, 51) - 0.5) * 4.5, 0)
+    # Greasy hair in strands
+    if hair.any():
+        strand = np.clip(lum[hair] / np.median(lum[hair]), 0.2, 2.2)
+        grease = noise(p[hair] * [1, 0.12, 1], 9, 4, 65)
+        colour[hair] = (colour[hair] * 0.28 + np.median(lum[hair]) * np.float32([0.26, 0.24, 0.20])) * (strand ** 1.5 * (0.45 + 1.0 * grease))[:, None]
+        height[hair] += (strand - 1) * 1.6 + grease * 3
+        rough[hair] = 0.80 - 0.22 * grease
     # Eyes gone white, bloodshot around
     e = np.zeros(len(p))
     e[eye] = np.min([np.linalg.norm(p[eye] - c - [0, 0, -11], axis=1) for c in eyes], 0)
-    white = np.float32([0.92, 0.92, 0.80]) * (0.8 + 0.2 * lum[:, None])
+    white = np.float32([0.66, 0.63, 0.50]) * (0.7 + 0.3 * lum[:, None])
     white = mix(white, [0.52, 0.12, 0.07], ease(7.5, 13, e) * (0.35 + 0.65 * noise(p, 5, 2, 4)))
-    white = mix(white, [0.72, 0.80, 0.74], (e < 6.2) * 0.8)
+    white = mix(white, [0.56, 0.62, 0.58], (e < 6.2) * 0.8)
     white = mix(white, [0.16, 0.16, 0.15], ease(2.6, 1.8, e))
+    red = lines(p, 6, 0.8, 66, 3) * ease(5.5, 10, e) * eye
+    white = mix(white, [0.45, 0.05, 0.04], red * 0.8)
     colour = np.where(eye[:, None], white, colour)
-    colour[teeth] = colour[teeth] * [0.72, 0.60, 0.40] * (0.5 + 0.6 * noise(p[teeth], 14, 3, 7))[:, None]
+    colour[teeth] = colour[teeth] * [0.92, 0.80, 0.56] * (0.55 + 0.6 * noise(p[teeth] * [1, 0.4, 1], 7, 3, 7))[:, None]
     # A mask over the nose and the mouth and a cap, painted on the skin
     if one.get('mask'):
         eye_y, eye_z = eyes[0][1], eyes[0][2]
@@ -588,57 +673,107 @@ def paint(one, list_, maps, body):
         colour = mix(colour, np.float32(one['mask'])[None] * fold[:, None], worn)
         height = height * (1 - worn) + worn * (3 + 1.2 * np.sin(p[:, 1] / 3.4) * over)
         rough = rough + (0.92 - rough) * worn
-    # --- Dirt, more towards the ground
-    dirt = ease(0.42, 0.75, noise(p, 170, 5, seed + 11) + 0.30 * ease(620, 60, p[:, 1])) * np.where(cloth_ | shoe, 0.72, np.where(skin, 0.30, 0.2)) * ~eye
-    colour = mix(colour, np.float32([0.30, 0.245, 0.175]) * (0.6 + 0.8 * noise(p, 22, 3, 12))[:, None], dirt)
-    # --- Wounds: torn cloth over raw flesh
-    rnd = np.random.default_rng(seed)
-    raw, rim = np.zeros(len(p)), np.zeros(len(p))
-    for part, at, r in one['wounds']:
-        c = REST[part] + np.array(at, float)
-        near = np.argmin(np.where((g[:, PARTS.index(part)] > 0.5) & ~hair, np.linalg.norm(p - c, axis=1), 1e9))
-        d = np.linalg.norm((p - p[near]) * [1, rnd.uniform(0.55, 0.9), 0.8], axis=1) / r
-        same = ((n @ n[near]) > -0.2) & (g[:, PARTS.index(part)] > 0.02)
-        m = np.where(same, 1 - d + (noise(p, r * 0.8, 4, seed + 20) - 0.5) * 1.1, -1)
-        raw = np.maximum(raw, m); rim = np.maximum(rim, np.where(same, 1.9 - d + (noise(p, r, 4, seed + 21) - 0.5) * 1.5, 0))
-    raw *= ~(eye | teeth | hair)
-    # --- Blood: around wounds, down from them, from the mouth over the chest, on the hands
+    # --- Dirt: mud from the ground up, dust in patches, dark in the folds
+    mud = ease(0.52, 0.78, noise(bent, 90, 6, seed + 11) * 0.7 + 0.55 * ease(520, 40, p[:, 1]) + 0.18 * part('hand_L', 'hand_R'))
+    dust = patch(170, 0.45, 0.85, 16) * (0.6 + 0.4 * noise(p, 6, 3, 17))
+    keeps = np.where(cloth_ | shoe, 1, np.where(skin, 0.55, 0.35)) * ~eye * ~teeth
+    colour = mix(colour, np.float32([0.31, 0.265, 0.20]) * (0.7 + 0.5 * noise(p, 22, 4, 12))[:, None], dust * 0.50 * keeps)
+    colour = mix(colour, np.float32([0.20, 0.155, 0.11]) * (0.55 + 0.9 * noise(p, 12, 4, 18))[:, None], mud * 0.8 * keeps)
+    height += mud * keeps * noise(p, 10, 3, 19) * 1.2
+    rough += (0.95 - rough) * mud * keeps * 0.8
+    # --- Wounds: how deep each point is in one, what ran out of it, how far it is
+    deep, run, far, size = np.full(len(p), -9.0), np.zeros(len(p)), np.full(len(p), 99.0), np.full(len(p), 99.0)
+    for i, (name, at, r) in enumerate(one['wounds']):
+        near, d, down, away = wound(p, n, g, name, at, r, 0 if name == 'head' else (i + seed) % 2, seed * 100 + i * 10)
+        size[near] = np.where(d > deep[near], r, size[near])
+        deep[near] = np.maximum(deep[near], d); run[near] = np.maximum(run[near], down); far[near] = np.minimum(far[near], away)
+    hard = eye | teeth | hair
+    deep[hard] = -9
+    # Small holes in the cloth, wide or long
+    hole = np.where(cloth_ & (deep > -8), deep * size + 9 + (noise(p, 30, 4, 45) - 0.5) * 26, -99)          # mm inside its edge
+    for i, k in enumerate(rnd.choice(np.flatnonzero(cloth_), 16)):
+        q = p - p[k]
+        a, wide = rnd.uniform(-0.5, 0.5), rnd.uniform(5, 20)
+        side = np.hypot(q[:, 0], q[:, 2])
+        d = np.hypot(side / 1.7, q[:, 1] + a * q[:, 0]) + np.where(n @ n[k] > 0, 0, 999)
+        hole = np.maximum(hole, np.where(cloth_, wide - d + (noise(p, 14, 4, 46) - 0.5) * 16, -99))
+    # --- Blood: soaked and dried around wounds, streams down, from the mouth over the chest, on the hands, and drops
     gore = one.get('gore', 1)
     mouth = np.array([0, eyes[0][1] - 66, eyes[0][2] - 12])
-    drool = np.clip(1.02 - np.linalg.norm((p - mouth) * [1, np.where(True, 0.75, 1), 0.7], axis=1) / 46, 0, 2)
-    run = ease(95, 20, np.abs(p[:, 0]) + noise(p * [1, 0.25, 1], 45, 3, 31) * 45) * ease(mouth[1] - 420, mouth[1] - 40, p[:, 1]) * ease(0.35, -0.25, n[:, 2]) * ease(mouth[1] + 10, mouth[1] - 45, p[:, 1])
-    hands = g[:, [PARTS.index('hand_L'), PARTS.index('hand_R')]].sum(1)
-    wet = rim * 0.85 + drool * 1.0 + run * 1.1 * gore + hands * 0.75 * gore + ease(0.62, 0.85, noise(p, 120, 5, seed + 30)) * 0.8 * gore
-    wet = ease(0.55, 0.95, wet * (0.45 + 0.9 * noise(p * [1, 0.45, 1], 38, 5, seed + 32))) * ~eye * np.where(hair, 0.4, 1)
-    blood = np.float32([0.30, 0.035, 0.025]) * (0.5 + 0.9 * noise(p, 30, 4, 33))[:, None]
+    m = p - mouth
+    lips = np.exp(-(np.linalg.norm(m * [0.8, 1.25, 0.8], axis=1) / 26) ** 2)
+    smear = noise(p * [1, 0.5, 1], 26, 5, seed + 32)
+    chin = np.clip(1.25 - np.linalg.norm(m * [1, 0.72, 0.7], axis=1) / 52, 0, 1)
+    lane = np.stack([(p[:, 0] + (smear - 0.5) * 9) / 6, 0 * p[:, 0], 0 * p[:, 0]], 1)
+    long = (60 + 430 * noise(lane, 1, 2, seed + 31) ** 1.6) * (0.6 + 0.4 * gore)
+    run = np.maximum(run, ease(1, 0.8, -m[:, 1] / long) * ease(62, 34, np.abs(p[:, 0]) + 26 * (smear - 0.5) - 0.06 * m[:, 1]) * ease(4, -14, m[:, 1]) * ease(0.2, -0.3, n[:, 2]) * ease(0.36, 0.5, noise(lane, 1.4, 2, seed + 33) + 0.14 * gore) * skin.clip(0.8))
+    hands = part('hand_L', 'hand_R') + ease(REST['hand_R'][1] + 130, REST['hand_R'][1], p[:, 1]) * part('fore_L', 'fore_R')
+    front = ease(0.3, -0.4, n[:, 2]) * ease(950, 1350, p[:, 1])
+    dried = ease(2.0, 0.9, far + (noise(bent, 45, 5, seed + 20) - 0.5) * 2.2) * np.where(cloth_, 1, 0.45)
+    dried = np.maximum(dried, ease(0.60, 0.92, noise(bent, 110, 6, seed + 30) + 0.12 * (gore - 1) + 0.06 * front) * np.where(cloth_, 0.85, 0.5))
+    dried = np.maximum(dried, ease(0.50, 0.68, 0.48 * hands * gore + 0.55 * smear))
+    dried = np.maximum(dried, ease(0.42, 0.75, chin * (0.45 + 0.75 * smear)) * 0.8)
+    fresh = np.maximum(run, ease(0.45, 0.7, lips * (0.55 + 0.6 * smear)))
+    some = np.flatnonzero((far < 4.5) | (np.linalg.norm(m * [1, 0.6, 1], axis=1) < 260))
+    spray = ease(0, 0.18, drops(p + (noise(p, 5, 2, 21)[:, None] - 0.5) * 3, some, int(520 * gore), 0.7, 4.5, rnd))
+    fresh = np.maximum(fresh, spray * 0.9)
+    edge = dried * (1 - dried) * 4                # a stain dries darkest on its edge
+    keeps = np.where(hair, 0.5, np.where(teeth, 0.3, 1)) * ~eye
+    brown = np.float32([0.155, 0.048, 0.034]) * (0.55 + 0.9 * noise(p, 18, 5, 33))[:, None] * (1 - 0.35 * edge)[:, None]
+    red = np.float32([0.205, 0.022, 0.018]) * (0.6 + 0.7 * noise(p, 14, 3, 37))[:, None]
     if one.get('acid'):
-        green = ease(0.35, 0.8, drool + run * 1.3) * ease(0.3, 0.6, noise(p * [1, 0.4, 1], 40, 4, 34))
-        blood = mix(blood, np.float32([0.42, 0.55, 0.08]), green)
+        green = ease(0.30, 0.62, noise(p * [1, 0.35, 1], 34, 4, 34) + 0.25 * lips) * ease(260, 60, np.linalg.norm(m * [1, 0.6, 1], axis=1))
+        red = mix(red, np.float32([0.30, 0.33, 0.10]) * (0.7 + 0.6 * noise(p, 12, 3, 38))[:, None], green)
+        brown = mix(brown, np.float32([0.26, 0.29, 0.09]), green * 0.8)
         # The throat is full of it
         sack = np.exp(-(np.linalg.norm((p - [0, mouth[1] - 95, mouth[2] + 45]) * [1, 1, 0.8], axis=1) / 58) ** 2) * skin
-        colour = mix(colour, np.float32([0.50, 0.62, 0.14]) * (0.75 + 0.5 * noise(p, 16, 3, 35))[:, None], sack * 0.75)
-        height += sack * noise(p, 14, 2, 36) * 3
-    colour = mix(colour, blood, wet * np.where(teeth, 0.6, 0.93))
-    rough = np.where(eye, rough, rough + (0.42 - rough) * wet * np.where(cloth_, 0.6, 1))
-    if one.get('boils'):   # blisters that will burst
-        q = noise(p, 34, 1, 40)
-        boil = ease(0.80, 0.95, q) * skin * ease(1.0, 0.6, socket + drool)
-        colour = mix(colour, np.float32([0.66, 0.60, 0.22]), boil * 0.75)
-        colour = mix(colour, np.float32([0.42, 0.16, 0.13]), ease(0.70, 0.79, q) * (1 - boil) * skin * 0.6)
-        height += boil * 3.2; rough = rough - boil * 0.35 * skin
-    fibre = noise(p @ turn([0, 0, 1], 0.4) * [3.2, 0.5, 3.2], 24, 4, 41)
-    flesh = np.float32([0.34, 0.062, 0.048]) * (0.5 + 1.0 * fibre)[:, None]
-    flesh = mix(flesh, [0.50, 0.36, 0.20], ease(0.72, 0.9, noise(p, 16, 3, 42)) * 0.6)   # fat
-    flesh = mix(flesh, [0.10, 0.012, 0.012], ease(0.45, 0.85, raw))
-    m = ease(0.06, 0.16, raw)
-    colour = mix(colour, np.float32([0.07, 0.015, 0.012]), ease(-0.12, 0.06, raw) * 0.85)
-    colour = mix(colour, flesh, m)
-    rough = rough + (0.46 - rough) * m
-    height = height * (1 - m) + ease(-0.15, 0.03, raw) * 1.5 - m * 3.5 + m * (fibre - 0.5) * 4 - ease(0.3, 0.9, raw) * 3
-    # Threads around the holes of cloth
-    height += np.where(cloth_ | shoe, (noise(p, 5, 2, 50) - 0.5) * 0.6 + (noise(p, 60, 3, 51) - 0.5) * 3.0, 0)
+        colour = mix(colour, np.float32([0.34, 0.36, 0.16]) * (0.65 + 0.6 * noise(p, 16, 4, 35))[:, None] * (1 - 0.5 * web)[:, None], sack * 0.75)
+        height += sack * noise(p, 14, 3, 36) * 3
+    colour = mix(colour, colour * [0.34, 0.14, 0.11] + brown * 0.62, dried * keeps * (0.70 + 0.25 * smear))
+    colour = mix(colour, red, fresh * keeps * 0.93)
+    rough += (0.80 - rough) * dried * keeps * np.where(cloth_, 0, 0.7)
+    rough += (np.where(cloth_, 0.55, 0.30) - rough) * fresh * keeps
+    height += fresh * keeps * np.where(cloth_, 0.2, 0.7)
+    if one.get('boils'):   # blisters that will burst, many small ones and a few large
+        at = np.concatenate([drops(p, np.flatnonzero(skin), k, a, b, rnd)[None] for k, a, b in ((260, 2, 6), (45, 6, 15))]).max(0) * ease(1.0, 0.6, socket + lips)
+        ball = np.sqrt(np.clip(1 - (1 - np.clip(at, 0, 1)) ** 2, 0, 1)) * skin
+        colour = mix(colour, colour * [0.75, 0.32, 0.30], ease(-0.6, 0.0, at) * skin * 0.75)
+        colour = mix(colour, np.float32([0.58, 0.51, 0.27]) * (0.7 + 0.5 * noise(p, 5, 2, 40))[:, None], ease(0.12, 0.6, at) * skin * 0.75)
+        height += ball * 3.4; rough = rough - ball * 0.30
+    # --- Holes: skin under the cloth, in its shadow and dirty, threads hang over the edge
+    fringe = (noise(p * [1, 0.12, 1], 3.2, 2, 47) - 0.5) * 9
+    gap = ease(-0.6, 0.6, hole + fringe) * cloth_
+    bare = dead * [0.80, 0.74, 0.70] * ease(-3, 12, hole)[:, None] ** 0.6
+    bare = mix(bare, brown, np.clip(dried + ease(2.0, 1.0, far) * 0.6, 0, 1) * 0.7)
+    bare = mix(bare, red, np.clip(run * 0.9, 0, 1))
+    ragged = ease(-7, -1, hole + fringe * 0.6) * (1 - gap) * cloth_
+    colour = mix(colour, colour * 0.8 + 0.05, ragged * (0.3 + 0.7 * thread))
+    colour = mix(colour, bare, gap)
+    height += ragged * 0.8 + gap * ((noise(p, 3.2, 2, 8) - 0.5) * 0.3 - 2.2) - np.where(gap > 0.5, (thread - 0.5) * 0.7, 0)
+    rough += (0.55 - rough) * gap
+    # --- Flesh: swollen skin around, its pale torn edge, a bit of fat, muscle in fibres, clotted blood at the bottom
+    mm = deep * size
+    sore = ease(-16, -2, mm) * (1 - ease(-1, 0, mm)) * np.where(cloth_, gap, 1)
+    colour = mix(colour, colour * [0.72, 0.36, 0.36], sore * 0.8)
+    height += sore * 1.3
+    lip = ease(-2.4, -1.0, mm) * ease(0.8, -0.2, mm) * np.where(cloth_, gap, 1)
+    colour = mix(colour, dead * [0.95, 0.78, 0.68], lip * 0.55)
+    fibre = noise(p @ turn([0, 0, 1], 0.35) @ turn([1, 0, 0], 0.2) * [1, 0.10, 1], 5.5, 3, 41)
+    lumps = noise(p, 13, 4, 42)
+    flesh = np.float32([0.255, 0.066, 0.052]) * (0.45 + 0.95 * fibre)[:, None]
+    flesh = mix(flesh, [0.37, 0.24, 0.17], ease(0.72, 0.95, fibre) * ease(0.45, 0.6, lumps) * 0.55)     # sinews
+    fat = ease(3.4, 1.2, mm + (lumps - 0.5) * 7) * ease(0.35, 0.6, noise(p, 4.5, 2, 43))
+    flesh = mix(flesh, [0.41, 0.29, 0.155], fat * 0.75)
+    clot = ease(0.42, 0.66, np.clip(deep, 0, 1) * 0.75 + 0.42 * (lumps - 0.15))
+    flesh = mix(flesh, np.float32([0.075, 0.014, 0.012]) * (0.6 + 0.8 * lumps)[:, None], clot * 0.92)
+    in_ = ease(-0.4, 0.5, mm)
+    pit = np.clip(deep, 0, 1)
+    colour = mix(colour, flesh * (1 - 0.5 * pit)[:, None], in_)
+    rough += (0.52 - 0.12 * clot - rough + (fibre - 0.5) * 0.2) * in_
+    height += in_ * (-1.6 - np.minimum(size * 0.10, 6) * ease(0, 0.9, pit) + (fibre - 0.5) * 1.5 + (lumps - 0.5) * 3 + fat * 0.7)
+    colour *= np.where(teeth, 0.9, 0.70 + 0.30 * ao)[:, None]
+    bump = mix(bump, [0, 0, 1], np.maximum(in_, gap) * 0.7)
     colour, rough = throat(colour, rough, skin, teeth, p, n, mouth)
-    colour *= (0.76 + 0.24 * ao)[:, None]
     # --- Out: whole pictures, empty places filled by their neighbours
     def whole(x):
         out = np.zeros((SIZE, SIZE, *x.shape[1:]), np.float32)
@@ -647,10 +782,11 @@ def paint(one, list_, maps, body):
     near = ndimage.distance_transform_edt(~ok, return_distances=False, return_indices=True)
     fill = lambda x: whole(x)[tuple(near)]
     h = fill(height)
-    texel = SIZE / 1024 * pack.k               # how many points are in a millimetre, about
+    texel = pack.k                             # how many points are in a millimetre, about
     label = maps['which'][tuple(near)]
     dx, dy = (np.gradient(h, axis=a) * texel for a in (1, 0))
     b = fill(bump)
+    dx, dy = np.tanh(dx / 1.1) * 1.1, np.tanh(dy / 1.1) * 1.1
     b = np.stack([b[..., 0] - dx * 1.0, b[..., 1] - dy * 1.0, np.maximum(b[..., 2], 0.25)], -1)
     b = unit(b * [1, -1, 1])                 # glTF: green looks up the picture, maps of MakeHuman and rows go the other way
     al = fill(alpha)
@@ -736,7 +872,7 @@ def write(name, list_, body, images):
                   'JOINTS_0': add(order.astype(np.uint8), 5121, 'VEC4'), 'WEIGHTS_0': add(q.astype(np.uint8), 5121, 'VEC4', True), '_MARK': add(colour, 5121, 'VEC4', True)}
     index = add(f.ravel().astype(np.uint16), 5123, 'SCALAR', target=34963)
     files = []
-    for what, image, size, quality in (('colour', images[0], SIZE, 82), ('normal', images[1], SIZE, 72), ('packed', images[2], SIZE // 2, 70)):
+    for what, image, size, quality in (('colour', images[0], SIZE, 72), ('normal', images[1], SIZE // 2, 80), ('packed', images[2], SIZE // 4, 74)):
         im = Image.fromarray((image * 255 + 0.5).astype(np.uint8), 'RGBA' if image.shape[2] == 4 else 'RGB')
         if size != SIZE:
             im = im.resize((size, size), Image.BOX)

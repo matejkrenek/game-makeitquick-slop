@@ -1,6 +1,18 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.53.0', date: '2026-12-26', changes: [
+    ['With friends against zombies, rounds and first aid that one of you finds are for all of you', 'Když hraješ s kamarády proti zombíkům, náboje a lékárničky, které jeden najde, dostanou všichni'],
+    ['You see the level of each friend in the corner', 'V rohu vidíš i level každého kamaráda']
+  ] },
+  { version: '0.52.1', date: '2026-12-26', changes: [
+    ['The range opens again', 'Střelnice se zase otevře']
+  ] },
+  { version: '0.52.0', date: '2026-12-26', changes: [
+    ['Zombies and bosses look much more real from near: dead skin with veins, torn and muddy clothes, wounds down to the flesh and blood that ran down', 'Zombíci i bossové vypadají zblízka mnohem skutečněji: mrtvá kůže s žilami, roztrhané a zablácené oblečení, rány až na maso a stékající krev'],
+    ['They are easier to see in the dark, and so are the wounds you make', 'Ve tmě jsou líp vidět oni i rány, které jim uděláš'],
+    ['No more hole in the neck of the zombie in a suit', 'Zombík v obleku už nemá díru v krku']
+  ] },
   { version: '0.51.0', date: '2026-12-26', changes: [
     ['13 new kinds of rooms in the hospital: intensive care, emergency, children, a chapel, laundry, a boiler room, a dentist, washrooms, therapy, an archive, a kitchen, a staff room and isolation', 'V nemocnici je 13 nových druhů místností: intenzivní péče, pohotovost, dětské oddělení, kaple, prádelna, kotelna, zubař, umývárny, rehabilitace, archiv, kuchyně, sesterna a izolace'],
     ['Every floor is another department, so with a ride up the hospital really changes', 'Každé patro patří jinému oddělení, takže se nemocnice po jízdě výtahem opravdu promění'],
