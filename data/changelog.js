@@ -1,6 +1,27 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.137.2', date: '2026-12-26', changes: [
+    ['Skyscraper: the tarpaulin beside the hoist is real cloth now, with folds, eyelets and ropes, tears you can see through, patches and bags of sand on its end. Bullets hit it where you see it', 'Mrakodrap: plachta vedle výtahu je teď opravdová látka se záhyby, oky a provazy, trhlinami, kterými je vidět ven, záplatami a pytli s pískem na konci. Kulky ji trefí tam, kde ji vidíš'],
+    ['Skyscraper: the foil at the edge of the floor is folded, torn and taped, it shines and moves in the wind', 'Mrakodrap: fólie u kraje patra je zvrásněná, potrhaná a slepená páskou, leskne se a hýbe se ve větru']
+  ] },
+  { version: '0.137.1', date: '2026-12-26', changes: [
+    ['Skyscraper: bands on pipes and signs on boards say what they should again', 'Mrakodrap: pruhy na trubkách a cedulky na rozvaděčích zase ukazují to, co mají']
+  ] },
+  { version: '0.137.0', date: '2026-12-26', changes: [
+    ['Skyscraper: real pipes and cables. Pipes on the stands are hollow, strapped and capped, water pipes, sprinklers, drains and a tray of cables hang from the ceiling, valves and pipes go up the walls', 'Mrakodrap: opravdové trubky a kabely. Trubky na stojanech jsou duté, stažené páskou a se záslepkami, pod stropem vedou vodovodní trubky, hasicí rozvod, odpady a rošt s kabely, po zdech stoupají trubky s ventily'],
+    ['Skyscraper: cables lead over the floor from boards and sockets on the columns, cable drums are really wound and bulbs hang over the floors without a ceiling', 'Mrakodrap: po zemi vedou kabely z rozvaděčů a zásuvek na sloupech, cívky mají opravdu navinutý kabel a nad patry bez stropu visí žárovky']
+  ] },
+  { version: '0.136.5', date: '2026-12-26', changes: [
+    ['Skyscraper: the racks of glass are built anew, steel frames on wheels with bare panes, double glazing or finished windows, belts and labels', 'Mrakodrap: stojany na sklo jsou postavené znovu, ocelové rámy na kolečkách s tabulemi, dvojskly nebo hotovými okny, s popruhy a štítky'],
+    ['The glass on them is real: a bullet cracks it, the next one or a kick breaks it, and you can shoot through', 'Sklo na nich je opravdové: kulka ho nakřápne, další nebo kop ho rozbije a dá se střílet skrz']
+  ] },
+  { version: '0.136.4', date: '2026-12-26', changes: [
+    ['Skyscraper: six kinds of toolboxes instead of a plain one, from an old steel one to a stack on wheels. Most are open and full of tools, more tools lie around them', 'Mrakodrap: místo jednoduché bedýnky na nářadí je tu šest druhů, od staré plechové po sestavu na kolečkách. Většina je otevřená a plná nářadí, další se válí kolem']
+  ] },
+  { version: '0.136.3', date: '2026-12-26', changes: [
+    ['Skyscraper: the cement mixer is modelled anew, with a ring of teeth, blades and wet cement inside, a motor, a wheel that tips it, a bucket and a shovel. Bullets fly between its legs', 'Mrakodrap: míchačka má úplně nový model s ozubeným věncem, lopatkami a mokrým betonem uvnitř, motorem, kolem na překlápění, kýblem a lopatou. Střely proletí mezi jejíma nohama']
+  ] },
   { version: '0.136.2', date: '2026-12-26', changes: [
     ['Skyscraper: the stands that hold pipes are detailed and come in three kinds, welded steel, scaffold tubes and timber, and bullets fly between their legs', 'Mrakodrap: stojany s trubkami jsou propracované a jsou tří druhů, ze svařené oceli, z lešenářských trubek a ze dřeva, a kulky mezi jejich nohama proletí']
   ] },

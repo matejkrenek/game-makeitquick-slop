@@ -95,7 +95,7 @@ export function tarpaulin(kit, rnd, { from, to, top, low = 0 }) {
     if (rnd() < 0.8) { const x = free(), y = rnd.of(1.2, 1.9), t = rnd.of(-0.5, 0.5), h = rnd.of(0.45, 0.7); patch('dark', x, y, 0.02, h, { turn: t, out: 0.003, step: 0.06 }); for (let i = 0; i < 4; i++) { const v = (i / 3 - 0.5) * h; patch('tape', x - v * sin(t), y + v * cos(t), rnd.of(0.2, 0.3), 0.05, { turn: t + rnd.of(-0.25, 0.25), out: 0.006 + i * 0.001, tint: '#7f8688' }); } }
     // A piece of another tarpaulin is glued over a hole
     if (rnd() < 0.6) { const x = free(), y = rnd.of(0.7, 2.8), w = rnd.of(0.35, 0.6), h = rnd.of(0.3, 0.5), t = rnd.of(-0.15, 0.15); patch('canvas', x, y, w, h, { turn: t, out: 0.007, tint: rnd.pick(['#35607f', '#6f8f7a', '#8f9a9b']) }); for (const q of [-1, 1]) { patch('tape', x - q * h / 2 * sin(t), y + q * h / 2 * cos(t), w + 0.1, 0.05, { turn: t, out: 0.01, tint: '#7a8183' }); patch('tape', x + q * w / 2 * cos(t), y + q * w / 2 * sin(t), 0.05, h + 0.08, { turn: t, out: 0.012, tint: '#7a8183' }); } }
-    if (n === print) patch('prints', (a + b) / 2, 2.1, 3, 1.05, { out: 0.005, step: 0.1 });
+    if (n === print) patch('halvor', (a + b) / 2, 2.1, 3, 1.05, { out: 0.005, step: 0.1 });
     for (let i = 0; i < 3; i++) patch('grime', free(), hem - rnd.of(0.75, 1.1), rnd.of(0.6, 1.2), rnd.of(1.3, 1.9), { out: 0.0055 + i * 0.0006, dress: rnd.pick(['run', 'run2']), step: 0.12 });
     if (rnd() < 0.5) { const x = free(), y = rnd.of(1.1, 1.5); patch('blood', x, y, 0.24, 0.24, { out: 0.008, turn: rnd.of(-0.5, 0.5), dress: 'hand' }); patch('dried', x + 0.1, y - 0.42, 0.26, 0.7, { out: 0.0075, dress: 'wiped' }); }
     // What holds it down
@@ -209,7 +209,7 @@ export function tarpMaterials(plain, over) {
   };
   sheet.customProgramCacheKey = () => 'foil in the wind';
   // What was printed on a tarpaulin and has peeled off here and there
-  const prints = plain({ transparent: true, depthWrite: false, roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1, map: canvasTexture(1024, 358, (g, w, h) => {
+  const halvor = plain({ transparent: true, depthWrite: false, roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1, map: canvasTexture(1024, 358, (g, w, h) => {
     const rnd = dice(77);
     g.clearRect(0, 0, w, h); g.fillStyle = g.strokeStyle = 'rgba(232,236,232,0.8)'; g.textAlign = 'left'; g.textBaseline = 'middle';
     g.lineWidth = 20; g.lineJoin = 'miter'; g.beginPath(); g.moveTo(40, 290); g.lineTo(40, 130); g.lineTo(130, 50); g.lineTo(220, 130); g.lineTo(220, 290); g.moveTo(40, 210); g.lineTo(220, 210); g.moveTo(130, 50); g.lineTo(130, 290); g.stroke();
@@ -218,5 +218,5 @@ export function tarpMaterials(plain, over) {
     for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(0,0,0,${rnd.of(0.2, 1)})`; g.beginPath(); g.ellipse(rnd() * w, rnd() * h, rnd.of(1, 9), rnd.of(1, 4), rnd() * 3, 0, 7); g.fill(); }
     for (const x of [0.17, 0.41, 0.66, 0.9]) { g.fillStyle = 'rgba(0,0,0,0.7)'; g.fillRect(x * w, 0, 3, h); }
   }) });
-  return { canvas: plain({ map: canvas, normalMap: rough, normalScale: new THREE.Vector2(0.7, 0.7), roughness: 0.55, side: THREE.DoubleSide }), sheet, prints, tape: plain({ roughness: 0.35, metalness: 0.15, side: THREE.DoubleSide }) };
+  return { canvas: plain({ map: canvas, normalMap: rough, normalScale: new THREE.Vector2(0.7, 0.7), roughness: 0.55, side: THREE.DoubleSide }), sheet, halvor, tape: plain({ roughness: 0.35, metalness: 0.15, side: THREE.DoubleSide }) };
 }
