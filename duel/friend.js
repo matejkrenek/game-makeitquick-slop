@@ -73,7 +73,7 @@ export function biteOf(d) {
 // A pane of glass that broke, see 3d/panes.js of the engine
 export function shardsOf(d) {
   if (!d || ![d.p, d.w].every(l => Array.isArray(l) && l.length === 3 && l.every(good)) || !Number.isInteger(d.i) || d.i < 0 || !good(d.k) || d.k < 0 || d.k > 20 || Math.hypot(...d.w) > 2) return null;
-  return { i: d.i, p: d.p, w: d.w, k: d.k };
+  return { i: d.i, p: d.p, w: d.w, k: d.k, ...d.c === 1 && { c: 1 } };   // c = only a hole with cracks around it
 }
 export function kitOf(d) {
   if (!d || ![d.held, d.gloves].every(name) || !Array.isArray(d.weapons)) return null;

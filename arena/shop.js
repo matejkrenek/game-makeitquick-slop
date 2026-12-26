@@ -16,9 +16,11 @@ export const GUNS = {
   'desert-eagle': { price: 1300, text: 'A much stronger pistol instead of yours' },
   'r8-revolver': { price: 1200, text: 'A strong revolver instead of your pistol' },
   'ssg10': { price: 1600, text: 'One hard shot goes through more of them' },
+  'm249': { price: 3600, text: 'A hundred rounds before you reload' },
   'svd': { price: 3000, text: 'Hard shots, one after another' },
   'saiga-12': { price: 2400, text: 'Eight shells without pumping, clears a hall' },
-  'ak-47': { price: 2200, text: 'Automatic rifle, goes through zombies' }
+  'ak-47': { price: 2200, text: 'Automatic rifle, goes through zombies' },
+  'm4': { price: 2200, text: 'Quick automatic rifle, steady and accurate' }
 };
 const OTHER = [600, 700, 900, 1500, 2200, 3000], THINGS = [200, 300, 450, 700, 900, 1200];   // $ by the tier of a weapon that is not in GUNS, and of a thing on one
 export const CASH = { helped: 0.5, step: 10, saves: 300 };   // share for a zombie somebody else killed, prices are whole tens, $ that savings bring at most after one wave

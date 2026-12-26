@@ -27,6 +27,9 @@ export const reloadingRifle = (now, random) => loosely(timed(RIFLE_RELOAD, now, 
 export const reloadingMarksman = (now, random) => loosely(timed(RIFLE_RELOAD.map(m => m[1] === 'insert' ? [m[0], 'insert', 10] : m), now, random, 1.08), random, 0.6);
 // And with eight thick shells: the box is heavy and wide, so it goes in a little slower too
 export const reloadingShotgun = (now, random) => loosely(timed(RIFLE_RELOAD.map(m => m[1] === 'insert' ? [m[0], 'insert', 8] : m), now, random, 1.06), random, 0.6);
+// The M4 stays open after the last round, so nobody pulls its handle then: the magazine falls out by itself and the palm slaps the bolt catch. Without a magazine it was closed, then the handle has to be pulled
+export const reloadingCarbine = (now, random) => loosely(timed([...CARBINE_RELOAD, ...now.open && !now.held ? CARBINE_PULL : CARBINE_SLAP], now, random), random, 0.6);
+export const unloadingCarbine = (now, random) => loosely(timed(RIFLE_UNLOAD.map(m => m[1] === 'drag' ? [m[0], 'drag', 96] : m), now, random), random, 0.5);
 export const unloadingRifle = (now, random) => loosely(timed(RIFLE_UNLOAD, now, random), random, 0.5);
 
 // Unloading: the left palm waits under the grip, takes the magazine, lays it on the table or throws it away. Then it pulls the slide three times, so that nothing stays in the barrel, and the eyes look into the chamber.
@@ -72,6 +75,21 @@ const RIFLE_UNLOAD = [
   [0.8, 'tilt', [-0.05, -0.1, 0.6]], [0.82, 'hand', ['handle', 0.34, false, 'right']],
   [1.18, 'grip', 0.3], [1.2, 'grab'], [1.24, 'drag', 100], [1.44, 'let'],
   [1.45, 'hand', ['pistol', 0.32, true, 'right']], [1.5, 'tilt', [0, 0, 0]], [1.54, 'work', false]
+];
+const CARBINE_RELOAD = [
+  [0, 'work', true], [0.02, 'tilt', [0.06, -0.12, 0.22], 'had'], [0.05, 'hand', ['pouch', 0.38]], [0.16, 'catch', true, 'had'], [0.4, 'catch', false, 'had'], [0.42, 'tilt', [0, 0.02, -0.05]],
+  [0.52, 'carry', 0.55], [0.54, 'hand', ['magazine', 0.12, true]], [0.6, 'grip', 0.5], [0.76, 'tilt', [0.06, 0.02, -0.12]],   // the well turns to the magazine
+  [1.1, 'insert', 30], [1.12, 'push', [30, 760]], [1.32, 'tilt', [-0.05, 0, 0.04]], [1.36, 'push', [0, 700]],
+  [1.5, 'tilt', [0, 0, 0], 'closed'], [1.5, 'hand', ['support', 0.36], 'closed'], [1.5, 'work', false, 'closed']
+];
+const CARBINE_SLAP = [
+  [1.48, 'hand', ['bolt-catch', 0.18], 'open'], [1.52, 'tilt', [0.02, 0.06, -0.08], 'open'], [1.66, 'grip', 0.5, 'open'], [1.67, 'thumb', -1, 'open'], [1.68, 'tilt', [0, -0.04, 0.05], 'open'], [1.75, 'thumb', 0, 'open'],
+  [1.78, 'hand', ['support', 0.34], 'open'], [1.8, 'work', false, 'open'], [1.84, 'tilt', [0, 0, 0], 'open']
+];
+const CARBINE_PULL = [
+  [1.5, 'hand', ['support', 0.36], 'open'], [1.56, 'tilt', [-0.02, -0.06, 0.18], 'open'], [1.58, 'hand', ['handle', 0.32, false, 'right'], 'open'],
+  [1.92, 'grip', 0.3, 'open'], [1.94, 'grab', undefined, 'open'], [1.97, 'drag', 96, 'open'], [2.13, 'let', undefined, 'open'],
+  [2.14, 'hand', ['pistol', 0.32, true, 'right'], 'open'], [2.18, 'tilt', [0, 0, 0], 'open'], [2.22, 'work', false, 'open']
 ];
 // How hard a foot lands: 0.3 slowly while aiming, 0.5 walking, 0.8 in a hurry
 export const stepForce = speed => max(0.15, min(1, 0.12 + speed * 0.223));

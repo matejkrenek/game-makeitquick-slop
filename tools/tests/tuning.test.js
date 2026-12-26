@@ -63,7 +63,7 @@ test('recoil of a weapon that is already in the hand changes', () => {
   back('weapons', 'glock-19'); assert.equal(most(), usual);
 });
 test('automatic fire is as quick as the table says', () => {
-  for (const id of ['ak-47', 'mac-10', 'mp5']) for (const rate of [300, table('weapons').rows.find(r => r.id === id).rate, 900, 1400]) {
+  for (const id of ['ak-47', 'mac-10', 'm249', 'mp5', 'm4']) for (const rate of [300, table('weapons').rows.find(r => r.id === id).rate, 900, 1400]) {
     change('weapons', id, { rate });
     const { mechanics } = kind(id).data, w = createWeapon(mechanics, { random: () => 0.5 }), shots = [];
     w.set({ rounds: 20, chamber: true, auto: true }); w.on(e => { if (e.name === 'fire') shots.push(e.t); }); w.pull(mechanics.trigger.travel, 250);
@@ -84,7 +84,7 @@ test('loading, pumping and the bolt end ready at every speed', () => {
       while (script.length && w.state.t - start >= script[0][0]) {
         const [, does, value] = script.shift();
         if (does === 'insert') w.insert(w.magazine(k.full));
-        else if (does === 'push' || does === 'feed') w[does](...value);
+        else if (does === 'push' || does === 'feed' || does === 'lid' || does === 'belt') w[does](...value);
         else if (does === 'drag') w.drag(...[value].flat());
         else if (['grab', 'let', 'catch', 'thumb', 'letMagazine', 'shell'].includes(does)) w[does](value);
       }
