@@ -38,3 +38,8 @@ def arrowhead(x,y,s,rot): return move(Polygon([(s,0),(-s*.6,s),(-s*.6,-s)]),x,y,
 def dollar(x,y,k,w=2.3):
     pts=arcp(0,2.3,2.6,35,270,40)+arcp(0,-2.300,2.300,90,-145,40)
     return move(LineString(pts).buffer(w/2,quad_segs=Q)|rect(0,0,1.7,12.4,.3),x,y,k)
+import json, os
+from shapely import from_wkt
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'outlines.json')) as f: OUTLINES={k:from_wkt(v) for k,v in json.load(f).items()}   # the skull of the logo, 1 large, and numbers in its letters
+SKULL=OUTLINES['skull']
+def skull(x,y,s): return move(SKULL,x,y,s)
