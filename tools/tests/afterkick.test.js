@@ -32,7 +32,7 @@ test('every weapon has it', () => {
   }
 });
 test('a whole magazine of automatic fire climbs far, and a hand that pulls holds it on a body', () => {
-  for (const [id, gap] of [['ak-47', 0.096], ['mac-10', 0.055]]) {
+  for (const [id, gap] of [['ak-47', 0.096], ['mac-10', 0.055], ['m249', 0.08], ['mp5', 0.075]]) {
     const kind = carried.find(k => k.id === id), free = burst(kind, 30, gap), held = burst(kind, 30, gap, 0.13);
     assert.ok(free.top > 8 && free.top < 16, `${id} ${free.top}`);
     assert.ok(held.top < free.top / 3 && free.side < 6, `${id} ${held.top} ${free.side}`);

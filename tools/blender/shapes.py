@@ -65,6 +65,13 @@ def lathe(profile, n=64, c=(0, 0), name='part'):
     return add(name, verts, faces)
 
 
+def ring(outline, n=96, name='part'):
+    """As lathe(), but the (radius, y) outline is closed, so the middle stays open."""
+    k = len(outline)
+    verts = [(r * math.cos(2 * math.pi * i / n), y, r * math.sin(2 * math.pi * i / n)) for r, y in outline for i in range(n)]
+    return add(name, verts, [(a * n + i, a * n + (i + 1) % n, b * n + (i + 1) % n, b * n + i) for a in range(k) for b in ((a + 1) % k,) for i in range(n)])
+
+
 def hull(points, name='part'):
     mesh = bpy.data.meshes.new(name)
     bm = bmesh.new()

@@ -13,7 +13,10 @@ import { mechanics as colt } from '../../weapons/colt-1911/mechanics.js';
 import { mechanics as pump } from '../../weapons/pump-shotgun/mechanics.js';
 import { mechanics as sniper } from '../../weapons/ssg10/mechanics.js';
 import { mechanics as marksman } from '../../weapons/svd/mechanics.js';
+import { mechanics as saiga } from '../../weapons/saiga-12/mechanics.js';
 import { mechanics as mac } from '../../weapons/mac-10/mechanics.js';
+import { mechanics as saw } from '../../weapons/m249/mechanics.js';
+import { mechanics as mp5 } from '../../weapons/mp5/mechanics.js';
 import { mechanics as rifle } from '../../weapons/ak-47/mechanics.js';
 import { mechanics as eagle } from '../../weapons/desert-eagle/mechanics.js';
 import { mechanics as revolver } from '../../weapons/r8-revolver/mechanics.js';
@@ -42,12 +45,13 @@ test('recordings are there and layers use only what exists', () => {
 });
 test('every event of the weapon has its sound', () => {
   const silent = ['bullet-exit', 'barrel-lock', 'function-check'];   // the same moment as the shot, the closed slide and the fallen striker
-  for (const name of Object.keys(EVENTS)) assert.equal(!!cue(name), !silent.includes(name), name);
+  const belt = ['lid-open', 'lid-shut', 'belt-laid'];   // only a weapon with a belt has them, under sounds of its own
+  for (const name of Object.keys(EVENTS).filter(name => !belt.includes(name))) assert.equal(!!cue(name), !silent.includes(name), name);
   for (const name of LASTING.filter(n => n !== 'spring-move')) assert.ok(cue(name).loop, name);
   for (const d of mechanics.demos) for (const e of demo(d.id)) if (!silent.includes(e.name)) assert.ok(plan(cue(e.name), { ...ROOMS.range, ...soundValues(e, mechanics) }).length, `${d.id}: ${e.name}`);
 });
-for (const [name, own] of [['the rifle', rifle], ['the Desert Eagle', eagle], ['the Colt', colt], ['the shotgun', pump], ['the sniper rifle', sniper], ['the Dragunov', marksman], ['the revolver', revolver], ['the MAC-10', mac]]) test(name + ' has its own sounds and every event is heard', () => {
-  for (const [event, id] of Object.entries(own.sounds)) { assert.ok(EVENTS[event] || LASTING.includes(event) || /^(quiet|compensator|brake|weight)-fire$/.test(event), event); assert.ok(cue(id), id); }
+for (const [name, own] of [['the rifle', rifle], ['the Desert Eagle', eagle], ['the Colt', colt], ['the shotgun', pump], ['the Saiga', saiga], ['the sniper rifle', sniper], ['the Dragunov', marksman], ['the revolver', revolver], ['the MAC-10', mac], ['the M249', saw], ['the MP5', mp5]]) test(name + ' has its own sounds and every event is heard', () => {
+  for (const [event, id] of Object.entries(own.sounds)) { assert.ok(EVENTS[event] || LASTING.includes(event) || /^(quiet|compensator|brake|weight|choke|duckbill)-fire$/.test(event), event); assert.ok(cue(id), id); }
   for (const d of own.demos) for (const e of record(own, d).events) if (!['bullet-exit', 'barrel-lock', 'function-check'].includes(e.name)) assert.ok(plan(cue(soundName(own, e.name)), { ...ROOMS.range, ...soundValues(e, own) }).length, `${d.id}: ${e.name}`);
 });
 test('every take is a piece of the file of its set', () => {
@@ -57,13 +61,13 @@ test('every take is a piece of the file of its set', () => {
     assert.ok(from >= 0 && to > from + 0.02 && to <= length + 0.001, `${id} ${span}`);
   }
 });
-for (const [name, own] of [['Glock', mechanics], ['rifle', rifle], ['Desert Eagle', eagle], ['Colt', colt], ['shotgun', pump], ['sniper rifle', sniper], ['Dragunov', marksman]]) test(`${name} without rounds clicks at every pull`, () => {
+for (const [name, own] of [['Glock', mechanics], ['rifle', rifle], ['Desert Eagle', eagle], ['Colt', colt], ['shotgun', pump], ['Saiga', saiga], ['sniper rifle', sniper], ['Dragunov', marksman], ['MP5', mp5]]) test(`${name} without rounds clicks at every pull`, () => {
   for (const state of [{ chamber: false }, { chamber: true, rounds: 0 }]) {
     const weapon = createPistol(own, { random: () => 0.5 }).set(state), heard = [];
     weapon.on(e => heard.push(e.name));
     const pull = () => { heard.length = 0; weapon.pull(); weapon.update(0.4); weapon.free(); weapon.update(0.4); return heard.filter(n => ['fire', 'dry-fire', 'trigger-dead'].includes(n)); };
     assert.deepEqual(pull(), [state.chamber ? 'fire' : 'dry-fire'], 'first');
-    if (state.chamber && (own === rifle || own === marksman)) pull();   // the rifle closes on the empty chamber, its hammer falls once more
+    if (state.chamber && (own === rifle || own === marksman || own === saiga || own === mp5)) pull();   // it closes on the empty chamber, its hammer falls once more
     for (let i = 0; i < 3; i++) assert.deepEqual(pull(), ['trigger-dead']);
   }
 });

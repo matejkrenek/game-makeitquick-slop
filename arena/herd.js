@@ -5,12 +5,12 @@ const KEYS = ['net', 'x', 'y', 'z', 'yaw', 'climb', 'hunch', 'runs'], CM = 100, 
 const turn = d => d - 2 * PI * round(d / (2 * PI));
 export const MANY = 48;   // zombies in one message at most
 
-// Whole numbers are short on the way: cm, 1/100 rad
-export const pack = list => list.map(({ net, x, y, z, yaw, climb = 1, hunch = 0, runs = false }) => [net, round(x * CM), round(y * CM), round(z * CM), round(turn(yaw) * CM), round(climb * CM), round(hunch * CM), +runs]);
+// Whole numbers are short on the way: cm, 1/100 rad. The last one: 1 = it runs, 2 = it hangs from the ceiling, 4 = it leaps
+export const pack = list => list.map(({ net, x, y, z, yaw, climb = 1, hunch = 0, runs = false, over = 0, leaps = 0 }) => [net, round(x * CM), round(y * CM), round(z * CM), round(turn(yaw) * CM), round(climb * CM), round(hunch * CM), +runs + 2 * (over > 0.5) + 4 * (leaps > 0.5)]);
 // What came from another browser, null = it is not what it should be
 export function unpack(list) {
   if (!Array.isArray(list) || list.length > MANY || !list.every(l => Array.isArray(l) && l.length === KEYS.length && l.every(v => Number.isInteger(v)) && l[0] >= 0 && l.slice(1).every(v => Math.abs(v) < 50000))) return null;
-  return new Map(list.map(([net, x, y, z, yaw, climb, hunch, runs]) => [net, { x: x / CM, y: y / CM, z: z / CM, yaw: yaw / CM, climb: max(0, min(1, climb / CM)), hunch: hunch / CM, runs: !!runs }]));
+  return new Map(list.map(([net, x, y, z, yaw, climb, hunch, runs]) => [net, { x: x / CM, y: y / CM, z: z / CM, yaw: yaw / CM, climb: max(0, min(1, climb / CM)), hunch: hunch / CM, runs: !!(runs & 1), over: runs >> 1 & 1, leaps: runs >> 2 & 1 }]));
 }
 
 export function createHerd(createTrail) {

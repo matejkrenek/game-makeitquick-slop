@@ -457,7 +457,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, other: els
   }
   function films(s) {
     film?.dispose();
-    film = createFilm(s, { shooter, foes: every(), among: fighters, body, blood, friend, nameOf, maskOf, lifeOf, sight: () => place.walls, panes: () => place.panes });
+    film = createFilm(s, { shooter, foes: every(), among: fighters, body, blood, friend, nameOf, maskOf, lifeOf, sight: () => place.walls, panes: () => place.panes, weather: dt => place.made?.update?.(dt, s) });
     finale = createFinale(s, { film, foes: fighters, sideOf, body, shooter, rise, friend, music, nameOf, maskOf, teamOf, place: () => place });
   }
   // Whoever comes is not ready to be drawn at once, so the picture of the map is over everything first. Where there is none it goes on without it
@@ -503,6 +503,12 @@ export function createDuelStage(host, { menu, loadout, crates, music, other: els
     heat.update(dt);
     music.feel(match.phase !== 'fight' ? 0 : tensionOf({ on: true, health: data.hp / data.max_hp, heat: heat.now, foes: met ? [{ far: Math.min(6, far), weight: 1.8 * Math.min(1, met / 2) }] : [] }), match.phase === 'ready' || match.phase === 'fallen');
     music.update(dt);
+  }
+  // What is heard all over the map, such as rain: { id, at(eyes) } gives the values of a lasting sound
+  const lasting = {};
+  function sound() {
+    const { air } = place.made ?? {};
+    if (air) (lasting[air.id] ??= shooter.sfx.loop(air.id)).set(air.at((stage.eyes ?? stage.person.camera).position));
   }
   // How far from the player and from which side
   function ear(point) {
@@ -714,6 +720,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, other: els
     frame(dt, s) {
       impacts.frame(dt / s.loop.speed, s, { fights: match.phase !== 'done' && match.phase !== 'replay', friends: friend.on });
       const real = dt / s.loop.speed, mine = dt * s.pace, his = dt * foe.actor.pace, { data } = s;
+      if (data.begun) sound();
       match.update(late && !friend.on && match.phase === 'ready' ? 0 : dt);   // against the computer a round waits for its weapon
       if (match.phase === 'done') {
         if (!finale.on) return;

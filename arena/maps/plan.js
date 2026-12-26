@@ -24,6 +24,12 @@ export const PIECES = {
   sofa: [2, 0.86], stafflockers: [2.2, 0.5], tv: [1.3, 0.46], coffee: [1.1, 0.6], bunk: [1, 2.05], kiosk: [1.1, 0.66], bin: [0.5, 0.5], cleaning: [0.6, 1.16], heap: [2.2, 1],
   stall: [9.76, 0.7], armoury: [5.2, 0.34]
 };
+// Which of them a shock of the Defibrillator jumps into (arena/defib.js): what everybody sees is of metal, m = how high it is
+export const METAL = {
+  bed: 0.95, bedside: 0.95, care: 1, bay: 0.95, gurney: 0.85, along: 0.85, restraint: 0.95, thrown: 0.95, smallbed: 0.8, crib: 1.05, bunk: 1.75, wheelchair: 0.9, strapped: 1.1, operating: 0.95, autopsy: 0.9, tray: 1.9, drawers: 1.9,
+  trolley: 0.9, crash: 1.15, monitor: 1.35, ventilator: 1.35, oxygen: 1.35, shock: 1.1, xray: 0.85, fume: 1.9, locker: 1.85, wide: 1.85, stafflockers: 1.85, files: 1.3, chairs: 0.8, chairs4: 0.8,
+  switchboard: 1.9, generator: 1.3, boiler: 1.9, tank: 1.9, pump: 1, drums: 0.9, stove: 0.95, steeltable: 0.9, fridge: 1.9, washer: 0.95, washers: 1.4, bars: 0.95, treadmill: 1.2, bike: 1.1
+};
 // ---- Rooms. least = m it needs to both sides, often = how likely it is, most = how many on a floor, windows = whether it has any, ground = what steps sound like, wall and mid = [what, how many at least, at most]
 // rows = things one behind another over the whole room, front = what they face. line = things side by side along the two long walls
 export const ROOMS = {
@@ -59,7 +65,7 @@ const size = id => PIECES[id][0] > 2 ? 2 : PIECES[id][0] > 1.2 ? 1 : 0;
 export const wide = r => r[2] - r[0], deep = r => r[3] - r[1], middle = r => [(r[0] + r[2]) / 2, (r[1] + r[3]) / 2];
 const meets = (a, b, gap = 0) => a[0] < b[2] + gap && a[2] > b[0] - gap && a[1] < b[3] + gap && a[3] > b[1] - gap;
 const tidy = (v, k = 10) => round(v * k) / k;
-function chance(seed) { let s = (seed * 2654435761 >>> 0) % 2147483646 + 1; const next = () => (s = (s * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 4; i++) next(); next.of = (a, b) => a + (b - a) * next(); next.int = (a, b) => a + floor(next() * (b - a + 1)); next.pick = list => list[floor(next() * list.length)]; next.mix = list => list.map(v => [next(), v]).sort((a, b) => a[0] - b[0]).map(v => v[1]); return next; }
+export function chance(seed) { let s = (seed * 2654435761 >>> 0) % 2147483646 + 1; const next = () => (s = (s * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 4; i++) next(); next.of = (a, b) => a + (b - a) * next(); next.int = (a, b) => a + floor(next() * (b - a + 1)); next.pick = list => list[floor(next() * list.length)]; next.mix = list => list.map(v => [next(), v]).sort((a, b) => a[0] - b[0]).map(v => v[1]); return next; }
 
 // ---- Walls and corridors ----
 function zonesOf(rnd) {

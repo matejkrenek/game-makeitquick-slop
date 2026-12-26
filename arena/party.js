@@ -21,12 +21,12 @@ const EXTRA = { hp: 100, max: 100, up: 0, seed: 0, crowd: 1, mags: 9, level: 1, 
 // ---- What may come from another browser, each of them returns it cleaned or null
 const whole = (v, most = 1e6) => Number.isInteger(v) && v >= 0 && v <= most, word = v => typeof v === 'string' && v.length < 40, point = l => Array.isArray(l) && l.length === 3 && l.every(good), share = (v, most) => Number.isFinite(v) && v >= 0 && v <= most;
 const PART = /^(pelvis|chest|head|(arm|fore|hand|thigh|shin|foot)_[LR])$/, isPart = v => typeof v === 'string' && PART.test(v), few = (o, keys) => Object.fromEntries(keys.filter(k => o[k] !== undefined).map(k => [k, o[k]]));
-const GAITS = ['shamble', 'run', 'crawl'], SHAPE = ['limp', 'hunch', 'reach', 'wild', 'sway', 'wide', 'stiff', 'droop', 'neck', 'twist'], FROM = ['door', 'ground', 'window', 'here'];
+const GAITS = ['shamble', 'run', 'crawl', 'spider', 'hound'], SHAPE = ['limp', 'hunch', 'reach', 'wild', 'sway', 'wide', 'stiff', 'droop', 'neck', 'twist'], FROM = ['door', 'ground', 'window', 'here'];
 // One zombie as it looks, for a game where it is not yet
 export function lookOf(d) {
   if (!d || !whole(d.net) || !(KINDS[d.id] || BOSSES[d.id]) || ![d.x, d.y, d.z, d.yaw, d.voice].every(good) || !share(d.scale, 3) || !share(d.pace, 10) || !word(d.body) || !whole(d.dye, 20) || !whole(d.tone, 20) || !share(d.health, 1e7) || !FROM.includes(d.from)) return null;
   if (!d.manner || !GAITS.includes(d.manner.gait) || !SHAPE.every(k => d.manner[k] === undefined || share(Math.abs(d.manner[k]), 4)) || !d.grown || !['haste', 'health', 'harm', 'eager'].every(k => share(d.grown[k], 1e4)) || !Array.isArray(d.gone) || d.gone.length > 15 || !d.gone.every(isPart)) return null;
-  return { ...few(d, ['net', 'id', 'x', 'y', 'z', 'yaw', 'voice', 'scale', 'pace', 'body', 'dye', 'tone', 'health', 'from']), manner: few(d.manner, ['gait', ...SHAPE]), grown: few(d.grown, ['haste', 'health', 'harm', 'eager']), gone: d.gone, crawls: d.crawls === true, into: share(d.into, 9) ? d.into : 0 };
+  return { ...few(d, ['net', 'id', 'x', 'y', 'z', 'yaw', 'voice', 'scale', 'pace', 'body', 'dye', 'tone', 'health', 'from']), broken: d.broken === true, manner: few(d.manner, ['gait', ...SHAPE]), grown: few(d.grown, ['haste', 'health', 'harm', 'eager']), gone: d.gone, crawls: d.crawls === true, into: share(d.into, 9) ? d.into : 0 };
 }
 const boxOf = d => d && whole(d.i, 20) && good(d.x) && good(d.z) ? few(d, ['i', 'x', 'z']) : null;
 // Upgrades a player has: { id: how many }. Names this game does not know are left out later, by arena/upgrades.js
@@ -37,7 +37,7 @@ export const PHASES = ['wait', 'choose', 'lift', 'ride', 'boss-wait', 'fight', '
 const nowOf = d => d && PHASES.includes(d.phase) && whole(d.n, 1e5) && share(d.wait, 999) && whole(d.left, 999) && whole(d.floor, 1e4) && whole(d.bosses, 1e4) ? { ...few(d, ['phase', 'n', 'wait', 'left', 'floor', 'bosses']), alarm: d.alarm === true, boss: BOSSES[d.boss?.id] && share(d.boss.hp, 1e7) && share(d.boss.whole, 1e7) ? few(d.boss, ['id', 'hp', 'whole']) : null } : null;
 const harmFrom = d => {
   if (!d || !whole(d.net) || !isPart(d.part) || !share(d.harm, 1e7) || !share(d.raw, 1e5) || !share(d.power, 50) || d.at && !point(d.at)) return null;
-  return { ...few(d, ['net', 'part', 'harm', 'raw', 'power']), push: share(d.push, 50) ? d.push : 0, fall: share(d.fall, 80) ? d.fall : 1, way: wayOf(d.way), at: d.at ?? null, tears: isPart(d.tears) ? d.tears : null, throws: share(d.throws, 60) ? d.throws : 0, stun: share(d.stun, 5) ? d.stun : 0, with: WEAPONS[d.with] || STRIKES[d.with] ? d.with : null, ...Object.fromEntries(['floors', 'blown', 'dead', 'crushed'].map(k => [k, d[k] === true])), seat: whole(d.seat, PLAYERS) ? d.seat : null };
+  return { ...few(d, ['net', 'part', 'harm', 'raw', 'power']), push: share(d.push, 50) ? d.push : 0, fall: share(d.fall, 80) ? d.fall : 1, way: wayOf(d.way), at: d.at ?? null, tears: isPart(d.tears) ? d.tears : null, throws: share(d.throws, 60) ? d.throws : 0, stun: share(d.stun, 5) ? d.stun : 0, with: WEAPONS[d.with] || STRIKES[d.with] ? d.with : null, ...Object.fromEntries(['floors', 'blown', 'dead', 'crushed', 'tossed'].map(k => [k, d[k] === true])), seat: whole(d.seat, PLAYERS) ? d.seat : null };
 };
 const list = (v, most, of) => { if (!Array.isArray(v) || v.length > most) return null; const all = v.map(of); return all.every(Boolean) ? all : null; };
 // type: [who says it: 'host', 'guest' or 'all', what it has to be, how it goes]. 'all' = the host passes it on to the rest
@@ -51,6 +51,7 @@ export const WORDS = {
   grip: ['all', d => whole(d?.net) ? { net: d.net, on: d.on === true, seat: whole(d.seat, PLAYERS) ? d.seat : null } : null, URGENT],   // it caught whoever says it, or they are free again
   spit: ['host', d => whole(d?.net) && share(d.harm, 1e4) && list(d.balls, 5, b => Array.isArray(b) && b.length === 2 && b.every(point) ? b : null) ? { net: d.net, harm: d.harm, balls: d.balls } : null, URGENT],
   burst: ['host', d => whole(d?.net) ? { net: d.net } : null, URGENT],
+  short: ['all', d => whole(d?.net) ? { net: d.net } : null, URGENT],   // whoever says it shot the machine of a Defibrillator
   clear: ['host', d => ({ boss: d?.boss === true })],
   call: ['host', () => ({})],
   ride: ['host', d => whole(d?.floor, 1e4) ? { floor: d.floor, seed: seedOf(d.seed) } : null],

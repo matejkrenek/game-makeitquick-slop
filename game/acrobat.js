@@ -26,7 +26,7 @@ const FLIGHT = [
 // From the middle of him, as the camera sees it: before him from the left, where his front is, behind him on the right, from below
 const LAMPS = [['#ffeccc', 22, [-1.1, 1.2, 2.1], 0.5, 4.2], ['#a8e6d2', 20, [1.5, 1.2, -1.6], 0.55, 3.6], ['#cfe4d8', 1.5, [0.6, -1.4, 1.6], 0.55, 3.6]];
 // How strong they are in maps that are darker or lighter than most
-const LIGHT = { hospital: 1.25, port: 1.8, rooftop: 1.2, sawmill: 1.8, mall: 0.7 };
+const LIGHT = { hospital: 1.25, tower: 1.3, port: 1.8, rooftop: 1.2, sawmill: 1.8, mall: 0.7 };
 const nothing = () => {}, silent = { play: nothing, loop: () => ({ set: nothing, stop: nothing }), fade: nothing, prepare: nothing, volume: nothing, ears: nothing, calm: nothing, stop: nothing };
 const ONE = new THREE.Vector3(1, 1, 1);
 
