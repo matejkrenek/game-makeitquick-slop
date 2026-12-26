@@ -166,7 +166,7 @@ const items = (list, top = 98) => list.map(([text, action, more], i) => ['menu-i
 const PLAYER = ['menu-music', { name: 'Music', ...at(254, 306, WIDE, HIGH) }];
 export const CHOICES = [['Sight', 'sight'], ['Muzzle', 'muzzle'], ['Laser & light', 'rail'], ['Gloves', 'gloves']];
 // Rows of the settings. A slider is a number from settings.js, the others are in `choices` of range/shooter.js
-export const SETTINGS = [['Volume', 'volume'], ['Music', 'music'], ['Mouse sensitivity', 'sense'], ['Aim', 'aiming'], ['Sprint', 'sprint'], ['Screen shake', 'effects'], ['First person', 'eyes'], ['View in rolls and flips', 'around'], ['Language', 'language']];
+export const SETTINGS = [['Volume', 'volume'], ['Music', 'music'], ['Mouse sensitivity', 'sense'], ['Aim', 'aiming'], ['Sprint', 'sprint'], ['Screen shake', 'effects'], ['First person', 'eyes'], ['View in rolls and flips', 'around'], ['Language', 'language'], ['Share my progress', 'telemetry', { show: 'measured' }]];
 // The page Graphics of the settings, all in `choices` of range/shooter.js. [text, name, true] is only read
 export const GRAPHICS = [['Fullscreen', 'fullscreen'], ['FPS limit', 'fps'], ['Now', 'drawn', true], null, ['Quality', 'quality'], ['Resolution', 'resolution'], ['Smooth edges', 'edges'], ['Shadows', 'shadows'], ['Shaded corners', 'corners'], ['Glow', 'glow'], ['Film grain and colours', 'film']];
 const PACK = ['Loadout', 'do:loadout'], CRATES = ['Crates', 'do:crates', { count: 'crates' }], FEATS = ['Achievements', 'do:achievements', { count: 'prizes' }], MORE = [['Settings', 'do:settings'], ['Controls', 'do:controls']], LEAVE = [['Main menu', 'do:menu']];
@@ -178,6 +178,12 @@ export const mainScreen = (id, name, title) => screen(id, name, [
   ['menu-back', {}], ['menu-shade', {}], ['menu-title', { ...at(50, 44, 300, 38), text: title, font: 'menu-name' }],
   play(102, 'do:modes'), ...items([PACK, CRATES, FEATS, ...MORE, ['Credits', 'do:credits']], 146), ['brass', { ...at(500, 24, 90, 16), right: true }], PLAYER,
   ['menu-version', at(50, 332, 60, 16)]
+]);
+// Once before the main menu, only where the game can send anything (game/reports.js). The first button is the one Enter presses, so nobody allows it by skipping through
+export const consentScreen = (id, name) => screen(id, name, [
+  ['menu-back', {}], ['menu-shade', {}], ['menu-title', { ...at(50, 44, 400, 38), text: 'Help make the game better?' }],
+  ...['When the game tells me how far you got, I see where players get stuck.', '', 'It sends what you play (mode, map, difficulty, players,', 'weapon), how it ends, achievements, time played,', 'language, version and the website you play on.', 'A random number tells players apart, no name and no e-mail.', 'The data is kept by PostHog in the EU.'].flatMap((text, i) => text ? [['menu-text', { ...at(50, 92 + i * 16, 420, 14), text }]] : []),
+  ...items([["Don't allow", 'do:refuse', { key: 'Esc' }], ['Allow', 'do:allow']], 218), ['menu-note', { ...at(50, 276, 400, 12), text: 'You can change it at any time in Settings' }]
 ]);
 // In the place of the first screen for who plays for the first time, see tutorial/first.js. The language is here too, the rest of the settings can wait
 export const welcomeScreen = (id, name) => screen(id, name, [
@@ -255,7 +261,7 @@ export const changesScreen = (id, name) => screen(id, name, [
 ]);
 export const settingsScreen = (id, name) => screen(id, name, [
   ['menu-back', {}], ['menu-title', { ...at(50, 48, 300, 30), text: 'Settings' }], ...items([['Keys', 'do:keys'], ['Graphics', 'do:graphics'], ['Back', 'do:back', { key: 'Esc' }]]), ['menu-note', { ...at(50, 330, 300, 12), text: 'Songs: freemusicarchive.org and free-stock-music.com, authors and licences are in the player' }],
-  ...SETTINGS.map(([text, of], i) => [RANGES[of] ? 'menu-slider' : 'menu-row', { name: text, ...at(254, 56 + i * 22, 336, 21), text, of }])
+  ...SETTINGS.map(([text, of, more], i) => [RANGES[of] ? 'menu-slider' : 'menu-row', { name: text, ...at(254, 56 + i * 22, 336, 21), text, of, ...more }])
 ]);
 // The page Keys of the settings: two columns of actions from keys.js
 export const BINDS = [

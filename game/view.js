@@ -16,6 +16,7 @@ import { loadModes } from '../ui/modes.js';
 import { settings } from '../ui/settings.js';
 import { createDebug } from './debug.js';
 import { music } from './music.js';
+import { telemetry } from './telemetry.js';
 
 export function createGameView(root) {
   const host = () => { const el = document.createElement('div'); el.style.cssText = 'position:absolute;inset:0;visibility:hidden'; root.append(el); return el; };
@@ -41,14 +42,14 @@ export function createGameView(root) {
     });
   }
   function leave() { const { stage } = places[now]; debug.show(false); stage.sound(false); stage.stop(); }
-  const menu = (open = 'menu') => { leave(); run('range', open).catch(failed('range')); };
+  const menu = (open = 'menu') => { leave(); telemetry.left(); run('range', open).catch(failed('range')); };
   // The range is behind the menu, only its weapons may still be on their way
   async function range() {
     const { stage } = places.range, { data } = stage;
     if (waits) return;
     waits = data.range_loading = true;
     try { await stage.equip(); } catch (e) { return failed('weapon')(e); } finally { data.range_loading = waits = false; }
-    if (seen && now === 'range' && stage.ui.screen === 'menu-modes' && navigator.userActivation?.isActive !== false) stage.enter('range');
+    if (seen && now === 'range' && stage.ui.screen === 'menu-modes' && navigator.userActivation?.isActive !== false) { telemetry.opened('range'); stage.enter('range'); }
   }
   // The loadout from the pause of a place, or crates from its end: the one screen for all of them hangs over the range, the place stands meanwhile
   const loadout = () => visitTo('menu-loadout'), crates = () => visitTo('menu-crates');
@@ -86,6 +87,7 @@ export function createGameView(root) {
     data.loading = waits = false;
     if (!seen || now !== 'range') return;
     leave();
+    telemetry.opened('zombies');
     await run('arena', places.arena.stage.home());
   }
   async function horde() {
@@ -107,6 +109,7 @@ export function createGameView(root) {
     data[loads] = waits = false;
     if (!seen || now !== 'range') return;
     leave();
+    telemetry.opened(game);
     await run('duel', places.duel.stage.home());
   }
   // The room of a friend, who says what is played there. What goes wrong is said by the screen of the duel
@@ -128,6 +131,7 @@ export function createGameView(root) {
     for (const f of off) f?.();
     if (!seen || now !== from) { room?.leave(); return; }
     leave();
+    telemetry.opened(name === 'arena' ? 'zombies' : room?.data?.game === 'teams' ? 'teams' : 'free', true);
     await run(name, name + '-friend');
     await places[name].stage.join(found);
   }
@@ -151,6 +155,7 @@ export function createGameView(root) {
     if (!seen || now !== 'range') return;
     leave();
     places.assembly.stage.fresh();
+    telemetry.opened('assembly');
     await run('assembly', places.assembly.stage.home());
   }
   async function bench() {
@@ -172,6 +177,7 @@ export function createGameView(root) {
     if (!seen || now !== 'range') return;
     offers = false;
     leave();
+    telemetry.opened('tutorial');
     places.tutorial.stage.fresh();
     await run('tutorial', places.tutorial.stage.home());
     if (now === 'tutorial' && navigator.userActivation?.isActive !== false) places.tutorial.stage.enter('tutorial');
@@ -187,9 +193,12 @@ export function createGameView(root) {
     } catch (e) { el.remove(); throw e; }
   }
   function untaught() { offers = false; known(); places.range.stage.show('menu'); }
+  const first = () => offers ? 'menu-welcome' : 'menu';
+  menu.first = () => places.range.stage.show(first());
   function open() {
     left();
-    return run(now, now === 'range' && screen === 'menu' ? offers ? 'menu-welcome' : 'menu' : places[now].stage.home?.() ?? now + '-away').then(() => {
+    telemetry.begin();
+    return run(now, now === 'range' && screen === 'menu' ? (telemetry.asks && !wants ? 'menu-consent' : first()) : places[now].stage.home?.() ?? now + '-away').then(() => {
       loadModes();
       if (ready || !seen) return;
       // Who comes to a friend gets the duel first

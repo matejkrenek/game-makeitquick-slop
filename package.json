@@ -1,6 +1,6 @@
 {
   "name": "game-makeitquick-slop",
-  "version": "0.84.0",
+  "version": "0.86.0",
   "description": "MakeItQuick Slop: a first person shooting range about handling a pistol, built on Slopforge Engine",
   "private": true,
   "type": "module",
