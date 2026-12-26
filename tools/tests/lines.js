@@ -5,7 +5,7 @@ import { registerHooks } from 'node:module';
 
 const fake = `
 class V { constructor(x = 0, y = 0, z = 0) { this.x = x; this.y = y; this.z = z; } set(x, y, z) { this.x = x; this.y = y; this.z = z; return this; } copy(o) { return this.set(o.x, o.y, o.z); } add(o) { return this.set(this.x + o.x, this.y + o.y, this.z + o.z); } }
-class R { set() { return this; } copy() { return this; } }
+class R { set() { return this; } copy() { return this; } setFromEuler() { return this; } multiply() { return this; } premultiply() { return this; } }
 class O { constructor() { this.position = new V(); this.rotation = new R(); this.quaternion = new R(); this.layers = { set() {} }; } add() {} updateProjectionMatrix() {} updateMatrixWorld() {} }
 export { V as Vector3, R as Quaternion, R as Euler, R as Matrix4, O as Group, O as PerspectiveCamera };
 export class Box3 { constructor(min, max) { this.min = min; this.max = max; } copy(b) { this.min = b.min; this.max = b.max; return this; } expandByScalar() { return this; } }

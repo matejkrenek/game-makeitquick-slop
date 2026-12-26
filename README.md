@@ -514,10 +514,10 @@ A weapon is chosen and lies there with an empty magazine and one round in the ba
 - `view.js` the place: choice of a weapon, the routine, the test shots, the result. Another weapon = how it comes apart, a line in `ROUTINES` and in the test
 
 ## Tutorial
-A yard of three lanes where the player learns one move after another. Every obstacle goes across the whole lane and a gate after it opens once the lesson is done, so nobody runs past anything. A lesson can be skipped in the pause, then the player stands where the next one begins. Nothing goes wrong there: flips and vaults never fail. Whoever has nothing saved in the browser yet is offered it once, in the place of the main menu and after the question about telemetry (`menu-welcome`), later it is one of the modes. Who comes by the link of a friend is not asked.
+A yard of five lanes where the player learns one move after another. Every move has a part of a lane for itself. What it needs goes across the whole lane and a gate after it, with the number of the next part, opens once the lesson is done, so nobody runs past anything. A lesson can be skipped in the pause, then the player stands where the next one begins. Nothing goes wrong there: flips and vaults never fail. Whoever has nothing saved in the browser yet is offered it once, in the place of the main menu and after the question about telemetry (`menu-welcome`), later it is one of the modes. Who comes by the link of a friend is not asked.
 
-- `lessons.js` what is taught: the text, the keys, what counts and how much of it. It runs in Node. Moves come from `shooter.combo.did()` by their ids in `arena/style.js`, the rest from `watch()` in `view.js`
-- `plan.js` where everything stands, in numbers, and which lesson opens which gate. `place.js` draws it
+- `lessons.js` what is taught: the text, the keys, what counts and how much of it. It runs in Node. Moves come from `shooter.combo.did()` by their ids in `arena/style.js`, the rest from `watch()` in `view.js`, such as a vault straight from a run along a wall (`wall-vault`). `tip` = the second line, what the move is good for
+- `plan.js` where everything stands, in numbers, which lesson opens which gate, the yellow walls to run along (`RUNS`) and the bags to kick and push (`BAGS`). `place.js` draws it. A bag is somebody to strike as `shooter.melee` wants them (see Strikes)
 - `hud.js` the lesson at the top of the screen, `first.js` whether somebody plays for the first time
 - Another lesson = a line in `LESSONS` with its place in `at`, its text in `lang/cs.js`, and what it needs in `THINGS` and `GATES`. `tools/tests/tutorial.test.js` goes through the yard with the body of the engine
 

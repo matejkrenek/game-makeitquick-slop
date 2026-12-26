@@ -12,12 +12,12 @@ import { LESSONS, createCourse } from './lessons.js';
 import { buildYard } from './place.js';
 import { START, Z } from './plan.js';
 
-const FAST = 3.4, END = 1.6;   // m/s that count as a sprint, s after the last lesson
+const FAST = 3.4, END = 1.6, OFF = 0.35;   // m/s that count as a sprint, s after the last lesson, s after a run along a wall when a vault still belongs to it
 
 export const screens = () => [
   screen('tutorial', 'Tutorial', [
     ['text', { name: 'Speed', a: 'lt', x: 10, y: 6, w: 60, h: 12, text: '{fps} fps', font: 'small', color: '#9aa097', edge: 'none' }],
-    ['tutorial-lesson', { a: 'ct', x: 0, y: 14, w: 320, h: 74 }],
+    ['tutorial-lesson', { a: 'ct', x: 0, y: 14, w: 320, h: 84 }],
     ['hud-rounds', { a: 'cb', x: 0, y: -10, w: 92, h: 30 }],
     ['hud-hints', { a: 'cb', x: 0, y: -52, w: 400, h: 14 }]
   ]),
@@ -33,7 +33,7 @@ export const screens = () => [
 export function createTutorialStage(host, { menu, music }) {
   // Nothing goes wrong while somebody learns it
   const shooter = createShooter({ room: 'field', fighter: 'player', clumsy: null }), heat = createHeat(12), lesson = { now: null, was: null, at: 0, count: LESSONS.length, got: 0, share: 0, since: 0 };
-  let yard = null, body = null, took = 0, skipped = 0, ends = 0, yaw = 0, pitch = 0, x = 0, z = 0;
+  let yard = null, body = null, took = 0, skipped = 0, ends = 0, yaw = 0, pitch = 0, ran = 9, over = null, x = 0, z = 0;
   const course = createCourse({ onDone(done, last) {
     yard.open(done.id);
     Object.assign(lesson, { was: done, since: 0 });
@@ -42,6 +42,8 @@ export function createTutorialStage(host, { menu, music }) {
   } });
   // Moves tell what they are, see did() in shooter.js
   shooter.combo = { did: id => course.tell(id), drop() {} };
+  // The bags
+  shooter.melee = { others: () => yard.bags.map(b => b.one), onHit(hit, id) { yard.bags.find(b => b.one === hit.one).strike(hit, id); if (stage.person.airborne && id.startsWith('kick')) course.tell('fly-kick'); } };
   shooter.onBegin = what => { if (what === 'reload') course.tell('load'); };
 
   function put([to, there, way]) {
@@ -74,14 +76,19 @@ export function createTutorialStage(host, { menu, music }) {
     Object.assign(lesson, { now, at, got, share });
   }
   // What the body did since the last picture
-  function watch() {
+  function watch(dt) {
     const { person } = stage, far = Math.hypot(person.position.x - x, person.position.z - z);
     course.tell('turn', Math.abs(person.yaw - yaw) + Math.abs(person.pitch - pitch));
     if (!person.airborne && far < 1) {
       course.tell('walk', far);
       if (person.speed > FAST && !person.sliding) course.tell('run', far);
-      if (person.crouch > 0.6 && !person.sliding) course.tell('crouch', far);
+      if (person.lying) course.tell('crawl', far);
+      else if (person.crouch > 0.6 && !person.sliding) course.tell('crouch', far);
     }
+    // From the wall over an edge
+    ran = person.wallrun ? 0 : ran + dt;
+    if (person.vault && person.vault !== over && ran < OFF) course.tell('wall-vault');
+    over = person.vault;
     follow();
   }
   const stage = createStage3d(host, {
@@ -103,7 +110,7 @@ export function createTutorialStage(host, { menu, music }) {
       const real = dt / s.loop.speed, { data } = s;
       shooter.update(dt, s);
       body.pose(dt, shooter.gun.hands.arms);
-      watch();
+      watch(dt);
       yard.update(dt);
       shooter.after(dt, s);
       body.draw(dt);

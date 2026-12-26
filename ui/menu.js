@@ -187,7 +187,7 @@ export const consentScreen = (id, name) => screen(id, name, [
 ]);
 // In the place of the first screen for who plays for the first time, see tutorial/first.js. The language is here too, the rest of the settings can wait
 export const welcomeScreen = (id, name) => screen(id, name, [
-  ['menu-back', {}], ['menu-shade', {}], ['menu-title', { ...at(50, 44, 300, 38), text: 'First time here?', font: 'menu-name' }], ['menu-text', { ...at(50, 82, 300, 14), text: 'Learn the moves in about three minutes' }],
+  ['menu-back', {}], ['menu-shade', {}], ['menu-title', { ...at(50, 44, 300, 38), text: 'First time here?', font: 'menu-name' }], ['menu-text', { ...at(50, 82, 300, 14), text: 'Learn the moves in about five minutes' }],
   play(110, 'do:tutorial', { text: 'Start the tutorial', loads: 'tutorial_loading' }), ...items([['Skip it', 'do:untaught', { key: 'Esc' }]], 154), ...rows([['Language', 'language']], 196),
   ['menu-note', { ...at(50, 222, 300, 12), text: 'You find it later under Play' }]
 ]);
