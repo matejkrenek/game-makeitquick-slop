@@ -21,6 +21,8 @@ export function createHeights(walls) {
   const heights = {
     // The highest thing under a place that is not over `limit`, 0 = the ground
     top(x, z, limit, r = 0.12) { let y = 0; for (const b of walls()) if (b.max.y > y && b.max.y <= limit && away(b, x, z) < r) y = b.max.y; return y; },
+    // The place on that thing itself for somebody who hangs over its rim, `r` from its sides or in the middle of it when it is narrow
+    onto(x, z, y, r) { const b = walls().filter(b => b.max.y === y).sort((a, b) => away(a, x, z) - away(b, x, z))[0], into = (v, a, b) => b - a < 2 * r ? (a + b) / 2 : min(max(v, a + r), b - r); return b ? { x: into(x, b.min.x, b.max.x), z: into(z, b.min.z, b.max.z) } : null; },
     // Whether a body that stands at y does not fit there
     blocked(x, z, y, r = 0.2) { for (const b of walls()) if (b.max.y > y + STEP && b.min.y < y + 1.6 && away(b, x, z) < r) return true; return false; },
     sight(x0, y0, z0, x1, y1, z1) { for (const b of walls()) if (through(b, x0, y0, z0, x1, y1, z1, 0)) return false; return true; },
