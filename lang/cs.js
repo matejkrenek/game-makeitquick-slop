@@ -163,5 +163,15 @@ export default {
   'Waiting for players': 'Čeká se na hráče', 'Free place': 'Volné místo', 'host': 'hostitel', 'bot': 'bot', 'Ready': 'Připraven', 'Playing': 'Ve hře',
   // How far the player gets, with their permission
   'Share my progress': 'Posílat můj postup', 'Help make the game better?': 'Pomůžeš hru zlepšit?', 'When the game tells me how far you got, I see where players get stuck.': 'Když mi hra pošle, kam ses dostal, uvidím, kde se hráči zasekávají.',
-  "Don't allow": 'Nepovolit', 'Allow': 'Povolit', 'You can change it at any time in Settings': 'Kdykoli to změníš v Nastavení'
+  "Don't allow": 'Nepovolit', 'Allow': 'Povolit', 'You can change it at any time in Settings': 'Kdykoli to změníš v Nastavení',
+  // Feedback and the questions after a game
+  'Feedback': 'Zpětná vazba', 'Fun': 'Zábava', 'Shooting': 'Střelba', 'Movement and tricks': 'Pohyb a triky', 'Zombies and bots': 'Zombíci a boti', 'Smoothness': 'Plynulost',
+  'Menu': 'Menu', 'Maps': 'Mapy', 'Yes': 'Ano', 'Maybe': 'Možná', 'No': 'Ne', 'Opinion': 'Názor',
+  'What is good and what is not?': 'Co se povedlo a co ne?', 'Bug': 'Chyba', 'What happened, and what did you do before it?': 'Co se stalo a co tomu předcházelo?', 'Idea': 'Nápad', 'What would you add or change?': 'Co přidat nebo změnit?', 'Did you enjoy it?': 'Bavilo tě to?',
+  'Not at all': 'Vůbec', 'A little': 'Trochu', 'It was okay': 'Šlo to', 'Very much': 'Moc', 'How hard was it?': 'Jak to bylo těžké?', 'Too easy': 'Moc lehké',
+  'Just right': 'Tak akorát', 'Too hard': 'Moc těžké', 'Did anything go wrong?': 'Pokazilo se něco?', 'Nothing': 'Nic', 'A small bug': 'Malá chyba', 'A big bug': 'Velká chyba',
+  'How was that game?': 'Jaká byla hra?', 'What should be different?': 'Co by mělo být jinak?', 'You do not have to write anything': 'Psát nic nemusíš', 'Not now': 'Teď ne', 'Send': 'Odeslat', 'Sending…': 'Odesílám…',
+  'It was not sent. Try again, or turn off what blocks ads.': 'Neodeslalo se to. Zkus to znovu, nebo vypni blokování reklam.', 'Thank you!': 'Díky!', 'The developer mode sends nothing': 'Vývojářský režim nic neposílá', 'You can write more under Feedback in the menu': 'Víc můžeš napsat v menu pod Zpětná vazba', 'I read every message.': 'Každou zprávu si přečtu.', 'Write another one': 'Napsat další',
+  'Rate what you like, 5 is the best': 'Ohodnoť, co chceš, 5 je nejlepší', 'Your favourite mode': 'Tvůj oblíbený mód', 'Would you tell a friend about it?': 'Řekneš o hře kamarádovi?', 'Message': 'Zpráva', 'E-mail, only if you want a reply': 'E-mail, jen když chceš odpověď', 'The version, your browser and the size of its window are sent with it.': 'Přidá se verze hry, tvůj prohlížeč a velikost okna.',
+  'Rate at least one thing or write something.': 'Ohodnoť aspoň jednu věc, nebo něco napiš.', 'The e-mail is not complete.': 'E-mail není celý.'
 };

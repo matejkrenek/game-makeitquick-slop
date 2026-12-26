@@ -5,6 +5,7 @@ import { changes } from './changes.js';
 import { controls } from './controls.js';
 import { crates } from './crates.js';
 import { credits } from './credits.js';
+import { feedback } from './feedback.js';
 import { home } from './home.js';
 import { loadout } from './loadout.js';
 import { lobby } from './lobby.js';
@@ -17,7 +18,7 @@ import { pick } from './pick.js';
 import { settings } from './settings.js';
 
 export const PAGES = {
-  '': home, achievements, fullscreen: whole, consent, welcome, modes, crates, loadout, lobby, names, pause, controls, pick, over, films, settings, changes, credits,
+  '': home, achievements, fullscreen: whole, consent, welcome, modes, crates, loadout, lobby, names, pause, controls, pick, over, films, settings, changes, credits, feedback,
   shop: merchant,
   empty: { title: '', draw() {} }
 };

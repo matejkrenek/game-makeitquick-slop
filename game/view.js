@@ -21,7 +21,7 @@ import { createDebug } from './debug.js';
 import { isHorde } from './find.js';
 import { find } from './finding.js';
 import { music } from './music.js';
-import { telemetry } from './telemetry.js';
+import { asking, telemetry } from './telemetry.js';
 
 export function createGameView(root) {
   const host = () => { const el = document.createElement('div'); el.style.cssText = 'position:absolute;inset:0;visibility:hidden'; root.append(el); return el; };
@@ -32,7 +32,7 @@ export function createGameView(root) {
   let places = null, now = 'range', screen = 'menu', visit = '', seen = false, ready = null, waits = false;
   const cover = createLoading(root);   // over everything while a mode is made
   const won = createWon(root);   // the note about a new achievement
-  const debug = createDebug(root, { train() { places.range.stage.show('menu-modes'); settings.set('players', '2'); opens.free(); }, zombies() { places.range.stage.show('menu-modes'); opens.arena(); } });   // gifts, not in the page for players
+  const debug = createDebug(root, { train() { places.range.stage.show('menu-modes'); settings.set('players', '2'); opens.free(); }, zombies() { places.range.stage.show('menu-modes'); opens.arena(); }, asks() { asking.now('zombies'); places.range.stage.show('menu'); } });   // gifts, not in the page for players
   const failed = name => e => { console.error(e); note.textContent = tr('This did not load: {0}', e.message); root.append(note); };
 
   function run(name, open) {

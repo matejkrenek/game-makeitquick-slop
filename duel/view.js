@@ -5,7 +5,7 @@ import { Frustum, Matrix4, Sphere, Vector3 } from 'three';
 import { achieve } from '../achievements/own.js';
 import { calls } from '../game/find.js';
 import { find } from '../game/finding.js';
-import { telemetry } from '../game/telemetry.js';
+import { asking, telemetry } from '../game/telemetry.js';
 import { createWitness } from '../achievements/witness.js';
 import { FINISH, finishOf } from '../arena/combo.js';
 import { STRIKES, toss } from '../arena/strikes.js';
@@ -107,6 +107,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, other: els
       const { data } = stage;
       tell('match', { won, level: level(), online: friend.on, to: match.to, others: Math.max(...points(match).slice(1)), behind: trailed, shots: data.shots });
       telemetry.tell('match_finished', { won, map: place.id, level: friend.on ? null : level(), players: teams ? 4 : size, points: match.to, friends: friend.on });
+      asking.played(teams ? 'teams' : 'free');
       pay(forDuel({ won, level: level(), to: match.to, people: teams ? 2 : size }));
       Object.assign(data, { won, table: tableOf(), score: points(match), names: sides().map(teamOf), result: won ? 'You won' : 'You lost', kills: size > 3 && !teams ? match.kills.me : points(match.kills).join(' : '), combo: combo.best > 1 ? `×${combo.best.toFixed(1)}` : 'none', accuracy: data.shots ? `${Math.round(100 * hits / data.shots)} %` : 'none', against: friend.on ? '' : shooter.choices.level });
       friend.end();

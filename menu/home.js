@@ -1,5 +1,6 @@
-// The first page of the menu: words under each other, the chosen one grows
+// The first page of the menu: words under each other, the chosen one grows. After some games the window with questions is over it (after.js)
 import { collection } from '../collection/own.js';
+import { after } from './after.js';
 import { t } from './kit.js';
 
 const WORDS = [['Play', 'modes'], ['Loadout', 'loadout'], ['Crates', 'crates'], ['Achievements', 'achievements'], ['Settings', 'settings']];
@@ -11,5 +12,9 @@ export const home = {
     const { shooter } = page.data;
     const counts = { crates: shooter.crates, achievements: shooter.prizes };
     page.words(WORDS.map(([name, id]) => [t(name), id, { count: counts[id] }]));
-  }
+    after.open(page);
+  },
+  does: after.does,
+  key: after.key,
+  leave: after.leave
 };

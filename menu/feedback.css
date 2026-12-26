@@ -1,0 +1,31 @@
+/* The page Feedback and the window with questions after a game, which is made as the one in find.css */
+.ds-menu .writes{all:unset;box-sizing:border-box;display:block;width:100%;padding:.6cqw .8cqw;background:#e6e4d814;box-shadow:inset 0 0 0 1px #e6e4d840;color:var(--ink);font:500 max(11px,1.25cqw)/1.35 Jost,sans-serif;user-select:text;cursor:text;white-space:pre-wrap;overflow-wrap:anywhere;overflow-y:auto;scrollbar-width:thin}
+.ds-menu .writes:focus{box-shadow:inset 0 0 0 .13cqw var(--ink)}
+.ds-menu .writes::placeholder{color:var(--ink);opacity:.55}
+.ds-menu textarea{pointer-events:auto}
+.thanks{height:100%;display:grid;place-content:center;justify-items:center;gap:1cqw;text-align:center}
+.ds-menu .thanks h2{margin:0;font-size:3.4cqw;font-weight:800;font-style:italic;line-height:1.05;text-transform:uppercase}
+.thanks p{margin:0 0 1cqw;font-size:max(12px,1.5cqw);font-weight:500;font-style:normal}
+
+.p-feedback #panel>.slab{height:100%;padding:1.2cqw 1.8cqw}
+.form{display:grid;grid-template-columns:24.5cqw 1fr;gap:2.4cqw}
+.form section{display:flex;flex-direction:column;min-height:0}
+.form h3{margin:0 0 .5cqw;font-size:max(11px,1.25cqw);font-weight:800;font-style:italic;line-height:1.25}
+.rate{flex:1;display:grid;grid-template-columns:1fr repeat(5,2cqw);gap:.3cqw;align-items:center;font-size:max(11px,1.25cqw);line-height:1}
+.rate button{height:1.8cqw;display:grid;place-items:center;background:#e6e4d817;font-weight:800;font-style:italic;font-size:1.05cqw}
+.form .marks{display:flex;flex-wrap:wrap;gap:.35cqw}
+.form .marks button{padding:.5cqw .7cqw;background:#e6e4d817;font-size:max(10px,1.12cqw);line-height:1.1}
+.ds-menu .form :is(.rate,.marks) button:hover{background:#e6e4d833}
+.ds-menu .form :is(.rate,.marks) button[aria-pressed=true]{background:var(--bone);color:var(--key);font-weight:800;font-style:italic}
+.form .asked{display:flex;align-items:center;justify-content:space-between;gap:1cqw;margin-top:.9cqw}
+.form .asked h3{margin:0}
+.ds-menu .form textarea{flex:1;min-height:0;margin:.6cqw 0}
+.form footer{display:flex;align-items:center;gap:1.4cqw;margin-top:.8cqw}
+.form footer p{flex:1;margin:0;font-size:max(10px,1.05cqw);line-height:1.3}
+
+.ds-menu .after section{width:50cqw;min-height:20cqw;font-size:1.3cqw}
+.after h3{margin:1.2cqw 0 .55cqw}
+.after .reply{height:2.9cqw;display:grid;place-items:center;padding:0 .4cqw;text-align:center;font-size:max(11px,1.2cqw);line-height:1.1}
+.ds-menu .after textarea{height:4.8cqw}
+.after footer{margin-top:1.4cqw}
+.after .thanks{min-height:16cqw}
