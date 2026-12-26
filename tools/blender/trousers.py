@@ -1,12 +1,13 @@
 """Makes the trousers of the fighter, models/trousers-cut-<cut>.gltf.json, and trousers-<skin>-colour.webp, a picture of colours for every skin. Normals and occlusion + roughness + metal are pictures of the cut, shared by all its skins.
 python tools/blender/trousers.py <folder data of makehuman-data 1.1.1 from Ubuntu> <targets.npz of the package makehuman 1.3.2 from PyPI> [skins] [texture size]     no skin = all of them; `1024` a quick draft
 `spots` makes only models/trousers-spots.webp, where the colours of a camouflage are, the same for every cut. It is made with all skins too.
-Every model is one mesh `trousers` on the bones Hips, UpLeg and Leg of fighter.gltf.json, figure.wear('trousers', model) of the engine puts it on instead of the one of the fighter.
+Every model is one mesh `trousers` on the bones Hips, UpLeg and Leg, long ones on Foot too, of fighter.gltf.json, figure.wear('trousers', model) of the engine puts it on instead of the one of the fighter.
 Cuts (width, folds, pockets, seams, belts) and paints are in trouser_skins.py. How they become a mesh:
 1. sewn(): each leg is a net of rows (from the hem to the waist) and columns (from the inner seam around the front, the side and the back), both legs are joined in the middle above the crotch, as real trousers are sewn
 2. fallen(): cloth of that net, longer than the leg, falls on the body by simulation, so the folds are real. About a minute for a cut, kept in the folder of temporary files until the cut changes
 3. Every place in the pictures is a place on that net, so heights of seams, stitches and threads are asked there and nothing has to be rendered. Pockets, flaps, pads, loops and the belt are nets of their own that lie on the first one
 Millimetres, right, up, back, as in fighter.py. The belt is at 1000 mm. The hem holds the shaft of the boot at 186 mm and nothing hangs lower; boots stay inside of the ellipse 48 x 57 mm there.
+A cut with `mouth` is long: its hem is open and falls over the shoe, around the ellipse MOUTH, whose front is higher than its back.
 """
 import base64
 import hashlib
@@ -58,10 +59,10 @@ weight /= weight.sum(1, keepdims=True)
 arms = (np.abs(body[:, 0]) > 230) & (body[:, 1] > 500)
 
 STEP = 3.0
-low, high = np.array([-300.0, 90, -230]), np.array([300.0, 1200, 190])
+low, high = np.array([-300.0, 60, -230]), np.array([300.0, 1200, 190])
 shape = np.ceil((high - low) / STEP).astype(int)
 wall = np.zeros(shape, bool)
-corners = body[quads[~arms[quads].any(1) & (body[quads][:, :, 1] > 60).any(1) & (body[quads][:, :, 1] < 1240).any(1)]]
+corners = body[quads[~arms[quads].any(1) & (body[quads][:, :, 1] > 30).any(1) & (body[quads][:, :, 1] < 1240).any(1)]]
 steps = (np.maximum(np.linalg.norm(corners[:, 0] - corners[:, 2], axis=1), np.linalg.norm(corners[:, 1] - corners[:, 3], axis=1)) / STEP * 1.6).astype(int) + 2
 for n in np.unique(steps):
     a, b, c, d = corners[steps == n].transpose(1, 0, 2)
@@ -90,9 +91,11 @@ def outwards(p, melt):
 # --- The net of a leg
 HEM, TOP = 186, 1021
 BOOT = np.array([ANKLE[0] - 1, ANKLE[2] + 8])                    # the middle of the shaft of the boot from above
-FALL = ('hem', 'held', 'longer', 'behind', 'wider', 'stiff', 'shear', 'steps', 'drag')
+MOUTH = np.array([201.0, -21, 50, 82])                        # the largest boot at 90 mm: its middle and halves
+TILT = 0.13                                  # how much higher the hem of long ones is in front than behind
+FALL = ('mouth', 'floor', 'hem', 'held', 'longer', 'behind', 'wider', 'stiff', 'shear', 'steps', 'drag')
 ALONG, AROUND = 5.5, 112                     # mm between rows, columns
-MIDDLE = np.array([[186, *BOOT], [250, 190, -7], [320, 181, -4], [400, 174, -5], [480, 161, -14], [560, 142, -29], [640, 129, -37], [760, 113, -42]])
+MIDDLE = np.array([[92, *MOUTH[:2]], [186, *BOOT], [250, 190, -7], [320, 181, -4], [400, 174, -5], [480, 161, -14], [560, 142, -29], [640, 129, -37], [760, 113, -42]])
 
 
 def loop(cut, y):
@@ -124,8 +127,9 @@ def sewn(cut):
     """The right leg as [row, column] -> point, the number of the first row over the crotch, and for each place: mm around from the side seam (front +), mm up as the cloth is measured"""
     rows, heights = [], []
     turn = np.linspace(-np.pi, np.pi, AROUND + 1)
+    cx, cz, wide, deep = MOUTH + [0, 0, 3, 3] if cut.mouth else (*BOOT, 51, 60)
     for y, more in cut.hem:                  # around the boot
-        rows.append(np.stack([BOOT[0] + np.cos(turn) * (51 + more), np.full(AROUND + 1, float(y)), BOOT[1] + np.sin(turn) * (60 + more)], 1))
+        rows.append(np.stack([cx + np.cos(turn) * (wide + more), np.full(AROUND + 1, float(y)), cz + np.sin(turn) * (deep + more)], 1))
     first, crotch = cut.hem[-1][0] + ALONG, None
     for y in np.linspace(first, TOP, int((TOP - first) / ALONG) + 1):
         c, closed = loop(cut, y)
@@ -183,7 +187,7 @@ def add(name, points, faces):
 def fallen(cut):
     """Both legs [side, row, column] -> point after the cloth fell. Threads keep their length, bends cost a little, the body and the boots push it out"""
     net, crotch, around, up = sewn(cut)
-    known = [repr((k, np.asarray(x).tolist())) for k, x in sorted(vars(cut).items()) if k in FALL] + [repr(net.sum())]
+    known = [repr((k, np.asarray(x).tolist())) for k in FALL for x in [getattr(cut, k)]] + [repr(net.sum())]
     kept = os.path.join(tempfile.gettempdir(), 'trousers-' + hashlib.sha1(''.join(known).encode()).hexdigest()[:12] + '.npy')
     if os.path.exists(kept):
         return np.load(kept), crotch, around, up
@@ -195,7 +199,7 @@ def fallen(cut):
     y, row = first[:, 1], np.broadcast_to(np.arange(rows)[None, :, None], number.shape).reshape(-1)[used]
     # The cloth is longer and wider than the net it starts from
     centre = np.stack([np.sign(first[:, 0]) * np.interp(y, MIDDLE[:, 0], MIDDLE[:, 1]) * ease(860, 800, y), np.interp(y, MIDDLE[:, 0], MIDDLE[:, 2])], 1)
-    level = np.arange(HEM - 20, TOP + 20.0)
+    level = np.arange(cut.floor - 20, TOP + 20.0)
     cloth = first.copy()
     cloth[:, 1] = np.interp(y, level, np.cumsum(np.interp(level, *cut.longer)))
     behind = ease(-20, 60, first[:, 2] - centre[:, 1])            # and it is bent behind the knee
@@ -229,7 +233,11 @@ def fallen(cut):
                     pair = pair[~np.isin(pair[:, 0] * size + pair[:, 1], take[:, 0] * size + take[:, 1])]
     # Where nothing may be: the body and the boots
     x, h, z = np.meshgrid(*[low[i] + (np.arange(shape[i]) + 0.5) * STEP for i in range(3)], indexing='ij')
-    shaft = np.maximum((np.hypot((np.abs(x) - BOOT[0]) / 48, (z - BOOT[1]) / 57) - 1) * 50, h - 226)
+    if cut.mouth:                            # a boot gets longer to its foot
+        cx, cz, wide, deep = (np.interp(h, [92, 150, 186], [m, m * 0.25 + b * 0.75, b]) for m, b in zip(MOUTH, (*BOOT, 48, 57)))
+    else:
+        cx, cz, wide, deep = *BOOT, 48, 57
+    shaft = np.maximum((np.hypot((np.abs(x) - cx) / wide, (z - cz) / deep) - 1) * 50, h - 226)
     solid = np.minimum(ndimage.gaussian_filter(field, 5 / STEP, mode='nearest'), shaft).astype(np.float32)
     slope = [g.astype(np.float32) for g in np.gradient(ndimage.gaussian_filter(solid, 1), STEP)]
     held = ((row <= cut.held) | (y > TOP - 26)).astype(np.float32)
@@ -258,8 +266,10 @@ def fallen(cut):
             new[on] += n * deep[on, None]
             moved = new[on] - q[on]
             new[on] -= 0.5 * (moved - n * (moved * n).sum(1)[:, None])
-        new[:, 1] = np.maximum(new[:, 1], HEM)
+        new[:, 1] = np.maximum(new[:, 1], cut.floor)
         speed, q = (new - q) / dt, new
+    if cut.mouth:
+        q[:, 1] -= TILT * (q[:, 2] - MOUTH[1]) * ease(230, cut.floor, q[:, 1])
     result = q[back].astype(float)
     say(cut.name, 'fell', len(q), 'points in', len(groups), 'groups, still', np.linalg.norm(speed, axis=1).mean().round(1), 'mm/s')
     np.save(kept, result)
@@ -496,7 +506,7 @@ class Shape:
             packed[y:y + h, x:x + w] = np.round(np.clip(np.stack([shade, made.rough, made.metal], -1), 0, 1) * 255).reshape(h, w, 3)
             self.known[slot] = made
         name = 'cut-' + self.cut.name
-        self.pictures = {'normal': press('normal', name, self.bleed(normal), 86), 'packed': press('packed', name, np.asarray(Image.fromarray(self.bleed(packed)).resize((SIZE // 2,) * 2, Image.BOX)), 80)}
+        self.pictures = {'normal': press('normal', name, self.bleed(normal), 74), 'packed': press('packed', name, np.asarray(Image.fromarray(self.bleed(packed)).resize((SIZE // 2,) * 2, Image.BOX)), 80)}
         write(name, self, self.pictures)     # skins of the cut share it, each has only its colours
 
     def bleed(self, sheet):
@@ -514,12 +524,12 @@ class Shape:
             c = np.clip(skin.paint(q, self.known[slot]), 0, 1)
             c = np.where(c < 0.0031308, c * 12.92, 1.055 * c ** (1 / 2.4) - 0.055)
             sheet[y:y + h, x:x + w] = np.round(c * 255).reshape(h, w, 3)
-        press('colour', name, self.bleed(sheet), 84)
+        press('colour', name, self.bleed(sheet), 77)
 
 
 def press(what, name, sheet, quality):
     file = f'trousers-{name}-{what}.webp' if name else f'trousers-{what}.webp'
-    Image.fromarray(sheet).save(os.path.join(MODELS, file), 'WEBP', quality=quality, method=5)
+    Image.fromarray(sheet).save(os.path.join(MODELS, file), 'WEBP', quality=quality, method=6)
     say(file, os.path.getsize(os.path.join(MODELS, file)) // 1024, 'kB')
     return file
 
@@ -527,26 +537,33 @@ def press(what, name, sheet, quality):
 def write(name, s, pictures):
     """The same kind of file as save.py makes, without the exporter: one skinned mesh and its bones."""
     w = s.shares.copy()
-    w[np.arange(len(w)), w.argmin(1)] = 0    # four bones at most
+    names, count = BONES, len(BONES)
+    if s.cut.mouth:                          # the hem over a shoe goes partly with the foot
+        foot = 0.5 * ease(190, 95, s.vertices[:, 1])[:, None]
+        w = np.concatenate([w * (1 - foot), w[:, [2, 4]] * foot], 1)
+        names, count = BONES + ['RightFoot', 'LeftFoot'], count + 2
+    if not s.cut.mouth:
+        w[np.arange(len(w)), w.argmin(1)] = 0    # four bones at most
     w[w < 0.01] = 0
     order_ = np.argsort(-w, 1)[:, :4]
     w = np.take_along_axis(w, order_, 1); w /= w.sum(1, keepdims=True)
     order_ = np.where(w > 0, order_, 0)
     mirror = np.array([-1, 1, 1])
-    places = np.stack([(HIP * [0, 1, 1]), HIP, KNEE, HIP * mirror, KNEE * mirror]) / 1000
-    back = np.tile(np.eye(4), (5, 1, 1)); back[:, 3, :3] = -places                    # matrices are written by columns
+    places = np.stack([(HIP * [0, 1, 1]), HIP, KNEE, HIP * mirror, KNEE * mirror, ANKLE, ANKLE * mirror])[:count] / 1000
+    back = np.tile(np.eye(4), (count, 1, 1)); back[:, 3, :3] = -places                    # matrices are written by columns
     data, views, accessors = b'', [], []
-    for values, kind, type_, target in ((s.vertices / 1000, np.float32, 'VEC3', 34962), (s.normals, np.float32, 'VEC3', 34962), (s.uv, np.float32, 'VEC2', 34962), (order_, np.uint8, 'VEC4', 34962), (w, np.float32, 'VEC4', 34962), (s.triangles.reshape(-1), np.uint16, 'SCALAR', 34963), (back.reshape(5, 16), np.float32, 'MAT4', None)):
+    for values, kind, type_, target in ((s.vertices / 1000, np.float32, 'VEC3', 34962), (s.normals, np.float32, 'VEC3', 34962), (s.uv, np.float32, 'VEC2', 34962), (order_, np.uint8, 'VEC4', 34962), (w, np.float32, 'VEC4', 34962), (s.triangles.reshape(-1), np.uint16, 'SCALAR', 34963), (back.reshape(count, 16), np.float32, 'MAT4', None)):
         values = np.asarray(values, kind)
         views.append({'buffer': 0, 'byteOffset': len(data), 'byteLength': values.nbytes, **({'target': target} if target else {})})
         accessors.append({'bufferView': len(views) - 1, 'componentType': {np.float32: 5126, np.uint8: 5121, np.uint16: 5123}[kind], 'count': len(values), 'type': type_, **({'min': values.min(0).tolist(), 'max': values.max(0).tolist()} if len(views) == 1 else {})})
         data += values.tobytes() + b'\0' * (-values.nbytes % 4)
     order = list(pictures)
+    above = [None, 0, 1, 0, 3, 2, 4][:count]                       # the bone each one hangs on
+    bones = [{'name': n, **({'children': kids} if (kids := [k for k in range(count) if above[k] == i]) else {}), 'translation': (places[i] - (places[above[i]] if i else 0)).tolist()} for i, n in enumerate(names)]
     gltf = {
-        'asset': {'version': '2.0', 'generator': 'tools/blender/trousers.py'}, 'scene': 0, 'scenes': [{'nodes': [6]}], 'extensionsUsed': ['EXT_texture_webp'],
-        'nodes': [{'name': 'Hips', 'children': [1, 3], 'translation': places[0].tolist()}] + [{'name': n, **({'children': [i + 2]} if n.endswith('UpLeg') else {}), 'translation': (places[i + 1] - places[0 if n.endswith('UpLeg') else i]).tolist()} for i, n in enumerate(BONES[1:])]
-        + [{'name': 'trousers', 'mesh': 0, 'skin': 0}, {'name': 'trousers-' + name, 'children': [0, 5]}],
-        'skins': [{'joints': [0, 1, 2, 3, 4], 'inverseBindMatrices': 6, 'skeleton': 0}],
+        'asset': {'version': '2.0', 'generator': 'tools/blender/trousers.py'}, 'scene': 0, 'scenes': [{'nodes': [count + 1]}], 'extensionsUsed': ['EXT_texture_webp'],
+        'nodes': bones + [{'name': 'trousers', 'mesh': 0, 'skin': 0}, {'name': 'trousers-' + name, 'children': [0, count]}],
+        'skins': [{'joints': list(range(count)), 'inverseBindMatrices': 6, 'skeleton': 0}],
         'meshes': [{'name': 'trousers', 'primitives': [{'attributes': {'POSITION': 0, 'NORMAL': 1, 'TEXCOORD_0': 2, 'JOINTS_0': 3, 'WEIGHTS_0': 4}, 'indices': 5, 'material': 0}]}],
         'materials': [{'name': 'trousers', 'doubleSided': True, 'normalTexture': {'index': order.index('normal')}, 'occlusionTexture': {'index': order.index('packed')},
                        'pbrMetallicRoughness': {'metallicRoughnessTexture': {'index': order.index('packed')}}}],

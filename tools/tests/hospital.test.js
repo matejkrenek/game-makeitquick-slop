@@ -2,9 +2,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { createJourney, DOORS, RIDE } from '../../arena/journey.js';
+import { createJourney, DOORS, PATIENCE, RIDE } from '../../arena/journey.js';
 import { HOSPITAL, hospitalObjects } from '../../arena/maps/hospital-exhibit.js';
-import { LAMPS, LIFT, PIECES, ROOMS, SOUTH, planFloor, problemsOf } from '../../arena/maps/plan.js';
+import { LAMPS, LIFT, MERCHANT, PIECES, ROOMS, SHOP, SOUTH, isShop, planFloor, problemsOf } from '../../arena/maps/plan.js';
 
 const plans = Array.from({ length: 60 }, (_, i) => planFloor(1 + i * 104729));
 
@@ -30,11 +30,11 @@ test('every piece can be drawn, and every kind of room has a name on its sign an
 });
 
 // The lift without a picture: person walks, floors are made at once or later
-function ride({ slow = 0 } = {}) {
+function ride({ slow = 0, stop } = {}) {
   const person = { position: { x: 0, y: 0, z: SOUTH + 1.4 } }, others = [], log = [], near = z => Math.abs(z - SOUTH) < 0.55, lift = () => ({ light: { intensity: 0 }, dim: 1, open: 1, call(go) { this.go = go; }, inside: ({ z }) => z > SOUTH + 0.5, between: ({ z }) => near(z) });
   const place = () => ({ made: { lift: lift(), number: { show() {} } } });
   let here = place();
-  const journey = createJourney({ people: () => [person], others: () => others, say: id => log.push(id), onFloor: n => log.push('floor ' + n), build: () => new Promise(done => setTimeout(() => done(place()), slow)), arrive: async next => { here = next; journey.begin(next); } });
+  const journey = createJourney({ stop, people: () => [person], others: () => others, say: id => log.push(id), onFloor: n => log.push('floor ' + n), build: () => new Promise(done => setTimeout(() => done(place()), slow)), arrive: async next => { here = next; journey.begin(next); } });
   journey.begin(here);
   const go = async s => { for (let t = 0; t < s; t += 0.05) { journey.update(0.05); if (Math.round(t * 20) % 10 === 0) await new Promise(done => setTimeout(done)); } };
   return { journey, person, others, log, go, get lift() { return here.made.lift; } };
@@ -57,6 +57,22 @@ test('the lift lets the player out, shuts, waits for the boss and goes up', asyn
   await r.go(RIDE + DOORS + 0.6);
   assert.ok(r.journey.floor === 2 && r.lift.open === 1 && !r.journey.busy && r.log.includes('floor 2'));
 });
+test('it stops at the merchant without counting a floor, and waits there for who is still buying', async () => {
+  let at = 0;
+  const seeds = [], r = ride({ stop: () => at++ ? 0 : SHOP + 1 }), { journey } = r;
+  journey.start(false); await r.go(DOORS + 0.2); journey.call(); await r.go(DOORS + RIDE + DOORS + 2.4);
+  assert.ok(journey.floor === 1 && r.log.includes('floor 1') && !journey.busy && !journey.out);
+  r.person.position.z = OUT; await r.go(0.2); assert.ok(journey.out);
+  journey.call(); await r.go(PATIENCE * 2); assert.ok(journey.open);
+  r.person.position.z = IN; await r.go(DOORS + RIDE + DOORS + 2.4);
+  assert.ok(journey.floor === 2 && r.log.includes('floor 2'));
+});
+test('the merchant has a room of his own: no gates, the lift where it is on every floor', () => {
+  const shop = planFloor(SHOP + 3), floor = planFloor(3);
+  assert.ok(isShop(shop.seed) && !isShop(floor.seed) && shop.gates.length === 0 && shop.lit.length <= LAMPS);
+  assert.deepEqual(shop.start, floor.start);
+  const [x, , z] = MERCHANT.face; assert.ok(MERCHANT.at[1] < z && z < SOUTH && Math.abs(x) < 5);
+});
 test('a zombie in the cabin keeps the doors open, and a new game ends a ride', async () => {
   const r = ride({ slow: 30 });
   r.journey.start(false); await r.go(DOORS + 0.2);
@@ -70,12 +86,12 @@ test('a zombie in the cabin keeps the doors open, and a new game ends a ride', a
   assert.ok(r.journey.floor === 1 && !r.log.includes('floor 2') && LIFT.door < LIFT.wide);
 });
 test('everything in the hospital is in the Objects view', async () => {
-  const read = async name => await readFile(new URL(`../../arena/maps/${name}.js`, import.meta.url), 'utf8'), [walls, pictures, screens] = await Promise.all(['hospital-walls', 'hospital-pictures', 'hospital-screens'].map(read));
+  const read = async name => await readFile(new URL(`../../arena/maps/${name}.js`, import.meta.url), 'utf8'), [walls, floor, pictures, screens] = await Promise.all(['hospital-walls', 'hospital-floor', 'hospital-pictures', 'hospital-screens'].map(read));
   const named = kind => Object.values(HOSPITAL).flatMap(o => Object.keys(o[kind] ?? {})).sort(), inside = (text, from) => text.slice(text.indexOf(from), text.indexOf('\n};', text.indexOf(from)));
-  const keys = (text, from) => [...inside(text, from).matchAll(/^  (\w+): /gm)].map(m => m[1]), listed = name => [...pictures.match(new RegExp(name + ' = \\{([^}]*)\\}'))[1].matchAll(/(\w+):/g)].map(m => m[1]).sort();
+  const keys = (text, from) => [...inside(text, from).matchAll(/^  (\w+)(?:: |\()/gm)].map(m => m[1]), listed = name => [...pictures.match(new RegExp(name + ' = \\{([^}]*)\\}'))[1].matchAll(/(\w+):/g)].map(m => m[1]).sort();
   assert.deepEqual(named('piece'), Object.keys(PIECES).sort());
   assert.deepEqual(named('wall'), keys(walls, 'export const HANG').filter(id => !['poster', 'arrow'].includes(id)).sort());   // these two are among papers and signs
-  assert.deepEqual(named('floor'), keys(walls, 'export const LIE').sort());
+  assert.deepEqual(named('floor'), keys(floor, 'export const LIE').sort());
   assert.deepEqual(named('sheet'), listed('SHEETS')); assert.deepEqual(named('lit'), [...listed('LIT'), ...listed('FILMS')].sort());
   assert.deepEqual(named('screen'), [...screens.match(/SCREENS = \{([^}]*)\}/)[1].matchAll(/(\w+):/g)].map(m => m[1]).sort());
   for (const id of named('screen')) assert.match(screens.slice(screens.indexOf('const DRAWN')), new RegExp(`[ ,]${id}[(:]`), id);
