@@ -1,6 +1,9 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.83.0', date: '2026-12-26', changes: [
+    ['The game looks like an old film, with green shadows and coarse grain. It can be switched off in Settings, Graphics', 'Hra vypadá jako starý film, se zelenými stíny a hrubým zrnem. Vypnout to jde v Nastavení, Grafika']
+  ] },
   { version: '0.82.0', date: '2026-12-26', changes: [
     ['The FPS limit in Settings, Graphics says what it really does: without one the game follows your monitor, in the desktop version it can be unlimited after a restart', 'Limit FPS v Nastavení, Grafika říká, co opravdu dělá: bez něj se hra řídí monitorem, ve verzi pro počítač jde po restartu neomezeně'],
     ['Many zombies slow the game down less', 'Hodně zombíků zpomaluje hru méně']
