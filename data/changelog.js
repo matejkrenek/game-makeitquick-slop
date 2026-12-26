@@ -1,6 +1,10 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.137.0', date: '2026-12-26', changes: [
+    ['Skyscraper: real pipes and cables. Pipes on the stands are hollow, strapped and capped, water pipes, sprinklers, drains and a tray of cables hang from the ceiling, valves and pipes go up the walls', 'Mrakodrap: opravdové trubky a kabely. Trubky na stojanech jsou duté, stažené páskou a se záslepkami, pod stropem vedou vodovodní trubky, hasicí rozvod, odpady a rošt s kabely, po zdech stoupají trubky s ventily'],
+    ['Skyscraper: cables lead over the floor from boards and sockets on the columns, cable drums are really wound and bulbs hang over the floors without a ceiling', 'Mrakodrap: po zemi vedou kabely z rozvaděčů a zásuvek na sloupech, cívky mají opravdu navinutý kabel a nad patry bez stropu visí žárovky']
+  ] },
   { version: '0.136.1', date: '2026-12-26', changes: [
     ['Skyscraper: the generator is built anew, with an engine behind a missing door, a control panel, sockets with a cable, an exhaust, rust and oil under it', 'Mrakodrap: generátor je postavený znovu, má motor za chybějícími dveřmi, ovládací panel, zásuvky s kabelem, výfuk, rez a pod sebou olej']
   ] },
