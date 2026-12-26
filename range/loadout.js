@@ -31,8 +31,8 @@ export function createLoadout(all = carried, store = globalThis.localStorage, ow
   const loadout = {
     list, owns,
     // What is offered for a weapon, also what the player does not have yet
-    options: (id, what) => (find(id)?.[KEPT[what]] ?? []).filter(o => shown(what, o.id)),
-    may: (what, option) => shown(what, option) && owns(what, option),
+    options: (id, what) => (find(id)?.[KEPT[what]] ?? []).filter(o => shown(what, o.id, id)),
+    may: (what, option, id = null) => shown(what, option, id) && owns(what, option),   // id = on this weapon
     weapon: slot => mine(slot).find(w => w.id === now.weapons[slot]) ?? mine(slot)[0] ?? null,
     weapons: () => Object.keys(SLOTS).map(loadout.weapon).filter(Boolean),
     pick(slot, id) {
@@ -40,9 +40,9 @@ export function createLoadout(all = carried, store = globalThis.localStorage, ow
       now.weapons[slot] = id; changed();
     },
     // Id of what is on the weapon, null = nothing. Every weapon keeps its own
-    fitted(id, what) { const on = now.fits[id]?.[what]; return on && loadout.may(what, on) ? on : null; },
+    fitted(id, what) { const on = now.fits[id]?.[what]; return on && loadout.may(what, on, id) ? on : null; },
     fit(id, what, option = null) {
-      if (option !== null && !(fits(id, what, option) && loadout.may(what, option)) || loadout.fitted(id, what) === option) return;
+      if (option !== null && !(fits(id, what, option) && loadout.may(what, option, id)) || loadout.fitted(id, what) === option) return;
       (now.fits[id] ??= {})[what] = option ?? undefined; changed();
     },
     // Finishes of its areas: { body, barrel, things }, null = as it was made
