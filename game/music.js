@@ -125,7 +125,7 @@ export function createGameMusic() {
         if (before) { at = before; next = before = null; played = 0; keep(); mix(0.3); } else wanted = false;   // the old one plays on, or the button starts it
       });
       turn(d, seconds);
-      if (navigator.mediaSession && globalThis.MediaMetadata) navigator.mediaSession.metadata = new MediaMetadata({ title: song.title, artist: song.by });
+      if (navigator.mediaSession && globalThis.MediaMetadata) navigator.mediaSession.metadata = new MediaMetadata({ title: song.title, artist: song.by, artwork: song.cover ? [{ src: song.cover }] : [] });
     });
   }
   function choose(song, seconds = FAST, on = false) { at = song; fresh = !on; played = 0; if (!song.bpm && !past.includes(song.id)) past.push(song.id); keep(); go(seconds); }
