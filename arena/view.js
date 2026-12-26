@@ -89,6 +89,7 @@ export const screens = () => [
     ['hud-watched', { a: 'cb', x: 0, y: -10, w: 130, h: 30, show: 'watches' }],
     ['hud-focus', { a: 'cb', x: 0, y: -10, w: 44, h: 30, show: 'stands' }],
     ['hud-combo', { a: 'cc', x: 150, y: 24, w: 120, h: 72 }],
+    ...NEW_HUD ? [['hud-revive', { a: 'cc', x: 0, y: 52, w: 124, h: 24 }]] : [],
     ['hud-hints', { a: 'cb', x: 0, y: -52, w: 300, h: 14 }],
     ['hud-taken', { a: 'lt', x: 10, y: 24, w: 124, h: 100 }]
   ])),
@@ -432,8 +433,16 @@ export function createArenaStage(host, { menu, loadout: dress, crates, music, ot
       data.watching = !!spectate.who; data.watched = of ? { name: nameOf(m.seat), mask: maskOf(m.seat), hp: m.down ? 0 : of.hp, max_hp: of.max, ...spectate.about(false) } : null;
     }
     up = Math.max(0, Math.min(1, up + (mates.helps(s.person.position) ? real : -real) / RISES.takes));
-    data.message = tr('You are down'); data.hint = up > 0 ? tr('Somebody gets you up, {0} %', Math.round(up * 100)) : tr('Somebody has to come and get you up');
+    data.message = tr('You are down'); data.hint = up > 0 ? '' : tr('Somebody has to come and get you up');
     if (up >= 1) rises(RISES.health);
+  }
+  // What `hud-revive` shows to both: the one who lies there and the one who gets them up. The part comes from who lies there, their game counts it
+  function reviving({ person: { position: p } }) {
+    if (over || !party.live || !runs()) return null;
+    const m = down ? mates.helps(p) : mates.helped(p), name = m && nameOf(m.seat);
+    if (down) return up > 0 ? { text: name ? tr('{0} gets you up', name) : tr('Nobody holds you'), up, left: name ? (1 - up) * RISES.takes : null } : null;
+    const share = m && party.of(m.seat)?.up || 0;
+    return m && { text: tr('You get {0} up', name), up: share, left: (1 - share) * RISES.takes };
   }
   // Every picture of a game with others: who is where, and what the host tells
   function meets(real, mine, s) {
@@ -784,7 +793,7 @@ export function createArenaStage(host, { menu, loadout: dress, crates, music, ot
       body.pose(mine, shooter.gun.hands.arms);
       if (!down) mates.apart();
       meets(real, mine, s);
-      if (over) return;
+      if (over) { s.data.revive = null; return; }
       mates.update(dt, { x: s.person.position.x, eye: s.person.position.y + s.person.height, z: s.person.position.z }, seat => focus.who === 'foe' && seat === slower ? pace.pace ?? 1 : 1);
       journey.update(dt); trades(); uses.update(dt); if (!party.guest) uses.watch(dt, enemies.live, people()); merchant.update(dt);
       levels.update(data.score, real);
@@ -792,6 +801,7 @@ export function createArenaStage(host, { menu, loadout: dress, crates, music, ot
       send(dt);
       if (mess > 0 && (mess -= dt) <= 0) tidy();
       if (down) lies(real, s);
+      s.data.revive = reviving(s);
       if (!wave && flash > 0 && (flash -= dt) <= 0) data.message = '';
       bring(dt); if (!down) boxes.update(dt);
       burning -= dt;
@@ -836,7 +846,7 @@ export function createArenaStage(host, { menu, loadout: dress, crates, music, ot
         const { x, y, z } = foe.person.position, camera = s.eyes ?? s.person.camera;
         if (foe === spectate.who) continue;
         if (!fell) overHead(g, w, h, camera, foe.figure.one.parts.head, nameOf(seat));
-        else if (down || Math.hypot(x - s.person.position.x, z - s.person.position.z) < 2.2) overHead(g, w, h, camera, { x, y, z }, nameOf(seat), party.of(seat)?.up ?? 0);
+        else if (down || Math.hypot(x - s.person.position.x, z - s.person.position.z) < 2.2) overHead(g, w, h, camera, { x, y, z }, nameOf(seat), !down && mates.helped(s.person.position)?.seat === seat ? 0 : party.of(seat)?.up ?? 0);   // whom the player gets up has it in the middle, see reviving()
         else showWay(g, w, h, s.person, [x, y + 0.3, z], nameOf(seat));
       }
       testing.paint(g, w);

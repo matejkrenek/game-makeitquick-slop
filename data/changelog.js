@@ -1,8 +1,11 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
-  { version: '0.153.0', date: '2026-12-27', changes: [
+  { version: '0.154.0', date: '2026-12-27', changes: [
     ['Show FPS now shows the course of the whole game: a graph with every drop, the average, 1% and 0.1% low and the slowest picture', 'Ukazovat FPS teď ukáže průběh celé hry: graf se všemi propady, průměr, 1% a 0.1% low a nejdelší snímek']
+  ] },
+  { version: '0.153.0', date: '2026-12-26', changes: [
+    ['Zombies with friends: when somebody gets a friend up, both of them see a bar with who it is and how long it still takes', 'Zombíci s kamarády: když někdo zvedá kamaráda, oba vidí ukazatel, o koho jde a jak dlouho to ještě potrvá']
   ] },
   { version: '0.152.0', date: '2026-12-26', changes: [
     ['Zombies with friends: beside each friend you see their level, upgrades, how full their focus is, money and rounds', 'Zombíci s kamarády: u každého kamaráda vidíš jeho úroveň, vylepšení, jak má plný fokus, peníze a náboje']
