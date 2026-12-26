@@ -46,6 +46,7 @@ export const WORDS = {
   add: ['host', lookOf],
   gone: ['host', d => whole(d?.net) ? { net: d.net } : null],
   blow: ['host', d => whole(d?.net) && word(d.blow) ? { net: d.net, blow: d.blow } : null, URGENT],
+  grip: ['all', d => whole(d?.net) ? { net: d.net, on: d.on === true, seat: whole(d.seat, PLAYERS) ? d.seat : null } : null, URGENT],   // it caught whoever says it, or they are free again
   spit: ['host', d => whole(d?.net) && share(d.harm, 1e4) && list(d.balls, 5, b => Array.isArray(b) && b.length === 2 && b.every(point) ? b : null) ? { net: d.net, harm: d.harm, balls: d.balls } : null, URGENT],
   burst: ['host', d => whole(d?.net) ? { net: d.net } : null, URGENT],
   clear: ['host', d => ({ boss: d?.boss === true })],
@@ -203,9 +204,9 @@ export function createParty({ net, names = () => ({ me: '' }), kit = () => null,
       hear(type, (d, n) => {
         const said = of(d);
         if (!said || room.hosting && !crew[n].greeted) return;
-        if (type === 'harm') said.seat = room.hosting ? n : said.seat ?? 0;
+        if (type === 'harm' || type === 'grip') said.seat = room.hosting ? n : said.seat ?? 0;
         if (room.hosting && who === 'all') cast(type, said, how, n);
-        fire('word', type, said, type === 'harm' ? said.seat : n);
+        fire('word', type, said, 'seat' in said ? said.seat : n);
       });
     }
     if (room.hosting) {

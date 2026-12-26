@@ -272,3 +272,12 @@ test('the opponent dodges aside when somebody it sees shoots, not at once, more 
   }
   assert.ok(many.easy < many.normal && many.normal < many.hard, JSON.stringify(many));
 });
+test('somebody who is held hardly gets away, sees who it is, and can still be thrown over', () => {
+  const p = createPerson(), by = { x: 0, z: 0.7, vx: 0, vz: 0 };   // right behind the back
+  p.held = by; run(p, 1, AHEAD, true); p.jump(); assert.equal(p.dodge(AHEAD), false); p.duck(); assert.equal(p.lie(), false); run(p, 0.2, AHEAD, true);
+  assert.ok(Math.hypot(p.position.x, p.position.z) < 0.4 && !p.airborne && !p.crouching && !p.sliding, `${p.position.x} ${p.position.z}`);
+  const off = Math.atan2(p.position.x - by.x, p.position.z - by.z) - p.yaw;
+  assert.ok(Math.abs(off - Math.round(off / (2 * Math.PI)) * 2 * Math.PI) < 0.65, `${off}`);
+  p.held = null; p.knock(0, -2); assert.equal(p.tumble?.name, 'back');
+  run(p, 3, AHEAD, true); assert.ok(!p.tumble && p.speed > 4.5);
+});
