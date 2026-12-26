@@ -1,6 +1,9 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.46.0', date: '2026-12-26', changes: [
+    ['With friends against zombies you see in the corner the weapon, the rounds and the upgrades of each of them', 'Když hraješ s kamarády proti zombíkům, vidíš v rohu u každého jeho zbraň, náboje a vylepšení']
+  ] },
   { version: '0.45.0', date: '2026-12-26', changes: [
     ['Zombies move like the dead: they drag a leg behind them, their heads and arms hang and twitch, and each body walks in its own way', 'Zombíci se hýbou jako mrtví: táhnou za sebou nohu, hlava a ruce jim visí a škubou sebou a každé tělo chodí po svém'],
     ['Those without legs haul themselves over the ground hand over hand and reach for your ankles', 'Ti bez nohou se po zemi přitahují rukama a sahají ti po kotnících'],

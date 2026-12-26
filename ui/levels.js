@@ -55,6 +55,20 @@ function icons(g, b, taken, at) {
   marks(g, one, x + 8, y + high - 6);
 }
 
+// Upgrades of a friend, as small as they can be read, two rows at most and then how many more there are. Returns how high it is
+export function smallIcons(g, taken, x, y, w) {
+  const size = 11, step = 12.4, row = Math.floor((w + step - size) / step), most = row * 2, shown = taken.length > most ? taken.slice(0, most - 1) : taken;
+  const at = i => [x + i % row * step, y + Math.floor(i / row) * (step + 0.6)];
+  shown.forEach((one, i) => {
+    const [a, b] = at(i), pic = pictureOf(one.id), edge = pic ? 0.5 : 1.2;
+    g.fillStyle = pic ? 'rgba(150,158,150,.7)' : 'rgba(12,15,13,.6)'; g.fillRect(a, b, size, size);
+    g.fillStyle = rarityOf(one)[0]; g.fillRect(a, b + size - 0.7, size, 0.7);
+    upgradeIcon(g, one, a + edge, b + edge - 0.3, size - 2 * edge, size - 2 * edge);
+  });
+  if (shown.length < taken.length) { const [a, b] = at(most - 1); write(g, `+${taken.length - shown.length}`, a + size / 2, b + size / 2, { align: 0.5, raw: true }); }
+  return Math.ceil(Math.min(taken.length, most) / row) * (step + 0.6);
+}
+
 export const elements = {
   // The level and how much of it is done
   'hud-level': {
