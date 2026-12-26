@@ -2,9 +2,9 @@
 import { write } from './draw.js';
 import { picture } from './cards.js';
 import { carried } from '../range/weapons.js';
-import { NEW_MENU } from '../menu/switch.js';
+import { NEW_HUD } from '../menu/switch.js';
 
-const INK = '#f1efe9', FONT = NEW_MENU ? 'big' : 'menu-on', { max, min } = Math;
+const INK = '#f1efe9', FONT = NEW_HUD ? 'big' : 'menu-on', { max, min } = Math;
 
 export const elements = {
   // of = which one of data.picks
