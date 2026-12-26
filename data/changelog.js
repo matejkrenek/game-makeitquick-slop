@@ -1,6 +1,9 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.58.1', date: '2026-12-26', changes: [
+    ['Zombies and bosses get tougher much more slowly: health, blows, speed and rest between blows grow less with every wave', 'Zombíci i bossové tuhnou mnohem pomaleji: životy, síla ran, rychlost i tempo útoků rostou s každou vlnou míň']
+  ] },
   { version: '0.58.0', date: '2026-12-26', changes: [
     ['Phonk against zombies instead of the eerie music: it grows with the fight, from a quiet beat between waves to a drop when they are close', 'Proti zombíkům hraje místo tísnivé hudby phonk a graduje s bojem: od klidného beatu mezi vlnami až po drop, když jsou blízko'],
     ['Every wave has another song, and bosses have their own, harder from half of their health', 'Každá vlna má jinou skladbu a bossové mají vlastní, od poloviny jejich života ještě tvrdší']

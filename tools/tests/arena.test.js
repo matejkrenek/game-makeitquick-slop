@@ -37,7 +37,7 @@ test('zombies grow with every wave, but never kill a healthy player at once', ()
   assert.ok(SPIT.burns * SPIT.stays * GROWS.mostHarm < PLAYER.health);
   // The first pistol kills a walker by one shot into the head for a few waves, then it takes more
   const head = n => Math.ceil(KINDS.walker.health * waveOf(n).health / harmOf('glock-19', 'head'));
-  assert.deepEqual([head(1), head(4), head(10), head(30)], [1, 1, 2, 3]);
+  assert.deepEqual([head(1), head(10), head(20), head(40)], [1, 1, 2, 2]);
 });
 test('in the first wave one shot to the head is enough for all but the bloater and the brute', () => {
   for (const [id, k] of Object.entries(KINDS)) for (const gun of Object.keys(WEAPONS)) if (!['bloater', 'brute'].includes(id)) assert.ok(harmOf(gun, 'head') * (WEAPONS[gun].pellets ?? 1) >= k.health, `${gun} ${id}`);
