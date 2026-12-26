@@ -8,12 +8,12 @@ import { createStyle } from '../arena/style.js';
 export const FOCUS = createFocus().lasts;   // s one takes
 const SAYS = 1.3, FIRST = 0.5;   // s for which it is said what paid, how full it is at the start of a game
 
-// free() = T is the slow motion of the range for now and there is no Focus, for tuning of moves. may() = whether a press starts it now. pays = less than 1 where there is a lot to hit
-export function createFocusing({ sfx }, { may = () => true, pays = 1, ask = null, clock = null, free = () => false } = {}) {
+// free() = T is the slow motion of the range for now and there is no Focus, for tuning of moves. may() = whether a press starts it now. pays() = less than 1 where there is a lot to hit
+export function createFocusing({ sfx }, { may = () => true, pays = () => 1, ask = null, clock = null, free = () => false } = {}) {
   const focus = createFocus({ begins: FIRST }), style = createStyle();
   let time = 0, now = focus.at(0), said = [], told = focus.full, heard = false;
   function earn(worth, names) {
-    const got = focus.add(worth * pays);
+    const got = focus.add(worth * pays());
     if (!got || !names.length) return;
     const text = names.join(' + '), last = said[0];
     if (last?.text === text) last.age = 0; else said = [{ text, age: 0 }, ...said].slice(0, 2);

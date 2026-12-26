@@ -35,6 +35,7 @@ export const elements = {
       g.fillStyle = DARK; g.fillRect(b.x, b.y + 25, b.w, 1.8);
       g.fillStyle = RED; g.fillRect(right - b.w * m.lost, b.y + 25, b.w * m.lost, 1.8);
       g.fillStyle = low ? RED : PALE; g.fillRect(right - b.w * now, b.y + 25, b.w * now, 1.8);
+      for (let i = 0; i < (data.shields ?? 0); i++) { g.fillStyle = LIME; g.fillRect(right - 40 - i * 9, b.y + 7, 6, 5); g.beginPath(); g.moveTo(right - 40 - i * 9, b.y + 12); g.lineTo(right - 34 - i * 9, b.y + 12); g.lineTo(right - 37 - i * 9, b.y + 15.5); g.fill(); }   // hits the vest still stops
     }
   },
   // Whom a player who fell watches, data.watched = { name, hp, max_hp }: their name and their health

@@ -191,9 +191,9 @@ export const pickScreen = (id, name, title, most) => screen(id, name + ', choice
   ...Array.from({ length: most }, (_, i) => ['assembly-weapon', { name: 'Weapon ' + (i + 1), ...at(254 + i % 2 * 175, 48 + Math.floor(i / 2) * 94, 161, 84), of: i, action: 'do:take-' + i, show: 'pick_' + i }]),
   ...backTo('do:modes', 112)
 ]);
-// The game stands: list = items of the place, [text, action], instead = those in the place of the first of them when that one is not shown, note = a line under the title
-export const pauseScreen = (id, name, list, choices = CHOICES, title = 'Paused', instead = [], note = '') => screen(id, name + ', paused', [
-  ['menu-back', {}], ['menu-title', { ...at(50, 48, 300, 30), text: title, first: name }], ...items([['{go}', 'do:continue'], PACK, ...MORE, ...list, ...LEAVE]), ...items(instead, 190), ...note ? [['menu-text', { ...at(50, 78, 300, 14), text: note }]] : [],
+// The game stands: list = items of the place, [text, action], instead = those in the place of the first of them when that one is not shown, note = a line under the title, packs = the loadout may be changed there
+export const pauseScreen = (id, name, list, choices = CHOICES, title = 'Paused', instead = [], note = '', packs = true) => screen(id, name + ', paused', [
+  ['menu-back', {}], ['menu-title', { ...at(50, 48, 300, 30), text: title, first: name }], ...items([['{go}', 'do:continue'], ...packs ? [PACK] : [], ...MORE, ...list, ...LEAVE]), ...items(instead, 190), ...note ? [['menu-text', { ...at(50, 78, 300, 14), text: note }]] : [],
   ...Object.values(SLOTS).map((name, i) => ['menu-weapon', { name, ...at(254 + i * 175, 88, 161, 70), i, action: 'do:weapon-' + i, key: String(i + 1) }]),
   ...choices.map(([text, of], i) => ['menu-row', { name: text, ...at(254, 186 + i * 22, 336, 21), text, of }]), PLAYER
 ]);
