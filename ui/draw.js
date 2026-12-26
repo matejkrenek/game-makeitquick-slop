@@ -13,7 +13,7 @@ export const fonts = {
   small: saira('Small', 8), text: saira('Text', 9.5), big: saira('Large', 15, 600), digits: saira('Digits', 8, 600), num: saira('Numbers', 20, 600),
   menu: barlow('Menu', 11.5), 'menu-small': barlow('Menu, small', 8.5), 'menu-item': barlow('Menu item', 15), 'menu-on': barlow('Menu item, chosen', 15, 600), 'menu-title': barlow('Menu title', 26, 600), 'menu-name': barlow('Name of the game', 34, 600), 'menu-play': barlow('Play', 25, 600),
   ...NEW_HUD && { small: sofia('Small', 9), text: sofia('Text', 10), big: sofia('Large', 16, 800), digits: sofia('Digits', 9, 800), num: sofia('Numbers', 22, HEAVY) },
-  'hud-name': sofia('Name on the HUD', 11, 800), 'hud-num': sofia('Number on the HUD', 15, HEAVY),
+  'hud-name': sofia('Name on the HUD', 11, 800), 'hud-num': sofia('Number on the HUD', 15, HEAVY), 'hud-caps': sofia('Capitals on the HUD', 9.5, HEAVY), 'hud-title': sofia('Message on the HUD', 12.5, HEAVY), about: jost('About an upgrade', 6.27), 'about-name': jost('Name of an upgrade', 7.2, HEAVY),
   name: jost('Name', 9, HEAVY), head: jost('Heading', 24, HEAVY)   // of the new menu, see ui/cast.js and ui/plates.js
 };
 // LIME = good or the player's own, WARM = careful, RED = bad
