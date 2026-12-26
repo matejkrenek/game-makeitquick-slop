@@ -148,20 +148,3 @@ export const DRAW = {
   pillar: kit => kit.block('tiles', 0.6, HIGH, 0.6, [0, 0, 0], 'tile', { edge: 0.015, tint: '#8fb0a4' })
 };
 
-// ---- The lift: the same on every floor and at the same place, so whoever stands in it does not notice that the floor around was changed ----
-export function cabin(kit) {
-  const { wide: W, deep: D, door } = LIFT, z0 = SOUTH + T / 2, z = z0 + D / 2, H = 2.55, wall = { tint: '#5b6462', edge: 0 };
-  for (const s of [-1, 1]) kit.block('steel', 0.2, HIGH, D + 0.2, [s * (W / 2 + 0.1), 0, z + 0.1], 'metal', wall);
-  kit.block('steel', W, HIGH, 0.2, [0, 0, z0 + D + 0.1], 'metal', wall); kit.block('steel', W, 0.3, D, [0, H, z], 'metal', { tint: '#454d4b', edge: 0 });
-  kit.box('rubber', W, 0.012, D + T, [0, 0, z - T / 2], { edge: 0, tint: '#2c3231' });
-  for (let i = -2; i <= 2; i++) kit.box('steel', W, 0.006, 0.03, [0, 0.012, z + i * 0.5], { edge: 0, tint: '#4a5250' });
-  // Panels, rails, a mirror, a light
-  for (const s of [-1, 1]) { for (const v of [-0.62, 0.62]) kit.box('steel', 0.02, 2.2, 1.14, [s * (W / 2 - 0.01), 0.16, z + v], { tint: '#767f7c', edge: 0.006 }); tube(kit, [[s * (W / 2 - 0.08), 0.95, z - 1], [s * (W / 2 - 0.08), 0.95, z + 1]], 0.02); for (const v of [-0.9, 0, 0.9]) kit.box('steel', 0.08, 0.03, 0.03, [s * (W / 2 - 0.04), 0.935, z + v], { tint: STEEL, edge: 0 }); }
-  for (const s of [-0.65, 0.65]) kit.box('steel', 1.2, 0.72, 0.02, [s, 0.16, z0 + D - 0.01], { tint: '#767f7c', edge: 0.006 }); kit.box('mirror', 2.3, 1.2, 0.01, [0, 1.02, z0 + D - 0.006], { edge: 0, uv: 'own' }); tube(kit, [[-1.1, 0.95, z0 + D - 0.08], [1.1, 0.95, z0 + D - 0.08]], 0.02);
-  for (const s of [-0.6, 0.6]) kit.box('glow', 0.5, 0.012, 1.7, [s, H - 0.012, z], { edge: 0, uv: 'own' });
-  // Beside the door inside: buttons and the number of the floor
-  for (const s of [-1, 1]) kit.block('steel', (W - door) / 2, H, 0.06, [s * (door / 2 + (W - door) / 4), 0, z0 + 0.03], 'metal', { tint: '#666f6c', edge: 0 });
-  kit.box('steel', 0.24, 0.8, 0.02, [1.12, 0.95, z0 + 0.07], { tint: '#9aa29f', edge: 0.006 }); for (let j = 0; j < 6; j++) for (const s of [-1, 1]) kit.put(j === 4 && s > 0 ? 'lampRed' : 'white2', new THREE.CylinderGeometry(0.022, 0.022, 0.014, 14).rotateX(PI / 2), [1.12 + s * 0.05, 1.05 + j * 0.1, z0 + 0.086], { uv: 'own', tint: '#d9dcd4' });
-  kit.put('blood', mark(new THREE.PlaneGeometry(0.24, 0.24), 'hand'), [W / 2 - 0.022, 1.2, z + 0.5], { uv: 'own', turn: -PI / 2 }); kit.put('blood', mark(new THREE.PlaneGeometry(1.3, 1.3).rotateX(-PI / 2), 'splash'), [-0.5, 0.02, z + 0.5], { uv: 'own', turn: 2 });
-}
-// One of four pictures of blood or grime

@@ -2,16 +2,18 @@
 // The moon shines in through the windows, elsewhere old lamps are dying. They come from the ends of the corridors and from dark rooms, and climb in through broken windows. The lift takes the player to the next floor
 import * as THREE from 'three';
 import { createLamps, createMotes, pace } from 'engine';
-import { createKit, dice, lamp, layer, sky, sunlight } from '../../duel/maps/large/kit.js';
+import { createKit, dice, lamp, sunlight } from '../../duel/maps/large/kit.js';
 import { frame, wall } from '../../duel/maps/large/build.js';
 import { lightOf } from './hospital-light.js';
 import { WORDS, createMaterials, mark } from './hospital-surfaces.js';
-import { DRAW, bag, cabin } from './hospital-things.js';
-import { createDoors } from './lift.js';
+import { DRAW, bag } from './hospital-things.js';
+import { cabin, createDoors, liftMaterials } from './lift.js';
 import { HIGH, LAMPS, LIFT, ROOMS, SOUTH, T, areaOf, middle, placeOf, planFloor } from './plan.js';
-import { bareTree, darkRoom, doorGate, flicker, pipe, pulse, roomOf, signals, windowGate } from './things.js';
+import { MOON, createOutside, outsideMaterials } from './outside.js';
+import { darkRoom, doorGate, flicker, pipe, pulse, roomOf, signals, windowGate } from './things.js';
+import { brokenWindow, wholeWindow, windowMaterials } from './windows.js';
 
-const TILE = 1.35, { PI, sin, cos, abs, min, max, floor } = Math, MOON = [0.42, 0.62, -0.66], NEAR = T / 2 + 0.02;
+const TILE = 1.35, { PI, sin, cos, abs, min, max, floor } = Math, NEAR = T / 2 + 0.02;
 // What makes one floor different from another at the first sight: tiles in corridors, in rooms and in the foyer, light in corridors and in rooms, the dimmest light everywhere
 const THEMES = [
   { tiles: ['#7fa394', '#8aa5b0', '#a9a48c'], hall: '#d5f0e2', rooms: ['#d9f4ff', '#c8f5d8', '#ffd9a0', '#ffcf96'], sky: '#a9c0c8' },
@@ -21,8 +23,8 @@ const THEMES = [
 ];
 const FLOORS = { rubber: { lino: ['#a9c2ae', '#a9b9c2', '#b9b3a2', '#c0ad92'] }, tile: { white: ['#ffffff', '#c3dbd3', '#cfd8e2'], check: ['#ffffff', '#e3ddd0'] } };
 
-// The number says which floor it is. The Maps view and tools look at the first one
-export default (seed = 7) => {
+// The number says which floor it is, `storey` how high in the house. The Maps view and tools look at the first one
+export default (seed = 7, storey = 1) => {
   const plan = planFloor(seed), { box, zones, gates: doors, broken, show, start } = plan, gates = [...doors.map(doorGate), ...broken.map(windowGate)], rect = ([a, b, c, d], ground) => ({ ground, min: [a, b], max: [c, d] }), area = areaOf(box);
   const [x, z] = show;
   return {
@@ -31,22 +33,22 @@ export default (seed = 7) => {
     room: 'hall', ground: 'tile',
     floors: [...zones.filter(o => ROOMS[o.type]?.ground === 'rubber').map(o => rect(o.rect, 'rubber')), ...doors.map(roomOf).map(r => rect(r, 'concrete')), rect([-LIFT.wide / 2, SOUTH - T / 2, LIFT.wide / 2, SOUTH + T / 2 + LIFT.deep], 'metal')],
     look: { exposure: 1.3, bloom: 0.12, aoReach: [0.55, 0.02], air: { beams: 0.16, lamps: 0.4, thick: 0.004, reach: 26, tint: '#dcf0ea' } },
-    surfaces: createMaterials, build: (stage, base, m) => build(stage, base, m, plan, gates)
+    surfaces: () => ({ ...createMaterials(), ...outsideMaterials(), ...windowMaterials(), ...liftMaterials() }), build: (stage, base, m) => build(stage, base, m, plan, gates, storey)
   };
 };
 
-async function build(stage, base, shared, plan, gates) {
+async function build(stage, base, shared, plan, gates, storey) {
   const rest = pace(), { scene } = stage, { zones, items } = plan, theme = THEMES[plan.theme], bulbs = bulbsOf(plan, theme);
   // Materials that know the lamps of this floor and what stands in their way
   const lamps = createLamps(scene, { around: { ...await lightOf(plan, bulbs.map(o => ({ ...o, power: o.power * (o.alarm ? 0.3 : 1), color: new THREE.Color(o.color).toArray() })), rest), own: 0.4 } }), m = { ...shared };
   for (const name in m) if (!['lawn', 'bark'].includes(name)) m[name] = lamps.on(m[name]);
-  const kit = createKit(stage, m, base, { quiet: ['lino', 'check', 'white', 'blood', 'dried', 'wet', 'grime', 'glow'] }), rnd = dice(plan.seed % 99991 + 17);
+  const kit = createKit(stage, m, base, { quiet: ['lino', 'check', 'white', 'blood', 'dried', 'wet', 'grime', 'glow', 'gloom', 'pane', 'shard', 'panel'] }), rnd = dice(plan.seed % 99991 + 17);
   kit.ground(56, 56, 'tile');
   for (const o of zones) {
     const [x0, z0, x1, z1] = o.rect, look = ROOMS[o.type]?.look ?? 'check', { ground } = ROOMS[o.type] ?? { ground: 'tile' };
     kit.put(look, new THREE.PlaneGeometry(x1 - x0, z1 - z0).rotateX(-PI / 2), [(x0 + x1) / 2, 0, (z0 + z1) / 2], { tint: rnd.pick(FLOORS[ground][look]) });
   }
-  walls(kit, plan, theme);
+  walls(kit, plan, theme, rnd);
   await rest();
   ceiling(kit, plan, rnd);
   for (const d of plan.gates) { darkRoom(kit, d, 'gloom', { thick: T, tint: '#fff' }); kit.within([d.at[0], 0, d.at[1]], d.turn, () => gateFront(kit)); }
@@ -55,7 +57,8 @@ async function build(stage, base, shared, plan, gates) {
   cabin(kit);
   traces(kit, plan, rnd);
   await rest();
-  outside(scene, kit, plan, m);
+  ledges(kit, plan);
+  const world = await createOutside(scene, plan, m, rest, storey);
   await rest();
   await kit.finish();
   await rest();
@@ -64,10 +67,9 @@ async function build(stage, base, shared, plan, gates) {
   scene.add(new THREE.HemisphereLight(theme.sky, '#74786e', 0.88));
   scene.environmentIntensity = 0.42;
   scene.fog = new THREE.FogExp2('#0f1716', 0.014);
-  scene.add(sky({ low: [0.09, 0.13, 0.2], high: [0.015, 0.03, 0.07], sun: [0.8, 0.9, 1], way: MOON, clouds: 0.5, cloud: [0.06, 0.08, 0.12], stars: 1.2 }));
   const warn = signals(scene, plan.gates.map((d, i) => ({ at: [d.at[0] + (T / 2 + 0.06) * sin(d.turn), 2.72, d.at[1] + (T / 2 + 0.06) * cos(d.turn)], turn: d.turn, shape: new THREE.SphereGeometry(0.085, 14, 8, 0, 2 * PI, 0, PI / 2).rotateX(PI / 2), gate: gates[i] })));
   const motes = createMotes(scene, { sun: moon, lamps: [light.middle], count: 700, box: [13, 3, 13], size: 0.0055, color: [0.8, 0.9, 1], dim: 0.05, drift: [0.015, -0.008, 0.01] });
-  return { surround(gun) { kit.surround(gun); doors.surround(gun); }, lift: doors, number: m.number, update(dt) { motes.update(dt); warn.update(dt); light.update(dt); } };
+  return { surround(gun) { kit.surround(gun); doors.surround(gun); }, lift: doors, number: m.number, update(dt) { motes.update(dt); warn.update(dt); light.update(dt); world.update(dt); } };
 }
 
 // ---- Light. Always the same number of lamps, see LAMPS in plan.js
@@ -89,7 +91,7 @@ function lights(scene, plan, bulbs, m, lamps) {
 }
 
 // ---- Building ----
-function walls(kit, { edges, zones }, theme) {
+function walls(kit, { edges, zones }, theme, rnd) {
   const tintOf = i => i < 0 ? null : theme.tiles[zones[i].kind === 'corridor' ? 0 : zones[i].kind === 'foyer' ? 2 : 1], posts = new Map();
   for (const e of edges) {
     if (e.open) continue;
@@ -106,14 +108,12 @@ function walls(kit, { edges, zones }, theme) {
     };
     wall(kit, 'plaster', { x0: e.from + T / 2, x1: e.to - T / 2, z, high: HIGH, thick: T, holes: e.holes, turn, surface: 'concrete', skin });
     for (const h of e.holes) {
-      frame(kit, 'steel', { ...h, z, thick: T, turn, wide: 0.09, out: 0.025, tint: h.y0 ? '#c8cfca' : h.kind === 'lift' ? '#a9b3b0' : '#7d8d88', hit: 'metal' });
+      frame(kit, 'steel', { ...h, z, thick: T, turn, wide: 0.09, out: 0.025, tint: h.y0 ? '#8f9690' : h.kind === 'lift' ? '#a9b3b0' : '#7d8d88', hit: 'metal' });
       if (h.kind === 'door') sign(kit, e, h, zones);
       if (!h.y0) continue;
       kit.solid(...size(h.w, h.y1 - h.y0, T), at(h.at, h.y0, 0), 'metal', { shot: false });
-      if (h.broken) { brokenIn(kit, at, size, h, e.low < 0 ? 1 : -1); continue; }
-      // Windows without glass: bars that nobody gets through
-      for (const u of [-0.42, 0, 0.42]) kit.box('steel', ...size(0.05, h.y1 - h.y0, 0.05), at(h.at + u, h.y0, 0), { edge: 0, tint: '#aab3ae', hit: 'metal' });
-      kit.box('steel', ...size(h.w, 0.05, 0.05), at(h.at, (h.y0 + h.y1) / 2, 0), { edge: 0, tint: '#aab3ae', hit: 'metal' });
+      const into = e.low < 0 ? 1 : -1, [x, z0] = placeOf(e, h.at);
+      kit.within([x, h.y0, z0], turn ? into * PI / 2 : into > 0 ? 0 : PI, () => (h.broken ? brokenWindow : wholeWindow)(kit, h, rnd));
     }
   }
   // Another coat outside, over all joints and corners: without it the moon shines in through them as thin white lines
@@ -137,12 +137,6 @@ function sign(kit, e, h, zones) {
   kit.within([x, h.y1 + 0.16, z], turn, () => { kit.box('steel', 1.2, 0.22, 0.03, [0, 0, T / 2 + 0.015], { tint: type === 'foyer' ? '#7a2a1c' : '#2f5a55', edge: 0.006 }); kit.put('sign', board(WORDS.indexOf(word), 1.1, 0.16), [0, 0.11, T / 2 + 0.034], { uv: 'own', tint: '#dff0e8' }); });
 }
 export function board(i, w, h) { const g = new THREE.PlaneGeometry(w, h), uv = g.attributes.uv; for (let k = 0; k < 4; k++) uv.setY(k, 1 - (i + 1 - uv.getY(k)) / WORDS.length); return g; }
-// What is left of a window they come through: bent bars, blood on the sill
-function brokenIn(kit, at, size, h, into) {
-  const o = { tint: '#8f9893', hit: 'metal' }, bent = (u, y0, y1, out) => kit.put('steel', pipe([at(h.at + u, y0, 0), at(h.at + u * 0.8, (y0 * 2 + y1) / 3, into * out * 0.4), at(h.at + u * 0.5, y1, into * out)], 0.022, 6), [0, 0, 0], o);
-  bent(-0.62, h.y1, h.y1 - 0.5, 0.3); bent(0.5, h.y1, h.y1 - 0.42, 0.4); bent(0.7, h.y0, h.y0 + 0.26, -0.35);
-  kit.box('plaster', ...size(0.34, 0.012, T + 0.06), at(h.at + 0.2, h.y0, 0), { edge: 0, tint: '#4a0906' }); kit.box('plaster', ...size(0.2, 0.012, T + 0.06), at(h.at - 0.4, h.y0, 0), { edge: 0, tint: '#5a0d08' });
-}
 function ceiling(kit, { box: [x0, z0, x1, z1], edges, zones, lit, off }, rnd) {
   const w = x1 - x0, d = z1 - z0, x = (x0 + x1) / 2, z = (z0 + z1) / 2;
   kit.box('panels', w + T, 0.12, d + T, [x, HIGH, z], { edge: 0 }); kit.box('dark', w + 1, 0.1, d + 1, [x, HIGH + 0.35, z], { edge: 0 });
@@ -203,9 +197,13 @@ function traces(kit, { edges, zones, items, seed }, rnd) {
     for (let k = 0, n = o.type === 'morgue' ? 3 : rnd() < 0.3 ? 1 : 0; k < n; k++) { const p = inside(1.6); if (open(p, 1.1)) kit.within([p[0], 0, p[1]], rnd() * 6, () => bag(kit, seed % 97 + i + k)); }
   });
 }
-// The night outside: a ledge under the windows somebody climbs along, tops of trees far below
-function outside(scene, kit, { box: [x0, z0, x1, z1], broken }, m) {
-  scene.add(layer(m.lawn, [x0 - 26, z0 - 26, x1 + 26, z1 + 26], (x, z) => x > x0 && x < x1 && z > z0 && z < z1 ? 0 : 1, -8, 4));
-  for (const { at: [x, z], turn } of broken) kit.within([x, 0, z], turn, () => { kit.box('steel', 3.4, 0.08, 1.1, [0, -0.1, -0.68], { tint: '#4b5350', edge: 0, far: true }); for (const u of [-1.6, 0, 1.6]) kit.box('steel', 0.04, 0.95, 0.04, [u, 0, -1.2], { tint: '#4b5350', edge: 0, far: true }); kit.box('steel', 3.4, 0.04, 0.04, [0, 0.95, -1.2], { tint: '#4b5350', edge: 0, far: true }); });
-  for (let i = 0; i < 12; i++) { const s = i % 2 ? 1 : -1, [x, z] = i < 6 ? [x0 + (i + 0.5) * (x1 - x0) / 6, z0 - 7 - (i % 3) * 3] : [s > 0 ? x1 + 7 + i % 3 * 2 : x0 - 7 - i % 3 * 2, z0 + 4 + (i - 6) * 5]; kit.within([x, -8, z], i, () => bareTree(kit, 'bark', { high: 13 + i % 3, thick: 0.32, seed: 11 + i, far: true })); }
+// Under the windows somebody climbs along: a landing of the fire stairs, the rest of them is in outside.js
+function ledges(kit, { broken }) {
+  const iron = { tint: '#3a4042', edge: 0, far: true };
+  for (const { at: [x, z], turn } of broken) kit.within([x, 0, z], turn, () => {
+    for (let i = 0; i < 9; i++) kit.box('steel', 3.4, 0.035, 0.055, [0, -0.06, -0.2 - i * 0.122], iron);
+    for (const u of [-1.68, -0.84, 0, 0.84, 1.68]) kit.box('steel', 0.05, 0.06, 1.1, [u, -0.12, -0.68], iron);
+    for (const u of [-1.68, 0, 1.68]) kit.box('steel', 0.04, 0.98, 0.04, [u, 0, -1.2], iron);
+    for (const y of [0.48, 0.95]) kit.box('steel', 3.4, 0.035, 0.035, [0, y, -1.2], iron);
+  });
 }
