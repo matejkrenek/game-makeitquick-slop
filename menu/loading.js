@@ -34,10 +34,12 @@ const CSS = `
 const esc = text => String(text).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
 export const waiting = text => `<span class="ds-wait" role="img" aria-label="${esc(text)}">${[...String(text)].map((c, i) => `<i aria-hidden="true" style="--i:${i}">${esc(c)}</i>`).join('')}</span>`;
 
-// Two pictures of the same: a small one the menu has already used and a sharp one for the whole screen (folder big beside it), which goes over it once it is here
-const drawn = (mode, place) => place?.picture ?? new URL(`../ui/modes/${mode}.webp`, import.meta.url).href;
-const sharp = small => small.replace(/([^/]+)\.\w+$/, 'big/$1.webp');
-const fetchSharp = (mode, map) => { new Image().src = sharp(drawn(mode, placeOf(mode, map))); };
+// Two pictures of the same: a small one that is here at once and a sharp one for the whole screen, which goes over it once it is here. Maps have both in the folder big beside those of the menu, taken from where the map looks best (tools/ui/covers.mjs)
+const pairOf = (mode, place) => {
+  const url = place?.picture ?? new URL(`../ui/modes/${mode}.webp`, import.meta.url).href, big = url.replace(/([^/]+)\.\w+$/, 'big/$1');
+  return { small: place ? big + '-soft.webp' : url, sharp: big + '.webp' };
+};
+const fetchBoth = (mode, map) => { const { small, sharp } = pairOf(mode, placeOf(mode, map)); new Image().src = small; new Image().src = sharp; };
 
 // The map a mode begins on: { name, picture }, null = it has none or nobody knows it yet, such as Random
 function placeOf(mode, map) {
@@ -53,12 +55,12 @@ export function createLoading(root) {
   document.head.append(style);
   let el = null, timer = 0;
   function show(mode, map) {
-    const place = placeOf(mode, map), own = el = document.createElement('div'), small = drawn(mode, place);
+    const place = placeOf(mode, map), own = el = document.createElement('div'), { small, sharp } = pairOf(mode, place);
     el.className = 'ds-load';
     el.setAttribute('role', 'status');
     el.innerHTML = `<div class="shot"></div><div class="shade"></div><div class="grain"></div><div class="what">${place ? `<div class="map">${esc(tr(place.name))}</div>` : ''}<div class="mode">${waiting(tr(MODES.find(m => m.id === mode)?.name ?? ''))}</div></div><div class="state">${esc(tr('Loading…'))}</div>`;
     let over = false;
-    for (const src of [sharp(small), small]) {
+    for (const src of [sharp, small]) {
       const picture = new Image(), best = src !== small;
       picture.alt = ''; picture.src = src;
       picture.decode().then(() => {
@@ -70,7 +72,7 @@ export function createLoading(root) {
     root.append(el);
   }
   return {
-    open(mode, map) { this.close(); fetchSharp(mode, map); timer = setTimeout(show, PATIENCE, mode, map); },
+    open(mode, map) { this.close(); fetchBoth(mode, map); timer = setTimeout(show, PATIENCE, mode, map); },
     close() {
       clearTimeout(timer);
       const old = el;
@@ -79,7 +81,7 @@ export function createLoading(root) {
       old.classList.add('gone');
       setTimeout(() => old.remove(), LEAVE);
     },
-    // Sharp pictures of the maps that are chosen, so that they are here when a mode opens. Once the menu is there, never before
-    warm() { for (const mode of ['arena', 'free']) fetchSharp(mode); }
+    // Pictures of the maps that are chosen, so that they are here when a mode opens. Once the menu is there, never before
+    warm() { for (const mode of ['arena', 'free']) fetchBoth(mode); }
   };
 }

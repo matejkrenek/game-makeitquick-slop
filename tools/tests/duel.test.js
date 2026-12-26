@@ -252,6 +252,6 @@ test('Every map of the menu has its file and its picture', () => {
     const file = String(load).match(/import\('(.+?)'\)/)?.[1];
     assert.ok(name && file && existsSync(new URL('../../duel/maps/' + file, import.meta.url)), id);
     assert.ok(existsSync(new URL(pictureOf(id))), `${id}: node tools/ui/maps.mjs ${id}`);
-    assert.ok(existsSync(new URL(`../../duel/maps/pictures/big/${id}.webp`, import.meta.url)), `${id}: node tools/ui/maps.mjs ${id}`);
+    for (const file of [id, id + '-soft']) assert.ok(existsSync(new URL(`../../duel/maps/pictures/big/${file}.webp`, import.meta.url)), `${id}: node tools/ui/covers.mjs ${id}`);
   }
 });
