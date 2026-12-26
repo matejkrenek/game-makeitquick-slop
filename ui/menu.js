@@ -1,5 +1,6 @@
 // The menu over the standing game, the same in every place: a list on the left, weapons and choices on the right.
 // Places give it a list of items, `screen` makes the screens and `behind` darkens the game under them
+import { NEW_MENU } from '../menu/switch.js';
 import { createElement as E, desktop, VERSION } from 'engine';
 import { elements as achievementElements } from './achievements.js';
 import { elements as assemblyElements } from './assembly.js';
@@ -341,4 +342,4 @@ export const filmsScreen = (id, name) => screen(id, name, [
 ]);
 // The game under a menu is blurred and dark. Only dark under Graphics, so that the player sees what a choice does
 // bright = it is a picture to be seen, such as both fighters after a duel
-export function behind(stage, on, bright = false) { stage.canvas.style.filter = !on ? '' : bright ? 'brightness(.62)' : stage.ui.screen.endsWith('-graphics') ? 'brightness(.5)' : 'blur(6px) brightness(.42) saturate(.7)'; }
+export function behind(stage, on, bright = false) { stage.canvas.style.filter = !on ? '' : bright ? NEW_MENU ? 'brightness(.9)' : 'brightness(.62)' : stage.ui.screen.endsWith('-graphics') ? 'brightness(.5)' : 'blur(6px) brightness(.42) saturate(.7)'; }
