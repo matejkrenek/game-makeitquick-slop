@@ -70,13 +70,15 @@ test('a zombie in the cabin keeps the doors open, and a new game ends a ride', a
   assert.ok(r.journey.floor === 1 && !r.log.includes('floor 2') && LIFT.door < LIFT.wide);
 });
 test('everything in the hospital is in the Objects view', async () => {
-  const read = async name => await readFile(new URL(`../../arena/maps/${name}.js`, import.meta.url), 'utf8'), [walls, pictures] = await Promise.all(['hospital-walls', 'hospital-pictures'].map(read));
+  const read = async name => await readFile(new URL(`../../arena/maps/${name}.js`, import.meta.url), 'utf8'), [walls, pictures, screens] = await Promise.all(['hospital-walls', 'hospital-pictures', 'hospital-screens'].map(read));
   const named = kind => Object.values(HOSPITAL).flatMap(o => Object.keys(o[kind] ?? {})).sort(), inside = (text, from) => text.slice(text.indexOf(from), text.indexOf('\n};', text.indexOf(from)));
   const keys = (text, from) => [...inside(text, from).matchAll(/^  (\w+): /gm)].map(m => m[1]), listed = name => [...pictures.match(new RegExp(name + ' = \\{([^}]*)\\}'))[1].matchAll(/(\w+):/g)].map(m => m[1]).sort();
   assert.deepEqual(named('piece'), Object.keys(PIECES).sort());
   assert.deepEqual(named('wall'), keys(walls, 'export const HANG').filter(id => !['poster', 'arrow'].includes(id)).sort());   // these two are among papers and signs
   assert.deepEqual(named('floor'), keys(walls, 'export const LIE').sort());
   assert.deepEqual(named('sheet'), listed('SHEETS')); assert.deepEqual(named('lit'), [...listed('LIT'), ...listed('FILMS')].sort());
+  assert.deepEqual(named('screen'), [...screens.match(/SCREENS = \{([^}]*)\}/)[1].matchAll(/(\w+):/g)].map(m => m[1]).sort());
+  for (const id of named('screen')) assert.match(screens.slice(screens.indexOf('const DRAWN')), new RegExp(`[ ,]${id}[(:]`), id);
   const ids = hospitalObjects().map(o => o.id);
   assert.equal(new Set(ids).size, ids.length);
 });

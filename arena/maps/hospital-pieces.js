@@ -6,6 +6,7 @@ import { createKit, dice } from '../../duel/maps/large/kit.js';
 import { COLOR, SHAPES } from '../boxes.js';
 import { clock, gateFront, hangingPanel, hangingWire, ledges, page, plate, radiator, tubes } from './hospital.js';
 import { FILMS, LIT, SHEETS, film, lit, sheet } from './hospital-pictures.js';
+import { display } from './hospital-screens.js';
 import { MORE } from './hospital-rooms.js';
 import { MARKS, WORDS, board, createMaterials, mark } from './hospital-surfaces.js';
 import { DRAW, bag, body } from './hospital-things.js';
@@ -46,7 +47,8 @@ const KINDS = {
   wall: id => ({ rooms: inRooms(ON, id), draw(kit, rnd) { const [w, y0, y1, draw] = HANG[id]; wall(kit, w, y0, y1); draw(kit, rnd, (...all) => rnd.pick(all)); } }),
   floor: id => ({ flat: true, rooms: inRooms(FLOOR, id), draw: LIE[id] }),
   sheet: id => ({ draw(kit) { wall(kit, 0.45, 1, 1.72); kit.put('posters', sheet(SHEETS[id], 0.45, 0.6), [0, 1.36, 0.004], { uv: 'own' }); } }),
-  lit: id => ({ draw(kit) { const [w, h] = { window: [0.86, 1.48], pulse: [0.4, 0.27], flat: [0.4, 0.27] }[id] ?? [0.42, 0.52]; kit.box('steel', w + 0.06, h + 0.06, 0.04, [0, 0, -0.022], { tint: '#2a2f30', edge: 0.006 }); kit.put(...id in LIT ? ['shown', lit(LIT[id], w, h)] : ['films', film(FILMS[id], w, h)], [0, h / 2 + 0.03, 0.001], { uv: 'own' }); } }),
+  lit: id => ({ draw(kit) { const [w, h] = id === 'window' ? [0.86, 1.48] : [0.42, 0.52]; kit.box('steel', w + 0.06, h + 0.06, 0.04, [0, 0, -0.022], { tint: '#2a2f30', edge: 0.006 }); kit.put(...id in LIT ? ['shown', lit(LIT[id], w, h)] : ['films', film(FILMS[id], w, h)], [0, h / 2 + 0.03, 0.001], { uv: 'own' }); } }),
+  screen: id => ({ draw(kit) { kit.box('steel', 0.62, 0.45, 0.04, [0, 0, -0.022], { tint: '#2a2f30', edge: 0.006 }); kit.put('screens', display(id, 0.58, 0.4), [0, 0.225, 0.001], { uv: 'own' }); } }),
   part: id => PARTS[id]
 };
 

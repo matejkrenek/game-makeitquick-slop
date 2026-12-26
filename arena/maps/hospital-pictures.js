@@ -1,15 +1,15 @@
-// Pictures in the hospital, drawn once for the page: `posters` hang on walls and lie on tables, `shown` shine by themselves (screens, coloured glass), `films` are real X-rays on a lamp, `goods` are what the vending machine sells
-//   kit.put('posters', sheet(3, 0.42, 0.56), at, { uv: 'own' });   kit.put('shown', lit(LIT.pulse, 0.4, 0.27), at, { uv: 'own' });   kit.put('films', film(FILMS.chest, 0.42, 0.52), at, { uv: 'own' });   kit.put('telly', telly('old', 0.5, 0.4), at, { uv: 'own' })
+// Pictures in the hospital, drawn once for the page: `posters` hang on walls and lie on tables, `shown` shines by itself (coloured glass), `films` are real X-rays on a lamp, `goods` are what the vending machine sells
+//   kit.put('posters', sheet(3, 0.42, 0.56), at, { uv: 'own' });   kit.put('shown', lit(LIT.window, 0.86, 1.48), at, { uv: 'own' });   kit.put('films', film(FILMS.chest, 0.42, 0.52), at, { uv: 'own' });   kit.put('telly', telly('old', 0.5, 0.4), at, { uv: 'own' })
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { NOISE, canvasTexture, dice } from '../../duel/maps/large/kit.js';
 import { photo } from '../../duel/maps/surfaces/photo.js';
 
 const { PI, sin, cos, floor } = Math, FONT = '"Barlow Condensed", "Arial Narrow", sans-serif';
-export const SHEETS = { eyes: 0, body: 1, hands: 2, escape: 3, smoking: 4, heart: 5, missing: 6, calendar: 7, house: 8, family: 9, monster: 10, note: 11, lake: 12, saint: 13, danger: 14, voltage: 15 }, LIT = { window: 3, pulse: 4, flat: 5 }, FILMS = { chest: 0, skull: 1, hand: 2, brain: 3 };
+export const SHEETS = { eyes: 0, body: 1, hands: 2, escape: 3, smoking: 4, heart: 5, missing: 6, calendar: 7, house: 8, family: 9, monster: 10, note: 11, lake: 12, saint: 13, danger: 14, voltage: 15 }, LIT = { window: 0 }, FILMS = { chest: 0, skull: 1, hand: 2, brain: 3 };
 const cut = (g, i, cols, rows) => { const uv = g.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, (i % cols + 0.004 + uv.getX(k) * 0.992) / cols, 1 - (floor(i / cols) + 0.996 - uv.getY(k) * 0.992) / rows); return g; };
 export const sheet = (i, w, h) => cut(new THREE.PlaneGeometry(w, h), i, 4, 4);
-export const lit = (i, w, h) => cut(new THREE.PlaneGeometry(w, h), i, 4, 2);
+export const lit = (i, w, h) => cut(new THREE.PlaneGeometry(w, h), i, 1, 1);
 export const film = (i, w, h) => cut(new THREE.PlaneGeometry(w, h), i, 2, 2);   // 0.42 x 0.52
 
 // The screen of a television without a signal: 'old' = snow, 'flat' = words that float over blue. u from 2 on says that it is the flat one
@@ -40,17 +40,10 @@ function posters(g, w, h) {
   ];
   all.forEach((draw, i) => { g.save(); g.translate(i % 4 * w / 4, floor(i / 4) * h / 4); g.beginPath(); g.rect(0, 0, w / 4, h / 4); g.clip(); g.scale(w / 1200, h / 1600); draw(); g.globalAlpha = 1; for (let k = 0; k < 9; k++) { const x = rnd() * 300, y = rnd() * 400, r = rnd.of(30, 120), s = g.createRadialGradient(x, y, 0, x, y, r); s.addColorStop(0, 'rgba(70,52,24,0.2)'); s.addColorStop(1, 'rgba(70,52,24,0)'); g.fillStyle = s; g.fillRect(x - r, y - r, 2 * r, 2 * r); } g.restore(); });
 }
-// Each into 200 x 200
+// Coloured glass of a chapel, 200 x 200
 function shown(g, w, h) {
-  const rnd = dice(77), line = (points, width, c) => { g.strokeStyle = c; g.lineWidth = width; g.lineCap = g.lineJoin = 'round'; g.beginPath(); points.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](x, y)); g.stroke(); }, blob = (x, y, rx, ry, c) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.fill(); }, fill = c => { g.fillStyle = c; g.fillRect(0, 0, 200, 200); };
-  const vital = flat => { fill('#030a0a'); for (const [y, c, k] of [[45, '#4dffb0', 1], [95, '#ffd84d', 0.5], [145, '#58c8ff', 0.7]]) line(Array.from({ length: 76 }, (_, i) => { const q = i % 19; return [i * 2, y - (flat ? rnd.of(-0.6, 0.6) : q === 8 ? 26 * k : q === 9 ? -12 * k : q === 13 ? 7 * k : 0)]; }), 2.4, c); g.font = `700 34px monospace`; g.textAlign = 'right'; for (const [y, c, t] of [[54, '#4dffb0', flat ? '0' : '31'], [104, '#ffd84d', flat ? '--' : '64'], [154, '#58c8ff', flat ? '0' : '9']]) { g.fillStyle = c; g.fillText(t, 196, y); } if (flat) { g.fillStyle = '#c4261a'; g.fillRect(0, 172, 200, 28); g.fillStyle = '#fff'; g.font = '700 20px monospace'; g.textAlign = 'center'; g.fillText('NO PULSE', 100, 193); } };
-  const all = [
-    () => {}, () => {}, () => {},   // free
-    // Coloured glass of a chapel
-    () => { fill('#0a0c10'); const c = ['#a3261a', '#1f4f9a', '#c9962c', '#2a7a4a', '#5a2a7a', '#b8602a']; for (let j = 0; j < 10; j++) for (let i = 0; i < 8; i++) { const k = 3; g.fillStyle = rnd.pick(c); g.globalAlpha = rnd.of(0.45, 1); g.beginPath(); g.moveTo(i * 25 + k, j * 20 + k); g.lineTo(i * 25 + 23, j * 20 + k); g.lineTo(i * 25 + 23, j * 20 + 18); g.lineTo(i * 25 + k, j * 20 + 18); g.fill(); } g.globalAlpha = 1; line([[100, 22], [100, 178]], 28, '#0a0c10'); line([[50, 72], [150, 72]], 28, '#0a0c10'); line([[100, 24], [100, 176]], 18, '#e8c766'); line([[52, 72], [148, 72]], 18, '#e8c766'); },
-    () => vital(false), () => vital(true),
-  ];
-  all.forEach((draw, i) => { g.save(); g.translate(i % 4 * w / 4, floor(i / 4) * h / 2); g.beginPath(); g.rect(0, 0, w / 4, h / 2); g.clip(); g.scale(w / 800, h / 400); draw(); g.restore(); });
+  const rnd = dice(77), line = (points, width, c) => { g.strokeStyle = c; g.lineWidth = width; g.lineCap = g.lineJoin = 'round'; g.beginPath(); points.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](x, y)); g.stroke(); };
+  g.scale(w / 200, h / 200); g.fillStyle = '#0a0c10'; g.fillRect(0, 0, 200, 200); const c = ['#a3261a', '#1f4f9a', '#c9962c', '#2a7a4a', '#5a2a7a', '#b8602a']; for (let j = 0; j < 10; j++) for (let i = 0; i < 8; i++) { const k = 3; g.fillStyle = rnd.pick(c); g.globalAlpha = rnd.of(0.45, 1); g.beginPath(); g.moveTo(i * 25 + k, j * 20 + k); g.lineTo(i * 25 + 23, j * 20 + k); g.lineTo(i * 25 + 23, j * 20 + 18); g.lineTo(i * 25 + k, j * 20 + 18); g.fill(); } g.globalAlpha = 1; line([[100, 22], [100, 178]], 28, '#0a0c10'); line([[50, 72], [150, 72]], 28, '#0a0c10'); line([[100, 24], [100, 176]], 18, '#e8c766'); line([[52, 72], [148, 72]], 18, '#e8c766');
 }
 
 // ---- What the vending machine sells ----
@@ -171,7 +164,7 @@ export const createPictures = () => ({
   telly: television(),
   posters: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, map: canvasTexture(1536, 2048, posters) }),
   goods: new THREE.MeshBasicMaterial({ vertexColors: true, map: canvasTexture(2048, 1024, goods), color: new THREE.Color(1.15, 1.15, 1.1) }),
-  shown: new THREE.MeshBasicMaterial({ vertexColors: true, map: canvasTexture(1024, 512, shown), color: new THREE.Color(1.5, 1.5, 1.5) }),
+  shown: new THREE.MeshBasicMaterial({ vertexColors: true, map: canvasTexture(256, 256, shown), color: new THREE.Color(1.5, 1.5, 1.5) }),
   films: new THREE.MeshBasicMaterial({ vertexColors: true, map: photo('films').map, color: new THREE.Color(1.5, 1.5, 1.5) }),
   flame: new THREE.MeshBasicMaterial({ color: new THREE.Color(9, 3.6, 0.9) })
 });
