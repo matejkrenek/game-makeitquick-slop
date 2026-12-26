@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { cast, worn } from './cement.js';
 import { bar, pipe } from '../things.js';
 import { SMALL, cable } from './lines.js';
+import { compressor } from './compressor.js';
 import { glass } from './glass.js';
 import { lunch } from './lunch.js';
 import { board } from './signs.js';
@@ -158,15 +159,7 @@ export const DRAWN = {
     kit.box('iron', w, 0.03, d, [0, h - 0.03, 0], o); for (const s of [-1, 1]) kit.put('wire', new THREE.PlaneGeometry(w - 0.08, h - 0.1), [0, h / 2, s * (d / 2 - 0.03)], {});
     for (let i = 0; i < 4; i++) for (const z of [-0.18, 0.18]) { const x = (i - 1.5) * 0.27, tint = rnd.pick(['#7a2a1e', '#2f4f74', '#9aa09a', '#b98a1e']), tall = rnd.of(1.2, 1.35); kit.put('painted', new THREE.LatheGeometry([[0, 0], [0.115, 0.005], [0.12, 0.03], [0.12, tall - 0.14], [0.1, tall - 0.07], [0.04, tall - 0.01], [0.03, tall + 0.04], [0, tall + 0.04]].map(p => new THREE.Vector2(...p)), 18), [x, 0.06, z], { tint }); kit.box('iron', 0.09, 0.05, 0.03, [x, tall + 0.1, z], { tint: '#b99a4a', edge: 0.004 }); }
   },
-  // A compressor on two wheels with its hose
-  compressor(kit, rnd) {
-    const [[w, h, d]] = PIECES.compressor, tint = rnd.pick(['#b98a1e', '#8f2f1f', '#37607a']);
-    kit.box('painted', w - 0.5, h - 0.42, d - 0.2, [-0.1, 0.36, 0], { tint, edge: 0.08 }); kit.box('painted', w - 0.44, 0.14, d - 0.14, [-0.1, 0.26, 0], { tint: BLACK }); for (const s of [-1, 1]) { wheel(kit, 0.29, 0.17, [-0.15, 0.29, s * (d / 2 - 0.09)]); kit.put('painted', new THREE.TorusGeometry(0.34, 0.03, 6, 16, PI), [-0.15, 0.3, s * (d / 2 - 0.09)], { tint: BLACK, scale: [1, 1, 2.6] }); }
-    tubes(kit, 'iron', 0.03, [[[0.5, 0.32, 0.3], [w / 2 - 0.02, 0.32, 0]], [[0.5, 0.32, -0.3], [w / 2 - 0.02, 0.32, 0]], [[0.82, 0.32, 0], [0.82, 0.03, 0]]], { tint: BLACK });
-    for (const s of [-1, 1]) for (let i = 0; i < 8; i++) kit.box('dark', 0.5, 0.02, 0.006, [-0.4, 0.55 + i * 0.045, s * (d / 2 - 0.1)], { edge: 0 }); kit.box('dark', 0.32, 0.2, 0.01, [0.35, 0.65, d / 2 - 0.098], { edge: 0 }); for (const x of [0.27, 0.42]) cyl(kit, 'trim', 0.04, 0.012, [x, 0.77, d / 2 - 0.09], { lie: 'z', tint: '#e2e4df' });
-    cyl(kit, 'iron', 0.04, 0.16, [-0.7, h - 0.02, 0.2], { tint: '#383d40' }); for (let i = 0; i < 4; i++) kit.put('rubber', new THREE.TorusGeometry(0.26 + i * 0.012, 0.018, 6, 24).rotateX(PI / 2), [0.2, h - 0.04 + i * 0.03, 0], { tint: '#b7401f' });
-    cable(kit, [[0.45, h - 0.02, 0], [0.75, 0.8, 0.35], [0.8, 0.05, 0.55], [1.3, 0.018, 0.8], [1.9, 0.018, 0.5]], 0.018, { tint: '#b7401f', n: 26, end: '#8d9598' });
-  },
+  compressor,   // compressor.js
   // Water in a white tank inside a cage of tubes
   tank(kit, rnd) {
     const [[w, h, d]] = PIECES.tank; pallet(kit, rnd, w, d); kit.box('plastic', w - 0.08, h - 0.2, d - 0.08, [0, 0.14, 0], { tint: '#c9cdc4', edge: 0.07 }); cyl(kit, 'plastic', 0.12, 0.05, [0, h - 0.02, 0], { tint: '#a3261a', seg: 20 });
