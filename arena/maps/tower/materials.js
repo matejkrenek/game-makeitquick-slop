@@ -15,6 +15,7 @@ import { rackSheet } from './racks.js';
 import { mixerSheet } from './mixer.js';
 import { pailSheet } from './buckets.js';
 import { signSheet } from './signs.js';
+import { neighbourMaterials } from './towers.js';
 import { tarpMaterials } from './tarps.js';
 import { toiletSheet } from './toilet.js';
 
@@ -56,7 +57,7 @@ void main() {
 }` });
   return made = {
     ...helicopterMaterials(),
-    ...lineMaterials(),
+    ...lineMaterials(), ...neighbourMaterials(),
     pails: plain({ map: pailSheet(), roughness: 0.5 }),
     mixer: plain({ map: mixerSheet(), alphaTest: 0.5, roughness: 0.55 }),
     ...cementMaterials(), concrete: photo('concrete', { vertexColors: true, tone: [0.66, 0.65, 0.62] }), ply: photo('planks', { vertexColors: true, tone: [0.82, 0.72, 0.55], close: 0.4, along: [0.12, 1] }),
