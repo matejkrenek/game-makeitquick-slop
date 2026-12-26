@@ -571,7 +571,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, other: els
   }
   // Who is here for the menu before a match, bots too: { id, name, side, me, bot, host, ready, ping in ms or null }. Of two players an empty place waits for the other one
   const people = () => ['me', ...fighters().map(f => f.id)].map(id => {
-    const me = id === 'me', real = me || friend.on && friend.human(id), ping = friend.status === 'here' && real && !me ? friend.pingOf(id) : null;
+    const me = id === 'me', real = me || friend.on && friend.human(id), ping = friend.status === 'here' && real && !me ? friend.pingOf(id) || friend.ping : null;   // the host's own is 0, to them it takes as long as from them
     return { id, side: sideOf(id), me, bot: !real, free: !real && friend.on && !many, name: me ? names.now.me : nameOf(id), host: friend.status === 'here' && friend.pingOf(id) === 0, ready: !me && real && friend.readyOf(id), ping: ping ? Math.round(ping * 1000) : null };
   });
   // The player writes one of them. Teams of a room are named by the room, those of the own one are remembered

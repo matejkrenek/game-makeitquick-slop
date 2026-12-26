@@ -282,7 +282,7 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
   function people() { return [...down || over ? [] : [stage.person], ...mates.people()]; }
   const crowd = () => 1 + mates.list.length, nameOf = seat => party.nameOf(seat) || tr('Player {0}', seat + 1), idle = () => ({ ...stateOf(stage, 0), present: false, seed: seedOf(place) });
   // Who is here for the menu before a game, see duel/view.js. The others may already be in it
-  function people() {
+  function attending() {
     const me = { id: 0, me: true, name: names.now.me, host: party.live && party.hosting, ping: null };
     return [me, ...party.live ? party.others.map(seat => ({ id: seat, name: nameOf(seat), host: seat === 0, playing: !!party.of(seat)?.present, ping: Math.round((party.hosting || seat ? party.pingOf(seat) : party.ping) * 1000) })) : []];
   }
@@ -290,7 +290,7 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
     if (!stage?.data) return;
     const { data } = stage, live = party.live;
     Object.assign(data, { net: party.status, friend: party.text, code: party.code, guest: party.guest, unknown: party.unknown, standing: online() ? 'The game goes on' : 'Paused', invite: party.code ? tr('Code for a friend: {0}', party.code) : '', calls: party.code });
-    data.people = people();
+    data.people = attending();
     if (!live) { data.mates = []; data.ping = ''; }
     mates?.tend();
     sheets(); goesOn(); follow();
@@ -767,7 +767,7 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
       if (!spoke && !ended && enemies && party.live) party.tell(dt, idle());
       spoke = false;
       if (lobbied(screen) && enemies) {
-        if ((polled -= dt) <= 0) { polled = 0.5; s.data.people = people(); }   // pings
+        if ((polled -= dt) <= 0) { polled = 0.5; s.data.people = attending(); }   // pings
         if (lobby && !s.arriving && !s.still) { enemies.update(dt, false); blood.update(dt); place.made?.update?.(dt, s); }
         veil.paint(g, w, h, dt, chosen(), !s.data.loading);
         s.still = s.data.loading && veil.covers;
