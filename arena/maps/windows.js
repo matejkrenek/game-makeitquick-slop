@@ -2,7 +2,7 @@
 // Both are drawn around the middle of the sill, +z goes into the room. What stops people is in hospital.js
 import * as THREE from 'three';
 import { canvasTexture, dice } from '../../duel/maps/large/kit.js';
-import { quarter } from './hospital-things.js';
+import { mark } from './hospital-surfaces.js';
 import { T } from './plan.js';
 import { pipe } from './things.js';
 
@@ -86,6 +86,6 @@ export function brokenWindow(kit, hole, rnd) {
   // The other wing swings into the room
   kit.within([-x, 0, 0.05], -1.95, () => { const a = 0.7; for (const u of [0.024, a - 0.024]) kit.box('steel', 0.045, h - 0.14, 0.04, [u, 0.02, 0], paint); for (const y of [0.02, 0.96, h - 0.165]) kit.box('steel', a, 0.045, 0.04, [a / 2, y, 0], paint); teeth(kit, rnd, [0.05, 0.065], [a - 0.05, 0.065], [0, 1], 0, 0.3); teeth(kit, rnd, [a - 0.05, 0.96], [0.05, 0.96], [0, -1], 0, 0.2); teeth(kit, rnd, [0.05, 1.005], [a - 0.05, 1.005], [0, 1], 0, 0.24); });
   kit.box('trim', w + 0.12, 0.03, 0.2, [0, 0, T / 2 + 0.03], { tint: '#5d615a', edge: 0.006 });
-  kit.put('blood', quarter(new THREE.PlaneGeometry(1.1, 0.3).rotateX(-PI / 2), 3), [0.12, 0.034, T / 2 - 0.02], { uv: 'own' }); kit.put('blood', quarter(new THREE.PlaneGeometry(0.75, 0.75), 2), [-0.3, -0.36, T / 2 + 0.02], { uv: 'own' });
+  kit.put('blood', mark(new THREE.PlaneGeometry(1.1, 0.3).rotateX(-PI / 2), 'wiped'), [0.12, 0.034, T / 2 - 0.02], { uv: 'own' }); kit.put('blood', mark(new THREE.PlaneGeometry(0.75, 0.75), 'splash'), [-0.3, -0.36, T / 2 + 0.02], { uv: 'own' });
   for (let i = 0; i < 26; i++) { const s = rnd.of(0.02, 0.075), g = new THREE.CircleGeometry(s, 3 + i % 3).rotateX(-PI / 2); kit.put('shard', g, [rnd.of(-0.9, 0.9), -hole.y0 + 0.012, T / 2 + 0.1 + rnd() ** 1.6 * 1.1], { turn: rnd() * 6, uv: 'own' }); }   // on the floor
 }

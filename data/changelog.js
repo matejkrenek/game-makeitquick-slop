@@ -1,6 +1,11 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.49.0', date: '2026-12-26', changes: [
+    ['The hospital looks real: worn tiles, peeling plaster, terrazzo and chequered floors made from photographs', 'Nemocnice vypadá jako skutečná: ošoupané dlaždice, oprýskaná omítka, teraco a šachovnicové podlahy podle fotek'],
+    ['Lamps there cast shadows, their light bounces off the walls and no longer shines through them', 'Lampy v ní vrhají stíny, světlo se odráží od stěn a už skrz ně neprosvítá'],
+    ['Dirt, stains, hand prints and blood on walls and floors', 'Špína, skvrny, otisky rukou a krev na stěnách i podlahách']
+  ] },
   { version: '0.48.0', date: '2026-12-26', changes: [
     ['With friends against zombies you see in the corner the weapon, the rounds and the upgrades of each of them', 'Když hraješ s kamarády proti zombíkům, vidíš v rohu u každého jeho zbraň, náboje a vylepšení']
   ] },

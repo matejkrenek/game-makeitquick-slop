@@ -1,11 +1,12 @@
 // Map of the zombie mode: an abandoned hospital, inside. Every floor is another one: plan.js draws up its rooms and corridors from a number, here they are built. things of the rooms are in hospital-things.js, materials in hospital-surfaces.js
 // The moon shines in through the windows, elsewhere old lamps are dying. They come from the ends of the corridors and from dark rooms, and climb in through broken windows. The lift takes the player to the next floor
 import * as THREE from 'three';
-import { createMotes, pace } from 'engine';
+import { createLamps, createMotes, pace } from 'engine';
 import { createKit, dice, lamp, sunlight } from '../../duel/maps/large/kit.js';
 import { frame, wall } from '../../duel/maps/large/build.js';
-import { WORDS, createMaterials } from './hospital-surfaces.js';
-import { DRAW, bag, quarter } from './hospital-things.js';
+import { lightOf } from './hospital-light.js';
+import { WORDS, createMaterials, mark } from './hospital-surfaces.js';
+import { DRAW, bag } from './hospital-things.js';
 import { cabin, createDoors, liftMaterials } from './lift.js';
 import { HIGH, LAMPS, LIFT, ROOMS, SOUTH, T, areaOf, middle, placeOf, planFloor } from './plan.js';
 import { MOON, createOutside, outsideMaterials } from './outside.js';
@@ -36,8 +37,12 @@ export default (seed = 7, storey = 1) => {
   };
 };
 
-async function build(stage, base, m, plan, gates, storey) {
-  const rest = pace(), { scene } = stage, { zones, items } = plan, theme = THEMES[plan.theme], kit = createKit(stage, m, base, { quiet: ['lino', 'check', 'white', 'blood', 'wet', 'grime', 'glow', 'gloom', 'pane', 'shard', 'panel'] }), rnd = dice(plan.seed % 99991 + 17);
+async function build(stage, base, shared, plan, gates, storey) {
+  const rest = pace(), { scene } = stage, { zones, items } = plan, theme = THEMES[plan.theme], bulbs = bulbsOf(plan, theme);
+  // Materials that know the lamps of this floor and what stands in their way
+  const lamps = createLamps(scene, { around: { ...await lightOf(plan, bulbs.map(o => ({ ...o, power: o.power * (o.alarm ? 0.3 : 1), color: new THREE.Color(o.color).toArray() })), rest), own: 0.4 } }), m = { ...shared };
+  for (const name in m) if (!['lawn', 'bark'].includes(name)) m[name] = lamps.on(m[name]);
+  const kit = createKit(stage, m, base, { quiet: ['lino', 'check', 'white', 'blood', 'dried', 'wet', 'grime', 'glow', 'gloom', 'pane', 'shard', 'panel'] }), rnd = dice(plan.seed % 99991 + 17);
   kit.ground(56, 56, 'tile');
   for (const o of zones) {
     const [x0, z0, x1, z1] = o.rect, look = ROOMS[o.type]?.look ?? 'check', { ground } = ROOMS[o.type] ?? { ground: 'tile' };
@@ -57,7 +62,7 @@ async function build(stage, base, m, plan, gates, storey) {
   await rest();
   await kit.finish();
   await rest();
-  const doors = createDoors(scene, m, kit), light = lights(scene, plan, theme, m);
+  const doors = createDoors(scene, m, kit), light = lights(scene, plan, bulbs, m, lamps);
   const moon = sunlight(scene, '#b4cdff', 7, MOON, [23, 20], { high: HIGH });
   scene.add(new THREE.HemisphereLight(theme.sky, '#74786e', 0.88));
   scene.environmentIntensity = 0.42;
@@ -68,15 +73,21 @@ async function build(stage, base, m, plan, gates, storey) {
 }
 
 // ---- Light. Always the same number of lamps, see LAMPS in plan.js
-function lights(scene, plan, theme, m) {
-  m.tube1.color.setRGB(9, 11, 10); m.tube2.color.setRGB(9, 11, 10);   // the floor before may have left them dark
-  const put = ([x, z], color, power, far, y = HIGH - 0.35) => lamp(scene, new THREE.Vector3(x, y, z), color, power, far), bad = [], { zones } = plan;
-  const all = plan.lit.map((o, i) => { const { type } = zones[o.zone], l = put(o.at, type === 'corridor' ? theme.hall : type === 'surgery' ? '#d9f4ff' : type === 'foyer' ? '#e3f5ea' : theme.rooms[i % theme.rooms.length], o.power, o.far, type === 'surgery' ? 2.1 : HIGH - 0.35); if (o.bad) bad.push(l); return l; });
-  while (all.length < LAMPS - 3) all.push(put(plan.start, '#000000', 0, 0.1));   // a small floor has less of them, but the number may not change: it would make every shader again
+function bulbsOf(plan, theme) {
+  const { zones } = plan, list = plan.lit.map((o, i) => {
+    const { type } = zones[o.zone], color = type === 'corridor' ? theme.hall : type === 'surgery' ? '#d9f4ff' : type === 'foyer' ? '#e3f5ea' : theme.rooms[i % theme.rooms.length];
+    return { at: o.at, y: type === 'surgery' ? 2.1 : HIGH - 0.12, color, power: o.power * (type === 'corridor' ? 1.2 : 1.55), far: o.far + 1, bad: o.bad, foyer: type === 'foyer' };
+  });
+  while (list.length < LAMPS - 3) list.push({ at: plan.start, y: 2, color: '#000000', power: 0, far: 0.2 });   // a small floor has less of them, but the number may not change: it would make every shader again
   // Whoever comes from two of the gates is seen as a shadow before a red light first
-  const alarm = plan.gates.slice(0, 2).map(d => put([d.at[0] + 1.7 * sin(d.turn), d.at[1] + 1.7 * cos(d.turn)], '#ff2a16', 13, 7, 2.55));
-  const run = [...bad.map((l, i) => flicker([l], { seed: 1 + 4 * i, glow: m['tube' + (i + 1)] })), pulse(alarm)];
-  return { middle: all[plan.lit.findIndex(o => zones[o.zone].type === 'foyer')] ?? all[0], update(dt) { for (const f of run) f(dt); } };
+  for (const d of plan.gates.slice(0, 2)) list.push({ at: [d.at[0] + 0.45 * sin(d.turn), d.at[1] + 0.45 * cos(d.turn)], y: 2.72, color: '#ff2a16', power: 13, far: 7, alarm: true });
+  return list;
+}
+function lights(scene, plan, bulbs, m, lamps) {
+  m.tube1.color.setRGB(9, 11, 10); m.tube2.color.setRGB(9, 11, 10);   // the floor before may have left them dark
+  const all = bulbs.map(o => lamps.add(lamp(scene, new THREE.Vector3(o.at[0], o.y, o.at[1]), o.color, o.power, o.far), { hangs: !o.alarm })), of = test => all.filter((_, i) => test(bulbs[i]));
+  const run = [...of(o => o.bad).map((l, i) => flicker([l], { seed: 1 + 4 * i, glow: m['tube' + (i + 1)] })), pulse(of(o => o.alarm))];
+  return { middle: of(o => o.foyer)[0] ?? all[0], update(dt) { for (const f of run) f(dt); } };
 }
 
 // ---- Building ----
@@ -104,6 +115,13 @@ function walls(kit, { edges, zones }, theme, rnd) {
       const into = e.low < 0 ? 1 : -1, [x, z0] = placeOf(e, h.at);
       kit.within([x, h.y0, z0], turn ? into * PI / 2 : into > 0 ? 0 : PI, () => (h.broken ? brokenWindow : wholeWindow)(kit, h, rnd));
     }
+  }
+  // Another coat outside, over all joints and corners: without it the moon shines in through them as thin white lines
+  for (const e of edges) if (e.low < 0 || e.high < 0) {
+    const out = (e.low < 0 ? -1 : 1) * (T / 2 + 0.06), coat = (a, b, y0, y1) => { if (b - a > 0.01 && y1 > y0) kit.box('dark', ...(e.turn ? [0.12, y1 - y0, b - a] : [b - a, y1 - y0, 0.12]), e.turn ? [e.z + out, y0, (a + b) / 2] : [(a + b) / 2, y0, e.z + out], { edge: 0 }); };
+    let from = e.from - 0.18;
+    for (const h of [...e.holes].sort((a, b) => a.at - b.at)) { coat(from, h.at - h.w / 2, -0.4, HIGH + 0.4); coat(h.at - h.w / 2, h.at + h.w / 2, h.y1, HIGH + 0.4); if (h.y0) coat(h.at - h.w / 2, h.at + h.w / 2, -0.4, h.y0); from = h.at + h.w / 2; }
+    coat(from, e.to + 0.18, -0.4, HIGH + 0.4);
   }
   // Where walls meet, and where one ends
   for (const [[x, z], tint] of posts.values()) {
@@ -149,8 +167,15 @@ function traces(kit, { edges, zones, items, seed }, rnd) {
   // Places on walls where a wall is whole for `half` m to both sides
   const spots = half => edges.filter(e => !e.open).flatMap(e => [-1, 1].filter(s => (s < 0 ? e.low : e.high) >= 0).flatMap(s => { const list = []; for (let u = e.from + half + 0.2 + rnd() * 1.4; u < e.to - half - 0.2; u += rnd.of(1.9, 4.2)) if (e.holes.every(h => abs(h.at - u) > h.w / 2 + half + 0.1)) { const [x, z] = placeOf(e, u); list.push({ x: x + (e.turn ? s * NEAR : 0), z: z + (e.turn ? 0 : s * NEAR), turn: e.turn ? s * PI / 2 : s > 0 ? 0 : PI, zone: s < 0 ? e.low : e.high, out: [e.turn ? s : 0, e.turn ? 0 : s] }); } return list; }));
   const on = (name, o, y, w, geo, more = 0, tint) => kit.put(name, geo, [o.x + o.out[0] * more, y, o.z + o.out[1] * more], { uv: 'own', turn: o.turn, tint });
-  for (const o of spots(0.8)) if (rnd() < 0.62) { const s = rnd.of(1.5, 2.6); on('grime', o, rnd.of(1.35, 1.7), s, quarter(new THREE.PlaneGeometry(s, s), floor(rnd() * 4))); }
-  for (const o of spots(0.8)) if (rnd() < 0.2) { const s = rnd.of(1.2, 1.7); on('blood', o, 1.3, s, quarter(new THREE.PlaneGeometry(s, s), floor(rnd() * 3)), 0.004); }
+  const flat = (w, h, name) => mark(new THREE.PlaneGeometry(w, h), name);
+  // Water ran down from the ceiling, dirt lies along the floor
+  for (const o of spots(0.7)) { const k = rnd(); if (k < 0.5) { const w = rnd.of(1.1, 1.5), h = rnd.of(0.9, 2.3); on('grime', o, HIGH - h / 2, w, flat(w, h, k < 0.25 ? 'run' : 'run2')); } else if (k < 0.62) { const h = rnd.of(1.2, 2); on('grime', o, HIGH - h / 2, 0.9, flat(0.9, h, 'pipe')); } if (rnd() < 0.55) { const w = rnd.of(1.1, 1.5); on('grime', o, rnd.of(0.25, 0.6), w, flat(w, rnd.of(0.9, 1.3), rnd() < 0.5 ? 'dirt' : 'dirt2')); } }
+  // Somebody was hit here, or held on to the wall. A hand is as large as a hand
+  for (const o of spots(0.8)) if (rnd() < 0.24) {
+    const about = (name, what, w, h, u, y, more, turn = 0) => kit.put(name, flat(w, h, what).rotateZ(turn), [o.x + o.out[0] * more + o.out[1] * u, y, o.z + o.out[1] * more - o.out[0] * u], { uv: 'own', turn: o.turn });
+    if (rnd() < 0.5) { const s = rnd.of(1, 1.6); about('blood', 'splash', s, s, 0, rnd.of(1.2, 1.6), 0.004, rnd() * 6); about('dried', 'splash', 0.8, 1, rnd.of(-0.2, 0.2), 1, 0.003, rnd() * 6); about('blood', 'wiped', 0.95, 0.5, rnd.of(-0.1, 0.1), 0.62, 0.005, PI / 2); }
+    else { const y = rnd.of(1.15, 1.5); for (let i = 0, n = 1 + floor(rnd() * 3); i < n; i++) about(rnd() < 0.5 ? 'blood' : 'dried', 'hand', 0.23, 0.23, -0.35 + i * 0.32 + rnd.of(-0.06, 0.06), y + rnd.of(-0.18, 0.18), 0.004 + i * 0.0005, rnd.of(-0.5, 0.5)); if (rnd() < 0.5) about('dried', 'wiped', 0.7, 0.26, 0.1, y - 0.35, 0.003, PI / 2 + rnd.of(-0.2, 0.2)); }
+  }
   // Written with fingers, one of each at most
   const free = spots(1.45), said = ['THEY HEAR YOU', 'DO NOT SLEEP', 'NO WAY OUT', 'HE IS STILL OPERATING'];
   for (const text of said) if (free.length && rnd() < 0.7) { const [o] = free.splice(floor(rnd() * free.length), 1), w = 2.6; on('sign', o, 1.95, w, board(WORDS.indexOf(text), w, w * 0.19), 0.006, '#6a0a06'); }
@@ -160,13 +185,13 @@ function traces(kit, { edges, zones, items, seed }, rnd) {
     const s = e.low < 0 ? 1 : -1, [x, z] = placeOf(e, h.at), p = e.turn ? [x + s * (T / 2 + 0.07), z] : [x, z + s * (T / 2 + 0.07)];
     if (!items.some(it => p[0] > it.rect[0] - 0.5 && p[0] < it.rect[2] + 0.5 && p[1] > it.rect[1] - 0.5 && p[1] < it.rect[3] + 0.5)) kit.within([p[0], 0, p[1]], e.turn ? s * PI / 2 : s > 0 ? 0 : PI, () => { for (let i = 0; i < 11; i++) kit.box('steel', 0.055, 0.56, 0.09, [-0.4 + i * 0.08, 0.14, 0], { tint: '#b3b8ac', edge: 0.015, hit: 'metal' }); });
   }
-  const lay = (name, x, z, s, i, turn, y, d = s) => kit.put(name, quarter(new THREE.PlaneGeometry(s, d).rotateX(-PI / 2), i), [x, y, z], { uv: 'own', turn });
+  const lay = (name, x, z, s, i, turn, y, d = s) => kit.put(name, mark(new THREE.PlaneGeometry(s, d).rotateX(-PI / 2), i), [x, y, z], { uv: 'own', turn });
   zones.forEach((o, i) => {
     const [x0, z0, x1, z1] = o.rect, w = x1 - x0, d = z1 - z0, size = w * d, along = o.kind === 'corridor', inside = k => [rnd.of(x0 + k, x1 - k), rnd.of(z0 + k, z1 - k)], open = ([x, z], r) => !items.some(it => it.zone === i && x > it.rect[0] - r && x < it.rect[2] + r && z > it.rect[1] - r && z < it.rect[3] + r);
-    for (let k = 0; k < size / 28; k++) lay('grime', ...inside(1.4), rnd.of(1.6, 2.6), 2 + k % 2, rnd() * 6, 0.003);
-    for (let k = 0; k < size / 38; k++) lay('blood', ...inside(1.2), rnd.of(1.5, 2.1), rnd() < 0.5 ? 0 : 1, rnd() * 6, 0.006);
+    for (let k = 0; k < size / 28; k++) lay('grime', ...inside(1.4), rnd.of(1.6, 2.6), k % 2 ? 'dirt' : 'dirt2', rnd() * 6, 0.003);
+    for (let k = 0; k < size / 38; k++) { const [x, z] = inside(1.2), turn = rnd() * 6; if (rnd() < 0.5) { const s = rnd.of(0.9, 1.7); lay('blood', x, z, s, 'pool', turn, 0.006); if (rnd() < 0.6) lay('dried', x + cos(turn) * s * 0.55, z - sin(turn) * s * 0.55, 1.3, 'wiped', turn, 0.005, 0.5); } else { lay('blood', x, z, rnd.of(1.2, 2), 'splash', turn, 0.006); lay('dried', x + 0.3, z, 1.5, 'splash', turn + 2, 0.005); } }
     // Somebody was dragged along a corridor
-    if (along && rnd() < 0.75) { const far = w > d, long = far ? w : d, from = rnd.of(1.5, long * 0.4), to = from + rnd.of(6, long * 0.5); for (let u = from; u < min(to, long - 1.5); u += 1.7) lay('blood', far ? x0 + u : (x0 + x1) / 2 + 0.2 * sin(u * 2), far ? (z0 + z1) / 2 + 0.2 * sin(u * 2) : z0 + u, 2.3, 3, (far ? 0 : PI / 2) + 0.06 * sin(u), 0.007, 1.6); }
+    if (along && rnd() < 0.75) { const far = w > d, long = far ? w : d, from = rnd.of(1.5, long * 0.4), to = from + rnd.of(6, long * 0.5); for (let u = from; u < min(to, long - 1.5); u += 1.05) lay('dried', far ? x0 + u : (x0 + x1) / 2 + 0.2 * sin(u * 2), far ? (z0 + z1) / 2 + 0.2 * sin(u * 2) : z0 + u, 1.5, 'wiped', (far ? 0 : PI / 2) + 0.06 * sin(u), 0.0055 + (u % 2 > 1 ? 0.0006 : 0), 0.62); }
     if (rnd() < 0.25) { const [x, z] = inside(1.5); kit.put('wet', new THREE.PlaneGeometry(2.8, 1.8).rotateX(-PI / 2), [x, 0.004, z], { uv: 'own', turn: along && d > w ? PI / 2 : 0 }); }
     for (let k = 0; k < size / 14; k++) { const [x, z] = inside(0.5); kit.put('paper', new THREE.PlaneGeometry(0.21, 0.297).rotateX(-PI / 2), [x, 0.008 + (k % 5) * 0.001, z], { uv: 'own', turn: rnd() * 6, tint: rnd.pick(['#c9c7b8', '#b8b5a2', '#d6d5cb']) }); }
     for (let k = 0, n = o.type === 'morgue' ? 3 : rnd() < 0.3 ? 1 : 0; k < n; k++) { const p = inside(1.6); if (open(p, 1.1)) kit.within([p[0], 0, p[1]], rnd() * 6, () => bag(kit, seed % 97 + i + k)); }

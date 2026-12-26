@@ -1,9 +1,10 @@
 # Makes the photographed surfaces of the maps small: python tools/photo-surfaces.py <folder with the 2K JPG of Poly Haven>
 # The folder has <id>.Diffuse.jpg, <id>.nor_gl.jpg and <id>.arm.jpg (arm = shade of corners, roughness, metal). Writes duel/maps/surfaces/<name>.webp (colours, bumps and at half the size roughness, one under another) and photos.js with the average colour of each.
+# The hospital has surfaces of ambientCG (CC0 too): <id>_Color.jpg, _NormalGL.jpg, _Roughness.jpg and _AmbientOcclusion.jpg of its 1K JPG files, marks() also some _Opacity.jpg. What is not in the folder stays as it was.
 # All together has to stay around 10 MB, an artifact holds 256 MB with the whole game. Needs numpy and Pillow
 import io, os, sys
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 # name: [id, metres of the picture, turned so that the fibres go along u, pixels]
 PHOTOS = {
@@ -13,12 +14,23 @@ PHOTOS = {
     'mud': ['brown_mud_03', 1.3, False, 1024], 'asphalt': ['asphalt_02', 3, False, 1024], 'timber': ['rough_wood', 0.5, True, 1024],
     'planks': ['raw_plank_wall', 1.87, False, 1024], 'bark': ['pine_bark', 2, False, 1024], 'parquet': ['herringbone_parquet', 3.4, False, 1024], 'rosewood': ['rosewood_veneer1', 2.43, True, 1024], 'leather': ['leather_red_02', 0.6, False, 512],
 }
+AMBIENT = {
+    'glazed': ['Tiles133C', 1.8, False, 1024], 'terrazzo': ['Tiles040', 2.4, False, 1024], 'checker': ['Tiles012', 1.6, False, 1024], 'speckled': ['Terrazzo001', 1.2, False, 1024],
+    'peeling': ['PaintedPlaster015', 2.6, False, 1024], 'panels': ['OfficeCeiling001', 3.6, False, 1024], 'enamel': ['PaintedMetal012', 1.8, False, 1024],
+}
+CALM = {'enamel': 0.42, 'speckled': 0.5}   # these are shown with only a part of their contrast, on things of every colour it would be too much
 here = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'duel', 'maps', 'surfaces')
 source, total, lines = sys.argv[1], 0, []
 light = lambda v: np.where(v <= 0.04045, v / 12.92, ((v + 0.055) / 1.055) ** 2.4)
 
 def read(id, kind, size, turned):
     file = os.path.join(source, f'{id}.{kind}.jpg')
+    if id in [a[0] for a in AMBIENT.values()]:
+        other = lambda k: os.path.join(source, f'{id}_{k}.jpg')
+        if kind == 'arm':   # put together from two pictures
+            grey = lambda f: np.asarray(Image.open(f).convert('L').resize((size, size), Image.LANCZOS), np.float32) / 255 if os.path.exists(f) else np.ones((size, size), np.float32)
+            return np.stack([grey(other('AmbientOcclusion')), grey(other('Roughness')), np.zeros((size, size), np.float32)], -1)
+        file = other({'Diffuse': 'Color', 'nor_gl': 'NormalGL'}[kind])
     if not os.path.exists(file): return None
     a = np.asarray(Image.open(file).convert('RGB').resize((size, size), Image.LANCZOS), np.float32) / 255
     return np.rot90(a) if turned else a
@@ -31,18 +43,57 @@ def write(name, a, quality):
     total += len(b.getvalue())
     return len(b.getvalue()) // 1024
 
-for name, (id, metres, turned, size) in PHOTOS.items():
+# Nine marks people and water leave, 3 x 3: colours = how much of it there is, bumps = its thickness. Two walls water ran down, one pipe, two of dirt, a hand, something wiped, splashes, a pool
+def marks():
+    n, names = 512, ['Leaking001', 'Leaking004', 'Leaking010C', 'SurfaceImperfections015', 'SurfaceImperfections014', 'Fingerprints004', 'Smear001', 'SurfaceImperfections012']
+    file = lambda a: os.path.join(source, f'{a}_{"Color" if a == "Smear001" else "Opacity"}.jpg')
+    if not all(os.path.exists(file(a)) for a in names): return None
+    soft = lambda a, b, v: (lambda k: k * k * (3 - 2 * k))(np.clip((v - a) / (b - a), 0, 1))
+    y, x = (np.mgrid[0:n, 0:n] + 0.5) / n * 2 - 1
+    rnd, cells = np.random.default_rng(5), []
+    noise = lambda k: np.asarray(Image.fromarray(rnd.random((k, k)).astype(np.float32)).resize((n, n), Image.BICUBIC))
+    uneven = 0.5 * noise(4) + 0.3 * noise(9) + 0.2 * noise(22)
+    r = np.hypot(x, y)
+    for i, a in enumerate(names):
+        c = np.asarray(Image.open(file(a)).convert('L').resize((n, n), Image.LANCZOS), np.float32) / 255
+        if i < 2: c = c * soft(1, 0.55, np.abs(x) + 0.5 * (uneven - 0.5)) * soft(-1, -0.9, y)
+        elif i in (3, 4): c = soft(0.12, 0.75, c) * soft(1.0, 0.25, r + 0.9 * (uneven - 0.5))
+        elif i == 6: c = soft(0.04, 0.42, c)
+        elif i == 7: c = soft(0.3, 0.6, c) * soft(0.98, 0.5, r + 0.5 * (uneven - 0.5))
+        cells.append(c * soft(1, 0.95, np.maximum(np.abs(x), np.abs(y))))
+    pool = soft(0.60, 0.56, r + 0.75 * (uneven - 0.5))
+    for _ in range(46):
+        a, d, q = rnd.random() * 6.3, rnd.uniform(0.6, 0.93), rnd.uniform(0.006, 0.03)
+        pool = np.maximum(pool, soft(q, q * 0.75, np.hypot(x - np.cos(a) * d, (y - np.sin(a) * d) * rnd.uniform(0.7, 1.3))))
+    cells.append(pool)
+    whole = np.block([[cells[j * 3 + i] for i in range(3)] for j in range(3)])
+    small = np.asarray(Image.fromarray((whole * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(3)), np.float32) / 255
+    u, v = -np.gradient(small, axis=1) * 9, np.gradient(small, axis=0) * 9
+    l = np.sqrt(u * u + v * v + 1)
+    sheet = np.full((n * 3 * 5 // 2, n * 3, 3), 0.5, np.float32)
+    sheet[:n * 3], sheet[n * 3:n * 6] = whole[..., None] ** (1 / 2.2), np.stack([u / l, v / l, 1 / l], -1) / 2 + 0.5
+    return sheet
+
+known = {l.split(':')[0].strip(): l.rstrip().rstrip(',') for l in open(os.path.join(here, 'photos.js'), encoding='utf-8') if l.startswith('  ')}
+for name, (id, metres, turned, size) in {**PHOTOS, **AMBIENT}.items():
+    if read(id, 'nor_gl', 8, False) is None:
+        if name in known: lines.append(known[name])
+        continue
     color, bumps, arm = read(id, 'Diffuse', size, turned), read(id, 'nor_gl', size, turned), read(id, 'arm', size // 2, turned)
     if turned: bumps = np.stack([1 - bumps[..., 1], bumps[..., 0], bumps[..., 2]], -1)   # what went to the right goes up now
     mean, sheet = None, np.full((size * 5 // 2, size, 3), 0.5, np.float32)
     if color is not None:
         shade = read(id, 'arm', size, turned)[..., :1]
         color = color * (0.45 + 0.55 * shade)
+        if name in CALM: color = color.mean((0, 1)) + (color - color.mean((0, 1))) * CALM[name]
         mean = [round(float(v), 4) for v in light(color).mean((0, 1))]
         sheet[:size] = color
     sheet[size:2 * size], sheet[2 * size:, :size // 2] = bumps, arm[..., 1:2]
     kb = write(name, sheet, 80)
     lines.append(f"  {name}: {{ metres: {metres}, mean: {mean or 'null'} }}")
     print(name, kb, 'KB', mean, 'rough', round(float(arm[..., 1].mean()), 2))
+sheet = marks()
+if sheet is not None: print('marks', write('marks', sheet, 80), 'KB')
+if sheet is not None or 'marks' in known: lines.append('  marks: { metres: 1, mean: [1, 1, 1] }')
 open(os.path.join(here, 'photos.js'), 'w', encoding='utf-8', newline='\n').write('// Written by tools/photo-surfaces.py. metres = size of the picture, mean = its average colour as light\nexport const PHOTOS = {\n' + ',\n'.join(lines) + '\n};\n')
 print(round(total / 1e6, 2), 'MB')
