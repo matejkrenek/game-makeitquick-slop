@@ -9,16 +9,18 @@ import { STYLES } from '../../arena/style.js';
 import { KINDS, WEAPONS } from '../../arena/waves.js';
 import { PRIZES } from '../../collection/rewards.js';
 import { createAchievements } from '../../engine/lib/achievements.js';
+import { CELLS } from '../../ui/pictures/achievements.js';
 
 const read = name => readFileSync(new URL('../../' + name, import.meta.url), 'utf8');
 const fresh = () => createAchievements(LIST, { save: { read: () => ({}), write: () => false } }), ids = list => list.map(i => i.id).sort();
 const plain = { strike: null, part: 'chest', far: 8, hp: 1, human: false, foe: '', times: 1, moves: [], scoped: false, air: false, sliding: false, flipping: false, lying: false, spin: 0, weapon: 'glock-19', scope: false, last: false, row: 1, row3: false, focus: 0, same: 1 };
 const by = more => { const all = fresh(); all.tell('kill', plain); return ids(all.tell('kill', { ...plain, ...more })); };
 
-test('each has a medal, a kind and texts that fit', () => {
+test('each has a medal, a picture, a kind and texts that fit', () => {
   const icons = read('ui/medals.js');
   for (const { id, icon, rank, group, name, note } of LIST) {
     assert.ok(new RegExp(`\\b${icon}: [{']`).test(icons), icon); assert.ok(PRIZES[rank] && GROUPS[group], id);
+    assert.ok(CELLS[icon], icon + ' has no picture');
     assert.ok(name.length <= 32 && note.length <= 68, id);
   }
   assert.equal(new Set(LIST.map(i => i.name)).size, LIST.length);
