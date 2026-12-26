@@ -86,6 +86,8 @@ export function createMates(stage, { shooter, party, blood, walls, zombies = () 
     },
     // Whether somebody who stands is near enough to get up who lies at p
     helps: p => mates.people().some(({ position: o }) => hypot(o.x - p.x, o.z - p.z) < RISES.near && abs(o.y - p.y) < 1.5),
+    // What their weapons left on the ground here
+    tidy() { for (const m of all.values()) m.foe?.shooter.tidy(); },
     letGo() { for (const m of all.values()) m.foe?.shooter.letGo(); }
   };
   return mates;

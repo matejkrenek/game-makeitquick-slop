@@ -19,7 +19,7 @@ export function changeOf(from, to) {
   return ORDER.indexOf(to) > ORDER.indexOf(from) ? { every: 2, fade: 0.05, blow: to === 'fight' ? 0.7 : 0 } : { every: 4, fade: BEAT, blow: 0 };
 }
 // The next moment that is on a beat divisible by `every`
-export const nextBeat = (now, origin, every) => origin + ceil((now + SOON - origin) / (BEAT * every) - 1e-6) * BEAT * every;
+export const nextBeat = (now, origin, every, beat = BEAT) => origin + ceil((now + SOON - origin) / (beat * every) - 1e-6) * beat * every;
 
 export function createTheme(ctx, out, { onFail = () => {} } = {}) {
   const sounds = new Map(), coming = new Map();
