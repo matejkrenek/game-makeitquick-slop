@@ -5,6 +5,9 @@ export default [
     ['Skyscraper: real pipes and cables. Pipes on the stands are hollow, strapped and capped, water pipes, sprinklers, drains and a tray of cables hang from the ceiling, valves and pipes go up the walls', 'Mrakodrap: opravdové trubky a kabely. Trubky na stojanech jsou duté, stažené páskou a se záslepkami, pod stropem vedou vodovodní trubky, hasicí rozvod, odpady a rošt s kabely, po zdech stoupají trubky s ventily'],
     ['Skyscraper: cables lead over the floor from boards and sockets on the columns, cable drums are really wound and bulbs hang over the floors without a ceiling', 'Mrakodrap: po zemi vedou kabely z rozvaděčů a zásuvek na sloupech, cívky mají opravdu navinutý kabel a nad patry bez stropu visí žárovky']
   ] },
+  { version: '0.136.3', date: '2026-12-26', changes: [
+    ['Skyscraper: the cement mixer is modelled anew, with a ring of teeth, blades and wet cement inside, a motor, a wheel that tips it, a bucket and a shovel. Bullets fly between its legs', 'Mrakodrap: míchačka má úplně nový model s ozubeným věncem, lopatkami a mokrým betonem uvnitř, motorem, kolem na překlápění, kýblem a lopatou. Střely proletí mezi jejíma nohama']
+  ] },
   { version: '0.136.2', date: '2026-12-26', changes: [
     ['Skyscraper: the stands that hold pipes are detailed and come in three kinds, welded steel, scaffold tubes and timber, and bullets fly between their legs', 'Mrakodrap: stojany s trubkami jsou propracované a jsou tří druhů, ze svařené oceli, z lešenářských trubek a ze dřeva, a kulky mezi jejich nohama proletí']
   ] },
