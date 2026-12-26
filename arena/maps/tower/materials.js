@@ -12,6 +12,8 @@ import { lineMaterials } from './lines.js';
 import { labelSheet } from './glass.js';
 import { lunchSheet } from './lunch.js';
 import { pasted } from './posters.js';
+import { rollMaterials } from './rolls.js';
+import { sheetMaterials } from './sheets.js';
 import { rackSheet } from './racks.js';
 import { mixerSheet } from './mixer.js';
 import { pailSheet } from './buckets.js';
@@ -59,7 +61,7 @@ void main() {
   return made = {
     ...helicopterMaterials(),
     drums: plain({ map: drumSheet(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1, roughness: 0.6 }),
-    ...lineMaterials(), ...neighbourMaterials(),
+    ...sheetMaterials(), ...rollMaterials(), ...lineMaterials(), ...neighbourMaterials(),
     pails: plain({ map: pailSheet(), roughness: 0.5 }),
     mixer: plain({ map: mixerSheet(), alphaTest: 0.5, roughness: 0.55 }),
     ...cementMaterials(), concrete: photo('concrete', { vertexColors: true, tone: [0.66, 0.65, 0.62] }), ply: photo('planks', { vertexColors: true, tone: [0.82, 0.72, 0.55], close: 0.4, along: [0.12, 1] }),

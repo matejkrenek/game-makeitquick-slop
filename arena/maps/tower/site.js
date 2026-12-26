@@ -3,10 +3,13 @@ import * as THREE from 'three';
 import { cast, worn } from './cement.js';
 import { bar, pipe } from '../things.js';
 import { SMALL, cable } from './lines.js';
+import { coil, conduit, fittings } from './coils.js';
 import { compressor } from './compressor.js';
+import { ducts } from './ducts.js';
 import { glass } from './glass.js';
 import { lunch } from './lunch.js';
 import { board } from './signs.js';
+import { rolls } from './rolls.js';
 import { POSTERS, poster } from './posters.js';
 import { PIECES } from './plan.js';
 import { bucket, pail } from './buckets.js';
@@ -81,16 +84,7 @@ export const DRAWN = {
     for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * long, tint = shade(rnd, i % 2 ? '#c9cac4' : '#b23a22', 0.05); kit.put('plastic', new THREE.ExtrudeGeometry(form, { depth: long - 0.09, bevelEnabled: true, bevelSize: 0.015, bevelThickness: 0.02, bevelSegments: 2 }).translate(0, 0, -(long - 0.09) / 2).rotateY(PI / 2), [x, 0, 0], { tint }); for (const u of [-0.35, 0.35]) for (const s of [-1, 1]) kit.box('dark', 0.2, 0.06, 0.005, [x + u, 0.02, s * (d / 2 + 0.014)], { edge: 0 }); cyl(kit, 'plastic', 0.035, 0.03, [x + 0.4, h + 0.02, 0], { seg: 10, tint: BLACK }); }
     cyl(kit, 'iron', 0.02, h * 0.8, [0, h * 0.5, 0], { seg: 8, tint: GREY });
   },
-  // Ducts for the air, one on the other, with flanges and foil
-  ducts(kit, rnd) {
-    const [[w, h, d]] = PIECES.ducts, one = (x, y, z, long, a, b, turn = 0) => kit.within([x, y, z], turn, () => {
-      kit.box('iron', long, b, a, [0, 0, 0], { tint: shade(rnd, '#a9b1b4', 0.05), edge: 0.006 }); for (const s of [-1, 1]) { kit.box('iron', 0.035, b + 0.05, a + 0.05, [s * (long / 2 - 0.018), -0.025, 0], { tint: '#7e868a', edge: 0.004 }); kit.box('dark', 0.004, b - 0.05, a - 0.05, [s * (long / 2 + 0.001), 0.025, 0], { edge: 0 }); }
-      for (let i = 1; i < 3; i++) for (const s of [-1, 1]) bar(kit, 'iron', [-long / 2 + (i - 1) * long / 2 + 0.05, 0.04, s * (a / 2 + 0.001)], [-long / 2 + i * long / 2 - 0.05, b - 0.04, s * (a / 2 + 0.001)], 0.006, { tint: '#8d9598' });
-    });
-    for (const x of [-0.8, 0.8]) kit.box('ply', 0.1, 0.1, d, [x, 0, 0], { tint: '#8a7350', edge: 0.004, uv: 'grain' });
-    one(0, 0.12, -0.3, w, 0.54, 0.5); one(0.1, 0.12, 0.3, w - 0.3, 0.54, 0.5); one(-0.35, 0.66, -0.12, 1.7, 0.7, 0.42); one(0.9, 0.66, 0, 0.62, 0.62, 0.36, 0.3);
-    cyl(kit, 'iron', 0.2, 0.9, [0.95, h - 0.04, 0], { lie: 'z', seg: 18, tint: '#b7bdbf' });
-  },
+  ducts,   // ducts.js
   // What cools the house: grilles all around, two fans on top
   chiller(kit, rnd) {
     const [[w, h, d]] = PIECES.chiller, o = { tint: '#b9bdb7', edge: 0.012 };
@@ -119,12 +113,7 @@ export const DRAWN = {
     kit.box('stripes', 0.006, 0.18, 0.8, [-1.234, 0.62, 0], { edge: 0 });
   },
   glass,   // glass.js
-  // Rolls of insulation, two rows
-  rolls(kit, rnd) {
-    const [[w, h, d]] = PIECES.rolls, r = 0.3, tint = rnd.pick(['#b58f3c', '#a7a08a', '#9c6a5e']); pallet(kit, rnd, w, d);
-    const roll = (x, y, z) => { cyl(kit, 'card', r, d - 0.05, [x, y, z], { lie: 'z', seg: 20, tint: shade(rnd, tint, 0.07) }); for (const s of [-1, 1]) for (const q of [0.24, 0.17, 0.1]) kit.put('dark', new THREE.TorusGeometry(q, 0.005, 4, 20), [x, y, z + s * (d / 2 - 0.022)], {}); for (const v of [-0.3, 0.3]) cyl(kit, 'plastic', r + 0.004, 0.12, [x, y, z + v], { lie: 'z', seg: 20, tint: '#c9cbc6' }); };
-    for (let i = 0; i < 3; i++) roll((i - 1) * 0.6, 0.14 + r, 0); for (let i = 0; i < 2; i++) roll((i - 0.5) * 0.6, 0.14 + r + 0.5, 0);
-  },
+  rolls,   // rolls.js
   // Boards for dry walls, on a pallet, a few leaning
   drywall(kit, rnd) {
     const [[w, h, d]] = PIECES.drywall; pallet(kit, rnd, w, d);
@@ -185,7 +174,7 @@ export const LITTER = {
   cans(kit, rnd) { for (let i = 0; i < 4; i++) { const x = (i % 2) * 0.24 + rnd.of(-0.03, 0.03), z = (i > 1) * 0.23; cyl(kit, 'iron', 0.1, 0.22, [x, 0.11, z], { seg: 18, tint: '#a9b0b2' }); cyl(kit, 'painted', 0.101, 0.13, [x, 0.11, z], { seg: 18, tint: rnd.pick(['#7d3a26', '#d7dad8', '#2f6a86', '#b98a1e']) }); } },
   tools: toolbox,
   shovel(kit, rnd) { bar(kit, 'ply', [-0.5, 0.03, 0], [0.45, 0.05, 0], 0.016, { tint: '#a58c62' }); kit.box('iron', 0.3, 0.008, 0.23, [0.62, 0.02, 0], { tint: '#8d9598', edge: 0, turn: [0, 0, 0.06] }); kit.box('ply', 0.03, 0.03, 0.14, [-0.51, 0.015, 0], { tint: '#8a7350' }); },
-  ...SMALL,
+  coil, conduit, ...SMALL, fittings,
   heap(kit, rnd) { const g = new THREE.SphereGeometry(0.75, 18, 8, 0, 2 * PI, 0, PI / 2).scale(1, 0.26, 0.85), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const k = 1 + 0.12 * sin(p.getX(i) * 13 + p.getZ(i) * 9); p.setY(i, p.getY(i) * k); } g.computeVertexNormals(); kit.put('concrete', g, [0, 0, 0], { tint: rnd.pick(['#a39373', '#8d8b84']) }); },
   wood(kit, rnd) { for (let i = 0; i < 7; i++) lumber(kit, rnd, [rnd.of(1, 2.1), 0.115, 0.045], [rnd.of(-0.1, 0.1), i > 3 ? 0.069 : 0.023, ((i % 4) - 1.5) * 0.14], { turn: [-PI / 2, 0, rnd.of(-0.12, 0.12)], nails: i % 3 === 0 ? 1 : 0, much: 0.2 }); },
   blocks(kit, rnd) { for (let i = 0; i < 5; i++) hollow(kit, rnd, [rnd.of(-0.35, 0.35), i > 3 ? 0.19 : 0, (i % 4 - 1.5) * 0.24], rnd.of(-0.2, 0.2), { broken: i === 2 }); },

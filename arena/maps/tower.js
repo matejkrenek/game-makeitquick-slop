@@ -13,6 +13,7 @@ import { LIFT, SOUTH, T } from './plan.js';
 import { bar, doorGate, flicker, roomOf, signals, windowGate } from './things.js';
 import { cast, trodden, worn } from './tower/cement.js';
 import { cage, createHoist, STOREY } from './tower/hoist.js';
+import { overhead } from './tower/ducts.js';
 import { ceiling, ground } from './tower/lines.js';
 import { towerMaterials } from './tower/materials.js';
 import { mixed, poster } from './tower/posters.js';
@@ -169,8 +170,8 @@ function above(kit, plan, { high, open }, rnd) {
     for (const x of POSTS.x) kit.box('soffit', 0.5, 0.42, d, [x, high - 0.42, z], { tint: '#aaa79d', edge: 0.01 });
     trodden(kit, rnd, [X0, Z0, X1, SOUTH], (x, z, r) => (!!core && x > core.rect[0] - r && x < core.rect[2] + r && z > core.rect[1] - r && z < core.rect[3] + r) || POSTS.x.some(p => abs(p - x) < r + 0.25), { under: high });
     if (kind === 'offices') {
-      // The frame of a lower ceiling, most of its plates never came, a duct
-      for (const x of BAYS.x) if (x) { const a = z - (d - 3) / 2, b = z + (d - 3) / 2, cut = core && inCore(x, core.at[1]); for (const [p, q] of cut ? [[a, core.rect[1]], [core.rect[3], b]] : [[a, b]]) if (q - p > 0.1) kit.box('iron', 0.62, 0.4, q - p, [x, high - 0.48, (p + q) / 2], { tint: '#9aa2a5', edge: 0.02 }); for (let v = Z0 + 1.4; v < SOUTH - 2; v += 1.3) if (!inCore(x, v)) kit.box('iron', 0.66, 0.44, 0.05, [x, high - 0.5, v], { tint: '#838b8e', edge: 0.008 }); }
+      // The frame of a lower ceiling, most of its plates never came, a duct in each bay
+      for (const x of BAYS.x) if (x) { const a = z - (d - 3) / 2, b = z + (d - 3) / 2; for (const [p, q] of core && inCore(x, core.at[1]) ? [[a, core.rect[1]], [core.rect[3], b]] : [[a, b]]) if (q - p > 0.6) overhead(kit, rnd, x, high - 0.29, p, q, high); }
     } else {
       // Boards and props that still hold the fresh concrete along two edges
       for (const s of [-1, 1]) { kit.box('ply', 3, 0.03, d - 2, [s * (X1 - 2.1), high - 0.04, z], { tint: '#b3935f', edge: 0, uv: 'grain' }); for (let v = Z0 + 2; v < SOUTH - 1; v += 1.2) kit.box('ply', 3, 0.12, 0.09, [s * (X1 - 2.1), high - 0.16, v], { tint: '#9a7d50', edge: 0, uv: 'grain' }); }
