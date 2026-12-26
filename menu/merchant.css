@@ -1,7 +1,7 @@
 /* The merchant: parts of the weapon and his goods on the left as in the loadout, he stands on the right in the running game */
 .p-shop #shade{background:linear-gradient(90deg,#070a06eb 0,#070a06cc 38%,#070a0600 62%),linear-gradient(0deg,#070a06b8 0,#070a0600 34%)}
 .p-shop :is(#where,#panel,#words){left:3.75cqw}
-.p-shop #tabs{right:auto;left:20cqw}
+.p-shop #heads{right:auto;left:20cqw}
 .p-shop #panel{width:46.8cqw;display:grid;grid-template-columns:13.2cqw 1fr;gap:1.1cqw}
 .p-shop .slots{display:grid;grid-auto-rows:minmax(0,1fr);gap:.45cqw;min-height:0}
 .p-shop #panel .slot{align-items:flex-start;color:#f3f0e4}

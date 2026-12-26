@@ -13,7 +13,7 @@ const CARDS = {
   teams: { note: 'Two against two.', man: [1.65, '4%', 0.69, 0.42] },
   range: { note: 'Paper that does not shoot back.', man: [1.12, '3%', 0.876, 0.44] },
   assembly: { note: 'Take a pistol apart, put it together.', man: [0.62, '5%', 1.398, 0.48], record: () => { const best = bestTime(); return best && [t('Best time'), `${best.toLocaleString(language.id, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} s`]; } },
-  tutorial: { note: 'Every move on its own.', man: [1.3, '3%', 0.8, 0.5] }
+  tutorial: { note: 'Every move on its own.', man: [1.05, '1%', 0.75, 0.4] }
 };
 const ROWS = [2, 4], GAP = 0.7, WIDE = 70, HIGH = 27;   // cards in a row, cqw
 const CLOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11.500"/><path class="hand" d="M12 5V12"/><path class="hour" d="M12 12 16.200 14.600"/></svg>';

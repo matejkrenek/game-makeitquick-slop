@@ -19,7 +19,7 @@ export const bare = screens => NEW_MENU ? screens.map(one => pageOf(one.id) === 
 
 const WAYS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], KeyA: [-1, 0], KeyD: [1, 0], KeyW: [0, -1], KeyS: [0, 1] };
 const LEAP = 170;   // ms a chosen word jumps before anything happens
-const FRAME = `<div id="shade"></div><div id="game"><h1 id="name"><img src="${picture('logo')}" alt="Deadstunt" draggable="false"></h1><h2 id="where"></h2><div id="tabs" role="tablist"></div><nav id="words"></nav><div id="panel"></div><div id="quick"></div><div id="brass"></div><div id="music"></div><div id="foot"></div><div id="over"></div></div>`;
+const FRAME = `<div id="shade"></div><div id="frame"><h1 id="name"><img src="${picture('logo')}" alt="Deadstunt" draggable="false"></h1><h2 id="where"></h2><div id="heads" role="tablist"></div><nav id="words"></nav><div id="panel"></div><div id="quick"></div><div id="brass"></div><div id="music"></div><div id="foot"></div><div id="over"></div></div>`;
 
 export function createMenu(host, { act, join }) {
   const root = host.appendChild(document.createElement('div')), $ = id => root.querySelector('#' + id), song = createSong((root.className = 'ds-menu', root.innerHTML = FRAME, $('music')));
@@ -34,7 +34,7 @@ export function createMenu(host, { act, join }) {
     act, join, redraw,
     focus(name) { const el = root.querySelector(`[data-f="${name}"]`); el?.focus({ preventScroll: true, focusVisible: false }); el?.select?.(); },
     tabs(list, now, pick) {
-      const box = $('tabs');
+      const box = $('heads');
       box.innerHTML = list.map(([id, name, count]) => `<button role="tab" data-f="tab-${esc(id)}" aria-selected="${id === now}">${esc(name)}${count ? `<sup>${count}</sup>` : ''}</button>`).join('');
       [...box.children].forEach((b, i) => { b.onclick = () => { pick(list[i][0]); redraw(true); }; });
     },
@@ -76,7 +76,7 @@ export function createMenu(host, { act, join }) {
     const name = id ? pageOf(id) : null, next = name === null ? null : PAGES[name];
     root.hidden = !next;
     clearTimeout(leaps); leaps = 0;
-    if (def && def !== next) { def.leave?.(page); page.hold = false; $('tabs').innerHTML = $('words').innerHTML = $('quick').innerHTML = $('over').innerHTML = page.box.innerHTML = ''; }
+    if (def && def !== next) { def.leave?.(page); page.hold = false; $('heads').innerHTML = $('words').innerHTML = $('quick').innerHTML = $('over').innerHTML = page.box.innerHTML = ''; }
     const fresh = def !== next;
     def = next;
     if (!next) return false;

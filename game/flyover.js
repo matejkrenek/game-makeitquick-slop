@@ -7,13 +7,15 @@ import { breath } from 'engine';
 import { PerspectiveCamera } from 'three';
 import { shownOf } from '../data/shown.js';
 import { pictureOf } from '../duel/maps/list.js';
+import { NEW_MENU } from '../menu/switch.js';
+import { createAcrobat } from './acrobat.js';
 import { makeMap } from '../duel/maps/make.js';
 import { FLIGHTS, pathOf } from './flights.js';
 
 const MOST = 2;                      // maps in one visit of the game, others the next time: each takes about half a GB of the graphics card
 const HEAVY = 'christmas';            // made in the largest pieces, so it comes first, while there is only a still picture
 const DIM = 0.36;                    // how dark it is
-const OUT = 0.8, IN = 1, TURN = 1.4; // s: into the dark before a cut and out of it, from the still picture into the flight
+const [OUT, IN] = NEW_MENU ? [0.3, 0.35] : [0.8, 1], TURN = 1.4; // s: into the dark before a cut and out of it, from the still picture into the flight
 const STILL = 11, GROW = 0.006;      // s a still picture stays where there is no 3D, how much larger it gets in a second
 const SLOW = 0.045, LOOK = 3, COVERED = 0.4;   // s for one picture that are too many, for how many seconds it has to be like that, s after which the window was only covered
 const { min, max } = Math, soft = k => k * k * (3 - 2 * k);
@@ -27,6 +29,7 @@ function shuffled(list) {
 export function createFlyover(stage) {
   const ids = shuffled(shownOf('maps', Object.keys(FLIGHTS))).slice(0, MOST).sort((a, b) => (b === HEAVY) - (a === HEAVY)), maps = [], left = [], pictures = new Map(), camera = new PerspectiveCamera(44, 1, 0.05, 250), eye = [], look = [];
   let on = false, shot = null, time = 0, veil = 1, card = 0, age = 0, late = 0, seen = 0, then = 0, poor = false, making = false, away = false, let_ = () => {};   // veil = how much of the still picture is seen, card = which one, poor = too slow for 3D, away = the maps are off the card
+  let acrobat = NEW_MENU ? createAcrobat(stage) : null;   // null = there is none, or he was too much for the card
   const picture = id => {
     if (!pictures.has(id)) { const p = new Image(); p.src = pictureOf(id); pictures.set(id, { p, ready: p.decode().then(() => true, () => false).then(ok => pictures.get(id).ok = ok) }); }
     return pictures.get(id);
@@ -43,8 +46,18 @@ export function createFlyover(stage) {
       await stage.prepare(place);
       if (poor || away) stage.forget(place);   // it was not wanted any more meanwhile
       if (poor) return;
+      if (acrobat && !away) { await acrobat.make(calm); await meet(map); }
+      if (poor) return;
       if (away) left.push(map); else maps.push(map);
     } catch (e) { console.error(e); } finally { making = false; }
+  }
+  // The man in front of the camera is ready for a map before it is seen
+  async function meet(map) {
+    const { at } = map.paths[0];
+    at(0, eye, look);
+    const from = new PerspectiveCamera(map.paths[0].fov, camera.aspect, 0.05, 250);
+    from.position.set(...eye); from.lookAt(...look); from.updateMatrixWorld();
+    await acrobat?.join(map, from);
   }
   // The maps come back one after another
   async function again() {
@@ -54,7 +67,7 @@ export function createFlyover(stage) {
       if (making) continue;
       const map = left.shift();
       making = true;
-      try { await stage.prepare(map.place); } catch (e) { console.error(e); } finally { making = false; }
+      try { await stage.prepare(map.place); if (acrobat) await meet(map); } catch (e) { console.error(e); } finally { making = false; }
       if (away) { stage.forget(map.place); left.unshift(map); return; }
       maps.push(map);
     }
@@ -79,7 +92,7 @@ export function createFlyover(stage) {
     if (making || document.hidden || dt > COVERED) { late = seen = 0; return; }
     seen += dt; late += dt > SLOW ? dt : 0;
     if (seen < LOOK) return;
-    if (late > seen * 0.7) { poor = true; ids.forEach(picture); card = max(0, ids.indexOf(shot.map.id)); age = 0; shot = null; stage.elsewhere = null; stage.still = true; for (const { place } of maps.splice(0)) stage.forget(place); }
+    if (late > seen * 0.7 && acrobat) { acrobat.leave(); acrobat = null; if (stage.elsewhere) stage.elsewhere.held = null; } else if (late > seen * 0.7) { poor = true; ids.forEach(picture); card = max(0, ids.indexOf(shot.map.id)); age = 0; shot = null; stage.elsewhere = null; stage.still = true; for (const { place } of maps.splice(0)) stage.forget(place); }
     late = seen = 0;
   }
 
@@ -97,7 +110,7 @@ export function createFlyover(stage) {
     free() { let_(); },
     leave() {
       if (away || poor) return;
-      away = true; on = false; shot = null; stage.elsewhere = null; stage.still = false;
+      away = true; on = false; shot = null; acrobat?.leave(); stage.elsewhere = null; stage.still = false;
       for (const map of maps.splice(0)) { left.push(map); stage.forget(map.place); }
     },
     first: () => Promise.race([make(ids[0]), new Promise(done => { let_ = done; })]),
@@ -134,6 +147,7 @@ export function createFlyover(stage) {
       camera.updateProjectionMatrix(); camera.updateMatrixWorld();
       shot.map.place.made?.update?.(dt, stage);
       if (stage.elsewhere?.place !== shot.map.place) stage.elsewhere = { place: shot.map.place, camera };
+      stage.elsewhere.held = acrobat?.paint(shot.map, camera, dt) ?? null;
     }
   };
   return flyover;
