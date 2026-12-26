@@ -335,7 +335,7 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
     call() { journey.call(); },
     ride({ floor, seed }) { if (down) rises(RISES.cleared); cabin(); journey.go(floor, seed); },
     over() { finish(cause || 'They got you'); },
-    box: ({ i, x, z }) => boxes.place(i, x, z), took: ({ i }) => boxes.drop(i),
+    box: ({ i, x, z }) => boxes.place(i, x, z), took({ i }, seat) { const p = boxes.list[i]; if (!p?.on) return; boxes.drop(i); const text = gets(p.what); if (text) shows(p.what, `${nameOf(seat)}: ${text}`); },
     chip: bite => place.crumble.apply(bite), glass: bite => place.panes.apply(bite)
   };
   // The waves of a guest: whatever the host says
@@ -389,9 +389,9 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
     mates.see(party.live && runs(), seedOf(place));
     if (!party.live) return;
     const { load } = shooter;
-    party.tell(real, { ...stateOf(s, vy, shooter.lit), present: !over && !lobby, down, up, hp: data.hp, max: data.max_hp, seed: seedOf(place), crowd: upgrades.crowd, sooner: upgrades.sooner, mags: Math.min(9, shooter.magazines), level: levels.level, kills: data.kills, heads: data.heads, falls: data.falls, score: data.score, ping: Math.round(party.ping * 1000), busy: !wave && levels.waiting > 0, rounds: load.count + load.chamber, spare: load.spare ?? 0 });
+    party.tell(real, { ...stateOf(s, vy, shooter.lit), present: !over && !lobby, down, up, hp: data.hp, max: data.max_hp, seed: seedOf(place), crowd: upgrades.crowd, sooner: upgrades.sooner, mags: Math.min(9, shooter.magazines), level: levels.level, kills: data.kills, heads: data.heads, falls: data.falls, score: data.score, ping: Math.round(party.ping * 1000), busy: !wave && levels.waiting > 0, light: carries(), rounds: load.count + load.chamber, spare: load.spare ?? 0 });
     if (mates.list.length) together = true;
-    data.mates = mates.list.map(({ seat, down }) => { const { hp, max, up, rounds, spare } = party.of(seat); return { name: nameOf(seat), hp: down ? 0 : hp, whole: max, down, up, rounds, spare, weapon: party.kitOf(seat)?.held, taken: cardsOf(party.takenOf(seat)) }; });
+    data.mates = mates.list.map(({ seat, down }) => { const { hp, max, up, rounds, spare, level } = party.of(seat); return { name: nameOf(seat), hp: down ? 0 : hp, whole: max, down, up, level, rounds, spare, weapon: party.kitOf(seat)?.held, taken: cardsOf(party.takenOf(seat)) }; });
     data.ping = party.status === 'here' ? `${Math.round(party.ping * 1000)} ms` : '';
     if (!party.hosting || !runs()) return;
     party.drive(real, () => enemies.where());
@@ -457,22 +457,27 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
     stage.show('arena-over');
     music.end(record);
   }
-  // A box is taken when there is room for what is in it
-  function take(what) {
+  // What is in a box for this player, '' = there is no room for it. Who lies there is got up by a friend, not by first aid
+  const carries = () => shooter.list.some(kind => supply.room(kind) > 0);
+  function gets(what) {
     const { data } = stage;
-    if (over) return false;
-    let text = '';
+    if (over) return '';
     if (what === 'aid') {
-      const heal = Math.min(data.max_hp - data.hp, data.max_hp * SUPPLY.heals * upgrades.aid);
-      if (heal < 1) return false;
-      data.hp += heal; text = tr('+{0} health', Math.round(heal));
-    } else {
-      const n = shooter.restock();
-      if (n === null) return false;
-      text = n ? tr('+{0} rounds', n) : tr('Rounds for the other weapon');
+      const heal = down ? 0 : Math.min(data.max_hp - data.hp, data.max_hp * SUPPLY.heals * upgrades.aid);
+      if (heal < 1) return '';
+      data.hp += heal;
+      return tr('+{0} health', Math.round(heal));
     }
-    data.hints = [['', text]]; told = 1.6;
-    shooter.sfx.play(what === 'aid' ? 'box-aid' : 'box-ammo', { force: 1 });
+    const n = shooter.restock();
+    return n === null ? '' : n ? tr('+{0} rounds', n) : tr('Rounds for the other weapon');
+  }
+  function shows(what, text) { stage.data.hints = [['', text]]; told = 1.6; shooter.sfx.play(what === 'aid' ? 'box-aid' : 'box-ammo', { force: 1 }); }
+  // A box is taken when anybody has room for what is in it, all of them get it: the others hear of it as 'took'
+  function take(what) {
+    if (over) return false;
+    const text = gets(what), wanted = m => { const s = party.of(m.seat); return what === 'aid' ? !m.down && s.max - s.hp >= 1 : s.light; };
+    if (!text && !mates.list.some(wanted)) return false;
+    shows(what, text || tr('For your friends'));
     return true;
   }
   const wants = () => enemies?.held ? [[keys.name('shove'), 'Push it off']] : [];   // what the player should do right now
