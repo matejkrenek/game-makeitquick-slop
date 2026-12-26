@@ -390,7 +390,7 @@ const still = rest => ready ??= (async () => {
 function ownWalls({ box: [x0, z0, x1, z1], gates, broken }, high) {
   const p = createPile(), wall = '#a19f92', t = T / 2, w = x1 - x0 + 2 * t, d = z1 - z0 + 2 * t, base = STOREY - high % STOREY + STOREY;
   p.box(w, high - 0.16, d, [(x0 + x1) / 2, 0, (z0 + z1) / 2], wall, { walls: [77, 3, STYLES[3].wide], base });
-  for (const g of gates) p.within([g.at[0], 0, g.at[1]], g.turn, () => { const deep = DARK.deep + 0.36; p.box(DARK.wide + 0.68, high + HIGH + 4, deep, [0, 0, -t - deep / 2], wall, { walls: [78, 3, STYLES[3].wide], base }); });
+  for (const g of gates) p.within([g.at[0], 0, g.at[1]], g.turn + PI, () => { const deep = DARK.deep + 0.36; p.flat = true; p.box(DARK.wide + 0.68, high + HIGH + 4, deep, [0, 0, t + deep / 2], wall, { walls: [78, 3, STYLES[3].wide], base }); p.flat = false; });   // open to the hall, it would shut the way there
   const iron = '#30353a';
   for (const o of broken) p.within([o.at[0], 0, o.at[1]], o.turn, () => {
     for (let y = high - STOREY, k = 0; y > 1; y -= STOREY, k++) {
