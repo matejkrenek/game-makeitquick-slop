@@ -1,9 +1,15 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
-  { version: '0.64.3', date: '2026-12-26', changes: [
+  { version: '0.64.5', date: '2026-12-26', changes: [
     ['The bed of the intensive care in the hospital is drawn in detail: moulded rails, a bent mattress, folds of the blanket, wheels with brakes and a chart at the feet', 'Lůžko na JIP v nemocnici je propracované: tvarované bočnice, ohnutá matrace, záhyby deky, kolečka s brzdami a karta pacienta v nohách'],
     ['So is the wheelchair: wheels with spokes, a sagging seat, brakes, footrests and handles', 'Stejně tak invalidní vozík: kola s dráty, prověšený sedák, brzdy, stupačky a madla']
+  ] },
+  { version: '0.64.4', date: '2026-12-26', changes: [
+    ['Dentist chairs in the hospital are far more detailed: stitched cushions, a water unit with a bowl, a jointed lamp, drills on hoses and a tray with tools and teeth', 'Zubařská křesla v nemocnici jsou mnohem detailnější: prošívané polstrování, plivátko, kloubová lampa, vrtačky na hadicích a tácek s nástroji a zuby']
+  ] },
+  { version: '0.64.3', date: '2026-12-26', changes: [
+    ['The machine with a screen in the hospital is a real anaesthetic machine: drawers, gas bottles, dials, bellows, hoses with a mask and a screen on an arm', 'Přístroj s obrazovkou v nemocnici je opravdový anesteziologický přístroj: zásuvky, lahve s plynem, budíky, měch, hadice s maskou a obrazovka na rameni']
   ] },
   { version: '0.64.2', date: '2026-12-26', changes: [
     ['Vending machines in the hospital are full of real goods behind glass: crisps, chocolate bars, biscuits, cans and bottles, each machine sells something else', 'Automaty v nemocnici mají za sklem skutečné zboží: chipsy, tyčinky, sušenky, plechovky a lahve, v každém je něco jiného']
