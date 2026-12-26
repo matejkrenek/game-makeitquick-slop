@@ -212,6 +212,7 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
     return true;
   }
   const enemies = {
+    tame: false,   // true = they come to the player, but do not attack
     live, dead, puppets, crowd, strike, wound, burst, acid, get flow() { return flow; },
     // Another map: { area, ... } with the walls of the player already changed
     enter({ area }) { enemies.clear(); flow = createFlow({ ...area, solids: person.walls, radius: 0.34 }); },
@@ -254,7 +255,7 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
         const d = one.data, at = one.position, K = d.kind, dx = p.x - at.x, dz = p.z - at.z, far = hypot(dx, dz) || 1e-6;
         if (!live.includes(one)) continue;   // a burst took it in this very frame
         if (chase && !d.digs && !d.up && isLost(one, dt, far)) { live.splice(live.indexOf(one), 1); clean(one); onLost(Object.keys(KINDS).find(id => KINDS[id] === K)); continue; }
-        d.slow *= exp(-dt * 1.8); d.wait -= dt; d.wander += dt; d.calm = !chase;
+        d.slow *= exp(-dt * 1.8); d.wait -= dt; d.wander += dt; d.calm = !chase || enemies.tame;
         if (d.digs) {
           d.digs += dt; one.climb = min(1, d.digs / DIGS); one.sunk = 1.85 * one.scale * (1 - min(1, one.climb * 1.1));
           if (random() < dt * 14 * (1 - one.climb)) dirt(one, 5);
@@ -302,7 +303,7 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
         if (!one.down) one.yaw += turnTo(one.yaw, face) * (1 - exp(-dt * (K === KINDS.runner ? 8 : 4.5)));
         one.reach = chase && far < 3 && !d.crawls ? 1 : 0;
         one.look = atan2(high + person.height - (d.crawls ? 0.35 : 1.62 * one.scale), far) * 0.6;
-        if (!chase || one.down || d.thrown > 0 || d.wait > 0 || one.striking) continue;
+        if (d.calm || one.down || d.thrown > 0 || d.wait > 0 || one.striking) continue;
         if (K === KINDS.bloater && far < 1.9 && high < HIGH) blow(one, BLOWS.swell, 9);
         else if (close) blow(one, d.crawls ? BLOWS.low : K === KINDS.runner ? BLOWS.quick : K === KINDS.brute ? random() < 0.6 ? BLOWS.slam : BLOWS.swipe : random() < 0.4 ? BLOWS.grab : BLOWS.swipe, some(0.15, 0.7));
         else if (spits) blow(one, BLOWS.spit, some(1.8, 3.4));

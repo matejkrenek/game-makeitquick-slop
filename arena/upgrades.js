@@ -79,6 +79,10 @@ export function createUpgrades({ random = Math.random, health = () => 100, wound
     // Another offer, null = it cannot be changed any more
     reroll(n = 3, size = 'small') { if (upgrades.rerolls < 1) return null; used++; return draw(n, size, last); },
     take(id) { if (!table[id] || !free(id)) return false; has.set(id, levelOf(id) + 1); table[id].take?.(); upgrades.onTake?.(id, levelOf(id)); return true; },
+    // One piece less, for testing
+    drop(id) { const n = levelOf(id); if (!n) return false; if (n > 1) has.set(id, n - 1); else has.delete(id); upgrades.onTake?.('', 0); return true; },
+    // The whole table as cards, level = how many the player has, free = it can be taken now. For testing
+    get all() { return Object.keys(table).map(id => ({ ...card(id), level: levelOf(id), free: free(id) })); },
     onTake: null,   // (id, how many of it there are now)
     has: levelOf, sum,
     get taken() { return [...has].map(([id, level]) => ({ id, name: table[id].name, level })); },

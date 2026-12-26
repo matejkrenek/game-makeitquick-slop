@@ -24,6 +24,8 @@ export function createLevels({ upgrades, onUp = () => {}, onOffer = () => {}, on
       score = points; age += dt; up += dt;
       while (score - from >= needOf(level)) { from += needOf(level); level++; small++; up = 0; onUp(level); }
     },
+    // Levels without points, for testing
+    raise(n = 1) { for (let i = 0; i < n; i++) { from = score; level++; small++; up = 0; onUp(level); } },
     // A boss is down: one big upgrade more, it is chosen before the small ones
     prize() { big++; },
     // The fight is over for a while: asks for what was earned. true = something can be chosen

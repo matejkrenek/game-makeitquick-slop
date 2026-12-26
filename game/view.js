@@ -19,7 +19,7 @@ export function createGameView(root) {
   note.style.cssText = 'position:absolute;inset:0;display:grid;place-items:center;color:var(--dim)';
   let wants = new URLSearchParams(location.search).has('friend');   // somebody came to play with a friend
   let places = null, now = 'range', screen = 'menu', visit = '', seen = false, ready = null, waits = false, logo = null;
-  const debug = createDebug(root, { train() { places.range.stage.show('menu-modes'); settings.set('players', '2'); duel(); } });   // gifts, not in the page for players
+  const debug = createDebug(root, { train() { places.range.stage.show('menu-modes'); settings.set('players', '2'); duel(); }, zombies() { places.range.stage.show('menu-modes'); arena(); } });   // gifts, not in the page for players
   const failed = name => e => { console.error(e); note.textContent = tr('This did not load: {0}', e.message); root.append(note); };
 
   function run(name, open) {
@@ -31,6 +31,7 @@ export function createGameView(root) {
       for (const [id, p] of Object.entries(places)) p.el.style.visibility = id === name ? '' : 'hidden';
       note.remove();
       stage.sound(true);
+      if (name === 'arena') debug.show(true, stage);
       return stage;
     });
   }
