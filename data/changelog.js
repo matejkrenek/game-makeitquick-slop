@@ -1,6 +1,9 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.150.2', date: '2026-12-26', changes: [
+    ['Desert town: beams of houses no longer stick out through the awnings over doors, and each kind of market stall has its own cloth on the counter', 'Pouštní město: trámy domů už netrčí skrz plátěné stříšky nade dveřmi a každý druh stánku má na pultu jinou látku']
+  ] },
   { version: '0.150.1', date: '2026-12-26', changes: [
     ['Desert town: rugs in houses no longer sink into the floor', 'Pouštní město: koberce v domech se už nepropadají do podlahy'],
     ['Desert town: each rug has its own pattern', 'Pouštní město: koberce mají různé vzory']

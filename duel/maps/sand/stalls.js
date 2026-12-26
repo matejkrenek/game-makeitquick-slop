@@ -91,7 +91,7 @@ export function stall(kit, rnd, { kind = rnd.pick(STALLS), cloth: band = rnd.pic
   }
   for (const x of [-1.11, 0, 1.11]) board(kit, rnd, 0.075, 0.88, 0.02, [x, 0.45, 0.382], { tint: '#cbb99d' });
   kit.solid(2.4, 0.94, 0.8, [0, 0, -0.01], 'wood');
-  runner(kit, rnd, rnd.of(-0.35, 0.35), kind === 'textiles' ? 'kilim' : rnd.pick(['kilim', 'zigzag']));
+  runner(kit, rnd, rnd.of(-0.35, 0.35), { spices: 'kilim', fruit: 'zigzag', brass: 'print', textiles: 'kilim' }[kind]);
   kit.within([0, 0.941, 0], 0, () => GOODS[kind](kit, rnd));
 }
 // The cloth of the roof lies on three rafters, sags between them and hangs over the front bar
@@ -271,7 +271,8 @@ function scales(kit, rnd) {
 }
 
 // ---- Over a door ----
-export function awning(kit, rnd, { w = 2.3, deep = 1.2, high = 2.85, low = 2.4, cloth: band = rnd.pick(CLOTHS) } = {}) {
+// `high` is under the ends of the beams of the house, they would come out through the cloth
+export function awning(kit, rnd, { w = 2.3, deep = 1.2, high = 2.66, low = 2.3, cloth: band = rnd.pick(CLOTHS) } = {}) {
   const phase = rnd() * 9, sag = rnd.of(0.05, 0.09), from = rnd(), s = w / 2, long = hypot(deep, high - low), n = max(2, round(w / 1.15));
   const deepAt = (x, v) => { const f = (x + s) / w * n % 1; return -sag * sin(PI * f) * pow(sin(PI * clamp(v)), 0.7) + 0.006 * sin(x * 19 + phase + 2 * sin(v * 3)) * (0.3 + v) + 0.004 * sin(x * 43 + 5 * v); };
   const at = (u, v) => { const x = (u - 0.5) * w; return [x, mix(high, low, v) + 0.043 + deepAt(x, v), mix(0.03, deep, v) + 0.012 * sin(x * 4 + phase) * v]; };

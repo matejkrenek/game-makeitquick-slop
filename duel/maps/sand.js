@@ -73,7 +73,7 @@ export async function layout(kit, rest = () => {}) {
   for (const { turn, at, list } of FRONTS) for (const [x0, x1, high, mat, { cloth, rug, ...o }] of list) {
     kit.within([0, 0, 0], turn, () => {
       front(kit, dice, mat, x0, x1, -at, high, o);
-      if (cloth) kit.within([o.door, 0, -at], 0, () => awning(kit, dice, { w: cloth.w ?? 2, deep: 1.25, high: 2.95, low: 2.45, cloth: cloth.of }));
+      if (cloth) kit.within([o.door, 0, -at], 0, () => awning(kit, dice, { w: cloth.w ?? 2, deep: 1.25, high: 2.83, low: 2.4, cloth: cloth.of }));
       if (rug !== undefined) kit.within([rug, 0, -at], 0, () => hungRug(kit, dice, { kind: hung++ % 3 }));
     });
     await rest();
