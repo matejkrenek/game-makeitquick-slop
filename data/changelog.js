@@ -1,6 +1,9 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.90.1', date: '2026-12-26', changes: [
+    ['Combos, kills, a new level and upgrades now sound of steel: slammed doors, bolts, concrete and deep blows', 'Komba, zabití, nový level a vylepšení teď zní ocelí: bouchnuté dveře, závěry, beton a hluboké rány']
+  ] },
   { version: '0.90.0', date: '2026-12-26', changes: [
     ['Every upgrade in Zombies has a new realistic picture, larger on the cards and also in the corner of the screen', 'Každé vylepšení v Zombících má nový realistický obrázek, větší na kartách a také v rohu obrazovky']
   ] },

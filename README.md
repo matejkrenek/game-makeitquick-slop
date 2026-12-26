@@ -683,7 +683,7 @@ A body on the ground is `body-fall` (`force`, `distance`, `ground`), an arm, a l
 
 Levels were set by measuring, `npm test` checks that every event has a sound and that force changes it.
 
-**Rewards** (moves of a combo, points for a kill, a new level, upgrades) are one file, `sound/street.mp4`, made with `sound/street.js` by `tools/sound/street.py beat`. `street.py steel` puts the other kit there, of doors, bolts and concrete, with the same names, so nothing else changes. Kills and levels come together with a shot, so they are on its bus: on another one the shot would hold them down.
+**Rewards** (moves of a combo, points for a kill, a new level, upgrades) are one file, `sound/street.mp4`, made with `sound/street.js` by `tools/sound/street.py steel`. `street.py beat` puts the other kit there, of drums, 808 and a cowbell, with the same names, so nothing else changes. Kills and levels come together with a shot, so they are on its bus: on another one the shot would hold them down.
 
 ### Recordings
 | File | Source | Licence |

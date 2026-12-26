@@ -140,9 +140,9 @@ def steel():
     yield 'epic', room(mix((rack(-6), 0, .8), (chain(-8), .14, .4), (suck(a - .12, 3000), .12, .45), (rec('explosoes-fogo/explosion_big_04', 2.2, -2, 3, lp=6000), a, .8), (slam(-4, 1.2), a, 1), (sub(1.9, 130, 29), a, 1.2),
         (rec('impactos/masonry_blunt_close_01', .5, -6, 6), a, .7), (rubble(-6), a + .14, .6), (rec('impactos/rubble_falling_close_01', .9, -5, 1.5), a + .3, .4), (slam(-9, 1.0), a + .55, .7)), .26)
 
-def master(x):   # all of them equally dense, nothing under 32 Hz that only eats room
+def master(x, k=2):   # all of them equally dense, nothing under 32 Hz that only eats room
     x = unit(filt(x, 32, 'high')); x = x - .4 * filt(x, 75, 'low', 1) + 1.1 * filt(x, 1500, 'high', 1) + .35 * filt(x, [180, 700], 'band', 1)   # small speakers: less of what they do not play, more edge
-    x = drive(unit(x), 2) * .89; e = np.sqrt(np.convolve(x * x, np.ones(480) / 480, 'same')); last = np.nonzero(e > e.max() * .003)[0][-1]
+    x = drive(unit(x), k) * .89; e = np.sqrt(np.convolve(x * x, np.ones(480) / 480, 'same')); last = np.nonzero(e > e.max() * .003)[0][-1]
     return end(x[:last], b=.05)
 def main():
     kit = {'beat': beat, 'steel': steel}[sys.argv[1]]
@@ -150,7 +150,8 @@ def main():
         with urllib.request.urlopen('https://registry.npmjs.org/@adatechnology/game-audio/-/game-audio-0.16.10.tgz') as r, tarfile.open(fileobj=io.BytesIO(r.read())) as t: t.extractall(CACHE, filter='data')
     spans, parts, at = {}, [], 0
     for id, x in kit():
-        x = master(x); spans.setdefault(id, []).append([round(at / SR, 5), round((at + len(x)) / SR, 5)]); parts += [x, np.zeros(SR // 100)]; at += len(x) + SR // 100
+        x = master(x, 5 if kit is steel and id.startswith(('step', 'warn', 'lost', 'void')) else 2);   # knocks of steel are only peaks, pressed they are as loud as the drums
+        spans.setdefault(id, []).append([round(at / SR, 5), round((at + len(x)) / SR, 5)]); parts += [x, np.zeros(SR // 100)]; at += len(x) + SR // 100
     pcm = (np.concatenate(parts) * 32767).round().astype('<i2').tobytes()
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 's16le', '-ar', str(SR), '-ac', '1', '-i', '-', '-c:a', 'flac', '-compression_level', '12', '-f', 'mp4', '-movflags', '+faststart', str(ROOT / 'sound' / 'street.mp4')], input=pcm, check=True)
     (ROOT / 'sound' / 'street.js').write_text(f"// The kit `{sys.argv[1]}` of the sounds of rewards, made by tools/sound/street.py, do not edit. NOTES = half tones of the steps of a combo, street = where each sound begins and ends in street.mp4, seconds\nexport const NOTES = {STEPS};\nexport const street = {{\n"
