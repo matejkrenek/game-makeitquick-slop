@@ -11,7 +11,7 @@ export const GROUPS = { near: 'Up close', guns: 'Weapons', style: 'Style', wins:
 export const PISTOLS = ['glock-19', 'cz-p10c', 'walther-pdp', 'desert-eagle', 'colt-1911', 'r8-revolver'];
 export const BUILT = ['glock-19', 'cz-p10c', 'walther-pdp', 'desert-eagle', 'colt-1911'];   // in Assembly, see ROUTINES in assembly/view.js
 export const FAR = 30, FULL_TURN = 340, LOW = 0.1;   // m, degrees before the shot, share of the health
-const KICKED = Object.keys(STRIKES).filter(id => id.startsWith('kick-')), COMBO = [2, 3, 5];
+const KICKED = Object.keys(STRIKES).filter(id => id.startsWith('kick-')), COMBO = { 'combo-2': 1.5, 'combo-3': 2, 'combo-5': 3 };   // ids are older than the numbers
 const kicks = k => k.strike?.startsWith('kick-'), has = (k, kind) => k.moves.some(id => kindOf(id) === kind), kinds = k => new Set(k.moves.map(kindOf)).size;
 const dead = k => !!k.foe;
 const blind = k => k.scope && !k.scoped;   // a rifle with a scope and nobody looked through it
@@ -50,8 +50,8 @@ export const LIST = [
   one('style', 'bronze', 'roll', 'spin', 'Roll with it', 'Kill in a combo with a roll', { when: k => has(k, 'roll') }),
   one('style', 'silver', 'prone', 'prone', 'Lying in wait', 'Kill with a shot while you lie on the ground', { when: k => !k.strike && k.lying }),
   one('style', 'gold', 'textbook', 'jump', 'Slide, jump, headshot', 'All three, in this order', { when: k => k.part === 'head' && !k.strike && k.moves.includes('slide') && k.moves.lastIndexOf('jump') > k.moves.indexOf('slide') }),
-  ...COMBO.map((times, i) => one('style', ['bronze', 'silver', 'gold'][i], 'combo-' + times, 'x' + times, ['Warming up', 'On fire', 'Five times the fun'][i], 'Kill with a combo of ×{0}', { with: [times], when: k => k.times >= times })),
-  one('style', 'platinum', 'ten', 'x10', 'Perfect ten', 'A combo of ×5 and the kill from near, which is ×{0}', { with: [5 * FINISH.melee.times], when: k => k.times >= 5 && k.strike }),
+  ...Object.entries(COMBO).map(([id, times], i) => one('style', ['bronze', 'silver', 'gold'][i], id, ['up', 'x2', 'x3'][i], ['Warming up', 'On fire', 'Three times the fun'][i], 'Kill with a combo of ×{0}', { with: [times], when: k => k.times >= times })),
+  one('style', 'platinum', 'ten', 'fist', 'Hit for six', 'A combo of ×3 and the kill from near, which is ×{0}', { with: [3 * FINISH.melee.times], when: k => k.times >= 3 && k.strike }),
   one('style', 'platinum', 'sink', 'star', 'Everything but the kitchen sink', 'Kill with six different tricks in one combo', { when: k => kinds(k) >= 6 }),
   one('style', 'bronze', 'focus', 'clock', 'Bullet time', 'Kill in your Focus', { when: k => k.focus }),
   one('style', 'gold', 'focus-two', 'clock', 'Time to kill', 'Two kills in one Focus', { when: k => k.focus >= 2 }),
