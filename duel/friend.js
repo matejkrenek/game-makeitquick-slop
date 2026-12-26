@@ -25,7 +25,7 @@ import { goodLook } from './wardrobe.js';
 import { RELAY } from './relay.js';
 import { AREAS } from '../weapons/finishes.js';
 
-export const GAME = { game: 'makeitquick', version: 56 };   // raise the version whenever messages change, only the same ones meet
+export const GAME = { game: 'makeitquick', version: 57 };   // raise the version whenever messages change, only the same ones meet
 export const ZOMBIES = 'zombies';   // `game` in the data of a room of arena/party.js, a code says by it what is played there
 export const CODE = 6;   // letters of the code that brings a friend
 export const PAGE = 'https://matejkrenek.github.io/game-makeitquick-slop/';   // where the game may connect players, an artifact may not
