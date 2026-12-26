@@ -6,20 +6,23 @@ import { createKit as createBase } from '../arena/kit.js';
 import { photo } from '../duel/maps/surfaces/photo.js';
 import { canvasTexture, createKit, dice, sky, spotted, sunlight } from '../duel/maps/large/kit.js';
 import { createTarget } from '../range/target.js';
-import { CLIMBS, EDGES, GATES, HIGH, LANES, PAPERS, THINGS, WIDE, X, Z } from './plan.js';
+import { STRIKES } from '../arena/strikes.js';
+import { BAGS, CLIMBS, EDGES, GATES, HIGH, LANES, PAPERS, RUNS, THINGS, WIDE, X, Z } from './plan.js';
 
-const { PI, abs, max, min } = Math, YELLOW = '#d9a21e', OLIVE = '#6d7550', BLACK = '#191a1b', SUN = [0.55, 0.95, -0.35], SINKS = 0.7;   // SINKS = s a gate goes down
+const { PI, abs, max, min } = Math, YELLOW = '#d9a21e', OLIVE = '#6d7550', BLACK = '#191a1b', NEAR = 0.52, SUN = [0.55, 0.95, -0.35], SINKS = 0.7;   // NEAR = m from the middle of a bag to the one who stands at it, SINKS = s a gate goes down
 
 function createMaterials() {
   const plain = o => new THREE.MeshStandardMaterial({ vertexColors: true, ...o }), cloud = rough('yard-cloud', 3, 3, 5), grit = rough('yard-grit', 64, 64, 3);
   const striped = canvasTexture(256, 256, (g, n) => { g.fillStyle = '#d8a61c'; g.fillRect(0, 0, n, n); g.fillStyle = '#151515'; for (let k = -n; k < n; k += n / 2) { g.beginPath(); g.moveTo(k, n); g.lineTo(k + n / 4, n); g.lineTo(k + n * 1.25, 0); g.lineTo(k + n, 0); g.fill(); } });
   striped.wrapS = striped.wrapT = THREE.RepeatWrapping; striped.repeat.set(1.6, 1.6);
+  // Numbers 2 to 17, four in a row
+  const numbers = canvasTexture(1024, 1024, (g, n) => { const s = n / 4; g.textAlign = 'center'; g.textBaseline = 'middle'; for (let i = 0; i < 16; i++) { const x = (i % 4 + 0.5) * s, y = (Math.floor(i / 4) + 0.5) * s; g.fillStyle = '#151515'; g.beginPath(); g.arc(x, y, s * 0.47, 0, 7); g.fill(); g.fillStyle = '#eee8da'; g.font = `700 ${s * 0.62}px "Barlow Condensed", "Arial Narrow", sans-serif`; g.fillText(i + 2, x, y + s * 0.03); } });
   // Corrugated sheet of the containers behind the walls
   const sheet = makeSurface({ metres: 1.2, size: 512, vertexColors: true, paint(p, x, y) { const k = abs((x * 4) % 1 - 0.5) * 2, wave = min(1, max(0, (k - 0.3) / 0.25)); p.color = [0.9, 0.9, 0.9].map(v => v * (0.82 + 0.12 * cloud(x, y) + 0.08 * wave)); p.height = wave * 0.03; p.rough = 0.55 + 0.2 * grit(x, y); } });
   return {
     ground: spotted(photo('rough', { tone: [0.62, 0.6, 0.56], close: 0.8 }), { spots: 0.24, size: 5 }),
     concrete: photo('concrete', { vertexColors: true, tone: [0.78, 0.76, 0.72], close: 0.8 }), wood: photo('planks', { vertexColors: true, tone: [0.8, 0.66, 0.48], close: 0.6 }),
-    paint: plain({ roughness: 0.6 }), steel: plain({ roughness: 0.42, metalness: 0.5 }), stripes: plain({ map: striped, roughness: 0.55 }), sheet
+    paint: plain({ roughness: 0.6 }), steel: plain({ roughness: 0.42, metalness: 0.5 }), stripes: plain({ map: striped, roughness: 0.55 }), numbers: new THREE.MeshStandardMaterial({ map: numbers, alphaTest: 0.5, roughness: 0.6 }), sheet
   };
 }
 
@@ -33,10 +36,9 @@ export async function buildYard(stage) {
   floor.receiveShadow = true; floor.matrixAutoUpdate = false; scene.add(floor);
   const line = (w, d, x, z, turn = 0) => kit.box('paint', w, 0.006, d, [x, 0.001, z], { edge: 0, tint: YELLOW, turn });
   const arrow = (x, z, turn) => kit.within([x, 0, z], turn, () => { for (const s of [-1, 1]) line(0.16, 0.9, s * 0.27, 0.1, s * PI / 4); });
-  for (const z of [10.6, 4, 1.2, -4.6, -8.6]) arrow(LANES[0], z, 0);
-  for (const z of [-10.4, -4.4, 4.4, 6.2, 11]) arrow(LANES[1], z, PI);
-  for (const z of [9.6, 6.2, 1.4, -2]) arrow(LANES[2], z, 0);
-  arrow(-3.2, -14.4, -PI / 2); arrow(3.2, 14.4, -PI / 2);
+  const way = lane => lane % 2 ? 1 : -1;
+  for (const { lane, max: [, , z] } of GATES) for (const far of [2.2, -2]) arrow(LANES[lane], z - way(lane) * far, lane % 2 ? PI : 0);
+  for (let i = 0; i < LANES.length - 1; i++) arrow(LANES[i] + 3.2, way(i) * (Z - 2.2), -PI / 2);
   for (const { min: [a], max: [b, , z] } of GATES) line(b - a, 0.08, (a + b) / 2, z + 0.5);
   await rest();
   // ---- Everything of the plan
@@ -45,8 +47,8 @@ export async function buildYard(stage) {
     DRAW[o.kind](kit, { ...o, w, h, d, at: [(o.min[0] + o.max[0]) / 2, o.min[1], (o.min[2] + o.max[2]) / 2] });
     await rest();
   }
-  // The wall one runs along
-  for (const s of [-1, 1]) kit.box('paint', 0.012, 1.15, 9, [LANES[2] + s * (WIDE / 2 - 0.004), 0.55, -1.4], { edge: 0, tint: YELLOW });
+  // The walls one runs along
+  for (const [lane, from, to] of RUNS) for (const s of [-1, 1]) kit.box('paint', 0.012, 1.15, to - from, [LANES[lane] + s * (WIDE / 2 - 0.004), 0.55, (from + to) / 2], { edge: 0, tint: YELLOW });
   await kit.finish();
   const far = createKit(stage, m, null, { cell: 400 });
   around(far);
@@ -57,27 +59,28 @@ export async function buildYard(stage) {
   scene.fog = new THREE.FogExp2('#c3cdd4', 0.0045);
   scene.environmentIntensity = 0.8;
   scene.add(sky({ low: [0.72, 0.79, 0.86], high: [0.16, 0.31, 0.6], sun: [1.8, 1.6, 1.3], way: SUN, clouds: 0.5, cloud: [0.95, 0.95, 0.95] }));
-  // ---- What moves: gates and papers
-  const gates = GATES.map(plan => createGate(stage, m, plan)), papers = PAPERS.map(at => createPaper(scene, m, at));
+  // ---- What moves: gates, bags and papers
+  const gates = GATES.map((plan, i) => createGate(stage, m, plan, i)), bags = BAGS.map(at => createBag(stage, m, at)), papers = PAPERS.map(at => createPaper(scene, m, at));
   scene.updateMatrixWorld();
   let hit = () => {};
   const surround = gun => {
     base.surround(gun); kit.surround(gun);
     for (const g of gates) gun.target(g.panel, 'metal', { moves: true });
+    for (const b of bags) gun.target(b.bag, 'rubber', { moves: true });
     for (const p of papers) gun.target(p.paper, 'paper', { moves: true, onHit: () => { p.swing(); hit(p); } });
   };
   return {
-    surround, gates, papers, climbs: { highest: CLIMBS, within: { min: [-X, -Z], max: [X, Z] } },
+    surround, gates, papers, bags, climbs: { highest: CLIMBS, within: { min: [-X, -Z], max: [X, Z] } },
     set onHit(f) { hit = f; },
     // The gates behind lessons that were done, `after` = the id of one of them. Returns whether there was one
     open(after) { const gate = gates.find(g => g.plan.after === after); gate?.open(); return !!gate; },
     shut() { for (const g of gates) g.shut(); for (const p of papers) p.hit = false; },
-    update(dt) { base.crumble.update(dt); for (const g of gates) g.update(dt); for (const p of papers) p.update(dt); }
+    update(dt) { base.crumble.update(dt); for (const g of gates) g.update(dt); for (const b of bags) b.update(dt); for (const p of papers) p.update(dt); }
   };
 }
 
-// A panel that goes down into the ground
-function createGate(stage, m, plan) {
+// A panel that goes down into the ground, with the number of the part behind it
+function createGate(stage, m, plan, i) {
   const [w, h, d] = plan.max.map((v, i) => v - plan.min[i]), x = (plan.min[0] + plan.max[0]) / 2, z = (plan.min[2] + plan.max[2]) / 2, wall = stage.person.solid({ ...plan }), low = wall.min.y, high = wall.max.y;
   const white = g => { g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(1), 3)); return g; };
   const geo = white(new THREE.BoxGeometry(w, h, d)), at = geo.attributes.uv, pos = geo.attributes.position;
@@ -85,6 +88,11 @@ function createGate(stage, m, plan) {
   const panel = new THREE.Mesh(geo, m.stripes);
   panel.position.set(x, h / 2, z); panel.castShadow = panel.receiveShadow = true;
   stage.scene.add(panel);
+  const sign = new THREE.PlaneGeometry(1.3, 1.3), on = sign.attributes.uv, side = plan.lane % 2 ? -1 : 1;
+  for (let k = 0; k < on.count; k++) on.setXY(k, (i % 4 + on.getX(k)) / 4, 1 - (Math.floor(i / 4) + 1 - on.getY(k)) / 4);
+  if (side < 0) sign.rotateY(PI);
+  const number = new THREE.Mesh(sign, m.numbers);
+  number.position.set(0, 0.2, side * (d / 2 + 0.006)); number.receiveShadow = true; panel.add(number);
   let down = 0, opens = false;
   const place = () => { panel.position.y = h / 2 - (h + 0.05) * down * down * (3 - 2 * down); panel.visible = down < 1; panel.updateMatrixWorld(); };
   return {
@@ -93,6 +101,30 @@ function createGate(stage, m, plan) {
     open() { opens = true; wall.min.y = -101; wall.max.y = -100; },
     shut() { opens = false; down = 0; wall.min.y = low; wall.max.y = high; place(); },
     update(dt) { if (opens && down < 1) { down = min(1, down + dt / SINKS); place(); } }
+  };
+}
+// A bag on a foot. It is somebody to strike, as whomStrikes() of the engine wants them, and it leans away and comes back
+function createBag({ scene, person }, m, [x, z]) {
+  const pivot = new THREE.Group(), colored = (g, tint) => { const c = new THREE.Color(tint), n = g.attributes.position.count; g.setAttribute('color', new THREE.BufferAttribute(Float32Array.from({ length: n * 3 }, (_, i) => c.toArray()[i % 3]), 3)); return g; };
+  const add = (geo, tint, y, to) => { const o = new THREE.Mesh(colored(geo, tint), m.paint); o.position.y = y; o.castShadow = o.receiveShadow = true; to.add(o); return o; };
+  const foot = add(new THREE.CylinderGeometry(0.24, 0.3, 0.3, 28), BLACK, 0.15, scene);
+  foot.position.set(x, 0.15, z);
+  pivot.position.set(x, 0.3, z); scene.add(pivot);
+  add(new THREE.CylinderGeometry(0.07, 0.07, 0.2, 14), '#55585a', 0.08, pivot);
+  const bag = add(new THREE.CapsuleGeometry(0.19, 1.05, 8, 28), '#8e2f24', 0.88, pivot);
+  for (const y of [0.62, 1.2]) add(new THREE.CylinderGeometry(0.193, 0.193, 0.09, 28, 1, true), YELLOW, y, pivot);
+  const at = y => ({ x, y, z }), lean = [0, 0], speed = [0, 0];
+  return {
+    bag, one: { position: at(0), parts: { head: at(1.6), chest: at(1.25), pelvis: at(1), thighL: at(0.85), shinL: at(0.5) }, limp: false },
+    strike({ way }, id) { const k = STRIKES[id].push * 2.6; speed[0] += way.x * k; speed[1] += way.z * k; },
+    update(dt) {
+      // It is no wall, a strike would not get through one, but nobody walks through it
+      const p = person.position, dx = p.x - x, dz = p.z - z, far = Math.hypot(dx, dz);
+      if (far < NEAR && far > 1e-4) { p.x = x + dx / far * NEAR; p.z = z + dz / far * NEAR; }
+      if (![...lean, ...speed].some(v => abs(v) > 1e-4)) return;
+      for (const i of [0, 1]) { speed[i] += (-70 * lean[i] - 4.5 * speed[i]) * dt; lean[i] = max(-0.7, min(0.7, lean[i] + speed[i] * dt)); }
+      pivot.rotation.set(lean[1], 0, -lean[0]); pivot.updateMatrixWorld(true);
+    }
   };
 }
 // It hangs by its top edge and a bullet swings it
@@ -121,6 +153,8 @@ const DRAW = {
     kit.box('concrete', ...size(long, 0.12, thick + 0.08), [x, h - 0.12, z], { edge: 0.015 });
     kit.solid(w, h, d, [x, 0, z], 'concrete');
   },
+  // One jumps off it, so it is as yellow as the walls that are run along
+  pillar(kit, { w, h, d, at: [x, y, z] }) { kit.block('concrete', w, h, d, [x, y, z], 'concrete', { edge: 0.02, tint: '#d8d2c8' }); for (const s of [-1, 1]) kit.box('paint', w - 0.1, 2.2, 0.012, [x, 0.05, z + s * d / 2], { edge: 0, tint: YELLOW }); },
   low(kit, { w, h, d, at: [x, y, z] }) { kit.block('concrete', w, h, d, [x, y, z], 'concrete', { edge: 0.02, tint: '#d8d2c8', breaks: true }); edges(kit, w, d, [x, y, z], h, 0.12); },
   // Boxes of wood across the lane
   block(kit, { w, h, d, at: [x, , z] }) {
@@ -151,11 +185,11 @@ function mind(kit, w, d, [x, y, z]) { for (const s of [-1, 1]) kit.box('stripes'
 function around(kit) {
   const rnd = dice(77), far = { far: true, edge: 0 }, tints = ['#7b3b2e', '#3c5563', '#8a7a4a', '#596252', '#8d8d86'];
   const stack = (x, z, turn, high) => kit.within([x, 0, z], turn, () => { for (let i = 0; i < high; i++) kit.box('sheet', 2.44, 2.55, 6.06, [rnd.of(-0.15, 0.15), i * 2.6, rnd.of(-0.2, 0.2)], { ...far, tint: rnd.pick(tints) }); });
-  for (const s of [-1, 1]) for (let i = 0; i < 6; i++) if (rnd() < 0.8) stack(s * rnd.of(13.5, 17), -16 + i * 6.6, 0, 2 + (rnd() < 0.45));
-  for (const s of [-1, 1]) for (let i = 0; i < 4; i++) if (rnd() < 0.85) stack(-10 + i * 6.8, s * rnd.of(21, 24), PI / 2, 2 + (rnd() < 0.45));
+  for (const s of [-1, 1]) for (let i = 0; i < 6; i++) if (rnd() < 0.8) stack(s * rnd.of(20, 23.5), -16 + i * 6.6, 0, 2 + (rnd() < 0.45));
+  for (const s of [-1, 1]) for (let i = 0; i < 6; i++) if (rnd() < 0.85) stack(-17 + i * 6.8, s * rnd.of(24, 27), PI / 2, 2 + (rnd() < 0.45));
   for (const x of [-1, 1]) for (const z of [-1, 1]) {
-    kit.box('steel', 0.18, 11, 0.18, [x * 11.4, 0, z * 18.8], { ...far, tint: '#6f7678' });
-    for (const s of [-1, 0, 1]) kit.within([x * 11.4, 10.6, z * 18.8], Math.atan2(-x * 11.4, -z * 18.8), () => kit.box('steel', 0.5, 0.36, 0.22, [s * 0.6, 0, 0.12], { ...far, tint: BLACK }));
-    kit.within([x * 11.4, 10.72, z * 18.8], Math.atan2(-x * 11.4, -z * 18.8), () => kit.box('steel', 1.9, 0.08, 0.08, [0, 0, 0], { ...far, tint: '#6f7678' }));
+    kit.box('steel', 0.18, 11, 0.18, [x * 17.8, 0, z * 21.8], { ...far, tint: '#6f7678' });
+    for (const s of [-1, 0, 1]) kit.within([x * 17.8, 10.6, z * 21.8], Math.atan2(-x * 17.8, -z * 21.8), () => kit.box('steel', 0.5, 0.36, 0.22, [s * 0.6, 0, 0.12], { ...far, tint: BLACK }));
+    kit.within([x * 17.8, 10.72, z * 21.8], Math.atan2(-x * 17.8, -z * 21.8), () => kit.box('steel', 1.9, 0.08, 0.08, [0, 0, 0], { ...far, tint: '#6f7678' }));
   }
 }

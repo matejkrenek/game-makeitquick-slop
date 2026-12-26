@@ -55,12 +55,12 @@ const SHOTS = {
     s.input.press('Space');
     while (s.work.t < t + 2) step(1);
   },
-  // Before the wall that is run along, the papers are behind the last gate
+  // Before the block one gets onto from the yellow wall
   async tutorial({ step, look, open }) {
     const s = await open('/tutorial/view.js', 'createTutorialStage', 'tutorial');
     s.shooter.use('weapon-1');
-    while (s.course.now.id !== 'vault') s.next();
-    step(60); s.person.position.set(-7.4, 0, -2.6); look(-5.9, 1.05, -8); step(40);
+    while (s.course.now.id !== 'wallvault') s.next();
+    step(60); s.person.position.set(5.2, 0, -2.2); look(7.1, 1.35, 6); step(40);
   }
 };
 

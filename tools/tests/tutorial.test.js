@@ -3,7 +3,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DT, onMap } from './lines.js';
 import { LESSONS, createCourse } from '../../tutorial/lessons.js';
-import { CLIMBS, EDGES, GATES, LANES, PAPERS, START, THINGS, X, Z } from '../../tutorial/plan.js';
+import { STRIKES } from '../../arena/strikes.js';
+import { whomStrikes } from '../../engine/3d/strikes.js';
+import { BAGS, CLIMBS, EDGES, GATES, LANES, PAPERS, START, THINGS, X, Z } from '../../tutorial/plan.js';
 import { FIRST } from '../../ui/keys.js';
 import { isNew, known } from '../../tutorial/first.js';
 
@@ -70,43 +72,87 @@ test('Whoever skips a lesson lands on free ground before what comes next', () =>
 test('A gate stops everybody, also in a sprint with a jump, and lets them go once it is open', () => {
   const { p, open, go } = player('run');
   let jumps = 0;
-  go(5, { till: () => { if (p.position.z < 0.5 && jumps++ % 20 === 0) p.jump(); return false; } });
-  assert.ok(p.position.z > -1 && p.position.y < 1.5, `${p.position.z} ${p.position.y}`);
-  open('jump'); go(1.5);
-  assert.ok(p.position.z < -2);
+  go(5, { till: () => { if (p.position.z < 6 && jumps++ % 20 === 0) p.jump(); return false; } });
+  assert.ok(p.position.z > 4 && p.position.y < 1.5, `${p.position.z} ${p.position.y}`);
+  open('run'); go(1.5);
+  assert.ok(p.position.z < 3.4);
+});
+test('No gate is got over from the walls or from what stands before it', () => {
+  for (const id of ['flip', 'walljump', 'wallrun', 'wallvault', 'climb']) for (const turn of [-1.2, -0.5, 0, 0.5, 1.2]) for (const every of [9, 23, 40]) {
+    const { p, go } = player(id), gate = GATES.find(g => g.after === id), way = gate.lane % 2 ? 1 : -1;
+    let n = 0, high = 0;
+    go(9, { till: () => { n++; if (n % every === 0 && !p.wallJump()) p.jump(); p.yaw = lesson(id).at[2] + turn * Math.sin(n / 50); high = Math.max(high, p.position.y); return false; } });
+    // Back into the lanes before one may go
+    const { x, z } = p.position, back = x < LANES[gate.lane] - 3;
+    assert.ok(back || lane(p, gate.lane) && (gate.min[2] - z) * way > 0, `${id} ${turn} ${every}: ${x} ${high} ${z}`);
+  }
 });
 test('The low wall is vaulted out of a sprint', () => {
   const { p, done, go } = player('vault');
-  go(3, { till: () => p.position.z < -4.8 }); p.jump(); go(1.2);
-  assert.ok(done.includes('vault') && p.position.z < -7 && p.position.y < 0.1, `${done} ${p.position.z}`);
+  go(3, { till: () => p.position.z < -7 }); p.jump(); go(1.2);
+  assert.ok(done.includes('vault') && p.position.z < -9 && p.position.y < 0.1, `${done} ${p.position.z}`);
 });
 test('The high block is climbed, and there is a way down behind it', () => {
   const { p, open, done, go } = player('climb');
-  go(3, { hurry: false, till: () => p.position.z > -9.6 }); p.jump(); go(1.8, { hurry: false });
+  go(4, { hurry: false, till: () => p.position.z > -13.2 }); p.jump(); go(1.8, { hurry: false });
   assert.ok(done.includes('climb') && p.position.y > 1.9, `${done} ${p.position.y}`);
   open('climb'); go(3, { hurry: false });
-  assert.ok(p.position.y < 0.1 && p.position.z > -5 && lane(p, 1));
+  assert.ok(p.position.y < 0.1 && p.position.z > -9 && lane(p, 1));
 });
-test('Under the roof only in a crouch, under the bar only in a slide or a crouch', () => {
+test('Under the first roof only in a crouch, under the lowest one only on the belly, and there one can lie down and get up again', () => {
   const { p, open, go } = player('crouch');
   go(3, { hurry: false });
-  assert.ok(p.position.z < -0.9, `${p.position.z}`);
+  assert.ok(p.position.z < -3.4, `${p.position.z}`);
   p.crouching = true; go(4, { hurry: false });
-  assert.ok(p.position.z > 0.9, `${p.position.z}`);
+  assert.ok(p.position.z > -1.6, `${p.position.z}`);
   open('crouch');
-  const { p: q, open: free, done, go: run } = player('slide');
-  run(3, { till: () => q.position.z > 7 }); q.duck(); free('slide'); run(1.4);
-  assert.ok(done.includes('slide') && q.position.z > 9.4, `${done} ${q.position.z}`);
+  const { p: q, open: free, go: on } = player('lie');
+  q.crouching = true; on(3, { hurry: false });
+  assert.ok(q.position.z < 3.6, `${q.position.z}`);
+  q.lie(); on(5, { hurry: false });
+  assert.ok(q.lying && q.position.z > 5.3, `${q.position.z}`);
+  q.lie(); on(1.2, { hurry: false });
+  assert.ok(!q.lying && q.position.z < 7);
+  free('lie'); on(1);
+  assert.ok(q.position.z > 7.2);
 });
-test('A run along the wall of the last lane begins at once, on both of its sides', () => {
-  for (const side of [-1, 1]) {
-    const { p, done, go } = player('wallrun');
-    p.position.x = LANES[2] + side * 2.1;
-    go(2, { x: 0, till: () => p.position.z < 0.5 }); p.yaw = -side * 0.35; go(0.12); p.jump(); go(0.8);
-    assert.ok(done.includes('wallrun'), `${side}: ${done} ${p.position.x} ${p.position.z}`);
+test('Under the bar only in a slide', () => {
+  const { p, open, done, go } = player('slide');
+  go(3, { till: () => p.position.z > 10 }); p.duck(); open('slide'); go(1.4);
+  assert.ok(done.includes('slide') && p.position.z > 13, `${done} ${p.position.z}`);
+});
+test('The yellow wall in the way gives a jump off it, and leaves room to go around', () => {
+  const { p, open, done, go } = player('walljump');
+  go(3, { till: () => p.position.z < -7 }); p.jump(); go(0.2); p.wallJump(); go(0.5);
+  assert.ok(done.includes('wall') && !done.includes('climb'), `${done}`);
+  const { p: q, open: free, go: on } = player('walljump');
+  free('walljump'); q.position.x = LANES[2] + 2.1; on(4, { till: () => q.position.z < -14 });
+  assert.ok(q.position.z < -14, `${q.position.z}`);
+});
+test('A run along the yellow walls begins at once, on both sides, and in the second part it goes over the block', () => {
+  for (const id of ['wallrun', 'wallvault']) for (const side of [-1, 1]) {
+    const { p, done, go } = player(id);
+    p.position.x = LANES[3] + side * 2.1;
+    go(2, { till: () => p.position.z > (id === 'wallrun' ? -14 : 0) }); p.yaw = Math.PI + side * 0.35; go(0.12); p.jump();
+    go(0.4); p.yaw = Math.PI + side * 0.05;
+    assert.ok(done.includes('wallrun'), `${id} ${side}: ${done} ${p.position.x} ${p.position.z}`);
+    if (id === 'wallrun') continue;
+    go(1, { till: () => p.position.z > 5.05 });
+    const ran = !!p.wallrun; p.jump();
+    assert.ok(ran && p.vault, `${side}: ${done} ${p.position.y} ${p.position.z}`);
+    go(1.5); assert.ok(p.position.z > 7, `${p.position.z}`);
   }
 });
-test('The papers hang over the last lane, behind the table', () => { for (const [x, , z] of PAPERS) assert.ok(Math.abs(x - LANES[2]) < 2.6 && z < -12 && z > -Z); });
+test('From the start of their lessons one comes to the bags, and they can be struck', () => {
+  for (const [id, [x, z], kind] of [['kick', BAGS[0], 'kick-front'], ['push', BAGS[1], 'shove-palm']]) {
+    const { p, go } = player(id);
+    assert.ok(STRIKES[kind], kind);
+    go(2, { hurry: false, till: () => p.position.z < z + 1 });
+    const one = { position: { x, y: 0, z }, parts: { head: { x, y: 1.6, z }, chest: { x, y: 1.25, z }, pelvis: { x, y: 1, z } } };
+    assert.equal(whomStrikes({ position: p.position, yaw: p.yaw }, STRIKES[kind].reach ?? { far: 1.4, high: 1.2 }, [one]).length, 1, id);
+  }
+});
+test('The papers hang over the last lane, behind the table', () => { for (const [x, , z] of PAPERS) assert.ok(Math.abs(x - LANES[4]) < 2.6 && z < -12 && z > -Z); });
 
 // ---- When it is offered
 const store = (all = {}) => ({ getItem: key => all[key] ?? null, setItem(key, value) { all[key] = value; } });

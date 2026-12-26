@@ -10,7 +10,7 @@ export const MODES = [
   { id: 'teams', name: '2 v 2', note: 'You and a teammate against two, until one side is down.', length: '3 to 5 min', loads: 'teams_loading' },
   { id: 'range', name: 'Range', note: 'Paper at 10 metres and nobody who shoots back.', length: 'As long as you like', loads: 'range_loading' },
   { id: 'assembly', name: 'Assembly', note: 'Take a pistol apart with your own hands, put it together and test it.', length: 'About a minute', loads: 'assembly_loading' },
-  { id: 'tutorial', name: 'Tutorial', note: 'How to run, climb, slide, flip and run along walls, one move at a time.', length: 'About 3 min', loads: 'tutorial_loading' }
+  { id: 'tutorial', name: 'Tutorial', note: 'Every move on its own: vaults, slides, flips, walls, kicks and strikes.', length: 'About 5 min', loads: 'tutorial_loading' }
 ];
 const COLUMNS = 3, WIDE = 173, HIGH = 97, GAP = 10;   // game pixels
 export const cellOf = i => ({ x: 50 + i % COLUMNS * (WIDE + GAP), y: 92 + Math.floor(i / COLUMNS) * (HIGH + GAP), w: WIDE, h: HIGH });
