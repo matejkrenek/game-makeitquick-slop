@@ -41,7 +41,7 @@ export default (seed = 7, storey = 1) => {
 
 async function build(stage, base, m, plan, gates, storey) {
   const rest = pace(), { scene, person } = stage, how = { ...KINDS[plan.kind], theme: plan.theme }, afar = createAfar(), rnd = dice(plan.seed % 99991 + 17);
-  const kit = createKit({ scene, person }, m, base, { quiet: ['slab', 'blood', 'dried', 'wet', 'grime', 'wire', 'net', 'flood', 'floodBad', 'cagelight', 'pit', 'boards', 'labels', 'mixer', 'racks', 'glow', 'gloom', 'tarp', 'sheet', 'lit', 'shown', 'films', 'goods', 'telly', 'screens', 'wares', 'loo', 'dome'], afar });
+  const kit = createKit({ scene, person }, m, base, { quiet: ['slab', 'blood', 'dried', 'wet', 'grime', 'wire', 'net', 'flood', 'floodBad', 'cagelight', 'pit', 'boards', 'bands', 'labels', 'mixer', 'racks', 'glow', 'gloom', 'tarp', 'sheet', 'lit', 'shown', 'films', 'goods', 'telly', 'screens', 'wares', 'loo', 'dome'], afar });
   shell(kit, plan, how);
   floor(kit, plan, how, rnd);
   await rest();
