@@ -1,0 +1,29 @@
+# Only on this branch, never merged: opens a zombie map in Chrome on Windows with Direct3D 11 and says whether its graphics process fell
+name: Probe
+on:
+  push:
+    branches: [claude/project-thread-8ovhdo]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [watch, patient]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: true
+          token: ${{ secrets.ENGINE_TOKEN || github.token }}
+          persist-credentials: false
+      - run: node engine/tools/site.mjs . _site
+      - run: npm i --no-save playwright-core@1.56
+      - run: node tools/probe/probe.cjs ${{ matrix.kind }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.kind }}
+          path: _out
