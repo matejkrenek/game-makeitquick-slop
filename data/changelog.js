@@ -1,6 +1,14 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.75.1', date: '2026-12-26', changes: [
+    ['Laundry carts and baskets, wall bars and boards with tools in the hospital have new detailed models, and on the hooks hang real coats, scarves, umbrellas and stethoscopes', 'Prádelní vozíky a koše, žebřiny a tabule s nářadím v nemocnici mají nové detailní modely a na věšácích visí opravdové kabáty, šály, deštníky a stetoskopy'],
+    ['The isolation room has quilted cushions along all of its walls, some of them torn or scratched', 'Izolace má po celých stěnách prošívané polstrování, místy roztržené nebo poškrábané']
+  ] },
+  { version: '0.75.0', date: '2026-12-26', changes: [
+    ['Serious trousers in the crates: suit trousers with pressed creases that fall over the shoe, in agent black, pinstripe, tweed, gala with a satin stripe, parade with a gold one, or in your own colour', 'Seriózní kalhoty v bednách: oblekové s puky, které padají přes botu, v agentské černé, s proužkem, tvídové, gala se saténovým lampasem, přehlídkové se zlatým, nebo ve tvé barvě'],
+    ['Army trousers in a new field camouflage and covert ones, black on black', 'Armádní kalhoty v nových polních maskáčích a utajené, černé na černé']
+  ] },
   { version: '0.74.1', date: '2026-12-26', changes: [
     ['Writing on the walls of the hospital is really smeared there in blood by hand: strokes of fingers that run dry, trickles down the wall, smudges and hand prints', 'Nápisy na zdech nemocnice jsou opravdu namazané krví rukou: tahy prstů, které zasychají, stékající kapky, šmouhy a otisky dlaní'],
     ['Signs over doors and to the lift are metal boards with a frame, bolts and room numbers. Some are dented, rusty, shot through or hang on one side', 'Cedule nad dveřmi a k výtahu jsou plechové tabule s rámem, šrouby a číslem pokoje. Některé jsou promáčklé, rezavé, prostřelené nebo visí na jedné straně']

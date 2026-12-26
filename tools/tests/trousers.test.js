@@ -14,7 +14,7 @@ for (const one of trousers) test(`the trousers ${one.id} fit the fighter`, () =>
   for (const { uri } of gltf.images) assert.ok(existsSync(new URL(uri, one.piece.model)), uri);
   assert.ok(gltf.accessors[part.indices].count / 3 < 9000, 'too many triangles');
   const { min, max } = gltf.accessors[part.attributes.POSITION];
-  assert.ok(min[1] > 0.183 && max[1] < 1.032, `${min[1]} to ${max[1]} m`);
+  assert.ok(min[1] > (one.cut === 'suit' ? 0.075 : 0.183) && max[1] < 1.032, `${min[1]} to ${max[1]} m`);
 });
 
 test('camouflage has its picture, unknown trousers are the first', () => {
