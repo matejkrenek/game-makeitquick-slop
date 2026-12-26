@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { turned } from 'engine';
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { soft, upright } from '../../duel/maps/large/kit.js';
-import { FRAME, STEEL, bed, body, bottle, cupboard, curtain, drip, gurney, legs, locker, monitor, stool, tube, wheels } from './hospital-things.js';
+import { FRAME, STEEL, bed, bend, body, bottle, cupboard, curtain, drip, gurney, legs, locker, monitor, mould, ring, rod, corners, stool, sweep, tube, tyre, under, wheels } from './hospital-things.js';
 import { sheet, telly } from './hospital-pictures.js';
 import { display } from './hospital-screens.js';
 import { mark } from './hospital-surfaces.js';
@@ -105,14 +105,74 @@ function sleeper(kit, rnd) {
 }
 // A pole with a monitor and pumps on it
 function vitals(kit, picture = 'pulse') { cyl(kit, 'steel', 0.018, 1.6, [0, 0.05, 0], M()); for (const a of [0, 1, 2, 3]) bar(kit, 'steel', [0, 0.08, 0], [0.22 * cos(a * PI / 2 + 0.4), 0.03, 0.22 * sin(a * PI / 2 + 0.4)], 0.013, { tint: STEEL }); kit.box('plastic', 0.4, 0.3, 0.1, [0, 1.55, 0.03], M('#2b3133', { edge: 0.02 })); kit.put('screens', display(picture, 0.34, 0.235), [0, 1.71, 0.083], { uv: 'own' }); for (const y of [1.05, 1.26]) { kit.box('plastic', 0.2, 0.15, 0.13, [0, y, 0.06], { tint: '#c3cbc8', edge: 0.015 }); kit.box('lampGreen', 0.05, 0.015, 0.004, [0.04, y + 0.1, 0.126], { edge: 0, uv: 'own' }); } }
-// Beds of the intensive care: a thick frame, the back up
+// Beds of the intensive care. The mattress is a line seen from the side: up to the knees, down to the hips and up behind the back. lie(s) = where it is s m from the feet, how steep and which way is up from it
+const BACK = 0.62, LONG = 1.92, lies = (() => { const n = 96, out = []; let y = 0.655, z = 0.97; for (let i = 0; i <= n; i++) { const s = i / n * LONG, a = 0.13 * soft(0.05, 0.16, s) - 0.26 * soft(0.5, 0.66, s) + 0.13 * soft(0.9, 1, s) + BACK * soft(1, 1.16, s); out.push([y, z, a]); y += sin(a) * LONG / n; z -= cos(a) * LONG / n; } return out; })();
+const lie = s => { const k = max(0, min(1, s / LONG)) * (lies.length - 1), i = min(lies.length - 2, floor(k)), t = k - i; return lies[i].map((v, j) => v + (lies[i + 1][j] - v) * t); };
+// [x, high over the mattress, s] as a point in the room, and a line of n points along it
+const onBed = (x, h, s) => { const [y, z, a] = lie(s); return new THREE.Vector3(x, y + h * cos(a), z + h * sin(a)); }, along = (x, h, from, to, n) => Array.from({ length: n + 1 }, (_, i) => onBed(x, h, from + (to - from) * i / n));
+// Cloth on it from `from` to `to`, w wide: high(x, s) = what lies under it, what is wider than the mattress hangs down
+function spread(kit, w, from, to, high, { tint, nx = 24, ns = 26, half = 0.435, hang = 0, off = 0.02 } = {}) {
+  const g = new THREE.PlaneGeometry(1, 1, nx, ns), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i) * w, s = from + (to - from) * (0.5 - p.getY(i)), out = max(0, abs(x) - half), q = onBed(Math.sign(x) * (min(abs(x), half) + min(out, off)), high(min(half, abs(x)) * Math.sign(x), s) * (1 - min(1, out / 0.05)), s); p.setXYZ(i, q.x + Math.sign(x) * hang * sin(s * 27) * min(1, out * 8), q.y - out, q.z); }
+  g.computeVertexNormals(); kit.put('cloth', g, [0, 0, 0], { tint });
+}
 function careBed(kit, rnd) {
-  wheels(kit, 0.7, 1.7); kit.box('steel', 0.7, 0.22, 1.5, [0, 0.16, 0], M('#8f9a98', { edge: 0.03 })); kit.box('plastic', 0.94, 0.1, 2.0, [0, 0.42, 0], M('#c3cbc8', { edge: 0.03 }));
-  kit.box('cloth', 0.86, 0.14, 1.2, [0, 0.52, 0.38], { tint: '#9fb1bd', edge: 0.04, hit: 'cloth' }); kit.put('cloth', new THREE.BoxGeometry(0.86, 0.14, 0.86), [0, 0.76, -0.56], { turn: [0.6, 0, 0], tint: '#9fb1bd', hit: 'cloth' }); kit.put('cloth', new THREE.BoxGeometry(0.5, 0.1, 0.3), [0, 0.98, -0.66], { turn: [0.6, 0, 0], tint: '#d3d3c6' });
-  for (const [z, h] of [[-1, 1.1], [1.01, 0.86]]) kit.box('plastic', 0.92, h - 0.4, 0.05, [0, 0.4, z], M('#a7b4b4', { edge: 0.02 }));
-  for (const s of [-1, 1]) { const low = rnd() < 0.4 ? 0.22 : 0; kit.box('plastic', 0.03, 0.26, 0.8, [s * 0.485, 0.64 - low, 0.25], M('#d3d9d6', { edge: 0.012 })); }
-  if (rnd() < 0.35) kit.within([0, 0.66, 0.2], 0, () => body(kit, [0, 0, 0])); else drape(kit, 1.1, 1, [0, 0.68, 0.45], { over: 0.44, tint: rnd.pick(['#8fae9f', '#c3c1ae', '#a9b7c4']), seed: rnd() * 9 });
+  const pale = '#c3cbc8', grey = '#8f9a98', blue = '#5b7f8c', skin = '#7f97a6', deck = 0.47;
+  // It drives on four double wheels with pedals, over them a covered base with two columns that lift the bed
+  for (const a of [-1, 1]) for (const b of [-1, 1]) {
+    kit.within([a * 0.33, 0, b * 0.8], rnd.of(-0.9, 0.9), () => { for (const s of [-1, 1]) { kit.put('rubber', tyre(0.075, 0.026, 16), [s * 0.022, 0.075, -0.02], { tint: '#1c1e1f', hit: 'rubber' }); cyl(kit, 'plastic', 0.044, 0.028, [s * 0.023, 0.075, -0.02], { lie: 'x', tint: grey, seg: 12 }); } kit.put('plastic', mould(0.12, 0.08, 0.016, { r: 0.035, n: 3 }), [0, 0.115, -0.012], { turn: [0, PI / 2, 0], tint: '#59646a' }); cyl(kit, 'steel', 0.018, 0.05, [0, 0.12, 0.012], M()); });
+    bar(kit, 'steel', [a * 0.33, 0.16, b * 0.8], [a * 0.33, 0.138, b * 0.9], 0.011, M(grey)); kit.put('plastic', mould(0.07, 0.11, 0.016, { r: 0.02, n: 3 }), [a * 0.33, 0.135, b * 0.915], { turn: [PI / 2 + b * 0.3, 0, 0], tint: b > 0 ? '#a33a2a' : '#3f7a52' });
+  }
+  kit.put('plastic', mould(0.78, 1.72, 0.09, { r: 0.12, soft: 0.02, n: 6 }), [0, 0.205, 0], { turn: [PI / 2, 0, 0], ...M(pale) }); kit.put('plastic', mould(0.56, 1.42, 0.05, { r: 0.09, soft: 0.014 }), [0, 0.265, 0], { turn: [PI / 2, 0, 0], ...M(grey) });
+  for (const z of [-0.48, 0.48]) { kit.put('plastic', mould(0.3, 0.24, 0.1, { r: 0.05, soft: 0.012 }), [0, 0.32, z], { turn: [PI / 2, 0, 0], ...M('#59646a') }); kit.box('steel', 0.2, 0.16, 0.14, [0, 0.33, z], M()); }
+  // The frame: two rails, bars across, plates that bend where the mattress does and the arm that pushes the back up
+  for (const s of [-1, 1]) kit.put('steel', sweep([-0.99, 0.99].map(z => new THREE.Vector3(s * 0.395, deck, z)), corners(0.045, 0.07, 0.012)), [0, 0, 0], M(pale));
+  for (const z of [-0.95, -0.48, 0, 0.48, 0.95]) kit.put('steel', sweep([-0.39, 0.39].map(x => new THREE.Vector3(x, deck, z)), corners(0.04, 0.045, 0.008, 2)), [0, 0, 0], M(grey));
+  kit.put('steel', sweep(along(0, -0.137, 0.02, 1.9, 22), corners(0.84, 0.014, 0.006, 1)), [0, 0, 0], M(grey));
+  for (const s of [-1, 1]) { const top = onBed(s * 0.25, -0.15, 1.6); bar(kit, 'steel', [s * 0.25, deck, -0.1], top.toArray(), 0.016, M()); bar(kit, 'steel', [s * 0.25, deck, -0.1], top.clone().lerp(new THREE.Vector3(s * 0.25, deck, -0.1), 0.5).toArray(), 0.024, M('#59646a')); }
+  const someone = rnd() < 0.35;
+  // The mattress with piping along its edges, and a pillow with a dent
+  kit.put('leather', sweep(along(0, -0.065, 0, LONG, 34), corners(0.87, 0.13, 0.035, 4), { size: (i, n) => i === 0 || i === n - 1 ? 0.955 : 1 }), [0, 0, 0], { tint: skin, hit: 'cloth' });
+  for (const s of [-1, 1]) for (const h of [-0.012, -0.118]) kit.put('leather', sweep(along(s * 0.426, h, 0.02, LONG - 0.02, 26), ring(0.0055, 5)), [0, 0, 0], { tint: '#54707f' });
+  const pillow = new THREE.SphereGeometry(1, 26, 14), p = pillow.attributes.position, flat = (v, k) => Math.sign(v) * abs(v) ** k;
+  for (let i = 0; i < p.count; i++) { const [x, y, z] = [p.getX(i), p.getY(i), p.getZ(i)], a = flat(x, 0.5), c = flat(z, 0.5), pinch = 1 - 0.1 * (1 - a * a) , thick = 0.07 * (1 - 0.75 * (a * a * c * c)) - (y > 0 && !someone ? 0.028 * Math.exp(-((x / 0.4) ** 2 + (z / 0.5) ** 2)) : 0); p.setXYZ(i, a * 0.29 * (1 - 0.08 * (1 - c * c)), y * thick + 0.003 * sin(a * 11 + c * 7), c * 0.185 * pinch); }
+  pillow.computeVertexNormals(); { const q = onBed(rnd.of(-0.03, 0.03), 0.06, 1.68); kit.put('cloth', pillow, q.toArray(), { turn: [lie(1.68)[2], rnd.of(-0.08, 0.08), 0], tint: '#d9dace', hit: 'cloth' }); }
+  if (someone) {
+    // Somebody was covered up, head and all
+    spread(kit, 1.06, 0.03, 1.87, (x, s) => 0.012 + under(x * 0.95, 0.95 - s) + 0.125 * soft(1.42, 1.56, s) * (1 - soft(0.25, 0.36, abs(x))) * (1 - 0.5 * soft(1.8, 1.9, s)), { tint: '#c4c8bd', nx: 30, ns: 48, hang: 0.006 });
+    for (const [s, h] of [[0.55, 0.9], [1.45, 0.6]]) { const q = onBed(0, 0.09, s); kit.shape(new THREE.BoxGeometry(0.42, 0.17, h), q.toArray(), 'cloth', [lie(s)[2], 0, 0]); }
+  } else {
+    // A sheet, and a blanket thrown back, with folds and the sheet turned over its edge
+    const seed = rnd() * 9, end = rnd.of(1.0, 1.24), tint = rnd.pick(['#7f9f90', '#b3ac90', '#8d9fb0']), fold = (x, s) => 0.032 + 0.012 * sin(s * 11 + x * 6 + seed) * sin(x * 7 - seed) + 0.009 * sin(s * 23 - x * 13 + seed * 2) + 0.03 * Math.exp(-(((s - 0.12) / 0.1) ** 2)) * (1 - (x / 0.44) ** 2);
+    spread(kit, 0.99, end - 0.11, 1.88, (x, s) => 0.005 + 0.004 * sin(s * 31 + x * 12) * sin(x * 9 + s * 5), { tint: '#c9cdc4', nx: 18, ns: 26 });
+    spread(kit, 1.28, 0.02, end, fold, { tint, nx: 34, ns: 34, hang: 0.007 });
+    spread(kit, 1.24, end - 0.13, end + 0.035, (x, s) => fold(x, min(end, s)) + 0.016 * max(0, 1 - ((s - end + 0.045) / 0.085) ** 2) ** 0.5 - 0.004, { tint: '#d3d6cb', nx: 34, ns: 8, hang: 0.007, off: 0.028 });
+  }
+  // The ends: moulded boards with holes to push it by, bumpers at the corners, buttons and a chart at the feet
+  for (const [z, h, high, side] of [[-1.0, 0.66, 0.86, -1], [1.015, 0.42, 0.68, 1]]) {
+    kit.put('plastic', mould(0.93, h, 0.034, { r: 0.1, soft: 0.01, n: 6, holes: [[-0.27, h / 2 - 0.065, 0.24, 0.05], [0.27, h / 2 - 0.065, 0.24, 0.05]] }), [0, high, z], M(pale)); kit.put('plastic', mould(0.76, h - 0.21, 0.044, { r: 0.05, soft: 0.005, n: 4 }), [0, high - 0.055, z], M(blue));
+    for (const s of [-1, 1]) { rod(kit, [[s * 0.3, deck, z - side * 0.04], [s * 0.3, high, z - side * 0.024]], 0.014, { seg: 8 }); cyl(kit, 'rubber', 0.04, 0.045, [s * 0.445, deck - 0.02, z], { tint: '#3a4142', seg: 14 }); }
+  }
+  kit.within([0, 0.66, 1.037], 0, () => {
+    kit.put('plastic', mould(0.3, 0.12, 0.022, { r: 0.018, n: 3 }), [-0.2, 0, 0.01], { tint: '#2b3133' }); kit.box('dark', 0.09, 0.05, 0.004, [-0.29, -0.012, 0.02], { edge: 0 }); for (const [u, v, w] of [[-0.31, 0.022, 0.03], [-0.27, 0.022, 0.03], [-0.29, 0.002, 0.06]]) kit.box('lampGreen', w, 0.005, 0.002, [u, v, 0.022], { edge: 0, uv: 'own' });
+    for (let j = 0; j < 2; j++) for (let i = 0; i < 5; i++) cyl(kit, 'plastic', 0.009, 0.006, [-0.215 + i * 0.032, j * 0.04 - 0.02, 0.022], { lie: 'z', tint: i === 4 ? '#b8322a' : j ? '#c3cbc8' : '#5f93a8', seg: 9 });
+    kit.put('plastic', mould(0.23, 0.3, 0.008, { r: 0.012, soft: 0.002, n: 2 }), [0.2, -0.04, 0.014], { turn: [0.03, 0, 0.03], tint: '#6d5236' }); kit.put('paper', new THREE.BoxGeometry(0.2, 0.25, 0.003), [0.2, -0.05, 0.02], { turn: [0.03, 0, 0.03], tint: '#d9d8cc' }); for (let i = 0; i < 8; i++) kit.put('dark', new THREE.BoxGeometry(i % 3 ? 0.15 : 0.1, 0.003, 0.001), [0.2 - (i % 3 ? 0 : 0.025), 0.035 - i * 0.024, 0.0258 - i * 0.0007], { turn: [0.03, 0, 0.03] }); kit.box('steel', 0.09, 0.025, 0.014, [0.2, 0.075, 0.018], { edge: 0.004, tint: STEEL });
+  });
+  // Four rails, those at the head rise with the back. One of them may be let down
+  for (const s of [-1, 1]) for (const head of [0, 1]) {
+    const low = rnd() < 0.3, long = head ? 0.72 : 0.66, tilt = head ? BACK * 0.55 : 0, [y, z] = head ? [low ? 0.62 : 0.9, -0.42] : [low ? 0.52 : 0.77, 0.47];
+    kit.put('plastic', mould(long, 0.35, 0.028, { r: 0.09, soft: 0.009, n: 4, holes: [[-long * 0.2, 0.105, long * 0.32, 0.055], [long * 0.2, 0.105, long * 0.32, 0.055], [0, -0.09, long * 0.6, 0.06]] }), [s * 0.483, y, z], { turn: [0, PI / 2, tilt], ...M('#d3d9d6') });
+    for (const u of [-0.16, 0.16]) rod(kit, [[s * 0.415, deck, z + u], [s * 0.452, deck - 0.01, z + u], [s * 0.462, y - 0.03 - u * tilt, z + u]], 0.012, { seg: 8, tint: grey, hit: 'metal' });
+    kit.within([s * 0.4975, y, z], s * PI / 2, () => { kit.put('plastic', mould(0.24, 0.07, 0.008, { r: 0.012, soft: 0.002, n: 2 }), [0, 0.012, 0], { turn: [0, 0, s * tilt], tint: head ? '#2b3133' : blue }); if (head) for (let i = 0; i < 5; i++) { const u = (i - 2) * 0.042; cyl(kit, 'plastic', 0.011, 0.006, [u * cos(tilt), 0.012 + s * u * sin(tilt), 0.005], { lie: 'z', tint: i === 2 ? '#d6ab4a' : pale, seg: 9 }); } });
+  }
+  // What hangs on it: a bag on its rail and the buttons on a cable
+  const side = rnd.pick([-1, 1]); kit.put('glass', mould(0.17, 0.22, 0.03, { r: 0.03, soft: 0.012, n: 4 }), [side * 0.44, 0.31, 0.05], { turn: [0, PI / 2, 0], tint: '#8f7a2c' }); kit.put('plastic', mould(0.18, 0.025, 0.034, { r: 0.008, n: 2 }), [side * 0.44, 0.425, 0.05], { turn: [0, PI / 2, 0], tint: pale }); kit.put('plastic', sweep(bend([[side * 0.44, 0.42, 0.08], [side * 0.455, 0.5, 0.12], [side * 0.44, 0.58, 0.1]], 0.06), ring(0.005, 6)), [0, 0, 0], { tint: '#b7ad7c' });
+  const hand = onBed(-side * 0.33, 0.045, 1.33); kit.put('plastic', mould(0.05, 0.14, 0.022, { r: 0.014, n: 3 }), hand.toArray(), { turn: [-PI / 2 + lie(1.33)[2], 0.2, 0], tint: '#dfe3df' }); kit.put('rubber', sweep(bend([hand.toArray(), onBed(-side * 0.4, 0.03, 1.2).toArray(), [-side * 0.452, 0.7, 0.02], [-side * 0.45, 0.46, -0.02]], 0.05), ring(0.005, 6)), [0, 0, 0], { tint: DARK });
   stands(kit, 1, 0.8, 2.06, [0, 0, 0], 'cloth');
+  // The air comes into a mask, it lies on the pillow or on the face under the sheet
+  const mask = onBed(-0.06, 0.155, 1.6);
+  if (!someone) kit.put('plastic', new THREE.SphereGeometry(0.05, 14, 7, 0, 2 * PI, 0, PI / 2), mask.toArray(), { turn: [BACK, 0.3, 0], scale: [0.85, 0.9, 1.15], tint: '#a9c3cc' });
+  kit.put('plastic', sweep(bend([[-0.65, 1.0, -0.65], [-0.5, 1.22, -0.6], [-0.3, 1.3, -0.52], [mask.x, mask.y + 0.13, mask.z + 0.05], mask.toArray()], 0.16, 6), ring(0.016, 9), { size: i => i % 2 ? 0.88 : 1 }), [0, 0, 0], { tint: '#a9c3cc' });
 }
 const flame = (kit, x, y, z) => ball(kit, 'flame', 0.011, [x, y + 0.022, z], { seg: 6, scale: [1, 2.2, 1], uv: 'own' });
 const candle = (kit, rnd, [x, y, z], burn = 0.5) => { const h = rnd.of(0.05, 0.2); cyl(kit, 'white2', rnd.of(0.018, 0.03), h, [x, y, z], { tint: '#cdbf9c', seg: 9 }); if (rnd() < burn) flame(kit, x, y + h, z); };
@@ -395,7 +455,7 @@ function dental(kit, rnd) {
 
 export const MORE = {
   // ---- Doctors
-  care: (kit, rnd) => { kit.within([0.1, 0, 0.05], 0, () => careBed(kit, rnd)); kit.within([-0.78, 0, -0.72], 0.35, () => ventilator2(kit)); kit.within([0.86, 0, -0.75], -0.35, () => vitals(kit, rnd.pick(['pulse', 'flat']))); kit.within([0.86, 0, 0.1], 0, () => drip(kit)); kit.put('plastic', pipe([[-0.55, 1.0, -0.6], [-0.3, 1.25, -0.5], [0.02, 1.08, -0.45]], 0.016, 6, 18), [0, 0, 0], { tint: '#a9c3cc' }); stands(kit, 2.2, 1.2, 0.7, [0, 0, -0.75], 'metal'); },
+  care: (kit, rnd) => { kit.within([0.1, 0, 0.05], 0, () => careBed(kit, rnd)); kit.within([-0.78, 0, -0.72], 0.35, () => ventilator2(kit)); kit.within([0.86, 0, -0.75], -0.35, () => vitals(kit, rnd.pick(['pulse', 'flat']))); kit.within([0.86, 0, 0.1], 0, () => drip(kit)); stands(kit, 2.2, 1.2, 0.7, [0, 0, -0.75], 'metal'); },
   ventilator,
   monitor: sleeper,
   // A stretcher between two curtains, open to the room
