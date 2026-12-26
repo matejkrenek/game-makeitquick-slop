@@ -10,7 +10,7 @@
 .p-pause .gun small{font-size:max(8px,.85cqw);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .p-pause #panel button.gun:hover{background-color:#23271f}
 .p-pause .gun.held{box-shadow:inset 0 0 0 .2cqw var(--hot)}
-.p-pause .side{position:absolute;right:0;top:-11.6cqh;display:flex;gap:.35cqw;height:2.6cqw;font-size:1.1cqw;line-height:1}
+.p-pause .side{position:absolute;right:0;top:-8.6cqh;display:flex;gap:.35cqw;height:2.6cqw;font-size:1.1cqw;line-height:1}
 .p-pause #panel .side button{display:flex;align-items:center;gap:.7cqw;padding:0 1cqw;font-weight:800;font-style:italic;color:#e6e4d8;background:#0a100a8c;box-shadow:inset 0 0 0 1px #e6e4d83d;white-space:nowrap;transition:background .12s}
 .p-pause #panel .side button:hover{background:#e6e4d82b}
 .p-pause #panel .side .code{color:#1a1a17;background:#e6e4d8;box-shadow:none}

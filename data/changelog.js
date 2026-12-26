@@ -1,6 +1,9 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.93.0', date: '2026-12-26', changes: [
+    ['Your name and picture are in the corner of the menu, beside the brass, before a match and in the pause too. A click on them changes the name', 'V rohu menu vedle mosazi je tvůj obrázek a jméno, i před zápasem a v pauze. Kliknutím jméno změníš']
+  ] },
   { version: '0.92.0', date: '2026-12-26', changes: [
     ['In the menu you do not fall any more, you are alive: you walk about, look around, look your weapon over, and now and then comes a flip, a roll, a slide or a few kicks. Not every flip goes well', 'V menu už nepadáš, ale žiješ: chodíš, rozhlížíš se, prohlížíš si zbraň a občas hodíš salto, kotoul, skluz nebo pár kopů. Některé salto ale nevyjde']
   ] },
