@@ -17,7 +17,7 @@ export function createCasts({ say, particles, frees }) {
   function dust(place, way, much) {
     const floor = 0.01, out = () => new Vector3(some(-1, 1), some(-0.4, 1), some(-1, 1));
     for (let i = Math.round(4 + 12 * much); i > 0; i--) { const a = some(0, 6.3), k = some(0.4, 1.4 + 1.4 * much); particles.emit({ at: place.clone().addScaledVector(out(), 0.03 + 0.07 * much), speed: new Vector3(cos(a) * k, some(0.3, 1.8), sin(a) * k).addScaledVector(way, -0.8), life: some(0.5, 1.2), size: [some(0.004, 0.008 + 0.014 * much), 0.004], color: i % 3 ? [0.52, 0.49, 0.42] : [0.33, 0.29, 0.22], opacity: 1, shape: 'scrap', spin: some(-9, 9), fade: 0.2, fall: 9.8, drag: 0.5, lit: true, floor }); }
-    for (let i = much > 0.5 ? 5 : 2; i > 0; i--) particles.emit({ at: place.clone(), speed: out().multiplyScalar(0.5).addScaledVector(way, -0.5), life: some(0.5, 0.9 + 0.5 * much), size: [0.04 + 0.05 * much, some(0.18, 0.28 + 0.3 * much)], color: [0.5, 0.47, 0.41], opacity: 0.34, fade: 1.2, drag: 3, lit: true });
+    for (let i = much > 0.5 ? 2 : random() < 0.4 ? 1 : 0; i > 0; i--) particles.emit({ at: place.clone(), speed: out().multiplyScalar(0.5).addScaledVector(way, -0.5), life: some(0.5, 0.9 + 0.5 * much), size: [0.04 + 0.04 * much, some(0.14, 0.2 + 0.2 * much)], color: [0.5, 0.47, 0.41], opacity: 0.17, fade: 1.2, drag: 3, lit: true });
   }
   const landed = (speed, place) => say('plaster-land', { force: min(1, speed / 5) }, place);
   function shed(one, bits, way, power, flies = true) {
