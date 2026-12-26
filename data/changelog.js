@@ -9,6 +9,9 @@ export default [
     ['The scoreboard on Tab is smaller, with pictures of players and ping in colours', 'Tabulka na Tab je menší, s obrázky hráčů a barevným pingem'],
     ['The combo is smaller, in the same place', 'Kombo je menší, na stejném místě']
   ] },
+  { version: '0.96.2', date: '2026-12-26', changes: [
+    ['The note about a new achievement is lower and has a smaller picture', 'Oznámení o novém achievementu je nižší a má menší obrázek']
+  ] },
   { version: '0.96.1', date: '2026-12-26', changes: [
     ['No grey lines between rows in Settings and Changes', 'V Nastavení a Změnách už nejsou šedé čáry mezi řádky']
   ] },
