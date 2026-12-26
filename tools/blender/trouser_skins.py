@@ -4,6 +4,7 @@ A skin has paint(at, made) -> colour of every point, linear. `at` = Cloth below:
 Skins with dyed=True are light grey, the colour or camouflage the player chose multiplies them. The others stay as they are.
 """
 import numpy as np
+from PIL import Image, ImageDraw, ImageFont
 from scipy import ndimage
 
 GREY = 0.60                                  # what the colour of the player multiplies
@@ -751,6 +752,380 @@ class Knitted(Skin):
         return lay(c, self.cuffs, m.band) * (0.72 + 0.28 * stitch * (1 - m.band) + 0.28 * m.band)[:, None]
 
 
+class Print:
+    """A small flat drawing to print on cloth, in mm from its middle, y up. Colours are '#rrggbb'. The font is the one inside of Pillow"""
+    FINE, OVER = 1.6, 4                      # points for a mm, and how much larger it is drawn first
+
+    def __init__(self, wide, high, ground=None):
+        self.wide, self.high, self.k = wide, high, self.FINE * self.OVER
+        self.image = Image.new('RGBA', (round(wide * self.k), round(high * self.k)), ground or (0, 0, 0, 0))
+        self.draw, self.done = ImageDraw.Draw(self.image), None
+
+    def at(self, *xy):
+        return [((x + self.wide / 2) * self.k, (self.high / 2 - y) * self.k) for x, y in zip(xy[::2], xy[1::2])]
+
+    def poly(self, colour, *xy):
+        self.draw.polygon(self.at(*xy), fill=colour); return self
+
+    def oval(self, colour, x, y, rx, ry=None):
+        ry = rx if ry is None else ry
+        (l, t), (r, b) = self.at(x - rx, y + ry, x + rx, y - ry)
+        self.draw.ellipse([l, t, r, b], fill=colour); return self
+
+    def ring(self, colour, x, y, r, thick):
+        (l, t), (r_, b) = self.at(x - r, y + r, x + r, y - r)
+        self.draw.ellipse([l, t, r_, b], outline=colour, width=round(thick * self.k)); return self
+
+    def box(self, colour, x, y, w, h, corner=0):
+        (l, t), (r, b) = self.at(x - w / 2, y + h / 2, x + w / 2, y - h / 2)
+        self.draw.rounded_rectangle([l, t, r, b], corner * self.k, fill=colour); return self
+
+    def line(self, colour, thick, *xy):
+        points = self.at(*xy); r = thick * self.k / 2
+        self.draw.line(points, fill=colour, width=round(r * 2), joint='curve')
+        for x, y in (points[0], points[-1]):
+            self.draw.ellipse([x - r, y - r, x + r, y + r], fill=colour)
+        return self
+
+    def text(self, colour, words, x, y, high, bold=0.06, edge=None, wide=None):
+        """high = of a capital letter. edge = (colour, mm) around the letters, wide = no wider than this"""
+        size = high * self.k * 1.38
+        if wide:
+            size *= min(1, wide * self.k / (ImageFont.load_default(size).getlength(words) + 2 * bold * size))
+        font = ImageFont.load_default(size)
+        if edge:
+            self.draw.text(self.at(x, y)[0], words, edge[0], font, 'mm', stroke_width=round(bold * size + edge[1] * self.k), stroke_fill=edge[0])
+        self.draw.text(self.at(x, y)[0], words, colour, font, 'mm', stroke_width=round(bold * size), stroke_fill=colour)
+        return self
+
+    def heart(self, colour, x, y, r):
+        t = np.linspace(0, 2 * np.pi, 40)
+        return self.poly(colour, *np.stack([x + r * np.sin(t) ** 3, y + r / 16 * (13 * np.cos(t) - 5 * np.cos(2 * t) - 2 * np.cos(3 * t) - np.cos(4 * t))], 1).ravel())
+
+    def star(self, colour, x, y, r, inner=0.45, points=5):
+        t, k = np.arange(points * 2) * np.pi / points, np.where(np.arange(points * 2) % 2, inner, 1) * r
+        return self.poly(colour, *np.stack([x + k * np.sin(t), y + k * np.cos(t)], 1).ravel())
+
+    def grid(self):
+        """Linear colours times how much they cover, and that"""
+        if self.done is None:
+            im = np.asarray(self.image, np.float32) / 255
+            c = np.where(im[..., :3] < 0.04045, im[..., :3] / 12.92, ((im[..., :3] + 0.055) / 1.055) ** 2.4) * im[..., 3:]
+            o = self.OVER; h, w = im.shape[0] // o, im.shape[1] // o
+            self.done = np.concatenate([c, im[..., 3:]], -1)[:h * o, :w * o].reshape(h, o, w, o, 4).mean((1, 3))
+        return self.done
+
+
+def stamp(c, x, y, drawing, x0=0.0, y0=0.0, turn=0.0, size=1.0, shade=0.0, where=None):
+    """Prints a drawing over the colours c with its middle at x0, y0. turn = degrees to the left, shade = a dark rim under it as of a thing lying there. Changes c"""
+    reach = np.hypot(drawing.wide, drawing.high) / 2 * size + 3
+    near = (np.abs(x - x0) < reach) & (np.abs(y - y0) < reach)
+    if where is not None:
+        near &= where
+    near = np.nonzero(near)[0]
+    if not len(near):
+        return c
+    s, o = np.sin(np.radians(turn)), np.cos(np.radians(turn))
+    dx, dy = (x[near] - x0) / size, (y[near] - y0) / size
+    g = drawing.grid()
+    place = [(drawing.high / 2 - (dy * o - dx * s)) * drawing.FINE - 0.5, (dx * o + dy * s + drawing.wide / 2) * drawing.FINE - 0.5]
+    ask = lambda layer, order=1: ndimage.map_coordinates(g[..., layer], place, order=order, mode='constant')
+    if shade:
+        soft = ndimage.map_coordinates(ndimage.gaussian_filter(np.pad(g[..., 3], 8), 2.4), [k + 8 for k in place], order=1, mode='constant')
+        c[near] *= 1 - shade * soft[:, None]
+    c[near] = c[near] * (1 - ask(3))[:, None] + np.stack([ask(i) for i in range(3)], 1)
+    return c
+
+
+def strewn(c, x, y, drawings, gap, seed, turn=180, loose=0.3, size=(0.9, 1.1), shade=0.0, low=170, high=1040, where=None):
+    """Drawings all over the leg in crossed rows, `gap` = (mm beside, mm over each other)"""
+    dice = np.random.default_rng(seed)
+    places = [((i + 0.5 * (j % 2)) * gap[0], low + j * gap[1], (i + 3 * j) % len(drawings)) for j in range(int((high - low) / gap[1]) + 1) for i in range(-int(340 / gap[0]) - 1, int(340 / gap[0]) + 2)]
+    for k in dice.permutation(len(places)):
+        px, py, which = places[k]
+        stamp(c, x, y, drawings[which], px + dice.uniform(-loose, loose) * gap[0], py + dice.uniform(-loose, loose) * gap[1], dice.uniform(-turn, turn), dice.uniform(*size), shade, where)
+    return c
+
+
+def ribbon(c, along, across, drawing):
+    """A drawing repeated along a tape, across = mm from its middle"""
+    on = np.abs(across) < drawing.high / 2
+    if on.any():
+        part = c[on]
+        c[on] = stamp(part, along[on] % drawing.wide - drawing.wide / 2, across[on], drawing)
+    return c
+
+
+class Printed(Skin):
+    """Drawings printed on plain cloth. x = mm around from the side seam, so that words read from the left on both legs, y = mm up. The front of a leg is at x = 125 of the right one and -125 of the left one"""
+    ground = None                            # the belt and strings, nothing = as the cloth
+
+    def cloth(self, at, m):
+        c = np.tile(self.base, (len(at.a), 1)).astype(float)
+        if at.belt or at.slot.startswith('string'):
+            return c if self.ground is None else np.tile(self.ground, (len(at.a), 1))
+        return self.print(c, at, m, at.a * at.side, at.l)
+
+
+BLACK, PAPER = '#121216', '#f4f1e8'
+
+
+class Contestant(Printed):
+    """Dressed for a show on television: a leg of each colour, a number, a star and arrows up the shins"""
+    def print(self, c, at, m, x, y):
+        right = at.side > 0
+        if not right:
+            c[:] = rgb('#f0287f')
+        slant = y - 0.55 * x * at.side
+        c = lay(c, rgb('#15161b'), within(slant, 836, 1100, 0.8))
+        c = lay(c, rgb(PAPER), within(slant, 818, 830, 0.8))
+        c = lay(c, rgb('#17c8d8'), within(slant, 800, 812, 0.8))
+        f = 125 * at.side
+        for k in range(4):
+            d = y - 262 - 32 * k + 0.7 * np.abs(x - f)
+            c = lay(c, rgb('#15161b'), within(d, 0, 14, 0.8) * (np.abs(x - f) < 60))
+        number = Print(150, 130).text(BLACK, '07', 0, 0, 92, 0.08, (PAPER, 5)) if right else Print(150, 130).star(PAPER, 0, 0, 62).star(BLACK, 0, 0, 53).star('#ffd21a', 0, 0, 40)
+        stamp(c, x, y, number, 150 * at.side, 688, 0 if right else 12)
+        return stamp(c, x, y, Print(120, 40).text(BLACK if right else PAPER, 'QUICK!' if right else 'MAKE IT', 0, 0, 20, 0.08), -f, 640, 90)
+
+
+def badge(ground, ink, words, wide=92, high=30, edge=None):
+    p = Print(wide, high).box(edge or ink, 0, 0, wide - 1, high - 1, 5).box(ground, 0, 0, wide - 5, high - 5, 3.5)
+    return p.text(ink, words, 0, 0, high * 0.42, 0.06, wide=wide - 16)
+
+
+class GrandPrix(Printed):
+    """A driver covered with those who pay for it. All of the companies are made up"""
+    def print(self, c, at, m, x, y):
+        wave = 46 + 14 * np.sin(at.l / 95)
+        c = lay(c, rgb('#c8141c'), ease(0.8, -0.8, np.abs(at.a) - wave))
+        c = lay(c, rgb('#141c3c'), within(np.abs(at.a) - wave, 5, 12, 0.8))
+        square = (np.floor(at.a / 15) + np.floor(at.l / 15)) % 2
+        c = lay(c, np.where(square[:, None] > 0, rgb('#15151a'), rgb('#efece4')), at.l < 270)
+        c = lay(c, rgb('#c8141c'), within(at.l, 270, 277, 0.6))
+        f, g = 118 * at.side, 150 * at.side
+        for words, ground, ink, px, py, turn, wide, high in (
+                ('SLOP', '#c8141c', '#f4f1e8', g, 838, 0, 128, 58), ('RATOS', '#141c3c', '#f4f1e8', g, 772, 0, 116, 42), ('BRASS OIL', '#ffd21a', '#15151a', g, 718, 0, 108, 34), ('9 MM', '#f4f1e8', '#c8141c', g, 668, 0, 70, 30),
+                ('SLOPFORGE', '#15151a', '#ff7a1a', f, 372, 0, 104, 32), ('QUICK LUBE', '#1c8a4a', '#f4f1e8', f, 334, 0, 96, 28), ('MISFIRE', '#c8141c', '#f4f1e8', -f, 700, 0, 112, 38),
+                ('NO BRAKES', '#ffd21a', '#c8141c', -f, 640, 0, 104, 32), ('LEFT TURN CLUB', '#141c3c', '#ffd21a', -f, 400, 0, 112, 30), ('DNF', '#15151a', '#f4f1e8', -f, 350, 0, 66, 32)):
+            stamp(c, x, y, badge(ground, ink, words, wide, high), px, py, turn, shade=0.25)
+        return c
+
+
+class Cash(Printed):
+    """Notes of nobody's money, sewn on one over another"""
+    def print(self, c, at, m, x, y):
+        def note(worth, paper, ink):
+            p = Print(94, 44).box(ink, 0, 0, 94, 44, 1).box(paper, 0, 0, 91, 41, 1).box(ink, 0, 0, 86, 36, 2).box(paper, 0, 0, 84, 34, 2)
+            for r in (15, 12.5):
+                p.ring(ink, 0, 0, r, 0.9)
+            p.oval(ink, 0, 2.5, 5, 6).poly(ink, -9, -10, 9, -10, 5, -4, -5, -4).box(paper, 0, 4, 11, 2.6)      # someone in a ski mask
+            for sx in (-1, 1):
+                p.text(ink, worth, sx * 29, 0, 11, 0.05, wide=24)
+                for sy in (-1, 1):
+                    p.oval(ink, sx * 38, sy * 12.5, 2.4)
+            return p
+        notes = [note('100', '#b9cda2', '#2d5a37'), note('50', '#c2d1ab', '#3a6a3f'), note('100', '#adc497', '#264f31'), note('1M', '#d8cf9a', '#6b5a1d')]
+        on = m.band < 0.5
+        return strewn(c, x, y, notes, (62, 34), 40 + at.side, turn=75, shade=0.75, where=on, size=(0.95, 1.1))
+
+
+class Caution(Printed):
+    """Work trousers somebody was wrapped in with the tape of a closed street"""
+    def print(self, c, at, m, x, y):
+        if at.slot.startswith('flap'):
+            return lay(c, rgb('#f7c600'), ease(-0.1, 0.1, np.sin((at.a + at.l) * 2 * np.pi / 34)))
+        tapes = [Print(250, 38, '#f7c600').box(BLACK, 0, 17.6, 250, 1.6).box(BLACK, 0, -17.6, 250, 1.6).text(BLACK, words, 0, 0, 17, 0.07, wide=232) for words in ('CAUTION   ///', 'DO NOT CROSS  ///', 'TOO QUICK  ///')]
+        dice = np.random.default_rng(6 + at.side)
+        for k, l in enumerate((880, 800, 742, 610, 560, 440, 385, 330, 240)):
+            slope = dice.uniform(0.10, 0.34) * (1 if k % 2 else -1)
+            across = y - l - slope * x - 5 * np.sin(x / 60 + k)
+            c = c * (1 - 0.6 * within(np.abs(across), 18, 21, 5))[:, None]
+            ribbon(c, x + 90 * k, across, tapes[(k + (at.side > 0)) % 3])
+        return c
+
+
+class Arcade(Printed):
+    """The carpet of a hall full of machines in 1991"""
+    def print(self, c, at, m, x, y):
+        ink = ['#ff2e93', '#19e3ff', '#ffe135', '#7dff3a', '#ff7a1a', '#9b5cff']
+        t = np.linspace(-26, 26, 30)
+        wave = lambda q: Print(64, 30).line(q, 4.6, *np.stack([t, 8 * np.sin(t / 4.6)], 1).ravel())
+        zig = lambda q: Print(60, 30).line(q, 4.6, -24, -8, -14, 8, -4, -8, 6, 8, 16, -8, 24, 6)
+        ring = lambda q, r: Print(40, 40).ring(q, 0, 0, 17, 4.5).oval(r, 0, 0, 6)
+        corner = lambda q, r: Print(46, 46).poly(q, -19, -15, 19, -15, 0, 19).poly(r, -9, -9.5, 9, -9.5, 0, 6)
+        bolt = lambda q: Print(40, 54).poly(q, 6, 25, -14, -3, -2, -3, -7, -25, 14, 5, 2, 5)
+        stick = lambda q: Print(44, 50).line(PAPER, 4, 0, -9, 4, 9).box(q, 0, -15, 34, 13, 4).oval(q, 5, 13, 8.5).oval(PAPER, 2.5, 16, 2.2).oval(BLACK, 10, -14, 2.6)
+        things = [wave(ink[0]), corner(ink[1], '#1a0f33'), zig(ink[2]), ring(ink[3], ink[0]), bolt(ink[4]), wave(ink[1]), stick(ink[0]), corner(ink[2], ink[5]), zig(ink[3]), ring(ink[4], ink[1]), bolt(ink[2]), stick(ink[1])]
+        on = m.band < 0.5
+        dots = [Print(8, 8).oval(q, 0, 0, 2.2) for q in ink]
+        strewn(c, x, y, dots, (17, 17), 5, loose=0.45, where=on)
+        return strewn(c, x, y, things, (62, 50), 11 + at.side, turn=40, loose=0.14, where=on)
+
+
+class Hologram(Printed):
+    """Foil that is of every colour, in facets"""
+    def print(self, c, at, m, x, y):
+        s = 46.0
+        p = np.stack([x, y], 1) + 5 * np.stack([noise(at.start + 80 * i, 90) for i in range(2)], 1)
+        u, w = p[:, 0] / s, p[:, 1] / s
+        i, j = np.floor(u), np.floor(w)
+        half = u - i + w - j > 1
+        dice = np.modf(np.abs(np.sin(i * 12.99 + j * 78.2 + half * 37.7 + at.side)) * 4375.5)[0]
+        light = at.soft @ np.array([0.5, 0.6, -0.6])
+        t = at.l / 330 + x / 420 + 0.55 * light + 0.30 * dice
+        rainbow = 0.5 + 0.5 * np.cos(2 * np.pi * (t[:, None] + [0.0, 0.36, 0.68]))
+        c = 0.10 + 0.72 * rainbow ** 1.3
+        c = c * (0.62 + 0.5 * dice)[:, None] + 0.30 * ease(0.82, 1.0, np.sin(t * 19 + dice * 6))[:, None]
+        rim = np.minimum(np.minimum(u - i, 1 - u + i), np.minimum(np.minimum(w - j, 1 - w + j), np.abs(u - i + w - j - 1) * 0.7)) * s
+        return lay(c, [0.86, 0.88, 0.95], ease(1.3, 0.3, rim) * 0.7)
+
+
+class Disco(Printed):
+    """Small mirrors, each of them with another piece of the hall in it"""
+    def print(self, c, at, m, x, y):
+        s = 10.5
+        u, w = x / s, y / s
+        i, j = np.floor(u), np.floor(w)
+        dice = lambda k: np.modf(np.abs(np.sin(i * 12.9898 + j * 78.233 + k * 37.719 + at.side)) * 43758.5)[0]
+        far = noise(np.stack([i * s, j * s, np.full(len(x), 90.0 * at.side)], 1), 90, 2)
+        bright = np.clip(0.10 + 0.40 * dice(1) ** 2 + 0.38 * np.clip(far + 0.15, 0, 1), 0, 1) * (0.8 + 0.4 * (u - i + w - j) / 2)
+        c = bright[:, None] * np.array([0.92, 0.97, 1.08])
+        for k, (colour, share) in enumerate((('#ff3fa4', 0.93), ('#2fd8ff', 0.93), ('#ffc93a', 0.95), ('#9a5cff', 0.95))):
+            c = lay(c, rgb(colour) * (0.5 + 0.7 * dice(9))[:, None], (dice(3 + k) > share) * 0.9)
+        c = lay(c, [1.0, 1.0, 1.0], dice(8) > 0.94)
+        rim = np.minimum(np.minimum(u - i, 1 - u + i), np.minimum(w - j, 1 - w + j)) * s
+        return c * (0.12 + 0.88 * ease(0.35, 1.1, rim))[:, None]
+
+
+class Ducks(Printed):
+    """Pyjamas with rubber ducks. Some of them know what game this is"""
+    def print(self, c, at, m, x, y):
+        def duck(cool=False, armed=False):
+            p = Print(76, 62).oval('#d98c00', -3, -13, 24, 13).oval('#ffd21a', -3, -11, 24, 13).poly('#ffd21a', -26, -8, -33, 7, -14, 0)
+            p.oval('#ffd21a', 11, 9, 13.5).oval('#f0b400', -7, -9, 12, 7).oval('#ffdc4a', -7, -7.5, 11, 6)
+            p.poly('#ff6a13', 21, 11, 35, 7, 21, 2)
+            if cool:
+                p.box(BLACK, 14, 12, 19, 7.5, 2).line(BLACK, 1.8, 6, 14, -1, 15)
+            else:
+                p.oval(PAPER, 15, 13, 3.8).oval(BLACK, 16, 13, 2.2)
+            if armed:
+                p.box('#2a2c31', 28, -7, 17, 5, 1).box('#2a2c31', 22, -12, 5.5, 9, 1)
+            return p
+        bubble = Print(18, 18).ring('#e8f7ff', 0, 0, 7.5, 1.3).oval('#ffffff', -2.5, 3, 1.6)
+        on = m.band < 0.5
+        strewn(c, x, y, [bubble], (46, 41), 3, loose=0.4, size=(0.4, 1.1), where=on)
+        return strewn(c, x, y, [duck(), duck(True), duck(), duck(False, True), duck()], (92, 74), 21 + at.side, turn=16, loose=0.09, where=on)
+
+
+class Pizza(Printed):
+    """Baked cheese with everything on it, the cuffs are the crust"""
+    def print(self, c, at, m, x, y):
+        q = at.start
+        c = lay(c, rgb('#c8431a'), ease(0.22, 0.42, noise(q, 46, 3)))
+        c = lay(c, rgb('#fbe3a0'), ease(0.10, 0.45, noise(q + 300, 38, 3)) * 0.85)
+        c = lay(c, rgb('#9a5414'), ease(0.42, 0.62, noise(q + 700, 22, 2)) * 0.75)
+        def salami(k):
+            dice, p = np.random.default_rng(k), Print(60, 60).oval('#6e1510', 0, 0, 27.5).oval('#b3281c', 0, 0.8, 25.5)
+            for _ in range(22):
+                r, t = 22 * np.sqrt(dice.uniform()), dice.uniform(0, 6.3)
+                p.oval(dice.choice(['#d9614a', '#8d1c14', '#e58a6c']), r * np.cos(t), r * np.sin(t), dice.uniform(1, 2.6))
+            return p
+        olive = Print(26, 26).ring('#23231c', 0, 0, 11, 5.5).ring('#55573a', 0, 0, 6.6, 1.2)
+        leaf = Print(44, 26).poly('#2c6b22', -20, 0, -10, 8, 4, 9, 20, 0, 4, -9, -10, -8).line('#5f9a45', 1, -18, 0, 17, 0)
+        cap = Print(40, 36).oval('#b99a72', 0, 5, 17, 11).oval('#efe2c8', 0, 4.4, 15, 9).box('#b99a72', 0, -7, 11, 15, 3).box('#efe2c8', 0, -6, 8.5, 15, 3)
+        on = m.band < 0.5
+        strewn(c, x, y, [salami(k) for k in range(4)], (82, 72), 31 + at.side, loose=0.12, shade=0.6, where=on)
+        strewn(c, x, y, [olive, leaf, olive, cap], (74, 66), 53 + at.side, loose=0.42, shade=0.5, where=on)
+        crust = lay(np.tile(rgb('#c98a42'), (len(x), 1)), rgb('#6e3a12'), ease(0.05, 0.5, noise(q + 90, 26, 3)))
+        return lay(c, crust, np.maximum(m.band, ease(3, -3, at.l - 278 - 14 * noise(q, 30))))
+
+
+class Bare(Printed):
+    """He forgot them: boxers with hearts, hairy legs and socks, all of it printed"""
+    def print(self, c, at, m, x, y):
+        q, f = at.start, 125 * at.side
+        knee = np.hypot((x - f) / 48, (y - 508) / 40)
+        c = c * (1 + 0.12 * noise(q, 60, 3))[:, None]
+        c = lay(c, rgb('#c9705a'), 0.40 * ease(1.25, 0.3, knee) + 0.16 * ease(0.2, 0.7, noise(q + 200, 50, 2)))
+        c = c * (1 - 0.22 * groove(knee - 1.05, 0.13) * (y < 512))[:, None]
+        # Hair, short and mostly down
+        dice, hair = np.random.default_rng(70 + at.side), Print(680, 560)
+        for _ in range(5200):
+            hx, hy = dice.uniform(-335, 335), dice.uniform(290, 790)
+            if np.hypot((hx - f) / 46, (hy - 508) / 38) < 1 or dice.uniform() > (1.0 if hy < 480 else 0.45):
+                continue
+            t, long_ = np.radians(-90 + dice.normal(0, 24)), dice.uniform(6, 14)
+            bend = t + dice.uniform(-0.5, 0.5)
+            mx, my = hx + np.cos(t) * long_ / 2, hy + np.sin(t) * long_ / 2
+            hair.line('#2c1a11', 0.95, hx, hy - 540, mx, my - 540, mx + np.cos(bend) * long_ / 2, my + np.sin(bend) * long_ / 2 - 540)
+        stamp(c, x, y, hair, 0, 540)
+        if at.side > 0:                      # a plaster on the knee
+            stamp(c, x, y, Print(62, 24).box('#ff5fa8', 0, 0, 60, 20, 9).box('#ffd9ea', 0, 0, 20, 17, 1).star('#ff5fa8', 0, 0, 6), 150, 512, 24, shade=0.35)
+        else:                                # and what he had done on holiday
+            stamp(c, x, y, Print(74, 66).heart('#26304a', 0, 2, 29).heart('#b5202c', 0, 2, 26).box('#26304a', 0, 1, 68, 18, 2).box('#e9dcc0', 0, 1, 65, 15, 2).text('#26304a', 'MUM', 0, 1, 10, 0.05), f, 676, 6)
+        boxers = ease(0.7, -0.7, 748 + 5 * np.sin(x / 40) - y)
+        cloth = np.tile(rgb('#f3efe9'), (len(x), 1))
+        strewn(cloth, x, y, [Print(34, 34).heart('#d6203a', 0, 0, 13)], (46, 36), 8, turn=22, loose=0.08, low=735)
+        hem = y - 748 - 5 * np.sin(x / 40)
+        cloth = lay(cloth, rgb('#d6203a'), within(hem, 0, 9, 0.7))
+        c = c * (1 - 0.5 * within(hem, -10, 0, 6) * (hem < 0))[:, None]
+        c = lay(c, cloth, boxers)
+        c = lay(c, rgb('#d6203a'), m.band * (y > 900))
+        sock = lay(np.tile(rgb('#efece4'), (len(x), 1)), rgb('#1f4fa8'), np.maximum(within(y, 270, 279, 0.6), within(y, 288, 297, 0.6)))
+        return lay(c * (1 - 0.35 * within(y, 306, 312, 4))[:, None], sock, y < 306)
+
+
+class Banana(Printed):
+    """Ripe, with its stalks at the boots and the sticker still on"""
+    def print(self, c, at, m, x, y):
+        ridge = np.abs((x / 74 + 0.12 * np.sin(y / 150)) % 1 - 0.5) * 74
+        c = lay(c, rgb('#d99a10'), 0.75 * groove(ridge, 5) + 0.25 * ease(0, 0.6, noise(at.start, 80, 2)))
+        c = lay(c, rgb('#8fae2a'), ease(420, 270, y + 40 * noise(at.start, 60)) * 0.9)
+        q = np.stack([x, y * 0.42, np.full(len(x), 60.0 * at.side)], 1)
+        c = lay(c, rgb('#5a3510'), ease(0.36, 0.46, noise(q, 9, 2)) * ease(-0.2, 0.3, noise(q + 500, 60, 2)) * ease(300, 420, y))
+        c = lay(c, rgb('#4a2c0e'), ease(0.52, 0.60, noise(q + 900, 30, 3)) * 0.9 * ease(300, 420, y))
+        sticker = Print(76, 56).oval(PAPER, 0, 0, 37, 27).oval('#1746a2', 0, 0, 34.5, 24.5).oval('#ffd21a', 0, 0, 31, 21).oval('#1746a2', 0, 0, 30, 20).text('#ffd21a', 'RATOS', 0, 5, 10.5, 0.07).text(PAPER, 'EXTRA QUICK', 0, -7, 5, 0.05)
+        if at.side > 0:
+            stamp(c, x, y, sticker, 122, 690, -14, shade=0.4)
+        return lay(c, rgb('#54401c'), m.band)
+
+
+class Cardboard(Printed):
+    """The box the last pair came in"""
+    def print(self, c, at, m, x, y):
+        c = c * (0.93 + 0.07 * np.sin(x * 2 * np.pi / 7) + 0.10 * noise(at.start, 5))[:, None]
+        c = lay(c, rgb('#8a6237'), ease(0.35, 0.6, noise(at.start + 60, 40, 3)) * 0.35)
+        ink = '#33241a'
+        up = Print(70, 78).poly(ink, -20, 34, -34, 10, -26, 10, -26, -24, -14, -24, -14, 10, -6, 10).poly(ink, 20, 34, 6, 10, 14, 10, 14, -24, 26, -24, 26, 10, 34, 10).box(ink, 0, -33, 66, 5)
+        glass = Print(50, 78).poly(ink, -18, 34, 18, 34, 14, 8, 4, 0, 4, -26, 15, -32, -15, -32, -4, -26, -4, 0, -14, 8).poly('#b98a55', 4, 36, -3, 22, 3, 18, -2, 8, 8, 20, 2, 24, 9, 36)
+        fragile = Print(150, 46).box('#c21f1f', 0, 0, 146, 42, 3).box('#efe4d0', 0, 0, 139, 35, 2).text('#c21f1f', 'FRAGILE', 0, 0, 21, 0.09, wide=124)
+        dice, code = np.random.default_rng(4), Print(84, 52, PAPER)
+        k = -36.0
+        while k < 35:
+            w = dice.choice([0.9, 1.8, 2.7]); code.box(BLACK, k + w / 2, 5, w, 32); k += w + dice.choice([1.2, 2.2])
+        code.text(BLACK, '7 62 0039 1911', 0, -18, 6, 0.02)
+        f = 122 * at.side
+        # Tape of a parcel, brown and shiny
+        for l, slope in ((604, 0.04), (322, -0.06)):
+            d = y - l - slope * x
+            c = c * (1 - 0.35 * within(np.abs(d), 27, 29, 3))[:, None]
+            c = lay(c, rgb('#c89a55') * (0.92 + 0.12 * noise(np.stack([x * 0.15, y, x * 0], 1), 8))[:, None], within(d, -26, 26, 0.6) * 0.92)
+        if at.side > 0:
+            stamp(c, x, y, fragile, f, 718, 8); stamp(c, x, y, up, f, 440); stamp(c, x, y, code, -f, 720, 90, shade=0.3)
+        else:
+            stamp(c, x, y, up, f, 712); stamp(c, x, y, glass, f, 440); stamp(c, x, y, fragile, -f, 700, -6)
+        return c
+
+
+class Cow(Printed):
+    """Black patches on white, pink where a cow is pink"""
+    def print(self, c, at, m, x, y):
+        k = noise(at.start * [1, 0.8, 1] + (0 if at.side > 0 else 400), 105, 2) + 0.05 * noise(at.start, 12, 2)
+        c = lay(c, rgb('#17151a'), ease(0.17, 0.195, k))
+        return lay(c, rgb('#eb9aa6'), m.band)
+
+
 WHITE = rgb('#ece7dc')
 SKINS = {
     'cargo': Dyed(CARGO), 'digital': Digital(CARGO, colours=[rgb(c) for c in ('#8b8f86', '#5e6a5b', '#3a4540', '#1f2523')], belt=rgb('#2a2f2b')), 'tiger': Tiger(CARGO, colours=[rgb(c) for c in ('#8c8358', '#5f6a3c', '#17170f', '#4a3a22')], belt=rgb('#1a1a14')),
@@ -759,4 +1134,8 @@ SKINS = {
     'joggers': Dyed(JOGGERS, accent=np.full(3, 0.75)), 'track': Track(JOGGERS, rgb('#15171c'), stripes=[rgb('#e8e8e6'), rgb('#c01f1f')]), 'bones': Bones(JOGGERS, rgb('#121214'), ink=rgb('#ddd6c2'), accent=rgb('#ddd6c2')), 'flames': Flames(JOGGERS, rgb('#131214'), accent=rgb('#f58a12')),
     'tartan': Checks(JOGGERS, rows=[('#8e1414', 46), ('#12301c', 16), ('#8e1414', 7), ('#12301c', 26), ('#e6dcc0', 3), ('#12301c', 26), ('#8e1414', 7), ('#12301c', 16), ('#8e1414', 20), ('#d8a92e', 3), ('#8e1414', 20)], rub=0.2),
     'nordic': Knitted(JOGGERS, rgb('#8f1518'), cuffs=rgb('#14402a'), rub=0.2, bands=[(BARS, WHITE, 2), (ZIGZAG, WHITE, 2), (BARS, WHITE, 2), (TREE, rgb('#1c5a38'), 4), (DOTS, WHITE, 3), (BARS, WHITE, 2), (ZIGZAG, WHITE, 2), (FLAKE, WHITE, 5), (DOTS, WHITE, 4)]),
+    'contestant': Contestant(OPERATOR, rgb('#ffc916'), accent=rgb('#1b1c21'), thread=rgb('#f4f1e8'), belt=rgb('#12a9b8'), rub=0.15), 'grandprix': GrandPrix(OPERATOR, rgb('#e9e6de'), accent=rgb('#1a1b20'), belt=rgb('#c8141c'), rub=0.15), 'hologram': Hologram(OPERATOR, rgb('#c8c8d8'), accent=rgb('#23232b'), belt=rgb('#dcdce6'), rub=0.3),
+    'caution': Caution(CARGO, rgb('#2b2c30'), belt=rgb('#d9ae00')), 'cardboard': Cardboard(CARGO, rgb('#b98a55'), belt=rgb('#a77a3f'), hard=rgb('#5e4326'), rub=0.2), 'disco': Disco(DENIM, rgb('#9a9ca4'), belt=rgb('#e8e8ee'), rub=0.1),
+    'cow': Cow(JOGGERS, rgb('#ece8e0'), ground=rgb('#eb9aa6'), rub=0.1), 'ducks': Ducks(JOGGERS, rgb('#58b4dc'), ground=rgb('#ffd21a'), rub=0.15), 'banana': Banana(JOGGERS, rgb('#f7cc22'), ground=rgb('#54401c'), rub=0.1), 'arcade': Arcade(JOGGERS, rgb('#1a0f33'), ground=rgb('#19e3ff'), rub=0.2),
+    'cash': Cash(JOGGERS, rgb('#1d3a26'), ground=rgb('#d8b84a'), rub=0.15), 'pizza': Pizza(JOGGERS, rgb('#f2b844'), ground=rgb('#efe2c8'), rub=0.15), 'bare': Bare(JOGGERS, rgb('#d9a07c'), ground=rgb('#f3efe9'), rub=0.08),
 }

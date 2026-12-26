@@ -155,7 +155,7 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
     siren(force) { const p = stage.person.position, [at] = [...place.made?.beacons ?? []].sort((a, b) => a.distanceToSquared(p) - b.distanceToSquared(p)); if (at) say('siren', { force }, at); }
   });
   let dark = Infinity;   // since when in the time of the film: a boss is the last on its floor, so all that comes later was in the alarm
-  const shines = (dt, heard = false) => { alarm.update(dt, heard); place.made?.mood?.(alarm.mood, stage.scene); place.made?.update?.(dt, stage); };
+  const shines = (dt, heard = false) => { alarm.update(dt, heard); place.made?.mood?.(alarm.mood, stage.scene); place.made?.update?.(dt, stage, [...enemies.live, ...people()].map(o => o.position), say); };
   const calm = () => { alarm.reset(); dark = Infinity; shines(0); };
   const chosen = () => party.map ?? settings.now.undead, seedOf = at => at?.map.plan?.seed ?? 0;   // the host says which map and which floor of it
   const ear = at => { const p = from.copy(at).applyMatrix4(stage.person.camera.matrixWorldInverse), distance = p.length(); return { distance, pan: distance ? 0.8 * p.x / distance : 0 }; };
