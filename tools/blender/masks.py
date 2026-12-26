@@ -1,7 +1,8 @@
 """Makes the ski masks of the fighter, models/mask-cut-<cut>.gltf.json, and mask-<skin>-colour.webp, a picture of colours for every skin. Normals and occlusion + roughness are pictures of the cut, shared by all its skins.
 python tools/blender/masks.py <folder data of makehuman-data 1.1.1 from Ubuntu> <targets.npz of the package makehuman 1.3.2 from PyPI> [skins] [texture size]     no skin = all of them, about half a minute each; `1024` a quick draft
+`paint` among them = only the pictures of colours, on the models that are already there, so a new skin of an old cut leaves the cut and its other skins alone
 Every model is one mesh `mask` on the bones Spine2, Neck and Head of fighter.gltf.json, figure.wear('mask', model) of the engine puts it on instead of the one of the fighter.
-Shapes and patterns are in mask_skins.py: a cut (a distance field and the height of its threads and seams in mm) and a paint. Here they become a mesh and pictures: every point of a picture is found on the fine shape and asked for its height and colour,
+Shapes and patterns are in mask_skins.py and mask_serious.py: a cut (a distance field and the height of its threads and seams in mm) and a paint. Here they become a mesh and pictures: every point of a picture is found on the fine shape and asked for its height and colour,
 so stitches are as sharp as the picture allows and nothing has to be rendered. Millimetres, right, up, back, as in fighter.py. The hole for the eyes, the collar and the place under the cap are the same as there.
 """
 import base64
@@ -20,11 +21,13 @@ from scipy.sparse.csgraph import connected_components
 from scipy.spatial import cKDTree
 from skimage.measure import marching_cubes
 
-from mask_skins import SKINS, Points, ease
+from mask_serious import SKINS
+from mask_skins import Points, ease
 from save import MODELS
 
 DATA, TARGETS = sys.argv[1:3]
 SIZE = next((int(a) for a in sys.argv[3:] if a.isdigit()), 1536)
+PAINT = 'paint' in sys.argv[3:]
 WANTED = [a for a in sys.argv[3:] if a in SKINS] or list(SKINS)
 FINE, TRIANGLES = 1.5, 7000                  # mm of the field, of the game
 start = time.time()
@@ -178,6 +181,23 @@ def drawn(uv, size):
     return rows, columns, owner[rows, columns], shares[rows, columns].astype(float)
 
 
+def read(file, *names):
+    """Numbers of the only mesh of a model, `indices` or attributes by their names"""
+    gltf = json.load(open(file))
+    mesh, data = gltf['meshes'][0]['primitives'][0], base64.b64decode(gltf['buffers'][0]['uri'].split(',')[1])
+    for name in names:
+        a = gltf['accessors'][mesh['indices'] if name == 'indices' else mesh['attributes'][name]]
+        wide = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3}[a['type']]
+        yield np.frombuffer(data, {5123: np.uint16, 5125: np.uint32, 5126: np.float32}[a['componentType']], a['count'] * wide, gltf['bufferViews'][a['bufferView']]['byteOffset'] + a.get('byteOffset', 0)).reshape(-1, wide)
+
+
+def mesh_of(kind, cut):
+    """The model of a cut as simple() gives it"""
+    p, uv, index = read(os.path.join(MODELS, f'{kind}-cut-{cut}.gltf.json'), 'POSITION', 'TEXCOORD_0', 'indices')
+    index = index.reshape(-1).astype(int)
+    return p * 1000.0, index.reshape(-1, 3), uv[index].reshape(-1, 3, 2).astype(float)
+
+
 class Shape:
     """A cut as a mesh with everything its paints need, made once for all skins of that cut. Hats are made with it too, see hats.py"""
     KIND = MESH = 'mask'                     # the names of the files and of the mesh
@@ -187,7 +207,7 @@ class Shape:
         box = Box()
         whole, d = cut.shape(box)
         self.way = Way(box, whole)
-        return box, d, simple(box, d)
+        return box, d, mesh_of('mask', cut.name) if PAINT else simple(box, d, getattr(cut, 'count', TRIANGLES))
 
     def __init__(self, cut):
         self.cut = cut
@@ -247,7 +267,7 @@ class Shape:
         write(name, self, self.pictures)     # skins of the cut share it, each has only its colours
 
     def metal(self):
-        return np.zeros(len(self.h))
+        return self.cut.metal(self.at) if hasattr(self.cut, 'metal') else np.zeros(len(self.h))
 
     def bones(self, p):
         """How much points go with Spine2, Neck and Head"""
@@ -300,7 +320,10 @@ def write(name, shape_, pictures):
 if __name__ == '__main__':
     for cut in dict.fromkeys(SKINS[k].cut for k in WANTED):
         made = Shape(cut)
-        made.weave()
+        if PAINT:
+            made.h = cut.height(made.at)
+        else:
+            made.weave()
         for k in WANTED:
             if SKINS[k].cut is cut:
                 made.bake(k, SKINS[k])

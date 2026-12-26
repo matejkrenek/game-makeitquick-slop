@@ -3,34 +3,32 @@
 import * as THREE from 'three';
 import { upright } from '../../duel/maps/large/kit.js';
 import { COLUMN, column, hooks, padded, padding, tools, wallBars } from './hospital-fine.js';
-import { cube, cyl, drape, teddy } from './hospital-rooms.js';
-import { LIT, SHEETS as S, film, lit, sheet, telly } from './hospital-pictures.js';
+import { cyl } from './hospital-rooms.js';
+import { duct, fan } from './hospital-fittings.js';
+import { LIE } from './hospital-floor.js';
+import { ADS, DRAWINGS, LIT, SHEETS as S, film, lit, sheet, telly } from './hospital-pictures.js';
 import { signBoard } from './hospital-signs.js';
-import { FRAME, STEEL, bottle, tube } from './hospital-things.js';
+import { FRAME, STEEL, bottle } from './hospital-things.js';
 import { HIGH, SOUTH, T, middle, placeOf } from './plan.js';
 import { bar, pipe } from './things.js';
 
 const { PI, sin, cos, abs, max, min, floor } = Math, DARK = '#23282b';
 const some = (tint, o) => ({ tint, edge: 0, ...o }), OFF = 0.026;   // m before the wall, over the dirt on it
-const paper = (kit, i, w, h, u, y, turn = 0) => kit.put('posters', sheet(i, w, h), [u, y, OFF], { uv: 'own', turn: [0, 0, turn] });
-const framed = (kit, i, w, h, y, tint) => { kit.box('trim', w + 0.07, h + 0.07, 0.035, [0, y - h / 2 - 0.035, 0.018], { tint, edge: 0.006 }); kit.put('posters', sheet(i, w, h), [0, y, 0.037], { uv: 'own' }); };
+const paper = (kit, i, w, h, u, y, turn = 0, bend = 0.012) => kit.put('posters', sheet(i, w, h, bend), [u, y, OFF], { uv: 'own', turn: [0, 0, turn] });
 const jar = (kit, rnd, u, y) => kit.put('glass', upright([[0, 0], [0, 0.05], [0.16, 0.05], [0.19, 0.04], [0.19, 0]], 12), [u, y, 0.13], { tint: rnd.pick(['#6b7a3a', '#8a5a2a', '#5a7f7a']) });
 
 // ---- What hangs there: [m to the sides, from, to (m over the floor), drawing]. In a drawing x goes along the wall and z out of it
 export const HANG = {
-  poster: [0.5, 1.3, 2.05, (kit, rnd, use) => paper(kit, use(S.body, S.hands, S.heart, S.smoking, S.missing), 0.45, 0.6, 0, 1.7, rnd() < 0.3 ? rnd.of(-0.16, 0.16) : 0)],
-  eyes: [0.5, 1.2, 2.1, kit => framed(kit, S.eyes, 0.45, 0.62, 1.68, '#5a6461')],
-  body: [0.6, 1.1, 2.2, kit => framed(kit, S.body, 0.6, 0.85, 1.68, '#5c4530')],
-  plan: [0.5, 1.3, 2.05, kit => framed(kit, S.escape, 0.42, 0.56, 1.66, '#2f7a4f')],
-  drawings: [1.5, 1.05, 1.95, (kit, rnd) => { for (let i = 0; i < 5; i++) paper(kit, rnd.pick([S.house, S.family, S.monster]), 0.24, 0.32, -0.56 + i * 0.28, rnd.of(1.3, 1.7), rnd.of(-0.2, 0.2)); }],
-  picture: [0.9, 1.35, 2.15, kit => framed(kit, S.lake, 0.42, 0.56, 1.75, '#6b4d33')],
-  saint: [0.7, 1.2, 2.3, kit => framed(kit, S.saint, 0.52, 0.7, 1.78, '#8a6a2c')],
-  danger: [0.45, 1.3, 1.95, (kit, rnd) => paper(kit, rnd.pick([S.danger, S.danger, S.voltage]), 0.36, 0.48, 0, 1.65)],
-  voltage: [0.4, 1.3, 1.9, kit => paper(kit, S.voltage, 0.3, 0.4, 0, 1.65)],
-  calendar: [0.4, 1.35, 1.95, kit => paper(kit, S.calendar, 0.32, 0.43, 0, 1.68)],
+  poster: [0.56, 1.32, 2.06, (kit, rnd, use) => paper(kit, use(...ADS), 0.5, 0.667, 0, 1.69, rnd() < 0.3 ? rnd.of(-0.12, 0.12) : rnd.of(-0.02, 0.02))],
+  smoking: [0.45, 1.3, 2.05, kit => paper(kit, S.smoking, 0.36, 0.48, 0, 1.72, 0, 0)],
+  eyes: [0.56, 1.3, 2.1, kit => paper(kit, S.eyes, 0.5, 0.667, 0, 1.69)],
+  drawings: [1.5, 1.05, 1.95, (kit, rnd, use) => { for (let i = 0; i < 5; i++) paper(kit, use(...DRAWINGS), 0.27, 0.36, -0.58 + i * 0.29, rnd.of(1.32, 1.68), rnd.of(-0.14, 0.14)); }],
+  danger: [0.45, 1.3, 1.95, kit => paper(kit, S.danger, 0.36, 0.48, 0, 1.65, 0, 0)],
+  voltage: [0.4, 1.3, 1.9, kit => paper(kit, S.voltage, 0.33, 0.44, 0, 1.65, 0, 0)],
+  calendar: [0.4, 1.35, 1.95, kit => paper(kit, S.calendar, 0.33, 0.44, 0, 1.68)],
   // Cork with papers pinned to it
-  notices: [1.3, 1.1, 2.05, (kit, rnd) => { kit.box('trim', 1.22, 0.84, 0.025, [0, 1.17, 0.013], { tint: '#6b4d33', edge: 0.005 }); kit.box('card', 1.14, 0.76, 0.01, [0, 1.21, 0.024], some('#9a7a4e')); for (let i = 0; i < 7; i++) { const u = -0.44 + (i % 4) * 0.28 + rnd.of(-0.03, 0.03), y = (i < 4 ? 1.77 : 1.4) + rnd.of(-0.03, 0.03); if (rnd() < 0.85) { kit.put('posters', sheet(rnd.pick([S.note, S.note, S.calendar, S.missing, S.escape, S.family]), 0.2, 0.27), [u, y, 0.032 + i * 0.0006], { uv: 'own', turn: [0, 0, rnd.of(-0.12, 0.12)] }); kit.box('plastic', 0.014, 0.014, 0.01, [u, y + 0.115, 0.036], some(rnd.pick(['#a3261a', '#2f5f7a', '#c9a24a']))); } } }],
-  whiteboard: [1.7, 1.0, 2.1, (kit, rnd) => { kit.box('steel', 1.6, 0.98, 0.025, [0, 1.08, 0.013], { tint: STEEL, edge: 0.004 }); kit.box('white2', 1.53, 0.91, 0.006, [0, 1.115, 0.026], some('#d6dad4')); kit.box('steel', 0.8, 0.02, 0.07, [0, 1.05, 0.05], some(STEEL)); for (let j = 0; j < 6; j++) { let u = -0.68; for (let i = 0, n = 2 + floor(rnd() * 5); i < n; i++) { const w = rnd.of(0.05, 0.2); kit.box('dark', w, 0.012, 0.002, [u + w / 2, 1.88 - j * 0.12, 0.03], { edge: 0, tint: '#fff' }); u += w + 0.035; } } paper(kit, S.note, 0.2, 0.27, 0.55, 1.5, 0.08); }],
+  notices: [1.3, 1.1, 2.05, (kit, rnd, use) => { kit.box('trim', 1.22, 0.84, 0.025, [0, 1.17, 0.013], { tint: '#6b4d33', edge: 0.005 }); kit.box('card', 1.14, 0.76, 0.01, [0, 1.21, 0.024], some('#9a7a4e')); for (let i = 0; i < 7; i++) { const u = -0.44 + (i % 4) * 0.28 + rnd.of(-0.03, 0.03), y = (i < 4 ? 1.77 : 1.42) + rnd.of(-0.03, 0.03); if (rnd() < 0.85) { kit.put('posters', sheet(use(...ADS, S.calendar), 0.25, 0.333, 0.008), [u, y, 0.032 + i * 0.0006], { uv: 'own', turn: [0, 0, rnd.of(-0.12, 0.12)] }); kit.box('plastic', 0.014, 0.014, 0.01, [u, y + 0.145, 0.04], some(rnd.pick(['#a3261a', '#2f5f7a', '#c9a24a']))); } } }],
+  whiteboard: [1.7, 1.0, 2.1, (kit, rnd) => { kit.box('steel', 1.6, 0.98, 0.025, [0, 1.08, 0.013], { tint: STEEL, edge: 0.004 }); kit.box('white2', 1.53, 0.91, 0.006, [0, 1.115, 0.026], some('#d6dad4')); kit.box('steel', 0.8, 0.02, 0.07, [0, 1.05, 0.05], some(STEEL)); for (let j = 0; j < 6; j++) { let u = -0.68; for (let i = 0, n = 2 + floor(rnd() * 5); i < n; i++) { const w = rnd.of(0.05, 0.2); kit.box('dark', w, 0.012, 0.002, [u + w / 2, 1.88 - j * 0.12, 0.03], { edge: 0, tint: '#fff' }); u += w + 0.035; } } }],
   // X-rays on a lamp
   lightbox: [1.5, 1.2, 1.95, (kit, rnd) => { kit.box('steel', 1.4, 0.62, 0.07, [0, 1.28, 0.035], { tint: '#c3cbc8', edge: 0.012 }); for (let i = 0, first = floor(rnd() * 4); i < 3; i++) if (rnd() < 0.85) kit.put('films', film((i + first) % 4, 0.42, 0.52), [-0.45 + i * 0.45, 1.59, 0.0715], { uv: 'own' }); else kit.box('off', 0.42, 0.52, 0.002, [-0.45 + i * 0.45, 1.33, 0.0705], { edge: 0, uv: 'own' }); }],
   extinguisher: [0.4, 0.5, 1.6, kit => { kit.put('steel', upright([[0, 0], [0, 0.075], [0.4, 0.075], [0.48, 0.03], [0.52, 0.03], [0.52, 0]], 14), [0, 0.7, 0.1], { tint: '#a3261a', hit: 'metal' }); kit.box('steel', 0.13, 0.03, 0.03, [0.02, 1.23, 0.1], some(DARK)); kit.put('rubber', pipe([[0.03, 1.2, 0.1], [0.12, 1.12, 0.12], [0.1, 0.85, 0.17]], 0.011, 5, 10), [0, 0, 0], { tint: DARK }); kit.box('plastic', 0.09, 0.12, 0.003, [0, 0.85, 0.175], some('#d6d0ba')); kit.box('trim', 0.22, 0.22, 0.006, [0, 1.36, 0.028], some('#a3261a')); kit.box('white2', 0.06, 0.12, 0.003, [0, 1.41, 0.034], some('#e4e4dc')); }],
@@ -58,17 +56,17 @@ export const HANG = {
 // What is where, the more often it is named the more of it. A corridor takes `often` for each 10 m, a room for all of its walls
 export const ON = {
   shop: ['poster', 'calendar', 'fuses', 'extinguisher', 'tv', 'hooks', 'poster', 'notices', 'pipes', 'danger', 'vent', 'tools'],
-  corridor: ['poster', 'notices', 'extinguisher', 'phone', 'hose', 'poster', 'aid', 'plan', 'soap', 'vent', 'picture', 'fuses', 'arrow', 'poster', 'danger', 'whiteboard', 'pipes', 'hooks'],
-  foyer: ['notices', 'plan', 'poster', 'picture', 'tv', 'extinguisher', 'aid', 'phone', 'poster', 'soap'],
-  ward: ['gases', 'gases', 'picture', 'calendar', 'cross', 'tv', 'poster', 'soap', 'gases', 'hooks', 'poster'], laboratory: ['cupboard', 'shelf', 'danger', 'whiteboard', 'poster', 'cupboard', 'shelf', 'aid', 'vent', 'danger'], surgery: ['lightbox', 'gases', 'cupboard', 'soap', 'whiteboard', 'body', 'vent', 'danger', 'hooks', 'gases'],
-  storage: ['fuses', 'pipes', 'shelf', 'tools', 'extinguisher', 'vent', 'shelf', 'danger', 'pipes'], canteen: ['tv', 'picture', 'notices', 'poster', 'calendar', 'picture', 'poster', 'extinguisher', 'vent'], morgue: ['pipes', 'danger', 'whiteboard', 'body', 'vent', 'shelf', 'hooks', 'soap', 'pipes'], office: ['picture', 'whiteboard', 'notices', 'calendar', 'hooks', 'picture', 'cupboard', 'picture', 'poster'],
-  radiology: ['lightbox', 'lightbox', 'danger', 'body', 'whiteboard', 'danger', 'lightbox', 'vent', 'hooks'], pharmacy: ['cupboard', 'shelf', 'cupboard', 'poster', 'calendar', 'shelf', 'notices', 'aid', 'danger'], care: ['gases', 'gases', 'lightbox', 'gases', 'soap', 'whiteboard', 'aid', 'gases', 'vent', 'poster'], emergency: ['gases', 'lightbox', 'aid', 'gases', 'poster', 'phone', 'whiteboard', 'soap', 'gases', 'plan'],
-  children: ['drawings', 'drawings', 'picture', 'drawings', 'eyes', 'drawings', 'hooks', 'drawings', 'poster', 'drawings'], chapel: ['glass', 'glass', 'saint', 'glass', 'saint', 'cross', 'glass', 'saint', 'notices', 'glass'], laundry: ['pipes', 'hooks', 'shelf', 'pipes', 'fuses', 'vent', 'poster', 'hooks', 'vent', 'shelf'], boiler: ['pipes', 'tools', 'voltage', 'pipes', 'fuses', 'extinguisher', 'pipes', 'vent', 'tools', 'voltage', 'pipes'],
-  dentist: ['lightbox', 'poster', 'cupboard', 'eyes', 'soap', 'picture', 'cupboard', 'calendar', 'poster'], washroom: ['pipes', 'soap', 'poster', 'soap', 'vent', 'pipes', 'hooks', 'vent'], therapy: ['ladder', 'ladder', 'body', 'poster', 'ladder', 'hooks', 'whiteboard', 'poster', 'tv'], archive: ['notices', 'fuses', 'picture', 'vent', 'calendar', 'pipes', 'extinguisher'], kitchen: ['cupboard', 'shelf', 'cupboard', 'poster', 'extinguisher', 'vent', 'shelf', 'calendar', 'hooks'],
-  staff: ['hooks', 'notices', 'picture', 'calendar', 'cupboard', 'hooks', 'poster', 'picture', 'plan'], isolation: ['padding', 'cross', 'body']
+  corridor: ['poster', 'notices', 'extinguisher', 'phone', 'hose', 'poster', 'aid', 'smoking', 'soap', 'vent', 'poster', 'fuses', 'arrow', 'poster', 'danger', 'whiteboard', 'pipes', 'hooks'],
+  foyer: ['notices', 'smoking', 'poster', 'poster', 'tv', 'extinguisher', 'aid', 'phone', 'poster', 'soap'],
+  ward: ['gases', 'gases', 'eyes', 'calendar', 'cross', 'tv', 'poster', 'soap', 'gases', 'hooks', 'poster'], laboratory: ['cupboard', 'shelf', 'danger', 'whiteboard', 'poster', 'cupboard', 'shelf', 'aid', 'vent', 'danger'], surgery: ['lightbox', 'gases', 'cupboard', 'soap', 'whiteboard', 'aid', 'vent', 'danger', 'hooks', 'gases'],
+  storage: ['fuses', 'pipes', 'shelf', 'tools', 'extinguisher', 'vent', 'shelf', 'danger', 'pipes'], canteen: ['tv', 'poster', 'notices', 'poster', 'calendar', 'smoking', 'poster', 'extinguisher', 'vent'], morgue: ['pipes', 'danger', 'whiteboard', 'smoking', 'vent', 'shelf', 'hooks', 'soap', 'pipes'], office: ['poster', 'whiteboard', 'notices', 'calendar', 'hooks', 'smoking', 'cupboard', 'poster', 'poster'],
+  radiology: ['lightbox', 'lightbox', 'danger', 'smoking', 'whiteboard', 'danger', 'lightbox', 'vent', 'hooks'], pharmacy: ['cupboard', 'shelf', 'cupboard', 'poster', 'calendar', 'shelf', 'notices', 'aid', 'danger'], care: ['gases', 'gases', 'lightbox', 'gases', 'soap', 'whiteboard', 'aid', 'gases', 'vent', 'poster'], emergency: ['gases', 'lightbox', 'aid', 'gases', 'poster', 'phone', 'whiteboard', 'soap', 'gases', 'smoking'],
+  children: ['drawings', 'drawings', 'drawings', 'drawings', 'eyes', 'drawings', 'hooks', 'drawings', 'drawings', 'drawings'], chapel: ['glass', 'glass', 'cross', 'glass', 'cross', 'cross', 'glass', 'cross', 'notices', 'glass'], laundry: ['pipes', 'hooks', 'shelf', 'pipes', 'fuses', 'vent', 'poster', 'hooks', 'vent', 'shelf'], boiler: ['pipes', 'tools', 'voltage', 'pipes', 'fuses', 'extinguisher', 'pipes', 'vent', 'tools', 'voltage', 'pipes'],
+  dentist: ['lightbox', 'poster', 'cupboard', 'eyes', 'soap', 'poster', 'cupboard', 'calendar', 'poster'], washroom: ['pipes', 'soap', 'poster', 'soap', 'vent', 'pipes', 'hooks', 'vent'], therapy: ['ladder', 'ladder', 'eyes', 'poster', 'ladder', 'hooks', 'whiteboard', 'poster', 'tv'], archive: ['notices', 'fuses', 'poster', 'vent', 'calendar', 'pipes', 'extinguisher'], kitchen: ['cupboard', 'shelf', 'cupboard', 'poster', 'extinguisher', 'vent', 'shelf', 'calendar', 'hooks'],
+  staff: ['hooks', 'notices', 'poster', 'calendar', 'cupboard', 'hooks', 'poster', 'smoking', 'extinguisher'], isolation: ['padding', 'cross']
 };
 // Things that hide the wall behind them up to this height, others about 1.1 m
-export const TALL = { locker: 2, wide: 2, files: 1.95, shelf: 2.1, long: 2.1, vending: 1.9, drawers: 2.3, tray: 2.3, curtain: 2.1, monitor: 1.95, fume: 3.1, stove: 3.1, xray: 2.6, bay: 2.1, care: 2, oxygen: 1.5, switchboard: 3.1, tank: 3.1, pump: 1.7, washers: 3.1, cubicles: 2.1, sinks: 2.05, urinals: 1.5, bookcase: 2.05, stacks: 2.1, stafflockers: 2, fridge: 2.05, buffet: 1.55, tv: 1.5, bunk: 1.8, kiosk: 1.7, altar: 3, stall: 3.1, armoury: 3.1, boxes: 1.65, pallet: 1.15, heap: 1.5, balls: 1.5, ventilator: 1.5, dental: 2.1, pillar: 3.1, strapped: 1.7, dollhouse: 1.5, bench: 1.35, treadmill: 1.4, sofa: 0.95, cleaning: 1.5, bedside: 1.2, bed: 1.15, restraint: 1.15 };
+export const TALL = { basin: 2.1, locker: 2, wide: 2, files: 1.95, shelf: 2.1, long: 2.1, vending: 1.9, drawers: 2.3, tray: 2.3, curtain: 2.1, monitor: 1.95, fume: 3.1, stove: 3.1, xray: 2.6, bay: 2.1, care: 2, oxygen: 1.5, switchboard: 3.1, tank: 3.1, pump: 1.7, washers: 3.1, cubicles: 2.1, sinks: 2.05, urinals: 1.5, bookcase: 2.05, stacks: 2.1, stafflockers: 2, fridge: 2.05, buffet: 1.55, tv: 1.5, bunk: 1.8, kiosk: 1.7, altar: 3, stall: 3.1, armoury: 3.1, boxes: 1.65, pallet: 1.15, heap: 1.5, balls: 1.5, ventilator: 1.5, dental: 2.1, pillar: 3.1, strapped: 1.7, dollhouse: 1.5, bench: 1.35, treadmill: 1.4, sofa: 0.95, cleaning: 1.5, bedside: 1.2, bed: 1.15, restraint: 1.15 };
 
 // Both sides of every wall, with what is on them already: from, to, low and high
 function sidesOf({ edges, zones, items, gates }, written) {
@@ -157,25 +155,7 @@ function doors(kit, { edges, zones }, sides, rnd) {
   }
 }
 
-// ---- Small things on the floor. What lies in each kind of room
-const chunk = (kit, rnd, x, z, tint = '#b3b5a6') => kit.put('plaster', new THREE.DodecahedronGeometry(rnd.of(0.02, 0.07), 0), [x, 0.02, z], { turn: [rnd() * 3, rnd() * 3, 0], tint, scale: [1, 0.6, 1] });
-export const LIE = {
-  rubble: (kit, rnd) => { for (let i = 0; i < 12; i++) { const a = rnd() * 6.3, d = rnd() ** 0.6 * 0.55; chunk(kit, rnd, cos(a) * d, sin(a) * d); } kit.put('panels', new THREE.BoxGeometry(0.4, 0.02, 0.32), [0.05, 0.05, 0], { turn: [0.12, rnd() * 3, 0.08], tint: '#b9bbae' }); },
-  shards: (kit, rnd) => { for (let i = 0; i < 14; i++) { const a = rnd() * 6.3, d = rnd() ** 0.7 * 0.45, g = new THREE.CircleGeometry(rnd.of(0.015, 0.05), 3).rotateX(-PI / 2); kit.put('glass', g, [cos(a) * d, 0.009, sin(a) * d], { uv: 'own', turn: rnd() * 6, tint: '#a9c3c4' }); } },
-  bottles: (kit, rnd) => { for (let i = 0; i < 4; i++) { const h = rnd.of(0.12, 0.22), r = rnd.of(0.025, 0.04), g = upright([[0, 0], [0, r], [h * 0.65, r], [h * 0.8, r * 0.4], [h, r * 0.4], [h, 0]], 10).rotateZ(PI / 2); kit.put('glass', g, [rnd.of(-0.35, 0.35), r, rnd.of(-0.35, 0.35)], { turn: rnd() * 6, tint: rnd.pick(['#4a2a12', '#7c8f86', '#2f6b52']) }); } },
-  pills: (kit, rnd) => { const h = 0.1, g = new THREE.CylinderGeometry(0.03, 0.03, h, 10).rotateZ(PI / 2); kit.put('plastic', g, [0, 0.03, 0], { tint: '#b8642a' }); kit.put('white2', new THREE.CylinderGeometry(0.032, 0.032, 0.02, 10), [0.13, 0.01, 0.07], { tint: '#dcdcd2' }); for (let i = 0; i < 12; i++) kit.put('white2', new THREE.CylinderGeometry(0.009, 0.009, 0.006, 6), [0.08 + rnd() * 0.25, 0.005, rnd.of(-0.12, 0.12)], { tint: rnd.pick(['#dcdcd2', '#dcdcd2', '#a3483a']) }); },
-  linen: (kit, rnd) => { const g = new THREE.PlaneGeometry(0.9, 0.7, 12, 10).rotateX(-PI / 2), p = g.attributes.position, k = rnd() * 9; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), e = max(0, 1 - (x / 0.45) ** 2) * max(0, 1 - (z / 0.35) ** 2); p.setY(i, 0.008 + e * (0.07 + 0.05 * sin(x * 21 + k) * cos(z * 17 + k))); } g.computeVertexNormals(); kit.put('cloth', g, [0, 0, 0], { tint: rnd.pick(['#c9ccc0', '#b9beb0', '#8fae9f', '#7a3a34']) }); },
-  files: (kit, rnd) => { for (let i = 0; i < 9; i++) kit.put('paper', new THREE.PlaneGeometry(0.21, 0.297).rotateX(-PI / 2), [rnd.of(-0.45, 0.45), 0.01 + i * 0.0015, rnd.of(-0.4, 0.4)], { uv: 'own', turn: rnd() * 6, tint: rnd.pick(['#c9c7b8', '#d6d5cb', '#c9b98f']) }); for (let i = 0; i < 3; i++) kit.box('card', 0.24, 0.02, 0.31, [rnd.of(-0.3, 0.3), 0.006, rnd.of(-0.3, 0.3)], some(rnd.pick(['#a8854a', '#54616b', '#6d3a30']), { turn: rnd() * 6 })); },
-  toys: (kit, rnd) => { for (let i = 0; i < 7; i++) cube(kit, rnd, [rnd.of(-0.45, 0.45), 0, rnd.of(-0.45, 0.45)]); teddy(kit, [rnd.of(-0.2, 0.2), 0, rnd.of(-0.2, 0.2)], rnd() * 6, rnd.pick(['#8a5f38', '#b39a86', '#6b6f78'])); },
-  ball: (kit, rnd) => { kit.put('rubber', new THREE.SphereGeometry(0.11, 16, 10), [0, 0.11, 0], { tint: rnd.pick(['#8f3a2e', '#2f5f7a', '#a8842c']) }); kit.put('posters', sheet(rnd.pick([S.house, S.family, S.monster]), 0.24, 0.32).rotateX(-PI / 2), [0.35, 0.01, 0.1], { uv: 'own', turn: rnd() * 6 }); },
-  shoes: (kit, rnd) => { for (const s of [0, 1]) kit.within([s * 0.13 + rnd.of(-0.05, 0.05), 0, rnd.of(-0.1, 0.1)], rnd.of(-0.8, 0.8), () => { const tint = '#c9c7b8'; kit.box('rubber', 0.085, 0.022, 0.26, [0, 0, 0], { tint: '#3a3f40', edge: 0.008 }); kit.box('leather', 0.08, 0.05, 0.13, [0, 0.02, 0.06], { tint, edge: 0.02 }); }); },
-  crutches: (kit, rnd) => { for (const s of [0, 1]) kit.within([s * 0.25, 0.02, s * 0.1], rnd.of(-0.4, 0.4), () => { tube(kit, [[-0.03, 0, -0.6], [-0.03, 0, 0.2], [0, 0, 0.6]], 0.011); tube(kit, [[0.09, 0, -0.6], [0.09, 0, 0.2], [0.03, 0, 0.6]], 0.011); kit.box('rubber', 0.18, 0.04, 0.05, [0.03, -0.01, -0.61], { tint: DARK }); }); },
-  fallen: kit => { kit.put('steel', new THREE.CylinderGeometry(0.012, 0.012, 1.8, 7).rotateX(PI / 2), [0, 0.1, 0], { tint: STEEL }); for (let i = 0; i < 5; i++) { const a = i * 1.2566; bar(kit, 'steel', [0, 0.14, 0.9], [cos(a) * 0.24, 0.24 + sin(a) * 0.22, 0.96], 0.011, { tint: STEEL }); } kit.box('plastic', 0.13, 0.03, 0.2, [0.12, 0, -0.85], { tint: '#cfd8d2', edge: 0.012 }); kit.put('wet', new THREE.PlaneGeometry(0.9, 0.7).rotateX(-PI / 2), [0.2, 0.005, -0.8], { uv: 'own' }); },
-  cable: (kit, rnd) => { const p = Array.from({ length: 7 }, (_, i) => [-0.9 + i * 0.3, 0.014, rnd.of(-0.28, 0.28)]); kit.put('rubber', pipe(p, 0.012, 5, 30), [0, 0, 0], { tint: rnd.pick(['#17191a', '#8f2a20', '#b08a1c']) }); },
-  cans: (kit, rnd) => { for (let i = 0; i < 5; i++) { const up = rnd() < 0.4, r = 0.035; cyl(kit, 'steel', r, 0.11, [rnd.of(-0.35, 0.35), up ? 0 : r, rnd.of(-0.35, 0.35)], { ...up ? {} : { lie: rnd.pick(['x', 'z']) }, tint: rnd.pick(['#a3261a', '#2f5f7a', '#9aa3a3', '#7a8a3a']), seg: 10 }); } kit.box('plastic', 0.42, 0.015, 0.3, [0.1, 0, 0.05], { tint: '#8a5a3c', edge: 0.005, turn: rnd() * 3 }); },
-  bucket: (kit, rnd) => { kit.put('plastic', upright([[0, 0], [0, 0.11], [0.26, 0.145], [0.26, 0.135], [0.02, 0.1], [0.02, 0]], 16).rotateZ(PI / 2), [0.1, 0.13, 0], { tint: '#2f5f7a' }); kit.put('wet', new THREE.PlaneGeometry(1.4, 1).rotateX(-PI / 2), [-0.5, 0.005, 0], { uv: 'own' }); },
-  bones: (kit, rnd) => { for (let i = 0; i < 6; i++) kit.box('steel', 0.012, 0.006, rnd.of(0.12, 0.2), [rnd.of(-0.3, 0.3), 0.006, rnd.of(-0.3, 0.3)], some('#d3d9d6', { turn: rnd() * 6 })); kit.put('steel', upright([[0, 0], [0, 0.1], [0.05, 0.16], [0.055, 0.16], [0.01, 0.09], [0.01, 0]], 16), [0.1, 0, 0.1], { tint: STEEL }); kit.box('cloth', 0.24, 0.012, 0.16, [-0.1, 0, 0.12], { tint: '#6a1712', edge: 0.005, turn: rnd() * 3 }); }
-};
+// ---- Small things on the floor, drawn in hospital-floor.js. What lies in each kind of room
 export const FLOOR = {
   shop: ['cans', 'files', 'cable', 'cans'],
   corridor: ['rubble', 'files', 'linen', 'shards', 'fallen', 'shoes', 'crutches', 'cable', 'bottles'], foyer: ['files', 'files', 'rubble', 'cans', 'shoes', 'crutches'], ward: ['linen', 'pills', 'fallen', 'shoes', 'linen', 'crutches', 'bones'], laboratory: ['shards', 'bottles', 'files', 'shards'], surgery: ['bones', 'bones', 'linen', 'shards', 'fallen'], storage: ['rubble', 'files', 'cans', 'cable', 'linen'],
@@ -195,8 +175,6 @@ function scatter(kit, { items, edges }, { rect: [x0, z0, x1, z1], type }, i, rnd
 }
 
 // ---- Under the ceiling: fans, ducts, cables
-export function fan(kit, rnd) { cyl(kit, 'steel', 0.015, 0.36, [0, HIGH - 0.36, 0], { tint: '#6b5138', seg: 7 }); cyl(kit, 'steel', 0.09, 0.1, [0, HIGH - 0.45, 0], { tint: '#6b5138', seg: 16 }); for (let i = 0; i < 4; i++) if (rnd() < 0.9) kit.within([0, HIGH - 0.41, 0], i * PI / 2, () => kit.put('trim', new THREE.BoxGeometry(0.55, 0.012, 0.13), [0.38, 0, 0], { turn: [0.2, 0, rnd() < 0.15 ? -0.4 : 0], tint: '#7d6a50' })); }
-export function duct(kit, long, z) { cyl(kit, 'steel', 0.19, long, [0, HIGH - 0.27, z], { lie: 'x', tint: '#9aa39f', seg: 16 }); for (let u = -long / 2 + 0.6; u < long / 2; u += 1.5) cyl(kit, 'steel', 0.205, 0.05, [u, HIGH - 0.27, z], { lie: 'x', tint: '#7d8785', seg: 16 }); }
 export function hotPipes(kit, long, z) { for (const [i, tint] of ['#8a4a36', '#5f7a6a', '#8a4a36', '#b08a1c'].entries()) cyl(kit, 'steel', [0.07, 0.05, 0.045, 0.03][i], long, [0, HIGH - 0.14 - (i % 2) * 0.1, z + i * 0.24], { lie: 'x', tint, seg: 10 }); }
 // Cables hang out of it in three places between x0 and x1
 export function cableTray(kit, x0, x1, z, rnd) { kit.box('steel', x1 - x0 - 0.3, 0.05, 0.22, [(x0 + x1) / 2, HIGH - 0.13, z], some('#6f7c86')); for (let i = 0; i < 3; i++) { const u = rnd.of(x0 + 2, x1 - 2), l = rnd.of(0.5, 1); kit.put('rubber', pipe([[u - l, HIGH - 0.1, z], [u - l * 0.4, HIGH - 0.34, z - 0.04], [u + l * 0.4, HIGH - 0.38, z], [u + l, HIGH - 0.1, z]], 0.013, 5, 16), [0, 0, 0], { tint: '#17191a' }); } }

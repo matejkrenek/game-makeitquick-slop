@@ -4,6 +4,8 @@ import * as THREE from 'three';
 import { createAfar, createLamps, createMotes, createRooms, pace } from 'engine';
 import { createKit, dice, lamp, sunlight } from '../../duel/maps/large/kit.js';
 import { frame, wall } from '../../duel/maps/large/build.js';
+import { clock, radiator } from './hospital-fittings.js';
+import { page } from './hospital-floor.js';
 import { lightOf } from './hospital-light.js';
 import { SIDE, WRITTEN, createMaterials, mark, writing } from './hospital-surfaces.js';
 import { signBoard } from './hospital-signs.js';
@@ -217,10 +219,6 @@ function ceiling(kit, { box: [x0, z0, x1, z1], edges, zones, lit, off, shop }, r
 }
 // Doors that stay open, dark behind them, and over them the way out that leads nowhere
 // ---- What the last people here left behind. All of it is only seen
-const PAGES = ['#c9c7b8', '#b8b5a2', '#d6d5cb'];
-export const page = (kit, at, turn = 0, tint = PAGES[0]) => kit.put('paper', new THREE.PlaneGeometry(0.21, 0.297).rotateX(-PI / 2), at, { uv: 'own', turn, tint });
-export function clock(kit) { kit.put('white2', new THREE.CylinderGeometry(0.17, 0.17, 0.04, 28).rotateX(PI / 2), [0, 2.35, 0.01], { tint: '#d8d6c8' }); for (const [l, a] of [[0.09, 1.1], [0.14, -2.2]]) kit.put('dark', new THREE.BoxGeometry(0.014, l, 0.006), [sin(a) * l / 2, 2.35 + cos(a) * l / 2, 0.036], { turn: [0, 0, -a] }); }
-export function radiator(kit) { for (let i = 0; i < 11; i++) kit.box('steel', 0.055, 0.56, 0.09, [-0.4 + i * 0.08, 0.14, 0], { tint: '#b3b8ac', edge: 0.015, hit: 'metal' }); }
 function traces(kit, { edges, zones, items, seed }, rnd) {
   // Places on walls where a wall is whole for `half` m to both sides
   const spots = half => edges.filter(e => !e.open).flatMap(e => [-1, 1].filter(s => (s < 0 ? e.low : e.high) >= 0).flatMap(s => { const list = []; for (let u = e.from + half + 0.2 + rnd() * 1.4; u < e.to - half - 0.2; u += rnd.of(1.9, 4.2)) if (e.holes.every(h => abs(h.at - u) > h.w / 2 + half + 0.1)) { const [x, z] = placeOf(e, u); list.push({ x: x + (e.turn ? s * NEAR : 0), z: z + (e.turn ? 0 : s * NEAR), turn: e.turn ? s * PI / 2 : s > 0 ? 0 : PI, zone: s < 0 ? e.low : e.high, out: [e.turn ? s : 0, e.turn ? 0 : s] }); } return list; }));
@@ -252,7 +250,7 @@ function traces(kit, { edges, zones, items, seed }, rnd) {
     // Somebody was dragged along a corridor
     if (along && rnd() < 0.75) { const far = w > d, long = far ? w : d, from = rnd.of(1.5, long * 0.4), to = from + rnd.of(6, long * 0.5); for (let u = from; u < min(to, long - 1.5); u += 1.05) lay('dried', far ? x0 + u : (x0 + x1) / 2 + 0.2 * sin(u * 2), far ? (z0 + z1) / 2 + 0.2 * sin(u * 2) : z0 + u, 1.5, 'wiped', (far ? 0 : PI / 2) + 0.06 * sin(u), 0.0055 + (u % 2 > 1 ? 0.0006 : 0), 0.62); }
     if (rnd() < 0.25) { const [x, z] = inside(1.5); kit.put('wet', new THREE.PlaneGeometry(2.8, 1.8).rotateX(-PI / 2), [x, 0.004, z], { uv: 'own', turn: along && d > w ? PI / 2 : 0 }); }
-    for (let k = 0; k < size / 14; k++) { const [x, z] = inside(0.5); page(kit, [x, 0.008 + (k % 5) * 0.001, z], rnd() * 6, rnd.pick(PAGES)); }
+    for (let k = 0; k < size / 14; k++) { const [x, z] = inside(0.5); page(kit, [x, 0.006 + (k % 5) * 0.001, z], rnd() * 6, rnd); }
     for (let k = 0, n = o.type === 'morgue' ? 3 : rnd() < 0.3 ? 1 : 0; k < n; k++) { const p = inside(1.6); if (open(p, 1.1)) kit.within([p[0], 0, p[1]], rnd() * 6, () => bag(kit, seed % 97 + i + k)); }
   });
   return written;

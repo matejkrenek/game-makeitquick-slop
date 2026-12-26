@@ -2,7 +2,8 @@
 //   putMask(figure, 'skull', '#1d1e20')    at any time, the old one is worn until the new one is loaded
 const kinds = {
   knit: ['Knitted', 'knit', true], three: ['Sewn mouth', 'three', true], operator: ['Operator', 'operator', true],
-  skull: ['Skull', 'fleece'], shark: ['Shark', 'fleece'], demon: ['Demon', 'fleece'], tiger: ['Tiger', 'fleece'], woodland: ['Woodland', 'operator'], tartan: ['Tartan', 'fleece'], nordic: ['Nordic', 'knit'], reindeer: ['Reindeer', 'deer']
+  skull: ['Skull', 'fleece'], shark: ['Shark', 'fleece'], demon: ['Demon', 'fleece'], tiger: ['Tiger', 'fleece'], woodland: ['Woodland', 'operator'], tartan: ['Tartan', 'fleece'], nordic: ['Nordic', 'knit'], reindeer: ['Reindeer', 'deer'],
+  gas: ['Gas mask', 'gas', true], agent: ['Agent', 'shades'], covert: ['Covert gas mask', 'gas'], field: ['Field', 'operator'], winter: ['Winter', 'operator']
 };
 const file = name => new URL(`../models/mask-${name}`, import.meta.url);
 export const masks = Object.entries(kinds).map(([id, [name, cut, dyed = false]]) => ({ id, name, cut, dyed, piece: { model: file(`cut-${cut}.gltf.json`), map: file(id + '-colour.webp') } }));

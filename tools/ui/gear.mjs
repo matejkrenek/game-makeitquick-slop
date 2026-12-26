@@ -34,7 +34,7 @@ const { url, cells } = await page.evaluate(async () => {
     return root;
   }]);
   // Gloves as the model has them: a hand with its back up, without the sleeve
-  for (const { id, model } of skins) things.set('glove-' + id, ['glove', async () => { const { root } = await loadModel(model ?? hands.model); root.traverse(o => { if (o.isSkinnedMesh) o.frustumCulled = false; if (o.name === 'sleeve') o.visible = false; }); return root; }]);
+  for (const { id, model, map } of skins) things.set('glove-' + id, ['glove', async () => { const { root } = await loadModel(model ?? hands.model), colours = map && await loadPicture(map); root.traverse(o => { if (o.isSkinnedMesh) o.frustumCulled = false; if (o.name === 'sleeve') o.visible = false; if (colours && o.name === 'glove') { o.material = o.material.clone(); o.material.map = colours; } }); return root; }]);
   for (const [kind, list] of [['mask', masks], ['hat', hats], ['legs', trousers]]) for (const { id, piece } of list) things.set(`${kind}-${id}`, [kind, async () => { const { root } = await loadModel(piece.model), map = await loadPicture(piece.map); root.traverse(o => { if (o.isSkinnedMesh) { o.frustumCulled = false; o.material = o.material.clone(); o.material.map = map; } }); return root; }]);
   for (const { id, piece, dyed } of tops) things.set('top-' + id, ['top', async () => {
     const { geometry, material } = (await loadModel(piece.model)).part('shirt'), mesh = new T.Mesh(geometry, material.clone());
