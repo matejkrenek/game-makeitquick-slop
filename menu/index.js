@@ -4,6 +4,7 @@
 // Any stage may have one, each has its own. act(id) = what an action `do:<id>` of the screens does, join(code) = to the game of a friend
 import { fullscreen } from 'engine';
 import { collection } from '../collection/own.js';
+import { telemetry } from '../game/telemetry.js';
 import { language } from '../lang/index.js';
 import { keys } from '../ui/keys.js';
 import { VERSION } from '../ui/changes.js';
@@ -52,7 +53,7 @@ export function createMenu(host, { act, join }) {
     said = language.id;
     $('where').textContent = typeof def.title === 'function' ? def.title(stage.data) : t(def.title ?? '');
     page.menu.replaceChildren();
-    $('foot').innerHTML = `<button data-f="changes" data-do="changes">${esc(VERSION)}</button><button data-f="credits" data-do="credits">${esc(t('Credits'))}</button>`;
+    $('foot').innerHTML = `<button data-f="changes" data-do="changes">${esc(VERSION)}</button><button data-f="credits" data-do="credits">${esc(t('Credits'))}</button>${telemetry.reachable ? `<button data-f="feedback" data-do="feedback">${esc(t('Feedback'))}</button>` : ''}`;
     def.draw(page);
     if (def.back === 'back') page.menu.insertAdjacentHTML('beforeend', `<button class="item leave" data-f="back" data-do="back">${word(t(stage.data.packing ? 'Loading…' : 'Back'))}</button>`);
     if (anew !== true) [...page.box.querySelectorAll('[data-roll]')].forEach((el, i) => { el.scrollTop = rolls[i] ?? 0; });
@@ -116,7 +117,7 @@ export function createMenu(host, { act, join }) {
 
   // ---- Keys. Arrows go to the nearest thing that way, Tab to the next one, Enter and Space press it, Esc goes back
   const places = () => { const open = $('over').firstElementChild; return [...(open ?? root).querySelectorAll('button:not(:disabled),a[href],input:not(:disabled),[tabindex="0"]')].filter(el => el.checkVisibility({ visibilityProperty: true }) || el.closest('#music')); };
-  const start = all => words()[on] ?? all.find(el => el.matches('[aria-selected=true]')) ?? all.find(el => page.box.contains(el)) ?? all[0];
+  const start = all => $('over').firstElementChild ? all[0] : words()[on] ?? all.find(el => el.matches('[aria-selected=true]')) ?? all.find(el => page.box.contains(el)) ?? all[0];
   function go(to) {
     to?.focus({ preventScroll: true, focusVisible: true });
     // Only its own list goes to it, never the page around
@@ -141,13 +142,15 @@ export function createMenu(host, { act, join }) {
   }
   addEventListener('keydown', e => {
     if (!def || root.hidden || !stage?.loop.running || keys.asking || e.ctrlKey || e.metaKey || e.altKey) return;
-    const el = e.target, writes = el.matches?.('input:not([type=range],[type=checkbox])'), done = () => { e.preventDefault(); e.stopImmediatePropagation(); };
+    const el = e.target, writes = el.matches?.('input:not([type=range],[type=checkbox]),textarea'), done = () => { e.preventDefault(); e.stopImmediatePropagation(); };
     if (me.key(e) || def.key?.(e, page) || song.key(e)) { done(); return; }
+    // A longer text has its own arrows and Enter
+    if (el.matches?.('textarea') && !/^(Escape|Tab)$/.test(e.key)) { e.stopImmediatePropagation(); return; }
     const way = !(writes && e.code.startsWith('Key')) && WAYS[e.code], slides = way && way[0] && el.matches?.('input');
     if (slides) return;
     if (way) move(way);
     else if (e.key === 'Tab') { const all = places(), i = all.indexOf(document.activeElement); go(i < 0 ? start(all) : all[(i + (e.shiftKey ? -1 : 1) + all.length) % all.length]); }
-    else if (e.key === 'Enter' || e.key === ' ' && !writes) { if (!e.repeat) (root.contains(document.activeElement) ? document.activeElement : words()[on])?.click(); }
+    else if (e.key === 'Enter' || e.key === ' ' && !writes) { if (!e.repeat) (root.contains(document.activeElement) ? document.activeElement : $('over').firstElementChild ? null : words()[on])?.click(); }
     else if (e.key === 'Escape') { if (writes) el.blur(); else if (!e.repeat && def.back === 'back') page.menu.querySelector('.leave').click(); else if (!e.repeat && def.back) act(def.back); }
     else return;
     done();

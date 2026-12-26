@@ -1,10 +1,15 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
-  { version: '0.102.0', date: '2026-12-26', changes: [
+  { version: '0.103.0', date: '2026-12-26', changes: [
     ['The pause has the same words in every mode: Continue, Loadout, Settings, Start again and Main menu', 'Pauza má ve všech módech stejná slova: Pokračovat, Výbava, Nastavení, Začít znovu a Hlavní menu'],
     ['The loadout opens from the pause of the zombies and the tutorial too, among the zombies only skins and clothes of it count', 'Výbava jde otevřít i z pauzy zombíků a tutoriálu, u zombíků z ní platí jen skiny a oblečení'],
     ['New match, Skip this lesson and Team names are small buttons at the top beside Controls', 'Nový zápas, Přeskočit lekci a Názvy týmů jsou malá tlačítka nahoře vedle Ovládání']
+  ] },
+  { version: '0.102.0', date: '2026-12-26', changes: [
+    ['Feedback in the main menu: rate the game, report a bug or write what you would change', 'Zpětná vazba v hlavním menu: ohodnoť hru, nahlas chybu nebo napiš, co bys změnil'],
+    ['After about every third game the menu asks how you liked it, only if you share your progress', 'Asi po každé třetí hře se menu zeptá, jak se ti líbila, jen když posíláš svůj postup'],
+    ['The questions at the first start have larger texts', 'Otázky při prvním spuštění mají větší texty']
   ] },
   { version: '0.101.2', date: '2026-12-26', changes: [
     ['Songs of the game itself have its logo as their picture', 'Písničky přímo ke hře mají jako obrázek její logo'],
