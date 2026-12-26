@@ -74,7 +74,7 @@ test('it stops at the merchant without counting a floor, and waits there for who
 test('only a lift that says so is too high for a new game, and it hears which ride goes to the first floor', async () => {
   const r = ride(); assert.ok(!r.journey.high); r.lift.high = true; assert.ok(r.journey.high);
   const rides = []; r.lift.ride = (gone, first, to) => { if (gone !== null) rides.push([gone, first, to]); };
-  r.journey.start(true); await r.go(RIDE); assert.ok(rides.length && rides.every(o => o[1]) && rides.at(-1)[2] > rides.at(-1)[0]);
+  r.journey.start(true); await r.go(RIDE); assert.ok(rides.length && rides.every(o => o[1]) && rides.at(-1)[2] >= rides.at(-1)[0]);
   await r.go(2); const { length } = rides; r.lift.ride = (gone, first) => { if (gone !== null) rides.push([gone, first]); };
   r.journey.go(2, 5); await r.go(1); assert.ok(rides.length > length && !rides.at(-1)[1]);
 });

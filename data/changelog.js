@@ -1,6 +1,10 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.146.0', date: '2026-12-26', changes: [
+    ['Skyscraper: you begin at the bottom, right over the street with cars, tents and zombies, and every ride takes you higher over the city. A new game starts down there again', 'Mrakodrap: začínáš dole, kousek nad ulicí s auty, stany a zombíky, a každá jízda výtahem tě vyveze výš nad město. Nová hra začíná zase tam dole'],
+    ['Skyscraper and hospital: cars and zombies down in the city no longer vanish, and no dark or pale patches lie on the ground', 'Mrakodrap a nemocnice: auta a zombíci dole ve městě už nemizí a na zemi neleží tmavé ani bledé plochy']
+  ] },
   { version: '0.145.2', date: '2026-12-26', changes: [
     ['Zombies start again on every map, they stopped with "This did not load"', 'Zombíci se zase spustí na všech mapách, končili hláškou „Tohle se nenačetlo“']
   ] },
