@@ -1,6 +1,10 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.57.1', date: '2026-12-26', changes: [
+    ['Zombies are heard from where they are: from the sides, from behind and from above, best in headphones. The sound stays with them when you turn', 'Zombíky slyšíš odtud, kde jsou: ze stran, zezadu i shora, nejlíp ve sluchátkách. Zvuk u nich zůstane, i když se otočíš'],
+    ['A zombie far away is much quieter and duller than one that is near', 'Vzdálený zombík je mnohem tišší a tlumenější než ten, co je blízko']
+  ] },
   { version: '0.57.0', date: '2026-12-26', changes: [
     ['Against zombies, flips and other moves now protect you: the more different ones you link, the less zombies hurt you, up to 60 % less', 'Proti zombíkům tě teď salta a další triky chrání: čím víc různých navážeš, tím míň tě zombíci zraní, až o 60 %'],
     ['During a flip and a second after it you take much less damage still, so you can get out of a crowd. Rolls, slides, dodges and vaults do it a little too', 'Při saltu a vteřinu po něm dostaneš ještě mnohem menší zranění, abys mohl z davu utéct. Trochu to umí i kotoul, skluz, úhyb a přeskok'],
