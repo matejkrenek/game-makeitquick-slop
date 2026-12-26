@@ -54,6 +54,10 @@ import { firedCase300, round300, ssg10, ssg10Magazine } from './weapons/ssg10/pa
 import { mechanics as ssgMechanics } from './weapons/ssg10/mechanics.js';
 import { shooting as ssgShooting } from './weapons/ssg10/shooting.js';
 import { hands as ssgHands } from './weapons/ssg10/grips.js';
+import { saiga12, saigaMagazine } from './weapons/saiga-12/parts.js';
+import { mechanics as saigaMechanics } from './weapons/saiga-12/mechanics.js';
+import { shooting as saigaShooting } from './weapons/saiga-12/shooting.js';
+import { hands as saigaHands } from './weapons/saiga-12/grips.js';
 import { firedCase762r, round762r, svd, svdMagazine } from './weapons/svd/parts.js';
 import { mechanics as svdMechanics } from './weapons/svd/mechanics.js';
 import { shooting as svdShooting } from './weapons/svd/shooting.js';
@@ -62,7 +66,7 @@ import { deagle, deagleMagazine, firedCase50, round50 } from './weapons/desert-e
 import { adaptive, rooms, soundFolders } from './sound/cues.js';
 import { spare, spareTakes } from './sound/spare.js';
 import { takes } from './sound/takes.js';
-import { akGrips, foregripObjects, ssgGrips, svdGrips } from './weapons/foregrips/foregrips.js';
+import { akGrips, foregripObjects, saigaGrips, ssgGrips, svdGrips } from './weapons/foregrips/foregrips.js';
 import { tables } from './data/tuning.js';
 import { maps } from './duel/maps/shown.js';
 import { hospitalObjects } from './arena/maps/hospital-exhibit.js';
@@ -88,6 +92,7 @@ extend({
       { ...czP10c, moves: movesOf('cz-p10c'), finishes, coat: COATS.pistol, attachments: [...pistol, ...rails('cz-p10c')] },
       { ...waltherPdp, moves: movesOf('walther-pdp'), finishes, coat: COATS.pistol, attachments: [...pistol, ...rails('walther-pdp')] },
       { ...pumpShotgun, mechanics: pumpMechanics, shooting: pumpShooting, hands: pumpHands, moves: movesOf('pump-shotgun'), finishes, coat: COATS.long, attachments: rails('pump-shotgun') },
+      { ...saiga12, mechanics: saigaMechanics, shooting: saigaShooting, hands: saigaHands, moves: movesOf('saiga-12'), finishes, coat: COATS.long, attachments: [...sight(akSights), ...grip(saigaGrips), ...rails('saiga-12')] },
       { ...ssg10, mechanics: ssgMechanics, shooting: ssgShooting, hands: ssgHands, moves: movesOf('ssg10'), finishes, coat: COATS.bolted, attachments: [...grip(ssgGrips), ...rails('ssg10')] },
       { ...svd, mechanics: svdMechanics, shooting: svdShooting, hands: svdHands, moves: movesOf('svd'), finishes, coat: COATS.scoped, attachments: [...grip(svdGrips), ...rails('svd')] },
       { ...ak47, mechanics: akMechanics, shooting: akShooting, hands: akHands, moves: movesOf('ak-47'), finishes, coat: COATS.long, attachments: [...sight(akSights), ...grip(akGrips), ...rails('ak-47')] },
@@ -95,7 +100,7 @@ extend({
       { ...colt1911, mechanics: coltMechanics, shooting: coltShooting, hands: coltHands, moves: movesOf('colt-1911'), finishes, coat: COATS.pistol, attachments: [...sight(coltSights), { id: 'muzzle', name: 'Muzzle', options: coltMuzzles }, ...rails('colt-1911')] },
       { ...r8Revolver, mechanics: r8Mechanics, shooting: r8Shooting, hands: r8Hands, moves: movesOf('r8-revolver'), finishes, coat: COATS.revolver, attachments: rails('r8-revolver') },
       { ...mac10, mechanics: macMechanics, shooting: macShooting, hands: macHands, moves: movesOf('mac-10'), finishes, coat: COATS.machine, attachments: [{ id: 'muzzle', name: 'Muzzle', options: macMuzzles }, ...rails('mac-10')] }),
-    ...inFolder('Magazines', magazine, czMagazine, waltherMagazine, ak47Magazine, deagleMagazine, coltMagazine, mac10Magazine, ssg10Magazine, svdMagazine, r8Loader),
+    ...inFolder('Magazines', magazine, czMagazine, waltherMagazine, ak47Magazine, deagleMagazine, coltMagazine, mac10Magazine, ssg10Magazine, svdMagazine, saigaMagazine, r8Loader),
     ...inFolder('Ammunition', round, firedCase, round762, firedCase762, round50, firedCase50, round45, firedCase45, shell12, firedShell12, round300, firedCase300, round762r, firedCase762r, round357, firedCase357),
     ...inFolder('Sights', ...sightObjects, ...pistolSightObjects),
     ...inFolder('Muzzle', ...muzzleObjects),
