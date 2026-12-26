@@ -4,6 +4,11 @@ export default [
   { version: '0.107.0', date: '2026-12-26', changes: [
     ['Show FPS in Settings, Graphics: how fast the game runs is then in the corner while you play', 'Ukazovat FPS v Nastavení, Grafika: v rohu pak při hře vidíš, jak rychle běží']
   ] },
+  { version: '0.106.2', date: '2026-12-26', changes: [
+    ['The game for Windows and Linux can be made again', 'Hra pro Windows a Linux se dá znovu vyrobit'],
+    ['The game for Windows and Linux can connect you with friends', 'Hra pro Windows a Linux se umí spojit s kámoši'],
+    ['The icon of the game on Windows is sharp in small sizes too', 'Ikona hry je na Windows ostrá i v malé velikosti']
+  ] },
   { version: '0.106.1', date: '2026-12-26', changes: [
     ['Opening the character in the loadout no longer freezes the whole screen', 'Otevření postavy ve výbavě už nezasekne celou obrazovku'],
     ['The menu does not stop when you leave the loadout and the man in the background takes your weapon', 'Menu se nezastaví, když odejdeš z výbavy a panďulák v pozadí si bere tvou zbraň']
