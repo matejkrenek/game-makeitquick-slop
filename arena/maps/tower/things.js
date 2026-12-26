@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { bar, pipe } from '../things.js';
 import { board } from './signs.js';
 import { PIECES } from './plan.js';
+import { stands } from './racks.js';
 import { DRAWN, PAINT, cyl, shade } from './site.js';
 
 const { PI, sin, cos, floor } = Math;
@@ -48,13 +49,13 @@ export const DRAW = {
     for (const x of [-1.9, 0, 1.9]) { kit.box('ply', 0.12, 0.12, d, [x, 0, 0], { tint: '#8a7350', edge: 0.004, uv: 'grain' }); for (const s of [-1, 1]) kit.box('rust', 0.06, h - 0.05, 0.05, [x, 0, s * (d / 2 - 0.03)], { edge: 0 }); }
     for (let j = 0; j < 7; j++) for (let i = 0; i < 8; i++) cyl(kit, 'rust', 0.036, w - rnd.of(0, 0.35), [rnd.of(-0.08, 0.08), 0.16 + j * 0.078, (i - 3.5) * 0.086 + (j % 2) * 0.02], { lie: 'x', seg: 6, tint: shade(rnd, '#d8b8a4') });
   },
-  // Tubes on trestles, one slides under them
+  // Tubes on stands, one slides under them. The stands are in racks.js
   pipes(kit, rnd) {
-    const [[w, , d]] = PIECES.pipes, r = 0.145, tint = rnd.pick(['#9aa0a0', '#a2683a', '#6a8290']);
-    for (const x of [-1.75, 1.75]) { kit.box('painted', 0.12, 0.08, d, [x, 1.12, 0], { tint: '#c9a227', edge: 0.005 }); for (const s of [-1, 1]) { kit.box('painted', 0.08, 1.14, 0.08, [x, 0, s * (d / 2 - 0.06)], { tint: '#c9a227', edge: 0.005 }); kit.box('painted', 0.08, 0.6, 0.05, [x, 1.2, s * (d / 2 - 0.02)], { tint: '#c9a227', edge: 0.005 }); } bar(kit, 'painted', [x, 0.12, -d / 2 + 0.08], [x, 1, d / 2 - 0.08], 0.02, { tint: '#c9a227' }); }
+    const [[w]] = PIECES.pipes, r = 0.145, tint = rnd.pick(['#9aa0a0', '#a2683a', '#6a8290']);
+    stands(kit, rnd);
     for (const [j, n] of [3, 2].entries()) for (let i = 0; i < n; i++) { const y = 1.2 + r + j * 0.255, z = (i - (n - 1) / 2) * 0.295, long = w - rnd.of(0, 0.2); cyl(kit, 'iron', r, long, [0, y, z], { lie: 'x', seg: 20, tint: shade(rnd, tint, 0.08) }); for (const s of [-1, 1]) { cyl(kit, 'dark', r - 0.02, 0.006, [s * long / 2, y, z], { lie: 'x', seg: 20 }); cyl(kit, 'iron', r + 0.008, 0.05, [s * (long / 2 - 0.05), y, z], { lie: 'x', seg: 20, tint: '#c9ced0' }); } }
     for (const x of [-0.9, 0.9]) kit.box('stripes', 0.05, 0.012, 0.62, [x, 1.75, 0], { edge: 0 });
-    kit.put('boards', board(0.3, 0.3, 'hats'), [0.4, 1.36, d / 2 + 0.01], { uv: 'own' });
+    kit.put('boards', board(0.3, 0.3, 'hats'), [0.4, 1.36, 0.46], { uv: 'own' });
   },
   scaffold(kit, rnd) {
     const [[w, , d, , y]] = PIECES.scaffold, tint = { tint: '#a9b0b2' };
@@ -124,5 +125,5 @@ function partition(kit, rnd, [w, , d], { high, walls }) {
   if (high > 6) for (let x = -w / 2 + 0.15; x < w / 2; x += 0.3) for (const s of [-1, 1]) cyl(kit, 'rust', 0.01, rnd.of(0.5, 0.9), [x, tall + 0.3, s * 0.05], { seg: 5 });
 }
 // What stops people and bullets of a thing
-export function stop(kit, id, { high, walls }) { for (const [w, h, d, x, y, z] of PIECES[id]) kit.solid(w, h || (high > 6 ? high : high + 0.05), d, [x, y, z], SURFACE[id] ?? (walls === 'board' ? 'cardboard' : 'concrete'), !SURFACE[id] && walls === 'board' ? { hollow: 0.015 } : ['container', 'open', 'cabin', 'ducts'].includes(id) ? { hollow: 0.004 } : id === 'pipes' && y ? { hollow: 0.01 } : {}); }
+export function stop(kit, id, { high, walls }) { for (const [w, h, d, x, y, z] of PIECES[id]) kit.solid(w, h || (high > 6 ? high : high + 0.05), d, [x, y, z], SURFACE[id] ?? (walls === 'board' ? 'cardboard' : 'concrete'), !SURFACE[id] && walls === 'board' ? { hollow: 0.015 } : ['container', 'open', 'cabin', 'ducts'].includes(id) ? { hollow: 0.004 } : id === 'pipes' ? y ? { hollow: 0.01 } : { shot: false, cases: true } : {}); }
 export { cyl, shade };
