@@ -45,7 +45,7 @@ async function build(stage, base, shared, plan, gates, storey) {
   // Materials that know the lamps of this floor and what stands in their way
   const lamps = createLamps(scene, { around: { ...await lightOf(plan, bulbs.map(o => ({ ...o, power: o.power * (o.alarm ? 0.3 : 1), color: new THREE.Color(o.color).toArray() })), rest), own: 0.4 } }), m = { ...shared };
   for (const name in m) if (!['lawn', 'bark'].includes(name)) m[name] = lamps.on(m[name]);
-  const kit = createKit(stage, m, base, { quiet: ['lino', 'check', 'white', 'blood', 'dried', 'wet', 'grime', 'glow', 'gloom', 'pane', 'shard', 'panel', 'posters', 'shown', 'flame'] }), rnd = dice(plan.seed % 99991 + 17);
+  const kit = createKit(stage, m, base, { quiet: ['lino', 'check', 'white', 'blood', 'dried', 'wet', 'grime', 'glow', 'beacon', 'gloom', 'pane', 'shard', 'panel', 'posters', 'shown', 'flame'] }), rnd = dice(plan.seed % 99991 + 17);
   kit.ground(56, 56, 'tile');
   for (const o of zones) {
     const [x0, z0, x1, z1] = o.rect, look = ROOMS[o.type]?.look ?? 'check', { ground } = ROOMS[o.type] ?? { ground: 'tile' };
@@ -67,14 +67,19 @@ async function build(stage, base, shared, plan, gates, storey) {
   await rest();
   await kit.finish();
   await rest();
-  const doors = createDoors(scene, m, kit), light = lights(scene, plan, bulbs, m, lamps);
+  const doors = createDoors(scene, m, kit), night = new THREE.HemisphereLight(theme.sky, '#74786e', 0.88), light = lights(scene, plan, bulbs, m, lamps, night);
   const moon = sunlight(scene, '#b4cdff', 7, MOON, [23, 20], { high: HIGH });
-  scene.add(new THREE.HemisphereLight(theme.sky, '#74786e', 0.88));
-  scene.environmentIntensity = 0.42;
+  scene.add(night);
+  scene.environmentIntensity = AROUND;
   scene.fog = new THREE.FogExp2('#0f1716', 0.014);
   const warn = signals(scene, plan.gates.map((d, i) => ({ at: [d.at[0] + (T / 2 + 0.06) * sin(d.turn), 2.72, d.at[1] + (T / 2 + 0.06) * cos(d.turn)], turn: d.turn, shape: new THREE.SphereGeometry(0.085, 14, 8, 0, 2 * PI, 0, PI / 2).rotateX(PI / 2), gate: gates[i] })));
   const motes = createMotes(scene, { sun: moon, lamps: [light.middle], count: 700, box: [13, 3, 13], size: 0.0055, color: [0.8, 0.9, 1], dim: 0.05, drift: [0.015, -0.008, 0.01] });
-  return { surround(gun) { kit.surround(gun); doors.surround(gun); }, lift: doors, number: m.number, update(dt) { motes.update(dt); warn.update(dt); light.update(dt); world.update(dt); } };
+  return {
+    surround(gun) { kit.surround(gun); doors.surround(gun); }, lift: doors, number: m.number, beacons: plan.lit.map(o => new THREE.Vector3(...beaconAt(o))),
+    // An alarm, see arena/alarm.js. seen = the scene this floor is shown in, which has the light from everywhere for itself
+    mood(now, seen = scene) { light.mood(now, seen); },
+    update(dt) { motes.update(dt); warn.update(dt); light.update(dt); world.update(dt); }
+  };
 }
 
 // ---- Light. Always the same number of lamps, see LAMPS in plan.js
@@ -88,11 +93,38 @@ function bulbsOf(plan, theme) {
   for (const d of plan.gates.slice(0, 2)) list.push({ at: [d.at[0] + 0.45 * sin(d.turn), d.at[1] + 0.45 * cos(d.turn)], y: 2.72, color: '#ff2a16', power: 13, far: 7, alarm: true });
   return list;
 }
-function lights(scene, plan, bulbs, m, lamps) {
-  m.tube1.color.setRGB(9, 11, 10); m.tube2.color.setRGB(9, 11, 10);   // the floor before may have left them dark
+// In an alarm the lamps themselves turn red, so no light more is needed and no shader is made again
+const AROUND = 0.42, TUBE = [9, 11, 10], RED = new THREE.Color('#ff1408'), REDDER = 0.8, LEFT = [0.19, 0.22, 0.27], BACK = [0.62, 0.05, 0.035], DIM = 0.3;   // light from everywhere, light of a tube, share of the light of a lamp that the red one has, light in the dark that is left of what bounced, what a red flash adds to it, share of the light from everywhere that is left
+function lights(scene, plan, bulbs, m, lamps, night) {
+  const tubes = [m.tube, m.tube1, m.tube2];
+  for (const t of tubes) t.color.setRGB(...TUBE);   // the floor before may have left them dark
+  m.beacon.color.setRGB(...BEACON);
   const all = bulbs.map(o => lamps.add(lamp(scene, new THREE.Vector3(o.at[0], o.y, o.at[1]), o.color, o.power, o.far), { hangs: !o.alarm })), of = test => all.filter((_, i) => test(bulbs[i]));
   const run = [...of(o => o.bad).map((l, i) => flicker([l], { seed: 1 + 4 * i, glow: m['tube' + (i + 1)] })), pulse(of(o => o.alarm))];
-  return { middle: of(o => o.foyer)[0] ?? all[0], update(dt) { for (const f of run) f(dt); } };
+  const full = all.map(l => l.intensity), colors = all.map(l => l.color.clone()), whole = night.intensity;
+  let power = 1, red = 0, changed = false, seen = scene;
+  function shine() {
+    all.forEach((l, i) => {
+      const own = l.intensity * power, more = full[i] * REDDER * red;
+      l.intensity = own + more;
+      if (l.intensity) l.color.copy(colors[i]).lerp(RED, more / l.intensity);
+    });
+    for (const t of tubes) t.color.multiplyScalar(power);
+    m.beacon.color.setRGB(BEACON[0] + 7 * red, BEACON[1] + 0.25 * red, BEACON[2] + 0.12 * red);
+    const [r, g, b] = LEFT.map((v, i) => power + (1 - power) * v + BACK[i] * red), k = power + (1 - power) * DIM;
+    lamps.bounced.setRGB(r, g, b); night.intensity = whole * k; seen.environmentIntensity = AROUND * k;
+  }
+  return {
+    middle: of(o => o.foyer)[0] ?? all[0],
+    mood(now, where) { changed ||= now.power !== power || now.red !== red; ({ power, red } = now); seen = where; },
+    update(dt) {
+      const alarm = changed || power < 1 || red > 0;
+      if (alarm) { all.forEach((l, i) => { l.intensity = full[i]; }); m.tube.color.setRGB(...TUBE); }
+      for (const f of run) f(dt);
+      if (alarm) shine();
+      changed = false;
+    }
+  };
 }
 
 // ---- Building ----
@@ -144,6 +176,13 @@ function sign(kit, e, h, zones) {
 export function plate(kit, word) { kit.box('steel', 1.2, 0.22, 0.03, [0, 0, T / 2 + 0.015], { tint: word === 'LIFT' ? '#7a2a1c' : '#2f5a55', edge: 0.006 }); kit.put('sign', board(WORDS.indexOf(word), 1.1, 0.16), [0, 0.11, T / 2 + 0.034], { uv: 'own', tint: '#dff0e8' }); }
 export const hangingPanel = (kit, x, z) => kit.put('panels', new THREE.BoxGeometry(0.58, 0.02, 0.58), [x + 0.05, HIGH - 0.26, z], { turn: [0, 0, 1.15], tint: '#a9ab9e' });
 export const hangingWire = (kit, x, z) => kit.put('rubber', pipe([[x, HIGH, z], [x + 0.1, HIGH - 0.4, z + 0.04], [x + 0.02, HIGH - 0.75, z + 0.1], [x + 0.16, HIGH - 0.95, z]], 0.011, 5), [0, 0, 0], { tint: '#1a1c1e' });
+// The red light of the alarm beside a lamp, dark most of the time
+const BEACON = [0.16, 0.012, 0.008], beaconAt = o => [o.at[0] + (o.along ? 0 : 0.34), HIGH - 0.1, o.at[1] + (o.along ? 0.34 : 0)];
+function beacon(kit, o) {
+  const [x, y, z] = beaconAt(o);
+  kit.put('steel', new THREE.CylinderGeometry(0.085, 0.095, 0.04, 20), [x, HIGH - 0.02, z], { tint: '#6d7370' });
+  kit.put('beacon', new THREE.SphereGeometry(0.065, 18, 10, 0, 2 * PI, PI / 2, PI / 2).scale(1, 1.25, 1), [x, HIGH - 0.04, z], { uv: 'own' });
+}
 // A lamp, name = the material of its tubes
 export function tubes(kit, name) { kit.box('steel', 1.3, 0.05, 0.3, [0, HIGH - 0.05, 0], { tint: '#cfd5cf', edge: 0.01 }); for (const s of [-0.07, 0.07]) kit.box(name, 1.2, 0.025, 0.035, [0, HIGH - 0.076, s], { edge: 0, uv: 'own' }); }
 function ceiling(kit, { box: [x0, z0, x1, z1], edges, zones, lit, off }, rnd) {
@@ -160,6 +199,7 @@ function ceiling(kit, { box: [x0, z0, x1, z1], edges, zones, lit, off }, rnd) {
   }
   let bad = 0;
   for (const o of [...lit, ...off]) { const name = off.includes(o) ? 'off' : o.bad ? 'tube' + ++bad : 'tube'; kit.within([o.at[0], 0, o.at[1]], o.along ? 0 : PI / 2, () => tubes(kit, name)); }
+  for (const o of lit) beacon(kit, o);
   // Pipes along the corridors
   for (const o of zones) if (o.kind === 'corridor' && o.rect[2] - o.rect[0] > o.rect[3] - o.rect[1]) for (const [i, tint] of ['#9aa39c', '#8a4a36'].entries()) kit.put('steel', new THREE.CylinderGeometry(0.05, 0.05, o.rect[2] - o.rect[0] - 0.3, 10).rotateZ(PI / 2), [middle(o.rect)[0], HIGH - 0.14 - i * 0.13, o.rect[1] + 0.25], { tint, hit: 'metal' });
 }

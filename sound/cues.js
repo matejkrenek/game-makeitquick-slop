@@ -41,6 +41,9 @@ export const soundFolders = {
     s('lift-ding', 'Bell of a lift', CLEAN, ring(1318, 0, 1.3, 0.5), ring(988, 0.32, 1.6, 0.5), tone('sine', 659, 659, 0, 0.9, 0.25, { fade: 3 }), tone('sine', 494, 494, 0.32, 1.2, 0.25, { fade: 3 })),
     s('lift-slide', 'Doors of a lift', CLEAN, hiss(1500, 700, 0, 1.05, 0.35, { attack: 0.12, fade: 0.6 }), tone('saw', 64, 58, 0, 1.05, 0.12, { attack: 0.1, fade: 0.4, lp: 420, vib: 0.6, vibRate: 13 }), thump(120, 60, 1.02, 0.12, 0.7)),
     s('lift-motor', 'Motor of a lift', CLEAN, tone('saw', 49, 49, 0, 1.3, 0.2, { attack: 0.3, fade: 0.8, lp: 260, vib: 0.2, vibRate: 7 }), tone('sine', 98, 98, 0, 1.3, 0.22, { attack: 0.3, fade: 0.8 }), hiss(420, 380, 0, 1.3, 0.12, { attack: 0.3, fade: 0.8 })),
+    // The alarm of the hospital, arena/alarm.js: the power goes out, and one howl of the siren
+    s('power-out', 'The power goes out', CLEAN, tone('saw', 120, 26, 0, 1.5, 0.4, { attack: 0.005, fade: 1.4, lp: 900, lpTo: 90 }), tone('sine', 100, 30, 0, 1.6, 0.6, { fade: 1.4 }), thump(140, 40, 0, 0.3, 0.8), hiss(3000, 200, 0, 0.25, 0.3)),
+    s('siren-howl', 'A siren', CLEAN, tone('saw', 390, 740, 0, 1.15, 0.34, { attack: 0.08, fade: 0.5, lp: 2400, res: 0.2 }), tone('saw', 393, 746, 0, 1.15, 0.24, { attack: 0.08, fade: 0.5, lp: 1700 }), tone('triangle', 195, 370, 0, 1.15, 0.4, { attack: 0.08, fade: 0.5 })),
     s('ground-hit', 'The ground is struck', CLEAN, thump(95, 28, 0, 0.9, 1), hiss(1100, 140, 0, 0.6, 0.45)),
     s('swell', 'Gurgle', CLEAN, tone('saw', 70, 210, 0, 0.9, 0.3, { attack: 0.15, fade: 0.3, lp: 500, lpTo: 1500, res: 0.4, vib: 5, vibRate: 17 }), hiss(500, 2600, 0, 0.9, 0.2, { attack: 0.4, fade: 0.2 })),
     s('acid', 'Acid burns', CLEAN, hiss(9000, 3800, 0, 0.9, 0.7, { hp: 2400, fade: 1.6 }), hiss(5200, 2600, 0.05, 0.6, 0.4, { hp: 1500 })),
@@ -688,6 +691,8 @@ export const adaptive = {
       ...[0, 0.55, 1.05, 1.6].map((at, i) => take('slip-dirt', 0.75, { name: 'Earth ' + (i + 1), at, pitch: -4 + i, room: 0.4, vary: 2, loud: 3, by: AWAY })), take('land-dirt', 0.6, { name: 'Lid of earth', pitch: -5, at: 0.02, room: 0.5, by: AWAY })), bus: 'dummies' },
     { ...cue('quake', 'A boss strikes the ground', { force: 1, distance: 4 },
       made('ground-hit', 1, { name: 'Ground', vary: 0.8, loud: 1, room: 1, by: BODY_AT }), take('fall-weight', 0.9, { name: 'Weight', pitch: -5, room: 0.8, by: BODY_AT }), take('debris', 0.5, { name: 'Bits of it', at: 0.08, pitch: -2, vary: 1.5, room: 0.6, by: SOFT_AT })), bus: 'shot' },
+    { ...cue('power-off', 'The power goes out', {}, made('power-out', 0.7, { name: 'It runs down', vary: 0, room: 1.1 }), take('hammer', 0.5, { name: 'Breaker', pitch: -9, room: 1.2 })), bus: 'dummies' },
+    { ...cue('siren', 'The alarm howls', { force: 1, distance: 5 }, made('siren-howl', 0.42, { name: 'Siren', vary: 0, room: 1.3, by: SOFT_AT })), bus: 'dummies' },
     { ...cue('lift-bell', 'The lift is here', { force: 1, distance: 6 }, made('lift-ding', 0.5, { name: 'Bell', vary: 0, room: 0.8, by: SOFT_AT })), bus: 'dummies' },
     { ...cue('lift-door', 'Doors of the lift', { distance: 3, way: ['open', 'close'] }, made('lift-slide', 0.6, { name: 'They slide', vary: 0.4, room: 0.5, by: BODY_AT }), take('polymer', 0.5, { name: 'They meet', pitch: -8, at: 1.08, room: 0.6, when: { way: 'close' }, by: BODY_AT })), bus: 'dummies' },
     { ...cue('lift-start', 'The lift sets off', { force: 1, distance: 1 }, take('fall-weight', 0.6, { name: 'Jerk', pitch: -6, room: 0.5, by: SOFT_AT }), take('steel', 0.3, { name: 'Cables', pitch: -9, at: 0.1, room: 0.7, by: SOFT_AT })), bus: 'dummies' },

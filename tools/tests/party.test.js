@@ -100,6 +100,8 @@ test('what is not as it should be is not let in', async () => {
   assert.ok(!hears('harm', null) && !hears('harm', { net: 1, part: 'wing', harm: 1, raw: 1, power: 1 }) && !hears('harm', { net: 1, part: 'head', harm: -5, raw: 1, power: 1 }));
   assert.ok(!hears('box', { i: 0, x: NaN, z: 1 }) && hears('box', { i: 0, x: 1, z: 1 }));
   assert.ok(!hears('now', { phase: 'party', n: 1, wait: 0, left: 1, floor: 1, bosses: 0 }) && hears('now', { phase: 'fight', n: 1, wait: 0, left: 1, floor: 1, bosses: 0 }));
+  hears('now', { phase: 'fight', n: 1, wait: 0, left: 1, alarm: true, floor: 1, bosses: 0 });
+  assert.deepEqual(b.said('now').slice(-2).map(([, d]) => d.alarm), [false, true]);
   assert.equal(lookOf({ net: 1, id: 'dragon' }), null);
   guest.tell('crew', { you: 9, men: [] }); guest.tell('at0', { x: 'a' }); guest.tell('herd', 5);
   assert.equal(b.party.seat, 1); assert.ok(a.party.live);
