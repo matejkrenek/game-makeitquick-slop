@@ -18,11 +18,11 @@ const placeOf = id => id.split('-')[0], alone = id => id.endsWith('-ready');
 let copied = '', clock = 0, timer = null;
 
 // ---- Who is here
-const field = (which, value, label, empty = '') => `<input data-f="name-${which}" data-name="${which}" value="${esc(value)}" placeholder="${esc(empty)}" maxlength="${LONG}" autocomplete="off" spellcheck="false" aria-label="${esc(label)}" title="${esc(t('Click a name to change it'))}">`;
+const field = (which, value, label) => `<input data-f="name-${which}" data-name="${which}" value="${esc(value)}" maxlength="${LONG}" autocomplete="off" spellcheck="false" aria-label="${esc(label)}" title="${esc(t('Click a name to change it'))}">`;
 function man(p) {
   if (p.free) return `<li class="vacant"><span>${esc(t('Free place'))}</span></li>`;
   const sign = p.host ? t('host') : p.bot ? t('bot') : '', state = p.ready ? t('Ready') : p.playing ? t('Playing') : '';
-  return `<li class="${p.me ? 'own' : ''} ${p.bot ? 'bot' : ''}">${p.me ? field('me', p.name, t('Your name'), t('You')) : `<span>${esc(p.name)}</span>`}${sign ? `<small>${esc(sign)}</small>` : ''}${state ? `<em>${esc(state)}</em>` : ''}${p.ping ? `<small class="ping" data-ping="${esc(p.id)}">${p.ping} ms</small>` : ''}</li>`;
+  return `<li class="${p.me ? 'own' : ''} ${p.bot ? 'bot' : ''}"><span>${esc(p.name || t('You'))}</span>${sign ? `<small>${esc(sign)}</small>` : ''}${state ? `<em>${esc(state)}</em>` : ''}${p.ping ? `<small class="ping" data-ping="${esc(p.id)}">${p.ping} ms</small>` : ''}</li>`;
 }
 function crew(d, place) {
   if (d.teams) {
