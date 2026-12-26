@@ -1,8 +1,11 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
-  { version: '0.107.0', date: '2026-12-26', changes: [
+  { version: '0.108.0', date: '2026-12-26', changes: [
     ['In the browser you can download your progress as a file and upload it elsewhere: Settings, Saved game', 'V prohlížeči si můžeš postup stáhnout jako soubor a jinde ho nahrát: Nastavení, Uložená hra']
+  ] },
+  { version: '0.107.0', date: '2026-12-26', changes: [
+    ['Show FPS in Settings, Graphics: how fast the game runs is then in the corner while you play', 'Ukazovat FPS v Nastavení, Grafika: v rohu pak při hře vidíš, jak rychle běží']
   ] },
   { version: '0.106.2', date: '2026-12-26', changes: [
     ['The game for Windows and Linux can be made again', 'Hra pro Windows a Linux se dá znovu vyrobit'],
