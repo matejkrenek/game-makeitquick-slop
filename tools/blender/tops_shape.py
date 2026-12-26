@@ -18,6 +18,11 @@ FITS = {
     'jersey': dict(hem=945, over=True, ribs=(30, 46, 20), long=(0.975, 1.12), wide=(1.05, 1.06), pit=0.08, thick=5.0, soft=1.0, gravity=0.3, rub=0.8, loose=6, triangles=(4000, 1700), near=4200, seed=6),
     'puffer': dict(hem=945, over=True, ribs=(48, 56, 26), long=(0.965, 1.09), wide=(1.02, 1.02), pit=0.05, thick=7.0, soft=0.4, gravity=0.3, rub=0.5, loose=5, triangles=(4900, 2100), near=4500, seed=3),
 }
+FITS.update({
+    # calm = how much its cloth goes over hollows, keep = how firmly it keeps the shape it was cut in, cuffed = mm from the sleeve in to the cuff of a shirt, open = where the front goes apart and how far
+    'suit': dict(hem=905, over=True, ribs=(0, 13, 20), long=(0.995, 1.07), wide=(1.0, 1.03), pit=0.05, thick=5.0, soft=0.25, gravity=0.3, rub=0.6, loose=3, calm=36, keep=0.006, cuffed=7.0, open=(1012, 36), triangles=(3100, 1500), near=4200, seed=12),
+    'field': dict(hem=905, over=True, ribs=(0, 48, 20), long=(0.985, 1.12), wide=(1.02, 1.04), pit=0.07, thick=6.0, soft=0.5, gravity=0.3, rub=0.7, loose=8, calm=30, keep=0.0015, triangles=(3100, 1500), near=4200, seed=15),
+})
 SHEETS = ('front', 'back', 'sleeve', 'hem', 'cuff', 'collar')
 
 
@@ -27,13 +32,14 @@ class Garment:
 
 def around_body(man, fit):
     """The right half of the garment before it falls: points and faces, cut at its edges"""
-    low, high = np.array([-9.0, fit['hem'] - 30, -260]), np.array([760.0, 1580, 220])
+    low, high = np.array([-25.0, fit['hem'] - 30, -260]), np.array([760.0, 1580, 220])
     step = 4.0
     x, y, z = np.meshgrid(*[np.arange(a, b, step) for a, b in zip(low, high)], indexing='ij')
     p = np.stack([x, y, z], -1)
     down = man.down(p)
     a = ease(185, 235, np.abs(x)) * ease(-20, 40, down)
     waist = 9 * within(y, 1075, 1180, 60) * ease(-0.2, 1, np.abs(z) / 100)
+    cuff_ = fit['ribs'][1]
     trunk = 8 + fit['thick'] * 0.6 + fit['loose'] * ease(1420, 1250, y) + waist - 3 * ease(man.line - 60, man.line - 14, man.collar(p))
     if fit['over']:
         trunk = trunk + (25 - trunk) * ease(1125, 1035, y)
@@ -41,7 +47,12 @@ def around_body(man, fit):
         trunk = trunk + (4.5 - trunk) * ease(man.belt + 62, man.belt + 26, y)
     arm = 8 + fit['thick'] * 0.7 + 3 * ease(200, 380, down) - (4.5 + fit['thick'] * 0.2) * ease(man.cuff - 80, man.cuff - 25, down)
     trunk += 3 * (1 - a) * ease(1380, 1440, y) * ease(120, 165, np.abs(x))                   # the shoulder of the cloth is rounder
-    d = man.distance(p, 14) - trunk * (1 - a) - arm * a
+    if 'cuffed' in fit:                      # a wide sleeve, and a cuff that comes out of it
+        arm = 8 + fit['thick'] * 0.7 + 3 * ease(200, 380, down) - fit['cuffed'] * ease(man.cuff - cuff_ - 4, man.cuff - cuff_ + 3, down)
+    skin = man.distance(p, 14)
+    if 'calm' in fit:                        # stiff cloth goes over hollows of the chest and the back
+        skin = skin * a + (1 - a) * np.minimum(skin, man.distance(p, fit['calm']))
+    d = skin - trunk * (1 - a) - arm * a
     points, faces, _, _ = marching_cubes(d.astype(np.float32), 0.0, spacing=(step,) * 3)
     points = points + low
     simple = pyfqmr.Simplify()
@@ -65,6 +76,10 @@ def around_body(man, fit):
     keep(lambda p: man.line - man.collar(p))
     keep(lambda p: np.where((p[:, 0] > 260) & (man.down(p) > 300), 50, p[:, 1] - fit['hem']))
     keep(lambda p: np.where(p[:, 0] > 260, man.cuff - man.down(p), 50))
+    if 'open' in fit:                        # the front goes apart under the last button
+        high, wide = fit['open']
+        gap = lambda p: wide * (np.clip(high - p[:, 1], 0, None) / (high - fit['hem'])) ** 1.4
+        keep(lambda p: np.where((p[:, 2] < 0) & (p[:, 1] < high) & (p[:, 0] < 200), p[:, 0] - gap(p), 50))
     pieces = connected_components(coo_matrix((np.ones(len(faces) * 2), (faces[:, [0, 1]].ravel(), faces[:, [1, 2]].ravel())), shape=(len(points),) * 2), directed=False)[1]
     faces, _, points = used_only(faces[pieces[faces[:, 0]] == np.bincount(pieces[faces[:, 0]]).argmax()], points)
     return points, faces
@@ -166,6 +181,8 @@ def garment(man, fit, frames=150, say=print):
     top = fit['hem'] + hem - 14 if hem else man.belt + 32                     # held by the ribs or by the belt
     hold = np.maximum.reduce([ease(collar + 14, collar, man.ring.query(whole)[0]), 0.9 * ends * ease(man.cuff - cuff, man.cuff - cuff + 14, man.down(whole)), 0.35 * ease(1450, 1500, whole[:, 1]) * (np.abs(whole[:, 0]) < 130),
                               (0.9 if fit['over'] else 1.0) * ease(top + 14, top, whole[:, 1]) * (q[:, 0] < 260)])
+    if fit['over'] and not hem:              # a jacket hangs from the shoulders and keeps its shape
+        hold = np.maximum.reduce([ease(collar + 14, collar, man.ring.query(whole)[0]), 0.9 * ends * ease(man.cuff - cuff, man.cuff - cuff + 14, man.down(whole)), fit['keep'] * ease(230, 190, q[:, 0]), 4 * fit['keep'] * ease(fit['hem'] + 40, fit['hem'], whole[:, 1]) * (q[:, 0] < 260)])
     fallen = fall(whole, both, long, man.melted(6), man.low, 3.0, off, hold, frames=frames, bend=fit['soft'], gravity=9810 * fit['gravity'], rub=fit['rub'], thick=fit['thick'], near=fit['thick'] * 2.6, noise=(fit['seed'], 0.8))
     say('fell')
     # Sleeves are the same on both sides, one is the mirror of the other and they share their pictures
