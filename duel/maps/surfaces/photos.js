@@ -26,5 +26,6 @@ export const PHOTOS = {
   marks: { metres: 1, mean: [1, 1, 1] },
   films: { metres: 1, mean: [1, 1, 1] },
   posters: { metres: 1, mean: [1, 1, 1] },
+  posters2: { metres: 1, mean: [1, 1, 1] },
   writing: { metres: 1, mean: [1, 1, 1] }
 };

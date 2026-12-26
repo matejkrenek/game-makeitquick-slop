@@ -1,22 +1,24 @@
-// Pictures in the hospital, made once for the page: `posters` hang on walls and lie on tables (posters.webp, made by tools/posters), `shown` shines by itself (coloured glass), `films` are real X-rays on a lamp, `goods` are what the vending machine sells
-//   kit.put('posters', sheet(3, 0.42, 0.56), at, { uv: 'own' });   kit.put('shown', lit(LIT.window, 0.86, 1.48), at, { uv: 'own' });   kit.put('films', film(FILMS.chest, 0.42, 0.52), at, { uv: 'own' });   kit.put('telly', telly('old', 0.5, 0.4), at, { uv: 'own' })
+// Pictures in the hospital, made once for the page: `posters` and `posters2` hang on walls and lie on tables (posters.webp and posters2.webp, made by tools/posters), `shown` shines by itself (coloured glass), `films` are real X-rays on a lamp, `goods` are what the vending machine sells
+//   kit.put(sheetOf(3), sheet(3, 0.42, 0.56), at, { uv: 'own' });   kit.put('shown', lit(LIT.window, 0.86, 1.48), at, { uv: 'own' });   kit.put('films', film(FILMS.chest, 0.42, 0.52), at, { uv: 'own' });   kit.put('telly', telly('old', 0.5, 0.4), at, { uv: 'own' })
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { NOISE, canvasTexture, dice } from '../../duel/maps/large/kit.js';
 import { photo } from '../../duel/maps/surfaces/photo.js';
 
 const { PI, sin, cos, floor } = Math, FONT = '"Barlow Condensed", "Arial Narrow", sans-serif';
-// Papers and signs, in the order of the picture: 12 big ones, 4 in a row, then drawings of children, 5 in a row
-export const SHEETS = { eyes: 0, smoking: 1, calendar: 2, voltage: 3, danger: 4, pills: 5, scale: 6, grass: 7, stare: 8, straftat: 9, mac: 10, gold: 11, house: 12, family: 13, monster: 14, dino: 15, bed: 16, rainbow: 17, cat: 18, needle: 19, robot: 20 };
-export const DRAWINGS = Object.values(SHEETS).slice(12);
+// Papers and signs, in the order of the pictures. In the first one 12 big ones, 4 in a row, then drawings of children, 5 in a row. In the second one 30 of them, 6 in a row, the last four are signs of metal
+export const SHEETS = { eyes: 0, smoking: 1, calendar: 2, voltage: 3, danger: 4, pills: 5, scale: 6, grass: 7, stare: 8, straftat: 9, mac: 10, gold: 11, house: 12, family: 13, monster: 14, dino: 15, bed: 16, rainbow: 17, cat: 18, needle: 19, robot: 20,
+  skill: 21, mewing: 22, wifi: 23, milk: 24, energy: 25, jab: 26, aura: 27, delulu: 28, rizz: 29, rot: 30, legday: 31, hydrate: 32, kidney: 33, bitr: 34, reviews: 35, wanted: 36, film: 37, basement: 38, band: 39, ai: 40, shrimp: 41, paylater: 42, diploma: 43, employee: 44, menu: 45, slivovice: 46, bite: 47, parking: 48, fire: 49, feed: 50 };
+export const DRAWINGS = Object.values(SHEETS).slice(12, 21), PLATES = Object.values(SHEETS).slice(47);
+export const sheetOf = i => i < 21 ? 'posters' : 'posters2';   // the material of a paper
 // Advertisements and jokes. BORROWED are those about somebody else's game or joke: with false here none of them hangs anywhere, before the game is sold without a permission
 const BORROWED = true;
-export const ADS = [SHEETS.pills, SHEETS.scale, SHEETS.grass, SHEETS.stare, ...BORROWED ? [SHEETS.straftat, SHEETS.mac, SHEETS.gold] : []];
+export const ADS = [SHEETS.pills, SHEETS.scale, SHEETS.grass, SHEETS.stare, ...BORROWED ? [SHEETS.straftat, SHEETS.mac, SHEETS.gold] : [], ...Object.values(SHEETS).slice(21, 47)];
 export const LIT = { window: 0 }, FILMS = { chest: 0, skull: 1, hand: 2, brain: 3 };
 const cut = (g, i, cols, rows) => { const uv = g.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, (i % cols + 0.004 + uv.getX(k) * 0.992) / cols, 1 - (floor(i / cols) + 0.996 - uv.getY(k) * 0.992) / rows); return g; };
 // A paper of 3 : 4, w x h metres. It is bent a little, `bend` = how far its corners stand off, in metres
 export function sheet(i, w, h, bend = 0) {
-  const n = bend ? 6 : 1, g = new THREE.PlaneGeometry(w, h, n, n), { position: p, uv } = g.attributes, [x, y, a, b] = i < 12 ? [i % 4 / 4, floor(i / 4) / 4, 1 / 4, 1 / 4] : [(i - 12) % 5 / 5, 3 / 4 + floor((i - 12) / 5) / 8, 1 / 5, 1 / 8];
+  const n = bend ? 6 : 1, g = new THREE.PlaneGeometry(w, h, n, n), { position: p, uv } = g.attributes, [x, y, a, b] = i > 20 ? [(i - 21) % 6 / 6, floor((i - 21) / 6) / 5, 1 / 6, 1 / 5] : i < 12 ? [i % 4 / 4, floor(i / 4) / 4, 1 / 4, 1 / 4] : [(i - 12) % 5 / 5, 3 / 4 + floor((i - 12) / 5) / 8, 1 / 5, 1 / 8];
   for (let k = 0; k < uv.count; k++) { const u = uv.getX(k) * 2 - 1, v = uv.getY(k) * 2 - 1; if (bend) p.setZ(k, bend * (0.25 * (1 - u * u) * (1 + 0.6 * v) + (u * v * (i % 2 ? 1 : -1) > 0 ? (u * v) ** 4 : 0))); uv.setXY(k, x + a * (0.002 + uv.getX(k) * 0.996), 1 - y - b * (0.998 - uv.getY(k) * 0.996)); }
   if (bend) g.computeVertexNormals();
   return g;
@@ -149,7 +151,7 @@ function television() {
 }
 export const createPictures = () => ({
   telly: television(),
-  posters: photo('posters', { vertexColors: true, alphaTest: 0.5, sharp: 16 }),
+  posters: photo('posters', { vertexColors: true, alphaTest: 0.5, sharp: 16 }), posters2: photo('posters2', { vertexColors: true, alphaTest: 0.5, sharp: 16 }),
   goods: new THREE.MeshBasicMaterial({ vertexColors: true, map: canvasTexture(2048, 1024, goods), color: new THREE.Color(1.15, 1.15, 1.1) }),
   shown: new THREE.MeshBasicMaterial({ vertexColors: true, map: canvasTexture(256, 256, shown), color: new THREE.Color(1.5, 1.5, 1.5) }),
   films: new THREE.MeshBasicMaterial({ vertexColors: true, map: photo('films').map, color: new THREE.Color(1.5, 1.5, 1.5) }),
