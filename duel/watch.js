@@ -1,9 +1,10 @@
 // The player sees themselves from the outside in 1 v 1, with a dummy that only stands there and takes everything, and with a picture of how the moves of the body go over into each other. For tuning of animations.
 // Players never get it, watch.players.js is in their page instead of this file, and it works only with the editors (developer mode of the engine).
 // Who is seen is a second fighter led by the player exactly as a friend is led in a duel over the internet, so it is what a friend sees, only without the way there. The game itself goes on by the eyes of the player.
-//   KEYS: P another view, O the dummy on and off, J the dummy in front of the player, L the chain of moves. The wheel = how far the camera is
+//   KEYS: P another view, O the dummy on and off, J the dummy in front of the player, M combos count on the dummy, U the chain of moves. The wheel = how far the camera is
 import { dev } from 'engine';
 import { Box3, PerspectiveCamera, Ray, Vector3 } from 'three';
+import { FINISH } from '../arena/combo.js';
 import { STRIKES } from '../arena/strikes.js';
 import { PALE, LIME, WARM, RED, keycap, write } from '../ui/draw.js';
 import { clear } from './brain.js';
@@ -11,7 +12,7 @@ import { WINDOW, createChain, doing } from './chain.js';
 import { createOpponent } from './opponent.js';
 
 // How it begins, the debug menu sets it before it opens the duel
-export const training = { dummy: false, view: 'own', chain: false };
+export const training = { dummy: false, view: 'own', chain: false, combos: false };
 export const VIEWS = { own: 'Own eyes', behind: 'From behind', front: 'From the front', side: 'From the side', still: 'Standing camera' };
 
 const TURN = { behind: 0, front: Math.PI, side: Math.PI / 2 }, FAR = { behind: 2.6, front: 3, side: 3.4, still: 4.5 }, LEAST = 1.2, MOST = 9, LOST = 9, ROOM = 1.7, AHEAD = 0.5, ASIDE = [0, 0.5, -0.5, 1, -1, 1.5, -1.5, 2.1, -2.1];   // rad and m the camera is from the player, m the wheel goes to, m from which the standing camera comes nearer, m under which a wall is too near behind the camera and it goes aside, rad where it tries to, m in front of the player that is the middle of the view from the side
@@ -28,6 +29,7 @@ export function createWatch({ shooter, begin }) {
   const camera = new PerspectiveCamera(55, 1, 0.05, 250), chain = createChain(), box = new Box3(), ray = new Ray(), hit = new Vector3();
   const middle = new Vector3(), at = new Vector3(), side = new Vector3(), way = new Vector3(), spot = new Vector3(), from = new Vector3();
   let stage = null, foe = null, body = null, ground = null, room = null, double = null, making = null, worn = '', wait = 0, now = null, acts = [], shown = false, turn = 0, stands = false, aside = 0, wants = 0, hidden = 0, marks = [], blow = null, note = null, lies = 0, calm = 0, zoom = 1;
+  let score = null;   // of combos on the dummy: { points, kills, best: the highest combo a kill came out of, last: { points, times, by } }
   const mirror = { at: () => now, due: () => acts.splice(0), counts: () => true, claim: nothing, led: true, human: true };
 
   // The second fighter is made when it is first wanted
@@ -109,7 +111,9 @@ export function createWatch({ shooter, begin }) {
 
   // --- The dummy
   const clean = () => { stage.blood?.clear(); foe.shooter.tidy(); };
-  function dummy() {
+  // anew = the training begins
+  function dummy(anew = false) {
+    if (anew) score = null;
     const { person } = stage, p = person.position, eye = [p.x, 1.2, p.z];
     let to = null;
     for (const far of [2.2, 1.5]) for (const off of [0, 0.5, -0.5, 1, -1, 1.7, -1.7, 2.5, -2.5, Math.PI]) {
@@ -131,8 +135,9 @@ export function createWatch({ shooter, begin }) {
   }
 
   const watch = {
-    actions: { watchView: ['KeyP'], watchDummy: ['KeyO'], watchHere: ['KeyJ'], watchChain: ['KeyU'] },
+    actions: { watchView: ['KeyP'], watchDummy: ['KeyO'], watchHere: ['KeyJ'], watchCombos: ['KeyM'], watchChain: ['KeyU'] },
     get training() { return dev.on && training.dummy; },
+    get combos() { return watch.training && training.combos; },   // moves multiply the points of a kill as in a match
     get on() { return dev.on && !!stage; },
     get tunes() { return dev.on && (training.dummy || training.chain || training.view !== 'own'); },   // moves are looked at: T is free slow motion then, not Focus
     get double() { return double; },   // for tests
@@ -159,6 +164,8 @@ export function createWatch({ shooter, begin }) {
       if (note && note.age < 0.03 && !strike) { note.harm += harm; note.left = Math.max(0, foe.health); note.dead ||= dead; return; }   // pellets of one shot
       note = { what: strike ? STRIKES[strike].name : shooter.kind.name, part: PARTS[part.split('_')[0]], harm, left: Math.max(0, foe.health), dead, x, z, far: 0, age: 0 };
     },
+    // The dummy fell with combos on. by = one of FINISH or ''
+    paid(points, times, by) { score = { points: (score?.points ?? 0) + points, kills: (score?.kills ?? 0) + 1, best: Math.max(score?.best ?? 1, times), last: { points, times, by } }; },
     // Somebody hit the player
     felt(...how) { blow = how; if (shown) double.figure.hit(...how); },
     // Before the shooter, which takes the wheel for itself
@@ -175,6 +182,7 @@ export function createWatch({ shooter, begin }) {
       if (pressed(s, 'watchChain')) training.chain = !training.chain;
       if (pressed(s, 'watchDummy')) { training.dummy = !training.dummy; begin(); return; }
       if (pressed(s, 'watchHere') && training.dummy) dummy();
+      if (pressed(s, 'watchCombos') && training.dummy) { training.combos = !training.combos; score = null; shooter.combo.reset(); }
       if (training.dummy) tend(dt);
       if (training.view !== 'own' && !double) making ??= make().catch(e => { console.error(e); training.view = 'own'; making = null; });
       const outside = !own();
@@ -213,9 +221,9 @@ export function createWatch({ shooter, begin }) {
   }
   function draw(g, h, outside) {
     const x = 10, wide = 150, name = 46, high = 9, line = 9.5, top = 20;
-    const keys = [['P', training.view !== 'own' && !double ? 'It is being prepared…' : VIEWS[training.view] + (outside ? ', wheel: how far' : '')], ['O', training.dummy ? 'Dummy stands there' : 'Dummy is off'], ...training.dummy ? [['J', 'Dummy in front of me']] : [], ['U', training.chain ? 'Chain of moves' : 'Chain is off'], ['T', shooter.slow ? `${shooter.slow} times slower` : 'Slow motion']];
-    const { samples, time } = chain, rows = training.chain ? chain.rows() : [], told = training.dummy && note ? 22 : 0;
-    let y = top + 6 + keys.length * 12 + told + rows.length * (high + 2) + 4;
+    const keys = [['P', training.view !== 'own' && !double ? 'It is being prepared…' : VIEWS[training.view] + (outside ? ', wheel: how far' : '')], ['O', training.dummy ? 'Dummy stands there' : 'Dummy is off'], ...training.dummy ? [['J', 'Dummy in front of me'], ['M', training.combos ? 'Combos count' : 'Combos are off']] : [], ['U', training.chain ? 'Chain of moves' : 'Chain is off'], ['T', shooter.slow ? `${shooter.slow} times slower` : 'Slow motion']];
+    const { samples, time } = chain, rows = training.chain ? chain.rows() : [], told = training.dummy && note ? 22 : 0, scored = watch.combos && score ? 22 : 0;
+    let y = top + 6 + keys.length * 12 + told + scored + rows.length * (high + 2) + 4;
     const steps = training.chain ? chain.steps.slice(-Math.max(1, Math.floor((h - 44 - y) / line))) : [];
     // All of it on one dark sheet, so that it can be read over any wall
     g.fillStyle = 'rgba(12,15,13,.66)'; g.beginPath(); g.roundRect(x - 5, top, name + wide + 10, y - top + steps.length * line, 3); g.fill();
@@ -225,6 +233,12 @@ export function createWatch({ shooter, begin }) {
       write(g, `${note.what}: ${note.part}, ${note.harm} harm`, x, y, { color: WARM, shadow: false });
       write(g, `${note.dead ? 'Down' : `${Math.round(note.left)} health left`}, thrown ${note.far.toFixed(1)} m`, x, y + 10, { color: note.dead ? RED : PALE, shadow: false });
       y += told;
+    }
+    if (scored) {
+      const { points, kills, best, last } = score;
+      write(g, `+${last.points}: combo ×${last.times.toFixed(1)}${last.by ? `, ${FINISH[last.by].short} ×${FINISH[last.by].times}` : ''}`, x, y, { color: LIME, shadow: false });
+      write(g, `${points} points, ${kills} down, best ×${best.toFixed(1)}`, x, y + 10, { shadow: false });
+      y += scored;
     }
     if (!samples.length || !training.chain) return;
     y -= 4;

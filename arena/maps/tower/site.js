@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { cast, worn } from './cement.js';
 import { bar, pipe } from '../things.js';
 import { SMALL, cable } from './lines.js';
+import { compressor } from './compressor.js';
 import { glass } from './glass.js';
 import { lunch } from './lunch.js';
 import { board } from './signs.js';
@@ -16,7 +17,7 @@ export const PAINT = [['#8f3b26', '#2e5a78', '#5d6a3c'], ['#a8842c', '#37505c', 
 export const cyl = (kit, name, r, long, at, { lie = '', seg = 14, r2 = r, ...o } = {}) => { const g = new THREE.CylinderGeometry(r2, r, long, seg); if (lie === 'x') g.rotateZ(PI / 2); if (lie === 'z') g.rotateX(PI / 2); kit.put(name, g, at, o); };
 export const shade = (rnd, c, much = 0.12) => '#' + new THREE.Color(c).multiplyScalar(1 + rnd.of(-much, much)).getHexString();
 // A wheel that stands across z: tyre with a profile, rim, bolts
-function wheel(kit, r, wide, [x, y, z], rim = PALE) {
+export function wheel(kit, r, wide, [x, y, z], rim = PALE) {
   const e = wide * 0.28, side = [[r * 0.55, -wide / 2], [r - e, -wide / 2], [r, -wide / 2 + e], [r, wide / 2 - e], [r - e, wide / 2], [r * 0.55, wide / 2]].map(p => new THREE.Vector2(...p));
   kit.put('rubber', new THREE.LatheGeometry(side, 22).rotateX(PI / 2), [x, y, z], { tint: '#1a1b1c' });
   cyl(kit, 'iron', r * 0.58, wide * 0.7, [x, y, z], { lie: 'z', seg: 18, tint: rim }); cyl(kit, 'iron', r * 0.2, wide * 0.92, [x, y, z], { lie: 'z', seg: 10, tint: GREY });
@@ -116,15 +117,6 @@ export const DRAWN = {
     for (const s of [-1, 1]) { wheel(kit, 0.3, 0.2, [0.42, 0.3, s * 0.48], body.tint); wheel(kit, 0.23, 0.17, [-0.88, 0.23, s * 0.46], body.tint); kit.box('lit', 0.03, 0.1, 0.14, [0.62, 1.5, s * 0.42], { edge: 0.004, tint: '#8f8a7c' }); }
     kit.box('stripes', 0.006, 0.18, 0.8, [-1.234, 0.62, 0], { edge: 0 });
   },
-  // A platform on scissors, folded
-  lifter(kit, rnd) {
-    const [[w, h, d]] = PIECES.lifter, blue = { tint: rnd.pick(['#2f6a9a', ORANGE, '#3f7a52']), edge: 0.02 };
-    kit.box('painted', w - 0.1, 0.34, d - 0.16, [0, 0.14, 0], blue); for (const a of [-1, 1]) for (const b of [-1, 1]) wheel(kit, 0.17, 0.12, [a * (w / 2 - 0.3), 0.17, b * (d / 2 - 0.07)]);
-    for (let i = 0; i < 4; i++) for (const s of [-1, 1]) for (const k of [-1, 1]) bar(kit, 'iron', [-w / 2 + 0.16, 0.52 + i * 0.1 + (k > 0 ? 0 : 0.09), s * 0.26], [w / 2 - 0.16, 0.52 + i * 0.1 + (k > 0 ? 0.09 : 0), s * 0.26], 0.022, { tint: '#6d7477' });
-    kit.box('painted', w, 0.07, d, [0, 0.95, 0], blue); kit.box('iron', w - 0.06, 0.012, d - 0.06, [0, 1.02, 0], { tint: '#6d7477', edge: 0 });
-    for (const a of [-1, 1]) for (const b of [-1, 1]) kit.box('painted', 0.04, h - 1.02, 0.04, [a * (w / 2 - 0.02), 1.02, b * (d / 2 - 0.02)], { tint: YELLOW, edge: 0.004 }); for (const b of [-1, 1]) kit.box('painted', w, 0.035, 0.035, [0, h - 0.04, b * (d / 2 - 0.02)], { tint: YELLOW, edge: 0.004 });
-    kit.box('painted', 0.12, 0.14, 0.24, [w / 2 - 0.1, h - 0.14, d / 2 - 0.16], { tint: BLACK, edge: 0.015 }); kit.box('stripes', w - 0.2, 0.08, 0.006, [0, 0.955, d / 2 + 0.002], { edge: 0 });
-  },
   glass,   // glass.js
   // Rolls of insulation, two rows
   rolls(kit, rnd) {
@@ -157,15 +149,7 @@ export const DRAWN = {
     kit.box('iron', w, 0.03, d, [0, h - 0.03, 0], o); for (const s of [-1, 1]) kit.put('wire', new THREE.PlaneGeometry(w - 0.08, h - 0.1), [0, h / 2, s * (d / 2 - 0.03)], {});
     for (let i = 0; i < 4; i++) for (const z of [-0.18, 0.18]) { const x = (i - 1.5) * 0.27, tint = rnd.pick(['#7a2a1e', '#2f4f74', '#9aa09a', '#b98a1e']), tall = rnd.of(1.2, 1.35); kit.put('painted', new THREE.LatheGeometry([[0, 0], [0.115, 0.005], [0.12, 0.03], [0.12, tall - 0.14], [0.1, tall - 0.07], [0.04, tall - 0.01], [0.03, tall + 0.04], [0, tall + 0.04]].map(p => new THREE.Vector2(...p)), 18), [x, 0.06, z], { tint }); kit.box('iron', 0.09, 0.05, 0.03, [x, tall + 0.1, z], { tint: '#b99a4a', edge: 0.004 }); }
   },
-  // A compressor on two wheels with its hose
-  compressor(kit, rnd) {
-    const [[w, h, d]] = PIECES.compressor, tint = rnd.pick(['#b98a1e', '#8f2f1f', '#37607a']);
-    kit.box('painted', w - 0.5, h - 0.42, d - 0.2, [-0.1, 0.36, 0], { tint, edge: 0.08 }); kit.box('painted', w - 0.44, 0.14, d - 0.14, [-0.1, 0.26, 0], { tint: BLACK }); for (const s of [-1, 1]) { wheel(kit, 0.29, 0.17, [-0.15, 0.29, s * (d / 2 - 0.09)]); kit.put('painted', new THREE.TorusGeometry(0.34, 0.03, 6, 16, PI), [-0.15, 0.3, s * (d / 2 - 0.09)], { tint: BLACK, scale: [1, 1, 2.6] }); }
-    tubes(kit, 'iron', 0.03, [[[0.5, 0.32, 0.3], [w / 2 - 0.02, 0.32, 0]], [[0.5, 0.32, -0.3], [w / 2 - 0.02, 0.32, 0]], [[0.82, 0.32, 0], [0.82, 0.03, 0]]], { tint: BLACK });
-    for (const s of [-1, 1]) for (let i = 0; i < 8; i++) kit.box('dark', 0.5, 0.02, 0.006, [-0.4, 0.55 + i * 0.045, s * (d / 2 - 0.1)], { edge: 0 }); kit.box('dark', 0.32, 0.2, 0.01, [0.35, 0.65, d / 2 - 0.098], { edge: 0 }); for (const x of [0.27, 0.42]) cyl(kit, 'trim', 0.04, 0.012, [x, 0.77, d / 2 - 0.09], { lie: 'z', tint: '#e2e4df' });
-    cyl(kit, 'iron', 0.04, 0.16, [-0.7, h - 0.02, 0.2], { tint: '#383d40' }); for (let i = 0; i < 4; i++) kit.put('rubber', new THREE.TorusGeometry(0.26 + i * 0.012, 0.018, 6, 24).rotateX(PI / 2), [0.2, h - 0.04 + i * 0.03, 0], { tint: '#b7401f' });
-    cable(kit, [[0.45, h - 0.02, 0], [0.75, 0.8, 0.35], [0.8, 0.05, 0.55], [1.3, 0.018, 0.8], [1.9, 0.018, 0.5]], 0.018, { tint: '#b7401f', n: 26, end: '#8d9598' });
-  },
+  compressor,   // compressor.js
   // Water in a white tank inside a cage of tubes
   tank(kit, rnd) {
     const [[w, h, d]] = PIECES.tank; pallet(kit, rnd, w, d); kit.box('plastic', w - 0.08, h - 0.2, d - 0.08, [0, 0.14, 0], { tint: '#c9cdc4', edge: 0.07 }); cyl(kit, 'plastic', 0.12, 0.05, [0, h - 0.02, 0], { tint: '#a3261a', seg: 20 });
