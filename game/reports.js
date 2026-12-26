@@ -4,7 +4,7 @@
 //   mode_opened { friends }                                          the mode is in every event: range, zombies, free, teams, assembly, tutorial, or menu
 //   match_finished { won, map, level, players, points, friends }     a match to its end
 //   zombies_finished { map, wave, score, friends }                   also when the player left before the end
-//   weapon_built { weapon, helped, seconds }
+//   weapon_built { weapon, seconds }
 //   achievement_finished { achievement }
 // Answers of the player go the same way, but by their own hand, so also without that permission: feedback_given (the page Feedback: ratings from 1 to 5, favourite, friend, topic, text, mail) and game_rated (the window after a game: mode, fun, level, bug, text), both with the browser and the size of its window. Without the permission, and always with an e-mail, each has a random number of its own, so that nobody can be followed by them
 // Whatever else is sent has to be in the text of the question too (menu/ask.js). Names of events and ids are what graphs are made of, so they do not change

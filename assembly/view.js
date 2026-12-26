@@ -12,7 +12,6 @@ import { createHeat } from '../game/tension.js';
 import { achieve } from '../achievements/own.js';
 import { telemetry } from '../game/telemetry.js';
 import { tr } from '../lang/index.js';
-import { keys } from '../ui/keys.js';
 import { createMenu } from '../menu/index.js';
 import { behind, pages, QUIET, screen } from '../ui/menu.js';
 import { hudOf } from '../ui/places.js';
@@ -25,19 +24,16 @@ import * as glock19 from './glock-19.js';
 
 // Weapons that can be chosen, by their ids in range/weapons.js. Another one = its routine here, its id in BUILT of achievements/list.js and its grips in grips.js
 export const ROUTINES = { 'glock-19': glock19, 'cz-p10c': glock19, 'walther-pdp': glock19, 'desert-eagle': deagle, 'colt-1911': colt };
-const FAST = 2.4, STEP = 1 / 45, RISE = 0.5, STAY = 1.3;   // Space; the longest step of the hands, s; from the table to the eyes, s; after the last shot, s
-const KEYS = [[[['@fire'], 'Hold and move the mouse: do it'], [['Space'], 'Hold: the hands do it alone'], [['@slow'], 'Slow motion'], [['Wheel'], 'How slow'], [['Mouse'], 'Look around a little']], [[['@fire'], 'Test shot'], [['@aim'], 'Aim'], [['@up', '@left', '@down', '@right'], 'Walk'], [['Esc'], 'Pause']]];
-const KEPT = ['fire', 'slow', 'help'];   // controls of the shooter that mean something here
+const STEP = 1 / 45, RISE = 0.5, STAY = 1.3;   // the longest step of the hands, s; from the table to the eyes, s; after the last shot, s
+const KEYS = [[[['@fire'], 'Hold and move the mouse: do it'], [['Mouse'], 'Look around a little']], [[['@fire'], 'Test shot'], [['@aim'], 'Aim'], [['@up', '@left', '@down', '@right'], 'Walk'], [['Esc'], 'Pause']]];
 
 export const screens = () => [
   screen('assembly', 'Assembly', hudOf([
     ['text', { name: 'Speed', a: 'lt', x: 10, y: 6, w: 60, h: 12, text: '{fps} fps', font: 'small', color: '#9aa097', edge: 'none' }],
     ['assembly-steps', { a: 'ct', x: 0, y: 10, w: 220, h: 26 }],
+    ['hud-message', { name: 'Task', a: 'ct', x: 0, y: 14, w: 420, h: 14, text: '{task}' }],
     ['hud-rounds', { a: 'cb', x: 0, y: -10, w: 92, h: 30, show: 'testing' }],
-    ['text', { name: 'Slow motion', a: 'lb', x: 11, y: -10, w: 200, h: 14, text: '{slow}', font: 'small' }],
-    ['assembly-act', { a: 'cb', x: 0, y: -30, w: 360, h: 44 }],
-    ['hud-hints', { a: 'cb', x: 0, y: -10, w: 400, h: 14, load: false, show: 'working' }],
-    ['hud-hints', { name: 'What to do with it', a: 'cb', x: 0, y: -52, w: 400, h: 14, load: false, show: 'testing' }]
+    ['assembly-act', { a: 'cb', x: 0, y: -16, w: 360, h: 44 }]
   ])),
   ...pages('assembly', ['pick', 'away', 'settings', 'graphics', 'keys', 'controls', 'over'])
 ];
@@ -50,17 +46,17 @@ export function createAssemblyStage(host, { menu, loadout: pack, crates, music }
     works.set(kind.id, work);
     return work;
   } });
-  let range = null, body = null, rise = 0, empty = 0, took = 0, helped = false;   // helped = the hands did something alone, it is no time to keep
+  let range = null, body = null, rise = 0, empty = 0, took = 0;
   const work = () => works.get(shooter.kind.id);
   // Everything lies on the table and the hands beside it
   function reset() {
     const { routine } = ROUTINES[shooter.kind.id], { person, data } = stage, one = work();
     if (one.on) one.leave();
     shooter.renew(); range.newPaper(); shooter.gun.bodies.clear();
-    rise = empty = took = 0; helped = false;
+    rise = empty = took = 0;
     person.yaw = person.pitch = person.leaning = 0; person.crouching = false;
     one.play(routine({ chance: Math.random }), START);
-    Object.assign(data, { begun: false, over: false, testing: false, working: true, slow: '', act: null, steps: one.score.chapters.map(c => c.t), length: one.score.length });
+    Object.assign(data, { begun: false, over: false, testing: false, act: null, steps: one.score.chapters.map(c => c.t), length: one.score.length });
     for (let i = 0; i < 12; i++) hands(0.06, i ? 0 : 1e-4);   // the player is bent over it at once
     body.show(false);
     tell();
@@ -69,9 +65,8 @@ export function createAssemblyStage(host, { menu, loadout: pack, crates, music }
   function tell() {
     const one = work(), { data } = stage;
     data.chapter = one.on ? one.chapter : ''; data.at = one.on ? one.t : data.length;
-    data.hints = !one.on ? [['', data.testing ? 'Test it on the paper' : '']] : rise ? [] : [['Space', 'Do it for me'], [keys.name('slow'), 'Slow motion']];
+    data.task = data.testing ? tr('Test it on the paper') : '';
     data.act = one.act && Object.assign(data.act ?? {}, { text: tr(one.act.text, ...one.act.with), way: one.act.way, k: one.k, held: one.held });
-    data.slow = shooter.slow ? tr('Time runs {0} times slower', shooter.slow) : '';
   }
   // From the table to the eyes: the weapon is the player's again
   function raise(dt) {
@@ -80,15 +75,15 @@ export function createAssemblyStage(host, { menu, loadout: pack, crates, music }
     if (person.focus) person.focus = null;
     rise = Math.max(0, rise - dt);
     one.letLay(rise / RISE);
-    if (!rise) { one.leave(); data.testing = true; data.working = false; body.show(true); }
+    if (!rise) { one.leave(); data.testing = true; body.show(true); }
   }
   let use = null;   // what an action of a screen does, for the pages of the menu too
   const page = createMenu(host, { act: id => use({ snd: QUIET }, 'do', id, stage) });
   const stage = createStage3d(host, {
     look: LOOK,
     live: ['assembly'], guard: true, away: 'assembly-away', light: [0, 1.5, 0.1], person: { x: 0, z: -0.31 },
-    data: { keys: KEYS, fps: 0, slow: '', hints: [], chapter: '', at: 0, length: 1, steps: [], testing: false, working: true, act: null, best: '', begun: false, over: false, loading: false, packing: false, picks: list.map(w => w.id), took: '', hits: '', shooter },
-    actions: Object.fromEntries(Object.entries(shooter.actions).map(([id, keys]) => [id, KEPT.includes(id) ? keys : []])),
+    data: { keys: KEYS, fps: 0, task: '', chapter: '', at: 0, length: 1, steps: [], testing: false, act: null, best: '', begun: false, over: false, loading: false, packing: false, picks: list.map(w => w.id), took: '', hits: '', shooter },
+    actions: Object.fromEntries(Object.entries(shooter.actions).map(([id, keys]) => [id, id === 'fire' ? keys : []])),
     async build(s) {
       shooter.join(s);
       range = await buildRange(s, shooter);
@@ -100,23 +95,22 @@ export function createAssemblyStage(host, { menu, loadout: pack, crates, music }
       reset();
     },
     frame(dt, s) {
-      const real = dt / s.loop.speed, { data } = s, one = work(), press = s.input.down('fire'), alone = one.on && s.input.down('help'), n = Math.max(1, Math.ceil(dt / STEP));
-      if (one.on) { if (press && !one.held) one.click(); one.held = press; one.alone = alone; if (alone) helped = true; }
-      // Small steps also when the hands hurry or the picture is slow, so that nothing is passed over
+      const { data } = s, one = work(), press = s.input.down('fire'), n = Math.max(1, Math.ceil(dt / STEP));
+      if (one.on) { if (press && !one.held) one.click(); one.held = press; }
+      // Small steps also when the picture is slow, so that nothing is passed over
       for (let i = 0; i < n; i++) { shooter.update(dt / n, s); if (i === n - 1) body.pose(dt, shooter.gun.hands.arms); raise(dt / n); shooter.after(dt / n, s); }
       range.update(dt);
       body.draw(dt);
-      if (alone && one.on && !rise) s.loop.speed = FAST;
-      if (one.on) took += real;
-      heat.update(real); music.feel(heat.now); music.update(real);
+      if (one.on) took += dt;
+      heat.update(dt); music.feel(heat.now); music.update(dt);
       tell();
       data.fps = s.loop.fps;
       if (!data.testing || shooter.rounds) return;
-      if ((empty += real) < STAY) return;
-      const holes = range.holes().length, best = keepBest(shooter.kind.id, helped ? 0 : took);
+      if ((empty += dt) < STAY) return;
+      const holes = range.holes().length, best = keepBest(shooter.kind.id, took);
       Object.assign(data, { over: true, took: `${took.toFixed(1)} s`, best: best ? `${best.toFixed(1)} s` : 'None yet', hits: tr('{0} of {1}', holes, ROUNDS) });
-      achieve(shooter.sfx)('build', { weapon: shooter.kind.id, helped });
-      telemetry.tell('weapon_built', { weapon: shooter.kind.id, helped, seconds: Math.round(took * 10) / 10 });
+      achieve(shooter.sfx)('build', { weapon: shooter.kind.id });
+      telemetry.tell('weapon_built', { weapon: shooter.kind.id, seconds: Math.round(took * 10) / 10 });
       s.show('assembly-over');
     },
     paint() { page.frame(); },

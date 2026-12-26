@@ -46,7 +46,7 @@ function tip(g, b, one, x, y) {
   lines.forEach((line, i) => write(g, line, left + 5.1, top + 3.5 + first + (i + 0.5) * step, { font: 'about', color: BONE, shadow: false, raw: true }));
 }
 function plate(g, x, y, w, h) { g.fillStyle = BLACK; g.fillRect(x, y, w, h); }
-const put = (g, text, x, y, more) => write(g, text, x, y, { font: 'hud-name', color: BONE, shadow: false, raw: true, ...more });
+export const put = (g, text, x, y, more) => write(g, text, x, y, { font: 'hud-name', color: BONE, shadow: false, raw: true, ...more });
 
 // A thin line of how much there is, on the running game without a plate
 function line(g, x, y, w, h, share, color, lost = 0) {
@@ -99,8 +99,8 @@ function cartridge(g, x, y, w, h) {
 }
 
 // A word in capitals on a small leaning plate, x = its left end, y = its middle. more = what is written after it in `tint`. Returns how wide it is
-const TAG = 10.5, LEAN = 0.22, caps = text => String(text).toUpperCase();
-const tagWide = (text, more = '') => 9 + measure(caps(text), 'hud-caps') + (more ? 4 + measure(more, 'hud-caps') : 0);
+export const LEAN = 0.22, caps = text => String(text).toUpperCase();
+const TAG = 10.5, tagWide = (text, more = '') => 9 + measure(caps(text), 'hud-caps') + (more ? 4 + measure(more, 'hud-caps') : 0);
 function tag(g, text, x, y, { more = '', tint = BLUE, color = 'rgba(8,8,8,.82)', h = TAG } = {}) {
   const w = tagWide(text, more), d = h * LEAN;
   g.fillStyle = color; g.beginPath(); g.moveTo(x + d, y - h / 2); g.lineTo(x + w + d, y - h / 2); g.lineTo(x + w, y + h / 2); g.lineTo(x, y + h / 2); g.fill();
@@ -108,7 +108,7 @@ function tag(g, text, x, y, { more = '', tint = BLUE, color = 'rgba(8,8,8,.82)',
   if (more) put(g, more, x + w - 4.5 + d / 2, y + 0.3, { font: 'hud-caps', color: tint, align: 1 });
   return w;
 }
-const eased = t => 1 - (1 - max(0, min(1, t))) ** 3;
+export const eased = t => 1 - (1 - max(0, min(1, t))) ** 3;
 // A large number with a smaller sign before it, y = its middle. Returns how wide it is
 function number(g, sign, text, x, y, k, color, unit = '') {
   g.save(); g.translate(x, y); g.scale(k, k);

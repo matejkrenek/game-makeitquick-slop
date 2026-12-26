@@ -1,8 +1,16 @@
-// Weapon assembly: the line of what the hands do now
-import { write } from './draw.js';
-import { NEW_HUD } from '../menu/switch.js';
+// Weapon assembly: how far the hands are and what they do now. Looks as the rest in ui/play.js
+import { tr } from '../lang/index.js';
+import { LIME as BLUE, flat, lift, measure } from './draw.js';
+import { LEAN, caps, eased, put } from './play.js';
 
-const INK = '#f1efe9', FONT = NEW_HUD ? 'big' : 'menu-on', { max, min } = Math;
+const WHITE = '#fbfaf5', FAINT = 'rgba(8,8,8,.42)', PLATE = 'rgba(8,8,8,.8)', TITLE = 14, { max, min } = Math;
+const lean = (g, x, y, w, h, d) => { g.moveTo(x + d, y); g.lineTo(x + w + d, y); g.lineTo(x + w, y + h); g.lineTo(x, y + h); g.closePath(); };
+// Words in capitals on a leaning plate, x = its middle, y = its top. open = 0 to 1, it opens from the left
+function title(g, text, x, y, open) {
+  const d = TITLE * LEAN, w = measure(caps(text), 'hud-title') + 16, left = x - (w + d) / 2;
+  g.fillStyle = PLATE; g.beginPath(); lean(g, left, y, w * open, TITLE, d); g.fill();
+  g.save(); g.beginPath(); lean(g, left, y, w * open, TITLE, d); g.clip(); put(g, caps(text), left + 8 + d / 2, y + TITLE / 2 + 0.4, { font: 'hud-title', color: WHITE }); g.restore();
+}
 
 export const elements = {
   // data: chapter, steps = when each chapter begins, at and length in s
@@ -12,19 +20,19 @@ export const elements = {
       const { chapter = '', steps = [], at = 0, length = 1, testing } = data;
       if (!steps.length) return;
       // The old name goes away before the new one comes
-      if (m.name !== chapter) { m.seen = max(0, (m.seen ?? 0) - dt * 7); if (!m.seen) m.name = chapter; } else m.seen = min(1, (m.seen ?? 0) + dt * 5);
-      m.gone = max(0, min(1, (m.gone ?? 0) + (testing ? dt : -dt * 4)));
+      if (m.name !== chapter) { m.seen = max(0, (m.seen ?? 0) - dt * 9); if (!m.seen) m.name = chapter; } else m.seen = min(1, (m.seen ?? 0) + dt * 5);
+      m.gone = max(0, min(1, (m.gone ?? 0) + dt * 4 * (testing ? 1 : -1)));
+      if (m.gone === 1) return;
       g.save(); g.globalAlpha *= 1 - m.gone;
-      const alpha = g.globalAlpha, room = b.w - 3 * (steps.length - 1);
+      const h = 4, d = h * 0.4, gap = 1.6, room = b.w - d - gap * (steps.length - 1);
       let x = b.x;
       steps.forEach((from, i) => {
         const to = steps[i + 1] ?? length, w = room * (to - from) / (length - steps[0]), k = max(0, min(1, (at - from) / (to - from)));
-        g.fillStyle = INK; g.globalAlpha = alpha * 0.25; g.fillRect(x, b.y, w, 1.6);
-        g.globalAlpha = alpha * 0.95; g.fillRect(x, b.y, w * k, 1.6);
-        x += w + 3;
+        g.fillStyle = FAINT; g.beginPath(); lean(g, x, b.y, w, h, d); g.fill();
+        if (k) { g.fillStyle = k < 1 ? BLUE : WHITE; g.beginPath(); lean(g, x, b.y, w * k, h, d); g.fill(); }
+        x += w + gap;
       });
-      g.globalAlpha = alpha * m.seen;
-      if (m.name) write(g, m.name, b.x + b.w / 2, b.y + 15, { font: FONT, color: INK, align: 0.5 });
+      if (m.name && m.seen) title(g, tr(m.name), b.x + b.w / 2, b.y + 9, eased(m.seen));
       g.restore();
     }
   },
@@ -36,23 +44,23 @@ export const elements = {
       m.seen = max(0, min(1, (m.seen ?? 0) + dt * (data.act ? 9 : -7)));
       if (!m.act || !m.seen) return;
       const { text, way, k, held } = m.act, x = b.x + b.w / 2, y = b.y + 13;
-      m.time = (m.time ?? 0) + dt; m.down = max(0, min(1, (m.down ?? 0) + (held ? dt * 12 : -dt * 8)));
+      m.time = (m.time ?? 0) + dt;
       g.save(); g.globalAlpha *= m.seen;
       // A mouse with its left button, and beside it the way it goes. Until the player takes hold it shows how
-      const show = m.time * 0.8 % 1, go = way ? (held ? 0 : 7 * max(0, min(1, show * 1.6)) - 3.5) : 0, on = way ? max(m.down, held ? 1 : 0.55) : show < 0.3 ? 1 : 0.2;
-      const mx = x - (way ? 7 : 0) + (way ? way[0] * go : 0), my = y + (way ? way[1] * go : 0);
-      g.lineWidth = 1; g.strokeStyle = INK; g.fillStyle = 'rgba(12,15,13,.65)';
-      g.beginPath(); g.roundRect(mx - 6, my - 9, 12, 18, 6); g.fill();
-      g.save(); g.clip(); g.fillStyle = INK; g.globalAlpha *= on; g.fillRect(mx - 6, my - 9, 6, 7); g.restore();
-      g.beginPath(); g.roundRect(mx - 6, my - 9, 12, 18, 6); g.moveTo(mx - 6, my - 2); g.lineTo(mx + 6, my - 2); g.moveTo(mx, my - 9); g.lineTo(mx, my - 2); g.stroke();
+      const show = m.time * 0.8 % 1, go = way && !held ? 7 * min(1, show * 1.6) - 3.5 : 0, on = held || (way ? show > 0.1 : show < 0.3);
+      const mx = x - (way ? 9 : 0) + (way ? way[0] * go : 0), my = y + (way ? way[1] * go : 0);
+      lift(g);
+      g.fillStyle = on ? BLUE : WHITE; g.beginPath(); g.roundRect(mx - 6, my - 9, 5.5, 7.5, [5.5, 0, 0, 0]); g.fill();
+      g.fillStyle = WHITE; g.beginPath(); g.roundRect(mx + 0.5, my - 9, 5.5, 7.5, [0, 5.5, 0, 0]); g.roundRect(mx - 6, my - 0.5, 12, 9.5, [0, 0, 6, 6]); g.fill();
       if (way) {
         const [i, j] = way, L = 11, cx = x + 11, ax = cx - i * L, ay = y - j * L, ex = cx + i * L, ey = y + j * L;
-        g.lineCap = 'round'; g.lineWidth = 2; g.globalAlpha *= 0.35; g.beginPath(); g.moveTo(ax, ay); g.lineTo(ex, ey); g.stroke(); g.globalAlpha /= 0.35;
-        if (k > 0) { g.beginPath(); g.moveTo(ax, ay); g.lineTo(ax + (ex - ax) * k, ay + (ey - ay) * k); g.stroke(); }
-        g.beginPath(); g.moveTo(ex - i * 4 - j * 4, ey - j * 4 - i * 4); g.lineTo(ex, ey); g.lineTo(ex - i * 4 + j * 4, ey - j * 4 + i * 4); g.stroke();
+        const arrow = color => { g.strokeStyle = color; g.beginPath(); g.moveTo(ax, ay); g.lineTo(ex, ey); g.moveTo(ex - i * 5 - j * 5, ey - j * 5 - i * 5); g.lineTo(ex, ey); g.lineTo(ex - i * 5 + j * 5, ey - j * 5 + i * 5); g.stroke(); };
+        g.lineWidth = 2.4; arrow(WHITE); flat(g);
+        // What is done of the way is blue
+        if (k > 0) { const s = 4, u = -s, v = (2 * L + s * 2) * k - s; g.beginPath(); g.moveTo(ax + i * u - j * 9, ay + j * u + i * 9); g.lineTo(ax + i * v - j * 9, ay + j * v + i * 9); g.lineTo(ax + i * v + j * 9, ay + j * v - i * 9); g.lineTo(ax + i * u + j * 9, ay + j * u - i * 9); g.closePath(); g.clip(); arrow(BLUE); }
       }
-      write(g, text, x, b.y + 37, { font: FONT, color: INK, align: 0.5 });
       g.restore();
+      g.save(); g.globalAlpha *= m.seen; title(g, text, x, b.y + b.h - TITLE, 1); g.restore();
     }
   }
 };
