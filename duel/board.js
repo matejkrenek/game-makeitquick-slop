@@ -37,6 +37,7 @@ function paintDark(g, w, h, { title, columns = COLUMNS, sides, teams, code = '',
 }
 
 // In the new look: small and black, a picture before every name, ping by its colour. Columns are as wide as they need, their places are not used
+const TEAM = { own: '#ffc83d', other: '#5fa8d3' };   // the same as .crew in menu/lobby.css
 const LINE = 14, FACE = 11, DIM = 'rgba(230,228,216,.62)', pingOf = text => { const [, n] = /^(\d+) ms$/.exec(text) ?? []; return n === undefined ? null : +n < 60 ? [3, '#8fd36f'] : +n < 120 ? [2, GOLD] : [1, '#ff6a55']; };
 function paintNew(g, w, h, { title, columns = COLUMNS, sides, teams, code = '', full = false, note, at = null, wide: asked }) {
   const all = sides.flatMap(s => s.men), high = 37 + all.length * LINE + (teams ? sides.length * 18 - 2 : 0) + (note ? 13 : 3);
@@ -53,8 +54,10 @@ function paintNew(g, w, h, { title, columns = COLUMNS, sides, teams, code = '', 
   for (const [i, { name, points, own, men }] of sides.entries()) {
     if (teams) {
       if (i) y += 2;
-      g.fillStyle = own ? '#a93626' : 'rgba(230,228,216,.13)'; g.fillRect(x, y - 7, wide, LINE);
-      put(fitText(name, 'hud-name', edge - x - 14), x + 9, { raw: true }); put(points, places.at(-1)[1], { align: 1, raw: true });
+      // Both teams are equally dark, a dot and a stripe along the whole team say which one it is
+      g.fillStyle = 'rgba(230,228,216,.05)'; g.fillRect(x, y - 7, wide, LINE);
+      g.fillStyle = own ? TEAM.own : TEAM.other; g.beginPath(); g.arc(x + 11.5, y, 2.5, 0, 7); g.fill();
+      put(fitText(name, 'hud-name', edge - x - 23), x + 18, { raw: true }); put(points, places.at(-1)[1], { align: 1, raw: true });
       y += LINE + 1;
     }
     for (const one of men) {
@@ -71,7 +74,7 @@ function paintNew(g, w, h, { title, columns = COLUMNS, sides, teams, code = '', 
       g.restore();
       y += LINE;
     }
-    if (teams) y += 1;
+    if (teams) { const long = LINE * (men.length + 1) + 1; g.fillStyle = own ? TEAM.own : TEAM.other; g.fillRect(x, y - 7 - long, 2, long); y += 1; }
   }
   if (note) { y += 0.5; put(note, x + 9, { font: 'small', color: DIM }); }
 }

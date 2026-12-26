@@ -61,7 +61,7 @@ test('all of them can be finished', () => {
   for (let i = 0; i < 50; i++) all.tell('match', { won: true, level: 'hard', online: false, to: 1000, others: 0, behind: 600, shots: 0 });
   for (let n = 1; n <= 15; n++) all.tell('wave', { n, shots: 0, used: ['glock-19'], harm: 0 });
   for (let i = 0; i < 25; i++) all.tell('crate', { tier: 5 });
-  for (const weapon of PISTOLS) all.tell('build', { weapon, helped: false });
+  for (const weapon of PISTOLS) all.tell('build', { weapon });
   all.tell('round', { foes: 4, kills: 4 }); all.tell('crash'); all.tell('own');
   assert.deepEqual(all.list.filter(i => !i.done).map(i => i.id), []);
 });

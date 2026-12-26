@@ -113,9 +113,9 @@ export async function createHandwork(stage, gun, { round, rounds = 7, spring = S
     get on() { return running; }, get near() { return false; }, get trigger() { return deeds.pulling; }, get text() { return ''; }, toggle() {},
     get t() { return clock; }, get score() { return score; }, get done() { return !!score && clock >= score.length; },
     get chapter() { return score?.chapters.findLast(c => c.t <= clock)?.name ?? ''; },
-    // What the player does now, see act() in score.js: { text, way, side }, null = the hands go on by themselves. k = how much of it is done. held = the button that takes hold is down, click() = it was pressed, alone = the hands do it without the player
+    // What the player does now, see act() in score.js: { text, way, side }, null = the hands go on by themselves. k = how much of it is done. held = the button that takes hold is down, click() = it was pressed
     get act() { return running ? time.act : null; }, get k() { return time.k; }, held: false,
-    click() { if (time?.near && !time.near.way) time.push(1); }, set alone(on) { if (time) time.alone = on; },
+    click() { if (time?.near && !time.near.way) time.push(1); },
     // state = how the weapon is at the beginning, see weapon.set()
     play(next, state) {
       weapon.set(state); reset();

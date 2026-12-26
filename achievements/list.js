@@ -89,7 +89,7 @@ export const LIST = [
   one('rest', 'bronze', 'crate', 'crate', 'Unboxing', 'Open a crate', { on: 'crate' }),
   one('rest', 'gold', 'crates', 'crate', 'Addicted', 'Open 25 crates', { on: 'crate', goal: 25 }),
   one('rest', 'silver', 'lucky', 'star', 'Lucky', 'Get something legendary or mythic out of a crate', { on: 'crate', when: c => c.tier >= 4 }),
-  one('rest', 'silver', 'steady', 'wrench', 'Steady hands', 'Put a pistol together without help', { on: 'build', when: b => !b.helped }),
+  one('rest', 'silver', 'steady', 'wrench', 'Steady hands', 'Put a pistol together', { on: 'build' }),
   one('rest', 'gold', 'gunsmith', 'wrench', 'Gunsmith', 'Put every pistol of Assembly together', every(BUILT, 'build')),
   one('rest', 'bronze', 'crash', 'crash', 'Gravity wins', 'Do a flip and do not land it', { on: 'crash' }),
   one('rest', 'bronze', 'own', 'skull', 'Own goal', 'Kill yourself with your own bullet', { on: 'own' })
