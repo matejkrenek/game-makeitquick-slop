@@ -12,7 +12,7 @@ const WAY = 1, FRONT = 1.3;   // m between two things at least, m kept free befo
 
 // ---- Things: [w along the wall, d from it]. The builder draws every one around its middle, its back to -z
 export const PIECES = {
-  bed: [1.62, 2.1], bedside: [1.62, 2.1], curtain: [2.1, 0.12], locker: [1.1, 0.42], wide: [1.5, 0.45], basin: [0.6, 0.46], wheelchair: [0.62, 0.74], gurney: [0.7, 2], along: [2, 0.7], island: [3.3, 0.86], bench: [1.86, 0.66], operating: [0.72, 2.04], trolley: [0.68, 0.46], monitor: [0.62, 0.56],
+  bed: [1.62, 2.1], bedside: [1.62, 2.1], curtain: [2.1, 0.12], locker: [1.1, 0.42], wide: [1.5, 0.45], basin: [0.6, 0.46], wheelchair: [0.66, 0.94], gurney: [0.7, 2], along: [2, 0.7], island: [3.3, 0.86], bench: [1.86, 0.66], operating: [0.72, 2.04], trolley: [0.68, 0.46], monitor: [0.62, 0.56],
   shelf: [2.8, 0.57], long: [3.8, 0.57], washer: [0.87, 0.77], cart: [1.8, 1], table: [1.5, 0.8], vending: [0.9, 0.8], drawers: [3.28, 0.8], tray: [3.28, 2.46], autopsy: [2.1, 0.82], counter: [1.86, 0.6], desk: [1.7, 0.8], files: [0.9, 0.42], scanner: [2.1, 3.3], screen: [1.8, 0.14], reception: [4.5, 2.1], chairs: [1.68, 0.52], chairs4: [2.24, 0.52], plant: [0.5, 0.5], thrown: [2.1, 0.96], pillar: [0.6, 0.6],
   // Drawn in hospital-rooms.js
   care: [2.2, 2.2], ventilator: [0.6, 0.56], bay: [2.3, 2.3], crash: [0.7, 0.5], oxygen: [1.2, 0.46], xray: [1.3, 2.2], fume: [1.6, 0.8], dental: [1.1, 2.1], restraint: [1, 2.1], strapped: [0.8, 0.92], shock: [0.66, 0.5],
