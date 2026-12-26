@@ -1,6 +1,9 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.105.2', date: '2026-12-26', changes: [
+    ['The music is a choice of the best songs, 16 weaker ones do not play any more', 'V hudbě zůstaly jen vybrané skladby, 16 slabších už nehraje']
+  ] },
   { version: '0.105.1', date: '2026-12-26', changes: [
     ['The tutorial no longer has the lesson of a wall run into a vault, the wall run has a longer wall instead', 'V tutoriálu už není lekce běhu po zdi do přeskoku, běh po zdi má místo toho delší zeď']
   ] },
