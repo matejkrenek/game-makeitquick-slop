@@ -13,11 +13,7 @@ import { PAGES, pageOf } from './pages.js';
 import { createMe } from './me.js';
 import { createSong } from './song.js';
 import { menuSounds } from './sounds.js';
-import { NEW_MENU } from './switch.js';
 import { wonLow } from './won.js';
-
-// Screens of a place whose pages are written draw nothing on the canvas any more. Clicks beside the page still do nothing there
-export const bare = screens => NEW_MENU ? screens.map(one => pageOf(one.id) === null ? one : { ...one, els: one.els.filter(({ type }) => type === 'menu-back') }) : screens;
 
 const WAYS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], KeyA: [-1, 0], KeyD: [1, 0], KeyW: [0, -1], KeyS: [0, 1] };
 const LEAP = 170;   // ms a chosen word jumps before anything happens

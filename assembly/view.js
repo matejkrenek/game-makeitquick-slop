@@ -13,9 +13,8 @@ import { achieve } from '../achievements/own.js';
 import { telemetry } from '../game/telemetry.js';
 import { tr } from '../lang/index.js';
 import { keys } from '../ui/keys.js';
-import { bare, createMenu } from '../menu/index.js';
-import { NEW_MENU } from '../menu/switch.js';
-import { behind, controlsScreen, graphicsScreen, keysScreen, overScreen, pauseScreen, pickScreen, QUIET, screen, settingsScreen } from '../ui/menu.js';
+import { createMenu } from '../menu/index.js';
+import { behind, pages, QUIET, screen } from '../ui/menu.js';
 import { hudOf } from '../ui/places.js';
 import { keepBest } from './best.js';
 import { createHandwork } from './hands.js';
@@ -24,14 +23,13 @@ import * as colt from './colt-1911.js';
 import * as deagle from './desert-eagle.js';
 import * as glock19 from './glock-19.js';
 
-// Weapons that can be chosen, by their ids in range/weapons.js. Another one = its routine here, its id in BUILT of achievements/list.js, `pick_` in project.js and its grips in grips.js
+// Weapons that can be chosen, by their ids in range/weapons.js. Another one = its routine here, its id in BUILT of achievements/list.js and its grips in grips.js
 export const ROUTINES = { 'glock-19': glock19, 'cz-p10c': glock19, 'walther-pdp': glock19, 'desert-eagle': deagle, 'colt-1911': colt };
 const FAST = 2.4, STEP = 1 / 45, RISE = 0.5, STAY = 1.3;   // Space; the longest step of the hands, s; from the table to the eyes, s; after the last shot, s
 const KEYS = [[[['@fire'], 'Hold and move the mouse: do it'], [['Space'], 'Hold: the hands do it alone'], [['@slow'], 'Slow motion'], [['Wheel'], 'How slow'], [['Mouse'], 'Look around a little']], [[['@fire'], 'Test shot'], [['@aim'], 'Aim'], [['@up', '@left', '@down', '@right'], 'Walk'], [['Esc'], 'Pause']]];
 const KEPT = ['fire', 'slow', 'help'];   // controls of the shooter that mean something here
 
-export const screens = () => bare([
-  pickScreen('assembly-pick', 'Assembly', 'Assembly', Object.keys(ROUTINES).length),
+export const screens = () => [
   screen('assembly', 'Assembly', hudOf([
     ['text', { name: 'Speed', a: 'lt', x: 10, y: 6, w: 60, h: 12, text: '{fps} fps', font: 'small', color: '#9aa097', edge: 'none' }],
     ['assembly-steps', { a: 'ct', x: 0, y: 10, w: 220, h: 26 }],
@@ -41,13 +39,8 @@ export const screens = () => bare([
     ['hud-hints', { a: 'cb', x: 0, y: -10, w: 400, h: 14, load: false, show: 'working' }],
     ['hud-hints', { name: 'What to do with it', a: 'cb', x: 0, y: -52, w: 400, h: 14, load: false, show: 'testing' }]
   ])),
-  pauseScreen('assembly-away', 'Assembly', [['Start again', 'do:again']], [['Gloves', 'gloves']]),
-  settingsScreen('assembly-settings', 'Assembly, settings'),
-  graphicsScreen('assembly-graphics', 'Assembly, graphics'),
-  keysScreen('assembly-keys', 'Assembly, keys'),
-  controlsScreen('assembly-controls', 'Assembly, controls', KEYS),
-  overScreen('assembly-over', 'Assembly, over', 'It works', [['Weapon', 'weapon'], ['Time at the table', 'took'], ['Best time', 'best'], ['Holes in the paper', 'hits']], [['Choose a weapon', 'do:pick']])
-]);
+  ...pages('assembly', ['pick', 'away', 'settings', 'graphics', 'keys', 'controls', 'over'])
+];
 
 // menu() = back to the main menu, or to the screen of it that is given, loadout() = open it and come back, see game/view.js
 export function createAssemblyStage(host, { menu, loadout: pack, crates, music }) {
@@ -90,7 +83,7 @@ export function createAssemblyStage(host, { menu, loadout: pack, crates, music }
     if (!rise) { one.leave(); data.testing = true; data.working = false; body.show(true); }
   }
   let use = null;   // what an action of a screen does, for the pages of the menu too
-  const page = NEW_MENU ? createMenu(host, { act: id => use({ snd: QUIET }, 'do', id, stage) }) : null;
+  const page = createMenu(host, { act: id => use({ snd: QUIET }, 'do', id, stage) });
   const stage = createStage3d(host, {
     look: LOOK,
     live: ['assembly'], guard: true, away: 'assembly-away', light: [0, 1.5, 0.1], person: { x: 0, z: -0.31 },
@@ -126,8 +119,8 @@ export function createAssemblyStage(host, { menu, loadout: pack, crates, music }
       telemetry.tell('weapon_built', { weapon: shooter.kind.id, helped, seconds: Math.round(took * 10) / 10 });
       s.show('assembly-over');
     },
-    paint() { page?.frame(); },
-    onScreen(id, s) { page?.show(id); music.menu(id !== 'assembly', s.data.begun); behind(s, !['assembly', 'assembly-pick'].includes(id)); if (id === 'assembly') s.data.begun = true; else shooter.letGo(); },
+    paint() { page.frame(); },
+    onScreen(id, s) { page.show(id); music.menu(id !== 'assembly', s.data.begun); behind(s, !['assembly', 'assembly-pick'].includes(id)); if (id === 'assembly') s.data.begun = true; else shooter.letGo(); },
     onUse: use = (el, kind, id, s) => {
       if (kind !== 'do') return;
       s.uiSounds.use(el);
@@ -146,7 +139,7 @@ export function createAssemblyStage(host, { menu, loadout: pack, crates, music }
       return false;
     }
   });
-  page?.join(stage);
+  page.join(stage);
   function begin(id) {
     if (id !== shooter.kind.id) { if (work().on) work().leave(); shooter.settle(id); reset(); }
     stage.enter('assembly');

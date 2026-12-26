@@ -12,12 +12,9 @@ import { fonts } from './ui/draw.js';
 import { elements as hud } from './ui/hud.js';
 import { elements as levels } from './ui/levels.js';
 import { elements as play } from './ui/play.js';
-import { NEW_HUD, NEW_MENU } from './menu/switch.js';
+import { NEW_HUD } from './menu/switch.js';
 import { elements as menu } from './ui/menu.js';
 import { elements as offer } from './ui/offer.js';
-import { conditions as skins } from './ui/loadout.js';
-import { conditions as looks } from './ui/wardrobe.js';
-import { conditions as measured } from './game/telemetry.js';
 import { movesOf } from './range/performance.js';
 import { createTarget } from './range/target.js';
 import { firedCase, glock19, magazine, round } from './weapons/glock-19/parts.js';
@@ -110,16 +107,12 @@ extend({
     ...hospitalObjects(),
     ...inFolder('Other', { id: 'target', name: 'Paper target', side: 'Back', build: createTarget })
   ],
-  fonts, elements: { ...hud, ...levels, ...lessons, ...menu, ...NEW_HUD && play, ...NEW_MENU && offer }, conditions: {
-    ...looks, ...skins, ...measured,
-    alone: ['The game has begun, without a friend', d => d.begun && !d.net], net_full: ['The friend is here and nobody else may come', d => d.net === 'here' && !d.code], net_open: ['The game may begin, there are places for more friends', d => d.many && !!d.code], net_teams: ['The players may change the teams', d => d.trades], net_trades: ['The match goes on and the players may change the teams', d => d.begun && d.trades], teams: ['Two teams play', d => d.teams], names_free: ['The player may name the other team', d => d.teams && d.titles], names_set: ['Somebody in the other team names it', d => d.teams && !d.titles], free: ['Everybody against everybody', d => !d.teams], net_sizes: ['The player may choose how many play against each other', d => !d.teams && !d.guest && !d.unknown], net_sized: ['Somebody else chose how many play against each other', d => !d.teams && (d.guest || d.unknown)], net_code: ['There is a code for a friend', d => !!d.code], net_coded: ['There is a code for a friend and the game may begin', d => !!d.code && ['waiting', 'here'].includes(d.net)], net_failed: ['It did not connect', d => d.net === 'failed'], net_left: ['Nobody unknown is there any more', d => d.net === 'left'], net_alone: ['Nobody is connected and it may be', d => ['making', 'waiting', 'failed'].includes(d.net)], net_host: ['This player is the host', d => !d.guest], net_guest: ['The friend is the host', d => d.guest],
-    pair: ['The duel has two fighters', d => !d.many], many: ['The duel has more than two fighters', d => d.many],
-    film: ['The duel has replays', d => d.films?.length > 0],
-    rounds: ['Rounds of two are counted, it is no training with a dummy', d => !d.dummy && !d.many], stands: ['The player does not only watch the others', d => !d.watching], watches: ['The player fell and watches somebody', d => d.watching], testing: ['Assembly: the player fires the test shots', d => d.testing], begun: ['The game has begun', d => d.begun], prizes: ['Some achievement was not paid yet', d => d.shooter.prizes > 0], fighting: ['A wave has come and the player is not at the merchant', d => d.wave > 0 && !d.shopping], ended_alone: ['The scoreboard at the end has one player', d => !(d.table?.men > 1)], ended_many: ['The scoreboard at the end has more players', d => d.table?.men > 1],
-    ...Object.fromEntries([0, 1, 2, 3, 4].map(i => ['pick_' + i, [`Assembly: there are more than ${i} weapons`, d => d.picks?.length > i]])),
-    crate_shut: ['Crates: it waits', d => d.crate === ''], crate_opening: ['Crates: it opens', d => d.crate === 'opening'], crate_won: ['Crates: something came out', d => d.crate === 'won'],
-    crate_new: ['Crates: what came out can be used', d => d.crate === 'won' && !d.used], crate_used: ['Crates: what came out is used', d => d.crate === 'won' && d.used]
-  }, sounds: { hover: ['menu-item', 'menu-films', 'menu-play', 'menu-mode', 'assembly-weapon', 'feats', 'menu-weapon', 'menu-row', 'menu-slider', 'menu-music', 'crate-open'] },
+  fonts, elements: { ...hud, ...levels, ...lessons, ...menu, ...NEW_HUD && play, ...offer }, conditions: {
+    many: ['The duel has more than two fighters', d => d.many], rounds: ['Rounds of two are counted, it is no training with a dummy', d => !d.dummy && !d.many],
+    stands: ['The player does not only watch the others', d => !d.watching], watches: ['The player fell and watches somebody', d => d.watching],
+    fighting: ['A wave has come and the player is not at the merchant', d => d.wave > 0 && !d.shopping],
+    testing: ['Assembly: the player fires the test shots', d => d.testing], working: ['Assembly: something is still to be done with the hands', d => d.working]
+  },
   screens: () => [...rangeScreens(), ...arenaScreens(), ...duelScreens(), ...assemblyScreens(), ...tutorialScreens()]
 });
 start({ first: 'game', play: 'game' });
