@@ -4,7 +4,7 @@
 // It is an open place made for moves: things stand in groups of three or four that chain them (PIECES: a wall to vault 0.9 to 1.1 m, pipes to slide under 1.2 m over the ground, crates of 1.2 m as a step onto a container, partitions to run along), about 2.5 m from each other. problemsOf() throws away a floor where somebody could hide or get stuck
 import { createFlow } from '../../../engine/3d/flow.js';
 import { LIFT, SOUTH, T, chance, isShop, planShop } from '../plan.js';
-import { ROOM, turned2 } from '../gate.js';
+import { ROOM, stepsOf, turned2 } from '../gate.js';
 
 const { PI, abs, min, max, hypot } = Math;
 export const BOX = [-17, -10, 17, SOUTH];   // [x0, z0, x1, z1]: the railings, and in the south the tarpaulin
@@ -108,7 +108,7 @@ function draw(seed) {
   return { seed, kind, trade, box: BOX, core, doors, edges, items, holes, lit, theme: rnd.int(0, 2), start: [0, SOUTH + T / 2 + LIFT.deep / 2 + 0.1] };
 }
 
-// What the house itself stops people with, as boxes { min, max, what }: 'edge' = nobody gets over the railing, 'south' = the scaffolding with its tarpaulin, 'cage', 'post', 'core'. Without the doors of the hoist
+// What the house itself stops people with, as boxes { min, max, what }: 'edge' = nobody gets over the railing, 'south' = the scaffolding with its tarpaulin, 'cage', 'post', 'core', 'stairs' = what only stops people in it. Without the doors of the hoist
 export function shellOf(plan) {
   const top = high(plan) + 1, boxes = [], add = (what, x0, z0, x1, z1, y0 = 0, y1 = top) => boxes.push({ what, min: { x: min(x0, x1), y: y0, z: min(z0, z1) }, max: { x: max(x0, x1), y: y1, z: max(z0, z1) } }), [x0, z0, x1, z1] = BOX, W = LIFT.wide / 2, back = SOUTH + T / 2 + LIFT.deep;
   add('edge', x0 - 0.5, z0 - 0.5, x0, z1); add('edge', x1, z0 - 0.5, x1 + 0.5, z1); add('edge', x0, z0 - 0.5, x1, z0);
@@ -118,9 +118,10 @@ export function shellOf(plan) {
   add('cage', -W, back, W, back + 0.2);
   if (plan.shop) return boxes;
   for (const [x, z] of posts()) add('post', ...around(x, z, POSTS.wide));
-  const { at, turn } = plan.core, part = (x, z, w, d, y0) => { const [u, v] = turned2([x, z], turn), across = abs(Math.sin(turn)) > 0.5; add('core', ...around(at[0] + u, at[1] + v, across ? d : w, across ? w : d), y0); };
+  const { at, turn } = plan.core, part = (x, z, w, d, y0, what = 'core') => { const [u, v] = turned2([x, z], turn), across = abs(Math.sin(turn)) > 0.5; add(what, ...around(at[0] + u, at[1] + v, across ? d : w, across ? w : d), y0); };
   for (const s of [-1, 1]) { part(s * (CORE.x - 0.15), 0, 0.3, 2 * CORE.z - CORE.thick); for (const v of [-1, 1]) part(v * (DOOR / 2 + CORE.x) / 2, s * CORE.z, CORE.x - DOOR / 2, CORE.thick); part(0, s * CORE.z, DOOR, CORE.thick, ROOM.high - 0.4); }
-  part(0, 0, 2 * CORE.x - 0.6, 0.3); part(0, 0, 2 * CORE.x - 0.6, 2 * CORE.z - CORE.thick, ROOM.high);
+  part(0, 0, 2 * CORE.x - 0.6, 0.3); part(0, 0, 2 * CORE.x - 0.6, 2 * CORE.z - CORE.thick, ROOM.high, 'stairs');
+  for (const [i, s] of [1, -1].entries()) { const [a, b, c, d] = stepsOf(plan.doors[i].side, CORE.z - CORE.thick / 2); part(s * (a + c) / 2, s * (b + d) / 2, c - a, d - b, 0, 'stairs'); }
   return boxes;
 }
 // Everything that stops somebody

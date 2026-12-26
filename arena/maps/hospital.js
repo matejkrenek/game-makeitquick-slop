@@ -65,7 +65,7 @@ async function build(stage, base, shared, plan, gates, storey) {
   await rest();
   ceiling(kit, plan, rnd);
   let letter = 0;
-  for (const d of plan.gates) { kit.within([d.at[0], 0, d.at[1]], d.turn, () => d.hall ? hallLift(kit, d, rnd, 'BCD'[letter++ % 3]) : stairs(kit, d)); await rest(); }
+  for (const [i, d] of plan.gates.entries()) { kit.within([d.at[0], 0, d.at[1]], d.turn, () => d.hall ? hallLift(kit, d, rnd, 'BCD'[letter++ % 3]) : stairs(kit, d, dice(plan.seed % 9973 + 31 * i + 3), plan.seed + i)); await rest(); }
   await rest();
   for (const it of items) { kit.within([it.at[0], 0, it.at[1]], it.turn, () => THINGS[it.id](kit, rnd, zones[it.zone].type)); await rest(); }
   cabin(kit);
@@ -205,7 +205,7 @@ export function tubes(kit, name) { kit.box('steel', 1.3, 0.05, 0.3, [0, HIGH - 0
 function ceiling(kit, { box: [x0, z0, x1, z1], edges, zones, lit, off, shop }, rnd) {
   const w = x1 - x0, d = z1 - z0, x = (x0 + x1) / 2, z = (z0 + z1) / 2;
   kit.box('panels', w + T, 0.12, d + T, [x, HIGH, z], { edge: 0 }); kit.box('dark', w + 1, 0.1, d + 1, [x, HIGH + 0.35, z], { edge: 0 });
-  kit.solid(w + 7, 0.4, d + 7, [x, HIGH, z], 'concrete');
+  kit.solid(w + 7, 0.4, d + 7, [x, HIGH, z], 'concrete', { shot: false }); kit.solid(w + T, 0.4, d + T, [x, HIGH, z], 'concrete', { walk: false, cases: false });   // people stay under it outside too, bullets fly up the stairs behind the gates
   // Panels that fell down, some hang on a wire
   for (let i = 0; i < (shop ? 5 : 44); i++) {
     const x = floor(rnd.of(x0 + 1, x1 - 1) / 0.6) * 0.6 + 0.3, z = floor(rnd.of(z0 + 1, z1 - 1) / 0.6) * 0.6 + 0.3;

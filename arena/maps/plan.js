@@ -2,6 +2,7 @@
 //   const plan = planFloor(seed);   rectangles are [x0, z0, x1, z1] in metres, seen from above
 // The lift is on every floor at the same place, in the middle of the south wall: whoever rides in it stands still while the floor around is changed.
 // Nobody can hide and nobody gets stuck: every room has two ways out at least, a way between things is wide enough or there is none, and problemsOf() walks through all of it. A floor with a problem is thrown away and another number is tried
+import { stepsOf } from './gate.js';
 import { createFlow } from '../../engine/3d/flow.js';
 
 const { PI, abs, min, max, floor, round, sin, cos } = Math;
@@ -261,6 +262,7 @@ export function boxesOf({ edges, items, gates, box }) {
   for (const g of gates) {
     const c = round(cos(g.turn)), s = round(sin(g.turn)), at = (x, z) => [g.at[0] + x * c + z * s, g.at[1] - x * s + z * c];
     for (const [a, b, c2, d] of [[-DARK.wide / 2 - 0.3, -DARK.deep - 0.3, -DARK.wide / 2, 0], [DARK.wide / 2, -DARK.deep - 0.3, DARK.wide / 2 + 0.3, 0], [-DARK.wide / 2, -DARK.deep - 0.45, DARK.wide / 2, -DARK.deep - 0.12]]) { const p = at(a, b), q = at(c2, d); add([min(p[0], q[0]), min(p[1], q[1]), max(p[0], q[0]), max(p[1], q[1])]); }
+    if (!g.hall) { const [a, b, c2, d] = stepsOf(g.side, -T / 2), p = at(a, b), q = at(c2, d); add([min(p[0], q[0]), min(p[1], q[1]), max(p[0], q[0]), max(p[1], q[1])]); }
   }
   const w = LIFT.wide / 2, back = SOUTH + T / 2 + LIFT.deep;
   add([-w - 0.2, SOUTH, -w, back + 0.2]); add([w, SOUTH, w + 0.2, back + 0.2]); add([-w, back, w, back + 0.2]);

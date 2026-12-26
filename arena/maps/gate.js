@@ -4,6 +4,9 @@ const { max, min, sin, cos } = Math;
 // A gate of kind 'door' is a hole in the outer wall with a room behind it that is wider than the hole. They begin beside the hole, so nobody sees them appear.
 // { at: [x, z] the middle of the hole on the line of the wall, turn: where the room lies: 0 = north of it (-z), PI / 2 = west, PI = south, -PI / 2 = east, side: 1 or -1 = on which side of the hole they begin }
 export const ROOM = { wide: 4.8, deep: 2.8, high: 2.7 };
+// The stairs in such a room take the side where nobody begins: x from the middle of the hole and m from the wall where they start, both to the end of the room. In the frame of the gate, front = z of the inner face of the wall. For people all of it but the lowest step is shut up to the ceiling, so that the big ones get by
+export const STEPS = { from: 0.05, front: 1 };
+export const stepsOf = (side, front) => { const a = side * (STEPS.from + 0.35), b = side * ROOM.wide / 2; return [min(a, b), front - ROOM.deep, max(a, b), front - STEPS.front - 0.12]; };
 export const turned2 = ([x, z], t) => [x * cos(t) + z * sin(t), -x * sin(t) + z * cos(t)];
 const tidy = v => Math.round(v * 1000) / 1000 + 0;
 export function doorGate({ at, turn, side = 1 }) {

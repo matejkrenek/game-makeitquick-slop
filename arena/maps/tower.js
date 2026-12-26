@@ -15,6 +15,7 @@ import { cage, createHoist, STOREY } from './tower/hoist.js';
 import { towerMaterials } from './tower/materials.js';
 import { sign } from './tower/signs.js';
 import { AREA, BOX, CORE, DOOR, KINDS, LAMPS, LENT, POSTS, RAIL, planTower, shellOf } from './tower/plan.js';
+import { stairwell, well } from './stairwell.js';
 import { createAround } from './tower/around.js';
 import { LITTER, cyl, ladder, shade } from './tower/site.js';
 import { DRAW, stop } from './tower/things.js';
@@ -109,10 +110,17 @@ function lights(scene, plan, m, night) {
 }
 
 // ---- The house ----
+// The rectangle from x0, z0 to x1, z1 without the inside of the core, where the stairs go on up: [w, d, x, z] of its parts
+function roundCore({ core }, x0, z0, x1, z1) {
+  if (!core) return [[x1 - x0, z1 - z0, (x0 + x1) / 2, (z0 + z1) / 2]];
+  const g = 0.16, [a, b, c, d] = core.rect.map((v, i) => v + (i < 2 ? g : -g));
+  return [[x0, z0, x1, b], [x0, d, x1, z1], [x0, b, a, d], [c, b, x1, d]].map(([a, b, c, d]) => [c - a, d - b, (a + c) / 2, (b + d) / 2]);
+}
 // What stops people of the house itself. Bullets fly over the railing and through the cage
 function shell(kit, plan, { high, open }) {
-  for (const { what, min: a, max: b } of shellOf(plan)) kit.solid(b.x - a.x, b.y - a.y, b.z - a.z, [(a.x + b.x) / 2, a.y, (a.z + b.z) / 2], what === 'south' ? 'cloth' : what === 'cage' ? 'metal' : 'concrete', { shot: what !== 'edge' && what !== 'cage', cases: true });
-  kit.solid(X1 - X0 + 2, 0.6, Z1 - Z0 + 1, [0, high, MIDDLE], 'concrete', { shot: !open });
+  for (const { what, min: a, max: b } of shellOf(plan)) kit.solid(b.x - a.x, b.y - a.y, b.z - a.z, [(a.x + b.x) / 2, a.y, (a.z + b.z) / 2], what === 'south' ? 'cloth' : what === 'cage' ? 'metal' : 'concrete', { shot: !['edge', 'cage', 'stairs'].includes(what), cases: what !== 'stairs' });
+  kit.solid(X1 - X0 + 2, 0.6, Z1 - Z0 + 1, [0, high, MIDDLE], 'concrete', { shot: false });
+  if (!open) for (const [w, d, x, z] of roundCore(plan, X0 - 1, Z0 - 0.5, X1 + 1, Z1 + 0.5)) kit.solid(w, 0.6, d, [x, high, z], 'concrete', { walk: false, cases: false });
   kit.solid(LIFT.wide, 0.5, LIFT.deep, [0, 2.55, SOUTH + T / 2 + LIFT.deep / 2], 'metal', { shot: false });
   kit.within([0, 0, (Z0 - LIP + SOUTH) / 2], 0, () => kit.ground(X1 - X0 + 2 * LIP, SOUTH - Z0 + LIP, 'concrete'));
 }
@@ -133,19 +141,20 @@ function floor(kit, { kind, shop, core }, { high }, rnd) {
   for (let i = 0; i < 46; i++) { const [x, z] = any(); if (inside([x, z])) continue; const k = rnd(); if (k < 0.4) kit.put('concrete', new THREE.DodecahedronGeometry(rnd.of(0.02, 0.06), 0), [x, 0.02, z], { tint: '#97948b', turn: [rnd() * 3, rnd() * 3, 0] }); else if (k < 0.7) kit.box('ply', rnd.of(0.3, 1.1), 0.025, 0.09, [x, 0, z], { tint: shade(rnd, '#a58c62'), edge: 0, turn: rnd() * 6, uv: 'grain' }); else if (k < 0.85) cyl(kit, 'rust', 0.008, rnd.of(0.4, 1.2), [x, 0.01, z], { lie: 'x', seg: 5, turn: rnd() * 6 }); else kit.put('plastic', new THREE.SphereGeometry(0.13, 14, 8, 0, 2 * PI, 0, PI / 2).scale(1, 0.95, 1.2), [x, 0.01, z], { tint: rnd.pick(['#d8b21e', '#d7dad8', '#b8411f']), turn: rnd() * 6 }); }
 }
 // What is over the head: a ceiling of concrete with beams and what hangs from it, or the steel skeleton and the sky
-function above(kit, { kind, theme }, { high, open }, rnd) {
+function above(kit, plan, { high, open }, rnd) {
+  const { kind, theme, core } = plan, inCore = (x, z) => !!core && x > core.rect[0] && x < core.rect[2] && z > core.rect[1] && z < core.rect[3];
   const w = X1 - X0 + 2 * LIP, d = SOUTH - Z0 + LIP, z = (Z0 - LIP + SOUTH) / 2, steel = { tint: ['#7d3423', '#6a7074', '#84502a'][theme], edge: 0 };
   if (!open) {
-    kit.box('concrete', w, 0.28, d, [0, high, z], { tint: '#96938a', edge: 0 });
+    for (const [a, b, x, v] of roundCore(plan, -w / 2, Z0 - LIP, w / 2, SOUTH)) kit.box('concrete', a, 0.28, b, [x, high, v], { tint: '#96938a', edge: 0 });
     for (const x of POSTS.x) kit.box('concrete', 0.5, 0.42, d, [x, high - 0.42, z], { tint: '#8f8c84', edge: 0.01 });
     if (kind === 'offices') {
       // The frame of a lower ceiling, most of its plates never came, a duct
-      for (const x of [-8.5, 8.5]) { kit.box('iron', 0.62, 0.4, d - 3, [x, high - 0.48, z], { tint: '#9aa2a5', edge: 0.02 }); for (let v = Z0 + 1.4; v < SOUTH - 2; v += 1.3) kit.box('iron', 0.66, 0.44, 0.05, [x, high - 0.5, v], { tint: '#838b8e', edge: 0.008 }); }
-      for (let i = 0; i < 10; i++) { const x = rnd.of(-3.5, 3.5), v = rnd.of(Z0 + 2, SOUTH - 2); kit.put('rubber', pipe([[x, high, v], [x + 0.1, high - 0.5, v], [x - 0.05, high - rnd.of(0.8, 1.2), v + 0.1]], 0.012, 5), [0, 0, 0], { tint: rnd.pick(['#1a1c1e', '#8a5a1c', '#27566e']) }); }
+      for (const x of [-8.5, 8.5]) { const a = z - (d - 3) / 2, b = z + (d - 3) / 2, cut = core && inCore(x, core.at[1]); for (const [p, q] of cut ? [[a, core.rect[1]], [core.rect[3], b]] : [[a, b]]) if (q - p > 0.1) kit.box('iron', 0.62, 0.4, q - p, [x, high - 0.48, (p + q) / 2], { tint: '#9aa2a5', edge: 0.02 }); for (let v = Z0 + 1.4; v < SOUTH - 2; v += 1.3) if (!inCore(x, v)) kit.box('iron', 0.66, 0.44, 0.05, [x, high - 0.5, v], { tint: '#838b8e', edge: 0.008 }); }
+      for (let i = 0; i < 10; i++) { const x = rnd.of(-3.5, 3.5), v = rnd.of(Z0 + 2, SOUTH - 2); const wire = pipe([[x, high, v], [x + 0.1, high - 0.5, v], [x - 0.05, high - rnd.of(0.8, 1.2), v + 0.1]], 0.012, 5), tint = rnd.pick(['#1a1c1e', '#8a5a1c', '#27566e']); if (!inCore(x, v)) kit.put('rubber', wire, [0, 0, 0], { tint }); }
     } else {
       // Boards and props that still hold the fresh concrete along two edges
       for (const s of [-1, 1]) { kit.box('ply', 3, 0.03, d - 2, [s * 14.9, high - 0.04, z], { tint: '#b3935f', edge: 0, uv: 'grain' }); for (let v = Z0 + 2; v < SOUTH - 1; v += 1.2) kit.box('ply', 3, 0.12, 0.09, [s * 14.9, high - 0.16, v], { tint: '#9a7d50', edge: 0, uv: 'grain' }); }
-      for (let i = 0; i < 40; i++) cyl(kit, 'rust', 0.012, rnd.of(0.15, 0.4), [rnd.of(-11, 11), high - 0.1, rnd.of(Z0 + 1, SOUTH - 1)], { seg: 5 });
+      for (let i = 0; i < 40; i++) { const long = rnd.of(0.15, 0.4), x = rnd.of(-11, 11), v = rnd.of(Z0 + 1, SOUTH - 1); if (!inCore(x, v)) cyl(kit, 'rust', 0.012, long, [x, high - 0.1, v], { seg: 5 }); }
     }
     return;
   }
@@ -171,7 +180,8 @@ function posts(kit, { kind, lit, theme }, { high, open }, rnd) {
     kit.put('rubber', pipe([[0.1, 2.9, z + 0.05], [0.16, 2.2, z + 0.03], [0.14, 1, z + 0.03], [0.2, 0.05, z + 0.05], [0.7, 0.02, z + 0.4]], 0.012, 6, 20), [0, 0, 0], { tint: '#c0561b' });
   });
 }
-// The core: a box of concrete, two doorways into the dark of its stairs
+// The core: a box of concrete, two doorways to its stairs. UPWARD = m, how high one sees up in it
+const UPWARD = 5.55;
 function core(kit, plan, { high, open }, rnd) {
   const { at, turn } = plan.core, tall = open ? 5.6 : high, o = { tint: '#9d9a91', edge: 0 }, W = CORE.x, D = CORE.z, wing = W - DOOR / 2;
   for (const { what, min: a, max: b } of shellOf(plan)) if (what === 'core') { const top = min(b.y, tall); if (a.y > 2.4) continue;
@@ -180,11 +190,12 @@ function core(kit, plan, { high, open }, rnd) {
     for (let y = 1.25; y < tall; y += 1.25) if (y > a.y) kit.box('dark', w + 0.004, 0.01, d + 0.004, [x, y, z], { edge: 0 });   // marks of the formwork
   }
   kit.within([at[0], 0, at[1]], turn, () => {
-    kit.box('gloom', 2 * W - 0.6, 0.02, 2 * D - 0.3, [0, 2.68, 0], { edge: 0 });
-    for (const t of [0, PI]) kit.within([0, 0, 0], t, () => {
-      kit.box('gloom', 2 * W - 0.6, 2.7, 0.02, [0, 0, 0.17], { edge: 0 }); for (const s of [-1, 1]) kit.box('gloom', 0.02, 2.7, D - 0.3, [s * (W - 0.31), 0, D / 2], { edge: 0 });
-      kit.box('gloom', 2 * W - 0.6, 0.006, D - 0.1, [0, 0, D / 2], { edge: 0 });
-      for (let i = 0; i < 7; i++) kit.box('concrete', 1.1, 0.17 * (i + 1), 0.28, [W - 0.95, 0, 0.5 + (6 - i) * 0.28], { tint: '#6f6c65', edge: 0 });   // the first steps, one sees them from the side
+    for (const [i, t] of [0, PI].entries()) kit.within([0, 0, 0], t, () => {
+      // Its stairs go on through the ceiling and are shut with what was at hand
+      const front = D - CORE.thick / 2, own = dice(plan.seed % 9973 + 31 * i + 3);
+      kit.box('concrete', 2 * W - 0.6, 0.006, D - 0.1, [0, 0, D / 2], { tint: '#3a3935', edge: 0 });
+      well(kit, { front, high: UPWARD, name: 'concrete', tint: '#5d5b55', over: 2.3 });
+      stairwell(kit, { side: plan.doors[i].side, front, high: UPWARD, name: 'concrete', tint: '#77746c', rnd: own, block: ['cement', 'closed'][(plan.seed + i) % 2], rail: '#8a6f1c' });
       for (const s of [-1, 1]) kit.box('iron', 0.07, 2.3, 0.34, [s * (DOOR / 2 - 0.02), 0, D], { tint: '#5a5f61' }); kit.box('iron', DOOR, 0.07, 0.34, [0, 2.26, D], { tint: '#5a5f61' });
       sign(kit, 0.55, 'stairs', [-DOOR / 2 - 0.55, 1.75, D + 0.152]);
       const u = rnd.of(1.3, wing + 0.6); kit.put('grime', mark(new THREE.PlaneGeometry(1.4, 2.4), 'run'), [u, 2.9, D + 0.154], { uv: 'own' });
