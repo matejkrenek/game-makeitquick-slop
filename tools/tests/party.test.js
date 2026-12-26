@@ -77,6 +77,8 @@ test('rounds and upgrades of everybody are known to all, also to who comes later
   assert.deepEqual(host.party.takenOf(1), { 'fire': 2, 'weapon:ak-47': 1 });
   assert.equal(host.party.kitOf(1), kit, 'an upgrade does not dress them again');
   assert.deepEqual([host.party.of(1).rounds, host.party.of(1).spare, host.party.of(1).light, host.party.of(1).level], [12, 45, true, 3]);
+  a.party.tell(1, { ...STATE, cash: 350, focus: 0.42, slows: true });
+  assert.deepEqual([host.party.of(1).cash, host.party.of(1).focus, host.party.of(1).slows], [350, 0.42, true]);
   const late = player(world.world.net, 'Late');
   await late.party.join('abc234'); await tick();
   assert.deepEqual(late.party.takenOf(1), { 'fire': 2, 'weapon:ak-47': 1 });

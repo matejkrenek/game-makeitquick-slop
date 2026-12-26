@@ -38,6 +38,13 @@ function tile(g, one, x, y, size, on = false) {
   g.fillStyle = paintOf(one.rarity); g.fillRect(x, y, size, size); if (on) { g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(x, y, size, size); }
   upgradeIcon(g, one, x + size * 0.05, y + size * 0.05, size * 0.9, size * 0.9);
 }
+// Upgrades of a friend, too small for how many there are of each. What does not fit into the rows is only counted
+const SMALL = 9.5, SMALL_STEP = 10.6, SMALL_ROW = 10, SMALL_ROWS = 2;
+function smallTiles(g, taken, x, y) {
+  const most = SMALL_ROW * SMALL_ROWS, shown = taken.length > most ? taken.slice(0, most - 1) : taken, at = i => [x + i % SMALL_ROW * SMALL_STEP, y + floor(i / SMALL_ROW) * SMALL_STEP];
+  shown.forEach((one, i) => tile(g, one, ...at(i), SMALL));
+  if (shown.length < taken.length) { const [a, b] = at(most - 1); put(g, `+${taken.length - shown.length}`, a + SMALL / 2, b + SMALL / 2, { font: 'small', align: 0.5, shadow: true }); }
+}
 // What an upgrade does, the same as under the mouse in the pause: .about in menu/taken.css, 1 cqw there = 6.4 here
 function tip(g, b, one, x, y) {
   const name = tr(one.name), lines = wrap(one.text, 'about', 117.8), wide = max(measure(name, 'about-name'), ...lines.map(line => measure(line, 'about'))) + 10.2, first = 9.4, step = 8.15, high = first + lines.length * step + 7.7;
@@ -341,18 +348,24 @@ export const elements = {
       if (k) { g.globalAlpha *= k; write(g, m.more > 0 ? `+${m.more}` : `−${-m.more}`, b.x + 5 + w, y, { font: 'hud-name', color: m.more > 0 ? CASH : HOT, raw: true }); }
     }
   },
-  // The others in a game of zombies, one over another from the bottom, see ui/hud.js
+  // The others in a game of zombies, one over another from the bottom: the picture, the name and the level, life, focus that is blue once it is full, rounds, money and the upgrades they have. Three of them have to fit
   'hud-mates': {
-    name: 'Friends', size: [82, 80], make: {}, props: [],
+    name: 'Friends', size: [105, 150], make: {}, props: [],
     draw(g, b, el, { data, memory, dt }) {
-      let y = b.y + b.h - 15;
+      const x = b.x + 18, right = b.x + b.w, w = right - x;
+      let bottom = b.y + b.h;
       for (const m of data.mates ?? []) {
-        const now = m.down ? 0 : max(0, m.hp / m.whole), low = now <= 0.3, lost = trail(memory[m.name] ??= {}, now, dt), x = b.x + 15, w = b.w - 15;
-        avatar(g, m.mask, b.x, y + 2, 11, { down: m.down });
-        put(g, fitText(m.name, 'hud-name', w - (m.down ? measure('down', 'text') + 4 : 0)), x, y + 5.6, { color: m.down ? HOT : BONE, shadow: true });
-        if (m.down) put(g, tr('down'), b.x + b.w, y + 5.6, { font: 'text', align: 1, color: HOT, shadow: true });
-        line(g, x, y + 11.4, w, 1.3, m.down ? m.up ?? 0 : now, m.down ? BLUE : low ? HOT : WHITE, m.down ? 0 : lost);
-        y -= 16.5;
+        const now = m.down ? 0 : max(0, m.hp / m.whole), low = now <= 0.3, lost = trail(memory[m.name] ??= {}, now, dt), rows = min(SMALL_ROWS, ceil(m.taken.length / SMALL_ROW)), y = bottom - 26 - rows * SMALL_STEP, level = tr('Level {0}', m.level);
+        avatar(g, m.mask, b.x, y + 1, 14.5, { down: m.down });
+        put(g, level, right, y + 4.6, { font: 'text', align: 1, color: SOFT, shadow: true });
+        put(g, fitText(m.name, 'hud-name', w - measure(level, 'text') - 4), x, y + 4.6, { color: m.down ? HOT : BONE, shadow: true });
+        line(g, x, y + 11.2, w, 1.5, m.down ? m.up ?? 0 : now, m.down ? BLUE : low ? HOT : WHITE, m.down ? 0 : lost);
+        if (!m.down) line(g, x, y + 14.2, w, 1, m.focus, m.slows || m.focus >= 1 ? BLUE : SOFT);
+        if (m.down) put(g, tr('down'), x, y + 20.4, { font: 'text', color: HOT, shadow: true });
+        else { put(g, m.rounds, x, y + 20.4, { font: 'digits', color: m.rounds ? WHITE : HOT, shadow: true }); put(g, `/ ${m.spare}`, x + measure(String(m.rounds), 'digits') + 2.5, y + 20.4, { font: 'text', color: m.spare ? SOFT : HOT, shadow: true }); }
+        put(g, dollars(m.cash), right, y + 20.4, { font: 'digits', align: 1, color: CASH, shadow: true });
+        smallTiles(g, m.taken, b.x, y + 26);
+        bottom = y - 5;
       }
     }
   },
