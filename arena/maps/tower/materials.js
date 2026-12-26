@@ -8,6 +8,7 @@ import { energySheet } from './energy.js';
 import { gensetSheet } from './generator.js';
 import { helicopterMaterials } from './helicopter.js';
 import { STOREY } from './hoist.js';
+import { machineSheet } from './machines.js';
 import { lineMaterials } from './lines.js';
 import { labelSheet } from './glass.js';
 import { lunchSheet } from './lunch.js';
@@ -68,6 +69,7 @@ void main() {
     iron: plain({ roughness: 0.5, metalness: 0.55 }), painted: plain({ roughness: 0.5, metalness: 0.1 }), rust: photo('rough', { vertexColors: true, tone: [0.45, 0.27, 0.17], metalness: 0.2 }),
     tarp: plain({ map: tarp, roughness: 0.75 }), stripes: plain({ map: stripes, roughness: 0.55 }), boards: plain({ map: boards, roughness: 0.5 }), racks: plain({ map: rackSheet(), roughness: 0.5 }), pit, genset: plain({ map: gensetSheet(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1, roughness: 0.6 }),
     energy: plain({ map: energySheet(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1, roughness: 0.55 }),
+    machines: plain({ map: machineSheet(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1, roughness: 0.6 }),
     pasted: pasted(), lunch: plain({ map: lunchSheet(), roughness: 0.6, side: THREE.DoubleSide }), labels: plain({ map: labelSheet(), roughness: 0.55 }),
     ...tarpMaterials(plain, over), wire: grid(wire(256, 0.4, 8, 0.0034, '#6f7679')), net: grid(wire(256, 0.6, 8, 0.007, '#b85c22')), lattice: plain({ map: lattice, alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.55, metalness: 0.2 }),
     loo: plain({ map: toiletSheet(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, roughness: 0.5 }), dome: plain({ roughness: 0.4, emissive: '#aebfc4', emissiveIntensity: 0.12 }),   // see toilet.js
