@@ -2,7 +2,7 @@
 import { TIERS } from '../collection/tiers.js';
 import { tr } from '../lang/index.js';
 import { PICKS, READY, SWAP } from './levels.js';
-import { BONE, INK, PAINT, paintOf } from './plates.js';
+import { BONE, HOT, INK, PAINT, paintOf } from './plates.js';
 import { loadIcons, upgradeIcon } from './upgrade-icons.js';
 
 const { max, min } = Math, ONPAINT = '#fbeee8', PLATE = 'rgba(16,17,14,.86)';
@@ -29,24 +29,24 @@ function linesOf(g, text, font, wide) {
   return broken.get(key);
 }
 function cap(g, key, x, y, size = 13) {
-  g.fillStyle = INK; g.fillRect(x, y, size, size);
-  put(g, key, x + size / 2 - 0.4, y + size * 0.76, { font: thick(size * 0.74), align: 'center' });
+  g.fillStyle = BONE; g.fillRect(x, y, size, size);
+  put(g, key, x + size / 2 - 0.4, y + size * 0.76, { font: thick(size * 0.74), color: INK, align: 'center' });
 }
 
 function card(g, one, key, x, y, lit) {
   const ground = paintOf(one.rarity), { most = 1, level } = one, mid = x + WIDE / 2;
   g.fillStyle = ground; g.fillRect(x, y, WIDE, HIGH);
   const light = g.createRadialGradient(mid, y + 40, 4, mid, y + 40, 76);
-  light.addColorStop(0, 'rgba(255,255,255,.7)'); light.addColorStop(1, 'rgba(255,255,255,0)');
+  light.addColorStop(0, 'rgba(255,255,255,.22)'); light.addColorStop(1, 'rgba(255,255,255,0)');
   g.globalAlpha *= 0.8; g.fillStyle = light; g.fillRect(x, y, WIDE, HIGH); g.globalAlpha /= 0.8;
   upgradeIcon(g, one, x + 30, y + 6, WIDE - 60, 70);
   if (key) { g.save(); g.globalAlpha *= lit; cap(g, key, x + 6, y + 6); g.restore(); }
-  if (one.rarity !== 'common') put(g, tr(NAMES[one.rarity]), x + WIDE - 7, y + 15, { font: thick(7.5), color: INK, align: 'right' });
+  if (one.rarity !== 'common') put(g, tr(NAMES[one.rarity]), x + WIDE - 7, y + 15, { font: thick(7.5), align: 'right' });
   const title = tr(one.name);
-  put(g, title, x + PAD, y + 91, { font: thick(fit(g, title, 13, WIDE - 2 * PAD)), color: INK });
-  linesOf(g, tr(one.text), plain(8.4), WIDE - 2 * PAD).slice(0, 3).forEach((line, i) => put(g, line, x + PAD, y + 102 + i * 9.6, { font: plain(8.4), color: INK }));
+  put(g, title, x + PAD, y + 91, { font: thick(fit(g, title, 13, WIDE - 2 * PAD)) });
+  linesOf(g, tr(one.text), plain(8.4), WIDE - 2 * PAD).slice(0, 3).forEach((line, i) => put(g, line, x + PAD, y + 102 + i * 9.6, { font: plain(8.4) }));
   // One mark for every time it can be taken, those the player has and this one are filled
-  if (most > 1 && most <= 10) for (let i = 0; i < most; i++) { g.fillStyle = i === level - 1 ? PAINT : INK; g.globalAlpha *= i < level ? 1 : 0.2; g.fillRect(x + PAD + i * 9, y + HIGH - 6, 7, 2); if (i >= level) g.globalAlpha /= 0.2; }
+  if (most > 1 && most <= 10) for (let i = 0; i < most; i++) { g.fillStyle = i === level - 1 ? HOT : BONE; g.globalAlpha *= i < level ? 1 : 0.2; g.fillRect(x + PAD + i * 9, y + HIGH - 6, 7, 2); if (i >= level) g.globalAlpha /= 0.2; }
 }
 const edge = (g, x, y) => { g.lineWidth = 2; g.strokeStyle = PAINT; g.strokeRect(x + 1, y + 1, WIDE - 2, HIGH - 2); g.lineWidth = 0.7; g.strokeStyle = ONPAINT; g.strokeRect(x + 2.3, y + 2.3, WIDE - 4.6, HIGH - 4.6); };
 

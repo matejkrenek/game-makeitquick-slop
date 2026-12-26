@@ -6,7 +6,7 @@
 .p-loadout .slots{display:grid;grid-auto-rows:minmax(0,1fr);gap:.45cqw;min-height:0}
 .p-loadout #panel .slot{color:#f3f0e4}
 .p-loadout .slot{position:relative;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-end;padding:0 .7cqw .5cqw;line-height:1.12;text-align:left;background:#0a100ab8;text-shadow:0 .05em .2em #000a,0 0 .5em #0006}
-.p-loadout .slot .worn{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;background:radial-gradient(75% 95% at 58% 42%,color-mix(in srgb,var(--tier) 58%,#c9c8be),color-mix(in srgb,var(--tier) 52%,#1b2019));transition:filter .14s}
+.p-loadout .slot .worn{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;background:radial-gradient(75% 95% at 58% 42%,color-mix(in srgb,var(--tier) 62%,#1b2019),color-mix(in srgb,var(--tier) 34%,#10120f));transition:filter .14s}
 .p-loadout .slot .worn .pic{position:absolute;left:61%;top:50%;translate:-50% -50%;margin:0;filter:drop-shadow(.1cqw .2cqw .25cqw #0006);transition:scale .2s cubic-bezier(.3,.9,.3,1)}
 .p-loadout .slot .worn::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#080c08e0 4%,#080c0878 34%,#080c0800 66%)}
 .p-loadout .slot:is([data-id=weapon],[data-id=finish]) .worn .pic{left:50%}
@@ -33,9 +33,9 @@
 .p-loadout .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:6.8cqw;gap:.45cqw;align-content:start;padding-right:.4cqw}
 .p-loadout .tiles.wide{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:8.6cqw}
 /* How rare it is = the colour of the whole tile */
-.p-loadout .tile{--ground:color-mix(in srgb,var(--tier) 42%,var(--base));background:var(--ground);position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:.1cqw;padding:.4cqw .6cqw .5cqw;overflow:hidden;line-height:1.12;text-align:left}
+.p-loadout .tile{--ground:color-mix(in srgb,var(--tier) 42%,var(--base));background:radial-gradient(70% 75% at 50% 42%,#ffffff2b,#fff0) var(--ground);position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:.1cqw;padding:.4cqw .6cqw .5cqw;overflow:hidden;line-height:1.12;text-align:left}
 .p-loadout .tile::after{content:none}
-.p-loadout .tile:not(.no):hover{background:color-mix(in srgb,var(--ground) 80%,var(--bright))}
+.p-loadout .tile:not(.no):hover{background-color:color-mix(in srgb,var(--ground) 88%,#fff)}
 .p-loadout .tile>.pic{margin:auto;filter:drop-shadow(.1cqw .15cqw .15cqw #0004)}
 .p-loadout .tile>.paint{flex:1;margin:.2cqw 0 .3cqw;box-shadow:inset 0 0 0 1px #0003}
 .p-loadout .tile :is(b,small){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
