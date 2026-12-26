@@ -219,11 +219,14 @@ export function createArenaStage(host, { menu, loadout: dress, crates, music, ot
     return places.get(id);
   }
   const wet = () => blood.surround({ things: [...place.old.filter(o => !o.userData.pane), ...place.made?.seen ?? []], walls: place.walls });
+  // Up onto what is not too high, on maps that are made for it, but never out of them
+  function climbs() { stage.person.climbs = place.map.climbs ? { within: place.map.area } : null; }
   function into(next) {
     calm();
     const { old } = place, there = stage.visit(next);
     place = stage.map = next; stage.air = next.air;
     journey.begin(place);
+    climbs();
     shooter.move({ ...next, old }); journey.opened(() => enemies.enter(place.map, place.made?.rooms, place.made?.metal)); boxes.enter(place.map); wet(); mates.move({ ...place, old });
     shares();
     merchant.enter(place.map.plan); visited = false;
@@ -713,7 +716,7 @@ export function createArenaStage(host, { menu, loadout: dress, crates, music, ot
         onBurst(one, kills, mine) { tell('burst', { kills, mine }); }
       });
       film = createFilm(s, { shooter, body, blood, enemies, mates, sight: () => place.walls, panes: () => place.panes, waveOf: () => s.data.wave, hush: yes => music.hush?.(yes), maskOf: who => who === 'me' ? faceOf(settings.now) : maskOf(who), nameOf: who => who === 'me' ? names.now.me || tr('You') : nameOf(who) });
-      journey.begin(place); enemies.enter(place.map, place.made?.rooms, place.made?.metal);
+      climbs(); journey.begin(place); enemies.enter(place.map, place.made?.rooms, place.made?.metal);
       boxes = createBoxes(s, { say, onTake: take, onPut(i, x, z) { party.say('box', { i, x, z }); }, onTook(i) { party.say('took', { i, part: upgrades.gift }); } }); boxes.enter(place.map);
       shooter.melee = { others: () => enemies.live, onHit: enemies.strike, crowd: true, grip: () => enemies.held ?? enemies.grip?.one ?? null };
       Object.assign(stage, { alarm, film, party, mates, hurt, boxes, enemies, body, blood, shooter, pack, shop, merchant, upgrades, powers, levels, testing, reset, journey, send: n => { stage.data.wave = fought = n - 1; wave = null; waiting = rested = 0; }, boss: n => { stage.data.wave = n; fought = 0; wave = null; waiting = rested = 0; } });   // for tests

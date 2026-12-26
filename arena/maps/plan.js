@@ -65,7 +65,7 @@ const size = id => PIECES[id][0] > 2 ? 2 : PIECES[id][0] > 1.2 ? 1 : 0;
 export const wide = r => r[2] - r[0], deep = r => r[3] - r[1], middle = r => [(r[0] + r[2]) / 2, (r[1] + r[3]) / 2];
 const meets = (a, b, gap = 0) => a[0] < b[2] + gap && a[2] > b[0] - gap && a[1] < b[3] + gap && a[3] > b[1] - gap;
 const tidy = (v, k = 10) => round(v * k) / k;
-function chance(seed) { let s = (seed * 2654435761 >>> 0) % 2147483646 + 1; const next = () => (s = (s * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 4; i++) next(); next.of = (a, b) => a + (b - a) * next(); next.int = (a, b) => a + floor(next() * (b - a + 1)); next.pick = list => list[floor(next() * list.length)]; next.mix = list => list.map(v => [next(), v]).sort((a, b) => a[0] - b[0]).map(v => v[1]); return next; }
+export function chance(seed) { let s = (seed * 2654435761 >>> 0) % 2147483646 + 1; const next = () => (s = (s * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 4; i++) next(); next.of = (a, b) => a + (b - a) * next(); next.int = (a, b) => a + floor(next() * (b - a + 1)); next.pick = list => list[floor(next() * list.length)]; next.mix = list => list.map(v => [next(), v]).sort((a, b) => a[0] - b[0]).map(v => v[1]); return next; }
 
 // ---- Walls and corridors ----
 function zonesOf(rnd) {
