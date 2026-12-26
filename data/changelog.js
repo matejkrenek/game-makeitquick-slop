@@ -1,6 +1,9 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.134.1', date: '2026-12-26', changes: [
+    ['Night port is calmer: only a few posters are left and no stickers on the containers, just the companies', 'Noční přístav je klidnější: zůstalo jen pár plakátů a na kontejnerech žádné nálepky, jen firmy']
+  ] },
   { version: '0.134.0', date: '2026-12-26', changes: [
     ['The Sawmill looks new: a real autumn wood around it, hills behind and a road that leads out through the gates', 'Sawmill vypadá nově: kolem je opravdový podzimní les, za ním kopce a za vraty pokračuje cesta'],
     ['The Sawmill has warmer light, lighter haze and lamps that light up the shed', 'Sawmill má teplejší světlo, lehčí opar a lampy, které rozsvítí halu'],
