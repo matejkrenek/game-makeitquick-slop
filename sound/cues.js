@@ -39,6 +39,9 @@ export const soundFolders = {
     s('burst-air', 'Push of air', CLEAN, thump(150, 34, 0, 0.55, 1), hiss(2600, 220, 0, 0.32, 0.6)),
     s('swell', 'Gurgle', CLEAN, tone('saw', 70, 210, 0, 0.9, 0.3, { attack: 0.15, fade: 0.3, lp: 500, lpTo: 1500, res: 0.4, vib: 5, vibRate: 17 }), hiss(500, 2600, 0, 0.9, 0.2, { attack: 0.4, fade: 0.2 })),
     s('acid', 'Acid burns', CLEAN, hiss(9000, 3800, 0, 0.9, 0.7, { hp: 2400, fade: 1.6 }), hiss(5200, 2600, 0.05, 0.6, 0.4, { hp: 1500 })),
+    // Upgrades against zombies, see arena/powers.js
+    s('spark-jump', 'Electricity jumps', CLEAN, tone('saw', 118, 92, 0, 0.17, 0.5, { attack: 0.002, fade: 1.2, hp: 600, vib: 9, vibRate: 63 }), hiss(12000, 5200, 0, 0.05, 0.8, { hp: 4000 }), hiss(10000, 4200, 0.07, 0.09, 0.5, { hp: 3500 })),
+    s('fire-whoosh', 'Something catches fire', CLEAN, hiss(700, 2600, 0, 0.42, 0.7, { attack: 0.1, fade: 1.6 }), thump(110, 60, 0, 0.2, 0.4)),
     s('gun-paper', 'Bullet through paper', CLEAN, hiss(9000, 2500, 0, 0.035, 0.9, { hp: 900 }), thump(420, 160, 0, 0.03, 0.5))
   ]
 };
@@ -678,6 +681,16 @@ export const adaptive = {
       ...[0, 0.55, 1.05, 1.6].map((at, i) => take('slip-dirt', 0.75, { name: 'Earth ' + (i + 1), at, pitch: -4 + i, room: 0.4, vary: 2, loud: 3, by: BODY_AT })), take('land-dirt', 0.6, { name: 'Lid of earth', pitch: -5, at: 0.02, room: 0.5, by: BODY_AT })), bus: 'dummies' },
     { ...cue('player-hurt', 'The player is hit', { force: 0.7 },
       take('mat', 0.9, { name: 'Blow', pitch: -5, by: SOFT }), take('polymer', 0.4, { name: 'Plastic', pitch: -5, lp: 4000, by: SOFT }), take('gear', 0.3, { name: 'Jacket', by: SOFT })), bus: 'body' },
+    { ...cue('level-up', 'A new level', {}, made('win-small', 0.4, { name: 'Notes', pitch: 5, vary: 0, loud: 0.3, room: 0.6 }), made('focus-bell', 0.2, { name: 'Bell', at: 0.16, pitch: 7, vary: 0, loud: 0.3, room: 0.6 })), bus: 'dummies' },
+    { ...cue('upgrade-offer', 'Upgrades to choose from', {}, ...[0, 0.06, 0.12].map((at, i) => made('combo-pluck', 0.34, { name: 'Card ' + (i + 1), at, pitch: [0, 4, 7][i], vary: 0, loud: 0.3, room: 0.4 })), take('polymer', 0.2, { name: 'Cards', pitch: 4, vary: 1 })), bus: 'dummies' },
+    { ...cue('upgrade-taken', 'One of them is taken', { rarity: 1 }, take('carrier-front', 0.34, { name: 'It locks', pitch: -2, room: 0.4 }), made('win-good', 0.42, { name: 'Notes', at: 0.04, vary: 0, loud: 0.3, room: 0.7, by: [by('rarity', 'pitch', [0, -5], [2, 2])] }), made('crate-boom', 0.35, { name: 'Of an epic one', vary: 0.3, loud: 0.5, when: { rarity: 2 } })), bus: 'dummies' },
+    // Upgrades, arena/powers.js
+    { ...cue('shock', 'A shot jumps to another one', { force: 1, distance: 5 }, made('spark-jump', 0.42, { name: 'Electricity', vary: 2, loud: 1, room: 0.4, by: BODY_AT })), bus: 'dummies', gap: 0.06 },
+    { ...cue('fire-catch', 'It burns', { force: 1, distance: 5 }, made('fire-whoosh', 0.5, { name: 'Flames', vary: 2, loud: 1, room: 0.4, by: BODY_AT })), bus: 'dummies', gap: 0.08 },
+    { ...cue('blast', 'A shot explodes', { force: 1, distance: 5 }, made('burst-air', 1, { name: 'Push of air', vary: 1, loud: 1, room: 1, by: SOFT_AT }), take('fall-weight', 0.9, { name: 'Weight', pitch: -3, room: 0.8, by: SOFT_AT })), bus: 'shot' },
+    { ...cue('vest-hit', 'The vest stops a blow', { force: 1 }, take('polymer', 0.8, { name: 'Plate', pitch: -5, room: 0.3 }), take('mat', 0.7, { name: 'Weight', pitch: -4, room: 0.3 })), bus: 'body' },
+    { ...cue('second-chance', 'The player gets up again', {}, made('focus-down', 0.6, { name: 'Down', vary: 0, loud: 0.3, room: 0.8 }), made('omen', 0.5, { name: 'Bell', at: 0.15, pitch: 5, vary: 0, loud: 0.5, room: 1 })), bus: 'dummies' },
+    { ...cue('rebound', 'A jump off a wall loads the weapons', {}, take('mag-click', 0.6, { name: 'Magazine', room: 0.3 }), take('hammer', 0.4, { name: 'Steel', at: 0.08, pitch: 2, room: 0.3 })), bus: 'body' },
     cue('wave-start', 'A wave begins', { force: 1 }, made('omen', 0.75, { name: 'Bell', vary: 0, loud: 0.5, room: 1.4 }), take('howl', 0.42, { name: 'Far away', pitch: -5, at: 0.5, lp: 1800, room: 1.6, vary: 1.5 }))
   ]
 };

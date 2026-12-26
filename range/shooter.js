@@ -50,22 +50,26 @@ onTable(() => { changes++; });
 // clumsy = how often moves of this person go wrong, see fighters.js, null = nothing ever goes wrong
 // room = place from sound/cues.js where it sounds. table = there is a table to work at: magazines are filled there, see bench.js, or the weapon is taken apart, see workbench.js
 // ground = what is under the feet, a value the sounds step, step-low and jump-land get
-// weapons = these ones and nothing on them, otherwise those of the loadout. They are loaded by arm() and changed by equip(). sfx = something else that plays sounds, for performance.js
+// weapons = these ones and nothing on them, otherwise those of `pack`, which is the loadout or something else that answers the same questions, see arena/pack.js. They are loaded by arm() and changed by equip(). sfx = something else that plays sounds, for performance.js
 // work = async (stage, gun, kind) => work: something else that the hands do with the weapon, in the place of taking it apart, with the same { on, near, trigger, toggle, update }, see assembly/hands.js
 // from = for somebody else than the player: where his sounds are heard from, see createSampler of the engine. He gets a stage by createDouble
-export function createShooter({ room = 'range', table = false, from = null, ground = 'concrete', floors = [], weapons = null, work = null, fighter = null, clumsy = FIGHTERS[fighter]?.clumsy ?? null, sfx = createSampler({ room, from }) } = {}) {
+export function createShooter({ room = 'range', table = false, from = null, ground = 'concrete', floors = [], weapons = null, pack = loadout, work = null, fighter = null, clumsy = FIGHTERS[fighter]?.clumsy ?? null, sfx = createSampler({ room, from }) } = {}) {
   const picture = graphicsChoices(() => stage), before = {}, nothing = { on: false, near: false, take: () => null, update() {}, toggle() {} };
-  const first = weapons ?? loadout.weapons(), made = new Map(), making = new Map(), told = [];   // weapons that are here by their ids, see load(), those on their way too, who wants to know of every weapon
+  const first = weapons ?? pack.weapons(), made = new Map(), making = new Map(), told = [];   // weapons that are here by their ids, see load(), those on their way too, who wants to know of every weapon
   let set = [], around = () => {}, asked = 0, stage = null, voice = null, heard = false, now = 0, gun = null, kind = first[0], swap = null, shove = null, slow = 0, last = 2, script = null, looking = false, carry = null, laid = null, wrist = null, busy = 0, late = 0, drops = null, filling = nothing, stripping = false, picked = null, quiet = 0, fling = 0, balancing = false, sway = 0, pumps = false, hurry = false, spent = false, away = false, dressed = 0, look = null, lit = true;   // away = the right hand is not on the grip, lit = lasers and lights are switched on
   const bodied = () => !!stage.outside || stage.person.embodied;   // the hands belong to a body: somebody who is seen, or true first person
   // Read every frame, not in the fixed steps, those are rare in slow motion
   const pressed = (s, action) => { const now = s.input.down(action), was = before[action]; before[action] = now; return now && !was; };
+  // What the player got better at, see `boost` below. Only magazines get larger: a tube and a cylinder are loaded by moves that know how many rounds there are
+  let boost = { reload: 1, rounds: 1, steady: 1 };
+  const boxed = ({ data: { mechanics } }) => !mechanics.cylinder && !mechanics.magazine.tube, fullOf = kind => boxed(kind) ? Math.round(kind.full * boost.rounds) : kind.full;
+  const strengthen = ({ gun, kind }) => { const { steady: k } = boost; gun.weapon.extra = fullOf(kind) - kind.full; gun.boost = k === 1 ? null : { rise: k, side: k, shove: k }; };
   // Moves from now on, as quick as this weapon is tuned
   const quickened = (moves, k = 1) => tempo(moves, k, gun.weapon.spec).map(([t, ...rest]) => [gun.weapon.state.t + t, ...rest]);
   function timesOf(moves, style) {
     const { state, spec, charged } = gun.weapon, rounds = state.magazine?.mag.count ?? 0;
     const open = spec.slide?.sear ? !charged && (!rounds || state.slide.x === 0) : state.stop.held || !state.chamber;   // a bolt that waits at its sear is ready, one on its way with rounds under it gets there
-    const { reload, work: pump } = kind.paces, k = moves === kind.pump ? pump : moves === kind.reload || moves === kind.unload || moves === kind.finish ? reload : 1;
+    const { reload, work: pump } = kind.paces, k = moves === kind.pump ? pump : moves === kind.reload || moves === kind.unload || moves === kind.finish ? reload * boost.reload : 1;
     return quickened(moves({ had: !!state.magazine, open, held: state.stop.held, calm: quiet > CALM, rounds, filled: !!state.chambers?.some(Boolean), cocked: !!state.hammer?.cocked, style }), k);
   }
   function begin(moves, style) {
@@ -191,8 +195,8 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     return { at: new Vector3(p[0], person.position.y + person.height - 0.56, p[2]), turn: new Quaternion().setFromEuler(new Euler(0.5, person.yaw + 0.7, 0.6, 'YXZ')), table: false, way: new Vector3(-1.5 * c - 0.5 * s, 0.9, 1.5 * s - 0.5 * c) };
   }
   // Sights of a weapon one after another, 0 = its own. They are loaded when they are first wanted
-  const chose = (o, what, n) => { if (!weapons) loadout.fit(o.kind.id, what, o.kind[FITS[what]][n - 1]?.id ?? null); };
-  const chosen = (o, what) => (o.kind[FITS[what]] ?? []).findIndex(x => x.id === loadout.fitted(o.kind.id, what)) + 1;
+  const chose = (o, what, n) => { if (!weapons) pack.fit(o.kind.id, what, o.kind[FITS[what]][n - 1]?.id ?? null); };
+  const chosen = (o, what) => (o.kind[FITS[what]] ?? []).findIndex(x => x.id === pack.fitted(o.kind.id, what)) + 1;
   const putOn = async (o, what, spot, at) => {
     const option = o.kind[FITS[what]]?.[(spot.at = at) - 1];
     if (option && !spot.built.has(option)) spot.built.set(option, option.build());
@@ -207,7 +211,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     if (o.under.at === at) o.quirks.splice(0, Infinity, ...o.kind.grips?.[at - 1]?.idle ?? o.kind.idle ?? []);
   }
   function nextOn(slot, by, o) {
-    const list = o.kind[FITS[slot]], spot = slot === 'sight' ? o.optic : o.rail, at = turned(numbers(list.length), spot.at, by, n => !n || loadout.may(slot, list[n - 1].id));
+    const list = o.kind[FITS[slot]], spot = slot === 'sight' ? o.optic : o.rail, at = turned(numbers(list.length), spot.at, by, n => !n || pack.may(slot, list[n - 1].id));
     chose(o, slot, at);
     return putOn(o, slot, spot, at);
   }
@@ -221,7 +225,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
   async function dress(o) {
     if (weapons) return;
     const { end, kind, gun } = o, at = chosen(o, 'sight'), under = chosen(o, 'grip'), beam = chosen(o, 'rail');
-    await paint(o, loadout.painted(kind.id));
+    await paint(o, pack.painted(kind.id));
     if (at !== o.optic.at) await putSight(o, at).catch(console.error);
     if (under !== o.under.at) await putGrip(o, under).catch(console.error);
     if (beam !== o.rail.at) await putOn(o, 'rail', o.rail, beam).catch(console.error);
@@ -260,7 +264,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     gun.extra.open = 0;
     gun.attach('muzzle', to ? option : null, root);
   }
-  const fill = ({ gun, kind }) => gun.weapon.set({ rounds: kind.full, chamber: true, auto: !!kind.modes });
+  const fill = ({ gun, kind }) => gun.weapon.set({ rounds: fullOf(kind), chamber: true, auto: !!kind.modes });
   // Everything about one weapon: { kind = its entry in weapons.js, gun, optic = its sight, under = its grip under the handguard, rail = its laser or light, end, idle, quirks = moves of idle, work = taking it apart }. It is loaded once and kept
   async function load(kind, held) {
     const { id, like, data } = kind, { hands: { grips } } = data, gun = await createFirearm(stage, data, { held }), stores = [];
@@ -279,7 +283,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       gun.carried = carry = { magazine: e.magazine, at: [0, 0, 0] };   // the hand has it now
     });
     gun.beam.on = lit;
-    fill(o);
+    strengthen(o); fill(o);
     clothe(o);
     around(gun);
     o.end.ready = loadEnds(o);
@@ -329,7 +333,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       else if (what === 'fling') fling = value;
       else if (what === 'carry') {
         const [time, off = [0, 0, 0], lean = 1] = [value].flat();
-        gun.carried = carry = { magazine: kind.fills && filling.take() || weapon.magazine(kind.full), at: kind.from, from: weapon.state.t, time, off, lean };
+        gun.carried = carry = { magazine: kind.fills && filling.take() || weapon.magazine(fullOf(kind)), at: kind.from, from: weapon.state.t, time, off, lean };
       } else if (what === 'stow') Object.assign(carry, { from: weapon.state.t, time: value, off: [0, 0, 0], lean: 1, away: true });
       else if (what === 'show') {
         carry.shown ??= { at: carry.at.map(x => { const g = glide(1); g.set(x); return g; }), turn: (carry.turn ?? [0, 0, 0]).map(x => { const g = glide(1); g.set(x); return g; }) };
@@ -383,7 +387,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     fling = 0;
   }
   function fall(node, velocity, spin, rounds) {
-    const load = rounds / gun.weapon.spec.magazine.rounds;
+    const load = Math.min(1, rounds / gun.weapon.spec.magazine.rounds);
     drops.add(node, velocity, spin, (at, land) => {
       const p = at.applyMatrix4(stage.person.camera.matrixWorldInverse), distance = p.length();
       sfx.play('magazine-land', { force: land.force, load, surface: land.surface, distance }, { pan: distance ? 0.8 * p.x / distance : 0 });
@@ -429,7 +433,10 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     melee: null,
     faces: () => [],   // others in the way of a push that this one only shows, without `melee`: whoever is a double of the player
     focus: null,   // the slow motion that has to be earned, see focus.js, set by the place. null = T is free, as on the range
+    // How many times quicker the hands load, how many times more rounds are in a magazine and the share of the recoil that is left, for a place where the player gets better, see arena/upgrades.js. A magazine that is in a weapon stays as it is
+    get boost() { return boost; }, set boost(to) { boost = { reload: 1, rounds: 1, steady: 1, ...to }; for (const o of made.values()) strengthen(o); },
     combo: null,   // moves that multiply the points of a kill, see combo.js, set by the place
+    asked: false,     // true = the player chooses something by keys 1 to 3, they do not change the weapon now
     onStrike: null,   // (id, seed) one began
     onStunt: null,    // (id, seed) a roll or a flip began
     // seed = any number, the same one makes a strike look the same again
@@ -460,7 +467,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     get lit() { return lit; }, set lit(yes) { if (yes === lit) return; lit = yes; for (const { gun } of made.values()) gun.beam.on = lit; },   // whether the laser or the light on any of the weapons shines
     get mode() { return shooter.shown !== now ? '' : kind.modes ? gun.weapon.state.auto ? 'Automatic' : 'Single shots' : kind.cocks ? gun.weapon.state.hammer.cocked ? 'Hammer cocked' : 'Double action' : ''; },
     // drum = the rounds are in a cylinder, none of them is in a chamber of its own. loaded = the next pull may shoot
-    get load() { const { chamber, magazine } = gun.weapon.state, drum = !!gun.weapon.spec.cylinder, live = chamber?.kind === 'live'; return { count: magazine?.mag.count ?? 0, chamber: live ? 1 : 0, magazine: !!magazine, full: kind.full, drum, loaded: drum || gun.weapon.spec.slide?.sear ? gun.weapon.ready : live }; },
+    get load() { const { chamber, magazine } = gun.weapon.state, drum = !!gun.weapon.spec.cylinder, live = chamber?.kind === 'live'; return { count: magazine?.mag.count ?? 0, chamber: live ? 1 : 0, magazine: !!magazine, full: fullOf(kind), drum, loaded: drum || gun.weapon.spec.slide?.sear ? gun.weapon.ready : live }; },
     get empty() { return !shooter.rounds && idle(); },
     // What is chosen in the menu, by the names of its rows
     choices: Object.defineProperties({
@@ -503,7 +510,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     async arm(s, surround) {
       shooter.join(s); around = surround;
       const sounds = Promise.resolve(sfx.prepare()).catch(console.error);   // on their way with the models, so that the first shot is heard. Figures in Objects and in the menu are silent, theirs gives nothing
-      set = await Promise.all((weapons ?? loadout.weapons()).map((c, i) => make(c, i === 0)));
+      set = await Promise.all((weapons ?? pack.weapons()).map((c, i) => make(c, i === 0)));
       ({ gun, kind } = set[0]);
       gun.place();
       swap = createSwap(s.person, hold); shove = createShove(s, () => gun, () => shooter.melee?.others() ?? shooter.faces(), long);
@@ -558,7 +565,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     // f(gun, kind) for every weapon that is here and for each that comes later by equip(): what it hits, who hears it
     each(f) { told.push(f); for (const { gun, kind } of made.values()) f(gun, kind); },
     // The weapons and the things on them as they are in the loadout now. The game has to stand. Those that were not here yet are loaded, so wait for it before the game goes on
-    async equip(list = weapons ?? loadout.weapons()) {
+    async equip(list = weapons ?? pack.weapons()) {
       if (!set.length) return;   // arm() takes them
       const mine = ++asked, wanted = await Promise.all(list.map(c => make(c)));
       if (mine !== asked) return;
@@ -566,14 +573,14 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       if (wanted.some((o, i) => o !== set[i])) {
         if (at < 0) { swap.to(null); shooter.renew({ keep: true }); }   // whatever the hands were doing with it
         picked = null; set = wanted;
-        if (at < 0) hold(0); else now = at;
+        if (at < 0) hold(0); else { swap.stop(); now = at; }   // a change that was on its way led to a weapon of the old ones
       }
       await Promise.all(set.map(dress));
       // Other gloves and sights may have been chosen while this place was not drawn
       for (const { gun: { root, hands } } of set) for (const o of [root, hands.arms.root]) await stage.picture?.upload(o);
     },
     // Loads the weapons of the loadout and changes nothing yet, the game may go on. Returns them for equip()
-    async fetch(list = loadout.weapons()) { await Promise.all(list.map(c => make(c))); return list; },
+    async fetch(list = pack.weapons()) { await Promise.all(list.map(c => make(c))); return list; },
     // One of its moves at once and in this way, not by chance: what = 'reload', 'unload', 'inspect' or 'idle', style = see reloads.js, inspects.js and ids in idle.js
     // Puts a grip of `grips` in weapons.js under the weapon in the hand, nothing = none, whatever the loadout says
     grip: id => putGrip(set[now], (kind.grips ?? []).findIndex(g => g.id === id) + 1),
@@ -581,11 +588,12 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     // Another place: how it sounds there and what is under the feet. surround(gun) as in arm(), old = what bullets hit until now
     move({ room, ground: under, floors: parts = [], old, surround }) { sfx.room(room); ground = under; floors = parts; drops.clear(); around = surround; for (const { gun: g } of made.values()) { g.forget(old); surround(g); } },
     get dropped() { return drops.list.map(d => d.root); },   // what fell out of the hands
-    // Full weapons again, for a new game
+    // Full weapons again, for a new game. false = the hands are busy
     refill() {
       if (looking) stopLooking();
-      if (script || carry) return;   // the hands finish what they do, that ends with a full magazine too
+      if (script || carry) return false;   // the hands finish what they do, that ends with a full magazine too
       for (const o of made.values()) fill(o);
+      pumps = false;
     },
     // Everything at once as at the start, whatever the hands were doing. keep = what fell out of them stays on the ground
     renew({ keep = false } = {}) {
@@ -656,16 +664,16 @@ export function createShooter({ room = 'range', table = false, from = null, grou
         gun.hands.shift('left', { at: [Math.sin(sway * 7) * 0.005, 0.03 * slower - 0.012 + Math.sin(sway * 13) * 0.004, 0.02 * slower], turn: [12 * slower + Math.sin(sway * 9) * 3, 0, -8 * slower + Math.sin(sway * 11) * 3], time: 0.12 });
       }
       if (looking && (s.input.down('fire') || s.input.down('aim'))) stopLooking();
-      set.forEach((c, i) => { if (pressed(s, 'weapon' + i) && i !== now) { if (looking) stopLooking(); if (idle()) picked = i; } });
-      if (pressed(s, 'next') && set.length > 1 && idle()) picked = (now + 1) % set.length;
+      set.forEach((c, i) => { if (pressed(s, 'weapon' + i) && i !== now && !shooter.asked) { if (looking) stopLooking(); if (idle()) picked = i; } });
+      if (pressed(s, 'next') && !shooter.asked && set.length > 1 && idle()) picked = (now + 1) % set.length;
       if (picked !== null && idle() && !hangs()) { if (picked !== now) swap.to(picked); picked = null; }
       swap.update(dt * kind.paces.draw);
-      const mode = pressed(s, 'mode');
+      const mode = pressed(s, 'mode') && !shooter.asked;
       if (mode && kind.cocks && idle() && !hangs()) begin(kind.cocks);
       if (mode && kind.modes && idle()) { gun.weapon.state.auto = !gun.weapon.state.auto; sfx.play('selector', {}); }
       if (pressed(s, 'load')) loads = true; else if (!hangs()) loads = false;   // asked for on the way up it comes when the hands are free
       if (loads && !hangs() && !working() && !swap.on) { loads = false; begin(kind.reload); }
-      if (pressed(s, 'unload') && !hangs() && !working() && !swap.on) begin(kind.unload);
+      if (pressed(s, 'unload') && !shooter.asked && !hangs() && !working() && !swap.on) begin(kind.unload);
       if (pressed(s, 'inspect') && kind.inspect && !hangs() && !working() && !swap.on) begin(kind.inspect);
       if (table && pressed(s, 'table') && kind.fills && !other().on && !swap.on) { if (looking) stopLooking(); if (!script) filling.toggle(); }
       if (pressed(s, 'strip') && set[now].work && !filling.on && !swap.on) {
@@ -724,7 +732,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       else if (id === 'keys-reset') keys.reset();
       else if (what === 'weapon') { if (set[value]) picked = +value; }   // it comes up when the game goes on
       else if (what === 'sight' || what === 'rail') nextOn(what, by, set[shooter.shown]).catch(console.error);
-      else if (what === 'muzzle') { const o = set[shooter.shown], e = o.end, ends = o.kind.muzzles ?? []; e.wanted = turned(numbers(ends.length), e.wanted ?? e.on, by, n => !n || loadout.may('muzzle', ends[n - 1].id)); if (ends.length) chose(o, 'muzzle', e.wanted); }   // the hands do it when the game goes on
+      else if (what === 'muzzle') { const o = set[shooter.shown], e = o.end, ends = o.kind.muzzles ?? []; e.wanted = turned(numbers(ends.length), e.wanted ?? e.on, by, n => !n || pack.may('muzzle', ends[n - 1].id)); if (ends.length) chose(o, 'muzzle', e.wanted); }   // the hands do it when the game goes on
       else if (what === 'gloves') gun.skin.pick(turned(skins, gun.skin.now, by, s => collection.owns('gloves', s.id)).id);
       else if (what === 'effects') stage.senses.setLevel(turned(EFFECTS, stage.senses.level, by));
       else if (id === 'graphics' || id === 'keys') stage.show(stage.ui.screen.replace(/settings$/, id));

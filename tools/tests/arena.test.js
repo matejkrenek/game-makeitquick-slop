@@ -3,8 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { access, readFile } from 'node:fs/promises';
 import { createHeights } from '../../arena/heights.js';
-import { bestScore, keepBest } from '../../arena/best.js';
-import { BURST, KINDS, LIMBS, PLACES, PLAYER, SPIT, WEAPONS, harmOf, waveOf } from '../../arena/waves.js';
+import { bestScore, bestWave, keepBest, keepWave } from '../../arena/best.js';
+import { BURST, GROWS, KINDS, LIMBS, PLACES, PLAYER, REST, SPIT, WEAPONS, harmOf, healed, waveOf } from '../../arena/waves.js';
 import { createFlow } from '../../engine/3d/flow.js';
 
 const box = (min, max) => ({ min: { x: min[0], y: min[1], z: min[2] }, max: { x: max[0], y: max[1], z: max[2] } });
@@ -26,7 +26,20 @@ test('every wave is larger, kinds come one after another', () => {
   const many = Array.from({ length: 50 }, () => waveOf(30).list).flat();
   for (const kind in KINDS) assert.ok(many.includes(kind), kind);
 });
-test('one shot to the head is enough for all but the bloater and the brute', () => {
+test('zombies grow with every wave, but never kill a healthy player at once', () => {
+  assert.deepEqual((({ haste, health, harm, eager }) => [haste, health, harm, eager])(waveOf(1)), [1, 1, 1, 1]);
+  for (let n = 2; n <= 300; n++) {
+    const now = waveOf(n), was = waveOf(n - 1);
+    assert.ok(now.health > was.health && now.harm >= was.harm && now.eager >= was.eager, 'wave ' + n);
+    for (const k of Object.values(KINDS)) assert.ok(k.harm * now.harm < PLAYER.health, `${k.name} in wave ${n}`);
+    assert.ok(now.list.filter(k => k === 'brute').length <= now.list.length * 0.2, 'brutes in wave ' + n);
+  }
+  assert.ok(SPIT.burns * SPIT.stays * GROWS.mostHarm < PLAYER.health);
+  // The first pistol kills a walker by one shot into the head for a few waves, then it takes more
+  const head = n => Math.ceil(KINDS.walker.health * waveOf(n).health / harmOf('glock-19', 'head'));
+  assert.deepEqual([head(1), head(4), head(10), head(30)], [1, 1, 2, 3]);
+});
+test('in the first wave one shot to the head is enough for all but the bloater and the brute', () => {
   for (const [id, k] of Object.entries(KINDS)) for (const gun of Object.keys(WEAPONS)) if (!['bloater', 'brute'].includes(id)) assert.ok(harmOf(gun, 'head') * (WEAPONS[gun].pellets ?? 1) >= k.health, `${gun} ${id}`);
   assert.ok(harmOf('desert-eagle', 'head') < KINDS.brute.health && harmOf('desert-eagle', 'head') >= KINDS.bloater.health);
   assert.ok(harmOf('ak-47', 'chest') > harmOf('glock-19', 'chest'));
@@ -37,6 +50,14 @@ test('limbs come off before their owner dies of it, and a burst does not kill th
   for (const [part, harm] of Object.entries(LIMBS)) assert.ok(PLACES[part] && harm * PLACES[part] < KINDS.walker.health, part);
   assert.ok(KINDS.bloater.harm < PLAYER.health && BURST.harm > KINDS.walker.health && SPIT.burns * SPIT.stays < PLAYER.health);
 });
+test('between waves the player is healed whole before the next one comes', () => {
+  for (const whole of [PLAYER.health, PLAYER.health * 2]) {
+    let hp = 1;
+    for (let t = 0; t < REST; t += 1 / 60) hp = healed(hp, whole, 1 / 60);
+    assert.equal(hp, whole);
+  }
+  assert.ok(healed(1, PLAYER.health, 0.5) > 1 && healed(1, PLAYER.health, 0.5) < PLAYER.health);
+});
 test('every body has its model, and the best score belongs to a map', async () => {
   for (const { bodies } of Object.values(KINDS)) for (const name of bodies) await access(new URL(`../../models/zombie-${name}.gltf.json`, import.meta.url));
   const kept = {};
@@ -45,6 +66,8 @@ test('every body has its model, and the best score belongs to a map', async () =
     assert.equal(bestScore(), 0);
     keepBest('cemetery', 300); keepBest('station', 120);
     assert.deepEqual([bestScore('cemetery'), bestScore('station'), bestScore('hospital'), bestScore()], [300, 120, 0, 300]);
+    keepWave('hospital', 12); keepWave('hospital', 7);
+    assert.deepEqual([bestWave('hospital'), bestWave('station'), bestScore('hospital')], [12, 0, 0]);
   } finally { delete globalThis.localStorage; }
 });
 test('every weapon of the range has its line in the arena', async () => {

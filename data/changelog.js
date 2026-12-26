@@ -1,6 +1,35 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.34.0', date: '2026-12-26', changes: [
+    ['Upgrades against zombies can be a sight, a suppressor, a compensator, a grip, a laser or a light for the weapon you hold', 'Mezi vylepšeními proti zombíkům je i zaměřovač, tlumič, kompenzátor, rukojeť, laser nebo světlo na zbraň, kterou máš'],
+    ['With luck you also find a new weapon among them, and it is yours until you fall', 'Se štěstím mezi nimi najdeš i novou zbraň a máš ji, dokud nepadneš']
+  ] },
+  { version: '0.33.0', date: '2026-12-26', changes: [
+    ['Levels in the zombie mode: points fill them, the more style the faster', 'Levely v zombie módu: plní je body, čím víc stylu, tím rychleji'],
+    ['Every level brings one of three small upgrades after the wave, chosen by 1, 2 and 3, and it lasts until you fall', 'Za každý level si po vlně vybereš jedno ze tří malých vylepšení klávesami 1, 2 a 3 a platí, dokud nepadneš'],
+    ['A pause and the end of the game show what you have', 'Pauza i konec hry ukážou, co všechno máš'],
+    ['Small upgrades: more damage, health, rounds, speed or luck, faster loading and Focus. With luck a rare one: burning or electric rounds, a riot vest, a shockwave after a flip', 'Malá vylepšení: víc poškození, životů, nábojů, rychlosti nebo štěstí, rychlejší přebíjení a Fokus. Se štěstím i vzácné: zápalné nebo elektrické náboje, vesta, tlaková vlna po saltu']
+  ] },
+  { version: '0.32.0', date: '2026-12-26', changes: [
+    ['Against zombies everybody begins with a bare Glock, whatever is in the loadout. Skins stay', 'Proti zombíkům začíná každý s holým Glockem, ať má v loadoutu cokoli. Skiny zůstávají']
+  ] },
+  { version: '0.31.0', date: '2026-12-26', changes: [
+    ['Zombies have no end, you play until you fall. No wave gets stuck: who cannot reach you comes again from elsewhere', 'Zombíci nemají konec, hraje se, dokud nepadneš. Žádná vlna se nezasekne: kdo se k tobě nedostane, přijde odjinud'],
+    ['The last spitters of a wave come to you instead of waiting far away', 'Poslední plivači ve vlně přijdou za tebou a nečekají v dálce'],
+    ['The best score is kept during the game, so you do not lose it by leaving, and so is the furthest wave', 'Nejlepší skóre se ukládá už během hry, takže o něj odchodem nepřijdeš, a s ním i nejvyšší vlna']
+  ] },
+  { version: '0.30.0', date: '2026-12-26', changes: [
+    ['Against zombies health no longer comes back during a wave, only after it, and then all of it', 'Proti zombíkům se životy během vlny už nedoplňují, až po ní, a to všechny']
+  ] },
+  { version: '0.29.0', date: '2026-12-26', changes: [
+    ['Zombies get tougher with every wave: more health, stronger blows and less rest between them', 'Zombíci jsou s každou vlnou tužší: víc životů, silnější rány a mezi nimi míň oddechu'],
+    ['The tougher they are, the more their eyes glow', 'Čím jsou tužší, tím víc jim svítí oči']
+  ] },
+  { version: '0.28.0', date: '2026-12-26', changes: [
+    ['Achievements for zombies, on a page of their own: waves, heads, legs, windows, one shot for two and more', 'Achievementy za zombíky na vlastní záložce: vlny, hlavy, nohy, okna, dva jednou ranou a další'],
+    ['Bare knuckles is for any wave cleared without a shot', 'Achievement Holýma rukama je za kteroukoli vlnu bez výstřelu']
+  ] },
   { version: '0.27.0', date: '2026-12-26', changes: [
     ['Zombies are played only in the hospital now, and it is darker and bloodier: alarm lights, barricades, body bags, writing on the walls', 'Zombíci se teď hrají jen v nemocnici a ta je temnější a krvavější: poplašná světla, barikády, pytle s mrtvými, nápisy na zdech'],
     ['The first wave has 20 zombies, the next ones even more, and all kinds come sooner', 'První vlna má 20 zombíků, další ještě víc a všechny druhy chodí dřív'],

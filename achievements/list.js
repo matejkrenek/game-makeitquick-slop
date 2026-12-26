@@ -1,18 +1,19 @@
 // What the player can achieve. Only data and arithmetic, runs in Node. How `on`, `when`, `each`, `best` and `goal` work is in lib/achievements.js of the engine.
 // A new one = a line here: its id is saved and must never change, rank = the colour of its medal and what it pays (PRIZES in collection/rewards.js), icon = one of ui/medals.js, with = what goes into {0} of the note.
-// What has happened: 'kill' is made by witness.js, 'own', 'round', 'match', 'wave', 'crash', 'crate' and 'build' where they happen, see README
+// What has happened: 'kill' is made by witness.js, 'own', 'round', 'match', 'wave', 'burst', 'crash', 'crate' and 'build' where they happen, see README
 import { FINISH, kindOf } from '../arena/combo.js';
 import { STRIKES } from '../arena/strikes.js';
-import { WEAPONS } from '../arena/waves.js';
+import { KINDS, WEAPONS } from '../arena/waves.js';
 import { PRIZES } from '../collection/rewards.js';
 import { isShown } from '../data/shown.js';
 
-export const GROUPS = { near: 'Up close', guns: 'Weapons', style: 'Style', wins: 'Victories', rest: 'Odd jobs' };
+export const GROUPS = { near: 'Up close', guns: 'Weapons', style: 'Style', wins: 'Victories', dead: 'Zombies', rest: 'Odd jobs' };
 export const PISTOLS = ['glock-19', 'cz-p10c', 'walther-pdp', 'desert-eagle', 'colt-1911', 'r8-revolver'];
 export const BUILT = ['glock-19', 'cz-p10c', 'walther-pdp', 'desert-eagle', 'colt-1911'];   // in Assembly, see ROUTINES in assembly/view.js
 export const FAR = 30, FULL_TURN = 340, LOW = 0.1;   // m, degrees before the shot, share of the health
 const KICKED = Object.keys(STRIKES).filter(id => id.startsWith('kick-')), COMBO = [2, 3, 5];
 const kicks = k => k.strike?.startsWith('kick-'), has = (k, kind) => k.moves.some(id => kindOf(id) === kind), kinds = k => new Set(k.moves.map(kindOf)).size;
+const dead = k => !!k.foe;
 const blind = k => k.scope && !k.scoped;   // a rifle with a scope and nobody looked through it
 
 const one = (group, rank, id, icon, name, note, more) => Object.defineProperties({ id, group, rank, icon, name, note, on: 'kill', get pays() { return PRIZES[rank]; } }, Object.getOwnPropertyDescriptors(more));
@@ -66,10 +67,24 @@ export const LIST = [
   one('wins', 'gold', 'ace', 'three', 'Ace', 'Kill everybody else in a round of Free for all with three or more', { on: 'round', when: r => r.foes >= 2 && r.kills >= r.foes }),
   one('wins', 'platinum', 'ace-four', 'star', 'One against four', 'Kill all four in a round of five players', { on: 'round', when: r => r.foes >= 4 && r.kills >= r.foes }),
   one('wins', 'silver', 'human', 'two', 'Nothing personal', 'Kill another player in an online match', { when: k => k.human }),
-  one('wins', 'silver', 'wave-five', 'wave', 'Wave five', 'Clear five waves of zombies', { on: 'wave', goal: 5, best: w => w.n }),
-  one('wins', 'gold', 'wave-ten', 'wave', 'Wave ten', 'Clear ten waves of zombies', { on: 'wave', goal: 10, best: w => w.n }),
-  one('wins', 'gold', 'knuckles', 'fist', 'Bare knuckles', 'Clear the third wave or a later one without a shot', { on: 'wave', when: w => w.n >= 3 && !w.shots }),
-  one('wins', 'silver', 'brute', 'boot', 'The bigger they are', 'Kick a brute to death', { when: k => kicks(k) && k.foe === 'brute' }),
+
+  one('dead', 'bronze', 'wave-one', 'grave', 'Rest in pieces', 'Clear the first wave of zombies', { on: 'wave' }),
+  one('dead', 'silver', 'wave-five', 'wave', 'Wave five', 'Clear five waves of zombies', { on: 'wave', goal: 5, best: w => w.n }),
+  one('dead', 'gold', 'wave-ten', 'wave', 'Wave ten', 'Clear ten waves of zombies', { on: 'wave', goal: 10, best: w => w.n }),
+  one('dead', 'platinum', 'wave-fifteen', 'wave', 'Night shift', 'Clear fifteen waves of zombies', { on: 'wave', goal: 15, best: w => w.n }),
+  ...[[50, 'bronze', 'Gravedigger'], [500, 'gold', 'Exterminator'], [2000, 'platinum', 'Dead again']].map(([goal, rank, name]) => one('dead', rank, 'dead-' + goal, 'skull', name, 'Kill {0} zombies', { with: [goal], goal, when: dead })),
+  one('dead', 'silver', 'dead-kinds', 'grave', 'Know your dead', 'Kill every kind of zombie', { goal: Object.keys(KINDS).length, each: k => k.foe }),
+  one('dead', 'silver', 'dead-heads', 'head', 'Heads will roll', 'Take the heads off {0} zombies', { with: [25], goal: 25, when: k => dead(k) && k.headless }),
+  one('dead', 'silver', 'dead-legs', 'bone', 'Not a leg to stand on', 'Shoot a leg off a zombie and kill it while it crawls', { when: k => k.legless }),
+  one('dead', 'gold', 'dead-skewer', 'skewer', 'Skewer', 'Kill two zombies with one shot', { when: k => dead(k) && k.same >= 2 }),
+  one('dead', 'silver', 'dead-window', 'window', 'Visiting hours are over', 'Kill a zombie while it climbs in through a window', { when: k => k.window }),
+  one('dead', 'silver', 'dead-spit', 'drop', 'Swallow it', 'Kill a spitter while it spits', { when: k => k.spits }),
+  one('dead', 'gold', 'dead-burst', 'burst', 'Chain reaction', 'Kill a bloater and three more zombies by its burst', { on: 'burst', when: b => b.mine && b.kills >= 3 }),
+  one('dead', 'silver', 'dead-runner', 'boot', 'No running in the halls', 'Kick a runner to death', { when: k => kicks(k) && k.foe === 'runner' }),
+  one('dead', 'silver', 'brute', 'boot', 'The bigger they are', 'Kick a brute to death', { when: k => kicks(k) && k.foe === 'brute' }),
+  one('dead', 'gold', 'knuckles', 'fist', 'Bare knuckles', 'Clear a whole wave without a shot', { on: 'wave', when: w => !w.shots }),
+  one('dead', 'gold', 'dead-clean', 'shield', 'Not a scratch', 'Clear a whole wave and do not get hurt', { on: 'wave', when: w => !w.harm }),
+  one('dead', 'gold', 'dead-pistol', 'pistol', 'Old school', 'Clear the fifth wave or a later one and shoot only a pistol', { on: 'wave', when: w => w.n >= 5 && w.used.length && w.used.every(id => PISTOLS.includes(id)) }),
 
   one('rest', 'bronze', 'crate', 'crate', 'Unboxing', 'Open a crate', { on: 'crate' }),
   one('rest', 'gold', 'crates', 'crate', 'Addicted', 'Open 25 crates', { on: 'crate', goal: 25 }),

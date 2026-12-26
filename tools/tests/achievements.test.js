@@ -6,13 +6,13 @@ import { FAR, GROUPS, LIST, PISTOLS } from '../../achievements/list.js';
 import { createWitness } from '../../achievements/witness.js';
 import { STRIKES } from '../../arena/strikes.js';
 import { STYLES } from '../../arena/style.js';
-import { WEAPONS } from '../../arena/waves.js';
+import { KINDS, WEAPONS } from '../../arena/waves.js';
 import { PRIZES } from '../../collection/rewards.js';
 import { createAchievements } from '../../engine/lib/achievements.js';
 
 const read = name => readFileSync(new URL('../../' + name, import.meta.url), 'utf8');
 const fresh = () => createAchievements(LIST, { save: { read: () => ({}), write: () => false } }), ids = list => list.map(i => i.id).sort();
-const plain = { strike: null, part: 'chest', far: 8, hp: 1, human: false, foe: '', times: 1, moves: [], scoped: false, air: false, sliding: false, flipping: false, lying: false, spin: 0, weapon: 'glock-19', scope: false, last: false, row: 1, row3: false, focus: 0 };
+const plain = { strike: null, part: 'chest', far: 8, hp: 1, human: false, foe: '', times: 1, moves: [], scoped: false, air: false, sliding: false, flipping: false, lying: false, spin: 0, weapon: 'glock-19', scope: false, last: false, row: 1, row3: false, focus: 0, same: 1 };
 const by = more => { const all = fresh(); all.tell('kill', plain); return ids(all.tell('kill', { ...plain, ...more })); };
 
 test('each has a medal, a kind and texts that fit', () => {
@@ -43,12 +43,22 @@ test('a kill counts for what it was', () => {
   assert.deepEqual(by({ ...near('kick-side'), times: 5 }), ['boot', 'combo-2', 'combo-3', 'combo-5', 'ten']);
   assert.deepEqual(by({ ...near('kick-side'), foe: 'brute', hp: 0.05, focus: 2 }), ['barely', 'boot', 'brute', 'focus', 'focus-two']);
 });
+test('zombies have their own', () => {
+  assert.deepEqual(by({ foe: 'walker' }), []); assert.deepEqual(by({ foe: 'walker', same: 2, legless: true, window: true }), ['dead-legs', 'dead-skewer', 'dead-window']);
+  assert.deepEqual(by({ same: 2 }), [], 'two opponents of a duel are no zombies');
+  const on = (event, facts) => ids(fresh().tell(event, facts)), wave = more => on('wave', { n: 1, shots: 9, used: ['glock-19'], harm: 5, ...more });
+  assert.deepEqual(wave({}), ['wave-one']); assert.deepEqual(wave({ harm: 0 }), ['dead-clean', 'wave-one']); assert.deepEqual(wave({ shots: 0, used: [] }), ['knuckles', 'wave-one']);
+  assert.deepEqual(wave({ n: 5 }), ['dead-pistol', 'wave-five', 'wave-one']); assert.deepEqual(wave({ n: 5, used: ['glock-19', 'ak-47'] }), ['wave-five', 'wave-one']);
+  assert.deepEqual(on('burst', { kills: 3, mine: false }), []); assert.deepEqual(on('burst', { kills: 3, mine: true }), ['dead-burst']);
+});
 test('all of them can be finished', () => {
   const all = fresh(), moves = Object.keys(STYLES).filter(id => STYLES[id].combo);
   for (const weapon of Object.keys(WEAPONS)) for (let i = 0; i < 10; i++) all.tell('kill', { ...plain, weapon, part: 'head', moves, times: 5, scope: true, spin: 360, air: true, sliding: true, flipping: true, lying: true, last: true, row: 2, row3: true, focus: 2, hp: 0.05, human: true, far: 50 });
   for (let i = 0; i < 6; i++) for (const strike of Object.keys(STRIKES)) all.tell('kill', { ...plain, strike, weapon: null, part: 'head', moves, times: 5, foe: 'brute' });
+  for (let i = 0; i < 350; i++) for (const foe of Object.keys(KINDS)) all.tell('kill', { ...plain, foe, strike: i ? null : 'kick-front', headless: true, legless: true, window: true, spits: true, same: 2 });
+  all.tell('burst', { kills: 3, mine: true });
   for (let i = 0; i < 50; i++) all.tell('match', { won: true, level: 'hard', online: false, to: 1000, others: 0, behind: 600, shots: 0 });
-  for (let n = 1; n <= 10; n++) all.tell('wave', { n, shots: 0 });
+  for (let n = 1; n <= 15; n++) all.tell('wave', { n, shots: 0, used: ['glock-19'], harm: 0 });
   for (let i = 0; i < 25; i++) all.tell('crate', { tier: 5 });
   for (const weapon of PISTOLS) all.tell('build', { weapon, helped: false });
   all.tell('round', { foes: 4, kills: 4 }); all.tell('crash'); all.tell('own');
@@ -72,9 +82,10 @@ test('the witness says how the player stood when the shot was fired', () => {
   let [, k] = told.at(-1);
   assert.ok(k.air && k.scope && !k.scoped && k.spin > 340 && !k.last && k.row === 1 && k.weapon === 'ssg10');
   turn(0, 0.4); fire(); shooter.rounds = 0; shooter.focus.who = 'me'; witness.kill({ part: 'head', play }); [, k] = told.at(-1);
-  assert.ok(!k.air && k.scoped && k.spin < 5 && k.last && k.row === 2 && !k.row3 && k.focus === 1); assert.equal(witness.shots, 2);
+  assert.ok(!k.air && k.scoped && k.spin < 5 && k.last && k.row === 2 && !k.row3 && k.focus === 1); assert.equal(witness.shots, 2); assert.deepEqual(witness.used, ['ssg10']); assert.equal(k.same, 1);
   turn(0, 1); witness.kill({ strike: 'kick-low', part: 'shin', play }); [, k] = told.at(-1);
   assert.ok(k.weapon === null && !k.scope && !k.last && !k.air && k.row3 && k.focus === 2);
   turn(180, 0.2); turn(-180, 0.2); fire(); witness.kill({ part: 'chest', play }); assert.ok(told.at(-1)[1].spin < 200, 'there and back is no turn');
+  witness.kill({ part: 'chest', play, foe: 'walker', window: true }); [, k] = told.at(-1); assert.ok(k.same === 2 && k.window, 'the same shot went through');
   person.onFall('front'); assert.equal(told.at(-1)[0], 'kill'); person.onFall('crash'); assert.equal(told.at(-1)[0], 'crash');
 });
