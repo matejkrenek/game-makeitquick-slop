@@ -1,6 +1,10 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.92.0', date: '2026-12-26', changes: [
+    ['The pause looks like the main menu: everything to choose from is on the left under each other', 'Pauza vypadá jako hlavní menu: všechny volby jsou vlevo pod sebou'],
+    ['On the right of the pause are your weapons with what is on them, how the game goes and your upgrades', 'Vpravo jsou v pauze tvoje zbraně i s doplňky, jak si ve hře vedeš a tvoje vylepšení']
+  ] },
   { version: '0.91.5', date: '2026-12-26', changes: [
     ['Cards and panels are black instead of white on every screen of the menu, in upgrades and at the merchant', 'Karty a panely jsou místo bílých černé, ve všech obrazovkách menu, u vylepšení i u obchodníka']
   ] },
