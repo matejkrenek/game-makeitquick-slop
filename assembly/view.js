@@ -14,6 +14,7 @@ import { telemetry } from '../game/telemetry.js';
 import { tr } from '../lang/index.js';
 import { keys } from '../ui/keys.js';
 import { behind, controlsScreen, graphicsScreen, keysScreen, overScreen, pauseScreen, pickScreen, screen, settingsScreen } from '../ui/menu.js';
+import { keepBest } from './best.js';
 import { createHandwork } from './hands.js';
 import { ROUNDS, START } from './desk.js';
 import * as colt from './colt-1911.js';
@@ -25,17 +26,6 @@ export const ROUTINES = { 'glock-19': glock19, 'cz-p10c': glock19, 'walther-pdp'
 const FAST = 2.4, STEP = 1 / 45, RISE = 0.5, STAY = 1.3;   // Space; the longest step of the hands, s; from the table to the eyes, s; after the last shot, s
 const KEYS = [[[['@fire'], 'Hold and move the mouse: do it'], [['Space'], 'Hold: the hands do it alone'], [['@slow'], 'Slow motion'], [['Wheel'], 'How slow'], [['Mouse'], 'Look around a little']], [[['@fire'], 'Test shot'], [['@aim'], 'Aim'], [['@up', '@left', '@down', '@right'], 'Walk'], [['Esc'], 'Pause']]];
 const KEPT = ['fire', 'slow', 'help'];   // controls of the shooter that mean something here
-
-// The quickest time without help, s, kept in the browser. Returns the one that stands now, 0 = none
-function keepBest(id, took) {
-  const key = 'assembly-best-' + id;
-  try {
-    const old = +localStorage.getItem(key) || 0;
-    if (!took || old && old <= took) return old;
-    localStorage.setItem(key, took.toFixed(2));
-  } catch {}
-  return took;
-}
 
 export const screens = () => [
   pickScreen('assembly-pick', 'Assembly', 'Assembly', Object.keys(ROUTINES).length),
