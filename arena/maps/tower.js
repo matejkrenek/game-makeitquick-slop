@@ -59,7 +59,7 @@ async function build(stage, base, m, plan, gates, storey) {
   await rest();
   scene.userData.afar = afar;
   // Light: the moon, the sky, always the same number of lamps
-  const night = new THREE.HemisphereLight('#a9bcdc', '#6a665e', 1.6), moon = sunlight(scene, '#b4cdff', 4, MOON, [23, 21], { high: how.high }), lamps = lights(scene, plan, m, night);
+  const night = new THREE.HemisphereLight('#a9bcdc', '#6a665e', 2), moon = sunlight(scene, '#b4cdff', 4, MOON, [23, 21], { high: how.high }), lamps = lights(scene, plan, m, night);
   scene.add(night);
   scene.environmentIntensity = AROUND;
   scene.fog = new THREE.FogExp2('#131c2b', 0.006);
