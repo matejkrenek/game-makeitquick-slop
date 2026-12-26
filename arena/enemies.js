@@ -31,8 +31,8 @@ const BLOWS = {
 };
 const LEG = /^(thigh|shin|foot)/;
 
-// say(id, values, at) plays a sound at a place, ear(point) = { distance, pan }, onHurt(harm, one) = the player is struck, onHit(one, part, dead, strike), onKill(one, part, strike: id of the one from near, how: what it was doing, null = the burst of another one did it), onBurst(one, kills, mine: the player killed it before), onLost(id, health) = one that could not get to the player is gone, it should come again, onCall(n) = a boss calls others, onShake(force) = the ground shook
-export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, onHit, onKill, onBurst, onLost = () => {}, onCall = () => {}, onShake = () => {} }) {
+// say(id, values, at) plays a sound at a place, ear(point) = { distance, pan }, onHurt(harm, one) = the player is struck, onHit(one, part, dead, strike), onKill(one, part, strike: id of the one from near, how: what it was doing, null = the burst of another one did it), onBurst(one, kills, mine: the player killed it before), onLost(id, health) = one that could not get to the player is gone, it should come again, onCall(n) = a boss calls others, onShake(force) = the ground shook, powers = what upgrades of the player do, see powers.js
+export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, onHit, onKill, onBurst, onLost = () => {}, onCall = () => {}, onShake = () => {}, powers }) {
   const { scene, person } = stage, live = [], dead = [], v = new THREE.Vector3(), w = new THREE.Vector3(), DOWN = new THREE.Vector3(0, -1, 0);
   let flow = null, hush = 0, wave = { haste: 1, health: 1, harm: 1, eager: 1 }, last = false, stood = null;   // stood = where the player was when they last looked for the way there
   const url = name => new URL(`../models/${name}.gltf.json`, import.meta.url), names = Object.keys(BODIES), [bones, ...shapes] = await Promise.all([loadModel(url('dummy')), ...names.map(n => loadModel(url('zombie-' + n)))]);
@@ -47,7 +47,7 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
   const all = [];
   puppets.prepare(MOST, one => { all.push(one); blood.follow(one); flesh.follow(one); });
   shooter.each((gun, { id }) => {
-    const through = () => WEAPONS[id].through;
+    const through = () => powers.through(WEAPONS[id].through);
     for (const one of all) for (const o of one.targets) gun.target(o, 'foam', { through, marks: 0, onHit: hit => struck(one, o.userData.part, hit, id, min(1, hit.speed * 1000 / gun.weapon.spec.bullet.speed)) });
   });
   const drop = (speed, at) => say('gore', { force: min(1, speed / 5), size: 0 }, at);
@@ -77,26 +77,37 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
     onKill(one, part, strike, doing);
   }
   function struck(one, part, hit, weapon, slowed) {
-    const d = one.data, { push, off } = WEAPONS[weapon], power = push * slowed, limb = part.split('_')[0], raw = WEAPONS[weapon].harm * slowed;
+    const d = one.data, { push, off } = WEAPONS[weapon], power = push * slowed, limb = part.split('_')[0], raw = WEAPONS[weapon].harm * slowed * powers.harm, harm = harmOf(weapon, part, slowed) * powers.harm;
     d.lost[part] = (d.lost[part] ?? 0) + raw;
     const torn = LIMBS[limb] && d.lost[part] >= LIMBS[limb];
     mark(one, part, hit.point, power);
     const e = { part, at: hit.point, normal: hit.normal, way: hit.way, power, deadly: false, limp: one.limp };
     if (one.limp) { one.hit(part, hit.way, power, hit.point); one.onHit(e); if (torn || part === 'head' && d.lost[part] > 130) tear(one, part, hit.way, power); return; }
-    d.health -= harmOf(weapon, part, slowed); d.awake = true;
+    d.health -= harm; d.awake = true;
     e.deadly = d.health <= 0;
     one.onHit(e);
-    if (e.deadly) { die(one, part, power * 1.5, null, { way: v.copy(hit.way).clone(), power, at: hit.point, tears: torn || (part === 'head' || LIMBS[limb]) && random() < off ? part : null }); return; }
+    if (e.deadly) { die(one, part, power * 1.5, null, { way: v.copy(hit.way).clone(), power, at: hit.point, tears: torn || (part === 'head' || LIMBS[limb]) && random() < off ? part : null }); powers.hit(one, hit, harm); return; }
     one.hit(part, hit.way, power * d.kind.stagger, hit.point);
     d.slow = min(0.85, d.slow + 0.45 * power * d.kind.stagger * (LEG.test(part) ? 1.5 : 1));
     if (torn && !d.kind.boss) tear(one, part, hit.way, power);
     if (random() < (d.kind.boss ? 0.06 : 0.25)) voice(one, 'zombie-snarl', 0.6);
     onHit(one, part, false);
+    powers.hit(one, hit, harm);
+  }
+  // Harm by something else than a bullet or a blow: fire, a flash, a push of air. throws = m/s it is thrown away, floors = off its feet. true = it died of it
+  function wound(one, harm, { way, power = 1, throws = 0, floors = false }) {
+    const d = one.data, heavy = max(0.3, d.kind.stagger) / one.scale;
+    if (!live.includes(one)) return false;
+    d.health -= harm; d.awake = true;
+    if (d.health <= 0) { die(one, 'chest', power * 1.5, null, { way, power, at: null, blown: true, tears: power > 1.5 && random() < 0.5 ? pick(['arm_L', 'arm_R', 'shin_L', 'shin_R']) : null }); return true; }
+    if (power) one.hit('chest', way, power * d.kind.stagger);
+    if (throws && one.climb >= 1 && !d.up) { one.vx = way.x * throws * heavy; one.vz = way.z * throws * heavy; d.thrown = 0.45; if (floors && !d.crawls && d.kind.stagger > 0.2) one.knock(one.vx, one.vz, [0, 0, 0].map(() => some(-1, 1))); }
+    return false;
   }
   // A strike of the player from near, hit = as whomStrikes() of the engine gives it. Heavy ones are thrown less
   function strike({ one, part, at, way: { x, y, z } }, id) {
     const d = one.data, { push, fells, throws, stun, floors } = STRIKES[id], heavy = max(0.3, d.kind.stagger) / one.scale, place = new THREE.Vector3(...at), way = new THREE.Vector3(x, y, z).normalize();
-    d.health -= harmOf(id, part); d.awake = true;
+    d.health -= powers.boot && id.startsWith('kick') && d.kind.health <= 100 ? Infinity : harmOf(id, part) * powers.strikes; d.awake = true;
     if (d.health <= 0) { die(one, part, fells * 1.3, id, { way, power: 1, at: place, tears: part === 'head' && STRIKES[id].harm >= 35 && random() < 0.5 ? 'head' : null }); return; }
     one.hit(part, way, push * heavy, place); one.vx = x * throws * heavy; one.vz = z * throws * heavy; d.thrown = stun;
     if (floors && !d.crawls && one.climb >= 1 && d.kind.stagger > 0.2) one.knock(one.vx, one.vz, [0, 0, 0].map(() => some(-1, 1)));
@@ -247,7 +258,7 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
     return true;
   }
   const enemies = {
-    live, dead, puppets, crowd, strike, burst, acid, get flow() { return flow; },
+    live, dead, puppets, crowd, strike, wound, burst, acid, get flow() { return flow; },
     // Another map: { area, ... } with the walls of the player already changed
     enter({ area }) { enemies.clear(); flow = createFlow({ ...area, solids: person.walls, radius: 0.34 }); },
     set wave(w) { wave = w; },   // how they have grown, see waveOf() in waves.js. Whoever is already there stays as it came
