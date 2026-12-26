@@ -15,7 +15,7 @@ const grouped = n => String(round(n)).replace(/\B(?=(\d{3})+$)/g, ' ');   // toL
 function large(g, text, x, y, k, color) { g.save(); g.translate(x, y); g.scale(k, k); write(g, text, 0, 0, { font: 'num', color }); g.restore(); }
 
 // Somebody's health in one line with the name, y = its middle. lost = what they had a moment ago
-export function life(g, { name, hp, whole, lost = hp }, x, y, w) {
+function life(g, { name, hp, whole, lost = hp }, x, y, w) {
   const now = max(0, hp / whole), color = now <= 0.3 ? RED : PALE;
   g.save(); if (!now) g.globalAlpha *= 0.5;
   write(g, fitText(name, 'small', w - 20), x, y - 3, { shadow: false, raw: true });
