@@ -555,11 +555,12 @@ The main theme, and whole songs (drum and bass, industrial, phonk, pop, rap) tha
 - Pictures of the other songs are drawn from their names (`ui/cover.js`), because the licence of a song does not cover its picture
 - **The main theme** is what a new player hears first. It is the music of the teaser, 128 beats a minute, computed by `python tools/sound/theme.py [phase]` without any recording, so it is the game's own. It has phases (`sound/theme.js`) and `game/theme.js` changes them exactly on a beat: `menu` (the whole song), `calm`, `tense`, `fight` and `fury` by how tense it is, `breath` between two rounds or waves, `hit` over the change when a fight begins, `won` and `lost` at the end. Worse comes within a second, calmer only after a while. In a pause the phase stays and is heard as if behind a wall
 - Only the first phase is downloaded with the menu, the others two seconds after it plays
+- **Other theme songs** are in `THEMES` of `sound/theme.js`, whole songs without phases that play like the rest of the playlist. `Stack It` is the music of the third trailer, computed by `python tools/sound/stack-it.py`. Themes are the game's own, by RATOS & CLAUDE, and get to the credits by themselves
 - The other songs: in a menu the song is heard whole. In the game `game/tension.js` says from 0 to 1 how tense it is (how near and how dangerous the zombies are, shots, health): when nothing happens the song is quieter and duller, so that steps are heard, at the worst it opens. It grows in about 2 s and calms down in about 7 s. In the duel it follows only what the player can know, so that it does not give the opponent away
 - Another mode: `music.menu(id !== 'mine', begun)` in `onScreen` (the second one = it is only a pause), `music.end(won)` at the end, `music.feel(tensionOf({ foes, on, health, heat }), rest)` and `music.update(dt)` every frame, `music.toggle()` for `do:music` in `onUse`
 - Nothing is downloaded before the main menu is seen, and then only the song that plays
 
-The songs except the main theme are from the [Free Music Archive](https://freemusicarchive.org/) and [free-stock-music.com](https://www.free-stock-music.com/), made equally loud and smaller, otherwise unchanged. The player shows the author, the licence and a link to the page of the song, that must stay there.
+The songs except the themes are from the [Free Music Archive](https://freemusicarchive.org/) and [free-stock-music.com](https://www.free-stock-music.com/), made equally loud and smaller, otherwise unchanged. The player shows the author, the licence and a link to the page of the song, that must stay there.
 
 | Song | Author | Licence |
 | --- | --- | --- |

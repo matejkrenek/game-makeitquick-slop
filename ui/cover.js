@@ -19,8 +19,8 @@ const SHAPES = [
   // bars of sound
   (g, r, a, b) => { for (let i = 0; i < 9; i++) { const h = 30 + 130 * r(); g.fillStyle = i % 3 ? a : b; g.beginPath(); g.roundRect(14 + i * 19, 96 - h / 2, 11, h, 5.5); g.fill(); } }
 ];
-function draw({ title, by }) {
-  const c = document.createElement('canvas'), g = c.getContext('2d'), r = chance(`${title}/${by}`), [a, b, dark] = COLOURS[Math.floor(r() * COLOURS.length)];
+function draw({ title, by, look = `${title}/${by}` }) {
+  const c = document.createElement('canvas'), g = c.getContext('2d'), r = chance(look), [a, b, dark] = COLOURS[Math.floor(r() * COLOURS.length)];
   c.width = c.height = SIZE; c.dataset.dark = dark;
   g.fillStyle = dark; g.fillRect(0, 0, SIZE, SIZE);
   SHAPES[Math.floor(r() * SHAPES.length)](g, r, a, b);
