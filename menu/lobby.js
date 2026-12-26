@@ -1,8 +1,8 @@
 // The page before a match or a game of zombies: who is here, how friends or somebody unknown come, and what is played. Behind it both sides stand on the map (duel/lobby.js).
 // '…-ready' = nobody is connected, '…-friend' = there is a room, or it is being made. Who and what is in the data of the stage: `people`, `net`, `code`, `guest`
 import { shownOf } from '../data/shown.js';
-import { MAPS as DEAD } from '../arena/maps/list.js';
-import { MAPS, pictureOf } from '../duel/maps/list.js';
+import { pictureOf as deadOf } from '../arena/maps/list.js';
+import { pictureOf } from '../duel/maps/list.js';
 import { PAGE } from '../duel/friend.js';
 import { find } from '../game/finding.js';
 import { LONG } from '../ui/names.js';
@@ -44,9 +44,11 @@ function arsenal() {
   return `<div class="arsenal" role="radiogroup" aria-label="${esc(t('Weapons'))}">${Object.entries(LISTS.arms).map(([id, name]) => `<button role="radio" data-f="arms-${id}" data-do="set" data-of="arms" data-id="${id}" aria-checked="${settings.now.arms === id}">${picture(id)}<b>${esc(t(name))}</b></button>`).join('')}</div>`;
 }
 const same = (text, value) => `<div class="rule"><b>${esc(t(text))}</b><span>${esc(t(value))}</span></div>`;
+// A choice of maps by their pictures, of = the setting that holds it
+const tiles = (of, list, picture) => `<div class="maps" role="radiogroup" aria-label="${esc(t('Map'))}">${Object.entries(list).map(([id, name]) => `<button role="radio" data-f="${of}-${id}" data-do="set" data-of="${of}" data-id="${id}" aria-checked="${settings.now[of] === id}" ${id === 'random' ? '' : `style="background-image:url('${picture(id)}')"`}>${id === 'random' ? DICE : ''}<b>${esc(t(name))}</b></button>`).join('')}</div>`;
 function maps(place, d) {
-  if (place === 'arena' || d.guest) return d.guest && place !== 'arena' ? same('Map', d.place) : Object.keys(LISTS.undead).length > 1 && !d.guest ? chips('Map', 'undead', Object.fromEntries(shownOf('maps', Object.keys(DEAD)).map(id => [id, DEAD[id].name])), settings.now.undead) : '';
-  return `<div class="maps" role="radiogroup" aria-label="${esc(t('Map'))}">${['random', ...shownOf('maps', Object.keys(MAPS))].map(id => `<button role="radio" data-f="map-${id}" data-do="set" data-of="map" data-id="${id}" aria-checked="${settings.now.map === id}" ${id === 'random' ? '' : `style="background-image:url('${pictureOf(id)}')"`}>${id === 'random' ? DICE : ''}<b>${esc(t(LISTS.map[id]))}</b></button>`).join('')}</div>`;
+  if (place === 'arena') return !d.guest && Object.keys(LISTS.undead).length > 1 ? tiles('undead', LISTS.undead, deadOf) : '';
+  return d.guest ? same('Map', d.place) : tiles('map', LISTS.map, pictureOf);
 }
 function rules(place, d, ready) {
   if (place === 'arena') return maps(place, d);

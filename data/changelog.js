@@ -1,9 +1,12 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
-  { version: '0.132.1', date: '2026-12-26', changes: [
+  { version: '0.132.2', date: '2026-12-26', changes: [
     ['The left arm no longer bends in an unnatural way when the MP5 is cocked and reloaded', 'Levá ruka se při natahování a přebíjení MP5 už neohýbá nepřirozeně'],
     ['The same on the M249: the hand opens the cover and lays the belt in with a straight wrist', 'Totéž u M249: ruka zvedá víko a vkládá pás s rovným zápěstím']
+  ] },
+  { version: '0.132.1', date: '2026-12-26', changes: [
+    ['Zombies: the map is chosen by its picture, as in the other modes', 'Zombíci: mapa se vybírá podle obrázku jako v ostatních módech']
   ] },
   { version: '0.132.0', date: '2026-12-26', changes: [
     ['Zombies: the plaster patient, from wave 4. He is in plaster from head to feet, limps stiffly with one arm in a splint, and bullets only break pieces off him', 'Zombíci: sádrový pacient, od 4. vlny. Je v sádře od hlavy k patě, ztuhle kulhá s jednou rukou v dlaze a střely z něj jen lámou kusy'],
