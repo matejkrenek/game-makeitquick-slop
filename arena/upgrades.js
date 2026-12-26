@@ -1,11 +1,11 @@
 // What the player gets better at during one game with zombies: the table of it, what is offered and what it all makes together. Only data and arithmetic, runs in Node.
 //   const upgrades = createUpgrades(); upgrades.offer(3, 'small'); upgrades.take('fire'); upgrades.sum('fire'); upgrades.harm; upgrades.reset();
 // What they do is asked for where it happens, every time anew, so nothing has to be put back after a game. Those that act by themselves are in powers.js
-// A new one = an entry here, its texts in lang/cs.js, and somebody who asks for its number
+// A new one = an entry here, its texts in lang/cs.js, and somebody who asks for its number, and an icon in ui/upgrade-icons.js
 
 const { max } = Math;
 // A small offer comes for a level and has common ones, a big one for five waves and a boss and has the rest, so whatever changes how one plays is not common
-// gives = numbers one piece of it adds, most = how many pieces there are, rarity = how often it is offered, needs(upgrades) = only offered then, odds = how often it comes next to the others of its rarity, 1 without it, ready() = it was offered, take() = it was taken. Weapons and things on them are added by gear.js
+// gives = numbers one piece of it adds, most = how many pieces there are, rarity = how often it is offered, needs(upgrades) = only offered then, odds = how often it comes next to the others of its rarity, 1 without it, ready() = it was offered, take() = it was taken, once = used up at once, there() = the player still has it. Weapons and things on them are added by gear.js
 export const UPGRADES = {
   'hollow-points': { group: 'weapon', rarity: 'common', most: 8, name: 'Hollow points', text: '+10 % weapon damage', gives: { harm: 0.1 } },
   'quick-hands': { group: 'weapon', rarity: 'common', most: 5, name: 'Quick hands', text: 'Reload 10 % faster', gives: { reload: 0.1 } },
@@ -21,7 +21,7 @@ export const UPGRADES = {
   'thick-skin': { group: 'body', rarity: 'common', most: 8, name: 'Thick skin', text: '+10 health', gives: { health: 10 } },
   'padding': { group: 'body', rarity: 'common', most: 5, name: 'Padding', text: 'Zombies hurt you 5 % less', gives: { armour: 0.05 } },
   'second-wind': { group: 'body', rarity: 'common', most: 4, name: 'Second wind', text: '25 % of health back after every wave', gives: { mends: 0.25 } },
-  'patch-up': { group: 'body', rarity: 'common', most: 20, odds: 2, name: 'Patch up', text: 'All your health back, once', gives: { cure: 1 }, needs: up => up.wounded },
+  'patch-up': { group: 'body', rarity: 'common', most: 20, odds: 2, once: true, name: 'Patch up', text: 'All your health back, once', gives: { cure: 1 }, needs: up => up.wounded },
   'medic': { group: 'body', rarity: 'common', most: 4, name: 'Medic', text: 'First aid heals 25 % more', gives: { aid: 0.25 } },
   'riot-vest': { group: 'body', rarity: 'rare', most: 2, name: 'Riot vest', text: 'Stops one hit in every wave', gives: { shield: 1 } },
   'second-chance': { group: 'body', rarity: 'epic', most: 1, name: 'Second chance', text: 'Get up once when they kill you', gives: { lives: 1 } },
@@ -85,7 +85,8 @@ export function createUpgrades({ random = Math.random, health = () => 100, wound
     get all() { return Object.keys(table).map(id => ({ ...card(id), level: levelOf(id), free: free(id) })); },
     onTake: null,   // (id, how many of it there are now)
     has: levelOf, sum,
-    get taken() { return [...has].map(([id, level]) => ({ id, name: table[id].name, level })); },
+    // What the player has as cards, level = how many of it. Without what is used up at once and a weapon that was changed for another one
+    get taken() { return [...has].filter(([id]) => !table[id].once && (table[id].there?.() ?? true)).map(([id, level]) => ({ ...card(id), level })); },
     reset() { has.clear(); used = 0; last = []; upgrades.onTake?.('', 0); },
     // What it makes together
     get points() { return 1 + sum('points'); },                          // times the points of a kill

@@ -49,14 +49,15 @@ export const screens = () => [
     ['text', { name: 'Next wave', a: 'ct', x: 0, y: 90, w: 420, h: 14, text: '{hint}', font: 'text', align: 0.5 }],
     ['hud-score', { a: 'lb', x: 11, y: -8, w: 120, h: 16 }],
     ['hud-level', { a: 'lb', x: 11, y: -36, w: 92, h: 14 }],
-    ['hud-upgrades', { a: 'cc', x: 0, y: -20, w: 464, h: 130 }],
+    ['hud-upgrades', { a: 'cc', x: 0, y: -12, w: 464, h: 160 }],
     ['hud-brass', { a: 'lb', x: 11, y: -54, w: 90, h: 14 }],
     ['hud-health', { a: 'cb', x: -76, y: -10, w: 92, h: 30 }],
     ['hud-rounds', { a: 'cb', x: 76, y: -10, w: 92, h: 30 }],
     ['hud-weapons', { a: 'rb', x: -11, y: -8, w: 130, h: 100 }],
     ['hud-focus', { a: 'cb', x: 0, y: -10, w: 44, h: 30 }],
     ['hud-combo', { a: 'cc', x: 150, y: 24, w: 120, h: 72 }],
-    ['hud-hints', { a: 'cb', x: 0, y: -52, w: 300, h: 14 }]
+    ['hud-hints', { a: 'cb', x: 0, y: -52, w: 300, h: 14 }],
+    ['hud-taken', { a: 'lt', x: 10, y: 24, w: 124, h: 100 }]
   ]),
   deadScreen('arena-ready', 'Zombies', 'Zombies'),
   also(pauseScreen('arena-away', 'Zombies', [['Start again', 'do:again'], ...others()], [['Gloves', 'gloves']], undefined, [], '', false), ['upgrades-taken', at(50, 252, 190, 90)]),
@@ -64,7 +65,7 @@ export const screens = () => [
   graphicsScreen('arena-graphics', 'Zombies, graphics'),
   keysScreen('arena-keys', 'Zombies, keys'),
   controlsScreen('arena-controls', 'Zombies, controls', KEYS),
-  also(overScreen('arena-over', 'Zombies, over', '{result}', [['Wave', 'wave'], ['Bosses down', 'bosses'], ['Level', 'level'], ['Zombies down', 'kills'], ['Score', 'score'], ['Best score here', 'best'], ['Furthest wave here', 'furthest'], ['Best combo', 'combo'], ['Brass', 'earned']], [CRATES, ...others()]), ['upgrades-taken', at(254, 280, 336, 70)])
+  also(overScreen('arena-over', 'Zombies, over', '{result}', [['Wave', 'wave'], ['Bosses down', 'bosses'], ['Level', 'level'], ['Zombies down', 'kills'], ['Score', 'score'], ['Best score here', 'best'], ['Furthest wave here', 'furthest'], ['Best combo', 'combo'], ['Brass', 'earned']], [CRATES, ...others()]), ['upgrades-taken', at(254, 298, 336, 56)])
 ];
 const PICKS = { pick0: ['Digit1', 'Numpad1', 'Pad14'], pick1: ['Digit2', 'Numpad2', 'Pad12'], pick2: ['Digit3', 'Numpad3', 'Pad15'], swap: ['Digit4', 'Numpad4', 'Pad13'] };   // one of the upgrades, or others instead, as ui/levels.js says
 const BREATH = 1.1, AFTER = 4;   // s from the last zombie to the upgrades, s at least from the choice to the next wave
@@ -93,6 +94,7 @@ export function createArenaStage(host, { menu, crates, music }) {
     const keys = Object.keys(PICKS).filter(key => shooter.pressed(stage, key));
     if (levels.offer && !over && levels.age > READY && keys.length) if (keys[0] === 'swap') levels.swap(); else levels.pick(+keys[0].slice(4));
     shooter.asked = !!levels.offer && !over;
+    stage.data.peek = stage.input.down('board') && !over ? stage.data.peek ?? [8, 8] : null;   // the mouse goes over the upgrades in the corner, see ui/levels.js
   }
   // What was won goes into the hands at once, a new weapon comes up by itself. Only the bare pistol is left for a new game
   pack.on(got => shooter.equip().then(() => { const i = shooter.list.findIndex(w => w.id === got); if (i >= 0) shooter.use('weapon-' + i); }).catch(console.error));
@@ -299,8 +301,10 @@ export function createArenaStage(host, { menu, crates, music }) {
     look: LOOK,
     live: ['arena'], guard: true, away: 'arena-away', person: { x: 0, z: 0 },
     data: { hints: [], fps: 0, hp: PLAYER.health, max_hp: PLAYER.health, wave: 0, round: '', boss: null, bosses: 0, floor: 1, level: 1, levels, left: 0, kills: 0, score: 0, earned: 0, message: '', hint: '', result: '', best: 0, furthest: 0, record: '', loading: false, begun: false, shooter },
-    actions: { ...shooter.actions, ...PICKS, ...testing.actions },
+    actions: { ...shooter.actions, ...PICKS, board: ['Tab'], ...testing.actions },
     async build(s) {
+      const { person } = s, turn = person.look;
+      person.look = (dx, dy) => { const at = s.data.peek, k = 360 / (globalThis.innerHeight || 720); if (at) { at[0] += dx * k; at[1] += dy * k; } else turn(dx, dy); };
       place = s.map = await prepare(chosen());
       await s.visit(place);
       s.air = place.air;
