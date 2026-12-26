@@ -2,7 +2,9 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { Group, Scene } from 'three';
 import { createBrain } from '../../duel/brain.js';
+import { torchOf } from '../../engine/3d/beams.js';
 import { BEAMS, DAZZLE, dazzled } from '../../weapons/rail/beams.js';
 
 const read = name => readFileSync(new URL('../../' + name, import.meta.url), 'utf8');
@@ -40,4 +42,15 @@ test('every weapon has a place for both, and the model has what the beams need',
   const places = read('weapons/rail/rails.js').split('export const RAILS = {')[1].split('\n};')[0], model = JSON.parse(read('models/rail.gltf.json')), names = new Set(model.nodes.map(n => n.name));
   for (const [, id] of read('range/weapons.js').matchAll(/^    id: '([^']+)'(?:, slot: '\w+')?, name:/gm)) assert.ok(places.includes(`'${id}': railsOf(`), `${id} has no place for a laser`);
   for (const { from, lens } of Object.values(BEAMS)) for (const name of [from, lens]) assert.ok(names.has(name), name);
+});
+
+// One more light in a scene makes all of its programs again and the page stands for seconds: the man of the menu and of the loadout did that
+test('somebody made in a group of his own brings no light to a scene', () => {
+  const lights = o => { let n = 0; o.traverse(one => { n += !!one.isLight; }); return n; };
+  const scene = new Scene(), there = new Group(), later = new Group();
+  assert.ok(torchOf(scene)); assert.equal(lights(scene), 1);
+  scene.add(there);
+  assert.equal(torchOf(there), torchOf(scene), 'he shares the one that is there');
+  torchOf(later); scene.add(later);
+  assert.equal(lights(scene), 1);
 });
