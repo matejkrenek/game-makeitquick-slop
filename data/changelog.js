@@ -1,6 +1,10 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.148.1', date: '2026-12-26', changes: [
+    ['Skyscraper: the lift shaft has real lift doors on two sides instead of boards. One pair is shut and still in its blue film, the other stands ajar on a chain and you can look and shoot into the dark shaft', 'Mrakodrap: výtahová šachta má na dvou stranách místo prken skutečné dveře výtahu. Jedny jsou zavřené a ještě v modré fólii, druhé jsou pootevřené na řetězu a dá se jimi koukat i střílet do tmavé šachty'],
+    ['Skyscraper: a detailed deck to run over, with planks, beams and posts of a scaffold. Bullets fly under it between the posts', 'Mrakodrap: detailní pódium na přebíhání z fošen, nosníků a stojek lešení. Kulky pod ním prolétnou mezi stojkami']
+  ] },
   { version: '0.148.0', date: '2026-12-26', changes: [
     ['Zombies: the film at the end and its replays play the main theme, and it ends when you fall. Saved videos sound the same', 'Zombíci: ve filmu na konci hry i v jeho záznamech hraje hlavní téma a skončí, když padneš. Stažená videa zní stejně']
   ] },
