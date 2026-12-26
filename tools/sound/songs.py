@@ -28,12 +28,8 @@ SONGS = {
     'party-girls': 'party-girls', 'we-do': 'we-do', 'got-a-feeling': 'got-a-feeling', 'ill-fated-fantasy': 'ill-fated-fantasy', 'never-let-go': 'never-let-go',
     'caught-in-the-middle': 'caught-in-the-middle', 'lost-without-you': 'lost-without-you', 'northern-lights': 'northern-lights-1', 'moonlove-funk': '01%20-%20Moonlove_Funk',
     'dont-go': '02_KIRK_Dont_Go_Soul_Hop_FROSTCLICK_FROSTWIRE_CREATIVE_COMMONS_MIXTAPE_VOL_5', 'new-mercedes': 'New_Mercedes', 'all-of-me': 'SK_-_All_of_me',
-    'in-the-dark': 'In_the_Dark', 'seeing-you-out': 'Seeing_You_Out', 'motor-on': 'motor-on',
-    'subscara': 'subscara-soundtrack-eerie-spooky', 'soundscape-26': 'soundscape-26-deep-dark-frightening', 'horrors-persist': 'cue-1-tension-unease-spooky-fingerpicked-guitar-the-horrors-persist',
-    'film-trailer': 'film-trailer-1-soundtrack-instrumental-frantic', 'pattern-recognition': 'pattern-recogntion-industrial',
-    'eviscerate': 'eviscerate-industrial-electronica-experimental', 'chaos-id': 'chaos-id-tribal-instrumental-metal'
+    'in-the-dark': 'In_the_Dark', 'seeing-you-out': 'Seeing_You_Out', 'motor-on': 'motor-on'
 }
-OPUS = {'subscara': 40, 'soundscape-26': 40, 'horrors-persist': 40, 'film-trailer': 56, 'pattern-recognition': 56, 'eviscerate': 56, 'chaos-id': 56}
 
 # Address of the file and the page it is offered on, free-stock-music.com gives the file only to who comes from there
 def source(id):
@@ -50,7 +46,7 @@ def make(id):
         path.write_bytes(urllib.request.urlopen(ask, timeout=120).read())
     said = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', path, '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True, check=True).stderr
     loud = float(re.findall(r'I:\s+(-?[\d.]+) LUFS', said)[-1])
-    code = ['-ar', '48000', '-ac', '2', '-c:a', 'libopus', '-b:a', f'{OPUS.get(id, RATE)}k', '-movflags', '+faststart']
+    code = ['-ar', '48000', '-ac', '2', '-c:a', 'libopus', '-b:a', f'{RATE}k', '-movflags', '+faststart']
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', path, '-map', '0:a:0', '-af', f'volume={LOUD - loud:.2f}dB,alimiter=limit={10 ** (TOP / 20):.4f}:level=false', *code, '-map_metadata', '-1', '-fflags', '+bitexact', OUT / f'{id}.mp4'], check=True)
     print(f'{id}: it was {loud:.1f} LUFS', flush=True)
 

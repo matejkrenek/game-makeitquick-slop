@@ -1,8 +1,9 @@
 // The screen Credits of the main menu, drawn by ui/credits.js: groups from the top down, each { name, rows: [{ what, who, note, page }] }.
 // what = on the left, note = the licence on the right, page = a click opens it, raw = names, the same in every language. Neither the studio nor the engine is named here, that is on purpose.
 // Songs come from sound/songs.js by themselves. Any other thing made by somebody else needs a row here, and one under CC BY must never lose it (tools/tests/credits.test.js)
-import { SONGS, ZOMBIES } from '../sound/songs.js';
+import { SONGS } from '../sound/songs.js';
 import { THEME, THEMES } from '../sound/theme.js';
+import { ZOMBIES } from '../sound/zombies.js';
 
 const row = (what, who, note = '', page = '') => ({ what, who, note, page });
 const CC = 'https://creativecommons.org/', BY4 = CC + 'licenses/by/4.0/', BY3 = CC + 'licenses/by/3.0/', FREE = 'CC0 1.0', OFL = 'OFL 1.1';
@@ -11,7 +12,7 @@ const freesound = (name, note = FREE) => ({ ...row('', name, note, `https://free
 // The author is written only at the first of their songs
 function music() {
   const by = new Map();
-  for (const song of [...SONGS, ...ZOMBIES].filter(s => s.page)) by.set(song.by, [...by.get(song.by) ?? [], song]);
+  for (const song of [...SONGS, ...ZOMBIES.filter(z => !SONGS.some(s => s.page === z.page))]) by.set(song.by, [...by.get(song.by) ?? [], song]);
   return [...by].flatMap(([author, songs]) => songs.map((s, i) => ({ ...row(i ? '' : author, s.title, s.licence, s.page), raw: true })));
 }
 
@@ -25,7 +26,7 @@ export const CREDITS = [
     row('Main theme, models and maps', 'Original, made with AI'),
     row('Inspired by', 'The Matrix, John Wick and STRAFTAT')
   ] },
-  { name: 'Music', rows: [...[THEME, ...THEMES].map((s, i) => ({ ...row(i ? '' : s.by, s.title), raw: true })), ...music()] },
+  { name: 'Music', rows: [...[THEME, ...THEMES].map((s, i) => ({ ...row(i ? '' : s.by, s.title), raw: true })), ...music(), row('Against zombies', 'Songs are cut into parts that follow the fight')] },
   { name: 'Sounds', rows: [
     row('Weapons', 'The Free Firearm Sound Library, Ben Jaszczak', FREE, 'https://opengameart.org/content/the-free-firearm-sound-library'),
     row('', 'Restrained Firearms Soundpack, envalid.com', 'CC BY', 'https://github.com/sakkaku/restrained-firearms-soundpack'),

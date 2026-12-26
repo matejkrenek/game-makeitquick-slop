@@ -15,7 +15,6 @@ import { KEYS, createShooter } from '../range/shooter.js';
 import { carried } from '../range/weapons.js';
 import { tr } from '../lang/index.js';
 import { write } from '../ui/draw.js';
-import { keys } from '../ui/keys.js';
 import { LONG, TEAMS, names } from '../ui/names.js';
 import { overHead, slowed } from '../ui/hud.js';
 import { settings } from '../ui/settings.js';
