@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { photo } from '../../../duel/maps/surfaces/photo.js';
 import { canvasTexture, dice, spotted } from '../../../duel/maps/large/kit.js';
 import { STOREY } from './hoist.js';
+import { signSheet } from './signs.js';
 
 const { PI, floor, sin } = Math;
 let made = null;
@@ -27,19 +28,7 @@ export function towerMaterials() {
   const foil = over(canvasTexture(512, 512, (g, n) => { const rnd = dice(41); for (let x = 0; x < n; x += 4) { const v = 0.5 + 0.3 * sin(x / n * 10 * PI) + 0.2 * sin(x / n * 26 * PI + 1); g.fillStyle = `rgba(${150 + v * 70},${165 + v * 70},${168 + v * 70},${0.26 + v * 0.3})`; g.fillRect(x, 0, 4, n); } for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(80,72,58,${rnd.of(0.03, 0.12)})`; g.beginPath(); g.ellipse(rnd() * n, rnd() * n, rnd.of(10, 70), rnd.of(6, 40), rnd() * 3, 0, 7); g.fill(); } g.fillStyle = 'rgba(190,150,60,0.7)'; g.fillRect(0, n * 0.52, n, 9); }), 2.4);
   // Stripes that warn, and what is written on things
   const stripes = over(canvasTexture(128, 128, (g, n) => { g.fillStyle = '#d9a514'; g.fillRect(0, 0, n, n); g.fillStyle = '#15140f'; for (let i = -1; i < 2; i++) { g.beginPath(); g.moveTo(i * n, n); g.lineTo(i * n + n / 2, n); g.lineTo(i * n + n * 1.5, 0); g.lineTo(i * n + n, 0); g.fill(); } }), 0.4);
-  const boards = canvasTexture(1024, 512, (g, w, h) => {
-    const rnd = dice(77), at = (i, back, fn) => { g.save(); g.beginPath(); g.rect(i % 4 * 256, floor(i / 4) * 256, 256, 256); g.clip(); g.translate(i % 4 * 256, floor(i / 4) * 256); g.fillStyle = back; g.fillRect(0, 0, 256, 256); fn(); for (let k = 0; k < 30; k++) { g.fillStyle = `rgba(66,54,36,${rnd.of(0.04, 0.16)})`; g.beginPath(); g.ellipse(rnd() * 256, rnd() * 256, rnd.of(4, 44), rnd.of(3, 20), rnd() * 3, 0, 7); g.fill(); } g.restore(); };
-    const say = (t, y, px, color, weight = 700) => { g.fillStyle = color; g.font = `${weight} ${px}px "Barlow Condensed", "Arial Narrow", sans-serif`; g.fillText(t, 128, y, 232); };
-    g.textAlign = 'center'; g.textBaseline = 'middle';
-    at(0, '#d9a514', () => { say('DANGER', 60, 74, '#15140f'); say('OPEN EDGE', 132, 58, '#15140f'); say('CLIP ON OR FLY', 202, 40, '#15140f', 600); });
-    at(1, '#1d4f8a', () => { say('HARD HATS', 62, 62, '#e8ecee'); say('MUST BE WORN', 126, 46, '#e8ecee'); say('BITES NOT COVERED', 196, 34, '#e8ecee', 600); });
-    at(2, '#8f1710', () => { say('HOIST', 60, 84, '#ece6d6'); say('MAX 1200 KG', 136, 48, '#ece6d6'); say('LIVING PERSONS ONLY', 200, 32, '#ece6d6', 600); });
-    at(3, '#d8d6cb', () => { say('DAYS WITHOUT', 46, 42, '#22211c'); say('AN ACCIDENT', 90, 42, '#22211c'); say('0', 180, 128, '#a3170f'); });
-    at(4, '#d8d6cb', () => { say('LUXURY', 56, 72, '#2a3d33'); say('APARTMENTS', 122, 56, '#2a3d33'); say('QUIET NEIGHBOURS', 196, 36, '#2a3d33', 600); });
-    at(5, '#2e4a3c', () => { say('STAIRS', 92, 84, '#dbe2d6'); say('NOT FINISHED', 178, 48, '#dbe2d6', 600); });
-    at(6, '#c9c3ad', () => { say('CREW MEETING', 60, 50, '#25211a'); say('7:00', 128, 86, '#a3170f'); say('BRING YOUR ARM', 202, 38, '#25211a', 600); });
-    at(7, '#d9a514', () => { say('MIND', 60, 70, '#15140f'); say('THE GAP', 126, 66, '#15140f'); say('ALL 200 M OF IT', 202, 36, '#15140f', 600); });
-  });
+  const boards = signSheet();
   // A hole through the floor: its sides and the dark floor below are worked out from how one looks into it. uv = m from its middle
   const pit = new THREE.ShaderMaterial({
     vertexShader: 'varying vec3 vAt; varying vec2 vUv; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vAt = w.xyz; vUv = uv; gl_Position = projectionMatrix * viewMatrix * w; }',
@@ -63,5 +52,3 @@ void main() {
     lit: new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(1.9, 1.75, 1.5) }), beam: new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, forceSinglePass: true, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, fog: false }), sheen: plain({ roughness: 0.08, metalness: 0.35 })
   };
 }
-export const BOARDS = { edge: 0, hats: 1, hoist: 2, days: 3, luxury: 4, stairs: 5, crew: 6, gap: 7 };
-export function board(w, h, name) { const i = BOARDS[name], g = new THREE.PlaneGeometry(w, h), uv = g.attributes.uv; for (let k = 0; k < 4; k++) uv.setXY(k, (uv.getX(k) + i % 4) / 4, (uv.getY(k) + 1 - floor(i / 4)) / 2); return g; }

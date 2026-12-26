@@ -1,6 +1,10 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.134.2', date: '2026-12-26', changes: [
+    ['Skyscraper: the hoist has better doors with windows, handles and a lock, a real control panel with a lever and a rail all around', 'Mrakodrap: výtah má hezčí dveře s okny, madly a zámkem, pořádný ovládací panel s pákou a zábradlí dokola'],
+    ['Skyscraper: all signs are drawn anew, with pictures, bolts and rust', 'Mrakodrap: všechny cedule jsou nakreslené znovu, mají obrázky, šrouby a rez']
+  ] },
   { version: '0.134.1', date: '2026-12-26', changes: [
     ['Night port is calmer: only a few posters are left and no stickers on the containers, just the companies', 'Noční přístav je klidnější: zůstalo jen pár plakátů a na kontejnerech žádné nálepky, jen firmy']
   ] },
