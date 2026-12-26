@@ -20,6 +20,7 @@ AMBIENT = {
     'glazed': ['Tiles133C', 1.8, False, 1024], 'terrazzo': ['Tiles040', 2.4, False, 1024], 'checker': ['Tiles012', 1.6, False, 1024], 'speckled': ['Terrazzo001', 1.2, False, 1024],
     'peeling': ['PaintedPlaster015', 2.6, False, 1024], 'panels': ['OfficeCeiling001', 3.6, False, 1024], 'enamel': ['PaintedMetal012', 1.8, False, 1024],
     'marble': ['Marble004', 2, False, 1024], 'blackmarble': ['Marble017', 2, False, 512], 'travertine': ['Travertine009', 1.6, False, 1024], 'veneer': ['Wood048', 1.5, False, 1024], 'wallpaint': ['Plaster001', 2, False, 512],
+    'cast': ['Concrete002', 2, False, 1024], 'screed': ['Concrete034', 2, False, 1024],
     'linen': ['Fabric036', 0.35, False, 512], 'knit': ['Fabric018', 0.16, False, 512], 'hide': ['Leather028', 0.7, False, 512], 'pile': ['Carpet012', 1, False, 512],
 }
 SLABS = {'marble', 'blackmarble'}               # cut into 2 x 2 slabs, each one a different part of the stone, with thin joints
@@ -156,5 +157,6 @@ if sheet is not None: print('films', write('films', sheet, 80), 'KB')
 if sheet is not None or 'films' in known: lines.append('  films: { metres: 1, mean: [1, 1, 1] }')
 lines += [known[k] for k in ('posters', 'posters2') if k in known]   # made by tools/posters
 if 'writing' in known: lines.append('  writing: { metres: 1, mean: [1, 1, 1] }')   # made by blood-writing.py
+if 'cement' in known: lines.append('  cement: { metres: 1, mean: [1, 1, 1] }')   # made by cement-marks.py
 open(os.path.join(here, 'photos.js'), 'w', encoding='utf-8', newline='\n').write('// Written by tools/photo-surfaces.py. metres = size of the picture, mean = its average colour as light\nexport const PHOTOS = {\n' + ',\n'.join(lines) + '\n};\n')
 print(round(total / 1e6, 2), 'MB')

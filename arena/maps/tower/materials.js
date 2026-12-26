@@ -1,7 +1,8 @@
 // What a skyscraper that is being built is made of, on top of the materials of the hospital, whose things stand here too. Computed once for the page: the next floor is only other shapes
 import * as THREE from 'three';
 import { photo } from '../../../duel/maps/surfaces/photo.js';
-import { canvasTexture, dice, spotted } from '../../../duel/maps/large/kit.js';
+import { canvasTexture, dice } from '../../../duel/maps/large/kit.js';
+import { cementMaterials } from './cement.js';
 import { gensetSheet } from './generator.js';
 import { helicopterMaterials } from './helicopter.js';
 import { STOREY } from './hoist.js';
@@ -53,7 +54,7 @@ void main() {
   return made = {
     ...lineMaterials(), ...neighbourMaterials(), ...helicopterMaterials(),
     mixer: plain({ map: mixerSheet(), alphaTest: 0.5, roughness: 0.55 }),
-    slab: spotted(photo('floor', { tone: [0.4, 0.39, 0.365], metres: 3 }), { spots: 0.35, size: 7 }), concrete: photo('concrete', { vertexColors: true, tone: [0.66, 0.65, 0.62] }), ply: photo('planks', { vertexColors: true, tone: [0.82, 0.72, 0.55], close: 0.4, along: [0.12, 1] }),
+    ...cementMaterials(), concrete: photo('concrete', { vertexColors: true, tone: [0.66, 0.65, 0.62] }), ply: photo('planks', { vertexColors: true, tone: [0.82, 0.72, 0.55], close: 0.4, along: [0.12, 1] }),
     iron: plain({ roughness: 0.5, metalness: 0.55 }), painted: plain({ roughness: 0.5, metalness: 0.1 }), rust: photo('rough', { vertexColors: true, tone: [0.45, 0.27, 0.17], metalness: 0.2 }),
     tarp: plain({ map: tarp, roughness: 0.75 }), stripes: plain({ map: stripes, roughness: 0.55 }), boards: plain({ map: boards, roughness: 0.5 }), racks: plain({ map: rackSheet(), roughness: 0.5 }), pit, genset: plain({ map: gensetSheet(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1, roughness: 0.6 }),
     labels: plain({ map: labelSheet(), roughness: 0.55 }),
