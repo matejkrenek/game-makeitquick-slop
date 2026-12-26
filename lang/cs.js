@@ -11,6 +11,8 @@ export default {
   'Songs: freemusicarchive.org and free-stock-music.com, authors and licences are in the player': 'Písničky: freemusicarchive.org a free-stock-music.com, autoři a licence jsou v přehrávači',
   'This did not load: {0}': 'Tohle se nenačetlo: {0}',
 
+  // Pages of the menu
+  'New': 'Nová', 'previous': 'předchozí', 'next': 'další', 'Press a key or a mouse button. Esc leaves it as it was': 'Stiskni klávesu nebo tlačítko myši. Esc ji nechá, jak byla', 'Click a key and press another one': 'Klikni na klávesu a stiskni jinou',
   // Keys and what they do
   'Forward': 'Dopředu', 'Back|walk': 'Dozadu', 'Left': 'Doleva', 'Right': 'Doprava', 'Up': 'Nahoru', 'Down': 'Dolů', 'Jump': 'Skok', 'Crouch, slide': 'Dřep, skluz', 'Lie down': 'Lehnout si', 'Dodge': 'Úhyb', 'Lean left': 'Naklonit vlevo', 'Lean right': 'Naklonit vpravo', 'Kick': 'Kop', 'Push away': 'Odstrčit', 'Shoot': 'Střelba', 'Load': 'Nabít', 'Unload': 'Vybít', 'Single or automatic': 'Jednotlivě nebo dávkou', 'Next muzzle': 'Další nástavec', 'Look at the weapon': 'Prohlédnout zbraň', 'Next gloves': 'Další rukavice', 'Focus': 'Fokus', 'New paper': 'Nový papír', 'Scoreboard, upgrades': 'Tabulka hráčů, vylepšení', 'Default keys': 'Výchozí klávesy',
   'Click an action and press a key or a mouse button. Esc leaves it as it was': 'Klikni na akci a stiskni klávesu nebo tlačítko myši. Esc ji nechá, jak byla',
