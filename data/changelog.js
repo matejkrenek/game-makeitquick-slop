@@ -1,6 +1,9 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.61.0', date: '2026-12-26', changes: [
+    ['Settings, Graphics: choose the resolution, such as 1920 × 1080 or 1280 × 720. A lower one gives more FPS, texts stay sharp, and Quality no longer changes what you chose', 'Nastavení, Grafika: vyber si rozlišení, třeba 1920 × 1080 nebo 1280 × 720. Nižší přidá FPS, texty zůstanou ostré a Kvalita ti ho už nezmění']
+  ] },
   { version: '0.60.0', date: '2026-12-26', changes: [
     ['When you are down and watch the others, a click goes to the next player and the right button to the previous one, against zombies and in duels', 'Když ležíš a sleduješ ostatní, kliknutím přepneš na dalšího hráče a pravým tlačítkem na předchozího, u zombíků i v soubojích'],
     ['Against zombies you see the name and health of whom you watch', 'U zombíků vidíš jméno a životy toho, koho sleduješ'],
