@@ -1,9 +1,12 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
-  { version: '0.136.3', date: '2026-12-26', changes: [
+  { version: '0.136.4', date: '2026-12-26', changes: [
     ['Skyscraper: the racks of glass are built anew, steel frames on wheels with bare panes, double glazing or finished windows, belts and labels', 'Mrakodrap: stojany na sklo jsou postavené znovu, ocelové rámy na kolečkách s tabulemi, dvojskly nebo hotovými okny, s popruhy a štítky'],
     ['The glass on them is real: a bullet cracks it, the next one or a kick breaks it, and you can shoot through', 'Sklo na nich je opravdové: kulka ho nakřápne, další nebo kop ho rozbije a dá se střílet skrz']
+  ] },
+  { version: '0.136.3', date: '2026-12-26', changes: [
+    ['Skyscraper: the cement mixer is modelled anew, with a ring of teeth, blades and wet cement inside, a motor, a wheel that tips it, a bucket and a shovel. Bullets fly between its legs', 'Mrakodrap: míchačka má úplně nový model s ozubeným věncem, lopatkami a mokrým betonem uvnitř, motorem, kolem na překlápění, kýblem a lopatou. Střely proletí mezi jejíma nohama']
   ] },
   { version: '0.136.2', date: '2026-12-26', changes: [
     ['Skyscraper: the stands that hold pipes are detailed and come in three kinds, welded steel, scaffold tubes and timber, and bullets fly between their legs', 'Mrakodrap: stojany s trubkami jsou propracované a jsou tří druhů, ze svařené oceli, z lešenářských trubek a ze dřeva, a kulky mezi jejich nohama proletí']
