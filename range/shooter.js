@@ -36,7 +36,7 @@ const PATIENCE = 8000;   // ms, how long a place waits for its sounds before it 
 export const KEYS = [   // two columns for the screen of controls, a text alone = the name of a group, @action = its key by ui/keys.js
   ['Moving', [['Mouse'], 'Look around'], [['@up', '@left', '@down', '@right'], 'Walk'], [['@run'], 'Hurry'], [['@jump'], 'Jump, vault and climb onto things'], [['@run', '@jump'], 'Along a wall runs on it'], [['@crouch'], 'Crouch, in a hurry slide'], [['@lie'], 'Lie down, again to get up'], [['@dodge'], 'Dodge'], [['2× @dodge'], 'Roll the way you go'], [['@jump', '@jump'], 'Flip, back if you stand'], [['@jump', '@jump'], 'By a wall: push off it'], [['@leanLeft', '@leanRight'], 'Lean, again to straighten up'], [['@kick'], 'Kick where you look'], [['@kick', '@kick'], 'And a spinning back kick'], [['@run', '@jump', '@kick'], 'Kick in a jump, maybe both feet'], [['@shove'], 'Push away or strike with the pistol']],
   ['Weapon', [['@fire'], 'Shoot'], [['@aim'], 'Aim'], ...(carried.some(c => c.data.shooting.pose.scope) ? [[['Wheel'], 'Closer in a scope']] : []), ...Object.values(SLOTS).map((name, i) => [['@weapon' + i], name]), [['@load'], 'Load'], [['@unload'], 'Unload'], ...(carried.some(c => c.modes) ? [[['@mode'], carried.some(c => c.cocks) ? 'Single or automatic, cock a revolver' : 'Single or automatic']] : []), ...(carried.some(c => c.muzzles) ? [[['@muzzle'], 'Next thing on the muzzle']] : []), ...(carried.some(c => c.rails.length) ? [[['@beam'], 'Laser or light on, off']] : []), [['@inspect'], 'Look at the weapon'],
-    'Game', [['Esc'], 'Menu and loadout'], [['@slow'], 'Focus: slow time, style fills it'], [['@gloves'], 'Next gloves'], [['@board'], 'Scoreboard of a duel']]
+    'Game', [['Esc'], 'Menu and loadout'], [['@slow'], 'Focus: slow time, style fills it'], [['@gloves'], 'Next gloves'], [['@board'], 'Scoreboard of a duel, upgrades']]
 ];
 const EFFECTS = ['full', 'mild', 'off'], NAMES = { full: 'Full', mild: 'Mild', off: 'Off' };
 // The next one of a list that may be taken
@@ -70,15 +70,18 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     const { state, spec, charged } = gun.weapon, rounds = state.magazine?.mag.count ?? 0;
     const open = spec.slide?.sear ? !charged && (!rounds || state.slide.x === 0) : state.stop.held || !state.chamber;   // a bolt that waits at its sear is ready, one on its way with rounds under it gets there
     const { reload, work: pump } = kind.paces, k = moves === kind.pump ? pump : moves === kind.reload || moves === kind.unload || moves === kind.finish ? reload * boost.reload : 1;
-    return quickened(moves({ had: !!state.magazine, open, held: state.stop.held, calm: quiet > CALM, rounds, spare: shooter.supply?.left(kind) ?? Infinity, filled: !!state.chambers?.some(Boolean), cocked: !!state.hammer?.cocked, style }), k);
+    return quickened(moves({ had: !!state.magazine, open, held: state.stop.held, calm: quiet > CALM, wastes: !!shooter.supply, rounds, spare: shooter.supply?.left(kind) ?? Infinity, filled: !!state.chambers?.some(Boolean), cocked: !!state.hammer?.cocked, style }), k);
   }
   function begin(moves, style) {
     if (leaning) lean({ vault: null });
     if (looking && moves !== kind.inspect) stopLooking();
     if (script) return;
+    const left = gun.weapon.state.magazine?.mag, tube = !!gun.weapon.spec.magazine.tube, lost = moves === kind.reload && !tube && left?.count || 0;
     if (moves === kind.reload && shooter.out) { sfx.play('glove-grip', { force: 0.4 }); return; }
+    if (shooter.supply && lost && lost >= Math.min(fullOf(kind), shooter.supply.left(kind))) return;   // nobody throws away more rounds than the new magazine would have
     balance(false);
     if (shooter.supply && !owned) owned = { kind, n: shooter.supply.left(kind) + roundsOf(gun) };
+    if (owned && lost) Object.assign(owned, { lost, mag: left });
     looking = moves === kind.inspect; hurry = false;
     script = timesOf(moves, style);
     const what = ['reload', 'unload', 'inspect'].find(k => kind[k] === moves);
@@ -271,17 +274,18 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     const { cylinder, slide } = gun.weapon.spec, own = !cylinder && !slide?.sear, auto = n === null ? !!kind.modes : gun.weapon.state.auto;   // own = the chamber has a round of its own
     gun.weapon.set(n === null ? { rounds: fullOf(kind), chamber: true, auto } : { rounds: Math.min(fullOf(kind), own && n ? n - 1 : n), chamber: own ? n > 0 : !cylinder, auto });
   }
-  // Rounds that are not in the weapon, see `supply`. While the hands load it all of them together stay the same, whatever falls out on the way: owned = { kind, n: all rounds for it }
+  // Rounds that are not in the weapon, see `supply`. While the hands load it all of them together stay the same, whatever falls out on the way, only those left in a magazine that is changed are gone with it: owned = { kind, n: all rounds for it, lost: how many are in mag, the old magazine }
   let owned = null;
   const roundsOf = ({ weapon: { state: { chamber, magazine } } }) => (chamber?.kind === 'live' ? 1 : 0) + (magazine?.mag.count ?? 0);
   function count() {
     if (!owned) return;
+    if (owned.lost && (gun.weapon.state.magazine?.mag !== owned.mag || !owned.mag.count)) { owned.n -= owned.lost; owned.lost = 0; }   // it is out
     const { state } = gun.weapon, { load } = state, held = carry && carry.magazine !== state.magazine?.mag ? carry.magazine.count : 0;
     shooter.supply?.set(owned.kind, owned.n - roundsOf(gun) - held - (load?.rounds?.length ?? (load?.round ? 1 : 0)));
     if (!script && !carry) owned = null;
   }
   // How many go into a new magazine
-  const supplied = () => owned && shooter.supply ? Math.max(0, Math.min(fullOf(kind), owned.n - (gun.weapon.state.chamber?.kind === 'live' ? 1 : 0))) : fullOf(kind);
+  const supplied = () => owned && shooter.supply ? Math.max(0, Math.min(fullOf(kind), owned.n - (owned.lost ?? 0) - (gun.weapon.state.chamber?.kind === 'live' ? 1 : 0))) : fullOf(kind);
   // Everything about one weapon: { kind = its entry in weapons.js, gun, optic = its sight, under = its grip under the handguard, rail = its laser or light, end, idle, quirks = moves of idle, work = taking it apart }. It is loaded once and kept
   async function load(kind, held) {
     const { id, like, data } = kind, { hands: { grips } } = data, gun = await createFirearm(stage, data, { held }), stores = [];

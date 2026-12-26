@@ -50,9 +50,9 @@ const some = (from, often = {}) => Object.fromEntries(Object.entries(from).filte
 let last = {};
 // now = as for the pistols, open = the bolt is not at the back. `style` in now chooses instead of chance
 function reload(now, random = Math.random) {
-  const { had, open, calm = false, rounds = 0 } = now;
+  const { had, open, calm = false, rounds = 0, wastes = false } = now;
   last = {
-    out: had && calm && !open && rounds > 0 && random() < 0.6 ? 'keep' : pick(OUT, last.out, random),
+    out: had && calm && !wastes && !open && rounds > 0 && random() < 0.6 ? 'keep' : pick(OUT, last.out, random),
     into: pick(INTO, last.into, random, w => calm || !w.calm, HOW.into),
     close: pick(CLOSE, last.close, random), ...now.style
   };

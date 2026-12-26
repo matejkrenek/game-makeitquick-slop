@@ -103,10 +103,10 @@ export function pick(from, last, random, fits = () => true, often = {}) {
   let left = random() * list.reduce((n, [, often]) => n + often, 0);
   return (list.find(([, often]) => (left -= often) < 0) ?? list.at(-1))[0];
 }
-// now = { had, open, held: the slide is held open by its stop, calm: nobody has been shooting for a while, rounds: left in the magazine }, last = the style before, often = { out, into, close } as for pick()
-export function styleOf({ had, open, held = false, calm = false, rounds = 0 }, last = {}, random = Math.random, often = {}) {
+// now = { had, open, held: the slide is held open by its stop, calm: nobody has been shooting for a while, rounds: left in the magazine, wastes: a magazine that is changed is never kept }, last = the style before, often = { out, into, close } as for pick()
+export function styleOf({ had, open, held = false, calm = false, rounds = 0, wastes = false }, last = {}, random = Math.random, often = {}) {
   return {
-    out: !had ? 'drop' : calm && !open && rounds > 0 && random() < 0.6 ? 'keep' : pick(OUT, last.out, random, undefined, often.out),
+    out: !had ? 'drop' : calm && !wastes && !open && rounds > 0 && random() < 0.6 ? 'keep' : pick(OUT, last.out, random, undefined, often.out),
     into: pick(INTO, last.into, random, w => calm || !w.calm, often.into),
     close: pick(CLOSE, last.close, random, w => held || !w.held, often.close)
   };

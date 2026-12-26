@@ -205,7 +205,7 @@ export const elements = {
   // Keys that are wanted right now: data.hints = [[key, what it does], ...], in the middle under the sights
   // The others in a game of zombies: { name, hp, whole, down, up: how far somebody got them up }
   'hud-mates': {
-    name: 'Friends', size: [104, 90], make: {}, props: [],
+    name: 'Friends', size: [104, 62], make: {}, props: [],
     draw(g, b, el, { data }) {
       (data.mates ?? []).forEach((m, i) => {
         const y = b.y + 8 + i * 20;
