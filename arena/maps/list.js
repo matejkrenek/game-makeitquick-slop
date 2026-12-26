@@ -3,7 +3,8 @@
 export const MAPS = {
   cemetery: { name: 'Cemetery', load: () => import('./cemetery.js') },
   hospital: { name: 'Hospital', load: () => import('./hospital.js') },
-  station: { name: 'Gas station', load: () => import('./station.js') }
+  station: { name: 'Gas station', load: () => import('./station.js') },
+  tower: { name: 'Skyscraper', load: () => import('./tower.js') }
 };
 // What the menu shows of a map
 export const pictureOf = id => new URL(`./pictures/${id}.jpg`, import.meta.url).href;
