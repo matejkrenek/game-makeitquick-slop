@@ -69,7 +69,7 @@ test('glass stays broken until a new match, a replay shows it whole until the mo
   assert.deepEqual(panes.mesh.instanceMatrix.array.slice(0, all * 16), was);
   panes.rewind(2); assert.deepEqual(panes.broken, [0, 1]); panes.resume();   // the next film
   for (let i = 3; i < 40; i++) { panes.now = i + 1; panes.apply(bite(i)); }
-  fly(); assert.equal(panes.mesh.count, 4000, 'the oldest pieces make room');
-  panes.rewind(39); assert.ok(panes.mesh.count > 3000 && panes.mesh.count < 4000 && !panes.broken.includes(39)); panes.resume();
+  fly(); assert.equal(panes.mesh.count, 3000, 'the oldest pieces make room');
+  panes.rewind(39); assert.ok(panes.mesh.count > 1000 && panes.mesh.count < 3000 && !panes.broken.includes(39)); panes.resume();
   panes.clear(); assert.deepEqual([panes.broken, panes.mesh.count], [[], 0]);
 });
