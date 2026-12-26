@@ -38,7 +38,7 @@ function rooms() {
 function player(net, called = {}) {
   const one = { heard: [], kits: [], maps: [], places: null, hits: [], bites: [], ended: null, slow: [], skips: 0 };
   one.match = createMatch({ onRound() { if (one.friend.hosting) one.friend.round([{ x: 1, z: 1, yaw: 0 }, ...[9, 7, 5, 3].map(x => ({ x, z: 9, yaw: 3 }))]); one.heard.push(one.match.round); }, onEnd(won) { one.ended = won; one.friend.end(); } });
-  one.friend = createFriend({ net, match: one.match, harm, names: () => ({ me: '', mine: 'Vipers', theirs: 'Wolves', ...called }), kit: () => ({ held: 'gun', gloves: 'red', look: { hood: '#f2f2ee', shirt: 'none' }, weapons: [{ id: 'gun', sight: 'dot', muzzle: null, finish: { body: 'lava', barrel: 'sand', things: null } }] }), on: { change() { one.match.follows = one.friend.guest; }, left() { one.left = true; }, skip() { one.skips++; }, map(id) { one.maps.push(id); }, kit(k) { one.kits.push(k); }, round(p) { one.places = p; }, chip(bite) { one.bites.push(bite); }, glass(bite) { one.bites.push(bite); }, hurt(e) { one.hits.push({ ...e, me: e.who === 'me' }); }, focus(e) { one.slow.push({ ...e, me: e.who === 'me' }); }, game(g) { one.game = g; } } });
+  one.friend = createFriend({ net, access: called.access, match: one.match, harm, names: () => ({ me: '', mine: 'Vipers', theirs: 'Wolves', ...called }), kit: () => ({ held: 'gun', gloves: 'red', look: { hood: '#f2f2ee', shirt: 'none' }, weapons: [{ id: 'gun', sight: 'dot', muzzle: null, finish: { body: 'lava', barrel: 'sand', things: null } }] }), on: { change() { one.match.follows = one.friend.guest; }, left() { one.left = true; }, skip() { one.skips++; }, map(id) { one.maps.push(id); }, kit(k) { one.kits.push(k); }, round(p) { one.places = p; }, chip(bite) { one.bites.push(bite); }, glass(bite) { one.bites.push(bite); }, hurt(e) { one.hits.push({ ...e, me: e.who === 'me' }); }, focus(e) { one.slow.push({ ...e, me: e.who === 'me' }); }, game(g) { one.game = g; } } });
   return one;
 }
 async function pair() {
@@ -184,13 +184,30 @@ test('somebody unknown is an opponent like a friend, on the map and to the point
   b.friend.claim('chest', 'gun', 1, [0, 0, 1]);
   assert.equal(a.hits.at(-1).hp, 40);
 });
-test('who leaves an unknown opponent ends the room for both', async () => {
-  for (const first of ['a', 'b']) {
-    const both = await strangers(), stays = both[first === 'a' ? 'b' : 'a'];
-    both[first].friend.leave();
-    assert.deepEqual([stays.left, stays.friend.status, stays.friend.text], [true, 'left', 'Your opponent has left']);
-    stays.friend.leave(); assert.equal(stays.friend.unknown, false);
-  }
+test('without the host the game with an unknown opponent is over, without the guest somebody else may come', async () => {
+  const one = await strangers(); one.a.friend.leave();
+  assert.deepEqual([one.b.left, one.b.friend.status, one.b.friend.text], [true, 'left', 'Your opponent has left']);
+  one.b.friend.leave(); assert.equal(one.b.friend.unknown, false);
+  const { world, a, b } = await strangers(); b.friend.leave();
+  assert.deepEqual([a.left, a.friend.status, a.friend.unknown], [true, 'waiting', true]);
+  const c = player(world.net); await c.friend.meet(world.net.joinRoom()); await tick();
+  c.friend.ready('garage'); a.friend.ready('garage');
+  assert.deepEqual([a.friend.status, a.match.phase, c.match.phase], ['here', 'ready', 'ready']);
+});
+test('the host says who may come', async () => {
+  const world = rooms(); let who = 'public', said = [];
+  const make = world.net.createRoom; world.net.createRoom = async o => Object.assign(await make(o), { offer: v => said.push(v), invite: async () => 'xyz789' });
+  const a = player(world.net, { access: () => who }), b = player(world.net), room = () => said.at(-1);
+  await a.friend.host('hall', 500, 'trio');
+  assert.deepEqual([room(), a.friend.code], [{ game: 'makeitquicktrio', max: 3 }, 'ABC 234']);
+  a.friend.play('five'); assert.deepEqual(room(), { game: 'makeitquickfive', max: 5 });
+  await b.friend.join('abc234'); await tick(); assert.equal(b.friend.invite, 'ABC 234');
+  who = 'private'; a.friend.opens(); assert.deepEqual([room(), a.friend.code, a.friend.invite, b.friend.invite], [null, '', '', '']);
+  who = 'friends'; a.friend.opens(); assert.deepEqual([room(), a.friend.invite, b.friend.invite], [null, 'ABC 234', 'ABC 234']);
+  // A room that was found has no code until friends are let in
+  who = 'public'; const c = player(world.net, { access: () => who }); await c.friend.meet(world.net.createRoom({ data: { map: 'hall', to: 500 } }));
+  assert.deepEqual([c.friend.status, c.friend.code, room()], ['waiting', '', {}]);
+  who = 'friends'; c.friend.opens(); await tick(); assert.deepEqual([c.friend.code, room()], ['XYZ 789', null]);
 });
 test('nobody waits forever for an unknown opponent who does not come', async t => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
@@ -502,12 +519,12 @@ test('players who do not know each other play a game of more than two with bots,
     b.friend.leave();
     assert.deepEqual([a.friend.status, a.match.phase, a.left], ['here', 'fight', undefined], 'the host goes on with bots');
     a.friend.end();
-    assert.deepEqual([a.friend.status, a.friend.text], ['left', 'The others have left']);
+    assert.deepEqual([a.friend.status, a.friend.text], ['waiting', 'Somebody else may come']);
   }
 });
-test('who came by a search is told when all the others left before the game', async () => {
+test('who came by a search waits for others when all have left, and is told when the host has', async () => {
   const one = await found('trio'); one.others[0].friend.leave();
-  assert.deepEqual([one.host.friend.status, one.host.left], ['left', true]);
+  assert.deepEqual([one.host.friend.status, one.host.left], ['waiting', undefined]);
   const two = await found('teams', 1); two.host.friend.leave();
   assert.deepEqual(two.others.map(o => [o.friend.status, o.friend.text]), Array(2).fill(['left', 'The others have left']));
 });

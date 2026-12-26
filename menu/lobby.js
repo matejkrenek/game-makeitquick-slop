@@ -9,7 +9,8 @@ import { LONG } from '../ui/names.js';
 import { LISTS, settings } from '../ui/settings.js';
 import { KINDS } from '../duel/arms.js';
 import { loadout } from '../range/loadout.js';
-import { esc, pic, t } from './kit.js';
+import { accessOf } from './access.js';
+import { chips, esc, pic, t } from './kit.js';
 import { clockOf, failedText, ticks } from './quick.js';
 
 const DICE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M4 4H20V20H4ZM8.500 7A1.500 1.500 0 1 0 8.500 10 1.500 1.500 0 1 0 8.500 7ZM12 10.500A1.500 1.500 0 1 0 12 13.500 1.500 1.500 0 1 0 12 10.500ZM15.500 14A1.500 1.500 0 1 0 15.500 17 1.500 1.500 0 1 0 15.500 14Z"/></svg>';
@@ -34,7 +35,6 @@ function crew(d, place) {
 }
 
 // ---- What is played. The host chooses, the others see it
-const chips = (text, of, list, now, frozen) => `<div class="rule"><b>${esc(t(text))}</b>${frozen ? `<span>${esc(t(list[now] ?? now))}</span>` : `<div class="chips" role="radiogroup" aria-label="${esc(t(text))}">${Object.entries(list).map(([id, name]) => `<button role="radio" data-f="${of}-${id}" data-do="set" data-of="${of}" data-id="${id}" aria-checked="${id === now}">${esc(t(name))}</button>`).join('')}</div>`}</div>`;
 // One weapon has its picture, a choice by chance several of its kind, the own loadout the two the player carries
 function arsenal() {
   const picture = id => {
@@ -62,7 +62,7 @@ function doors(d, ready) {
   if (ready) return `<div class="doors">${push('Play with friends', 'friend')}${seeking()}</div>${find.failed ? `<p class="tells" role="status">${failedText()}</p>` : ''}`;
   const link = d.net === 'page' ? ` <a href="${PAGE}${d.unknown ? '' : '?friend'}" target="_blank" rel="noopener">${esc(PAGE.replace(/^https:\/\/|\/$/g, ''))}</a>` : '';
   const code = d.code ? `<button class="code" data-f="copy" data-do="copy" title="${esc(t('Copy the code'))}"><small>${esc(t(copied === d.code ? 'Copied' : 'Code for a friend'))}</small><b>${esc(d.code)}</b></button>` : '';
-  const again = d.net === 'failed' && !d.guest ? push('Get a new code', 'friend') : d.net === 'left' ? push('Search again', 'search') : '';
+  const again = d.net === 'failed' ? push('Find players', 'search') + push('Get a new code', 'friend') : d.net === 'left' ? push('Find players', 'search') : '';
   return `<div class="doors">${code}${again}${d.trades ? push(d.swap, 'trade') : ''}<p class="tells" role="status">${esc(t(d.friend))}${link}</p></div>`;
 }
 // Whether Play makes sense: against bots always, in a room of two only once the other one is there
@@ -70,11 +70,11 @@ const goes = (d, ready, place) => ready || (place === 'arena' || d.many ? ['wait
 
 export const lobby = {
   title: d => t(d.title ?? 'Zombies'), place: 'game', back: 'back',
-  watch: d => JSON.stringify([d.title, d.net, d.friend, d.code, d.guest, d.unknown, d.trades, d.swap, d.size, d.goal, d.arms, d.place, d.loading, d.record, d.name_mine, d.name_theirs, d.titles, find.on, find.failed, copied, d.people.map(p => [p.id, p.name, p.bot, p.free, p.host, p.ready, p.playing])]),
+  watch: d => JSON.stringify([d.title, d.net, d.friend, d.code, d.guest, d.unknown, d.trades, d.swap, d.size, d.goal, d.arms, d.place, d.loading, d.running, d.starting, settings.now.access, d.record, d.name_mine, d.name_theirs, d.titles, find.on, find.failed, copied, d.people.map(p => [p.id, p.name, p.bot, p.free, p.host, p.ready, p.playing])]),
   draw(page) {
     const { box, id, data: d } = page, place = placeOf(id), ready = alone(id), may = goes(d, ready, place);
-    box.innerHTML = `${ready && place === 'arena' && d.record && !find.on ? `<p class="tells">${esc(t(d.record))}</p>` : ''}${crew(d, place)}${doors(d, ready)}<div class="rules">${rules(place, d, ready)}</div>
-      <button class="push main play" data-f="play" data-do="play" ${may && !d.loading ? '' : 'disabled'}>${esc(t(d.loading ? 'Loading…' : may || !['making', 'joining', 'waiting'].includes(d.net) ? 'Play' : 'Waiting for players'))}</button>`;
+    box.innerHTML = `${ready && place === 'arena' && d.record && !find.on ? `<p class="tells">${esc(t(d.record))}</p>` : ''}${crew(d, place)}${doors(d, ready)}<div class="rules">${accessOf(d)}${rules(place, d, ready)}</div>
+      ${d.guest ? `<p class="slab awaits" role="status">${esc(t(d.loading || d.net !== 'here' ? 'Loading…' : d.running ? place === 'arena' ? 'The game goes on' : 'You come in the next round' : 'The host starts the game'))}</p>` : `<button class="push main play" data-f="play" data-do="play" ${may && !d.loading && !d.starting ? '' : 'disabled'}>${esc(t(d.loading ? 'Loading…' : d.starting || !may && ['making', 'joining', 'waiting'].includes(d.net) ? 'Waiting for players' : 'Play'))}</button>`}`;
     for (const el of box.querySelectorAll('input')) {
       // The page is not written again under the hand
       el.onfocus = () => { page.hold = true; el.select(); };
@@ -83,7 +83,7 @@ export const lobby = {
     timer ??= ticks(box, () => { for (const p of page.data.people) if (p.ping) { const el = box.querySelector(`[data-ping="${p.id}"]`); if (el) el.textContent = `${p.ping} ms`; } });
   },
   does: {
-    // Only a click may take the mouse, so it goes straight on
+    // Only a click may take the mouse, so it goes straight on. In a room only the host has it, all the others come with them
     play(button, page) { page.act(placeOf(page.id) === 'arena' ? 'play' : 'continue'); },
     set({ dataset: { of, id } }) { settings.set(of, id); },
     copy(button, page) {

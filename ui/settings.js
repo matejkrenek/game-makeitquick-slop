@@ -28,10 +28,11 @@ export const LISTS = {
   get map() { return { random: 'Random', ...Object.fromEntries(shownOf('maps', Object.keys(MAPS)).map(id => [id, MAPS[id].name])) }; },   // of the duel, random = another one for every match
   get undead() { return Object.fromEntries(shownOf('maps', Object.keys(DEAD)).map(id => [id, DEAD[id].name])); },   // the map of the zombie mode
   players: { 2: '2', 3: '3', 4: '4', 5: '5' },   // of Free for all
+  access: { public: 'Public', friends: 'Friends', private: 'Private' },   // who may come into an own room, see duel/friend.js
   points: { 500: '500', 1000: '1000', 1500: '1500', 2000: '2000', 3000: '3000' },   // that win a duel
   get arms() { return offeredArms(); }   // what a duel is fought with
 };
-const FIRST = { volume: 1, music: 0.8, sense: 1, ...START, eyes: 'body', around: 'on', aiming: 'hold', sprint: 'hold', language: 'en', telemetry: 'off', counter: 'off', asked: 'no', level: 'normal', map: 'hall', undead: 'hospital', players: '3', points: '1000', arms: 'own' };
+const FIRST = { volume: 1, music: 0.8, sense: 1, ...START, eyes: 'body', around: 'on', aiming: 'hold', sprint: 'hold', language: 'en', telemetry: 'off', counter: 'off', asked: 'no', level: 'normal', map: 'hall', undead: 'hospital', players: '3', points: '1000', access: 'public', arms: 'own' };
 // What is chosen may be hidden (data/shown.js): then this counts instead, and the choice is still kept for when it comes back
 const INSTEAD = { map: () => Object.keys(LISTS.map)[1], undead: () => Object.keys(LISTS.undead)[0], arms: () => 'own' };
 

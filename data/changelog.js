@@ -1,6 +1,14 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.110.0', date: '2026-12-26', changes: [
+    ['With other players only the host starts the game, everybody else joins by themselves', 'S ostatními hráči hru spouští jen hostitel, všichni ostatní se připojí sami'],
+    ['After a game the host plays again or cancels, the others wait for it. When the host leaves you can find another game', 'Po hře dá hostitel Hrát znovu nebo Zrušit a ostatní na něj čekají. Když odejde, můžeš hledat jinou hru'],
+    ['The host sets the lobby to Public, Friends or Private, also in the pause of a game', 'Hostitel nastaví lobby na Veřejné, Přátelé nebo Soukromé, i v pauze za hry'],
+    ['Searching finds every public lobby with a free place and games that already go on', 'Hledání najde každé veřejné lobby s volným místem i hru, která už běží'],
+    ['When your opponent leaves, the lobby stays and somebody else may come', 'Když soupeř odejde, lobby zůstane a může přijít někdo další'],
+    ['Nobody shoots before a match any more', 'Před zápasem už nikdo nestřílí']
+  ] },
   { version: '0.109.0', date: '2026-12-26', changes: [
     ['Quit in the main menu of the game for Windows and Linux', 'Ukončit v hlavním menu hry pro Windows a Linux']
   ] },
