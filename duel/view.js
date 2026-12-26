@@ -14,8 +14,7 @@ import { FOCUS, createFocusing } from '../range/focus.js';
 import { KEYS, createShooter } from '../range/shooter.js';
 import { carried } from '../range/weapons.js';
 import { tr } from '../lang/index.js';
-import { capWidth, keycap, measure, write } from '../ui/draw.js';
-import { keys } from '../ui/keys.js';
+import { write } from '../ui/draw.js';
 import { LONG, TEAMS, names } from '../ui/names.js';
 import { overHead, slowed } from '../ui/hud.js';
 import { settings } from '../ui/settings.js';
@@ -556,7 +555,8 @@ export function createDuelStage(host, { menu, loadout, crates, music, other: els
     if (match.phase === 'fight' && lies - dt < LIES + CALLS * Math.floor((lies - LIES) / CALLS)) for (const f of left) { const near = against(f.id).filter(o => !o.figure.limp).map(o => o.person.position).sort((a, b) => a.distanceTo(f.person.position) - b.distanceTo(f.person.position))[0]; if (near && !f.led) f.brain.hear(near.x, near.z, 3); }
     // With friends it ends sooner only when bots alone are left
     if (friend.on) { if (friend.hosting && match.phase === 'fight' && lies > ALONE && !left.some(f => f.led)) friend.over(); }
-    else if (match.phase === 'fight' && spectate.hold(s.input.down('jump') || s.input.down('fire'))) { hurries = true; match.leave(); }
+    else if (match.phase === 'fight' && spectate.hold(s.input.down('jump'))) { hurries = true; match.leave(); }
+    if (match.phase === 'fight') spectate.pick(s.input, s.ui.screen === 'duel' ? left : []);
     spectate.turn(s.input.down('shove'));   // a key that whoever lies there does not need
     spectate.frame(dt);
     const { who } = spectate;
@@ -571,8 +571,6 @@ export function createDuelStage(host, { menu, loadout, crates, music, other: els
     lobby.live(dt, !dressing && (!net || (many ? !friend.guest || clad.size === fighters().length : clad.has('foe') && friend.status === 'here')));
   }
 
-  // A key and what it does, from the right end
-  function press(g, key, text, right, y) { write(g, text, right, y, { align: 1 }); keycap(g, key, right - 4 - measure(text, 'small') - capWidth(key), y); }
   // The teammate is known by a sign over the head, also behind a wall
   function badge(g, w, h, camera) {
     const { mate } = more;
@@ -785,7 +783,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, other: els
       if (finale?.on) { finale.paint(g, w, h); return; }
       if (film?.on) { film.paint(g, w, h); if (outcome) write(g, outcome, w / 2, h * 0.045, { font: 'text', align: 0.5, shadow: false }); showBoard(g, w, h, s); return; }
       slowed(g, w, h, focus.deep);
-      if (spectate.who) { press(g, keys.name('shove'), spectate.eyes ? 'Third person' : 'First person', w - 14, h - 16); if (!friend.on) press(g, keys.name('jump'), 'Skip', w - 14, h - 32); } else wounds.paint(g, w, h, down ? 0 : s.data.hp);
+      if (spectate.who) spectate.paint(g, w, h, !friend.on); else wounds.paint(g, w, h, down ? 0 : s.data.hp);
       if (!down) watch.paint(g, w, h, s);
       impacts.paint(g, w, h);
       if (teams && !spectate.who) badge(g, w, h, s.person.camera);
