@@ -1,5 +1,5 @@
-// The pages after a game. `over`: how it ended, who did what and what it brought, for a duel, 2 v 2, free for all (duel-over), zombies (arena-over), assembly and the tutorial. `films`: the replays of a match as pictures (duel-films), a click plays one and the arrow in its corner saves it.
-// What they show is in the data of the stage: data.table as duel/board.js wants it, data.films as duel/finale.js makes them
+// The pages after a game. `over`: how it ended, who did what and what it brought, for a duel, 2 v 2, free for all (duel-over), zombies (arena-over), assembly and the tutorial. `films`: the replays of a match or of a zombie game as pictures (duel-films, arena-films), a click plays one and the arrow in its corner saves it.
+// What they show is in the data of the stage: data.table as duel/board.js wants it, data.films as duel/finale.js and arena/reels.js make them
 import { tr } from '../lang/index.js';
 import { avatar } from '../ui/avatars.js';
 import { esc, number, t } from './kit.js';
@@ -46,7 +46,7 @@ const together = (data, more) => LOST.includes(data.net) ? [['Find a game', 'sea
 const replays = data => data.films?.length ? [['Replays', 'films']] : [];
 const MODES = {
   'duel-over': [duel, data => data.net ? together(data, replays(data)) : [AGAIN, ...replays(data), crates(data), ['Change map', 'setup'], LEAVE]],
-  'arena-over': [arena, data => data.net ? together(data, []) : [AGAIN, crates(data), ['Change map', 'setup'], LEAVE]],
+  'arena-over': [arena, data => data.net ? together(data, replays(data)) : [AGAIN, ...replays(data), crates(data), ['Change map', 'setup'], LEAVE]],
   'assembly-over': [assembly, data => [AGAIN, crates(data), ['Choose a weapon', 'pick'], LEAVE]],
   'tutorial-over': [tutorial, data => [AGAIN, crates(data), ['Choose a mode', 'modes'], LEAVE]]
 };
