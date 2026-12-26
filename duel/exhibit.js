@@ -85,7 +85,7 @@ const MOVES = [
   ['Kicks', 'kick-run', 'Front kick on the run', { time: 2.4, keys: t => ({ move: AHEAD, run: true, kick: t > 1.1 && t < 1.2 && 'kick-front' }) }],
   ['Kicks', 'kick-fly', 'Front kick in a jump', { time: 2.6, keys: t => ({ move: AHEAD, run: true, jump: press(1.1)(t), kick: t > 1.25 && t < 1.35 && 'kick-front' }) }],
   ['Kicks', 'kick-three', 'Low, high and back', { time: 3, keys: t => ({ kick: t > 0.4 && t < 0.5 ? 'kick-low' : t > 0.8 && t < 0.9 ? 'kick-high' : t > 1.34 && t < 1.44 && 'kick-spin' }) }],
-  ...Object.entries(STRIKES).map(([id, { name }]) => [id.startsWith('kick') ? 'Kicked' : 'Pushed', 'by-' + id, name, { time: STRIKES[id].floors ? 3.8 : 2.2, kicked: id }]),
+  ...Object.entries(STRIKES).filter(([, how]) => !how.crushes).map(([id, { name }]) => [id.startsWith('kick') ? 'Kicked' : 'Pushed', 'by-' + id, name, { time: STRIKES[id].floors ? 3.8 : 2.2, kicked: id }]),
   ['Kicked', 'by-behind', 'Knocked over from behind', { time: 3.8, kicked: 'kick-drop', behind: true }],
   ['Weapon', 'aim', 'Aim', { keys: () => ({ aim: true }) }],
   ['Weapon', 'aim-around', 'Aim up, down and around', { time: 9, keys: t => ({ aim: t > 0.4 && t < 8.4, look: t < 1 || t > 8 ? 0 : t < 5 ? 0.85 * Math.sin((t - 1) * Math.PI / 2) : 0, turn: t > 5.2 && t < 5.6 ? 3.4 : t > 6.4 && t < 7 ? -4.5 : 0 }) }],

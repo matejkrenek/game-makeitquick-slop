@@ -69,30 +69,37 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
   const drop = (speed, at) => say('gore', { force: min(1, speed / 5), size: 0 }, at);
 
   // A limb or the head comes off. What is left goes on without it
-  function tear(one, part, way, power) {
+  function tear(one, part, way, power, crushed = false) {
     const { data: d } = one;
     if (one.gone.has(part)) return;
     const at = v.setFromMatrixPosition(one.frames[part]).clone(), up = w.set(way.x * 0.4, 0.8, way.z * 0.4).normalize().clone();
-    d.body.sever(part, way, power, { onLand: drop });
+    d.body.sever(part, way, power, { flies: !crushed, onLand: drop });
+    if (crushed) splash(one, at);
     blood.hit(one, { part: LEG.test(part) ? 'pelvis' : 'chest', at, normal: up, way, power: 1.6, limp: one.limp });
     say('gore', { force: 1, size: 1 }, at);
     if (one.limp || !LEG.test(part)) return;
     d.crawls = true; d.thrown = max(d.thrown, 0.45);
     one.manner = { gait: 'crawl', wild: one.manner.wild };
   }
+  // What was under a sole goes to all sides, low over the ground
+  function splash(one, at) {
+    const turn = random() * 6.3, floor = one.position.y + 0.01;
+    for (let i = 0; i < 5; i++) { const a = turn + i * 1.26; blood.hit(one, { part: 'chest', at, normal: null, way: new THREE.Vector3(cos(a), some(0, 0.3), sin(a)).normalize(), power: 1.3, limp: true }); }
+    for (let i = 0; i < 22; i++) { const a = random() * 6.3, k = some(0.6, 3); blood.particles.emit({ at: at.clone(), speed: new THREE.Vector3(cos(a) * k, some(0.4, 2.2), sin(a) * k), life: some(0.5, 1.1), size: [some(0.006, 0.02), 0.006], color: i % 4 ? [0.15, 0.012, 0.01] : [0.42, 0.36, 0.28], opacity: 1, shape: 'scrap', spin: some(-9, 9), fade: 0.2, fall: 9.8, drag: 0.6, lit: true, floor }); }
+  }
   function mark(one, part, point, power) { one.data.body.wound(part, point, 0.017 + 0.012 * min(2.4, power)); }
-  function die(one, part, how, strike, { way, power, at, tears = null, blown = false }, by = null) {
+  function die(one, part, how, strike, { way, power, at, tears = null, crushed = false, blown = false }, by = null) {
     const d = one.data, doing = blown ? null : { legless: d.crawls && d.kind !== KINDS.crawler, window: !!d.up?.window, spits: !!one.striking && d.blow === BLOWS.spit };
     live.splice(live.indexOf(one), 1); dead.push(one); d.by = by;
     one.sunk = one.climb < 1 ? one.sunk : 0;
-    if (tears) tear(one, tears, way, power);
+    if (tears) tear(one, tears, way, power, crushed);
     one.fall({ part, way, power: how, at });
     if (d.body.off.has('head')) say('gore', { force: 0.8, size: 1 }, one.position); else say('zombie-die', { voice: d.voice, force: 0.8 }, one.position);
     if (d.kind === KINDS.bloater && !d.burst && !shared.led) d.fuse = 0.06;
     onHit(one, part, true, strike, by);
     onKill(one, part, strike, doing, by);
   }
-  // Harm from anywhere, and all it does to its body. h = { part, harm, raw: before it is counted by the part, power: of the shot, for blood and wounds, push: how it moves who survives, fall: how it throws who does not, way, at: or null, tears: a part that comes off, throws: m/s it flies away, stun: s it does nothing, floors: off its feet,
+  // Harm from anywhere, and all it does to its body. h = { part, harm, raw: before it is counted by the part, power: of the shot, for blood and wounds, push: how it moves who survives, fall: how it throws who does not, way, at: or null, tears: a part that comes off, crushed: it does not fly away, nothing is left of it, throws: m/s it flies away, stun: s it does nothing, floors: off its feet,
   // with: id of the weapon or of the strike, blown: it was neither, dead: it is dead for whoever did it }. by = who did it, see above. true = it died of it
   function take(one, h, by = null) {
     const d = one.data, { part, way, at, power } = h, shot = !!WEAPONS[h.with], strike = STRIKES[h.with] ? h.with : null, e = { part, at, normal: h.normal ?? w.copy(way).negate().clone(), way, power, deadly: false, limp: one.limp };
@@ -102,7 +109,7 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
     d.health -= h.harm; d.awake = true;
     e.deadly = d.health <= 0 || !!h.dead;
     if (shot && at) one.onHit(e);
-    if (e.deadly) { d.health = min(0, d.health); die(one, part, h.fall, strike, { way, power, at, tears: h.tears, blown: h.blown }, by); return true; }
+    if (e.deadly) { d.health = min(0, d.health); die(one, part, h.fall, strike, { way, power, at, tears: h.tears, crushed: h.crushed, blown: h.blown }, by); return true; }
     if (h.push) one.hit(part, way, h.push, at);
     if (shot) d.slow = min(0.85, d.slow + 0.45 * power * d.kind.stagger * (LEG.test(part) ? 1.5 : 1));
     if (h.throws) { one.vx = way.x * h.throws; one.vz = way.z * h.throws; d.thrown = h.stun; if (h.floors) one.knock(one.vx, one.vz, [0, 0, 0].map(() => some(-1, 1))); }
@@ -136,9 +143,9 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
   }
   // A strike of the player from near, hit = as whomStrikes() of the engine gives it. Heavy ones are thrown less, but whoever holds the player always lets go
   function strike({ one, part, at, way: { x, y, z } }, id) {
-    const d = one.data, { push, fells, throws, stun, floors } = STRIKES[id], held = one === enemies.held, heavy = max(held ? CROWD.off[0] : 0.3, d.kind.stagger) / one.scale, speed = max(throws, held ? CROWD.off[1] : 0) * heavy, much = powers.boot && id.startsWith('kick') && d.kind.health <= 100 ? 1e6 : harmOf(id, part) * powers.strikes;
+    const d = one.data, { push, fells, throws, stun, floors, crushes = false } = STRIKES[id], crushed = crushes && !d.kind.boss, held = one === enemies.held, heavy = max(held ? CROWD.off[0] : 0.3, d.kind.stagger) / one.scale, speed = max(throws, held ? CROWD.off[1] : 0) * heavy, much = crushed || powers.boot && id.startsWith('kick') && d.kind.health <= 100 ? 1e6 : harmOf(id, part) * powers.strikes;
     if (held) enemies.free(one, { way: { x, z }, throws: speed });
-    harm(one, { part, harm: much, raw: 0, power: 1, push: push * heavy, fall: fells * 1.3, way: new THREE.Vector3(x, y, z).normalize(), at: new THREE.Vector3(...at), tears: d.health <= much && part === 'head' && STRIKES[id].harm >= 35 && random() < 0.5 ? 'head' : null, throws: speed * hypot(x, y, z), stun: stun * (held || id.startsWith('shove') ? CROWD.lasts : 1), floors: floors && !d.crawls && one.climb >= 1 && d.kind.stagger > 0.2, with: id });
+    harm(one, { part, harm: much, raw: 0, power: 1, push: push * heavy, fall: fells * 1.3, way: new THREE.Vector3(x, y, z).normalize(), at: new THREE.Vector3(...at), tears: crushed || d.health <= much && part === 'head' && STRIKES[id].harm >= 35 && random() < 0.5 ? 'head' : null, crushed, throws: speed * hypot(x, y, z), stun: stun * (held || id.startsWith('shove') ? CROWD.lasts : 1), floors: floors && !d.crawls && one.climb >= 1 && d.kind.stagger > 0.2, with: id });
   }
   // A bloater goes off: whoever is near gets its share
   function burst(one) {
@@ -462,7 +469,7 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
         const sees = d.seen && far < (K.far ?? 3), high = p.y - at.y, stop = (d.crawls ? 0.95 : STOP) * one.scale, close = sees && far < stop + 0.12 + (high > 0.4 ? 0.2 : 0) && high < (d.crawls ? 0.9 : HIGH) && high > -1.6, spits = K.far && !one.gone.has('head') && !d.crawls && sees && far > 3.2;
         let speed = (d.crawls ? min(K.speed, KINDS.crawler.speed) * (one.gone.has('fore_L') || one.gone.has('fore_R') ? 0.55 : 1) : K.speed) * d.pace * (1 - d.slow) * (one.striking ? d.blow === BLOWS.quick ? 0.6 : 0.3 : 1);
         if (close || !chase || spits && (far < (last ? 3.6 : 7) || one.striking) || d.dazed > 0 || one.striking && !d.blow.far) speed = 0;
-        const { charge } = d;
+        const { charge } = d, treads = d.crawls && far < 2.8 && !!to.striking?.at;   // a foot comes down on somebody here, so it is not pushed away
         if (charge && d.calm) stopCharge(one, false);
         else if (charge && !one.striking) {   // straight on, it hardly turns: a step aside is enough
           const aim = atan2(-dx, -dz), now = atan2(-charge.x, -charge.z), turned = now + max(-1, min(1, turnTo(now, aim))) * 0.9 * dt;
@@ -471,7 +478,7 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
         }
         const long = max(1, hypot(wx, wz)), k = 1 - exp(-dt * 6);
         let vx = one.vx + (wx / long * speed + px - one.vx) * k, vz = one.vz + (wz / long * speed + pz - one.vz) * k;
-        if (d.thrown > 0 || one.down) { d.thrown -= dt; const slower = exp(-dt * 2.6); vx = one.vx * slower; vz = one.vz * slower; } else if (far < NEAR * one.scale) { vx -= dx / far * 1.2; vz -= dz / far * 1.2; }   // the player pushes into it
+        if (d.thrown > 0 || one.down) { d.thrown -= dt; const slower = exp(-dt * 2.6); vx = one.vx * slower; vz = one.vz * slower; } else if (treads) vx = vz = 0; else if (far < NEAR * one.scale) { vx -= dx / far * 1.2; vz -= dz / far * 1.2; }   // the player pushes into it
         const wide = d.hunts || off, fits = (x, z) => wide ? !heights.blocked(x, z, at.y) : flow.free(x, z);
         if (!fits(at.x + vx * dt, at.z + vz * dt) && (wide || open)) {
           if (d.charge?.t > 0.15) { stopCharge(one, true); one.move(0, 0, dt); continue; }
