@@ -2,9 +2,10 @@
 import { consent, welcome } from './ask.js';
 import { home } from './home.js';
 import { modes } from './modes.js';
+import { films, over } from './over.js';
 
 export const PAGES = {
-  '': home, consent, welcome, modes,
+  '': home, consent, welcome, modes, over, films,
   empty: { title: '', draw() {} }
 };
 // Screens that open the page of another one. The same names count behind the name of any mode: duel-away is the page `pause`, and a page of one screen alone has its whole name here, such as 'duel-over'

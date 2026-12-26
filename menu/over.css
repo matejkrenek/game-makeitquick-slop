@@ -1,6 +1,10 @@
 /* After a game: the result over the fighters on the left, who did what on the right, what to do next along the bottom. Replays as a wall of pictures */
-.p-over #panel{left:0;top:0;width:100cqw;height:100cqh;pointer-events:none}
-.p-over #panel>*{position:absolute}.p-over #panel :is(button,[title],.taken){pointer-events:auto}
+.p-over #panel{display:block;inset:0;z-index:3;color:var(--ink);font-style:normal;font-weight:500;pointer-events:none}
+.p-over #panel>*{position:absolute}
+.p-over #words{z-index:4}
+.p-over #brass{display:flex}
+.p-over #shade{background:linear-gradient(90deg,#0a120b9c,#0a120b00 45%),linear-gradient(0deg,#0a120be6,#0a120b00 42%)}
+.p-films #shade{background:#0a100a94}
 .fate{left:3.75cqw;top:17cqh;width:50cqw;color:#e6e4d8;font-size:1.35cqw;line-height:1.35;text-shadow:0 .06em .18em #060a06d0;animation:fate .45s cubic-bezier(.2,1.3,.4,1) both}
 .fate h2{margin:0 0 .9cqw -.03em;font-size:7.6cqw;line-height:.95;font-weight:800;font-style:italic;text-transform:uppercase;white-space:nowrap;text-shadow:.006em .004em #1f241c,.012em .007em #474d40,.02em .011em #474d40,.028em .015em #474d40,.036em .019em #474d40,.044em .023em #474d40,.052em .027em #474d40,.058em .03em #1f241c,.08em .07em .09em #060a06a0}
 .fate.lost h2{color:var(--loud_);text-shadow:.006em .004em var(--deeper),.012em .007em var(--deep),.02em .011em var(--deep),.028em .015em var(--deep),.036em .019em var(--deep),.044em .023em var(--deep),.052em .027em var(--deep),.058em .03em var(--deeper),.08em .07em .09em #060a06a0}
