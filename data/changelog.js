@@ -1,10 +1,21 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
-  { version: '0.140.0', date: '2026-12-26', changes: [
+  { version: '0.142.0', date: '2026-12-26', changes: [
     ['Skyscraper: the stairs behind the gates lead up to a floor above, with a ceiling, rails and a door nailed shut, and its hole is half covered with boards', 'Mrakodrap: schody za branami vedou do patra nad nimi, se stropem, zábradlím a zatlučenými dveřmi, a jeho otvor je napůl zakrytý prkny'],
     ['The stairs themselves are detailed: every step has its own edge, screws, chips and dirt, the rails are screwed to them', 'Samotné schody jsou propracované: každý má svou hranu, šrouby, otlučená místa a špínu, zábradlí je k nim přišroubované'],
     ['New models of the wheelbarrow, hollow blocks, walls laid of them, bags of cement, pallets of bags, planks and crates, on the stairs and on every floor', 'Nové modely kolečka, tvárnic, zdí z nich, pytlů s cementem, palet s pytli, prken a beden, na schodech i po všech patrech']
+  ] },
+  { version: '0.141.1', date: '2026-12-26', changes: [
+    ['Skyscraper: five kinds of lunches instead of two plain boxes: a cooler with cans in ice, a steel box with a flask, a soft bag, plastic boxes with pasta and stacked tins. Leftovers and a newspaper lie around them', 'Mrakodrap: místo dvou obyčejných krabic je tu pět druhů svačin: chladicí box s plechovkami v ledu, plechový kufřík s termoskou, měkká taška, plastové krabičky s těstovinami a jídlonosič. Kolem leží zbytky jídla a noviny']
+  ] },
+  { version: '0.141.0', date: '2026-12-26', changes: [
+    ['Skyscraper: every floor is twice as large, with more to climb, vault and slide under, more lamps and more places where zombies climb over the edge', 'Mrakodrap: každé patro je dvakrát větší, je na něm víc věcí na výlezy, přeskoky a skluzy, víc lamp a víc míst, kudy zombíci lezou přes okraj'],
+    ['Skyscraper: the biggest zombies no longer get stuck in the stairs', 'Mrakodrap: největší zombíci se už nezasekávají na schodech']
+  ] },
+  { version: '0.140.0', date: '2026-12-26', changes: [
+    ['Skyscraper: the portable toilets are modelled anew, inside too, and you can open them, walk in and shut the door behind you (F). Friends see the door move as well', 'Mrakodrap: toitoiky mají úplně nový model i zevnitř a dají se otevřít, můžeš vejít a zavřít za sebou (F). Kamarádi dveře vidí taky'],
+    ['Nobody is safe in there: a zombie that comes for you tears the door open', 'Nikdo v nich ale není v bezpečí: zombík, který si pro tebe přijde, dveře vytrhne']
   ] },
   { version: '0.139.1', date: '2026-12-26', changes: [
     ['Skyscraper: nobody sits in the helicopter any more, its windows are dark and its doors are shut', 'Mrakodrap: ve vrtulníku už nikdo nesedí, má tmavá okna a zavřené dveře']
