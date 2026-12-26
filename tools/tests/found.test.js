@@ -33,6 +33,10 @@ test('what is given a name is one thing whatever draws it, however large', () =>
   const found = build((kit, spotter) => { const all = { skip: () => crane(kit), deck: () => { crane(kit); kit.within(() => gasCage(kit, 30)); } }; for (const id in all) spotter.within(all[id], id); });
   assert.deepEqual(Object.values(found).map(t => [t.id, t.named, t.looks[0].parts.length]), [['deck', true, 5], ['skip', true, 2]]);
 });
+test('a thing that a map also draws by itself keeps its name, a stain is no thing', () => {
+  const found = build((kit, spotter) => { function deck() { crane(kit); kit.put(3); } function stain() { spotter.put(new THREE.PlaneGeometry(1, 1).rotateX(1.5707963), 'blood'); spotter.put(new THREE.PlaneGeometry(1, 1).rotateX(1.5707963), 'blood'); } deck(); stain(); spotter.within(deck, 'deck'); });
+  assert.deepEqual(Object.values(found).map(t => [t.id, t.named]), [['deck', true]]);
+});
 test('a group with a name is a thing', () => {
   const scene = new THREE.Scene(), one = new THREE.Group(), spotter = createSpotter();
   one.name = 'helicopter'; scene.add(one, new THREE.Group()); spotter.whole(scene);
