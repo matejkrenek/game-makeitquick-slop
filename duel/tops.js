@@ -1,4 +1,4 @@
-// Tops of the fighter: jumpers, a hoodie, shirts and a puffer jacket. models/top-<cut>.gltf.json, made by tools/blender/tops.py: `shirt` for the man seen from outside, `sleeve` for the hands of first person, both with the same pictures.
+// Tops of the fighter: jumpers, a hoodie, shirts, jackets, suits and a plate carrier. models/top-<cut>.gltf.json, made by tools/blender/tops.py: `shirt` for the man seen from outside, `sleeve` for the hands of first person, both with the same pictures.
 //   putTop(figure, 'nordic', colours)    at any time, the old one is worn until the new one is loaded. colours = one or four of a camouflage, only those that are dyed take them
 //   putSleeves(arms, 'nordic', colours)  the same on the hands of first person
 // cut = the shape and the threads, all skins of a cut share them. The first skin of a cut has its name and is in its model, the others are only another picture of colours
@@ -8,7 +8,9 @@ const kinds = {
   flames: ['Flames', 'hoodie'], tiger: ['Tiger', 'hoodie'], dye: ['Tie-dye', 'hoodie'], ranger: ['Ranger', 'combat'], highland: ['Highland', 'commando'],
   jersey: ['Contestant', 'jersey'], tuxedo: ['Tuxedo', 'jersey'], muscles: ['Gym bro', 'jersey'], aloha: ['Aloha', 'jersey'],
   puffer: ['Puffer jacket', 'puffer', true], bee: ['Bumblebee', 'puffer'], retro: ['Retro ski', 'puffer'], golden: ['Golden puffer', 'puffer'],
-  shark: ['Shark', 'hoodie'], pizza: ['Pizza', 'hoodie'], cash: ['Loaded', 'hoodie'], laser: ['Laser cat', 'knit'], ducks: ['Rubber ducks', 'knit'], crew: ['Show crew', 'combat']
+  shark: ['Shark', 'hoodie'], pizza: ['Pizza', 'hoodie'], cash: ['Loaded', 'hoodie'], laser: ['Laser cat', 'knit'], ducks: ['Rubber ducks', 'knit'], crew: ['Show crew', 'combat'],
+  agent: ['Agent', 'agent'], pinstripe: ['Pinstripe', 'agent'], tweed: ['Tweed', 'agent'], parade: ['Parade', 'agent'], gala: ['Gala', 'gala'], ivory: ['Ivory dinner jacket', 'gala'],
+  jacket: ['Field jacket', 'jacket', true], field: ['Field', 'jacket'], carrier: ['Plate carrier', 'carrier', true], covert: ['Covert', 'carrier'], assault: ['Assault', 'carrier']
 };
 const file = name => new URL(`../models/top-${name}`, import.meta.url), seen = new Set();
 export const tops = Object.entries(kinds).map(([id, [name, cut, dyed = false]]) => {

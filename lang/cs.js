@@ -70,6 +70,7 @@ export default {
   'Commando': 'Komando', 'Cable knit': 'Copánkový svetr', 'Hoodie': 'Mikina s kapucí', 'Combat shirt': 'Bojové triko', 'Argyle': 'Kosočtverce', 'Tuxedo': 'Smoking', 'Gym bro': 'Borec z posilovny', 'Aloha': 'Aloha', 'Puffer jacket': 'Péřovka', 'Retro ski': 'Retro lyžař', 'Golden puffer': 'Zlatá péřovka', 'Loaded': 'Prachatý', 'Laser cat': 'Laserová kočka', 'Show crew': 'Technik show', 'Tie-dye': 'Batika', 'Highland': 'Skotská vysočina',
   // The serious line, the same names for all kinds of clothes
   'Suit': 'Oblek', 'Agent': 'Agent', 'Pinstripe': 'Proužek', 'Tweed': 'Tvíd', 'Gala': 'Gala', 'Parade': 'Přehlídka', 'Field': 'Polní maskáče', 'Covert': 'Utajení',
+  'Ivory dinner jacket': 'Bílý smoking', 'Field jacket': 'Polní bunda', 'Plate carrier': 'Nosič plátů', 'Assault': 'Útočné',
   // Trousers, printed ones
   'Grand Prix': 'Velká cena', 'Hologram': 'Hologram', 'Do not cross': 'Zákaz vstupu', 'Cardboard box': 'Krabice', 'Disco ball': 'Diskokoule', 'Rubber ducks': 'Gumové kachničky', 'Banana': 'Banán', 'Arcade carpet': 'Koberec z herny', 'Cash': 'Prachy', 'No trousers': 'Bez kalhot',
   'Joggers': 'Tepláky', 'Digital camo': 'Digitální maskáče', 'Tiger stripe': 'Tygří pruhy', 'Hunter': 'Lovec', 'Jeans': 'Džíny', 'Ripped jeans': 'Roztrhané džíny', 'Tracksuit': 'Tepláková souprava', 'Skeleton': 'Kostra',

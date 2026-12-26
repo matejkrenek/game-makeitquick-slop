@@ -27,7 +27,7 @@ export const RARE = {
   gloves: { uncommon: 'rubber', rare: 'tartan christmas street', epic: 'cognac wave glacier toxic night', legendary: 'lava regal', mythic: 'viper' },
   mask: { uncommon: 'three operator woodland tartan nordic', rare: 'reindeer tiger skull', epic: 'shark demon' },
   hat: { uncommon: 'turned trucker beanie woodland tartan bucket hazard melon', rare: 'boonie beret desert rat skulls nordic cowboy cow bee finish sunset', epic: 'ushanka flames santa smiley egg leopard rhinestone propeller frog', legendary: 'duck cone crown' },
-  top: { uncommon: 'knit combat cable argyle highland puffer crew ducks', rare: 'hoodie nordic reindeer ranger aloha tuxedo bee retro pizza', epic: 'skull tiger dye flames jersey muscles shark cash laser', legendary: 'golden' },
+  top: { uncommon: 'knit combat cable argyle highland puffer crew ducks jacket', rare: 'hoodie nordic reindeer ranger aloha tuxedo bee retro pizza field carrier tweed', epic: 'skull tiger dye flames jersey muscles shark cash laser agent pinstripe parade covert assault', legendary: 'golden gala ivory' },
   legs: { uncommon: 'operator joggers digital hunter jeans cow caution suit', rare: 'ripped track tiger tartan nordic ducks banana arcade cardboard field covert tweed', epic: 'bones flames contestant grandprix hologram pizza agent pinstripe parade', legendary: 'cash disco bare gala' },
   shoes: { uncommon: 'tactical high desert woodland hazard oxford field jungle', rare: 'oxblood checker snow neon leopard contestant cow covert arctic veteran brogue', epic: 'flames splash santa pizza toon melon glitch bunny clown agent parade spectator', legendary: 'croc cashout duck roller' }
 };

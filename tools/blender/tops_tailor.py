@@ -23,7 +23,7 @@ def button(x, y, r=9.5):
     return on * (2.4 - 0.8 * ease(r - 1.8, r - 3.2, d) - 1.6 * holes) - 0.6 * groove(d - r - 1.0, 1.0), on
 
 
-def turned_collar(g, cloth, tall=(30, 38), lean=(15, 15), first=0.07, leaf=([0.07, 0.34, 0.5, 0.9, 1.6, np.pi], [60, 82, 78, 54, 38, 33]), aside=([0.1, 0.4, 1.0, 2], [0.30, 0.62, 0.35, 0.0]), thick=3.4):
+def turned_collar(g, cloth, tall=(30, 38), lean=(24, 28), first=0.03, leaf=([0.03, 0.34, 0.5, 0.9, 1.6, np.pi], [60, 82, 78, 54, 36, 25]), aside=([0.1, 0.4, 1.0, 2], [0.30, 0.62, 0.35, 0.0]), thick=3.4):
     """A collar that stands around the neck and falls over. tall, lean = mm up from the neckline and in to the neck, in front and behind; leaf = how long what falls over is at every turn, aside = how much it points away from the middle"""
     turn = np.r_[first, first + 0.06, 0.26, 0.35, 0.46, 0.6, np.linspace(0.8, np.pi, 15)]
     ring, centre = cloth.ring(turn), g.man.neck * [0, 0, 1]
@@ -85,7 +85,7 @@ class Suit(Cut):
         ring = cloth.ring(turn)
         centre = g.man.neck * [0, 0, 1]
         out = unit((ring - centre) * [1, 0, 1])
-        high = ring + out * (6 + 8 * ease(1.6, 2.4, turn))[:, None] + [0, 1, 0] * (15 + 4 * ease(1.6, 2.4, turn))[:, None]
+        high = ring + out * (6 + 11 * ease(1.6, 2.4, turn))[:, None] + [0, 1, 0] * (15 + 4 * ease(1.6, 2.4, turn))[:, None]
         path = np.concatenate([low, high])
         for _ in range(3):                   # evenly spaced and smooth where the two meet
             far = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(path, axis=0), axis=1))])
@@ -99,7 +99,7 @@ class Suit(Cut):
         # Rows of the strip: from the button up, close together at the notch
         if self.notch:
             t = np.r_[0, 6, 16, np.linspace(30, gorge - 24, 14), gorge - 12, gorge - 5, gorge - 1, gorge + 0.6, gorge + 7, gorge + 14, gorge + 15.5, gorge + 24, np.linspace(gorge + 40, long, 17)]
-            wide = np.interp(t, [0, 30, gorge * 0.55, gorge - 1, gorge + 0.6, gorge + 14, gorge + 15.5, gorge + 60, at_neck + 60, long], [5, 26, 66, 90, 45, 45, 66, 60, 46, 44])
+            wide = np.interp(t, [0, 30, gorge * 0.55, gorge - 1, gorge + 0.6, gorge + 14, gorge + 15.5, gorge + 60, at_neck + 60, long], [5, 25, 62, 82, 42, 42, 62, 57, 45, 44])
             lean = np.interp(t, [0, gorge - 40, gorge - 1, gorge + 0.6, gorge + 15.5, gorge + 60, long], [0, 0, 16, 0, -6, 0, 0])
         else:
             t = np.r_[0, 6, 16, np.linspace(30, long, 36)]
@@ -141,7 +141,9 @@ class Suit(Cut):
         # Down from the knot: how far, how wide, how thick
         t = np.array([0, 3, 14, 28, 36, 41, 48, 70, 120, 180, 250, 320, self.DEEP - 10, self.DEEP + 16])
         wide = np.interp(t, [0, 3, 14, 28, 36, 41, 60, 200, 400], [18, 21, 19.5, 16.5, 13.5, 13.5, 19, 36, 44])
-        far = np.interp(t, [0, 3, 14, 28, 36, 41, 60, 120, 300, 400], [9, 13, 15, 13, 9, 6, 7.5, 5, 3.6, 2.5])
+        far = np.interp(t, [0, 3, 14, 28, 36, 41, 60, 120, 300, 400], [9, 13, 15, 13, 9, 6, 7.5, 5, 3.6, 3])
+        far = far - 7 * ease(self.DEEP - 60, self.DEEP, t - 22)
+        wide = np.minimum(wide, self.WIDE * (1 - np.clip(t - 22, 0, self.DEEP) / self.DEEP) + 3)
         b = np.array([-1, -0.9, -0.5, 0, 0.5, 0.9, 1])
         bulge = np.array([0.45, 0.8, 1, 1.05, 1, 0.8, 0.45])
         s, y = b[None] * wide[:, None], neck + 22 - t[:, None] + 0 * b[None]
@@ -215,7 +217,7 @@ class Suit(Cut):
                 b, on = button(at.s - x, y - down)
                 h = np.where(on > 0.5, b + 1.1, h + np.minimum(b, 0)); rough = rough - 0.5 * on
             # The pocket on the breast
-            x, z = at.s - 100, y - 128 + 0.12 * (at.s - 100)
+            x, z = at.s - 116, y - 134 + 0.12 * (at.s - 116)
             d = box(x, z, 52, 12, 2)
             on = ease(0.6, -0.6, d)
             h = h + on * 1.3 - 0.9 * groove(d - 1.0, 1.1) + on * stitch(d + 3.5, around(x, z, 52, 12), 4.2, 0.45, 0.22)
@@ -239,13 +241,13 @@ class Suit(Cut):
         return seamed(at, h, 1.6, 1.0), rough, metal
 
     def buttons(self):
-        return ((0, self.DEEP + 12),) if self.bow else ((0, self.DEEP + 12), (0, self.DEEP + 70))
+        return ((0, self.DEEP + 12),) if self.bow else ((0, self.DEEP + 12), (0, self.DEEP + 60))
 
     def square(self, at):
         """The folded handkerchief"""
         if at.name != 'front':
             return np.zeros_like(at.s)
-        x, z = at.s - 100, at.neck - at.t - 128 + 0.12 * (at.s - 100)
+        x, z = at.s - 116, at.neck - at.t - 134 + 0.12 * (at.s - 116)
         return ((np.abs(x) < 43) & (z < -12) & (z > -23 - 9 * (1 - np.abs((x + 14) / 29)).clip(0) - 7 * (1 - np.abs((x - 18) / 25)).clip(0))).astype(np.float32)
 
 
@@ -285,7 +287,7 @@ class FieldJacket(Cut):
     def swell(self, g):
         g.cloth = cloth = Cloth(g)
         neck = cloth.neck()
-        turned_collar(g, cloth, tall=(23, 30), lean=(9, 10), first=0.17, leaf=([0.1, 0.4, 0.9, np.pi], [66, 70, 58, 50]), aside=([0.1, 0.5, 1.2, 2], [0.12, 0.34, 0.25, 0.0]), thick=6.0)
+        turned_collar(g, cloth, tall=(23, 30), lean=(18, 18), first=0.17, leaf=([0.1, 0.4, 0.9, np.pi], [66, 70, 58, 50]), aside=([0.1, 0.5, 1.2, 2], [0.12, 0.34, 0.25, 0.0]), thick=6.0)
         places = lambda x, y: ((x, neck - y), (-x, neck - y))
         spots_ = (*places(100, 212), *places(122, 452))
         s, t = round_corners(64, 68, 8, 7, 8)
@@ -503,6 +505,8 @@ class Suited(Skin):
                 paint = over(paint, square, cut.square(at))
             on = cut.shirt(at)[..., None]
             white = make(shirt)
+            if not cut.bow:                  # the last bit over the button is behind the tie
+                white = over(white, make(tie), ease(cut.DEEP - 62, cut.DEEP - 58, y))
             if cut.bow:
                 for down in (70, 125, 180, 235, 290):
                     white = over(white, buttons, button(at.s, y - down, 5)[1])
@@ -547,7 +551,7 @@ def medals(at, paint, cut):
     if at.name == 'front':
         rows = (((0.16, 0.012, 0.014), WHITE), ((0.012, 0.030, 0.100), (0.36, 0.215, 0.05)), ((0.020, 0.075, 0.035), WHITE), ((0.25, 0.09, 0.012), (0.012, 0.012, 0.014)), ((0.012, 0.030, 0.100), (0.16, 0.012, 0.014)), ((0.05, 0.05, 0.055), (0.36, 0.215, 0.05)))
         for i in range(6):
-            x, y = at.s - 100 - 34 * (i % 3 - 1), at.neck - at.t - 104 + 12 * (i // 3) + 0.12 * (at.s - 100)
+            x, y = at.s - 118 - 34 * (i % 3 - 1), at.neck - at.t - 108 + 12 * (i // 3) + 0.12 * (at.s - 118)
             one, two = rows[i]
             on = (np.abs(x) < 16.4) & (np.abs(y) < 5.2)
             paint = over(paint, one, on)
@@ -563,7 +567,7 @@ FIELD = tuple(tuple(x * 0.8 for x in c) for c in FIELD)      # the lamp of first
 
 def camouflage(at, cut):
     """Our own: soft patches of olive over sand, narrow brown ones and pale crumbs, all lying"""
-    shift = {'front': 0, 'back': 5, 'sleeve': 11}.get(at.name, 23 + len(at.name))
+    shift = {'front': 0, 'back': 5, 'sleeve': 28}.get(at.name, 23 + len(at.name))
     a, b = at.s * 0.62 + 12 * at.noise(50, 2, shift), at.up * 1.35 + 12 * at.noise(50, 2, shift + 1)
     one = lambda size, more, seed, soft=0.10: ease(more, more + soft, noise(a, b, size, 3, seed + shift))
     paint = flat(at, FIELD[0])
@@ -630,4 +634,5 @@ TAILORED = (
     Skin('assault', carrier, plates(field_shirt, tuple(x * 0.8 for x in COYOTE), tuple(x * 0.55 for x in COYOTE), (0.016, 0.016, 0.016)), 0.05),
 )
 for skin in TAILORED:
+    skin.quality = 70
     SKINS[skin.name] = skin
