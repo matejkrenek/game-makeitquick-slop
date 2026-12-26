@@ -33,16 +33,22 @@ export const grips = [
     fingers: { thumb: [-17.4, -0.9, 43.8, 0.2, -5.8], index: [22.2, 55.3, 22, 14, 0], middle: [36, 44.1, 26.5, -4.2, 0], ring: [45, 48, 28, -7.6, 0], little: [52.2, 52.5, 34.6, -8.4, 0] }
   },
   {
-    // From above on the front of the cover, the thumb under its left edge. It goes up with it
-    id: 'cover', name: 'Feed cover', hand: 'left', part: 'feed_cover', way: [-0.06, 0.05, 0], show: ['feed_cover', 'receiver'],
-    at: [-0.056, 0.1296, -0.1288], turn: [-26.7, -60.8, -9.3],
-    fingers: { thumb: [3.2, 14.6, 10.3, -6.3, -0.8], index: [46.9, 38.4, 7.9, 3, 0], middle: [6, 36.7, 15.6, -4, 0], ring: [8.4, 24.7, 5.5, -0.9, 0], little: [19.2, 58.1, 40.7, -4.9, 0] }
+    // From below and the left over the front of the cover, the thumb by its rail. It goes up with it, and the forearm comes from below all the way, so the wrist stays straight
+    id: 'cover', name: 'Feed cover', hand: 'left', part: 'feed_cover', way: [-0.06, 0.02, 0], show: ['feed_cover', 'receiver'],
+    at: [-0.0667, 0.0171, -0.1407], turn: [18.9, -33.8, 36.5],
+    fingers: { thumb: [8.5, 37.8, 3.8, -3.9, -2.1], index: [66.3, 29.8, 16, 1, 0], middle: [36.3, 47.7, 28.5, -4.5, 0], ring: [22.8, 33.1, 17.9, -4.5, 0], little: [13.3, 30.8, 17.3, 4.3, 0] }
   },
   {
-    // Flat on the first rounds with the thumb under them, so that the hand carries the end of the belt from the box into the tray
-    id: 'belt', name: 'End of the belt', hand: 'left', part: 'mag_round_01', way: [-0.05, 0.05, 0], show: ['magazine', 'receiver'],
-    at: [-0.123, 0.0282, -0.0159], turn: [2, -89.5, 0.1],
-    fingers: { thumb: [9.6, 38.2, 17.5, -5.8, -5.4], index: [4.1, 6.7, 4.7, 5.5, 0], middle: [4.6, 20.5, 16, -5.8, 0], ring: [3, 14.5, 9.6, -2.5, 0], little: [1, 19.2, 13.6, -2.5, 0] }
+    // The end of the belt that hangs over the side of the box, in the hand from the left with the thumb up
+    id: 'belt-end', name: 'Hanging end of the belt', hand: 'left', part: 'mag_round_01', way: [0, -0.04, 0], show: ['magazine', 'receiver'],
+    at: [-0.0024, -0.073, 0.0764], turn: [14.2, 7.8, 169],
+    fingers: { thumb: [20.1, 9.8, 6.2, -1.7, -0.1], index: [-7.9, 9.6, 6, -1, 0], middle: [5, 10.9, 5.8, -0.9, 0], ring: [7, 12.4, 7.1, 1, 0], little: [6, 12.1, 6.6, -0.9, 0] }
+  },
+  {
+    // From above on the first rounds in the tray, the hand presses them down
+    id: 'belt', name: 'Belt in the tray', hand: 'left', part: 'mag_round_01', way: [-0.04, 0.03, 0], show: ['magazine', 'receiver'],
+    at: [-0.0901, -0.0263, 0.0843], turn: [26, -22, 35.3],
+    fingers: { thumb: [-16.4, 15.3, 5.1, -1.5, -3.4], index: [23.8, 22.6, 12.7, 2.5, 0], middle: [7.3, 9.8, 5.9, -3.5, 0], ring: [4.7, 9.4, 5, -6.8, 0], little: [4.8, 9.7, 5.6, -4.2, 0] }
   },
   {
     id: 'pouch', name: 'At the belt', hand: 'left', part: '', show: [],

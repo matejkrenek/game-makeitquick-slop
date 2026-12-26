@@ -10,7 +10,8 @@ const later = (moves, by) => moves.map(([t, ...rest]) => [t + by, ...rest]);
 // The handle back and up into the notch, `done` = when the hand may leave it
 const HANG = [
   [0, 'hand', ['handle', 0.3]], [0.04, 'tilt', [0.12, -0.08, -0.1]], [0.3, 'grip', 0.3], [0.32, 'grab'], [0.34, 'tilt', [0.05, -0.04, -0.06]], [0.34, 'drag', [BACK, 900]],
-  [0.44, 'thumb', 1], [0.52, 'let'], [0.55, 'thumb', 0]
+  // The handle turns up into the notch, the hand goes only half of that with it, so that the wrist does not break
+  [0.44, 'thumb', 1], [0.44, 'settle', { side: 'left', at: N, turn: [18, -3.5, 17], time: 0.12 }], [0.52, 'let'], [0.55, 'thumb', 0], [0.55, 'settle', { side: 'left', at: N, turn: N, time: 0.24 }]
 ], HUNG = 0.55;
 
 // out = the empty magazine, next = when the left hand is at the belt
@@ -76,7 +77,7 @@ function reload(now, random = Math.random) {
 const HOLD = 1.2, SEEN = HOLD + HUNG;
 const UNLOAD = [
   [0, 'work', true], [0, 'hand', ['magazine', 0.32], 'had'], [0.08, 'tilt', [0.06, 0, -0.1], 'had'], [0.24, 'ease', ['latch', 1, 0.12], 'had'], [0.34, 'grip', 0.45, 'had'], [0.38, 'catch', true, 'had'], [0.4, 'push', [LONG, 640], 'had'],
-  [0.64, 'catch', false, 'had'], [0.62, 'ease', ['latch', 0, 0.2], 'had'], [0.68, 'lay', 0.4, 'had'], [0.74, 'tilt', [0, 0.05, 0.05], 'had'], [HOLD - 0.01, 'leave', undefined, 'had'],
+  [0.64, 'catch', false, 'had'], [0.62, 'ease', ['latch', 0, 0.2], 'had'], [0.68, 'lay', 0.4, 'had'], [0.74, 'tilt', [0, 0.05, 0.05], 'had'], [HOLD + 0.02, 'leave', undefined, 'had'],   // after the hand let go, otherwise it would jump back with the magazine
   ...later(HANG.map(m => m[1] === 'hand' ? [m[0], 'hand', ['handle', 0.3, true]] : m), HOLD),
   [SEEN + 0.05, 'hand', ['support', 0.36, true]], [SEEN + 0.1, 'tilt', [0.12, 0.3, 0.9]], [SEEN + 0.5, 'tilt', [0.16, 0.36, 1.05]],
   ...later(CLOSE.slap.moves, SEEN + 1.15)

@@ -33,8 +33,8 @@ const OUT = {
 // A full box comes up under the weapon and its hooks go in
 const IN = [[0.24, 'carry', 0.68], [0.24, 'hand', ['magazine', 0.12, true]], [0.32, 'grip', 0.5], [0.5, 'tilt', [0.05, -0.04, 0.1]], [0.93, 'insert', ROUNDS], [0.95, 'push', [0, 520]], [1.09, 'tilt', [-0.05, 0, 0.02]]];
 const HUNG = 1.16;
-// The end of the belt goes over the edge into the tray, the hand presses it down
-const LAY = [[0, 'hand', ['belt', 0.3, true]], [0.06, 'tilt', [0.03, -0.05, -0.16]], [0.32, 'grip', 0.25], [0.34, 'belt', [1, 2.1]], [0.6, 'tilt', [0.06, -0.03, -0.14]], [0.84, 'grip', 0.3], [0.85, 'tilt', [-0.02, -0.03, -0.1]]];
+// The end of the belt goes over the edge into the tray. The hand takes it from the side, comes over it on the way and presses it down
+const LAY = [[0, 'hand', ['belt-end', 0.3, true]], [0.06, 'tilt', [0.03, -0.05, -0.16]], [0.32, 'grip', 0.25], [0.34, 'belt', [1, 2.1]], [0.38, 'hand', ['belt', 0.4]], [0.6, 'tilt', [0.06, -0.03, -0.14]], [0.84, 'grip', 0.3], [0.85, 'tilt', [-0.02, -0.03, -0.1]]];
 const LAID = 0.94;
 // The hand meets the cover on its way down
 const SHUT = {
@@ -54,7 +54,7 @@ function reload(now, random = Math.random) {
 }
 // The belt is lifted out, the box put away, a look into the empty tray, then the trigger lets the bolt forward. One that is left at the back would slam shut at the first touch of the trigger
 const UNLOAD = [
-  [0, 'work', true], ...OPEN, [0.52, 'hand', ['belt', 0.28, true], 'had'], [0.72, 'tilt', [0.03, -0.05, -0.16], 'had'], [0.96, 'grip', 0.3, 'had'], [0.98, 'belt', [0, 2], 'had'],
+  [0, 'work', true], ...OPEN, [0.52, 'hand', ['belt', 0.28, true], 'had'], [0.72, 'tilt', [0.03, -0.05, -0.16], 'had'], [0.96, 'grip', 0.3, 'had'], [0.98, 'belt', [0, 2], 'had'], [1, 'hand', ['belt-end', 0.4], 'had'],
   [1.52, 'hand', ['magazine', 0.3, true], 'had'], [1.84, 'grip', 0.45, 'had'], [1.86, 'catch', true, 'had'], [1.88, 'push', [LONG, 560], 'had'], [2.06, 'catch', false, 'had'], [2.08, 'lay', 0.44, 'had'], [2.12, 'tilt', [0, 0.04, 0.05], 'had'], [2.56, 'leave', undefined, 'had'],
   [2.56, 'tilt', [-0.16, 0.05, -0.3]], [3.06, 'hand', ['cover', 0.4, true]], [3.22, 'lid', [0, 4.2]], [3.46, 'tilt', [-0.08, 0, -0.03]], [3.52, 'hand', ['support', 0.34, true]], [3.7, 'pull'], [3.95, 'free'], [3.98, 'tilt', N], [4, 'work', false]
 ];
