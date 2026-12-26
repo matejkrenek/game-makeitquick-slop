@@ -1,6 +1,9 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.66.2', date: '2026-12-26', changes: [
+    ['X-rays in the hospital are real ones: a chest, a skull, a hand and a scan of a head', 'Rentgenové snímky v nemocnici jsou skutečné: hrudník, lebka, ruka a CT hlavy']
+  ] },
   { version: '0.66.1', date: '2026-12-26', changes: [
     ['Basins in the hospital are real ones now: a bowl with a drain, chromed taps, a mirror that may be cracked, a toothbrush somebody left. In some there is still water, or blood', 'Umyvadla v nemocnici jsou teď opravdová: mísa s odtokem, chromované baterie, zrcadlo, občas prasklé, zapomenutý kartáček. V některých zůstala voda, nebo krev'],
     ['Washing machines in the laundry have a drum you can see into, a glass door, buttons and a display. Some are still running, from others linen hangs out', 'Pračky v prádelně mají buben, do kterého je vidět, skleněná dvířka, tlačítka a displej. Některé ještě běží, z jiných visí prádlo']
