@@ -1,8 +1,14 @@
-// Flights of the camera behind the main menu, see flyover.js: maps of the duel and how it goes through them. No three.js here, runs in Node too.
+// Flights of the camera behind the main menu, see flyover.js: the maps, one after another in this order, and how it goes through them. No three.js here, runs in Node too.
 //   eye = places it goes through, look = where it looks meanwhile, both [x, y, z] in metres, as many of them as one likes. fov in degrees, 44 unless said
 // What is worth seeing belongs to the right half, the menu is on the left. It is slow and never turns quickly: many people feel sick from a restless picture. tools/tests/flights.test.js looks after that. That nothing stands in the way has to be seen
 export const SPEED = 0.62;   // m/s
+export const ORDER = ['hospital', 'sawmill', 'port', 'rooftop', 'mall'];   // what is shown, always from the first one and then around again. Others below have their flights ready for when they are wanted
+export const FLOOR = 7;      // the hospital is another one for every number, its flights are for this one
 export const FLIGHTS = {
+  hospital: [
+    { eye: [[-15.8, 1.6, 5.1], [-11.5, 1.55, 5.05], [-7.2, 1.6, 5]], look: [[-2, 1.45, 5.1], [2, 1.45, 5.1], [7, 1.45, 5.1]], fov: 50 },
+    { eye: [[-6, 1.7, 7.6], [-2.6, 1.65, 7.7], [0.8, 1.6, 7.9]], look: [[1.2, 1.25, 14], [2, 1.25, 14.5], [3, 1.3, 15]], fov: 50 }
+  ],
   sand: [
     { eye: [[2.6, 1.8, 9.2], [-0.4, 1.7, 6.6], [-0.5, 1.9, 2.6]], look: [[-0.5, 1.5, 3], [-0.3, 1.4, 0], [2, 1.6, -5]] },
     { eye: [[-11, 3.2, -1.6], [-6, 3, -0.8]], look: [[-3, 1.2, 1], [3, 1.4, 0]] }
