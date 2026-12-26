@@ -46,7 +46,7 @@ function stock() {
 const TABLE_WORK = false;
 const CONTROLS = [[...KEYS[0], [['@paper'], 'New paper, in the range'], [['@slow', 'Wheel'], 'Slow motion and how slow, in the range']], [...KEYS[1], ...TABLE_WORK ? [[['U'], 'Table: magazine'], [['N'], 'Table: take apart']] : []]];
 const oldScreens = () => [
-  mainScreen('menu', 'Main menu', 'MakeItQuick'),
+  mainScreen('menu', 'Main menu', 'Deadstunt'),
   consentScreen('menu-consent', 'Before the main menu, question'),
   welcomeScreen('menu-welcome', 'Main menu, first time'),
   modesScreen('menu-modes', 'Main menu, modes'),

@@ -219,7 +219,7 @@ export function createFinale(stage, { film, foes, body, shooter, rise, place, fr
     const bar = h * 0.09, dark = max(1 - real / FADE, 1 - (PAIR - real) / FADE), { won, first, names, me, sides } = result, y = h - bar - 14, k = soft((real - 0.35) / 0.4), each = scoreOf(result).length > 2;   // whether everybody has the points at the own name
     g.fillStyle = '#000'; g.fillRect(0, 0, w, bar); g.fillRect(0, h - bar, w, bar);
     g.save(); g.globalAlpha = k;
-    write(g, 'Make It Quick', w / 2, bar / 2, { font: 'text', align: 0.5, shadow: false });
+    write(g, 'Deadstunt', w / 2, bar / 2, { font: 'text', align: 0.5, shadow: false });
     if (!each) write(g, scoreOf(result).join(' : '), w / 2, y - 4, { font: 'num', align: 0.5 });
     // Names under those who stand there, as wide as the camera sees them
     const far = Math.hypot(spots.eye[0] - spots.look[0], spots.eye[2] - spots.look[2]), wide = Math.tan(spots.fov * Math.PI / 360), teams = names.length > 1 && Object.keys(result.points).length < 3, broadly = max(names[1] ? 104 : 86, 0.5 / far / wide * h / 2 * 1.1);

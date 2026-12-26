@@ -17,7 +17,7 @@ function music() {
 }
 
 export const CREDITS = [
-  { name: 'MakeItQuick', rows: [
+  { name: 'Deadstunt', rows: [
     row('Creative director', 'Matěj “RATOS” Křenek'),
     row('Technical realization', 'Claude, AI by Anthropic'),
     row('Special thanks', '(: Honzíg :), Lexiik, Mrkvička'),

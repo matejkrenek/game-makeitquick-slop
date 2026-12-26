@@ -1,7 +1,7 @@
 {
   "name": "game-makeitquick-slop",
   "version": "0.90.2",
-  "description": "MakeItQuick Slop: a first person shooting range about handling a pistol, built on Slopforge Engine",
+  "description": "Deadstunt: a first person shooting range about handling a pistol, built on Slopforge Engine",
   "private": true,
   "type": "module",
   "scripts": {

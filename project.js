@@ -1,4 +1,4 @@
-// MakeItQuick Slop: plugs the game's content into the engine. What can be passed is described in engine/extend.js
+// Deadstunt: plugs the game's content into the engine. What can be passed is described in engine/extend.js
 import { start, extend, studioSounds } from 'engine';
 import { screens as rangeScreens } from './range/view.js';
 import { screens as arenaScreens } from './arena/view.js';
