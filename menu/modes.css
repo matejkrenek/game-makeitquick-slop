@@ -41,7 +41,7 @@
 .ask h2{margin:0 0 1.4cqw;font-size:3cqw;font-weight:800;font-style:italic;line-height:1.05;text-transform:uppercase}
 .ask p{margin:0 0 .9cqw}
 .ask footer{display:flex;gap:.6cqw;margin:2cqw 0 1cqw;text-shadow:none}
-.ds-menu.ask #panel .push{height:3.2cqw;padding:0 1.6cqw;font-size:1.4cqw;background:var(--light);color:var(--bone)}
+.ds-menu.ask #panel .push{height:3.2cqw;padding:0 1.6cqw;font-size:1.4cqw;background:var(--light);color:var(--key)}
 .ds-menu.ask #panel .push:hover{background:#fff}
 .ds-menu.ask #panel .push.faint{background:#0a100a59;color:var(--light);box-shadow:inset 0 0 0 .13cqw var(--light)}
 .ds-menu.ask #panel .push.faint:hover{background:#0a100a99}
@@ -49,4 +49,4 @@
 .tongues{display:flex;gap:.35cqw;margin-top:2.4cqw}
 .tongues button{padding:.45cqw .9cqw .5cqw;box-shadow:inset 0 0 0 1px #e6e4d83d;font-size:1.05cqw}
 .tongues button:hover{background:#e6e4d82b}
-.ds-menu #panel .tongues button[aria-checked=true]{background:var(--light);color:var(--bone);box-shadow:none;text-shadow:none}
+.ds-menu #panel .tongues button[aria-checked=true]{background:var(--light);color:var(--key);box-shadow:none;text-shadow:none}

@@ -18,12 +18,12 @@
 .wants h2{margin:0;font:inherit;font-size:2cqw;line-height:1.1;text-transform:uppercase}
 .wants h3{margin:1.5cqw 0 .6cqw;font:inherit;line-height:1.2}
 .wants .shut{width:2.4cqw;height:2.4cqw;margin:-.4cqw -.6cqw -.4cqw 0;text-align:center;font-size:2cqw;line-height:2.1cqw;font-style:normal;font-weight:500}
-.wants .shut:hover{background:#1a1a171f}
+.wants .shut:hover{background:#e6e4d81f}
 .wants .picks{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:.6cqw}
-.wants .picks button{position:relative;background:#1a1a1714;box-shadow:inset 0 0 0 1px #1a1a1733;transition:background .12s}
-.wants .picks button:hover{background:#1a1a1726}
-.wants .picks button[aria-pressed=true]{background:#1a1a1708;box-shadow:inset 0 0 0 .16cqw var(--hot)}
-.wants .picks button[aria-pressed=true]:hover{background:#e6e4da}
+.wants .picks button{position:relative;background:#e6e4d814;box-shadow:inset 0 0 0 1px #e6e4d833;transition:background .12s}
+.wants .picks button:hover{background:#e6e4d826}
+.wants .picks button[aria-pressed=true]{background:#e6e4d808;box-shadow:inset 0 0 0 .16cqw var(--hot)}
+.wants .picks button[aria-pressed=true]:hover{background:#23271f}
 .wants .picks button[aria-pressed=true]::after{content:"";position:absolute;left:0;top:0;width:1.4cqw;height:1.4cqw;background:var(--hot) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.500 6.200 5 8.600 9.500 3.600' fill='none' stroke='%23f3f0e4' stroke-width='1.800'/%3E%3C/svg%3E") center/contain}
 .wants .kind{height:8.6cqw;overflow:hidden;padding:.8cqw .9cqw;display:flex;flex-direction:column;justify-content:flex-end;isolation:isolate}
 .wants .kind::before{content:"";position:absolute;inset:.16cqw;z-index:-1;background:linear-gradient(0deg,color-mix(in srgb,var(--base) 92%,transparent) 14%,transparent 64%)}
@@ -36,5 +36,5 @@
 .wants .no{animation:ds-no .3s}
 .wants footer{display:flex;align-items:center;gap:.6cqw;margin-top:1.8cqw}
 .wants footer p{flex:1;margin:0;font-weight:500;font-style:normal;font-size:max(9px,.98cqw)}
-.ds-menu .wants .push.faint{background:#1a1a1714;color:var(--ink);box-shadow:inset 0 0 0 .13cqw var(--ink)}
-.ds-menu .wants .push.faint:hover{background:#1a1a1733}
+.ds-menu .wants .push.faint{background:#e6e4d814;color:var(--ink);box-shadow:inset 0 0 0 .13cqw var(--ink)}
+.ds-menu .wants .push.faint:hover{background:#e6e4d833}
