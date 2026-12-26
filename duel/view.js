@@ -5,6 +5,7 @@ import { Frustum, Matrix4, Sphere, Vector3 } from 'three';
 import { achieve } from '../achievements/own.js';
 import { calls } from '../game/find.js';
 import { find } from '../game/finding.js';
+import { frames } from '../game/frames.js';
 import { asking, telemetry } from '../game/telemetry.js';
 import { createWitness } from '../achievements/witness.js';
 import { FINISH, finishOf, pointsOf } from '../arena/combo.js';
@@ -101,7 +102,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, other: els
   function unnamed(who) { const human = friend.human(who), all = OTHERS.filter(id => fighters().some(f => f.id === id) && friend.human(id) === human); return tr(!human ? 'Bot' : friend.unknown ? 'Player' : 'Friend') + (all.length > 1 ? ` ${all.indexOf(who) + 1}` : ''); }
   let rolled = null, random = false, used = false, dressing = null, clad = new Set(), starts = false, wants = false;   // the map of Random, whether that is chosen, a match was played since; the opponent changes his clothes, who has those of a friend who is here, a match waits for them or for its map; this host has pressed Play and waits until the others have the map
   const match = createMatch({
-    onRound(n, first) { if (first) { if (friend.on) together(); used = true; film.reset(); finale.forget(); gone = false; tidy(); Object.assign(stage.data, blank(), { begun: true, goal: match.to }); hits = counted.shot = trailed = 0; focus.reset(); combo.reset(); } met = 0; heat.reset(); stage.data.message = tr('Round {0}', n); begins(); if (first && friend.on) pull(stage, 'duel'); stage.data.detail = teams ? tr('You are with {0}', teamOf('me')) : ''; },
+    onRound(n, first) { if (first) { if (friend.on) together(); used = true; film.reset(); finale.forget(); gone = false; tidy(); Object.assign(stage.data, blank(), { begun: true, goal: match.to }); hits = counted.shot = trailed = 0; focus.reset(); combo.reset(); frames.clear(); } met = 0; heat.reset(); stage.data.message = tr('Round {0}', n); begins(); if (first && friend.on) pull(stage, 'duel'); stage.data.detail = teams ? tr('You are with {0}', teamOf('me')) : ''; },
     onFight() { stage.data.message = stage.data.detail = ''; for (const f of fighters()) f.mortal = true; },
     onFallen: () => { bring(); watch.rest(); spectate.leave(); if (hurries) { hurries = false; return false; } let on = false; try { on = film.start(); } catch (e) { console.error(e); film.stop(); } if (on) { stage.data.message = stage.data.detail = ''; shooter.letGo(); } return on; },
     onEnd(won) {
