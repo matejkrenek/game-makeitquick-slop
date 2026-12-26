@@ -1,13 +1,13 @@
 // The scoreboard over the picture while its key is held: who has how many points, kills and deaths, and how far they are. The zombie mode has other columns, see arena/view.js.
-//   paintBoard(g, w, h, { title, columns, sides: [{ name, points, own, men: [{ name, me, down, points, kills, deaths, ping }] }], teams, code, full, note, wide })   // columns = [name, how far from the right edge it ends, what of a man it shows], ping = text, wide = of the plate, code = of the room or '', full = nobody else may come by it
+//   paintBoard(g, w, h, { title, columns, sides: [{ name, points, own, men: [{ name, me, down, points, kills, deaths, ping }] }], teams, code, full, note, wide, at })   // columns = [name, how far from the right edge it ends, what of a man it shows], ping = text, wide = of the plate, code = of the room or '', full = nobody else may come by it, at = [x, y] of its corner when it is not in the middle
 import { LIME, PALE, fitText, measure, write } from '../ui/draw.js';
 
 const ROW = 17, SOFT = 'rgba(233,239,230,.7)', PLATE = 'rgba(12,15,13,.86)', COLUMNS = [['Points', 118, 'points'], ['Kills', 82, 'kills'], ['Deaths', 48, 'deaths'], ['Ping', 10, 'ping']];
 
-export function paintBoard(g, w, h, { title, columns = COLUMNS, sides, teams, code = '', full = false, note, wide = 330 }) {
-  const rows = sides.reduce((n, s) => n + s.men.length, 0), high = 42 + rows * ROW + (teams ? sides.length * 26 : 4) + (note ? 14 : 0), x = (w - wide) / 2, right = x + wide, names = wide - 20 - Math.max(...columns.map(c => c[1])) - 32;
-  let y = Math.max(56, (h - high) / 2);
-  const put = (text, at, more) => write(g, text, at, y, { shadow: false, font: 'text', ...more });
+export function paintBoard(g, w, h, { title, columns = COLUMNS, sides, teams, code = '', full = false, note, wide = 330, at = null }) {
+  const rows = sides.reduce((n, s) => n + s.men.length, 0), high = 42 + rows * ROW + (teams ? sides.length * 26 : 4) + (note ? 14 : 0), x = at?.[0] ?? (w - wide) / 2, right = x + wide, names = wide - 20 - Math.max(...columns.map(c => c[1])) - 32;
+  let y = at?.[1] ?? Math.max(56, (h - high) / 2);
+  const put = (text, from, more) => write(g, text, from, y, { shadow: false, font: 'text', ...more });
   g.fillStyle = PLATE; g.fillRect(x, y, wide, high);
   y += 14; put(title, x + 10, { font: 'big' });
   if (code) { put(code, right - 10, { font: 'big', align: 1, color: full ? SOFT : LIME }); put(full ? 'Room is full' : 'Code for a friend', right - 16 - measure(code, 'big'), { font: 'small', align: 1, color: SOFT }); }

@@ -76,7 +76,7 @@ test('everything in the hospital is in the Objects view', async () => {
   assert.deepEqual(named('piece'), Object.keys(PIECES).sort());
   assert.deepEqual(named('wall'), keys(walls, 'export const HANG').filter(id => !['poster', 'arrow'].includes(id)).sort());   // these two are among papers and signs
   assert.deepEqual(named('floor'), keys(walls, 'export const LIE').sort());
-  assert.deepEqual(named('sheet'), listed('SHEETS')); assert.deepEqual(named('lit'), listed('LIT'));
+  assert.deepEqual(named('sheet'), listed('SHEETS')); assert.deepEqual(named('lit'), [...listed('LIT'), ...listed('FILMS')].sort());
   const ids = hospitalObjects().map(o => o.id);
   assert.equal(new Set(ids).size, ids.length);
 });

@@ -84,7 +84,8 @@ def films():
     soften = lambda a, r: np.asarray(Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(r)), np.float32) / 255
     level = lambda a, lo, hi, bend=1: np.clip((a - lo) / (hi - lo), 0, 1) ** bend
     chest = grey('xray-chest.jpg'); side = int((chest.shape[1] - chest.shape[0] * wide) / 2)
-    skull = grey('xray-skull.jpg', (12, 10, 480, 552)); skull = np.pad(skull, ((int((skull.shape[1] + 24) / wide) - skull.shape[0], 0), (0, 24)), constant_values=0.1)
+    skull = grey('xray-skull.jpg', (12, 10, 494, 552)); yy, xx = np.mgrid[0:542, 0:482]; skull[xx > 477 - yy * 0.03] = 0.1;   # a frame was around it
+    skull = np.pad(skull, ((int((skull.shape[1] + 12) / wide) - skull.shape[0], 0), (0, 12)), constant_values=0.1)
     skull = soften(fit(skull), 1.6)   # it was taken from a screen, its lines go away
     hand = grey('xray-hand.jpg')[:1330]; more = int(hand.shape[0] * wide - hand.shape[1]) // 2; hand = np.pad(hand, ((0, 0), (more, more)), mode='edge')
     heads = np.zeros((1300, 1050), np.float32)

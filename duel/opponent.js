@@ -139,7 +139,8 @@ export async function createOpponent(stage, { player, surround, ground, room, un
     },
     // Out of the map, for a match without him: nobody sees him and no bullet finds him
     leave() { foe.mortal = false; input.clear(); if (figure.limp) figure.rise(); figure.show(false); for (const mesh of figure.targets) mesh.layers.disableAll(); },
-    start({ x, z, yaw }) {
+    // wakes = s: he lies there and gets up, out of the way he fell, see person.wake() of the engine
+    start({ x, y = 0, z, yaw, wakes = 0 }) {
       health = whole(); press = waited = off = 0; settled = false; todo = []; person.led = null;
       for (const mesh of figure.targets) mesh.layers.set(0);
       input.clear(); brain.reset(); combo.clear();
@@ -147,7 +148,9 @@ export async function createOpponent(stage, { player, surround, ground, room, un
       person.update(0.25); person.update(0.25);
       shooter.renew({ keep: true });
       if (worn) shooter.settle(worn.held);
-      figure.rise();
+      person.position.set(x, y, z);
+      if (wakes) person.wake();
+      figure.rise({ blend: wakes });
     },
     // other = the player as seen from outside, thinks = false: he only stands there
     update(dt, other, thinks) {
