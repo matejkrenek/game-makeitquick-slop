@@ -19,7 +19,7 @@ test('there are never more lamps than every floor has', () => {
 });
 test('every piece can be drawn, and every kind of room has a name on its sign and things on its walls and floor', async () => {
   const read = async name => await readFile(new URL(`../../arena/maps/${name}.js`, import.meta.url), 'utf8'), [things, rooms, walls, surfaces] = await Promise.all(['hospital-things', 'hospital-rooms', 'hospital-walls', 'hospital-surfaces'].map(read));
-  const drawn = things.slice(things.indexOf('export const DRAW'), things.indexOf('export function cabin')) + rooms.slice(rooms.indexOf('export const MORE'));
+  const drawn = things.slice(things.indexOf('export const DRAW'), things.indexOf('export const quarter')) + rooms.slice(rooms.indexOf('export const MORE'));
   for (const id in PIECES) assert.match(drawn, new RegExp(`(^|[ ,{])${id}(,|:|\\(| \\})`, 'm'), id);
   for (const [id, { name, mid = [], wall = [], line = [], rows, front }] of Object.entries(ROOMS)) {
     assert.ok(surfaces.includes(`'${name}'`), name);
@@ -33,7 +33,7 @@ function ride({ slow = 0 } = {}) {
   const person = { position: { x: 0, y: 0, z: SOUTH + 1.4 } }, others = [], log = [], near = z => Math.abs(z - SOUTH) < 0.55, lift = () => ({ light: { intensity: 0 }, dim: 1, open: 1, call(go) { this.go = go; }, inside: ({ z }) => z > SOUTH + 0.5, between: ({ z }) => near(z) });
   const place = () => ({ made: { lift: lift(), number: { show() {} } } });
   let here = place();
-  const journey = createJourney({ person, others: () => others, say: id => log.push(id), onFloor: n => log.push('floor ' + n), build: () => new Promise(done => setTimeout(() => done(place()), slow)), arrive: async next => { here = next; journey.begin(next); } });
+  const journey = createJourney({ people: () => [person], others: () => others, say: id => log.push(id), onFloor: n => log.push('floor ' + n), build: () => new Promise(done => setTimeout(() => done(place()), slow)), arrive: async next => { here = next; journey.begin(next); } });
   journey.begin(here);
   const go = async s => { for (let t = 0; t < s; t += 0.05) { journey.update(0.05); if (Math.round(t * 20) % 10 === 0) await new Promise(done => setTimeout(done)); } };
   return { journey, person, others, log, go, get lift() { return here.made.lift; } };

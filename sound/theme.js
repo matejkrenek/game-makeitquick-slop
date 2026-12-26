@@ -12,4 +12,7 @@ export const PHASES = Object.fromEntries([
   phase('hit', 2, true), // over the change when a fight begins
   phase('won', 3, true), phase('lost', 3, true)
 ]);
-export const THEME = { id: 'theme', title: 'Make It Quick', by: 'RATOS', about: 'Main theme, adapts', phases: PHASES };
+const BY = 'RATOS & CLAUDE';
+export const THEME = { id: 'theme', title: 'Make It Quick', by: BY, about: 'Main theme, adapts', look: 'Make It Quick/RATOS', phases: PHASES };   // look = what its picture is drawn from
+// The other theme songs, whole ones without phases, so they are played as any song of sound/songs.js. The first is the music of the third trailer, made by tools/sound/stack-it.py
+export const THEMES = [{ id: 'stack-it', title: 'Stack It', by: BY, about: 'Theme from the trailer', url: DIR + 'stack-it.mp3' }];

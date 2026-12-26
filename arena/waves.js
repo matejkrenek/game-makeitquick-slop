@@ -38,6 +38,10 @@ export const LEGLESS = 0.3;   // the shot that takes a leg off leaves at least t
 export const SPIT = { speed: 11, wide: 0.95, stays: 4.5, burns: 11 };
 // The bloater: m its burst reaches, harm for the other zombies right beside it
 export const BURST = { reach: 3.6, harm: 170 };
+// A `grab` that reaches a player who stands holds them: s until they are pulled down on the back, s to the first bite and between two, share of its harm a bite and the fall take, share of what others do meanwhile and to who lies there,
+// near = m between both, far = m at which it has lost them, high = m one may be over the other, drags = m/s they are pulled about, after = s before it strikes again, stun = s it does nothing when it was thrown off, rest = s before anybody may catch or throw over the same player again, late = s after which it lets go in any case, throws = m/s into the fall.
+// slams = m/s with which a slam of a brute or a boss throws over whoever stands there
+export const GRIP = { lasts: 2.4, first: 0.8, every: 0.85, bite: 0.35, falls: 0.5, others: 0.5, near: 0.66, far: 2.1, high: 0.45, drags: 0.3, after: 1.1, stun: 0.5, rest: 7, late: 1.5, throws: 2.2, slams: 3.2 };
 export const REST = 8;                                 // s between waves
 export const PLAYER = { get health() { return FIGHTERS.player.health; }, heals: 4 };   // s from nothing to full when health comes back after a wave, which it does only with an upgrade
 export const mended = (left, whole, dt) => min(left, whole / PLAYER.heals * dt);   // how much of what is still to come back comes now, whole = all the health with upgrades
@@ -87,3 +91,19 @@ export function bossRound(n, random = Math.random) {
   const k = round(n / STAGE), ids = Object.keys(BOSSES), boss = ids[(k - 1) % ids.length], w = waveOf(n, random);
   return { ...w, boss, list: [boss], others: w.list.filter(id => id !== 'brute' && id !== 'bloater'), helpers: min(12, 3 + 2 * k), alive: min(28, 6 + 2 * k), gap: 2.4 };
 }
+
+// ---- More players in one game, see party.js. Each of them after the first adds so much: zombies in a wave, those who are there at once, how much sooner the next one comes, health of a boss
+export const TOGETHER = { list: 0.5, alive: 0.25, gap: 0.4, tough: 0.6 };
+// More of the same ones at random places of the list. times = 1.5 is a half more
+export function longer(list, times, random = Math.random) {
+  for (let n = round(list.length * (times - 1)); n > 0; n--) list.splice(floor(random() * (list.length + 1)), 0, list[floor(random() * list.length)]);
+  return list;
+}
+export function forPlayers(wave, players, random = Math.random) {
+  const m = players - 1;
+  if (m < 1) return wave;
+  const more = { alive: min(28, round(wave.alive * (1 + TOGETHER.alive * m))), gap: wave.gap / (1 + TOGETHER.gap * m) };
+  return wave.boss ? { ...wave, ...more, tough: 1 + TOGETHER.tough * m, helpers: wave.helpers + m } : { ...wave, ...more, list: longer([...wave.list], 1 + TOGETHER.list * m, random) };
+}
+// Who falls while others stand lies there until one of them comes: m from the body, s it takes, share of the health they get up with, and after a cleared wave. A player who comes later or falls does not stop the others for longer than `waits` s
+export const RISES = { near: 1.4, takes: 3, health: 0.4, cleared: 0.5, waits: 30 };

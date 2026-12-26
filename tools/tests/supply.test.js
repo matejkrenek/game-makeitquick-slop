@@ -35,6 +35,14 @@ test('dead zombies bring rounds, low health brings first aid', () => {
   assert.equal(run(need, 5, calm).length, 2);
   assert.equal(run(need, SUPPLY.rest * 1.5, { ...calm, health: 0.3, aid: 0 }).length, 2);
 });
+test('a new wave brings no first aid too soon after the last one', () => {
+  const need = createNeed(), none = { ...calm, aid: 0 }, rest = { ...none, on: false };
+  assert.equal(run(need, 1, none).length, 1);
+  run(need, 1, rest);
+  assert.deepEqual(run(need, 1, none), []);
+  run(need, SUPPLY.rest, rest);
+  assert.equal(run(need, 1, none).length, 1);
+});
 test('a box lies where the player can get to, not in a wall or behind a gate', () => {
   const box = (min, max) => ({ min: { x: min[0], y: min[1], z: min[2] }, max: { x: max[0], y: max[1], z: max[2] } });
   const area = { min: [-20, -20], max: [20, 20] }, flow = createFlow({ ...area, solids: [box([5, 0, -20], [5.3, 3, 20])] }), gates = [{ at: [-19, 0], way: [1, 0] }];   // nobody gets behind x = 5

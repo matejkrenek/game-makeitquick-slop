@@ -1,6 +1,45 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.47.0', date: '2026-12-26', changes: [
+    ['13 new kinds of rooms in the hospital: intensive care, emergency, children, a chapel, laundry, a boiler room, a dentist, washrooms, therapy, an archive, a kitchen, a staff room and isolation', 'V nemocnici je 13 nových druhů místností: intenzivní péče, pohotovost, dětské oddělení, kaple, prádelna, kotelna, zubař, umývárny, rehabilitace, archiv, kuchyně, sesterna a izolace'],
+    ['Every floor is another department, so with a ride up the hospital really changes', 'Každé patro patří jinému oddělení, takže se nemocnice po jízdě výtahem opravdu promění'],
+    ['Almost 60 new things in rooms and corridors, posters, boards and X-rays on walls, open doors, and small things lying on the floor', 'Skoro 60 nových věcí v pokojích a na chodbách, na stěnách plakáty, nástěnky a rentgeny, otevřené dveře a drobnosti rozházené po zemi']
+  ] },
+  { version: '0.46.0', date: '2026-12-26', changes: [
+    ['There is a city at night behind the windows of the hospital: streets, burning cars, ambulances and those who walk among them. With every ride up you see it from higher', 'Za okny nemocnice je noční město: ulice, hořící auta, sanitky a ti, kdo mezi nimi bloudí. S každou jízdou nahoru ho vidíš z větší výšky'],
+    ['Windows of the hospital have real glass that breaks when you shoot it, bars, blinds and curtains', 'Okna nemocnice mají opravdové sklo, které jde rozstřelit, mříže, žaluzie a závěsy'],
+    ['A new lift: a cabin of steel, doors with narrow windows and the shaft behind them. On the way it jerks and the light goes out for a moment', 'Nový výtah: ocelová kabina, dveře s úzkými okénky a za nimi ubíhající šachta. Cestou sebou škubne a na chvíli zhasne']
+  ] },
+  { version: '0.45.0', date: '2026-12-26', changes: [
+    ['Zombies move like the dead: they drag a leg behind them, their heads and arms hang and twitch, and each body walks in its own way', 'Zombíci se hýbou jako mrtví: táhnou za sebou nohu, hlava a ruce jim visí a škubou sebou a každé tělo chodí po svém'],
+    ['Those without legs haul themselves over the ground hand over hand and reach for your ankles', 'Ti bez nohou se po zemi přitahují rukama a sahají ti po kotnících'],
+    ['Up close their hands really go for you, and whoever catches you has you by the shoulders, face to face', 'Zblízka po tobě ruce opravdu jdou, a kdo tě chytí, drží tě za ramena, tváří v tvář']
+  ] },
+  { version: '0.44.0', date: '2026-12-26', changes: [
+    ['Zombies have living faces: their eyes watch you, they blink, bare their teeth when they are near and scream when they strike', 'Zombíci mají živé obličeje: sledují tě očima, mrkají, zblízka cení zuby a při útoku řvou'],
+    ['You see it in their faces when you hit them, and their eyes roll up when they die', 'Zásah je jim vidět ve tváři a po smrti obrátí oči v sloup']
+  ] },
+  { version: '0.43.0', date: '2026-12-26', changes: [
+    ['Zombies can catch you: one holds you and bites until you push it off with V, kick it or shoot it', 'Zombíci tě můžou chytit: drží tě a kouše, dokud ho neodstrčíš klávesou V, neodkopneš nebo nezastřelíš'],
+    ['Whoever does not get it off in time is pulled down on the back, and can shoot from there', 'Kdo se včas nevysvobodí, toho strhne na záda. Střílet jde i odtud'],
+    ['A heavy blow of a brute or a boss throws you off your feet, a dodge or a jump saves you', 'Těžká rána hromotluka nebo bosse tě srazí na zem, zachrání tě úhyb nebo skok']
+  ] },
+  { version: '0.42.0', date: '2026-12-26', changes: [
+    ['New theme song Stack It, the music of the new trailer', 'Nová hlavní písnička Stack It, hudba z nového traileru']
+  ] },
+  { version: '0.41.0', date: '2026-12-26', changes: [
+    ['V pushes back up to three zombies in front of you at once, and they need longer to come back', 'V odstrčí až tři zombíky před tebou najednou a trvá jim déle, než se vrátí']
+  ] },
+  { version: '0.40.0', date: '2026-12-26', changes: [
+    ['Zombies can be played together, up to four players: with friends by a code, or with strangers by a search', 'Zombíky můžete hrát spolu, až ve čtyřech: s kamarády přes kód, nebo s cizími přes hledání'],
+    ['A friend may come in the middle of a game, and the code can be written right on the Play screen', 'Kamarád může přijít i uprostřed hry a kód jde napsat rovnou na obrazovce Hrát'],
+    ['Whoever falls is got up by a friend who stands beside them for three seconds, or after the wave', 'Kdo padne, toho zvedne kamarád, když u něj tři vteřiny stojí, nebo vstane po vlně'],
+    ['With more players more zombies come and bosses last longer', 'Ve víc hráčích chodí víc zombíků a bossové víc vydrží']
+  ] },
+  { version: '0.39.2', date: '2026-12-26', changes: [
+    ['Fewer boxes of rounds and first aid kits come against zombies, so save both', 'Proti zombíkům se objevuje méně bedýnek s náboji i lékárniček, tak s nimi šetři']
+  ] },
   { version: '0.39.1', date: '2026-12-26', changes: [
     ['Legs and arms of zombies really come off now: two or three shots of a pistol, one of a strong weapon, and without a leg they crawl on', 'Zombíkům jde opravdu ustřelit noha i ruka: dvě až tři rány z pistole, jedna ze silné zbraně, a bez nohy se plazí dál']
   ] },

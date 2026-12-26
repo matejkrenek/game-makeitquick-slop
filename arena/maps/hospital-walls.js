@@ -77,7 +77,7 @@ function sidesOf({ edges, zones, items, gates }, written) {
     for (const s of [-1, 1]) {
       const zone = s < 0 ? e.low : e.high;
       if (zone < 0) continue;
-      const face = e.z + s * T / 2, taken = e.holes.map(h => [h.at - h.w / 2 - (h.kind === 'gate' ? 0.75 : 0.14), h.at + h.w / 2 + (h.kind === 'gate' ? 0.75 : 0.14), 0, h.kind === 'window' ? 2.55 : HIGH]), [k, q] = e.turn ? [0, 1] : [1, 0];
+      const face = e.z + s * T / 2, taken = e.holes.map(h => [h.at - h.w / 2 - (h.kind === 'gate' ? 0.75 : h.kind === 'window' ? 0.32 : 0.14), h.at + h.w / 2 + (h.kind === 'gate' ? 0.75 : h.kind === 'window' ? 0.32 : 0.14), 0, h.kind === 'window' ? 2.55 : HIGH]), [k, q] = e.turn ? [0, 1] : [1, 0];
       for (const it of items) if (it.zone === zone && (s > 0 ? it.rect[k] - face : face - it.rect[k + 2]) < 0.32) taken.push([it.rect[q] - 0.04, it.rect[q + 2] + 0.04, 0, TALL[it.id] ?? 1.1]);
       for (const o of written) if (abs((e.turn ? o.x : o.z) - face) < 0.1) { const u = e.turn ? o.z : o.x; taken.push([u - 1.35, u + 1.35, 1.6, 2.4]); }
       list.push({ e, s, zone, face, taken, from: e.from + T / 2 + 0.05, to: e.to - T / 2 - 0.05, turn: e.turn ? s * PI / 2 : s > 0 ? 0 : PI });
