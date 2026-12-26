@@ -570,7 +570,7 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
       journey.begin(place); enemies.enter(place.map);
       boxes = createBoxes(s, { say, onTake: take, onPut(i, x, z) { party.say('box', { i, x, z }); }, onTook(i) { party.say('took', { i }); } }); boxes.enter(place.map);
       shooter.melee = { others: () => enemies.live, onHit: enemies.strike };
-      Object.assign(stage, { party, mates, search, boxes, enemies, body, blood, shooter, pack, upgrades, powers, levels, testing, reset, journey, send: n => { stage.data.wave = fought = n - 1; wave = null; waiting = rested = 0; }, boss: n => { stage.data.wave = n; fought = 0; wave = null; waiting = rested = 0; } });   // for tests
+      Object.assign(stage, { party, mates, search, hurt, boxes, enemies, body, blood, shooter, pack, upgrades, powers, levels, testing, reset, journey, send: n => { stage.data.wave = fought = n - 1; wave = null; waiting = rested = 0; }, boss: n => { stage.data.wave = n; fought = 0; wave = null; waiting = rested = 0; } });   // for tests
       testing.join({ stage, enemies, upgrades, powers, levels, shooter, journey });
       stand(); mates.move({ ...place, old: [] }); mates.tend(); shares();
       settings.on(follow); names.on(() => party.renamed());
@@ -586,11 +586,11 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
       meets(real, mine, s);
       if (over) return;
       mates.update(dt, { x: s.person.position.x, eye: s.person.position.y + s.person.height, z: s.person.position.z }, seat => focus.who === 'foe' && seat === slower ? pace.pace ?? 1 : 1);
-      if (down) lies(real, s);
       journey.update(dt);
       levels.update(data.score, real);
       choose();
       send(dt);
+      if (down) lies(real, s);
       if (!wave && flash > 0 && (flash -= dt) <= 0) data.message = '';
       bring(dt); if (!down) boxes.update(dt);
       burning -= dt;
