@@ -38,8 +38,6 @@
 #me .face{flex:none;display:grid;width:2.3cqw;height:2.3cqw;overflow:hidden;background:radial-gradient(75% 75% at 50% 40%,#6b7263,#2c3129)}
 #me b{font-weight:800;white-space:nowrap;line-height:1.4}
 #me b.none{opacity:.7}
-#me svg{width:.95cqw;height:.95cqw;min-width:9px;min-height:9px;fill:currentColor;opacity:.5}
-#me button:is(:hover,:focus-visible) svg{opacity:1}
 #me input{all:unset;box-sizing:border-box;width:11cqw;font-weight:800;font-style:italic;line-height:1.4;cursor:text;user-select:text;border-bottom:1px solid var(--hot)}
 #me input::placeholder{color:inherit;opacity:.6}
 #foot button{padding:.6cqw 0}

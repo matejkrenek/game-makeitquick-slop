@@ -5,7 +5,7 @@ import { LONG, names } from '../ui/names.js';
 import { PARTS, wornNow } from '../ui/wardrobe.js';
 import { esc, pic, t } from './kit.js';
 
-const MASK = PARTS.find(({ id }) => id === 'mask').picture, PEN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 5 15.500 16 4.500 19.500 8 8.500 19Z"/></svg>';
+const MASK = PARTS.find(({ id }) => id === 'mask').picture;
 // What the player looks like: the mask that is worn. A picture of an account, such as from Steam, belongs here once there is one
 const face = () => `<span class="face">${pic(MASK + wornNow('mask'), 2.3, 2.3)}</span>`;
 
@@ -15,7 +15,7 @@ export function createMe(box) {
   function draw() {
     const { me } = names.now;
     box.innerHTML = writes ? `<label class="slab">${face()}<input data-f="me" value="${esc(me)}" placeholder="${esc(t('Your name'))}" maxlength="${LONG}" autocomplete="off" spellcheck="false" aria-label="${esc(t('Your name'))}"></label>`
-      : `<button class="slab" data-f="me" data-me title="${esc(t('Change your name'))}">${face()}<b class="${me ? '' : 'none'}">${esc(me || t('Your name'))}</b>${PEN}</button>`;
+      : `<button class="slab" data-f="me" data-me title="${esc(t('Change your name'))}">${face()}<b class="${me ? '' : 'none'}">${esc(me || t('Your name'))}</b></button>`;
   }
   // keeps = what was written counts
   function close(keeps = true) {
