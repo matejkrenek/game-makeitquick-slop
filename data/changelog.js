@@ -3,8 +3,10 @@
 export default [
   { version: '0.129.0', date: '2026-12-26', changes: [
     ['Zombies: the Siren, a new zombie from wave 5. She stays behind, breathes in and screams, and whoever hears her runs mad for a while: faster, with burning eyes, bullets do not slow them', 'Zombíci: Siréna, nový zombík od 5. vlny. Drží se vzadu, nadechne se a zaječí, a kdo ji slyší, na chvíli se rozběsní: je rychlejší, hoří mu oči a střely ho nezpomalí'],
-    ['Zombies: a shot into her throat or a kick stops the scream', 'Zombíci: střela do krku nebo kopnutí její jek utne'],
-    ['Objects: the Siren with all her moves and sounds, and every zombie running mad', 'Objects: Siréna se všemi pohyby a zvuky a každý zombík rozběsněný']
+    ['Zombies: a shot into her throat or a kick stops the scream', 'Zombíci: střela do krku nebo kopnutí její jek utne']
+  ] },
+  { version: '0.128.1', date: '2026-12-26', changes: [
+    ['Zombies: a hitch at the start of the game is gone', 'Zombíci: zmizelo zaseknutí na začátku hry']
   ] },
   { version: '0.128.0', date: '2026-12-26', changes: [
     ['New weapon: the M4, an automatic rifle. It shoots quicker than the AK-47, kicks less and is more accurate, but its hits are weaker', 'Nová zbraň: automatická puška M4. Střílí rychleji než AK-47, méně kope a je přesnější, ale má slabší zásah'],
