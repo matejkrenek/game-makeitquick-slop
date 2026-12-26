@@ -42,7 +42,8 @@ const ALL = { ...KINDS, ...BOSSES };
 export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, onHit, onKill, onBurst, onLost = () => {}, onCall = () => {}, onShake = () => {}, onHold = () => {}, powers, shared = {}, kinds = Object.keys(ALL), most = MOST }) {
   const { scene, person } = stage, live = [], dead = [], v = new THREE.Vector3(), w = new THREE.Vector3(), DOWN = new THREE.Vector3(0, -1, 0);
   const { say: tell = () => {}, preys: whom = () => [person], zombies = () => new Map(), onStrange = () => {} } = shared, late = [];   // late = those the host has and there was no room for yet
-  let flow = null, hush = 0, count = 0, strange = 0, wave = { haste: 1, health: 1, harm: 1, eager: 1 }, last = false, aims = new Map();   // aims = by persons where they were when they last looked for the way there, see aim(). count = the number of the last one that came
+  const eyes = { x: 0, z: 0 };   // where the player had them when it was found out who can be seen. From another place others are
+  let rooms = null, flow = null, hush = 0, count = 0, strange = 0, wave = { haste: 1, health: 1, harm: 1, eager: 1 }, last = false, aims = new Map();   // aims = by persons where they were when they last looked for the way there, see aim(). count = the number of the last one that came
   const url = name => new URL(`../models/${name}.gltf.json`, import.meta.url), names = Object.keys(BODIES).filter(name => kinds.some(id => ALL[id].bodies.includes(name))), [bones, ...shapes] = await Promise.all([loadModel(url('dummy')), ...names.map(n => loadModel(url('zombie-' + n)))]);
   const puppets = createPuppets(scene, bones, {
     draw: false, most, solids: person.walls,
@@ -379,8 +380,8 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
     // Who holds the player: null, or { one, t: s since it began, left: s until it pulls them down }. held = only the zombie, free(one, { way, throws }) = off with it
     get grip() { const { one } = hold; return one && { one, t: one.data.holds.t, left: hold.left }; }, get held() { return hold.one; }, free: (...how) => hold.free(...how),
     live, dead, all, puppets, crowd, strike, wound, burst, acid, get flow() { return flow; },
-    // Another map: { area, ... } with the walls of the player already changed
-    enter({ area }) { enemies.clear(); flow = createFlow({ ...area, solids: person.walls, radius: 0.34 }); },
+    // Another map: { area, ... } with the walls of the player already changed. seen = its rooms, see createRooms() of the engine, for those behind walls
+    enter({ area }, seen = null) { enemies.clear(); if (rooms) rooms.others = null; rooms = seen; if (rooms) rooms.others = (leave, x, z) => { if (hypot(x - eyes.x, z - eyes.z) < 0.5) crowd.leaveUnseen(leave); }; flow = createFlow({ ...area, solids: person.walls, radius: 0.34 }); },
     set wave(w) { wave = w; },   // how they have grown, see waveOf() in waves.js. Whoever is already there stays as it came
     set last(yes) { last = yes; },   // nobody else comes in this wave: spitters stop keeping their distance, so that nobody has to look for them
     blow, begin, fall, tear, stopCharge,   // for steer() in update()
@@ -504,7 +505,10 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
       for (let i = dead.length - 1; i >= 0; i--) if (dead[i].sunk > 0.5) clean(dead.splice(i, 1)[0]);
       for (const list of [live, dead]) for (const one of list) one.data.fall.update(dt);
       acid.update(dt, person, harm => onHurt(harm * wave.harm, null, 'acid'));
-      puppets.update(dt); crowd.update(dt, { watch: eyesOf }); flesh.update(dt);
+      // To all sides, so that whoever turns around at once finds them there. A little further than they reach: until the next picture everybody moves
+      let sees = null;
+      if (rooms) { const { x, z } = person.camera.position; eyes.x = x; eyes.z = z; rooms.look(x, z); sees = one => rooms.sees(one.position.x, one.position.z, 1.4 * one.scale); }
+      puppets.update(dt, sees); crowd.update(dt, { watch: eyesOf, sees }); flesh.update(dt);
     },
     // Everybody who lies there goes away
     sweep() { for (const one of dead) one.sunk ||= 0.001; for (const p of crowd.pieces) p.age = Infinity; },

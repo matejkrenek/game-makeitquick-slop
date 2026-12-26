@@ -35,8 +35,8 @@ export function chamfer(w, h, d, e = 0.01) {
   return g;
 }
 
-// base = the kit of the arena, for what hides but does not stop. cell = side of a square that is one mesh, m
-export function createKit(stage, materials, base = null, { cell = 24, quiet = [] } = {}) {
+// base = the kit of the arena, for what hides but does not stop. cell = side of a square that is one mesh, m. rooms = createRooms() of the engine: what lies in one of them whole is a mesh of its own, and is not drawn while nobody sees into it
+export function createKit(stage, materials, base = null, { cell = 24, quiet = [], rooms = null } = {}) {
   const { scene, person } = stage, piles = new Map(), hits = new Map(), shapes = [], stops = [], color = new THREE.Color(), rnd = dice(4711), p = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), n = new THREE.Vector3();
   let frame = new THREE.Matrix4();
   const matrix = ([x, y, z], turn = 0, scale = 1) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(Array.isArray(turn) ? new THREE.Euler(...turn, 'YXZ') : new THREE.Euler(0, turn, 0)), Array.isArray(scale) ? new THREE.Vector3(...scale) : ONE.clone().multiplyScalar(scale));
@@ -80,8 +80,8 @@ export function createKit(stage, materials, base = null, { cell = 24, quiet = []
       g.applyMatrix4(at4);
       if (uv === 'metres') map(g, false);
       g.computeBoundingBox(); g.boundingBox.getCenter(p);
-      const side = far ? 2 * cell : cell, key = [name, far, floor(p.x / side), floor(p.z / side)].join();
-      if (!piles.has(key)) piles.set(key, { name, far, list: [] });
+      const side = far ? 2 * cell : cell, room = rooms && !far ? rooms.of(g.boundingBox) : -1, key = room < 0 ? [name, far, floor(p.x / side), floor(p.z / side)].join() : name + ' in ' + room;
+      if (!piles.has(key)) piles.set(key, { name, far, room, list: [] });
       piles.get(key).list.push(g);
       if (hit) {
         const key = [hit, floor(p.x / cell), floor(p.z / cell)].join();
@@ -144,12 +144,13 @@ export function createKit(stage, materials, base = null, { cell = 24, quiet = []
     async finish() {
       const rest = pace();
       let count = 0;
-      for (const { name, far, list } of piles.values()) {
+      for (const { name, far, room, list } of piles.values()) {
         await rest();
         const o = new THREE.Mesh(mergeGeometries(list), materials[name]);
         o.castShadow = !far && !quiet.includes(name) && !materials[name].transparent; o.receiveShadow = !far; o.name = name; o.matrixAutoUpdate = false;
         count += o.geometry.attributes.position.count / 3;
         scene.add(o);
+        if (room >= 0) rooms.add(o, room);
         if (base) breakMerged(base.crumble, o, list);
         let from = 0;
         for (const g of list) { const { count } = g.attributes.position, { pane } = g.userData; if (pane) base.panes.add({ ...pane, mesh: o, from, count }); from += count; }
