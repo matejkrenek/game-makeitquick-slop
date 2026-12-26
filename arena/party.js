@@ -52,6 +52,7 @@ export const WORDS = {
   spit: ['host', d => whole(d?.net) && share(d.harm, 1e4) && list(d.balls, 5, b => Array.isArray(b) && b.length === 2 && b.every(point) ? b : null) ? { net: d.net, harm: d.harm, balls: d.balls } : null, URGENT],
   burst: ['host', d => whole(d?.net) ? { net: d.net } : null, URGENT],
   short: ['all', d => whole(d?.net) ? { net: d.net } : null, URGENT],   // whoever says it shot the machine of a Defibrillator
+  rage: ['host', d => { const all = list(d?.all, 48, n => whole(n) ? [n] : null); return all && { all: all.flat() }; }, URGENT],   // a siren screamed, numbers of those who heard it
   clear: ['host', d => ({ boss: d?.boss === true })],
   call: ['host', () => ({})],
   ride: ['host', d => whole(d?.floor, 1e4) ? { floor: d.floor, seed: seedOf(d.seed) } : null],

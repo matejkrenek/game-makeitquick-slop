@@ -104,6 +104,9 @@ export const takes = Object.fromEntries([
   set('hound-snarl', 'Guard dog, snaps and snarls', 'klangfabrik, strongbot and larebl on freesound, CC0'),
   set('hound-bark', 'Guard dog, single barks', 'ivolipa and 14FPanskaZummer_Jakub on freesound, CC0'),
   set('hound-whine', 'Guard dog, whines', 'esperri on freesound, CC0'),
+  set('shriek', 'Siren, long screams', 'RutgerMuller, pushkin, Vampirella17 and Voices_Of_Marz on freesound, CC0'),
+  set('gasp', 'Siren, she breathes in', 'otherthings, u3190 and pikachu09 on freesound, CC0'),
+  set('choke', 'Siren, she chokes', 'Reitanna and Tonsofpaperbrokenpen on freesound, CC0'),
   set('splat', 'Something soft that bursts', 'OwlishMedia, CC0'),
   set('rub-steel', 'Steel on steel', FREE),
   set('rub-mag', 'Magazine in the grip, sliding', FREE)
