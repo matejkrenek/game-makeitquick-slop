@@ -1,14 +1,13 @@
-// Maps with zombies: checks where they come from and takes the picture for the menu, arena/maps/pictures/<id>.jpg, from `show` of the map. Never published.
+// Maps with zombies: checks where they come from and takes the picture from `show` of the map: arena/maps/pictures/big/<id>.webp for the loading of a mode (menu/loading.js) and arena/maps/pictures/<id>.jpg, the same smaller one, for the menu. Never published.
 //   npm start                                                          in another terminal
 //   node tools/ui/zombie-maps.mjs [id ...] [--check] [--three=<folder>]   needs Playwright. --check = no pictures, --three = an unpacked npm package three, where its CDN cannot be reached
 import { createRequire } from 'node:module';
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import { MAPS } from '../../arena/maps/list.js';
+import { sizes, write } from './sizes.mjs';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const args = process.argv.slice(2), three = args.find(a => a.startsWith('--three='))?.slice(8), named = args.filter(a => !a.startsWith('--')), ids = named.length ? named : Object.keys(MAPS), check = args.includes('--check');
-const HOME = 'http://localhost:8080/', SIZE = { width: 1720, height: 736 }, PICTURES = new URL('../../arena/maps/pictures/', import.meta.url);
+const HOME = 'http://localhost:8080/', SIZE = { width: 2560, height: 1440 }, SMALL = [1280, 720];
 
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const take = async id => {
@@ -16,7 +15,7 @@ const take = async id => {
   if (three) await page.route('https://cdn.jsdelivr.net/npm/three@*/**', r => r.fulfill({ path: `${three}/${r.request().url().split(/three@[^/]+\//)[1]}`, contentType: 'text/javascript' }));
   await page.route('**/maps.html', async r => r.fulfill({ contentType: 'text/html', body: (await (await fetch(HOME)).text()).replace(/<script type="module">[^]*?<\/script>/, '') }));
   await page.goto(HOME + 'maps.html');
-  const { wrong, url } = await page.evaluate(async ([id, check]) => {
+  const { wrong, urls } = await page.evaluate(async ([id, check, small, sizes]) => {
     const [{ createStage3d }, { createFlow }, { createGround }, { makeMap }, { loadMap }] = await Promise.all(['/engine/engine.js', '/engine/3d/flow.js', '/duel/ground.js', '/duel/maps/make.js', '/arena/maps/list.js'].map(f => import(f)));
     const { map, place, kit } = await makeMap(id, { load: loadMap }), { area, start, gates, show } = map, solids = place.walls, wrong = [], say = (ok, text) => ok || wrong.push(text);
     const land = createGround({ ...map, solids, veils: kit.veils }), wayOf = radius => { const f = createFlow({ ...area, solids, radius }); f.aim(...start); return f; }, slim = wayOf(0.34), wide = wayOf(0.6);
@@ -39,9 +38,9 @@ const take = async id => {
     place.made?.update?.(0.5);
     stage.picture.look.grain = 0;
     stage.picture.render(stage.scene, c);
-    return { wrong, url: stage.canvas.toDataURL('image/jpeg', 0.86) };
-  }, [id, check]);
-  if (url) { mkdirSync(PICTURES, { recursive: true }); writeFileSync(fileURLToPath(new URL(`${id}.jpg`, PICTURES)), Buffer.from(url.split(',')[1], 'base64')); }
+    return { wrong, urls: (0, eval)(sizes)(stage.canvas, small, 'image/jpeg') };
+  }, [id, check, SMALL, `(${sizes})`]);
+  if (urls) write('arena/maps/pictures', id, urls);
   await page.close();
   console.log(id, wrong.length ? wrong : 'in order');
   if (wrong.length) process.exitCode = 1;

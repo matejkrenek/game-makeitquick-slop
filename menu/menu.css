@@ -20,17 +20,28 @@
 
 /* A page over a game that stands: neither the shade nor the logo of the main menu */
 .on-game #shade{background:none}
-.on-game :is(#name,#brass,#foot){display:none}
+.on-game :is(#name,#brass,#foot),.on-game:not(.p-lobby,.p-pause,.p-over) #me{display:none}
 
 /* The logo, brass, the version and credits */
 #name{background:none;padding:0;left:3.75cqw;top:4.6cqh;z-index:3;margin:0}
 #name img{display:block;width:29cqw;height:auto;margin-left:-.1cqw}
 .modes #name img{width:19cqw}
-#brass{right:3.75cqw;top:4.9cqh;z-index:3;display:flex;align-items:center;gap:.35cqw;font-size:1.9cqw;line-height:1;text-shadow:.1cqw .12cqw .1cqw #060a06cc}
+#corner{right:3.75cqw;top:4.2cqh;height:3cqw;z-index:4;display:flex;align-items:center;gap:1.2cqw}
+#brass{display:flex;align-items:center;gap:.35cqw;font-size:1.9cqw;line-height:1;text-shadow:.1cqw .12cqw .1cqw #060a06cc}
 #brass img{height:2.5cqw;width:2.5cqw;object-fit:contain;display:block;filter:drop-shadow(.1cqw .07cqw 0 #1f241c) drop-shadow(.2cqw .2cqw .2cqw #060a06b0)}
 .modes #brass{font-size:1.5cqw}.modes #brass img{width:1.9cqw;height:1.9cqw}
 #foot{left:3.75cqw;bottom:2.6cqh;z-index:3;display:flex;align-items:center;gap:2.6cqw;font-size:max(10px,1.2cqw);line-height:1;text-shadow:.1cqw .12cqw .1cqw #060a06cc}
-.modes #foot,.ask #brass{display:none}
+.modes #foot,.ask #corner{display:none}
+/* The player: a picture and the name, which is written right there */
+#me .slab{display:flex;align-items:center;gap:.7cqw;height:3cqw;padding:0 .9cqw 0 .35cqw;font-size:max(10px,1.3cqw);line-height:1;color:var(--ink)}
+#me button:hover{background:#23271f}
+#me .face{flex:none;display:grid;width:2.3cqw;height:2.3cqw;overflow:hidden;background:radial-gradient(75% 75% at 50% 40%,#6b7263,#2c3129)}
+#me b{font-weight:800;white-space:nowrap;line-height:1.4}
+#me b.none{opacity:.7}
+#me svg{width:.95cqw;height:.95cqw;min-width:9px;min-height:9px;fill:currentColor;opacity:.5}
+#me button:is(:hover,:focus-visible) svg{opacity:1}
+#me input{all:unset;box-sizing:border-box;width:11cqw;font-weight:800;font-style:italic;line-height:1.4;cursor:text;user-select:text;border-bottom:1px solid var(--hot)}
+#me input::placeholder{color:inherit;opacity:.6}
 #foot button{padding:.6cqw 0}
 #foot button:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:.3em;text-decoration-thickness:.12em}
 

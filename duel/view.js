@@ -582,7 +582,6 @@ export function createDuelStage(host, { menu, loadout, crates, music, other: els
     if (text === stage.data['name_' + which]) return;   // it may be the first name in the language of the player
     if (which !== 'me' && friend.on) friend.title(which === 'mine' ? 'me' : 'foe', text);
     if (which === 'me' || !friend.guest) names.set(which, text);
-    if (which === 'me') friend.renamed();
     called();
   }
   // What everybody did in this match, for the scoreboard and for the page after it
@@ -711,6 +710,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, other: els
       show(0);
       await lobby.calm();
       settings.on(follow);
+      let own = names.now.me; names.on(({ me }) => { if (me === own) return; own = me; friend.renamed(); called(); });   // written in the corner of any menu
       built();
       ahead();
     },
