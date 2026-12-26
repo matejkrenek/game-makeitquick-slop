@@ -70,8 +70,12 @@ const rectOf = it => { const all = solidsOf(it, 3); return [min(...all.map(b => 
 const meets = (a, b, gap = 0) => a[0] < b[2] + gap && a[2] > b[0] - gap && a[1] < b[3] + gap && a[3] > b[1] - gap, around = (x, z, w, d = w) => [x - w / 2, z - d / 2, x + w / 2, z + d / 2];
 const posts = () => POSTS.x.flatMap(x => POSTS.z.map(z => [x, z]));
 
-function draw(seed) {
-  const rnd = chance(seed), kind = rnd.pick(Object.keys(KINDS)), [cx, cz] = rnd.pick(CORES), cells = CELLS.filter(([x, z]) => x !== cx || z !== cz), items = [], holes = [], across = rnd() < 0.5;
+// A game begins at the bottom of the house, where the open sky cannot be overhead. pickTower(n) = a new number for the n-th floor of a game, guests get it from the host
+export const kindOf = seed => chance(seed).pick(Object.keys(KINDS));
+export function pickTower(n = 1) { for (;;) { const seed = 1 + Math.floor(Math.random() * 1e9); if (n > 1 || !KINDS[kindOf(seed)].open) return seed; } }
+function draw(seed, kind) {
+  const rnd = chance(seed); rnd();   // the first one was the kind
+  const [cx, cz] = rnd.pick(CORES), cells = CELLS.filter(([x, z]) => x !== cx || z !== cz), items = [], holes = [], across = rnd() < 0.5;
   const core = { at: [cx, cz], turn: across ? PI / 2 : 0, rect: around(cx, cz, ...across ? [2 * CORE.z + CORE.thick, 2 * CORE.x] : [2 * CORE.x, 2 * CORE.z + CORE.thick]) };
   const doors = [0, PI].map(t => { const turn = core.turn + t, [x, z] = turned2([0, CORE.z], turn); return { at: [cx + x, cz + z], turn: turn > PI ? turn - 2 * PI : turn, side: rnd.pick([-1, 1]) }; });
   // Over the edge: three from the north, two from the east and the west
@@ -145,6 +149,6 @@ export function problemsOf(plan) {
 }
 export function planTower(seed) {
   if (isShop(seed)) return { ...planShop(seed), kind: 'offices' };
-  for (let i = 0; i < 80; i++) { const plan = draw(seed + i * 7919); if (!problemsOf(plan).length) return Object.assign(plan, { seed, tries: i + 1 }); }
+  for (let i = 0; i < 80; i++) { const plan = draw(seed + i * 7919, kindOf(seed)); if (!problemsOf(plan).length) return Object.assign(plan, { seed, tries: i + 1 }); }
   throw new Error('No floor from ' + seed);
 }

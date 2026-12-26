@@ -152,7 +152,7 @@ export function createArenaStage(host, { menu, loadout: dress, crates, music, ot
   // What was bought goes into the hands at once, a new weapon comes up by itself. Only the bare pistol is left for a new game
   pack.on(got => shooter.equip().then(() => { const i = shooter.list.findIndex(w => w.id === got); if (i >= 0) shooter.use('weapon-' + i); }).catch(console.error));
   const journey = createJourney({
-    people, led: () => party.guest, others: () => enemies.live, say: (...a) => say(...a), feel: force => stage.senses.feel({ shake: [0.1, 0.55, 0.05] }, force), may: () => !over, stop: () => inShop() ? 0 : SHOP + journey.floor,
+    people, led: () => party.guest, others: () => enemies.live, say: (...a) => say(...a), feel: force => stage.senses.feel({ shake: [0.1, 0.55, 0.05] }, force), may: () => !over, stop: () => inShop() ? 0 : SHOP + journey.floor, pick: n => place.map.pick(n),
     build: seed => nextFloor(seed), arrive: floor => arrive(floor),
     onRide(floor, seed) { if (stage.ui.screen === 'arena-shop') stage.show('arena-away'); stage.data.hint = stage.data.message = ''; if (party.hosting && runs()) party.say('ride', { floor, seed }); },
     onFloor(n) { stage.data.floor = n; if (inShop()) { stage.data.round = stage.data.message = tr('Merchant'); flash = 2.6; return; } if (stage.data.wave) stage.data.round = tr('Floor {0}', n); if (stage.data.wave) waiting = REST; else waiting = 5; stage.data.message = tr('Floor {0}', n); flash = 2.6; }
@@ -208,7 +208,7 @@ export function createArenaStage(host, { menu, loadout: dress, crates, music, ot
     shop.reset(); pack.reset(); counter.open(); stage.data.cash = 0; shooter.renew(); focus.reset(); combo.reset();
   }
   // ---- Maps are made when they are wanted, and kept
-  async function make(id, calm = null, seed = 1 + Math.floor(Math.random() * 1e9), storey = 1) {   // seed = the number a floor is made from, place.map.plan.seed
+  async function make(id, calm = null, seed = undefined, storey = 1) {   // seed = the number a floor is made from, place.map.plan.seed, none = a new one
     const { map, place: made, kit } = await makeMap(id, { calm, load: id => maps.loadMap(id, seed, storey) });
     kit.panes.onBurst = ({ point, area }) => say('glass-break', { force: Math.min(1, 0.5 + area / 8) }, point);
     const { old, surround } = surroundOf(made.made?.surround ?? kit.surround);
@@ -313,7 +313,7 @@ export function createArenaStage(host, { menu, loadout: dress, crates, music, ot
     reset();
     if (party.on) stage.data.begun = true;   // the others may answer before the screen has changed
     if (online()) party.say('game', { ...standing(), fresh: true });   // before a ride begins
-    journey.start(again || inShop());   // nobody begins at the merchant
+    journey.start(again || inShop() || journey.high);   // nobody begins at the merchant, or high up in the skyscraper
     stage.enter('arena');
   }
   // The host has begun, or this guest came into the middle: from the menu before a game or from the results straight into it

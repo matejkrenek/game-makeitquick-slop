@@ -17,7 +17,7 @@ import { ceiling, ground } from './tower/lines.js';
 import { towerMaterials } from './tower/materials.js';
 import { mixed, poster } from './tower/posters.js';
 import { sign } from './tower/signs.js';
-import { AREA, BAYS, BOX, CORE, DOOR, KINDS, LAMPS, LENT, POSTS, RAIL, planTower, shellOf } from './tower/plan.js';
+import { AREA, BAYS, BOX, CORE, DOOR, KINDS, LAMPS, LENT, POSTS, RAIL, pickTower, planTower, shellOf } from './tower/plan.js';
 import { stairwell, well } from './stairwell.js';
 import { createAround } from './tower/around.js';
 import { LITTER, cyl, ladder, shade } from './tower/site.js';
@@ -29,6 +29,7 @@ import { windowMaterials } from './windows.js';
 const LENDS = { ...BASE, ...MORE }, { PI, sin, cos, abs, max, min } = Math, [X0, Z0, X1, Z1] = BOX, LIP = 0.3, HOUSING = 1.16, MIDDLE = (Z0 + Z1) / 2;   // m the floor goes on behind the railing, how far the frame of the hoist reaches beside its door
 const LIGHT = { offices: ['#ffe3b8', '#dfeaff'], bare: ['#ffd9a0', '#ffc27a'], steel: ['#ffe0b0', '#ffb765'] };
 
+export const pick = pickTower;
 export default (seed = 7, storey = 1) => {
   const plan = planTower(seed), doors = plan.doors ?? [], edges = plan.edges ?? [], rect = ([a, b, c, d], ground) => ({ ground, min: [a, b], max: [c, d] });
   const gates = plan.shop ? [] : [...doors.map(doorGate), ...plan.holes.map(({ at }, i) => ({ kind: 'ground', at, way: [[0, 1], [1, 0], [0, -1], [-1, 0]][(seed + i) % 4], wide: 0.4 })), ...edges.map(windowGate)], [x, z] = plan.shop ? plan.show : [0, 12.6];
