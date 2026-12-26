@@ -1,6 +1,6 @@
 // What is worth Focus: a hit pays by how much it harms and by how it was done. Only data and arithmetic, runs in Node.
 //   const style = createStyle(); style.did('frontflip'); style.update(dt, person); const { worth, names } = style.hit({ harm, head, far });
-// `combo` is for arena/combo.js, which multiplies the points of a kill.
+// `combo` is for arena/combo.js, which multiplies the points of a kill, or against zombies takes harm away (guard.js).
 // A new move = a line in STYLES and one did('<its id>') in range/shooter.js when it begins
 
 // hit = share of the bar for taking all 100 of health that way, on top of PLAIN. after = s after its end when a hit still counts.
