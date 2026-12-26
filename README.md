@@ -297,6 +297,7 @@ One picture painted over a weapon and over everything that is on it. Every finis
 `python tools/blender/zombies.py <makehuman data> <targets.npz> [names] [size]` makes `zombie-man`, `clerk`, `woman`, `runner`, `spitter`, `bloater` and `brute`, about 15 s each: the CC0 body of MakeHuman with a face, clothes and wounds of its own, one mesh of 7 to 10 thousand triangles with a rougher one for shadows. What the engine wants of such a model is at the top of `engine/3d/crowd.js`.
 - A new one = an entry there, how it carries itself in `BODIES` of `arena/enemies.js`, and its name in `bodies` of a kind in `arena/waves.js`
 - `models/dummy.gltf.json` is the skeleton under them and under fighters: 15 stiff parts on joints that bullets hit and that fall (`tools/blender/dummy.py`). Nobody sees it, so its textures are not kept here
+- Objects, Zombies has every kind and boss by itself: all their moves, a click shoots them by the rules of the game, and every recording they are heard with has a name and a number (*Groan 3*), also written under the picture when it is heard. `arena/exhibit.js` does it with `createEnemies()` of the game. Only a new blow needs a line in `BLOWS_OF` and `NAMES` there, a new sound one in `SOUNDS`
 
 ## What the published page allows
 | What | Result |
