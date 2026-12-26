@@ -13,7 +13,7 @@ window.go = async (map, other = null, quality = 'high') => {
   const f = window.F = document.createElement('iframe'); f.style.cssText = 'position:fixed;left:0;top:0;width:2560px;height:1440px;border:0'; document.body.append(f);
   const w = window.G = f.contentWindow, M = window.M = { frames: [], errors: [] };
   let html = await (await fetch('/')).text();
-  html = html.replace(/<script type="module">[\s\S]*?<\/script>/, '<div id=h style="position:fixed;inset:0"></div>').replace('<head>', `<head><base href="${base}">`).replace(/<script type="importmap">([\s\S]*?)<\/script>/, (_, t) => { const m = JSON.parse(t); for (const k in m.imports) if (m.imports[k].startsWith('./')) m.imports[k] = base + m.imports[k].slice(2); Object.assign(m.imports, imports); return `<script type="importmap">${JSON.stringify(m)}<\/script>`; });
+  html = html.replace(/<script type="module">[\s\S]*?<\/script>/, '<div id=h style="position:fixed;inset:0"></div>').replace('<head>', `<head><base href="${base}">`).replace(/<script type="importmap">([\s\S]*?)<\/script>/, (_, t) => { const m = JSON.parse(t); for (const k in m.imports) if (m.imports[k].startsWith('./')) m.imports[k] = base + m.imports[k].slice(2); for (const k in m.imports) m.imports[k] = imports[m.imports[k]] ?? m.imports[k]; Object.assign(m.imports, imports); return `<script type="importmap">${JSON.stringify(m)}<\/script>`; });
   const doc = f.contentDocument; doc.open();
   const keep = new Map([['quality3d', quality], ['settings', JSON.stringify({ undead: map, map: 'hall', level: 'normal' })]]);
   Object.assign(w.Storage.prototype, { getItem: k => keep.get(k) ?? null, setItem: (k, v) => void keep.set(k, String(v)), removeItem: k => void keep.delete(k), clear() {} });
