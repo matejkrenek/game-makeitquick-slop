@@ -5,6 +5,12 @@ export default [
     ['Skyscraper: the two towers next door are built anew. Floors with everything the builders left there, scaffolding behind torn tarpaulins, flats and offices behind the glass, a mast with its cage, nets and signs for help', 'Mrakodrap: dva sousední mrakodrapy jsou postavené znovu. Patra se vším, co tam po stavbařích zůstalo, lešení za potrhanými plachtami, byty a kanceláře za sklem, stavební výtah s klecí, záchytné sítě a nápisy s prosbou o pomoc'],
     ['Skyscraper: the fire on their floors really burns, with smoke, and lamps light up what is around them', 'Mrakodrap: oheň v jejich patrech opravdu hoří a kouří a lampy osvětlují, co je kolem nich']
   ] },
+  { version: '0.141.2', date: '2026-12-26', changes: [
+    ['Skyscraper: seven kinds of buckets instead of a plain one: with mortar and a trowel, open paint, an old zinc one full of nails, a stack of empty ones, a tub of rubble, water for tilers and shut pails', 'Mrakodrap: místo jednoduchého kýble je tu sedm druhů: s maltou a zednickou lžící, otevřená barva, starý pozinkovaný plný hřebíků, stoh prázdných, vana se sutí, voda pro obkladače a zavřené kbelíky']
+  ] },
+  { version: '0.141.1', date: '2026-12-26', changes: [
+    ['Skyscraper: five kinds of lunches instead of two plain boxes: a cooler with cans in ice, a steel box with a flask, a soft bag, plastic boxes with pasta and stacked tins. Leftovers and a newspaper lie around them', 'Mrakodrap: místo dvou obyčejných krabic je tu pět druhů svačin: chladicí box s plechovkami v ledu, plechový kufřík s termoskou, měkká taška, plastové krabičky s těstovinami a jídlonosič. Kolem leží zbytky jídla a noviny']
+  ] },
   { version: '0.141.0', date: '2026-12-26', changes: [
     ['Skyscraper: every floor is twice as large, with more to climb, vault and slide under, more lamps and more places where zombies climb over the edge', 'Mrakodrap: každé patro je dvakrát větší, je na něm víc věcí na výlezy, přeskoky a skluzy, víc lamp a víc míst, kudy zombíci lezou přes okraj'],
     ['Skyscraper: the biggest zombies no longer get stuck in the stairs', 'Mrakodrap: největší zombíci se už nezasekávají na schodech']
