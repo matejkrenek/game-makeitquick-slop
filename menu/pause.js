@@ -15,7 +15,7 @@ const OWN = {
 };
 const SMALL = {
   arena: [['Change map', 'setup', () => Object.keys(LISTS.undead).length > 1]],   // one map is no choice
-  duel: [['New match', 'setup', alone], ['Names', 'names']],
+  duel: [['New match', 'setup', alone], ['Team names', 'names', d => d.teams]],
   tutorial: [['Start again', 'again']]
 };
 const PACKS = ['range', 'duel', 'assembly'];   // where the loadout may be changed
