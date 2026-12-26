@@ -135,6 +135,15 @@ const MAC = [
   take('shot-open', 0.4, { name: 'Echo of the land', at: 0.04, pitch: -2, room: 0, vary: 0.5, loud: 1, by: [by('open', 'vol', [0, 0.1], [1, 1])] })
 ];
 
+// The same 9 mm from a longer barrel and a closed bolt: tighter and brighter than the MAC-10, without its slam of steel
+const MP5 = [
+  take('crisp', 0.85, { name: 'Crack', pitch: 1, hp: 500, room: 0.5, vary: 0.35, loud: 0.6 }),
+  take('shot', 0.6, { name: 'Body', pitch: 1, hp: 180, lp: 8000, room: 0.5, vary: 0.4, loud: 0.8 }),
+  take('shot-low', 0.75, { name: 'Weight', lp: 600, pitch: -2, room: 0.4, vary: 0.5, loud: 1 }),
+  take('carrier-front', 0.18, { name: 'Bolt', pitch: 3, at: 0.03, room: 0.2, vary: 0.8, loud: 1 }),
+  take('shot-open', 0.4, { name: 'Echo of the land', at: 0.04, pitch: 1, room: 0, vary: 0.5, loud: 1, by: [by('open', 'vol', [0, 0.1], [1, 1])] })
+];
+
 // The same shots through other things on the muzzle. They must be told apart without looking, and the loudest shots are all squeezed to the same loudness, so each one has another colour and length
 const other = (layers, { pitch = 0, vol = 1, low = 1, hp, lp, room = 1 }) => layers.map(l => l.when ? l : { ...l, pitch: (l.pitch ?? 0) + pitch, vol: l.vol * (l.lp < 1000 ? low : vol), room: (l.room ?? 0) * room, ...(hp && !(l.lp < 1000) && { hp: Math.max(hp, l.hp ?? 0) }), ...(lp && { lp: Math.min(lp, l.lp ?? 20000) }) });
 const shot = (id, name, duck, ...layers) => ({ ...cue(id, name, { last: false }, ...layers), bus: 'shot', duck });
@@ -291,6 +300,24 @@ export const adaptive = {
       take('heavy-seat', 0.6, { name: 'Pushed home', pitch: -3, by: HIT }), take('steel', 0.16, { name: 'Steel box', pitch: -6, lp: 6000, at: 0.02, by: SOFT }), take('mag-click', 0.4, { name: 'Catch', pitch: -3, at: 0.024, by: SOFT })),
     cue('mac-magazine-release', 'Heel catch, long magazine slides', { force: 0.4, load: 0.5 },
       take('mag-click', 0.42, { name: 'Catch', pitch: -4 }), take('heavy-out', 0.44, { name: 'Magazine slides out', pitch: -3 }))
+  ],
+  // The MP5: a light bolt with rollers. The handle clicks into its notch and the slap that lets it go is the loudest thing of the reload
+  'MP5': [
+    { ...cue('mp5-fire', 'MP5 shot', { last: false }, ...MP5), bus: 'shot', duck: { to: 0.28, hold: 0.04, back: 0.26 } },
+    cue('mp5-bolt-rear', 'Light bolt at the back', { force: 0.6 },
+      take('slide-rear', 0.36, { name: 'Steel', pitch: 2, by: HIT }), take('mag-knock', 0.14, { name: 'Weight', pitch: -3, lp: 2400, by: SOFT })),
+    cue('mp5-bolt-front', 'Rollers lock', { force: 0.9, fed: true, byHand: true },
+      take('carrier-front', 0.58, { name: 'Steel', pitch: 3, by: HIT }), take('hammer', 0.18, { name: 'Rollers', pitch: 2, at: 0.004, by: SOFT }), take('steel', 0.14, { name: 'Receiver rings', pitch: 1, by: SOFT }),
+      take('steel', 0.14, { name: 'Empty chamber rings', pitch: 4, hp: 900, by: SOFT, when: { fed: false } })),
+    cue('mp5-handle-grab', 'Fingers hook the handle', { force: 0.4 }, take('glove', 0.18, { name: 'Glove', by: SOFT }), take('click', 0.12, { name: 'Handle folds out', pitch: -2 })),
+    cue('mp5-handle-notch', 'Handle hangs in its notch', { force: 0.5, byHand: true },
+      take('slide-catch', 0.46, { name: 'Handle in the notch', pitch: 1, by: HIT }), take('steel', 0.14, { name: 'Tube rings', pitch: 2, by: SOFT })),
+    cue('mp5-handle-slap', 'Palm slaps the handle', { force: 0.7 },
+      take('mag-knock', 0.4, { name: 'Palm', pitch: -2, lp: 2600 }), take('slide-catch', 0.4, { name: 'Handle leaves the notch', pitch: 4 }), take('glove', 0.2, { name: 'Glove' })),
+    cue('mp5-magazine-seat', 'Curved magazine clicks in', { force: 0.6, load: 1 },
+      take('mag-seat', 0.62, { name: 'Pushed home', pitch: -1, by: HIT }), take('steel', 0.14, { name: 'Steel box', pitch: -1, lp: 7000, at: 0.02, by: SOFT }), take('mag-click', 0.36, { name: 'Catch', pitch: 0, at: 0.02, by: SOFT })),
+    cue('mp5-magazine-release', 'Paddle, curved magazine slides', { force: 0.4, load: 0.5 },
+      take('mag-release', 0.48, { name: 'Paddle', pitch: 0 }), take('steel', 0.1, { name: 'Steel box', pitch: -1, lp: 7000 }))
   ],
   // The R8 revolver. Everything goes off at once and there is no slide after it, so the shot is short and bare. The rest is small and precise: the lockwork, the cylinder that clicks from chamber to chamber, brass
   'Revolver': [
