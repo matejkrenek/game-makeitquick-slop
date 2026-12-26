@@ -1,6 +1,9 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.107.0', date: '2026-12-26', changes: [
+    ['Show FPS in Settings, Graphics: how fast the game runs is then in the corner while you play', 'Ukazovat FPS v Nastavení, Grafika: v rohu pak při hře vidíš, jak rychle běží']
+  ] },
   { version: '0.106.1', date: '2026-12-26', changes: [
     ['Opening the character in the loadout no longer freezes the whole screen', 'Otevření postavy ve výbavě už nezasekne celou obrazovku'],
     ['The menu does not stop when you leave the loadout and the man in the background takes your weapon', 'Menu se nezastaví, když odejdeš z výbavy a panďulák v pozadí si bere tvou zbraň']
