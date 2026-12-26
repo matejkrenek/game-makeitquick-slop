@@ -1,4 +1,4 @@
-// The zombie mode: waves of them come out of the gates of a map, the player shoots them with the weapons of the range, is hurt, heals after a while and starts again after falling.
+// The zombie mode: waves of them come out of the gates of a map, the player shoots them with the weapons of the range, is hurt, heals between waves and starts again after falling.
 // It begins on a screen where the map is chosen, some of them stand there already
 import { PerspectiveCamera, Vector3 } from 'three';
 import { createBlood, createStage3d } from 'engine';
@@ -24,7 +24,8 @@ import { bestScore, keepBest } from './best.js';
 import { finishOf, pointsOf } from './combo.js';
 import { createEnemies } from './enemies.js';
 import * as maps from './maps/list.js';
-import { KINDS, PLAYER, REST, WEAPONS, harmOf, waveOf } from './waves.js';
+import { createUpgrades } from './upgrades.js';
+import { KINDS, PLAYER, REST, WEAPONS, harmOf, healed, waveOf } from './waves.js';
 
 const others = () => Object.keys(LISTS.undead).length > 1 ? [['Change map', 'do:setup']] : [];   // only when there is another map
 export const screens = () => [
@@ -56,16 +57,17 @@ const LOBBY = ['walker', 'runner', 'brute', 'bloater'];   // who stands beside t
 // menu() = back to the main menu, or to the screen of it that is given, loadout() and crates() = open them and come back, see game/view.js
 export function createArenaStage(host, { menu, loadout, crates, music }) {
   const heat = createHeat(), shooter = createShooter({ room: 'arena', fighter: 'player' }), from = new Vector3(), wounds = createWounds(shooter), veil = createVeil(maps), places = new Map(), camera = new PerspectiveCamera(40, 1, 0.05, 250);
-  let place = null, enemies = null, body = null, blood = null, wave = null, waiting = 2.5, gap = 0, calm = 0, over = false, changing = null, soon = 0, lobby = false, last = 0, burnt = 0, burning = 0, harmed = 0;
+  let place = null, enemies = null, body = null, blood = null, wave = null, waiting = 2.5, gap = 0, over = false, changing = null, soon = 0, lobby = false, last = 0, burnt = 0, burning = 0, harmed = 0;
   const focus = shooter.focus = createFocusing(shooter, { may: () => !over, pays: 0.35 });   // there is always somebody to hit
   const combo = shooter.combo = createComboing(shooter, { may: () => !over });
+  const upgrades = createUpgrades({ health: () => PLAYER.health });
   const tell = achieve(shooter.sfx), witness = createWitness(shooter, { tell });   // for achievements
   const chosen = () => settings.now.undead;
   const ear = at => { const p = from.copy(at).applyMatrix4(stage.person.camera.matrixWorldInverse), distance = p.length(); return { distance, pan: distance ? 0.8 * p.x / distance : 0 }; };
   const say = (id, values, at) => { const { distance, pan } = ear(at.isVector3 ? at : from.set(at.x ?? at[0], at.y ?? at[1], at.z ?? at[2])); shooter.sfx.play(id, { ...values, distance }, { pan }); };
   function reset() {
     unstand();
-    enemies.clear(); wave = null; waiting = 3; over = false; wounds.clear(); blood.clear(); place.crumble.clear(); place.panes.clear(); shooter.tidy(); calm = burnt = burning = 0;
+    enemies.clear(); wave = null; waiting = 3; over = false; wounds.clear(); blood.clear(); place.crumble.clear(); place.panes.clear(); shooter.tidy(); upgrades.reset(); burnt = burning = 0;
     Object.assign(stage.data, { hp: PLAYER.health, max_hp: PLAYER.health, wave: 0, left: 0, kills: 0, score: 0, earned: 0, message: '', hint: '' });
     const { person } = stage, [x, z] = place.start;
     person.position.set(x, 0, z); person.yaw = place.map.yaw ?? 0; person.pitch = 0; person.leaning = 0; person.crouching = false;
@@ -122,7 +124,7 @@ export function createArenaStage(host, { menu, loadout, crates, music }) {
     harmed += harm;
     if (by === 'acid') { burnt += harm; if (burning > 0) return; harm = burnt; burnt = 0; burning = BURNS; }
     const { data, person } = stage;
-    data.hp = Math.max(0, data.hp - harm); calm = 0;
+    data.hp = Math.max(0, data.hp - harm);
     wounds.hurt(stage, (one ?? person).position, harm);
     if (data.hp > 0) return;
     over = true;
@@ -148,7 +150,7 @@ export function createArenaStage(host, { menu, loadout, crates, music }) {
       waiting -= dt;
       data.hint = data.wave ? tr('Next one in {0}', Math.max(1, Math.ceil(waiting))) : '';
       if (waiting > 0) return;
-      wave = waveOf(++data.wave); gap = 0.8; wave.shown = 2.4; enemies.pace = wave.haste; witness.fresh(); harmed = 0;
+      wave = waveOf(++data.wave); gap = 0.8; wave.shown = 2.4; enemies.wave = wave; witness.fresh(); harmed = 0;
       data.message = tr('Wave {0}', data.wave); data.hint = '';
       shooter.sfx.play('wave-start', { force: 1 });
     }
@@ -182,7 +184,7 @@ export function createArenaStage(host, { menu, loadout, crates, music }) {
         say, ear, onHurt: hurt,
         onHit(one, part, dead, strike = null) { wounds.mark(dead); focus.hit(harmOf(strike ?? shooter.kind.id, part), { part, far: Math.hypot(one.position.x - s.person.position.x, one.position.z - s.person.position.z), strike }); },
         onKill(one, part, strike, doing) {
-          const play = combo.play(), by = finishOf(strike ?? shooter.kind.id, part), points = pointsOf(play.times, { by, base: one.data.kind.points });
+          const play = combo.play(), by = finishOf(strike ?? shooter.kind.id, part), points = Math.round(pointsOf(play.times, { by, base: one.data.kind.points }) * upgrades.points);
           s.data.kills++; s.data.score += points; combo.pays(points, { ...play, by });
           if (doing) witness.kill({ ...doing, headless: one.gone.has('head'), strike, part, play, far: one.position.distanceTo(s.person.position), hp: s.data.hp / PLAYER.health, foe: Object.keys(KINDS).find(id => KINDS[id] === one.data.kind) });
         },
@@ -190,7 +192,7 @@ export function createArenaStage(host, { menu, loadout, crates, music }) {
       });
       enemies.enter(place.map);
       shooter.melee = { others: () => enemies.live, onHit: enemies.strike };
-      Object.assign(stage, { enemies, body, blood, shooter, reset, send: n => { stage.data.wave = n - 1; wave = null; waiting = 0; } });   // for tests
+      Object.assign(stage, { enemies, body, blood, shooter, upgrades, reset, send: n => { stage.data.wave = n - 1; wave = null; waiting = 0; } });   // for tests
       stand();
       settings.on(follow);
     },
@@ -208,8 +210,7 @@ export function createArenaStage(host, { menu, loadout, crates, music }) {
       body.draw(mine);
       blood.update(dt);
       focus.apply(s);
-      calm += dt;
-      if (calm > PLAYER.wait) data.hp = Math.min(PLAYER.health, data.hp + PLAYER.heal * dt);
+      if (!wave && !over) data.hp = healed(data.hp, data.max_hp, dt);
       wounds.update(real);
       heat.update(real);
       music.feel(tensionOf({ on: !!wave, health: data.hp / PLAYER.health, heat: heat.now, foes: enemies.live.map(({ position: p, data: { kind } }) => ({ far: Math.hypot(p.x - s.person.position.x, p.z - s.person.position.z), weight: kind.harm / 14 })) }), !wave);

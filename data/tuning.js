@@ -1,7 +1,7 @@
 // The numbers of the game that can be changed in the Database view: weapons, people, bots, zombies, strikes, crates. Runs in Node.
 // Nothing is defined here, only where each number is in the code (tuned() of the engine, lib/tuning.js). What is changed in the view goes right there, so a new weapon is in the table by itself
 import { tuned } from '../engine/lib/tuning.js';
-import { KINDS, PLACES, PLAYER, WEAPONS } from '../arena/waves.js';
+import { GROWS, KINDS, PLACES, PLAYER, WEAPONS } from '../arena/waves.js';
 import { STRIKES } from '../arena/strikes.js';
 import { LISTS } from '../collection/items.js';
 import { PAYS, PRIZES } from '../collection/rewards.js';
@@ -95,7 +95,7 @@ const people = tuned({
   things: [{ id: 'player', name: 'Player', of: { me: FIGHTERS.player, arena: PLAYER } }, { id: 'bot', name: 'Opponent (bot)', of: { me: FIGHTERS.bot } }],
   fields: [
     title('Health'),
-    range('health', 'Health', 'me.health', 10, 1000, 5), range('heal', 'Heals against zombies (a second)', 'arena.heal', 0, 100, 1), range('wait', 'Heals after (s without a hit)', 'arena.wait', 0, 20, 0.5),
+    range('health', 'Health', 'me.health', 10, 1000, 5), range('heals', 'Heals after a wave of zombies in (s)', 'arena.heals', 0.5, 8, 0.5),
     title('Speed (m/s)'),
     range('speed', 'Walking', 'me.speed', 0.5, 6, 0.1), range('run', 'Running', 'me.runSpeed', 2, 12, 0.1), range('aim', 'While aiming', 'me.aimSpeed', 0.2, 6, 0.1), range('low', 'In a crouch', 'me.lowSpeed', 0.2, 5, 0.1), range('leap', 'Jump off the ground', 'me.leap', 1.5, 6, 0.1, { hint: '2.9 is 43 cm high' }),
     title('Slide'),
@@ -136,6 +136,16 @@ const zombies = tuned({
   ]
 });
 
+const waves = tuned({
+  id: 'waves', name: 'Zombies by wave', one: 'Rule', note: 'How zombies grow. Each wave adds this much of what they have in wave 1.', things: [{ id: 'all', name: 'Every wave', of: GROWS }],
+  about: ({ health, harm, mostHarm }) => `In wave 10 a walker has ${round(KINDS.walker.health * (1 + health * 0.09))} health and takes ${round(KINDS.walker.harm * Math.min(mostHarm, 1 + harm * 0.09))}.`,
+  fields: [
+    range('health', 'Health (%)', 'health', 0, 50, 0.5, { times: 100, hint: 'Without an end' }),
+    range('harm', 'Damage (%)', 'harm', 0, 50, 0.5, { times: 100 }), range('mostHarm', 'Damage at most, times wave 1', 'mostHarm', 1, 5, 0.05),
+    range('eager', 'Strikes again sooner (%)', 'eager', 0, 50, 0.5, { times: 100 }), range('mostEager', 'Strikes sooner at most, times wave 1', 'mostEager', 1, 5, 0.05)
+  ]
+});
+
 const strikes = tuned({
   id: 'strikes', name: 'Kicks and pushes', one: 'Strike', things: Object.entries(STRIKES).map(([id, of]) => ({ id, name: of.name, of })),
   fields: [range('harm', 'Damage', 'harm', 0, 200, 1), range('far', 'Reach (m)', 'reach.far', 0.5, 4, 0.05), range('throws', 'Throws away (m/s)', 'throws', 0, 25, 0.1), range('stun', 'Stuns for (s)', 'stun', 0, 4, 0.05)]
@@ -159,4 +169,4 @@ const brass = tuned({
   ]
 });
 
-export const tables = [weapons, attachments, maps, people, body, bots, zombies, strikes, crates, brass];
+export const tables = [weapons, attachments, maps, people, body, bots, zombies, waves, strikes, crates, brass];
