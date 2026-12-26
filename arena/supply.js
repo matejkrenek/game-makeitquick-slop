@@ -20,8 +20,8 @@ export function createSupply() {
     left: kind => has.get(kind.id) ?? SUPPLY.start * kind.full,
     set(kind, n) { has.set(kind.id, max(0, n)); },
     room: kind => max(0, most(kind) - supply.left(kind)),
-    // A box for these weapons, the first one is in the hand. Returns how many rounds each of them got
-    add: kinds => kinds.map((kind, i) => { const n = min(supply.room(kind), round(SUPPLY.box * supply.box * kind.full * (i ? SUPPLY.share : 1))); supply.set(kind, supply.left(kind) + n); return n; }),
+    // A box for these weapons, the first one is in the hand, part = how much of the box. Returns how many rounds each of them got
+    add: (kinds, part = 1) => kinds.map((kind, i) => { const n = min(supply.room(kind), round(part * SUPPLY.box * supply.box * kind.full * (i ? SUPPLY.share : 1))); supply.set(kind, supply.left(kind) + n); return n; }),
     reset() { has.clear(); supply.more = supply.box = 1; supply.keeps = 0; }
   };
   return supply;

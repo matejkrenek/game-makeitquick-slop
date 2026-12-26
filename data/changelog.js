@@ -1,6 +1,10 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.60.0', date: '2026-12-26', changes: [
+    ['With friends against zombies, rounds and first aid are again only for whoever takes them', 'Když hraješ s kamarády proti zombíkům, náboje a lékárničky má zase jen ten, kdo je sebere'],
+    ['New upgrade Team player: friends get 25 % of the boxes you take, up to all of it', 'Nové vylepšení Týmový hráč: kamarádi dostanou 25 % z bedýnek, které sebereš, postupně až všechno']
+  ] },
   { version: '0.59.0', date: '2026-12-26', changes: [
     ['After every wave of zombies the map is clean again: bodies, blood, bullet holes, cases and broken glass are gone. Boxes with rounds and first aid stay', 'Po každé vlně zombíků je mapa zase čistá: zmizí těla, krev, díry po kulkách, nábojnice i rozbité sklo. Bedýnky s náboji a lékárničky zůstanou']
   ] },
