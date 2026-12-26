@@ -36,6 +36,9 @@ export const soundFolders = {
     s('combo-drop', 'Weight under the points', CLEAN, thump(150, 44, 0, 0.38, 1)),
     // The zombie mode, see arena/: the bell of a wave, a bloater before and when it bursts, acid on the ground
     s('omen', 'Low bell', CLEAN, ring(98, 0, 2.6, 0.7), ring(147, 0, 1.8, 0.35), tone('sine', 49, 49, 0, 2.8, 0.7, { attack: 0.01, fade: 2 }), hiss(900, 120, 0, 0.5, 0.25)),
+    s('heart', 'One beat of a heart', CLEAN, thump(74, 40, 0, 0.2, 1), thump(62, 34, 0.24, 0.24, 0.75)),
+    s('deep-boom', 'Very deep push', CLEAN, thump(88, 26, 0, 1.5, 1), tone('sine', 41, 33, 0, 2.2, 0.6, { attack: 0.01, fade: 2 }), hiss(700, 90, 0, 0.8, 0.3)),
+    s('fly-by', 'Air around a bullet', CLEAN, hiss(500, 5200, 0, 0.8, 0.5, { attack: 0.55, hp: 260 }), tone('sine', 70, 190, 0, 0.8, 0.35, { attack: 0.6, fade: 1 })),
     s('burst-air', 'Push of air', CLEAN, thump(150, 34, 0, 0.55, 1), hiss(2600, 220, 0, 0.32, 0.6)),
     // The lift of the hospital: its bell, doors, motor, and the ground when a boss strikes it
     s('lift-ding', 'Bell of a lift', CLEAN, ring(1318, 0, 1.3, 0.5), ring(988, 0.32, 1.6, 0.5), tone('sine', 659, 659, 0, 0.9, 0.25, { fade: 3 }), tone('sine', 494, 494, 0.32, 1.2, 0.25, { fade: 3 })),
@@ -710,6 +713,9 @@ export const adaptive = {
     { ...cue('fire-catch', 'It burns', { force: 1, distance: 5 }, made('fire-whoosh', 0.5, { name: 'Flames', vary: 2, loud: 1, room: 0.4, by: BODY_AT })), bus: 'dummies', gap: 0.08 },
     { ...cue('blast', 'A shot explodes', { force: 1, distance: 5 }, made('burst-air', 1, { name: 'Push of air', vary: 1, loud: 1, room: 1, by: SOFT_AT }), take('fall-weight', 0.9, { name: 'Weight', pitch: -3, room: 0.8, by: SOFT_AT })), bus: 'shot' },
     { ...cue('vest-hit', 'The vest stops a blow', { force: 1 }, take('polymer', 0.8, { name: 'Plate', pitch: -5, room: 0.3 }), take('mat', 0.7, { name: 'Weight', pitch: -4, room: 0.3 })), bus: 'body' },
+    { ...cue('film-heart', 'The film at the end: a heart', { force: 1 }, made('heart', 0.9, { name: 'Heart', vary: 0.1, loud: 1, room: 0.2, by: SOFT_AT })), bus: 'dummies' },
+    { ...cue('film-hit', 'The film at the end: it happens', { force: 1 }, made('deep-boom', 0.9, { name: 'Boom', vary: 0.2, loud: 1, room: 1, by: SOFT_AT })), bus: 'dummies' },
+    { ...cue('film-flight', 'The film at the end: a bullet flies', {}, made('fly-by', 0.6, { name: 'Air', vary: 0.2, room: 0.5 })), bus: 'dummies' },
     { ...cue('second-chance', 'The player gets up again', {}, made('focus-down', 0.6, { name: 'Down', vary: 0, loud: 0.3, room: 0.8 }), made('omen', 0.5, { name: 'Bell', at: 0.15, pitch: 5, vary: 0, loud: 0.5, room: 1 })), bus: 'dummies' },
     { ...cue('rebound', 'A jump off a wall loads the weapons', {}, take('mag-click', 0.6, { name: 'Magazine', room: 0.3 }), take('hammer', 0.4, { name: 'Steel', at: 0.08, pitch: 2, room: 0.3 })), bus: 'body' },
     cue('wave-start', 'A wave begins', { force: 1 }, made('omen', 0.75, { name: 'Bell', vary: 0, loud: 0.5, room: 1.4 }), take('howl', 0.42, { name: 'Far away', pitch: -5, at: 0.5, lp: 1800, room: 1.6, vary: 1.5 }))
