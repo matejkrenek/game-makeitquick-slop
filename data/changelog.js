@@ -6,6 +6,25 @@ export default [
     ['Zombies no longer float beside desks, slide over them or fall off and climb up again', 'Zombíci už se nevznášejí vedle stolů, nekloužou po nich a nepadají z nich pořád dokola'],
     ['Crawlers and dogs reach you even on high things, and dogs no longer turn away before they bite', 'Plazivci a psi na tebe dosáhnou i na vysokých věcech a psi se už před kousnutím neotáčejí pryč']
   ] },
+  { version: '0.133.0', date: '2026-12-26', changes: [
+    ['Zombies: whoever wants nothing from the merchant can stay in the lift, it goes on by itself after a while', 'Zombíci: kdo od obchodníka nic nechce, zůstane ve výtahu a ten za chvíli jede dál sám'],
+    ['Skyscraper: a forklift, skips, an office of the site, a container to run through, a lift shaft and many more new things to vault, climb and slide under, small things lie all over the floor', 'Mrakodrap: vysokozdvižný vozík, kontejnery na suť, stavební buňka, kontejner k proběhnutí, výtahová šachta a spousta dalších věcí na přeskoky, výlezy a skluzy, drobnosti leží po celém patře'],
+    ['Skyscraper: floors differ more, each one is in another stage of the work', 'Mrakodrap: patra se víc liší, na každém se zrovna dělá něco jiného'],
+    ['Skyscraper: a better hoist with a control panel and a new gate, and more to see on the way up', 'Mrakodrap: hezčí výtah s ovládacím panelem a novou bránou a po cestě nahoru je víc na co koukat'],
+    ['Skyscraper: two more unfinished towers stand next door and a helicopter looks for survivors', 'Mrakodrap: vedle stojí další dva nedostavěné mrakodrapy a vrtulník hledá přeživší']
+  ] },
+  { version: '0.132.2', date: '2026-12-26', changes: [
+    ['The left arm no longer bends in an unnatural way when the MP5 is cocked and reloaded', 'Levá ruka se při natahování a přebíjení MP5 už neohýbá nepřirozeně'],
+    ['The same on the M249: the hand opens the cover and lays the belt in with a straight wrist', 'Totéž u M249: ruka zvedá víko a vkládá pás s rovným zápěstím']
+  ] },
+  { version: '0.132.1', date: '2026-12-26', changes: [
+    ['Zombies: the map is chosen by its picture, as in the other modes', 'Zombíci: mapa se vybírá podle obrázku jako v ostatních módech']
+  ] },
+  { version: '0.132.0', date: '2026-12-26', changes: [
+    ['Zombies: the plaster patient, from wave 4. He is in plaster from head to feet, limps stiffly with one arm in a splint, and bullets only break pieces off him', 'Zombíci: sádrový pacient, od 4. vlny. Je v sádře od hlavy k patě, ztuhle kulhá s jednou rukou v dlaze a střely z něj jen lámou kusy'],
+    ['When enough of the plaster is gone, he tears himself out and runs. Aim where it is missing or into his mouth, a shotgun and kicks break it the fastest', 'Když mu dost sádry odpadne, vytrhne se z ní a rozběhne se. Miř tam, kde chybí, nebo do pusy, nejrychleji ji láme brokovnice a kopy'],
+    ['A zombie whose whole arm was shot off no longer has a thin one hanging there', 'Zombíkovi po ustřelení celé ruky už nevisí z ramene tenký zbytek']
+  ] },
   { version: '0.131.0', date: '2026-12-26', changes: [
     ['New weapon: the M79 grenade launcher. One grenade blows up a whole crowd, then it needs a reload', 'Nová zbraň: granátomet M79. Jeden granát smete celý dav, pak se musí nabít'],
     ['The explosion hurts you too when you stand close, throws bodies, breaks glass and leaves a black mark', 'Výbuch zblízka zraní i tebe, odhazuje těla, rozbíjí sklo a nechá černou skvrnu'],

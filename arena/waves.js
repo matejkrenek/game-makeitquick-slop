@@ -14,6 +14,7 @@ export const KINDS = {
   broken: { name: 'Broken', health: 95, speed: 3.3, harm: 16, scale: 0.98, points: 30, stagger: 0.6, haste: 0.3, voice: 5, bodies: ['broken'] },   // comes along the ceiling, see ABOVE
   siren: { name: 'Siren', health: 70, speed: 1.2, harm: 9, scale: 1, points: 40, stagger: 1, haste: 0.5, voice: 7, bodies: ['siren'] },   // screams and drives the others mad, see SCREAM
   hound: { name: 'Guard dog', health: 55, speed: 6, harm: 12, scale: 1, points: 25, stagger: 1, haste: 0.15, voice: 0, beast: true, sees: 12, bodies: ['hound'] },   // three of them in a pack, see HOUND
+  cast: { name: 'Plaster patient', health: 110, speed: 0.9, harm: 18, scale: 1.02, points: 40, stagger: 0.5, haste: 0.4, voice: -2, bodies: ['cast'] },   // in a crust, see CAST
   bloater: { name: 'Bloater', health: 230, speed: 1, harm: 45, scale: 1.06, points: 30, stagger: 0.35, haste: 0.7, voice: -4, bodies: ['bloater'] },   // harm = of its burst, right beside it
   shocker: { name: 'Defibrillator', health: 110, speed: 1.05, harm: 14, scale: 1, points: 35, stagger: 0.8, haste: 0.6, voice: -2, sees: 9, bodies: ['patient'] },
   brute: { name: 'Brute', health: 620, speed: 2.1, harm: 34, scale: 1.24, points: 60, stagger: 0.15, haste: 0.4, voice: -7, bodies: ['brute'] }
@@ -60,6 +61,9 @@ export const JOLT = { charges: 1.5, reach: 4, near: 0.6, own: 1.3, harm: 1.9, ev
 // s until it goes up for the first time and between two times, from and to, m the player has to be away then, m/s it flies to the side at most, m/s down at first and s the fall takes about, s without a step after which it comes down by itself.
 // low and high = m, how low a ceiling hangs and how high it can be, under = m, what ends lower than this is not in the way up there
 export const ABOVE = { speed: 3, near: 1.05, harm: 1.3, falls: 50, first: [0.8, 2.2], again: [6, 9], from: 2.2, leap: 3.4, push: 1.6, takes: 0.5, stays: 7, low: 1.95, high: 4.4, under: 1.4 };
+// The crust of the plaster patient, see cast.js: health of one plate (bullets take their harm before it is counted by the part), how many times more strikes from near take, share of a blast that every plate gets, share of fire and blasts that gets through a whole crust,
+// cracks = share of a plate those beside it lose when it breaks, passes = share of what was too much for one that goes on to them. half = share of the plates that have to be gone, hurt = or of the health that is left, for him to tear himself out, runs = m/s then, mad = how many times quicker he limps when a siren screams
+export const CAST = { holds: 72, near: 2, blast: 0.6, leaks: 0.3, cracks: 0.25, passes: 0.7, half: 0.45, hurt: 0.55, runs: 3.4, mad: 1.6 };
 export const OVER = 0.9;   // m from its place to the ceiling it hangs from, OVER of 3d/puppet.js in the engine
 // A `grab` that reaches a player who stands holds them: s until they are pulled down on the back, s to the first bite and between two, share of its harm a bite and the fall take, share of what others do meanwhile and to who lies there,
 // near = m between both, far = m at which it has lost them, high = m one may be over the other, drags = m/s they are pulled about, after = s before it strikes again, stun = s it does nothing when it was thrown off, rest = s before anybody may catch or throw over the same player again, late = s after which it lets go in any case, throws = m/s into the fall.
@@ -89,7 +93,7 @@ const BRUTES = 0.2;   // at most this part of a wave
 
 // Wave n from 1: { list: kinds in the order they come, alive: the most at once, gap: s between two of them, haste, health, harm, eager: how many times quicker, tougher, stronger and more eager they are than in wave 1 }
 // Each kind has the wave where it is met first, one alone, and then its share
-const COMES = { crawler: [1, 0.08, 0.01, 0.14], runner: [2, 0.1, 0.025, 0.34], spitter: [3, 0.05, 0.012, 0.15], broken: [3, 0.04, 0.008, 0.1], bloater: [4, 0.04, 0.01, 0.12], siren: [5, 0.03, 0.005, 0.07], shocker: [7, 0.03, 0.005, 0.05] };
+const COMES = { crawler: [1, 0.08, 0.01, 0.14], runner: [2, 0.1, 0.025, 0.24], spitter: [3, 0.05, 0.012, 0.12], broken: [3, 0.04, 0.008, 0.1], cast: [4, 0.04, 0.008, 0.08], bloater: [4, 0.04, 0.01, 0.11], siren: [5, 0.03, 0.005, 0.07], shocker: [7, 0.03, 0.005, 0.05] };
 const PACKS = { first: 6, every: 4, most: 4, often: 0.65 };   // packs of dogs: the wave of the first one, in how many waves there may be one more, how many at most, how often each of them comes
 export function waveOf(n, random = Math.random) {
   const count = min(90, 16 + 4 * n), brutes = n < 5 ? 0 : min(floor(count * BRUTES), max(n % 5 ? 0 : 1, floor((n - 3) / 3))), list = [];

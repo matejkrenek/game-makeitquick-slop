@@ -3,14 +3,14 @@ import * as THREE from 'three';
 import { bar, pipe } from '../things.js';
 import { board } from './materials.js';
 import { PIECES } from './plan.js';
+import { DRAWN, PAINT, cyl, shade } from './site.js';
 
 const { PI, sin, cos, floor } = Math;
-const SURFACE = { container: 'metal', crates: 'wood', bricks: 'concrete', brick: 'concrete', bags: 'sand', sheets: 'wood', rebar: 'metal', pipes: 'metal', scaffold: 'metal', rail: 'wood', toilet: 'metal', spool: 'wood', mixer: 'metal', generator: 'metal' };
-const PAINT = [['#8f3b26', '#2e5a78', '#5d6a3c'], ['#a8842c', '#37505c', '#7a2f2a'], ['#3f6b5a', '#8a8f92', '#99501f']];
-const cyl = (kit, name, r, long, at, { lie = '', seg = 14, r2 = r, ...o } = {}) => { const g = new THREE.CylinderGeometry(r2, r, long, seg); if (lie === 'x') g.rotateZ(PI / 2); if (lie === 'z') g.rotateX(PI / 2); kit.put(name, g, at, o); };
-const shade = (rnd, c, much = 0.12) => '#' + new THREE.Color(c).multiplyScalar(1 + rnd.of(-much, much)).getHexString();
+const SURFACE = { container: 'metal', crates: 'wood', bricks: 'concrete', brick: 'concrete', bags: 'sand', sheets: 'wood', rebar: 'metal', pipes: 'metal', scaffold: 'metal', rail: 'wood', toilet: 'metal', spool: 'wood', mixer: 'metal', generator: 'metal',
+  open: 'metal', cabin: 'metal', skip: 'metal', barrier: 'metal', ducts: 'metal', chiller: 'metal', forklift: 'metal', lifter: 'metal', glass: 'metal', rolls: 'cardboard', drywall: 'concrete', bench: 'wood', gas: 'metal', compressor: 'metal', tank: 'metal', deck: 'wood', shaft: 'concrete' };
 
 export const DRAW = {
+  ...DRAWN,
   // Ribbed sheets in a frame of beams, its doors at one end, shut for good
   container(kit, rnd, { theme }) {
     const [[w, h, d]] = PIECES.container, tint = rnd.pick(PAINT[theme]), dim = shade(rnd, tint, 0.05), o = { tint, edge: 0.005 };
@@ -124,5 +124,5 @@ function partition(kit, rnd, [w, , d], { high, walls }) {
   if (high > 6) for (let x = -w / 2 + 0.15; x < w / 2; x += 0.3) for (const s of [-1, 1]) cyl(kit, 'rust', 0.01, rnd.of(0.5, 0.9), [x, tall + 0.3, s * 0.05], { seg: 5 });
 }
 // What stops people and bullets of a thing
-export function stop(kit, id, { high, walls }) { for (const [w, h, d, x, y, z] of PIECES[id]) kit.solid(w, h || (high > 6 ? high : high + 0.05), d, [x, y, z], SURFACE[id] ?? (walls === 'board' ? 'cardboard' : 'concrete'), !SURFACE[id] && walls === 'board' ? { hollow: 0.015 } : id === 'container' ? { hollow: 0.004 } : id === 'pipes' && y ? { hollow: 0.01 } : {}); }
+export function stop(kit, id, { high, walls }) { for (const [w, h, d, x, y, z] of PIECES[id]) kit.solid(w, h || (high > 6 ? high : high + 0.05), d, [x, y, z], SURFACE[id] ?? (walls === 'board' ? 'cardboard' : 'concrete'), !SURFACE[id] && walls === 'board' ? { hollow: 0.015 } : ['container', 'open', 'cabin', 'ducts'].includes(id) ? { hollow: 0.004 } : id === 'pipes' && y ? { hollow: 0.01 } : {}); }
 export { cyl, shade };

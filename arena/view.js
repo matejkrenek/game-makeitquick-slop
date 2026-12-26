@@ -93,7 +93,7 @@ export const screens = () => [
 ];
 const PICKS = { pick0: ['Digit1', 'Numpad1', 'Pad14'], pick1: ['Digit2', 'Numpad2', 'Pad12'], pick2: ['Digit3', 'Numpad3', 'Pad15'], swap: ['Digit4', 'Numpad4', 'Pad13'] };   // one of the upgrades, or others instead, as ui/levels.js says
 const LOOT = 0.4;   // of a magazine a zombie has on it, for Scrounger
-const BREATH = 1.1, SINKS = 1.6, AFTER = 4;   // s from the last zombie to the upgrades, s in which the bodies sink before the rest of the mess goes, s at least from the choice to the next wave
+const BREATH = 1.1, STAYS = 12, SINKS = 1.6, AFTER = 4;   // s from the last zombie to the upgrades, s in the lift at the merchant until it goes on with somebody who wants nothing, s in which the bodies sink before the rest of the mess goes, s at least from the choice to the next wave
 const REST_OF_CHOICE = 250, FAR = 9, FEW = 5, BURNS = 0.4;   // ms a choice of a map has to stay before it is loaded, m from the player to a gate that is used, how many of the nearest ones are, s between two burns by acid
 const ALONE = [['Kills', 176, 'kills'], ['Headshots', 118, 'heads'], ['Score', 72, 'score'], ['Best protection', 10, 'combo']], TOGETHER = [['Kills', 174, 'kills'], ['Headshots', 118, 'heads'], ['Score', 76, 'score'], ['Falls', 46, 'falls'], ['Ping', 10, 'ping']], ENDED = TOGETHER.slice(0, -1).map(([name, off, what]) => [name, off - 36, what]);   // columns of the scoreboard, as duel/board.js wants them
 const lobbied = screen => screen === 'arena-ready' || screen === 'arena-friend';
@@ -110,7 +110,7 @@ export function createArenaStage(host, { menu, loadout: dress, crates, music, ot
   const wears = () => shooter.equip().catch(console.error), shop = createShop({ pack, all: carried, own: loadout, upgrades, say: sayEffect, fits: wears });   // cash of this game and what the merchant sells for it
   let powers = null, place = null, merchant = null, visited = false, near = false, enemies = null, body = null, blood = null, wave = null, waiting = 2.5, gap = 0, over = false, changing = null, soon = 0, lobby = false, last = 0, polled = 0, burnt = 0, burning = 0, harmed = 0, rested = 0, mending = 0, before = 0, boxes = null, wanted = [], again = 0, told = 0, fought = 0, climb = false, flash = 0, mates = null, spectate = null, film = null, ending = 0, opened = '';   // opened = the last screen, ending = s until the film of the end begins, 0 = there is nothing to wait for, before = the best score when this game began, wanted = boxes that wait for a place, s to the next look for one, s for which it is said what was in one, fought = the wave after which a boss is already dead, climb = the lift comes as soon as the upgrades are chosen, flash = s a message stays
   // With others, see "Together" below
-  let down = false, up = 0, cause = '', joined = false, since = 0, together = false, said = null, began = '', slow = 0, lag = 0, lying = 0, tells = 0, slower = -1, spoke = false, held = null, mess = 0, vy = 0, high = 0, stood = 0, crewed = null;   // crewed = everybody() of the last picture with others, down = the player fell and others still stand, up = how far somebody got them up, joined = this guest is in the game of the host, since = waves that were over before, said = how the game of the host stands, began = the wave a guest is in, slow and lag = s the next wave waits for those who choose or who are still on the way here, lying = s for which nobody stands, slower = seat of who slows the time, held = what was said while a floor is made, mess = s until the map is clean again after a wave
+  let down = false, up = 0, cause = '', joined = false, since = 0, together = false, said = null, began = '', slow = 0, lag = 0, stays = 0, lying = 0, tells = 0, slower = -1, spoke = false, held = null, mess = 0, vy = 0, high = 0, stood = 0, crewed = null;   // crewed = everybody() of the last picture with others, down = the player fell and others still stand, up = how far somebody got them up, joined = this guest is in the game of the host, since = waves that were over before, said = how the game of the host stands, began = the wave a guest is in, slow and lag = s the next wave waits for those who choose or who are still on the way here, lying = s for which nobody stands, slower = seat of who slows the time, held = what was said while a floor is made, mess = s until the map is clean again after a wave
   const known = new WeakMap(), cardsOf = have => { if (!known.has(have)) known.set(have, upgrades.cards(have)); return known.get(have); };   // upgrades of the others as cards, made once for every change
   let asked = 0;   // s to the next question of a guest who waits in the menu
   const pace = { pace: 1 }, asks = new Set();   // seats of guests who want to know how the game stands
@@ -635,8 +635,10 @@ export function createArenaStage(host, { menu, loadout: dress, crates, music, ot
     // Nobody comes to the merchant. The lift waits since somebody has left it
     if (!wave && inShop()) {
       const choosing = data.wave && (rested += dt) > BREATH && levels.open();
-      if (journey.out && !journey.busy) { journey.call(); party.say('call'); }
-      data.hint = choosing || journey.riding ? '' : shopping();
+      // Whoever wants nothing stays in the lift, and after a while it goes on by itself
+      stays = journey.out || journey.state !== 'open' || choosing || stage.ui.screen !== 'arena' && !mates.list.length ? 0 : stays + dt;
+      if ((journey.out || stays > STAYS) && !journey.busy) { journey.call(); party.say('call'); }
+      data.hint = choosing || journey.riding ? '' : stays > 0 && !journey.busy ? tr('Buy what you need, or stay here and the lift goes on in {0}', Math.max(1, Math.ceil(STAYS - stays))) : shopping();
       return;
     }
     if (testing.holds) { if (wave) { wave = null; data.message = ''; alarm.set(false); } waiting = rested = BREATH; data.hint = ''; levels.open(); return; }
