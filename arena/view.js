@@ -19,15 +19,17 @@ import { createFocusing } from '../range/focus.js';
 import { KEYS, createShooter } from '../range/shooter.js';
 import { carried } from '../range/weapons.js';
 import { slowed } from '../ui/hud.js';
-import { CRATES, behind, controlsScreen, deadScreen, graphicsScreen, keysScreen, overScreen, pauseScreen, screen, settingsScreen } from '../ui/menu.js';
+import { CRATES, also, at, behind, controlsScreen, deadScreen, graphicsScreen, keysScreen, overScreen, pauseScreen, screen, settingsScreen } from '../ui/menu.js';
 import { LISTS, settings } from '../ui/settings.js';
+import { READY } from '../ui/levels.js';
 import { createWounds } from '../ui/wounds.js';
 import { sayEffect } from '../weapons/stats.js';
 import { bestScore, bestWave, keepBest, keepWave } from './best.js';
 import { finishOf, pointsOf } from './combo.js';
 import { createEnemies } from './enemies.js';
-import * as maps from './maps/list.js';
 import { gearOf } from './gear.js';
+import { createLevels } from './levels.js';
+import * as maps from './maps/list.js';
 import { createPack } from './pack.js';
 import { createPowers } from './powers.js';
 import { UPGRADES, createUpgrades } from './upgrades.js';
@@ -41,6 +43,8 @@ export const screens = () => [
     ['text', { name: 'Message', a: 'ct', x: 0, y: 66, w: 420, h: 24, text: '{message}', font: 'num', align: 0.5 }],
     ['text', { name: 'Next wave', a: 'ct', x: 0, y: 90, w: 420, h: 14, text: '{hint}', font: 'text', align: 0.5 }],
     ['hud-score', { a: 'lb', x: 11, y: -8, w: 120, h: 16 }],
+    ['hud-level', { a: 'lb', x: 11, y: -36, w: 92, h: 14 }],
+    ['hud-upgrades', { a: 'cc', x: 0, y: -20, w: 464, h: 130 }],
     ['hud-brass', { a: 'lb', x: 11, y: -54, w: 90, h: 14 }],
     ['hud-health', { a: 'cb', x: -76, y: -10, w: 92, h: 30 }],
     ['hud-rounds', { a: 'cb', x: 76, y: -10, w: 92, h: 30 }],
@@ -50,13 +54,15 @@ export const screens = () => [
     ['hud-hints', { a: 'cb', x: 0, y: -52, w: 300, h: 14 }]
   ]),
   deadScreen('arena-ready', 'Zombies', 'Zombies'),
-  pauseScreen('arena-away', 'Zombies', [['Start again', 'do:again'], ...others()], [['Gloves', 'gloves']], undefined, [], '', false),
+  also(pauseScreen('arena-away', 'Zombies', [['Start again', 'do:again'], ...others()], [['Gloves', 'gloves']], undefined, [], '', false), ['upgrades-taken', at(50, 252, 190, 90)]),
   settingsScreen('arena-settings', 'Zombies, settings'),
   graphicsScreen('arena-graphics', 'Zombies, graphics'),
   keysScreen('arena-keys', 'Zombies, keys'),
   controlsScreen('arena-controls', 'Zombies, controls', KEYS),
-  overScreen('arena-over', 'Zombies, over', '{result}', [['Wave', 'wave'], ['Zombies down', 'kills'], ['Score', 'score'], ['Best score here', 'best'], ['Furthest wave here', 'furthest'], ['Best combo', 'combo'], ['Brass', 'earned']], [CRATES, ...others()])
+  also(overScreen('arena-over', 'Zombies, over', '{result}', [['Wave', 'wave'], ['Level', 'level'], ['Zombies down', 'kills'], ['Score', 'score'], ['Best score here', 'best'], ['Furthest wave here', 'furthest'], ['Best combo', 'combo'], ['Brass', 'earned']], [CRATES, ...others()]), ['upgrades-taken', at(254, 280, 336, 70)])
 ];
+const PICKS = { pick0: ['Digit1', 'Numpad1', 'Pad14'], pick1: ['Digit2', 'Numpad2', 'Pad12'], pick2: ['Digit3', 'Numpad3', 'Pad15'], swap: ['Digit4', 'Numpad4', 'Pad13'] };   // one of the upgrades, or others instead, as ui/levels.js says
+const BREATH = 1.1, AFTER = 4;   // s from the last zombie to the upgrades, s at least from the choice to the next wave
 const REST_OF_CHOICE = 250, FAR = 9, FEW = 5, BURNS = 0.4;   // ms a choice of a map has to stay before it is loaded, m from the player to a gate that is used, how many of the nearest ones are, s between two burns by acid
 const LOBBY = ['walker', 'runner', 'brute', 'bloater'];   // who stands beside the first screen
 
@@ -64,10 +70,22 @@ const LOBBY = ['walker', 'runner', 'brute', 'bloater'];   // who stands beside t
 export function createArenaStage(host, { menu, crates, music }) {
   const heat = createHeat(), pack = createPack(), shooter = createShooter({ room: 'arena', fighter: 'player', pack }), from = new Vector3(), wounds = createWounds(shooter), veil = createVeil(maps), places = new Map(), camera = new PerspectiveCamera(40, 1, 0.05, 250);
   const upgrades = createUpgrades({ health: () => PLAYER.health, table: { ...UPGRADES, ...gearOf(pack, carried, { ready: kind => shooter.fetch([kind]).catch(console.error), say: sayEffect }) } });
-  let powers = null, place = null, enemies = null, body = null, blood = null, wave = null, waiting = 2.5, gap = 0, over = false, changing = null, soon = 0, lobby = false, last = 0, burnt = 0, burning = 0, harmed = 0, before = 0;   // before = the best score when this game began
+  let powers = null, place = null, enemies = null, body = null, blood = null, wave = null, waiting = 2.5, gap = 0, over = false, changing = null, soon = 0, lobby = false, last = 0, burnt = 0, burning = 0, harmed = 0, rested = 0, before = 0;   // before = the best score when this game began
   const focus = shooter.focus = createFocusing(shooter, { may: () => !over, pays: () => 0.35 * upgrades.focus });   // there is always somebody to hit
   const combo = shooter.combo = createComboing(shooter, { may: () => !over, longer: () => upgrades.sum('combo') });
   const tell = achieve(shooter.sfx), witness = createWitness(shooter, { tell });   // for achievements
+  // Points of this run bring levels, and each of them one of the upgrades after the wave
+  const levels = createLevels({
+    upgrades,
+    onUp(level) { stage.data.level = level; shooter.sfx.play('level-up', {}); },
+    onOffer() { shooter.sfx.play('upgrade-offer', {}); },
+    onTake({ rarity }) { waiting = Math.max(waiting, AFTER); shooter.sfx.play('upgrade-taken', { rarity: rarity === 'epic' ? 2 : rarity === 'rare' ? 1 : 0 }); }
+  });
+  function choose() {   // by keys, the mouse keeps looking around
+    const keys = Object.keys(PICKS).filter(key => shooter.pressed(stage, key));
+    if (levels.offer && !over && levels.age > READY && keys.length) if (keys[0] === 'swap') levels.swap(); else levels.pick(+keys[0].slice(4));
+    shooter.asked = !!levels.offer && !over;
+  }
   // What was won goes into the hands at once, a new weapon comes up by itself. Only the bare pistol is left for a new game
   pack.on(got => shooter.equip().then(() => { const i = shooter.list.findIndex(w => w.id === got); if (i >= 0) shooter.use('weapon-' + i); }).catch(console.error));
   const chosen = () => settings.now.undead;
@@ -90,8 +108,8 @@ export function createArenaStage(host, { menu, crates, music }) {
     unstand();
     if (stage.data.begun && !over && stage.data.wave) settle();
     before = bestScore(place.id);
-    enemies.clear(); wave = null; waiting = 3; over = false; wounds.clear(); blood.clear(); place.crumble.clear(); place.panes.clear(); shooter.tidy(); upgrades.reset(); powers.reset(); burnt = burning = 0;
-    Object.assign(stage.data, { hp: PLAYER.health, max_hp: PLAYER.health, wave: 0, left: 0, kills: 0, score: 0, earned: 0, message: '', hint: '' });
+    enemies.clear(); wave = null; waiting = 3; over = false; wounds.clear(); blood.clear(); place.crumble.clear(); place.panes.clear(); shooter.tidy(); upgrades.reset(); powers.reset(); levels.reset(); shooter.asked = false; burnt = burning = rested = 0;
+    Object.assign(stage.data, { hp: PLAYER.health, max_hp: PLAYER.health, wave: 0, level: 1, left: 0, kills: 0, score: 0, earned: 0, message: '', hint: '' });
     const { person } = stage, [x, z] = place.start;
     person.position.set(x, 0, z); person.yaw = place.map.yaw ?? 0; person.pitch = 0; person.leaning = 0; person.crouching = false;
     pack.reset(); shooter.refill(); focus.reset(); combo.reset();
@@ -181,6 +199,8 @@ export function createArenaStage(host, { menu, crates, music }) {
   function send(dt) {
     const { data } = stage;
     if (!wave) {
+      // The next wave waits until all upgrades are chosen
+      if (data.wave && (rested += dt) > BREATH && levels.open()) { data.hint = ''; return; }
       waiting -= dt;
       data.hint = data.wave ? tr('Next one in {0}', Math.max(1, Math.ceil(waiting))) : '';
       if (waiting > 0) return;
@@ -195,13 +215,13 @@ export function createArenaStage(host, { menu, crates, music }) {
       if (gate && enemies.add(wave.list[0], gate)) { wave.list.shift(); gate.alarm?.(); gap = wave.gap * (0.6 + Math.random() * 0.8); } else gap = 0.3;
     }
     enemies.last = !wave.list.length;
-    if (!wave.list.length && !enemies.live.length) { wave = null; waiting = REST; keep(); pay(forWave(data.wave)); tell('wave', { n: data.wave, shots: witness.shots, used: witness.used, harm: harmed }); data.message = tr('Clear'); enemies.sweep(); }
+    if (!wave.list.length && !enemies.live.length) { wave = null; waiting = REST; rested = 0; keep(); pay(forWave(data.wave)); tell('wave', { n: data.wave, shots: witness.shots, used: witness.used, harm: harmed }); data.message = tr('Clear'); enemies.sweep(); }
   }
   const stage = createStage3d(host, {
     look: LOOK,
     live: ['arena'], guard: true, away: 'arena-away', person: { x: 0, z: 0 },
-    data: { fps: 0, hp: PLAYER.health, max_hp: PLAYER.health, wave: 0, left: 0, kills: 0, score: 0, earned: 0, message: '', hint: '', result: '', best: 0, furthest: 0, record: '', loading: false, begun: false, shooter },
-    actions: { ...shooter.actions },
+    data: { fps: 0, hp: PLAYER.health, max_hp: PLAYER.health, wave: 0, level: 1, levels, left: 0, kills: 0, score: 0, earned: 0, message: '', hint: '', result: '', best: 0, furthest: 0, record: '', loading: false, begun: false, shooter },
+    actions: { ...shooter.actions, ...PICKS },
     async build(s) {
       place = s.map = await prepare(chosen());
       await s.visit(place);
@@ -230,7 +250,7 @@ export function createArenaStage(host, { menu, crates, music }) {
       });
       enemies.enter(place.map);
       shooter.melee = { others: () => enemies.live, onHit: enemies.strike };
-      Object.assign(stage, { enemies, body, blood, shooter, pack, upgrades, powers, reset, send: n => { stage.data.wave = n - 1; wave = null; waiting = 0; } });   // for tests
+      Object.assign(stage, { enemies, body, blood, shooter, pack, upgrades, powers, levels, reset, send: n => { stage.data.wave = n - 1; wave = null; waiting = rested = 0; } });   // for tests
       stand();
       settings.on(follow);
     },
@@ -241,6 +261,8 @@ export function createArenaStage(host, { menu, crates, music }) {
       place.made?.update?.(dt, s);
       place.crumble.update(dt); place.panes.meet([s.person], dt); place.panes.update(dt);
       body.pose(mine, shooter.gun.hands.arms);
+      levels.update(data.score, real);
+      choose();
       send(dt);
       burning -= dt;
       enemies.update(dt, !over);

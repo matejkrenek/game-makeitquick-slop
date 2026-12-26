@@ -436,6 +436,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     // How many times quicker the hands load, how many times more rounds are in a magazine and the share of the recoil that is left, for a place where the player gets better, see arena/upgrades.js. A magazine that is in a weapon stays as it is
     get boost() { return boost; }, set boost(to) { boost = { reload: 1, rounds: 1, steady: 1, ...to }; for (const o of made.values()) strengthen(o); },
     combo: null,   // moves that multiply the points of a kill, see combo.js, set by the place
+    asked: false,     // true = the player chooses something by keys 1 to 3, they do not change the weapon now
     onStrike: null,   // (id, seed) one began
     onStunt: null,    // (id, seed) a roll or a flip began
     // seed = any number, the same one makes a strike look the same again
@@ -663,16 +664,16 @@ export function createShooter({ room = 'range', table = false, from = null, grou
         gun.hands.shift('left', { at: [Math.sin(sway * 7) * 0.005, 0.03 * slower - 0.012 + Math.sin(sway * 13) * 0.004, 0.02 * slower], turn: [12 * slower + Math.sin(sway * 9) * 3, 0, -8 * slower + Math.sin(sway * 11) * 3], time: 0.12 });
       }
       if (looking && (s.input.down('fire') || s.input.down('aim'))) stopLooking();
-      set.forEach((c, i) => { if (pressed(s, 'weapon' + i) && i !== now) { if (looking) stopLooking(); if (idle()) picked = i; } });
-      if (pressed(s, 'next') && set.length > 1 && idle()) picked = (now + 1) % set.length;
+      set.forEach((c, i) => { if (pressed(s, 'weapon' + i) && i !== now && !shooter.asked) { if (looking) stopLooking(); if (idle()) picked = i; } });
+      if (pressed(s, 'next') && !shooter.asked && set.length > 1 && idle()) picked = (now + 1) % set.length;
       if (picked !== null && idle() && !hangs()) { if (picked !== now) swap.to(picked); picked = null; }
       swap.update(dt * kind.paces.draw);
-      const mode = pressed(s, 'mode');
+      const mode = pressed(s, 'mode') && !shooter.asked;
       if (mode && kind.cocks && idle() && !hangs()) begin(kind.cocks);
       if (mode && kind.modes && idle()) { gun.weapon.state.auto = !gun.weapon.state.auto; sfx.play('selector', {}); }
       if (pressed(s, 'load')) loads = true; else if (!hangs()) loads = false;   // asked for on the way up it comes when the hands are free
       if (loads && !hangs() && !working() && !swap.on) { loads = false; begin(kind.reload); }
-      if (pressed(s, 'unload') && !hangs() && !working() && !swap.on) begin(kind.unload);
+      if (pressed(s, 'unload') && !shooter.asked && !hangs() && !working() && !swap.on) begin(kind.unload);
       if (pressed(s, 'inspect') && kind.inspect && !hangs() && !working() && !swap.on) begin(kind.inspect);
       if (table && pressed(s, 'table') && kind.fills && !other().on && !swap.on) { if (looking) stopLooking(); if (!script) filling.toggle(); }
       if (pressed(s, 'strip') && set[now].work && !filling.on && !swap.on) {
