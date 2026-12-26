@@ -1,6 +1,9 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.89.1', date: '2026-12-26', changes: [
+    ['Combos, kills, a new level and upgrades now sound of steel: slammed doors, bolts, concrete and deep blows', 'Komba, zabití, nový level a vylepšení teď zní ocelí: bouchnuté dveře, závěry, beton a hluboké rány']
+  ] },
   { version: '0.89.0', date: '2026-12-26', changes: [
     ['The tutorial has a part of its own for every move, 20 lessons in a larger yard, each one says what the move is good for', 'Tutoriál má pro každý pohyb vlastní úsek, 20 lekcí na větším cvičišti, a u každé stojí, k čemu je dobrá'],
     ['New lessons: lying down, a jump off a wall, a run along a wall into a vault, kicks, a flying kick and strikes from near', 'Nové lekce: lehnutí, odraz od zdi, běh po zdi do přeskoku, kopy, kop z výskoku a údery zblízka']
