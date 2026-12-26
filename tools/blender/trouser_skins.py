@@ -90,9 +90,10 @@ class Cloth:
         self.shade = np.clip(1 - 0.30 * np.clip(self.small, 0, 3) - 0.045 * np.clip(self.wide, -2, 12), 0.25, 1)
         self.belt = sheet is shape.waist
         if self.belt:
-            self.front = self.back = self.inner = np.full(len(a), FAR); self.start = self.p
+            self.front = self.back = self.inner = np.full(len(a), FAR); self.start = self.p; self.ends = np.full(len(a), 260.0), np.full(len(a), -260.0)
             return
-        self.front, self.back = sheet.end(l) - a, a - sheet.end(l, False)
+        self.ends = sheet.end(l), sheet.end(l, False)               # `a` of the middle seams, below the crotch of the inner one
+        self.front, self.back = self.ends[0] - a, a - self.ends[1]
         self.inner = np.where(l < shape.crotch, np.minimum(self.front, self.back), FAR)
         self.front, self.back = (np.where(l >= shape.crotch - 4, x, FAR) for x in (self.front, self.back))
         self.start = np.stack([ndimage.map_coordinates(sheet.start[..., i], place / sheet.FINE, order=1, mode='nearest') for i in range(3)], -1)
@@ -165,6 +166,7 @@ class Cut:
     """width = halves of a leg [height, sideways, front to back], away = mm from the skin of the hips by height, hem = rows from the inside of the hem around the boot: (height, mm over the shaft), `held` of them stay on the boot.
     longer, wider = how much more cloth there is by height, behind = and more behind the knee; stiff, shear = how it resists bending and slanting, drag = how it holds on the leg"""
     low_rows = np.linspace(315, 215, 8)      # heights of the rows of the mesh over the boot
+    mouth, floor = False, 186                # mouth = long, open over the shoe, floor = where the hem lies
 
     def __init__(self, name, width, away, hem, held, longer, wider, behind=((186, 0), (420, 0), (505, 0.07), (590, 0), (1000, 0)), stiff=0.35, shear=0.25, steps=650, drag=0.0009):
         self.name, self.width, self.away, self.hem, self.held, self.longer, self.wider = name, np.array(width, float), table(*away), hem, held, table(*longer), table(*wider)
@@ -501,6 +503,79 @@ class Joggers(Cut):
         m.hard = ease(-54, -55, y)
 
 
+class Suit(Cut):
+    """Trousers of a suit from fine wool: long, pressed into creases, with a plain waistband, small straps at its sides instead of a belt, and nothing that shows how they are sewn."""
+    mouth, floor = True, 92
+    low_rows = np.r_[np.linspace(312, 200, 6), 180, 160, 142, 126]
+
+    def patches(self, shape):
+        band = self.girdle(shape, loops=(), tall=1.6, high=20, buckle=None)
+        out = []
+        for k in (1, -1):                    # their free ends look back
+            strap = Patch(shape, 'buckle', k * 0.235 * shape.round, 1001, 34, 11, 1.8, 'waist', under=band[0], corner=3, grid=(4, 1))
+            if k < 0:
+                strap.where = lambda s, r, where=strap.where: where(-s, r)
+            out.append(strap)
+        return band + out
+
+    def grain(self, at):
+        """mm across the cloth from the crease, in front and behind: patterns go along it"""
+        if at.belt:
+            return at.a
+        return np.where(at.a > 0, at.a - at.ends[0] / 2, at.a - at.ends[1] / 2)
+
+    def large(self, at):
+        if at.belt or at.patch:
+            return np.zeros(len(at.a))
+        d = np.abs(self.grain(at))
+        up = np.where(at.a > 0, ease(985, 900, at.l), ease(850, 740, at.l))
+        return 6.5 * np.exp(-d / 9) * up
+
+    def weave(self, at, m):
+        h, k = twill(at, 3.8, 0.02)
+        m.height += h + self.large(at)
+        m.shade *= 0.97 + 0.03 * k
+        m.twill = k
+        m.rough[:] = 0.80
+
+    def sew(self, at, m):
+        m.sew(at, at.a, at.l, (), 0.9, pucker=0.12)
+        m.sew(at, at.inner, at.l, (), 0.9, pucker=0.15)
+        for d in (at.front, at.back):
+            m.sew(at, d, at.l, (), 0.9, pucker=0.15)
+        # The fly is seen only as an edge, the pockets as slits
+        m.sew(at, np.where((at.side > 0) & (at.l > 880), at.front - 36, np.where((at.side > 0) & (at.l > 840), np.hypot(at.front, at.l - 880) - 36, FAR)), at.l, (), 0.25, pucker=0.08)
+        d, k = line(at, 5, 838, 36, 985)
+        m.sew(at, d, k, (-5,), 1.4, 1.3, 0.12)
+        m.height += 0.8 * ease(1, -2, d) * ease(-26, -12, d)
+        m.shade *= 1 - 0.45 * within(d, 0, 3, 1.5)
+        x, y = at.back - 92, at.l - 908
+        slit = np.maximum(np.abs(x) - 64, np.abs(y) - 5.5)
+        m.sew(at, np.where(np.abs(x) < 80, slit, FAR), at.a, (), 0.7, pucker=0.05)
+        m.height += 0.7 * ease(0.8, -0.8, slit) - 1.5 * groove(y, 0.9) * (np.abs(x) < 63)
+        m.shade *= 1 - 0.6 * groove(y, 1.4) * (np.abs(x) < 63)
+        studs(at, m, at.ends[1] + 92, 892, 5.5)
+        m.sew(at, np.where((at.l > 914) & (at.l < 985), x + 0.0 * y, FAR), at.l, (), 0.8, pucker=0.1)      # a dart
+
+    def dress(self, at, m):
+        y = at.l - 1001
+        if at.slot == 'belt':
+            self.weave(at, m)
+            m.sew(at, np.where(np.abs(at.a) < 60, at.a - 26, FAR), at.l, (), 1.0, pucker=0)               # it closes with a hook
+            m.sew(at, np.abs(at.a) - at.shape.round / 2 + 0.5, at.l, (), 0.9, pucker=0)
+            return
+        # A strap in a slide of steel
+        x = at.a - at.patch.a0
+        self.weave(at, m)
+        m.sew(at, 9.0 - np.abs(y), at.a, (0,), 0.0, pucker=0)
+        slide = np.abs(np.maximum(np.abs(x - 6) - 7.5, np.abs(y) - 9.0)) - 1.5
+        bar = np.where(np.abs(y) < 9, np.abs(x - 6) - 1.1, FAR)
+        steel = ease(0.4, -0.4, np.minimum(slide, bar))
+        m.height += 1.7 * np.sqrt(np.clip(-np.minimum(slide, bar) / 1.5, 0, 1))
+        m.metal, m.rough = steel, np.where(steel > 0.5, 0.3, m.rough)
+        m.shade *= 1 - 0.5 * np.exp(-np.maximum(np.minimum(slide, bar), 0) / 1.5) * (1 - steel)
+
+
 def leg_table(k, z=1.0):
     return [(y, w * k, d * k * z) for y, w, d in ((200, 66, 75), (215, 72, 81), (235, 77, 85), (270, 79, 86), (320, 78, 84), (400, 78, 85), (480, 80, 85), (560, 83, 88), (640, 88, 95), (760, 98, 100))]
 
@@ -512,7 +587,9 @@ DENIM = Denim('denim', [(203, 62, 71), (240, 62, 71), (320, 64, 70), (400, 66, 7
               [(186, 1.10), (300, 1.12), (370, 1.05), (430, 1.03), (520, 1.06), (600, 1.01), (720, 1.01), (800, 1.03), (860, 1.02), (920, 1.0)], [(186, 1.0), (780, 1.02), (900, 1.0)], stiff=0.45, shear=0.35)
 JOGGERS = Joggers('joggers', [(203, 57, 66), (238, 57, 66), (256, 59, 68), (264, 66, 75), (276, 73, 82), (295, 76, 84), (330, 76, 83), (400, 79, 86), (480, 81, 87), (560, 84, 90), (640, 88, 96), (760, 98, 101)], HIPS, [(214, 1), (208, 2), (202, 3), (196, 3.5), (190, 4), (187, 5), (189, 6), (196, 6), (203, 6)], 18,
                   [(186, 1.0), (250, 1.0), (262, 1.05), (300, 1.12), (330, 1.12), (400, 1.05), (520, 1.08), (600, 1.03), (720, 1.03), (800, 1.05), (860, 1.03), (920, 1.0)], [(186, 1.0), (256, 1.0), (270, 1.03), (780, 1.05), (900, 1.02), (950, 1.0)], stiff=0.5, shear=0.15)
-CUTS = {c.name: c for c in (CARGO, OPERATOR, DENIM, JOGGERS)}
+SUIT = Suit('suit', [(92, 58, 90), (150, 60, 82), (200, 62, 78), (320, 67, 76), (400, 69, 77), (480, 72, 80), (560, 77, 84), (640, 84, 91), (760, 96, 99)], [(690, 11), (800, 11), (900, 8.5), (980, 7.5), (1021, 7)], [(106, 2.0), (100, 2.6), (95, 3.2), (92, 4.4), (93, 5.6), (98, 6.0)], 4,
+            [(92, 1.0), (120, 1.0), (150, 1.012), (200, 1.012), (240, 1.0), (430, 1.0), (505, 1.010), (590, 1.0), (740, 1.0), (800, 1.015), (860, 1.01), (920, 1.0)], [(92, 1.0), (780, 1.01), (900, 1.0)], ((186, 0), (420, 0), (505, 0.03), (590, 0), (1000, 0)), stiff=0.8, shear=0.4)
+CUTS = {c.name: c for c in (CARGO, OPERATOR, DENIM, JOGGERS, SUIT)}
 
 # --- Paints
 rgb = lambda h: np.array([(lambda c: c / 12.92 if c < 0.04045 else ((c + 0.055) / 1.055) ** 2.4)(int(h[i:i + 2], 16) / 255) for i in (1, 3, 5)])
@@ -1126,6 +1203,72 @@ class Cow(Printed):
         return lay(c, rgb('#eb9aa6'), m.band)
 
 
+class Wool(Skin):
+    """Cloth of suits. pattern(at, x) = a colour over `base`, x = mm from the crease. stripe = (colour, half its width, mm) of a braid along the side seam"""
+    rub, stripe, steel = 0.12, None, np.array([0.50, 0.50, 0.52])
+
+    def cloth(self, at, m):
+        c = np.tile(self.base, (len(at.a), 1)) * (1 + 0.10 * m.twill)[:, None]
+        c = self.pattern(c, at, self.cut.grain(at))
+        if self.stripe and not at.belt:
+            colour, half = self.stripe
+            d = np.abs(at.a) - half
+            braid = np.asarray(colour) * (0.85 + 0.25 * np.sin(at.l * 2 * np.pi / 3.2 + np.abs(at.a) * 1.2))[:, None]
+            c = lay(c * (1 - 0.4 * np.exp(-np.abs(d) / 1.5))[:, None], braid, ease(0.5, -0.5, d))
+        return c
+
+    def pattern(self, c, at, x):
+        return c
+
+
+class DyedWool(Wool):
+    dyed = True
+
+
+class Pinstripe(Wool):
+    """Upright lines, each a row of white threads"""
+    def pattern(self, c, at, x):
+        line_ = ease(0.9, 0.35, np.abs((x / 14 + 0.5) % 1 - 0.5) * 14)
+        return lay(c, self.ink, line_ * (0.75 + 0.25 * np.sin(at.l * 2 * np.pi / 2.7)))
+
+
+class Herringbone(Wool):
+    """Columns of 14 mm whose slanting lines turn at each, of thick yarn with flecks"""
+    def pattern(self, c, at, x):
+        column = np.floor(x / 14)
+        way = np.where(column % 2 > 0, 1, -1) * (x - (column + 0.5) * 14)
+        k = ease(-0.4, 0.4, np.sin((at.l + 1.3 * way) * 2 * np.pi / 8.0))
+        c = lay(c, self.ink, k * 0.9)
+        c = c * (1 + 0.30 * noise(at.p, 3.5) + 0.12 * noise(at.p + 50, 9))[:, None]
+        return lay(c, self.fleck, ease(0.62, 0.8, noise(at.p + 900, 4.5)) * 0.6)
+
+
+class Terrain(Skin):
+    """Camouflage for every kind of land: soft olive and brown one over another, with small twigs in the darkest and the palest colour"""
+    def cloth(self, at, m):
+        ground, olive, brown, sand = self.colours
+        if at.belt:
+            return np.tile(self.belt, (len(at.a), 1))
+        p = at.start * [0.8, 1.35, 0.8] + (0 if at.side > 0 else 900)
+        p = p + np.stack([noise(p + 70 * i, 40, 2) for i in range(3)], 1) * 10
+        c = np.tile(ground, (len(at.a), 1))
+        c = lay(c, olive, ease(0.0, 0.16, noise(p, 120, 2)) * (0.72 + 0.28 * ease(0, 0.3, noise(p + 40, 30))))
+        c = lay(c, (olive + brown) / 2, ease(0.22, 0.27, noise(p + 200, 74, 2)))
+        c = lay(c, brown, ease(0.24, 0.40, noise(p + 520, 96, 2)) * 0.85)
+        c = lay(c, sand, ease(0.34, 0.38, noise(p * [1, 1.5, 1] + 810, 52, 2)) * 0.9)
+        twig = noise(p * [0.8, 2.6, 0.8] + 1200, 40, 2)
+        c = lay(c, brown * 0.62, ease(0.44, 0.48, twig))
+        return lay(c, sand, ease(0.44, 0.48, noise(p * [0.8, 2.6, 0.8] + 1700, 34, 2)))
+
+
+class Shadow(Skin):
+    """Black on black: small squares that are seen only from near"""
+    def cloth(self, at, m):
+        q = np.stack([(np.floor(at.a / 7) + 0.5) * 7, (np.floor(at.l / 7) + 0.5) * 7, np.full(len(at.a), 70.0 + 300 * at.side)], 1)
+        k = ease(0.0, 0.02, noise(q, 70, 3)) * 0.35 + ease(0.3, 0.32, noise(q + 400, 48, 3)) * 0.45
+        return self.base * (1 + k * (not at.belt))[:, None]
+
+
 WHITE = rgb('#ece7dc')
 SKINS = {
     'cargo': Dyed(CARGO), 'digital': Digital(CARGO, colours=[rgb(c) for c in ('#8b8f86', '#5e6a5b', '#3a4540', '#1f2523')], belt=rgb('#2a2f2b')), 'tiger': Tiger(CARGO, colours=[rgb(c) for c in ('#8c8358', '#5f6a3c', '#17170f', '#4a3a22')], belt=rgb('#1a1a14')),
@@ -1138,4 +1281,10 @@ SKINS = {
     'caution': Caution(CARGO, rgb('#2b2c30'), belt=rgb('#d9ae00')), 'cardboard': Cardboard(CARGO, rgb('#b98a55'), belt=rgb('#a77a3f'), hard=rgb('#5e4326'), rub=0.2), 'disco': Disco(DENIM, rgb('#9a9ca4'), belt=rgb('#e8e8ee'), rub=0.1),
     'cow': Cow(JOGGERS, rgb('#ece8e0'), ground=rgb('#eb9aa6'), rub=0.1), 'ducks': Ducks(JOGGERS, rgb('#58b4dc'), ground=rgb('#ffd21a'), rub=0.15), 'banana': Banana(JOGGERS, rgb('#f7cc22'), ground=rgb('#54401c'), rub=0.1), 'arcade': Arcade(JOGGERS, rgb('#1a0f33'), ground=rgb('#19e3ff'), rub=0.2),
     'cash': Cash(JOGGERS, rgb('#1d3a26'), ground=rgb('#d8b84a'), rub=0.15), 'pizza': Pizza(JOGGERS, rgb('#f2b844'), ground=rgb('#efe2c8'), rub=0.15), 'bare': Bare(JOGGERS, rgb('#d9a07c'), ground=rgb('#f3efe9'), rub=0.08),
+    # The serious line. Colours are agreed with the tops, hats and boots of the same names
+    'suit': DyedWool(SUIT, np.full(3, GREY)), 'agent': Wool(SUIT, np.array([0.012, 0.013, 0.017])), 'pinstripe': Pinstripe(SUIT, np.array([0.010, 0.014, 0.030]), ink=np.array([0.10, 0.11, 0.13])),
+    'tweed': Herringbone(SUIT, np.array([0.075, 0.048, 0.026]), ink=np.array([0.13, 0.092, 0.055]), fleck=np.array([0.17, 0.075, 0.025]), steel=np.array([0.36, 0.26, 0.12])),
+    'gala': Wool(SUIT, np.array([0.007, 0.007, 0.009]), stripe=(np.array([0.030, 0.030, 0.036]), 9)), 'parade': Wool(SUIT, np.array([0.022, 0.030, 0.016]), stripe=(np.array([0.30, 0.19, 0.055]), 10), steel=np.array([0.55, 0.38, 0.14])),
+    'field': Terrain(CARGO, colours=[np.array(c) for c in ((0.26, 0.20, 0.115), (0.105, 0.105, 0.050), (0.075, 0.043, 0.022), (0.42, 0.34, 0.215))], belt=np.array([0.20, 0.135, 0.070]), thread=np.array([0.20, 0.135, 0.070]), hard=np.array([0.06, 0.045, 0.028])),
+    'covert': Shadow(OPERATOR, np.array([0.016, 0.017, 0.019]), accent=np.array([0.010, 0.010, 0.011]), belt=np.array([0.010, 0.010, 0.011]), hard=np.array([0.014, 0.014, 0.016]), rub=0.5),
 }
