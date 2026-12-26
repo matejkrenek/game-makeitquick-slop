@@ -15,8 +15,8 @@ import { BOSSES, KINDS, WEAPONS } from './waves.js';
 
 export const PLAYERS = 4;
 const EVERY = 1 / 40, HERD = 1 / 20;             // s between two messages where a player is, and where the zombies are
-// More about a player than how they stand: health, whether they lie there and how far somebody has got them up (0 to 1), they are in the game and not in the menu before it, they still choose an upgrade, the number their floor is made from, what the host needs for boxes and waves, and rounds in the weapon in the hand and beside it
-const EXTRA = { hp: 100, max: 100, up: 0, seed: 0, crowd: 1, mags: 9, level: 1, rounds: 0, spare: 0 }, YES = ['down', 'busy', 'present'];
+// More about a player than how they stand: health, whether they lie there and how far somebody has got them up (0 to 1), they are in the game and not in the menu before it, they still choose an upgrade, the number their floor is made from, and what the host needs for boxes and waves, and rounds in the weapon in the hand and beside it
+const EXTRA = { hp: 100, max: 100, up: 0, seed: 0, crowd: 1, mags: 9, level: 1, sooner: 1, rounds: 0, spare: 0 }, YES = ['down', 'busy', 'present'];
 
 // ---- What may come from another browser, each of them returns it cleaned or null
 const whole = (v, most = 1e6) => Number.isInteger(v) && v >= 0 && v <= most, word = v => typeof v === 'string' && v.length < 40, point = l => Array.isArray(l) && l.length === 3 && l.every(good), share = (v, most) => Number.isFinite(v) && v >= 0 && v <= most;

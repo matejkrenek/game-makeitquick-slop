@@ -16,21 +16,22 @@ const LOW = 0.5, POOR = 1, SOON = 2;   // health under which another first aid k
 export function createSupply() {
   const has = new Map(), most = ({ full }) => Math.round(SUPPLY.most * supply.more * full);
   const supply = {
-    more: 1,   // times as many rounds the player can carry, for upgrades
+    more: 1, box: 1, keeps: 0,   // for upgrades: times as many rounds the player can carry, and as many in a box, share of those left in a magazine that a reload keeps
     left: kind => has.get(kind.id) ?? SUPPLY.start * kind.full,
     set(kind, n) { has.set(kind.id, max(0, n)); },
     room: kind => max(0, most(kind) - supply.left(kind)),
     // A box for these weapons, the first one is in the hand. Returns how many rounds each of them got
-    add: kinds => kinds.map((kind, i) => { const n = min(supply.room(kind), round(SUPPLY.box * kind.full * (i ? SUPPLY.share : 1))); supply.set(kind, supply.left(kind) + n); return n; }),
-    reset() { has.clear(); supply.more = 1; }
+    add: kinds => kinds.map((kind, i) => { const n = min(supply.room(kind), round(SUPPLY.box * supply.box * kind.full * (i ? SUPPLY.share : 1))); supply.set(kind, supply.left(kind) + n); return n; }),
+    reset() { has.clear(); supply.more = supply.box = 1; supply.keeps = 0; }
   };
   return supply;
 }
 
 export function createNeed() {
   let dead = 0, poor = 0, calm = 0, begun = false;
-  return {
-    killed(health) { dead += health; },
+  const need = {
+    sooner: 1,   // times as often boxes of rounds come, for upgrades
+    killed(health) { dead += health * need.sooner; },
     // on = a wave goes on, magazines = all rounds of the player in magazines, health = 0 to 1, ammo and aid = boxes of each that lie there. Returns [{ what: 'ammo' or 'aid', near: it is wanted at once }]
     update(dt, { on, magazines, health, ammo, aid }) {
       const list = [];
@@ -44,8 +45,9 @@ export function createNeed() {
       if (on && health < LOW && !aid && !calm && !list.some(p => p.what === 'aid')) { calm = SUPPLY.rest; list.push({ what: 'aid', near: false }); }
       return list;
     },
-    reset() { dead = poor = calm = 0; begun = false; }
+    reset() { dead = poor = calm = 0; begun = false; need.sooner = 1; }
   };
+  return need;
 }
 
 // A place on the floor for a box: free on all sides, the player can walk there, not behind a gate and not beside another one. flow = the way of zombies to the player (createFlow), from it is known how far it is
