@@ -442,10 +442,10 @@ export function createArenaStage(host, { menu, loadout: dress, crates, music, ot
     mates.see(party.live && runs(), seedOf(place));
     if (!party.live) return;
     const { load } = shooter;
-    party.tell(real, { ...stateOf(s, vy, shooter.lit), present: !over && !lobby, down, up, hp: data.hp, max: data.max_hp, seed: seedOf(place), crowd: upgrades.crowd, sooner: upgrades.sooner, mags: Math.min(9, shooter.magazines), level: levels.level, kills: data.kills, heads: data.heads, falls: data.falls, score: data.score, ping: Math.round(party.ping * 1000), busy: !wave && levels.waiting > 0, light: carries(), rounds: load.count + load.chamber, spare: load.spare ?? 0 });
+    party.tell(real, { ...stateOf(s, vy, shooter.lit), present: !over && !lobby, down, up, hp: data.hp, max: data.max_hp, seed: seedOf(place), crowd: upgrades.crowd, sooner: upgrades.sooner, mags: Math.min(9, shooter.magazines), level: levels.level, kills: data.kills, heads: data.heads, falls: data.falls, score: data.score, ping: Math.round(party.ping * 1000), busy: !wave && levels.waiting > 0, light: carries(), rounds: load.count + load.chamber, spare: load.spare ?? 0, cash: shop.cash, slows: focus.who === 'me', focus: focus.who === 'me' ? focus.left : focus.full ? 1 : Math.min(0.99, focus.energy) });
     if (mates.list.length) together = true;
     if (online() && runs()) crewed = everybody();
-    data.mates = mates.list.map(({ seat, down }) => { const { hp, max, up, rounds, spare, level } = party.of(seat); return { name: nameOf(seat), mask: maskOf(seat), hp: down ? 0 : hp, whole: max, down, up, level, rounds, spare, weapon: party.kitOf(seat)?.held, taken: cardsOf(party.takenOf(seat)) }; });
+    data.mates = mates.list.map(({ seat, down }) => { const { hp, max, up, rounds, spare, level, cash, focus, slows } = party.of(seat); return { name: nameOf(seat), mask: maskOf(seat), hp: down ? 0 : hp, whole: max, down, up, level, rounds, spare, cash, focus, slows, weapon: party.kitOf(seat)?.held, taken: cardsOf(party.takenOf(seat)) }; });
     data.ping = party.status === 'here' ? `${Math.round(party.ping * 1000)} ms` : '';
     if (!party.hosting || !runs()) return;
     party.drive(real, () => enemies.where());
