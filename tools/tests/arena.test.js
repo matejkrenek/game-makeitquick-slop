@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { access, readFile } from 'node:fs/promises';
 import { createHeights } from '../../arena/heights.js';
 import { bestScore, keepBest } from '../../arena/best.js';
-import { BURST, KINDS, LIMBS, PLACES, PLAYER, REST, SPIT, WEAPONS, harmOf, healed, waveOf } from '../../arena/waves.js';
+import { BURST, GROWS, KINDS, LIMBS, PLACES, PLAYER, REST, SPIT, WEAPONS, harmOf, healed, waveOf } from '../../arena/waves.js';
 import { createFlow } from '../../engine/3d/flow.js';
 
 const box = (min, max) => ({ min: { x: min[0], y: min[1], z: min[2] }, max: { x: max[0], y: max[1], z: max[2] } });
@@ -26,7 +26,20 @@ test('every wave is larger, kinds come one after another', () => {
   const many = Array.from({ length: 50 }, () => waveOf(30).list).flat();
   for (const kind in KINDS) assert.ok(many.includes(kind), kind);
 });
-test('one shot to the head is enough for all but the bloater and the brute', () => {
+test('zombies grow with every wave, but never kill a healthy player at once', () => {
+  assert.deepEqual((({ haste, health, harm, eager }) => [haste, health, harm, eager])(waveOf(1)), [1, 1, 1, 1]);
+  for (let n = 2; n <= 300; n++) {
+    const now = waveOf(n), was = waveOf(n - 1);
+    assert.ok(now.health > was.health && now.harm >= was.harm && now.eager >= was.eager, 'wave ' + n);
+    for (const k of Object.values(KINDS)) assert.ok(k.harm * now.harm < PLAYER.health, `${k.name} in wave ${n}`);
+    assert.ok(now.list.filter(k => k === 'brute').length <= now.list.length * 0.2, 'brutes in wave ' + n);
+  }
+  assert.ok(SPIT.burns * SPIT.stays * GROWS.mostHarm < PLAYER.health);
+  // The first pistol kills a walker by one shot into the head for a few waves, then it takes more
+  const head = n => Math.ceil(KINDS.walker.health * waveOf(n).health / harmOf('glock-19', 'head'));
+  assert.deepEqual([head(1), head(4), head(10), head(30)], [1, 1, 2, 3]);
+});
+test('in the first wave one shot to the head is enough for all but the bloater and the brute', () => {
   for (const [id, k] of Object.entries(KINDS)) for (const gun of Object.keys(WEAPONS)) if (!['bloater', 'brute'].includes(id)) assert.ok(harmOf(gun, 'head') * (WEAPONS[gun].pellets ?? 1) >= k.health, `${gun} ${id}`);
   assert.ok(harmOf('desert-eagle', 'head') < KINDS.brute.health && harmOf('desert-eagle', 'head') >= KINDS.bloater.health);
   assert.ok(harmOf('ak-47', 'chest') > harmOf('glock-19', 'chest'));

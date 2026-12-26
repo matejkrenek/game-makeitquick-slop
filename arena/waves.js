@@ -45,11 +45,16 @@ export const harmOf = (weapon, part, slowed = 1) => STRIKES[weapon] ? STRIKES[we
 
 export const pushOf = (weapon, deadly = false) => { const it = STRIKES[weapon] ?? WEAPONS[weapon]; return deadly && it?.fells || it?.push; };
 
-// Wave n from 1: { list: kinds in the order they come, alive: the most at once, gap: s between two of them, haste: how many times quicker they are }
+// Zombies grow with the waves. Each number is what one more wave adds, 0.07 = 7 % of wave 1. Health has no end, so a player who only has better weapons is caught up with sooner or later. Harm has one, so that nothing kills a healthy player at once.
+// eager = how much sooner they strike and spit again, the strike itself takes as long as ever and can be seen coming
+export const GROWS = { health: 0.07, harm: 0.03, eager: 0.05, mostHarm: 1.8, mostEager: 2.2 };
+const BRUTES = 0.2;   // at most this part of a wave
+
+// Wave n from 1: { list: kinds in the order they come, alive: the most at once, gap: s between two of them, haste, health, harm, eager: how many times quicker, tougher, stronger and more eager they are than in wave 1 }
 // Each kind has the wave where it is met first, one alone, and then its share
 const COMES = { crawler: [1, 0.08, 0.01, 0.14], runner: [2, 0.1, 0.025, 0.34], spitter: [3, 0.05, 0.012, 0.15], bloater: [4, 0.04, 0.01, 0.12] };
 export function waveOf(n, random = Math.random) {
-  const count = min(90, 16 + 4 * n), brutes = n < 5 ? 0 : max(n % 5 ? 0 : 1, floor((n - 3) / 3)), list = [];
+  const count = min(90, 16 + 4 * n), brutes = n < 5 ? 0 : min(floor(count * BRUTES), max(n % 5 ? 0 : 1, floor((n - 3) / 3))), list = [];
   for (let i = 0; i < count - brutes; i++) {
     let r = random(), kind = 'walker';
     for (const [id, [first, share, more, most]] of Object.entries(COMES)) { if (n <= first) continue; const part = min(most, share + more * (n - first)); if (r < part) { kind = id; break; } r -= part; }
@@ -57,5 +62,5 @@ export function waveOf(n, random = Math.random) {
   }
   for (const [id, [first]] of Object.entries(COMES)) if (n === first) list[floor(list.length / 2)] = id;
   for (let i = 0; i < brutes; i++) list.splice(round(list.length * (i + 1) / (brutes + 1)), 0, 'brute');
-  return { list, alive: min(28, 10 + 2 * n), gap: max(0.35, 1.1 - 0.08 * n), haste: min(1.9, 1 + 0.07 * (n - 1)) };
+  return { list, alive: min(28, 10 + 2 * n), gap: max(0.35, 1.1 - 0.08 * n), haste: min(1.9, 1 + 0.07 * (n - 1)), health: 1 + GROWS.health * (n - 1), harm: min(GROWS.mostHarm, 1 + GROWS.harm * (n - 1)), eager: min(GROWS.mostEager, 1 + GROWS.eager * (n - 1)) };
 }
