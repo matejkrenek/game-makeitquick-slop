@@ -390,7 +390,7 @@ The menu is HTML over the picture of the game, in `menu/`. A screen of the stage
 
 `menu/index.js` has what all pages share: the logo, the title, tabs, Back, keys, the song (`song.js`) and brass. Any stage can have it: `createMenu(host, { act, join })` before `createStage3d` (its keys have to come first), `menu.join(stage)` after it, `menu.show(id)` in `onScreen` and `menu.frame()` in `paint`. All modes are connected so.
 
-`pause.js` is the pause of every mode: what a mode has more is a line in `OWN` (words on the left) or `SMALL` (buttons beside the player in the corner, where Controls always are), `GOES` says how the game goes, and `controls.js` lists `data.keys` of the mode.
+`pause.js` is the pause of every mode: the words on the left are the same everywhere (`AGAIN` = how the mode begins again), what a mode has more is a line in `SMALL` (buttons beside the player in the corner, where Controls always are), `GOES` says how the game goes (numbers and the picture of the map are `signs()` and `view()`, for any page), and `controls.js` lists `data.keys` of the mode.
 
 `over.js` is what comes after a game, laid out as the pause and with its numbers (`signs()`): `over` for the end of every mode (a line in `MODES` for a new one: what it shows and what can be done next) and `films` for the replays of a match. The table in it is `data.table`, the same as `duel/board.js` draws. The largest texts of the film before it are written by `cast()` of `ui/cast.js`.
 
@@ -428,7 +428,7 @@ In the main menu or in a pause the player picks one long weapon (key 1) and one 
 - Everything on the screen comes from `range/weapons.js`: `slot: 'long'` makes a long weapon, `sights`, `muzzles`, `grips`, `rails` and `finishes` are its cards. A weapon added to `IN_GAME` is there by itself
 - `node tools/ui/gear.mjs` makes the pictures on the cards from the models, after a new weapon, sight, thing on the muzzle, foregrip, finish, gloves, mask, hat or boots and after a change of how one looks. `npm test` says when one is missing
 - Only the two chosen weapons are loaded. `shooter.equip()` brings the others when the loadout was changed, so whatever has to know of a weapon (targets, listeners) uses `shooter.each((gun, kind) => ...)`, which is called for later ones too. `shooter.guns` are only the two, `shooter.every` also those put away
-- There is one loadout screen, over the range. From the pause of a duel `game/view.js` goes to it and back (`visit`), that place stands meanwhile. A duel with a friend cannot stand: it has the same cards without the 3D weapon (`duel-loadout`) and the weapons come with the next round
+- There is one loadout screen, over the range. From the pause of a duel `game/view.js` goes to it and back (`visit`), that place stands meanwhile. A duel with a friend cannot stand: it has the same cards without the 3D weapon (`duel-loadout`) and the weapons come with the next round. The zombies with friends have `arena-loadout` the same way, and in both kinds of them only skins and clothes of the loadout count
 - `createShooter({ weapons: [kind] })` is somebody without the loadout, such as the opponent, who has the first pistol
 
 ### Brass and crates

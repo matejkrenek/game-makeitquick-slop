@@ -1,9 +1,17 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
-  { version: '0.102.2', date: '2026-12-26', changes: [
+  { version: '0.104.1', date: '2026-12-26', changes: [
     ['After Assembly the weapon is on the right as in the pause, and the card with the time is short', 'Po Skládání je zbraň vpravo jako v pauze a karta s časem je krátká'],
     ['After a game the brass and the best score are cards as the other numbers, the table has no borders and how it ended is larger', 'Po hře jsou mosaz a nejlepší skóre stejné karty jako ostatní čísla, tabulka je bez okrajů a jak hra dopadla je větší']
+  ] },
+  { version: '0.104.0', date: '2026-12-26', changes: [
+    ['The pause has the same words in every mode: Continue, Loadout, Settings, Start again and Main menu', 'Pauza má ve všech módech stejná slova: Pokračovat, Výbava, Nastavení, Začít znovu a Hlavní menu'],
+    ['The loadout opens from the pause of the zombies and the tutorial too, among the zombies only skins and clothes of it count', 'Výbava jde otevřít i z pauzy zombíků a tutoriálu, u zombíků z ní platí jen skiny a oblečení'],
+    ['New match, Skip this lesson and Team names are small buttons at the top beside Controls', 'Nový zápas, Přeskočit lekci a Názvy týmů jsou malá tlačítka nahoře vedle Ovládání']
+  ] },
+  { version: '0.103.0', date: '2026-12-26', changes: [
+    ['The first time you open the game it offers fullscreen, later it is at the bottom of the main menu', 'Při prvním spuštění hra nabídne celou obrazovku, později je dole v hlavním menu']
   ] },
   { version: '0.102.1', date: '2026-12-26', changes: [
     ['The fighter in the main menu faces you all the time and moves more naturally: a flying kick, a side flip and a dive, slowly one after another', 'Bojovník v hlavním menu je pořád čelem k tobě a hýbe se přirozeněji: kop ve skoku, salto stranou a skok po hlavě, pomalu jedno po druhém']

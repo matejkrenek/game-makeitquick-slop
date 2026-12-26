@@ -10,6 +10,7 @@ import { createDuelStage } from '../duel/view.js';
 import { createRangeStage } from '../range/view.js';
 import { undress } from '../collection/own.js';
 import { createTutorialStage } from '../tutorial/view.js';
+import { asksWhole, toldWhole } from '../menu/ask.js';
 import { isNew, known } from '../tutorial/first.js';
 import { tr } from '../lang/index.js';
 import { settings } from '../ui/settings.js';
@@ -68,7 +69,7 @@ export function createGameView(root) {
   function visitTo(id) {
     visit = now;
     const { stage } = places.range;
-    stage.data.visiting = true;
+    Object.assign(stage.data, { visiting: true, looks: now === 'arena' });
     if (now === 'range') { stage.show(id); return; }
     leave();
     run('range', id).catch(failed('loadout'));
@@ -87,7 +88,7 @@ export function createGameView(root) {
     leave();
     run(name, places[name].stage.home?.() ?? name + '-away').catch(failed(name));
   }
-  function left() { visit = ''; places.range.stage.data.visiting = false; }
+  function left() { visit = ''; Object.assign(places.range.stage.data, { visiting: false, looks: false }); }
   // The loadout was left: weapons for all places are loaded while the player is still in the menu, one place after another
   async function packed() { for (const { stage } of Object.values(places)) await stage.equip().catch(console.error); }
   // Made when it is first wanted, like the duel, and it begins on its own screen too
@@ -106,7 +107,7 @@ export function createGameView(root) {
     if (places.arena) return;
     const el = host();
     try {
-      const stage = createArenaStage(el, { menu, crates, music, other: moved }), made = stage.start('arena-ready');
+      const stage = createArenaStage(el, { menu, loadout, crates, music, other: moved }), made = stage.start('arena-ready');
       stage.stop();
       await made;
       places.arena = { el, stage };
@@ -214,7 +215,7 @@ export function createGameView(root) {
     if (places.tutorial) return;
     const el = host();
     try {
-      const stage = createTutorialStage(el, { menu, crates, music }), made = stage.start('tutorial-away');
+      const stage = createTutorialStage(el, { menu, loadout, crates, music }), made = stage.start('tutorial-away');
       stage.stop();
       await made;
       places.tutorial = { el, stage };
@@ -224,10 +225,12 @@ export function createGameView(root) {
   function untaught() { offers = false; known(); places.range.stage.show('menu'); }
   const first = () => offers ? 'menu-welcome' : 'menu';
   menu.first = () => places.range.stage.show(first());
+  const asked = () => telemetry.asks && !wants ? 'menu-consent' : first();
+  menu.sized = () => { toldWhole(); places.range.stage.show(asked()); };
   function open() {
     left();
     telemetry.begin();
-    return run(now, now === 'range' && screen === 'menu' ? (telemetry.asks && !wants ? 'menu-consent' : first()) : places[now].stage.home?.() ?? now + '-away').then(() => {
+    return run(now, now === 'range' && screen === 'menu' ? (asksWhole() ? 'menu-fullscreen' : asked()) : places[now].stage.home?.() ?? now + '-away').then(() => {
       cover.warm(); won.warm();
       if (ready || !seen) return;
       // Who comes to a friend gets the duel first

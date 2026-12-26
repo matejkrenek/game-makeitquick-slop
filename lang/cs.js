@@ -98,6 +98,8 @@ export default {
   'Suppressor': 'Tlumič', 'Compensator': 'Kompenzátor', 'Muzzle brake': 'Úsťová brzda', 'Match weight': 'Závaží',
   'recoil': 'zpětný ráz', 'push': 'náraz', 'spread': 'rozptyl', 'from the hip': 'od boku', 'aside': 'do strany',
   'Laser & light': 'Laser a světlo', 'Laser or light': 'Laser nebo světlo', 'Laser or light on, off': 'Laser nebo světlo', 'Green laser': 'Zelený laser', 'Weapon light': 'Světlo',
+  'Play in fullscreen?': 'Hrát na celou obrazovku?', 'You see more of the game and shortcuts of the browser do not get in the way': 'Uvidíš ze hry víc a nebudou ti překážet zkratky prohlížeče', 'In a window': 'V okně',
+  'You can change it at any time at the bottom of the main menu': 'Kdykoli to změníš dole v hlavním menu', 'Leave fullscreen': 'Zpět do okna',
   'Grip': 'Rukojeť', 'No grip': 'Bez rukojeti', 'Stubby grip': 'Krátká', 'Angled grip': 'Šikmá', 'Vertical grip': 'Svislá', 'Whole weapon': 'Celá zbraň', 'Body': 'Tělo', 'Barrel': 'Hlaveň', 'Attachments': 'Doplňky', 'Slide|part': 'Závěr', 'Upper part': 'Horní část',
 
   // Crates
@@ -134,7 +136,7 @@ export default {
   'Unboxing': 'Rozbalování', 'Open a crate': 'Otevři bednu', 'Addicted': 'Závislák', 'Open 25 crates': 'Otevři 25 beden', 'Lucky': 'Klikař', 'Get something legendary or mythic out of a crate': 'Vytáhni z bedny něco legendárního nebo mýtického', 'Steady hands': 'Klidné ruce', 'Put a pistol together without help': 'Slož pistoli bez pomoci', 'Gunsmith': 'Puškař', 'Put every pistol of Assembly together': 'Slož každou pistoli ze Skládání', 'Gravity wins': 'Gravitace vítězí', 'Do a flip and do not land it': 'Udělej salto a nedopadni na nohy', 'Own goal': 'Vlastní gól', 'Kill yourself with your own bullet': 'Zabij se vlastní kulkou',
   'Push it off': 'Odstrč ho',
   // Zombies together
-  'down': 'padl', 'The host has left, the game is over': 'Hostitel odešel, hra končí', 'Tell this code to your friends, they may come at any time': 'Řekni tenhle kód kamarádům, můžou přijít kdykoli', 'The others have left, the game goes on': 'Ostatní odešli, hra jede dál', 'Player {0}': 'Hráč {0}', 'The game goes on': 'Hra běží dál',
+  'down': 'padl', 'The host has left, the game is over': 'Hostitel odešel, hra končí', 'Tell this code to your friends, they may come at any time': 'Řekni tenhle kód kamarádům, můžou přijít kdykoli', 'The others have left, the game goes on': 'Ostatní odešli, hra jede dál', 'Player {0}': 'Hráč {0}', 'The game goes on': 'Hra běží dál', 'Only skins count in this game': 'V téhle hře platí jen skiny',
   'You are down': 'Jsi na zemi', 'Somebody gets you up, {0} %': 'Někdo tě zvedá, {0} %', 'Somebody has to come and get you up': 'Někdo pro tebe musí přijít a zvednout tě',
   // Upgrades against zombies
   'Hollow points': 'Expanzní náboje', '+10 % weapon damage': '+10 % poškození zbraní', 'Quick hands': 'Rychlé ruce', 'Reload 10 % faster': 'Přebíjíš o 10 % rychleji', 'Extended magazine': 'Delší zásobník', '+20 % rounds in magazines': '+20 % nábojů v zásobníku', 'Steady grip': 'Pevný stisk', '15 % less recoil': 'O 15 % menší zpětný ráz', 'Piercing rounds': 'Průrazné náboje', 'Bullets go through zombies': 'Kulky prolétávají zombíky',
