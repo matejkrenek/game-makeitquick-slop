@@ -3,7 +3,7 @@
 //   in every picture: mates.see(on, seed); mates.apart(yes); mates.update(dt, me);   mates.list = those who are in the game here now: { seat, foe, down };  mates.people() = persons of those who stand
 import { Vector3 } from 'three';
 import { createOpponent } from '../duel/opponent.js';
-import { createHelp } from './help.js';
+import { createHelp, whomHelps } from './help.js';
 import { RISES } from './waves.js';
 
 const { hypot, abs, random } = Math, ROOM = 0.62;   // m between the middles of two players
@@ -86,8 +86,10 @@ export function createMates(stage, { shooter, party, blood, walls, zombies = () 
       const all = mates.list.map(m => ({ person: m.foe.person, one: m.foe.figure.one, shooter: m.foe.shooter, down: m.down }));
       help.update(dt, { person: stage.person, one: body.one, shooter, down }, on ? all : []);
     },
-    // Whether somebody who stands is near enough to get up who lies at p
-    helps: p => mates.people().some(({ position: o }) => hypot(o.x - p.x, o.z - p.z) < RISES.near && abs(o.y - p.y) < 1.5),
+    // Who stands near enough to get up who lies at p, null = nobody
+    helps: p => mates.list.find(({ down, foe: { person: { position: o } } }) => !down && hypot(o.x - p.x, o.z - p.z) < RISES.near && abs(o.y - p.y) < 1.5) ?? null,
+    // Whom somebody who stands at p gets up, null = nobody
+    helped: p => whomHelps(p, mates.list.map(m => ({ m, person: m.foe.person, down: m.down })))?.m ?? null,
     // What their weapons left on the ground here
     tidy() { for (const m of all.values()) m.foe?.shooter.tidy(); },
     letGo() { for (const m of all.values()) m.foe?.shooter.letGo(); }

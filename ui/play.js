@@ -345,6 +345,26 @@ export const elements = {
       }
     }
   },
+  // Somebody is being got up: data.revive = { text, up: 0 to 1, left: s to the end, null = it runs back }, for the one who lies there and for the one who helps. It goes away a moment after the end
+  'hud-revive': {
+    name: 'Getting up', size: [124, 24], make: {}, props: [],
+    draw(g, b, el, { data: { revive }, memory: m, dt }) {
+      if (revive) { if (!(m.k > 0)) m.up = revive.up; m.last = revive; }
+      m.k = max(0, min(1, (m.k ?? 0) + (revive ? dt / 0.12 : -dt / 0.3)));
+      if (!m.k || !m.last) return;
+      const { text, left } = m.last, back = left === null, h = 7, d = h * LEAN, y = b.y + 14, w = b.w - d;
+      const to = !revive && m.last.up > 0.9 ? 1 : m.last.up;   // the last message may come a little before the end
+      m.up += (to - m.up) * min(1, dt * 14);
+      const part = (from, long, color) => { g.fillStyle = color; g.beginPath(); g.moveTo(from + d, y); g.lineTo(from + long + d, y); g.lineTo(from + long, y + h); g.lineTo(from, y + h); g.fill(); };
+      g.save(); g.globalAlpha *= m.k;
+      const time = back ? '' : `${max(0, left).toFixed(1)} s`;
+      put(g, fitText(caps(text), 'hud-caps', w - 26), b.x + d, b.y + 6, { font: 'hud-caps', color: back ? HOT : WHITE, shadow: true });
+      put(g, time, b.x + b.w, b.y + 6, { font: 'hud-caps', align: 1, color: WHITE, shadow: true });
+      part(b.x, w, 'rgba(8,8,8,.82)');
+      if (m.up > 0.005) part(b.x, w * m.up, back ? HOT : BLUE);
+      g.restore();
+    }
+  },
   // Pictures per second, when the player wants to see them. The number stands for a moment, otherwise nobody could read it
   'hud-fps': {
     name: 'Pictures per second', size: [40, 8], make: {}, props: [],
