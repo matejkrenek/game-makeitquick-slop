@@ -1,20 +1,24 @@
 /* The loadout: parts on the left, what there is to choose from beside them, the model is on the right. .p-loadout is on the menu while it is open */
 .p-loadout #panel{width:46.8cqw;display:grid;grid-template-columns:13.2cqw 1fr;gap:1.1cqw}
 .p-loadout #tabs{right:auto;left:16cqw}
-.p-loadout .slots{display:grid;grid-auto-rows:1fr;min-height:0;background:#0a100ab8}
-.p-loadout .slot{position:relative;display:grid;grid-template-columns:4.6cqw 1fr;grid-template-rows:auto auto;align-content:center;align-items:center;column-gap:.7cqw;padding:0 .3cqw 0 .55cqw;color:#e6e4d8;line-height:1.15;text-align:left;transition:background .12s}
-.p-loadout .slot+.slot{box-shadow:inset 0 1px #e6e4d81f}
-.p-loadout .worn{grid-row:1/3;display:grid;place-items:center;width:4.6cqw;height:3.1cqw;overflow:hidden;background:color-mix(in srgb,var(--tier) 42%,var(--base))}
-.p-loadout .worn .pic{filter:drop-shadow(.06cqw .1cqw .1cqw #0004)}
-.p-loadout .worn .paint{width:100%;height:100%}
-.p-loadout .worn.empty{background:none;border:1px dashed currentColor;opacity:.35}
-.p-loadout .slot b{align-self:end;font-size:max(9px,1cqw)}
-.p-loadout .slot small{align-self:start;opacity:.7}
-.p-loadout .slot :is(b,small){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p-loadout .slots{display:grid;grid-auto-rows:minmax(0,1fr);gap:.45cqw;min-height:0}
+.p-loadout .slot{position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:0 .7cqw .5cqw;color:#f3f0e4;line-height:1.12;text-align:left;background:#0a100ab8;text-shadow:0 .05em .2em #000a,0 0 .5em #0006}
+.p-loadout .slot .worn{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;background:radial-gradient(75% 95% at 58% 42%,color-mix(in srgb,var(--tier) 58%,#c9c8be),color-mix(in srgb,var(--tier) 52%,#1b2019));transition:filter .14s}
+.p-loadout .slot .worn .pic{position:absolute;left:61%;top:50%;translate:-50% -50%;margin:0;filter:drop-shadow(.1cqw .2cqw .25cqw #0006);transition:scale .2s cubic-bezier(.3,.9,.3,1)}
+.p-loadout .slot .worn::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#080c08e0 4%,#080c0878 34%,#080c0800 66%)}
+.p-loadout .slot:is([data-id=weapon],[data-id=finish]) .worn .pic{left:50%}
+.p-loadout .slot :is(b,small){position:relative;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p-loadout .slot b{font-size:max(9px,1.08cqw)}
+.p-loadout .slot small{opacity:.85}
 .p-loadout :is(.slot,.tile) small{font-size:max(8px,.8cqw);line-height:1.2}
-.p-loadout .slot:hover{background:#e6e4d826}
-.p-loadout .slot.on{background:#e6e4d8;color:#1a1a17;box-shadow:none}
+.p-loadout .slot:not(.on) .worn{filter:brightness(.84) saturate(.9)}
+.p-loadout .slot:hover .worn{filter:none}
+.p-loadout .slot:is(:hover,.on) .worn .pic{scale:1.08}
+.p-loadout .slot.empty{box-shadow:inset 0 0 0 1px #e6e4d830}
+.p-loadout .slot.empty:hover{background:#2b3029d0}
+.p-loadout .slot.on::before{content:"";position:absolute;inset:0;z-index:1;box-shadow:inset 0 0 0 .2cqw #e6e4d8;pointer-events:none}
 .p-loadout .slot.on::after{content:"";position:absolute;left:100%;top:50%;translate:-1px -50%;border:.55cqw solid transparent;border-left-color:#e6e4d8;border-right:0}
+.p-loadout .worn .paint{position:absolute;inset:0}
 .p-loadout .choice{display:grid;grid-template-rows:auto minmax(0,1fr);gap:.6cqw;min-height:0;min-width:0}
 .p-loadout .choice:is(.dyed){grid-template-rows:auto minmax(0,1fr) auto}
 .p-loadout .choice:is(.parted){grid-template-rows:auto auto minmax(0,1fr)}

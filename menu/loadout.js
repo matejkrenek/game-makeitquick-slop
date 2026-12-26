@@ -19,9 +19,10 @@ const itemOf = (kind, id) => collection.item(kind, id), tierOf = (kind, id) => i
 const sorted = (kind, list) => list.map((one, i) => [one, i]).sort(([a, i], [b, j]) => collection.owns(kind, b.id) - collection.owns(kind, a.id) || tierOf(kind, a.id) - tierOf(kind, b.id) || i - j).map(([one]) => one);
 const count = (kind, list) => `${list.filter(o => collection.owns(kind, o.id)).length} / ${list.length}`;
 
-// What is on now, small, on the colour of how rare it is. No picture = an empty place
-const worn = (kind, id, picture) => picture ? `<i class="worn" style="--tier:${TIERS[tierOf(kind, id)].tint}">${picture}</i>` : '<i class="worn empty"></i>';
-const slot = (id, thing, name, value, on) => `<button class="slot ${on ? 'on' : ''}" data-f="slot-${id}" data-do="part" data-id="${id}" aria-pressed="${!!on}">${thing}<b>${esc(t(name))}</b><small>${esc(t(value))}</small></button>`;
+// What is on now, over the whole card of its part. No picture = an empty card
+const BIG = { weapon: [12.8, 6.4], finish: [14, 10.5], hat: [10, 6.6], mask: [11, 7], legs: [11, 7.4], shoes: [10, 6.4], gloves: [12, 8], top: [13, 8.8] };   // of the picture, in cqw
+const worn = (kind, id, picture) => id && id !== 'none' ? `<i class="worn" style="--tier:${TIERS[tierOf(kind, id)].tint}">${pic(picture, ...BIG[kind] ?? [9.6, 6.2])}</i>` : '';
+const slot = (id, thing, name, value, on) => `<button class="slot ${on ? 'on' : ''} ${thing ? '' : 'empty'}" data-f="slot-${id}" data-do="part" data-id="${id}" aria-pressed="${!!on}">${thing}<b>${esc(t(name))}</b><small>${esc(t(value))}</small></button>`;
 // One thing to choose. id = null: nothing of it, mine = false: the player does not have it yet
 function tile({ kind, id, name, note = '', on, picture, press = 'equip' }) {
   const mine = id === null || collection.owns(kind, id), tier = TIERS[tierOf(kind, id)], label = t(name);
@@ -44,7 +45,7 @@ function swatches(kind) {
 const nameOf = kind => listOf(kind).find(([id]) => id === wornNow(kind))?.[1] ?? '';
 function wornOf(p) {
   const kind = p.style ?? p.colour, id = wornNow(kind);
-  return worn(kind, id, !p.style ? `<i class="paint" style="${paint(id)}"></i>` : id !== 'none' && pic(p.picture + id, 4.2, 2.7));
+  return p.style ? worn(kind, id, p.picture + id) : `<i class="worn"><i class="paint" style="${paint(id)}"></i></i>`;
 }
 function man() {
   const p = PARTS.find(one => one.id === cloth), kind = p.style ?? p.colour, list = listOf(kind).map(([id, name]) => ({ id, name })), dyes = p.style && p.colour && shows(settings.now, p.colour);
@@ -58,7 +59,7 @@ function gun() {
   const weapon = kindOf(), what = desk.what, { slot: where } = desk;
   const optionOf = part => part === 'finish' ? weapon.finishes.find(o => o.id === skinNow()) : kept.options(weapon.id, part).find(o => o.id === kept.fitted(weapon.id, part));
   const several = part => part === 'finish' && skinNow() === undefined;
-  const slots = [slot('weapon', worn('weapon', weapon?.id, weapon && pic(weapon.id, 4.2, 2.7)), 'Weapon', weapon?.name ?? 'None yet', what === 'weapon'), ...partsOf(weapon).map(part => slot(part, worn(part, optionOf(part)?.id, optionOf(part) && pic(`${part}-${optionOf(part).id}`, 4.2, 2.7)), NAMES[part], several(part) ? 'Several' : short(optionOf(part)?.name) ?? BARE[part], what === part))].join('');
+  const slots = [slot('weapon', worn('weapon', weapon?.id, weapon?.id), 'Weapon', weapon?.name ?? 'None yet', what === 'weapon'), ...partsOf(weapon).map(part => slot(part, worn(part, optionOf(part)?.id, `${part}-${optionOf(part)?.id}`), NAMES[part], several(part) ? 'Several' : short(optionOf(part)?.name) ?? BARE[part], what === part))].join('');
   if (what === 'weapon' || !weapon) {
     const list = kept.list(where);
     return { slots, head: SLOTS[where], count: count('weapon', list), wide: true, list: sorted('weapon', list).map(({ id, name }) => tile({ kind: 'weapon', id, name, on: weapon?.id === id, picture: pic(id, 14, 5) })).join('') };
