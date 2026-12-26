@@ -260,7 +260,7 @@ export function createArenaStage(host, { menu, loadout: dress, crates, music, ot
       const before = place, there = into(next);
       reset(); stand();
       await there;
-      if (before.id === id) stage.drop(before);
+      if (before.id === id) stage.drop(before); else if (before !== place) stage.forget(before);   // one map at a time is on the graphics card
     }
   }
   function follow() {

@@ -9,6 +9,11 @@ export default {
   'As the screen': 'Podle monitoru', 'Unlimited': 'Neomezeno', 'Unlimited after a restart': 'Neomezeno po restartu', 'Unlimited draws more pictures than your monitor shows': 'Neomezeno kreslí víc obrázků, než monitor ukáže',
   'Never faster than your monitor refreshes, a limit only slows it down': 'Nikdy rychleji než tvůj monitor, limit hru jen zpomalí',
   'This did not load: {0}': 'Tohle se nenačetlo: {0}',
+  'The picture is gone': 'Obraz zmizel', 'Reload the game': 'Načíst hru znovu',
+  'The graphics of the browser failed. Close other games, videos and tabs and press F5.': 'Grafika prohlížeče selhala. Zavři jiné hry, videa a panely a stiskni F5.', 'If it comes again, close the whole browser and open it again.': 'Když se to stane znovu, zavři celý prohlížeč a otevři ho znovu.',
+  'The game runs without your graphics card': 'Hra běží bez grafické karty', 'Play anyway': 'Hrát i tak',
+  'The browser stopped using it, so the game will be very slow. Close the whole browser, all of its windows, and open it again.': 'Prohlížeč ji přestal používat, takže hra bude hodně pomalá. Zavři celý prohlížeč, všechna jeho okna, a otevři ho znovu.',
+  'If that does not help, turn on graphics acceleration in the settings of the browser, under System.': 'Když to nepomůže, zapni v nastavení prohlížeče v části Systém grafickou akceleraci.',
 
   // Saved game in the settings
   'Saved game': 'Uložená hra', 'Take your progress with you': 'Vezmi si postup s sebou', 'Your progress is saved only in this browser. Download it as a file and upload it in another browser or on another address of the game.': 'Postup se ukládá jen v tomhle prohlížeči. Stáhni si ho jako soubor a nahraj ho v jiném prohlížeči nebo na jiné adrese hry.',

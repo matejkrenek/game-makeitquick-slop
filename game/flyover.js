@@ -1,6 +1,6 @@
 // What is behind the main menu: the camera slowly flies through the maps of ORDER in flights.js, one after another and around again, a little darker, so that the menu can be read over it.
 //   const flyover = createFlyover(stage); await flyover.sight = the first still picture is here; flyover.show(true) while such a screen is seen; flyover.paint(g, w, h, dt) every picture of it, before the menu
-//   flyover.leave() = a mode was opened: the maps go off the graphics card, after the next show(true) they come back in small steps
+//   flyover.leave() = a mode is being opened: nothing more of the maps is made and they go off the graphics card, flyover.stay() = it did not open, after the next show(true) they come back in small steps
 //   await flyover.first() makes the first map, flyover.rest() lets the others come, in small steps and only while the flight is seen. Only the map that is seen and the next one are on the graphics card, each takes about half a GB of it. flyover.free() = somebody waits for something else, first() does not hold them up
 // The menu does not wait for any map: until one is ready there is its still picture. Where 3D is too slow there are only still pictures
 import { breath } from 'engine';
@@ -22,6 +22,7 @@ export function createFlyover(stage) {
   // maps = all that were made, card = those on the graphics card, both by id
   const ids = [...shownOf('maps', ORDER)], maps = new Map(), card = new Map(), pictures = new Map(), camera = new PerspectiveCamera(44, 1, 0.05, 250), eye = [], look = [];
   let on = false, shot = null, time = 0, veil = 1, turn = 0, age = 0, late = 0, seen = 0, then = 0, poor = false, making = null, away = false, more = false, let_ = () => {};   // veil = how much of the still picture is seen, turn = which map or still picture it is, more = the next map is wanted too, poor = too slow for 3D, away = the maps are off the card
+  let coming = null, back = false;   // coming = the map that is just being put on the card, back = the flight was seen when it was left
   let acrobat = createAcrobat(stage);   // null = there is none, or he was too much for the card
   const picture = id => {
     if (!pictures.has(id)) { const p = new Image(); p.src = (DEAD[id] ? pictureOfDead : pictureOf)(id); pictures.set(id, { p, ready: p.decode().then(() => true, () => false).then(ok => pictures.get(id).ok = ok) }); }
@@ -47,9 +48,13 @@ export function createFlyover(stage) {
         await calm();
         if (poor) { maps.clear(); return; }
         const map = maps.get(id);
-        await stage.prepare(map.place);
-        if (wanted().includes(id) && acrobat) { await acrobat.make(calm); await meet(map); }
-        if (wanted().includes(id)) card.set(id, map); else stage.forget(map.place);
+        const needed = () => wanted().includes(id);
+        coming = map;
+        await stage.prepare(map.place, { wanted: needed });
+        if (needed() && acrobat) { await acrobat.make(calm); await meet(map); }
+        if (needed() && coming !== map) await stage.prepare(map.place, { wanted: needed });   // the player was away meanwhile
+        coming = null;
+        if (needed()) card.set(id, map); else stage.forget(map.place);
         if (poor) { maps.clear(); return; }
       } catch (e) { console.error(e); if (ids.length < 2) return; const n = ids.indexOf(id); ids.splice(n, 1); maps.delete(id); if (n < turn) turn--; turn %= ids.length; }   // the flight goes on without it
     }
@@ -84,7 +89,7 @@ export function createFlyover(stage) {
     g.globalAlpha = alpha; g.drawImage(p, (w - x) / 2, (h - y) / 2, x, y); g.globalAlpha = 1;
   }
   const dark = (g, w, h, k) => { if (k <= 0) return; g.fillStyle = `rgba(8,8,7,${k})`; g.fillRect(0, 0, w, h); };
-  function clear() { for (const { place } of card.values()) stage.forget(place); card.clear(); }
+  function clear() { for (const { place } of card.values()) stage.forget(place); card.clear(); if (coming) { stage.forget(coming.place); coming = null; } }
   // Is it quick enough? Not while a map is being made, and a window that nobody sees gets hardly any pictures from the browser
   function judge() {
     const now = performance.now(), dt = (now - then) / 1000;
@@ -100,6 +105,8 @@ export function createFlyover(stage) {
     ids, get ready() { return [...card.keys()]; }, get shot() { return shot; }, get poor() { return poor; },
     sight: picture(ids[0]).ready,
     show(yes) {
+      back = false;
+      if (!yes) stage.still = false;
       if (yes === on) return;
       on = yes; late = seen = 0;
       if (on && away) { away = false; age = 0; tend(); }
@@ -110,9 +117,13 @@ export function createFlyover(stage) {
     free() { let_(); },
     leave() {
       if (away || poor) return;
-      away = true; on = false; shot = null; acrobat?.leave(); stage.elsewhere = null; stage.still = false;
+      back = on;
+      away = true; on = false; shot = null; acrobat?.leave(); stage.elsewhere = null; stage.still = back;   // its still picture is seen until the mode opens
       clear();
+      flyover.free();
     },
+    // The mode did not open after all
+    stay() { if (away && back) flyover.show(true); },
     first: () => Promise.race([tend(), new Promise(done => { let_ = done; })]),
     async rest() { more = true; await making; if (!poor) await tend(); },
     paint(g, w, h, dt) {
