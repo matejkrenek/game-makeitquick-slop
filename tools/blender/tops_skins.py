@@ -1,5 +1,5 @@
 """Threads, seams and colours of the tops for tops.py. All patterns are our own drawings.
-CUTS = what a top is knitted or sewn of: height(at) -> mm of threads, seams and pockets over the cloth, roughness, metal. SKINS = a cut with a paint: paint(at, height) -> linear colours. dyed = light grey, the colour the player chose multiplies it.
+CUTS = what a top is knitted or sewn of: height(at) -> mm of threads, seams and pockets over the cloth, roughness, metal. SKINS = a cut with a paint: paint(at, height) -> linear colours. dyed = light grey, the colour the player chose multiplies it. The jersey, the puffer and everything printed with pictures are in tops_prints.py.
 `at` = Flat, one piece of the top laid flat and seen from outside, all in mm: s to the right from its middle, t up from its lower edge, on a sleeve down from the shoulder. The names for the player are in duel/tops.js.
 """
 import numpy as np
@@ -36,9 +36,17 @@ class Flat:
         # mm to the nearest seam or edge
         k, m = 1.0, 12
         size = np.ceil((self.high - self.low) * k).astype(int) + 2 * m
-        owner, _ = drawn((uv[faces] - self.low) * k + m, size[0], size[1], 2)
+        owner, share = drawn((uv[faces] - self.low) * k + m, size[0], size[1], 2)
         far = ndimage.gaussian_filter(ndimage.distance_transform_edt(owner >= 0).astype(np.float32), 1.2)
         self.edge = ndimage.map_coordinates(far, [(t - self.low[1]) * k + m, (s - self.low[0]) * k + m], order=1, mode='nearest') / k - 1.0
+        self.phase = None                        # which pillow of a quilted cut a point is on, the line of stitches is at whole numbers
+        if hasattr(g, 'phase') and not self.band:
+            grid = np.zeros(owner.shape, np.float32)
+            corners = g.phase['sleeve' if name == 'sleeve' else 'trunk'][g.pieces[name]['used']][faces]
+            on = owner >= 0
+            grid[on] = (corners[owner[on]] * share[on]).sum(-1)
+            grid = grid[tuple(ndimage.distance_transform_edt(~on, return_distances=False, return_indices=True))]
+            self.phase = ndimage.map_coordinates(grid, [(t - self.low[1]) * k + m, (s - self.low[0]) * k + m], order=1, mode='nearest')
         self.turn = getattr(g, 'edge', 0)        # where the cloth of a hood goes over its edge
         # The lowest point of the neckline in the middle, on the front and back
         if self.trunk:
@@ -332,6 +340,8 @@ flat = lambda at, colour: np.broadcast_to(np.asarray(colour, np.float32), at.s.s
 
 
 class Skin:
+    quality = 82                             # of the picture, webp
+
     def __init__(self, name, cut, paint, fluff=0.22):
         self.name, self.cut, self._paint, self.fluff = name, cut, paint, fluff
 

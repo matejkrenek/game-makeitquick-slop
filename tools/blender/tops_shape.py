@@ -15,6 +15,8 @@ from tops_cloth import border_of, edges_of, fall, flatten, normals_of, smoothed,
 FITS = {
     'jumper': dict(hem=945, over=True, ribs=(58, 62, 23), long=(0.965, 1.17), wide=(1.03, 1.04), pit=0.07, thick=7.0, soft=0.4, gravity=0.3, rub=0.5, loose=5, triangles=(4000, 1700), near=4200, seed=4),
     'slim': dict(hem=968, over=False, ribs=(0, 46, 22), long=(0.975, 1.13), wide=(1.03, 1.05), pit=0.08, thick=4.0, soft=1.6, gravity=0.25, rub=1.5, loose=0, triangles=(4000, 1700), near=4200, seed=9),
+    'jersey': dict(hem=945, over=True, ribs=(30, 46, 20), long=(0.975, 1.12), wide=(1.05, 1.06), pit=0.08, thick=5.0, soft=1.0, gravity=0.3, rub=0.8, loose=6, triangles=(4000, 1700), near=4200, seed=6),
+    'puffer': dict(hem=945, over=True, ribs=(48, 56, 26), long=(0.965, 1.09), wide=(1.02, 1.02), pit=0.05, thick=7.0, soft=0.4, gravity=0.3, rub=0.5, loose=5, triangles=(4900, 2100), near=4500, seed=3),
 }
 SHEETS = ('front', 'back', 'sleeve', 'hem', 'cuff', 'collar')
 

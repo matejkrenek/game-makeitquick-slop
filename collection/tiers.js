@@ -27,7 +27,7 @@ export const RARE = {
   gloves: { uncommon: 'rubber dishes', rare: 'tartan christmas street toon paws', epic: 'cognac wave glacier toxic night showtime xray googly', legendary: 'lava regal disco jackpot', mythic: 'viper' },
   mask: { uncommon: 'three operator woodland tartan nordic', rare: 'reindeer tiger skull', epic: 'shark demon' },
   hat: { uncommon: 'turned trucker beanie woodland tartan bucket hazard melon', rare: 'boonie beret desert rat skulls nordic cowboy cow bee finish sunset', epic: 'ushanka flames santa smiley egg leopard rhinestone propeller frog', legendary: 'duck cone crown' },
-  top: { uncommon: 'knit combat cable argyle highland', rare: 'hoodie nordic reindeer ranger', epic: 'skull tiger dye flames' },
+  top: { uncommon: 'knit combat cable argyle highland puffer crew ducks', rare: 'hoodie nordic reindeer ranger aloha tuxedo bee retro pizza', epic: 'skull tiger dye flames jersey muscles shark cash laser', legendary: 'golden' },
   legs: { uncommon: 'operator joggers digital hunter jeans cow caution', rare: 'ripped track tiger tartan nordic ducks banana arcade cardboard', epic: 'bones flames contestant grandprix hologram pizza', legendary: 'cash disco bare' },
   shoes: { uncommon: 'tactical high desert woodland hazard', rare: 'oxblood checker snow neon leopard contestant cow', epic: 'flames splash santa pizza toon melon glitch bunny clown', legendary: 'croc cashout duck' }
 };
