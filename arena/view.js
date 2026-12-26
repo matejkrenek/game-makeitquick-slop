@@ -72,7 +72,7 @@ export const screens = () => [
     ['text', { name: 'Next wave', a: 'ct', x: 0, y: 90, w: 420, h: 14, text: '{hint}', font: 'text', align: 0.5 }],
     ['hud-score', { a: 'lb', x: 11, y: -8, w: 120, h: 16 }],
     ['hud-level', { a: 'lb', x: 11, y: -36, w: 92, h: 14 }],
-    ['hud-upgrades', { a: 'cc', x: 0, y: -12, w: 464, h: 160 }],
+    ['hud-upgrades', { a: 'cc', x: 0, y: -12, w: 464, h: 174 }],
     ['hud-brass', { a: 'lb', x: 11, y: -54, w: 90, h: 14 }],
     ['hud-cash', { a: 'lb', x: 11, y: -70, w: 90, h: 14 }],
     ['hud-health', { a: 'cb', x: -76, y: -10, w: 92, h: 30, show: 'stands' }],

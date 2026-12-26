@@ -2,11 +2,11 @@
 import { tr } from '../lang/index.js';
 import { LIME, PALE, WARM, capWidth, fitText, keycap, measure, wrap, write } from './draw.js';
 import { keys } from './keys.js';
-import { upgradeIcon } from './upgrade-icons.js';
+import { loadIcons, upgradeIcon } from './upgrade-icons.js';
 
 const { max, min } = Math, DARK = 'rgba(0,0,0,.45)', PLATE = 'rgba(12,15,13,.86)', SOFT = 'rgba(233,239,230,.75)';
 const RARITY = { common: [PALE, 'Common'], rare: ['#6fc3ff', 'Rare'], epic: ['#d48bff', 'Epic'] }, rarityOf = one => RARITY[one.rarity] ?? RARITY.common;
-const WIDE = 148, HIGH = 118, GAP = 10, NEWS = 2.6;   // size of a card, s the news is seen
+const WIDE = 148, HIGH = 132, GAP = 10, NEWS = 2.6;   // size of a card, s the news is seen
 export const PICKS = ['1', '2', '3'], SWAP = '4';    // keys, the actions are in arena/view.js
 export const READY = 0.45;                           // s before a card can be taken, so that nobody takes one by a key meant for a weapon
 
@@ -16,9 +16,9 @@ function card(g, one, key, x, y, lit) {
   g.fillStyle = color; g.fillRect(x, y, WIDE, 2);
   g.save(); g.globalAlpha *= lit; keycap(g, key, x + 8, y + 15); g.restore();
   write(g, rarity, x + WIDE - 8, y + 15, { align: 1, color, shadow: false });
-  upgradeIcon(g, one, x + 8, y + 14, WIDE - 16, 38);
-  write(g, fitText(tr(one.name), 'big', WIDE - 16), x + 8, y + 68, { font: 'big', shadow: false, raw: true });
-  wrap(one.text, 'text', WIDE - 16).slice(0, 3).forEach((line, i) => write(g, line, x + 8, y + 82 + i * 10.5, { font: 'text', color: SOFT, shadow: false, raw: true }));
+  upgradeIcon(g, one, x + 8, y + 7, WIDE - 16, 58);
+  write(g, fitText(tr(one.name), 'big', WIDE - 16), x + 8, y + 82, { font: 'big', shadow: false, raw: true });
+  wrap(one.text, 'text', WIDE - 16).slice(0, 3).forEach((line, i) => write(g, line, x + 8, y + 96 + i * 10.5, { font: 'text', color: SOFT, shadow: false, raw: true }));
   // One mark for every time it can be taken, those of this one shine
   marks(g, one, x + 8, y + HIGH - 6);
 }
@@ -39,7 +39,7 @@ function icons(g, b, taken, at) {
     if (on) over = { one, x, y };
     g.fillStyle = on ? 'rgba(52,60,54,.95)' : 'rgba(12,15,13,.6)'; g.fillRect(x, y, TILE, TILE);
     g.fillStyle = color; g.fillRect(x, y + TILE - 1, TILE, 1);
-    upgradeIcon(g, one, x + 2.5, y + 2, TILE - 5, TILE - 5);
+    upgradeIcon(g, one, x + 1.2, y + 0.8, TILE - 2.4, TILE - 2.4);
     if (one.level > 1) write(g, String(one.level), x + TILE - 1, y + TILE - 5, { font: 'digits', align: 1, raw: true });
   });
   if (!over) return;
@@ -58,7 +58,7 @@ export function smallIcons(g, taken, x, y, w) {
   const size = 11, step = 12.4, row = Math.floor((w + step - size) / step), most = row * 2, shown = taken.length > most ? taken.slice(0, most - 1) : taken;
   const at = i => [x + i % row * step, y + Math.floor(i / row) * (step + 0.6)];
   shown.forEach((one, i) => {
-    const [a, b] = at(i), edge = 1.2;
+    const [a, b] = at(i), edge = 0.6;
     g.fillStyle = 'rgba(12,15,13,.6)'; g.fillRect(a, b, size, size);
     g.fillStyle = rarityOf(one)[0]; g.fillRect(a, b + size - 0.7, size, 0.7);
     upgradeIcon(g, one, a + edge, b + edge - 0.3, size - 2 * edge, size - 2 * edge);
@@ -73,6 +73,7 @@ export const elements = {
     name: 'Level', size: [92, 14], make: {}, props: [],
     draw(g, b, el, { data: { levels }, memory: m, dt }) {
       if (!levels) return;
+      loadIcons();   // before the first offer comes
       const { level, share, waiting, up } = levels, k = max(0, 1 - up / 0.8), color = waiting ? LIME : PALE;
       if (level !== m.level) { m.level = level; m.seen = 0; }
       m.seen = (m.seen ?? 0) + (share - (m.seen ?? 0)) * min(1, dt * 8);
@@ -84,7 +85,7 @@ export const elements = {
   },
   // In the middle: a new level during the fight, and after it the cards to choose from
   'hud-upgrades': {
-    name: 'Upgrades', size: [WIDE * 3 + GAP * 2, 160], make: {}, props: [],
+    name: 'Upgrades', size: [WIDE * 3 + GAP * 2, 174], make: {}, props: [],
     draw(g, b, el, { data: { levels } }) {
       if (!levels) return;
       const { offer, age, up, level, waiting, swaps, size } = levels, mid = b.x + b.w / 2;
