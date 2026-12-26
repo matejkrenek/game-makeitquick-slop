@@ -1,8 +1,13 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
-  { version: '0.31.0', date: '2026-12-26', changes: [
+  { version: '0.32.0', date: '2026-12-26', changes: [
     ['Against zombies everybody begins with a bare Glock, whatever is in the loadout. Skins stay', 'Proti zombíkům začíná každý s holým Glockem, ať má v loadoutu cokoli. Skiny zůstávají']
+  ] },
+  { version: '0.31.0', date: '2026-12-26', changes: [
+    ['Zombies have no end, you play until you fall. No wave gets stuck: who cannot reach you comes again from elsewhere', 'Zombíci nemají konec, hraje se, dokud nepadneš. Žádná vlna se nezasekne: kdo se k tobě nedostane, přijde odjinud'],
+    ['The last spitters of a wave come to you instead of waiting far away', 'Poslední plivači ve vlně přijdou za tebou a nečekají v dálce'],
+    ['The best score is kept during the game, so you do not lose it by leaving, and so is the furthest wave', 'Nejlepší skóre se ukládá už během hry, takže o něj odchodem nepřijdeš, a s ním i nejvyšší vlna']
   ] },
   { version: '0.30.0', date: '2026-12-26', changes: [
     ['Against zombies health no longer comes back during a wave, only after it, and then all of it', 'Proti zombíkům se životy během vlny už nedoplňují, až po ní, a to všechny']
