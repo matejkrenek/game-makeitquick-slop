@@ -2,18 +2,21 @@
 import * as THREE from 'three';
 import { bar, pipe } from '../things.js';
 import { SMALL, cable } from './lines.js';
+import { barrier } from './barrier.js';
 import { coil, conduit, fittings } from './coils.js';
 import { compressor } from './compressor.js';
-import { deck } from './deck.js';
 import { ducts } from './ducts.js';
+import { rolls } from './rolls.js';
+import { deck } from './deck.js';
+import { gas } from './gas.js';
 import { glass } from './glass.js';
 import { lunch } from './lunch.js';
 import { shaft } from './shaft.js';
 import { board } from './signs.js';
-import { rolls } from './rolls.js';
 import { POSTERS, poster } from './posters.js';
 import { PIECES } from './plan.js';
 import { bucket, pail } from './buckets.js';
+import { cans, cone, shovel } from './small.js';
 import { steelBox, toolbox } from './toolbox.js';
 import { barrow, hollow, lumber } from './supplies.js';
 
@@ -79,12 +82,7 @@ export const DRAWN = {
     for (let i = 0; i < 4; i++) kit.put('rust', pipe([[0, 0, 0], [0.2, 0.18, 0.1], [0.5, 0.16, 0]], 0.01, 5), [rnd.of(-1.2, 0.8), h - 0.2, rnd.of(-0.4, 0.4)], { turn: rnd() * 6 });
     for (const s of [-1, 1]) kit.box('stripes', w * 0.34, 0.12, 0.006, [s * w * 0.27, h - 0.11, d / 2 + 0.002], { edge: 0 });
   },
-  // Barriers of plastic in red and white, filled with water
-  barrier(kit, rnd) {
-    const [[w, h, d]] = PIECES.barrier, n = 2, long = w / n, form = new THREE.Shape([[-d / 2, 0], [d / 2, 0], [d / 2, 0.16], [0.13, 0.36], [0.09, h - 0.03], [0.06, h], [-0.06, h], [-0.09, h - 0.03], [-0.13, 0.36], [-d / 2, 0.16]].map(p => new THREE.Vector2(...p)));
-    for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * long, tint = shade(rnd, i % 2 ? '#c9cac4' : '#b23a22', 0.05); kit.put('plastic', new THREE.ExtrudeGeometry(form, { depth: long - 0.09, bevelEnabled: true, bevelSize: 0.015, bevelThickness: 0.02, bevelSegments: 2 }).translate(0, 0, -(long - 0.09) / 2).rotateY(PI / 2), [x, 0, 0], { tint }); for (const u of [-0.35, 0.35]) for (const s of [-1, 1]) kit.box('dark', 0.2, 0.06, 0.005, [x + u, 0.02, s * (d / 2 + 0.014)], { edge: 0 }); cyl(kit, 'plastic', 0.035, 0.03, [x + 0.4, h + 0.02, 0], { seg: 10, tint: BLACK }); }
-    cyl(kit, 'iron', 0.02, h * 0.8, [0, h * 0.5, 0], { seg: 8, tint: GREY });
-  },
+  barrier,   // barrier.js
   ducts,   // ducts.js
   // What cools the house: grilles all around, two fans on top
   chiller(kit, rnd) {
@@ -132,14 +130,7 @@ export const DRAWN = {
     cyl(kit, 'plastic', 0.035, 0.1, [-0.1, h + 0.03, 0.2], { r2: 0.042, tint: '#d7dad8', seg: 12 }); for (const [x, z, r] of [[0.45, 0.1, 0.42], [0.1, 0.35, 0.2], [0.75, 0.3, 0.16]]) kit.put('concrete', new THREE.SphereGeometry(r, 14, 5, 0, 2 * PI, 0, PI / 2).scale(1, 0.12, 0.8), [x, 0, z], { tint: '#c9ae78' });
     for (let i = 0; i < 5; i++) kit.box('ply', rnd.of(0.8, 1.7), 0.03, 0.1, [rnd.of(-0.1, 0.1), 0.02 + i * 0.03, rnd.of(-0.15, 0.15)], { tint: shade(rnd, '#b39a6c'), edge: 0, turn: rnd.of(-0.1, 0.1), uv: 'grain' });
   },
-  // Bottles of gas in a cage
-  gas(kit, rnd) {
-    const [[w, h, d]] = PIECES.gas, o = { tint: '#6d7477', edge: 0.004 };
-    kit.box('iron', w, 0.06, d, [0, 0, 0], o); for (const a of [-1, 1]) for (const b of [-1, 1]) kit.box('iron', 0.05, h, 0.05, [a * (w / 2 - 0.025), 0, b * (d / 2 - 0.025)], o);
-    for (const y of [0.55, 1.1, h - 0.05]) { for (const b of [-1, 1]) kit.box('iron', w, 0.04, 0.025, [0, y, b * (d / 2 - 0.02)], o); for (const a of [-1, 1]) kit.box('iron', 0.025, 0.04, d, [a * (w / 2 - 0.02), y, 0], o); }
-    kit.box('iron', w, 0.03, d, [0, h - 0.03, 0], o); for (const s of [-1, 1]) kit.put('wire', new THREE.PlaneGeometry(w - 0.08, h - 0.1), [0, h / 2, s * (d / 2 - 0.03)], {});
-    for (let i = 0; i < 4; i++) for (const z of [-0.18, 0.18]) { const x = (i - 1.5) * 0.27, tint = rnd.pick(['#7a2a1e', '#2f4f74', '#9aa09a', '#b98a1e']), tall = rnd.of(1.2, 1.35); kit.put('painted', new THREE.LatheGeometry([[0, 0], [0.115, 0.005], [0.12, 0.03], [0.12, tall - 0.14], [0.1, tall - 0.07], [0.04, tall - 0.01], [0.03, tall + 0.04], [0, tall + 0.04]].map(p => new THREE.Vector2(...p)), 18), [x, 0.06, z], { tint }); kit.box('iron', 0.09, 0.05, 0.03, [x, tall + 0.1, z], { tint: '#b99a4a', edge: 0.004 }); }
-  },
+  gas,   // gas.js
   compressor,   // compressor.js
   // Water in a white tank inside a cage of tubes
   tank(kit, rnd) {
@@ -155,11 +146,11 @@ export const DRAWN = {
 
 // ---- Small things on the ground ----
 export const LITTER = {
-  cone(kit, rnd) { const lies = rnd() < 0.35; kit.within([0, lies ? 0.14 : 0, 0], lies ? [0, 0, PI / 2 - 0.25] : 0, () => { kit.box('rubber', 0.36, 0.03, 0.36, [0, 0, 0], { tint: BLACK, edge: 0.01 }); cyl(kit, 'plastic', 0.13, 0.46, [0, 0.26, 0], { r2: 0.025, seg: 18, tint: '#c8451a' }); cyl(kit, 'plastic', 0.096, 0.1, [0, 0.27, 0], { r2: 0.073, seg: 18, tint: '#d9dbd6' }); }); },
+  cone,
   bucket,
-  cans(kit, rnd) { for (let i = 0; i < 4; i++) { const x = (i % 2) * 0.24 + rnd.of(-0.03, 0.03), z = (i > 1) * 0.23; cyl(kit, 'iron', 0.1, 0.22, [x, 0.11, z], { seg: 18, tint: '#a9b0b2' }); cyl(kit, 'painted', 0.101, 0.13, [x, 0.11, z], { seg: 18, tint: rnd.pick(['#7d3a26', '#d7dad8', '#2f6a86', '#b98a1e']) }); } },
+  cans,
   tools: toolbox,
-  shovel(kit, rnd) { bar(kit, 'ply', [-0.5, 0.03, 0], [0.45, 0.05, 0], 0.016, { tint: '#a58c62' }); kit.box('iron', 0.3, 0.008, 0.23, [0.62, 0.02, 0], { tint: '#8d9598', edge: 0, turn: [0, 0, 0.06] }); kit.box('ply', 0.03, 0.03, 0.14, [-0.51, 0.015, 0], { tint: '#8a7350' }); },
+  shovel,
   coil, conduit, ...SMALL, fittings,
   heap(kit, rnd) { const g = new THREE.SphereGeometry(0.75, 18, 8, 0, 2 * PI, 0, PI / 2).scale(1, 0.26, 0.85), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const k = 1 + 0.12 * sin(p.getX(i) * 13 + p.getZ(i) * 9); p.setY(i, p.getY(i) * k); } g.computeVertexNormals(); kit.put('concrete', g, [0, 0, 0], { tint: rnd.pick(['#a39373', '#8d8b84']) }); },
   wood(kit, rnd) { for (let i = 0; i < 7; i++) lumber(kit, rnd, [rnd.of(1, 2.1), 0.115, 0.045], [rnd.of(-0.1, 0.1), i > 3 ? 0.069 : 0.023, ((i % 4) - 1.5) * 0.14], { turn: [-PI / 2, 0, rnd.of(-0.12, 0.12)], nails: i % 3 === 0 ? 1 : 0, much: 0.2 }); },

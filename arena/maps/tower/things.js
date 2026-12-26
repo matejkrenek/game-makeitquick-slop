@@ -16,7 +16,7 @@ import { toilet } from './toilet.js';
 
 const { PI, sin, cos, floor } = Math;
 const SURFACE = { container: 'metal', crates: 'wood', bricks: 'concrete', brick: 'concrete', bags: 'sand', sheets: 'wood', rebar: 'metal', pipes: 'metal', scaffold: 'metal', rail: 'wood', toilet: 'plastic', spool: 'wood', mixer: 'metal', generator: 'metal',
-  open: 'metal', cabin: 'metal', skip: 'metal', barrier: 'metal', ducts: 'metal', chiller: 'metal', forklift: 'metal', lifter: 'metal', glass: 'metal', rolls: 'cardboard', drywall: 'concrete', bench: 'wood', gas: 'metal', compressor: 'metal', tank: 'metal', deck: 'wood', shaft: 'concrete' };
+  open: 'metal', cabin: 'metal', skip: 'metal', barrier: 'plastic', ducts: 'metal', chiller: 'metal', forklift: 'metal', lifter: 'metal', glass: 'metal', rolls: 'cardboard', drywall: 'concrete', bench: 'wood', gas: 'metal', compressor: 'metal', tank: 'metal', deck: 'wood', shaft: 'concrete' };
 
 export const DRAW = {
   ...DRAWN, generator,
@@ -92,7 +92,7 @@ function partition(kit, rnd, [w, , d], { high, walls }) {
 }
 // What stops people and bullets of a thing
 // Bullets meet these as they are drawn, their parts carry `hit`
-const EXACT = ['mixer', 'glass', 'compressor', 'deck', 'shaft', 'ducts', 'rolls'];
+const EXACT = ['mixer', 'glass', 'compressor', 'deck', 'shaft', 'barrier', 'gas', 'ducts', 'rolls'];
 export function stop(kit, id, { high, walls }) {
   if (id === 'drums') return;   // each barrel has its own box, see barrels.js
   if (EXACT.includes(id)) { for (const [w, h, d, x, y, z] of PIECES[id]) kit.solid(w, h || high + 0.05, d, [x, y, z], SURFACE[id], { shot: false, cases: true }); return; }
