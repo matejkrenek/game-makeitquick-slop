@@ -6,7 +6,7 @@ import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
-const args = process.argv.slice(2), three = args.find(a => a.startsWith('--three='))?.slice(8), named = args.filter(a => !a.startsWith('--')), ids = named.length ? named : ['glock-19', 'cz-p10c', 'walther-pdp', 'pump-shotgun', 'ak-47', 'desert-eagle', 'colt-1911', 'r8-revolver', 'ssg10', 'svd', 'mac-10', 'm249', 'saiga-12', 'mp5'];
+const args = process.argv.slice(2), three = args.find(a => a.startsWith('--three='))?.slice(8), named = args.filter(a => !a.startsWith('--')), ids = named.length ? named : ['glock-19', 'cz-p10c', 'walther-pdp', 'pump-shotgun', 'ak-47', 'desert-eagle', 'colt-1911', 'r8-revolver', 'ssg10', 'svd', 'mac-10', 'm249', 'saiga-12', 'mp5', 'm4', 'm79'];
 const HOME = 'http://localhost:8080/', WIDE = 640;
 
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), page = await browser.newPage();

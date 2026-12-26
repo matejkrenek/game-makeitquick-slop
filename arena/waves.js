@@ -12,6 +12,7 @@ export const KINDS = {
   runner: { name: 'Runner', health: 75, speed: 4.4, harm: 10, scale: 0.98, points: 20, stagger: 0.6, haste: 0.25, voice: 4, bodies: ['runner'] },
   spitter: { name: 'Spitter', health: 90, speed: 1.5, harm: 16, scale: 1, points: 25, stagger: 0.8, haste: 0.6, voice: 2, far: 13, bodies: ['spitter'] },
   broken: { name: 'Broken', health: 95, speed: 3.3, harm: 16, scale: 0.98, points: 30, stagger: 0.6, haste: 0.3, voice: 5, bodies: ['broken'] },   // comes along the ceiling, see ABOVE
+  siren: { name: 'Siren', health: 70, speed: 1.2, harm: 9, scale: 1, points: 40, stagger: 1, haste: 0.5, voice: 7, bodies: ['siren'] },   // screams and drives the others mad, see SCREAM
   hound: { name: 'Guard dog', health: 55, speed: 6, harm: 12, scale: 1, points: 25, stagger: 1, haste: 0.15, voice: 0, beast: true, sees: 12, bodies: ['hound'] },   // three of them in a pack, see HOUND
   bloater: { name: 'Bloater', health: 230, speed: 1, harm: 45, scale: 1.06, points: 30, stagger: 0.35, haste: 0.7, voice: -4, bodies: ['bloater'] },   // harm = of its burst, right beside it
   shocker: { name: 'Defibrillator', health: 110, speed: 1.05, harm: 14, scale: 1, points: 35, stagger: 0.8, haste: 0.6, voice: -2, sees: 9, bodies: ['patient'] },
@@ -34,8 +35,16 @@ export const WEAPONS = {
   'mac-10': { harm: 30, push: 1.1, through: 0, off: 0.45 },   // eighteen of them a second
   'm249': { harm: 44, push: 1.4, through: 0.45, off: 1 },
   'saiga-12': { harm: 14, pellets: 9, push: 0.4, through: 0, off: 0.7 },   // less than of the pump, but the next shot is there at once
-  'mp5': { harm: 36, push: 1.1, through: 0, off: 0.5 }
+  'mp5': { harm: 36, push: 1.1, through: 0, off: 0.5 },
+  'm4': { harm: 41, push: 1.3, through: 0.4, off: 0.8 },   // weaker than the AK-47, but quicker and more exact
+  'm79': { harm: 60, push: 2.4, through: 0, off: 0.9 }   // only the blow of the grenade itself, its explosion is in BLASTS
 };
+// What explodes, by the id of its weapon. harm = of a player who is right in it, wherever it hits: a healthy one lives when the grenade only fell beside them, a direct hit kills because it strikes as well. zombies = the same for a zombie, own = for the one who shot it in the zombie mode.
+// near and reach = m where all of it is felt and where it ends, glass = m within which panes break, push, fells, throws and stun as in STRIKES
+export const BLASTS = {
+  'm79': { harm: 85, zombies: 560, own: 60, near: 0.8, reach: 4.6, glass: 4, push: 2.4, fells: 4.2, throws: 5, stun: 0.4 }
+};
+export const blastId = weapon => weapon + '-blast', blastOf = id => id.endsWith('-blast') ? BLASTS[id.slice(0, -6)] : undefined;   // how a hit by an explosion is called where others have the id of a weapon
 // Harm into a whole arm or leg, before PLACES, after which the part that is hit comes off while its owner still lives: two or three shots of a pistol, one of a strong weapon. Without a leg it crawls, without arms it only bites
 export const LIMBS = { arm: 80, fore: 60, hand: 45, thigh: 85, shin: 60, foot: 45 };
 export const holds = (limb, kind) => LIMBS[limb] * max(1, kind.health / 200);   // big ones have thicker limbs
@@ -59,14 +68,19 @@ export const GRIP = { lasts: 2.4, first: 0.8, every: 0.85, bite: 0.35, falls: 0.
 // A pack of guard dogs, see hounds.js: how many are in one, s in which they come together, m at which the leader slows down, where it stops, and nearer than which they all attack at once, s it stares at least and at most, m from the player where the others go,
 // from, to = m a leap goes, snaps = m from which it only bites, between = s between two of a pack, rests = s it runs around after a leap, dazed = s they stand confused when the leader falls, share of its harm a bite on the ground takes, shoves = m/s a leap pushes the player, lies = s it is down when it is hit in the air, leads = how much larger the leader is
 export const HOUND = { pack: 3, gathers: 9, meets: 8.5, stands: 4.6, near: 2.7, least: 2.2, stalks: 6, apart: 3.8, from: 1.8, to: 3.7, snaps: 1.45, between: 0.55, rests: [1.4, 2.8], dazed: 2.6, snap: 0.75, shoves: 2.6, lies: 1.5, leads: 1.08 };
+// The siren, see scream.js: s she breathes in and all of it takes, s the others run mad, m the scream goes along the ways between walls and m in which it goes through them, m to the player at which she stops, from which she screams, how many have to hear it, how often she does it before she comes herself, s to the first scream and between two of them,
+// sprint = m/s of who was slow before, times = how many times quicker everybody gets at least and at most, crawls = the same for who has no legs, chokes = s she fights for breath when a bullet went into her throat, neck = m over the joint of the neck that count as the throat, far = m at which the player no longer minds it
+export const SCREAM = { breath: 1.5, takes: 4.7, lasts: 8, reach: 18, close: 5, keeps: 9, from: 13, least: 2, most: 4, first: [2, 5], again: [13, 18], sprint: 3.4, times: [1.2, 2.8], crawls: 1.8, chokes: 2.4, neck: 0.075, far: 18 };
+// m/s of one that heard it
+export const madSpeed = (speed, crawls = false) => crawls ? speed * SCREAM.crawls : max(speed * SCREAM.times[0], min(SCREAM.sprint, speed * SCREAM.times[1]));
 export const REST = 8;                                 // s between waves
 export const PLAYER = { get health() { return FIGHTERS.player.health; }, heals: 4 };   // s from nothing to full when health comes back after a wave, which it does only with an upgrade
 export const mended = (left, whole, dt) => min(left, whole / PLAYER.heals * dt);   // how much of what is still to come back comes now, whole = all the health with upgrades
 
 // weapon = also the id of a strike from near, which takes the same wherever it hits
-export const harmOf = (weapon, part, slowed = 1) => STRIKES[weapon] ? STRIKES[weapon].harm * slowed : WEAPONS[weapon].harm * PLACES[part.split('_')[0]] * slowed;
+export const harmOf = (weapon, part, slowed = 1) => STRIKES[weapon] ? STRIKES[weapon].harm * slowed : blastOf(weapon) ? blastOf(weapon).harm * slowed : WEAPONS[weapon].harm * PLACES[part.split('_')[0]] * slowed;
 
-export const pushOf = (weapon, deadly = false) => { const it = STRIKES[weapon] ?? WEAPONS[weapon]; return deadly && it?.fells || it?.push; };
+export const pushOf = (weapon, deadly = false) => { const it = STRIKES[weapon] ?? blastOf(weapon) ?? WEAPONS[weapon]; return deadly && it?.fells || it?.push; };
 
 // Zombies grow with the waves. Each number is what one more wave adds, 0.025 = 2.5 % of wave 1. Only a little: waves are also larger and have worse kinds, and all of it multiplies. Health has no end, but it takes 40 waves to double. Harm has one, so that nothing kills a healthy player at once.
 // haste = how much quicker they walk, eager = how much sooner they strike and spit again, the strike itself takes as long as ever and can be seen coming
@@ -75,7 +89,7 @@ const BRUTES = 0.2;   // at most this part of a wave
 
 // Wave n from 1: { list: kinds in the order they come, alive: the most at once, gap: s between two of them, haste, health, harm, eager: how many times quicker, tougher, stronger and more eager they are than in wave 1 }
 // Each kind has the wave where it is met first, one alone, and then its share
-const COMES = { crawler: [1, 0.08, 0.01, 0.14], runner: [2, 0.1, 0.025, 0.34], spitter: [3, 0.05, 0.012, 0.15], broken: [3, 0.04, 0.008, 0.1], bloater: [4, 0.04, 0.01, 0.12], shocker: [7, 0.03, 0.005, 0.05] };
+const COMES = { crawler: [1, 0.08, 0.01, 0.14], runner: [2, 0.1, 0.025, 0.34], spitter: [3, 0.05, 0.012, 0.15], broken: [3, 0.04, 0.008, 0.1], bloater: [4, 0.04, 0.01, 0.12], siren: [5, 0.03, 0.005, 0.07], shocker: [7, 0.03, 0.005, 0.05] };
 const PACKS = { first: 6, every: 4, most: 4, often: 0.65 };   // packs of dogs: the wave of the first one, in how many waves there may be one more, how many at most, how often each of them comes
 export function waveOf(n, random = Math.random) {
   const count = min(90, 16 + 4 * n), brutes = n < 5 ? 0 : min(floor(count * BRUTES), max(n % 5 ? 0 : 1, floor((n - 3) / 3))), list = [];
@@ -113,7 +127,7 @@ export const isBossAfter = n => n > 0 && n % STAGE === 0;
 // The round after wave n: the boss first. helpers = how many others are there with it at once, they come again and again until it falls
 export function bossRound(n, random = Math.random) {
   const k = round(n / STAGE), ids = Object.keys(BOSSES), boss = ids[(k - 1) % ids.length], w = waveOf(n, random);
-  return { ...w, boss, list: [boss], others: w.list.filter(id => !['brute', 'bloater', 'shocker'].includes(id)), helpers: min(12, 3 + 2 * k), alive: min(28, 6 + 2 * k), gap: 2.4 };
+  return { ...w, boss, list: [boss], others: w.list.filter(id => !['brute', 'bloater', 'shocker', 'siren'].includes(id)), helpers: min(12, 3 + 2 * k), alive: min(28, 6 + 2 * k), gap: 2.4 };
 }
 
 // ---- More players in one game, see party.js. Each of them after the first adds so much: zombies in a wave, those who are there at once, how much sooner the next one comes, health of a boss

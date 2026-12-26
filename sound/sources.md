@@ -401,6 +401,16 @@ Made by `tools/sound/takes.py`, do not edit. `arms` is the npm package `@adatech
 | hound-whine-2 | fsd:118969 | esperri | CC0 1.0 | https://freesound.org/s/118969/ |
 | hound-whine-3 | fsd:118969 | esperri | CC0 1.0 | https://freesound.org/s/118969/ |
 | hound-whine-4 | fsd:118968 | esperri | CC0 1.0 | https://freesound.org/s/118968/ |
+| shriek-1 | fsd:104031 | RutgerMuller | CC0 1.0 | https://freesound.org/s/104031/ |
+| shriek-2 | fsd:241592 | pushkin | CC0 1.0 | https://freesound.org/s/241592/ |
+| shriek-3 | fsd:82420 | Vampirella17 | CC0 1.0 | https://freesound.org/s/82420/ |
+| shriek-4 | fsd:433735 | Voices_Of_Marz | CC0 1.0 | https://freesound.org/s/433735/ |
+| gasp-1 | fsd:65620 | otherthings | CC0 1.0 | https://freesound.org/s/65620/ |
+| gasp-2 | fsd:169931 | u3190 | CC0 1.0 | https://freesound.org/s/169931/ |
+| gasp-3 | fsd:204606 | pikachu09 | CC0 1.0 | https://freesound.org/s/204606/ |
+| choke-1 | fsd:252242 | Reitanna | CC0 1.0 | https://freesound.org/s/252242/ |
+| choke-2 | fsd:252241 | Reitanna | CC0 1.0 | https://freesound.org/s/252241/ |
+| choke-3 | fsd:157835 | Tonsofpaperbrokenpen | CC0 1.0 | https://freesound.org/s/157835/ |
 | on-asphalt-1 | arms:personagem/footstep_concrete_run_01.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
 | on-asphalt-2 | arms:personagem/footstep_concrete_run_02.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
 | on-asphalt-3 | arms:personagem/footstep_concrete_run_03.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |

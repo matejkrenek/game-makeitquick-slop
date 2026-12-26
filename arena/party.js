@@ -11,7 +11,7 @@ import { STRIKES } from './strikes.js';
 import { cleaned } from '../ui/names.js';
 import { tr } from '../lang/index.js';
 import { createHerd, pack, unpack } from './herd.js';
-import { BOSSES, KINDS, WEAPONS } from './waves.js';
+import { BLASTS, BOSSES, KINDS, WEAPONS } from './waves.js';
 
 export const PLAYERS = 4;
 const EVERY = 1 / 40, HERD = 1 / 20;             // s between two messages where a player is, and where the zombies are
@@ -52,6 +52,7 @@ export const WORDS = {
   spit: ['host', d => whole(d?.net) && share(d.harm, 1e4) && list(d.balls, 5, b => Array.isArray(b) && b.length === 2 && b.every(point) ? b : null) ? { net: d.net, harm: d.harm, balls: d.balls } : null, URGENT],
   burst: ['host', d => whole(d?.net) ? { net: d.net } : null, URGENT],
   short: ['all', d => whole(d?.net) ? { net: d.net } : null, URGENT],   // whoever says it shot the machine of a Defibrillator
+  rage: ['host', d => { const all = list(d?.all, 48, n => whole(n) ? [n] : null); return all && { all: all.flat() }; }, URGENT],   // a siren screamed, numbers of those who heard it
   clear: ['host', d => ({ boss: d?.boss === true })],
   call: ['host', () => ({})],
   ride: ['host', d => whole(d?.floor, 1e4) ? { floor: d.floor, seed: seedOf(d.seed) } : null],
@@ -59,6 +60,7 @@ export const WORDS = {
   box: ['host', boxOf],
   took: ['all', d => whole(d?.i, 20) ? { i: d.i, part: share(d.part, 1) ? d.part : 0, seat: whole(d.seat, PLAYERS) ? d.seat : null } : null],   // whoever says it stood at the box, part = how much of it the others get as well
   harm: ['all', harmFrom],
+  blast: ['all', d => BLASTS[d?.id] && point(d.at) && point(d.normal) ? few(d, ['at', 'normal', 'id']) : null, URGENT],   // a grenade of whoever says it went off there
   chip: ['all', biteOf],
   glass: ['all', shardsOf, URGENT],
   sync: ['guest', () => ({})]

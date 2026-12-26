@@ -28,7 +28,9 @@ export function createShowing({ shooter }) {
   // main = shots of the player
   function hears(by, own, main) {
     by.each(gun => {
+      const before = gun.onStruck;   // a grenade goes off there
       gun.onStruck = hit => {
+        before?.(hit);
         if (!live() || !impacts || body.targets.includes(hit.object)) return;   // the own body is seen without its head, so there is nothing to compare
         const mine = impacts.add(hit, { main, own: own() });
         if (main) told = [...told, ...mine.map(one => ({ one, at: time }))].slice(-LINES);

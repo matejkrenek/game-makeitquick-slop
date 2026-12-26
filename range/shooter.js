@@ -2,6 +2,7 @@
 //   const shooter = createShooter({ room: 'range' }); createStage3d(host, { actions: { ...shooter.actions }, build: s => shooter.arm(s), frame(dt, s) { shooter.update(dt, s); ... shooter.after(dt, s); } })
 import { KICKS, SHOVES, glide, onTable, whomStrikes, createFirearm, createIdle, createSampler, createWeaponSound, handOn, handOnWall, openGrips } from 'engine';
 import { Euler, Matrix4, Object3D, Quaternion, Vector3 } from 'three';
+import { boom, scorches } from './blast.js';
 import { createBench } from './bench.js';
 import { createWorkbench } from './workbench.js';
 import { createShove, varyOf } from './shove.js';
@@ -14,6 +15,7 @@ import { carried } from './weapons.js';
 import { createDrops } from './drops.js';
 import { FIGHTERS } from './fighters.js';
 import { at as tempo } from './tempo.js';
+import { packOf } from '../arena/supply.js';
 import { STRIKES, kickOf, pushed, shoveOf, STAND, stepTo } from '../arena/strikes.js';
 import { clear } from '../duel/brain.js';
 import { fitting, fittingAt } from './fitting.js';
@@ -69,7 +71,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
   function timesOf(moves, style) {
     const { state, spec, charged } = gun.weapon, rounds = state.magazine?.mag.count ?? 0;
     const open = spec.slide?.sear ? !charged && (!rounds || state.slide.x === 0) : state.stop.held || !state.chamber;   // a bolt that waits at its sear is ready, one on its way with rounds under it gets there
-    const { reload, work: pump } = kind.paces, k = moves === kind.pump ? pump : moves === kind.reload || moves === kind.unload || moves === kind.finish ? reload * boost.reload : 1;
+    const { reload, work: pump } = kind.paces, k = moves === kind.pump && !spec.cylinder ? pump : moves === kind.pump || moves === kind.reload || moves === kind.unload || moves === kind.finish ? reload * boost.reload : 1;   // what breaks open is loaded after a shot, not pumped
     return quickened(moves({ had: !!state.magazine, open, held: state.stop.held, calm: quiet > CALM, wastes: !!shooter.supply, rounds, spare: shooter.supply?.left(kind) ?? Infinity, filled: !!state.chambers?.some(Boolean), cocked: !!state.hammer?.cocked, style }), k);
   }
   function begin(moves, style) {
@@ -304,6 +306,8 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       if (!e.byHand) return drop(gun, e);
       gun.carried = carry = { magazine: e.magazine, at: [0, 0, 0] };   // the hand has it now
     });
+    // A grenade goes off where it meets something
+    if (kind.blast) gun.onStruck = ({ point, normal, object }) => { if (shooter.dud) return; const blast = { at: point.clone(), normal: normal.clone(), id }; shooter.blow(blast, !object.userData.part); shooter.onBlast?.(blast, gun); };
     gun.beam.on = lit;
     strengthen(o); fill(o);
     clothe(o);
@@ -474,6 +478,15 @@ export function createShooter({ room = 'range', table = false, from = null, grou
   const shooter = {
     // Strikes from near. melee = { others: () => puppets or `one` of figures that may be hit, onHit({ one, part, at, way }, id) }, set by the place, null = it hits nobody. crowd: true = a push moves more of them at once, grip() = the one that holds the player or null: V gets it off whatever the hands do and wherever the player looks. What it does to them is up to the place, see arena/strikes.js
     melee: null,
+    onBlast: null,   // ({ at, normal, id: of the weapon }, gun) = a grenade of this one went off, see blast.js. dud = it does nothing, the game of who shot it says where it was
+    dud: false,
+    // An explosion as it is seen, also for a friend whose game says where. marks = it burns what is there
+    blow(blast, marks = true) {
+      const o = made.get(blast.id) ?? [...made.values()][0];
+      o?.gun.gunfire.burst(blast.at, blast.normal);
+      if (marks) scorches(stage.scene).add(blast, stage.person.walls);
+      if (!stage.outside) boom(stage, sfx, blast.at);   // those of others are heard from the place, not from who shot
+    },
     faces: () => [],   // others in the way of a push that this one only shows, without `melee`: whoever is a double of the player
     focus: null,   // the slow motion that has to be earned, see focus.js, set by the place. null = T is free, as on the range
     // How many times quicker the hands load, how many times more rounds are in a magazine and the share of the recoil that is left, for a place where the player gets better, see arena/upgrades.js. A magazine that is in a weapon stays as it is
@@ -511,7 +524,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     supply: null,
     get out() { return !!shooter.supply && shooter.supply.left(kind) <= 0; },   // nothing is left to load
     // Rounds of all weapons the player has with them, in magazines
-    get magazines() { return set.reduce((n, o) => n + (roundsOf(o.gun) + (shooter.supply?.left(o.kind) ?? Infinity)) / o.kind.full, 0); },
+    get magazines() { return set.reduce((n, o) => n + (roundsOf(o.gun) + (shooter.supply?.left(o.kind) ?? Infinity)) / packOf(o.kind), 0); },
     // A box of rounds for all of them, most for the one in the hand, part = how much of the box. Returns how many that one got, null = there is no room for any
     restock(part = 1) {
       const { supply } = shooter, kinds = [kind, ...set.map(o => o.kind).filter(k => k !== kind)];
@@ -522,7 +535,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     },
     // So many magazines more beside the weapon in the hand, or beside every one, at least a round. Returns how many rounds the one in the hand got
     gain(magazines, every = false) {
-      const { supply } = shooter, got = kind => { const n = Math.min(supply.room(kind), Math.max(1, Math.round(magazines * kind.full))); supply.set(kind, supply.left(kind) + n); if (owned?.kind === kind) owned.n += n; return n; };
+      const { supply } = shooter, got = kind => { const n = Math.min(supply.room(kind), Math.max(1, Math.round(magazines * packOf(kind)))); supply.set(kind, supply.left(kind) + n); if (owned?.kind === kind) owned.n += n; return n; };
       if (!supply) return 0;
       if (every) for (const o of set) if (o.kind !== kind) got(o.kind);
       return got(kind);

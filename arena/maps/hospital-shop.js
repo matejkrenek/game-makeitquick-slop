@@ -8,7 +8,7 @@ import { bar } from './things.js';
 
 const SHEET = [0, 1].map(k => Math.max(...Object.values(CELLS).map(c => c[k] + c[k + 2]))), WOOD = '#6a4a30', IRON = '#2f3638', { PI } = Math, grain = (tint = WOOD, o) => ({ tint, uv: 'grain', hit: 'wood', ...o });
 // [picture, u, y, width of its cell in m]
-const WALL = [['ak-47', -1.72, 2.3, 1.6], ['svd', 0, 2.38, 1.7], ['ssg10', 1.72, 2.3, 1.6], ['pump-shotgun', -1.68, 1.72, 1.6], ['mac-10', -0.35, 1.84, 0.85], ['desert-eagle', 0.55, 1.84, 0.72], ['r8-revolver', 1.35, 1.72, 0.74], ['glock-19', 2.1, 1.72, 0.7], ['muzzle-suppressor', -0.55, 1.3, 0.42], ['sight-micro', 0, 1.3, 0.34], ['sight-round', 0.5, 1.3, 0.34], ['rail-laser', 1.05, 1.28, 0.34], ['grip-vertical', 1.6, 1.28, 0.34], ['muzzle-compensator', -1.2, 1.28, 0.34], ['sight-ring', 2.1, 1.28, 0.34]];
+const WALL = [['ak-47', -1.72, 2.3, 1.6], ['svd', 0, 2.38, 1.7], ['ssg10', 1.72, 2.3, 1.6], ['pump-shotgun', -1.68, 1.72, 1.6], ['mac-10', -0.35, 1.84, 0.85], ['desert-eagle', 0.55, 1.84, 0.72], ['r8-revolver', 1.35, 1.72, 0.74], ['glock-19', 2.1, 1.72, 0.7], ['m4', -1.94, 1.36, 1.15], ['muzzle-suppressor', -0.55, 1.3, 0.42], ['sight-micro', 0, 1.3, 0.34], ['sight-round', 0.5, 1.3, 0.34], ['rail-laser', 1.05, 1.28, 0.34], ['grip-vertical', 1.6, 1.28, 0.34], ['muzzle-compensator', -1.2, 1.28, 0.34], ['sight-ring', 2.1, 1.28, 0.34]];
 // A picture of the loadout on a plane w m wide, for the material `wares`
 export function wareOf(id, w) {
   const [x, y, sw, sh] = CELLS[id], g = new THREE.PlaneGeometry(w, w * sh / sw), uv = g.attributes.uv;

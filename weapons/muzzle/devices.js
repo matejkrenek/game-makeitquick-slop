@@ -19,3 +19,11 @@ export const LONG = {
   // As on a pistol, but a rifle has far more gas, so less of it is enough. Loud
   brake: { long: 0.066, mass: 0.12, reach: 0.8, keeps: 1, up: 0.02, side: 0.7, quiet: -9, flash: 0.45, smoke: 0.6, jet: 2, felt: { shove: 0.6 } }
 };
+// Those of pistols on the MP5: the stock is at the shoulder, so everything is further from what it turns around and a little gas has a long arm
+const further = (device, more) => ({ ...device, reach: 0.69, ...more });
+export const STOCKED = {
+  suppressor: further(DEVICES.suppressor, { reach: 0.73 }),
+  compensator: further(DEVICES.compensator, { up: 0.15, felt: { rise: 0.7, shove: 1.1, pace: 1.15 } }),
+  brake: further(DEVICES.brake, { up: 0.02, felt: { rise: 0.95, shove: 0.5 } }),
+  weight: further(DEVICES.weight)
+};
