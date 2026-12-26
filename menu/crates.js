@@ -51,7 +51,7 @@ export const crates = {
       return;
     }
     const won = data.crate === 'won' ? data.won : null, can = collection.crates > 0 && !collection.done;
-    box.innerHTML = `<div class="crate-buy"><button class="push open" data-f="open" data-do="crate-open" ${can ? '' : 'disabled'}>${esc(t(won ? 'Open another' : 'Open'))} <span class="pay">${collection.price}${BRASS}</span></button><p>${esc(note())}</p></div>
+    box.innerHTML = `<div class="crate-buy"><button class="push main" data-f="open" data-do="crate-open" ${can ? '' : 'disabled'}>${esc(t(won ? 'Open another' : 'Open'))} <span class="pay">${collection.price}${BRASS}</span></button><p>${esc(note())}</p></div>
       <div class="drops roll" tabindex="0" role="group" aria-label="${esc(t('What can come out'))}">${drops(won)}</div>${won ? cameOut(data) : ''}`;
     const list = box.querySelector('.drops');
     list.scrollTop = at;

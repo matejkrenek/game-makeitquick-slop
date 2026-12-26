@@ -385,7 +385,7 @@ A duel is won by points, and points come only for a kill. Different tricks right
 - `match.last` is the last kill: `who`, `points`, `times` of the combo, `by` = `head`, `melee` or nothing, `ago` = s before it when its combo began, `moves`
 
 ## Menu
-The menu is HTML over the picture of the game, in `menu/`. A screen of the stage only says which page is open, nothing is drawn on it: `pages('duel', ['away', 'over'])` of `ui/menu.js` makes the screens `duel-away` and `duel-over`. Cards are black with light letters, buttons and what is chosen are light, red is only the accent: colours are the variables at the top of `menu/menu.css`.
+The menu is HTML over the picture of the game, in `menu/`. A screen of the stage only says which page is open, nothing is drawn on it: `pages('duel', ['away', 'over'])` of `ui/menu.js` makes the screens `duel-away` and `duel-over`. Cards are black with light letters, buttons and what is chosen are light. The one button a page is there for is red, `class="push main"`. Colours are the variables at the top of `menu/menu.css`.
 
 `menu/index.js` has what all pages share: the logo, the title, tabs, Back, keys, the song (`song.js`) and brass. Any stage can have it: `createMenu(host, { act, join })` before `createStage3d` (its keys have to come first), `menu.join(stage)` after it, `menu.show(id)` in `onScreen` and `menu.frame()` in `paint`. All modes are connected so.
 

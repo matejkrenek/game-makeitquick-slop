@@ -41,8 +41,7 @@
 .ask h2{margin:0 0 1.4cqw;font-size:3cqw;font-weight:800;font-style:italic;line-height:1.05;text-transform:uppercase}
 .ask p{margin:0 0 .9cqw}
 .ask footer{display:flex;gap:.6cqw;margin:2cqw 0 1cqw;text-shadow:none}
-.ds-menu.ask #panel .push{height:3.2cqw;padding:0 1.6cqw;font-size:1.4cqw;background:var(--light);color:var(--key)}
-.ds-menu.ask #panel .push:hover{background:#fff}
+.ds-menu.ask #panel .push{height:3.2cqw;padding:0 1.6cqw;font-size:1.4cqw}
 .ds-menu.ask #panel .push.faint{background:#0a100a59;color:var(--light);box-shadow:inset 0 0 0 .13cqw var(--light)}
 .ds-menu.ask #panel .push.faint:hover{background:#0a100a99}
 .ask small{font-size:max(9px,1.05cqw);opacity:.85}

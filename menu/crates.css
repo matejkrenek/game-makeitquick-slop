@@ -6,7 +6,6 @@
 /* Crates: the button and all that can come out on the left, the crate stands on the range */
 .p-crates #panel{width:35.5cqw;color:#e6e4d8;text-shadow:0 .05em .14em #060a06c0;display:grid;grid-template-rows:auto 1fr;gap:1.2cqw}
 .p-crates .crate-buy .push{width:100%;height:3.9cqw;font-size:1.75cqw;text-shadow:none;justify-content:space-between;padding:0 1.4cqw}
-.p-crates .push.open{background:var(--hot);color:var(--onhot)!important}.p-crates .push.open:hover{background:color-mix(in srgb,var(--hot) 86%,#fff)}
 .p-crates .crate-buy p{margin:.8cqw 0 0;line-height:1.3;opacity:.85}
 .p-crates .drops{min-height:0;padding-right:.5cqw;scrollbar-color:#e6e4d866 transparent;position:relative}
 .p-crates .drops section+section{margin-top:1cqw}

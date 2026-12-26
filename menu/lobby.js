@@ -74,7 +74,7 @@ export const lobby = {
   draw(page) {
     const { box, id, data: d } = page, place = placeOf(id), ready = alone(id), may = goes(d, ready, place);
     box.innerHTML = `${ready && place === 'arena' && d.record && !find.on ? `<p class="tells">${esc(t(d.record))}</p>` : ''}${crew(d, place)}${doors(d, ready)}<div class="rules">${rules(place, d, ready)}</div>
-      <button class="push play" data-f="play" data-do="play" ${may && !d.loading ? '' : 'disabled'}>${esc(t(d.loading ? 'Loading…' : may || !['making', 'joining', 'waiting'].includes(d.net) ? 'Play' : 'Waiting for players'))}</button>`;
+      <button class="push main play" data-f="play" data-do="play" ${may && !d.loading ? '' : 'disabled'}>${esc(t(d.loading ? 'Loading…' : may || !['making', 'joining', 'waiting'].includes(d.net) ? 'Play' : 'Waiting for players'))}</button>`;
     for (const el of box.querySelectorAll('input')) {
       // The page is not written again under the hand
       el.onfocus = () => { page.hold = true; el.select(); };

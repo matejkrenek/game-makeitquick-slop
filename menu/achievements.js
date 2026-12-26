@@ -32,7 +32,7 @@ export const achievements = {
     page.tabs([['all', t('All'), many('all')], ...Object.entries(GROUPS).map(([id, name]) => [id, t(name), many(id)])], group, id => { group = id; order = null; });
     order ??= all.filter(i => group === 'all' || i.group === group).sort((a, b) => place(a) - place(b)).map(i => i.id);
     const by = new Map(all.map(i => [i.id, i]));
-    page.box.innerHTML = `<div class="sum slab"><b>${has} / ${all.length}</b>${line(has, all.length)}<button class="push" data-f="claim-all" data-do="claim-all" ${sum ? '' : 'disabled'}>${t('Claim all')} ${pays(sum)}</button></div>
+    page.box.innerHTML = `<div class="sum slab"><b>${has} / ${all.length}</b>${line(has, all.length)}<button class="push main" data-f="claim-all" data-do="claim-all" ${sum ? '' : 'disabled'}>${t('Claim all')} ${pays(sum)}</button></div>
       <div class="feats roll" data-roll>${order.map(id => card(by.get(id))).join('')}</div>`;
   },
   does: {

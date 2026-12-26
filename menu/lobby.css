@@ -66,8 +66,7 @@
 .chips button{font-weight:800;font-style:italic;transition:background .12s}
 .chips button:hover{background:#e6e4d82b}
 .ds-menu #panel .chips button[aria-checked=true]{background:var(--light);color:var(--key);text-shadow:none}
-.ds-menu #panel .push.play{background:var(--hot);color:var(--onhot);align-self:flex-start;height:4cqw;margin-top:.5cqw;padding:0 3.4cqw;font-size:2.2cqw;text-transform:uppercase}
-.ds-menu #panel .push.play:hover{background:color-mix(in srgb,var(--hot) 86%,#fff)}
+.ds-menu #panel .push.play{align-self:flex-start;height:4cqw;margin-top:.5cqw;padding:0 3.4cqw;font-size:2.2cqw;text-transform:uppercase}
 
 /* Names in the pause */
 .names{padding:1cqw 1.4cqw;pointer-events:auto}

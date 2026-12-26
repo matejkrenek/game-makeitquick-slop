@@ -47,7 +47,6 @@
 .p-shop .deal p{margin:0;font-size:max(9px,1.1cqw)}
 .p-shop .deal .has{margin-top:.7cqw;opacity:.8}
 .p-shop .deal .push{min-width:17cqw;height:3.4cqw;margin-top:.5cqw;gap:1.2cqw;font-size:1.5cqw;text-shadow:none}
-.p-shop .deal .push.buy{background:var(--hot);color:var(--onhot)!important;justify-content:space-between}
-.p-shop .deal .push.buy:hover{background:color-mix(in srgb,var(--hot) 86%,#fff)}
+.p-shop .deal .push.buy{justify-content:space-between}
 .p-shop .deal .push:disabled{opacity:1;background:#0b0e09d9;color:#ff8a76!important}
 .p-shop .cash{position:absolute;left:92.5cqw;translate:-100% 0;top:calc(4.9cqh - 24cqh);padding:.25cqw .8cqw .35cqw;background:#0b0e09d9;font-size:2cqw;line-height:1.1;font-weight:800;font-style:italic;font-variant-numeric:tabular-nums;color:#e6e4d8}
