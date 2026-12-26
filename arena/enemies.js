@@ -378,7 +378,7 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
     tame: false,   // true = they come to the player, but do not attack
     // Who holds the player: null, or { one, t: s since it began, left: s until it pulls them down }. held = only the zombie, free(one, { way, throws }) = off with it
     get grip() { const { one } = hold; return one && { one, t: one.data.holds.t, left: hold.left }; }, get held() { return hold.one; }, free: (...how) => hold.free(...how),
-    live, dead, puppets, crowd, strike, wound, burst, acid, get flow() { return flow; },
+    live, dead, all, puppets, crowd, strike, wound, burst, acid, get flow() { return flow; },
     // Another map: { area, ... } with the walls of the player already changed
     enter({ area }) { enemies.clear(); flow = createFlow({ ...area, solids: person.walls, radius: 0.34 }); },
     set wave(w) { wave = w; },   // how they have grown, see waveOf() in waves.js. Whoever is already there stays as it came
