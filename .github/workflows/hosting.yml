@@ -21,4 +21,6 @@ jobs:
   hosting:
     if: github.event_name != 'push' || !github.event.repository.private
     uses: matejkrenek/game-slopforge-engine/.github/workflows/hosting.yml@main
+    with:
+      server: ing.r4.websupport.cz   # the machine playdeadstunt.com is on (Active24), the certificate of its FTP is not for the domain
     secrets: inherit
