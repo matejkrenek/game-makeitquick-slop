@@ -217,7 +217,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     if (o.under.at === at) o.quirks.splice(0, Infinity, ...o.kind.grips?.[at - 1]?.idle ?? o.kind.idle ?? []);
   }
   function nextOn(slot, by, o) {
-    const list = o.kind[FITS[slot]], spot = slot === 'sight' ? o.optic : o.rail, at = turned(numbers(list.length), spot.at, by, n => !n || pack.may(slot, list[n - 1].id, o.kind.id));
+    const list = o.kind[FITS[slot]], spot = slot === 'sight' ? o.optic : o.rail, at = turned(numbers(list.length), spot.at, by, n => !n || pack.may(slot, list[n - 1].id));
     chose(o, slot, at);
     return putOn(o, slot, spot, at);
   }
