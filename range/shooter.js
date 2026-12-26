@@ -479,6 +479,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     // How many times quicker the hands load, how many times more rounds are in a magazine and the share of the recoil that is left, for a place where the player gets better, see arena/upgrades.js. A magazine that is in a weapon stays as it is
     get boost() { return boost; }, set boost(to) { boost = { reload: 1, rounds: 1, steady: 1, ...to }; for (const o of made.values()) strengthen(o); },
     combo: null,   // moves that multiply the points of a kill, see combo.js, set by the place
+    talks: false,     // true = the player stands beside somebody to talk to, the key of a kick is for that
     asked: false,     // true = the player chooses something by keys 1 to 3, they do not change the weapon now
     onStrike: null,   // (id, seed) one began
     onStunt: null,    // (id, seed) a roll or a flip began
@@ -725,7 +726,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       if (!climbing) rungs = []; else while (rungs.length && climbing.t >= rungs[0][0]) rungs.shift()[1]();
       const { striking } = s.person;
       if (striking?.at && !striking.landed && trodden) headOf(trodden, striking.at);
-      const kicks = pressed(s, 'kick'), shoves = pressed(s, 'shove');
+      const kicks = !shooter.talks && pressed(s, 'kick'), shoves = pressed(s, 'shove');
       strikes(dt, !working() && (kicks ? 'kick' : shoves && (handy() || gripped()) ? 'shove' : null));
       if (balancing) {   // it shakes with the ground and rises as the slide slows down
         sway += dt;

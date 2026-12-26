@@ -46,6 +46,9 @@ export function signMaterials(words, plain) {
 // Where in the picture: a word, a digit, the arrow
 const at = (x0, x1, row) => (u, v) => [x0 + (x1 - x0) * u, 1 - (row + 1 - v) / ROWS], word = t => at(0.5 - WIDE[t] / 2, 0.5 + WIDE[t] / 2, NAMES.indexOf(t)), digit = n => at(n / 16, (n + 1) / 16, NAMES.length), arrow = () => at(10 / 16, 12 / 16, NAMES.length);
 
+// Only the letters of a word on a flat piece `h` m high, of the material 'sign'
+export function lettering(text, h) { const g = new THREE.PlaneGeometry(h * 8 * WIDE[text], h), uv = g.attributes.uv; for (let i = 0; i < 4; i++) uv.setXY(i, ...word(text)(uv.getX(i), uv.getY(i))); return g; }
+
 // ---- What happened to one sign: how far out of its plane a point of it is
 function harm(rnd, w, h) {
   const dents = Array.from({ length: floor(rnd() * 4) }, () => [rnd.of(-0.5, 0.5) * w, rnd.of(-0.5, 0.5) * h, rnd.of(0.03, 0.09), rnd.of(0.005, 0.014)]), bent = rnd() < 0.42 ? { x: rnd() < 0.5 ? -1 : 1, y: rnd() < 0.6 ? -1 : 1, far: rnd.of(0.07, 0.15), up: rnd.of(0.5, 1.1) } : null, bow = rnd.of(-0.004, 0.004);

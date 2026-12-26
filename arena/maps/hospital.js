@@ -34,7 +34,7 @@ export default (seed = 7, storey = 1) => {
   const [x, z] = show;
   return {
     area, start, yaw: 0, gates, air: 21, plan, light: [0, 1.7, middle(zones.find(o => o.kind === 'foyer').rect)[1] + 2.4],
-    show: { at: [x, z], yaw: -PI / 2, eye: [x - 3.1, 1.35, z - 0.25], look: [x, 1.1, z], fov: 46 },
+    show: plan.shop ? { at: [x, z], yaw: 0, eye: [x - 0.9, 1.5, z + 1.4], look: [x - 0.4, 1.35, z - 3], fov: 46 } : { at: [x, z], yaw: -PI / 2, eye: [x - 3.1, 1.35, z - 0.25], look: [x, 1.1, z], fov: 46 },
     room: 'hall', ground: 'tile',
     floors: [...zones.filter(o => ROOMS[o.type]?.ground === 'rubber').map(o => rect(o.rect, 'rubber')), ...zones.filter(o => ROOMS[o.type]?.ground === 'concrete').map(o => rect(o.rect, 'concrete')), ...doors.map(roomOf).map(r => rect(r, 'concrete')), rect([-LIFT.wide / 2, SOUTH - T / 2, LIFT.wide / 2, SOUTH + T / 2 + LIFT.deep], 'metal')],
     look: { exposure: 1.3, bloom: 0.12, aoReach: [0.55, 0.02], air: { beams: 0.16, lamps: 0.4, thick: 0.004, reach: 26, tint: '#dcf0ea' } },
@@ -47,7 +47,7 @@ async function build(stage, base, shared, plan, gates, storey) {
   // Materials that know the lamps of this floor and what stands in their way
   const lamps = createLamps(scene, { around: { ...await lightOf(plan, bulbs.map(o => ({ ...o, power: o.power * (o.alarm ? 0.3 : 1), color: new THREE.Color(o.color).toArray() })), rest), own: 0.4 } }), m = { ...shared };
   for (const name in m) if (!['lawn', 'bark'].includes(name)) m[name] = lamps.on(m[name]);
-  const kit = createKit(stage, m, base, { quiet: ['lino', 'check', 'white', 'blood', 'dried', 'wet', 'grime', 'glow', 'beacon', 'gloom', 'pane', 'shard', 'panel', 'posters', 'shown', 'films', 'goods', 'telly', 'screens', 'flame'] }), rnd = dice(plan.seed % 99991 + 17);
+  const kit = createKit(stage, m, base, { quiet: ['lino', 'check', 'white', 'blood', 'dried', 'wet', 'grime', 'glow', 'beacon', 'gloom', 'pane', 'shard', 'panel', 'posters', 'shown', 'films', 'goods', 'telly', 'screens', 'flame', 'wares'] }), rnd = dice(plan.seed % 99991 + 17);
   kit.ground(56, 56, 'tile');
   for (const o of zones) {
     const [x0, z0, x1, z1] = o.rect, look = ROOMS[o.type]?.look ?? 'check', { ground } = ROOMS[o.type] ?? { ground: 'tile' };
@@ -66,7 +66,7 @@ async function build(stage, base, shared, plan, gates, storey) {
   dress(kit, plan, dice(plan.seed % 9973 + 5), written);
   await rest();
   ledges(kit, plan);
-  const world = await createOutside(scene, plan, m, rest, storey);
+  const world = plan.shop ? { update() {} } : await createOutside(scene, plan, m, rest, storey);   // the merchant has no windows
   await rest();
   await kit.finish();
   await rest();
@@ -89,12 +89,13 @@ async function build(stage, base, shared, plan, gates, storey) {
 // ---- Light. Always the same number of lamps, see LAMPS in plan.js
 function bulbsOf(plan, theme) {
   const { zones } = plan, list = plan.lit.map((o, i) => {
-    const { type } = zones[o.zone], color = type === 'corridor' ? theme.hall : type === 'surgery' ? '#d9f4ff' : type === 'foyer' ? '#e3f5ea' : theme.rooms[i % theme.rooms.length];
+    const { type } = zones[o.zone], color = type === 'corridor' ? theme.hall : type === 'surgery' ? '#d9f4ff' : type === 'foyer' ? '#e3f5ea' : type === 'shop' ? '#ffd9a0' : theme.rooms[i % theme.rooms.length];
     return { at: o.at, y: type === 'surgery' ? 2.1 : HIGH - 0.12, color, power: o.power * (type === 'corridor' ? 1.2 : 1.55), far: o.far + 1, bad: o.bad, foyer: type === 'foyer' };
   });
   while (list.length < LAMPS - 3) list.push({ at: plan.start, y: 2, color: '#000000', power: 0, far: 0.2 });   // a small floor has less of them, but the number may not change: it would make every shader again
   // Whoever comes from two of the gates is seen as a shadow before a red light first
   for (const d of plan.gates.slice(0, 2)) list.push({ at: [d.at[0] + 0.45 * sin(d.turn), d.at[1] + 0.45 * cos(d.turn)], y: 2.72, color: '#ff2a16', power: 13, far: 7, alarm: true });
+  while (list.length < LAMPS - 1) list.push({ at: plan.start, y: 2, color: '#000000', power: 0, far: 0.2, alarm: true });
   return list;
 }
 // In an alarm the lamps themselves turn red, so no light more is needed and no shader is made again
@@ -189,12 +190,12 @@ function beacon(kit, o) {
 }
 // A lamp, name = the material of its tubes
 export function tubes(kit, name) { kit.box('steel', 1.3, 0.05, 0.3, [0, HIGH - 0.05, 0], { tint: '#cfd5cf', edge: 0.01 }); for (const s of [-0.07, 0.07]) kit.box(name, 1.2, 0.025, 0.035, [0, HIGH - 0.076, s], { edge: 0, uv: 'own' }); }
-function ceiling(kit, { box: [x0, z0, x1, z1], edges, zones, lit, off }, rnd) {
+function ceiling(kit, { box: [x0, z0, x1, z1], edges, zones, lit, off, shop }, rnd) {
   const w = x1 - x0, d = z1 - z0, x = (x0 + x1) / 2, z = (z0 + z1) / 2;
   kit.box('panels', w + T, 0.12, d + T, [x, HIGH, z], { edge: 0 }); kit.box('dark', w + 1, 0.1, d + 1, [x, HIGH + 0.35, z], { edge: 0 });
   kit.solid(w + 7, 0.4, d + 7, [x, HIGH, z], 'concrete');
   // Panels that fell down, some hang on a wire
-  for (let i = 0; i < 44; i++) {
+  for (let i = 0; i < (shop ? 5 : 44); i++) {
     const x = floor(rnd.of(x0 + 1, x1 - 1) / 0.6) * 0.6 + 0.3, z = floor(rnd.of(z0 + 1, z1 - 1) / 0.6) * 0.6 + 0.3;
     if (edges.some(e => abs((e.turn ? x : z) - e.z) < 0.6)) continue;
     kit.box('dark', 0.58, 0.01, 0.58, [x, HIGH - 0.008, z], { edge: 0 });
