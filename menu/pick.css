@@ -5,3 +5,5 @@
 .p-pick .arm b{font-size:1.7cqw;font-weight:800;font-style:italic}
 .p-pick #panel .arm:is(:hover,:focus-visible){background-color:#23271f;box-shadow:inset 0 0 0 .2cqw var(--hot)}
 .p-pick .arm:is(:hover,:focus-visible) .pic{transform:scale(1.07)}
+/* The table under it is bright */
+.p-pick #shade{display:block;background:linear-gradient(90deg,#0a120bd9,#0a120b80 60%,#0a120b40)}
