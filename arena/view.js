@@ -148,7 +148,7 @@ export function createArenaStage(host, { menu, loadout, crates, music }) {
       waiting -= dt;
       data.hint = data.wave ? tr('Next one in {0}', Math.max(1, Math.ceil(waiting))) : '';
       if (waiting > 0) return;
-      wave = waveOf(++data.wave); gap = 0.8; wave.shown = 2.4; enemies.pace = wave.haste; witness.fresh(); harmed = 0;
+      wave = waveOf(++data.wave); gap = 0.8; wave.shown = 2.4; enemies.wave = wave; witness.fresh(); harmed = 0;
       data.message = tr('Wave {0}', data.wave); data.hint = '';
       shooter.sfx.play('wave-start', { force: 1 });
     }
