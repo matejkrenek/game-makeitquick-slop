@@ -45,6 +45,8 @@ export function createCollection(items, store = globalThis.localStorage, shown =
     item: (kind, value) => known.get(idOf(kind, value)) ?? null,
     // What no crate holds everybody has
     owns: (kind, value) => has(idOf(kind, value)),
+    // Everything crates hold, without what is hidden. Some of it comes only to who has the weapon for it
+    get inside() { return items.filter(offered); },
     // How many of a tier: [has, all], without what is hidden
     count(tier) { const all = items.filter(i => i.tier === tier && offered(i)); return [all.filter(i => own.has(i.id)).length, all.length]; },
     earn(n) { if (!(n = whole(n))) return 0; read(); brass += n; changed(); return n; },

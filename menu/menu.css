@@ -65,7 +65,7 @@
 #tabs sup{font-size:.8em;line-height:1;vertical-align:0;background:#e6e4d8;color:#1a1a17;padding:.12em .4em .16em}
 #tabs button[aria-selected=true] sup{background:#1a1a17;color:#e6e4d8}
 #panel b{font-weight:800;font-style:italic}
-#panel button{color:inherit}
+:where(#panel) button{color:inherit}
 
 /* What pages are made of: a plate, a button (dark, never red but for Open of the crates), a price, a list that rolls, a picture of kit.js */
 .slab{position:relative;background:color-mix(in srgb,var(--base) var(--thick),transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--line) 20%,transparent)}

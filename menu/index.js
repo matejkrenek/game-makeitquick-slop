@@ -11,6 +11,7 @@ import { settings } from '../ui/settings.js';
 import { BRASS, esc, number, picture, t, word } from './kit.js';
 import { PAGES, pageOf } from './pages.js';
 import { createSong } from './song.js';
+import { menuSounds } from './sounds.js';
 import { NEW_MENU } from './switch.js';
 
 // Screens of a place whose pages are written draw nothing on the canvas any more, only the note about an achievement. Clicks beside the page still do nothing there
@@ -41,7 +42,7 @@ export function createMenu(host, { act, join }) {
     words(list) {
       page.menu.innerHTML = list.map(([text, id, { count = 0, now = false } = {}], i) => `<button class="item ${i ? '' : 'big'}" data-f="${esc(id)}" data-do="${esc(id)}" ${now ? 'data-now' : ''} style="--grow:min(9.5cqw,${46 / text.length}cqw)">${word(text)}${count ? `<sup>${count}</sup>` : ''}</button>`).join('');
     },
-    sound() {}
+    sound(name) { menuSounds().play(name); }
   };
 
   // What is written on it. What had the focus gets it back, a list stays where it was unless something else is in it
@@ -152,7 +153,7 @@ export function createMenu(host, { act, join }) {
   }, { capture: true });
 
   return {
-    join(made) { stage = made; },
+    join(made) { stage = made; menuSounds().attach(root); },
     show,
     frame() {
       if (!def) return;

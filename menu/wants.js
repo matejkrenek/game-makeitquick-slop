@@ -15,7 +15,7 @@ function draw(page) {
     over.firstElementChild.onclick = e => { if (e.target === e.currentTarget) wants.close(page); };
   }
   const { modes, men } = find.wants, some = modes.filter(id => fits(id, men));
-  over.querySelector('section').innerHTML = `<header><h2 id="what">${esc(t('What to find'))}</h2><button class="shut" data-f="shut" data-do="done" aria-label="${esc(t('Close'))}">×</button></header>
+  over.querySelector('section').innerHTML = `<header><h2 id="what">${esc(t('What to find'))}</h2><button class="shut" data-press="close" data-f="shut" data-do="done" aria-label="${esc(t('Close'))}">×</button></header>
     <h3>${esc(t('Modes'))}</h3><div class="picks">${Object.entries(MODES).map(([id, range]) => `<button class="kind ${fits(id, men) ? '' : 'unfit'}" data-f="mode-${id}" data-do="wants" data-kind="modes" data-id="${id}" aria-pressed="${modes.includes(id)}"><img src="${picture('m-' + id)}" alt="" draggable="false"><b>${esc(nameOf(id))}</b><small>${esc(many(range))}</small></button>`).join('')}</div>
     <h3>${esc(t('How many players'))}</h3><div class="picks">${MEN.map(n => `<button class="men" data-f="men-${n}" data-do="wants" data-kind="men" data-id="${n}" aria-pressed="${men.includes(n)}">${n}</button>`).join('')}</div>
     <footer><p role="status">${esc(some.length ? some.map(nameOf).join(', ') : t('No chosen mode works with that many players.'))}</p>${find.on ? '' : `<button class="push faint" data-f="done" data-do="done">${esc(t('Done'))}</button>`}<button class="push" data-f="seek" data-do="seek" ${some.length ? '' : 'disabled'}>${esc(t(find.on ? 'Done' : 'Find a game'))}</button></footer>`;
@@ -43,7 +43,7 @@ export const wants = {
   },
   key(e, page) {
     const ends = shown && e.key === 'Escape';
-    if (ends) wants.close(page);
+    if (ends) { page.sound('close'); wants.close(page); }
     return ends;
   }
 };

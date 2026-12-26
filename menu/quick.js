@@ -3,6 +3,7 @@ import { PAGE, CODE, SAID } from '../duel/friend.js';
 import { find } from '../game/finding.js';
 import { gamesOf } from '../game/find.js';
 import { esc, t } from './kit.js';
+import { menuSounds } from './sounds.js';
 import { wants } from './wants.js';
 
 const LENS = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15.500 15.500 21 21"/></svg>';
@@ -11,10 +12,19 @@ const KEY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9H21M3 16H2
 let writes = false, typed = '', timer = 0;   // the code is being written, what of it is there
 
 export const clockOf = since => { const s = Math.max(0, Math.floor((Date.now() - since) / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
-// Elements data-since of a page go on without writing it again, which would take a button from under the mouse. Returns what ends it
+// Elements data-since of a page go on without writing it again, which would take a button from under the mouse. The search is heard while such a page is seen, a game has its own sounds. Returns what ends it
+const pages = new Map();
+let clock = 0, heard = false;
+function tick() {
+  const seen = [...pages.keys()].filter(box => box.checkVisibility({ visibilityProperty: true }));
+  for (const box of seen) { for (const el of box.querySelectorAll('[data-since]')) el.textContent = clockOf(+el.dataset.since); pages.get(box)(); }
+  const on = find.on && seen.length > 0;
+  if (on !== heard) menuSounds().search(heard = on);
+}
 export function ticks(box, more = () => {}) {
-  const id = setInterval(() => { for (const el of box.querySelectorAll('[data-since]')) el.textContent = clockOf(+el.dataset.since); more(); }, 250);
-  return () => clearInterval(id);
+  pages.set(box, more);
+  clock ||= setInterval(tick, 250);
+  return () => { pages.delete(box); tick(); if (!pages.size) { clearInterval(clock); clock = 0; } };
 }
 // Why nobody was found. Where the page may not connect players there is a link to the one that may
 export const failedText = () => !find.failed ? '' : find.failed === 'page' ? `${esc(t(SAID.page))} <a href="${PAGE}" target="_blank" rel="noopener">${esc(PAGE.replace(/^https:\/\/|\/$/g, ''))}</a>` : esc(t(SAID[find.failed] ?? SAID.server));
@@ -50,7 +60,7 @@ export const ask = {
   key(e, page) {
     if (wants.key(e, page)) return true;
     if (!writes || page.data.joining) return false;
-    if (e.key === 'Escape') { writes = false; typed = ''; page.redraw(); page.focus('join'); return true; }
+    if (e.key === 'Escape') { writes = false; typed = ''; page.sound('back'); page.redraw(); page.focus('join'); return true; }
     if (e.key === 'Enter' && e.target.id === 'code') { ask.does.come(e.target, page); return true; }
     return false;
   },
