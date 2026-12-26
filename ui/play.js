@@ -57,7 +57,7 @@ function line(g, x, y, w, h, share, color, lost = 0) {
   part(share, color);
 }
 // Life as ten leaning pieces, the last one is only partly full. lost = what was there a moment ago
-function pieces(g, x, y, w, h, now, lost, color) {
+export function pieces(g, x, y, w, h, now, lost, color) {
   const n = 10, gap = 1.3, lean = h * 0.4, wide = (w - lean - gap * (n - 1)) / n;
   const part = (from, to, c) => {
     g.beginPath();
@@ -81,6 +81,16 @@ function card(g, b, { name, mask, hp, whole, shields = 0, focus }, m, dt) {
   m.seen = own ? share : (m.seen ?? share) + (share - (m.seen ?? share)) * min(1, dt * 9);
   line(g, x, b.y + 19.4, long, 1.3, m.seen, ready ? BLUE : BONE);
   if (cap) { g.fillStyle = BLUE; g.fillRect(right - cap, b.y + 17.8, cap, 7.6); put(g, key, right - cap / 2, b.y + 21.7, { font: 'digits', align: 0.5, color: '#0c1116' }); }
+}
+// To the next one or the one before: an arrow and the key, for the two buttons of a mouse a small mouse. x = the end at the plate, way = 1 goes from it to the right
+function button(g, action, x, y, way) {
+  const code = keys.of(action)[0], side = { Mouse0: -1, Mouse2: 1 }[code], wide = side ? 9 : capWidth(keys.name(action)), left = way > 0 ? x : x - wide, tip = x + way * (wide + 9);
+  if (side) {
+    lift(g); g.beginPath(); g.roundRect(left, y - 6.5, 9, 13, 4.5); g.fillStyle = '#12150f'; g.fill(); flat(g);
+    g.save(); g.clip(); g.fillStyle = WHITE; g.fillRect(side < 0 ? left : left + 4.5, y - 6.5, 4.5, 5.6); g.restore();
+    g.strokeStyle = BONE; g.lineWidth = 0.8; g.beginPath(); g.roundRect(left, y - 6.5, 9, 13, 4.5); g.stroke();
+  } else keycap(g, keys.name(action), left, y);
+  lift(g); g.strokeStyle = WHITE; g.lineWidth = 1.4; g.beginPath(); g.moveTo(tip - way * 3.4, y - 3.6); g.lineTo(tip, y); g.lineTo(tip - way * 3.4, y + 3.6); g.stroke(); flat(g);
 }
 // Adds to the path a round lying on its side with the bullet to the right, `w` long and `h` high, x = its left end, y = its middle
 function cartridge(g, x, y, w, h) {
@@ -106,13 +116,21 @@ export const elements = {
     name: 'Player', size: [105, 24], make: {}, props: [],
     draw(g, b, el, { data, memory, dt }) { card(g, b, { name: names.now.me || tr('You'), mask: settings.now.mask, hp: data.hp, whole: data.max_hp, shields: data.shields, focus: data.shooter.focus }, memory, dt); }
   },
-  // Whom a player who fell watches
+  // Whom a player who fell watches, with the buttons that go to the others beside it. How they are watched is in the corner. data.watched = { name, mask, hp, max_hp, ...spectate.about }
   'hud-watched': {
-    name: 'Whom one watches', size: [105, 24], make: {}, props: [],
+    name: 'Whom one watches', size: [130, 34], make: {}, props: [],
     draw(g, b, el, { data: { watched }, memory: m, dt }) {
       if (!watched) return;
       if (m.name !== watched.name) { m.name = watched.name; m.last = m.lost = undefined; }
-      card(g, b, { name: watched.name, mask: watched.mask, hp: watched.hp, whole: watched.max_hp }, m, dt);
+      const { eyes, ends, others } = watched, right = b.x + b.w, mid = b.y + b.h / 2, W = 640 * (b.x + b.w / 2) / 320;
+      plate(g, b.x, b.y, b.w, b.h);
+      card(g, { x: b.x + 5, y: b.y + 5, w: b.w - 10 }, { name: watched.name, mask: watched.mask, hp: watched.hp, whole: watched.max_hp }, m, dt);
+      if (others) { button(g, 'aim', b.x - 8, mid, -1); button(g, 'fire', right + 8, mid, 1); }
+      let x = W - 14;
+      for (const [key, text] of [[keys.name('shove'), eyes ? 'Third person' : 'First person'], ...ends ? [[keys.name('jump'), 'Skip']] : []]) {
+        write(g, text, x, b.y + b.h - 6, { font: 'text', align: 1 }); x -= measure(text, 'text') + 5 + capWidth(key);
+        keycap(g, key, x, b.y + b.h - 6); x -= 12;
+      }
     }
   },
   // The rounds of the magazine as they lie in it. They go up, so it empties from the bottom, and the one in the chamber lies over them. A weapon that was just taken says its name
