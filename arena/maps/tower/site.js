@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { bar, pipe } from '../things.js';
 import { SMALL, cable } from './lines.js';
+import { glass } from './glass.js';
 import { board } from './signs.js';
 import { PIECES } from './plan.js';
 import { steelBox, toolbox } from './toolbox.js';
@@ -120,14 +121,7 @@ export const DRAWN = {
     for (const a of [-1, 1]) for (const b of [-1, 1]) kit.box('painted', 0.04, h - 1.02, 0.04, [a * (w / 2 - 0.02), 1.02, b * (d / 2 - 0.02)], { tint: YELLOW, edge: 0.004 }); for (const b of [-1, 1]) kit.box('painted', w, 0.035, 0.035, [0, h - 0.04, b * (d / 2 - 0.02)], { tint: YELLOW, edge: 0.004 });
     kit.box('painted', 0.12, 0.14, 0.24, [w / 2 - 0.1, h - 0.14, d / 2 - 0.16], { tint: BLACK, edge: 0.015 }); kit.box('stripes', w - 0.2, 0.08, 0.006, [0, 0.955, d / 2 + 0.002], { edge: 0 });
   },
-  // Panes of glass that lean on a frame of wood
-  glass(kit, rnd) {
-    const [[w, h, d]] = PIECES.glass, lean = 0.2;
-    pallet(kit, rnd, w, d); for (const x of [-w / 2 + 0.15, 0, w / 2 - 0.15]) { for (const s of [-1, 1]) kit.box('ply', 0.09, h - 0.12, 0.06, [x, 0.13, s * 0.2], { tint: shade(rnd, '#a58c62'), edge: 0.004, uv: 'grain', turn: [-s * lean, 0, 0] }); kit.box('ply', 0.09, 0.06, 0.4, [x, 0.75, 0], { tint: '#97794e', edge: 0, uv: 'grain' }); }
-    kit.box('ply', w, 0.07, 0.1, [0, h - 0.07, 0], { tint: '#97794e', edge: 0.004, uv: 'grain' });
-    for (const s of [-1, 1]) for (let i = 0; i < 4; i++) kit.box('sheen', w - 0.3 - i * 0.12, h - 0.35 - i * 0.05, 0.012, [rnd.of(-0.04, 0.04), 0.135, s * (0.28 + i * 0.03)], { edge: 0, turn: [-s * lean, 0, 0], tint: shade(rnd, '#7fa39c', 0.08) });
-    for (const x of [-0.7, 0.7]) for (const s of [-1, 1]) kit.box('rubber', 0.05, h - 0.5, 0.008, [x, 0.3, s * 0.41], { tint: ORANGE, edge: 0, turn: [-s * lean, 0, 0] });
-  },
+  glass,   // glass.js
   // Rolls of insulation, two rows
   rolls(kit, rnd) {
     const [[w, h, d]] = PIECES.rolls, r = 0.3, tint = rnd.pick(['#b58f3c', '#a7a08a', '#9c6a5e']); pallet(kit, rnd, w, d);
