@@ -1,9 +1,27 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.75.0', date: '2026-12-26', changes: [
+    ['Twenty new gloves in the crates', 'Dvacet nových rukavic v bednách'],
+    ['For agents and soldiers: black driving gloves with a silver snap, thin leather of an assassin, white ones for a tailcoat, four camouflages and black for the night', 'Pro agenty a vojáky: černé řidičské se stříbrným cvočkem, tenká kůže nájemného vraha, bílé k fraku, čtyři maskáče a černé na noc'],
+    ['For a show: a television show, gloves of banknotes with golden knuckles, a mirror ball and bones as on an X-ray', 'Na parádu: televizní show, rukavice z bankovek se zlatými klouby, diskokoule a kosti jako na rentgenu'],
+    ['For fun: cat paws with claws, hands from a cartoon, yellow ones for washing up, a monster with googly eyes, hot dogs with mustard, a watermelon, a cow and a stitched zombie', 'Pro legraci: kočičí tlapky s drápky, ruce z kresleného filmu, žluté na nádobí, příšerka s vykulenýma očima, párky s hořčicí, meloun, kráva a sešitý zombík']
+  ] },
+  { version: '0.74.1', date: '2026-12-26', changes: [
+    ['Writing on the walls of the hospital is really smeared there in blood by hand: strokes of fingers that run dry, trickles down the wall, smudges and hand prints', 'Nápisy na zdech nemocnice jsou opravdu namazané krví rukou: tahy prstů, které zasychají, stékající kapky, šmouhy a otisky dlaní'],
+    ['Signs over doors and to the lift are metal boards with a frame, bolts and room numbers. Some are dented, rusty, shot through or hang on one side', 'Cedule nad dveřmi a k výtahu jsou plechové tabule s rámem, šrouby a číslem pokoje. Některé jsou promáčklé, rezavé, prostřelené nebo visí na jedné straně']
+  ] },
   { version: '0.74.0', date: '2026-12-26', changes: [
-    ['Eight new gloves in the crates: a television show, gloves of banknotes with golden knuckles, a mirror ball and bones as on an X-ray', 'Osm nových rukavic v bednách: televizní show, rukavice z bankovek se zlatými klouby, diskokoule a kosti jako na rentgenu'],
-    ['Half of them are not serious at all: cat paws with claws, white gloves from a cartoon, yellow ones for washing up with foam on them and a monster with googly eyes', 'Půlka z nich vůbec není vážná: kočičí tlapky s drápky, bílé rukavice z kresleného filmu, žluté na nádobí i s pěnou a příšerka s vykulenýma očima']
+    ['After every boss of the zombie mode the lift stops at a merchant: he sells weapons, sights, muzzles, grips and lasers, and puts your skins on them for free', 'Po každém bossovi v zombie módu zastaví výtah u obchodníka: prodává zbraně, mířidla, nástavce, rukojeti a lasery a zadarmo ti nasadí tvoje skiny'],
+    ['Zombies pay cash: more for stronger ones and for bosses, a half for those your friends finish. It lasts until the end of the game', 'Za zombíky jsou peníze: za silnější a za bosse víc, za ty, které dorazí kamarádi, polovina. Platí do konce hry'],
+    ['Weapons and attachments are no longer among the upgrades for levels and bosses, only the merchant has them', 'Zbraně a doplňky už nejsou mezi vylepšeními za levely a bosse, má je jen obchodník'],
+    ['Seven new upgrades for better earnings: Bounty, Skull money, Payday, Haggler, Savings, Prize fighter and Trophy hunter', 'Sedm nových vylepšení na lepší výdělek: Odměna za hlavu, Hlavy se platí, Výplata, Smlouvání, Úspory, Rváč za peníze a Lovec trofejí']
+  ] },
+  { version: '0.73.2', date: '2026-12-26', changes: [
+    ['Screens in the hospital show only the best: Snake, a crashed computer, brain scans, a sample under a microscope, a pulse and no pulse', 'Obrazovky v nemocnici ukazují jen to nejlepší: hada, spadlý počítač, skeny mozku, vzorek pod mikroskopem, pulz a žádný pulz']
+  ] },
+  { version: '0.73.1', date: '2026-12-26', changes: [
+    ['First aid and ammunition in the zombie mode have new detailed models: an open case with bandages, bottles and a syringe, and an army can full of rounds. A light stick beside them shows where they lie in the dark', 'Lékárničky a náboje v zombie módu mají nové detailní modely: otevřený kufřík s obvazy, lahvičkami a stříkačkou a armádní bedýnku plnou nábojů. Ve tmě je prozradí svítící tyčinka vedle nich']
   ] },
   { version: '0.73.0', date: '2026-12-26', changes: [
     ['The film at the end of a zombie game is far more dramatic: through the eyes of each player, through the eyes of a zombie, with the bullet to its target and from the ground up at those who got you', 'Film na konci hry proti zombíkům je mnohem dramatičtější: očima každého hráče, očima zombíka, s kulkou až k cíli a ze země vzhůru na ty, kdo tě dostali'],

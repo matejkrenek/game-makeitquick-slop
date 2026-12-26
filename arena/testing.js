@@ -38,7 +38,7 @@ export function createTesting() {
     get immortal() { return on() && tests.immortal; },
     get counts() { return !spoiled && !on(); },       // whether this game may pay and be remembered
     get waiting() { return queue.length; },
-    // Once everything is there: { stage, enemies, upgrades, powers, levels, shooter, journey }
+    // Once everything is there: { stage, enemies, upgrades, powers, levels, shooter, journey, shop }
     join(parts) { its = parts; },
     reset() { spoiled = queue.length > 0; },   // another game. Who was called before it begins comes into it
     watch(f) { heard.add(f); },     // f(id) = another screen of the zombie mode is open
@@ -55,10 +55,12 @@ export function createTesting() {
     heal() { spoiled = true; its.stage.data.hp = its.stage.data.max_hp; },
     level(n) { spoiled = true; its.levels.raise(n); },
     prize() { spoiled = true; its.levels.prize(); },
+    cash(n) { spoiled = true; its.shop.gift(n); },
+    get shop() { return its.shop; },
+    free(what, id) { spoiled = true; its.shop.free(what, id); },   // from the merchant, and nothing is paid
     get upgrades() { return its.upgrades.all; },
     give(id) {
       spoiled = true;
-      if (its.upgrades.all.find(u => u.id === id)?.group === 'gear') its.upgrades.drop(id);   // a weapon that was put away can come back
       if (!its.upgrades.take(id)) return;
       if (tests.on) its.powers.wave();   // a vest is whole at once, there may be no wave to wait for
     },

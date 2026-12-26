@@ -1,52 +1,19 @@
 // Everything that stands in the hospital, drawn around its middle with the back to -z. PIECES in plan.js says how large each is, DRAW has the same names. Everything goes into a kit of duel/maps/large/kit.js
 import * as THREE from 'three';
-import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { soft, upright } from '../../duel/maps/large/kit.js';
 import { GOODS, fitting, lining, ware } from './hospital-pictures.js';
 import { COMPUTER, display } from './hospital-screens.js';
 import { mark } from './hospital-surfaces.js';
 import { HIGH, LIFT, SOUTH, T } from './plan.js';
+import { bend, corners, mould, ring, rod, sweep, tyre } from './shapes.js';
 import { bar, pipe, stands } from './things.js';
 
 const { PI, sin, cos, abs, max, min, floor } = Math;
+export { bend, corners, mould, ring, rod, sweep, tyre };
 export const STEEL = '#c3cac7', FRAME = '#d8ddd6';
 export const tube = (kit, points, r = 0.017, tint = STEEL, hit = 'metal') => kit.put('steel', pipe(points, r, 6), [0, 0, 0], { tint, hit });
 export const legs = (kit, w, d, h, r = 0.02, tint = STEEL) => { for (const a of [-1, 1]) for (const b of [-1, 1]) kit.put('steel', new THREE.CylinderGeometry(r, r, h, 8), [a * w / 2, h / 2, b * d / 2], { tint, hit: 'metal' }); };
 export const wheels = (kit, w, d) => { for (const a of [-1, 1]) for (const b of [-1, 1]) kit.put('rubber', new THREE.CylinderGeometry(0.06, 0.06, 0.03, 12).rotateZ(PI / 2), [a * w / 2, 0.06, b * d / 2], { tint: '#1c1e1f' }); };
-// ---- Finer shapes, for things one stands right in front of
-// A line [[x, y, z], ...] with round corners, r = how far from a corner it begins to turn
-export function bend(points, r = 0.04, n = 4) {
-  const p = points.map(q => new THREE.Vector3(...q)), out = [p[0]];
-  for (let i = 1; i < p.length - 1; i++) { const a = p[i - 1].clone().sub(p[i]), b = p[i + 1].clone().sub(p[i]), d = Math.min(r, a.length() * 0.48, b.length() * 0.48), from = a.setLength(d).add(p[i]), to = b.setLength(d).add(p[i]); for (let k = 0; k <= n; k++) { const t = k / n; out.push(from.clone().multiplyScalar((1 - t) ** 2).addScaledVector(p[i], 2 * t * (1 - t)).addScaledVector(to, t * t)); } }
-  return [...out, p.at(-1)];
-}
-export const ring = (r, seg = 10) => Array.from({ length: seg }, (_, i) => [r * cos(i * 2 * PI / seg), r * sin(i * 2 * PI / seg)]);
-// Corners of a rectangle w x h, cut round by r
-export const corners = (w, h, r, n = 3) => [[1, 1], [-1, 1], [-1, -1], [1, -1]].flatMap(([a, b], q) => Array.from({ length: n + 1 }, (_, i) => { const t = (q + i / n) * PI / 2; return [a * (w / 2 - r) + r * cos(t), b * (h / 2 - r) + r * sin(t)]; }));
-// A closed shape: `section` [[across, up], ...] drawn along `points` (vectors). size(i, n) = how large it is there
-export function sweep(points, section, { up = [0, 1, 0], size = () => 1 } = {}) {
-  const n = points.length, m = section.length, pos = [], index = [], N = new THREE.Vector3(...up), dir = i => points[Math.min(n - 1, i + 1)].clone().sub(points[Math.max(0, i - 1)]).normalize();
-  if (abs(N.dot(dir(0))) > 0.95) N.set(0, 0, 1);
-  points.forEach((p, i) => { const t = dir(i), k = size(i, n); N.addScaledVector(t, -N.dot(t)).normalize(); const B = t.clone().cross(N); for (const [u, v] of section) pos.push(...p.clone().addScaledVector(B, u * k).addScaledVector(N, v * k).toArray()); });
-  for (let i = 0; i < n - 1; i++) for (let j = 0; j < m; j++) { const a = i * m + j, b = i * m + (j + 1) % m; index.push(a, a + m, b, b, a + m, b + m); }
-  // Ends have corners of their own, so they stay flat
-  for (const [i, turn] of [[0, 0], [n - 1, 1]]) { const c = pos.length / 3; pos.push(...points[i].toArray(), ...pos.slice(i * m * 3, (i + 1) * m * 3)); for (let j = 0; j < m; j++) { const a = c + 1 + j, b = c + 1 + (j + 1) % m; index.push(c, turn ? b : a, turn ? a : b); } }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(index); g.computeVertexNormals(); return g;
-}
-export const rod = (kit, points, r = 0.012, { r: turn = 0.045, seg = 10, name = 'steel', n = 4, ...o } = {}) => kit.put(name, sweep(bend(points, turn, n), ring(r, seg)), [0, 0, 0], { tint: STEEL, ...o });
-// A moulded sheet w x h, d thick, with round corners r and holes [x, y, w, h], around its middle and facing z. Made once for the page
-const moulds = new Map();
-export function mould(w, h, d, { r = 0.04, holes = [], soft: cut = 0.006, n = 5 } = {}) {
-  const key = JSON.stringify([w, h, d, r, holes, cut, n]);
-  if (!moulds.has(key)) {
-    const e = cut * 0.999, line = (what, a, b, c, q, x = 0, y = 0) => { what.setFromPoints(corners(a, b, q, n).map(([u, v]) => new THREE.Vector2(u + x, v + y))); what.closePath(); return what; };
-    const shape = line(new THREE.Shape(), w - 2 * e, h - 2 * e, 0, Math.max(0.002, r - e)); for (const [x, y, a, b] of holes) shape.holes.push(line(new THREE.Path(), a + 2 * e, b + 2 * e, 0, Math.min(a, b) * 0.49 + e, x, y));
-    moulds.set(key, toCreasedNormals(new THREE.ExtrudeGeometry(shape, { depth: d - 2 * cut, bevelEnabled: true, bevelSize: cut, bevelThickness: cut, bevelSegments: n > 3 ? 2 : 1, curveSegments: n }).translate(0, 0, cut - d / 2), 0.7));
-  }
-  return moulds.get(key);
-}
-// A wheel around x, r large and w wide, with a round tread
-export const tyre = (r, w, seg = 18) => new THREE.LatheGeometry([[r * 0.55, -w / 2], [r * 0.9, -w / 2], [r, -w * 0.22], [r, w * 0.22], [r * 0.9, w / 2], [r * 0.55, w / 2]].map(([a, b]) => new THREE.Vector2(a, b)), seg).rotateZ(-PI / 2);
 // The head of the bed looks to -z
 export function bed(kit, rnd, { sheet = true } = {}) {
   const o = { tint: FRAME, hit: 'metal' };
@@ -212,7 +179,7 @@ function desk(kit, rnd) {
 function reception(kit, rnd) {
   const part = (w, d, x, z) => { kit.box('wood', w, 1.05, d, [x, 0, z], { uv: 'grain', tint: '#8a7a62', hit: 'wood', edge: 0.015 }); kit.box('white2', w + 0.1, 0.05, d + 0.1, [x, 1.05, z], { tint: '#c9cec6', hit: 'wood' }); kit.box('steel', w + 0.02, 0.1, d + 0.02, [x, 0, z], { tint: '#39413f' }); stands(kit, w + 0.1, 1.1, d + 0.1, [x, 0, z], 'wood'); };
   part(4.4, 0.55, 0, 0.72); part(0.55, 1.5, -1.92, -0.3); part(0.55, 1.5, 1.92, -0.3);
-  monitor(kit, rnd, ['records', 'cameras', 'radar'], -0.8, 1.1, 0.66, PI); kit.box('paper', 0.3, 0.05, 0.22, [0.9, 1.1, 0.72], { edge: 0, turn: 0.3 });
+  monitor(kit, rnd, ['snake', 'crash'], -0.8, 1.1, 0.66, PI); kit.box('paper', 0.3, 0.05, 0.22, [0.9, 1.1, 0.72], { edge: 0, turn: 0.3 });
 }
 // A bed on its side, somebody hid behind it
 function thrown(kit) {
@@ -240,7 +207,7 @@ export const DRAW = {
     for (const u of [-1.45, 1.45]) kit.box('steel', 0.04, 0.7, 0.2, [u, 0.89, 0], { tint: STEEL, hit: 'metal' }); for (const y of [1.22, 1.56]) kit.box('steel', 2.94, 0.025, 0.24, [0, y, 0], { tint: STEEL, hit: 'metal' });
     for (const y of [0.89, 1.245, 1.585]) for (let i = 0; i < 11; i++) if (rnd() < 0.62) bottle(kit, rnd, [-1.3 + i * 0.26, y, rnd.of(-0.06, 0.06)]);
   },
-  bench: (kit, rnd) => { cupboard(kit, 1.8); if (rnd() < 0.6) monitor(kit, rnd, ['culture', 'culture', 'log'], rnd.of(-0.5, 0.5), 0.89, -0.1); for (let i = 0; i < 3; i++) bottle(kit, rnd, [rnd.of(-0.8, 0.8), 0.89, rnd.of(-0.2, 0.2)]); },
+  bench: (kit, rnd) => { cupboard(kit, 1.8); if (rnd() < 0.6) monitor(kit, rnd, ['culture', 'culture', 'crash'], rnd.of(-0.5, 0.5), 0.89, -0.1); for (let i = 0; i < 3; i++) bottle(kit, rnd, [rnd.of(-0.8, 0.8), 0.89, rnd.of(-0.2, 0.2)]); },
   counter: kit => { kit.block('steel', 1.8, 0.85, 0.55, [0, 0, 0], 'metal', { tint: '#92a59e' }); kit.box('white2', 1.86, 0.05, 0.6, [0, 0.85, 0]); },
   operating,
   trolley: (kit, rnd) => { legs(kit, 0.6, 0.4, 0.85, 0.014); wheels(kit, 0.6, 0.4); for (const y of [0.25, 0.84]) kit.box('steel', 0.68, 0.025, 0.46, [0, y, 0], { tint: STEEL, hit: 'metal' }); for (let i = 0; i < 7; i++) kit.box('steel', 0.012, 0.006, 0.16, [-0.24 + i * 0.075, 0.866, rnd.of(-0.06, 0.06)], { edge: 0, turn: rnd.of(-0.2, 0.2), tint: '#eef2f0' }); stands(kit, 0.68, 0.87, 0.46, [0, 0, 0], 'metal'); },
