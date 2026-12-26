@@ -1,8 +1,11 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
-  { version: '0.136.2', date: '2026-12-26', changes: [
+  { version: '0.136.3', date: '2026-12-26', changes: [
     ['Skyscraper: six kinds of toolboxes instead of a plain one, from an old steel one to a stack on wheels. Most are open and full of tools, more tools lie around them', 'Mrakodrap: místo jednoduché bedýnky na nářadí je tu šest druhů, od staré plechové po sestavu na kolečkách. Většina je otevřená a plná nářadí, další se válí kolem']
+  ] },
+  { version: '0.136.2', date: '2026-12-26', changes: [
+    ['Skyscraper: the stands that hold pipes are detailed and come in three kinds, welded steel, scaffold tubes and timber, and bullets fly between their legs', 'Mrakodrap: stojany s trubkami jsou propracované a jsou tří druhů, ze svařené oceli, z lešenářských trubek a ze dřeva, a kulky mezi jejich nohama proletí']
   ] },
   { version: '0.136.1', date: '2026-12-26', changes: [
     ['Skyscraper: the generator is built anew, with an engine behind a missing door, a control panel, sockets with a cable, an exhaust, rust and oil under it', 'Mrakodrap: generátor je postavený znovu, má motor za chybějícími dveřmi, ovládací panel, zásuvky s kabelem, výfuk, rez a pod sebou olej']
