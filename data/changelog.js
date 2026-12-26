@@ -1,10 +1,21 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
-  { version: '0.137.0', date: '2026-12-26', changes: [
+  { version: '0.138.0', date: '2026-12-26', changes: [
     ['Skyscraper: the stairs behind the gates lead up to a floor above, with a ceiling, rails and a door nailed shut, and its hole is half covered with boards', 'Mrakodrap: schody za branami vedou do patra nad nimi, se stropem, zábradlím a zatlučenými dveřmi, a jeho otvor je napůl zakrytý prkny'],
     ['The stairs themselves are detailed: every step has its own edge, screws, chips and dirt, the rails are screwed to them', 'Samotné schody jsou propracované: každý má svou hranu, šrouby, otlučená místa a špínu, zábradlí je k nim přišroubované'],
     ['New models of bags of cement, a wheelbarrow, hollow blocks, planks, crates and scaffold tubes on the stairs. The wheelbarrow, blocks and planks on the floors are new too', 'Nové modely pytlů s cementem, kolečka, tvárnic, prken, beden a lešenářských trubek na schodech. Nová jsou i kolečka, tvárnice a prkna po patrech']
+  ] },
+  { version: '0.137.1', date: '2026-12-26', changes: [
+    ['Skyscraper: bands on pipes and signs on boards say what they should again', 'Mrakodrap: pruhy na trubkách a cedulky na rozvaděčích zase ukazují to, co mají']
+  ] },
+  { version: '0.137.0', date: '2026-12-26', changes: [
+    ['Skyscraper: real pipes and cables. Pipes on the stands are hollow, strapped and capped, water pipes, sprinklers, drains and a tray of cables hang from the ceiling, valves and pipes go up the walls', 'Mrakodrap: opravdové trubky a kabely. Trubky na stojanech jsou duté, stažené páskou a se záslepkami, pod stropem vedou vodovodní trubky, hasicí rozvod, odpady a rošt s kabely, po zdech stoupají trubky s ventily'],
+    ['Skyscraper: cables lead over the floor from boards and sockets on the columns, cable drums are really wound and bulbs hang over the floors without a ceiling', 'Mrakodrap: po zemi vedou kabely z rozvaděčů a zásuvek na sloupech, cívky mají opravdu navinutý kabel a nad patry bez stropu visí žárovky']
+  ] },
+  { version: '0.136.5', date: '2026-12-26', changes: [
+    ['Skyscraper: the racks of glass are built anew, steel frames on wheels with bare panes, double glazing or finished windows, belts and labels', 'Mrakodrap: stojany na sklo jsou postavené znovu, ocelové rámy na kolečkách s tabulemi, dvojskly nebo hotovými okny, s popruhy a štítky'],
+    ['The glass on them is real: a bullet cracks it, the next one or a kick breaks it, and you can shoot through', 'Sklo na nich je opravdové: kulka ho nakřápne, další nebo kop ho rozbije a dá se střílet skrz']
   ] },
   { version: '0.136.4', date: '2026-12-26', changes: [
     ['Skyscraper: six kinds of toolboxes instead of a plain one, from an old steel one to a stack on wheels. Most are open and full of tools, more tools lie around them', 'Mrakodrap: místo jednoduché bedýnky na nářadí je tu šest druhů, od staré plechové po sestavu na kolečkách. Většina je otevřená a plná nářadí, další se válí kolem']

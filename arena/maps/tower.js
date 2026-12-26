@@ -10,8 +10,9 @@ import { ledges } from './hospital.js';
 import { liftMaterials } from './lift.js';
 import { MOON, createOutside, outsideMaterials } from './outside.js';
 import { LIFT, SOUTH, T } from './plan.js';
-import { bar, doorGate, flicker, pipe, roomOf, signals, windowGate } from './things.js';
+import { bar, doorGate, flicker, roomOf, signals, windowGate } from './things.js';
 import { cage, createHoist, STOREY } from './tower/hoist.js';
+import { ceiling, ground } from './tower/lines.js';
 import { towerMaterials } from './tower/materials.js';
 import { sign } from './tower/signs.js';
 import { AREA, BOX, CORE, DOOR, KINDS, LAMPS, LENT, POSTS, RAIL, planTower, shellOf } from './tower/plan.js';
@@ -40,12 +41,13 @@ export default (seed = 7, storey = 1) => {
 
 async function build(stage, base, m, plan, gates, storey) {
   const rest = pace(), { scene, person } = stage, how = { ...KINDS[plan.kind], theme: plan.theme }, afar = createAfar(), rnd = dice(plan.seed % 99991 + 17);
-  const kit = createKit({ scene, person }, m, base, { quiet: ['slab', 'blood', 'dried', 'wet', 'grime', 'wire', 'net', 'flood', 'floodBad', 'cagelight', 'pit', 'boards', 'mixer', 'racks', 'glow', 'gloom', 'tarp', 'sheet', 'lit', 'shown', 'films', 'goods', 'telly', 'screens', 'wares'], afar });
+  const kit = createKit({ scene, person }, m, base, { quiet: ['slab', 'blood', 'dried', 'wet', 'grime', 'wire', 'net', 'flood', 'floodBad', 'cagelight', 'pit', 'boards', 'bands', 'labels', 'mixer', 'racks', 'glow', 'gloom', 'tarp', 'sheet', 'lit', 'shown', 'films', 'goods', 'telly', 'screens', 'wares'], afar });
   shell(kit, plan, how);
   floor(kit, plan, how, rnd);
   await rest();
   above(kit, plan, how, rnd);
   await rest();
+  if (!plan.shop) { ceiling(kit, plan, how, dice(plan.seed % 9967 + 5)); await rest(); ground(kit, plan, how, dice(plan.seed % 9949 + 9)); await rest(); }
   if (plan.shop) { shop(kit, plan, rnd); await rest(); } else {
     posts(kit, plan, how, rnd); core(kit, plan, how, rnd);
     await rest();
@@ -151,7 +153,6 @@ function above(kit, plan, { high, open }, rnd) {
     if (kind === 'offices') {
       // The frame of a lower ceiling, most of its plates never came, a duct
       for (const x of [-8.5, 8.5]) { const a = z - (d - 3) / 2, b = z + (d - 3) / 2, cut = core && inCore(x, core.at[1]); for (const [p, q] of cut ? [[a, core.rect[1]], [core.rect[3], b]] : [[a, b]]) if (q - p > 0.1) kit.box('iron', 0.62, 0.4, q - p, [x, high - 0.48, (p + q) / 2], { tint: '#9aa2a5', edge: 0.02 }); for (let v = Z0 + 1.4; v < SOUTH - 2; v += 1.3) if (!inCore(x, v)) kit.box('iron', 0.66, 0.44, 0.05, [x, high - 0.5, v], { tint: '#838b8e', edge: 0.008 }); }
-      for (let i = 0; i < 10; i++) { const x = rnd.of(-3.5, 3.5), v = rnd.of(Z0 + 2, SOUTH - 2); const wire = pipe([[x, high, v], [x + 0.1, high - 0.5, v], [x - 0.05, high - rnd.of(0.8, 1.2), v + 0.1]], 0.012, 5), tint = rnd.pick(['#1a1c1e', '#8a5a1c', '#27566e']); if (!inCore(x, v)) kit.put('rubber', wire, [0, 0, 0], { tint }); }
     } else {
       // Boards and props that still hold the fresh concrete along two edges
       for (const s of [-1, 1]) { kit.box('ply', 3, 0.03, d - 2, [s * 14.9, high - 0.04, z], { tint: '#b3935f', edge: 0, uv: 'grain' }); for (let v = Z0 + 2; v < SOUTH - 1; v += 1.2) kit.box('ply', 3, 0.12, 0.09, [s * 14.9, high - 0.16, v], { tint: '#9a7d50', edge: 0, uv: 'grain' }); }
@@ -178,7 +179,6 @@ function posts(kit, { kind, lit, theme }, { high, open }, rnd) {
     const z = W / 2, name = i === 2 ? 'floodBad' : 'flood';
     kit.box('painted', 0.5, 0.06, 0.05, [0, 2.95, z + 0.02], { tint: '#23272a' }); kit.box('iron', 0.04, 0.05, 0.22, [0, 2.95, z + 0.12], { tint: '#8d9598', edge: 0 });
     kit.within([0, 2.93, z + 0.24], [0.5, 0, 0], () => { kit.box('painted', 0.46, 0.32, 0.09, [0, -0.16, 0], { tint: '#23272a', edge: 0.015 }); kit.box(name, 0.4, 0.26, 0.012, [0, -0.13, 0.045], { edge: 0, uv: 'own' }); for (let k = 0; k < 5; k++) kit.box('painted', 0.44, 0.02, 0.05, [0, -0.13 + k * 0.06, -0.06], { tint: '#16191b', edge: 0 }); });
-    kit.put('rubber', pipe([[0.1, 2.9, z + 0.05], [0.16, 2.2, z + 0.03], [0.14, 1, z + 0.03], [0.2, 0.05, z + 0.05], [0.7, 0.02, z + 0.4]], 0.012, 6, 20), [0, 0, 0], { tint: '#c0561b' });
   });
 }
 // The core: a box of concrete, two doorways to its stairs, which go up to the next floor, see tower/stairs.js
