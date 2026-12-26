@@ -56,7 +56,7 @@ const LOBBY = ['walker', 'runner', 'brute', 'bloater'];   // who stands beside t
 // menu() = back to the main menu, or to the screen of it that is given, loadout() and crates() = open them and come back, see game/view.js
 export function createArenaStage(host, { menu, loadout, crates, music }) {
   const heat = createHeat(), shooter = createShooter({ room: 'arena', fighter: 'player' }), from = new Vector3(), wounds = createWounds(shooter), veil = createVeil(maps), places = new Map(), camera = new PerspectiveCamera(40, 1, 0.05, 250);
-  let place = null, enemies = null, body = null, blood = null, wave = null, waiting = 2.5, gap = 0, calm = 0, over = false, changing = null, soon = 0, lobby = false, last = 0, burnt = 0, burning = 0;
+  let place = null, enemies = null, body = null, blood = null, wave = null, waiting = 2.5, gap = 0, calm = 0, over = false, changing = null, soon = 0, lobby = false, last = 0, burnt = 0, burning = 0, harmed = 0;
   const focus = shooter.focus = createFocusing(shooter, { may: () => !over, pays: 0.35 });   // there is always somebody to hit
   const combo = shooter.combo = createComboing(shooter, { may: () => !over });
   const tell = achieve(shooter.sfx), witness = createWitness(shooter, { tell });   // for achievements
@@ -119,6 +119,7 @@ export function createArenaStage(host, { menu, loadout, crates, music }) {
   // one = who did it, null = the player or `acid` on the ground
   function hurt(harm, one = null, by = '') {
     if (over) return;
+    harmed += harm;
     if (by === 'acid') { burnt += harm; if (burning > 0) return; harm = burnt; burnt = 0; burning = BURNS; }
     const { data, person } = stage;
     data.hp = Math.max(0, data.hp - harm); calm = 0;
@@ -147,7 +148,7 @@ export function createArenaStage(host, { menu, loadout, crates, music }) {
       waiting -= dt;
       data.hint = data.wave ? tr('Next one in {0}', Math.max(1, Math.ceil(waiting))) : '';
       if (waiting > 0) return;
-      wave = waveOf(++data.wave); gap = 0.8; wave.shown = 2.4; enemies.pace = wave.haste; witness.fresh();
+      wave = waveOf(++data.wave); gap = 0.8; wave.shown = 2.4; enemies.pace = wave.haste; witness.fresh(); harmed = 0;
       data.message = tr('Wave {0}', data.wave); data.hint = '';
       shooter.sfx.play('wave-start', { force: 1 });
     }
@@ -157,7 +158,7 @@ export function createArenaStage(host, { menu, loadout, crates, music }) {
       const gate = gateFor(wave.list[0]);
       if (gate && enemies.add(wave.list[0], gate)) { wave.list.shift(); gate.alarm?.(); gap = wave.gap * (0.6 + Math.random() * 0.8); } else gap = 0.3;
     }
-    if (!wave.list.length && !enemies.live.length) { wave = null; waiting = REST; pay(forWave(data.wave)); tell('wave', { n: data.wave, shots: witness.shots }); data.message = tr('Clear'); enemies.sweep(); }
+    if (!wave.list.length && !enemies.live.length) { wave = null; waiting = REST; pay(forWave(data.wave)); tell('wave', { n: data.wave, shots: witness.shots, used: witness.used, harm: harmed }); data.message = tr('Clear'); enemies.sweep(); }
   }
   const stage = createStage3d(host, {
     look: LOOK,
@@ -180,11 +181,12 @@ export function createArenaStage(host, { menu, loadout, crates, music }) {
       enemies = await createEnemies(s, shooter, blood, {
         say, ear, onHurt: hurt,
         onHit(one, part, dead, strike = null) { wounds.mark(dead); focus.hit(harmOf(strike ?? shooter.kind.id, part), { part, far: Math.hypot(one.position.x - s.person.position.x, one.position.z - s.person.position.z), strike }); },
-        onKill(one, part, strike = null) {
+        onKill(one, part, strike, doing) {
           const play = combo.play(), by = finishOf(strike ?? shooter.kind.id, part), points = pointsOf(play.times, { by, base: one.data.kind.points });
           s.data.kills++; s.data.score += points; combo.pays(points, { ...play, by });
-          witness.kill({ strike, part, play, far: one.position.distanceTo(s.person.position), hp: s.data.hp / PLAYER.health, foe: Object.keys(KINDS).find(id => KINDS[id] === one.data.kind) });
-        }
+          if (doing) witness.kill({ ...doing, headless: one.gone.has('head'), strike, part, play, far: one.position.distanceTo(s.person.position), hp: s.data.hp / PLAYER.health, foe: Object.keys(KINDS).find(id => KINDS[id] === one.data.kind) });
+        },
+        onBurst(one, kills, mine) { tell('burst', { kills, mine }); }
       });
       enemies.enter(place.map);
       shooter.melee = { others: () => enemies.live, onHit: enemies.strike };

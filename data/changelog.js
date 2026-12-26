@@ -1,6 +1,10 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.28.0', date: '2026-12-26', changes: [
+    ['Achievements for zombies, on a page of their own: waves, heads, legs, windows, one shot for two and more', 'Achievementy za zombíky na vlastní záložce: vlny, hlavy, nohy, okna, dva jednou ranou a další'],
+    ['Bare knuckles is for any wave cleared without a shot', 'Achievement Holýma rukama je za kteroukoli vlnu bez výstřelu']
+  ] },
   { version: '0.27.0', date: '2026-12-26', changes: [
     ['Zombies are played only in the hospital now, and it is darker and bloodier: alarm lights, barricades, body bags, writing on the walls', 'Zombíci se teď hrají jen v nemocnici a ta je temnější a krvavější: poplašná světla, barikády, pytle s mrtvými, nápisy na zdech'],
     ['The first wave has 20 zombies, the next ones even more, and all kinds come sooner', 'První vlna má 20 zombíků, další ještě víc a všechny druhy chodí dřív'],
