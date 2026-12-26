@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { hands as glock, skins } from '../../weapons/glock-19/grips.js';
 import { hands as ak } from '../../weapons/ak-47/grips.js';
+import { hands as carbine } from '../../weapons/m4/grips.js';
 import { hands as colt } from '../../weapons/colt-1911/grips.js';
 import { hands as eagle } from '../../weapons/desert-eagle/grips.js';
 import { hands as revolver } from '../../weapons/r8-revolver/grips.js';
@@ -23,6 +24,7 @@ import { hands as marksman } from '../../weapons/svd/grips.js';
 import { hands as sniper } from '../../weapons/ssg10/grips.js';
 import { shooting as launcherShooting } from '../../weapons/m79/shooting.js';
 import { shooting as akShooting } from '../../weapons/ak-47/shooting.js';
+import { shooting as m4Shooting } from '../../weapons/m4/shooting.js';
 import { shooting as pumpShooting } from '../../weapons/pump-shotgun/shooting.js';
 import { shooting as saigaShooting } from '../../weapons/saiga-12/shooting.js';
 import { shooting as svdShooting } from '../../weapons/svd/shooting.js';
@@ -31,7 +33,7 @@ import { beltFed } from '../../range/belt.js';
 import { bolting, inspectingBolt, reloadingBolt, unloadingBolt } from '../../range/bolt.js';
 import { finishing, inspectingPump, reloadingShells, unloadingShells } from '../../range/pump.js';
 import { inspecting, inspectingRifle } from '../../range/inspects.js';
-import { reloading, reloadingMarksman, reloadingRifle, reloadingShotgun, unloading, unloadingRifle } from '../../range/moves.js';
+import { reloading, reloadingCarbine, reloadingMarksman, reloadingRifle, reloadingShotgun, unloading, unloadingCarbine, unloadingRifle } from '../../range/moves.js';
 import { classic, massive } from '../../range/ways.js';
 
 const model = name => JSON.parse(readFileSync(new URL(`../../models/${name}.gltf.json`, import.meta.url))), nodes = file => new Set(file.nodes.map(n => n.name));
@@ -43,7 +45,7 @@ const waysOf = ({ reload, inspect }) => [
   ...Object.keys(reload.ways.out).flatMap(out => Object.keys(reload.ways.into).flatMap(into => Object.keys(reload.ways.close).map(close => now => reload({ ...now, style: { out, into, close } })))),
   ...Object.keys(inspect.ways).map(style => now => inspect({ ...now, style }))
 ];
-const WEAPONS = [['m79', launcher, [...waysOf(breaking), breaking.unload]], ['m249', saw, [beltFed.unload, ...['drop', 'tear'].flatMap(out => ['slam', 'press'].map(close => now => beltFed.reload({ ...now, style: { out, close } }))), ...Object.keys(beltFed.inspect.ways).map(style => now => beltFed.inspect({ ...now, style }))]], ...['glock-19', ...LIKE_GLOCK].map(name => [name, glock, [reloading, unloading, inspecting]]), ['ak-47', ak, [reloadingRifle, unloadingRifle, inspectingRifle]], ['saiga-12', saiga, [reloadingShotgun, unloadingRifle, ...Object.keys(inspectingRifle.ways).map(style => now => inspectingRifle({ ...now, style }))]], ['svd', marksman, [reloadingMarksman, unloadingRifle, ...Object.keys(inspectingRifle.ways).map(style => now => inspectingRifle({ ...now, style }))]], ['pump-shotgun', pump, [reloadingShells, unloadingShells, inspectingPump, finishing]], ['ssg10', sniper, [reloadingBolt, unloadingBolt, ...[bolting, inspectingBolt].flatMap(move => Object.keys(move.ways).map(style => now => move({ ...now, style })))]], ['desert-eagle', eagle, [...waysOf(massive), massive.unload]], ['colt-1911', colt, [...waysOf(classic), classic.unload]], ['r8-revolver', revolver, [...waysOf(wheelgun), wheelgun.unload]], ['mac-10', mac, [...waysOf(openBolt), openBolt.unload]], ['mp5', mp5, [...waysOf(slapped), slapped.unload]]];
+const WEAPONS = [['m79', launcher, [...waysOf(breaking), breaking.unload]], ['m249', saw, [beltFed.unload, ...['drop', 'tear'].flatMap(out => ['slam', 'press'].map(close => now => beltFed.reload({ ...now, style: { out, close } }))), ...Object.keys(beltFed.inspect.ways).map(style => now => beltFed.inspect({ ...now, style }))]], ...['glock-19', ...LIKE_GLOCK].map(name => [name, glock, [reloading, unloading, inspecting]]), ['ak-47', ak, [reloadingRifle, unloadingRifle, inspectingRifle]], ['saiga-12', saiga, [reloadingShotgun, unloadingRifle, ...Object.keys(inspectingRifle.ways).map(style => now => inspectingRifle({ ...now, style }))]], ['svd', marksman, [reloadingMarksman, unloadingRifle, ...Object.keys(inspectingRifle.ways).map(style => now => inspectingRifle({ ...now, style }))]], ['m4', carbine, [reloadingCarbine, now => reloadingCarbine({ ...now, held: now.open }), unloadingCarbine, ...Object.keys(inspectingRifle.ways).map(style => now => inspectingRifle({ ...now, style }))]], ['pump-shotgun', pump, [reloadingShells, unloadingShells, inspectingPump, finishing]], ['ssg10', sniper, [reloadingBolt, unloadingBolt, ...[bolting, inspectingBolt].flatMap(move => Object.keys(move.ways).map(style => now => move({ ...now, style })))]], ['desert-eagle', eagle, [...waysOf(massive), massive.unload]], ['colt-1911', colt, [...waysOf(classic), classic.unload]], ['r8-revolver', revolver, [...waysOf(wheelgun), wheelgun.unload]], ['mac-10', mac, [...waysOf(openBolt), openBolt.unload]], ['mp5', mp5, [...waysOf(slapped), slapped.unload]]];
 
 for (const [name, hands] of WEAPONS) test(`${name}: every grip has a place, a turn and five fingers`, () => {
   const { grips } = hands, ids = idsOf(hands);
@@ -97,7 +99,7 @@ for (const [name, hands, moves] of WEAPONS) test(`${name}: hands on the range us
 
 // Seen from the outside a long weapon is at the shoulder and the body stands sideways behind it, see hold() in engine/3d/person.js. The arm is 0.52 m long and a hand further than that pulls the shoulder after it. This counts the shoulder without its own reach forward, about 7 cm too little
 const REACH = 0.45, SHOULDERS = 0.32;
-const LONG = [['ak-47', ak, akShooting], ['pump-shotgun', pump, pumpShooting], ['ssg10', sniper, ssgShooting], ['svd', marksman, svdShooting], ['m249', saw, sawShooting], ['saiga-12', saiga, saigaShooting], ['mp5', mp5, mp5Shooting], ['m79', launcher, launcherShooting]];
+const LONG = [['ak-47', ak, akShooting], ['pump-shotgun', pump, pumpShooting], ['ssg10', sniper, ssgShooting], ['svd', marksman, svdShooting], ['m249', saw, sawShooting], ['saiga-12', saiga, saigaShooting], ['mp5', mp5, mp5Shooting], ['m4', carbine, m4Shooting], ['m79', launcher, launcherShooting]];
 test('every long weapon has its end of the stock and its hands are tested', () => {
   const ids = [...readFileSync(new URL('../../range/weapons.js', import.meta.url), 'utf8').matchAll(/id: '([^']+)', slot: 'long'(?!.*small: true)/g)].map(m => m[1]);   // a small one is held as a pistol
   assert.deepEqual(ids.sort(), LONG.map(([name]) => name).sort());

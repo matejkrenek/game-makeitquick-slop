@@ -1,10 +1,18 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
-  { version: '0.128.0', date: '2026-12-26', changes: [
+  { version: '0.129.0', date: '2026-12-26', changes: [
     ['New weapon: the M79 grenade launcher. One grenade blows up a whole crowd, then it needs a reload', 'Nová zbraň: granátomet M79. Jeden granát smete celý dav, pak se musí nabít'],
     ['The explosion hurts you too when you stand close, throws bodies, breaks glass and leaves a black mark', 'Výbuch zblízka zraní i tebe, odhazuje těla, rozbíjí sklo a nechá černou skvrnu'],
     ['It is in crates, the loadout and all duels, and the merchant sells it for $3000', 'Je v bednách, ve výbavě i ve všech soubojích a obchodník ho prodává za $3000']
+  ] },
+  { version: '0.128.1', date: '2026-12-26', changes: [
+    ['Zombies: a hitch at the start of the game is gone', 'Zombíci: zmizelo zaseknutí na začátku hry']
+  ] },
+  { version: '0.128.0', date: '2026-12-26', changes: [
+    ['New weapon: the M4, an automatic rifle. It shoots quicker than the AK-47, kicks less and is more accurate, but its hits are weaker', 'Nová zbraň: automatická puška M4. Střílí rychleji než AK-47, méně kope a je přesnější, ale má slabší zásah'],
+    ['It comes from crates, can be chosen for a duel and the merchant sells it for $2200', 'Padá z beden, jde vybrat pro 1v1 a obchodník ji prodává za $2200'],
+    ['It takes sights, a muzzle brake, grips, a laser and a light', 'Jdou na ni mířidla, úsťová brzda, rukojeti, laser i světlo']
   ] },
   { version: '0.127.1', date: '2026-12-26', changes: [
     ['The M249 takes no attachments any more, only skins', 'Na M249 už nejdou žádné doplňky, jen skiny']

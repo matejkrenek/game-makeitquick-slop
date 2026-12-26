@@ -18,6 +18,10 @@ import { mechanics as glockMechanics } from '../weapons/glock-19/mechanics.js';
 import { shooting as glockShooting } from '../weapons/glock-19/shooting.js';
 import { czP10c } from '../weapons/cz-p10c/pistol.js';
 import { waltherPdp } from '../weapons/walther-pdp/pistol.js';
+import { m4 } from '../weapons/m4/parts.js';
+import { hands as m4Hands } from '../weapons/m4/grips.js';
+import { mechanics as m4Mechanics } from '../weapons/m4/mechanics.js';
+import { shooting as m4Shooting } from '../weapons/m4/shooting.js';
 import { ak47 } from '../weapons/ak-47/parts.js';
 import { hands as akHands } from '../weapons/ak-47/grips.js';
 import { mechanics as akMechanics } from '../weapons/ak-47/mechanics.js';
@@ -68,10 +72,10 @@ import { svd } from '../weapons/svd/parts.js';
 import { shooting as svdShooting } from '../weapons/svd/shooting.js';
 import { COATS, finishes } from '../weapons/finishes.js';
 import { inside } from '../weapons/inside.js';
-import { akSights, coltSights, deagleSights, glockSights, macSights, mp5Sights, pumpSights, r8Sights } from '../weapons/sights/sights.js';
+import { akSights, m4Sights, coltSights, deagleSights, glockSights, macSights, mp5Sights, pumpSights, r8Sights } from '../weapons/sights/sights.js';
 import { RAILS } from '../weapons/rail/rails.js';
-import { akMuzzles, coltMuzzles, macMuzzles, pistolMuzzles, pumpMuzzles, saigaMuzzles } from '../weapons/muzzle/muzzles.js';
-import { akGrips, saigaGrips, ssgGrips, svdGrips } from '../weapons/foregrips/foregrips.js';
+import { akMuzzles, m4Muzzles, coltMuzzles, macMuzzles, pistolMuzzles, pumpMuzzles, saigaMuzzles } from '../weapons/muzzle/muzzles.js';
+import { akGrips, m4Grips, saigaGrips, ssgGrips, svdGrips } from '../weapons/foregrips/foregrips.js';
 import { beltFed } from './belt.js';
 import { bolting, inspectingBolt, reloadingBolt, unloadingBolt } from './bolt.js';
 import { breaking } from './breakopen.js';
@@ -80,12 +84,12 @@ import { inspecting, inspectingRifle } from './inspects.js';
 import { classic, massive, quick, steady } from './ways.js';
 import { finishing, inspectingPump, pumping, reloadingShells, unloadingShells } from './pump.js';
 import { openBolt } from './openbolt.js';
-import { reloading, reloadingMarksman, reloadingRifle, reloadingShotgun, unloading, unloadingRifle } from './moves.js';
+import { reloading, reloadingCarbine, reloadingMarksman, reloadingRifle, reloadingShotgun, unloading, unloadingCarbine, unloadingRifle } from './moves.js';
 import { wheelgun } from './revolver.js';
 import { slapped } from './slap.js';
 
-const coatOf = { 'ak-47': COATS.long, 'pump-shotgun': COATS.long, 'saiga-12': COATS.long, 'desert-eagle': COATS.open, 'ssg10': COATS.bolted, 'svd': COATS.scoped, 'r8-revolver': COATS.revolver, 'mac-10': COATS.machine, 'm249': COATS.belted, 'mp5': COATS.roller, 'm79': COATS.breaking };
-const IN_GAME = ['glock-19', 'cz-p10c', 'walther-pdp', 'pump-shotgun', 'desert-eagle', 'ak-47', 'colt-1911', 'r8-revolver', 'ssg10', 'svd', 'mac-10', 'm249', 'saiga-12', 'mp5', 'm79'];
+const coatOf = { 'ak-47': COATS.long, 'pump-shotgun': COATS.long, 'saiga-12': COATS.long, 'desert-eagle': COATS.open, 'ssg10': COATS.bolted, 'svd': COATS.scoped, 'r8-revolver': COATS.revolver, 'mac-10': COATS.machine, 'm249': COATS.belted, 'mp5': COATS.roller, 'm4': COATS.long, 'm79': COATS.breaking };
+const IN_GAME = ['glock-19', 'cz-p10c', 'walther-pdp', 'pump-shotgun', 'desert-eagle', 'ak-47', 'colt-1911', 'r8-revolver', 'ssg10', 'svd', 'mac-10', 'm249', 'saiga-12', 'mp5', 'm4', 'm79'];
 export const arsenal = [
   {
     id: 'glock-19', name: 'Glock 19', data: { ...glock19, mechanics: glockMechanics, shooting: glockShooting, hands: glockHands },
@@ -154,6 +158,10 @@ export const arsenal = [
   }, {
     id: 'mp5', slot: 'long', name: 'MP5', data: { ...mp5, mechanics: mp5Mechanics, shooting: mp5Shooting, hands: mp5Hands }, ...slapped,
     full: 30, sights: mp5Sights, from: [-0.18, -0.32, 0.18], under: [-0.01, -0.14, -0.02], modes: true
+  },
+  {
+    id: 'm4', slot: 'long', name: 'M4', data: { ...m4, mechanics: m4Mechanics, shooting: m4Shooting, hands: m4Hands },
+    full: 30, reload: reloadingCarbine, unload: unloadingCarbine, inspect: inspectingRifle, sights: m4Sights, muzzles: m4Muzzles, grips: m4Grips, idle: idleRifle, from: [-0.18, -0.3, 0.2], under: [-0.01, -0.1, 0], modes: true
   }, {
     id: 'm79', slot: 'long', name: 'M79', data: { ...m79, mechanics: m79Mechanics, shooting: m79Shooting, hands: m79Hands }, ...breaking,
     full: 1, pack: 2, blast: true, sights: [], from: [-0.18, -0.3, 0.2], under: [0, 0.1, 0.05]

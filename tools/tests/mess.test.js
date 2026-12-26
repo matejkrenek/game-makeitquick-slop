@@ -73,3 +73,11 @@ test('glass stays broken until a new match, a replay shows it whole until the mo
   panes.rewind(39); assert.ok(panes.mesh.count > 1000 && panes.mesh.count < 3000 && !panes.broken.includes(39)); panes.resume();
   panes.clear(); assert.deepEqual([panes.broken, panes.mesh.count], [[], 0]);
 });
+
+test('a map without a pane is cleaned and goes on, and one that comes later still breaks', () => {
+  const panes = createPanes(new THREE.Scene());
+  panes.clear(); panes.update(1 / 60); panes.now = 1; panes.rewind(0.5); panes.update(1 / 60); panes.resume(); panes.update(1 / 60);
+  panes.add({ size: [2, 2.4, 0.012], frame: new THREE.Matrix4().makeTranslation(0, 1.2, 0), target: new THREE.Mesh(), wall: new THREE.Box3(V(-1, 0, -0.01), V(1, 2.4, 0.01)) });
+  panes.apply({ i: 0, p: [0, 1, 0], w: [0, 0, 1], k: 3 }); panes.update(1 / 60);
+  assert.deepEqual(panes.broken, [0]); assert.ok(panes.shards.length > 10);
+});

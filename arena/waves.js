@@ -35,6 +35,7 @@ export const WEAPONS = {
   'm249': { harm: 44, push: 1.4, through: 0.45, off: 1 },
   'saiga-12': { harm: 14, pellets: 9, push: 0.4, through: 0, off: 0.7 },   // less than of the pump, but the next shot is there at once
   'mp5': { harm: 36, push: 1.1, through: 0, off: 0.5 },
+  'm4': { harm: 41, push: 1.3, through: 0.4, off: 0.8 },   // weaker than the AK-47, but quicker and more exact
   'm79': { harm: 60, push: 2.4, through: 0, off: 0.9 }   // only the blow of the grenade itself, its explosion is in BLASTS
 };
 // What explodes, by the id of its weapon. harm = of a player who is right in it, wherever it hits: a healthy one lives when the grenade only fell beside them, a direct hit kills because it strikes as well. zombies = the same for a zombie, own = for the one who shot it in the zombie mode.

@@ -18,6 +18,7 @@ import { mechanics as saiga } from '../../weapons/saiga-12/mechanics.js';
 import { mechanics as mac } from '../../weapons/mac-10/mechanics.js';
 import { mechanics as saw } from '../../weapons/m249/mechanics.js';
 import { mechanics as mp5 } from '../../weapons/mp5/mechanics.js';
+import { mechanics as carbine } from '../../weapons/m4/mechanics.js';
 import { mechanics as rifle } from '../../weapons/ak-47/mechanics.js';
 import { mechanics as eagle } from '../../weapons/desert-eagle/mechanics.js';
 import { mechanics as revolver } from '../../weapons/r8-revolver/mechanics.js';
@@ -51,7 +52,7 @@ test('every event of the weapon has its sound', () => {
   for (const name of LASTING.filter(n => n !== 'spring-move')) assert.ok(cue(name).loop, name);
   for (const d of mechanics.demos) for (const e of demo(d.id)) if (!silent.includes(e.name)) assert.ok(plan(cue(e.name), { ...ROOMS.range, ...soundValues(e, mechanics) }).length, `${d.id}: ${e.name}`);
 });
-for (const [name, own] of [['the rifle', rifle], ['the Desert Eagle', eagle], ['the Colt', colt], ['the shotgun', pump], ['the Saiga', saiga], ['the sniper rifle', sniper], ['the Dragunov', marksman], ['the revolver', revolver], ['the MAC-10', mac], ['the M249', saw], ['the MP5', mp5], ['the M79', launcher]]) test(name + ' has its own sounds and every event is heard', () => {
+for (const [name, own] of [['the rifle', rifle], ['the M4', carbine], ['the Desert Eagle', eagle], ['the Colt', colt], ['the shotgun', pump], ['the Saiga', saiga], ['the sniper rifle', sniper], ['the Dragunov', marksman], ['the revolver', revolver], ['the MAC-10', mac], ['the M249', saw], ['the MP5', mp5], ['the M79', launcher]]) test(name + ' has its own sounds and every event is heard', () => {
   for (const [event, id] of Object.entries(own.sounds)) { assert.ok(EVENTS[event] || LASTING.includes(event) || /^(quiet|compensator|brake|weight|choke|duckbill)-fire$/.test(event), event); assert.ok(!id || cue(id), id); }   // '' = nothing is heard
   for (const d of own.demos) for (const e of record(own, d).events) if (!['bullet-exit', 'barrel-lock', 'function-check'].includes(e.name) && soundName(own, e.name)) assert.ok(plan(cue(soundName(own, e.name)), { ...ROOMS.range, ...soundValues(e, own) }).length, `${d.id}: ${e.name}`);
 });
@@ -62,7 +63,7 @@ test('every take is a piece of the file of its set', () => {
     assert.ok(from >= 0 && to > from + 0.02 && to <= length + 0.001, `${id} ${span}`);
   }
 });
-for (const [name, own] of [['Glock', mechanics], ['rifle', rifle], ['Desert Eagle', eagle], ['Colt', colt], ['shotgun', pump], ['Saiga', saiga], ['sniper rifle', sniper], ['Dragunov', marksman], ['MP5', mp5]]) test(`${name} without rounds clicks at every pull`, () => {
+for (const [name, own] of [['Glock', mechanics], ['rifle', rifle], ['M4', carbine], ['Desert Eagle', eagle], ['Colt', colt], ['shotgun', pump], ['Saiga', saiga], ['sniper rifle', sniper], ['Dragunov', marksman], ['MP5', mp5]]) test(`${name} without rounds clicks at every pull`, () => {
   for (const state of [{ chamber: false }, { chamber: true, rounds: 0 }]) {
     const weapon = createPistol(own, { random: () => 0.5 }).set(state), heard = [];
     weapon.on(e => heard.push(e.name));
