@@ -131,6 +131,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, other: els
   });
   const sides = () => [...new Set(['me', ...fighters().map(f => sideOf(f.id))])], points = of => sides().map(side => of[side]);
   const titled = title => TEAMS.includes(title) ? tr(title) : title;   // those that nobody has named
+  const maskOf = who => who === 'me' ? settings.now.mask : fighters().find(f => f.id === who)?.worn?.look?.mask;   // for the picture of a player
   const teamOf = side => !teams ? nameOf(side) : titled(friend.on ? friend.teamOf(side) : side === 'me' ? names.now.mine : names.now.theirs);
   let ending = null;   // what still comes after the montage
   function over() { stage.show(finale.back); ending?.(); ending = null; }
@@ -237,7 +238,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, other: els
   const standing = () => ['me', ...fighters().map(f => f.id)].filter(who => who === 'me' ? !down : !fighters().find(f => f.id === who).figure.limp);
   const standings = () => {
     const up = standing(), all = ['me', ...fighters().map(f => f.id)];
-    stage.data.standings = sides().map(side => { const men = all.filter(who => sideOf(who) === side).map(who => up.includes(who)); return { name: teamOf(side), points: match[side], out: !men.includes(true), men, who: all.filter(who => sideOf(who) === side).map(nameOf) }; });
+    stage.data.standings = sides().map(side => { const men = all.filter(who => sideOf(who) === side).map(who => up.includes(who)); return { name: teamOf(side), points: match[side], out: !men.includes(true), men, who: all.filter(who => sideOf(who) === side).map(who => ({ name: nameOf(who), mask: maskOf(who) })) }; });
   };
   // Somebody fell. `who` did it with a combo `play`, by = what hit last. With more than two the fight goes on while two sides stand, and an own bullet pays nobody
   function falls(whom, who, play, by, self = false) {
@@ -547,7 +548,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, other: els
     spectate.turn(s.input.down('shove'));   // a key that whoever lies there does not need
     spectate.frame(dt);
     const { who } = spectate;
-    if (who) { const { hp, whole } = lifeOf(who.id); s.data.watched = { name: nameOf(who.id), hp, max_hp: whole }; }
+    if (who) { const { hp, whole } = lifeOf(who.id); s.data.watched = { name: nameOf(who.id), mask: maskOf(who.id), hp, max_hp: whole }; }
   }
   // In the menu before a duel. The game stands, so this moves both of them
   function show(dt) {
@@ -588,7 +589,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, other: els
   // What everybody did in this match, for the scoreboard and for the page after it
   function tableOf() {
     const up = standing(), ping = id => { const p = friend.on ? friend.pingOf(id) : id === 'me' ? 0 : null; return p === null ? 'bot' : !friend.on ? '' : p === 0 ? 'host' : `${Math.round(p * 1000)} ms`; };
-    const all = ['me', ...fighters().map(f => f.id)].map(id => ({ id, name: nameOf(id), me: id === 'me', down: !up.includes(id), ping: ping(id), ...match.men[id] })).sort((a, b) => b.points - a.points);
+    const all = ['me', ...fighters().map(f => f.id)].map(id => ({ id, name: nameOf(id), mask: maskOf(id), me: id === 'me', down: !up.includes(id), ping: ping(id), ...match.men[id] })).sort((a, b) => b.points - a.points);
     const list = teams ? sides().map(side => ({ name: teamOf(side), points: match[side], own: side === 'me', men: all.filter(m => sideOf(m.id) === side) })) : [{ men: all }];
     return { sides: list, teams };
   }

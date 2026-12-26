@@ -1,15 +1,16 @@
-// The HUD of Deadstunt: small black cards in the corners, a narrow font, white marks. The same elements and data as in ui/hud.js, ui/levels.js, ui/crates.js and ui/shop.js, project.js puts it over them. Where each one is: ui/places.js
+// The HUD of Deadstunt: small, a narrow font, white marks and blue for what is ready or was just earned, black plates only at the top and on the scoreboard. The same elements and data as in ui/hud.js, ui/levels.js, ui/crates.js and ui/shop.js, project.js puts it over them. Where each one is: ui/places.js
 import { tr } from '../lang/index.js';
 import { avatar } from './avatars.js';
-import { capWidth, fitText, flat, keycap, lift, measure, wrap, write } from './draw.js';
+import { LIME as BLUE, WARM, capWidth, fitText, flat, keycap, lift, measure, wrap, write } from './draw.js';
 import { elements as old } from './hud.js';
 import { keys } from './keys.js';
 import { names } from './names.js';
-import { BONE, GOLD, HOT, SOFT, paintOf, slab } from './plates.js';
+import { BONE, HOT, SOFT, paintOf, slab } from './plates.js';
+import { settings } from './settings.js';
 import { dollars } from './shop.js';
 import { loadIcons, upgradeIcon } from './upgrade-icons.js';
 
-const { ceil, floor, max, min, round } = Math, CASH = '#a5e08c', WHITE = '#fbfaf5', BLACK = 'rgba(8,8,8,.74)', FAINT = 'rgba(251,250,245,.2)';
+const { ceil, floor, max, min, round } = Math, CASH = '#a5e08c', WHITE = '#fbfaf5', BLACK = 'rgba(8,8,8,.74)', FAINT = 'rgba(251,250,245,.2)', GONE = 'rgba(8,8,8,.42)';
 const grouped = n => String(round(n)).replace(/\B(?=(\d{3})+$)/g, ' ');
 const say = (text, data) => tr(text).replace(/\{(\w+)\}/g, (all, k) => data[k]);
 // What was there a moment ago: it waits and then runs out. m = memory, now = 0 to 1
@@ -48,35 +49,44 @@ function tip(g, b, one, x, y) {
 function plate(g, x, y, w, h) { g.fillStyle = BLACK; g.fillRect(x, y, w, h); }
 const put = (g, text, x, y, more) => write(g, text, x, y, { font: 'hud-name', color: BONE, shadow: false, raw: true, ...more });
 
+// A thin line of how much there is, on the running game without a plate
+function line(g, x, y, w, h, share, color, lost = 0) {
+  const part = (k, c) => { g.fillStyle = c; g.fillRect(x, y, w * max(0, min(1, k)), h); };
+  g.fillStyle = GONE; g.fillRect(x - 0.4, y - 0.4, w + 0.8, h + 0.8);
+  if (lost > share) part(lost, HOT);
+  part(share, color);
+}
 // Life as ten leaning pieces, the last one is only partly full. lost = what was there a moment ago
 function pieces(g, x, y, w, h, now, lost, color) {
-  const n = 10, gap = 1.3, lean = h * 0.3, wide = (w - lean - gap * (n - 1)) / n;
-  const part = (from, to, c) => { g.fillStyle = c; for (let i = floor(from * n); i < n && i / n < to; i++) { const a = max(0, from * n - i), b = min(1, to * n - i), l = x + i * (wide + gap); if (b <= a) continue; g.beginPath(); g.moveTo(l + wide * a + lean, y); g.lineTo(l + wide * b + lean, y); g.lineTo(l + wide * b, y + h); g.lineTo(l + wide * a, y + h); g.fill(); } };
-  part(0, 1, FAINT); part(now, lost, HOT); part(0, now, color);
+  const n = 10, gap = 1.3, lean = h * 0.4, wide = (w - lean - gap * (n - 1)) / n;
+  const part = (from, to, c) => {
+    g.beginPath();
+    for (let i = floor(from * n); i < n && i / n < to; i++) { const a = max(0, from * n - i), b = min(1, to * n - i), l = x + i * (wide + gap); if (b <= a) continue; g.moveTo(l + wide * a + lean, y); g.lineTo(l + wide * b + lean, y); g.lineTo(l + wide * b, y + h); g.lineTo(l + wide * a, y + h); g.closePath(); }
+    g.fillStyle = c; g.fill();
+  };
+  part(0, 1, GONE); part(now, lost, HOT); part(0, now, color);
 }
-// The card of a player: the picture, the name, life, and under it focus when there is any
-function card(g, b, { name, me, hp, whole, shields = 0, focus }, m, dt) {
+// A player without a plate: the picture, the name, life, and under it focus when there is any
+function card(g, b, { name, mask, hp, whole, shields = 0, focus }, m, dt) {
   const now = max(0, hp / whole), low = now <= 0.3, lost = trail(m, now, dt), x = b.x + 26, right = b.x + b.w, inside = right - x, number = String(ceil(max(0, hp)));
   m.time = (m.time ?? 0) + dt;
-  plate(g, b.x - 4, b.y - 4, b.w + 8, b.h + 8);
-  avatar(g, name, b.x, b.y, 22, { me, down: hp <= 0 });
+  avatar(g, mask, b.x, b.y, 22, { down: hp <= 0 });
   const wide = measure(number, 'hud-num');
-  put(g, number, right, b.y + 5.5, { font: 'hud-num', align: 1, color: low ? HOT : WHITE });
-  for (let i = 0; i < shields; i++) { const a = right - wide - 9 - i * 7.5, y = b.y + 2.6; g.fillStyle = WHITE; g.beginPath(); g.moveTo(a, y); g.lineTo(a + 5.6, y); g.lineTo(a + 5.6, y + 3.4); g.lineTo(a + 2.8, y + 6.8); g.lineTo(a, y + 3.4); g.fill(); }   // hits the vest still stops
-  put(g, fitText(name, 'hud-name', inside - wide - 4 - shields * 7.5), x, b.y + 5.5);
-  g.save(); if (low) g.globalAlpha *= 0.72 + 0.28 * Math.cos(m.time * 9); pieces(g, x, b.y + 12.2, inside, 4.6, now, lost, low ? HOT : WHITE); g.restore();
+  put(g, number, right, b.y + 6.5, { font: 'hud-num', align: 1, color: low ? HOT : WHITE, shadow: true });
+  for (let i = 0; i < shields; i++) { const a = right - wide - 9 - i * 7.5, y = b.y + 3.6; g.fillStyle = WHITE; g.beginPath(); g.moveTo(a, y); g.lineTo(a + 5.6, y); g.lineTo(a + 5.6, y + 3.4); g.lineTo(a + 2.8, y + 6.8); g.lineTo(a, y + 3.4); g.fill(); }   // hits the vest still stops
+  put(g, fitText(name, 'hud-name', inside - wide - 4 - shields * 7.5), x, b.y + 6.5, { shadow: true });
+  g.save(); if (low) g.globalAlpha *= 0.72 + 0.28 * Math.cos(m.time * 9); pieces(g, x, b.y + 14, inside, 2.6, now, lost, low ? HOT : WHITE); g.restore();
   if (!focus || focus.free) return;
   const own = focus.who === 'me', ready = own || focus.full, share = own ? focus.left : focus.energy, key = keys.name('slow'), cap = focus.full && !own ? max(8, measure(key, 'digits') + 4) : 0, long = inside - (cap ? cap + 3 : 0);
   m.seen = own ? share : (m.seen ?? share) + (share - (m.seen ?? share)) * min(1, dt * 9);
-  g.fillStyle = FAINT; g.fillRect(x, b.y + 20, long, 1.9);
-  g.fillStyle = ready ? GOLD : BONE; g.fillRect(x, b.y + 20, long * max(0, min(1, m.seen)), 1.9);
-  if (cap) { g.fillStyle = GOLD; g.fillRect(right - cap, b.y + 17.6, cap, 7.6); put(g, key, right - cap / 2, b.y + 21.5, { font: 'digits', align: 0.5, color: '#12110c' }); }
+  line(g, x, b.y + 19.4, long, 1.3, m.seen, ready ? BLUE : BONE);
+  if (cap) { g.fillStyle = BLUE; g.fillRect(right - cap, b.y + 17.8, cap, 7.6); put(g, key, right - cap / 2, b.y + 21.7, { font: 'digits', align: 0.5, color: '#0c1116' }); }
 }
-// A round lying on its side with the bullet to the right, `w` long and `h` high, x = its left end, y = its middle
+// Adds to the path a round lying on its side with the bullet to the right, `w` long and `h` high, x = its left end, y = its middle
 function cartridge(g, x, y, w, h) {
   const r = h / 2, neck = w * 0.62;
-  g.beginPath(); g.rect(x, y - r, w * 0.07, h); g.rect(x + w * 0.11, y - r * 0.94, neck - w * 0.11, h * 0.94);
-  g.moveTo(neck + x + w * 0.04, y - r * 0.8); g.quadraticCurveTo(x + w * 0.88, y - r * 0.75, x + w, y); g.quadraticCurveTo(x + w * 0.88, y + r * 0.75, neck + x + w * 0.04, y + r * 0.8); g.closePath(); g.fill();
+  g.rect(x, y - r, w * 0.07, h); g.rect(x + w * 0.11, y - r * 0.94, neck - w * 0.11, h * 0.94);
+  g.moveTo(neck + x + w * 0.04, y - r * 0.8); g.quadraticCurveTo(x + w * 0.88, y - r * 0.75, x + w, y); g.quadraticCurveTo(x + w * 0.88, y + r * 0.75, neck + x + w * 0.04, y + r * 0.8); g.closePath();
 }
 
 export const elements = {
@@ -94,7 +104,7 @@ export const elements = {
   },
   'hud-health': {
     name: 'Player', size: [105, 24], make: {}, props: [],
-    draw(g, b, el, { data, memory, dt }) { card(g, b, { name: names.now.me || tr('You'), me: true, hp: data.hp, whole: data.max_hp, shields: data.shields, focus: data.shooter.focus }, memory, dt); }
+    draw(g, b, el, { data, memory, dt }) { card(g, b, { name: names.now.me || tr('You'), mask: settings.now.mask, hp: data.hp, whole: data.max_hp, shields: data.shields, focus: data.shooter.focus }, memory, dt); }
   },
   // Whom a player who fell watches
   'hud-watched': {
@@ -102,7 +112,7 @@ export const elements = {
     draw(g, b, el, { data: { watched }, memory: m, dt }) {
       if (!watched) return;
       if (m.name !== watched.name) { m.name = watched.name; m.last = m.lost = undefined; }
-      card(g, b, { name: watched.name, hp: watched.hp, whole: watched.max_hp }, m, dt);
+      card(g, b, { name: watched.name, mask: watched.mask, hp: watched.hp, whole: watched.max_hp }, m, dt);
     }
   },
   // The rounds of the magazine as they lie in it. They go up, so it empties from the bottom, and the one in the chamber lies over them. A weapon that was just taken says its name
@@ -112,11 +122,15 @@ export const elements = {
       const { load: { count, chamber, full, magazine, drum, spare }, list, shown, mode } = data.shooter, all = count + chamber, low = all <= full / 4, right = b.x + b.w, bottom = b.y + b.h, step = min(4.4, 72 / max(1, full)), high = step * 0.84, long = 15, lean = 0.12;
       lift(g); g.save(); g.translate(right - long - 1.5, bottom); g.transform(1, 0, -lean, 1, 0, 0);
       const at = i => -(i + 0.5) * step;   // the i-th from the bottom
-      for (let i = 0; i < full; i++) { g.fillStyle = i >= full - count ? WHITE : FAINT; cartridge(g, i % 2 ? 1.5 : 0, at(i), long, high); }
-      if (!drum) { g.fillStyle = chamber ? WHITE : FAINT; cartridge(g, 2.5, at(full) - 2.5, long, max(high, 2.4)); }
+      for (const there of [false, true]) {
+        g.beginPath();
+        for (let i = 0; i < full; i++) if (i >= full - count === there) cartridge(g, i % 2 ? 1.5 : 0, at(i), long, high);
+        if (!drum && !!chamber === there) cartridge(g, 2.5, at(full) - 2.5, long, max(high, 2.4));
+        g.fillStyle = there ? WHITE : FAINT; g.fill();
+      }
       g.restore(); flat(g);
       const edge = right - long - 8;
-      write(g, all, edge, bottom - 16, { font: 'num', align: 1, color: !all ? HOT : low ? GOLD : WHITE, raw: true });
+      write(g, all, edge, bottom - 16, { font: 'num', align: 1, color: !all ? HOT : low ? WARM : WHITE, raw: true });
       write(g, magazine ? spare === null ? '∞' : String(spare ?? full) : tr('no magazine'), edge, bottom - 4, { font: 'hud-name', align: 1, color: magazine && spare === 0 ? HOT : SOFT, raw: true });
       const now = list[shown] ? [list[shown].name, mode && tr(mode)].filter(Boolean).join('  ') : '';
       if (now !== m.now) { m.now = now; m.time = 2.4; }
@@ -124,8 +138,8 @@ export const elements = {
       if (m.time) { g.globalAlpha *= min(1, m.time / 0.4); write(g, now, edge, bottom - 30, { font: 'text', align: 1, raw: true }); }
     }
   },
-  // The same as in the old HUD, only smaller
-  'hud-combo': { ...old['hud-combo'], draw(g, b, el, all) { g.save(); g.translate(b.x, b.y + 12); g.scale(0.72, 0.72); old['hud-combo'].draw(g, { ...b, x: 0, y: -12 }, el, all); g.restore(); } },
+  // The same as in the old HUD, only smaller and in the font and colours of this one
+  'hud-combo': { ...old['hud-combo'], draw(g, b, el, all) { g.save(); g.translate(b.x, b.y + 12); g.scale(0.85, 0.85); old['hud-combo'].draw(g, { ...b, x: 0, y: -12 }, el, all); g.restore(); } },
   'hud-boss': {
     name: 'Boss', size: [180, 14], make: {}, props: [],
     draw(g, b, el, { data: { boss }, memory: m, dt }) {
@@ -144,7 +158,7 @@ export const elements = {
     name: 'Plate', size: [66, 14], make: { over: '', value: '', under: '' }, props: [],
     draw(g, b, el, { data, memory: m, dt }) {
       const over = say(el.over, data), rest = el.under === 'left' ? tr('{0} left', data[el.value]) : `${data[el.value]} ${say(el.under, data)}`, points = data.score === undefined ? '' : grouped(data.score), glow = points ? added(m, data.score, dt, 1.2) : 0;
-      const parts = [[over, WHITE], [rest, SOFT], [points, glow ? GOLD : WHITE]].filter(([text]) => text), widths = parts.map(([text]) => measure(text, 'hud-name')), wide = widths.reduce((a, w) => a + w, 0) + 9 * (parts.length - 1);
+      const parts = [[over, WHITE], [rest, SOFT], [points, glow ? BLUE : WHITE]].filter(([text]) => text), widths = parts.map(([text]) => measure(text, 'hud-name')), wide = widths.reduce((a, w) => a + w, 0) + 9 * (parts.length - 1);
       let x = b.x + (b.w - wide) / 2;
       plate(g, x - 6, b.y, wide + 12, b.h);
       parts.forEach(([text, color], i) => { put(g, text, x, b.y + b.h / 2, { color }); if (i) { g.fillStyle = FAINT; g.fillRect(x - 4.8, b.y + 3.5, 0.6, b.h - 7); } x += widths[i] + 9; });
@@ -164,7 +178,7 @@ export const elements = {
         g.save(); if (s.out) g.globalAlpha *= 0.5;
         put(g, s.points, at(4, points) + points / 2, mid - 0.4, { font: 'hud-num', align: 0.5, color: WHITE });
         put(g, name, at(points + 9, long), mid - 0.4);
-        s.who.forEach((who, i) => avatar(g, who, at(w - 4 - (s.who.length - i) * (face + 1.5) + 1.5, face), b.y + 1.6, face, { me: own && !i, down: !s.men[i] }));
+        s.who.forEach((who, i) => avatar(g, who.mask, at(w - 4 - (s.who.length - i) * (face + 1.5) + 1.5, face), b.y + 1.6, face, { down: !s.men[i] }));
         g.restore();
         const share = max(0, min(1, s.points / (data.goal || 1)));
         g.fillStyle = FAINT; g.fillRect(x, b.y + high, w, 1.8); g.fillStyle = own ? HOT : BONE; g.fillRect(way > 0 ? x : x + w * (1 - share), b.y + high, w * share, 1.8);
@@ -184,10 +198,8 @@ export const elements = {
       const { level, share, waiting, up } = levels, k = max(0, 1 - up / 0.8), text = tr('Level {0}', level) + (waiting ? `  +${waiting}` : ''), x = b.x + measure(text, 'text') + 5;
       if (level !== m.level) { m.level = level; m.seen = 0; }
       m.seen = (m.seen ?? 0) + (share - (m.seen ?? 0)) * min(1, dt * 8);
-      plate(g, b.x - 4, b.y - 1.5, b.w + 8, b.h + 1.5);
-      put(g, text, b.x, b.y + 3.6, { font: 'text', color: k || waiting ? GOLD : SOFT });
-      g.fillStyle = FAINT; g.fillRect(x, b.y + 2.8, b.x + b.w - x, 1.9);
-      g.fillStyle = k || waiting ? GOLD : BONE; g.fillRect(x, b.y + 2.8 - k, (b.x + b.w - x) * m.seen, 1.9 + 2 * k);
+      put(g, text, b.x, b.y + 3.6, { font: 'text', shadow: true, color: k || waiting ? BLUE : SOFT });
+      line(g, x, b.y + 3.2 - k / 2, b.x + b.w - x, 1.3 + k, m.seen, k || waiting ? BLUE : BONE);
     }
   },
   // Brass of this game beside the card of the player, only when some more has come
@@ -196,7 +208,7 @@ export const elements = {
     draw(g, b, el, { data, memory: m, dt }) {
       const k = added(m, data.earned, dt, 2.4), y = b.y + b.h / 2;
       if (!k || m.more <= 0) return;
-      g.globalAlpha *= k; g.fillStyle = WHITE; lift(g); cartridge(g, b.x, y, 12, 4.4); flat(g);
+      g.globalAlpha *= k; g.fillStyle = WHITE; lift(g); g.beginPath(); cartridge(g, b.x, y, 12, 4.4); g.fill(); flat(g);
       write(g, `+${m.more}`, b.x + 16, y, { font: 'hud-name', color: WHITE, raw: true });
     }
   },
@@ -206,8 +218,8 @@ export const elements = {
     draw(g, b, el, { data, memory: m, dt }) {
       const k = added(m, data.cash, dt, 2.4), y = b.y + b.h / 2, text = dollars(data.cash), font = el.right ? 'big' : 'hud-name', w = measure(text, font);
       if (el.right) { plate(g, b.x + b.w - w - 16, b.y, w + 16, b.h); put(g, text, b.x + b.w - 8, y, { font, color: CASH, align: 1 }); return; }
-      plate(g, b.x - 4, b.y, w + 8, b.h); put(g, text, b.x, y, { color: CASH });
-      if (k) { g.globalAlpha *= k; write(g, m.more > 0 ? `+${m.more}` : `−${-m.more}`, b.x + 8 + w, y, { font: 'hud-name', color: m.more > 0 ? CASH : HOT, raw: true }); }
+      put(g, text, b.x, y, { color: CASH, shadow: true });
+      if (k) { g.globalAlpha *= k; write(g, m.more > 0 ? `+${m.more}` : `−${-m.more}`, b.x + 5 + w, y, { font: 'hud-name', color: m.more > 0 ? CASH : HOT, raw: true }); }
     }
   },
   // The others in a game of zombies, one over another from the bottom, see ui/hud.js
@@ -217,13 +229,10 @@ export const elements = {
       let y = b.y + b.h - 15;
       for (const m of data.mates ?? []) {
         const now = m.down ? 0 : max(0, m.hp / m.whole), low = now <= 0.3, lost = trail(memory[m.name] ??= {}, now, dt), x = b.x + 15, w = b.w - 15;
-        plate(g, b.x - 4, y, b.w + 8, 15);
-        avatar(g, m.name, b.x, y + 2, 11, { down: m.down });
-        put(g, fitText(m.name, 'hud-name', w - (m.down ? measure('down', 'text') + 4 : 0)), x, y + 5.6, { color: m.down ? HOT : BONE });
-        if (m.down) put(g, tr('down'), b.x + b.w, y + 5.6, { font: 'text', align: 1, color: HOT });
-        g.fillStyle = FAINT; g.fillRect(x, y + 11, w, 1.8);
-        if (m.down) { g.fillStyle = GOLD; g.fillRect(x, y + 11, w * min(1, m.up ?? 0), 1.8); }
-        else { g.fillStyle = HOT; g.fillRect(x, y + 11, w * lost, 1.8); g.fillStyle = low ? HOT : WHITE; g.fillRect(x, y + 11, w * now, 1.8); }
+        avatar(g, m.mask, b.x, y + 2, 11, { down: m.down });
+        put(g, fitText(m.name, 'hud-name', w - (m.down ? measure('down', 'text') + 4 : 0)), x, y + 5.6, { color: m.down ? HOT : BONE, shadow: true });
+        if (m.down) put(g, tr('down'), b.x + b.w, y + 5.6, { font: 'text', align: 1, color: HOT, shadow: true });
+        line(g, x, y + 11.4, w, 1.3, m.down ? m.up ?? 0 : now, m.down ? BLUE : low ? HOT : WHITE, m.down ? 0 : lost);
         y -= 16.5;
       }
     }

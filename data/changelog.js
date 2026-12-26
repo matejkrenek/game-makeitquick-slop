@@ -7,6 +7,11 @@ export default [
     ['Each number of the game in the pause has its own sign and colour, new is how many of your shots hit', 'Každé číslo ze hry má v pauze svoji ikonku a barvu, nově vidíš i podíl zásahů'],
     ['New match, Team names and the code for a friend are at the top beside your name', 'Nový zápas, Názvy týmů a kód pro kamaráda jsou nahoře vedle tvého jména']
   ] },
+  { version: '0.97.3', date: '2026-12-26', changes: [
+    ['The combo and points you collect have the font and colours of the new HUD', 'Kombo a sbírané body mají písmo a barvy nového HUDu'],
+    ['Your card on the left has no background, the life is thinner and blue took the place of yellow', 'Tvoje karta vlevo je bez podkladu, životy jsou užší a místo žluté je modrá'],
+    ['Players have the same picture as in the menu: the mask they wear', 'Hráči mají stejný obrázek jako v menu: kuklu, kterou mají na sobě']
+  ] },
   { version: '0.97.2', date: '2026-12-26', changes: [
     ['How much brass you have is beside your name before a match, in the pause and on its pages too', 'Kolik máš mosazi, vidíš vedle svého jména i před zápasem, v pauze a na jejích stránkách']
   ] },
