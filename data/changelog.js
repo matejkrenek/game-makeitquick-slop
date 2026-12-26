@@ -1,6 +1,13 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.133.0', date: '2026-12-26', changes: [
+    ['Zombies: whoever wants nothing from the merchant can stay in the lift, it goes on by itself after a while', 'Zombíci: kdo od obchodníka nic nechce, zůstane ve výtahu a ten za chvíli jede dál sám'],
+    ['Skyscraper: a forklift, skips, an office of the site, a container to run through, a lift shaft and many more new things to vault, climb and slide under, small things lie all over the floor', 'Mrakodrap: vysokozdvižný vozík, kontejnery na suť, stavební buňka, kontejner k proběhnutí, výtahová šachta a spousta dalších věcí na přeskoky, výlezy a skluzy, drobnosti leží po celém patře'],
+    ['Skyscraper: floors differ more, each one is in another stage of the work', 'Mrakodrap: patra se víc liší, na každém se zrovna dělá něco jiného'],
+    ['Skyscraper: a better hoist with a control panel and a new gate, and more to see on the way up', 'Mrakodrap: hezčí výtah s ovládacím panelem a novou bránou a po cestě nahoru je víc na co koukat'],
+    ['Skyscraper: two more unfinished towers stand next door and a helicopter looks for survivors', 'Mrakodrap: vedle stojí další dva nedostavěné mrakodrapy a vrtulník hledá přeživší']
+  ] },
   { version: '0.132.2', date: '2026-12-26', changes: [
     ['The left arm no longer bends in an unnatural way when the MP5 is cocked and reloaded', 'Levá ruka se při natahování a přebíjení MP5 už neohýbá nepřirozeně'],
     ['The same on the M249: the hand opens the cover and lays the belt in with a straight wrist', 'Totéž u M249: ruka zvedá víko a vkládá pás s rovným zápěstím']
