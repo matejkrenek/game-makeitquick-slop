@@ -11,6 +11,7 @@ export const GUNS = {
   [BASE]: { price: 0, text: 'The one you came with' },
   'pump-shotgun': { price: 1200, text: 'Nine pellets at once, best up close' },
   'mac-10': { price: 1400, text: 'Thirty rounds in no time' },
+  'mp5': { price: 1500, text: 'Calm bursts that land in heads' },
   'colt-1911': { price: 800, text: 'Seven shots, each harder than of a Glock' },
   'desert-eagle': { price: 1300, text: 'A much stronger pistol instead of yours' },
   'r8-revolver': { price: 1200, text: 'A strong revolver instead of your pistol' },

@@ -1,6 +1,11 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.122.0', date: '2026-12-26', changes: [
+    ['A new submachine gun: the MP5, slower than the MAC-10, but calm and accurate, with a stock and good sights', 'Nový samopal MP5: pomalejší než MAC-10, zato klidný a přesný, s pažbou a dobrými mířidly'],
+    ['After the last round you hang its handle up and slap it down with the palm', 'Po posledním náboji zahákneš páku a sklepneš ji dlaní'],
+    ['It comes out of crates and works in every mode, the merchant sells it for $1500', 'Padá z beden a jde ve všech módech, obchodník ho prodává za $1500']
+  ] },
   { version: '0.121.0', date: '2026-12-26', changes: [
     ['It rains on Night port: drops light up near lamps, make rings in puddles and run down the containers, and it is heard, most of all inside a container', 'V Nočním přístavu prší: kapky se rozsvěcí u lamp, dělají kruhy v kalužích a stékají po kontejnerech, a je to slyšet, nejvíc uvnitř kontejneru'],
     ['Containers on Night port belong to companies now, such as RATOS Airlines, Mrkvička Transport, Lexiik Logistiik and (: Honzíg :) Express, and posters hang all around', 'Kontejnery v Nočním přístavu teď patří firmám, třeba RATOS Airlines, Mrkvička Transport, Lexiik Logistiik a (: Honzíg :) Express, a všude visí plakáty'],
