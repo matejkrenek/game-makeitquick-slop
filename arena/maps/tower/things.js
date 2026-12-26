@@ -11,6 +11,7 @@ import { generator } from './generator.js';
 import { PIECES } from './plan.js';
 import { stands } from './racks.js';
 import { DRAWN, PAINT, cyl, shade } from './site.js';
+import { bags, masonry } from './supplies.js';
 import { toilet } from './toilet.js';
 
 const { PI, sin, cos, floor } = Math;
@@ -37,14 +38,8 @@ export const DRAW = {
     for (const [turn, long] of [[0, w], [PI / 2, d], [PI, w], [-PI / 2, d]]) kit.within([0, 0, 0], turn, () => { const z = (turn % PI ? w : d) / 2 - 0.02; for (let i = 0; i < 7; i++) kit.box('ply', long, 0.155, 0.02, [0, 0.02 + i * 0.168, z - 0.012], { tint: shade(rnd, t), edge: 0.003, uv: 'grain' }); for (const s of [-1, 1]) kit.box('ply', b, h, 0.025, [s * (long / 2 - b / 2), 0, z + 0.008], { tint: shade(rnd, '#97794e'), edge: 0.004, uv: 'grain' }); kit.put('ply', new THREE.BoxGeometry(long * 1.28, b, 0.018), [0, h / 2, z + 0.006], { turn: [0, 0, 0.69], tint: shade(rnd, '#97794e'), uv: 'grain' }); });
     for (let i = 0; i < 8; i++) kit.box('ply', w, 0.02, 0.165, [0, h - 0.02, (i - 3.5) * 0.175], { tint: shade(rnd, t), edge: 0.003, uv: 'grain' });
   },
-  bricks: (kit, rnd) => courses(kit, rnd, PIECES.bricks[0]), brick: (kit, rnd) => courses(kit, rnd, PIECES.brick[0]),
-  // Cement in bags on a pallet, the ones on top are torn
-  bags(kit, rnd) {
-    const [[w, h, d]] = PIECES.bags;
-    pallet(kit, rnd, w, d);
-    for (let j = 0; j < 7; j++) for (let i = 0; i < 4; i++) { const across = j % 2, u = (i % 2 - 0.5) * (across ? 0.62 : 0.66), v = (floor(i / 2) - 0.5) * 0.51; kit.box('card', 0.62, 0.135, 0.49, [u + rnd.of(-0.02, 0.02), 0.13 + j * 0.13, v + rnd.of(-0.02, 0.02)], { tint: shade(rnd, j % 3 ? '#a89f8c' : '#b8b2a2', 0.07), edge: 0.045 }); }
-    kit.put('concrete', new THREE.CircleGeometry(0.7, 16).rotateX(-PI / 2), [0.2, 0.006, d / 2], { tint: '#8d8b84' });
-  },
+  bricks: (kit, rnd) => masonry(kit, rnd, PIECES.bricks[0]), brick: (kit, rnd) => masonry(kit, rnd, PIECES.brick[0]),
+  bags: (kit, rnd) => bags(kit, rnd, PIECES.bags[0]),
   sheets(kit, rnd) {
     const [[w, h, d]] = PIECES.sheets;
     for (const x of [-0.95, 0, 0.95]) kit.box('ply', 0.1, 0.1, d, [x, 0, 0], { tint: '#8a7350', edge: 0.004, uv: 'grain' });
@@ -80,13 +75,6 @@ export const DRAW = {
   mixer,
   drums: barrels
 };
-function pallet(kit, rnd, w, d) { for (const z of [-d / 2 + 0.07, 0, d / 2 - 0.07]) kit.box('ply', w, 0.09, 0.09, [0, 0, z], { tint: '#8f7a5a', edge: 0.004, uv: 'grain' }); for (let i = 0; i < 7; i++) kit.box('ply', 0.13, 0.022, d, [(i - 3) * (w - 0.13) / 6, 0.09, 0], { tint: shade(rnd, '#a18a66'), edge: 0, uv: 'grain' }); }
-// A wall of blocks that somebody has begun
-function courses(kit, rnd, [w, h, d]) {
-  const n = 5, high = h / n, long = 0.5;
-  kit.box('concrete', w - 0.02, h - 0.02, d - 0.04, [0, 0, 0], { tint: '#77746c', edge: 0 });
-  for (let j = 0; j < n; j++) for (let u = -w / 2 - (j % 2) * long / 2; u < w / 2 - 0.02; u += long) { const a = Math.max(u, -w / 2), b = Math.min(u + long, w / 2); if (b - a > 0.06) kit.box('concrete', b - a - 0.012, high - 0.012, d, [(a + b) / 2, j * high, 0], { tint: shade(rnd, '#b3afa4', 0.1), edge: 0.006 }); }
-}
 // What one runs along: a dry wall whose last sheet is missing, or a wall of cement
 function partition(kit, rnd, [w, , d], { high, walls }) {
   if (walls === 'board') {

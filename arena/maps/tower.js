@@ -18,7 +18,8 @@ import { towerMaterials } from './tower/materials.js';
 import { mixed, poster } from './tower/posters.js';
 import { sign } from './tower/signs.js';
 import { AREA, BAYS, BOX, CORE, DOOR, KINDS, LAMPS, LENT, POSTS, RAIL, highestOf, planTower, shellOf } from './tower/plan.js';
-import { stairwell, well } from './stairwell.js';
+import { UPWARD, coreStairs } from './tower/stairs.js';
+import { supplyMaterials } from './tower/supplies.js';
 import { createLifter } from './tower/lifter.js';
 import { createAround } from './tower/around.js';
 import { LITTER, cyl, ladder, shade } from './tower/site.js';
@@ -40,7 +41,7 @@ export default (seed = 7, storey = 1) => {
     room: 'field', ground: 'concrete',
     floors: [rect([-LIFT.wide / 2, SOUTH - T / 2, LIFT.wide / 2, SOUTH + T / 2 + LIFT.deep], 'metal'), ...plan.shop ? [] : doors.map(roomOf).map(r => rect(r, 'concrete'))],
     look: { exposure: 1.25, bloom: 0.16, aoReach: [0.6, 0.02], air: { beams: 0.2, lamps: 0.5, thick: 0.004, reach: 40, tint: '#c9d8ee' } },
-    surfaces: () => ({ ...createMaterials(), ...outsideMaterials(), ...windowMaterials(), ...liftMaterials(), ...towerMaterials() }), build: (stage, base, m) => build(stage, base, m, plan, gates, storey)
+    surfaces: () => ({ ...createMaterials(), ...outsideMaterials(), ...windowMaterials(), ...liftMaterials(), ...towerMaterials(), ...supplyMaterials() }), build: (stage, base, m) => build(stage, base, m, plan, gates, storey)
   };
 };
 
@@ -198,11 +199,10 @@ function posts(kit, { kind, lit, theme }, { high, open }, rnd) {
     kit.within([0, 2.93, z + 0.24], [0.5, 0, 0], () => { kit.box('painted', 0.46, 0.32, 0.09, [0, -0.16, 0], { tint: '#23272a', edge: 0.015 }); kit.box(name, 0.4, 0.26, 0.012, [0, -0.13, 0.045], { edge: 0, uv: 'own' }); for (let k = 0; k < 5; k++) kit.box('painted', 0.44, 0.02, 0.05, [0, -0.13 + k * 0.06, -0.06], { tint: '#16191b', edge: 0 }); });
   });
 }
-// The core: a box of concrete, two doorways to its stairs. UPWARD = m, how high one sees up in it
-const UPWARD = 5.55;
+// The core: a box of concrete, two doorways to its stairs, which go up to the next floor, see tower/stairs.js
 function core(kit, plan, { high, open }, rnd) {
   const names = mixed(dice(plan.seed % 9967 + 5)), paste = (w, at, turn) => kit.within(at, turn, () => { kit.put('pasted', poster(names.pop(), w), [0, 0, 0], { uv: 'own' }); kit.shape(new THREE.BoxGeometry(w, w * 4 / 3, 0.2), [0, 0, -0.1], 'concrete'); });   // all six of them, each once. Bullets meet the paper, or their marks would be hidden behind it
-  const { at, turn } = plan.core, tall = open ? 5.6 : high, W = CORE.x, D = CORE.z, wing = W - DOOR / 2, parts = shellOf(plan).filter(o => o.what === 'core');
+  const { at, turn } = plan.core, tall = open ? UPWARD + 0.1 : high, W = CORE.x, D = CORE.z, wing = W - DOOR / 2, parts = shellOf(plan).filter(o => o.what === 'core');
   for (const { min: a, max: b } of parts) { const top = min(b.y, tall); if (a.y > 2.4) continue;
     const w = b.x - a.x, d = b.z - a.z, x = (a.x + b.x) / 2, z = (a.z + b.z) / 2;
     // Its corner is free when no other part goes on around it
@@ -216,8 +216,7 @@ function core(kit, plan, { high, open }, rnd) {
       // Its stairs go on through the ceiling and are shut with what was at hand
       const front = D - CORE.thick / 2, own = dice(plan.seed % 9973 + 31 * i + 3);
       kit.box('concrete', 2 * W - 0.6, 0.006, D - 0.1, [0, 0, D / 2], { tint: '#3a3935', edge: 0 });
-      well(kit, { front, high: UPWARD, name: 'concrete', tint: '#5d5b55', over: 2.3 });
-      stairwell(kit, { side: plan.doors[i].side, front, high: UPWARD, name: 'concrete', tint: '#77746c', rnd: own, block: ['cement', 'closed'][(plan.seed + i) % 2], rail: '#8a6f1c' });
+      coreStairs(kit, { side: plan.doors[i].side, front, rnd: own, block: ['cement', 'closed'][(plan.seed + i) % 2] });
       for (const s of [-1, 1]) kit.box('iron', 0.07, 2.3, 0.34, [s * (DOOR / 2 - 0.02), 0, D], { tint: '#5a5f61' }); kit.box('iron', DOOR, 0.07, 0.34, [0, 2.26, D], { tint: '#5a5f61' });
       sign(kit, 0.55, 'stairs', [-DOOR / 2 - 0.55, 1.75, D + 0.152]);
       paste(1.4, [DOOR / 2 + 1.13, 1.72, D + 0.153], [0, 0, 0.015 - 0.03 * i]);
