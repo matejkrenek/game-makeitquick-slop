@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
 import { KICKS, SHOVES, swell, whomStrikes } from '../../engine/3d/strikes.js';
 import { createFlow } from '../../engine/3d/flow.js';
-import { STRIKES, kickOf, shoveOf, shovesAt } from '../../arena/strikes.js';
+import { STRIKES, kickOf, pushed, shoveOf, shovesAt } from '../../arena/strikes.js';
 import { KINDS, harmOf, pushOf } from '../../arena/waves.js';
 import { createBrain } from '../../duel/brain.js';
 
@@ -139,4 +139,15 @@ test('the opponent kicks somebody who comes too near, and nobody else', () => {
   }
   assert.ok(charged, 'now and then it runs in and jumps with both feet');
   const free = [1, 2, 3].flatMap(() => count(0.8, false)); assert.ok(free.every(id => STRIKES[id] && (id.startsWith('kick') || shovesAt(0.8).includes(id))), free.join());   // the hands are free, right at the chest it is the elbow or the pistol
+});
+
+test('A push in a crowd moves three at once, the first one hardest, and tears off whoever holds the player', () => {
+  const at = (x, z) => ({ position: { x, y: 0, z }, parts: { chest: { x, y: 1.17, z }, pelvis: { x, y: 0.94, z }, head: { x, y: 1.5, z } } });
+  const from = { position: { x: 0, y: 0, z: 0 }, yaw: 0 }, near = at(0.1, -0.9), left = at(-0.9, -0.9), right = at(0.8, -1), far = at(0, -1.55), behind = at(0, 1), all = [far, left, near, right, behind], whom = reach => whomStrikes(from, reach, all);
+  const hits = pushed('shove-elbow', whom);
+  assert.equal(hits.length, 3); assert.equal(hits[0].hit.one, near); assert.deepEqual(hits.map(h => h.id), ['shove-elbow', 'shove-palm', 'shove-palm']); assert.ok(!hits.some(h => h.hit.one === behind));
+  const held = pushed('shove-palm', whom, behind, from.position);
+  assert.equal(held[0].hit.one, behind); assert.ok(held[0].hit.way.z > 0.99); assert.equal(held.length, 3);
+  assert.deepEqual(pushed('kick-knee', whom, behind, from.position).map(h => h.hit.one), [behind]);
+  assert.equal(pushed('kick-front', whom).length, 1);
 });
