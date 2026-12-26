@@ -4,8 +4,8 @@ export const shooting = {
   // sight = the middle of its rear ring, wrist = the shoulder, it turns around it. For work the magazine is turned to the left, where it is seen
   pose: {
     butt: [0, -0.045, 0.437], blade: 0.5,
-    sight: [0, 0.066, 0.16], relief: 0.15, length: 0.4, hip: [0.135, -0.135, -0.56], turn: [0.04, 0.1, -0.07], wrist: [0, -0.03, 0.36],
-    run: { at: [-0.1, 0, 0.04], turn: [-0.16, 0.57, 0.37] }, work: { at: [-0.07, 0.08, 0.05], turn: [0.26, 0.15, -0.48] }
+    sight: [0, 0.066, 0.16], relief: 0.13, length: 0.4, hip: [0.135, -0.135, -0.56], turn: [0.04, 0.1, -0.07], wrist: [0, -0.03, 0.36],
+    run: { at: [-0.1, 0, 0.04], turn: [-0.16, 0.57, 0.37] }, work: { at: [-0.05, 0.11, -0.05], turn: [0.3, 0.12, -0.66] }
   },
   muzzle: 'socket_muzzle', port: 'socket_eject',
   zero: 15, spread: 0.00045, loose: 0.0145, bloom: 0.014, drag: 0.0013,

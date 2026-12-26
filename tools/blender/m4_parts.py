@@ -148,8 +148,8 @@ def rear_sight():
     cut(base, prism([(-8.0, RAIL - 6), (8.0, RAIL - 6), (10.9, RAIL - 2.8), (10.9, RAIL - 2.2), (9.2, RAIL + 0.2), (-9.2, RAIL + 0.2), (-10.9, RAIL - 2.2), (-10.9, RAIL - 2.8)], y - 20, y + 20, 'y'), box((-6.2, 6.2), (y - 20, y + 20), (RAIL + 3, RAIL + 20)))
     arm = prism([(-5.9, RAIL + 3.2), (5.9, RAIL + 3.2), (5.9, RAIL + 15), (4.2, SIGHT - 9), (4.2, SIGHT), (-4.2, SIGHT), (-4.2, SIGHT - 9), (-5.9, RAIL + 15)], y - 2.4, y + 2.4, 'y')
     cut(arm, prism(circle(2.4, 24, (0, RAIL + 12)), y - 9, y + 9, 'y'))
-    join(arm, cyl(7.1, y - 2.0, y + 2.0, c=(0, SIGHT), n=48))
-    cut(arm, cyl(5.3, y - 9, y + 9, c=(0, SIGHT), n=48))
+    join(arm, cyl(9.3, y - 2.0, y + 2.0, c=(0, SIGHT), n=56))
+    cut(arm, cyl(7.6, y - 9, y + 9, c=(0, SIGHT), n=56))
     wheel = cyl(5.2, 6.2, 12.4, 'x', (y - 0.0, RAIL + 17), 28)
     for i in range(14):
         a = 2 * math.pi * i / 14

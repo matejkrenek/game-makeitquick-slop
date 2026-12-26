@@ -45,4 +45,4 @@ export const grips = [
 ];
 
 // The same arms and gloves as with the pistol. The eyes are over the sights, as far as `relief` in shooting.js
-export const hands = { model: glock.model, skins, grips, right: 'pistol', left: 'support', wrist: [20, 24], eyes: [0, 0.066, 0.31] };
+export const hands = { model: glock.model, skins, grips, right: 'pistol', left: 'support', wrist: [20, 24], eyes: [0, 0.066, 0.29] };
