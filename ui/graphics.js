@@ -1,17 +1,19 @@
 // The choices of the page Graphics in the settings: how they are written and what an arrow does. They are kept by `graphics` of the engine, for all places at once
 //   graphicsChoices(() => stage).say.shadows; graphicsChoices(() => stage).turn('shadows', 1)   // false = it is not one of them
-import { DETAILS, fullscreen, graphics, QUALITY } from 'engine';
+import { DETAILS, FULL, fullscreen, graphics, QUALITY } from 'engine';
 
 const LEVELS = ['low', 'medium', 'high'], PICTURES = ['auto', 'high', 'medium', 'low'];
 const NAMES = { auto: 'Automatic', custom: 'Custom', high: 'High', medium: 'Medium', low: 'Low' };
 export const LIMITS = [0, 30, 60, 90, 120, 144, 165, 180, 240];   // frames per second, 0 = none
 const next = (list, now, by) => list[(Math.max(list.indexOf(now), by < 0 ? 0 : -1) + by + list.length) % list.length];
-// What a level of one detail really does on this screen. Levels that give the same are one step of the choice
-export const worth = (detail, level, ratio = globalThis.devicePixelRatio || 1) => {
-  const q = QUALITY[level];
-  return detail === 'resolution' ? Math.round(Math.min(ratio, q.dpr) * q.scale / ratio * 100) : q[DETAILS[detail][0]];
-};
-export const stepsOf = (detail, ratio) => LEVELS.filter((level, i) => !LEVELS.slice(i + 1).some(higher => worth(detail, higher, ratio) === worth(detail, level, ratio)));
+// Rows of pixels the world may be drawn in: as the quality says (0), all the screen has, and the usual ones that are less. full = pixels of the screen, { w, h }
+const ROWS = [2160, 1800, 1440, 1080, 900, 720, 540];
+export const rowsOf = full => [0, FULL, ...ROWS.filter(rows => rows < full.h)];
+export const rowsNow = (rows, full) => rows && rows >= full.h ? FULL : rows;   // what was chosen for a larger window is all of this one
+export const sizeOf = (rows, { w, h }) => rows < h ? `${Math.round(w * rows / h)} × ${rows}` : `${w} × ${h}`;
+// What a level of one detail really does. Levels that give the same are one step of the choice
+const worth = (detail, level) => QUALITY[level][DETAILS[detail][0]];
+const stepsOf = detail => LEVELS.filter((level, i) => !LEVELS.slice(i + 1).some(higher => worth(detail, higher) === worth(detail, level)));
 
 export function graphicsChoices(stageOf) {
   const level = detail => graphics.details(stageOf().picture.quality)[detail];
@@ -21,7 +23,7 @@ export function graphicsChoices(stageOf) {
       get fullscreen() { return !fullscreen.able ? 'Not available' : fullscreen.on ? 'On' : 'Off'; },
       get fps() { return graphics.fps ? `${graphics.fps} FPS` : 'None'; },
       get drawn() { const { loop, picture: { size } } = stageOf(); return `${Math.round(loop.fps)} FPS, ${size.w} × ${size.h}`; },
-      get resolution() { return worth('resolution', level('resolution')) + ' %'; },
+      get resolution() { const { full } = stageOf().picture, rows = rowsNow(graphics.lines, full); return rows ? sizeOf(rows, full) : NAMES.auto; },
       get edges() { return worth('edges', level('edges')) + ' ×'; },
       get shadows() { return NAMES[level('shadows')]; },
       get corners() { return worth('corners', level('corners')) ? NAMES[level('corners')] : 'Off'; },
@@ -31,6 +33,7 @@ export function graphicsChoices(stageOf) {
       if (what === 'fullscreen') fullscreen.toggle();
       else if (what === 'fps') graphics.limit(next(LIMITS, graphics.fps, by));
       else if (what === 'quality') graphics.choose(next(PICTURES, stageOf().quality, by));
+      else if (what === 'resolution') { const { full } = stageOf().picture; graphics.resolve(next(rowsOf(full), rowsNow(graphics.lines, full), by)); }
       else if (Object.hasOwn(DETAILS, what)) {
         const steps = stepsOf(what), now = worth(what, level(what));
         graphics.set(what, next(steps, steps.find(step => worth(what, step) === now), by), stageOf().picture.quality);

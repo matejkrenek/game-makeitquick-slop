@@ -1,6 +1,9 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.61.0', date: '2026-12-26', changes: [
+    ['Settings, Graphics: choose the resolution, such as 1920 × 1080 or 1280 × 720. A lower one gives more FPS, texts stay sharp, and Quality no longer changes what you chose', 'Nastavení, Grafika: vyber si rozlišení, třeba 1920 × 1080 nebo 1280 × 720. Nižší přidá FPS, texty zůstanou ostré a Kvalita ti ho už nezmění']
+  ] },
   { version: '0.59.0', date: '2026-12-26', changes: [
     ['After every wave of zombies the map is clean again: bodies, blood, bullet holes, cases and broken glass are gone. Boxes with rounds and first aid stay', 'Po každé vlně zombíků je mapa zase čistá: zmizí těla, krev, díry po kulkách, nábojnice i rozbité sklo. Bedýnky s náboji a lékárničky zůstanou']
   ] },
