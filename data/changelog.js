@@ -1,6 +1,14 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.149.1', date: '2026-12-26', changes: [
+    ['Skyscraper: about half as many things stand on a floor and far fewer small ones lie around, so there is more room to run', 'Mrakodrap: na patře stojí asi o polovinu míň věcí a povaluje se mnohem míň drobností, takže je víc místa na pohyb'],
+    ['Zombies that end up shut in behind something climb out of there', 'Zombíci, kteří uvíznou zavření za nějakou věcí, z ní vylezou']
+  ] },
+  { version: '0.149.0', date: '2026-12-26', changes: [
+    ['Skyscraper: the hospital next door has a lit emergency entrance, real windows with rooms behind them, and a roof with a helipad and a sign', 'Mrakodrap: nemocnice vedle má osvětlený vchod pro sanitky, skutečná okna s pokoji za nimi a střechu s heliportem a nápisem'],
+    ['Skyscraper and hospital: cars down in the city have see-through and broken windows, seats inside, open doors, dents, rust and luggage on the roof. The higher you are, the simpler they get, so the city costs less up there', 'Mrakodrap a nemocnice: auta dole ve městě mají průhledná i rozbitá skla, sedačky, otevřené dveře, promáčkliny, rez a zavazadla na střeše. Čím výš jsi, tím jsou jednodušší, takže tam město bere míň výkonu']
+  ] },
   { version: '0.148.4', date: '2026-12-26', changes: [
     ['Skyscraper: detailed air ducts that nobody ever sealed, on the floor and under the ceiling, one can look and shoot into their open ends', 'Mrakodrap: detailní vzduchotechnika, kterou už nikdo neutěsnil, na zemi i pod stropem, do otevřených konců je vidět a dá se do nich střílet'],
     ['New coils of cable, wire and conduit that are really wound, a box of pipe fittings, rolls of glass wool in printed film, one of them open, and foam on the pipes', 'Nové opravdu navinuté cívky kabelů, drátů a chrániček, krabice s trubkovými spojkami, role skelné vaty v potištěné fólii, některé otevřené, a pěna na trubkách']

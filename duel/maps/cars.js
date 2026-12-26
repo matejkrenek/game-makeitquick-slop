@@ -38,7 +38,7 @@ const KINDS = {
     belt: [[-2.475, 0.76], [-2.1, 0.94], [-1.5, 1.06], [0, 1.1], [2.475, 1.1]],
     screen: [-1.72, -1.02], rear: [2.44, 2.475], side: [-1.58, -0.32], pillars: [[-1.27, -1.23]], doors: [-1.5, -0.28, 1.0], cabin: [-1.35, 2.475], mirror: -1.3, tall: true
   },
-  // Only seen from far, see arena/maps/street.js
+  // Only seen from far, see arena/maps/outside/cars.js
   ambulance: {
     long: 5.9, wide: 2.04, wheel: 0.36, axles: [-1.98, 1.72], low: 0.28,
     top: [[-2.95, 0.98], [-2.76, 1.14], [-2.35, 1.3], [-2.1, 1.42], [-1.6, 1.98], [-1.28, 2.32], [-0.95, 2.5], [-0.4, 2.58], [1, 2.6], [2.75, 2.57], [2.88, 2.5], [2.95, 2.42]],
@@ -217,7 +217,7 @@ export function carShape(kind, more = {}) {
   for (const u of [-0.42, 0.18]) parts.push([box(0.56, 0.012, 0.016, 0.003), 'trim', u + 0.1, top(K.screen[0] + 0.05) + 0.015, K.screen[0] + 0.045]);
   const box3 = (x, y0, y1, z0, z1) => ({ min: new THREE.Vector3(-x, y0, z0), max: new THREE.Vector3(x, y1, z1) });
   const solids = K.tall ? [box3(half, 0, 1.12, front, back), box3(half - 0.06, 1.1, high, K.cabin[0], back)] : [box3(half, 0, 0.95, front, back), box3(half - 0.16, 0.9, high - 0.03, ...K.cabin)];
-  const car = { kind, body: geo, map, mixed, parts, solids, long: K.long, wide: K.wide, high, section, front, back };
+  const car = { kind, plan: K, belt, top, pane: SIDE + PANE, body: geo, map, mixed, parts, solids, long: K.long, wide: K.wide, high, section, front, back };   // pane = the corner of a section over the side windows
   known.set(key, car);
   return car;
 }

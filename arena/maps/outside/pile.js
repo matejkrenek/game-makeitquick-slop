@@ -31,18 +31,23 @@ export function createPile() {
         const points = [[x + p0[0], y, z + p0[1]], [x + p1[0], y, z + p1[1]], [x + p2[0], y1, z + p2[1]], [x + p3[0], y1, z + p3[1]]];
         if (walls) { const n = columns(long, walls[2]), one = long / n, u = i * 40 * one, more = [walls[0], walls[1] + (one - 1) / 4]; pile.quad(points, color, 1, [[u, base, ...more], [u + long, base, ...more], [u + long, base + h, ...more], [u, base + h, ...more]]); } else pile.quad(points, color, kind, [data]);
       });
-      pile.quad([[x - k, y1, z + q], [x + k, y1, z + q], [x + k, y1, z - q], [x - k, y1, z - q]], top, kind === 3 ? 3 : 0, [kind === 3 ? data : data.slice(0, 1)]);
+      pile.quad([[x - k, y1, z + q], [x + k, y1, z + q], [x + k, y1, z - q], [x - k, y1, z - q]], top, kind === 3 ? 3 : 0, [data]);
     },
     // Any shape of three.js, `put` of a kit as far as bareTree() needs it. turn = [x, y, z]
-    put(_, geo, place, { tint: color = '#fff', shine = 0, turn = null, kind = 0, each = null } = {}) {   // each = data of every corner
+    put(_, geo, place, { tint: color = '#fff', shine = 0, turn = null, kind = 0, each = null, tints = null } = {}) {   // each, tints = data and colours of every corner
       const P = geo.attributes.position, N = geo.attributes.normal, o = at.length / 3, m = frame.clone().multiply(new THREE.Matrix4().makeTranslation(...place));
       if (turn) m.multiply(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(...turn, 'YXZ')));
       turned.getNormalMatrix(m); c.set(color);
-      for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(m); n.fromBufferAttribute(N, i).applyMatrix3(turned).normalize(); corner(v.x, v.y, v.z, n.x, n.y, n.z, c, kind, each ? each[i] : [shine]); }
+      for (let i = 0; i < P.count; i++) { if (tints) c.setRGB(...tints[i]); v.fromBufferAttribute(P, i).applyMatrix4(m); n.fromBufferAttribute(N, i).applyMatrix3(turned).normalize(); corner(v.x, v.y, v.z, n.x, n.y, n.z, c, kind, each ? each[i] : [shine]); }
       if (geo.index) for (const i of geo.index.array) index.push(o + i); else for (let i = 0; i < P.count; i++) index.push(o + i);
     },
     // Something round that stands, from r at its bottom to top
     round(r, h, place, color, { top = r, seg = 8, shine = 0 } = {}) { pile.put('', new THREE.CylinderGeometry(top, r, h, seg), [place[0], place[1] + h / 2, place[2]], { tint: color, shine }); },
+    // Everything put here since `from` (a `corners` of before) gives its own light: light(x, y, z, normal) = how much of it falls on a corner, [r, g, b]
+    get corners() { return at.length / 3; },
+    glow(from, light, more = [1]) {
+      for (let i = from; i < at.length / 3; i++) { if (tint[i * 4 + 3] === 3) continue; const k = light(at[i * 3], at[i * 3 + 1], at[i * 3 + 2], normal.slice(i * 3, i * 3 + 3)); for (let j = 0; j < 3; j++) tint[i * 4 + j] *= k[j]; tint[i * 4 + 3] = 3; for (let j = 0; j < 4; j++) data[i * 4 + j] = more[j] ?? 0; }
+    },
     shape() {
       const g = new THREE.BufferGeometry();
       for (const [name, list, n] of [['position', at, 3], ['normal', normal, 3], ['tint', tint, 4], ['data', data, 4]]) g.setAttribute(name, new THREE.BufferAttribute(new Float32Array(list), n));
