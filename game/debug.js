@@ -36,7 +36,7 @@ const STYLE = `
 export function createDebug(root, { train, zombies, asks }) {
   const el = (tag, more, ...inside) => { const e = Object.assign(document.createElement(tag), more); e.append(...inside); return e; };
   const button = (text, click, more) => { const b = el('button', { type: 'button', ...more }, text); b.addEventListener('click', click); return b; };
-  let arena = null, stopped = false, many = 1;   // the stage of the zombie mode when it is open, it was stopped by the key, zombies by one click
+  let arena = null, stopped = false, many = 1, filmed = false;   // the stage of the zombie mode when it is open, it was stopped by the key, zombies by one click, the zombie mode is opened for its film
   let wanted = false, luck = -1;   // over the main menu, tier of the next crates or -1 = by chance
 
   // --- What it does. Before the first change what the player really has is put aside
@@ -86,10 +86,13 @@ export function createDebug(root, { train, zombies, asks }) {
   const gifts = (...inside) => el('div', { className: 'gifts' }, ...inside), does = (name, f, title = '') => button(name, () => { f(arena.testing); refresh(); }, { title });
   const gives = (...how) => { const b = does(...how); inGame.push(b); return b; };   // only once a game goes on, a new one begins without any of it
   const counts = CALLED.map(n => [n, button(`${n}×`, () => { many = n; refresh(); })]), waves = WAVES.map(n => [n, button(`${n}`, () => { tests.wave = n; refresh(); })]);
+  const ending = button('Show the film at the end', () => { unfold(false); arena.testing.film(); });
   const queue = el('span'), taken = el('div', { className: 'taken' }), field = el('div', {},
     el('h2', {}, 'Testing'),
     gifts(flip('Testing', 'on'), flip('Waves', 'waves', 'They come as in a game'), flip('They attack', 'attacks'), flip('They walk', 'walks', 'Off: they only stand'), flip('I cannot die', 'immortal'), flip('Endless rounds', 'endless')),
     el('p', {}, 'The others work only while Testing is on. A game in which anything here was used gives no brass, records or achievements. The key under Esc opens this in the middle of a game and goes on with it'),
+    el('h2', {}, 'The end'), gifts(ending),
+    el('p', {}, 'The film after a game. A game in which you killed somebody ends at once with what was in it, otherwise the game plays a short one by itself'),
     el('h2', {}, 'Call a zombie', queue),
     gifts(...counts.map(([, b]) => b)), el('p', {}, 'They appear in front of you once the game goes on. N in the game calls the last kind again'),
     gifts(...Object.entries(CALLS).map(([id, { name }]) => does(name, t => t.call(id, many))), does('Remove all', t => t.clear())),
@@ -112,8 +115,8 @@ export function createDebug(root, { train, zombies, asks }) {
     }))), ...part('Weapons of the merchant', goods('weapon')), ...things.length ? part('On your weapons', things) : []);
   }
   const home = el('div', {},
-    el('h2', {}, 'Zombies'), gifts(button('Test zombies', () => { tests.on = true; unfold(false); zombies(); })),
-    el('p', {}, 'No waves and no attacks until you switch them on. Debug, or the key under Esc in the game, calls zombies and gives levels and upgrades'),
+    el('h2', {}, 'Zombies'), gifts(button('Test zombies', () => { tests.on = true; unfold(false); zombies(); }), button('Show the film at the end', () => { filmed = true; unfold(false); zombies(); })),
+    el('p', {}, 'No waves and no attacks until you switch them on. Debug, or the key under Esc in the game, calls zombies and gives levels and upgrades. For the film after a game it plays a short one by itself'),
     el('h2', {}, 'See yourself'),
     el('div', { className: 'gifts' }, button('Train with a dummy', () => { Object.assign(training, { dummy: true, view: 'behind', chain: true }); unfold(false); train(); })),
     el('p', {}, 'Keys in every Free for all of two: P view, O dummy, J dummy in front of me, U chain of moves, T slow motion'),
@@ -176,6 +179,8 @@ export function createDebug(root, { train, zombies, asks }) {
       unfold(false);
       if (arena && !heard.has(arena)) { heard.add(arena); arena.testing.watch(() => { if (arena) place(); }); }
       place();
+      if (arena && filmed) arena.testing.film();
+      if (yes) filmed = false;
     }
   };
 }
