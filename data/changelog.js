@@ -1,6 +1,9 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.150.5', date: '2026-12-26', changes: [
+    ['The game starts also in the first minutes after a new version comes out', 'Hra se spustí i v prvních minutách po vydání nové verze']
+  ] },
   { version: '0.150.4', date: '2026-12-26', changes: [
     ['Zombies load much faster, the Skyscraper above all, and other modes a little too', 'Zombíci se načítají mnohem rychleji, hlavně Mrakodrap, a trochu i ostatní módy'],
     ['Whoever comes to a friend against zombies waits for one map only, before it was made twice', 'Kdo jde za kamarádem na zombíky, čeká jen na jednu mapu, dřív se mu stavěla dvakrát']
