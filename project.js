@@ -34,7 +34,7 @@ import { shooting } from './weapons/glock-19/shooting.js';
 import { coltMuzzles, macMuzzles, muzzleObjects, pistolMuzzles } from './weapons/muzzle/muzzles.js';
 import { RAILS, railObjects } from './weapons/rail/rails.js';
 import { COATS, finishes } from './weapons/finishes.js';
-import { akSights, coltSights, deagleSights, glockSights, pistolSightObjects, sightObjects } from './weapons/sights/sights.js';
+import { akSights, coltSights, deagleSights, glockSights, macSights, pistolSightObjects, pumpSights, r8Sights, sightObjects } from './weapons/sights/sights.js';
 import { mechanics as deagleMechanics } from './weapons/desert-eagle/mechanics.js';
 import { shooting as deagleShooting } from './weapons/desert-eagle/shooting.js';
 import { hands as deagleHands } from './weapons/desert-eagle/grips.js';
@@ -91,15 +91,15 @@ extend({
       { ...glock19, mechanics, shooting, hands, moves: movesOf('glock-19'), finishes, coat: COATS.pistol, attachments: [...pistol, ...rails('glock-19')] },
       { ...czP10c, moves: movesOf('cz-p10c'), finishes, coat: COATS.pistol, attachments: [...pistol, ...rails('cz-p10c')] },
       { ...waltherPdp, moves: movesOf('walther-pdp'), finishes, coat: COATS.pistol, attachments: [...pistol, ...rails('walther-pdp')] },
-      { ...pumpShotgun, mechanics: pumpMechanics, shooting: pumpShooting, hands: pumpHands, moves: movesOf('pump-shotgun'), finishes, coat: COATS.long, attachments: rails('pump-shotgun') },
+      { ...pumpShotgun, mechanics: pumpMechanics, shooting: pumpShooting, hands: pumpHands, moves: movesOf('pump-shotgun'), finishes, coat: COATS.long, attachments: [...sight(pumpSights), ...rails('pump-shotgun')] },
       { ...saiga12, mechanics: saigaMechanics, shooting: saigaShooting, hands: saigaHands, moves: movesOf('saiga-12'), finishes, coat: COATS.long, attachments: [...sight(akSights), ...grip(saigaGrips), ...rails('saiga-12')] },
       { ...ssg10, mechanics: ssgMechanics, shooting: ssgShooting, hands: ssgHands, moves: movesOf('ssg10'), finishes, coat: COATS.bolted, attachments: [...grip(ssgGrips), ...rails('ssg10')] },
       { ...svd, mechanics: svdMechanics, shooting: svdShooting, hands: svdHands, moves: movesOf('svd'), finishes, coat: COATS.scoped, attachments: [...grip(svdGrips), ...rails('svd')] },
       { ...ak47, mechanics: akMechanics, shooting: akShooting, hands: akHands, moves: movesOf('ak-47'), finishes, coat: COATS.long, attachments: [...sight(akSights), ...grip(akGrips), ...rails('ak-47')] },
       { ...deagle, mechanics: deagleMechanics, shooting: deagleShooting, hands: deagleHands, moves: movesOf('desert-eagle'), finishes, coat: COATS.open, attachments: [...sight(deagleSights), ...rails('desert-eagle')] },
       { ...colt1911, mechanics: coltMechanics, shooting: coltShooting, hands: coltHands, moves: movesOf('colt-1911'), finishes, coat: COATS.pistol, attachments: [...sight(coltSights), { id: 'muzzle', name: 'Muzzle', options: coltMuzzles }, ...rails('colt-1911')] },
-      { ...r8Revolver, mechanics: r8Mechanics, shooting: r8Shooting, hands: r8Hands, moves: movesOf('r8-revolver'), finishes, coat: COATS.revolver, attachments: rails('r8-revolver') },
-      { ...mac10, mechanics: macMechanics, shooting: macShooting, hands: macHands, moves: movesOf('mac-10'), finishes, coat: COATS.machine, attachments: [{ id: 'muzzle', name: 'Muzzle', options: macMuzzles }, ...rails('mac-10')] }),
+      { ...r8Revolver, mechanics: r8Mechanics, shooting: r8Shooting, hands: r8Hands, moves: movesOf('r8-revolver'), finishes, coat: COATS.revolver, attachments: [...sight(r8Sights), ...rails('r8-revolver')] },
+      { ...mac10, mechanics: macMechanics, shooting: macShooting, hands: macHands, moves: movesOf('mac-10'), finishes, coat: COATS.machine, attachments: [...sight(macSights), { id: 'muzzle', name: 'Muzzle', options: macMuzzles }, ...rails('mac-10')] }),
     ...inFolder('Magazines', magazine, czMagazine, waltherMagazine, ak47Magazine, deagleMagazine, coltMagazine, mac10Magazine, ssg10Magazine, svdMagazine, saigaMagazine, r8Loader),
     ...inFolder('Ammunition', round, firedCase, round762, firedCase762, round50, firedCase50, round45, firedCase45, shell12, firedShell12, round300, firedCase300, round762r, firedCase762r, round357, firedCase357),
     ...inFolder('Sights', ...sightObjects, ...pistolSightObjects),
