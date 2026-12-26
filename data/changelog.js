@@ -1,6 +1,37 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.126.0', date: '2026-12-26', changes: [
+    ['A new weapon, the M249 machine gun: a hundred rounds in one belt, automatic fire only. It is in crates, the loadout, duels and at the merchant of the zombies', 'Nová zbraň, kulomet M249: sto nábojů v jednom pásu, střílí jen dávkou. Je v bednách, ve výbavě, v 1v1 a u obchodníka v zombie módu'],
+    ['It is heavy and slow to aim, and a new belt takes time: the cover goes up, a new box in, the belt into the weapon and the cover slams shut', 'Je těžký, pomalu míří a nový pás chvíli trvá: zvednout víko, nasadit bednu, vložit pás a víko zaklapnout']
+  ] },
+  { version: '0.125.0', date: '2026-12-26', changes: [
+    ['Zombies: the Broken one crawls in a new way, on hands and feet that hold on, with hips and a back that wind after them', 'Zombíci: Zlomená leze úplně jinak, ruce a nohy se drží a boky a záda se za nimi kroutí'],
+    ['Her long hair falls, flies behind her and lies on the ground like real hair, and so does her gown', 'Její dlouhé vlasy padají, vlají a leží na zemi jako skutečné, a košile taky'],
+    ['New sounds of her: real bones that crack, bare hands and nails', 'Má nové zvuky: opravdové praskání kostí, dlaně a nehty']
+  ] },
+  { version: '0.124.0', date: '2026-12-26', changes: [
+    ['Zombies: the Defibrillator, a new zombie from wave 7. Its machine charges and the shock jumps into beds, carts and handrails, so stay away from metal', 'Zombíci: Defibrilátor, nový zombík od 7. vlny. Jeho přístroj se nabije a výboj skočí do postelí, vozíků a madel, drž se dál od kovu'],
+    ['Zombies: a shot into the machine of the Defibrillator shorts it and stuns every zombie around', 'Zombíci: střela do přístroje Defibrilátora ho zkratuje a omráčí všechny zombíky okolo'],
+    ['The handrails in the hospital are of steel', 'Madla v nemocnici jsou z oceli']
+  ] },
+  { version: '0.123.0', date: '2026-12-26', changes: [
+    ['Zombies: a new map, a skyscraper under construction. An open floor high over the night city, another one every time: offices, bare concrete or steel under the sky', 'Zombíci: nová mapa, mrakodrap ve stavbě. Otevřené patro vysoko nad nočním městem, pokaždé jiné: kanceláře, holý beton nebo ocel pod nebem'],
+    ['A hoist on the facade takes you to the next floor and you see the city drop away', 'Do dalšího patra tě vyveze stavební klec na fasádě a vidíš, jak pod tebou mizí město'],
+    ['Kick a zombie at the railing over the edge and down into the city', 'Zombíka u zábradlí můžeš vykopnout přes okraj dolů do města'],
+    ['In the skyscraper you climb onto containers and scaffolding. Zombies climb after you', 'V mrakodrapu vylezeš na kontejnery a lešení. Zombíci lezou za tebou'],
+    ['Choose the map of the zombies in the menu again', 'V menu zase vybíráš mapu pro zombíky']
+  ] },
+  { version: '0.122.0', date: '2026-12-26', changes: [
+    ['A new submachine gun: the MP5, slower than the MAC-10, but calm and accurate, with a stock and good sights', 'Nový samopal MP5: pomalejší než MAC-10, zato klidný a přesný, s pažbou a dobrými mířidly'],
+    ['After the last round you hang its handle up and slap it down with the palm', 'Po posledním náboji zahákneš páku a sklepneš ji dlaní'],
+    ['It comes out of crates and works in every mode, the merchant sells it for $1500', 'Padá z beden a jde ve všech módech, obchodník ho prodává za $1500']
+  ] },
+  { version: '0.121.0', date: '2026-12-26', changes: [
+    ['It rains on Night port: drops light up near lamps, make rings in puddles and run down the containers, and it is heard, most of all inside a container', 'V Nočním přístavu prší: kapky se rozsvěcí u lamp, dělají kruhy v kalužích a stékají po kontejnerech, a je to slyšet, nejvíc uvnitř kontejneru'],
+    ['Containers on Night port belong to companies now, such as RATOS Airlines, Mrkvička Transport, Lexiik Logistiik and (: Honzíg :) Express, and posters hang all around', 'Kontejnery v Nočním přístavu teď patří firmám, třeba RATOS Airlines, Mrkvička Transport, Lexiik Logistiik a (: Honzíg :) Express, a všude visí plakáty'],
+    ['Night port looks older and more real: rust, wet asphalt, lamps on cables, lit signs and a harbour with a ship behind the fence', 'Noční přístav vypadá starší a opravdovější: rez, mokrý asfalt, lampy na kabelech, svítící cedule a za plotem přístav s lodí']
+  ] },
   { version: '0.120.0', date: '2026-12-26', changes: [
     ['Zombies: guard dogs, from wave 6. They hunt in packs of three: the leader stops in front of you and growls while the other two sneak around to your sides and leap', 'Zombíci: hlídači, od 6. vlny. Loví ve smečce po třech: vůdce se před tebou zastaví a vrčí, zatímco druzí dva tě obejdou ze stran a skočí'],
     ['Shoot or kick a dog out of its leap. When the leader dies, the others stand confused for a while', 'Psa můžeš sestřelit nebo skopnout ve skoku. Když padne vůdce, ostatní jsou chvíli zmatení']

@@ -341,6 +341,32 @@ Made by `tools/sound/takes.py`, do not edit. `arms` is the npm package `@adatech
 | splat-1 | arms:impactos/flesh_fruit_splat_close_01.ogg | OwlishMedia | CC0 1.0 | https://opengameart.org/content/sound-effects-pack |
 | splat-2 | arms:impactos/flesh_fruit_splat_close_02.ogg | OwlishMedia | CC0 1.0 | https://opengameart.org/content/sound-effects-pack |
 | splat-3 | arms:impactos/flesh_fruit_splat_close_03.ogg | OwlishMedia | CC0 1.0 | https://opengameart.org/content/sound-effects-pack |
+| joint-1 | fsd:387892 | bajko | CC0 1.0 | https://freesound.org/s/387892/ |
+| joint-2 | fsd:387892 | bajko | CC0 1.0 | https://freesound.org/s/387892/ |
+| joint-3 | fsd:387892 | bajko | CC0 1.0 | https://freesound.org/s/387892/ |
+| joint-4 | fsd:387897 | bajko | CC0 1.0 | https://freesound.org/s/387897/ |
+| joint-5 | fsd:387897 | bajko | CC0 1.0 | https://freesound.org/s/387897/ |
+| joint-6 | fsd:325316 | kemcdonald11 | CC0 1.0 | https://freesound.org/s/325316/ |
+| joint-7 | fsd:325316 | kemcdonald11 | CC0 1.0 | https://freesound.org/s/325316/ |
+| joint-8 | fsd:325316 | kemcdonald11 | CC0 1.0 | https://freesound.org/s/325316/ |
+| joint-9 | fsd:71221 | adegenerate | CC0 1.0 | https://freesound.org/s/71221/ |
+| joint-10 | fsd:71221 | adegenerate | CC0 1.0 | https://freesound.org/s/71221/ |
+| joint-11 | fsd:71221 | adegenerate | CC0 1.0 | https://freesound.org/s/71221/ |
+| joint-12 | fsd:402759 | AnusProductions | CC0 1.0 | https://freesound.org/s/402759/ |
+| joint-13 | fsd:402759 | AnusProductions | CC0 1.0 | https://freesound.org/s/402759/ |
+| bone-1 | fsd:403642 | LamaMakesMusic | CC0 1.0 | https://freesound.org/s/403642/ |
+| bone-2 | fsd:403643 | LamaMakesMusic | CC0 1.0 | https://freesound.org/s/403643/ |
+| bone-3 | fsd:403644 | LamaMakesMusic | CC0 1.0 | https://freesound.org/s/403644/ |
+| bone-4 | fsd:403645 | LamaMakesMusic | CC0 1.0 | https://freesound.org/s/403645/ |
+| bone-5 | fsd:145361 | kleanthism | CC0 1.0 | https://freesound.org/s/145361/ |
+| bone-6 | fsd:144159 | cinevid | CC0 1.0 | https://freesound.org/s/144159/ |
+| slap-1 | fsd:369117 | newagesoup | CC0 1.0 | https://freesound.org/s/369117/ |
+| slap-2 | fsd:369115 | newagesoup | CC0 1.0 | https://freesound.org/s/369115/ |
+| slap-3 | fsd:369130 | newagesoup | CC0 1.0 | https://freesound.org/s/369130/ |
+| nails-1 | fsd:431535 | AnnaFalzzzz | CC0 1.0 | https://freesound.org/s/431535/ |
+| nails-2 | fsd:431535 | AnnaFalzzzz | CC0 1.0 | https://freesound.org/s/431535/ |
+| nails-3 | fsd:431535 | AnnaFalzzzz | CC0 1.0 | https://freesound.org/s/431535/ |
+| nails-4 | fsd:431535 | AnnaFalzzzz | CC0 1.0 | https://freesound.org/s/431535/ |
 | case-concrete-1 | arms:armas/casing_drop_concreto_01.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
 | case-concrete-2 | arms:armas/casing_drop_concreto_01.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
 | case-concrete-3 | arms:armas/casing_drop_concreto_02.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
@@ -545,3 +571,5 @@ Made by `tools/sound/takes.py`, do not edit. `arms` is the npm package `@adatech
 | rub-mag | arms:armas/mag_out_light_04.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (R_6) |
 | rub-mag | arms:armas/mag_out_medium_01.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (D_5) |
 | rub-mag | arms:armas/mag_seat_medium_01.ogg | Ben Jaszczak | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library (D_4) |
+| rain | fsd:241195 | presidentevil4zombie | CC0 1.0 | https://freesound.org/s/241195/ |
+| rain-roof | fsd:415236 | Cheeseness | CC0 1.0 | https://freesound.org/s/415236/ |

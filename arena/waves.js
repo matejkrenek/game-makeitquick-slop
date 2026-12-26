@@ -15,6 +15,7 @@ export const KINDS = {
   hound: { name: 'Guard dog', health: 55, speed: 6, harm: 12, scale: 1, points: 25, stagger: 1, haste: 0.15, voice: 0, beast: true, sees: 12, bodies: ['hound'] },   // three of them in a pack, see HOUND
   cast: { name: 'Plaster patient', health: 110, speed: 0.9, harm: 18, scale: 1.02, points: 40, stagger: 0.5, haste: 0.4, voice: -2, bodies: ['cast'] },   // in a crust, see CAST
   bloater: { name: 'Bloater', health: 230, speed: 1, harm: 45, scale: 1.06, points: 30, stagger: 0.35, haste: 0.7, voice: -4, bodies: ['bloater'] },   // harm = of its burst, right beside it
+  shocker: { name: 'Defibrillator', health: 110, speed: 1.05, harm: 14, scale: 1, points: 35, stagger: 0.8, haste: 0.6, voice: -2, sees: 9, bodies: ['patient'] },
   brute: { name: 'Brute', health: 620, speed: 2.1, harm: 34, scale: 1.24, points: 60, stagger: 0.15, haste: 0.4, voice: -7, bodies: ['brute'] }
 };
 // Share of the harm of a bullet by the part it hits
@@ -32,7 +33,9 @@ export const WEAPONS = {
   'ssg10': { harm: 150, push: 2.8, through: 0.65, off: 1 },
   'svd': { harm: 86, push: 2.2, through: 0.6, off: 1 },
   'mac-10': { harm: 30, push: 1.1, through: 0, off: 0.45 },   // eighteen of them a second
-  'saiga-12': { harm: 14, pellets: 9, push: 0.4, through: 0, off: 0.7 }   // less than of the pump, but the next shot is there at once
+  'm249': { harm: 44, push: 1.4, through: 0.45, off: 1 },
+  'saiga-12': { harm: 14, pellets: 9, push: 0.4, through: 0, off: 0.7 },   // less than of the pump, but the next shot is there at once
+  'mp5': { harm: 36, push: 1.1, through: 0, off: 0.5 }
 };
 // Harm into a whole arm or leg, before PLACES, after which the part that is hit comes off while its owner still lives: two or three shots of a pistol, one of a strong weapon. Without a leg it crawls, without arms it only bites
 export const LIMBS = { arm: 80, fore: 60, hand: 45, thigh: 85, shin: 60, foot: 45 };
@@ -42,6 +45,9 @@ export const LEGLESS = 0.3;   // the shot that takes a leg off leaves at least t
 export const SPIT = { speed: 11, wide: 0.95, stays: 4.5, burns: 11 };
 // The bloater: m its burst reaches, harm for the other zombies right beside it
 export const BURST = { reach: 3.6, harm: 170 };
+// The Defibrillator, see defib.js: s its machine charges, m from which the shock jumps into metal, m from that metal and from it itself at which a player is hurt, how many times its harm, s between two of them, from and to, m a player may be from the metal when it begins, s between those of two of them,
+// and when a bullet hits the machine: m around it, s all others there are stunned, and a boss
+export const JOLT = { charges: 1.5, reach: 4, near: 0.6, own: 1.3, harm: 1.9, every: [4.5, 6.5], tempts: 1.6, apart: 0.8, stuns: 4.5, lasts: 3, boss: 1.2 };
 // The broken one on a ceiling, see above.js: m/s it crawls there, m to the side from which it hangs down over the player, harm of its fall when it does not get hold of them, harm it takes up there before it falls off,
 // s until it goes up for the first time and between two times, from and to, m the player has to be away then, m/s it flies to the side at most, m/s down at first and s the fall takes about, s without a step after which it comes down by itself.
 // low and high = m, how low a ceiling hangs and how high it can be, under = m, what ends lower than this is not in the way up there
@@ -73,7 +79,7 @@ const BRUTES = 0.2;   // at most this part of a wave
 
 // Wave n from 1: { list: kinds in the order they come, alive: the most at once, gap: s between two of them, haste, health, harm, eager: how many times quicker, tougher, stronger and more eager they are than in wave 1 }
 // Each kind has the wave where it is met first, one alone, and then its share
-const COMES = { crawler: [1, 0.08, 0.01, 0.14], runner: [2, 0.1, 0.025, 0.34], spitter: [3, 0.05, 0.012, 0.15], broken: [3, 0.04, 0.008, 0.1], cast: [4, 0.04, 0.01, 0.1], bloater: [4, 0.04, 0.01, 0.12] };
+const COMES = { crawler: [1, 0.08, 0.01, 0.14], runner: [2, 0.1, 0.025, 0.28], spitter: [3, 0.05, 0.012, 0.13], broken: [3, 0.04, 0.008, 0.1], cast: [4, 0.04, 0.008, 0.08], bloater: [4, 0.04, 0.01, 0.12], shocker: [7, 0.03, 0.005, 0.05] };
 const PACKS = { first: 6, every: 4, most: 4, often: 0.65 };   // packs of dogs: the wave of the first one, in how many waves there may be one more, how many at most, how often each of them comes
 export function waveOf(n, random = Math.random) {
   const count = min(90, 16 + 4 * n), brutes = n < 5 ? 0 : min(floor(count * BRUTES), max(n % 5 ? 0 : 1, floor((n - 3) / 3))), list = [];
@@ -111,7 +117,7 @@ export const isBossAfter = n => n > 0 && n % STAGE === 0;
 // The round after wave n: the boss first. helpers = how many others are there with it at once, they come again and again until it falls
 export function bossRound(n, random = Math.random) {
   const k = round(n / STAGE), ids = Object.keys(BOSSES), boss = ids[(k - 1) % ids.length], w = waveOf(n, random);
-  return { ...w, boss, list: [boss], others: w.list.filter(id => id !== 'brute' && id !== 'bloater'), helpers: min(12, 3 + 2 * k), alive: min(28, 6 + 2 * k), gap: 2.4 };
+  return { ...w, boss, list: [boss], others: w.list.filter(id => !['brute', 'bloater', 'shocker'].includes(id)), helpers: min(12, 3 + 2 * k), alive: min(28, 6 + 2 * k), gap: 2.4 };
 }
 
 // ---- More players in one game, see party.js. Each of them after the first adds so much: zombies in a wave, those who are there at once, how much sooner the next one comes, health of a boss

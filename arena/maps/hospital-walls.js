@@ -87,8 +87,9 @@ function sidesOf({ edges, zones, items, gates }, written) {
 const free = (o, a, b, y0, y1) => a >= o.from && b <= o.to && !o.taken.some(t => a < t[1] && b > t[0] && y0 < t[3] && y1 > t[2]);
 const on = (kit, o, u, fn) => kit.within(o.e.turn ? [o.face, 0, u] : [u, 0, o.face], o.turn, fn);
 
+// Returns the handrails as boxes, they are of metal
 export function dress(kit, plan, rnd, written = []) {
-  const { zones, items } = plan, sides = sidesOf(plan, written), lift = [0, SOUTH - 2], seen = new Map();
+  const { zones, items } = plan, rails = [], sides = sidesOf(plan, written), lift = [0, SOUTH - 2], seen = new Map();
   const place = (o, id, u) => {
     const [w, y0, y1, draw] = HANG[id];
     if (!free(o, u - w / 2, u + w / 2, y0, y1)) return false;
@@ -106,25 +107,26 @@ export function dress(kit, plan, rnd, written = []) {
     // What gives oxygen belongs over a bed
     for (const it of items) if (it.zone === i && ['bed', 'bedside', 'care', 'smallbed'].includes(it.id) && zone.type !== 'children') for (const o of mine) if (o.taken.length && abs(sin(it.turn - o.turn)) < 0.1 && cos(it.turn - o.turn) > 0) { const u = it.at[o.e.turn ? 1 : 0], near = abs((o.e.turn ? it.at[0] : it.at[1]) - o.face) < 1.4; if (near && it.id !== 'care' && rnd() < 0.8) place(o, 'gases', u); }
     for (let k = 0; k < n; k++) for (let t = 0; t < 7; t++) { const o = mine[floor(rnd() * mine.length)]; if (place(o, list[k % list.length], rnd.of(o.from, o.to))) break; }
-    if (zone.kind === 'corridor') for (const o of mine) rail(kit, o);
+    if (zone.kind === 'corridor') for (const o of mine) rail(kit, o, rails);
   });
   zones.forEach((zone, i) => scatter(kit, plan, zone, i, rnd));
   above(kit, plan, rnd);
+  return rails;
 }
 // All of a wall behind cushions, wherever it is free
 function cover(kit, o, rnd) {
   const put = []; for (let u = o.from + COLUMN / 2; u + COLUMN / 2 <= o.to;) { const fits = Object.keys(padded).find(k => free(o, u - COLUMN / 2, u + COLUMN / 2, ...padded[k])); if (!fits) { u += 0.04; continue; } on(kit, o, u, () => column(kit, rnd, fits === 'upper')); put.push([u - COLUMN / 2, u + COLUMN / 2, ...padded[fits]]); u += COLUMN; }
   o.taken.push(...put);
 }
-export function handrail(kit, long) { kit.box('trim', long - 0.1, 0.11, 0.035, [0, 0.86, 0.085], { tint: '#6b5138', edge: 0.012 }); for (let k = 0, n = Math.ceil(long / 1.6) + 1; k < n; k++) kit.box('steel', 0.04, 0.05, 0.07, [(-0.5 + k / (n - 1)) * (long - 0.4), 0.89, 0.035], some('#8d9896')); }
+export function handrail(kit, long) { kit.box('steel', long - 0.1, 0.11, 0.035, [0, 0.86, 0.085], { tint: '#9aa5a1', edge: 0.012 }); for (let k = 0, n = Math.ceil(long / 1.6) + 1; k < n; k++) kit.box('steel', 0.04, 0.05, 0.07, [(-0.5 + k / (n - 1)) * (long - 0.4), 0.89, 0.035], some('#8d9896')); }
 // Something to hold on to along a corridor, wherever the wall is free
-function rail(kit, o) {
+function rail(kit, o, rails) {
   // Things along another part of the corridor are in the list too, a rail to them would go across the doors of the neighbours
   const cuts = o.taken.filter(t => t[2] < 1 && t[3] > 0.8 && t[1] > o.from && t[0] < o.to).sort((a, b) => a[0] - b[0]);
   let from = o.from;
   for (const [a, b] of [...cuts, [o.to, o.to]]) {
     const long = a - from;
-    if (long > 0.9) on(kit, o, from + long / 2, () => handrail(kit, long));
+    if (long > 0.9) on(kit, o, from + long / 2, () => { handrail(kit, long); rails.push(new THREE.Box3().setFromPoints([kit.place(-long / 2, 0.86, 0), kit.place(long / 2, 0.97, 0.1)])); });
     from = max(from, b);
   }
 }
