@@ -138,8 +138,8 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
   // Points of this run bring levels, and each of them one of the upgrades after the wave
   const levels = createLevels({
     upgrades,
-    onUp(level) { stage.data.level = level; shooter.sfx.play('level-up', {}); },
-    onOffer() { shooter.sfx.play('upgrade-offer', {}); },
+    onUp(level) { stage.data.level = level; shooter.sfx.play('level-up', {}, { delay: 0.3 }); },   // after the kill that brought it
+    onOffer(offer, other) { shooter.sfx.play(other ? 'upgrade-swap' : 'upgrade-offer', {}); },
     onTake({ rarity }) { waiting = Math.max(waiting, AFTER); shooter.sfx.play('upgrade-taken', { rarity: rarity === 'epic' ? 2 : rarity === 'rare' ? 1 : 0 }); }
   });
   function choose() {   // by keys, the mouse keeps looking around

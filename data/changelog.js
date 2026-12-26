@@ -1,6 +1,10 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.88.0', date: '2026-12-26', changes: [
+    ['Combos, kills, a new level and upgrades have new heavy sounds: deep bass, hard drums, a dirty cowbell and scratches', 'Komba, zabití, nový level a vylepšení mají nové tvrdé zvuky: hluboké basy, tvrdé bicí, špinavý cowbell a scratche'],
+    ['Changing the offered upgrades has a sound of its own', 'Výměna nabídky vylepšení má vlastní zvuk']
+  ] },
   { version: '0.87.1', date: '2026-12-26', changes: [
     ['The film grain is finer and the same for everybody, its slider is gone from the settings', 'Filmové zrno je jemnější a pro všechny stejné, posuvník z nastavení zmizel']
   ] },
