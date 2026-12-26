@@ -26,6 +26,7 @@ import { KEYS, createShooter } from '../range/shooter.js';
 import { carried } from '../range/weapons.js';
 import { overHead, showWay, slowed } from '../ui/hud.js';
 import { CRATES, also, at, behind, controlsScreen, deadScreen, graphicsScreen, keysScreen, overScreen, partyScreen, pauseScreen, screen, settingsScreen } from '../ui/menu.js';
+import { keys } from '../ui/keys.js';
 import { LISTS, settings } from '../ui/settings.js';
 import { READY } from '../ui/levels.js';
 import { names } from '../ui/names.js';
@@ -323,6 +324,7 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
   const hears = {
     now(d) { said = d; },
     add: look => enemies.come(look), gone: ({ net }) => enemies.gone(net), blow: ({ net, blow }) => enemies.blown(net, blow), spit: ({ net, balls, harm }) => enemies.spits(net, balls, harm), burst: ({ net }) => enemies.bursts(net),
+    grip: ({ net, on }, seat) => { if (seat !== party.seat) enemies.grips(net, on ? mates.of(seat)?.foe?.person ?? null : null); },
     harm: (h, seat) => enemies.harmed(h, seat === party.seat ? null : seat),
     clear: ({ boss }) => cleared(boss),
     call() { journey.call(); },
@@ -450,9 +452,10 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
     shooter.sfx.play(what === 'aid' ? 'box-aid' : 'box-ammo', { force: 1 });
     return true;
   }
+  const wants = () => enemies?.held ? [[keys.name('shove'), 'Push it off']] : [];   // what the player should do right now
   function bring(dt) {
     const { data } = stage;
-    if (told > 0 && (told -= dt) <= 0) data.hints = [];
+    if (told > 0 && (told -= dt) <= 0) data.hints = wants();
     if (over || party.guest) return;
     const all = mates.list.filter(m => !m.down).map(m => ({ person: m.foe.person, ...party.of(m.seat) })), poor = all.reduce((a, b) => b.mags < a.mags ? b : a, { person: stage.person, mags: down ? Infinity : shooter.magazines });   // for all who stand
     for (const { what, near } of need.update(dt, { on: !!wave, magazines: poor.mags, health: Math.min(down ? 1 : data.hp / data.max_hp, ...all.map(o => o.hp / o.max)), ammo: boxes.count('ammo') + wanted.filter(w => w !== 'aid').length, aid: boxes.count('aid') + wanted.filter(w => w === 'aid').length })) wanted.push(near ? 'near' : what);
@@ -568,6 +571,12 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
         },
         onLost(id, health) { if (!wave || BOSSES[id] && !wave.boss) testing.lost(id); else if (BOSSES[id]) { wave.hurt = health; wave.list.unshift(id); } else wave.list.push(id); },
         onCall(n) { if (wave?.others && enemies.live.length < 16) { for (let i = 0; i < n; i++) wave.list.push(wave.others[Math.floor(Math.random() * wave.others.length)]); gap = 0.5; } else testing.helped(n); },
+        onHold(one) {
+          told = 0; s.data.hints = wants();
+          if (!one) return;
+          shooter.sfx.play('shove-hit', { kind: 'bar', force: 0.8 });
+          stage.senses.feel({ shake: [0.3, 0.5, 0.25], punch: 0.5 }, 0.8);
+        },
         onShake(force) { stage.senses.feel({ shake: [0.35, 0.9, 0.18], punch: 0.5 }, force); },
         onBurst(one, kills, mine) { tell('burst', { kills, mine }); }
       });

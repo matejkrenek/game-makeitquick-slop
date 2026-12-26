@@ -108,6 +108,7 @@ export default {
   'Not a scratch': 'Ani škrábnutí', 'Clear a whole wave and do not get hurt': 'Zvládni celou vlnu bez zranění', 'Old school': 'Stará škola', 'Clear the fifth wave or a later one and shoot only a pistol': 'Zvládni pátou nebo pozdější vlnu a střílej jen z pistole',
   'Unboxing': 'Rozbalování', 'Open a crate': 'Otevři bednu', 'Addicted': 'Závislák', 'Open 25 crates': 'Otevři 25 beden', 'Lucky': 'Klikař', 'Get something legendary or mythic out of a crate': 'Vytáhni z bedny něco legendárního nebo mýtického', 'Steady hands': 'Klidné ruce', 'Put a pistol together without help': 'Slož pistoli bez pomoci', 'Gunsmith': 'Puškař', 'Put every pistol of Assembly together': 'Slož každou pistoli ze Skládání', 'Gravity wins': 'Gravitace vítězí', 'Do a flip and do not land it': 'Udělej salto a nedopadni na nohy', 'Own goal': 'Vlastní gól', 'Kill yourself with your own bullet': 'Zabij se vlastní kulkou',
 
+  'Push it off': 'Odstrč ho',
   // Zombies together
   'down': 'padl', 'The host has left, the game is over': 'Hostitel odešel, hra končí', 'Tell this code to your friends, they may come at any time': 'Řekni tenhle kód kamarádům, můžou přijít kdykoli', 'The others have left, the game goes on': 'Ostatní odešli, hra jede dál', 'Player {0}': 'Hráč {0}', 'The game goes on': 'Hra běží dál',
   'You are down': 'Jsi na zemi', 'Somebody gets you up, {0} %': 'Někdo tě zvedá, {0} %', 'Somebody has to come and get you up': 'Někdo pro tebe musí přijít a zvednout tě',

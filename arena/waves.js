@@ -38,6 +38,10 @@ export const LEGLESS = 0.3;   // the shot that takes a leg off leaves at least t
 export const SPIT = { speed: 11, wide: 0.95, stays: 4.5, burns: 11 };
 // The bloater: m its burst reaches, harm for the other zombies right beside it
 export const BURST = { reach: 3.6, harm: 170 };
+// A `grab` that reaches a player who stands holds them: s until they are pulled down on the back, s to the first bite and between two, share of its harm a bite and the fall take, share of what others do meanwhile and to who lies there,
+// near = m between both, far = m at which it has lost them, high = m one may be over the other, drags = m/s they are pulled about, after = s before it strikes again, stun = s it does nothing when it was thrown off, rest = s before anybody may catch or throw over the same player again, late = s after which it lets go in any case, throws = m/s into the fall.
+// slams = m/s with which a slam of a brute or a boss throws over whoever stands there
+export const GRIP = { lasts: 2.4, first: 0.8, every: 0.85, bite: 0.35, falls: 0.5, others: 0.5, near: 0.66, far: 2.1, high: 0.45, drags: 0.3, after: 1.1, stun: 0.5, rest: 7, late: 1.5, throws: 2.2, slams: 3.2 };
 export const REST = 8;                                 // s between waves
 export const PLAYER = { get health() { return FIGHTERS.player.health; }, heals: 4 };   // s from nothing to full when health comes back after a wave, which it does only with an upgrade
 export const mended = (left, whole, dt) => min(left, whole / PLAYER.heals * dt);   // how much of what is still to come back comes now, whole = all the health with upgrades

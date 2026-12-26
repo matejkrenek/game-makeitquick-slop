@@ -1,6 +1,11 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.41.0', date: '2026-12-26', changes: [
+    ['Zombies can catch you: one holds you and bites until you push it off with V, kick it or shoot it', 'Zombíci tě můžou chytit: drží tě a kouše, dokud ho neodstrčíš klávesou V, neodkopneš nebo nezastřelíš'],
+    ['Whoever does not get it off in time is pulled down on the back, and can shoot from there', 'Kdo se včas nevysvobodí, toho strhne na záda. Střílet jde i odtud'],
+    ['A heavy blow of a brute or a boss throws you off your feet, a dodge or a jump saves you', 'Těžká rána hromotluka nebo bosse tě srazí na zem, zachrání tě úhyb nebo skok']
+  ] },
   { version: '0.40.0', date: '2026-12-26', changes: [
     ['Zombies can be played together, up to four players: with friends by a code, or with strangers by a search', 'Zombíky můžete hrát spolu, až ve čtyřech: s kamarády přes kód, nebo s cizími přes hledání'],
     ['A friend may come in the middle of a game, and the code can be written right on the Play screen', 'Kamarád může přijít i uprostřed hry a kód jde napsat rovnou na obrazovce Hrát'],
