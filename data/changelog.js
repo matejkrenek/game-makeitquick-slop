@@ -1,6 +1,9 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.68.0', date: '2026-12-26', changes: [
+    ['13 new trousers in crates: Contestant, Grand Prix, Hologram, Disco ball, Cash, Pizza, Rubber ducks, Banana, Cow, Arcade carpet, Cardboard box, Do not cross and No trousers', '13 nových kalhot v bednách: Soutěžící, Velká cena, Hologram, Diskokoule, Prachy, Pizza, Gumové kachničky, Banán, Kráva, Koberec z herny, Krabice, Zákaz vstupu a Bez kalhot']
+  ] },
   { version: '0.67.1', date: '2026-12-26', changes: [
     ['The alarm in the hospital comes with every boss now, no longer in a random wave, and ends when the boss is dead', 'Poplach v nemocnici teď přichází s každým bossem, ne v náhodné vlně, a skončí jeho smrtí']
   ] },

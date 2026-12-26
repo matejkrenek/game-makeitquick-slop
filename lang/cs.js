@@ -68,6 +68,8 @@ export default {
   'Knitted': 'Úplet', 'Sewn mouth': 'Zašitá pusa', 'Skull': 'Lebka', 'Shark': 'Žralok', 'Demon': 'Démon', 'Nordic': 'Severský vzor', 'Reindeer': 'Sobi',
   'No hat': 'Bez čepice', 'Cap': 'Kšiltovka', 'Cap backwards': 'Kšiltovka dozadu', 'Trucker cap': 'Truckerka', 'Beanie': 'Kulich', 'Boonie hat': 'Klobouk do džungle', 'Beret': 'Baret', 'Ushanka': 'Ušanka', 'Woodland cap': 'Lesní kšiltovka', 'Rat trucker': 'Truckerka s krysou', 'Tartan cap': 'Tartanová kšiltovka', 'Desert boonie': 'Pouštní klobouk', 'Skull beanie': 'Kulich s lebkami', 'Nordic pompom': 'Severský s bambulí',
   'Commando': 'Komando', 'Cable knit': 'Copánkový svetr', 'Hoodie': 'Mikina s kapucí', 'Combat shirt': 'Bojové triko', 'Argyle': 'Kosočtverce', 'Tie-dye': 'Batika', 'Highland': 'Skotská vysočina',
+  // Trousers, printed ones
+  'Contestant': 'Soutěžící', 'Grand Prix': 'Velká cena', 'Hologram': 'Hologram', 'Do not cross': 'Zákaz vstupu', 'Cardboard box': 'Krabice', 'Disco ball': 'Diskokoule', 'Cow': 'Kráva', 'Rubber ducks': 'Gumové kachničky', 'Banana': 'Banán', 'Arcade carpet': 'Koberec z herny', 'Cash': 'Prachy', 'Pizza': 'Pizza', 'No trousers': 'Bez kalhot',
   'Joggers': 'Tepláky', 'Digital camo': 'Digitální maskáče', 'Tiger stripe': 'Tygří pruhy', 'Hunter': 'Lovec', 'Jeans': 'Džíny', 'Ripped jeans': 'Roztrhané džíny', 'Tracksuit': 'Tepláková souprava', 'Skeleton': 'Kostra',
   'Combat': 'Bojové', 'Light': 'Lehké', 'Canvas': 'Plátěné', 'Oxblood': 'Volská krev', 'Crocodile': 'Krokodýl', 'Desert': 'Poušť', 'Neon': 'Neon', 'Checker': 'Šachovnice', 'Flames': 'Plameny', 'Paint splash': 'Cákance barvy', 'Winter': 'Zimní', 'Santa': 'Santa',
   // Things on weapons
