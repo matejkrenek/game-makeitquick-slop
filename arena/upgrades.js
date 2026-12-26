@@ -97,6 +97,8 @@ export function createUpgrades({ random = Math.random, health = () => 100, wound
     has: levelOf, sum,
     // What the player has as cards, level = how many of it. Without what is used up at once and a weapon that was changed for another one
     get taken() { return [...has].filter(([id]) => !table[id].once && (table[id].there?.() ?? true)).map(([id, level]) => ({ ...card(id), level })); },
+    // The same of somebody else in this game, have = { id: how many }
+    cards: have => Object.entries(have).filter(([id]) => Object.hasOwn(table, id)).map(([id, level]) => ({ ...card(id), level })),
     reset() { has.clear(); used = 0; last = []; upgrades.onTake?.('', 0); },
     // What it makes together
     get points() { return 1 + sum('points'); },                          // times the points of a kill

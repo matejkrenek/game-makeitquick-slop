@@ -57,7 +57,7 @@ export const screens = () => [
     ['text', { name: 'Speed', a: 'lt', x: 10, y: 6, w: 60, h: 12, text: '{fps} fps', font: 'small', color: '#9aa097', edge: 'none' }],
     ['text', { name: 'Ping', a: 'lt', x: 56, y: 6, w: 60, h: 12, text: '{ping}', font: 'small', color: '#9aa097', edge: 'none' }],
     ['text', { name: 'Search', a: 'lt', x: 110, y: 6, w: 160, h: 12, text: '{search}', font: 'small', color: '#9aa097', edge: 'none' }],
-    ['hud-mates', { a: 'rt', x: -11, y: 4, w: 104, h: 62 }],
+    ['hud-mates', { a: 'rt', x: -11, y: 4, w: 104, h: 150 }],
     ['hud-plate', { a: 'ct', x: 0, y: 7, w: 66, h: 40, over: '{round}', value: 'left', under: 'left', show: 'fighting' }],
     ['hud-boss', { a: 'ct', x: 0, y: 51, w: 220, h: 14 }],
     ['text', { name: 'Message', a: 'ct', x: 0, y: 66, w: 420, h: 24, text: '{message}', font: 'num', align: 0.5 }],
@@ -102,8 +102,9 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
   let powers = null, place = null, enemies = null, body = null, blood = null, wave = null, waiting = 2.5, gap = 0, over = false, changing = null, soon = 0, lobby = false, last = 0, burnt = 0, burning = 0, harmed = 0, rested = 0, mending = 0, before = 0, boxes = null, wanted = [], again = 0, told = 0, fought = 0, climb = false, flash = 0, mates = null, spectate = null;   // before = the best score when this game began, wanted = boxes that wait for a place, s to the next look for one, s for which it is said what was in one, fought = the wave after which a boss is already dead, climb = the lift comes as soon as the upgrades are chosen, flash = s a message stays
   // With others, see "Together" below
   let down = false, up = 0, cause = '', joined = false, since = 0, together = false, said = null, began = '', slow = 0, lag = 0, lying = 0, tells = 0, slower = -1, spoke = false, held = null, vy = 0, high = 0, stood = 0;   // down = the player fell and others still stand, up = how far somebody got them up, joined = this guest is in the game of the host, since = waves that were over before, said = how the game of the host stands, began = the wave a guest is in, slow and lag = s the next wave waits for those who choose or who are still on the way here, lying = s for which nobody stands, slower = seat of who slows the time, held = what was said while a floor is made
+  const known = new WeakMap(), cardsOf = have => { if (!known.has(have)) known.set(have, upgrades.cards(have)); return known.get(have); };   // upgrades of the others as cards, made once for every change
   const pace = { pace: 1 }, asks = new Set();   // seats of guests who want to know how the game stands
-  const party = createParty({ net: { createRoom, joinRoom, createTrail }, names: () => names.now, kit: () => enemies && shooter.kit, lasts: FOCUS, on: {
+  const party = createParty({ net: { createRoom, joinRoom, createTrail }, names: () => names.now, kit: () => enemies && shooter.kit, taken: () => Object.fromEntries(upgrades.taken.map(one => [one.id, one.level])), lasts: FOCUS, on: {
     change: changed, other,
     left() { if (joined && runs()) finish('The host has left, the game is over'); else if (stage.data.begun && !lobby && !over) { quit(); if (stage.loop.running) stage.show('arena-friend'); } changed(); },
     map() { follow(); },
@@ -387,9 +388,10 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
     spoke = true;
     mates.see(party.live && runs(), seedOf(place));
     if (!party.live) return;
-    party.tell(real, { ...stateOf(s, vy, shooter.lit), present: !over && !lobby, down, up, hp: data.hp, max: data.max_hp, seed: seedOf(place), crowd: upgrades.crowd, sooner: upgrades.sooner, mags: Math.min(9, shooter.magazines), level: levels.level, kills: data.kills, heads: data.heads, falls: data.falls, score: data.score, ping: Math.round(party.ping * 1000), busy: !wave && levels.waiting > 0 });
+    const { load } = shooter;
+    party.tell(real, { ...stateOf(s, vy, shooter.lit), present: !over && !lobby, down, up, hp: data.hp, max: data.max_hp, seed: seedOf(place), crowd: upgrades.crowd, sooner: upgrades.sooner, mags: Math.min(9, shooter.magazines), level: levels.level, kills: data.kills, heads: data.heads, falls: data.falls, score: data.score, ping: Math.round(party.ping * 1000), busy: !wave && levels.waiting > 0, rounds: load.count + load.chamber, spare: load.spare ?? 0 });
     if (mates.list.length) together = true;
-    data.mates = mates.list.map(({ seat, down }) => { const { hp, max, up } = party.of(seat); return { name: nameOf(seat), hp: down ? 0 : hp, whole: max, down, up }; });
+    data.mates = mates.list.map(({ seat, down }) => { const { hp, max, up, rounds, spare } = party.of(seat); return { name: nameOf(seat), hp: down ? 0 : hp, whole: max, down, up, rounds, spare, weapon: party.kitOf(seat)?.held, taken: cardsOf(party.takenOf(seat)) }; });
     data.ping = party.status === 'here' ? `${Math.round(party.ping * 1000)} ms` : '';
     if (!party.hosting || !runs()) return;
     party.drive(real, () => enemies.where());

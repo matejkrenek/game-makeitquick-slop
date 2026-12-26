@@ -4,6 +4,7 @@ import { FINISH, trickOf } from '../arena/combo.js';
 import { tr } from '../lang/index.js';
 import { LIME, PALE, RED, WARM, capWidth, fitText, keycap, lift, flat, measure, silhouette, write } from './draw.js';
 import { keys } from './keys.js';
+import { smallIcons } from './levels.js';
 
 const DARK = 'rgba(0,0,0,.45)', PLATE = 'rgba(12,15,13,.8)', { max, min, round } = Math;
 const grouped = n => String(round(n)).replace(/\B(?=(\d{3})+$)/g, ' ');   // toLocaleString() would stop the picture when it is first asked
@@ -203,17 +204,23 @@ export const elements = {
     }
   },
   // Keys that are wanted right now: data.hints = [[key, what it does], ...], in the middle under the sights
-  // The others in a game of zombies: { name, hp, whole, down, up: how far somebody got them up }
+  // The others in a game of zombies: { name, hp, whole, down, up: how far somebody got them up, weapon: in the hand, rounds: in it, spare: beside it, taken: upgrades as cards }
   'hud-mates': {
-    name: 'Friends', size: [104, 62], make: {}, props: [],
+    name: 'Friends', size: [104, 150], make: {}, props: [],
     draw(g, b, el, { data }) {
-      (data.mates ?? []).forEach((m, i) => {
-        const y = b.y + 8 + i * 20;
+      let y = b.y + 8;
+      for (const m of data.mates ?? []) {
         life(g, m, b.x, y, b.w);
-        if (!m.down) return;
-        write(g, 'down', b.x + b.w, y - 3, { align: 1, color: RED, shadow: false });
-        g.fillStyle = LIME; g.fillRect(b.x, y + 5, b.w * min(1, m.up), 1.8);
-      });
+        if (m.down) {
+          write(g, 'down', b.x + b.w, y - 3, { align: 1, color: RED, shadow: false });
+          g.fillStyle = LIME; g.fillRect(b.x, y + 5, b.w * min(1, m.up), 1.8);
+        }
+        write(g, m.rounds, b.x, y + 14, { font: 'digits', color: m.rounds ? PALE : RED, raw: true });
+        write(g, `/ ${m.spare}`, b.x + 14, y + 14, { color: m.spare ? 'rgba(233,239,230,.75)' : RED, raw: true });
+        if (m.weapon) { lift(g); silhouette(g, m.weapon, b.x + b.w, y + 14, 30, 10); flat(g); }
+        y += 22;
+        y += smallIcons(g, m.taken, b.x, y, b.w) + 13;
+      }
     }
   },
   'hud-hints': {
