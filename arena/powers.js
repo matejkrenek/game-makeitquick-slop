@@ -11,10 +11,15 @@ export const WAVE = { reach: 2.2, more: 0.9, harm: 12, push: 6.5 };            /
 export const WALL = { longer: 0.2, light: 1.2 };                               // share of the time for each level, how much less such a run falls
 export const SWEEP = { reach: 1.15, turn: 1.2 };                               // m, rad to each side of the way
 export const UP = { health: 0.5, reach: 5, harm: 30, push: 9, safe: 1.6 };     // getting up: share of the health, what it does around, s without harm
+export const GUARD = 3;                                                        // s after a strike from near in which the player is hurt less
+export const FURY = 4;                                                         // s after a kill from near in which weapons hurt more
+export const FINISH = 0.5;                                                     // share of the health below which a strike hurts more
+export const WRECK = { reach: 2.4, more: 0.6, harm: 25, push: 6 };             // around whoever dies by a strike, more = m for the second level
 
 export function createPowers({ stage, shooter, upgrades, particles, say }) {
   const { person } = stage, burning = new Map(), swept = new Set(), a = new Vector3(), b = new Vector3();   // burning = one: { left, harm: a second, tick, smoke }
-  let shocked = 0, blew = 0, vests = 0, used = 0, safe = 0, stunt = null, flipped = false, run = null, sliding = false;
+  let shocked = 0, blew = 0, vests = 0, used = 0, safe = 0, stunt = null, flipped = false, run = null, sliding = false, guard = 0, fury = 0;
+  const wrecks = [];   // where somebody died by a strike since the last picture
   const has = what => upgrades.sum(what);
   const chest = (one, to = new Vector3()) => to.setFromMatrixPosition(one.frames.chest);
   const dot = (at, speed, more) => particles.emit({ at: at.clone(), speed, shape: 'dot', opacity: 0, ...more });
@@ -29,6 +34,13 @@ export function createPowers({ stage, shooter, upgrades, particles, say }) {
       powers.enemies.wound(one, harm * (0.4 + 0.6 * k), { way: new Vector3(dx / (d || 1), 0.45, dz / (d || 1)).normalize(), power: 1 + 1.5 * k, throws: throws * (0.5 + 0.5 * k), floors });
     }
     return n;
+  }
+  // Dust runs over the ground from `at` and whoever is there falls
+  function ring({ x, y, z }, reach, does) {
+    const low = new Vector3(x, y + 0.12, z);
+    for (let i = 0; i < 22; i++) { const u = i / 22 * 6.283; particles.emit({ at: low.clone(), speed: new Vector3(cos(u) * reach * 2.6, 0.25, sin(u) * reach * 2.6), life: 0.55, size: [0.12, 0.5], color: [0.5, 0.47, 0.42], opacity: 0.22, fade: 1.3, drag: 3, lit: true }); }
+    say('blast', { force: 0.5 }, low);
+    push(new Vector3(x, y + 1, z), { reach, floors: true, ...does });
   }
   function flash(at) {
     for (let i = 0; i < 9; i++) { const u = random() * 6.3, s = 1 + random() * 2.4; particles.emit({ at: at.clone(), speed: new Vector3(cos(u) * s, random() * 2, sin(u) * s), life: 0.16 + random() * 0.14, size: [0.22, 0.65], color: [9, 4.2, 1.1], opacity: 0, shape: 'flame', fade: 1.4, drag: 5 }); }
@@ -56,7 +68,21 @@ export function createPowers({ stage, shooter, upgrades, particles, say }) {
 
   const powers = {
     enemies: null,   // from createEnemies(), which asks for the next four
-    get harm() { return upgrades.harm * (has('last') && !shooter.rounds ? 1 + has('last') : 1); }, get strikes() { return 2 ** has('glass'); },   // times the harm of bullets and of strikes from near
+    get harm() { return upgrades.harm * (has('last') && !shooter.rounds ? 1 + has('last') : 1) * (fury > 0 ? 1 + has('fury') : 1); }, get strikes() { return 2 ** has('glass') * (1 + has('blows')); },   // times the harm of bullets and of strikes from near
+    // share = how much health is left in whom it hits: times the harm of a strike
+    blow: share => powers.strikes * (share < FINISH ? 1 + has('finish') : 1),
+    get throws() { return 1 + has('throws'); },   // times as far strikes throw
+    get guard() { return guard > 0 ? 1 - has('guard') : 1; },   // share of the harm the player gets
+    get furious() { return fury > 0 && has('fury') > 0; },
+    // A strike of the player hit somebody
+    struck() { guard = GUARD; },
+    // Somebody died of it. What it does to those around waits for update(), this may be in the middle of a strike that hits more of them
+    slain(one) {
+      const { data } = stage;
+      guard = GUARD; fury = FURY;
+      if (data.hp > 0) data.hp = Math.min(data.max_hp, data.hp + has('drinks'));
+      if (has('wreck')) wrecks.push(one.position.clone());
+    },
     get boot() { return has('boot') > 0; },
     // Share of the speed that is left behind a body
     through: usual => 1 - (1 - usual) * 0.5 ** has('pierce'),
@@ -113,11 +139,14 @@ export function createPowers({ stage, shooter, upgrades, particles, say }) {
       stage.senses?.feel({ shake: [0.7, 0.4, 0.7], punch: 1 }, 1);
       return true;
     },
-    reset() { burning.clear(); swept.clear(); shocked = blew = vests = used = safe = 0; stage.data.shields = 0; stunt = run = null; flipped = sliding = false; },
+    reset() { burning.clear(); swept.clear(); shocked = blew = vests = used = safe = guard = fury = 0; wrecks.length = 0; stage.data.shields = 0; stunt = run = null; flipped = sliding = false; },
     // dt = time of the world, after the enemies moved
     update(dt) {
       const { enemies } = powers;
-      shocked -= dt; blew -= dt; safe -= dt;
+      shocked -= dt; blew -= dt; safe -= dt; guard -= dt; fury -= dt;
+      for (const at of wrecks.splice(0)) {
+        ring(at, WRECK.reach + WRECK.more * (has('wreck') - 1), { harm: WRECK.harm * has('wreck'), throws: WRECK.push });
+      }
       for (const [one, o] of burning) {
         if (!enemies.live.includes(one) || (o.left -= dt) <= 0) { burning.delete(one); continue; }
         flames(one, dt, o);
@@ -137,11 +166,7 @@ export function createPowers({ stage, shooter, upgrades, particles, say }) {
         const n = has('wave');
         if (n && !person.lying && !person.tumble) {
           const reach = WAVE.reach + WAVE.more * (n - 1);
-          a.copy(person.position); a.y += 0.12;
-          for (let i = 0; i < 22; i++) { const u = i / 22 * 6.283; particles.emit({ at: a.clone(), speed: new Vector3(cos(u) * reach * 2.6, 0.25, sin(u) * reach * 2.6), life: 0.55, size: [0.12, 0.5], color: [0.5, 0.47, 0.42], opacity: 0.22, fade: 1.3, drag: 3, lit: true }); }
-          say('blast', { force: 0.5 }, a.clone());
-          a.y = person.position.y + 1;
-          push(a.clone(), { reach, harm: WAVE.harm * n, throws: WAVE.push, floors: true });
+          ring(person.position, reach, { harm: WAVE.harm * n, throws: WAVE.push });
         }
       }
       if (person.wallrun && person.wallrun !== run && has('wall')) { const k = 1 + WALL.longer * has('wall'); person.wallrun.time *= k; person.wallrun.light = k ** -WALL.light; }

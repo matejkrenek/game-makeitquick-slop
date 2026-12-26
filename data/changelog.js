@@ -1,8 +1,12 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
-  { version: '0.151.0', date: '2026-12-26', changes: [
+  { version: '0.152.0', date: '2026-12-26', changes: [
     ['Zombies with friends: beside each friend you see their level, upgrades, how full their focus is, money and rounds', 'Zombíci s kamarády: u každého kamaráda vidíš jeho úroveň, vylepšení, jak má plný fokus, peníze a náboje']
+  ] },
+  { version: '0.151.0', date: '2026-12-26', changes: [
+    ['Four new upgrades against zombies for quicker levels: Quick learner, Head count, Hard knocks and Homework', 'Čtyři nová vylepšení proti zombíkům na rychlejší úrovně: Chytrá hlava, Počítání hlav, Škola života a Domácí úkol'],
+    ['Seven new upgrades for fighting by hand and foot: more damage, further throws, health and stronger weapons for a kill, a guard after a blow, and a kill that knocks others down', 'Sedm nových vylepšení na boj rukama a nohama: větší poškození, delší odhození, životy a silnější zbraně za zabití, kryt po ráně a zabití, které srazí ostatní']
   ] },
   { version: '0.150.6', date: '2026-12-26', changes: [
     ['Loading of a mode is gentler on the graphics card, so the browser on Windows should fail less often', 'Načítání módu je šetrnější ke grafické kartě, takže by prohlížeč ve Windows měl míň často spadnout']
