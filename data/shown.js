@@ -5,7 +5,7 @@
 //   onShown(() => ...)   // after a change
 // Here is what is hidden for everybody. The eye in the Maps and Objects views and the Database view (tuning.js) change it only in the artifact and after `npm start`. What is not named here is shown, so a new map, weapon, attachment or song is there by itself. Songs have no eye, they change only here. Runs in Node
 const HIDDEN = {
-  maps: ['hall', 'sand', 'christmas', 'garage', 'hotel', 'park', 'cemetery', 'station'],   // of the duel and of the zombies
+  maps: ['hall', 'christmas', 'garage', 'hotel', 'park', 'cemetery', 'station'],   // of the duel and of the zombies
   weapons: ['cz-p10c', 'walther-pdp'],   // never the first pistol: everybody has it from the start and the opponent fights with it
   attachments: ['sight-peep', 'sight-notch', 'sight-drum', 'sight-window', 'sight-box', 'sight-slim', 'muzzle-weight'],   // kind-id, the kind as in FITS of range/loadout.js
   songs: ['phxntxm', 'no-chance', 'moonlit', 'shots-fired', 'accelerated-mind', 'special-forces', 'overpower', 'heartless', 'dont-go', 'new-mercedes', 'all-of-me', 'seeing-you-out', 'motor-on', 'northern-lights', 'zombie-incident', 'zombie-zim']   // of sound/songs.js and sound/zombies.js. Their files and credits stay

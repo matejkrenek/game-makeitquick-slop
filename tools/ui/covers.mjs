@@ -17,7 +17,7 @@ const SHOTS = {
   port: { shots: [{ eye: [8, 4, -1.5], look: [20, 2, -7] }] },
   rooftop: { shots: [{ eye: [-15, 4, 8], look: [2, 1.5, -3], fov: 52 }] },
   mall: { shots: [{ eye: [-15, 4.9, -5.5], look: [4, 0.8, 1], fov: 55 }] },
-  sand: { shots: [{ eye: [8, 4, 11], look: [-3, 1, -2], fov: 52 }] },
+  sand: { shots: [{ eye: [-10.4, 4.4, -2.4], look: [-0.5, 2, 0.4], fov: 55 }] },
   christmas: { shots: [{ eye: [-9.6, 1.6, 2.6], look: [-4, 1.8, -7], fov: 52 }] },
   garage: { shots: [{ eye: [6, 0.8, -3.4], look: [-1, 0.9, -7], fov: 52 }] },
   hotel: { shots: [{ eye: [-5.2, 1.5, 5.6], look: [-0.5, 1.6, -2], fov: 52 }] },

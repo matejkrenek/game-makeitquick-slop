@@ -1,6 +1,10 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.150.0', date: '2026-12-26', changes: [
+    ['The map Desert town is back and more than twice as large: three streets, four houses to walk through and two courtyards, with room for five players and for 2v2', 'Mapa Pouštní město je zpátky a víc než dvakrát větší: tři ulice, čtyři průchozí domy a dva dvory, s místem pro pět hráčů i pro 2v2'],
+    ['Desert town: detailed houses with real doors and shutters, broken walls of mud bricks, market stalls, a well, carts with goods, jars, rugs and palms', 'Pouštní město: detailní domy se skutečnými dveřmi a okenicemi, zbořené zdi z hliněných cihel, stánky, studna, vozíky se zbožím, džbány, koberce a palmy']
+  ] },
   { version: '0.149.3', date: '2026-12-26', changes: [
     ['Skyscraper runs faster: things far away are drawn simpler one by one and those out of the picture are left out, it looks the same', 'Mrakodrap běží rychleji: vzdálené věci se kreslí jednodušeji, každá zvlášť, a co není vidět, se vynechá. Vypadá stejně']
   ] },

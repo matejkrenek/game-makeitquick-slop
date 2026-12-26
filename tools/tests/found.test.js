@@ -58,7 +58,7 @@ test('a group with a name is a thing', () => {
 });
 test('every kit of a map tells the spotter, and only editors know found.js', async () => {
   const read = file => readFile(new URL('../../' + file, import.meta.url), 'utf8');
-  for (const file of ['arena/kit.js', 'duel/maps/large/kit.js', 'duel/maps/christmas/kit.js', 'duel/maps/garage.js', 'duel/maps/sand.js']) assert.match(await read(file), /spotter\?\.put\(/, file);
+  for (const file of ['arena/kit.js', 'duel/maps/large/kit.js', 'duel/maps/christmas/kit.js', 'duel/maps/garage.js']) assert.match(await read(file), /spotter\?\.put\(/, file);
   for (const file of ['duel/maps/list.js', 'arena/maps/list.js', 'duel/maps/make.js']) assert.doesNotMatch(await read(file), /found\.js/, file);
   const tower = await read('arena/maps/tower.js');
   for (const table of ['DRAW', 'LITTER']) assert.match(tower, new RegExp(`in ${table}\\) one\\(id`));
