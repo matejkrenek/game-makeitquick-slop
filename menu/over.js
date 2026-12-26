@@ -9,20 +9,20 @@ const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500 20 1
 const said = value => esc(typeof value === 'number' ? number(value) : value);
 
 // ---- Who did what
-export const DUEL = [['Points', 'points'], ['Kills', 'kills'], ['Deaths', 'deaths']], CROWD = [['Score', 'score'], ['Kills', 'kills'], ['Headshots', 'heads'], ['Falls', 'falls']];
+const DUEL = [['Points', 'points'], ['Kills', 'kills'], ['Deaths', 'deaths']], CROWD = [['Score', 'score'], ['Kills', 'kills'], ['Headshots', 'heads'], ['Falls', 'falls']];
 const row = (one, columns, first) => `<tr class="${one.me ? 'me' : ''} ${first ? 'first' : ''}"><th scope="row">${esc(one.name)}</th>${columns.map(([, what]) => `<td>${said(one[what] ?? 0)}</td>`).join('')}</tr>`;
 const head = (columns, name = '') => `<tr><th scope="col">${esc(name)}</th>${columns.map(([title]) => `<th scope="col">${t(title)}</th>`).join('')}</tr>`;
-export function table({ sides, teams }, columns) {
+function table({ sides, teams }, columns) {
   const most = Math.max(...sides.map(s => s.points ?? 0));
   if (!teams) return `<table class="slab men"><thead>${head(columns)}</thead><tbody>${sides[0].men.map((m, i) => row(m, columns, !i)).join('')}</tbody></table>`;
   return `<table class="slab men"><thead>${head(columns)}</thead>${sides.map(s => `<tbody><tr class="side ${s.points === most ? 'first' : ''}"><th scope="rowgroup">${esc(s.name)}</th><td>${number(s.points)}</td><td></td><td></td></tr>${s.men.map(m => row(m, columns)).join('')}</tbody>`).join('')}</table>`;
 }
 // Two alone: only their points, large
-export function pair({ score, names }) {
+function pair({ score, names }) {
   const most = Math.max(...score), one = i => `<div class="${score[i] === most ? 'first' : ''}"><span>${esc(names[i])}</span><b>${number(score[i])}</b></div>`;
   return `<div class="slab pair">${one(0)}<i>:</i>${one(1)}</div>`;
 }
-export const stats = list => `<dl class="slab stats" style="--n:${list.length}">${list.map(([name, value]) => `<div><dd>${said(value)}</dd><dt>${t(name)}</dt></div>`).join('')}</dl>`;
+const stats = list => `<dl class="slab stats" style="--n:${list.length}">${list.map(([name, value]) => `<div><dd>${said(value)}</dd><dt>${t(name)}</dt></div>`).join('')}</dl>`;
 const earned = ({ earned }) => `<div class="slab earned"><span>${t('Brass from this game')}</span><b class="pay"><span data-count="${earned}">+${number(earned)}</span>${BRASS}</b></div>`;
 
 function duel(data) {
