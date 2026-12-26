@@ -35,6 +35,8 @@ export const PHOTOS = {
   travertine: { metres: 1.6, mean: [0.7372, 0.5981, 0.4126] },
   veneer: { metres: 1.5, mean: [0.4371, 0.28, 0.1329] },
   wallpaint: { metres: 2, mean: [0.4772, 0.4772, 0.4772] },
+  cast: { metres: 2, mean: [0.3325, 0.3319, 0.3261] },
+  screed: { metres: 2, mean: [0.482, 0.482, 0.482] },
   linen: { metres: 0.35, mean: [0.3288, 0.3288, 0.3288] },
   knit: { metres: 0.16, mean: [0.4981, 0.4981, 0.4981] },
   hide: { metres: 0.7, mean: [0.4838, 0.4838, 0.4838] },
@@ -44,5 +46,6 @@ export const PHOTOS = {
   posters: { metres: 1, mean: [1, 1, 1] },
   posters2: { metres: 1, mean: [1, 1, 1] },
   posters3: { metres: 1, mean: [1, 1, 1] },
-  writing: { metres: 1, mean: [1, 1, 1] }
+  writing: { metres: 1, mean: [1, 1, 1] },
+  cement: { metres: 1, mean: [1, 1, 1] }
 };
