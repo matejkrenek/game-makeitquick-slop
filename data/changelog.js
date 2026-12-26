@@ -5,6 +5,9 @@ export default [
     ['Skyscraper: the portable toilets are modelled anew, inside too, and you can open them, walk in and shut the door behind you (F). Friends see the door move as well', 'Mrakodrap: toitoiky mají úplně nový model i zevnitř a dají se otevřít, můžeš vejít a zavřít za sebou (F). Kamarádi dveře vidí taky'],
     ['Nobody is safe in there: a zombie that comes for you tears the door open', 'Nikdo v nich ale není v bezpečí: zombík, který si pro tebe přijde, dveře vytrhne']
   ] },
+  { version: '0.137.2', date: '2026-12-26', changes: [
+    ['Skyscraper: the helicopter is built anew, a rescue machine with pilots behind the glass, a man in the open door, a winch, an engine with exhausts, a tail rotor and a search light that turns. It flies nose first and comes closer', 'Mrakodrap: vrtulník je postavený znovu, je to záchranářský stroj s piloty za sklem, mužem v otevřených dveřích, navijákem, motorem s výfuky, ocasní vrtulí a otočným světlometem. Letí čumákem napřed a přilétá blíž']
+  ] },
   { version: '0.137.1', date: '2026-12-26', changes: [
     ['Skyscraper: bands on pipes and signs on boards say what they should again', 'Mrakodrap: pruhy na trubkách a cedulky na rozvaděčích zase ukazují to, co mají']
   ] },
