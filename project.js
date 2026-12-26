@@ -61,6 +61,7 @@ import { takes } from './sound/takes.js';
 import { akGrips, foregripObjects, ssgGrips, svdGrips } from './weapons/foregrips/foregrips.js';
 import { tables } from './data/tuning.js';
 import { maps } from './duel/maps/shown.js';
+import { hospitalObjects } from './arena/maps/hospital-exhibit.js';
 
 const inFolder = (folder, ...things) => things.map(t => ({ ...t, folder }));
 const rails = id => [{ id: 'rail', name: 'Laser & light', options: RAILS[id] }];
@@ -99,6 +100,7 @@ extend({
     ...inFolder('Character', { id: 'fighter', name: 'Fighter of the duel', live: () => import('./duel/exhibit.js').then(m => m.createExhibit()) },
       ...pieces.map(({ id, name }) => ({ id: 'fighter-' + id, name, live: () => import('./duel/clothes.js').then(m => m.createPiece(id)) }))),
     ...inFolder('Zombies', ...Object.entries({ ...KINDS, ...BOSSES }).map(([id, { name }]) => ({ id: 'zombie-' + id, name, live: () => import('./arena/exhibit.js').then(m => m.createExhibit(id)) }))),
+    ...hospitalObjects(),
     ...inFolder('Other', { id: 'target', name: 'Paper target', side: 'Back', build: createTarget })
   ],
   fonts, elements: { ...hud, ...levels, ...menu }, conditions: {
