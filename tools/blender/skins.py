@@ -5,15 +5,18 @@ A skin of SKINS is made by `arms.py <name>` as models/arm-<name>.gltf.json. It h
   thick    how thick it is, 1 = the glove of arms.py
   details  (v, n, w) -> height over the surface in the simple shape, in the detailed one, and masks for the material
   material (name) -> material of the detailed shape
+  over     a skin that is there already: this one is only another picture of colours on its shape, the cut has to be the same
   cage     how far rays of the baking start and look, the more the details stand out
 All of them end under the sleeve, so no edge is seen: behind the wrist nothing may stand out by more than 2.5 mm.
 The palm side of fingers must stay as thin as in arms.py, grips were fitted to it.
 """
 import numpy as np
 
+from classy import agent, covert, cow, desert, dress, field_camo, gala, hotdog, kid, melon, winter, woodland, zombie
 from cuts import driver, sport, tactical, wraps
 from finishes import cognac, cloth, field, glacier, lava, night, regal, skin, street, tartan, toxic, viper, wave
 from hand import FINGERS, across_hand, around_finger, ease, groove, noise3, palm_side, places
+from party import bones, cartoon, disco, dishes, googly, household, jackpot, mirrors, monster, paw, showtime, tabby, toon, xray
 from surface import attr, make
 
 
@@ -141,5 +144,18 @@ SKINS = {
         ('night', SPORT, night), ('glacier', SPORT, glacier), ('lava', SPORT, lava),
         ('viper', DRIVER, viper), ('cognac', DRIVER, cognac), ('tartan', DRIVER, tartan),
         ('street', WRAPS, street), ('wave', WRAPS, wave),
-        ('toxic', ARMOUR, toxic), ('regal', ARMOUR, regal))}
+        ('toxic', ARMOUR, toxic), ('regal', ARMOUR, regal),
+        # Loud and funny ones, party.py
+        ('showtime', SPORT, showtime), ('jackpot', ARMOUR, jackpot), ('disco', (mirrors, 1.0, (1.2, 3.0), KNITTED), disco), ('xray', (bones, 1.0, (1.2, 3.0), KNITTED), xray),
+        ('toon', (cartoon, 1.0, (1.4, 3.4), (0.16, 13, 1.6, 0.08)), toon), ('paws', (paw, 1.0, (1.4, 3.2), BOUND), tabby),
+        ('dishes', (household, 0.8, (1.6, 4.0), THIN), dishes), ('googly', (monster, 1.0, (1.2, 3.0), KNITTED), googly))}
 }
+# Only other colours, so they take little room in the game
+DRESS = (dress, 0.72, (1.2, 3.0), LEATHER)
+SKINS['assassin'] = {'melt': 7, 'thick': DRESS[1], 'details': skin(dress, kid), 'material': cloth, 'cage': DRESS[2], 'folds': DRESS[3]}
+for over_, (cut, thick, cage, folds), finishes in (
+        ('cognac', DRIVER, {'agent': agent}),
+        ('tactical', ARMOUR, {'woodland': woodland, 'field': field_camo, 'desert': desert, 'winter': winter, 'covert': covert}),
+        ('assassin', DRESS, {'gala': gala, 'hotdog': hotdog, 'melon': melon, 'cow': cow, 'zombie': zombie})):
+    for name, finish in finishes.items():
+        SKINS[name] = {'over': over_, 'melt': 7, 'thick': thick, 'details': skin(cut, finish), 'material': cloth, 'cage': cage, 'folds': folds}
