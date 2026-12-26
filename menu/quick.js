@@ -28,7 +28,7 @@ export const ask = {
   },
   key(e, page) {
     if (!writes || page.data.joining) return false;
-    if (e.key === 'Escape') { writes = false; typed = ''; page.redraw(); page.focus('join'); return true; }
+    if (e.key === 'Escape') { writes = false; typed = ''; page.sound('back'); page.redraw(); page.focus('join'); return true; }
     if (e.key === 'Enter' && e.target.id === 'code') { ask.does.come(e.target, page); return true; }
     return false;
   },

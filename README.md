@@ -708,7 +708,7 @@ Levels were set by measuring, `npm test` checks that every event has a sound and
 
 **Rewards** (moves of a combo, points for a kill, a new level, upgrades) are one file, `sound/street.mp4`, made with `sound/street.js` by `tools/sound/street.py dark`: a growling 808, a hard kick and low blows. `street.py beat` (drums, 808, a cowbell) or `street.py steel` (doors, bolts, concrete) puts another kit there, with the same names, so nothing else changes. Kills and levels come together with a shot, so they are on its bus: on another one the shot would hold them down.
 
-**The menu** has twenty light touches in one file, `sound/menu.mp4`, made with `sound/menu.js` by `tools/sound/menu.py`, all of it computed. They are in Sounds, Adaptive, folder Menu, each in three versions (`kit`: `tap`, `rim`, `bell`). What plays them comes with the new menu. The sound of a word is timed to its letter that turns over (0.42 s), after a change of that animation change `turn()` in `menu.py` and make them again.
+**The menu** has twenty light touches in one file, `sound/menu.mp4`, made with `sound/menu.js` by `tools/sound/menu.py`, all of it computed. They are in Sounds, Adaptive, folder Menu, each in three versions (`kit`: `tap`, `rim`, `bell`), the one of the game is `KIT` in `menu/sounds.js`. That file also knows which element sounds how: `menuSounds().attach(root)` in `menu/index.js` hears everything in the new menu, a button says what is different by `data-hover` and `data-press`, a page plays one by `page.sound(name)`. The sound of a word is timed to its letter that turns over (0.42 s), after a change of that animation change `turn()` in `menu.py` and make them again.
 
 ### Recordings
 | File | Source | Licence |
