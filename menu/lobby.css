@@ -26,10 +26,11 @@
 .crew li small{font-size:max(8px,.88cqw);opacity:.75}
 .crew li em{padding:.22cqw .5cqw .28cqw;background:var(--bone);color:var(--key);font-size:max(8px,.85cqw);font-weight:800}
 .crew .ping{min-width:4.2em;text-align:right;font-variant-numeric:tabular-nums}
-:is(.crew,.names) input{all:unset;box-sizing:border-box;flex:1;width:100%;font-weight:800;font-style:italic;line-height:1.4;cursor:text;user-select:text;border-bottom:1px solid transparent}
+:is(.crew,.names) input{all:unset;box-sizing:border-box;flex:1;width:100%;font-weight:800;font-style:italic;line-height:1.4;cursor:text;user-select:text;border-radius:.2cqw;transition:background .12s}
 .crew input::placeholder{color:inherit;opacity:.75}
-:is(.crew,.names) input:hover{border-bottom-color:var(--ink)}
-:is(.crew,.names) input:focus{border-bottom:1px solid var(--hot);outline:none}
+:is(.crew,.names) input::selection{background:var(--hot);color:var(--onhot)}
+:is(.crew,.names) input:hover{background:color-mix(in srgb,var(--ink) 12%,transparent)}
+:is(.crew,.names) input:focus{background:color-mix(in srgb,var(--ink) 20%,transparent);outline:none}
 
 /* How others come */
 .doors{display:flex;flex-wrap:wrap;align-items:center;gap:.6cqw}
@@ -49,8 +50,9 @@
 .ds-menu #panel :is(.maps,.arsenal) button::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 1px #e6e4d83d;transition:box-shadow .12s}
 .ds-menu #panel :is(.maps,.arsenal) button:hover::after{box-shadow:inset 0 0 0 .13cqw var(--light)}
 .ds-menu #panel :is(.maps,.arsenal) button[aria-checked=true]::after{box-shadow:inset 0 0 0 .22cqw var(--hot)}
-.ds-menu #panel .arsenal button{height:4cqw;background:linear-gradient(0deg,#0a100ad9 10%,#b4b5a9cc 70%)}
+.ds-menu #panel .arsenal button{height:4cqw;background:radial-gradient(70% 75% at 50% 38%,#4a4d45,#1b1e19 75%,#121410)}
 .arsenal .pic{position:absolute;left:50%;top:37%;translate:-50% -50%}
+.arsenal .pic{filter:brightness(1.7) contrast(1.05)}
 .arsenal b{position:relative;white-space:nowrap}
 /* Several weapons over each other: a pistol by chance, a rifle by chance, and the two of the player */
 .heap .pic:nth-child(1):not(:only-child){translate:-74% -72%}
@@ -58,7 +60,7 @@
 .heap .pic:nth-child(2):last-child{translate:-30% -20%}
 .heap .pic:nth-child(3){translate:-26% -24%}
 .arsenal .heap+b{font-size:max(8px,.77cqw)}
-.heap .pic:nth-child(n+2){filter:drop-shadow(0 0 .12cqw #000) drop-shadow(0 0 .12cqw #000)}
+.heap .pic:nth-child(n+2){filter:brightness(1.7) contrast(1.05) drop-shadow(0 0 .12cqw #000) drop-shadow(0 0 .12cqw #000)}
 .maps svg{position:absolute;left:50%;top:38%;width:2cqw;height:2cqw;translate:-50% -50%;fill:currentColor}
 .rules .rule{display:grid;grid-template-columns:13cqw 1fr;align-items:center;min-height:2.2cqw}
 .chips{display:flex;width:max-content;box-shadow:inset 0 0 0 1px #e6e4d83d;background:#0a100a8c}

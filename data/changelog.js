@@ -1,6 +1,55 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.97.4', date: '2026-12-26', changes: [
+    ['The main button of every screen of the menu is red', 'Hlavní tlačítko je v každé obrazovce menu červené'],
+    ['The choice of a pistol in Assembly has the look of the new menu', 'Výběr pistole ve Skládání má vzhled nového menu']
+  ] },
+  { version: '0.97.3', date: '2026-12-26', changes: [
+    ['The combo and points you collect have the font and colours of the new HUD', 'Kombo a sbírané body mají písmo a barvy nového HUDu'],
+    ['Your card on the left has no background, the life is thinner and blue took the place of yellow', 'Tvoje karta vlevo je bez podkladu, životy jsou užší a místo žluté je modrá'],
+    ['Players have the same picture as in the menu: the mask they wear', 'Hráči mají stejný obrázek jako v menu: kuklu, kterou mají na sobě']
+  ] },
+  { version: '0.97.2', date: '2026-12-26', changes: [
+    ['How much brass you have is beside your name before a match, in the pause and on its pages too', 'Kolik máš mosazi, vidíš vedle svého jména i před zápasem, v pauze a na jejích stránkách']
+  ] },
+  { version: '0.97.1', date: '2026-12-26', changes: [
+    ['Weapons in the loadout fill the whole height beside the tabs', 'Zbraně ve výbavě vyplňují celou výšku vedle záložek']
+  ] },
+  { version: '0.97.0', date: '2026-12-26', changes: [
+    ['A new HUD: smaller, black and in a narrow font', 'Nový HUD: menší, černý a s úzkým písmem'],
+    ['On the right you see the rounds as they lie in the magazine and how it gets empty', 'Vpravo vidíš náboje, jak leží v zásobníku a jak ubývají'],
+    ['On the left is your card with a picture, life and focus, over it your friends', 'Vlevo je tvoje karta s obrázkem, životy a fokusem, nad ní kamarádi'],
+    ['The score at the top has pictures and names of players and shows who is close to the win', 'Skóre nahoře má obrázky a jména hráčů a ukazuje, kdo má blízko k výhře'],
+    ['The scoreboard on Tab is smaller, with pictures of players and ping in colours', 'Tabulka na Tab je menší, s obrázky hráčů a barevným pingem'],
+    ['The combo is smaller, in the same place', 'Kombo je menší, na stejném místě']
+  ] },
+  { version: '0.96.2', date: '2026-12-26', changes: [
+    ['The note about a new achievement is lower and has a smaller picture', 'Oznámení o novém achievementu je nižší a má menší obrázek']
+  ] },
+  { version: '0.96.1', date: '2026-12-26', changes: [
+    ['No grey lines between rows in Settings and Changes', 'V Nastavení a Změnách už nejsou šedé čáry mezi řádky']
+  ] },
+  { version: '0.96.0', date: '2026-12-26', changes: [
+    ['The pause looks like the main menu: everything to choose from is on the left under each other', 'Pauza vypadá jako hlavní menu: všechny volby jsou vlevo pod sebou'],
+    ['On the right of the pause are your weapons with what is on them, how the game goes and your upgrades', 'Vpravo jsou v pauze tvoje zbraně i s doplňky, jak si ve hře vedeš a tvoje vylepšení']
+  ] },
+  { version: '0.95.0', date: '2026-12-26', changes: [
+    ['In the menu you fly again: flips and kicks one after another without ever landing, now with your own weapon and its skin', 'V menu zase lítáš: salta a kopy jedno za druhým a nikdy nedopadneš, teď už s vlastní zbraní a jejím skinem']
+  ] },
+  { version: '0.94.3', date: '2026-12-26', changes: [
+    ['No pencil beside your name in the corner of the menu, a click on it still changes it', 'U tvého jména v rohu menu už není tužka, kliknutím ho změníš dál']
+  ] },
+  { version: '0.94.2', date: '2026-12-26', changes: [
+    ['Before a match pictures of weapons have a dark background and names of teams are not underlined', 'Před zápasem mají obrázky zbraní tmavé pozadí a jména týmů nejsou podtržená']
+  ] },
+  { version: '0.94.1', date: '2026-12-26', changes: [
+    ['Sharper pictures of the first loading and of the loading of every map and mode', 'Ostřejší obrázky úvodního načítání i načítání všech map a módů'],
+    ['A smaller label of the map while a mode loads', 'Menší štítek s názvem mapy při načítání módu']
+  ] },
+  { version: '0.94.0', date: '2026-12-26', changes: [
+    ['Your name and picture are in the corner of the menu, beside the brass, before a match and in the pause too. A click on them changes the name', 'V rohu menu vedle mosazi je tvůj obrázek a jméno, i před zápasem a v pauze. Kliknutím jméno změníš']
+  ] },
   { version: '0.93.0', date: '2026-12-26', changes: [
     ['Before a match weapons are chosen by pictures like maps: your own, a random pistol, a random rifle or one weapon', 'Před zápasem vybíráš zbraně podle obrázků jako mapy: vlastní, náhodná pistole, náhodná puška nebo jedna zbraň'],
     ['Before a match Play is red and each team has a head in its own colour', 'Před zápasem je Hrát červené a každý tým má hlavičku ve své barvě']

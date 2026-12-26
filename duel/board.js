@@ -1,12 +1,13 @@
 // The scoreboard over the picture while its key is held: who has how many points, kills and deaths, and how far they are. The zombie mode has other columns, see arena/view.js.
 //   paintBoard(g, w, h, { title, columns, sides: [{ name, points, own, men: [{ name, me, down, points, kills, deaths, ping }] }], teams, code, full, note, wide, at })   // columns = [name, how far from the right edge it ends, what of a man it shows], ping = text, wide = of the plate, code = of the room or '', full = nobody else may come by it, at = [x, y] of its corner when it is not in the middle
 import { NEW_HUD } from '../menu/switch.js';
+import { avatar } from '../ui/avatars.js';
 import { LIME, PALE, fitText, measure, write } from '../ui/draw.js';
-import { BONE, INK, badge, badgeWide, head, slab } from '../ui/plates.js';
+import { BONE, GOLD } from '../ui/plates.js';
 
 const ROW = 17, SOFT = 'rgba(233,239,230,.7)', PLATE = 'rgba(12,15,13,.86)', COLUMNS = [['Points', 118, 'points'], ['Kills', 82, 'kills'], ['Deaths', 48, 'deaths'], ['Ping', 10, 'ping']];
 
-export const paintBoard = NEW_HUD ? paintLight : paintDark;
+export const paintBoard = NEW_HUD ? paintNew : paintDark;
 
 function paintDark(g, w, h, { title, columns = COLUMNS, sides, teams, code = '', full = false, note, wide = 330, at = null }) {
   const rows = sides.reduce((n, s) => n + s.men.length, 0), high = 42 + rows * ROW + (teams ? sides.length * 26 : 4) + (note ? 14 : 0), x = at?.[0] ?? (w - wide) / 2, right = x + wide, names = wide - 20 - Math.max(...columns.map(c => c[1])) - 32;
@@ -35,35 +36,42 @@ function paintDark(g, w, h, { title, columns = COLUMNS, sides, teams, code = '',
   if (note) put(note, x + 10, { font: 'small', color: SOFT });
 }
 
-// In the new look: a light slab as the pages of the menu, the player on a dark plate. Columns are as wide as they need, their places are not used
-function paintLight(g, w, h, { title, columns = COLUMNS, sides, teams, code = '', full = false, note, wide = 330, at = null }) {
-  const all = sides.flatMap(s => s.men), rows = all.length, high = 45 + rows * ROW + (teams ? sides.length * 22 + (sides.length - 1) * 5 : 0) + (note ? 15 : 4), x = at?.[0] ?? (w - wide) / 2, right = x + wide, dim = '#4a4a44';
-  let y = at?.[1] ?? Math.max(56, (h - high) / 2), edge = right - 11;
-  const put = (text, from, more) => write(g, text, from, y, { shadow: false, font: 'text', color: INK, ...more });
-  const places = [...columns].reverse().map(([name, , what]) => { const end = edge; edge -= Math.max(measure(name, 'small'), ...all.map(m => measure(String(m[what]), 'name')), 26) + 14; return [name, end, what]; });
-  slab(g, x, y, wide, high, { light: true });
-  y += 15; head(g, title, x + 11, y, { size: 0.62, color: INK, raw: true });
-  if (code) { const long = badgeWide(code); badge(g, code, right - 11, y, { align: 1, color: full ? dim : INK, ink: BONE, raw: true }); put(full ? 'Room is full' : 'Code for a friend', right - 17 - long, { font: 'small', align: 1, color: dim }); }
-  y += 17; for (const [name, end] of places) put(name, end, { align: 1, font: 'small', color: dim });
-  y += 15;
+// In the new look: small and black, a picture before every name, ping by its colour. Columns are as wide as they need, their places are not used
+const LINE = 14, FACE = 11, DIM = 'rgba(230,228,216,.62)', pingOf = text => { const [, n] = /^(\d+) ms$/.exec(text) ?? []; return n === undefined ? null : +n < 60 ? [3, '#8fd36f'] : +n < 120 ? [2, GOLD] : [1, '#ff6a55']; };
+function paintNew(g, w, h, { title, columns = COLUMNS, sides, teams, code = '', full = false, note, at = null, wide: asked }) {
+  const all = sides.flatMap(s => s.men), high = 37 + all.length * LINE + (teams ? sides.length * 18 - 2 : 0) + (note ? 13 : 3);
+  const widths = columns.map(([name, , what]) => Math.max(measure(name, 'small'), ...all.map(m => measure(String(m[what]), 'hud-name') + (what === 'ping' && pingOf(m[what]) ? 9 : 0)), 16) + 11);
+  const wide = at ? asked : Math.max(236, 110 + widths.reduce((a, n) => a + n, 0)), x = at?.[0] ?? (w - wide) / 2, right = x + wide;
+  let y = at?.[1] ?? Math.max(50, (h - high) / 2), edge = right - 9;
+  const put = (text, from, more) => write(g, text, from, y, { shadow: false, font: 'hud-name', color: BONE, ...more });
+  const places = columns.map(([name, , what], i) => [name, widths[i], what]).reverse().map(([name, long, what]) => { const end = edge; edge -= long; return [name, end, what]; }), names = edge - x - FACE - 14;
+  g.fillStyle = 'rgba(8,8,8,.88)'; g.fillRect(x, y, wide, high);
+  y += 11; put(title, x + 9, { font: 'hud-num', raw: true });
+  if (code) { put(code, right - 9, { font: 'hud-num', align: 1, color: full ? DIM : LIME, raw: true }); put(full ? 'Room is full' : 'Code for a friend', right - 14 - measure(code, 'hud-num'), { font: 'small', align: 1, color: DIM }); }
+  y += 14; for (const [name, end] of places) put(name, end, { align: 1, font: 'small', color: DIM });
+  y += 12;
   for (const [i, { name, points, own, men }] of sides.entries()) {
     if (teams) {
-      if (i) y += 5;
-      g.fillStyle = own ? '#a93626' : dim; g.fillRect(x, y - 9, wide, 18);
-      put(fitText(name, 'name', edge - x - 10), x + 11, { font: 'name', color: BONE, raw: true }); put(points, places.at(-1)[1], { font: 'name', align: 1, color: BONE, raw: true });
-      y += 22 - (22 - ROW) / 2;
+      if (i) y += 2;
+      g.fillStyle = own ? '#a93626' : 'rgba(230,228,216,.13)'; g.fillRect(x, y - 7, wide, LINE);
+      put(fitText(name, 'hud-name', edge - x - 14), x + 9, { raw: true }); put(points, places.at(-1)[1], { align: 1, raw: true });
+      y += LINE + 1;
     }
     for (const one of men) {
-      const color = one.me ? BONE : INK;
-      if (one.me) { g.fillStyle = INK; g.fillRect(x + 4, y - 7.5, wide - 8, 15); }
-      g.save(); if (one.down) g.globalAlpha *= 0.5;
-      put(fitText(one.name, 'name', edge - x - 10), x + 11, { font: 'name', color, raw: true });
-      if (one.down) { g.fillStyle = one.me ? BONE : INK; g.fillRect(x + 9, y - 0.4, Math.min(measure(one.name, 'name'), edge - x - 10) + 4, 1); }
-      for (const [, end, what] of places) put(one[what], end, { font: what === 'ping' ? 'small' : 'name', align: 1, color: what === 'ping' && !one.me ? dim : color });
+      if (one.me) { g.fillStyle = 'rgba(230,228,216,.12)'; g.fillRect(x, y - LINE / 2, wide, LINE); }
+      avatar(g, one.mask, x + 9, y - FACE / 2, FACE, one);
+      g.save(); if (one.down) g.globalAlpha *= 0.45;
+      put(fitText(one.name, 'hud-name', names), x + 14 + FACE, { raw: true });
+      for (const [, end, what] of places) {
+        const line = what === 'ping' ? pingOf(one.ping) : null;
+        if (!line) { put(one[what], end, { align: 1, color: what === 'ping' ? DIM : BONE }); continue; }
+        put(String(parseInt(one.ping)), end - 9, { align: 1, color: line[1], raw: true });
+        for (let k = 0; k < 3; k++) { g.fillStyle = k < line[0] ? line[1] : 'rgba(230,228,216,.2)'; g.fillRect(end - 6.4 + k * 2.3, y + 3 - (k + 1) * 2, 1.6, (k + 1) * 2); }
+      }
       g.restore();
-      y += ROW;
+      y += LINE;
     }
-    if (teams) y += (22 - ROW) / 2;
+    if (teams) y += 1;
   }
-  if (note) { y += 2; put(note, x + 11, { font: 'small', color: dim }); }
+  if (note) { y += 0.5; put(note, x + 9, { font: 'small', color: DIM }); }
 }

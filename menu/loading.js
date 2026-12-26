@@ -14,12 +14,13 @@ const CSS = `
 .ds-load{position:absolute;inset:0;z-index:4;overflow:hidden;container-type:size;background:#0d0f0e;color:#e6e4d8;font:italic 800 1em/1 Jost,sans-serif;user-select:none;cursor:default;--w:min(100cqw,177.778cqh);animation:load-come .16s both}
 .ds-load.gone{pointer-events:none;opacity:0;transition:opacity ${LEAVE}ms ease-in}
 .ds-load>*{position:absolute}
-.ds-load .shot{inset:0;width:100%;height:100%;object-fit:cover;opacity:0;filter:saturate(.7) contrast(1.06);transition:opacity .3s;animation:load-near 14s ease-out both}
-.ds-load .shot.here{opacity:1}
+.ds-load .shot{inset:0;filter:saturate(.7) contrast(1.06);animation:load-near 14s ease-out both}
+.ds-load .shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s}
+.ds-load .shot img.here{opacity:1}
 .ds-load .shade{inset:0;background:linear-gradient(0deg,#0a120bf0,#0a120b00 46%),radial-gradient(120% 110% at 60% 40%,#0a100a00 45%,#0a100ab8)}
 .ds-load .grain{inset:0;background:${GRAIN};mix-blend-mode:overlay;opacity:.4}
 .ds-load .what{left:calc(.0375*var(--w));bottom:calc(.05*var(--w))}
-.ds-load .map{display:table;position:relative;isolation:isolate;margin:0 0 calc(.016*var(--w)) .3em;padding:.42em .8em;font-size:max(12px,calc(.0165*var(--w)));color:#e6e4d8}
+.ds-load .map{display:table;position:relative;isolation:isolate;margin:0 0 calc(.012*var(--w)) .5em;padding:.36em .75em;font-size:max(11px,calc(.0105*var(--w)));color:#e6e4d8}
 .ds-load .map::before{content:"";position:absolute;inset:0;z-index:-1;background:#10120fe6;transform:skewX(-9deg)}
 .ds-load .mode{font-size:max(44px,calc(.1*var(--w)));text-transform:uppercase;letter-spacing:.005em;white-space:nowrap;text-shadow:.006em .004em #1f241c,.012em .007em #474d40,.02em .011em #474d40,.028em .015em #474d40,.036em .019em #474d40,.044em .023em #474d40,.052em .027em #474d40,.06em .031em #474d40,.066em .034em #1f241c,.08em .07em .09em #060a06a0}
 .ds-load .state{right:calc(.0375*var(--w));bottom:calc(.062*var(--w));font-size:max(15px,calc(.0235*var(--w)));color:#e5523f;text-shadow:.03em .05em .1em #060a06cc}
@@ -32,6 +33,11 @@ const CSS = `
 
 const esc = text => String(text).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
 export const waiting = text => `<span class="ds-wait" role="img" aria-label="${esc(text)}">${[...String(text)].map((c, i) => `<i aria-hidden="true" style="--i:${i}">${esc(c)}</i>`).join('')}</span>`;
+
+// Two pictures of the same: a small one the menu has already used and a sharp one for the whole screen (folder big beside it), which goes over it once it is here
+const drawn = (mode, place) => place?.picture ?? new URL(`../ui/modes/${mode}.webp`, import.meta.url).href;
+const sharp = small => small.replace(/([^/]+)\.\w+$/, 'big/$1.webp');
+const fetchSharp = (mode, map) => { new Image().src = sharp(drawn(mode, placeOf(mode, map))); };
 
 // The map a mode begins on: { name, picture }, null = it has none or nobody knows it yet, such as Random
 function placeOf(mode, map) {
@@ -47,17 +53,24 @@ export function createLoading(root) {
   document.head.append(style);
   let el = null, timer = 0;
   function show(mode, map) {
-    const place = placeOf(mode, map), own = el = document.createElement('div'), shot = new Image();
+    const place = placeOf(mode, map), own = el = document.createElement('div'), small = drawn(mode, place);
     el.className = 'ds-load';
     el.setAttribute('role', 'status');
-    el.innerHTML = `<div class="shade"></div><div class="grain"></div><div class="what">${place ? `<div class="map">${esc(tr(place.name))}</div>` : ''}<div class="mode">${waiting(tr(MODES.find(m => m.id === mode)?.name ?? ''))}</div></div><div class="state">${esc(tr('Loading…'))}</div>`;
-    shot.className = 'shot'; shot.alt = '';
-    shot.src = place?.picture ?? new URL(`../ui/modes/${mode}.webp`, import.meta.url).href;
-    shot.decode().then(() => { own.prepend(shot); shot.offsetWidth; shot.classList.add('here'); }, () => {});   // without a picture it stays dark
+    el.innerHTML = `<div class="shot"></div><div class="shade"></div><div class="grain"></div><div class="what">${place ? `<div class="map">${esc(tr(place.name))}</div>` : ''}<div class="mode">${waiting(tr(MODES.find(m => m.id === mode)?.name ?? ''))}</div></div><div class="state">${esc(tr('Loading…'))}</div>`;
+    let over = false;
+    for (const src of [sharp(small), small]) {
+      const picture = new Image(), best = src !== small;
+      picture.alt = ''; picture.src = src;
+      picture.decode().then(() => {
+        if (over && !best) return;   // the sharp one was faster
+        over ||= best;
+        own.firstChild.append(picture); picture.offsetWidth; picture.classList.add('here');
+      }, () => {});   // without a picture it stays dark
+    }
     root.append(el);
   }
   return {
-    open(mode, map) { this.close(); timer = setTimeout(show, PATIENCE, mode, map); },
+    open(mode, map) { this.close(); fetchSharp(mode, map); timer = setTimeout(show, PATIENCE, mode, map); },
     close() {
       clearTimeout(timer);
       const old = el;
@@ -66,7 +79,7 @@ export function createLoading(root) {
       old.classList.add('gone');
       setTimeout(() => old.remove(), LEAVE);
     },
-    // Pictures of the maps that are chosen, so that they are here when a mode opens. Once the menu is there, never before
-    warm() { for (const mode of ['arena', 'free']) { const place = placeOf(mode); if (place) new Image().src = place.picture; } }
+    // Sharp pictures of the maps that are chosen, so that they are here when a mode opens. Once the menu is there, never before
+    warm() { for (const mode of ['arena', 'free']) fetchSharp(mode); }
   };
 }

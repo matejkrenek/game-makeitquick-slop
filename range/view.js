@@ -27,6 +27,7 @@ import { telemetry } from '../game/telemetry.js';
 import { FIRST } from '../ui/keys.js';
 import { achieve, claim, claimAll } from '../achievements/own.js';
 import { behind, packs, pages, QUIET, screen } from '../ui/menu.js';
+import { hudOf } from '../ui/places.js';
 
 // What the loadout has ready besides clothes, only what the player owns
 function stock() {
@@ -44,14 +45,14 @@ const TABLE_WORK = false;
 const CONTROLS = [[...KEYS[0], [['@paper'], 'New paper, in the range'], [['@slow', 'Wheel'], 'Slow motion and how slow, in the range']], [...KEYS[1], ...TABLE_WORK ? [[['U'], 'Table: magazine'], [['N'], 'Table: take apart']] : []]];
 export const screens = () => [
   ...pages('menu', ['', 'consent', 'welcome', 'modes', 'loadout', 'character', 'crates', 'achievements', 'changes', 'settings', 'graphics', 'keys', 'credits'], true),
-  screen('range', 'Range', [
+  screen('range', 'Range', hudOf([
     ['text', { name: 'Speed', a: 'lt', x: 10, y: 6, w: 60, h: 12, text: '{fps} fps', font: 'small', color: '#9aa097', edge: 'none' }],
     ['hud-plate', { a: 'ct', x: 0, y: 7, w: 66, h: 40, over: 'Paper', value: 'holes', under: 'holes' }],
     ['hud-rounds', { a: 'cb', x: 0, y: -10, w: 92, h: 30 }],
     ['hud-weapons', { a: 'rb', x: -11, y: -8, w: 130, h: 100 }],
     ['text', { name: 'Slow motion', a: 'lb', x: 11, y: -10, w: 200, h: 14, text: '{slow}', font: 'small' }],
     ['hud-hints', { a: 'cb', x: 0, y: -52, w: 400, h: 14 }]
-  ]),
+  ])),
   ...pages('range', ['away', 'settings', 'graphics', 'keys', 'controls'])
 ];
 

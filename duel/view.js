@@ -26,6 +26,7 @@ import { forDuel } from '../collection/rewards.js';
 import { createMenu } from '../menu/index.js';
 import { NEW_HUD } from '../menu/switch.js';
 import { behind, packs, pages, QUIET, screen } from '../ui/menu.js';
+import { hudOf } from '../ui/places.js';
 import { createWounds } from '../ui/wounds.js';
 import { createFlesh } from '../sound/flesh.js';
 import { underfoot } from '../sound/grounds.js';
@@ -55,7 +56,7 @@ const FADE = 0.35, REST = 250, PATIENCE = 3000, LIES = 1.7, SAID = 2.2, CALLS = 
 const COVER = 500;   // ms, the longest wait for the picture of the map to be over everything
 
 export const screens = () => [
-  screen('duel', 'Duel', [
+  screen('duel', 'Duel', hudOf([
     ['text', { name: 'Speed', a: 'lt', x: 10, y: 6, w: 90, h: 12, text: '{fps} fps  {ping}', font: 'small', color: '#9aa097', edge: 'none' }],
     ['text', { name: 'Search', a: 'lt', x: 10, y: 18, w: 160, h: 12, text: '{search}', font: 'small', color: '#9aa097', edge: 'none' }],
     ['hud-plate', { a: 'ct', x: 0, y: 7, w: 96, h: 40, over: 'Round {round}', value: 'tally', under: 'first to {goal}', show: 'rounds' }],
@@ -70,7 +71,7 @@ export const screens = () => [
     ['hud-focus', { a: 'cb', x: 0, y: -10, w: 44, h: 30, show: 'stands' }],
     ['hud-combo', { a: 'cc', x: 150, y: 24, w: 120, h: 72 }],
     ['hud-hints', { a: 'cb', x: 0, y: -52, w: 300, h: 14, show: 'stands' }]
-  ]),
+  ])),
   ...pages('duel', ['ready', 'friend', 'names', 'away', 'loadout', 'character', 'settings', 'graphics', 'keys', 'controls', 'over', 'films'])
 ];
 
@@ -117,6 +118,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, other: els
   });
   const sides = () => [...new Set(['me', ...fighters().map(f => sideOf(f.id))])], points = of => sides().map(side => of[side]);
   const titled = title => TEAMS.includes(title) ? tr(title) : title;   // those that nobody has named
+  const maskOf = who => who === 'me' ? settings.now.mask : fighters().find(f => f.id === who)?.worn?.look?.mask;   // for the picture of a player
   const teamOf = side => !teams ? nameOf(side) : titled(friend.on ? friend.teamOf(side) : side === 'me' ? names.now.mine : names.now.theirs);
   let ending = null;   // what still comes after the montage
   function over() { stage.show(finale.back); ending?.(); ending = null; }
@@ -220,7 +222,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, other: els
   const standing = () => ['me', ...fighters().map(f => f.id)].filter(who => who === 'me' ? !down : !fighters().find(f => f.id === who).figure.limp);
   const standings = () => {
     const up = standing(), all = ['me', ...fighters().map(f => f.id)];
-    stage.data.standings = sides().map(side => { const men = all.filter(who => sideOf(who) === side).map(who => up.includes(who)); return { name: teamOf(side), points: match[side], out: !men.includes(true), men }; });
+    stage.data.standings = sides().map(side => { const men = all.filter(who => sideOf(who) === side).map(who => up.includes(who)); return { name: teamOf(side), points: match[side], out: !men.includes(true), men, who: all.filter(who => sideOf(who) === side).map(who => ({ name: nameOf(who), mask: maskOf(who) })) }; });
   };
   // Somebody fell. `who` did it with a combo `play`, by = what hit last. With more than two the fight goes on while two sides stand, and an own bullet pays nobody
   function falls(whom, who, play, by, self = false) {
@@ -290,7 +292,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, other: els
     warm();
     for (const f of fighters()) f.mortal = false;
     data.hp = data.max_hp = FIGHTERS.player.health; data.round = match.round; data.goes = data.watching = false; says = kills = 0; witness.fresh(); outcome = '';
-    if (many) standings();
+    if (many || NEW_HUD) standings();
   }
   // What a match left in the map is gone: blood, holes, broken walls and glass, cases, magazines and weapons on the ground. Only a new match begins like this, between rounds just the bodies go and the mess grows
   function tidy() { impacts.clear(); blood.clear(); place.crumble.clear(); place.panes.clear(); shooter.tidy(); for (const f of every()) f.shooter.tidy(); }
@@ -530,7 +532,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, other: els
     spectate.turn(s.input.down('shove'));   // a key that whoever lies there does not need
     spectate.frame(dt);
     const { who } = spectate;
-    if (who) { const { hp, whole } = lifeOf(who.id); s.data.watched = { name: nameOf(who.id), hp, max_hp: whole }; }
+    if (who) { const { hp, whole } = lifeOf(who.id); s.data.watched = { name: nameOf(who.id), mask: maskOf(who.id), hp, max_hp: whole }; }
   }
   // In the menu before a duel. The game stands, so this moves both of them
   function show(dt) {
@@ -551,7 +553,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, other: els
   function called() {
     const { data } = stage;
     Object.assign(data, { name_me: names.now.me, name_mine: teams ? teamOf('me') : '', name_theirs: teams ? teamOf('foe') : '', titles: !friend.on || friend.titles('foe'), people: foe ? people() : [] });
-    if (many && data.begun && match.phase !== 'idle' && match.phase !== 'done') standings();
+    if ((many || NEW_HUD && !data.dummy) && data.begun && match.phase !== 'idle' && match.phase !== 'done') standings();
   }
   // Who is here for the menu before a match, bots too: { id, name, side, me, bot, host, ready, ping in ms or null }. Of two players an empty place waits for the other one
   const people = () => ['me', ...fighters().map(f => f.id)].map(id => {
@@ -563,13 +565,12 @@ export function createDuelStage(host, { menu, loadout, crates, music, other: els
     if (text === stage.data['name_' + which]) return;   // it may be the first name in the language of the player
     if (which !== 'me' && friend.on) friend.title(which === 'mine' ? 'me' : 'foe', text);
     if (which === 'me' || !friend.guest) names.set(which, text);
-    if (which === 'me') friend.renamed();
     called();
   }
   // What everybody did in this match, for the scoreboard and for the page after it
   function tableOf() {
     const up = standing(), ping = id => { const p = friend.on ? friend.pingOf(id) : id === 'me' ? 0 : null; return p === null ? 'bot' : !friend.on ? '' : p === 0 ? 'host' : `${Math.round(p * 1000)} ms`; };
-    const all = ['me', ...fighters().map(f => f.id)].map(id => ({ id, name: nameOf(id), me: id === 'me', down: !up.includes(id), ping: ping(id), ...match.men[id] })).sort((a, b) => b.points - a.points);
+    const all = ['me', ...fighters().map(f => f.id)].map(id => ({ id, name: nameOf(id), mask: maskOf(id), me: id === 'me', down: !up.includes(id), ping: ping(id), ...match.men[id] })).sort((a, b) => b.points - a.points);
     const list = teams ? sides().map(side => ({ name: teamOf(side), points: match[side], own: side === 'me', men: all.filter(m => sideOf(m.id) === side) })) : [{ men: all }];
     return { sides: list, teams };
   }
@@ -654,7 +655,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, other: els
   const stage = createStage3d(host, {
     look: LOOK,
     live: ['duel'], guard: true, away: 'duel-away', person: BODY,
-    data: { keys: KEYS, fps: 0, ping: '', ...blank(), result: '', accuracy: '', against: '', place: '', loading: false, packing: false, net: '', friend: '', whom: '', people: [], trades: false, swap: 'Switch team', invite: '', calls: '', teams: false, titles: true, name_me: '', name_mine: '', name_theirs: '', search: '', code: '', goal: goal(), arms: '', guest: false, unknown: false, standing: 'Paused', title: 'Free for all', size: 2, many: false, shooter },
+    data: { keys: KEYS, sofar: () => tableOf(), fps: 0, ping: '', ...blank(), result: '', accuracy: '', against: '', place: '', loading: false, packing: false, net: '', friend: '', whom: '', people: [], trades: false, swap: 'Switch team', invite: '', calls: '', teams: false, titles: true, name_me: '', name_mine: '', name_theirs: '', search: '', code: '', goal: goal(), arms: '', guest: false, unknown: false, standing: 'Paused', title: 'Free for all', size: 2, many: false, shooter },
     actions: { ...shooter.actions, ...watch.actions, ...impacts.actions, board: ['Tab'] },
     async build(s) {
       random = settings.now.map === 'random';
@@ -692,6 +693,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, other: els
       show(0);
       await lobby.calm();
       settings.on(follow);
+      let own = names.now.me; names.on(({ me }) => { if (me === own) return; own = me; friend.renamed(); called(); });   // written in the corner of any menu
       built();
       ahead();
     },

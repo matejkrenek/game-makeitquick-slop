@@ -22,7 +22,7 @@
 .p-crates .won p{margin:0;font-size:max(9px,.9cqw)}.p-crates .won .push{height:1.9cqw;padding:0 .8cqw;margin-top:.15cqw;font-size:max(9px,.88cqw);text-shadow:none}
 .p-crates .kind_{font-weight:800;font-style:italic;font-size:max(8.5px,.78cqw);padding:.15cqw .45cqw .2cqw;color:#fff;background:var(--tier);line-height:1.2;text-shadow:none}
 /* While it opens: the whole picture takes the blows, only Skip is over it. How much brass there is would tell about a duplicate too early */
-.p-crates:has(.knock) :is(#words,#where,#brass,#music){visibility:hidden}
+.p-crates:has(.knock) :is(#words,#where,#corner,#music){visibility:hidden}
 .p-crates .knock{position:absolute;left:-3.75cqw;top:-24cqh;width:100cqw;height:100cqh;background:none;cursor:pointer;outline:none!important}
 .p-crates .knock:hover{background:none}
 .p-crates .skip{position:absolute;box-shadow:inset 0 0 0 1px #e6e4d83d;left:0;bottom:-3cqw;text-shadow:none}

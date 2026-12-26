@@ -1,2 +1,2 @@
-// The HUD in the look of the menu (ui/play.js) was not liked, so the old one stays. It is put aside until another one is wanted
-export const NEW_HUD = false;
+// The HUD with a magazine and small black cards (ui/play.js, ui/places.js). false = the old one (ui/hud.js)
+export const NEW_HUD = true;

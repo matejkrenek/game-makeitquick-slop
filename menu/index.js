@@ -1,4 +1,4 @@
-// The main menu: HTML over the picture of the game. It owns what all pages share: the logo, the title, tabs, Back, the way by keys, the song and brass. Pages are in pages.js, how to write one is in README.md, Menu
+// The main menu: HTML over the picture of the game. It owns what all pages share: the logo, the title, tabs, Back, the way by keys, the song, brass and the player. Pages are in pages.js, how to write one is in README.md, Menu
 //   const menu = createMenu(host, { act, join });   // before the stage is made: the keys have to come here first
 //   menu.join(stage) once it is made; menu.show(id) in its onScreen, false = no page is of that screen; menu.frame() in every paint
 // Any stage may have one, each has its own. act(id) = what an action `do:<id>` of the screens does, join(code) = to the game of a friend
@@ -10,16 +10,17 @@ import { VERSION } from '../ui/changes.js';
 import { settings } from '../ui/settings.js';
 import { BRASS, esc, number, picture, t, word } from './kit.js';
 import { PAGES, pageOf } from './pages.js';
+import { createMe } from './me.js';
 import { createSong } from './song.js';
 import { menuSounds } from './sounds.js';
 import { wonLow } from './won.js';
 
 const WAYS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], KeyA: [-1, 0], KeyD: [1, 0], KeyW: [0, -1], KeyS: [0, 1] };
 const LEAP = 170;   // ms a chosen word jumps before anything happens
-const FRAME = `<div id="shade"></div><div id="frame"><h1 id="name"><img src="${picture('logo')}" alt="Deadstunt" draggable="false"></h1><h2 id="where"></h2><div id="heads" role="tablist"></div><nav id="words"></nav><div id="panel"></div><div id="quick"></div><div id="brass"></div><div id="music"></div><div id="foot"></div><div id="over"></div></div>`;
+const FRAME = `<div id="shade"></div><div id="frame"><h1 id="name"><img src="${picture('logo')}" alt="Deadstunt" draggable="false"></h1><h2 id="where"></h2><div id="heads" role="tablist"></div><nav id="words"></nav><div id="panel"></div><div id="quick"></div><div id="corner"><div id="brass"></div><div id="me"></div></div><div id="music"></div><div id="foot"></div><div id="over"></div></div>`;
 
 export function createMenu(host, { act, join }) {
-  const root = host.appendChild(document.createElement('div')), $ = id => root.querySelector('#' + id), song = createSong((root.className = 'ds-menu', root.innerHTML = FRAME, $('music')));
+  const root = host.appendChild(document.createElement('div')), $ = id => root.querySelector('#' + id), song = createSong((root.className = 'ds-menu', root.innerHTML = FRAME, $('music'))), me = createMe($('me'));
   let stage = null, def = null, seen = '', late = false, on = 0, leaps = 0, coins = -1, said = '';
   root.hidden = true;
   settings.on(() => { late = true; });
@@ -71,6 +72,7 @@ export function createMenu(host, { act, join }) {
   }
   function show(id) {
     const name = id ? pageOf(id) : null, next = name === null ? null : PAGES[name];
+    me.close();
     root.hidden = !next;
     wonLow(name === 'over');
     clearTimeout(leaps); leaps = 0;
@@ -93,6 +95,7 @@ export function createMenu(host, { act, join }) {
     if (!b?.dataset.do?.startsWith('fullscreen')) fullscreen.back();
     if (!b || !def || leaps || keys.asking) return;
     if (b.dataset.song) { song.does(b.dataset.song); return; }
+    if ('me' in b.dataset) { me.write(); return; }
     const { do: does } = b.dataset;
     if (!does) return;
     if (def.does?.[does]) { def.does[does](b, page); return; }
@@ -139,7 +142,7 @@ export function createMenu(host, { act, join }) {
   addEventListener('keydown', e => {
     if (!def || root.hidden || !stage?.loop.running || keys.asking || e.ctrlKey || e.metaKey || e.altKey) return;
     const el = e.target, writes = el.matches?.('input:not([type=range],[type=checkbox])'), done = () => { e.preventDefault(); e.stopImmediatePropagation(); };
-    if (def.key?.(e, page) || song.key(e)) { done(); return; }
+    if (me.key(e) || def.key?.(e, page) || song.key(e)) { done(); return; }
     const way = !(writes && e.code.startsWith('Key')) && WAYS[e.code], slides = way && way[0] && el.matches?.('input');
     if (slides) return;
     if (way) move(way);
@@ -158,7 +161,7 @@ export function createMenu(host, { act, join }) {
       const { brass } = collection;
       if (brass !== coins) { coins = brass; $('brass').innerHTML = BRASS + `<span>${number(brass)}</span>`; }
       root.classList.toggle('asks', !!keys.asking);
-      song.frame();
+      song.frame(); me.frame();
       if (late && said === language.id && def.layout !== 'modes page') late = false;   // no setting but the language is seen there
       if (late || seen !== watched()) redraw();
     }
