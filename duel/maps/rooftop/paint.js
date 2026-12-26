@@ -1,5 +1,5 @@
 // What years outside do to the Rooftop and what is sprayed on it
-//   weathered(material, 'wall')    dirt from the ground up, rain that ran down, stains: by the place in the world, so no two walls look the same. Also 'plaster', 'brick', 'metal' (paint that rusts through) and 'zinc'
+//   weathered(material, 'wall')    dirt from the ground up, rain that ran down, stains: by the place in the world, so no two walls look the same. Also 'plaster', 'brick', 'metal' (paint that rusts through), 'zinc', 'wood', 'tool' (less rust than 'metal') and 'iron' (zinc that rusts)
 //   const paints = createPaints({ brick, wall: plaster });  await paints.ready;  paints.materials are for the kit, sprayed(kit, 'stunt', 1.8, [x, y, z], turn, 'brick') puts one there
 import * as THREE from 'three';
 import { NOISE } from '../large/kit.js';
@@ -18,6 +18,15 @@ const WEAR = {
   diffuseColor.rgb = mix( diffuseColor.rgb, mix( vec3( 0.085, 0.030, 0.014 ), vec3( 0.26, 0.095, 0.032 ), fine ), rust ); diffuseColor.rgb *= 1.0 + 0.3 * edge; roughnessFactor = mix( roughnessFactor, 0.93, rust );`,
   zinc: `float ran = wall * smoothstep( 0.5, 0.85, cloud2( vec2( q.x * 9.0, q.y * 0.5 ) ) ); tone *= mix( vec3( 1.0 ), vec3( 0.58, 0.55, 0.5 ), 0.7 * ran ); tone *= 0.8 + 0.36 * wide; roughnessFactor = clamp( roughnessFactor + 0.3 * ( mid - 0.4 ) + 0.2 * ran, 0.1, 1.0 );`
 };
+// Boards that stood outside for years: green from the wet ground up, black where rain runs down, silver where the sun gets to them
+WEAR.wood = `float ran = wall * smoothstep( 0.5, 0.82, cloud2( vec2( q.x * 7.3, q.y * 0.45 ) ) ), low = wall * smoothstep( 0.9, 0.0, at.y + ( mid - 0.5 ) * 0.9 );
+  tone *= mix( vec3( 1.0 ), vec3( 0.42, 0.40, 0.38 ), 0.7 * ran * ( 0.4 + 0.6 * wide ) ); tone *= mix( vec3( 1.0 ), vec3( 0.50, 0.56, 0.36 ), 0.8 * low ); tone *= 0.76 + 0.48 * wide;
+  float grey = dot( diffuseColor.rgb, vec3( 0.3, 0.6, 0.1 ) ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( grey ) * vec3( 1.02, 1.0, 0.97 ), 0.55 * smoothstep( 0.35, 0.7, mid * 0.5 + wide * 0.5 ) );`;
+// Zinc that is rusting through, along the sheets
+WEAR.iron = `float eaten = cloud2( vec2( q.x * 2.3, q.y * 0.5 ) ) * 0.45 + mid * 0.3 + fine * 0.25, rust = smoothstep( 0.46, 0.62, eaten );
+  tone *= 0.76 + 0.44 * wide; diffuseColor.rgb = mix( diffuseColor.rgb, vColor.rgb * mix( vec3( 0.07, 0.034, 0.022 ), vec3( 0.23, 0.115, 0.062 ), fine ), 0.92 * rust ); roughnessFactor = mix( roughnessFactor, 0.92, rust );`;
+// Machines that are used and painted again: less of it, and darker
+WEAR.tool = WEAR.metal.replace('0.635, 0.68', '0.67, 0.715').replace('0.59, 0.635', '0.625, 0.67').replace('0.26, 0.095, 0.032', '0.17, 0.078, 0.036');
 // Whole in many places, so that the holes of the picture do not come back every few metres
 WEAR.plaster = `diffuseColor.rgb = mix( vColor.rgb * vec3( 0.674, 0.604, 0.507 ) * ( 0.92 + 0.16 * fine ), diffuseColor.rgb, 0.2 + 0.8 * smoothstep( 0.46, 0.58, cloud2( q * 0.47 + 11.0 ) * 0.7 + mid * 0.3 ) );\n  ${WEAR.wall}`;
 export function weathered(material, kind) {
