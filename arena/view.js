@@ -6,7 +6,7 @@ import { tr } from '../lang/index.js';
 import { achieve } from '../achievements/own.js';
 import { createWitness } from '../achievements/witness.js';
 import { collection } from '../collection/own.js';
-import { forArena, forWave } from '../collection/rewards.js';
+import { forArena, forBoss, forWave } from '../collection/rewards.js';
 import { makeMap, surroundOf } from '../duel/maps/make.js';
 import { pairOf } from '../duel/pair.js';
 import { createVeil } from '../duel/veil.js';
@@ -16,22 +16,24 @@ import { createHeat, tensionOf } from '../game/tension.js';
 import { createComboing } from '../range/combo.js';
 import { createFocusing } from '../range/focus.js';
 import { KEYS, createShooter } from '../range/shooter.js';
-import { slowed } from '../ui/hud.js';
+import { showWay, slowed } from '../ui/hud.js';
 import { CRATES, behind, controlsScreen, deadScreen, graphicsScreen, keysScreen, overScreen, pauseScreen, screen, settingsScreen } from '../ui/menu.js';
 import { LISTS, settings } from '../ui/settings.js';
 import { createWounds } from '../ui/wounds.js';
 import { bestScore, bestWave, keepBest, keepWave } from './best.js';
 import { finishOf, pointsOf } from './combo.js';
 import { createEnemies } from './enemies.js';
+import { AT, createJourney } from './journey.js';
 import * as maps from './maps/list.js';
 import { createUpgrades } from './upgrades.js';
-import { KINDS, PLAYER, REST, WEAPONS, harmOf, healed, waveOf } from './waves.js';
+import { BOSSES, KINDS, PLAYER, REST, WEAPONS, bossRound, harmOf, healed, isBossAfter, waveOf } from './waves.js';
 
 const others = () => Object.keys(LISTS.undead).length > 1 ? [['Change map', 'do:setup']] : [];   // only when there is another map
 export const screens = () => [
   screen('arena', 'Zombies', [
     ['text', { name: 'Speed', a: 'lt', x: 10, y: 6, w: 60, h: 12, text: '{fps} fps', font: 'small', color: '#9aa097', edge: 'none' }],
-    ['hud-plate', { a: 'ct', x: 0, y: 7, w: 66, h: 40, over: 'Wave {wave}', value: 'left', under: 'left', show: 'fighting' }],
+    ['hud-plate', { a: 'ct', x: 0, y: 7, w: 66, h: 40, over: '{round}', value: 'left', under: 'left', show: 'fighting' }],
+    ['hud-boss', { a: 'ct', x: 0, y: 51, w: 220, h: 14 }],
     ['text', { name: 'Message', a: 'ct', x: 0, y: 66, w: 420, h: 24, text: '{message}', font: 'num', align: 0.5 }],
     ['text', { name: 'Next wave', a: 'ct', x: 0, y: 90, w: 420, h: 14, text: '{hint}', font: 'text', align: 0.5 }],
     ['hud-score', { a: 'lb', x: 11, y: -8, w: 120, h: 16 }],
@@ -49,7 +51,7 @@ export const screens = () => [
   graphicsScreen('arena-graphics', 'Zombies, graphics'),
   keysScreen('arena-keys', 'Zombies, keys'),
   controlsScreen('arena-controls', 'Zombies, controls', KEYS),
-  overScreen('arena-over', 'Zombies, over', '{result}', [['Wave', 'wave'], ['Zombies down', 'kills'], ['Score', 'score'], ['Best score here', 'best'], ['Furthest wave here', 'furthest'], ['Best combo', 'combo'], ['Brass', 'earned']], [CRATES, ...others()])
+  overScreen('arena-over', 'Zombies, over', '{result}', [['Wave', 'wave'], ['Bosses down', 'bosses'], ['Zombies down', 'kills'], ['Score', 'score'], ['Best score here', 'best'], ['Furthest wave here', 'furthest'], ['Best combo', 'combo'], ['Brass', 'earned']], [CRATES, ...others()])
 ];
 const REST_OF_CHOICE = 250, FAR = 9, FEW = 5, BURNS = 0.4;   // ms a choice of a map has to stay before it is loaded, m from the player to a gate that is used, how many of the nearest ones are, s between two burns by acid
 const LOBBY = ['walker', 'runner', 'brute', 'bloater'];   // who stands beside the first screen
@@ -57,11 +59,17 @@ const LOBBY = ['walker', 'runner', 'brute', 'bloater'];   // who stands beside t
 // menu() = back to the main menu, or to the screen of it that is given, loadout() and crates() = open them and come back, see game/view.js
 export function createArenaStage(host, { menu, loadout, crates, music }) {
   const heat = createHeat(), shooter = createShooter({ room: 'arena', fighter: 'player' }), from = new Vector3(), wounds = createWounds(shooter), veil = createVeil(maps), places = new Map(), camera = new PerspectiveCamera(40, 1, 0.05, 250);
-  let place = null, enemies = null, body = null, blood = null, wave = null, waiting = 2.5, gap = 0, over = false, changing = null, soon = 0, lobby = false, last = 0, burnt = 0, burning = 0, harmed = 0, before = 0;   // before = the best score when this game began
+  let place = null, enemies = null, body = null, blood = null, wave = null, waiting = 2.5, gap = 0, over = false, changing = null, soon = 0, lobby = false, last = 0, burnt = 0, burning = 0, harmed = 0, before = 0, fought = 0, flash = 0;   // fought = the wave after which a boss is already dead, flash = s a message stays, before = the best score when this game began
   const focus = shooter.focus = createFocusing(shooter, { may: () => !over, pays: 0.35 });   // there is always somebody to hit
   const combo = shooter.combo = createComboing(shooter, { may: () => !over });
   const upgrades = createUpgrades({ health: () => PLAYER.health });
   const tell = achieve(shooter.sfx), witness = createWitness(shooter, { tell });   // for achievements
+  const journey = createJourney({
+    person: { get position() { return stage.person.position; } }, others: () => enemies.live, say: (...a) => say(...a), may: () => !over,
+    build: () => nextFloor(), arrive: floor => arrive(floor),
+    onRide() { stage.data.hint = stage.data.message = ''; },
+    onFloor(n) { stage.data.floor = n; if (stage.data.wave) stage.data.round = tr('Floor {0}', n); if (stage.data.wave) waiting = REST; else waiting = 5; stage.data.message = tr('Floor {0}', n); flash = 2.6; }
+  });
   const chosen = () => settings.now.undead;
   const ear = at => { const p = from.copy(at).applyMatrix4(stage.person.camera.matrixWorldInverse), distance = p.length(); return { distance, pan: distance ? 0.8 * p.x / distance : 0 }; };
   const say = (id, values, at) => { const { distance, pan } = ear(at.isVector3 ? at : from.set(at.x ?? at[0], at.y ?? at[1], at.z ?? at[2])); shooter.sfx.play(id, { ...values, distance }, { pan }); };
@@ -75,7 +83,7 @@ export function createArenaStage(host, { menu, loadout, crates, music }) {
   function settle() {
     const { data } = stage, record = data.score > before;
     keep();
-    pay(forArena({ waves: wave ? data.wave - 1 : data.wave, record }));
+    pay(forArena({ waves: wave && !wave.boss ? data.wave - 1 : data.wave, record }));
     return record;
   }
   function reset() {
@@ -83,14 +91,14 @@ export function createArenaStage(host, { menu, loadout, crates, music }) {
     if (stage.data.begun && !over && stage.data.wave) settle();
     before = bestScore(place.id);
     enemies.clear(); wave = null; waiting = 3; over = false; wounds.clear(); blood.clear(); place.crumble.clear(); place.panes.clear(); shooter.tidy(); upgrades.reset(); burnt = burning = 0;
-    Object.assign(stage.data, { hp: PLAYER.health, max_hp: PLAYER.health, wave: 0, left: 0, kills: 0, score: 0, earned: 0, message: '', hint: '' });
+    Object.assign(stage.data, { hp: PLAYER.health, max_hp: PLAYER.health, wave: 0, round: tr('Wave {0}', 1), boss: null, bosses: 0, floor: 1, left: 0, kills: 0, score: 0, earned: 0, message: '', hint: '' }); fought = 0;
     const { person } = stage, [x, z] = place.start;
     person.position.set(x, 0, z); person.yaw = place.map.yaw ?? 0; person.pitch = 0; person.leaning = 0; person.crouching = false;
     shooter.refill(); focus.reset(); combo.reset();
   }
   // ---- Maps are made when they are wanted, and kept
   async function make(id, calm = null) {
-    const { map, place: made, kit } = await makeMap(id, { calm, load: maps.loadMap });
+    const seed = 1 + Math.floor(Math.random() * 1e9), { map, place: made, kit } = await makeMap(id, { calm, load: id => maps.loadMap(id, seed) });
     kit.panes.onBurst = ({ point, area }) => say('glass-break', { force: Math.min(1, 0.5 + area / 8) }, point);
     const { old, surround } = surroundOf(made.made?.surround ?? kit.surround);
     return Object.assign(made, { map, old, surround, crumble: kit.crumble, panes: kit.panes, floors: [...made.floors ?? [], ...made.made?.floors ?? []] });
@@ -100,13 +108,27 @@ export function createArenaStage(host, { menu, loadout, crates, music }) {
     return places.get(id);
   }
   const wet = () => blood.surround({ things: [...place.old.filter(o => !o.userData.pane), ...place.made?.seen ?? []], walls: place.walls });
+  function into(next) {
+    const { old } = place, there = stage.visit(next);
+    place = stage.map = next; stage.air = next.air;
+    journey.begin(place);
+    shooter.move({ ...next, old }); journey.opened(() => enemies.enter(place.map)); wet();
+    return there;
+  }
+  // ---- Floors: the next one is made while the lift goes, the one before is gone for ever
+  async function nextFloor() { const { id } = place, floor = await make(id, () => new Promise(done => setTimeout(done))); await stage.prepare(floor); return Object.assign(floor, { leave: () => stage.drop(floor) }); }
+  async function arrive(floor) {
+    const before = place, there = into(floor);
+    places.set(place.id, Promise.resolve(place));
+    blood.clear(); shooter.tidy();
+    await there;
+    stage.drop(before);
+  }
   async function change() {
     for (let id; (id = chosen()) !== place.id;) {
       const next = await prepare(id);
       if (chosen() !== id) continue;
-      const { old } = place, there = stage.visit(next);
-      place = stage.map = next; stage.air = next.air;
-      shooter.move({ ...next, old }); enemies.enter(place.map); wet();
+      const there = into(next);
       reset(); stand();
       await there;
     }
@@ -122,7 +144,7 @@ export function createArenaStage(host, { menu, loadout, crates, music }) {
   const record = () => { const best = bestScore(chosen()), wave = bestWave(chosen()); return best ? wave ? tr('Best here: {0} points, wave {1}', best, wave) : tr('Best score here {0}', best) : 'Hold out as long as you can'; };
   // ---- Before it begins: some of them look at whoever chooses the map
   function stand() {
-    enemies.clear(); lobby = true; body.show(false);
+    enemies.clear(); lobby = true; body.show(false); journey.rest();
     const { eye, look, fov, left, right, back } = pairOf({ show: place.map.show, walls: place.walls, fighters: 4 }), wide = stage.person.camera.aspect;
     [left, right, ...back].forEach(([x, z], i) => { const a = Math.atan2(x - eye[0], z - eye[2]) + (i % 2 ? -0.3 : 0.3); enemies.add(LOBBY[i], { at: [x, z], way: [-Math.sin(a), -Math.cos(a)], wide: 0 }); });
     camera.position.set(...eye); camera.lookAt(...look); camera.fov = fov; camera.aspect = wide;
@@ -155,32 +177,45 @@ export function createArenaStage(host, { menu, loadout, crates, music }) {
   }
   // From where: one of the nearest gates the player does not stand in front of, so that nobody walks for a minute
   function gateFor(kind) {
-    const { x, z } = stage.person.position, far = place.map.gates.filter(g => g.kind !== 'window' || kind !== 'crawler').map(g => ({ g, d: Math.hypot(g.at[0] - x, g.at[1] - z) })).filter(o => o.d > FAR).sort((a, b) => a.d - b.d).slice(0, FEW);
+    const { x, z } = stage.person.position, far = place.map.gates.filter(g => g.kind !== 'window' || kind !== 'crawler' && !BOSSES[kind]).map(g => ({ g, d: Math.hypot(g.at[0] - x, g.at[1] - z) })).filter(o => o.d > FAR).sort((a, b) => a.d - b.d).slice(0, FEW);
     return far[Math.floor(Math.random() * far.length)]?.g;
   }
   function send(dt) {
     const { data } = stage;
     if (!wave) {
+      if (journey.busy) { if (journey.open) data.hint = tr('The lift is waiting'); return; }
+      const boss = isBossAfter(data.wave) && fought !== data.wave;
       waiting -= dt;
-      data.hint = data.wave ? tr('Next one in {0}', Math.max(1, Math.ceil(waiting))) : '';
+      data.hint = boss ? tr('Something big is coming in {0}', Math.max(1, Math.ceil(waiting))) : data.wave ? tr('Next one in {0}', Math.max(1, Math.ceil(waiting))) : '';
       if (waiting > 0) return;
-      wave = waveOf(++data.wave); gap = 0.8; wave.shown = 2.4; enemies.wave = wave; witness.fresh(); harmed = 0;
-      data.message = tr('Wave {0}', data.wave); data.hint = '';
+      wave = boss ? bossRound(data.wave) : waveOf(++data.wave); gap = 0.8; wave.shown = 2.4; enemies.wave = wave; witness.fresh(); harmed = 0;
+      data.round = boss ? tr('Boss') : tr('Wave {0}', data.wave); data.message = boss ? tr(BOSSES[wave.boss].name) : data.round; data.hint = '';
       shooter.sfx.play('wave-start', { force: 1 });
     }
     if ((wave.shown -= dt) < 0) data.message = '';
     gap -= dt;
     if (wave.list.length && gap <= 0 && enemies.live.length < wave.alive) {
       const gate = gateFor(wave.list[0]);
-      if (gate && enemies.add(wave.list[0], gate)) { wave.list.shift(); gate.alarm?.(); gap = wave.gap * (0.6 + Math.random() * 0.8); } else gap = 0.3;
+      const one = gate && enemies.add(wave.list[0], gate);
+      if (one) {
+        if (BOSSES[wave.list.shift()]) { one.data.health = wave.hurt ?? one.data.health; wave.whole ??= one.data.health; wave.big = one; data.boss = { name: BOSSES[wave.boss].name, hp: one.data.health, whole: wave.whole }; }
+        gate.alarm?.(); gap = wave.gap * (0.6 + Math.random() * 0.8);
+      } else gap = 0.3;
+    }
+    if (wave.big) {   // others come as long as it lives
+      data.boss.hp = Math.max(0, wave.big.data.health);
+      if (data.boss.hp > 0 && !wave.list.length && enemies.live.length <= wave.helpers) wave.list.push(wave.others[Math.floor(Math.random() * wave.others.length)]);
+      if (data.boss.hp <= 0 && !wave.fell) { wave.fell = true; wave.list.length = 0; }
     }
     enemies.last = !wave.list.length;
-    if (!wave.list.length && !enemies.live.length) { wave = null; waiting = REST; keep(); pay(forWave(data.wave)); tell('wave', { n: data.wave, shots: witness.shots, used: witness.used, harm: harmed }); data.message = tr('Clear'); enemies.sweep(); }
+    if (wave.boss && !wave.list.length && !enemies.live.length) {
+      fought = data.wave; wave = null; waiting = REST; data.boss = null; data.bosses++; keep(); pay(forBoss(data.bosses)); data.message = tr('The boss is dead'); flash = 3; enemies.sweep(); journey.call();
+    } else if (!wave.list.length && !enemies.live.length) { wave = null; waiting = REST; keep(); pay(forWave(data.wave)); tell('wave', { n: data.wave, shots: witness.shots, used: witness.used, harm: harmed }); data.message = tr('Clear'); enemies.sweep(); }
   }
   const stage = createStage3d(host, {
     look: LOOK,
     live: ['arena'], guard: true, away: 'arena-away', person: { x: 0, z: 0 },
-    data: { fps: 0, hp: PLAYER.health, max_hp: PLAYER.health, wave: 0, left: 0, kills: 0, score: 0, earned: 0, message: '', hint: '', result: '', best: 0, furthest: 0, record: '', loading: false, begun: false, shooter },
+    data: { fps: 0, hp: PLAYER.health, max_hp: PLAYER.health, wave: 0, round: '', boss: null, bosses: 0, floor: 1, left: 0, kills: 0, score: 0, earned: 0, message: '', hint: '', result: '', best: 0, furthest: 0, record: '', loading: false, begun: false, shooter },
     actions: { ...shooter.actions },
     async build(s) {
       place = s.map = await prepare(chosen());
@@ -203,12 +238,14 @@ export function createArenaStage(host, { menu, loadout, crates, music }) {
           s.data.kills++; s.data.score += points; combo.pays(points, { ...play, by });
           if (doing) witness.kill({ ...doing, headless: one.gone.has('head'), strike, part, play, far: one.position.distanceTo(s.person.position), hp: s.data.hp / PLAYER.health, foe: Object.keys(KINDS).find(id => KINDS[id] === one.data.kind) });
         },
-        onLost(id) { wave?.list.push(id); },
+        onLost(id, health) { if (!wave) return; if (BOSSES[id]) { wave.hurt = health; wave.list.unshift(id); } else wave.list.push(id); },
+        onCall(n) { if (wave?.others && enemies.live.length < 16) { for (let i = 0; i < n; i++) wave.list.push(wave.others[Math.floor(Math.random() * wave.others.length)]); gap = 0.5; } },
+        onShake(force) { stage.senses.feel({ shake: [0.35, 0.9, 0.18], punch: 0.5 }, force); },
         onBurst(one, kills, mine) { tell('burst', { kills, mine }); }
       });
-      enemies.enter(place.map);
+      journey.begin(place); enemies.enter(place.map);
       shooter.melee = { others: () => enemies.live, onHit: enemies.strike };
-      Object.assign(stage, { enemies, body, blood, shooter, upgrades, reset, send: n => { stage.data.wave = n - 1; wave = null; waiting = 0; } });   // for tests
+      Object.assign(stage, { enemies, body, blood, shooter, upgrades, reset, journey, send: n => { stage.data.wave = n - 1; fought = n - 1; wave = null; waiting = 0; }, boss: n => { stage.data.wave = n; fought = 0; wave = null; waiting = 0; } });   // for tests
       stand();
       settings.on(follow);
     },
@@ -219,7 +256,9 @@ export function createArenaStage(host, { menu, loadout, crates, music }) {
       place.made?.update?.(dt, s);
       place.crumble.update(dt); place.panes.meet([s.person], dt); place.panes.update(dt);
       body.pose(mine, shooter.gun.hands.arms);
+      journey.update(dt);
       send(dt);
+      if (!wave && flash > 0 && (flash -= dt) <= 0) data.message = '';
       burning -= dt;
       enemies.update(dt, !over);
       shooter.after(mine, s);
@@ -247,6 +286,7 @@ export function createArenaStage(host, { menu, loadout, crates, music }) {
       if (screen !== 'arena') return;
       slowed(g, w, h, focus.deep);
       wounds.paint(g, w, h, s.data.hp);
+      if (journey.open && !over) showWay(g, w, h, s.person, AT, 'Lift');
     },
     onScreen(id, s) {
       music.menu(id !== 'arena', s.data.begun && !over);
@@ -258,13 +298,13 @@ export function createArenaStage(host, { menu, loadout, crates, music }) {
       if (kind !== 'do') return;
       s.uiSounds.use(el);
       if (id === 'continue') s.enter('arena');
-      else if (id === 'again') { reset(); s.enter('arena'); }
+      else if (id === 'again') { reset(); journey.start(true); s.enter('arena'); }
       else if (id === 'setup') { reset(); s.data.begun = false; stand(); s.show('arena-ready'); }
       else if (id === 'settings' || id === 'controls') s.show('arena-' + id);
       else if (id === 'loadout') loadout();
       else if (id === 'crates') crates();
       else if (id === 'music') music.toggle();
-      else if (id === 'play') { if (!s.data.loading) { reset(); s.enter('arena'); } }
+      else if (id === 'play') { if (!s.data.loading) { reset(); journey.start(false); s.enter('arena'); } }
       else if (id === 'menu') menu();
       else if (id === 'modes') menu('menu-modes');
       else if (id === 'back') s.show(over ? 'arena-over' : 'arena-away');

@@ -9,7 +9,7 @@ export function createDoors(scene, m, kit) {
   const mesh = (geo, material, x, y, z) => { const o = new THREE.Mesh(geo, material); o.position.set(x, y, z); o.updateMatrix(); o.matrixAutoUpdate = false; o.raycast = () => {}; scene.add(o); return o; };
   // Each leaf is a sheet with two pressed panels, colours and pictures as the kit makes them
   const leaves = [-1, 1].map(s => {
-    const parts = [[w, LIFT.high, 0.05, 0, 0, 0.86], [w - 0.16, 0.9, 0.064, 0, -0.56, 0.72], [w - 0.16, 0.9, 0.064, 0, 0.5, 0.72]].map(([a, b, c, x, y, k]) => { const g = new THREE.BoxGeometry(a, b, c).translate(x, y, 0).toNonIndexed(), n = g.attributes.position.count, p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < n; i++) uv.setXY(i, p.getX(i), p.getY(i)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3).fill(k), 3)); return g; });
+    const parts = [[w, LIFT.high, 0.05, 0, 0, 0.3], [w - 0.16, 0.9, 0.064, 0, -0.56, 0.2], [w - 0.16, 0.9, 0.064, 0, 0.5, 0.2]].map(([a, b, c, x, y, k]) => { const g = new THREE.BoxGeometry(a, b, c).translate(x, y, 0).toNonIndexed(), n = g.attributes.position.count, p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < n; i++) uv.setXY(i, p.getX(i), p.getY(i)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3).fill(k), 3)); return g; });
     const geo = new THREE.BufferGeometry();
     for (const key of ['position', 'normal', 'uv', 'color']) { const all = parts.map(g => g.attributes[key]), out = new Float32Array(all.reduce((n, a) => n + a.array.length, 0)); let from = 0; for (const a of all) { out.set(a.array, from); from += a.array.length; } geo.setAttribute(key, new THREE.BufferAttribute(out, all[0].itemSize)); }
     const o = new THREE.Mesh(geo, m.steel);
@@ -23,13 +23,13 @@ export function createDoors(scene, m, kit) {
   const { y: low } = wall.min, { y: high } = wall.max;
   let open = 1;
   const doors = {
-    wall, leaves, light,
+    wall, leaves, light, dim: 6,
     get open() { return open; },
     set open(k) {
       open = k;
       for (const o of leaves) { o.position.x = o.userData.side * w * (0.5 + 0.98 * k); o.updateMatrixWorld(); }
       const shut = k < 0.75; wall.min.y = shut ? low : AWAY - 1; wall.max.y = shut ? high : AWAY;
-      light.intensity = 1.5 + 9 * k;
+      light.intensity = 6 + 4 * k;
     },
     call(go) { for (const o of sign) o.material = go ? m.lampGreen : m.lampRed; },
     // Somebody who stands well in it, and somebody where the doors would hit

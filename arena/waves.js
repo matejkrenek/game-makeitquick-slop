@@ -64,3 +64,24 @@ export function waveOf(n, random = Math.random) {
   for (let i = 0; i < brutes; i++) list.splice(round(list.length * (i + 1) / (brutes + 1)), 0, 'brute');
   return { list, alive: min(28, 10 + 2 * n), gap: max(0.35, 1.1 - 0.08 * n), haste: min(1.9, 1 + 0.07 * (n - 1)), health: 1 + GROWS.health * (n - 1), harm: min(GROWS.mostHarm, 1 + GROWS.harm * (n - 1)), eager: min(GROWS.mostEager, 1 + GROWS.eager * (n - 1)) };
 }
+
+// ---- Bosses. After every STAGE waves one of them comes, alone but for a few who help it, and whoever kills it goes on to the next floor. They take turns, each has its own `trick`, see enemies.js. They grow with the waves as everybody else.
+// sees = m from which it does its trick, every = s between two of them, from and to
+export const STAGE = 5;
+export const BOSSES = {
+  surgeon: { boss: true, name: 'The Surgeon', health: 2000, speed: 2.1, harm: 30, scale: 1.28, points: 500, stagger: 0.05, haste: 0.3, voice: -8, bodies: ['surgeon'], trick: 'charge', sees: 15, every: [5, 8] },
+  patient: { boss: true, name: 'Patient Zero', health: 2300, speed: 1.9, harm: 32, scale: 1.32, points: 500, stagger: 0.04, haste: 0.3, voice: -10, bodies: ['patient'], trick: 'quake', sees: 16, every: [4, 6.5] },
+  matron: { boss: true, name: 'The Matron', health: 1900, speed: 1.7, harm: 26, scale: 1.26, points: 500, stagger: 0.05, haste: 0.3, voice: -4, bodies: ['matron'], trick: 'volley', sees: 15, every: [3, 4.6] }
+};
+// The surgeon howls and runs straight at the player: m/s, s at most, m from which it does so, how many times its harm, s it stands dazed when it ran into something
+export const CHARGE = { speed: 7.8, lasts: 2, near: 3.6, harm: 1.3, dazed: 1.8 };
+// The matron spits so many at once, m between the places where they land, and each is so much of its harm
+export const VOLLEY = { balls: 3, apart: 1.7, harm: 0.55, near: 3.4 };
+// The patient strikes the ground: m around it, how many times its harm right beside it, m a player has to be off the ground to be missed. From further away it calls others, so many at once
+export const QUAKE = { reach: 4.6, harm: 1, high: 0.3, near: 4, calls: 3 };
+export const isBossAfter = n => n > 0 && n % STAGE === 0;
+// The round after wave n: the boss first. helpers = how many others are there with it at once, they come again and again until it falls
+export function bossRound(n, random = Math.random) {
+  const k = round(n / STAGE), ids = Object.keys(BOSSES), boss = ids[(k - 1) % ids.length], w = waveOf(n, random);
+  return { ...w, boss, list: [boss], others: w.list.filter(id => id !== 'brute' && id !== 'bloater'), helpers: min(12, 3 + 2 * k), alive: min(28, 6 + 2 * k), gap: 2.4 };
+}

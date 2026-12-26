@@ -37,6 +37,21 @@ export const elements = {
       g.fillStyle = low ? RED : PALE; g.fillRect(right - b.w * now, b.y + 25, b.w * now, 1.8);
     }
   },
+  // The boss of a floor, data.boss = { name, hp, whole }
+  'hud-boss': {
+    name: 'Boss', size: [220, 14], make: {}, props: [],
+    draw(g, b, el, { data: { boss }, memory: m, dt }) {
+      if (!boss) return;
+      const now = max(0, boss.hp / boss.whole);
+      if (m.name !== boss.name) Object.assign(m, { name: boss.name, lost: now, wait: 0 });
+      m.wait = now < (m.last ?? now) - 0.001 ? 0.35 : max(0, m.wait - dt); m.last = now;
+      if (!m.wait) m.lost = max(now, m.lost - dt * 0.4);
+      write(g, boss.name, b.x + b.w / 2, b.y + 3, { align: 0.5, font: 'small', color: PALE });
+      g.fillStyle = PLATE; g.fillRect(b.x, b.y + 9, b.w, 4);
+      g.fillStyle = PALE; g.fillRect(b.x, b.y + 9, b.w * m.lost, 4);
+      g.fillStyle = RED; g.fillRect(b.x, b.y + 9, b.w * now, 4);
+    }
+  },
   // Whom a player who fell watches, data.watched = { name, hp, max_hp }: their name and their health
   'hud-watched': {
     name: 'Whom one watches', size: [130, 30], make: {}, props: [],
@@ -202,4 +217,17 @@ export function slowed(g, w, h, deep) {
   const f = g.createRadialGradient(w / 2, h / 2, h * 0.38, w / 2, h / 2, w * 0.62);
   f.addColorStop(0, 'rgba(6,16,14,0)'); f.addColorStop(1, `rgba(6,16,14,${(0.62 * deep).toFixed(3)})`);
   g.fillStyle = f; g.fillRect(0, 0, w, h);
+}
+
+// Where to go: a mark over a place in the world with how far it is. When it is not seen, it stays at the edge of the picture on its side. at = [x, y, z], person = that of the stage
+export function showWay(g, w, h, { camera, position }, [x, y, z], name) {
+  const e = camera.matrixWorldInverse.elements, X = e[0] * x + e[4] * y + e[8] * z + e[12], Y = e[1] * x + e[5] * y + e[9] * z + e[13], Z = e[2] * x + e[6] * y + e[10] * z + e[14], p = camera.projectionMatrix.elements, far = Math.hypot(x - position.x, z - position.z);
+  if (far < 2.2) return;
+  const ahead = Z < -0.1, k = 1 / max(0.1, -Z), sx = ahead ? X * p[0] * k : Math.sign(X || 1) * 9, sy = ahead ? Y * p[5] * k : 0, out = !ahead || Math.abs(sx) > 0.86, side = Math.sign(sx);
+  const px = w / 2 + max(-0.86, min(0.86, sx)) * w / 2, py = h / 2 - max(-0.5, min(0.6, sy)) * h / 2;
+  g.save(); g.fillStyle = LIME; g.beginPath();
+  if (out) { g.moveTo(px + side * 9, py); g.lineTo(px + side * 2, py - 5); g.lineTo(px + side * 2, py + 5); } else { g.moveTo(px, py + 5); g.lineTo(px - 5, py - 2); g.lineTo(px + 5, py - 2); }
+  g.fill();
+  write(g, name, px, py - 16, { align: 0.5, color: LIME }); write(g, `${round(far)} m`, px, py - 8, { align: 0.5, font: 'small', color: PALE, raw: true });
+  g.restore();
 }
