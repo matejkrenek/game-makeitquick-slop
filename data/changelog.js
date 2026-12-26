@@ -1,6 +1,10 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.56.0', date: '2026-12-26', changes: [
+    ['Zombies have their own music, seven new songs: eerie and quiet between waves, hard when they are close, and one for bosses', 'Zombíci mají vlastní hudbu, sedm nových skladeb: tichá a tísnivá mezi vlnami, tvrdá, když jsou blízko, a jedna pro bosse'],
+    ['A song you pick yourself still plays to its end, and with shuffle off the new ones stay silent', 'Písnička, kterou si vybereš sám, dohraje do konce, a s vypnutým mícháním se nové nepouští']
+  ] },
   { version: '0.55.0', date: '2026-12-26', changes: [
     ['Zombies on the ground can be finished with a stomp on the head: F when one crawls or lies in front of you', 'Zombíky na zemi můžeš dorazit dupnutím na hlavu: F, když se před tebou plazí nebo leží'],
     ['It kills anything but a boss with one blow, with an empty magazine too, and your friends see it', 'Kromě bosse zabije každého jednou ranou, i s prázdným zásobníkem a kamarádi to vidí']

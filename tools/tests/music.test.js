@@ -3,17 +3,19 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { stat } from 'node:fs/promises';
 import { CREDITS } from '../../data/credits.js';
-import { SONGS } from '../../sound/songs.js';
+import { SONGS, ZOMBIES } from '../../sound/songs.js';
 import { fromName, readTags } from '../../game/tags.js';
 import { BEAT, LEAD, PHASES, THEME, THEMES } from '../../sound/theme.js';
 import { changeOf, nextBeat, phaseOf } from '../../game/theme.js';
+import { TAKES, moodOf } from '../../game/mood.js';
 import { mayChange, pick } from '../../game/shuffle.js';
 import { createHeat, tensionOf } from '../../game/tension.js';
 
 test('every song has its file, its author and a licence that lets the game share it', async () => {
-  assert.equal(new Set(SONGS.map(s => s.id)).size, SONGS.length);
-  for (const s of SONGS) {
-    assert.ok((await stat(new URL(s.url))).size > 1e6, s.id);
+  const all = [...SONGS, ...ZOMBIES];
+  assert.equal(new Set(all.map(s => s.id)).size, all.length);
+  for (const s of all) {
+    assert.ok((await stat(new URL(s.url))).size > (s.mood ? 4e5 : 1e6), s.id);
     assert.ok(s.title && s.by && /^CC(0| BY) \d\.\d$/.test(s.licence) && /^https:\/\/(freemusicarchive\.org\/music\/.+|www\.free-stock-music\.com\/.+\.html)$/.test(s.page), s.id);
   }
 });
@@ -97,4 +99,16 @@ test('songs change between rounds or when nothing happens, not in a fight or in 
   assert.ok(mayChange({ ...theme, menu: true }) && mayChange({ ...theme, level: 0.1 }) && !mayChange({ ...theme, level: 0.6 }));
   assert.ok(!mayChange({ ...theme, paused: true }) && !mayChange({ ...theme, menu: true, busy: true }));
   assert.ok(!mayChange({ ...song, rest: true, picked: true }) && !mayChange({ ...theme, rest: true, picked: true }));
+});
+test('music of the zombies: quiet until they come near, then a fight that does not flicker, a boss has its own', () => {
+  for (const mood of Object.keys(TAKES)) assert.ok(ZOMBIES.some(s => s.mood === mood), mood);
+  const wave = (...far) => tensionOf({ on: true, foes: far.map(far => ({ far })) });
+  assert.equal(moodOf('quiet', { tension: wave(20) }), 'quiet');
+  assert.equal(moodOf('quiet', { tension: wave(8, 6, 5) }), 'fight');
+  assert.equal(moodOf('fight', { tension: wave(), lasted: 5 }), 'fight');
+  assert.equal(moodOf('fight', { tension: wave(), lasted: 30 }), 'quiet');
+  assert.equal(moodOf('fight', { tension: 0.35, lasted: 30 }), 'fight');
+  assert.equal(moodOf('fight', { rest: true, tension: 0.9 }), 'quiet');
+  assert.equal(moodOf('quiet', { boss: true }), 'boss');
+  assert.equal(moodOf('boss', { rest: true }), 'quiet');
 });
