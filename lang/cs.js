@@ -104,6 +104,7 @@ export default {
   'Grip': 'Rukojeť', 'No grip': 'Bez rukojeti', 'Stubby grip': 'Krátká', 'Angled grip': 'Šikmá', 'Vertical grip': 'Svislá', 'Whole weapon': 'Celá zbraň', 'Body': 'Tělo', 'Barrel': 'Hlaveň', 'Attachments': 'Doplňky', 'Slide|part': 'Závěr', 'Upper part': 'Horní část', '{0} skins': 'Skiny: {0}',
 
   // Crates
+  'What can come out': 'Co může padnout', 'you have it': 'už máš', 'Blow on the crate': 'Rána do bedny',
   'Open': 'Otevřít', 'Open another': 'Otevřít další', 'Use it now': 'Rovnou použít', 'In use': 'Používáš', 'Duplicate': 'Už máš', 'You have everything there is.': 'Máš úplně všechno.', '{0} more to the next one. Zombies and 1 v 1 pay, the range does not.': 'Na další chybí {0}. Vydělávají zombíci a 1 v 1, střelnice ne.', 'Epic or better is in the next one.': 'V další je epická nebo lepší věc.', 'Epic or better comes within {0} crates.': 'Epická nebo lepší věc přijde nejpozději za tolik beden: {0}.',
   'Common': 'Běžné', 'Uncommon': 'Neobvyklé', 'Rare': 'Vzácné', 'Epic': 'Epické', 'Legendary': 'Legendární', 'Mythic': 'Mýtické',
 

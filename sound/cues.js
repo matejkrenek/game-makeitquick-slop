@@ -53,6 +53,15 @@ export const soundFolders = {
   ]
 };
 
+// What is still drawn on the canvas sounds as the new menu does (menu/sounds.js), in place of the basic sounds of the engine. A screen that opens is silent, its button was heard
+const touch = (id, name, vol, ...notes) => s(id, name, CLEAN, ...notes.flatMap(([hz, at]) => [thump(hz * 1.4, hz, at, 0.03, vol), tone('sine', hz * 3.3, hz * 3.3, at, 0.014, vol * 0.4, { fade: 4 }), hiss(5200, 2600, at, 0.006, vol * 0.5, { hp: 1800 })]));
+export const touches = {
+  Interface: [
+    touch('hover', 'Touch', 0.13, [175, 0]), touch('click', 'Press', 0.12, [150, 0], [200, 0.07]), touch('confirm', 'Yes', 0.12, [150, 0], [225, 0.06]), touch('back', 'Back', 0.1, [200, 0], [150, 0.06]), touch('error', 'It cannot be done', 0.1, [120, 0], [113, 0.085]),
+    touch('open-window', 'A screen opens', 0, [150, 0]), touch('close-window', 'A screen closes', 0, [150, 0])
+  ]
+};
+
 // ---- Places ----
 export const rooms = {
   range: { name: 'Covered range', time: 1, wet: 1, tone: 3400, first: [], size: [5, 2.85, 17], at: [2.6, 1.5, 3], open: 0 },
