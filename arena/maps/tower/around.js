@@ -16,7 +16,7 @@ export async function createAround(scene, m, person) {
     update(dt) {
       t = (t + dt) % 6000; near.update(dt);
       // Its circle is wide around the towers next door and close on the open sides
-      const a = t * 0.075 + 0.6, r = 63 + 17 * cos(a + 0.8) + 1.5 * sin(t * 0.11);
+      const a = t * 0.075 + 0.6, r = 68 + 21 * cos(a + 0.8) + 1.5 * sin(t * 0.11);
       heli.all.position.set(sin(a) * r, 7.5 + 3 * sin(t * 0.17), 3 - cos(a) * r); heli.all.rotation.set(0.1, PI / 2 - a, 0.05 + 0.08 * sin(t * 0.3), 'YXZ');
       heli.update(t, 0.35 * sin(t * 0.43) - 0.3, 0.4 * cos(t * 0.31) - 0.35);
     }
