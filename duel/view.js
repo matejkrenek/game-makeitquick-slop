@@ -23,7 +23,6 @@ import { settings } from '../ui/settings.js';
 import { collection } from '../collection/own.js';
 import { forDuel } from '../collection/rewards.js';
 import { bare, createMenu } from '../menu/index.js';
-import { NEW_MENU } from '../menu/switch.js';
 import { behind, characterScreen, controlsScreen, filmsScreen, friendScreen, graphicsScreen, keysScreen, loadoutScreen, namesScreen, NAMED, packs, pauseScreen, readyScreen, resultsScreen, QUIET, screen, settingsScreen } from '../ui/menu.js';
 import { createWounds } from '../ui/wounds.js';
 import { createFlesh } from '../sound/flesh.js';
