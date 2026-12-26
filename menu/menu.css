@@ -36,7 +36,7 @@
 /* The player: a picture and the name, which is written right there */
 #me .slab{display:flex;align-items:center;gap:.7cqw;height:3cqw;padding:0 .9cqw 0 .35cqw;font-size:max(10px,1.3cqw);line-height:1;color:var(--ink)}
 #me button:hover{background:#23271f}
-#me .face{flex:none;display:grid;width:2.3cqw;height:2.3cqw;overflow:hidden;background:radial-gradient(75% 75% at 50% 40%,#6b7263,#2c3129)}
+#me .face{flex:none;width:2.3cqw;height:2.3cqw}
 #me b{font-weight:800;white-space:nowrap;line-height:1.4}
 #me b.none{opacity:.7}
 #me input{all:unset;box-sizing:border-box;width:11cqw;font-weight:800;font-style:italic;line-height:1.4;cursor:text;user-select:text;border-bottom:1px solid var(--hot)}
