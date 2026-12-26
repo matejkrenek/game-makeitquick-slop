@@ -17,7 +17,7 @@ export const KINDS = { offices: { high: 4.2, walls: 'board' }, bare: { high: 4.8
 // ---- Things: boxes [w, h, d, x, y, z] around their middle, y = their bottom. What only stands around comes from the hospital, its size is there
 export const PIECES = {
   container: [[6.06, 2.5, 2.44, 0, 0, 0]], crates: [[1.4, 1.2, 1.4, 0, 0, 0]], bricks: [[3, 1, 0.34, 0, 0, 0]], brick: [[1.7, 1, 0.34, 0, 0, 0]], bags: [[1.3, 1.05, 1.05, 0, 0, 0]], sheets: [[2.5, 0.9, 1.25, 0, 0, 0]], rebar: [[5, 0.72, 0.8, 0, 0, 0]],
-  pipes: [[4, 0.62, 0.9, 0, 1.2, 0], ...[-1.75, 1.75].map(x => [0.14, 1.2, 0.9, x, 0, 0])],
+  pipes: [[4, 0.62, 1, 0, 1.2, 0], ...[-1.75, 1.75].map(x => [0.14, 1.2, 1, x, 0, 0])],
   scaffold: [[4.4, 0.1, 1.5, 0, 1.9, 0], ...[-2.15, 0, 2.15].flatMap(x => [-0.7, 0.7].map(z => [0.08, 1.9, 0.08, x, 0, z]))],
   rail: [[3, 1, 0.08, 0, 0, 0]], long: [[4.6, 0, 0.18, 0, 0, 0]], short: [[3.6, 0, 0.18, 0, 0, 0]],   // a wall is as high as the kind of the floor says
   toilet: [[1.2, 0.2, 1.25, 0, 2.1, 0], [1.2, 0.1, 1.25, 0, 0, 0], [1.2, 2.1, 0.06, 0, 0, -0.595], ...[-1, 1].flatMap(s => [[0.06, 2.1, 1.25, s * 0.57, 0, 0], [0.21, 2.1, 0.08, s * 0.495, 0, 0.585]]), [1.08, 0.6, 0.46, 0, 0, -0.35]],   // the door is a wall of its own, see toilet.js
