@@ -3,10 +3,12 @@ import { achievements } from './achievements.js';
 import { consent, welcome } from './ask.js';
 import { crates } from './crates.js';
 import { home } from './home.js';
+import { merchant } from './merchant.js';
 import { modes } from './modes.js';
 
 export const PAGES = {
   '': home, achievements, consent, welcome, modes, crates,
+  shop: merchant,
   empty: { title: '', draw() {} }
 };
 // Screens that open the page of another one. The same names count behind the name of any mode: duel-away is the page `pause`, and a page of one screen alone has its whole name here, such as 'duel-over'
