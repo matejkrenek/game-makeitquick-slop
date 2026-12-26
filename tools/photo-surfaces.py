@@ -158,5 +158,6 @@ if sheet is not None or 'films' in known: lines.append('  films: { metres: 1, me
 lines += [known[k] for k in ('posters', 'posters2') if k in known]   # made by tools/posters
 if 'writing' in known: lines.append('  writing: { metres: 1, mean: [1, 1, 1] }')   # made by blood-writing.py
 if 'cement' in known: lines.append('  cement: { metres: 1, mean: [1, 1, 1] }')   # made by cement-marks.py
+lines += [known[k] for k in ('mudplaster', 'mudbrick', 'paintedwood', 'cane', 'mudmarks') if k in known]   # made by adobe.py
 open(os.path.join(here, 'photos.js'), 'w', encoding='utf-8', newline='\n').write('// Written by tools/photo-surfaces.py. metres = size of the picture, mean = its average colour as light\nexport const PHOTOS = {\n' + ',\n'.join(lines) + '\n};\n')
 print(round(total / 1e6, 2), 'MB')
