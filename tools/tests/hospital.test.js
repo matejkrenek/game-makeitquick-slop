@@ -18,7 +18,7 @@ test('there are never more lamps than every floor has', () => {
   for (const { lit, gates, broken } of plans) { assert.ok(lit.length > 3 && lit.length <= LAMPS - 3); assert.ok(gates.length + broken.length >= 6 && gates.length + broken.length <= 12); }
 });
 test('every piece can be drawn', async () => {
-  const code = await readFile(new URL('../../arena/maps/hospital-things.js', import.meta.url), 'utf8'), drawn = code.slice(code.indexOf('export const DRAW'), code.indexOf('export function cabin'));
+  const code = await readFile(new URL('../../arena/maps/hospital-things.js', import.meta.url), 'utf8'), drawn = code.slice(code.indexOf('export const DRAW'), code.indexOf('export const quarter'));
   for (const id in PIECES) assert.match(drawn, new RegExp(`(^|[ ,{])${id}(,|:|\\(| \\})`, 'm'), id);
 });
 
