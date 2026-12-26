@@ -1,7 +1,9 @@
 // The choices of the page Graphics in the settings: how they are written and what an arrow does. They are kept by `graphics` of the engine, for all places at once
 //   graphicsChoices(() => stage).say.shadows; graphicsChoices(() => stage).turn('shadows', 1)   // false = it is not one of them
 import { desktop, DETAILS, FULL, fullscreen, graphics, QUALITY } from 'engine';
+import { settings } from './settings.js';
 
+settings.on(now => graphics.grained(now.grain));   // a slider, menu.js moves it without `turn` below
 const LEVELS = ['low', 'medium', 'high'], PICTURES = ['auto', 'high', 'medium', 'low'];
 const NAMES = { auto: 'Automatic', custom: 'Custom', high: 'High', medium: 'Medium', low: 'Low' };
 export const LIMITS = [0, 30, 60, 90, 120, 144, 165, 180, 240];   // frames per second, 0 = as many as the screen shows, a browser never gives more

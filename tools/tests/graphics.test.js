@@ -38,6 +38,12 @@ test('a chosen resolution stays with any quality and never goes over the screen'
   store.kept.lines3d = 'many';
   assert.equal(createGraphics(store).lines, 0);
 });
+test('the grain is as strong as the player wants, never less than none', () => {
+  const one = createGraphics(box());
+  assert.equal(one.grain, 1);
+  one.grained(1.5); assert.equal(one.grain, 1.5);
+  one.grained(-1); assert.equal(one.grain, 0);
+});
 test('the film is on until the player says otherwise, which is remembered', () => {
   const store = box(), one = createGraphics(store);
   assert.equal(one.film, true);
