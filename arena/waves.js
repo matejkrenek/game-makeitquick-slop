@@ -30,6 +30,7 @@ export const WEAPONS = {
   'ssg10': { harm: 150, push: 2.8, through: 0.65, off: 1 },
   'svd': { harm: 86, push: 2.2, through: 0.6, off: 1 },
   'mac-10': { harm: 30, push: 1.1, through: 0, off: 0.45 },   // eighteen of them a second
+  'saiga-12': { harm: 14, pellets: 9, push: 0.4, through: 0, off: 0.7 },   // less than of the pump, but the next shot is there at once
   'mp5': { harm: 36, push: 1.1, through: 0, off: 0.5 }
 };
 // Harm into a whole arm or leg, before PLACES, after which the part that is hit comes off while its owner still lives: two or three shots of a pistol, one of a strong weapon. Without a leg it crawls, without arms it only bites

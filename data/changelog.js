@@ -1,6 +1,15 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.120.0', date: '2026-12-26', changes: [
+    ['A new submachine gun: the MP5, slower than the MAC-10, but calm and accurate, with a stock and good sights', 'Nový samopal MP5: pomalejší než MAC-10, zato klidný a přesný, s pažbou a dobrými mířidly'],
+    ['After the last round you hang its handle up and slap it down with the palm', 'Po posledním náboji zahákneš páku a sklepneš ji dlaní'],
+    ['It comes out of crates and works in every mode, the merchant sells it for $1500', 'Padá z beden a jde ve všech módech, obchodník ho prodává za $1500']
+  ] },
+  { version: '0.119.0', date: '2026-12-26', changes: [
+    ['New weapon: the Saiga-12, a shotgun with a magazine of eight shells and no pumping. It is in crates, in duels and at the merchant of the zombies', 'Nová zbraň: Saiga-12, brokovnice se zásobníkem na osm ran, bez pumpování. Je v bednách, v 1v1 i u obchodníka u zombíků'],
+    ['It takes the sights, foregrips, laser and light of the AK-47 and the choke and duckbill of the shotgun', 'Jdou na ni mířidla, přední rukojeti, laser a světlo z AK-47 a choke a kachní zobák z brokovnice']
+  ] },
   { version: '0.118.0', date: '2026-12-26', changes: [
     ['Choke for the shotgun: its pellets stay close together, so it reaches further', 'Choke na brokovnici: broky zůstanou u sebe, takže dostřelí dál'],
     ['Duckbill for the shotgun: its pellets go out in a wide row and hit more of them side by side', 'Kachní zobák na brokovnici: broky letí v široké řadě a trefí víc cílů vedle sebe'],

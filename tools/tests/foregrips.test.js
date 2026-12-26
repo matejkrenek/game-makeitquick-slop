@@ -6,9 +6,9 @@ import test from 'node:test';
 import { createHands } from '../../engine/3d/grips.js';
 
 registerHooks({ resolve: (name, context, next) => name === 'engine' ? { url: 'data:text/javascript,export const loadModel=0,extend=0,openSkin=()=>({now:{}}),loadPicture=0', shortCircuit: true } : next(name, context) });
-const { idleGrip, idleRifle } = await import('../../range/idle.js'), { STATS, effectOf, sayEffect } = await import('../../weapons/stats.js'), { akGrips, foregripObjects, ssgGrips, svdGrips } = await import('../../weapons/foregrips/foregrips.js');
+const { idleGrip, idleRifle } = await import('../../range/idle.js'), { STATS, effectOf, sayEffect } = await import('../../weapons/stats.js'), { akGrips, foregripObjects, saigaGrips, ssgGrips, svdGrips } = await import('../../weapons/foregrips/foregrips.js');
 const load = async id => ({ hands: (await import(`../../weapons/${id}/grips.js`)).hands, shooting: (await import(`../../weapons/${id}/shooting.js`)).shooting, mechanics: (await import(`../../weapons/${id}/mechanics.js`)).mechanics });
-const model = name => JSON.parse(readFileSync(new URL(`../../models/${name}.gltf.json`, import.meta.url))), ON = { 'ak-47': akGrips, svd: svdGrips, ssg10: ssgGrips };
+const model = name => JSON.parse(readFileSync(new URL(`../../models/${name}.gltf.json`, import.meta.url))), ON = { 'ak-47': akGrips, svd: svdGrips, ssg10: ssgGrips, 'saiga-12': saigaGrips };
 
 test('only the rifles have them', () => {
   const lists = [...readFileSync(new URL('../../range/weapons.js', import.meta.url), 'utf8').matchAll(/^    id: '([^']+)'[^]*?(?=^  }|^    id:)/gm)].filter(m => / grips: /.test(m[0])).map(m => m[1]);
