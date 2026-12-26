@@ -50,6 +50,7 @@ import { createWatch } from './watch.js';
 import { createShowing } from './impacts.js';
 
 const FADE = 0.35, REST = 250, PATIENCE = 3000, LIES = 1.7, SAID = 2.2, CALLS = 4, ALONE = 6;   // s, ms for which the choice of a map has to rest before it is made ready, ms a match waits for the clothes of the opponent, s the player sees who shot them before they watch the other two, s a message stays while the fight goes on, s after which they know again where the others are, s for which friends who all fell watch the bots
+const COVER = 500;   // ms, the longest wait for the picture of the map to be over everything
 const CHOICES = [['Opponent', 'level'], ['Mask', 'mask'], ['Gloves', 'gloves'], ['Sight', 'sight'], ['Muzzle', 'muzzle'], ['Laser & light', 'rail']];
 
 export const screens = () => [
@@ -472,6 +473,8 @@ export function createDuelStage(host, { menu, loadout, crates, music }) {
     film = createFilm(s, { shooter, foes: every(), among: fighters, body, blood, friend, nameOf, lifeOf, sight: () => place.walls, panes: () => place.panes });
     finale = createFinale(s, { film, foes: fighters, sideOf, body, shooter, rise, friend, music, nameOf, teamOf, place: () => place });
   }
+  // Whoever comes is not ready to be drawn at once, so the picture of the map is over everything first. Where there is none it goes on without it
+  async function covered() { for (const from = performance.now(); stage.loop.running && lobbied(stage.ui.screen) && !stage.data.begun && !stage.still && performance.now() - from < COVER;) await breath(); }
   // One more fighter, id = one of `more`
   async function join(id) {
     const old = every(), made = await opponent(stage, id);
@@ -643,7 +646,7 @@ export function createDuelStage(host, { menu, loadout, crates, music }) {
       shooter.move(surroundings); for (const f of every()) { f.move(surroundings, ground); aims[f.id].move(ground.sight); } watch.move(place, ground); impacts.moved(); blood.surround({ things: [...place.old.filter(o => !o.userData.pane), ...place.made?.seen ?? []], walls: place.walls });
       stage.data.place = MAPS[id].name; showing = false;
       show(0);
-      await there;
+      await Promise.all([there, lobby.calm()]);
     }
   }
   // Free for all with as many players as the settings say. In a room the host changes it until the match begins, but nobody who is here is sent away
@@ -718,6 +721,7 @@ export function createDuelStage(host, { menu, loadout, crates, music }) {
       Object.assign(stage, { map: place, ground, foe, body, blood, film, finale, lobby, spectate, match, shooter, begin, friend, watch });   // for tests
       dress();
       show(0);
+      await lobby.calm();
       settings.on(follow);
       built();
       ahead();
@@ -874,7 +878,7 @@ export function createDuelStage(host, { menu, loadout, crates, music }) {
         if (game === kind()) return;
         search.stop();
         stage.data.loading = true;
-        for (const id of game === 'teams' ? ['rival', 'mate'] : OTHERS.slice(1, PEOPLE[game] - 1)) if (!more[id]) await join(id);
+        for (const id of game === 'teams' ? ['rival', 'mate'] : OTHERS.slice(1, PEOPLE[game] - 1)) if (!more[id]) { await covered(); await join(id); }
         unshow(); spectate.leave(); film.reset(); finale.forget();
         if (friend.on && !stays) alone();
         size = PEOPLE[game]; many = size > 2; teams = game === 'teams'; seeks();

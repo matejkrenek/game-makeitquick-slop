@@ -1,6 +1,10 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.36.1', date: '2026-12-26', changes: [
+    ['The menu does not freeze when you choose a mode, a map, more players or weapons', 'Menu se nezasekne, když vybíráš mód, mapu, víc hráčů nebo zbraně'],
+    ['Free for all and 2 v 2 open without a long stop', 'Sám za sebe a 2 na 2 se otevřou bez dlouhého zaseknutí']
+  ] },
   { version: '0.36.0', date: '2026-12-26', changes: [
     ['Against zombies health no longer comes back by itself after a wave, find first aid or choose healing', 'Proti zombíkům se životy po vlně už nedoplňují samy, hledej lékárničky nebo si vyber léčení'],
     ['New small upgrades: health back after every wave, or all of it at once and only once', 'Nová malá vylepšení: část životů po každé vlně, nebo jednorázově všechny'],
