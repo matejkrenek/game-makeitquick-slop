@@ -6,10 +6,10 @@
 export const LEVELS = { first: 150, more: 55, offers: 3 };
 export const needOf = level => LEVELS.first + LEVELS.more * (level - 1);
 
-// onUp(level), onOffer(offer) = there is something to choose from, onTake(one)
+// onUp(level), onOffer(offer, other) = there is something to choose from, other = instead of what was there, onTake(one)
 export function createLevels({ upgrades, onUp = () => {}, onOffer = () => {}, onTake = () => {} }) {
   let level = 1, from = 0, score = 0, small = 0, big = 0, size = 'small', offer = null, age = 0, up = Infinity;   // from = points with which this level began, age = s the offer is seen, up = s since the last level
-  const show = list => { offer = list?.length ? list : null; age = 0; if (offer) onOffer(offer); else small = big = 0; };   // the player has everything
+  const show = (list, other = false) => { offer = list?.length ? list : null; age = 0; if (offer) onOffer(offer, other); else small = big = 0; };   // the player has everything
   const levels = {
     get level() { return level; },
     get share() { return Math.min(1, (score - from) / needOf(level)); },   // 0 to 1, how much of this level is done
@@ -44,7 +44,7 @@ export function createLevels({ upgrades, onUp = () => {}, onOffer = () => {}, on
     swap() {
       const other = offer && levels.swaps > 0 ? upgrades.reroll(LEVELS.offers, size) : null;
       if (!other?.length) return false;
-      show(other);
+      show(other, true);
       return true;
     },
     reset() { level = 1; from = score = small = big = age = 0; offer = null; up = Infinity; }

@@ -1,4 +1,5 @@
 // Tutorial view: how the player moves, one lesson after another in a yard where a gate opens behind each part. lessons.js says what is taught, plan.js where it stands, place.js draws it, hud.js shows the lesson, first.js offers it to a new player
+import { NOTES } from '../sound/street.js';
 import { createStage3d } from 'engine';
 import { LOOK } from '../game/look.js';
 import { createOwnBody } from '../game/body.js';
@@ -11,7 +12,7 @@ import { LESSONS, createCourse } from './lessons.js';
 import { buildYard } from './place.js';
 import { START, Z } from './plan.js';
 
-const FAST = 3.4, END = 1.6, OFF = 0.35, NOTES = [0, 2, 4, 7, 9];   // m/s that count as a sprint, s after the last lesson, s after a run along a wall when a vault still belongs to it, notes of the lessons
+const FAST = 3.4, END = 1.6, OFF = 0.35;   // m/s that count as a sprint, s after the last lesson, s after a run along a wall when a vault still belongs to it
 
 export const screens = () => [
   screen('tutorial', 'Tutorial', [
@@ -36,7 +37,7 @@ export function createTutorialStage(host, { menu, music }) {
   const course = createCourse({ onDone(done, last) {
     yard.open(done.id);
     Object.assign(lesson, { was: done, since: 0 });
-    shooter.sfx.play('combo-step', { note: 7 + NOTES[course.at % 5], much: 1, big: last });
+    shooter.sfx.play('combo-step', { note: NOTES[3 + course.at % 5], much: 1, big: last });
     if (last) { ends = END; shooter.sfx.play('achievement'); }
   } });
   // Moves tell what they are, see did() in shooter.js

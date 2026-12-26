@@ -2,6 +2,7 @@
 // The id of a sound is the name of an event, so no code connects them. `force` and `speed` say how hard and fast it was, `load` how full the magazine is
 import { soundParts } from 'engine';
 import { GROUNDS, groundLayers } from './grounds.js';
+import { NOTES } from './street.js';
 const { notes, ring, s, thump, tone, hiss } = soundParts;
 
 // ---- Computed sounds, for what nobody recorded ----
@@ -26,14 +27,8 @@ export const soundFolders = {
     s('focus-down', 'Time slows down', CLEAN, tone('sine', 220, 46, 0, 0.95, 0.8, { attack: 0.01, fade: 2 }), hiss(5200, 260, 0, 0.7, 0.3, { attack: 0.02, fade: 2 }), thump(90, 34, 0, 0.6, 0.8)),
     s('focus-up', 'Time comes back', CLEAN, tone('sine', 60, 230, 0, 0.36, 0.5, { attack: 0.22, fade: 1 }), hiss(400, 6000, 0, 0.36, 0.3, { attack: 0.26, fade: 1 })),
     s('focus-bell', 'Focus is full', CLEAN, notes('sine', [659.3, 987.8], 0.07, 0.55, 0.4, { fade: 3 }), ring(1975, 0.07, 0.5, 0.12)),
-    // Combos, see range/combo.js: one move, a combo that ended, and a kill that takes it
-    s('combo-pluck', 'One move of a combo', CLEAN, tone('sine', 523.3, 523.3, 0, 0.34, 0.6, { fade: 4 }), tone('triangle', 1046.5, 1046.5, 0, 0.16, 0.26, { fade: 4 }), hiss(9000, 5000, 0, 0.018, 0.22, { hp: 3000 })),
-    s('combo-spark', 'A big move', CLEAN, notes('sine', [1046.5, 1568, 2093], 0.035, 0.4, 0.2, { fade: 3.5 })),
-    s('combo-fall', 'A combo that ended', CLEAN, tone('sine', 392, 262, 0, 0.26, 0.4, { attack: 0.01, fade: 2.5 })),
-    s('combo-tick', 'Careful', CLEAN, notes('triangle', [311, 311], 0.09, 0.07, 0.5, { fade: 3, lp: 1800 })),
-    s('combo-buzz', 'A combo ended by repeating', CLEAN, tone('saw', 165, 98, 0, 0.34, 0.34, { attack: 0.005, fade: 1.6, lp: 900 }), tone('triangle', 116, 69, 0, 0.36, 0.5, { fade: 1.6 })),
-    s('combo-chord', 'Points for a kill', CLEAN, notes('triangle', [523.3, 659.3, 784, 1046.5], 0.045, 0.7, 0.3, { fade: 3 }), notes('sine', [261.6, 392], 0, 0.6, 0.36, { fade: 2.5 }), ring(2093, 0.14, 0.6, 0.12)),
-    s('combo-drop', 'Weight under the points', CLEAN, thump(150, 44, 0, 0.38, 1)),
+    // One clear note, of a box of rounds
+    s('combo-pluck', 'One note', CLEAN, tone('sine', 523.3, 523.3, 0, 0.34, 0.6, { fade: 4 }), tone('triangle', 1046.5, 1046.5, 0, 0.16, 0.26, { fade: 4 }), hiss(9000, 5000, 0, 0.018, 0.22, { hp: 3000 })),
     // The zombie mode, see arena/: the bell of a wave, a bloater before and when it bursts, acid on the ground
     s('omen', 'Low bell', CLEAN, ring(98, 0, 2.6, 0.7), ring(147, 0, 1.8, 0.35), tone('sine', 49, 49, 0, 2.8, 0.7, { attack: 0.01, fade: 2 }), hiss(900, 120, 0, 0.5, 0.25)),
     s('heart', 'One beat of a heart', CLEAN, thump(74, 40, 0, 0.2, 1), thump(62, 34, 0.24, 0.24, 0.75)),
@@ -71,6 +66,8 @@ export const rooms = {
 // ---- Building parts ----
 const by = (value, to, ...curve) => ({ value, to, curve });
 const take = (id, vol, more) => ({ take: id, vol, ...more });
+// A sound of a reward, already with its own short echo and tuned, so nothing about it is random but its loudness
+const street = (id, vol, more) => take('street-' + id, vol, { vary: 0, loud: 0.3, room: 0.12, ...more });
 const made = (id, vol, more) => ({ sound: id, vol, ...more });
 // Louder and brighter with force. A hand reaches about 0.16 of a shot, it must still be heard well
 const HIT = [by('force', 'vol', [0, 0.12], [0.04, 0.32], [0.16, 0.55], [0.5, 0.75], [1, 1]), by('force', 'lp', [0, 2200], [0.2, 7000], [0.7, 20000])];
@@ -630,13 +627,17 @@ export const adaptive = {
     { ...cue('focus-full', 'Focus is full', {}, made('focus-bell', 0.24, { name: 'Bell', vary: 0, loud: 0.3, room: 0.2 })), bus: 'dummies' },
     { ...cue('focus-none', 'Focus is not full yet', {}, take('click', 0.12, { name: 'Click', pitch: -7, lp: 4000 })), bus: 'dummies' }
   ],
-  // Every move of a combo is a step higher, `note` = half tones. A kill takes it, the more it was worth the higher and longer
+  // Every move of a combo is a step higher and heavier, `note` = half tones, one of NOTES. A kill takes it: its points come with the shot, so they are on its bus, on another one it would hold them down
   'Combos': [
-    { ...cue('combo-step', 'A move of a combo', { note: 7, much: 0.5, big: false }, made('combo-pluck', 0.68, { name: 'Note', vary: 0, loud: 0.3, room: 0.25, by: [by('note', 'pitch', [0, 0], [26, 26]), by('much', 'vol', [0, 0.75], [1, 1.1]), by('note', 'vol', [0, 1], [14, 1.2], [26, 1.9])] }), made('combo-spark', 0.4, { name: 'Of a flip', vary: 0, loud: 0.3, room: 0.5, when: { big: true } })), bus: 'dummies' },
-    { ...cue('combo-lost', 'A combo ended', {}, made('combo-fall', 0.24, { name: 'Down', vary: 0, loud: 0.3, room: 0.3 })), bus: 'dummies' },
-    { ...cue('combo-warn', 'One more of the same ends it', {}, made('combo-tick', 0.3, { name: 'Ticks', at: 0.12, vary: 0, loud: 0.3 })), bus: 'dummies' },
-    { ...cue('combo-void', 'A combo ended by repeating', {}, made('combo-buzz', 0.34, { name: 'Down', vary: 0, loud: 0.3, room: 0.3 })), bus: 'dummies' },
-    { ...cue('combo-pays', 'Points for a kill', { much: 0.5, by: '' }, made('combo-spark', 0.45, { name: 'Of a hit in the head', at: 0.1, pitch: 7, vary: 0, loud: 0.3, room: 0.5, when: { by: 'head' } }), made('combo-spark', 0.42, { name: 'Of a kick or a blow', at: 0.12, pitch: 2, vary: 0, loud: 0.3, room: 0.5, when: { by: 'melee' } }), made('combo-drop', 0.6, { name: 'Weight of a kick or a blow', at: 0.12, pitch: -5, vary: 0, loud: 0.3, when: { by: 'melee' } }), made('combo-chord', 0.42, { name: 'Chord', vary: 0, loud: 0.3, room: 0.6, by: [by('much', 'pitch', [0, 0], [0.33, 4], [0.66, 7], [1, 12]), by('much', 'vol', [0, 0.6], [1, 1.25])] }), made('combo-drop', 0.42, { name: 'Weight', vary: 0, loud: 0.3, by: [by('much', 'vol', [0, 0.3], [1, 1.2])] })), bus: 'dummies' }
+    { ...cue('combo-step', 'A move of a combo', { note: 7, much: 0.5, big: false }, ...NOTES.map((note, n) => street('step-' + n, 0.44, { name: 'Step ' + (n + 1), when: { note }, by: [by('much', 'vol', [0, 0.8], [1, 1.2])] })), street('flip', 0.4, { name: 'Of a flip', at: 0.088, when: { big: true }, by: [by('note', 'pitch', [0, -10], [22, 12])] })), bus: 'dummies' },
+    { ...cue('combo-lost', 'A combo ended', {}, street('lost', 0.25, { name: 'The tape stops' })), bus: 'dummies' },
+    { ...cue('combo-warn', 'One more of the same ends it', {}, street('warn', 0.26, { name: 'Two knocks', at: 0.12 })), bus: 'dummies' },
+    { ...cue('combo-void', 'A combo ended by repeating', {}, street('void', 0.4, { name: 'Scratch and stop' })), bus: 'dummies' },
+    { ...cue('combo-pays', 'Points for a kill', { much: 0.5, by: '' },
+      street('kill', 0.5, { name: 'Hit', at: 0.05, when: { by: '' }, by: [by('much', 'vol', [0, 1], [0.6, 1.1], [0.61, 0])] }),
+      street('kill-head', 0.6, { name: 'Of a hit in the head', at: 0.05, when: { by: 'head' }, by: [by('much', 'vol', [0, 1], [0.6, 1.1], [0.61, 0.7])] }),
+      street('kill-melee', 0.6, { name: 'Of a kick or a blow', at: 0.03, when: { by: 'melee' }, by: [by('much', 'vol', [0, 1], [0.6, 1.1], [0.61, 0.7])] }),
+      street('kill-big', 0.7, { name: 'Of a big combo', at: 0.05, by: [by('much', 'vol', [0, 0], [0.6, 0], [0.61, 0.9], [1, 1.1])] })), bus: 'shot', gap: 0.05 }   // more of them by one shot are one hit
   ],
   // A bullet in a body, played by sound/flesh.js. Only a short dull knock that says it hit: wet and cracking sounds were tried and sounded like made by a mouth. On the bus of the shots, on another one the shot before would hold it down
   'Body': [
@@ -705,9 +706,10 @@ export const adaptive = {
     { ...cue('box-comes', 'A box appears', { force: 0.7, distance: 8 }, take('polymer', 0.5, { name: 'Case', pitch: -5, room: 0.8, vary: 1, by: BODY_AT }), take('steel', 0.24, { name: 'Handle', at: 0.06, pitch: -4, room: 0.8, vary: 1, by: BODY_AT })), bus: 'dummies' },
     { ...cue('box-ammo', 'Rounds are taken', { force: 1 }, take('carrier-front', 0.36, { name: 'Latch', pitch: -3, room: 0.3 }), take('mag-knock', 0.42, { name: 'Magazines', at: 0.07, pitch: -2, vary: 1, room: 0.3 }), take('gear', 0.26, { name: 'Into the pouch', at: 0.16, vary: 1 }), made('combo-pluck', 0.2, { name: 'Note', at: 0.04, vary: 0, loud: 0.3, room: 0.4 })), bus: 'dummies' },
     { ...cue('box-aid', 'First aid is taken', { force: 1 }, take('polymer', 0.36, { name: 'Case', pitch: -2, room: 0.3, vary: 1 }), take('cloth-rub', 0.34, { name: 'Bandage', at: 0.08, vary: 1 }), made('win-small', 0.24, { name: 'Notes', at: 0.06, pitch: 3, vary: 0, loud: 0.3, room: 0.6 })), bus: 'dummies' },
-    { ...cue('level-up', 'A new level', {}, made('win-small', 0.4, { name: 'Notes', pitch: 5, vary: 0, loud: 0.3, room: 0.6 }), made('focus-bell', 0.2, { name: 'Bell', at: 0.16, pitch: 7, vary: 0, loud: 0.3, room: 0.6 })), bus: 'dummies' },
-    { ...cue('upgrade-offer', 'Upgrades to choose from', {}, ...[0, 0.06, 0.12].map((at, i) => made('combo-pluck', 0.34, { name: 'Card ' + (i + 1), at, pitch: [0, 4, 7][i], vary: 0, loud: 0.3, room: 0.4 })), take('polymer', 0.2, { name: 'Cards', pitch: 4, vary: 1 })), bus: 'dummies' },
-    { ...cue('upgrade-taken', 'One of them is taken', { rarity: 1 }, take('carrier-front', 0.34, { name: 'It locks', pitch: -2, room: 0.4 }), made('win-good', 0.42, { name: 'Notes', at: 0.04, vary: 0, loud: 0.3, room: 0.7, by: [by('rarity', 'pitch', [0, -5], [2, 2])] }), made('crate-boom', 0.35, { name: 'Of an epic one', vary: 0.3, loud: 0.5, when: { rarity: 2 } })), bus: 'dummies' },
+    { ...cue('level-up', 'A new level', {}, street('level', 0.62, { name: 'Scratch and drop' })), bus: 'shot' },
+    { ...cue('upgrade-offer', 'Upgrades to choose from', {}, street('offer', 0.5, { name: 'Three cards' })), bus: 'dummies' },
+    { ...cue('upgrade-swap', 'Others instead of them', {}, street('swap', 0.5, { name: 'Scratch' })), bus: 'dummies' },
+    { ...cue('upgrade-taken', 'One of them is taken', { rarity: 1 }, ...['common', 'rare', 'epic'].map((id, rarity) => street(id, 0.55 + 0.08 * rarity, { name: 'A ' + id + ' one', when: { rarity } }))), bus: 'dummies' },
     // Upgrades, arena/powers.js
     { ...cue('shock', 'A shot jumps to another one', { force: 1, distance: 5 }, made('spark-jump', 0.42, { name: 'Electricity', vary: 2, loud: 1, room: 0.4, by: BODY_AT })), bus: 'dummies', gap: 0.06 },
     { ...cue('fire-catch', 'It burns', { force: 1, distance: 5 }, made('fire-whoosh', 0.5, { name: 'Flames', vary: 2, loud: 1, room: 0.4, by: BODY_AT })), bus: 'dummies', gap: 0.08 },
