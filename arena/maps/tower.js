@@ -12,7 +12,8 @@ import { MOON, createOutside, outsideMaterials } from './outside.js';
 import { LIFT, SOUTH, T } from './plan.js';
 import { bar, doorGate, flicker, pipe, roomOf, signals, windowGate } from './things.js';
 import { cage, createHoist, STOREY } from './tower/hoist.js';
-import { board, towerMaterials } from './tower/materials.js';
+import { towerMaterials } from './tower/materials.js';
+import { sign } from './tower/signs.js';
 import { AREA, BOX, CORE, DOOR, KINDS, LAMPS, LENT, POSTS, RAIL, planTower, shellOf } from './tower/plan.js';
 import { createAround } from './tower/around.js';
 import { LITTER, cyl, ladder, shade } from './tower/site.js';
@@ -185,7 +186,7 @@ function core(kit, plan, { high, open }, rnd) {
       kit.box('gloom', 2 * W - 0.6, 0.006, D - 0.1, [0, 0, D / 2], { edge: 0 });
       for (let i = 0; i < 7; i++) kit.box('concrete', 1.1, 0.17 * (i + 1), 0.28, [W - 0.95, 0, 0.5 + (6 - i) * 0.28], { tint: '#6f6c65', edge: 0 });   // the first steps, one sees them from the side
       for (const s of [-1, 1]) kit.box('iron', 0.07, 2.3, 0.34, [s * (DOOR / 2 - 0.02), 0, D], { tint: '#5a5f61' }); kit.box('iron', DOOR, 0.07, 0.34, [0, 2.26, D], { tint: '#5a5f61' });
-      kit.put('boards', board(0.55, 0.55, 'stairs'), [-DOOR / 2 - 0.55, 1.75, D + 0.156], { uv: 'own' });
+      sign(kit, 0.55, 'stairs', [-DOOR / 2 - 0.55, 1.75, D + 0.152]);
       const u = rnd.of(1.3, wing + 0.6); kit.put('grime', mark(new THREE.PlaneGeometry(1.4, 2.4), 'run'), [u, 2.9, D + 0.154], { uv: 'own' });
       if (rnd() < 0.7) kit.put('blood', mark(new THREE.PlaneGeometry(0.24, 0.24), 'hand'), [DOOR / 2 + 0.2, 1.2, D + 0.155], { uv: 'own', turn: [0, 0, rnd.of(-0.5, 0.5)] });
     });
@@ -213,7 +214,7 @@ function railing(kit, edges, rnd) {
       for (const y of [0.52, RAIL + 0.08]) cyl(kit, 'painted', 0.024, b - a, at((a + b) / 2, y), { lie: along, seg: 9, ...iron });
       kit.box('ply', turn ? 0.03 : b - a, 0.16, turn ? b - a : 0.03, at((a + b) / 2, 0), { tint: '#a58c62', edge: 0, uv: 'grain' });
       kit.put('net', new THREE.PlaneGeometry(b - a, RAIL - 0.12), at((a + b) / 2, 0.58, 0.075), { turn });
-      if (b - a > 4) kit.put('boards', board(0.46, 0.46, rnd.pick(['edge', 'edge', 'hats', 'gap'])), at(a + (b - a) * rnd.of(0.3, 0.7), 0.76, 0.02), { uv: 'own', turn });
+      if (b - a > 4) sign(kit, 0.46, rnd.pick(['edge', 'edge', 'hats', 'gap']), at(a + (b - a) * rnd.of(0.3, 0.7), 0.76, 0.028), turn);
       a = b + 2.5;
     }
     for (const u of here) { const [x, , z] = at(u, 0); kit.within([x, 0, z], turn, () => { cyl(kit, 'painted', 0.024, 1.3, [-0.7, 0.62, 0.12], { lie: 'x', seg: 9, turn: [0, -0.3, -0.5], ...iron }); cyl(kit, 'painted', 0.024, 0.9, [0.85, 0.3, 0.16], { lie: 'x', seg: 9, turn: [0, 0.4, 0.7], ...iron }); kit.put('blood', mark(new THREE.PlaneGeometry(1.8, 1.1).rotateX(-PI / 2), 'wiped'), [0, 0.0062, 1], { uv: 'own', turn: PI / 2 }); }); }

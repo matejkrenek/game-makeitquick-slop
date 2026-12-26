@@ -1,7 +1,7 @@
 // More of what stands on a building site: machines, stacks and boxes on wheels, DRAWN[id](kit, rnd, { theme }) as DRAW in things.js, sizes are in PIECES of plan.js. And small things that nobody bumps into: LITTER[id](kit, rnd)
 import * as THREE from 'three';
 import { bar, pipe } from '../things.js';
-import { board } from './materials.js';
+import { board } from './signs.js';
 import { PIECES } from './plan.js';
 
 const { PI, sin, cos } = Math, YELLOW = '#d39a16', ORANGE = '#c4581a', BLACK = '#1d2022', GREY = '#7f878a', PALE = '#c4c8c5';
