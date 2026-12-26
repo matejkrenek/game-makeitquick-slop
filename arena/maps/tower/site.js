@@ -6,7 +6,9 @@ import { SMALL, cable } from './lines.js';
 import { glass } from './glass.js';
 import { lunch } from './lunch.js';
 import { board } from './signs.js';
+import { POSTERS, poster } from './posters.js';
 import { PIECES } from './plan.js';
+import { bucket, pail } from './buckets.js';
 import { steelBox, toolbox } from './toolbox.js';
 import { barrow, hollow, lumber } from './supplies.js';
 
@@ -58,7 +60,7 @@ export const DRAWN = {
     kit.box('iron', 0.86, 0.1, 0.24, [0.12, 0, d / 2 + 0.12], { tint: '#6d7578' });
     kit.box('trim', 0.72, 0.5, 0.26, [w / 2 + 0.1, 1.62, 0.3], { tint: '#d9dbd6', edge: 0.02, turn: PI / 2 }); for (let i = 0; i < 7; i++) kit.box('dark', 0.004, 0.014, 0.56, [w / 2 + 0.232, 1.7 + i * 0.05, 0.3], { edge: 0 });
     for (const s of [-1, 1]) for (const x of [-1.5, 1.5]) kit.box('iron', 0.1, 0.06, 0.12, [x, h - 0.03, s * (d / 2 - 0.2)], { tint: GREY });
-    kit.put('boards', board(0.5, 0.5, 'crew'), [-0.55, 1.55, d / 2 - 0.028], { uv: 'own' }); kit.put('boards', board(0.5, 0.5, 'days'), [w / 2 - 0.028, 1.5, -0.65], { uv: 'own', turn: PI / 2 });
+    kit.put('boards', board(0.5, 0.5, 'crew'), [-0.55, 1.55, d / 2 - 0.028], { uv: 'own' }); kit.put('pasted', poster(rnd.pick(POSTERS), 0.84), [w / 2 - 0.034, 1.42, -0.6], { uv: 'own', turn: PI / 2 });
     cable(kit, [[-w / 2 + 0.2, 0.5, d / 2 - 0.03], [-w / 2 + 0.1, 0.1, d / 2 + 0.05], [-w / 2 - 0.3, 0.014, d / 2 + 0.2], [-w / 2 - 0.9, 0.014, d / 2 + 0.05]], 0.0135, { tint: '#c0561b', end: '#a3261a' });
   },
   // An open box of steel full of rubble
@@ -97,7 +99,7 @@ export const DRAWN = {
     kit.box('painted', 0.012, h - 0.5, d - 0.3, [-w / 2 + 0.02, 0.24, 0], o); kit.box('dark', 0.02, 0.3, 0.42, [-w / 2 + 0.012, 1.0, 0], { edge: 0 }); kit.box('lit', 0.022, 0.06, 0.16, [-w / 2 + 0.01, 1.16, 0.02], { edge: 0, tint: '#79ff9a' });
     for (const s of [-1, 1]) { const x = s * w / 4; cyl(kit, 'iron', 0.47, 0.05, [x, h - 0.01, 0], { seg: 28, tint: '#5d6467' }); cyl(kit, 'dark', 0.43, 0.004, [x, h + 0.017, 0], { seg: 28 }); for (let i = 0; i < 5; i++) kit.box('iron', 0.36, 0.008, 0.15, [x + cos(i * 1.2566) * 0.21, h + 0.012, -sin(i * 1.2566) * 0.21], { tint: GREY, edge: 0, turn: [0, i * 1.2566, 0] }); for (const r of [0.14, 0.24, 0.34, 0.44]) kit.put('iron', new THREE.TorusGeometry(r, 0.005, 4, 26).rotateX(PI / 2), [x, h + 0.03, 0], { tint: '#2a2e30' }); }
     for (const z of [-0.3, -0.1]) { kit.put('iron', pipe([[w / 2 - 0.05, 0.4, z], [w / 2 + 0.2, 0.42, z], [w / 2 + 0.24, 0.3, z], [w / 2 + 0.24, 0.02, z]], 0.035, 8, 14), [0, 0, 0], { tint: z < -0.2 ? '#a5603a' : '#23282a' }); }
-    kit.put('boards', board(0.36, 0.36, 'luxury'), [0.6, 1.35, d / 2 + 0.006], { uv: 'own' });
+    kit.put('boards', board(0.36, 0.36, 'gap'), [0.6, 1.35, d / 2 + 0.006], { uv: 'own' });
   },
   // A forklift, its forks on the ground
   forklift(kit, rnd) {
@@ -136,7 +138,7 @@ export const DRAWN = {
     const [[w, h, d]] = PIECES.drywall; pallet(kit, rnd, w, d);
     for (let i = 0; i < 24; i++) kit.box('plaster', w - 0.03, 0.033, d - 0.03, [rnd.of(-0.015, 0.015), 0.14 + i * 0.0355, rnd.of(-0.015, 0.015)], { tint: shade(rnd, i % 2 ? '#c9cabd' : '#a3b0a2', 0.05), edge: 0 });
     for (const x of [-0.7, 0.7]) { kit.box('rubber', 0.025, 0.006, d, [x, h - 0.005, 0], { tint: BLACK, edge: 0 }); for (const s of [-1, 1]) kit.box('rubber', 0.025, h - 0.14, 0.006, [x, 0.14, s * d / 2], { tint: BLACK, edge: 0 }); }
-    cyl(kit, 'plastic', 0.14, 0.26, [0.6, h + 0.13, 0.2], { r2: 0.16, seg: 18, tint: '#c9cbc6' }); kit.box('ply', 0.5, 0.02, 0.12, [-0.4, h, -0.1], { turn: 0.5, tint: '#a58c62', edge: 0, uv: 'grain' });
+    kit.within([0.6, h, 0.2], 0.3, () => pail(kit, rnd)); kit.box('ply', 0.5, 0.02, 0.12, [-0.4, h, -0.1], { turn: 0.5, tint: '#a58c62', edge: 0, uv: 'grain' });
   },
   // A bench with a saw, what the joiner left
   bench(kit, rnd) {
@@ -195,7 +197,7 @@ export const DRAWN = {
 // ---- Small things on the ground ----
 export const LITTER = {
   cone(kit, rnd) { const lies = rnd() < 0.35; kit.within([0, lies ? 0.14 : 0, 0], lies ? [0, 0, PI / 2 - 0.25] : 0, () => { kit.box('rubber', 0.36, 0.03, 0.36, [0, 0, 0], { tint: BLACK, edge: 0.01 }); cyl(kit, 'plastic', 0.13, 0.46, [0, 0.26, 0], { r2: 0.025, seg: 18, tint: '#c8451a' }); cyl(kit, 'plastic', 0.096, 0.1, [0, 0.27, 0], { r2: 0.073, seg: 18, tint: '#d9dbd6' }); }); },
-  bucket(kit, rnd) { const tint = rnd.pick(['#1f2224', '#c9cbc6', '#b8761c']); cyl(kit, 'plastic', 0.13, 0.28, [0, 0.14, 0], { r2: 0.16, seg: 20, tint }); cyl(kit, 'concrete', 0.148, 0.004, [0, 0.283, 0], { seg: 20, tint: '#8d8b84' }); kit.put('iron', new THREE.TorusGeometry(0.155, 0.005, 5, 18, PI), [0, 0.26, 0], { tint: PALE, turn: [0.9, 0, 0] }); if (rnd() < 0.6) bar(kit, 'ply', [0.03, 0.2, 0], [0.12, 0.62, 0.05], 0.012, { tint: '#a58c62' }); },
+  bucket,
   cans(kit, rnd) { for (let i = 0; i < 4; i++) { const x = (i % 2) * 0.24 + rnd.of(-0.03, 0.03), z = (i > 1) * 0.23; cyl(kit, 'iron', 0.1, 0.22, [x, 0.11, z], { seg: 18, tint: '#a9b0b2' }); cyl(kit, 'painted', 0.101, 0.13, [x, 0.11, z], { seg: 18, tint: rnd.pick(['#7d3a26', '#d7dad8', '#2f6a86', '#b98a1e']) }); } },
   tools: toolbox,
   shovel(kit, rnd) { bar(kit, 'ply', [-0.5, 0.03, 0], [0.45, 0.05, 0], 0.016, { tint: '#a58c62' }); kit.box('iron', 0.3, 0.008, 0.23, [0.62, 0.02, 0], { tint: '#8d9598', edge: 0, turn: [0, 0, 0.06] }); kit.box('ply', 0.03, 0.03, 0.14, [-0.51, 0.015, 0], { tint: '#8a7350' }); },

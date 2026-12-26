@@ -1,9 +1,9 @@
-// What is written on the building site: one sheet of 12 signs and plates, each 512 px. signSheet() draws it once for the page, board(w, h, name) is a piece of paper or paint with one of them, sign() a plate of metal with bolts
+// What is written on the building site: one sheet of 10 signs and plates, each 512 px, two places are free. signSheet() draws it once for the page, board(w, h, name) is a piece of paper or paint with one of them, sign() a plate of metal with bolts
 import * as THREE from 'three';
 import { canvasTexture, dice } from '../../../duel/maps/large/kit.js';
 
 const { PI, floor, sin, cos } = Math, WIDE = 4, HIGH = 3, INK = '#15140f', YELLOW = '#d9a514', PALE = '#ece6d6';
-export const BOARDS = { edge: 0, hats: 1, hoist: 2, days: 3, luxury: 4, stairs: 5, crew: 6, gap: 7, panel: 8, load: 9, doors: 10, call: 11 };
+export const BOARDS = { edge: 0, hats: 1, hoist: 2, stairs: 3, crew: 4, gap: 5, panel: 6, load: 7, doors: 8, call: 9 };
 export function board(w, h, name) { const i = BOARDS[name], g = new THREE.PlaneGeometry(w, h), uv = g.attributes.uv; for (let k = 0; k < 4; k++) uv.setXY(k, (uv.getX(k) + i % WIDE) / WIDE, (uv.getY(k) + HIGH - 1 - floor(i / WIDE)) / HIGH); return g; }
 // at = its middle, it looks along z. bolts = how far they are from the edge, 0 = none
 export function sign(kit, size, name, at, turn = 0, { bolts = 0.055, far = false } = {}) {
@@ -43,15 +43,6 @@ export const signSheet = () => canvasTexture(2048, 1536, g => {
   at('hoist', '#8f1710', () => {
     frame(PALE, 8); text('HOIST', 178, 98, 126, PALE, { wide: 260 }); round(338, 46, 122, 152, 8); line(PALE, 8); path(PALE, 7, [399, 46], [399, 30]); for (const x of [376, 424]) man(x, 146, 0.52, PALE, { head: [0, -90], arms: [[-24, 0], [-22, -34], [22, -34], [24, 0]], legs: [[-10, 82], [-9, 40], [9, 40], [10, 82]] });
     g.fillStyle = PALE; g.fillRect(48, 218, 416, 5); text('MAX', 54, 290, 52, PALE, { align: 'left', wide: 100 }); text('1200 KG', 458, 284, 98, PALE, { align: 'right', wide: 280 }); text('OR 12 PERSONS', 256, 360, 60, PALE, { wide: 400 }); round(48, 402, 416, 62, 8); fill(PALE); text('LIVING PERSONS ONLY', 256, 435, 48, '#8f1710', { wide: 396 });
-  });
-  at('days', '#d8d6cb', () => {
-    round(18, 18, 476, 118, 16); fill('#23573c'); text('SAFETY FIRST', 256, 80, 84, '#e6ebe2', { wide: 400 }); round(18, 18, 476, 476, 18); line('#23573c', 9); text('DAYS WITHOUT', 256, 182, 66, '#22211c', { wide: 420 }); text('AN ACCIDENT', 256, 240, 66, '#22211c', { wide: 420 });
-    for (const [x, t] of [[112, '0'], [212, '0'], [312, '0']]) { round(x, 284, 90, 158, 8); fill('#f0eee4'); line('#22211c', 6); if (t) text(t, x + 45, 368, 158, '#a3170f', { wide: 82 }); g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(x, 361, 90, 3); disc(x + 45, 290, 6, '#57564e'); } text('RECORD: 4', 256, 468, 32, '#22211c', { weight: 600 });
-  });
-  at('luxury', '#e2dfd2', () => {
-    const s = g.createLinearGradient(0, 0, 0, 250); s.addColorStop(0, '#20382d'); s.addColorStop(1, '#4d7560'); g.fillStyle = s; g.fillRect(0, 0, 512, 250); disc(400, 72, 30, '#ddd3ae');
-    for (const [x, w, h] of [[24, 60, 90], [92, 44, 140], [300, 70, 110], [380, 50, 150], [440, 56, 84]]) { g.fillStyle = '#16271f'; g.fillRect(x, 250 - h, w, h); } g.fillStyle = '#c9b06a'; g.fillRect(166, 34, 108, 216); g.fillStyle = '#20382d'; for (let i = 0; i < 11; i++) for (let j = 0; j < 4; j++) if ((i * 7 + j * 3) % 5) g.fillRect(177 + j * 23, 46 + i * 18, 15, 10);
-    text('LUXURY', 256, 310, 106, '#20382d', { wide: 420 }); text('APARTMENTS', 256, 378, 62, '#20382d', { wide: 420 }); g.fillStyle = '#b3964a'; g.fillRect(90, 414, 332, 4); text('QUIET NEIGHBOURS', 256, 452, 46, '#8a6f2c', { weight: 600, wide: 420 });
   });
   at('stairs', '#1f5a40', () => {
     frame('#dbe2d6', 9); path('#dbe2d6', 15, [70, 300], [146, 300], [146, 252], [222, 252], [222, 204], [298, 204], [298, 156], [374, 156]); man(216, 158, 0.86, '#dbe2d6', { neck: [16, -56], head: [32, -88], arms: [[-34, -22], [-24, -56], [48, -34], [66, -58]], legs: [[-58, 88], [-28, 46], [36, 14], [30, 54]] }); path('#dbe2d6', 13, [408, 214], [408, 84]); path('#dbe2d6', 13, [374, 120], [408, 82], [442, 120]);
