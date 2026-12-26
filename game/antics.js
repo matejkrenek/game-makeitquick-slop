@@ -4,7 +4,7 @@
 //   keys = { move, run, aim, crouch, turn: rad/s to the left, sees: he looks at the player, low: the weapon is down, he is at ease } and those that are only once: stunt, strike: ids of the engine, jump, duck, lie, dodge, inspect, clumsy: the flip goes wrong
 //   antics.again() = from the beginning: he runs in from the right, antics.start(half) = where
 // A new thing = a line in CALM or TRICKS, the number is how often it comes. All of them come in turns, none twice in a row
-const { PI, abs, atan2, hypot, max, min, sign } = Math;
+const { PI, abs, atan2, hypot, max, min } = Math;
 const NEAR = 3.5, FAR = 5.6, LEFT = 0.08, RIGHT = 0.8, OUT = 1.6;   // m from the camera, the part of the half of the picture he keeps to, m behind the edge where he is not seen
 const WALK = 0.62, JOG = 0.57, TURNS = 3.4, LOST = 7;              // share of the speed of a walk and of a run in a duel, a flip out of a full run would go over the whole picture. rad/s at most, s after which he gives up a place
 const HOME = { x: 0, y: 0 }, AHEAD = { x: 0, y: -1 }, JOGS = { x: 0, y: -JOG }, BACK = { x: 0, y: 1 };
