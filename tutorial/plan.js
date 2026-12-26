@@ -13,7 +13,6 @@ export const THINGS = [
   across('roof', 1, 3.6, 5.1, 0.8, 3.2),
   across('bar', 1, 12.4, 13, 1.4, 3.2),
   across('pillar', 2, -9, -8.4, 0, 3.4, 'concrete', 2.6),
-  across('block', 3, 5.6, 7, 0, 2, 'wood'),
   across('table', 4, -11.4, -10.8, 0, 0.98, 'wood')
 ];
 export const EDGES = [
@@ -26,11 +25,11 @@ export const GATES = [
   gate('walk', 0, 12), gate('run', 0, 4), gate('jump', 0, -2), gate('vault', 0, -12.5),
   gate('climb', 1, -6.6, HIGH), gate('crouch', 1, 0.4), gate('lie', 1, 7), gate('slide', 1, 15.6),
   gate('dodge', 2, 11), gate('roll', 2, 4), gate('flip', 2, -3), gate('walljump', 2, -12.5),
-  gate('wallrun', 3, -4.2), gate('wallvault', 3, 11.5, HIGH),
+  gate('wallrun', 3, 11.5),
   gate('flykick', 4, 5), gate('push', 4, -4.4)
 ];
 // Where one runs along the walls of a lane, they are yellow: [lane, from, to]
-export const RUNS = [[3, -16, -5], [3, -2.6, 5.5]];
+export const RUNS = [[3, -16, 9]];
 // Bags on a foot to kick and to push, [x, z]
 export const BAGS = [[12.8, 8.6], [12.8, -0.8]];
 // Papers to shoot at, [x, y, z]

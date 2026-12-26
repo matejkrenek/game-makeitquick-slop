@@ -1,6 +1,9 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.105.1', date: '2026-12-26', changes: [
+    ['The tutorial no longer has the lesson of a wall run into a vault, the wall run has a longer wall instead', 'V tutoriálu už není lekce běhu po zdi do přeskoku, běh po zdi má místo toho delší zeď']
+  ] },
   { version: '0.105.0', date: '2026-12-26', changes: [
     ['Assembly has the new look too: the steps, their names and what to do with the mouse', 'Nový vzhled má i Skládání: kroky, jejich názvy i co dělat myší'],
     ['Assembly has no slow motion and no help from the hands any more, every step is yours', 'Ve Skládání už není zpomalení ani pomoc rukou, každý krok je na tobě'],

@@ -13,7 +13,7 @@ import { LESSONS, createCourse } from './lessons.js';
 import { buildYard } from './place.js';
 import { START, Z } from './plan.js';
 
-const FAST = 3.4, END = 1.6, OFF = 0.35, NOTES = [0, 2, 4, 7, 9];   // m/s that count as a sprint, s after the last lesson, s after a run along a wall when a vault still belongs to it, notes of the lessons
+const FAST = 3.4, END = 1.6, NOTES = [0, 2, 4, 7, 9];   // m/s that count as a sprint, s after the last lesson, notes of the lessons
 
 export const screens = () => [
   screen('tutorial', 'Tutorial', hudOf([
@@ -29,7 +29,7 @@ export const screens = () => [
 export function createTutorialStage(host, { menu, loadout, crates, music }) {
   // Nothing goes wrong while somebody learns it
   const shooter = createShooter({ room: 'field', fighter: 'player', clumsy: null }), heat = createHeat(12), lesson = { now: null, was: null, at: 0, count: LESSONS.length, got: 0, share: 0, since: 0 };
-  let yard = null, body = null, took = 0, skipped = 0, ends = 0, yaw = 0, pitch = 0, ran = 9, over = null, x = 0, z = 0;
+  let yard = null, body = null, took = 0, skipped = 0, ends = 0, yaw = 0, pitch = 0, x = 0, z = 0;
   const course = createCourse({ onDone(done, last) {
     yard.open(done.id);
     Object.assign(lesson, { was: done, since: 0 });
@@ -72,7 +72,7 @@ export function createTutorialStage(host, { menu, loadout, crates, music }) {
     Object.assign(lesson, { now, at, got, share });
   }
   // What the body did since the last picture
-  function watch(dt) {
+  function watch() {
     const { person } = stage, far = Math.hypot(person.position.x - x, person.position.z - z);
     course.tell('turn', Math.abs(person.yaw - yaw) + Math.abs(person.pitch - pitch));
     if (!person.airborne && far < 1) {
@@ -81,10 +81,6 @@ export function createTutorialStage(host, { menu, loadout, crates, music }) {
       if (person.lying) course.tell('crawl', far);
       else if (person.crouch > 0.6 && !person.sliding) course.tell('crouch', far);
     }
-    // From the wall over an edge
-    ran = person.wallrun ? 0 : ran + dt;
-    if (person.vault && person.vault !== over && ran < OFF) course.tell('wall-vault');
-    over = person.vault;
     follow();
   }
   let use = null;   // what an action of a screen does, for the pages of the menu too
@@ -108,7 +104,7 @@ export function createTutorialStage(host, { menu, loadout, crates, music }) {
       const real = dt / s.loop.speed, { data } = s;
       shooter.update(dt, s);
       body.pose(dt, shooter.gun.hands.arms);
-      watch(dt);
+      watch();
       yard.update(dt);
       shooter.after(dt, s);
       body.draw(dt);
