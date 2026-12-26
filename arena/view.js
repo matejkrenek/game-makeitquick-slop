@@ -7,6 +7,7 @@ import { achieve } from '../achievements/own.js';
 import { createWitness } from '../achievements/witness.js';
 import { collection } from '../collection/own.js';
 import { forArena, forBoss, forWave } from '../collection/rewards.js';
+import { paintBoard } from '../duel/board.js';
 import { makeMap, surroundOf } from '../duel/maps/make.js';
 import { GAME, PAGE, ZOMBIES } from '../duel/friend.js';
 import { pairOf } from '../duel/pair.js';
@@ -85,6 +86,7 @@ export const screens = () => [
 const PICKS = { pick0: ['Digit1', 'Numpad1', 'Pad14'], pick1: ['Digit2', 'Numpad2', 'Pad12'], pick2: ['Digit3', 'Numpad3', 'Pad15'], swap: ['Digit4', 'Numpad4', 'Pad13'] };   // one of the upgrades, or others instead, as ui/levels.js says
 const BREATH = 1.1, AFTER = 4;   // s from the last zombie to the upgrades, s at least from the choice to the next wave
 const REST_OF_CHOICE = 250, FAR = 9, FEW = 5, BURNS = 0.4;   // ms a choice of a map has to stay before it is loaded, m from the player to a gate that is used, how many of the nearest ones are, s between two burns by acid
+const ALONE = [['Kills', 176, 'kills'], ['Headshots', 118, 'heads'], ['Score', 72, 'score'], ['Best combo', 10, 'combo']], TOGETHER = [['Kills', 174, 'kills'], ['Headshots', 118, 'heads'], ['Score', 76, 'score'], ['Falls', 46, 'falls'], ['Ping', 10, 'ping']];   // columns of the scoreboard, as duel/board.js wants them
 const lobbied = screen => screen === 'arena-ready' || screen === 'arena-friend';
 const TELLS = 0.2, SAYS_OVER = 0.5;   // s between two messages how the game stands, s all of them lie there before it is over
 const LOBBY = ['walker', 'runner', 'brute', 'bloater'];   // who stands beside the first screen
@@ -130,7 +132,8 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
     const keys = Object.keys(PICKS).filter(key => shooter.pressed(stage, key));
     if (levels.offer && !over && !down && levels.age > READY && keys.length) if (keys[0] === 'swap') levels.swap(); else levels.pick(+keys[0].slice(4));
     shooter.asked = !!levels.offer && !over;
-    stage.data.peek = stage.input.down('board') && !over ? stage.data.peek ?? [8, 8] : null;   // the mouse goes over the upgrades in the corner, see ui/levels.js
+    stage.data.board = stage.input.down('board') && !levels.offer && !over;   // cards of upgrades need the same place
+    stage.data.peek = stage.input.down('board') && !over && levels.taken.length ? stage.data.peek ?? [8, 8] : null;   // the mouse goes over the upgrades in the corner, see ui/levels.js
   }
   // What was won goes into the hands at once, a new weapon comes up by itself. Only the bare pistol is left for a new game
   pack.on(got => shooter.equip().then(() => { const i = shooter.list.findIndex(w => w.id === got); if (i >= 0) shooter.use('weapon-' + i); }).catch(console.error));
@@ -165,7 +168,7 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
     joined = together = false; since = slow = lag = lying = up = 0; began = cause = ''; said = null; asks.clear();
     before = bestScore(place.id);
     enemies.clear(); wave = null; waiting = 3; over = false; wounds.clear(); blood.clear(); place.crumble.clear(); place.panes.clear(); shooter.tidy(); upgrades.reset(); powers.reset(); levels.reset(); shooter.asked = false; burnt = burning = rested = mending = 0;
-    Object.assign(stage.data, { hp: PLAYER.health, max_hp: PLAYER.health, wave: 0, round: tr('Wave {0}', 1), boss: null, bosses: 0, floor: 1, level: 1, left: 0, kills: 0, score: 0, earned: 0, message: '', hint: '' }); fought = 0; climb = false;
+    Object.assign(stage.data, { hp: PLAYER.health, max_hp: PLAYER.health, wave: 0, round: tr('Wave {0}', 1), boss: null, bosses: 0, floor: 1, level: 1, left: 0, kills: 0, heads: 0, falls: 0, score: 0, earned: 0, message: '', hint: '' }); fought = 0; climb = false;
     const { person } = stage; cabin(); person.yaw = place.map.yaw ?? 0; person.pitch = 0; person.leaning = 0; person.crouching = false;
     boxes.clear(); need.reset(); supply.reset(); wanted = ['ammo']; again = told = 0; stage.data.hints = [];
     pack.reset(); shooter.renew(); focus.reset(); combo.reset();
@@ -351,7 +354,7 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
   // The player lies there until somebody comes, or until the wave is over
   function falls(why) {
     const { person } = stage, { x, y, z } = person.position, s = Math.sin(person.yaw), c = Math.cos(person.yaw);
-    down = true; up = 0; stood = 0; cause = why;
+    down = true; stage.data.falls++; up = 0; stood = 0; cause = why;
     body.fall({ part: 'chest', way: new Vector3(s, 0, c), power: 1 });
     shooter.letGo(); shooter.letFall(new Vector3(-s, 0.8, -c));
     person.hand.visible = false; body.show(false);
@@ -383,7 +386,7 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
     spoke = true;
     mates.see(party.live && runs(), seedOf(place));
     if (!party.live) return;
-    party.tell(real, { ...stateOf(s, vy, shooter.lit), present: !over && !lobby, down, up, hp: data.hp, max: data.max_hp, seed: seedOf(place), crowd: upgrades.crowd, mags: Math.min(9, shooter.magazines), level: levels.level, busy: !wave && levels.waiting > 0 });
+    party.tell(real, { ...stateOf(s, vy, shooter.lit), present: !over && !lobby, down, up, hp: data.hp, max: data.max_hp, seed: seedOf(place), crowd: upgrades.crowd, mags: Math.min(9, shooter.magazines), level: levels.level, kills: data.kills, heads: data.heads, falls: data.falls, score: data.score, ping: Math.round(party.ping * 1000), busy: !wave && levels.waiting > 0 });
     if (mates.list.length) together = true;
     data.mates = mates.list.map(({ seat, down }) => { const { hp, max, up } = party.of(seat); return { name: nameOf(seat), hp: down ? 0 : hp, whole: max, down, up }; });
     data.ping = party.status === 'here' ? `${Math.round(party.ping * 1000)} ms` : '';
@@ -393,6 +396,14 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
     if (asks.size && !journey.riding) { for (const seat of asks) party.say('game', standing(), { to: seat }); asks.clear(); }
     lying = down && !mates.people().length ? lying + real : 0;
     if (lying > SAYS_OVER) { party.say('over'); finish(cause); }
+  }
+  // What everybody did in this game, while its key is held
+  function showBoard(g, w, h, { data }) {
+    if (!data.board || over) return;
+    const many = online(), me = { name: names.now.me || tr('You'), me: true, down, kills: data.kills, heads: data.heads, score: data.score, falls: data.falls, combo: combo.best > 1 ? `×${combo.best.toFixed(1)}` : '×1', ping: party.hosting ? 'host' : `${Math.round(party.ping * 1000)} ms` };
+    const men = [me, ...!many ? [] : party.others.map(seat => { const o = party.of(seat), here = !!o?.present; return { name: nameOf(seat), down: !here || o.down, kills: o?.kills ?? 0, heads: o?.heads ?? 0, score: o?.score ?? 0, falls: o?.falls ?? 0, ping: !here ? 'in the menu' : seat === 0 ? 'host' : `${o.ping} ms` }; })].sort((a, b) => b.kills - a.kills || b.score - a.score);
+    const title = [tr('Floor {0}', data.floor), data.wave ? tr('Wave {0}', data.wave) : ''].filter(Boolean).join('   ·   ');
+    paintBoard(g, w, h, { title, columns: many ? TOGETHER : ALONE, sides: [{ men }], code: party.code, note: many ? tr('Killed together: {0}', men.reduce((n, m) => n + m.kills, 0)) : '', wide: 300 });
   }
   function unstand() { if (!lobby) return; lobby = false; body.show(true); if (stage.eyes === camera) stage.eyes = null; }
   // What the player took changes what does not ask by itself
@@ -532,7 +543,7 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
   const stage = createStage3d(host, {
     look: LOOK,
     live: ['arena'], guard: true, away: 'arena-away', person: { x: 0, z: 0 },
-    data: { hints: [], fps: 0, hp: PLAYER.health, max_hp: PLAYER.health, wave: 0, round: '', boss: null, bosses: 0, floor: 1, level: 1, levels, left: 0, kills: 0, score: 0, earned: 0, message: '', hint: '', result: '', mates: [], ping: '', net: '', friend: '', code: '', guest: false, standing: 'Paused', invite: '', search: '', seek: 'Search for players', best: 0, furthest: 0, record: '', loading: false, begun: false, shooter },
+    data: { hints: [], fps: 0, hp: PLAYER.health, max_hp: PLAYER.health, wave: 0, round: '', boss: null, bosses: 0, floor: 1, level: 1, levels, left: 0, kills: 0, heads: 0, falls: 0, score: 0, earned: 0, message: '', hint: '', result: '', mates: [], ping: '', net: '', friend: '', code: '', guest: false, standing: 'Paused', invite: '', search: '', seek: 'Search for players', best: 0, furthest: 0, record: '', loading: false, begun: false, shooter },
     actions: { ...shooter.actions, ...PICKS, board: ['Tab'], ...testing.actions },
     async build(s) {
       const { person } = s, turn = person.look;
@@ -566,7 +577,7 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
           }
           const play = combo.play(), how = finishOf(strike ?? shooter.kind.id, part), points = Math.round(pointsOf(play.times, { by: how, base: one.data.kind.points }) * upgrades.points);
           need.killed(one.data.kind.health * one.data.grown.health);
-          s.data.kills++; s.data.score += points; combo.pays(points, { ...play, by: how });
+          s.data.kills++; if (how === 'head') s.data.heads++; s.data.score += points; combo.pays(points, { ...play, by: how });
           if (doing) witness.kill({ ...doing, headless: one.gone.has('head'), strike, part, play, far: one.position.distanceTo(s.person.position), hp: s.data.hp / s.data.max_hp, foe: Object.keys(KINDS).find(id => KINDS[id] === one.data.kind) });
         },
         onLost(id, health) { if (!wave || BOSSES[id] && !wave.boss) testing.lost(id); else if (BOSSES[id]) { wave.hurt = health; wave.list.unshift(id); } else wave.list.push(id); },
@@ -646,6 +657,7 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
         else showWay(g, w, h, s.person, [x, y + 0.3, z], nameOf(seat));
       }
       testing.paint(g, w);
+      showBoard(g, w, h, s);
       if (journey.open && !over && !down) showWay(g, w, h, s.person, AT, 'Lift');
     },
     onScreen(id, s) {

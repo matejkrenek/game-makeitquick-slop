@@ -104,7 +104,7 @@ export const elements = {
     name: 'Combo', size: [120, 72], make: {}, props: [],
     draw(g, b, el, { data }) {
       const { combo, asked } = data.shooter;
-      if (!combo || asked) return;   // cards of upgrades are in its place
+      if (!combo || asked || data.board) return;   // cards of upgrades or the scoreboard are in its place
       const { paid, lost, on, times, left, moves, beat, risk } = combo, pop = t => 1 + 0.35 * max(0, 1 - t / 0.16) ** 2;
       if (paid) {
         const { age, points, kills } = paid;
