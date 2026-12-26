@@ -11,6 +11,7 @@ export const UPGRADES = {
   'quick-hands': { group: 'weapon', rarity: 'common', most: 5, name: 'Quick hands', text: 'Reload 10 % faster', gives: { reload: 0.1 } },
   'extended-magazine': { group: 'weapon', rarity: 'common', most: 5, name: 'Extended magazine', text: '+20 % rounds in magazines', gives: { rounds: 0.2 } },
   'steady-grip': { group: 'weapon', rarity: 'common', most: 5, name: 'Steady grip', text: '15 % less recoil', gives: { steady: 1 } },
+  'deep-pockets': { group: 'weapon', rarity: 'common', most: 4, name: 'Deep pockets', text: 'Carry 25 % more rounds', gives: { carry: 0.25 } },
   'piercing': { group: 'weapon', rarity: 'rare', most: 3, name: 'Piercing rounds', text: 'Bullets go through zombies', gives: { pierce: 1 } },
 
   'fire': { group: 'ammo', rarity: 'rare', most: 3, name: 'Incendiary rounds', text: 'Shots set zombies on fire', gives: { fire: 1 } },
@@ -19,6 +20,9 @@ export const UPGRADES = {
 
   'thick-skin': { group: 'body', rarity: 'common', most: 8, name: 'Thick skin', text: '+10 health', gives: { health: 10 } },
   'padding': { group: 'body', rarity: 'common', most: 5, name: 'Padding', text: 'Zombies hurt you 5 % less', gives: { armour: 0.05 } },
+  'second-wind': { group: 'body', rarity: 'common', most: 4, name: 'Second wind', text: '25 % of health back after every wave', gives: { mends: 0.25 } },
+  'patch-up': { group: 'body', rarity: 'common', most: 20, odds: 2, name: 'Patch up', text: 'All your health back, once', gives: { cure: 1 }, needs: up => up.wounded },
+  'medic': { group: 'body', rarity: 'common', most: 4, name: 'Medic', text: 'First aid heals 25 % more', gives: { aid: 0.25 } },
   'riot-vest': { group: 'body', rarity: 'rare', most: 2, name: 'Riot vest', text: 'Stops one hit in every wave', gives: { shield: 1 } },
   'second-chance': { group: 'body', rarity: 'epic', most: 1, name: 'Second chance', text: 'Get up once when they kill you', gives: { lives: 1 } },
 
@@ -45,8 +49,8 @@ export const SIZES = { small: ['common'], big: ['rare', 'epic'] };
 export const FINDS = 0.08;   // chance for each piece of luck that a card of a small offer is one of a big one
 export const REROLLS = 1;   // how many times the offer can be changed without any luck
 
-// health = of the player without any of it
-export function createUpgrades({ random = Math.random, health = () => 100, table = UPGRADES } = {}) {
+// health = of the player without any of it, wounded() = there is something to heal now
+export function createUpgrades({ random = Math.random, health = () => 100, wounded = () => true, table = UPGRADES } = {}) {
   const has = new Map();
   let used = 0, last = [];   // rerolls that are gone, ids of the offer that is shown
   const sum = what => { let all = 0; for (const [id, n] of has) all += (table[id].gives?.[what] ?? 0) * n; return all; };
@@ -86,6 +90,10 @@ export function createUpgrades({ random = Math.random, health = () => 100, table
     get hurts() { return 1 - sum('armour'); },                           // share of the harm the player gets
     get reload() { return 1 + sum('reload'); },
     get rounds() { return 1 + sum('rounds'); },
+    get wounded() { return wounded(); },
+    get mends() { return sum('mends'); },                                // part of the whole health that comes back after a wave
+    get carry() { return 1 + sum('carry'); },                            // times as many rounds beside the weapons
+    get aid() { return 1 + sum('aid'); },                                // times what first aid heals
     get steady() { return 0.85 ** sum('steady'); },                      // share of the recoil that is left
     get speed() { return 1 + sum('speed'); },
     get focus() { return 1 + sum('focus'); },
