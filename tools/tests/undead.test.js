@@ -10,11 +10,11 @@ const shape = new THREE.BoxGeometry(0.08, 0.0671, 0.2).translate(0, -0.0335, 0);
 const model = { part: n => { const o = new THREE.Mesh(shape); o.position.set(...(AT[n] ?? AT[n.split('_')[0]])); return o; } };
 const HUNG = [['chest', 'back', 'pelvis'], ['head', 'neck', 'chest'], ...['L', 'R'].flatMap(s => [['arm', 'shoulder', 'chest'], ['fore', 'elbow', 'arm'], ['thigh', 'hip', 'pelvis'], ['shin', 'knee', 'thigh']].map(([n, j, p]) => [`${n}_${s}`, j, p === 'chest' || p === 'pelvis' ? p : `${p}_${s}`]))];
 
-function live(manner, speed, strike, seconds = 3) {
+function live(manner, speed, strike, seconds = 3, each = () => {}) {
   const puppets = createPuppets(new THREE.Scene(), model, { draw: false }), one = puppets.add({}), seen = { low: Infinity, high: -Infinity, worst: 0, jaw: 0, landed: 0 };
   one.manner = manner;
   for (let t = 0; t < seconds; t += 1 / 60) {
-    one.move(0, -speed, 1 / 60);
+    one.move(0, -speed, 1 / 60); each(one, seen);
     if (strike && t > 0.5 && !one.striking) one.strike(strike);
     puppets.update(1 / 60);
     if (t < 0.6) continue;
@@ -39,4 +39,30 @@ test('Every strike keeps them too, and a bite opens the mouth', () => {
     assert.ok(seen.worst < 0.02, `${name}: ${seen.worst} rad over`);
     if (gait === 'shamble' && name !== 'swipe') assert.ok(seen.jaw > 0.3, `${name}: ${seen.jaw}`);
   }
+});
+test('Whoever is held stays in its hands, also when it bites and pulls', () => {
+  const prey = new THREE.Vector3(0, 1.36, -0.42), hand = new THREE.Vector3();
+  for (const strike of [undefined, { name: 'bite', time: 0.8, lands: 0.4 }, { name: 'pull', time: 0.7, lands: 0.35 }]) {
+    let far = 0, last = null, jump = 0, t = 0;
+    const seen = live({ gait: 'shamble', hunch: 0.3, limp: 0.6 }, 0, strike, 3, one => {
+      one.prey = prey; one.hold = 1;
+      if ((t += 1 / 60) < 1) return;
+      hand.copy(one.parts.hand_R); far = Math.max(far, hand.distanceTo(prey)); if (last) jump = Math.max(jump, hand.distanceTo(last)); last = hand.clone();
+    });
+    assert.ok(seen.worst < 0.02, `${strike?.name}: ${seen.worst} rad over`);
+    if (strike?.name !== 'pull') assert.ok(far < 0.4, `${strike?.name}: a hand ${far} m away`);
+    assert.ok(jump < 0.08, `${strike?.name}: a hand jumps ${jump} m`);
+    if (strike) assert.ok(seen.jaw > 0.4, `${strike.name}: ${seen.jaw}`);
+  }
+});
+test('The good foot stays where it stands while the body goes over it', () => {
+  const ball = new THREE.Vector3(), was = new THREE.Vector3(), slides = [];
+  let t = 0, down = false;
+  live({ gait: 'shamble', limp: 0.9, hunch: 0.35 }, 1.15, null, 6, one => {
+    ball.set(0, -0.0671, -0.135).applyQuaternion(one.turns.foot_L).add(one.parts.foot_L);
+    if ((t += 1 / 60) > 1 && down && ball.y < 0.01) slides.push(Math.hypot(ball.x - was.x, ball.z - was.z) * 60);
+    down = ball.y < 0.01; was.copy(ball);
+  });
+  slides.sort((a, b) => a - b);
+  assert.ok(slides.length > 100 && slides[Math.floor(slides.length * 0.8)] < 0.25, `${slides[Math.floor(slides.length * 0.8)]} m/s`);
 });

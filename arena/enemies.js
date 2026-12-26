@@ -13,13 +13,13 @@ const { min, max, exp, hypot, atan2, abs, sin, cos, random, PI } = Math;
 const STOP = 1.15, NEAR = 0.85, HIGH = 2.1, LIE = 11, MOST = 42, SAME = 16;   // m, m, m over their feet they still reach, how many may lie there, how many there are, how many of one body
 const CLIMBS = 1.45, AGAIN = 0.15;   // m they climb over to somebody behind a thing, onto what the player stands on they get however high it is, s between two looks for a way
 const LOST = 10, TOO_LONG = 25;   // s without a step after which one that the player cannot see, and one that they can, comes again from elsewhere
-const DIGS = 2.6, FUSE = 0.85;   // s out of the ground, s a bloater needs beside the player
+const HOLDS = 0.2, DIGS = 2.6, FUSE = 0.85;   // m in front of the middle of the player their hands go to, s out of the ground, s a bloater needs beside the player
 const turnTo = (a, b) => { const d = b - a; return d - Math.round(d / (2 * PI)) * 2 * PI; }, pick = list => list[Math.floor(random() * list.length)], some = (a, b) => a + random() * (b - a);
 // Models in models/zombie-<name>.gltf.json, made by tools/blender/zombies.py, and how each of them carries itself, see 3d/moves/undead.js of the engine
 const BODIES = {
-  man: { gait: 'shamble', limp: 0.8, hunch: 0.25, reach: 0.5 }, clerk: { gait: 'shamble', limp: -0.5, hunch: 0.1, reach: 0.9 }, woman: { gait: 'shamble', limp: 0.3, hunch: 0.4, reach: 0.1, sway: 1 },
-  runner: { gait: 'run', hunch: 0.35, wild: 0.8, reach: 0.2 }, spitter: { gait: 'shamble', limp: 0.2, hunch: 0.5, reach: 0.3 }, bloater: { gait: 'shamble', limp: 0, hunch: -0.05, reach: 0.2, sway: 1, wide: 0.35 }, brute: { gait: 'shamble', limp: 0, hunch: 0.3, reach: 0.25, wide: 0.3 },
-  surgeon: { gait: 'shamble', limp: 0, hunch: 0.2, reach: 0.3, wide: 0.15 }, matron: { gait: 'shamble', limp: 0.2, hunch: 0.3, reach: 0.2, sway: 1, wide: 0.15 }, patient: { gait: 'shamble', limp: 0.5, hunch: 0.42, reach: 0.4, wide: 0.25 }
+  man: { gait: 'shamble', limp: 0.95, hunch: 0.34, reach: 0.45, stiff: 0.5, droop: 0.75, neck: 0.42, twist: 0.2 }, clerk: { gait: 'shamble', limp: -0.45, hunch: 0.06, reach: 0.95, stiff: 1, droop: 0.1, neck: 0.62, wild: 0.7, sway: 0.7 }, woman: { gait: 'shamble', limp: 0.4, hunch: 0.62, reach: 0, sway: 1, stiff: 0.2, droop: 1, neck: 0.25, wild: 0.45 },
+  runner: { gait: 'run', hunch: 0.35, wild: 0.8, reach: 0.2 }, spitter: { gait: 'shamble', limp: 0.3, hunch: 0.55, reach: 0.3, stiff: 0.3, droop: 0.5, neck: 0.35, wild: 0.6 }, bloater: { gait: 'shamble', limp: 0, hunch: -0.05, reach: 0.1, sway: 1.6, wide: 0.42, stiff: 0.9, droop: 0.4 }, brute: { gait: 'shamble', limp: 0, hunch: 0.36, reach: 0.12, wide: 0.32, sway: 1.2, stiff: 0.3, droop: 0.3, neck: 0.1 },
+  surgeon: { gait: 'shamble', limp: 0, hunch: 0.2, reach: 0.3, wide: 0.15 }, matron: { gait: 'shamble', limp: 0.2, hunch: 0.3, reach: 0.2, sway: 1, wide: 0.15 }, patient: { gait: 'shamble', limp: 0.6, hunch: 0.46, reach: 0.4, wide: 0.25, droop: 0.6, neck: 0.4 }
 };
 // Their clothes and skin are never quite the same. A bit of light over 1: they have to be seen in the dark
 const lit = (k, list) => list.map(c => new THREE.Color(c).multiplyScalar(k)), DYES = lit(1.7, ['#ffffff', '#ffffff', '#b9c2a4', '#93a2b8', '#bf9b86', '#8b877c', '#a8655c', '#7f9a90']), TONES = lit(1.9, ['#e4f0dc', '#d9ead6', '#cfe3cf', '#d2dfe6', '#ecdcc6', '#c0d1b4']);
@@ -300,6 +300,12 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
     if (!tries) ends(p.x, p.z);
   }
   // Whom it goes after: the nearest by the way it has to walk, but it does not change its mind at once
+  // Where the hands go when somebody is near: to the shoulders, from the ground to the ankles
+  function handsFor(one, who, far) {
+    if (!who || far > 3) { one.prey = null; return; }
+    const { position: p, height } = who, k = HOLDS / max(far, HOLDS);
+    (one.prey ??= new THREE.Vector3()).set(p.x + (one.position.x - p.x) * k, p.y + (one.data.crawls ? 0.3 : height * 0.8), p.z + (one.position.z - p.z) * k);
+  }
   function preyOf(one, dt, all) {
     const d = one.data, { x, z } = one.position;
     if (all.length < 2) return d.prey = all[0] ?? person;
@@ -331,6 +337,7 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
       let p = null, far = Infinity;
       for (const who of preys) { const off = hypot(who.position.x - at.x, who.position.z - at.z); if (off < far) { far = off; p = who; } }
       one.reach = (far < 3 || holds) && !d.crawls ? 1 : 0;
+      handsFor(one, d.holds?.who ?? p, far);
       one.look = p ? atan2(p.position.y - at.y + p.height - (d.crawls ? 0.35 : 1.62 * one.scale), far) * 0.6 : 0;
       if (p && (d.talks -= dt) < 0) voice(one, far < 5 && random() < 0.5 ? 'zombie-snarl' : 'zombie-groan', 0.75);
     }
@@ -386,7 +393,7 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
         return null;
       }
       const shape = BODIES[body.name], crawls = id === 'crawler';
-      one.manner = crawls ? { gait: 'crawl', wild: 0.4 } : { ...shape, limp: (shape.limp ?? 0) * some(0.7, 1.25) * (random() < 0.5 ? -1 : 1), hunch: shape.hunch + some(-0.08, 0.1), reach: shape.reach * some(0.6, 1.2) };
+      one.manner = crawls ? { gait: 'crawl', wild: 0.4 } : { ...shape, limp: (shape.limp ?? 0) * some(0.7, 1.25) * (random() < 0.5 ? -1 : 1), hunch: shape.hunch + some(-0.08, 0.1), reach: shape.reach * some(0.6, 1.2), ...shape.neck && { neck: shape.neck * some(0.5, 1.15) * (random() < 0.5 ? -1 : 1) }, ...shape.twist && { twist: shape.twist * some(-1, 1) }, stiff: (shape.stiff ?? 0.5) * some(0.7, 1.1) };
       one.data = dataOf(id, kind, body, { net: ++count, dye, tone, health: kind.health * wave.health * (kind.boss ? wave.tough ?? 1 : 1), grown: wave, crawls, pace: some(0.88, 1.14) * (1 + (wave.haste - 1) * kind.haste), voice: kind.voice + some(-1.5, 1.5) + (body.name === 'woman' ? 4 : 0) });
       if (crawls) for (const part of pick([['thigh_L', 'shin_R'], ['shin_L', 'thigh_R'], ['shin_L', 'shin_R']])) body.sever(part, null, 1, { flies: false });
       if (from === 'window') {   // over the sill and down on the other side
@@ -430,6 +437,7 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
         }
         if (d.up && rise(one, dt)) continue;
         if (steer) { steer(one, dt); continue; }
+        handsFor(one, to, far);
         if (hold.step(one, dt)) continue;
         if (chase && (d.talks -= dt) < 0) voice(one, far < 5 && random() < 0.5 ? 'zombie-snarl' : 'zombie-groan', 0.75);
         // Straight to the player where that goes over things, else along the ground. Who is off the way the others walk goes back to where it left it
