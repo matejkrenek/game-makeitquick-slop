@@ -1,14 +1,17 @@
 // Pictures in the hospital, drawn once for the page: `posters` hang on walls and lie on tables, `shown` shine by themselves (screens, X-rays, coloured glass), `goods` are what the vending machine sells
-//   kit.put('posters', sheet(3, 0.42, 0.56), at, { uv: 'own' });   kit.put('shown', lit(0, 0.4, 0.5), at, { uv: 'own' })
+//   kit.put('posters', sheet(3, 0.42, 0.56), at, { uv: 'own' });   kit.put('shown', lit(0, 0.4, 0.5), at, { uv: 'own' });   kit.put('telly', telly('old', 0.5, 0.4), at, { uv: 'own' })
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { canvasTexture, dice } from '../../duel/maps/large/kit.js';
+import { NOISE, canvasTexture, dice } from '../../duel/maps/large/kit.js';
 
 const { PI, sin, cos, floor } = Math, FONT = '"Barlow Condensed", "Arial Narrow", sans-serif';
-export const SHEETS = { eyes: 0, body: 1, hands: 2, escape: 3, smoking: 4, heart: 5, missing: 6, calendar: 7, house: 8, family: 9, monster: 10, note: 11, lake: 12, saint: 13, danger: 14, voltage: 15 }, LIT = { chest: 0, skull: 1, hand: 2, window: 3, pulse: 4, flat: 5, noise: 6, brain: 7 };
+export const SHEETS = { eyes: 0, body: 1, hands: 2, escape: 3, smoking: 4, heart: 5, missing: 6, calendar: 7, house: 8, family: 9, monster: 10, note: 11, lake: 12, saint: 13, danger: 14, voltage: 15 }, LIT = { chest: 0, skull: 1, hand: 2, window: 3, pulse: 4, flat: 5, brain: 7 };
 const cut = (g, i, cols, rows) => { const uv = g.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, (i % cols + 0.004 + uv.getX(k) * 0.992) / cols, 1 - (floor(i / cols) + 0.996 - uv.getY(k) * 0.992) / rows); return g; };
 export const sheet = (i, w, h) => cut(new THREE.PlaneGeometry(w, h), i, 4, 4);
 export const lit = (i, w, h) => cut(new THREE.PlaneGeometry(w, h), i, 4, 2);
+
+// The screen of a television without a signal: 'old' = snow, 'flat' = words that float over blue. u from 2 on says that it is the flat one
+export const telly = (kind, w, h) => { const g = new THREE.PlaneGeometry(w, h), uv = g.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setX(k, uv.getX(k) + (kind === 'flat' ? 2 : 0)); return g; };
 
 // Every picture is drawn into 300 x 400
 function posters(g, w, h) {
@@ -47,14 +50,14 @@ function shown(g, w, h) {
     // Coloured glass of a chapel
     () => { fill('#0a0c10'); const c = ['#a3261a', '#1f4f9a', '#c9962c', '#2a7a4a', '#5a2a7a', '#b8602a']; for (let j = 0; j < 10; j++) for (let i = 0; i < 8; i++) { const k = 3; g.fillStyle = rnd.pick(c); g.globalAlpha = rnd.of(0.45, 1); g.beginPath(); g.moveTo(i * 25 + k, j * 20 + k); g.lineTo(i * 25 + 23, j * 20 + k); g.lineTo(i * 25 + 23, j * 20 + 18); g.lineTo(i * 25 + k, j * 20 + 18); g.fill(); } g.globalAlpha = 1; line([[100, 22], [100, 178]], 28, '#0a0c10'); line([[50, 72], [150, 72]], 28, '#0a0c10'); line([[100, 24], [100, 176]], 18, '#e8c766'); line([[52, 72], [148, 72]], 18, '#e8c766'); },
     () => vital(false), () => vital(true),
-    () => { for (let y = 0; y < 200; y += 2) for (let x = 0; x < 200; x += 3) { const v = floor(rnd() * 150 + 30 * sin(y * 0.09)); g.fillStyle = `rgb(${v},${v},${v + 12})`; g.fillRect(x, y, 3, 2); } g.fillStyle = 'rgba(0,0,0,0.35)'; blob(100, 92, 34, 46, 'rgba(0,0,0,0.4)'); blob(100, 190, 72, 56, 'rgba(0,0,0,0.4)'); },
+    () => {},   // free
     () => { film(); for (let i = 0; i < 9; i++) { const x = 34 + i % 3 * 66, y = 34 + floor(i / 3) * 66, k = 0.7 + 0.3 * sin(i / 8 * PI); g.strokeStyle = bone; g.lineWidth = 4; g.beginPath(); g.ellipse(x, y, 24 * k, 29 * k, 0, 0, 7); g.stroke(); blob(x, y, 20 * k, 25 * k, 'rgba(120,150,170,0.45)'); for (const s of [-1, 1]) blob(x + s * 5 * k, y, 3 * k, 9 * k, '#081219'); if (i > 3 && i < 7) blob(x + 9, y - 6, 6, 5, '#e8f4fa'); } }
   ];
   all.forEach((draw, i) => { g.save(); g.translate(i % 4 * w / 4, floor(i / 4) * h / 2); g.beginPath(); g.rect(0, 0, w / 4, h / 2); g.clip(); g.scale(w / 800, h / 400); draw(); g.restore(); });
 }
 
 // ---- What the vending machine sells ----
-// All of it is one picture, 8 x 2 cells of 256 x 512, and it shines by itself, as the light in the machine would show it: kit.put('goods', ...) with pack(), tin() or crate(). In a pack or a box the picture is its front, in a tin or a bottle all that is seen of it from the front.
+// All of it is one picture, 8 x 2 cells of 256 x 512, and it shines by itself, as the light in the machine would show it: kit.put('goods', ware(0), at, { uv: 'own' }). In a pack or a box the picture is its front, in a tin or a bottle all that is seen of it from the front.
 // form = pack (a bag with welded ends), tin (turned, `side` = [height, radius] in shares of h and w / 2) or crate. w, h, d in metres
 const CAN = [[0, 0.8], [0.04, 1], [0.86, 1], [0.95, 0.84], [1, 0.84], [0.985, 0.76]], FLASK = [[0, 0.8], [0.03, 1], [0.3, 1], [0.33, 0.94], [0.36, 1], [0.6, 1], [0.7, 0.86], [0.82, 0.42], [0.88, 0.38], [0.885, 0.46], [1, 0.46]];
 export const GOODS = [
@@ -138,7 +141,37 @@ function goods(g) {
   ];
   all.forEach((draw, i) => { g.save(); g.translate(i % 8 * 256, floor(i / 8) * 512); g.beginPath(); g.rect(0, 0, 256, 512); g.clip(); draw(); g.restore(); });
 }
+// Both screens move by themselves in one shader, it takes the time when it is drawn. Without a branch, so that the words keep their mipmaps
+function television() {
+  const time = { value: 0 }, m = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.5, 1.5, 1.5), map: canvasTexture(512, 128, (g, w, h) => { g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.font = '700 82px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('NO SIGNAL', w / 2, h / 2 + 4, w * 0.92); }) });
+  m.onBeforeRender = () => { time.value = performance.now() / 1000 % 600; };
+  m.onBeforeCompile = s => {
+    s.uniforms.time = time;
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float time;\n' + NOISE).replace('#include <map_fragment>', `{
+  float flat_ = step( 1.5, vMapUv.x ), frame = mod( floor( time * 24.0 ), 240.0 );
+  vec2 at = vec2( vMapUv.x - 2.0 * flat_, vMapUv.y ), wide = fwidth( at );
+  // The old one: lines tremble, a band climbs over the picture and pulls it aside, now and then all of it jumps
+  float band = 1.0 - smoothstep( 0.0, 0.11, abs( at.y - fract( time * 0.21 ) * 1.4 + 0.2 ) ), jump = step( 0.94, dice2( vec2( floor( time * 8.0 ), 3.0 ) ) );
+  float pull = ( dice2( vec2( floor( at.y * 110.0 ), frame ) ) - 0.5 ) * ( 0.012 + 0.09 * band + 0.05 * jump ) + 0.05 * band;
+  vec2 grain = at * vec2( 190.0, 140.0 ); float far = smoothstep( 0.6, 1.6, wide.x * 190.0 );
+  float snow = mix( dice2( floor( grain ) + frame * vec2( 13.0, 29.0 ) ), 0.45, far );   // from far away its grains are smaller than a pixel
+  vec3 old = vec3( 0.80, 0.86, 1.0 ) * ( 0.03 + 0.42 * snow * snow + 0.16 * band * snow ) * ( 0.88 + 0.12 * sin( at.y * 20.0 - time * 7.0 ) );
+  // The flat one: the words float from edge to edge
+  vec2 half_ = mix( vec2( 0.34, 0.112 ), vec2( 0.2, 0.0846 ), flat_ ), path = abs( fract( vec2( time * 0.047 + 0.13, time * 0.071 + 0.4 ) ) * 2.0 - 1.0 );
+  vec2 middle = mix( vec2( 0.5 + pull, 0.5 + 0.14 * jump ), mix( half_ + 0.03, 0.97 - half_, path ), flat_ ), on = ( at - middle ) / half_;
+  float words = texture2D( map, on * 0.5 + 0.5 ).r, box = step( max( abs( on.x ), abs( on.y ) ), 1.0 );
+  vec3 blue = vec3( 0.008, 0.03, 0.26 ) * ( 0.8 + 0.35 * at.y ) * ( 0.97 + 0.03 * sin( time * 50.0 ) );
+  vec3 seen = mix( mix( old, blue, flat_ ), mix( vec3( 0.012 ), vec3( 0.75, 0.8, 0.85 ) * ( 1.0 - 0.3 * ( 1.0 - flat_ ) * snow ), words ), box * mix( 0.88, 1.0, flat_ ) );
+  // Glass of the old one is round, dark at its corners
+  vec2 edge = abs( at * 2.0 - 1.0 ); edge *= edge * edge;
+  seen *= mix( 1.0 - smoothstep( 0.55, 1.15, edge.x * edge.x + edge.y * edge.y ), 1.0, flat_ );
+  diffuseColor.rgb *= seen;
+}`);
+  };
+  return m;
+}
 export const createPictures = () => ({
+  telly: television(),
   posters: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, map: canvasTexture(1536, 2048, posters) }),
   goods: new THREE.MeshBasicMaterial({ vertexColors: true, map: canvasTexture(2048, 1024, goods), color: new THREE.Color(1.15, 1.15, 1.1) }),
   shown: new THREE.MeshBasicMaterial({ vertexColors: true, map: canvasTexture(1024, 512, shown), color: new THREE.Color(1.5, 1.5, 1.5) }),

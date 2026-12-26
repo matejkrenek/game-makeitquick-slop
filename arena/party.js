@@ -56,7 +56,7 @@ export const WORDS = {
   ride: ['host', d => whole(d?.floor, 1e4) ? { floor: d.floor, seed: seedOf(d.seed) } : null],
   over: ['host', () => ({})],
   box: ['host', boxOf],
-  took: ['all', d => whole(d?.i, 20) ? { i: d.i } : null],   // whoever says it stood at the box, everybody has what was in it
+  took: ['all', d => whole(d?.i, 20) ? { i: d.i, part: share(d.part, 1) ? d.part : 0, seat: whole(d.seat, PLAYERS) ? d.seat : null } : null],   // whoever says it stood at the box, part = how much of it the others get as well
   harm: ['all', harmFrom],
   chip: ['all', biteOf],
   glass: ['all', shardsOf, URGENT],
@@ -208,7 +208,7 @@ export function createParty({ net, names = () => ({ me: '' }), kit = () => null,
       hear(type, (d, n) => {
         const said = of(d);
         if (!said || room.hosting && !crew[n].greeted) return;
-        if (type === 'harm' || type === 'grip') said.seat = room.hosting ? n : said.seat ?? 0;
+        if (type === 'harm' || type === 'grip' || type === 'took') said.seat = room.hosting ? n : said.seat ?? 0;
         if (room.hosting && who === 'all') cast(type, said, how, n);
         fire('word', type, said, 'seat' in said ? said.seat : n);
       });
