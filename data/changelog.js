@@ -1,8 +1,12 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
-  { version: '0.143.1', date: '2026-12-26', changes: [
+  { version: '0.144.1', date: '2026-12-26', changes: [
     ['Skyscraper: detailed barrels. Oil with a pump, fuel, water, scrap, embers or one on its side with a tap, each with its own dents, rust and labels', 'Mrakodrap: detailní sudy. Olej s pumpou, nafta, voda, odpad, žhavé uhlíky nebo ležící sud s kohoutkem, každý s vlastními promáčklinami, rzí a štítky']
+  ] },
+  { version: '0.144.0', date: '2026-12-26', changes: [
+    ['Skyscraper: the two towers next door are built anew. Floors with everything the builders left there, scaffolding behind torn tarpaulins, flats and offices behind the glass, a mast with its cage, nets and signs for help', 'Mrakodrap: dva sousední mrakodrapy jsou postavené znovu. Patra se vším, co tam po stavbařích zůstalo, lešení za potrhanými plachtami, byty a kanceláře za sklem, stavební výtah s klecí, záchytné sítě a nápisy s prosbou o pomoc'],
+    ['Skyscraper: the fire on their floors really burns, with smoke, and lamps light up what is around them', 'Mrakodrap: oheň v jejich patrech opravdu hoří a kouří a lampy osvětlují, co je kolem nich']
   ] },
   { version: '0.143.0', date: '2026-12-26', changes: [
     ['Skyscraper: the lifting platform works, F raises and lowers it with you on it, in co-op too. Zombies climb up after you', 'Mrakodrap: zvedací plošina funguje, F ji zvedne i spustí i s tebou, taky v co-opu. Zombíci za tebou vylezou'],

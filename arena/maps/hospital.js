@@ -5,12 +5,12 @@ import { createAfar, createLamps, createMotes, createRooms, pace } from 'engine'
 import { createKit, dice, lamp, sunlight } from '../../duel/maps/large/kit.js';
 import { frame, wall } from '../../duel/maps/large/build.js';
 import { clock, radiator } from './hospital-fittings.js';
-import { page } from './hospital-floor.js';
+import { LIE, page } from './hospital-floor.js';
 import { lightOf } from './hospital-light.js';
 import { SIDE, WRITTEN, createMaterials, mark, writing } from './hospital-surfaces.js';
 import { signBoard } from './hospital-signs.js';
 import { MORE } from './hospital-rooms.js';
-import { TALL, dress } from './hospital-walls.js';
+import { HANG, TALL, dress } from './hospital-walls.js';
 import { DRAW, bag } from './hospital-things.js';
 import { createGateDoors, hallLift, stairs } from './gates.js';
 import { cabin, createDoors, liftMaterials } from './lift.js';
@@ -31,10 +31,19 @@ const THEMES = [
 const FLOORS = { concrete: { lino: ['#8f8d86', '#85807a'] }, rubber: { lino: ['#a9c2ae', '#a9b9c2', '#b9b3a2', '#c0ad92'] }, tile: { white: ['#ffffff', '#c3dbd3', '#cfd8e2'], check: ['#ffffff', '#e3ddd0'] } };
 
 // The number says which floor it is, `storey` how high in the house. The Maps view and tools look at the first one
+// All that may ever stand, hang or lie on a floor, for the Objects view, see duel/maps/found.js. What has a name in hospital-exhibit.js is not asked for
+function things(one, kit, rnd) {
+  const all = { ...DRAW, ...MORE };
+  for (const id in all) one(id, () => all[id](kit, rnd, 'storage'));
+  for (const id in HANG) one(id, () => HANG[id][3](kit, rnd, (...list) => rnd.pick(list)));
+  for (const id in LIE) one(id, () => LIE[id](kit, rnd));
+}
+
 export default (seed = 7, storey = 1) => {
   const plan = planFloor(seed), { box, zones, gates: doors, broken, show, start } = plan, gates = [...doors.map(doorGate), ...broken.map(windowGate)], rect = ([a, b, c, d], ground) => ({ ground, min: [a, b], max: [c, d] }), area = areaOf(box);
   const [x, z] = show;
   return {
+    things,
     area, start, yaw: 0, gates, air: 21, plan, light: [0, 1.7, middle(zones.find(o => o.kind === 'foyer').rect)[1] + 2.4],
     show: plan.shop ? { at: [x, z], yaw: 0, eye: [x - 0.9, 1.5, z + 1.4], look: [x - 0.4, 1.35, z - 3], fov: 46 } : { at: [x, z], yaw: -PI / 2, eye: [x - 3.1, 1.35, z - 0.25], look: [x, 1.1, z], fov: 46 },
     room: 'hall', ground: 'tile',
