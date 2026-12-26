@@ -8,6 +8,7 @@ export default [
     ['In the skyscraper you climb onto containers and scaffolding. Zombies climb after you', 'V mrakodrapu vylezeš na kontejnery a lešení. Zombíci lezou za tebou'],
     ['Choose the map of the zombies in the menu again', 'V menu zase vybíráš mapu pro zombíky']
   ] },
+  { version: '0.121.0', date: '2026-12-26', changes: [
     ['It rains on Night port: drops light up near lamps, make rings in puddles and run down the containers, and it is heard, most of all inside a container', 'V Nočním přístavu prší: kapky se rozsvěcí u lamp, dělají kruhy v kalužích a stékají po kontejnerech, a je to slyšet, nejvíc uvnitř kontejneru'],
     ['Containers on Night port belong to companies now, such as RATOS Airlines, Mrkvička Transport, Lexiik Logistiik and (: Honzíg :) Express, and posters hang all around', 'Kontejnery v Nočním přístavu teď patří firmám, třeba RATOS Airlines, Mrkvička Transport, Lexiik Logistiik a (: Honzíg :) Express, a všude visí plakáty'],
     ['Night port looks older and more real: rust, wet asphalt, lamps on cables, lit signs and a harbour with a ship behind the fence', 'Noční přístav vypadá starší a opravdovější: rez, mokrý asfalt, lampy na kabelech, svítící cedule a za plotem přístav s lodí']
