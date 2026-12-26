@@ -1,5 +1,5 @@
 // The end of a zombie game as a short film: the best moments of every player on this floor, then how everybody fell. Nothing of it is made again, it is what this browser saw (3d/replay.js of the engine).
-//   const film = createFilm(stage, { shooter, body, blood, enemies, mates, sight: () => boxes, panes: () => glass of the map, nameOf: seat => name, waveOf: () => number of the wave, hush: yes => the music is silent });
+//   const film = createFilm(stage, { shooter, body, blood, enemies, mates, sight: () => boxes, panes: () => glass of the map, nameOf: seat => name, maskOf: seat => what is on the head, for the picture, waveOf: () => number of the wave, hush: yes => the music is silent });
 //   film.record(dt, real) in every picture of a game after all moved; film.killed(one, points, how, who, shot) = somebody killed one, who = 'me' or the seat of another player, shot = by a bullet; film.fell(who, why), film.rose(who); film.gone(seat) = that player left; film.reset() = another game or another floor
 //   film.waits = s until the last fall is over; film.start() = false when there is nothing to show; while film.on: film.frame(real) instead of the game, false = it is over, then film.stop(); film.paint(g, w, h); film.hold(whether the key that skips it is down)
 // The best moments are put aside while the game goes on, a few pictures of it at a time. How views follow one another is in cuts.js, which moments are the best in moments.js
@@ -8,7 +8,8 @@ import { LatheGeometry, Mesh, MeshStandardMaterial, PerspectiveCamera, Quaternio
 import { createInside } from '../duel/outside.js';
 import { free, sees, smooth } from '../engine/3d/cameraman.js';
 import { tr } from '../lang/index.js';
-import { PALE, capWidth, keycap, measure, write } from '../ui/draw.js';
+import { credit, skip } from '../ui/footage.js';
+import { write } from '../ui/draw.js';
 import { cast } from '../ui/cast.js';
 import { keys } from '../ui/keys.js';
 import { NEW_MENU } from '../menu/switch.js';
@@ -23,7 +24,7 @@ const PARTS = { chest: [0, 0.12, 0], head: [0, 0.12, -0.03], eyes: [0, 0.1, -0.2
 const GREY = 0.12, HEART = 0.92;                              // how much colour is left at the end of the last fall, s between two beats of the heart
 const toward = (a, b, far) => { const d = hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) || 1; return a.map((v, i) => v + (b[i] - v) / d * far); }, mixed = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), away = (a, b) => hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
 
-export function createFilm(stage, { shooter, body, blood, enemies, mates, sight, panes = () => null, nameOf, waveOf, hush = () => {} }) {
+export function createFilm(stage, { shooter, body, blood, enemies, mates, sight, panes = () => null, nameOf, maskOf, waveOf, hush = () => {} }) {
   const { person } = stage, camera = new PerspectiveCamera(46, 1, 0.04, 200), held = new PerspectiveCamera(46, 1, 0.01, 6), shooters = new Set(), guns = new Set(), glassy = new WeakSet();
   held.layers.set(1);
   // Where the others are and what they see, by their seats
@@ -301,12 +302,10 @@ export function createFilm(stage, { shooter, body, blood, enemies, mates, sight,
       // Whose scene it is, only at its beginning, and over the last picture what happened
       const y = h - h * BAR / 2, named = min(soft(real / 0.4), soft((2.4 - real) / 0.5)), title = falls && ends ? soft((real - long + 2.1) / 0.7) * soft((long - real) / 0.5) : 0;
       g.save();
-      if (named > 0) { g.globalAlpha = named; write(g, nameOf(scene.who), w / 2, y, { font: 'text', shadow: false, align: 0.5, raw: true }); }
+      if (named > 0) { g.globalAlpha = named; credit(g, { name: nameOf(scene.who), mask: maskOf(scene.who) }, 13, y); }
       if (title > 0) { g.globalAlpha = title; if (NEW_MENU) cast(g, scene.why || 'Down|fell', w / 2, h * 0.76, { size: 1.67, hot: true }); else write(g, scene.why || 'Down|fell', w / 2, h * 0.76, { font: 'menu-name', align: 0.5, color: RED }); }
-      const key = keys.name('jump');
-      g.globalAlpha = 0.55;
-      write(g, 'Skip', w - 14, y, { align: 1, color: PALE, shadow: false }); keycap(g, key, w - 18 - measure('Skip', 'small') - capWidth(key), y);
       g.restore();
+      skip(g, w, y, 'Skip', keys.name('jump'));
     }
   };
   return film;

@@ -1,6 +1,11 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.100.0', date: '2026-12-26', changes: [
+    ['Replays have the look of the new HUD: pictures and health of everybody, who scored and for how much, and how much of it is left', 'Záznamy mají vzhled nového HUDu: obrázky a životy všech, kdo a za kolik bodů skóroval a kolik záznamu zbývá'],
+    ['Whom you watch after you fall is on a small black card in the middle, with the buttons that go to the others', 'Koho sleduješ po smrti, je na malé černé kartě uprostřed i s tlačítky na další hráče'],
+    ['The end of a match shows points of everybody in one line', 'Konec zápasu ukazuje body všech v jednom řádku']
+  ] },
   { version: '0.99.0', date: '2026-12-26', changes: [
     ['A new look of the combo: a large multiplier, the last trick on a plate and what the points of a kill were for', 'Nový vzhled komba: velký násobič, poslední trik na štítku a za co byly body za zabití'],
     ['Messages such as a new wave or who fell are on a leaning plate, the points stand apart', 'Zprávy jako nová vlna nebo kdo padl jsou na šikmém štítku, body jsou zvlášť'],
