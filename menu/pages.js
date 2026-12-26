@@ -2,15 +2,17 @@
 import { consent, welcome } from './ask.js';
 import { controls } from './controls.js';
 import { home } from './home.js';
+import { lobby } from './lobby.js';
 import { modes } from './modes.js';
+import { names } from './names.js';
 import { pause } from './pause.js';
 
 export const PAGES = {
-  '': home, consent, welcome, modes, pause, controls,
+  '': home, consent, welcome, modes, lobby, names, pause, controls,
   empty: { title: '', draw() {} }
 };
 // Screens that open the page of another one. The same names count behind the name of any mode: duel-away is the page `pause`, and a page of one screen alone has its whole name here, such as 'duel-over'
-const SAME = { character: 'loadout', keys: 'settings', graphics: 'settings', away: 'pause' };
+const SAME = { character: 'loadout', keys: 'settings', graphics: 'settings', away: 'pause', ready: 'lobby', friend: 'lobby' };
 // The name of the page of a screen, null = that screen is still drawn on the canvas. A page of the main menu that is not written yet is at least empty
 export function pageOf(id) {
   const name = id === 'menu' ? '' : id.slice(id.indexOf('-') + 1), all = SAME[name] ?? name;

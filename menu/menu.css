@@ -11,8 +11,8 @@
 .ds-menu :is(button,a,input,label,.roll,.slab,#music,#over>*){pointer-events:auto}
 .ds-menu.asks *{pointer-events:none!important}
 .ds-menu :focus-visible{outline:.16cqw solid var(--loud_);outline-offset:.1cqw}
-#game{position:relative;width:min(100cqw,177.778cqh);aspect-ratio:16/9;container-type:size}
-#game>*{position:absolute}
+:where(.ds-menu) #game{position:relative;width:min(100cqw,177.778cqh);aspect-ratio:16/9;container-type:size}
+:where(.ds-menu) #game>*{position:absolute}
 #shade{position:absolute;inset:0}
 .l2 #shade{background:radial-gradient(120% 110% at 60% 45%,#0a100a00 55%,#0a100aa6),linear-gradient(90deg,#0a120b8c,#0a120b00 34%),linear-gradient(0deg,#0a120be6,#0a120b00 38%)}
 .modes #shade{background:radial-gradient(120% 110% at 50% 48%,#0a100a66 40%,#0a100ad0)}

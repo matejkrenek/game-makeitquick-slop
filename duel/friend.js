@@ -2,7 +2,7 @@
 // Everybody moves their own fighter and sees what their own bullets hit. The host alone counts health and points, so all always have the same score
 //   const friend = createFriend({ net, match, harm, kit, on }); friend.host(map, points to win, game, arms), game = a key of PEOPLE; friend.join(code); friend.ready(map); friend.leave();
 //   in every picture: friend.tell(dt, state, states of the bots); friend.at('foe') = where they are now; friend.due('foe') = what they did meanwhile
-//   friend.meet(promise of a room, game) = somebody unknown instead of a friend, found by search.js. When one of two leaves, or all but the host, the room is over
+//   friend.meet(promise of a room, game) = somebody unknown instead of a friend, found by game/find.js. When one of two leaves, or all but the host, the room is over
 // Fighters are called as this player sees them: 'me', 'foe', and with more of them the others of OTHERS in match.js, a teammate is 'mate'. In messages everybody has a seat, 0 is the host. Where nobody sits the host moves a bot, and whoever comes later gets such a place in the next round.
 // All guests are connected to the host only, who passes on what others should see
 // match = createMatch() of match.js, a guest's one follows the host. harm(weapon, part, share) = how much a hit takes, kit(id) = what this player or a bot of this game wears, null = not known yet
@@ -23,7 +23,7 @@ import { goodLook } from './wardrobe.js';
 import { RELAY } from './relay.js';
 import { AREAS } from '../weapons/finishes.js';
 
-export const GAME = { game: 'makeitquick', version: 49 };   // raise the version whenever messages change, only the same ones meet
+export const GAME = { game: 'makeitquick', version: 50 };   // raise the version whenever messages change, only the same ones meet
 export const ZOMBIES = 'zombies';   // `game` in the data of a room of arena/party.js, a code says by it what is played there
 export const CODE = 6;   // letters of the code that brings a friend
 export const PAGE = 'https://matejkrenek.github.io/game-makeitquick-slop/';   // where the game may connect players, an artifact may not
@@ -240,6 +240,8 @@ export function createFriend({ net, match, harm, kit, on, lasts = 1.5, names = (
       if (!room.hosting) return;
       if (!begin() && id !== null && game !== 'duel') { patience = setTimeout(() => begin(true), PATIENCE * 1000); patience.unref?.(); }
     },
+    // Whether another player has pressed Play. A guest knows it only of the host
+    readyOf(id) { const n = seatOf(id); return room?.hosting ? [...guests.values()].some(g => g.seat === n && g.ready !== null) : n === 0 && hostReady; },
     get waits() { return room?.hosting ? [...guests.values()].some(g => g.ready !== null) : hostReady; },
     // For the host: a round begins. places = in the order of IDS
     round(places) {

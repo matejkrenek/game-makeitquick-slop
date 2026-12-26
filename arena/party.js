@@ -89,7 +89,7 @@ export function createParty({ net, names = () => ({ me: '' }), kit = () => null,
     get others() { return crew.map((m, n) => n).filter(n => crew[n] && n !== seat); },   // seats of all but this player
     get count() { return Math.max(1, crew.filter(Boolean).length); },
     get now() { return room ? room.time() : null; }, get ping() { return room?.hosting ? Math.max(0, ...guests().map(([m]) => room.players.get(m.id)?.ping ?? 0)) : room?.players.get('host')?.ping ?? 0; },
-    nameOf: n => crew[n]?.name ?? '', kitOf: n => crew[n]?.kit ?? null, takenOf: n => crew[n]?.taken ?? {},
+    nameOf: n => crew[n]?.name ?? '', pingOf: n => crew[n]?.ping ?? 0, kitOf: n => crew[n]?.kit ?? null, takenOf: n => crew[n]?.taken ?? {},
     of: n => crew[n]?.last ?? null, at: n => crew[n]?.trail.at(room.time()) ?? null,
     due(n) { const m = crew[n]; if (!m) return []; const t = room.time() - m.trail.delay, now = m.acts.filter(a => a.t <= t); if (now.length) m.acts = m.acts.filter(a => a.t > t); return now; },
     host(what) { about = { ...what }; return open('making', 'Getting a code…', () => net.createRoom({ ...GAME, relay: RELAY, max: PLAYERS, letters: CODE, data: { game: ZOMBIES, ...about } })); },
