@@ -1,6 +1,11 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.51.0', date: '2026-12-26', changes: [
+    ['Zombies and bosses look much more real from near: dead skin with veins, torn and muddy clothes, wounds down to the flesh and blood that ran down', 'Zombíci i bossové vypadají zblízka mnohem skutečněji: mrtvá kůže s žilami, roztrhané a zablácené oblečení, rány až na maso a stékající krev'],
+    ['They are easier to see in the dark, and so are the wounds you make', 'Ve tmě jsou líp vidět oni i rány, které jim uděláš'],
+    ['No more hole in the neck of the zombie in a suit', 'Zombík v obleku už nemá díru v krku']
+  ] },
   { version: '0.50.0', date: '2026-12-26', changes: [
     ['Zombies have a scoreboard: hold Tab to see kills, headshots and score, with friends also who fell how many times and how many you killed together', 'Zombíci mají tabulku hráčů: podrž Tab a uvidíš zabití, zásahy do hlavy a skóre, s kamarády i kdo kolikrát padl a kolik jste jich zabili dohromady'],
     ['Until you have an upgrade, you can look around while holding Tab', 'Dokud nemáš žádné vylepšení, můžeš se při držení Tabu rozhlížet']
