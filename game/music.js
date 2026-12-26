@@ -5,7 +5,7 @@
 // Nothing is downloaded before the first menu is seen, and then only the song that plays
 import { onSound, sharedAudio } from 'engine';
 import { SONGS } from '../sound/songs.js';
-import { THEME } from '../sound/theme.js';
+import { THEME, THEMES } from '../sound/theme.js';
 import { tr } from '../lang/index.js';
 import { settings } from '../ui/settings.js';
 import { createShelf } from './shelf.js';
@@ -24,7 +24,7 @@ export function createGameMusic() {
   let own = [], at = null, wanted = !kept.paused, on = false, menu = true, paused = false, level = 0, goal = 0, peak = 0, heard = -1, wait = 0, note = '', until = 0, failed = 0, loudness = 1;
   let shuffle = kept.shuffle ?? true, past = kept.heard ?? [], trail = [], played = 0, picked = false, resting = false, fresh = false, before = null;   // past = ids heard in this turn, trail = songs for the button back, before = the song that may still play while another comes by itself
   let ctx = null, out = null, tone = null, off = () => {}, theme = null, voices = [], decks = [], live = null, next = null, slow = FAST;   // voices = the main theme and two decks for songs, live = the one that is heard, next = the one that comes as soon as it sounds
-  const list = () => [THEME, ...own, ...SONGS], find = id => list().find(s => s.id === id), current = () => at ?? THEME, adapts = () => current() === THEME;
+  const list = () => [THEME, ...THEMES, ...own, ...SONGS], find = id => list().find(s => s.id === id), current = () => at ?? THEME, adapts = () => current() === THEME;
   const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({ song: current().id, paused: !wanted, shuffle, heard: past })); } catch {} };
   const say = (text, seconds = 6) => { note = text; until = performance.now() + seconds * 1000; };
   const ready = shelf.all().then(songs => { own = songs.map(seen); at ??= find(kept.song) ?? list()[0]; });
