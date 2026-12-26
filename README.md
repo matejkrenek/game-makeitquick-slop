@@ -224,6 +224,7 @@ python tools/blender/trial_block.py
 - `weapons/m249/mechanics.js` says how it moves: an open bolt (`slide.sear`), a feed cover (`lid`) and a belt (`magazine.belt`), see A machine gun with a belt in `engine/README.md`. Its magazine is the box: only the first fourteen rounds are drawn, on `mag_round_01` in the tray to `mag_round_14` in the mouth of the box, and on `mag_loose_*` while the belt hangs out of a box that was just put in. Links fly out of `socket_link`, `link` in `shooting.js`
 - About thirteen rounds a second, only automatic (`auto` in `range/weapons.js`). `M249` in `sound/cues.js` how it sounds, `COATS.belted` in `weapons/finishes.js` paints it
 - What hands do is in `range/belt.js`: the right one draws the handle only after the last round, the left one opens the cover, changes the box, lays the belt in and slams the cover. `mend` shuts the cover when looking at it was broken off
+- Nothing goes on it, no sight, laser or light: `sights` is empty and it has no line in `RAILS`. Only skins
 - A hundred rounds are much more than a magazine of the others, so `supply` in `range/weapons.js` says how many boxes it gets against zombies
 
 
