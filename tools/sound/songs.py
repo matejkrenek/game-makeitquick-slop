@@ -1,13 +1,13 @@
-# Makes sound/songs/<id>.mp3, the playlist of the game: python tools/sound/songs.py [id ...]   (needs ffmpeg, it downloads the songs by itself)
+# Makes sound/songs/<id>.mp4, the playlist of the game: python tools/sound/songs.py [id ...]   (needs ffmpeg, it downloads the songs by itself)
 # Only songs that may be shared: CC0 or CC BY on the page of the song, and nothing stricter written in the file itself. Titles, authors and licences are in sound/songs.js.
-# Those of the zombies (ZOMBIES in sound/songs.js) are <id>.mp4, Opus of so many kb/s: a half of the size, the artifact has a limit
+# They are Opus: 72 kb/s sound like 112 of mp3 and take a third less, the artifact has a limit. Those of the zombies (ZOMBIES in sound/songs.js) play under a fight and have less, see OPUS
 # The songs stay whole, they are only made equally loud and smaller
 import re, subprocess, sys, tempfile, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 OUT, CACHE = Path(__file__).resolve().parents[2] / 'sound' / 'songs', Path(tempfile.gettempdir()) / 'makeitquick-songs'
-LOUD, TOP, RATE = -16, -1.5, '112k'   # LUFS, dB of the highest peak
+LOUD, TOP, RATE = -16, -1.5, 72   # LUFS, dB of the highest peak, kb/s
 # id: name of the track in the addresses of freemusicarchive.org, or (author, name) at free-stock-music.com
 SONGS = {
     'metaphonk': ('alex-productions', 'metaphonk'),
@@ -50,8 +50,8 @@ def make(id):
         path.write_bytes(urllib.request.urlopen(ask, timeout=120).read())
     said = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', path, '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True, check=True).stderr
     loud = float(re.findall(r'I:\s+(-?[\d.]+) LUFS', said)[-1])
-    code = ['-ar', '48000', '-ac', '2', '-c:a', 'libopus', '-b:a', f'{OPUS[id]}k', '-movflags', '+faststart'] if id in OPUS else ['-ar', '44100', '-ac', '2', '-c:a', 'libmp3lame', '-b:a', RATE]
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', path, '-map', '0:a:0', '-af', f'volume={LOUD - loud:.2f}dB,alimiter=limit={10 ** (TOP / 20):.4f}:level=false', *code, '-map_metadata', '-1', '-fflags', '+bitexact', OUT / f'{id}.{"mp4" if id in OPUS else "mp3"}'], check=True)
+    code = ['-ar', '48000', '-ac', '2', '-c:a', 'libopus', '-b:a', f'{OPUS.get(id, RATE)}k', '-movflags', '+faststart']
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', path, '-map', '0:a:0', '-af', f'volume={LOUD - loud:.2f}dB,alimiter=limit={10 ** (TOP / 20):.4f}:level=false', *code, '-map_metadata', '-1', '-fflags', '+bitexact', OUT / f'{id}.mp4'], check=True)
     print(f'{id}: it was {loud:.1f} LUFS', flush=True)
 
 if __name__ == '__main__':

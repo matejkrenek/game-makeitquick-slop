@@ -15,7 +15,7 @@ test('every song has its file, its author and a licence that lets the game share
   const all = [...SONGS, ...ZOMBIES];
   assert.equal(new Set(all.map(s => s.id)).size, all.length);
   for (const s of all) {
-    assert.ok((await stat(new URL(s.url))).size > (s.mood ? 4e5 : 1e6), s.id);
+    assert.ok((await stat(new URL(s.url))).size > (s.mood ? 4e5 : 7e5), s.id);
     assert.ok(s.title && s.by && /^CC(0| BY) \d\.\d$/.test(s.licence) && /^https:\/\/(freemusicarchive\.org\/music\/.+|www\.free-stock-music\.com\/.+\.html)$/.test(s.page), s.id);
   }
 });
