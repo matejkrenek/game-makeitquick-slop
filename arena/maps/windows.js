@@ -19,8 +19,8 @@ export function windowMaterials() {
     for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(170,176,166,${rnd.of(0.05, 0.3)})`; g.beginPath(); g.arc(rnd() * n, rnd() * n, rnd.of(0.5, 1.8), 0, 7); g.fill(); }
   });
   dirt.wrapS = dirt.wrapT = THREE.RepeatWrapping;
-  const clear = o => new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, roughness: 0.12, ...o });
-  return made = { pane: clear({ map: dirt, envMapIntensity: 0.7 }), shard: clear({ color: '#a9c4bc', opacity: 0.34, roughness: 0.06, envMapIntensity: 1.4 }) };
+  const clear = o => new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true, roughness: 0.12, ...o });
+  return made = { pane: clear({ map: dirt, envMapIntensity: 0.7 }), shard: clear({ color: '#a9c4bc', forceSinglePass: false, opacity: 0.34, roughness: 0.06, envMapIntensity: 1.4 }) };
 }
 
 // A flat piece of glass with sharp corners

@@ -328,7 +328,7 @@ export function outsideMaterials() {
   const wide = picture(2048, (g, n) => drawGround(g, n, SIDE)), fine = picture(2048, (g, n) => drawGround(g, n, NEAR)), lamps = picture(1024, drawLamps, { srgb: false }), shade = picture(1024, drawShade, { srgb: false });
   const shared = { time: clock, lift, way, air, wide: { value: wide }, fine: { value: fine }, lamps: { value: lamps }, shade: { value: shade }, skins: { value: carSkins() }, poses, frames };
   const of = (what, flat = 0) => new THREE.ShaderMaterial({ vertexShader: VERTEX, fragmentShader: FRAGMENT, defines: what ? { [what]: 1 } : {}, uniforms: { ...shared, flat_: { value: flat } } }), world = of('');
-  const glows = new THREE.ShaderMaterial({ vertexShader: GLOWS, fragmentShader: GLOWING, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, uniforms: { time: clock, air } });
+  const glows = new THREE.ShaderMaterial({ vertexShader: GLOWS, fragmentShader: GLOWING, transparent: true, forceSinglePass: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, uniforms: { time: clock, air } });
   return made = { world, glows, cars: of('CARS'), carShadows: of('CARS', 1), passers: of('PASSERS'), passerShadows: of('PASSERS', 1) };
 }
 
