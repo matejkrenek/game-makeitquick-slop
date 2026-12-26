@@ -73,10 +73,10 @@ test('rounds and upgrades of everybody are known to all, also to who comes later
   const world = await group(2), [host, a] = world.all;
   a.has = { 'fire': 2, 'weapon:ak-47': 1, 'Not good <b>': 1, 'medic': -3 };
   const kit = host.party.kitOf(1);
-  a.party.tell(1, { ...STATE, rounds: 12, spare: 45 });
+  a.party.tell(1, { ...STATE, rounds: 12, spare: 45, light: true, level: 3 });
   assert.deepEqual(host.party.takenOf(1), { 'fire': 2, 'weapon:ak-47': 1 });
   assert.equal(host.party.kitOf(1), kit, 'an upgrade does not dress them again');
-  assert.deepEqual([host.party.of(1).rounds, host.party.of(1).spare], [12, 45]);
+  assert.deepEqual([host.party.of(1).rounds, host.party.of(1).spare, host.party.of(1).light, host.party.of(1).level], [12, 45, true, 3]);
   const late = player(world.world.net, 'Late');
   await late.party.join('abc234'); await tick();
   assert.deepEqual(late.party.takenOf(1), { 'fire': 2, 'weapon:ak-47': 1 });
