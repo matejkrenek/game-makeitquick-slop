@@ -18,7 +18,7 @@ import { ceiling, ground } from './tower/lines.js';
 import { towerMaterials } from './tower/materials.js';
 import { mixed, poster } from './tower/posters.js';
 import { sign } from './tower/signs.js';
-import { AREA, BAYS, BOX, CORE, DOOR, KINDS, LAMPS, LENT, POSTS, RAIL, highestOf, planTower, shellOf } from './tower/plan.js';
+import { AREA, BAYS, BOX, CORE, DOOR, KINDS, LAMPS, LENT, POSTS, RAIL, highestOf, pickTower, planTower, shellOf } from './tower/plan.js';
 import { UPWARD, coreStairs } from './tower/stairs.js';
 import { supplyMaterials } from './tower/supplies.js';
 import { createLifter } from './tower/lifter.js';
@@ -32,6 +32,7 @@ import { windowMaterials } from './windows.js';
 const LENDS = { ...BASE, ...MORE }, { PI, sin, cos, abs, max, min } = Math, [X0, Z0, X1, Z1] = BOX, LIP = 0.3, HOUSING = 1.16, MIDDLE = (Z0 + Z1) / 2;   // m the floor goes on behind the railing, how far the frame of the hoist reaches beside its door
 const LIGHT = { offices: ['#ffe3b8', '#dfeaff'], bare: ['#ffd9a0', '#ffc27a'], steel: ['#ffe0b0', '#ffb765'] };
 
+export const pick = pickTower;
 export default (seed = 7, storey = 1) => {
   const plan = planTower(seed), doors = plan.doors ?? [], edges = plan.edges ?? [], rect = ([a, b, c, d], ground) => ({ ground, min: [a, b], max: [c, d] });
   const gates = plan.shop ? [] : [...doors.map(doorGate), ...plan.holes.map(({ at }, i) => ({ kind: 'ground', at, way: [[0, 1], [1, 0], [0, -1], [-1, 0]][(seed + i) % 4], wide: 0.4 })), ...edges.map(windowGate)], [x, z] = plan.shop ? plan.show : [0, 12.6];
@@ -271,8 +272,8 @@ function litter(kit, plan, { high }, rnd) {
   for (let i = 0; i < 14; i++) { const s = rnd() < 0.5 ? -1 : 1, z = rnd.of(Z0 + 1, SOUTH - 1.5), side = s * (X1 - 0.9); if (free(side, z)) spots.push([side, z, -s * PI / 2]); const x = rnd.of(X0 + 1, X1 - 1); if (free(x, Z0 + 0.9)) spots.push([x, Z0 + 0.9, 0]); }
   let bag = [];
   for (const [x, z, turn] of spots.slice(0, 84)) { if (!bag.length) bag = names.map(n => [rnd(), n]).sort((a, b) => a[0] - b[0]).map(q => q[1]); kit.within([x, 0, z], turn + rnd.of(-0.35, 0.35), () => LITTER[bag.pop()](kit, rnd)); }
-  // Ladders lean on what is high enough
-  for (const it of items.filter(it => ['container', 'cabin', 'shaft'].includes(it.id))) { const [a, b, c, d] = it.rect; for (const [x, z, turn] of [[(a + c) / 2 + 1, d, 0], [(a + c) / 2 - 1, b, PI], [c, (b + d) / 2, PI / 2], [a, (b + d) / 2, -PI / 2]]) if (free(x + 0.62 * sin(turn), z + 0.62 * cos(turn))) { kit.within([x, 0, z], turn, () => ladder(kit, 2.7)); break; } }
+  // Ladders lean on what is high enough, on the shaft only where it has no doors
+  for (const it of items.filter(it => ['container', 'cabin', 'shaft'].includes(it.id))) { const [a, b, c, d] = it.rect, across = it.id === 'shaft' ? abs(cos(it.turn)) > 0.5 : null; for (const [x, z, turn] of [[(a + c) / 2 + 1, d, 0], [(a + c) / 2 - 1, b, PI], [c, (b + d) / 2, PI / 2], [a, (b + d) / 2, -PI / 2]]) if ((across === null || across === abs(sin(turn)) > 0.5) && free(x + 0.62 * sin(turn), z + 0.62 * cos(turn))) { kit.within([x, 0, z], turn, () => ladder(kit, 2.7)); break; } }
   // Foil against the wind on one or two bays, a platform for loads and a chute for rubble outside
   const sides = [[0, Z0, BAYS.x], [PI / 2, X0, BAYS.z], [-PI / 2, X1, BAYS.z]], bays = sides.flatMap(([turn, line, along]) => along.map(u => ({ turn, line, u }))).filter(o => edges.every(e => e.turn !== o.turn || abs((o.turn ? e.at[1] : e.at[0]) - o.u) > 3.4)).map(o => [rnd(), o]).sort((a, b) => a[0] - b[0]).map(q => q[1]), at = ({ turn, line, u }, fn) => kit.within(turn ? [line, 0, u] : [u, 0, line], turn, fn);
   const put = [o => { kit.box('iron', 3.6, 0.14, 2.3, [0, -0.15, -1.55], { tint: '#6d7578', far: true }); for (const s of [-1, 1]) { bar(kit, 'painted', [s * 1.7, 0, -2.65], [s * 1.7, 3.4, -0.35], 0.025, { tint: '#c9a227', far: true }); for (const y of [0.5, 1]) kit.box('painted', 0.04, 0.05, 2.2, [s * 1.76, y, -1.55], { tint: '#c9a227', far: true, edge: 0 }); } for (const y of [0.5, 1]) kit.box('painted', 3.56, 0.05, 0.04, [0, y, -2.66], { tint: '#c9a227', far: true, edge: 0 }); kit.within([-0.7, 0, -1.6], 0.1, () => DRAW.bags(kit, rnd, {})); kit.within([0.95, 0, -1.5], 0.3, () => LITTER.barrow(kit, rnd)); },

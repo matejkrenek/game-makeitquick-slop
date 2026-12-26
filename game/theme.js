@@ -1,5 +1,6 @@
 // Plays the main theme: one phase at a time, and another one takes over exactly on a beat, so the song never stops and its harmony goes on.
-//   const theme = createTheme(ctx, out, { onFail }); theme.play('menu'); theme.play('fight') = as soon as the beat allows; theme.end(true) = the end of a game, then the song of the menu from its beginning; theme.stop()
+//   const theme = createTheme(ctx, out, { onFail }); theme.play('menu'); theme.play('fight') = as soon as the beat allows; theme.end(true) = the end of a game, then the song of the menu from its beginning, theme.end(true, null) = then nothing; theme.stop()
+//   createTheme(ctx, out, { only: ['fury'] }) loads just these phases, at once
 import { BEAT, LEAD, PHASES } from '../sound/theme.js';
 
 const ORDER = ['calm', 'tense', 'fight', 'fury'], UP = [0, 0.18, 0.42, 0.72], DOWN = [0, 0.08, 0.32, 0.58];   // from which tension a phase begins and under which it ends
@@ -21,7 +22,7 @@ export function changeOf(from, to) {
 // The next moment that is on a beat divisible by `every`
 export const nextBeat = (now, origin, every, beat = BEAT) => origin + ceil((now + SOON - origin) / (beat * every) - 1e-6) * beat * every;
 
-export function createTheme(ctx, out, { onFail = () => {} } = {}) {
+export function createTheme(ctx, out, { onFail = () => {}, only = null } = {}) {
   const sounds = new Map(), coming = new Map();
   let origin = 0, live = null, wish = 'menu', timer = 0, begun = false, ending = null, rest = null;
   function load(id) {
@@ -29,7 +30,7 @@ export function createTheme(ctx, out, { onFail = () => {} } = {}) {
     return coming.get(id);
   }
   // Phases of the game come after the menu plays, one after another
-  function loadRest() { rest ??= setTimeout(async () => { for (const id of Object.keys(PHASES)) await load(id); }, 2000); }
+  function loadRest() { if (!only) rest ??= setTimeout(async () => { for (const id of Object.keys(PHASES)) await load(id); }, 2000); }
   // Sound of a phase that is at `beat` of the song at the time `at`
   function sound(id, at, loud = 1) {
     const { long, once } = PHASES[id], gain = new GainNode(ctx, { gain: 0 }), src = new AudioBufferSourceNode(ctx, { buffer: sounds.get(id), loop: !once, loopStart: LEAD, loopEnd: LEAD + long });
@@ -53,7 +54,7 @@ export function createTheme(ctx, out, { onFail = () => {} } = {}) {
       live = { ...sound(id, at), id: 'end', over: at + PHASES[id].long }; ending = null;
       return;
     }
-    if (old?.id === wish) return;
+    if (!wish || old?.id === wish) return;
     if (!sounds.has(wish)) { load(wish); return; }
     if (old?.id === 'end' && wish === 'menu') {
       if (now < old.over - 0.3) return;
@@ -73,12 +74,13 @@ export function createTheme(ctx, out, { onFail = () => {} } = {}) {
     live = sound(wish, at);
     if (blow && sounds.has('hit')) sound('hit', at, blow);
   }
+  for (const id of only ?? []) load(id);
   return {
     get phase() { return live?.id ?? ''; }, get wish() { return wish; },
     get done() { if (!live || live.id === 'end') return 0; const { long } = PHASES[live.id]; return max(0, (ctx.currentTime - origin) % long) / long; },
     play(id = wish) { wish = id; if (!timer) timer = setInterval(look, 60); look(); },
     want(id) { wish = id; },
-    end(won) { if (timer) { ending = won; wish = 'menu'; look(); } },
+    end(won, then = 'menu') { if (timer) { ending = won; wish = then; look(); } },
     stop() {
       clearInterval(timer); timer = 0; ending = null;
       if (live) { const { gain } = live.gain, now = ctx.currentTime; gain.cancelScheduledValues(now); gain.setTargetAtTime(0, now, 0.04); live.src.stop(now + 0.3); live = null; }

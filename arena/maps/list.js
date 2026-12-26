@@ -8,5 +8,6 @@ export const MAPS = {
 };
 // What the menu shows of a map
 export const pictureOf = id => new URL(`./pictures/${id}.jpg`, import.meta.url).href;
-// Some maps are different every time: their `default` makes one from a number. The same number is the same map. storey = how many times the lift went up, what is seen from windows lies lower
-export async function loadMap(id, seed, storey) { const it = (await MAPS[id].load()).default; return { id, ...typeof it === 'function' ? it(seed, storey) : it }; }
+// Some maps are different every time: their `default` makes one from a number. The same number is the same map. storey = how many times the lift went up, from how high the city is seen. Without a seed it is a new one: `pick(storey)` of the file, if it has any, knows which numbers suit that storey
+const any = () => 1 + Math.floor(Math.random() * 1e9);
+export async function loadMap(id, seed, storey = 1) { const { default: it, pick = any } = await MAPS[id].load(); seed ??= pick(storey); return { id, pick, ...typeof it === 'function' ? it(seed, storey) : it }; }

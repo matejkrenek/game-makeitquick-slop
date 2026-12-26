@@ -5,6 +5,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import * as machines from '../../engine/weapon/index.js';
 import { createRecoil } from '../../engine/3d/recoil.js';
+import { COMBO, chains } from '../../arena/combo.js';
+import { STYLES } from '../../arena/style.js';
 import { WEAPONS, harmOf, PLACES } from '../../arena/waves.js';
 import { TIERS, shareOf } from '../../collection/tiers.js';
 import { isShown } from '../../data/shown.js';
@@ -54,6 +56,12 @@ test('a map and a weapon can be hidden and shown, the first pistol always stays'
   for (const [id, row, of] of [['maps', 'mall', 'maps'], ['weapons', 'svd', 'weapons'], ['attachments', 'sight-micro', 'attachments'], ['attachments', 'muzzle-suppressor', 'attachments']]) { change(id, row, { shown: false }); assert.equal(isShown(of, row), false); back(id, row); assert.ok(isShown(of, row)); }
   change('weapons', 'colt-1911', { shown: true }); assert.ok(isShown('weapons', 'colt-1911')); back('weapons', 'colt-1911');
   assert.ok(!table('weapons').fields.find(f => f.k === 'shown').when(table('weapons').rows[0]));
+});
+test('moves of a combo and its rules can be tuned', () => {
+  change('combos', 'vault', { adds: 0.6, chains: true }); assert.equal(STYLES.vault.combo, 0.6); assert.ok(chains('vault')); assert.equal(chains('slide'), false);
+  back('combos', 'vault'); assert.equal(STYLES.vault.combo, 0.2); assert.equal(chains('vault'), false);
+  change('combos', 'wallrun', { chains: false }); assert.equal(chains('wallrun'), false); back('combos', 'wallrun'); assert.ok(chains('wallrun'));
+  const { most } = COMBO; change('combo-rules', 'all', { most: 2 }); assert.equal(COMBO.most, 2); back('combo-rules', 'all'); assert.equal(COMBO.most, most);
 });
 test('recoil of a weapon that is already in the hand changes', () => {
   const r = createRecoil(kind('glock-19').data.shooting.recoil, { random: () => 0.5 }), most = () => { let m = 0; r.reset(); r.kick('fire'); for (let i = 0; i < 300; i++) { r.update(0.001); m = Math.max(m, r.turn[0]); } return m; };

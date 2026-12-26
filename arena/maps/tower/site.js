@@ -1,13 +1,14 @@
 // More of what stands on a building site: machines, stacks and boxes on wheels, DRAWN[id](kit, rnd, { theme }) as DRAW in things.js, sizes are in PIECES of plan.js. And small things that nobody bumps into: LITTER[id](kit, rnd)
 import * as THREE from 'three';
-import { cast, worn } from './cement.js';
 import { bar, pipe } from '../things.js';
 import { SMALL, cable } from './lines.js';
 import { coil, conduit, fittings } from './coils.js';
 import { compressor } from './compressor.js';
+import { deck } from './deck.js';
 import { ducts } from './ducts.js';
 import { glass } from './glass.js';
 import { lunch } from './lunch.js';
+import { shaft } from './shaft.js';
 import { board } from './signs.js';
 import { rolls } from './rolls.js';
 import { POSTERS, poster } from './posters.js';
@@ -148,23 +149,8 @@ export const DRAWN = {
     for (let i = 0; i < 7; i++) for (const s of [-1, 1]) cyl(kit, 'iron', 0.011, h - 0.2, [(i - 3) * (w - 0.03) / 6, h / 2 + 0.05, s * (d / 2 - 0.02)], { seg: 6, tint: '#9aa1a3' }); for (let i = 0; i < 5; i++) for (const s of [-1, 1]) cyl(kit, 'iron', 0.011, h - 0.2, [s * (w / 2 - 0.02), h / 2 + 0.05, (i - 2) * (d - 0.03) / 4], { seg: 6, tint: '#9aa1a3' });
     kit.box('trim', 0.34, 0.26, 0.01, [0, 0.62, d / 2 - 0.004], { tint: '#d9dbd6', edge: 0 }); cyl(kit, 'plastic', 0.045, 0.12, [0, 0.2, d / 2 + 0.03], { lie: 'z', tint: BLACK }); kit.box('plastic', 0.14, 0.02, 0.03, [0, 0.26, d / 2 + 0.06], { tint: '#a3261a' });
   },
-  // A deck of boards on a frame, low enough to jump on and long enough to run over
-  deck(kit, rnd) {
-    const [[w, h, d]] = PIECES.deck, iron = { tint: '#9a7a1c', edge: 0.006 };
-    for (const x of [-w / 2 + 0.08, 0, w / 2 - 0.08]) for (const z of [-d / 2 + 0.08, 0, d / 2 - 0.08]) { kit.box('iron', 0.09, h - 0.12, 0.09, [x, 0, z], { tint: GREY, edge: 0.006 }); kit.box('iron', 0.18, 0.015, 0.18, [x, 0, z], { tint: GREY, edge: 0 }); }
-    for (const z of [-d / 2 + 0.08, 0, d / 2 - 0.08]) kit.box('painted', w, 0.1, 0.07, [0, h - 0.15, z], iron); for (const s of [-1, 1]) { bar(kit, 'iron', [-w / 2 + 0.1, 0.1, s * (d / 2 - 0.06)], [0, h - 0.18, s * (d / 2 - 0.06)], 0.018, { tint: GREY }); bar(kit, 'iron', [w / 2 - 0.1, 0.1, s * (d / 2 - 0.06)], [0, h - 0.18, s * (d / 2 - 0.06)], 0.018, { tint: GREY }); }
-    kit.box('dark', w - 0.3, h - 0.2, d - 0.3, [0, 0, 0], { edge: 0 });
-    for (let i = 0, n = 13; i < n; i++) kit.box('ply', w / n - 0.012, 0.05, d, [(i - (n - 1) / 2) * w / n, h - 0.05, 0], { tint: shade(rnd, i % 5 === 3 ? '#7d6a48' : '#ae9362', 0.1), edge: 0.004, uv: 'grain' });
-    for (const s of [-1, 1]) kit.box('stripes', w, 0.05, 0.006, [0, h - 0.055, s * (d / 2 + 0.003)], { edge: 0 });
-  },
-  // A shaft for the lifts nobody has hung in yet: walls, two openings that are boarded up
-  shaft(kit, rnd, { high }) {
-    const [[w, , d]] = PIECES.shaft, tall = high > 6 ? 5.4 : high; cast(kit, w, tall, d, [0, 0, 0], { tint: '#bcb8ae', rnd, foot: true });
-    for (const t of [0, PI / 2, PI, -PI / 2]) kit.within([0, 0, 0], t, () => worn(kit, rnd, w, tall, d / 2, { keep: t % PI ? [] : [[-0.9, 0, 1.1, 2.5]] }));
-    for (const t of [0, PI]) kit.within([0, 0, 0], t, () => { const z = d / 2; kit.box('dark', 1.3, 2.25, 0.01, [0, 0, z], { edge: 0 }); for (const s of [-1, 1]) kit.box('iron', 0.08, 2.3, 0.05, [s * 0.68, 0, z + 0.015], { tint: '#5a5f61', edge: 0.005 }); kit.box('iron', 1.44, 0.08, 0.05, [0, 2.26, z + 0.015], { tint: '#5a5f61', edge: 0.005 });
-      for (let i = 0; i < 4; i++) kit.box('ply', 1.62, 0.2, 0.03, [rnd.of(-0.05, 0.05), 0.25 + i * 0.46, z + 0.05], { tint: shade(rnd, '#b39a6c'), edge: 0.004, uv: 'grain', turn: [0, 0, rnd.of(-0.07, 0.07)] }); kit.put('boards', board(0.46, 0.46, 'gap'), [0, 1.3, z + 0.07], { uv: 'own' }); kit.box('painted', 0.12, 0.24, 0.03, [0.95, 1.1, z + 0.01], { tint: PALE }); });
-    if (high > 6) for (let i = 0; i < 9; i++) for (const s of [-1, 1]) cyl(kit, 'rust', 0.01, rnd.of(0.5, 0.9), [(i - 4) * w / 9, tall + 0.3, s * (d / 2 - 0.1)], { seg: 5 });
-  }
+  deck,   // deck.js
+  shaft,   // shaft.js
 };
 
 // ---- Small things on the ground ----

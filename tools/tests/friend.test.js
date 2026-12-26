@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createTrail } from '../../engine/net/trail.js';
 import { createFriend, kitOf, stateOf } from '../../duel/friend.js';
-import { FINISH, KILL, pointsOf } from '../../arena/combo.js';
+import { COMBO, FINISH, KILL, pointsOf } from '../../arena/combo.js';
 import { AFTER, FIRST_TO, READY, createMatch } from '../../duel/match.js';
 
 const tick = () => new Promise(done => setImmediate(done));
@@ -274,12 +274,12 @@ test('a combo of either one gives both the same points, and nonsense from the ot
     assert.deepEqual([a.match.me, a.match.foe, a.match.kills.me], [b.match.foe, b.match.me, b.match.kills.foe]);
     pass(AFTER + 0.01);
   }
-  for (const [play, times] of [[{ times: 900, ago: 1, moves: ['x', 5, 'constructor', 'slide'] }, 5], [{ times: 'a' }, 1], [null, 1]]) {
+  for (const [play, times] of [[{ times: 900, ago: 1, moves: ['x', 5, 'constructor', 'slide'] }, COMBO.most], [{ times: 'a' }, 1], [null, 1]]) {
     pass(READY + 0.01);
     const was = a.match.foe;
     b.friend.claim('head', 'gun', 1, [0, 0, 1], play);
     assert.equal(a.match.foe - was, Math.round(KILL * FINISH.head.times * times)); assert.equal(b.match.me, a.match.foe);
-    if (times === 5) assert.deepEqual(a.match.last.moves, ['slide']);
+    if (times === COMBO.most) assert.deepEqual(a.match.last.moves, ['slide']);
     pass(AFTER + 0.01);
   }
 });

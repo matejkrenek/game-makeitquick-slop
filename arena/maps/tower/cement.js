@@ -81,8 +81,8 @@ export function cementMaterials() {
 }
 
 // ---- Shapes ----
-// `at` = the middle of its bottom. free = which corners stand in the open and are chipped: [++, +-, --, -+] by the sides of x and z. from = [x, z] of its middle where joints are counted from, so parts of one wall fit together
-export function cast(kit, w, h, d, [x, y, z], { tint, rnd = kit.rnd, free = [1, 1, 1, 1], from = null, foot = false } = {}) {
+// `at` = the middle of its bottom. free = which corners stand in the open and are chipped: [++, +-, --, -+] by the sides of x and z. from = [x, z] of its middle where joints are counted from, so parts of one wall fit together. hit = 'concrete': bullets meet it as it is drawn, see put() of the kit
+export function cast(kit, w, h, d, [x, y, z], { tint, rnd = kit.rnd, free = [1, 1, 1, 1], from = null, foot = false, hit = null } = {}) {
   const pos = [], nor = [], uv = [], col = [], move = from ? [0.6 + 60, 0.6 + 60] : [0.6 + PANEL[0] * floor(rnd.of(20, 70)), 0.6 + PANEL[0] * floor(rnd.of(20, 70))], [ox, oz] = from ?? [0, 0], up = from ? y : PANEL[1] * floor(rnd.of(0, 40)) + y;
   const chips = [], levels = new Set([0, h]);
   free.forEach((open, i) => { if (open) for (let u = rnd.of(0.1, 1.6); u < h - 0.2; u += rnd.of(0.5, 2.2)) { const long = rnd.of(0.04, 0.16), deep = rnd.of(0.012, 0.045); if (u - long < 0.01 || u + long > h - 0.01) continue; const cut = [-1, -0.72, -0.3, 0.1, 0.55, 1].map((t, k) => { levels.add(u + t * long); return k % 5 ? deep * rnd.of(0.55, 1) : 0; }); chips.push({ i, u, long, cut, lean: rnd.of(0.6, 1.5) }); } });
@@ -106,7 +106,7 @@ export function cast(kit, w, h, d, [x, y, z], { tint, rnd = kit.rnd, free = [1, 
   quad([w / 2, h, d / 2], [w / 2, h, -d / 2], [-w / 2, h, -d / 2], [-w / 2, h, d / 2], O.set(0, 1, 0));
   const g = new THREE.BufferGeometry();
   for (const [name, list, n] of [['position', pos, 3], ['normal', nor, 3], ['color', col, 3], ['uv', uv, 2]]) g.setAttribute(name, new THREE.Float32BufferAttribute(list, n));
-  kit.put('cast', g, [x, y, z], { tint, uv: 'own' });
+  kit.put('cast', g, [x, y, z], { tint, uv: 'own', hit });
   if (foot) kit.box('soffit', w + 0.05, 0.035, d + 0.05, [x, y, z], { tint, edge: 0.016 });   // what ran out under the formwork
 }
 
