@@ -25,7 +25,7 @@ export const PIECES = {
   // site.js draws these
   open: [[6.06, 2.36, 0.14, 0, 0, 1.15], [6.06, 2.36, 0.14, 0, 0, -1.15], [6.06, 0.14, 2.44, 0, 2.36, 0]],   // one runs through it
   cabin: [[4.8, 2.5, 2.4, 0, 0, 0]], skip: [[3.4, 1.15, 1.7, 0, 0, 0]], barrier: [[3, 0.9, 0.5, 0, 0, 0]], ducts: [[2.6, 1.1, 1.2, 0, 0, 0]], chiller: [[2.4, 1.7, 1.4, 0, 0, 0]],
-  forklift: [[1.8, 1.1, 1.1, -0.32, 0, 0], [0.3, 2.15, 0.8, 0.8, 0, 0], [1.2, 0.1, 0.95, -0.23, 2.0, 0]], lifter: [[1.9, 1.02, 0.95, 0, 0, 0], ...[-1, 1].map(s => [1.9, 1.1, 0.05, 0, 1.02, s * 0.45])], glass: [[2.4, 1.8, 0.9, 0, 0, 0]], rolls: [[1.85, 1.2, 1.2, 0, 0, 0]], drywall: [[2.4, 1, 1.2, 0, 0, 0]],
+  forklift: [[1.8, 1.1, 1.1, -0.32, 0, 0], [0.3, 2.15, 0.8, 0.8, 0, 0], [1.2, 0.1, 0.95, -0.23, 2.0, 0]], lifter: [[1.9, 1.02, 0.95, 0, 0, 0], ...[-1, 1].map(s => [1.9, 1.1, 0.05, 0, 1.02, s * 0.45])], glass: [[2.4, 0.12, 0.9, 0, 0, 0], [2.4, 1.8, 0.44, 0, 0, 0]], rolls: [[1.85, 1.2, 1.2, 0, 0, 0]], drywall: [[2.4, 1, 1.2, 0, 0, 0]],
   bench: [[2, 0.95, 0.9, 0, 0, 0]], gas: [[1.2, 1.7, 0.8, 0, 0, 0]], compressor: [[2, 1.15, 1.1, 0, 0, 0]], tank: [[1.2, 1.2, 1, 0, 0, 0]], deck: [[4.2, 1, 2.8, 0, 0, 0]], shaft: [[2.6, 0, 2.6, 0, 0, 0]]
 };
 export const LENT = ['drums', 'pallet', 'boxes'];   // drawn by the hospital
@@ -60,10 +60,11 @@ const LOW = ['hole', 'stacks', 'slides', 'scaffold', 'deck', 'rubble', 'traffic'
 const WAY = 1, FREE = [-2.6, 10.9, 2.6, SOUTH];   // m between two things of different groups, what stays free before the hoist
 
 export const high = plan => KINDS[plan.kind].high;
-// How high a lifting platform at `it` goes, see lifter.js: zombies still get up there and reach it, and nobody on it has the head in a beam or in a duct
-export function highestOf({ kind }, { at: [x], turn }) {
-  const { high, open } = KINDS[kind], half = abs(Math.cos(turn)) > 0.5 ? 0.95 : 0.475, over = (lines, wide) => lines.some(u => abs(x - u) < half + wide);
-  return min(2.4, (open ? high : over([-8.5, 8.5], 0.33) && kind === 'offices' ? high - 0.52 : over(POSTS.x, 0.25) ? high - 0.42 : high) - 1.8);
+// How high a lifting platform at `it` goes, see lifter.js: zombies still get up there and reach it, and nobody on it has the head in a beam, in a duct or in the drain that ceiling() of lines.js hangs across the floor
+export function highestOf({ kind }, { at: [x, z], turn }) {
+  const { high, open } = KINDS[kind], along = abs(Math.cos(turn)) > 0.5, near = (v, lines, half) => lines.some(u => abs(v - u) < half), [a, b] = POSTS.z;
+  const hangs = open ? 0 : near(z, [-1.9, 1.9].map(d => (a + b) / 2 + d), (along ? 0.475 : 0.95) + 0.1) ? 0.72 : kind === 'offices' && near(x, [-8.5, 8.5], (along ? 0.95 : 0.475) + 0.33) ? 0.52 : 0.42;
+  return min(2.4, high - hangs - 1.8);
 }
 const solidsOf = ({ id, at, turn }, high) => PIECES[id].map(([w, h, d, x, y, z]) => {
   const c = Math.round(Math.cos(turn)), s = Math.round(Math.sin(turn)), [u, v] = [at[0] + x * c + z * s, at[1] - x * s + z * c], a = (abs(c) * w + abs(s) * d) / 2, b = (abs(s) * w + abs(c) * d) / 2;

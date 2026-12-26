@@ -34,7 +34,7 @@ test('a platform goes up as far as zombies reach and the head fits', () => {
   for (const p of plans) {
     const all = p.items.filter(it => it.id === 'lifter'), [[, low]] = PIECES.lifter;
     floors += all.length > 0;
-    for (const it of all) { const top = highestOf(p, it); assert.ok(top > low + 0.8 && top <= 2.4 && top <= KINDS[p.kind].high - 1.8, `${top} of ${p.seed}`); }
+    for (const it of all) { const top = highestOf(p, it); assert.ok(top > low + 0.6 && top <= 2.4 && top <= KINDS[p.kind].high - 1.8, `${top} of ${p.seed}`); }
   }
   assert.ok(floors > plans.length * 0.9, floors + ' floors have one');
 });

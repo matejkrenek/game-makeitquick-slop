@@ -1,6 +1,7 @@
 // What stands on a floor of the skyscraper that is being built. DRAW[id](kit, rnd, { high, walls, theme }) draws a thing around its middle, what stops people and bullets is taken from PIECES in plan.js, so the plan can be tried without it
 import * as THREE from 'three';
 import { bar, pipe } from '../things.js';
+import { load, spool } from './lines.js';
 import { mixer } from './mixer.js';
 import { board } from './signs.js';
 import { generator } from './generator.js';
@@ -53,11 +54,8 @@ export const DRAW = {
   },
   // Tubes on stands, one slides under them. The stands are in racks.js
   pipes(kit, rnd) {
-    const [[w]] = PIECES.pipes, r = 0.145, tint = rnd.pick(['#9aa0a0', '#a2683a', '#6a8290']);
     stands(kit, rnd);
-    for (const [j, n] of [3, 2].entries()) for (let i = 0; i < n; i++) { const y = 1.2 + r + j * 0.255, z = (i - (n - 1) / 2) * 0.295, long = w - rnd.of(0, 0.2); cyl(kit, 'iron', r, long, [0, y, z], { lie: 'x', seg: 20, tint: shade(rnd, tint, 0.08) }); for (const s of [-1, 1]) { cyl(kit, 'dark', r - 0.02, 0.006, [s * long / 2, y, z], { lie: 'x', seg: 20 }); cyl(kit, 'iron', r + 0.008, 0.05, [s * (long / 2 - 0.05), y, z], { lie: 'x', seg: 20, tint: '#c9ced0' }); } }
-    for (const x of [-0.9, 0.9]) kit.box('stripes', 0.05, 0.012, 0.62, [x, 1.75, 0], { edge: 0 });
-    kit.put('boards', board(0.3, 0.3, 'hats'), [0.4, 1.36, 0.46], { uv: 'own' });
+    load(kit, rnd);
   },
   scaffold(kit, rnd) {
     const [[w, , d, , y]] = PIECES.scaffold, tint = { tint: '#a9b0b2' };
@@ -80,13 +78,7 @@ export const DRAW = {
     for (const s of [-1, 1]) for (let i = 0; i < 6; i++) kit.box('dark', 0.004, 0.012, 0.5, [s * (w / 2 - 0.028), 1.75 + i * 0.03, 0], { edge: 0 });
     cyl(kit, 'plastic', 0.05, 0.3, [w / 2 - 0.15, h - 0.05, -d / 2 + 0.15], { tint: '#23282a' });
   },
-  spool(kit, rnd) {
-    const [[w, h, d]] = PIECES.spool, r = h / 2;
-    for (const s of [-1, 1]) { cyl(kit, 'ply', r, 0.06, [0, r, s * (d / 2 - 0.03)], { lie: 'z', seg: 30, tint: '#a08659', hit: 'wood' }); for (let i = 0; i < 6; i++) { const a = i / 6 * 2 * PI; cyl(kit, 'iron', 0.014, 0.02, [cos(a) * r * 0.3, r + sin(a) * r * 0.3, s * (d / 2 + 0.005)], { lie: 'z', seg: 6, tint: '#8d9598' }); } }
-    for (let i = 0; i < 10; i++) kit.put('rubber', new THREE.TorusGeometry(r * 0.72, 0.034, 8, 30), [0, r, (i - 4.5) * 0.066], { tint: '#1a1b1c' });
-    cyl(kit, 'rubber', r * 0.7, d - 0.14, [0, r, 0], { lie: 'z', seg: 24, tint: '#1f2021' });
-    for (const s of [-1, 1]) kit.box('ply', 0.16, 0.12, d, [s * 0.36, 0, 0], { tint: shade(rnd, '#8a7350'), edge: 0.01, uv: 'grain' });
-  },
+  spool: (kit, rnd) => spool(kit, rnd, PIECES.spool[0]),
   mixer,
 };
 function pallet(kit, rnd, w, d) { for (const z of [-d / 2 + 0.07, 0, d / 2 - 0.07]) kit.box('ply', w, 0.09, 0.09, [0, 0, z], { tint: '#8f7a5a', edge: 0.004, uv: 'grain' }); for (let i = 0; i < 7; i++) kit.box('ply', 0.13, 0.022, d, [(i - 3) * (w - 0.13) / 6, 0.09, 0], { tint: shade(rnd, '#a18a66'), edge: 0, uv: 'grain' }); }
@@ -113,7 +105,7 @@ function partition(kit, rnd, [w, , d], { high, walls }) {
 }
 // What stops people and bullets of a thing
 // Bullets meet these as they are drawn, their parts carry `hit`
-const EXACT = ['mixer'];
+const EXACT = ['mixer', 'glass'];
 export function stop(kit, id, { high, walls }) {
   if (EXACT.includes(id)) { for (const [w, h, d, x, y, z] of PIECES[id]) kit.solid(w, h, d, [x, y, z], SURFACE[id], { shot: false, cases: true }); return; }
   for (const [w, h, d, x, y, z] of PIECES[id]) kit.solid(w, h || (high > 6 ? high : high + 0.05), d, [x, y, z], SURFACE[id] ?? (walls === 'board' ? 'cardboard' : 'concrete'), !SURFACE[id] && walls === 'board' ? { hollow: 0.015 } : ['container', 'open', 'cabin', 'ducts'].includes(id) ? { hollow: 0.004 } : id === 'pipes' ? y ? { hollow: 0.01 } : { shot: false, cases: true } : id === 'generator' ? { shot: false, cases: true } : {}); }
