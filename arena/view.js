@@ -211,6 +211,7 @@ export function createArenaStage(host, { menu, loadout: dress, crates, music, ot
     const { map, place: made, kit } = await makeMap(id, { calm, load: id => maps.loadMap(id, seed, storey) });
     kit.panes.onBurst = ({ point, area }) => say('glass-break', { force: Math.min(1, 0.5 + area / 8) }, point);
     const { old, surround } = surroundOf(made.made?.surround ?? kit.surround);
+    for (const o of made.made?.moving ?? []) o.onMove = (box, by) => enemies.lifted(box, by);   // platforms, see maps/tower/lifter.js
     // What somebody else breaks comes as a message
     for (const [of, type] of [[kit.crumble, 'chip'], [kit.panes, 'glass']]) { of.counts = who => !mates?.owns(who); of.onBreak = bite => { if (runs()) party.say(type, bite); }; }
     return Object.assign(made, { map, old, surround, crumble: kit.crumble, panes: kit.panes, floors: [...made.floors ?? [], ...made.made?.floors ?? []] });
@@ -748,7 +749,7 @@ export function createArenaStage(host, { menu, loadout: dress, crates, music, ot
         onScream(force, first) { if (!over) stage.senses.feel(first ? { shake: [0.25, 0.3, 0.2], punch: 0.4, daze: 0.8, strain: 0.7, ring: 0.8 } : { shake: [0.05, 0.05, 0.08], daze: 0.32, strain: 0.04 }, force); },
         onBurst(one, kills, mine) { tell('burst', { kills, mine }); }
       });
-      film = createFilm(s, { shooter, body, blood, enemies, mates, sight: () => place.walls, panes: () => place.panes, waveOf: () => s.data.wave, hush: yes => music.hush?.(yes), maskOf: who => who === 'me' ? faceOf(settings.now) : maskOf(who), nameOf: who => who === 'me' ? names.now.me || tr('You') : nameOf(who) });
+      film = createFilm(s, { shooter, body, blood, enemies, mates, sight: () => place.walls, panes: () => place.panes, moves: () => place.made?.moving?.map(o => o.root) ?? [], waveOf: () => s.data.wave, hush: yes => music.hush?.(yes), maskOf: who => who === 'me' ? faceOf(settings.now) : maskOf(who), nameOf: who => who === 'me' ? names.now.me || tr('You') : nameOf(who) });
       climbs(); journey.begin(place); enemies.enter(place.map, place.made?.rooms, place.made?.metal);
       boxes = createBoxes(s, { say, onTake: take, onPut(i, x, z) { party.say('box', { i, x, z }); }, onTook(i) { party.say('took', { i, part: upgrades.gift }); } }); boxes.enter(place.map);
       shooter.melee = { others: () => enemies.live, onHit: enemies.strike, crowd: true, grip: () => enemies.held ?? enemies.grip?.one ?? null };

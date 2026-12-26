@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { MERCHANT, isShop } from '../../arena/maps/plan.js';
-import { AREA, BOX, KINDS, LAMPS, LENT, PIECES, boxesOf, planTower, problemsOf } from '../../arena/maps/tower/plan.js';
+import { AREA, BOX, KINDS, LAMPS, LENT, PIECES, boxesOf, highestOf, planTower, problemsOf } from '../../arena/maps/tower/plan.js';
 
 const plans = Array.from({ length: 60 }, (_, i) => planTower(1 + i * 104729));
 
@@ -29,9 +29,18 @@ test('who stands on something never has the head in the ceiling', () => {
   const low = Math.min(...Object.values(KINDS).map(k => k.high)) - 1.7;
   for (const [id, boxes] of Object.entries(PIECES)) for (const [, h, , , y = 0] of boxes) assert.ok(y + h <= low, id);
 });
+test('a platform goes up as far as zombies reach and the head fits', () => {
+  let floors = 0;
+  for (const p of plans) {
+    const all = p.items.filter(it => it.id === 'lifter'), [[, low]] = PIECES.lifter;
+    floors += all.length > 0;
+    for (const it of all) { const top = highestOf(p, it); assert.ok(top > low + 0.8 && top <= 2.4 && top <= KINDS[p.kind].high - 1.8, `${top} of ${p.seed}`); }
+  }
+  assert.ok(floors > plans.length * 0.9, floors + ' floors have one');
+});
 test('every piece can be drawn', async () => {
   const [things, site] = await Promise.all(['things', 'site'].map(f => readFile(new URL(`../../arena/maps/tower/${f}.js`, import.meta.url), 'utf8'))), drawn = things.slice(things.indexOf('export const DRAW')) + site.slice(site.indexOf('export const DRAWN'), site.indexOf('export const LITTER'));
-  for (const id in PIECES) if (!LENT.includes(id)) assert.match(drawn, new RegExp(`(^|[ ,{])${id}(,|:|\\(| \\})`, 'm'), id);
+  for (const id in PIECES) if (!LENT.includes(id) && id !== 'lifter') assert.match(drawn, new RegExp(`(^|[ ,{])${id}(,|:|\\(| \\})`, 'm'), id);
 });
 test('the merchant has a floor of his own in the skyscraper too', () => {
   const p = planTower(1900000005);

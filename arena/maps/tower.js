@@ -14,8 +14,9 @@ import { bar, doorGate, flicker, pipe, roomOf, signals, windowGate } from './thi
 import { cage, createHoist, STOREY } from './tower/hoist.js';
 import { towerMaterials } from './tower/materials.js';
 import { sign } from './tower/signs.js';
-import { AREA, BOX, CORE, DOOR, KINDS, LAMPS, LENT, POSTS, RAIL, planTower, shellOf } from './tower/plan.js';
+import { AREA, BOX, CORE, DOOR, KINDS, LAMPS, LENT, POSTS, RAIL, highestOf, planTower, shellOf } from './tower/plan.js';
 import { stairwell, well } from './stairwell.js';
+import { createLifter } from './tower/lifter.js';
 import { createAround } from './tower/around.js';
 import { LITTER, cyl, ladder, shade } from './tower/site.js';
 import { DRAW, stop } from './tower/things.js';
@@ -40,6 +41,7 @@ export default (seed = 7, storey = 1) => {
 async function build(stage, base, m, plan, gates, storey) {
   const rest = pace(), { scene, person } = stage, how = { ...KINDS[plan.kind], theme: plan.theme }, afar = createAfar(), rnd = dice(plan.seed % 99991 + 17);
   const kit = createKit({ scene, person }, m, base, { quiet: ['slab', 'blood', 'dried', 'wet', 'grime', 'wire', 'net', 'flood', 'floodBad', 'cagelight', 'pit', 'boards', 'glow', 'gloom', 'tarp', 'sheet', 'lit', 'shown', 'films', 'goods', 'telly', 'screens', 'wares'], afar });
+  const lifters = [];
   shell(kit, plan, how);
   floor(kit, plan, how, rnd);
   await rest();
@@ -48,7 +50,8 @@ async function build(stage, base, m, plan, gates, storey) {
   if (plan.shop) { shop(kit, plan, rnd); await rest(); } else {
     posts(kit, plan, how, rnd); core(kit, plan, how, rnd);
     await rest();
-    for (const it of plan.items) { kit.within([it.at[0], 0, it.at[1]], it.turn, () => { if (LENT.includes(it.id)) LENDS[it.id](kit, rnd, 'storage'); else { DRAW[it.id](kit, rnd, how); stop(kit, it.id, how); } }); await rest(); }
+    for (const it of plan.items) if (it.id !== 'lifter') { kit.within([it.at[0], 0, it.at[1]], it.turn, () => { if (LENT.includes(it.id)) LENDS[it.id](kit, rnd, 'storage'); else { DRAW[it.id](kit, rnd, how); stop(kit, it.id, how); } }); await rest(); }
+    for (const it of plan.items) if (it.id === 'lifter') { lifters.push(await createLifter(stage, m, kit, it, { top: highestOf(plan, it), rnd })); await rest(); }
     for (const o of plan.holes) hole(kit, o, rnd);
     litter(kit, plan, how, rnd);
     await rest();
@@ -78,10 +81,10 @@ async function build(stage, base, m, plan, gates, storey) {
   ], warn = signals(scene, marks);
   const motes = createMotes(scene, { sun: moon, lamps: [lamps.middle], count: 600, box: [16, 4, 14], size: 0.006, color: [0.85, 0.9, 1], dim: 0.05, drift: [0.12, -0.02, 0.07] });   // the wind blows dust over the floor
   return {
-    surround(gun) { kit.surround(gun); hoist.surround(gun); }, lift: hoist, number: m.number, beacons: plan.lit.map(o => new THREE.Vector3(o.at[0], 3, o.at[1])),
+    surround(gun) { kit.surround(gun); hoist.surround(gun); for (const o of lifters) o.surround(gun); }, lift: hoist, uses: [...lifters], moving: lifters, number: m.number, beacons: plan.lit.map(o => new THREE.Vector3(o.at[0], 3, o.at[1])),
     // An alarm, see arena/alarm.js: the lamps go out and burn red. The moon stays
     mood(now, seen = scene) { lamps.mood(now, seen); },
-    update(dt) { motes.update(dt); warn.update(dt); lamps.update(dt); city.update(dt); around.update(dt); hoist.update(); }
+    update(dt, stage, near, say) { for (const o of lifters) o.update(dt, say); motes.update(dt); warn.update(dt); lamps.update(dt); city.update(dt); around.update(dt); hoist.update(); }
   };
 }
 

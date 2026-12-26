@@ -43,6 +43,8 @@ export const soundFolders = {
     // The lift of the hospital: its bell, doors, motor, and the ground when a boss strikes it
     s('lift-ding', 'Bell of a lift', CLEAN, ring(1318, 0, 1.3, 0.5), ring(988, 0.32, 1.6, 0.5), tone('sine', 659, 659, 0, 0.9, 0.25, { fade: 3 }), tone('sine', 494, 494, 0.32, 1.2, 0.25, { fade: 3 })),
     s('lift-slide', 'Doors of a lift', CLEAN, hiss(1500, 700, 0, 1.05, 0.35, { attack: 0.12, fade: 0.6 }), tone('saw', 64, 58, 0, 1.05, 0.12, { attack: 0.1, fade: 0.4, lp: 420, vib: 0.6, vibRate: 13 }), thump(120, 60, 1.02, 0.12, 0.7)),
+    s('platform-pump', 'Pump of a lifting platform', CLEAN, tone('saw', 118, 118, 0, 1, 0.13, { attack: 0.08, fade: 0.25, lp: 900, vib: 0.35, vibRate: 23 }), tone('sine', 236, 236, 0, 1, 0.1, { attack: 0.08, fade: 0.25 }), hiss(1700, 1500, 0, 1, 0.09, { attack: 0.1, fade: 0.3 })),
+    s('platform-horn', 'Horn of a machine that moves', CLEAN, tone('square', 1240, 1240, 0, 0.17, 0.12, { attack: 0.005, fade: 0.03, lp: 3200 })),
     s('lift-motor', 'Motor of a lift', CLEAN, tone('saw', 49, 49, 0, 1.3, 0.2, { attack: 0.3, fade: 0.8, lp: 260, vib: 0.2, vibRate: 7 }), tone('sine', 98, 98, 0, 1.3, 0.22, { attack: 0.3, fade: 0.8 }), hiss(420, 380, 0, 1.3, 0.12, { attack: 0.3, fade: 0.8 })),
     // The alarm of the hospital, arena/alarm.js: the power goes out, and one howl of the siren
     s('power-out', 'The power goes out', CLEAN, tone('saw', 120, 26, 0, 1.5, 0.4, { attack: 0.005, fade: 1.4, lp: 900, lpTo: 90 }), tone('sine', 100, 30, 0, 1.6, 0.6, { fade: 1.4 }), thump(140, 40, 0, 0.3, 0.8), hiss(3000, 200, 0, 0.25, 0.3)),
@@ -892,6 +894,9 @@ export const adaptive = {
     { ...cue('lift-door', 'Doors of the lift', { distance: 3, way: ['open', 'close'] }, made('lift-slide', 0.6, { name: 'They slide', vary: 0.4, room: 0.5, by: BODY_AT }), take('polymer', 0.5, { name: 'They meet', pitch: -8, at: 1.08, room: 0.6, when: { way: 'close' }, by: BODY_AT })), bus: 'dummies' },
     { ...cue('lift-start', 'The lift sets off', { force: 1, distance: 1 }, take('fall-weight', 0.6, { name: 'Jerk', pitch: -6, room: 0.5, by: SOFT_AT }), take('steel', 0.3, { name: 'Cables', pitch: -9, at: 0.1, room: 0.7, by: SOFT_AT })), bus: 'dummies' },
     { ...cue('lift-hum', 'The lift goes', { force: 1, distance: 1 }, made('lift-motor', 0.5, { name: 'Motor', vary: 0.2, by: SOFT_AT })), bus: 'dummies' },
+    { ...cue('platform-motor', 'A lifting platform moves', { distance: 2, way: ['up', 'down'] }, made('platform-pump', 0.5, { name: 'Pump', vary: 0.2, room: 0.4, when: { way: 'up' }, by: BODY_AT }), made('platform-pump', 0.26, { name: 'Oil runs back', pitch: -7, vary: 0.2, room: 0.4, when: { way: 'down' }, by: BODY_AT })), bus: 'dummies' },
+    { ...cue('platform-beep', 'A lifting platform warns', { distance: 2 }, made('platform-horn', 0.22, { name: 'Horn', vary: 0, room: 0.5, by: SOFT_AT })), bus: 'dummies' },
+    { ...cue('platform-stop', 'A lifting platform stops', { force: 0.6, distance: 2 }, take('fall-weight', 0.4, { name: 'Weight', pitch: -3, room: 0.4, by: BODY_AT }), take('steel', 0.25, { name: 'Arms', pitch: -6, at: 0.03, room: 0.5, by: SOFT_AT })), bus: 'dummies' },
     { ...cue('player-hurt', 'The player is hit', { force: 0.7 },
       take('mat', 0.9, { name: 'Blow', pitch: -5, by: SOFT }), take('polymer', 0.4, { name: 'Plastic', pitch: -5, lp: 4000, by: SOFT }), take('gear', 0.3, { name: 'Jacket', by: SOFT })), bus: 'body' },
     { ...cue('box-comes', 'A box appears', { force: 0.7, distance: 8 }, take('polymer', 0.5, { name: 'Case', pitch: -5, room: 0.8, vary: 1, by: BODY_AT }), take('steel', 0.24, { name: 'Handle', at: 0.06, pitch: -4, room: 0.8, vary: 1, by: BODY_AT })), bus: 'dummies' },
