@@ -1,6 +1,10 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.120.0', date: '2026-12-26', changes: [
+    ['Zombies: guard dogs, from wave 6. They hunt in packs of three: the leader stops in front of you and growls while the other two sneak around to your sides and leap', 'Zombíci: hlídači, od 6. vlny. Loví ve smečce po třech: vůdce se před tebou zastaví a vrčí, zatímco druzí dva tě obejdou ze stran a skočí'],
+    ['Shoot or kick a dog out of its leap. When the leader dies, the others stand confused for a while', 'Psa můžeš sestřelit nebo skopnout ve skoku. Když padne vůdce, ostatní jsou chvíli zmatení']
+  ] },
   { version: '0.119.0', date: '2026-12-26', changes: [
     ['New weapon: the Saiga-12, a shotgun with a magazine of eight shells and no pumping. It is in crates, in duels and at the merchant of the zombies', 'Nová zbraň: Saiga-12, brokovnice se zásobníkem na osm ran, bez pumpování. Je v bednách, v 1v1 i u obchodníka u zombíků'],
     ['It takes the sights, foregrips, laser and light of the AK-47 and the choke and duckbill of the shotgun', 'Jdou na ni mířidla, přední rukojeti, laser a světlo z AK-47 a choke a kachní zobák z brokovnice']
