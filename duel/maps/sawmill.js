@@ -195,7 +195,7 @@ function logs(kit, { long, rows, wide, seed }) {
   const rnd = dice(seed * 101), r = 0.235, h = (rows - 1) * r * 1.74 + 2 * r;
   for (let j = 0; j < rows; j++) for (let i = 0; i < wide - (j % 2); i++) { const q = r * rnd.of(0.86, 1.04); oneLog(kit, q, long + rnd.of(-0.35, 0.25), [rnd.of(-0.15, 0.15), r + j * r * 1.74, (i - (wide - 1 - (j % 2)) / 2) * r * 2], 0, seed + i * 3 + j * 7); }
   const W = wide * r * 2;
-  for (const s of [-1, 1]) for (const x of [-long * 0.32, long * 0.32]) kit.put('beam', new THREE.CylinderGeometry(0.06, 0.07, h + 0.35, 8), [x, (h + 0.35) / 2, s * (W / 2 + 0.05)], { tint: '#8a745c', hit: 'wood' });
+  for (const s of [-1, 1]) for (const x of [-long * 0.32, long * 0.32]) kit.put('beam', pole(0.06, 0.07, h + 0.35, 8), [x, (h + 0.35) / 2, s * (W / 2 + 0.05)], { uv: 'own', tint: '#8a745c', hit: 'wood' });
   kit.solid(long, h - 0.05, W, [0, 0, 0], 'wood', { shot: false, cases: true });
 }
 // Boards in layers with laths between them
@@ -286,8 +286,14 @@ function stump(kit, r) {
   kit.put('bark', g, [0, 0.21, 0], { uv: 'own', hit: 'wood' }); kit.put('rings', rings[3], [0, 0.42, 0], { uv: 'own', turn: [-PI / 2, 0, 0], scale: r, tint: '#c9b79c', hit: 'wood' });
   kit.solid(r * 1.8, 0.42, r * 1.8, [0, 0, 0], 'wood', { shot: false, cases: true });
 }
+// A round pole that stands, its grain runs up
+function pole(top, bottom, long, sides) {
+  const g = new THREE.CylinderGeometry(top, bottom, long, sides), uv = g.attributes.uv;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getY(i) * long / 2, uv.getX(i) * 6.3 * bottom / 2);
+  return g;
+}
 function post(kit) {
-  kit.put('beam', new THREE.CylinderGeometry(0.09, 0.13, 5.6, 10), [0, 2.8, 0], { tint: '#8a7660', hit: 'wood' }); kit.solid(0.24, 5, 0.24, [0, 0, 0], 'wood', { shot: false, cases: true });
+  kit.put('beam', pole(0.09, 0.13, 5.6, 10), [0, 2.8, 0], { uv: 'own', tint: '#8a7660', hit: 'wood' }); kit.solid(0.24, 5, 0.24, [0, 0, 0], 'wood', { shot: false, cases: true });
   kit.box('steel', 0.7, 0.05, 0.05, [0.35, 5.2, 0], { tint: '#333' }); kit.put('steel', upright([[0, 0.2], [0.02, 0.19], [0.14, 0.05]], 18), [0.68, 5.05, 0], { tint: '#38483c' });
 }
 
