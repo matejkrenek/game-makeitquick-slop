@@ -1,8 +1,12 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
-  { version: '0.141.3', date: '2026-12-26', changes: [
+  { version: '0.141.4', date: '2026-12-26', changes: [
     ['Skyscraper: detailed barrels. Oil with a pump, fuel, water, scrap, embers or one on its side with a tap, each with its own dents, rust and labels', 'Mrakodrap: detailní sudy. Olej s pumpou, nafta, voda, odpad, žhavé uhlíky nebo ležící sud s kohoutkem, každý s vlastními promáčklinami, rzí a štítky']
+  ] },
+  { version: '0.141.3', date: '2026-12-26', changes: [
+    ['Skyscraper: the tarpaulin beside the hoist is real cloth now, with folds, eyelets and ropes, tears you can see through, patches and bags of sand on its end. Bullets hit it where you see it', 'Mrakodrap: plachta vedle výtahu je teď opravdová látka se záhyby, oky a provazy, trhlinami, kterými je vidět ven, záplatami a pytli s pískem na konci. Kulky ji trefí tam, kde ji vidíš'],
+    ['Skyscraper: the foil at the edge of the floor is folded, torn and taped, it shines and moves in the wind', 'Mrakodrap: fólie u kraje patra je zvrásněná, potrhaná a slepená páskou, leskne se a hýbe se ve větru']
   ] },
   { version: '0.141.2', date: '2026-12-26', changes: [
     ['Skyscraper: seven kinds of buckets instead of a plain one: with mortar and a trowel, open paint, an old zinc one full of nails, a stack of empty ones, a tub of rubble, water for tilers and shut pails', 'Mrakodrap: místo jednoduchého kýble je tu sedm druhů: s maltou a zednickou lžící, otevřená barva, starý pozinkovaný plný hřebíků, stoh prázdných, vana se sutí, voda pro obkladače a zavřené kbelíky']
