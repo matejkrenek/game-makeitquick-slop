@@ -17,6 +17,7 @@ import { settings } from '../ui/settings.js';
 import { createLoading } from '../menu/loading.js';
 import { menuSounds } from '../menu/sounds.js';
 import { NEW_MENU } from '../menu/switch.js';
+import { createWon } from '../menu/won.js';
 import { createDebug } from './debug.js';
 import { isHorde } from './find.js';
 import { find } from './finding.js';
@@ -31,6 +32,7 @@ export function createGameView(root) {
   let offers = !wants && isNew();   // the tutorial is offered in the place of the menu, asked before anything is saved
   let places = null, now = 'range', screen = 'menu', visit = '', seen = false, ready = null, waits = false, logo = null;
   const cover = NEW_MENU ? createLoading(root) : null;   // over everything while a mode is made
+  const won = createWon(root);   // the note about a new achievement
   const debug = createDebug(root, { train() { places.range.stage.show('menu-modes'); settings.set('players', '2'); opens.free(); }, zombies() { places.range.stage.show('menu-modes'); opens.arena(); } });   // gifts, not in the page for players
   const failed = name => e => { console.error(e); note.textContent = tr('This did not load: {0}', e.message); root.append(note); };
 
@@ -231,7 +233,7 @@ export function createGameView(root) {
     telemetry.begin();
     return run(now, now === 'range' && screen === 'menu' ? (telemetry.asks && !wants ? 'menu-consent' : first()) : places[now].stage.home?.() ?? now + '-away').then(() => {
       loadModes();
-      cover?.warm();
+      cover?.warm(); won.warm();
       if (ready || !seen) return;
       // Who comes to a friend gets the duel first
       const first = wants ? opens.free() : Promise.resolve();

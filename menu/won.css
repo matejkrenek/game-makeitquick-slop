@@ -1,0 +1,26 @@
+/* The note about a new achievement, see won.js. The card is .feat of achievements.css, only larger and always finished */
+.ds-won{z-index:5;display:block;pointer-events:none}
+.ds-menu.ds-won *{pointer-events:none}
+/* Dark, a light card disturbs in a fight */
+.ds-won{--u:min(1cqw,1.77778cqh);--base:#10140e;--thick:92%;--ink:#e6e4d8;--line:#e6e4d8;--hot:#e5523f}
+.ds-won .feat{position:absolute;right:calc(1.6*var(--u));top:calc(6.9*var(--u));width:calc(24*var(--u));padding:calc(.6*var(--u)) calc(.7*var(--u));color:var(--ink);font-style:normal;font-weight:500;animation:won-in .42s cubic-bezier(.2,1.25,.4,1) both}
+.ds-won.low .feat{top:auto;bottom:calc(11*var(--u))}
+.ds-won .feat .what{grid-template-columns:calc(5.2*var(--u)) minmax(0,1fr);gap:calc(.8*var(--u))}
+.ds-won .feat .art{position:relative;overflow:hidden;width:calc(5.2*var(--u));height:calc(5.2*var(--u))}
+.ds-won .feat .art i{width:90%;height:90%;animation:won-flip .62s .14s cubic-bezier(.3,.7,.3,1) both}
+/* Light runs once over the picture */
+.ds-won .feat .art::after{content:"";position:absolute;inset:-20% 30%;background:linear-gradient(90deg,#fff0,#ffffffa6,#fff0);transform:translateX(-260%) skewX(-18deg);animation:won-light .6s .74s ease-in-out both}
+.ds-won .feat b.t{font-weight:800;font-style:italic;font-size:max(12px,calc(1.4*var(--u)));animation:won-text .3s .2s both}
+.ds-won .feat p{font-size:max(10px,calc(1.02*var(--u)));line-height:1.25;margin-top:calc(.2*var(--u));animation:won-text .3s .27s both}
+.ds-won .feat .end{position:static;width:auto;justify-content:normal;gap:calc(.7*var(--u));margin-top:calc(.5*var(--u));min-height:0;font-size:max(10px,calc(1*var(--u)))}
+.ds-won .feat .end .much{height:calc(.35*var(--u))}
+.ds-won .feat .end .much i{width:100%;transform-origin:0 50%;animation:won-fill .55s .3s cubic-bezier(.3,.7,.3,1) both}
+.ds-won .feat .pay{opacity:1;font-size:1.2em;animation:won-pay .34s .8s cubic-bezier(.3,1.8,.4,1) both}
+.ds-won .feat.gone{opacity:0;transform:translateX(calc(3*var(--u)));transition:opacity .2s ease-in,transform .2s ease-in;animation:none}
+@keyframes won-in{from{opacity:0;transform:translateX(calc(12*var(--u)))}}
+@keyframes won-flip{0%{opacity:0;transform:translateY(-45%) rotate(-360deg) scale(.5)}35%{opacity:1}72%{transform:rotate(0) scale(1.16)}100%{transform:none}}
+@keyframes won-light{to{transform:translateX(260%) skewX(-18deg)}}
+@keyframes won-text{from{opacity:0;transform:translateX(calc(1.2*var(--u)))}}
+@keyframes won-fill{from{transform:scaleX(0)}}
+@keyframes won-pay{from{opacity:0;transform:scale(.4)}}
+@media(prefers-reduced-motion:reduce){.ds-won .feat,.ds-won .feat *,.ds-won .feat .art::after{animation:none}.ds-won .feat.gone{transform:none}}
