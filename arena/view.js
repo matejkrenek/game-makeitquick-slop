@@ -225,7 +225,7 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
     const { old } = place, there = stage.visit(next);
     place = stage.map = next; stage.air = next.air;
     journey.begin(place);
-    shooter.move({ ...next, old }); journey.opened(() => enemies.enter(place.map)); boxes.enter(place.map); wet(); mates.move({ ...place, old });
+    shooter.move({ ...next, old }); journey.opened(() => enemies.enter(place.map, place.made?.rooms)); boxes.enter(place.map); wet(); mates.move({ ...place, old });
     shares();
     merchant.enter(place.map.plan); visited = false;
     return there;
@@ -717,7 +717,7 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
         onBurst(one, kills, mine) { tell('burst', { kills, mine }); }
       });
       film = createFilm(s, { shooter, body, blood, enemies, mates, sight: () => place.walls, panes: () => place.panes, waveOf: () => s.data.wave, hush: yes => music.hush?.(yes), nameOf: who => who === 'me' ? names.now.me || tr('You') : nameOf(who) });
-      journey.begin(place); enemies.enter(place.map);
+      journey.begin(place); enemies.enter(place.map, place.made?.rooms);
       boxes = createBoxes(s, { say, onTake: take, onPut(i, x, z) { party.say('box', { i, x, z }); }, onTook(i) { party.say('took', { i, part: upgrades.gift }); } }); boxes.enter(place.map);
       shooter.melee = { others: () => enemies.live, onHit: enemies.strike, crowd: true, grip: () => enemies.held ?? enemies.grip?.one ?? null };
       Object.assign(stage, { alarm, film, party, mates, search, hurt, boxes, enemies, body, blood, shooter, pack, shop, merchant, upgrades, powers, levels, testing, reset, journey, send: n => { stage.data.wave = fought = n - 1; wave = null; waiting = rested = 0; }, boss: n => { stage.data.wave = n; fought = 0; wave = null; waiting = rested = 0; } });   // for tests
