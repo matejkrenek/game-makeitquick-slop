@@ -1,4 +1,4 @@
-// Photographed surfaces of the maps, all from Poly Haven (CC0). photo('timber', { tone: [r, g, b], ... }), the rest is as in photoSurface() of the engine. Made small by tools/photo-surfaces.py
+// Photographed surfaces of the maps, from Poly Haven and ambientCG (CC0). photo('timber', { tone: [r, g, b], ... }), the rest is as in photoSurface() of the engine. Made small by tools/photo-surfaces.py
 import { photoSurface } from 'engine';
 import { PHOTOS } from './photos.js';
 

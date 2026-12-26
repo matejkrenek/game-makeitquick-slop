@@ -1,5 +1,5 @@
 // After every round of a duel the end of it once more, as in a film: the one who won from the outside while they work towards it, then through their eyes up to the shot, then the other one falls slowly. Only the last seconds, from where the combo began.
-//   const film = createFilm(stage, { shooter, foes: [foe, another one], among: () => those of them who play, body, blood, sight: () => boxes, panes: () => glass of the map, friend, nameOf: who => 'Opponent', maskOf: who => what is on the head, for the picture, lifeOf: who => ({ hp, whole, ours: whether on the side of the player }) });
+//   const film = createFilm(stage, { shooter, foes: [foe, another one], among: () => those of them who play, body, blood, sight: () => boxes, panes: () => glass of the map, weather: dt => moves what the map moves by itself, friend, nameOf: who => 'Opponent', maskOf: who => what is on the head, for the picture, lifeOf: who => ({ hp, whole, ours: whether on the side of the player }) });
 //   film.record(dt, real) every frame of a fight; film.killed('me', { self, last: match.last, whom: 'foe' }) when somebody falls, the last one counts; film.start() = false when there is nothing to show;
 //   film.keep() after it puts the round aside for the end of the match, film.reset() = another match, film.scenes = all of them, film.best = those of the montage, film.open(scene, short) shows one of them like start()
 //   while film.on: film.frame(real) instead of the game, false = it is over; film.paint(g, w, h); film.hold(whether the key that skips it is down)
@@ -18,7 +18,7 @@ const { min, max } = Math, soft = x => { const k = max(0, min(1, x)); return k *
 const QUIET = /^(player-hurt|brass|focus|combo|menu|crate)/;   // sounds that belong to the game and not to what happened
 const STEP = 1 / 30, FADE = 0.22, BAR = 0.09, LOST = 0.45;   // LOST = s of the round for which health that was just lost is still seen
 
-export function createFilm(stage, { shooter, foes, among, body, blood, sight, panes = () => null, friend, nameOf, maskOf, lifeOf }) {
+export function createFilm(stage, { shooter, foes, among, body, blood, sight, panes = () => null, weather = () => {}, friend, nameOf, maskOf, lifeOf }) {
   const { person } = stage, all = [shooter, ...foes.map(f => f.shooter)], guns = new Set(), camera = new PerspectiveCamera(46, 1, 0.04, 200), held = new PerspectiveCamera(46, 1, 0.01, 6);
   held.layers.set(1);
   const replay = createReplay({
@@ -141,7 +141,7 @@ export function createFilm(stage, { shooter, foes, among, body, blood, sight, pa
       }
       stage.eyes = camera;
       for (const gun of guns) gun.drift(step, pace);
-      blood.update(step); panes()?.update(step);
+      blood.update(step); panes()?.update(step); weather(step);
       for (const s of all) s.sfx.pace(pace ** 0.6);
       return true;
     },

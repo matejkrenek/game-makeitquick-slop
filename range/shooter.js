@@ -274,7 +274,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
   }
   // n = only so many rounds in all of it, nothing = as full as it can be
   function fill({ gun, kind }, n = null) {
-    const { cylinder, slide } = gun.weapon.spec, own = !cylinder && !slide?.sear, auto = n === null ? !!kind.modes : gun.weapon.state.auto;   // own = the chamber has a round of its own
+    const { cylinder, slide } = gun.weapon.spec, own = !cylinder && !slide?.sear, auto = n === null ? !!(kind.modes || kind.auto) : gun.weapon.state.auto;   // own = the chamber has a round of its own
     gun.weapon.set(n === null ? { rounds: fullOf(kind), chamber: true, auto } : { rounds: Math.min(fullOf(kind), own && n ? n - 1 : n), chamber: own ? n > 0 : !cylinder, auto });
   }
   // Rounds that are not in the weapon, see `supply`. While the hands load it all of them together stay the same, whatever falls out on the way, only those left in a magazine that is changed are gone with it: owned = { kind, n: all rounds for it, lost: how many are in mag, the old magazine }
@@ -371,7 +371,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       } else if (what === 'gone') gun.carried = carry = null;
       else if (what === 'loader') weapon.loader(shooter.supply ? supplied() : value);
       else if (what === 'insert') weapon.insert(carry.magazine);
-      else if (what === 'push' || what === 'swing' || what === 'rod') weapon[what](...value);
+      else if (what === 'push' || what === 'swing' || what === 'rod' || what === 'lid' || what === 'belt') weapon[what](...value);
       else if (what === 'wrist') bend(value);
       else if (what === 'lay') laid = { ...layTo(), time: value };
       else if (what === 'leave') leave();

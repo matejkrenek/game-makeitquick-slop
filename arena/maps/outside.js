@@ -403,20 +403,23 @@ function ownWalls({ box: [x0, z0, x1, z1], gates, broken }, high) {
   return p.shape();
 }
 
-export async function createOutside(scene, plan, m, rest, n = 1, rooms = null, afar = null) {
-  const { shapes, glows, driven, walked } = await still(rest), high = heightOf(n);
+// own = false: another house stands there and builds its walls itself. It is open, so the city is always drawn, and rise(m) says how high it is now
+export async function createOutside(scene, plan, m, rest, n = 1, rooms = null, afar = null, { own = true } = {}) {
+  const { shapes, glows, driven, walked } = await still(rest);
+  let high = heightOf(n);
   const put = (g, material, order) => { const o = new THREE.Mesh(g, material); o.position.y = -high; o.updateMatrix(); o.matrixAutoUpdate = false; o.raycast = () => {}; o.renderOrder = order; o.name = 'outside'; o.frustumCulled = !g.isInstancedBufferGeometry; scene.add(o); return o; };
-  const all = [...shapes.map(g => put(g, m.world, 0)), put(ownWalls(plan, high), m.world, 0), put(glows, m.glows, 1), ...driven.flatMap(o => [put(o.shape, m.cars, 0), ...o.shadow ? [put(o.shadow, m.carShadows, 0)] : []]), ...walked.flatMap(g => [put(g, m.passers, 0), put(g, m.passerShadows, 0)])];
+  const all = [...shapes.map(g => put(g, m.world, 0)), ...own ? [put(ownWalls(plan, high), m.world, 0)] : [], put(glows, m.glows, 1), ...driven.flatMap(o => [put(o.shape, m.cars, 0), ...o.shadow ? [put(o.shadow, m.carShadows, 0)] : []]), ...walked.flatMap(g => [put(g, m.passers, 0), put(g, m.passerShadows, 0)])];
   for (const o of all) { rooms?.add(o, OUTSIDE); await rest(); if (afar && !o.isInstancedMesh) for (const _ of afar.add(o)) await rest(); }
   // Where no window is seen nothing of it is drawn, whatever camera looks. From outside of the walls, as in the Maps view, all of it is
-  const holes = plan.edges.flatMap(e => e.holes.filter(h => h.kind === 'window').map(h => { const a = h.w / 2 + 0.1, [x, z] = e.turn ? [e.z, h.at] : [h.at, e.z], dx = e.turn ? T : a, dz = e.turn ? a : T; return new THREE.Box3(new THREE.Vector3(x - dx, h.y0 - 0.1, z - dz), new THREE.Vector3(x + dx, h.y1 + 0.1, z + dz)); }));
+  const holes = !own ? [] : plan.edges.flatMap(e => e.holes.filter(h => h.kind === 'window').map(h => { const a = h.w / 2 + 0.1, [x, z] = e.turn ? [e.z, h.at] : [h.at, e.z], dx = e.turn ? T : a, dz = e.turn ? a : T; return new THREE.Box3(new THREE.Vector3(x - dx, h.y0 - 0.1, z - dz), new THREE.Vector3(x + dx, h.y1 + 0.1, z + dz)); }));
   const sight = new THREE.Frustum(), both = new THREE.Matrix4(), [x0, z0, x1, z1] = plan.box;
   for (const o of all) o.onBeforeRender = (r, s, camera) => {
     lift.value = high;
+    if (!own) { o.geometry.setDrawRange(0, Infinity); return; }   // the hospital may have left it empty, the shapes are the same ones
     const e = camera.matrixWorld.elements, indoors = e[12] > x0 && e[12] < x1 && e[14] > z0 && e[14] < z1 && e[13] < HIGH;
     if (indoors) sight.setFromProjectionMatrix(both.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     o.geometry.setDrawRange(0, !indoors || holes.some(b => sight.intersectsBox(b)) ? Infinity : 0);
   };
   scene.add(sky({ low: AIR, high: [0.012, 0.024, 0.055], sun: [0.8, 0.9, 1], way: MOON, clouds: 0.62, cloud: [0.05, 0.066, 0.1], stars: 1.2, radius: 172 }));
-  return { high, update(dt) { clock.value = (clock.value + dt) % 3600; } };
+  return { high, rise(h) { if (h === high) return; high = h; for (const o of all) { o.position.y = -h; o.updateMatrix(); o.matrixWorldNeedsUpdate = true; } }, update(dt) { clock.value = (clock.value + dt) % 3600; } };
 }

@@ -18,7 +18,7 @@ const { ceil, round } = Math;
 const offered = { k: 'shown', label: 'Offered to the player', at: 'state.shown', type: 'check', hint: 'A hidden one stays in the editors and with those who already have it, but the game does not offer it' };
 
 // Seconds between two shots of automatic fire: what the springs do, which `slide.pace` makes quicker, and what always takes the same. Measured, `npm test` checks it
-const CYCLE = { 'ak-47': { springs: 0.0884, rest: 0.0076 }, 'mac-10': { springs: 0.0537, rest: 0.0008 } };
+const CYCLE = { 'ak-47': { springs: 0.0884, rest: 0.0076 }, 'mac-10': { springs: 0.0537, rest: 0.0008 }, 'm249': { springs: 0.079, rest: 0.0009 }, 'mp5': { springs: 0.0674, rest: 0.0076 } };
 const rate = { show: (pace, { id }) => { const { springs, rest } = CYCLE[id]; return round(60 / (rest + springs / pace)); }, take: (rpm, { id }) => { const { springs, rest } = CYCLE[id]; return springs / (60 / rpm - rest); } };
 const box = ({ data: { mechanics } }) => !mechanics.cylinder && !mechanics.magazine.tube;   // shells of a tube and rounds of a cylinder are loaded by moves that know how many there are
 
