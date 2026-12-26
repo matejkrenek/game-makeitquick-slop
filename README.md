@@ -57,7 +57,7 @@ https://matejkrenek.github.io/game-makeitquick-slop/ is the game for players: no
 - `ui/modes.js` the grid after Play in the main menu: name, what it is, how long a game takes and a picture of every mode. A new mode = an entry there, a line in `onUse` of `range/view.js`, a place in `game/view.js` and a picture, `node tools/ui/modes.mjs <id>` takes it from the running game (what is seen in it is in `SHOTS` there). Pictures are downloaded only after the menu is open. The grid has three columns and two rows, a third row does not fit under it yet
 - `ui/` what is over the picture: `hud.js` health, rounds, weapons and who fell, `menu.js` the menu, controls and the end of a game, the same in every place, `settings.js` volume, mouse and what is chosen for a duel, remembered in the browser, `graphics.js` the page Graphics of the settings (fullscreen, limit of frames, resolution of the world, details of the picture; `graphics` of the engine keeps them), `keys.js` keys the player may change (Settings, Keys), `draw.js` fonts, colours and pictures. A new key = its first code in `FIRST` of `keys.js`, a row in `BINDS` of `menu.js` and `@action` instead of its letter in every text. `pictures/` side pictures of the weapons, made by `tools/ui/silhouettes.mjs`: a new weapon in `range/weapons.js` needs one, then it is in the HUD and in the menu by itself
 - `data/changelog.js` versions of the game and what is new in each, `ui/changes.js` the version in the main menu and the list it opens. When to write there is in `AGENTS.md`
-- `sound/` `songs.js` the playlist (see Music), the rest is how the pistol sounds: `cues.js` the sounds and places, `takes.js` sets of recordings, `flesh.js` hits into a body, `fall.js` a body that falls, `takes/` the files, one for each set, `cuts.js` where each take is in them, `sources.md` where every one is from
+- `sound/` `songs.js` the playlist (see Music), the rest is how the pistol sounds: `cues.js` the sounds and places, `takes.js` sets of recordings, `flesh.js` hits into a body, `fall.js` a body that falls, `street.js` rewards and `menu.js` the menu, both made by tools, `takes/` the files, one for each set, `cuts.js` where each take is in them, `sources.md` where every one is from
 - `handling/` the pistol by sound only: sliders and buttons work the whole weapon, below are its demos at any speed
 - `tools/sound/` makes the recordings, never published
 - `game/reports.js` how far players get, sent to PostHog only by those who allow it: the screen `menu-consent` asks once before the main menu (not those who come by the link of a friend, they are asked next time), Share my progress in the settings changes it. The events are listed there, `telemetry.tell(event, facts)` of `game/telemetry.js` sends one, the address and the key are in `data/telemetry.js`, **without a key nothing is sent and nobody is asked**. The developer mode (so the artifact too) and the app send nothing. Whatever else is sent has to be added to the text of the question, and a new mode calls `telemetry.opened()` in `game/view.js`
@@ -380,6 +380,27 @@ A duel is won by points, and points come only for a kill. Different tricks right
 - **Against zombies** the same combo brings no points: a kill pays the `points` of its kind, times `FINISH` and upgrades. Moves take harm away instead, numbers are `GUARD` in `arena/guard.js`: 15 % for every ×1 of the combo as long as it lasts (60 % at most), and a flip 60 % of the rest while it goes on and 1 s after it, other moves that get the player away 30 %. Repeating or a fall ends both. `createComboing({ guards: true })` has `combo.harm`, the share that is left, `hurt()` in `arena/view.js` asks for it. It does not help against own bullets
 - `match.last` is the last kill: `who`, `points`, `times` of the combo, `by` = `head`, `melee` or nothing, `ago` = s before it when its combo began, `moves`
 
+## Menu
+The new menu (Deadstunt) is HTML over the picture of the game, in `menu/`. Until all of it is written only `?menu=new` in the address shows it, `NEW_MENU` of `menu/switch.js` says so, and what stands behind it needs no version. Screens of the stage stay as they were and say which page is open, only without anything drawn on them.
+
+`menu/index.js` has what all pages share: the logo, the title, tabs, Back, keys, the song (`song.js`) and brass. Any stage can have it: `createMenu(host, { act, join })` before `createStage3d` (its keys have to come first), `menu.join(stage)` after it, `menu.show(id)` in `onScreen` and `menu.frame()` in `paint`.
+
+A page is a file `menu/<page>.js`, its styles `menu/<page>.css` with a link in `index.html`, and a line in `menu/pages.js`. The end of the name of a screen finds it, so `menu-settings` and `range-settings` open `settings` and every `-away` opens `pause`. A page of one screen alone has its whole name there (`'duel-over'`).
+
+| | |
+| --- | --- |
+| `title` | an English text, or a function of the data |
+| `place` | `'film'` maps go by behind it (this is also when it is missing), `'range'` the range, `'game'` a game that stands: no shade and no logo |
+| `layout` | missing = a page with the title, tabs, a panel and Back; `'l2'` = the row of growing words, `page.words()`; the panel is then shown only by own styles |
+| `back` | the action of Esc. `'back'` or missing = there is a button Back too, `''` = Esc does nothing |
+| `watch(data)` | the page is written again whenever this changes, and after a change of the settings or the language |
+| `draw(page)` | writes HTML into `page.box` |
+| `does` | `{ name(button, page) }` for `data-do="name"`. What is not there goes to `act()`, the action `do:<name>` of the stage |
+| `key(e, page)` | gets every key first, `true` = nobody else does |
+| `leave(page)` | another page opens or the menu closes |
+
+`page` = `{ id, box, data, stage, act(id), join(code), tabs(list, now, pick), words(list), redraw(), focus(name), sound(name), hold }`, `page.id` is the whole name of the screen. While `page.hold` is true nothing is written again, for a slider that is held. `data-f="name"` keeps the focus, `data-roll` how far a list is rolled, `data-press` and `data-hover` name a sound. `.slab`, `.push`, `.pay` and `.roll` are in `menu/menu.css`, and `esc`, `t` (= `tr`), `pic`, `tierOf`, `BRASS` and `LOCK` in `menu/kit.js`. The text for `t()` is written right in it, otherwise `npm run lang` does not see it. The page around paints every button under the mouse, so a button with a background needs its own `:hover`. `cqw` is a hundredth of the width of the picture.
+
 ## Loadout
 In the main menu or in a pause the player picks one long weapon (key 1) and one pistol (key 2), a sight, a thing on the muzzle, a grip under the handguard, a laser or a light and skins for each. The range and the duel use them, the zombies only the skins, and the browser remembers them. K in the game changes the same choice of what is on the muzzle, L switches the laser or the light on and off.
 - The screen is a grid of weapons, and a click on one takes it and goes on to grids of what can be put on it: tabs over them say Weapon, Sight, Muzzle, Grip, Laser & light, Skin, only those the weapon has. `desk` in `ui/loadout.js` is where the player is, `game/showcase.js` turns the 3D weapon and brings it near by it. Back and Esc go from a part to the weapons first, `packs()` in `ui/menu.js` does it for every place
@@ -684,6 +705,8 @@ A body on the ground is `body-fall` (`force`, `distance`, `ground`), an arm, a l
 Levels were set by measuring, `npm test` checks that every event has a sound and that force changes it.
 
 **Rewards** (moves of a combo, points for a kill, a new level, upgrades) are one file, `sound/street.mp4`, made with `sound/street.js` by `tools/sound/street.py dark`: a growling 808, a hard kick and low blows. `street.py beat` (drums, 808, a cowbell) or `street.py steel` (doors, bolts, concrete) puts another kit there, with the same names, so nothing else changes. Kills and levels come together with a shot, so they are on its bus: on another one the shot would hold them down.
+
+**The menu** has twenty light touches in one file, `sound/menu.mp4`, made with `sound/menu.js` by `tools/sound/menu.py`, all of it computed. They are in Sounds, Adaptive, folder Menu, each in three versions (`kit`: `tap`, `rim`, `bell`). What plays them comes with the new menu. The sound of a word is timed to its letter that turns over (0.42 s), after a change of that animation change `turn()` in `menu.py` and make them again.
 
 ### Recordings
 | File | Source | Licence |
