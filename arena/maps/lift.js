@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { LIFT, SOUTH, T } from './plan.js';
 
-const AWAY = -60, { max, abs } = Math;   // m under the ground, where a wall is that is not there now
+const AWAY = -60, { abs } = Math;   // m under the ground, where a wall is that is not there now
 export function createDoors(scene, m, kit) {
   const w = LIFT.door / 2, light = new THREE.PointLight('#fff1d8', 1, 5.5, 2), wall = kit.solid(LIFT.door, LIFT.high, 0.1, [0, 0, SOUTH], 'metal', { shot: false, cases: false }).walls[0];
   const mesh = (geo, material, x, y, z) => { const o = new THREE.Mesh(geo, material); o.position.set(x, y, z); o.updateMatrix(); o.matrixAutoUpdate = false; o.raycast = () => {}; scene.add(o); return o; };
@@ -38,6 +38,5 @@ export function createDoors(scene, m, kit) {
     surround(gun) { for (const o of leaves) gun.target(o, 'metal', { still: false }); }
   };
   doors.open = 1;
-  void max;
   return doors;
 }

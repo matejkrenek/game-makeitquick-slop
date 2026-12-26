@@ -4,7 +4,7 @@ import { makeSurface, rough, tiled } from 'engine';
 import { photo } from '../../duel/maps/surfaces/photo.js';
 import { blend, canvasTexture, clamp, dice, soft, spotted } from '../../duel/maps/large/kit.js';
 
-const { PI, sin, cos, abs, min, floor } = Math;
+const { PI, sin, cos, abs, min, max, floor } = Math;
 export const WORDS = ['RECEPTION', 'WARD', 'LABORATORY', 'SURGERY', 'STORAGE', 'CANTEEN', 'MORGUE', 'OFFICE', 'RADIOLOGY', 'PHARMACY', 'EXIT', 'LIFT', 'THEY HEAR YOU', 'DO NOT SLEEP', 'NO WAY OUT', 'HE IS STILL OPERATING'];
 const PRINTED = 12;   // the rest is written with fingers
 let made = null;

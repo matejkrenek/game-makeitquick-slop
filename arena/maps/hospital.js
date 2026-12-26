@@ -7,7 +7,7 @@ import { frame, wall } from '../../duel/maps/large/build.js';
 import { WORDS, createMaterials } from './hospital-surfaces.js';
 import { DRAW, bag, cabin, quarter } from './hospital-things.js';
 import { createDoors } from './lift.js';
-import { HIGH, LIFT, ROOMS, SOUTH, T, areaOf, middle, placeOf, planFloor } from './plan.js';
+import { HIGH, LAMPS, LIFT, ROOMS, SOUTH, T, areaOf, middle, placeOf, planFloor } from './plan.js';
 import { bareTree, darkRoom, doorGate, flicker, pipe, pulse, roomOf, signals, windowGate } from './things.js';
 
 const TILE = 1.35, { PI, sin, cos, abs, min, max, floor } = Math, MOON = [0.42, 0.62, -0.66], NEAR = T / 2 + 0.02;
@@ -35,7 +35,7 @@ export default (seed = 7) => {
 };
 
 async function build(stage, base, m, plan, gates) {
-  const rest = pace(), { scene } = stage, { zones, box, items } = plan, theme = THEMES[plan.theme], kit = createKit(stage, m, base, { quiet: ['lino', 'check', 'white', 'blood', 'wet', 'grime', 'glow', 'gloom'] }), rnd = dice(plan.seed % 99991 + 17);
+  const rest = pace(), { scene } = stage, { zones, items } = plan, theme = THEMES[plan.theme], kit = createKit(stage, m, base, { quiet: ['lino', 'check', 'white', 'blood', 'wet', 'grime', 'glow', 'gloom'] }), rnd = dice(plan.seed % 99991 + 17);
   kit.ground(56, 56, 'tile');
   for (const o of zones) {
     const [x0, z0, x1, z1] = o.rect, look = ROOMS[o.type]?.look ?? 'check', { ground } = ROOMS[o.type] ?? { ground: 'tile' };
@@ -54,15 +54,14 @@ async function build(stage, base, m, plan, gates) {
   await rest();
   await kit.finish();
   await rest();
-  const doors = createDoors(scene, m, kit), light = lights(scene, plan, theme, m), at = [0, HIGH - 0.35, middle(zones.find(o => o.kind === 'foyer').rect)[1]];
-  const [x0, z0, x1, z1] = box, moon = sunlight(scene, '#b4cdff', 7, MOON, [23, 20], { high: HIGH });
+  const doors = createDoors(scene, m, kit), light = lights(scene, plan, theme, m);
+  const moon = sunlight(scene, '#b4cdff', 7, MOON, [23, 20], { high: HIGH });
   scene.add(new THREE.HemisphereLight(theme.sky, '#74786e', 0.88));
   scene.environmentIntensity = 0.42;
   scene.fog = new THREE.FogExp2('#0f1716', 0.014);
   scene.add(sky({ low: [0.09, 0.13, 0.2], high: [0.015, 0.03, 0.07], sun: [0.8, 0.9, 1], way: MOON, clouds: 0.5, cloud: [0.06, 0.08, 0.12], stars: 1.2 }));
   const warn = signals(scene, plan.gates.map((d, i) => ({ at: [d.at[0] + (T / 2 + 0.06) * sin(d.turn), 2.72, d.at[1] + (T / 2 + 0.06) * cos(d.turn)], turn: d.turn, shape: new THREE.SphereGeometry(0.085, 14, 8, 0, 2 * PI, 0, PI / 2).rotateX(PI / 2), gate: gates[i] })));
   const motes = createMotes(scene, { sun: moon, lamps: [light.middle], count: 700, box: [13, 3, 13], size: 0.0055, color: [0.8, 0.9, 1], dim: 0.05, drift: [0.015, -0.008, 0.01] });
-  void at; void x0; void z0; void x1; void z1;
   return { surround(gun) { kit.surround(gun); doors.surround(gun); }, lift: doors, number: m.number, update(dt) { motes.update(dt); warn.update(dt); light.update(dt); } };
 }
 
@@ -71,6 +70,7 @@ function lights(scene, plan, theme, m) {
   m.tube1.color.setRGB(9, 11, 10); m.tube2.color.setRGB(9, 11, 10);   // the floor before may have left them dark
   const put = ([x, z], color, power, far, y = HIGH - 0.35) => lamp(scene, new THREE.Vector3(x, y, z), color, power, far), bad = [], { zones } = plan;
   const all = plan.lit.map((o, i) => { const { type } = zones[o.zone], l = put(o.at, type === 'corridor' ? theme.hall : type === 'surgery' ? '#d9f4ff' : type === 'foyer' ? '#e3f5ea' : theme.rooms[i % theme.rooms.length], o.power, o.far, type === 'surgery' ? 2.1 : HIGH - 0.35); if (o.bad) bad.push(l); return l; });
+  while (all.length < LAMPS - 3) all.push(put(plan.start, '#000000', 0, 0.1));   // a small floor has less of them, but the number may not change: it would make every shader again
   // Whoever comes from two of the gates is seen as a shadow before a red light first
   const alarm = plan.gates.slice(0, 2).map(d => put([d.at[0] + 1.7 * sin(d.turn), d.at[1] + 1.7 * cos(d.turn)], '#ff2a16', 13, 7, 2.55));
   const run = [...bad.map((l, i) => flicker([l], { seed: 1 + 4 * i, glow: m['tube' + (i + 1)] })), pulse(alarm)];
