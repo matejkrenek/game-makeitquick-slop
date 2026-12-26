@@ -3,7 +3,7 @@
 //   const kit = createKit(stage, materials, base); kit.twice(() => kit.block('wood', 2, 1, 1, [4, 0, -3], 'wood')); await kit.finish(); return { surround: kit.surround };
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { pace, turned } from 'engine';
+import { alone, pace, turned } from 'engine';
 import { breakMerged, breaksOf } from '../../../arena/kit.js';
 import { slabsOf } from './slabs.js';
 
@@ -260,13 +260,20 @@ export function many(scene, geo, material, count, put, { color = null, cast = fa
   scene.add(mesh);
   return mesh;
 }
+// Inside of `surfaces` of a map it is drawn a moment later, each one between two pictures of the page
 export function canvasTexture(w, h, draw, { srgb = true } = {}) {
   const c = Object.assign(document.createElement('canvas'), { width: w, height: h });
-  draw(c.getContext('2d', { willReadFrequently: true }), w, h);
+  alone(() => draw(c.getContext('2d', { willReadFrequently: true }), w, h));
   const t = new THREE.CanvasTexture(c);
   if (srgb) t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 8;
   return t;
+}
+// Out of focus: all that `draw` draws is blurred at once. `g.filter` for every shape on its own takes seconds
+export function blurred(g, w, h, px, draw) {
+  const m = 4 * px, c = Object.assign(document.createElement('canvas'), { width: w + 2 * m, height: h + 2 * m }), sharp = c.getContext('2d', { willReadFrequently: true });
+  sharp.translate(m, m); draw(sharp);
+  g.filter = `blur(${px}px)`; g.drawImage(c, -m, -m); g.filter = 'none';
 }
 // Under a roof there is less light from the sky. rooms = [[x0, z0, x1, z1, top], ...] in the world, one shader for all materials of the map
 export function sheltered(materials, rooms, dark = 0.7) {

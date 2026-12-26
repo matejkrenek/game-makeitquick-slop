@@ -4,11 +4,13 @@ import { free, sees } from '../engine/3d/cameraman.js';
 
 const BESIDE = 0.5, NEAR = 0.34, AWAY = 3.1, FOV = 40, { sin, cos, atan2, PI } = Math;   // m from the middle to each of them, m a body needs, m of the camera
 const BACK = [0.75, 0.6, 0.45], CLOSER = 0.42, OUT = 0.98;   // m behind the two; with four m from the middle to the two in front and to those behind
+const ROUND = 9;   // m: walls further from the place are not in anybody's way
 const stands = (walls, x, z) => !walls.some(({ min: a, max: b }) => b.y > 0.15 && a.y < 1.8 && x > a.x - NEAR && x < b.x + NEAR && z > a.z - NEAR && z < b.z + NEAR);
 const behind = (fighters, [x, z], w, side, d) => (fighters < 3 ? [] : fighters < 4 ? [0] : [OUT, -OUT, 0].slice(0, fighters - 2)).map(o => [x - w[0] * d + side[0] * o, z - w[2] * d + side[1] * o]);
-export function pairOf({ show, walls, fighters = 2 }) {
+export function pairOf({ show, walls: all, fighters = 2 }) {
   const APART = fighters > 3 ? CLOSER : BESIDE;
   const [X, Z] = show.at, toward = atan2(show.eye[0] - X, show.eye[2] - Z);   // from the fighter to the camera of the menu
+  const walls = all.filter(({ min: a, max: b }) => a.x < X + ROUND && b.x > X - ROUND && a.z < Z + ROUND && b.z > Z - ROUND);
   let best = null;
   for (let r = 0; r <= 2.01; r += 0.4) for (let i = 0; i < (r ? 8 : 1); i++) {
     const x = X + r * sin(i * PI / 4), z = Z + r * cos(i * PI / 4);

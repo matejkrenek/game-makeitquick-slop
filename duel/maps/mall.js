@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { createMotes, makeSurface, pace, rough, tiled } from 'engine';
 import { photo } from './surfaces/photo.js';
-import { blend, canvasTexture, chamfer, createKit, dice, lamp, many, sheltered, sky, soft, sunlight, upright } from './large/kit.js';
+import { blend, blurred, canvasTexture, chamfer, createKit, dice, lamp, many, sheltered, sky, soft, sunlight, upright } from './large/kit.js';
 import { cells } from './large/build.js';
 import { tree, twigs } from './large/trees.js';
 import { APART, AREA, CORE, DECK, EDGE, EDGES, HALF, LINES, ROOF, SHOP, SPAWNS, START, STEP, SURFACES, TREAD, UP, X, Z } from './mall/plan.js';
@@ -411,18 +411,20 @@ function createMaterials() {
   // A street on a bright day, out of focus
   const street = canvasTexture(1024, 800, (g, W, H) => {
     const rnd = dice(5), s = g.createLinearGradient(0, 0, 0, H); s.addColorStop(0, '#9cc3ea'); s.addColorStop(0.55, '#dbe9f3'); s.addColorStop(1, '#eee9de'); g.fillStyle = s; g.fillRect(0, 0, W, H);
-    g.filter = 'blur(5px)';
-    for (let i = 0, x = -30; x < W; i++) { const w = rnd.of(120, 230), h = rnd.of(300, 520), y = 640 - h; g.fillStyle = ['#c9b59c', '#b9a08a', '#d8cdbd', '#a9b0b5'][i % 4]; g.fillRect(x, y, w, h); g.fillStyle = 'rgba(70,88,104,.55)'; for (let v = y + 24; v < 560; v += 52) for (let u = x + 16; u < x + w - 26; u += 40) g.fillRect(u, v, 20, 30); x += w; }
-    g.fillStyle = '#a8a39a'; g.fillRect(0, 640, W, 160); g.fillStyle = '#d0cabe'; g.fillRect(0, 712, W, 88);
-    for (let i = 0; i < 5; i++) { const x = 90 + i * 215, r = rnd.of(70, 100); g.fillStyle = '#6c5a48'; g.fillRect(x - 7, 500, 14, 180); for (let k = 0; k < 16; k++) { g.fillStyle = rnd.pick(['#7f9d5c', '#93ad6b', '#6b8a50']); g.beginPath(); g.arc(x + rnd.of(-r, r) * 0.7, 430 + rnd.of(-r, r) * 0.8, r * 0.45, 0, 7); g.fill(); } }
-    for (const [x, c] of [[250, '#b5443a'], [640, '#e8e8e8'], [850, '#34506e']]) { g.fillStyle = c; g.beginPath(); g.roundRect(x, 652, 150, 38, 14); g.fill(); g.beginPath(); g.roundRect(x + 28, 628, 88, 34, 14); g.fill(); }
-    g.filter = 'none';
+    blurred(g, W, H, 5, g => {
+      for (let i = 0, x = -30; x < W; i++) { const w = rnd.of(120, 230), h = rnd.of(300, 520), y = 640 - h; g.fillStyle = ['#c9b59c', '#b9a08a', '#d8cdbd', '#a9b0b5'][i % 4]; g.fillRect(x, y, w, h); g.fillStyle = 'rgba(70,88,104,.55)'; for (let v = y + 24; v < 560; v += 52) for (let u = x + 16; u < x + w - 26; u += 40) g.fillRect(u, v, 20, 30); x += w; }
+      g.fillStyle = '#a8a39a'; g.fillRect(0, 640, W, 160); g.fillStyle = '#d0cabe'; g.fillRect(0, 712, W, 88);
+      for (let i = 0; i < 5; i++) { const x = 90 + i * 215, r = rnd.of(70, 100); g.fillStyle = '#6c5a48'; g.fillRect(x - 7, 500, 14, 180); for (let k = 0; k < 16; k++) { g.fillStyle = rnd.pick(['#7f9d5c', '#93ad6b', '#6b8a50']); g.beginPath(); g.arc(x + rnd.of(-r, r) * 0.7, 430 + rnd.of(-r, r) * 0.8, r * 0.45, 0, 7); g.fill(); } }
+      for (const [x, c] of [[250, '#b5443a'], [640, '#e8e8e8'], [850, '#34506e']]) { g.fillStyle = c; g.beginPath(); g.roundRect(x, 652, 150, 38, 14); g.fill(); g.beginPath(); g.roundRect(x + 28, 628, 88, 34, 14); g.fill(); }
+    });
   });
   // A lit room behind a window: things on stands, somebody will buy them tomorrow
   const room = canvasTexture(1024, 640, (g, W, H) => {
     const rnd = dice(61), s = g.createLinearGradient(0, 0, 0, H); s.addColorStop(0, '#fff4e0'); s.addColorStop(0.7, '#d9c5aa'); s.addColorStop(1, '#8a735a'); g.fillStyle = s; g.fillRect(0, 0, W, H);
-    g.filter = 'blur(2px)'; g.fillStyle = 'rgba(110,84,58,.55)'; for (const y of [170, 290, 410]) g.fillRect(60, y, W - 120, 10); for (const y of [170, 290, 410]) for (let x = 76; x < W - 110; x += rnd.of(34, 80)) { const h = rnd.of(26, 84); g.fillStyle = rnd.pick([...BRIGHT, '#efe2cb', '#c9b08c', '#8fa7a0']); g.fillRect(x, y - h, rnd.of(18, 44), h); }
-    for (const x of [230, 500, 780]) { g.fillStyle = '#f3eadb'; g.fillRect(x - 60, 520, 120, 120); g.fillStyle = rnd.pick(BRIGHT); g.beginPath(); g.ellipse(x, 474, 40, 50, 0, 0, 7); g.fill(); } g.filter = 'none';
+    blurred(g, W, H, 2, g => {
+      g.fillStyle = 'rgba(110,84,58,.55)'; for (const y of [170, 290, 410]) g.fillRect(60, y, W - 120, 10); for (const y of [170, 290, 410]) for (let x = 76; x < W - 110; x += rnd.of(34, 80)) { const h = rnd.of(26, 84); g.fillStyle = rnd.pick([...BRIGHT, '#efe2cb', '#c9b08c', '#8fa7a0']); g.fillRect(x, y - h, rnd.of(18, 44), h); }
+      for (const x of [230, 500, 780]) { g.fillStyle = '#f3eadb'; g.fillRect(x - 60, 520, 120, 120); g.fillStyle = rnd.pick(BRIGHT); g.beginPath(); g.ellipse(x, 474, 40, 50, 0, 0, 7); g.fill(); }
+    });
   });
   const stripes = canvasTexture(256, 256, (g, n) => { g.fillStyle = '#d8a61c'; g.fillRect(0, 0, n, n); g.fillStyle = '#151515'; for (let k = -n; k < n; k += n / 2) { g.beginPath(); g.moveTo(k, n); g.lineTo(k + n / 4, n); g.lineTo(k + n * 1.25, 0); g.lineTo(k + n, 0); g.fill(); } }); stripes.wrapS = stripes.wrapT = THREE.RepeatWrapping; stripes.repeat.set(2.6, 2.6);
   const clear = o => new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, depthWrite: false, roughness: 0.03, metalness: 0.1, envMapIntensity: 1.5, ...o });
