@@ -353,6 +353,28 @@ Made by `tools/sound/takes.py`, do not edit. `arms` is the npm package `@adatech
 | case-metal-4 | arms:armas/casing_drop_metal_02.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
 | case-metal-5 | arms:armas/casing_drop_metal_03.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
 | case-metal-6 | arms:armas/casing_drop_metal_03.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
+| hound-growl-1 | fsd:395921 | locontrario23 | CC0 1.0 | https://freesound.org/s/395921/ |
+| hound-growl-2 | fsd:395921 | locontrario23 | CC0 1.0 | https://freesound.org/s/395921/ |
+| hound-growl-3 | fsd:395921 | locontrario23 | CC0 1.0 | https://freesound.org/s/395921/ |
+| hound-growl-4 | fsd:337167 | akiuee | CC0 1.0 | https://freesound.org/s/337167/ |
+| hound-growl-5 | fsd:337167 | akiuee | CC0 1.0 | https://freesound.org/s/337167/ |
+| hound-growl-6 | fsd:337167 | akiuee | CC0 1.0 | https://freesound.org/s/337167/ |
+| hound-snarl-1 | fsd:434049 | klangfabrik | CC0 1.0 | https://freesound.org/s/434049/ |
+| hound-snarl-2 | fsd:434049 | klangfabrik | CC0 1.0 | https://freesound.org/s/434049/ |
+| hound-snarl-3 | fsd:341090 | strongbot | CC0 1.0 | https://freesound.org/s/341090/ |
+| hound-snarl-4 | fsd:341090 | strongbot | CC0 1.0 | https://freesound.org/s/341090/ |
+| hound-snarl-5 | fsd:427871 | larebl | CC0 1.0 | https://freesound.org/s/427871/ |
+| hound-snarl-6 | fsd:427871 | larebl | CC0 1.0 | https://freesound.org/s/427871/ |
+| hound-bark-1 | fsd:332176 | ivolipa | CC0 1.0 | https://freesound.org/s/332176/ |
+| hound-bark-2 | fsd:332176 | ivolipa | CC0 1.0 | https://freesound.org/s/332176/ |
+| hound-bark-3 | fsd:332176 | ivolipa | CC0 1.0 | https://freesound.org/s/332176/ |
+| hound-bark-4 | fsd:332176 | ivolipa | CC0 1.0 | https://freesound.org/s/332176/ |
+| hound-bark-5 | fsd:418156 | 14FPanskaZummer_Jakub | CC0 1.0 | https://freesound.org/s/418156/ |
+| hound-bark-6 | fsd:418156 | 14FPanskaZummer_Jakub | CC0 1.0 | https://freesound.org/s/418156/ |
+| hound-whine-1 | fsd:118969 | esperri | CC0 1.0 | https://freesound.org/s/118969/ |
+| hound-whine-2 | fsd:118969 | esperri | CC0 1.0 | https://freesound.org/s/118969/ |
+| hound-whine-3 | fsd:118969 | esperri | CC0 1.0 | https://freesound.org/s/118969/ |
+| hound-whine-4 | fsd:118968 | esperri | CC0 1.0 | https://freesound.org/s/118968/ |
 | on-asphalt-1 | arms:personagem/footstep_concrete_run_01.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
 | on-asphalt-2 | arms:personagem/footstep_concrete_run_02.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
 | on-asphalt-3 | arms:personagem/footstep_concrete_run_03.ogg | Oculus Audio Pack 1, Oculus VR, LLC | CC BY, cut | https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ |
