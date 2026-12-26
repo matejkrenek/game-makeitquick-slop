@@ -4,7 +4,7 @@ There are three kits, `beat` (808, drums, dirty cowbell, scratch), `dark` (a gro
     pip install numpy scipy        (and ffmpeg)
     python tools/sound/street.py beat|dark|steel [folder for the downloaded package]
 
-Writes sound/street.mp4 and sound/street.js. Which event plays what is in sound/cues.js. Recordings are from the same package as in takes.py, only CC0 ones.
+Writes sound/street.mp4 and sound/street.js. Which event would play what is in sound/spare.js. Recordings are from the same package as in takes.py, only CC0 ones.
 """
 import io, json, subprocess, sys, tarfile, tempfile, urllib.request
 from pathlib import Path

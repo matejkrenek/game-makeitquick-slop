@@ -1,30 +1,30 @@
-// The sounds of the menu, run by `npm test`: every one that a button can ask for exists in all versions, and each version is heard alone
+// The sounds of the menu, run by `npm test`: whatever a page asks for exists, and the sets that were put aside are only in the Sounds view
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { CUES, ROOMS, addAdaptive, plan } from '../../engine/sound/adaptive.js';
-import { menu } from '../../sound/menu.js';
+import { sounds } from '../../engine/sound/sounds.js';
 
 const parts = new URL('../../engine/sound/parts.js', import.meta.url).href;
-registerHooks({ resolve: (name, context, next) => name === 'engine' ? { url: `data:text/javascript,export * as soundParts from '${parts}'; export const createSampler = null, createLanguage = () => ({ set() {} })`, shortCircuit: true } : next(name, context) });
-const { adaptive } = await import('../../sound/cues.js');
-const { takes } = await import('../../sound/takes.js');
-addAdaptive({ takes, adaptive });
-const source = readFileSync(new URL('../../menu/sounds.js', import.meta.url), 'utf8'), names = Object.keys(menu.tap);
+registerHooks({ resolve: (name, context, next) => name === 'engine' ? { url: `data:text/javascript,export * as soundParts from '${parts}'; export const createUiSounds = null, createLanguage = () => ({ set() {} })`, shortCircuit: true } : next(name, context) });
+const { RULES, SOUNDS } = await import('../../menu/sounds.js');
+const { adaptive } = await import('../../sound/cues.js'), { takes } = await import('../../sound/takes.js');
+const { spare, spareTakes } = await import('../../sound/spare.js');
+const known = name => ['', 'hover', 'press', 'deny'].includes(name) || name in SOUNDS;
 
-test('all versions have the same sounds and only the chosen one is heard', () => {
-  for (const [kit, list] of Object.entries(menu)) {
-    assert.deepEqual(Object.keys(list), names, kit);
-    for (const id of names) assert.deepEqual(plan(CUES.find(c => c.id === 'menu-' + id), { ...ROOMS.dry, kit, value: 0.5 }).map(p => p.take), [`menu-${kit}-${id}`]);
+test('what pages and buttons ask for exists', () => {
+  for (const id of Object.values(SOUNDS)) assert.ok(sounds.some(s => s.id === id), id);
+  for (const [, ...names] of RULES) for (const name of names) assert.ok(known(name), name);
+  for (const file of readdirSync(new URL('../../menu/', import.meta.url)).filter(f => f.endsWith('.js') && f !== 'sounds.js')) {
+    const text = readFileSync(new URL('../../menu/' + file, import.meta.url), 'utf8');
+    for (const [, of, by] of text.matchAll(/data-(?:press|hover)="(\w*)"|page\.sound\('(\w+)'\)/g)) assert.ok(known(of ?? by), `${file}: ${of ?? by}`);
   }
 });
-test('what buttons ask for exists and the version of the game too', () => {
-  const rules = source.slice(source.indexOf('export const RULES'), source.indexOf('];', source.indexOf('export const RULES')));
-  for (const [, name] of rules.matchAll(/, '(\w+)'/g)) assert.ok(names.includes(name), name);
-  for (const [, name] of source.matchAll(/play\('(\w+)'/g)) assert.ok(names.includes(name), name);
-  assert.ok(menu[source.match(/KIT = '(\w+)'/)[1]]);
-});
-test('they stay short, only a melody is longer', () => {
-  for (const list of Object.values(menu)) for (const [id, spans] of Object.entries(list)) for (const [from, to] of spans) assert.ok(to - from < (id === 'unlock' || id === 'hover' ? 0.45 : 0.3), id);
+test('sounds put aside are whole and the game has none of them', () => {
+  const ids = Object.values(adaptive).flat().map(c => c.id), aside = Object.values(spare).flat();
+  for (const { id, layers } of aside) { assert.ok(!ids.includes(id), id); for (const l of layers) assert.ok(spareTakes[l.take], l.take); }
+  for (const c of Object.values(adaptive).flat()) for (const l of c.layers) assert.ok(!l.take || takes[l.take], `${c.id}: ${l.take}`);
+  addAdaptive({ takes: spareTakes, adaptive: spare });
+  for (const kit of ['tap', 'rim', 'bell']) assert.deepEqual(plan(CUES.find(c => c.id === 'menu-press'), { ...ROOMS.dry, kit }).map(p => p.take), [`menu-${kit}-press`]);
 });

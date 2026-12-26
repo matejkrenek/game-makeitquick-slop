@@ -24,9 +24,9 @@ const BIG = { weapon: [12.8, 6.4], finish: [14, 10.5], hat: [10, 6.6], mask: [11
 const worn = (kind, id, picture) => id && id !== 'none' ? `<i class="worn" style="--tier:${TIERS[tierOf(kind, id)].tint}">${pic(picture, ...BIG[kind] ?? [9.6, 6.2])}</i>` : '';
 const slot = (id, thing, name, value, on) => `<button class="slot ${on ? 'on' : ''} ${thing ? '' : 'empty'}" data-f="slot-${id}" data-do="part" data-id="${id}" aria-pressed="${!!on}">${thing}<b>${esc(t(name))}</b><small>${esc(t(value))}</small></button>`;
 // One thing to choose. id = null: nothing of it, mine = false: the player does not have it yet
-function tile({ kind, id, name, note = '', on, picture, press = 'equip' }) {
+function tile({ kind, id, name, note = '', on, picture }) {
   const mine = id === null || collection.owns(kind, id), tier = TIERS[tierOf(kind, id)], label = t(name);
-  return `<button class="tile ${on ? 'on' : ''} ${mine ? '' : 'no'}" data-f="tile-${kind}-${id}" data-do="${mine ? 'take' : 'not'}" data-press="${mine ? press : 'deny'}" data-kind="${kind}" data-id="${id ?? ''}" ${mine ? `aria-pressed="${!!on}"` : 'aria-disabled="true"'} title="${esc(label)}" style="--tier:${id === null ? 'var(--base)' : tier.tint}">${picture}${mine ? '' : LOCK}<b>${esc(label)}</b>${!mine ? `<small>${esc(t(tier.name))}</small>` : note ? `<small>${esc(note)}</small>` : ''}</button>`;
+  return `<button class="tile ${on ? 'on' : ''} ${mine ? '' : 'no'}" data-f="tile-${kind}-${id}" data-do="${mine ? 'take' : 'not'}" data-press="${mine ? 'press' : 'deny'}" data-kind="${kind}" data-id="${id ?? ''}" ${mine ? `aria-pressed="${!!on}"` : 'aria-disabled="true"'} title="${esc(label)}" style="--tier:${id === null ? 'var(--base)' : tier.tint}">${picture}${mine ? '' : LOCK}<b>${esc(label)}</b>${!mine ? `<small>${esc(t(tier.name))}</small>` : note ? `<small>${esc(note)}</small>` : ''}</button>`;
 }
 // A colour or a camouflage
 const SPOTS = [[15, 30, 30, 27], [85, 75, 34, 31], [60, 15, 20, 18]];
@@ -38,7 +38,7 @@ function swatches(kind) {
   const list = listOf(kind).map(([id, name]) => ({ id, name }));
   return `<div class="dyes"><header><b>${esc(t('Colour'))}</b><span>${count(kind, list)}</span></header><div>${sorted(kind, list).map(({ id, name }) => {
     const mine = collection.owns(kind, id), on = wornNow(kind) === id;
-    return `<button class="dye ${on ? 'on' : ''} ${mine ? '' : 'no'}" data-f="dye-${id}" data-do="${mine ? 'take' : 'not'}" data-press="${mine ? 'paint' : 'deny'}" data-kind="${kind}" data-id="${id}" ${mine ? `aria-pressed="${on}"` : 'aria-disabled="true"'} title="${esc(t(name) + (mine ? '' : `, ${t(TIERS[tierOf(kind, id)].name)}`))}" style="${paint(id)}">${mine ? '' : LOCK}</button>`;
+    return `<button class="dye ${on ? 'on' : ''} ${mine ? '' : 'no'}" data-f="dye-${id}" data-do="${mine ? 'take' : 'not'}" data-press="${mine ? 'press' : 'deny'}" data-kind="${kind}" data-id="${id}" ${mine ? `aria-pressed="${on}"` : 'aria-disabled="true"'} title="${esc(t(name) + (mine ? '' : `, ${t(TIERS[tierOf(kind, id)].name)}`))}" style="${paint(id)}">${mine ? '' : LOCK}</button>`;
   }).join('')}</div></div>`;
 }
 
@@ -67,8 +67,8 @@ function gun() {
   const list = kept.options(weapon.id, what), now = what === 'finish' ? skinNow() : kept.fitted(weapon.id, what), option = now && list.find(o => o.id === now), areas = what === 'finish' ? areasOf(weapon) : [];
   return {
     slots, head: NAMES[what], count: count(what, list), note: option && what !== 'finish' ? sayEffect(option, weapon.data) : '',
-    over: areas.length > 1 ? `<div class="areas">${['', ...areas].map(area => `<button data-f="area-${area}" data-do="area" data-press="tab" data-id="${area}" aria-pressed="${area === areaNow()}">${esc(t(area ? areaName(area) : 'Whole weapon'))}</button>`).join('')}</div>` : '',
-    list: tile({ kind: what, id: null, name: BARE[what], on: now === null, picture: NOTHING }) + sorted(what, list).map(o => tile({ kind: what, id: o.id, name: short(o.name), note: what === 'finish' ? '' : sayEffect(o, weapon.data), on: now === o.id, picture: pic(`${what}-${o.id}`, 6, 3.3), press: what === 'finish' ? 'paint' : 'equip' })).join('')
+    over: areas.length > 1 ? `<div class="areas">${['', ...areas].map(area => `<button data-f="area-${area}" data-do="area" data-id="${area}" aria-pressed="${area === areaNow()}">${esc(t(area ? areaName(area) : 'Whole weapon'))}</button>`).join('')}</div>` : '',
+    list: tile({ kind: what, id: null, name: BARE[what], on: now === null, picture: NOTHING }) + sorted(what, list).map(o => tile({ kind: what, id: o.id, name: short(o.name), note: what === 'finish' ? '' : sayEffect(o, weapon.data), on: now === o.id, picture: pic(`${what}-${o.id}`, 6, 3.3) })).join('')
   };
 }
 const short = name => name && t(name).replace(/ (sights?|grip)$/, '');
