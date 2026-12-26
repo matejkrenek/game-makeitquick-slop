@@ -3,11 +3,12 @@ import { achievements } from './achievements.js';
 import { consent, welcome } from './ask.js';
 import { crates } from './crates.js';
 import { home } from './home.js';
+import { loadout } from './loadout.js';
 import { merchant } from './merchant.js';
 import { modes } from './modes.js';
 
 export const PAGES = {
-  '': home, achievements, consent, welcome, modes, crates,
+  '': home, achievements, consent, welcome, modes, crates, loadout,
   shop: merchant,
   empty: { title: '', draw() {} }
 };

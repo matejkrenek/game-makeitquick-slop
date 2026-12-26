@@ -11,7 +11,8 @@ import { settings } from './settings.js';
 import { AREAS } from '../weapons/finishes.js';
 import { swatch } from './wardrobe.js';
 
-const INK = '#f1efe9', LINE = 'rgba(241,239,233,.3)', NAMES = { sight: 'Sight', muzzle: 'Muzzle', grip: 'Grip', rail: 'Laser & light', finish: 'Skin' }, BARE = { sight: 'Its own', muzzle: 'Bare barrel', grip: 'No grip', rail: 'None', finish: 'Factory' }, { max, min } = Math;
+const INK = '#f1efe9', LINE = 'rgba(241,239,233,.3)', { max, min } = Math;
+export const NAMES = { sight: 'Sight', muzzle: 'Muzzle', grip: 'Grip', rail: 'Laser & light', finish: 'Skin' }, BARE = { sight: 'Its own', muzzle: 'Bare barrel', grip: 'No grip', rail: 'None', finish: 'Factory' };
 
 // What is being chosen: slot = which weapon, what = 'weapon' or a key of KEPT for it, area = what a skin goes on, '' = all of the weapon, turn = how the player turned the weapon, radians
 const heard = new Set();
@@ -25,13 +26,14 @@ export const desk = {
   on(f) { heard.add(f); },
   onNear: null   // (what, id) the mouse came over a card, id = null: over none, see game/showcase.js
 };
-const kindOf = () => loadout.weapon(desk.slot);   // null = the player has none yet
-const partsOf = kind => Object.keys(NAMES).filter(what => kind && loadout.options(kind.id, what).length);
+export const kindOf = () => loadout.weapon(desk.slot);   // null = the player has none yet
+export const partsOf = kind => Object.keys(NAMES).filter(what => kind && loadout.options(kind.id, what).length);
 // Areas that can be painted on it. Attachments only where something can be put on it, or where a scope belongs to it
-const areasOf = kind => !kind?.finishes?.length ? [] : Object.keys(AREAS).filter(area => area !== 'things' || kind.data.coat.areas.things || Object.keys(FITS).some(what => loadout.options(kind.id, what).length));
-const areaNow = () => areasOf(kindOf()).includes(desk.area) ? desk.area : '', areaName = area => kindOf().data.coat.called?.[area] ?? AREAS[area];
+export const areasOf = kind => !kind?.finishes?.length ? [] : Object.keys(AREAS).filter(area => area !== 'things' || kind.data.coat.areas.things || Object.keys(FITS).some(what => loadout.options(kind.id, what).length));
+export const areaNow = () => areasOf(kindOf()).includes(desk.area) ? desk.area : '';
+export const areaName = area => kindOf().data.coat.called?.[area] ?? AREAS[area];
 // The skin of that area. All of the weapon has one only when its areas have the same, undefined = they do not
-const skinNow = () => { const on = loadout.painted(kindOf()?.id), some = areaNow() ? [areaNow()] : areasOf(kindOf()); return some.every(a => on[a] === on[some[0]]) ? on[some[0]] : undefined; };
+export const skinNow = () => { const on = loadout.painted(kindOf()?.id), some = areaNow() ? [areaNow()] : areasOf(kindOf()); return some.every(a => on[a] === on[some[0]]) ? on[some[0]] : undefined; };
 export const conditions = { loadout_skin: ['Loadout: skins of a weapon are chosen', () => desk.what === 'finish'], loadout_things: ['Loadout: something else is chosen', () => desk.what !== 'finish'] };
 const dash = (g, x, y, w, h) => { g.strokeStyle = LINE; g.lineWidth = 0.9; g.beginPath(); g.moveTo(x + w / 2 - 6, y + h / 2); g.lineTo(x + w / 2 + 6, y + h / 2); g.stroke(); };
 function cardsOf(what) {
