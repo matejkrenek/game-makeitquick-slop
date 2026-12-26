@@ -701,6 +701,8 @@ The goal is a steady 180 frames per second at high quality and 2560 x 1440 on an
 - **Maps**: still things of one material joined into one mesh, at most one light with a shadow for the whole map and few small ones. A small lamp costs only where it shines, so keep its `distance` short
 - **No stops**: no new material, light or texture during a fight, all of it is made while the map is loading. No new objects in what runs in every frame
 
+Show FPS in Settings, Graphics draws the course of the whole game in the right top corner (`hud-fps` in `ui/play.js`, numbers in `game/frames.js`): the average and the slowest picture of every moment, 1% and 0.1% low as the average of the slowest pictures. Time in menus and with the page hidden does not count. A new match or a new game against zombies begins again (`frames.clear()`), another mode by itself.
+
 After 5 seconds of walking at one quality the range saves the frame rate, the slowest frame in ms, the size of the picture and the graphics card to the database as `trial/range-<quality>`. The rate is limited by the screen and by FPS limit in Settings, Graphics.
 
 | Graphics card | Quality | Picture | Frames per second | Slowest frame |

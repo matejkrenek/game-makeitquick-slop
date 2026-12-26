@@ -15,4 +15,4 @@ const GONE = ['hud-score', 'hud-focus', 'hud-weapons'], SPEED = /\{(fps|ping)\}/
 const idOf = ([type, { name }]) => type === 'text' || type === 'hud-message' ? name : type;
 export const hudOf = els => !NEW_HUD ? els : els
   .filter(one => !GONE.includes(idOf(one)) && one[1].show !== 'rounds')   // two in a match have the same standings as more
-  .map(one => SPEED.test(one[1].text) ? ['hud-fps', { a: 'lt', x: 12, y: 1, w: 40, h: 8 }] : [one[0], { ...one[1], ...PLACES[idOf(one)], ...idOf(one) === 'hud-hints' && one[1].y === -52 && { y: -20 } }]);
+  .map(one => SPEED.test(one[1].text) ? ['hud-fps', { a: 'rt', x: -12, y: 21, w: 112, h: 62 }] : [one[0], { ...one[1], ...PLACES[idOf(one)], ...idOf(one) === 'hud-hints' && one[1].y === -52 && { y: -20 } }]);

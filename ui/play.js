@@ -2,6 +2,7 @@
 import { FINISH, trickOf } from '../arena/combo.js';
 import { GUARD, guardOf } from '../arena/guard.js';
 import { tr } from '../lang/index.js';
+import { COLUMNS, createClock, frames } from '../game/frames.js';
 import { avatar, faceOf } from './avatars.js';
 import { LIME as BLUE, WARM, capWidth, fitText, flat, keycap, lift, measure, wrap, write } from './draw.js';
 import { keys } from './keys.js';
@@ -47,6 +48,29 @@ function tip(g, b, one, x, y) {
 }
 function plate(g, x, y, w, h) { g.fillStyle = BLACK; g.fillRect(x, y, w, h); }
 export const put = (g, text, x, y, more) => write(g, text, x, y, { font: 'hud-name', color: BONE, shadow: false, raw: true, ...more });
+
+// What hud-fps shows. A column of the graph goes from the average of its time down to its slowest picture, so a drop is a line down, red below half of the average of the game
+const TOPS = [30, 60, 90, 120, 144, 180, 240, 360, 500, 1000], clock = createClock();
+let measured = null;   // the data of the mode that `frames` are about
+globalThis.document?.addEventListener('visibilitychange', () => clock.hide());
+function course(g, w, h, now) {
+  const { used, average, time, slowest } = frames, x = 5, wide = w - 10, low = h - 21, high = 13, one = wide / max(used, COLUMNS / 2), half = average / 2;
+  plate(g, 0, 0, w, h);
+  put(g, `${now} FPS`, x, 6.8);
+  put(g, `${floor(time / 60)}:${String(floor(time % 60)).padStart(2, '0')}`, w - x, 6.8, { font: 'small', color: SOFT, align: 1 });
+  let most = 0;
+  for (let i = 0; i < used; i++) most = max(most, frames.at(i));
+  const top = TOPS.find(n => n >= most * 0.98) ?? most, y = n => low - (low - high) * min(1, n / top);
+  g.fillStyle = FAINT; g.fillRect(x, y(top), wide, 0.4); g.fillRect(x, y(top / 2), wide, 0.4); g.fillRect(x, low, wide, 0.4);
+  for (let i = 0; i < used; i++) {
+    const up = y(frames.at(i)), dip = frames.dip(i);
+    g.fillStyle = dip < half ? HOT : BLUE; g.fillRect(x + i * one, up, one, max(0.8, y(dip) - up));
+  }
+  put(g, top, w - x, y(top) + 3.6, { font: 'about', color: SOFT, align: 1 });
+  const right = w / 2 + 3, pair = (name, value, left, end, line, color = BONE) => { put(g, tr(name), left, line, { font: 'small', color: SOFT }); put(g, value, end, line, { font: 'digits', align: 1, color }); };
+  pair('Average', round(average), x, w / 2 - 3, h - 14.5); pair('Slowest', `${round(slowest * 1000)} ms`, right, w - x, h - 14.5, slowest > 0.05 ? HOT : BONE);
+  pair('1% low', round(frames.low(0.01)), x, w / 2 - 3, h - 5.5); pair('0.1% low', round(frames.low(0.001)), right, w - x, h - 5.5);
+}
 
 // A thin line of how much there is, on the running game without a plate
 function line(g, x, y, w, h, share, color, lost = 0) {
@@ -332,13 +356,22 @@ export const elements = {
       }
     }
   },
-  // Pictures per second, when the player wants to see them. The number stands for a moment, otherwise nobody could read it
+  // Pictures per second, when the player wants to see them: the course of the whole game, its average and its drops, see game/frames.js. The numbers stand for a moment, otherwise nobody could read them. It is drawn aside only as often, so that measuring costs next to nothing
   'hud-fps': {
-    name: 'Pictures per second', size: [40, 8], make: {}, props: [],
+    name: 'Pictures per second', size: [112, 62], make: {}, props: [],
     draw(g, b, el, { data, memory: m, dt }) {
       if (settings.now.counter !== 'on') return;
-      if (!((m.wait = (m.wait ?? 0) - dt) > 0)) { m.wait = 0.25; m.text = `${round(data.fps)} FPS`; }
-      write(g, m.text, b.x, b.y + b.h / 2, { font: 'small', color: SOFT, raw: true });
+      if (measured !== data) { measured = data; frames.clear(); }
+      const took = clock.took(dt, document.timeline?.currentTime ?? performance.now()), k = g.getTransform().a, w = round(b.w * k), h = round(b.h * k);
+      if (took) frames.add(took);
+      if (!((m.wait = (m.wait ?? 0) - dt) > 0) || m.sheet.width !== w || m.sheet.height !== h) {
+        m.wait = 0.25; m.sheet ??= document.createElement('canvas');
+        if (m.sheet.width !== w || m.sheet.height !== h) { m.sheet.width = w; m.sheet.height = h; }
+        const page = m.sheet.getContext('2d');
+        page.setTransform(1, 0, 0, 1, 0, 0); page.clearRect(0, 0, w, h); page.setTransform(k, 0, 0, k, 0, 0);
+        course(page, b.w, b.h, round(data.fps));
+      }
+      g.drawImage(m.sheet, b.x, b.y, b.w, b.h);
     }
   },
   // Keys that are wanted right now: data.hints = [[key, what it does], ...], in the middle under the sights

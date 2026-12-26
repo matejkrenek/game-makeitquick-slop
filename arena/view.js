@@ -15,6 +15,7 @@ import { ZOMBIES } from '../duel/friend.js';
 import { pairOf } from '../duel/pair.js';
 import { calls, isHorde } from '../game/find.js';
 import { find } from '../game/finding.js';
+import { frames } from '../game/frames.js';
 import { createSpectate } from '../duel/spectate.js';
 import { createVeil } from '../duel/veil.js';
 import { createOwnBody, shootsSelf } from '../game/body.js';
@@ -207,7 +208,7 @@ export function createArenaStage(host, { menu, loadout: dress, crates, music, ot
     Object.assign(stage.data, { hp: PLAYER.health, max_hp: PLAYER.health, wave: 0, round: tr('Wave {0}', 1), boss: null, bosses: 0, floor: 1, level: 1, left: 0, kills: 0, heads: 0, falls: 0, score: 0, earned: 0, message: '', hint: '' }); fought = 0; climb = false;
     const { person } = stage; cabin(); person.yaw = place.map.yaw ?? 0; person.pitch = 0; person.leaning = 0; person.crouching = false;
     boxes.clear(); need.reset(); supply.reset(); wanted = ['ammo']; again = told = 0; stage.data.hints = [];
-    shop.reset(); pack.reset(); counter.open(); stage.data.cash = 0; shooter.renew(); focus.reset(); combo.reset();
+    shop.reset(); pack.reset(); counter.open(); stage.data.cash = 0; shooter.renew(); focus.reset(); combo.reset(); frames.clear();
   }
   // ---- Maps are made when they are wanted, and kept
   async function make(id, calm = null, seed = undefined, storey = 1) {   // seed = the number a floor is made from, place.map.plan.seed, none = a new one
