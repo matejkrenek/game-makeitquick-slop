@@ -4,6 +4,7 @@ import { achievements, fresh } from '../achievements/own.js';
 import { small, tabs } from './cards.js';
 import { brassIcon } from './crates.js';
 import { measure, write } from './draw.js';
+import { featIcon } from './feat-icons.js';
 import { medal } from './medals.js';
 import { tr } from '../lang/index.js';
 
@@ -43,7 +44,7 @@ export const elements = {
       const k = min(1, t / MOVE, (long - t) / MOVE), x = b.x + (1 - k) ** 2 * 40, mid = b.y + b.h / 2;
       g.save(); g.globalAlpha *= k;
       g.fillStyle = 'rgba(12,15,13,.86)'; g.fillRect(x, b.y, b.w, b.h);
-      medal(g, item, x + 20, mid, 14 * (1 + 0.35 * max(0, 1 - t / 0.35) ** 2));
+      const side = 28 * (1 + 0.35 * max(0, 1 - t / 0.35) ** 2); featIcon(g, item, x + 20 - side / 2, mid - side / 2, side);
       const pays = `+${item.pays}`, right = x + b.w - 7, room = b.w - 40 - 7;
       small(g, 'Achievement', x + 40, b.y + 7.5, { color: DIM });
       small(g, pays, right, b.y + 7.5, { color: GOLD, align: 1 }); brassIcon(g, right - measure(pays, 'menu') * 0.74 - 6, b.y + 7, 7);

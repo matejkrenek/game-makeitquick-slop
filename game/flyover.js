@@ -14,6 +14,7 @@ import { FLIGHTS, pathOf } from './flights.js';
 
 const MOST = 2;                      // maps in one visit of the game, others the next time: each takes about half a GB of the graphics card
 const HEAVY = 'christmas';            // made in the largest pieces, so it comes first, while there is only a still picture
+const SINK = [-0.1, 0.13];           // how far the picture of a map goes up in one flight, of its height: the man before it falls all the time
 const DIM = 0.36;                    // how dark it is
 const [OUT, IN] = NEW_MENU ? [0.3, 0.35] : [0.8, 1], TURN = 1.4; // s: into the dark before a cut and out of it, from the still picture into the flight
 const STILL = 11, GROW = 0.006;      // s a still picture stays where there is no 3D, how much larger it gets in a second
@@ -148,6 +149,8 @@ export function createFlyover(stage) {
       now.at(time, eye, look);
       camera.position.set(...eye); camera.lookAt(...look);
       camera.fov = now.fov; camera.aspect = w / h;
+      const high = shot.cut ? SINK[0] : 0;   // the first one goes on from its still picture
+      camera.setViewOffset(1, 1, 0, high + (SINK[1] - high) * min(1, time / now.lasts), 1, 1);
       camera.updateProjectionMatrix(); camera.updateMatrixWorld();
       shot.map.place.made?.update?.(dt, stage);
       if (stage.elsewhere?.place !== shot.map.place) stage.elsewhere = { place: shot.map.place, camera };
