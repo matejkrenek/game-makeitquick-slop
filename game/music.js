@@ -1,15 +1,16 @@
 // Music of the whole game: one player for all places, so that a song goes on from the menu to a fight and back. What plays is chosen by the player in ui/player.js, songs are in sound/songs.js and the player adds own ones
 //   music.menu(true) = a menu is open and the song is heard whole, music.menu(true, true) = only a pause, in the game it follows how tense it is: every frame music.feel(tensionOf(...), rest), music.update(dt)
-//   music.menu(yes, pause, true) = zombies: they have their own songs (ZOMBIES, game/mood.js says which), unless the player picked one or turned shuffle off. Then music.feel(tension, rest, boss)
+//   music.menu(yes, pause, true) = zombies: they have phonk of their own (sound/zombies.js) with phases that follow what happens (game/drops.js), unless the player picked a song or turned shuffle off. Then music.feel(tension, rest, health of the boss from 1 to 0 or null)
 //   rest = between two rounds or waves, music.end(won) = the game ended. Only the main theme (game/theme.js) knows these two: it changes its phases, other songs only their loudness
 // Songs change by themselves (game/shuffle.js says when and which): the new one is heard before the old one fades. music.shuffle = false plays the list in its order and leaves the main theme on
 // Nothing is downloaded before the first menu is seen, and then only the song that plays
 import { onSound, sharedAudio } from 'engine';
-import { SONGS, ZOMBIES } from '../sound/songs.js';
+import { SONGS } from '../sound/songs.js';
 import { THEME, THEMES } from '../sound/theme.js';
+import { ZOMBIES } from '../sound/zombies.js';
 import { tr } from '../lang/index.js';
 import { settings } from '../ui/settings.js';
-import { TAKES, moodOf } from './mood.js';
+import { createDrops, levelOf } from './drops.js';
 import { createShelf } from './shelf.js';
 import { mayChange, pick } from './shuffle.js';
 import { readTags } from './tags.js';
@@ -18,7 +19,7 @@ import { createTheme, phaseOf } from './theme.js';
 const KEY = 'music-2', LOUD = 0.9, EVEN = -16;   // LOUD at the top of both sliders, EVEN = dB of an own song after it is made as loud as the others
 const CALM = [0.45, 2600], TENSE = [0.8, 18000];   // how loud and up to how many Hz when nothing happens and at the worst, so that steps are heard over it
 const THEME_IN_GAME = [0.8, 18000], THEME_PAUSED = [0.6, 650];   // the same for the main theme, its phases are quiet by themselves
-const SCARY = { quiet: [[0.6, 18000], [0.6, 18000]], fight: [[0.6, 6000], [0.9, 18000]], boss: [[0.8, 12000], [0.95, 18000]] };   // the same for songs of the zombies: the quiet ones are the place itself, so they are never dull
+const DROPS = [0.9, 18000];   // the same for the zombies, their songs grow by phases
 const FAST = 0.15, SLOW = 2.5, TICK = 0.25;   // s in which one song takes over from another: by a button, by itself. s between two looks at it
 const RISE = 1.5, FALL = 7, { exp, max, min, log10, sqrt } = Math;
 
@@ -26,12 +27,12 @@ export function createGameMusic() {
   const shelf = createShelf(), kept = (() => { try { const read = key => JSON.parse(localStorage.getItem(key)); return read(KEY) ?? { paused: read('music')?.paused }; } catch { return {}; } })();   // 'music' is from before the main theme: only whether it played is taken from it
   let own = [], at = null, wanted = !kept.paused, on = false, menu = true, paused = false, level = 0, goal = 0, peak = 0, heard = -1, wait = 0, note = '', until = 0, failed = 0, loudness = 1;
   let shuffle = kept.shuffle ?? true, past = kept.heard ?? [], trail = [], played = 0, picked = false, resting = false, fresh = false, before = null;   // past = ids heard in this turn, trail = songs for the button back, before = the song that may still play while another comes by itself
-  let scary = false, boss = false, mood = 'quiet', lasted = 0, usual = null, dread = [];   // scary = the songs of the zombies are on, lasted = s of this mood, usual = the song to go back to, dread = ids of them heard in this turn
-  let plays = !!new Audio().canPlayType('audio/mp4; codecs="opus"');   // whether the songs of the zombies can be heard here
-  const of = {};   // of = the song of each mood, it goes on where it was
-  let ctx = null, out = null, tone = null, off = () => {}, theme = null, voices = [], decks = [], live = null, next = null, slow = FAST;   // voices = the main theme and two decks for songs, live = the one that is heard, next = the one that comes as soon as it sounds
+  let scary = false, stage = 'calm', boss = null, rested = true, fought = null, usual = null, dread = [];   // scary = the songs of the zombies are on, stage = the phase that is wanted, fought = the song a wave was fought with, usual = the song to go back to, dread = ids of them heard in this turn
+  let plays = !!new Audio().canPlayType('audio/mp4; codecs="opus"');   // whether they can be heard here
+  const ahead = {};   // the next song for waves and for bosses
+  let ctx = null, out = null, tone = null, off = () => {}, theme = null, drops = null, voices = [], decks = [], live = null, next = null, slow = FAST;   // voices = the main theme, the zombies and two decks for songs, live = the one that is heard, next = the one that comes as soon as it sounds
   const list = () => [THEME, ...THEMES, ...own, ...SONGS], find = id => [...list(), ...ZOMBIES].find(s => s.id === id), current = () => at ?? THEME, adapts = () => current() === THEME;
-  const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({ song: (current().mood ? usual ?? THEME : current()).id, paused: !wanted, shuffle, heard: past })); } catch {} };
+  const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({ song: (current().bpm ? usual ?? THEME : current()).id, paused: !wanted, shuffle, heard: past })); } catch {} };
   const say = (text, seconds = 6) => { note = text; until = performance.now() + seconds * 1000; };
   const ready = shelf.all().then(songs => { own = songs.map(seen); at ??= find(kept.song) ?? list()[0]; });
   function seen(song) { return { ...song, own: true, cover: song.picture ? URL.createObjectURL(song.picture) : '' }; }
@@ -55,7 +56,7 @@ export function createGameMusic() {
     audio.onended = () => { if (d === live && !next) forward(FAST); };
     audio.onplaying = () => { if (d.asked) failed = 0; arrive(); };
     audio.onpause = () => { if (d.asked && d === (next ?? live) && !audio.ended && !document.hidden) { wanted = false; keep(); go(); } };   // a key of the keyboard or headphones taken off
-    audio.onerror = () => { if (!d.asked || audio.src !== d.url) return; d.halt(); d.url = ''; if (current().mood) { plays = scary = false; dreads(); return; } say(tr('{0} did not load', current().title)); if (++failed < list().length) forward(FAST); else { wanted = false; go(); } };
+    audio.onerror = () => { if (!d.asked || audio.src !== d.url) return; d.halt(); d.url = ''; say(tr('{0} did not load', current().title)); if (++failed < list().length) forward(FAST); else { wanted = false; go(); } };
     return d;
   }
   function open() {
@@ -65,7 +66,9 @@ export function createGameMusic() {
     tone.connect(out).connect(ctx.destination);
     const main = voice(() => theme.stop(), () => !!theme.phase);
     theme = createTheme(ctx, main.gain, { onFail() { if (!adapts() || !wanted) return; say(tr('{0} did not load', THEME.title)); forward(FAST); } });
-    decks = [deck(), deck()]; voices = [main, ...decks];
+    const loud = voice(() => drops.stop(), () => !!drops.phase);
+    drops = createDrops(ctx, loud.gain, { onFail() { plays = scary = false; dreads(); } });
+    decks = [deck(), deck()]; voices = [main, loud, ...decks];
     setInterval(tick, TICK * 1000);
     mix(0.01);
   }
@@ -86,22 +89,19 @@ export function createGameMusic() {
     arrive();
     if (next || !live) return;
     played += TICK;
-    // The song of the first fight is there before the fight is
-    if (current().mood === 'quiet') { const song = songOf('fight'), d = decks.find(d => !d.asked); if (d && !decks.some(d => d.url === song.url)) d.url = d.audio.src = song.url; }
     const left = live.audio ? live.audio.duration - live.audio.currentTime : Infinity;
-    if (left < SLOW && current().mood !== 'boss' || shuffle && !current().mood && mayChange({ played, endless: adapts(), picked, menu, paused, rest: resting, level, busy: adapts() && theme.phase === 'end' })) { before = current(); forward(SLOW); }
+    if (left < SLOW || shuffle && !current().bpm && mayChange({ played, endless: adapts(), picked, menu, paused, rest: resting, level, busy: adapts() && theme.phase === 'end' })) { before = current(); forward(SLOW); }
   }
   const reach = (p, v, seconds) => { p.cancelScheduledValues(0); p.setTargetAtTime(v, ctx.currentTime, seconds); };
   function mix(seconds) {
     if (!ctx) return;
-    if (adapts()) {
-      const [loud, bright] = menu ? paused ? THEME_PAUSED : [1, 18000] : THEME_IN_GAME;
+    if (adapts() || current().bpm) {
+      const [loud, bright] = menu ? paused ? THEME_PAUSED : [1, 18000] : adapts() ? THEME_IN_GAME : DROPS;
       reach(out.gain, hushed ? 0 : loudness * loud, seconds); reach(tone.frequency, bright, seconds);
       return;
     }
-    const song = current(), [[quiet, dull], [loud, bright]] = song.mood ? SCARY[song.mood] : [CALM, TENSE];
+    const [quiet, dull] = CALM, [loud, bright] = TENSE;
     heard = level;
-    if (song.mood && paused) { reach(out.gain, hushed ? 0 : loudness * THEME_PAUSED[0], seconds); reach(tone.frequency, THEME_PAUSED[1], seconds); return; }
     reach(out.gain, hushed ? 0 : loudness * (menu ? 1 : quiet + (loud - quiet) * level), seconds);
     reach(tone.frequency, menu ? bright : dull * (bright / dull) ** level, seconds);
   }
@@ -115,6 +115,7 @@ export function createGameMusic() {
       ctx.resume().catch(() => {});
       mix(max(0.02, seconds / 4));
       if (adapts()) { theme.play(menu && !paused ? 'menu' : theme.wish === 'menu' ? 'calm' : theme.wish); turn(voices[0], seconds); return; }
+      if (current().bpm) { drops.play(current(), stage); turn(voices[1], seconds); return; }
       const song = current(), url = song.url ?? (song.url = URL.createObjectURL(song.file)), d = decks.find(d => d.url === url) ?? decks.find(d => !d.asked) ?? decks.find(d => d !== live);
       if (d.url !== url) { d.halt(); d.url = d.audio.src = url; } else if (fresh) d.audio.currentTime = 0;
       fresh = false; d.loud = song.gain ?? 1; d.asked = true;
@@ -127,28 +128,36 @@ export function createGameMusic() {
       if (navigator.mediaSession && globalThis.MediaMetadata) navigator.mediaSession.metadata = new MediaMetadata({ title: song.title, artist: song.by });
     });
   }
-  function choose(song, seconds = FAST, on = false) { at = song; fresh = !on; played = 0; if (song.mood) of[song.mood] = song; else if (!past.includes(song.id)) past.push(song.id); keep(); go(seconds); }
+  function choose(song, seconds = FAST, on = false) { at = song; fresh = !on; played = 0; if (!song.bpm && !past.includes(song.id)) past.push(song.id); keep(); go(seconds); }
   function step(by) { const all = list(); choose(all[(all.findIndex(s => s.id === current().id) + by + all.length) % all.length]); }
-  // Songs of the zombies
-  function songOf(mood, another = false) {
-    if (another || !of[mood]) { let id; [id, dread] = pickOf(mood); of[mood] = find(id); }
-    return of[mood];
+  // Songs of the zombies: another one with every wave, bosses have theirs
+  function look(big) {
+    if (ahead[big]) return ahead[big];
+    const ids = ZOMBIES.filter(s => s.boss === big).map(s => s.id), [id, heard] = pick(ids, dread, current().id);
+    dread = [...dread.filter(id => !ids.includes(id)), ...heard];
+    return ahead[big] = find(id);
   }
-  function pickOf(mood) { const ids = ZOMBIES.filter(s => s.mood === mood).map(s => s.id), [id, heard] = pick(ids, dread, of[mood]?.id); return [id, [...dread.filter(id => !ids.includes(id)), ...heard]]; }
-  function dreads() {
-    const song = current();
+  function take(big, seconds) {
+    const song = look(big);
+    ahead[big] = null;
+    if (!current().bpm) { usual = before = current(); trail = [...trail.slice(-30), usual.id]; }
+    choose(song, seconds, true);
+  }
+  function dreads(begins = false) {
     if (!at) return;   // it is still read what the player had
-    if (!scary) { if (song.mood) choose(usual ?? THEME, SLOW, true); return; }
+    const song = current(), big = boss !== null;
+    if (!scary) { if (song.bpm) choose(usual ?? THEME, SLOW, true); return; }
     if (!shuffle || picked) return;
-    const now = moodOf(mood, { tension: peak, rest: resting || menu && !paused, boss, lasted });
-    if (now !== mood) { mood = now; lasted = 0; }
-    if (song.mood === mood) return;
-    if (!song.mood) { usual = song; trail = [...trail.slice(-30), song.id]; }
-    before = song; choose(songOf(mood), song.mood ? TAKES[mood] : SLOW, true);
+    const now = paused && song.bpm ? stage : levelOf(stage, { tension: peak, rest: rested || menu, boss });
+    const changes = now !== stage;
+    stage = now;
+    if (!song.bpm || big && !song.boss || begins && !big && (song.boss || fought === song)) take(big, song.bpm ? FAST : SLOW);
+    else if (changes && on && wanted && !document.hidden) drops?.play(song, stage);
+    if (rested) drops?.prepare(look(false)); else fought = current();
   }
   // The song after this one. By itself, unless a button says that the player picked it
   function forward(seconds, byPlayer = false) {
-    if (scary && shuffle && (current().mood || !byPlayer)) { if (!current().mood) usual = current(); picked = false; choose(songOf(mood, true), seconds); return; }
+    if (scary && shuffle && (current().bpm || !byPlayer)) { picked = false; take(boss !== null, seconds); return; }
     const all = list();
     let to = all[(all.findIndex(s => s.id === current().id) + 1) % all.length];
     if (shuffle) { let id; [id, past] = pick(all.map(s => s.id), past, current().id); to = find(id); }
@@ -170,19 +179,19 @@ export function createGameMusic() {
     return { length: b.length, sampleRate: b.sampleRate, numberOfChannels: b.numberOfChannels, data: Array.from({ length: b.numberOfChannels }, (_, i) => b.getChannelData(i)) };
   }
   const music = {
-    get song() { return current(); }, get playing() { return wanted; }, get phase() { return adapts() ? theme?.phase ?? '' : ''; }, get note() { return performance.now() < until ? note : ''; },
-    get done() { if (adapts()) return theme?.done ?? 0; const { url } = current(), a = url && decks.find(d => d.url === url)?.audio; return a?.duration > 0 ? a.currentTime / a.duration : 0; },
+    get song() { return current(); }, get playing() { return wanted; }, get phase() { return adapts() ? theme?.phase ?? '' : current().bpm ? drops?.phase ?? '' : ''; }, get note() { return performance.now() < until ? note : ''; },
+    get done() { if (adapts()) return theme?.done ?? 0; if (current().bpm) return drops?.done ?? 0; const { url } = current(), a = url && decks.find(d => d.url === url)?.audio; return a?.duration > 0 ? a.currentTime / a.duration : 0; },
     get shuffle() { return shuffle; }, set shuffle(yes) { shuffle = yes; if (yes) picked = false; say(yes ? 'Songs change by themselves' : 'Songs go in order', 3); keep(); },
-    menu(yes, pause = false, zombies = false) { if (scary !== (zombies && plays)) { scary = !scary; mood = 'quiet'; lasted = 0; boss = false; } menu = yes; paused = yes && pause; if (!yes) goal = 0; resting = false; mix(0.25); if (yes && !pause) { peak = 0; boss = false; theme?.want('menu'); } if (!on) { on = true; go(); } dreads(); },
-    feel(k, rest = false, big = false) {
-      resting = rest; boss = big; goal = max(0, min(1, k)); peak = rest ? 0 : max(peak, goal);
+    menu(yes, pause = false, zombies = false) { if (scary !== (zombies && plays)) { scary = !scary; stage = 'calm'; boss = null; rested = true; fought = null; } menu = yes; paused = yes && pause; if (!yes) goal = 0; resting = false; mix(0.25); if (yes && !pause) { peak = 0; boss = null; rested = true; theme?.want('menu'); } if (!on) { on = true; go(); } dreads(); },
+    feel(k, rest = false, big = null) {
+      const begins = rested && !rest;
+      resting = rested = rest; boss = big; goal = max(0, min(1, k)); peak = rest ? 0 : max(peak, goal);
       if (!menu) theme?.want(rest ? 'breath' : phaseOf(theme.wish, peak));
-      if (scary) dreads();
+      if (scary) dreads(begins);
     },
     end(won) { if (adapts()) theme?.end(won); },
     // Every frame of the game, real seconds
     update(dt) {
-      lasted += dt;
       peak = max(goal, peak + (goal - peak) * (1 - exp(-dt / FALL)));   // up at once, down slowly
       level += (goal - level) * (1 - exp(-dt / (goal > level ? RISE : FALL)));
       if ((wait -= dt) <= 0 && !adapts() && Math.abs(level - heard) > 0.015) { wait = 0.4; mix(0.3); }
@@ -193,7 +202,7 @@ export function createGameMusic() {
     next() { wanted = true; forward(FAST, true); },
     // As every player does it: back to the beginning, and at the beginning to the song before
     back() {
-      wanted = true; picked = !current().mood;
+      wanted = true; picked = !current().bpm;
       const a = live && !next && live.audio, last = find(trail.pop());
       if (a && live.asked && a.currentTime > 4) { if (last) trail.push(last.id); a.currentTime = 0; keep(); go(); } else if (last) { picked = true; choose(last); } else step(-1);
     },

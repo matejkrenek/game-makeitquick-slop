@@ -661,7 +661,7 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
       if (!wave && !over && !down && mending > 0) { const some = mended(mending, data.max_hp, dt); mending -= some; data.hp = Math.min(data.max_hp, data.hp + some); }   // mending = how much is still to come back
       wounds.update(real);
       heat.update(real);
-      music.feel(tensionOf({ on: !!wave, health: data.hp / data.max_hp, heat: heat.now, foes: enemies.live.map(({ position: p, data: { kind } }) => ({ far: Math.hypot(p.x - s.person.position.x, p.z - s.person.position.z), weight: kind.harm / 14 })) }), !wave, !!wave?.boss);
+      music.feel(tensionOf({ on: !!wave, health: data.hp / data.max_hp, heat: heat.now, foes: enemies.live.map(({ position: p, data: { kind } }) => ({ far: Math.hypot(p.x - s.person.position.x, p.z - s.person.position.z), weight: kind.harm / 14 })) }), !wave, wave?.boss ? data.boss ? data.boss.hp / data.boss.whole : 1 : null);
       music.update(real);
       data.left = party.guest ? said?.left ?? 0 : enemies.live.length + (wave?.list.length ?? 0);
       data.fps = s.loop.fps;
