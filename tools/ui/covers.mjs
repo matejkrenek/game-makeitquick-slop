@@ -10,6 +10,7 @@ import { SCREEN, sizes } from './sizes.mjs';
 // From where: the first one is the picture, others behind it are only tried by --look. A map that is not here is taken from its `show`. seed = the number a map that is different every time is made from
 const SHOTS = {
   hospital: { seed: 7, shots: [{ eye: [-15.8, 1.6, 5.1], look: [-2, 1.45, 5.1], fov: 50 }] },
+  tower: { seed: 7, shots: [{ eye: [18, 1.75, -4], look: [34, 0.2, 16], fov: 62 }] },
   cemetery: { shots: [{ eye: [-12, 2.2, 12], look: [2, 2, -3], fov: 55 }] },
   station: { shots: [{ eye: [-14, 2, 12], look: [2, 2, -3], fov: 52 }] },
   sawmill: { shots: [{ eye: [-15.5, 2.4, 8], look: [0, 1, -3], fov: 55 }] },
