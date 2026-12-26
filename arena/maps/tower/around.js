@@ -11,8 +11,8 @@ import { STOREY } from './hoist.js';
 const { PI, sin, cos, abs } = Math, TIMES = 10, FROM = -24, TO = 40, LOOP = TIMES * STOREY;
 // at, how large [x, z], what its ten storeys are: o = open and dark, l = open with lamps, t = behind a tarpaulin, g = glass, b = glass where somebody left the light on, f = something burns, sign = the side with posters and which ones
 const TOWERS = [
-  { at: [-44, 3], size: [19, 26], floors: 'ltofgboltt', seed: 5, sign: [PI / 2, 'fashion', 'mayor'] },
-  { at: [-12, -43], size: [30, 17], floors: 'gbtlogfttl', seed: 9, sign: [0, 'hugs', 'flip'] }
+  { at: [-53, 3], size: [19, 26], floors: 'ltofgboltt', seed: 5, sign: [PI / 2, 'fashion', 'mayor'] },
+  { at: [-12, -52], size: [30, 17], floors: 'gbtlogfttl', seed: 9, sign: [0, 'hugs', 'flip'] }
 ];
 function tower(kit, { at: [x, z], size: [w, d], floors, seed, sign }) {
   const o = { far: true, edge: 0 }, sides = [[0, w, d / 2], [PI, w, d / 2], [PI / 2, d, w / 2], [-PI / 2, d, w / 2]];
@@ -49,8 +49,8 @@ export async function createAround(scene, m, person) {
     rise(h) { const y = -(h % LOOP); if (towers.position.y === y) return; towers.position.y = y; towers.updateMatrixWorld(true); },
     update(dt) {
       t = (t + dt) % 6000;
-      // Its circle is wide around the towers next door and close on the open sides
-      const a = t * 0.075 + 0.6, r = 54 + 17 * cos(a + 0.8) + 1.5 * sin(t * 0.11);
+      // Its circle is wide around the towers next door and close on the open sides, 12 m from all of it at least
+      const a = t * 0.075 + 0.6, r = 68 + 21 * cos(a + 0.8) + 1.5 * sin(t * 0.11);
       heli.all.position.set(sin(a) * r, 7.5 + 3 * sin(t * 0.17), 3 - cos(a) * r); heli.all.rotation.set(0.1, PI / 2 - a, 0.05 + 0.08 * sin(t * 0.3), 'YXZ');
       heli.update(t, 0.35 * sin(t * 0.43) - 0.3, 0.4 * cos(t * 0.31) - 0.35);
     }

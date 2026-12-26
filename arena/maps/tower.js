@@ -17,11 +17,12 @@ import { ceiling, ground } from './tower/lines.js';
 import { towerMaterials } from './tower/materials.js';
 import { mixed, poster } from './tower/posters.js';
 import { sign } from './tower/signs.js';
-import { AREA, BOX, CORE, DOOR, KINDS, LAMPS, LENT, POSTS, RAIL, planTower, shellOf } from './tower/plan.js';
+import { AREA, BAYS, BOX, CORE, DOOR, KINDS, LAMPS, LENT, POSTS, RAIL, planTower, shellOf } from './tower/plan.js';
 import { stairwell, well } from './stairwell.js';
 import { createAround } from './tower/around.js';
 import { LITTER, cyl, ladder, shade } from './tower/site.js';
 import { DRAW, stop } from './tower/things.js';
+import { createToilets } from './tower/toilet.js';
 import { windowMaterials } from './windows.js';
 
 const LENDS = { ...BASE, ...MORE }, { PI, sin, cos, abs, max, min } = Math, [X0, Z0, X1, Z1] = BOX, LIP = 0.3, MIDDLE = (Z0 + Z1) / 2;   // m the floor goes on behind the railing
@@ -32,7 +33,7 @@ export default (seed = 7, storey = 1) => {
   const gates = plan.shop ? [] : [...doors.map(doorGate), ...plan.holes.map(({ at }, i) => ({ kind: 'ground', at, way: [[0, 1], [1, 0], [0, -1], [-1, 0]][(seed + i) % 4], wide: 0.4 })), ...edges.map(windowGate)], [x, z] = plan.shop ? plan.show : [0, 12.6];
   return {
     area: AREA, start: plan.start, yaw: 0, gates, air: 13, plan, climbs: true, edge: plan.shop ? null : [X0, Z0, X1, 99], light: [0, 1.7, 13],
-    show: plan.shop ? { at: [x, z], yaw: 0, eye: [x - 0.9, 1.5, z + 1.4], look: [x - 0.4, 1.35, z - 3], fov: 46 } : { at: [10, -8.4], yaw: PI / 2, eye: [13.4, 1.6, -8.5], look: [3, 1.35, -9.1], fov: 58 },
+    show: plan.shop ? { at: [x, z], yaw: 0, eye: [x - 0.9, 1.5, z + 1.4], look: [x - 0.4, 1.35, z - 3], fov: 46 } : { at: [10, -16.9], yaw: PI / 2, eye: [13.4, 1.6, -17], look: [3, 1.35, -17.4], fov: 58 },
     room: 'field', ground: 'concrete',
     floors: [rect([-LIFT.wide / 2, SOUTH - T / 2, LIFT.wide / 2, SOUTH + T / 2 + LIFT.deep], 'metal'), ...plan.shop ? [] : doors.map(roomOf).map(r => rect(r, 'concrete'))],
     look: { exposure: 1.25, bloom: 0.16, aoReach: [0.6, 0.02], air: { beams: 0.2, lamps: 0.5, thick: 0.004, reach: 40, tint: '#c9d8ee' } },
@@ -42,7 +43,7 @@ export default (seed = 7, storey = 1) => {
 
 async function build(stage, base, m, plan, gates, storey) {
   const rest = pace(), { scene, person } = stage, how = { ...KINDS[plan.kind], theme: plan.theme }, afar = createAfar(), rnd = dice(plan.seed % 99991 + 17);
-  const kit = createKit({ scene, person }, m, base, { quiet: ['slab', 'blood', 'dried', 'wet', 'grime', 'wire', 'net', 'flood', 'floodBad', 'cagelight', 'pit', 'boards', 'pasted', 'bands', 'labels', 'mixer', 'racks', 'glow', 'gloom', 'tarp', 'sheet', 'lit', 'shown', 'films', 'goods', 'telly', 'screens', 'wares'], afar });
+  const kit = createKit({ scene, person }, m, base, { quiet: ['slab', 'blood', 'dried', 'wet', 'grime', 'wire', 'net', 'flood', 'floodBad', 'cagelight', 'pit', 'boards', 'pasted', 'bands', 'labels', 'mixer', 'racks', 'glow', 'gloom', 'tarp', 'sheet', 'lit', 'shown', 'films', 'goods', 'telly', 'screens', 'wares', 'loo', 'dome'], afar });
   shell(kit, plan, how);
   floor(kit, plan, how, rnd);
   await rest();
@@ -69,9 +70,11 @@ async function build(stage, base, m, plan, gates, storey) {
   await rest();
   await kit.finish();
   await rest();
+  const toilets = await createToilets(stage, m, plan);
+  await rest();
   scene.userData.afar = afar;
   // Light: the moon, the sky, always the same number of lamps
-  const night = new THREE.HemisphereLight('#a9bcdc', '#6a665e', 2), moon = sunlight(scene, '#b4cdff', 4, MOON, [23, 21], { high: how.high }), lamps = lights(scene, plan, m, night);
+  const night = new THREE.HemisphereLight('#a9bcdc', '#6a665e', 2), moon = sunlight(scene, '#b4cdff', 4, MOON, [28, 22], { high: how.high }), lamps = lights(scene, plan, m, night);
   scene.add(night);
   scene.environmentIntensity = AROUND;
   scene.fog = new THREE.FogExp2('#131c2b', 0.006);
@@ -80,12 +83,12 @@ async function build(stage, base, m, plan, gates, storey) {
     ...plan.holes.map(({ at: [x, z], size }, i) => ({ at: [x - size / 2 - 0.02, 0.26, z - size / 2 - 0.02], shape: dome, gate: gates[plan.doors.length + i] })),
     ...plan.edges.map(({ at: [x, z], turn }, i) => ({ at: [x - 1.28 * cos(turn), 1.13, z + 1.28 * sin(turn)], shape: dome, gate: gates[plan.doors.length + plan.holes.length + i] }))
   ], warn = signals(scene, marks);
-  const motes = createMotes(scene, { sun: moon, lamps: [lamps.middle], count: 600, box: [16, 4, 14], size: 0.006, color: [0.85, 0.9, 1], dim: 0.05, drift: [0.12, -0.02, 0.07] });   // the wind blows dust over the floor
+  const motes = createMotes(scene, { sun: moon, lamps: [lamps.middle], count: 1100, box: [24, 4, 18], size: 0.006, color: [0.85, 0.9, 1], dim: 0.05, drift: [0.12, -0.02, 0.07] });   // the wind blows dust over the floor
   return {
-    surround(gun) { kit.surround(gun); hoist.surround(gun); }, lift: hoist, number: m.number, beacons: plan.lit.map(o => new THREE.Vector3(o.at[0], 3, o.at[1])),
+    surround(gun) { kit.surround(gun); hoist.surround(gun); toilets.surround(gun); }, uses: toilets.uses, lift: hoist, number: m.number, beacons: plan.lit.map(o => new THREE.Vector3(o.at[0], 3, o.at[1])),
     // An alarm, see arena/alarm.js: the lamps go out and burn red. The moon stays
     mood(now, seen = scene) { lamps.mood(now, seen); },
-    update(dt) { motes.update(dt); warn.update(dt); lamps.update(dt); city.update(dt); around.update(dt); hoist.update(); }
+    update(dt, _, who, say) { toilets.update(dt, who, say); motes.update(dt); warn.update(dt); lamps.update(dt); city.update(dt); around.update(dt); hoist.update(); }
   };
 }
 
@@ -134,16 +137,16 @@ function floor(kit, { kind, shop, core }, { high }, rnd) {
   kit.box('soffit', w, 0.28, SOUTH - z0, [0, -0.285, (z0 + SOUTH) / 2], { tint: '#8d8a82', edge: 0 });
   // The inner side of the tarpaulin, before it pipes of the scaffolding
   const top = high > 6 ? 4.4 : high;
-  for (const s of [-1, 1]) { const a = LIFT.door / 2 + 1.16, b = X1 + LIP; kit.put('tarp', new THREE.PlaneGeometry(b - a, top), [s * (a + b) / 2, top / 2, SOUTH - T / 2 + 0.005], { turn: PI, tint: '#c3cdd0' }); for (let x = 2.4; x < 17; x += 2.6) cyl(kit, 'iron', 0.026, top, [s * x, top / 2, SOUTH - T / 2 - 0.05], { seg: 8, tint: '#8d9598' }); for (const y of [1, 2.2, 3.4]) cyl(kit, 'iron', 0.024, 15, [s * 9.7, y, SOUTH - T / 2 - 0.09], { lie: 'x', seg: 8, tint: '#8d9598' }); }
+  for (const s of [-1, 1]) { const a = LIFT.door / 2 + 1.16, b = X1 + LIP; kit.put('tarp', new THREE.PlaneGeometry(b - a, top), [s * (a + b) / 2, top / 2, SOUTH - T / 2 + 0.005], { turn: PI, tint: '#c3cdd0' }); for (let x = 2.4; x < X1; x += 2.6) cyl(kit, 'iron', 0.026, top, [s * x, top / 2, SOUTH - T / 2 - 0.05], { seg: 8, tint: '#8d9598' }); for (const y of [1, 2.2, 3.4]) cyl(kit, 'iron', 0.024, X1 - 2, [s * (X1 + 2.4) / 2, y, SOUTH - T / 2 - 0.09], { lie: 'x', seg: 8, tint: '#8d9598' }); }
   kit.put('tarp', new THREE.PlaneGeometry(4.3, top - 2.85), [0, (top + 2.85) / 2, SOUTH - T / 2 + 0.005], { turn: PI, tint: '#c3cdd0' });
   if (shop) return;
   trodden(kit, rnd, [X0, Z0, X1, SOUTH], (x, z, r) => x > core.rect[0] - r && x < core.rect[2] + r && z > core.rect[1] - r && z < core.rect[3] + r);
   // Stains, puddles, dust of cement, what the people who worked here have left
   const lay = (name, x, z, s, what, y, d = s) => kit.put(name, mark(new THREE.PlaneGeometry(s, d).rotateX(-PI / 2), what), [x, y, z], { uv: 'own', turn: rnd() * 6 }), any = () => [rnd.of(X0 + 1.5, X1 - 1.5), rnd.of(Z0 + 1.5, SOUTH - 1.5)], inside = ([x, z]) => x > core.rect[0] - 0.8 && x < core.rect[2] + 0.8 && z > core.rect[1] - 0.8 && z < core.rect[3] + 0.8;
-  for (let i = 0; i < 26; i++) { const p = any(); if (!inside(p)) lay('grime', ...p, rnd.of(1.6, 3.4), i % 2 ? 'dirt' : 'dirt2', 0.003); }
-  for (let i = 0; i < 7; i++) { const p = any(); if (!inside(p)) kit.put('wet', new THREE.PlaneGeometry(rnd.of(2.4, 3.6), rnd.of(1.4, 2.2)).rotateX(-PI / 2), [p[0], 0.004 + i * 0.0003, p[1]], { uv: 'own', turn: rnd() * 6 }); }
-  for (let i = 0; i < 9; i++) { const p = any(); if (!inside(p)) { lay('blood', ...p, rnd.of(1, 1.9), rnd() < 0.5 ? 'pool' : 'splash', 0.006); if (rnd() < 0.6) lay('dried', p[0] + 0.6, p[1], 1.5, 'wiped', 0.005, 0.6); } }
-  for (let i = 0; i < 46; i++) { const [x, z] = any(); if (inside([x, z])) continue; const k = rnd(); if (k < 0.4) kit.put('concrete', new THREE.DodecahedronGeometry(rnd.of(0.02, 0.06), 0), [x, 0.02, z], { tint: '#97948b', turn: [rnd() * 3, rnd() * 3, 0] }); else if (k < 0.7) kit.box('ply', rnd.of(0.3, 1.1), 0.025, 0.09, [x, 0, z], { tint: shade(rnd, '#a58c62'), edge: 0, turn: rnd() * 6, uv: 'grain' }); else if (k < 0.85) cyl(kit, 'rust', 0.008, rnd.of(0.4, 1.2), [x, 0.01, z], { lie: 'x', seg: 5, turn: rnd() * 6 }); else kit.put('plastic', new THREE.SphereGeometry(0.13, 14, 8, 0, 2 * PI, 0, PI / 2).scale(1, 0.95, 1.2), [x, 0.01, z], { tint: rnd.pick(['#d8b21e', '#d7dad8', '#b8411f']), turn: rnd() * 6 }); }
+  for (let i = 0; i < 50; i++) { const p = any(); if (!inside(p)) lay('grime', ...p, rnd.of(1.6, 3.4), i % 2 ? 'dirt' : 'dirt2', 0.003); }
+  for (let i = 0; i < 13; i++) { const p = any(); if (!inside(p)) kit.put('wet', new THREE.PlaneGeometry(rnd.of(2.4, 3.6), rnd.of(1.4, 2.2)).rotateX(-PI / 2), [p[0], 0.004 + i % 7 * 0.0003, p[1]], { uv: 'own', turn: rnd() * 6 }); }
+  for (let i = 0; i < 16; i++) { const p = any(); if (!inside(p)) { lay('blood', ...p, rnd.of(1, 1.9), rnd() < 0.5 ? 'pool' : 'splash', 0.006); if (rnd() < 0.6) lay('dried', p[0] + 0.6, p[1], 1.5, 'wiped', 0.005, 0.6); } }
+  for (let i = 0; i < 88; i++) { const [x, z] = any(); if (inside([x, z])) continue; const k = rnd(); if (k < 0.4) kit.put('concrete', new THREE.DodecahedronGeometry(rnd.of(0.02, 0.06), 0), [x, 0.02, z], { tint: '#97948b', turn: [rnd() * 3, rnd() * 3, 0] }); else if (k < 0.7) kit.box('ply', rnd.of(0.3, 1.1), 0.025, 0.09, [x, 0, z], { tint: shade(rnd, '#a58c62'), edge: 0, turn: rnd() * 6, uv: 'grain' }); else if (k < 0.85) cyl(kit, 'rust', 0.008, rnd.of(0.4, 1.2), [x, 0.01, z], { lie: 'x', seg: 5, turn: rnd() * 6 }); else kit.put('plastic', new THREE.SphereGeometry(0.13, 14, 8, 0, 2 * PI, 0, PI / 2).scale(1, 0.95, 1.2), [x, 0.01, z], { tint: rnd.pick(['#d8b21e', '#d7dad8', '#b8411f']), turn: rnd() * 6 }); }
 }
 // What is over the head: a ceiling of concrete with beams and what hangs from it, or the steel skeleton and the sky
 function above(kit, plan, { high, open }, rnd) {
@@ -155,11 +158,11 @@ function above(kit, plan, { high, open }, rnd) {
     trodden(kit, rnd, [X0, Z0, X1, SOUTH], (x, z, r) => (!!core && x > core.rect[0] - r && x < core.rect[2] + r && z > core.rect[1] - r && z < core.rect[3] + r) || POSTS.x.some(p => abs(p - x) < r + 0.25), { under: high });
     if (kind === 'offices') {
       // The frame of a lower ceiling, most of its plates never came, a duct
-      for (const x of [-8.5, 8.5]) { const a = z - (d - 3) / 2, b = z + (d - 3) / 2, cut = core && inCore(x, core.at[1]); for (const [p, q] of cut ? [[a, core.rect[1]], [core.rect[3], b]] : [[a, b]]) if (q - p > 0.1) kit.box('iron', 0.62, 0.4, q - p, [x, high - 0.48, (p + q) / 2], { tint: '#9aa2a5', edge: 0.02 }); for (let v = Z0 + 1.4; v < SOUTH - 2; v += 1.3) if (!inCore(x, v)) kit.box('iron', 0.66, 0.44, 0.05, [x, high - 0.5, v], { tint: '#838b8e', edge: 0.008 }); }
+      for (const x of BAYS.x) if (x) { const a = z - (d - 3) / 2, b = z + (d - 3) / 2, cut = core && inCore(x, core.at[1]); for (const [p, q] of cut ? [[a, core.rect[1]], [core.rect[3], b]] : [[a, b]]) if (q - p > 0.1) kit.box('iron', 0.62, 0.4, q - p, [x, high - 0.48, (p + q) / 2], { tint: '#9aa2a5', edge: 0.02 }); for (let v = Z0 + 1.4; v < SOUTH - 2; v += 1.3) if (!inCore(x, v)) kit.box('iron', 0.66, 0.44, 0.05, [x, high - 0.5, v], { tint: '#838b8e', edge: 0.008 }); }
     } else {
       // Boards and props that still hold the fresh concrete along two edges
-      for (const s of [-1, 1]) { kit.box('ply', 3, 0.03, d - 2, [s * 14.9, high - 0.04, z], { tint: '#b3935f', edge: 0, uv: 'grain' }); for (let v = Z0 + 2; v < SOUTH - 1; v += 1.2) kit.box('ply', 3, 0.12, 0.09, [s * 14.9, high - 0.16, v], { tint: '#9a7d50', edge: 0, uv: 'grain' }); }
-      for (let i = 0; i < 40; i++) { const long = rnd.of(0.15, 0.4), x = rnd.of(-11, 11), v = rnd.of(Z0 + 1, SOUTH - 1); if (!inCore(x, v)) cyl(kit, 'rust', 0.012, long, [x, high - 0.1, v], { seg: 5 }); }
+      for (const s of [-1, 1]) { kit.box('ply', 3, 0.03, d - 2, [s * (X1 - 2.1), high - 0.04, z], { tint: '#b3935f', edge: 0, uv: 'grain' }); for (let v = Z0 + 2; v < SOUTH - 1; v += 1.2) kit.box('ply', 3, 0.12, 0.09, [s * (X1 - 2.1), high - 0.16, v], { tint: '#9a7d50', edge: 0, uv: 'grain' }); }
+      for (let i = 0; i < 76; i++) { const long = rnd.of(0.15, 0.4), x = rnd.of(4 - X1, X1 - 4), v = rnd.of(Z0 + 1, SOUTH - 1); if (!inCore(x, v)) cyl(kit, 'rust', 0.012, long, [x, high - 0.1, v], { seg: 5 }); }
     }
     return;
   }
@@ -168,8 +171,8 @@ function above(kit, plan, { high, open }, rnd) {
   const top = high + 0.2;
   for (const x of POSTS.x) for (let i = -1; i < POSTS.z.length; i++) if (rnd() < 0.86) beam(x, POSTS.z[i] ?? Z0, x, POSTS.z[i + 1] ?? SOUTH, top);
   for (const v of POSTS.z) for (let i = 0; i < POSTS.x.length - 1; i++) if (rnd() < 0.86) beam(POSTS.x[i], v, POSTS.x[i + 1], v, top);
-  for (let i = 0; i < 5; i++) { const x = rnd.pick(POSTS.x.slice(0, 3)) + rnd.of(2, 6.5), v = rnd.pick(POSTS.z.slice(0, 2)); beam(x, v, x, v + 8.5, top + 0.08, 0.24); }
-  for (let i = 0; i < 9; i++) kit.box('iron', 8.4, 0.05, 0.9, [-8.5, top + 0.36, -5.9 + i * 0.92], { tint: '#6d7477', edge: 0 });   // the first sheets of the next floor
+  for (let i = 0; i < 10; i++) { const x = rnd.pick(POSTS.x.slice(0, -1)) + rnd.of(2, 6.5), v = rnd.pick(POSTS.z.slice(0, -1)); beam(x, v, x, v + 8.5, top + 0.08, 0.24); }
+  for (const [x, v] of [[-8.5, -5.9], [17, -14.4]]) for (let i = 0; i < 9; i++) kit.box('iron', 8.4, 0.05, 0.9, [x, top + 0.36, v + i * 0.92], { tint: '#6d7477', edge: 0 });   // the first sheets of the next floor
 }
 // Columns: concrete with starter bars, or steel. On some of them hangs a lamp
 function posts(kit, { kind, lit, theme }, { high, open }, rnd) {
@@ -254,29 +257,29 @@ function litter(kit, plan, { high }, rnd) {
   const by = ([a, b, c, d], out) => { for (const [x, z, turn] of [[a + (c - a) * rnd.of(0.15, 0.85), b - out, PI], [a + (c - a) * rnd.of(0.15, 0.85), d + out, 0], [a - out, b + (d - b) * rnd.of(0.15, 0.85), -PI / 2], [c + out, b + (d - b) * rnd.of(0.15, 0.85), PI / 2]]) if (rnd() < 0.55 && free(x, z)) spots.push([x, z, turn]); };
   for (const x of POSTS.x) for (const z of POSTS.z) by([x - r, z - r, x + r, z + r], 0.42);
   for (const it of items) by(it.rect, 0.42);
-  for (let i = 0; i < 8; i++) { const s = rnd() < 0.5 ? -1 : 1, z = rnd.of(Z0 + 1, SOUTH - 1.5); if (free(s * 16.1, z)) spots.push([s * 16.1, z, -s * PI / 2]); const x = rnd.of(X0 + 1, X1 - 1); if (free(x, Z0 + 0.9)) spots.push([x, Z0 + 0.9, 0]); }
+  for (let i = 0; i < 14; i++) { const s = rnd() < 0.5 ? -1 : 1, z = rnd.of(Z0 + 1, SOUTH - 1.5), side = s * (X1 - 0.9); if (free(side, z)) spots.push([side, z, -s * PI / 2]); const x = rnd.of(X0 + 1, X1 - 1); if (free(x, Z0 + 0.9)) spots.push([x, Z0 + 0.9, 0]); }
   let bag = [];
-  for (const [x, z, turn] of spots.slice(0, 44)) { if (!bag.length) bag = names.map(n => [rnd(), n]).sort((a, b) => a[0] - b[0]).map(q => q[1]); kit.within([x, 0, z], turn + rnd.of(-0.35, 0.35), () => LITTER[bag.pop()](kit, rnd)); }
+  for (const [x, z, turn] of spots.slice(0, 84)) { if (!bag.length) bag = names.map(n => [rnd(), n]).sort((a, b) => a[0] - b[0]).map(q => q[1]); kit.within([x, 0, z], turn + rnd.of(-0.35, 0.35), () => LITTER[bag.pop()](kit, rnd)); }
   // Ladders lean on what is high enough
   for (const it of items.filter(it => ['container', 'cabin', 'shaft'].includes(it.id))) { const [a, b, c, d] = it.rect; for (const [x, z, turn] of [[(a + c) / 2 + 1, d, 0], [(a + c) / 2 - 1, b, PI], [c, (b + d) / 2, PI / 2], [a, (b + d) / 2, -PI / 2]]) if (free(x + 0.62 * sin(turn), z + 0.62 * cos(turn))) { kit.within([x, 0, z], turn, () => ladder(kit, 2.7)); break; } }
   // Foil against the wind on one or two bays, a platform for loads and a chute for rubble outside
-  const sides = [[0, Z0, [-8.5, 0, 8.5]], [PI / 2, X0, [-2.2, 6.2, 13]], [-PI / 2, X1, [-2.2, 6.2, 13]]], bays = sides.flatMap(([turn, line, along]) => along.map(u => ({ turn, line, u }))).filter(o => edges.every(e => e.turn !== o.turn || abs((o.turn ? e.at[1] : e.at[0]) - o.u) > 3.4)).map(o => [rnd(), o]).sort((a, b) => a[0] - b[0]).map(q => q[1]), at = ({ turn, line, u }, fn) => kit.within(turn ? [line, 0, u] : [u, 0, line], turn, fn);
+  const sides = [[0, Z0, BAYS.x], [PI / 2, X0, BAYS.z], [-PI / 2, X1, BAYS.z]], bays = sides.flatMap(([turn, line, along]) => along.map(u => ({ turn, line, u }))).filter(o => edges.every(e => e.turn !== o.turn || abs((o.turn ? e.at[1] : e.at[0]) - o.u) > 3.4)).map(o => [rnd(), o]).sort((a, b) => a[0] - b[0]).map(q => q[1]), at = ({ turn, line, u }, fn) => kit.within(turn ? [line, 0, u] : [u, 0, line], turn, fn);
   const put = [o => { kit.box('iron', 3.6, 0.14, 2.3, [0, -0.15, -1.55], { tint: '#6d7578', far: true }); for (const s of [-1, 1]) { bar(kit, 'painted', [s * 1.7, 0, -2.65], [s * 1.7, 3.4, -0.35], 0.025, { tint: '#c9a227', far: true }); for (const y of [0.5, 1]) kit.box('painted', 0.04, 0.05, 2.2, [s * 1.76, y, -1.55], { tint: '#c9a227', far: true, edge: 0 }); } for (const y of [0.5, 1]) kit.box('painted', 3.56, 0.05, 0.04, [0, y, -2.66], { tint: '#c9a227', far: true, edge: 0 }); kit.within([-0.7, 0, -1.6], 0.1, () => DRAW.bags(kit, rnd, {})); kit.within([0.95, 0, -1.5], 0.3, () => LITTER.barrow(kit, rnd)); },
     o => { for (let i = 0; i < 22; i++) cyl(kit, 'plastic', 0.24, 1.1, [0, 0.5 - i, -0.75], { r2: 0.34, seg: 14, tint: i % 2 ? '#c08a1c' : '#cf9a26', far: true }); kit.box('painted', 0.9, 0.5, 0.05, [0, 0.95, -0.45], { tint: '#c08a1c', turn: [-0.6, 0, 0], far: true }); for (const s of [-1, 1]) bar(kit, 'iron', [s * 0.45, 0, -0.2], [s * 0.3, 1.1, -0.75], 0.02, { tint: '#8d9598', far: true }); }];
   for (const fn of put) { const o = bays.shift(); if (o) at(o, () => fn(o)); }
-  if (high < 6) for (const o of bays.slice(0, 2)) at(o, () => { const top = min(high - 0.44, 4.2); for (let i = 0; i < 3; i++) { const w = 2.35, low = i === 1 ? 1.3 : 0.05; kit.put('sheet', new THREE.PlaneGeometry(w, top - low), [(i - 1) * 2.25, (top + low) / 2, 0.14 + i * 0.02], { turn: [0, 0, i === 1 ? 0.03 : 0] }); } kit.box('ply', 6.9, 0.06, 0.05, [0, top - 0.02, 0.17], { tint: '#a58c62', edge: 0, uv: 'grain' }); });
+  if (high < 6) for (const o of bays.slice(0, 4)) at(o, () => { const top = min(high - 0.44, 4.2); for (let i = 0; i < 3; i++) { const w = 2.35, low = i === 1 ? 1.3 : 0.05; kit.put('sheet', new THREE.PlaneGeometry(w, top - low), [(i - 1) * 2.25, (top + low) / 2, 0.14 + i * 0.02], { turn: [0, 0, i === 1 ? 0.03 : 0] }); } kit.box('ply', 6.9, 0.06, 0.05, [0, top - 0.02, 0.17], { tint: '#a58c62', edge: 0, uv: 'grain' }); });
 }
 // The floors below, seen by who looks down over the edge
 function below(kit) {
   const w = X1 - X0 + 2 * LIP, d = SOUTH - Z0 + LIP, z = (Z0 - LIP + SOUTH) / 2;
   kit.box('gloom', w - 3, 78, d - 3, [0, -78.4, z], { edge: 0, far: true });
   for (let i = 1; i < 18; i++) kit.box('concrete', w, 0.3, d, [0, -i * STOREY - 0.28, z], { tint: '#6f6c66', edge: 0, far: true });
-  for (const [x, v] of [...[X0, -8.5, 0, 8.5, X1].map(x => [x, Z0]), ...[X0, X1].flatMap(x => [-2, 6, 14].map(v => [x, v]))]) kit.box('concrete', 0.5, 64, 0.5, [x, -64.3, v], { tint: '#6f6c66', edge: 0, far: true });
+  for (const [x, v] of [...[X0, ...BAYS.x, X1].map(x => [x, Z0]), ...[X0, X1].flatMap(x => BAYS.z.map(v => [x, v]))]) kit.box('concrete', 0.5, 64, 0.5, [x, -64.3, v], { tint: '#6f6c66', edge: 0, far: true });
 }
 // A crane beside the house that still holds a load over it
 function crane(kit) {
   const side = (w, h, at, turn, tint = '#b3861c') => { const g = new THREE.PlaneGeometry(w, h), { uv } = g.attributes, long = max(w, h) / min(w, h); for (let i = 0; i < 4; i++) uv.setXY(i, w > h ? uv.getY(i) : uv.getX(i), (w > h ? uv.getX(i) : uv.getY(i)) * Math.round(long)); kit.put('lattice', g, at, { uv: 'own', far: true, turn, tint }); };
-  kit.within([24, 0, -17], 0.5, () => {
+  kit.within([32, 0, -26], 0.5, () => {
     for (const [x, z, t] of [[0, 0.8, 0], [0, -0.8, 0], [0.8, 0, PI / 2], [-0.8, 0, PI / 2]]) side(1.6, 88, [x, -26, z], t);
     kit.box('painted', 2, 2.2, 2, [0, 17, 1.6], { tint: '#d6d2c4', far: true }); kit.box('dark', 1.7, 1, 0.02, [0, 17.9, 2.61], { far: true, edge: 0 });
     for (const s of [-1, 1]) side(46, 1.4, [-14, 18.9, s * 0.6], 0); kit.box('painted', 46, 0.1, 1.2, [-14, 18.2, 0], { tint: '#b3861c', far: true, edge: 0 });
