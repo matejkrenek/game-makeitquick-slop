@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { box, createAfar, createMotes, pace } from 'engine';
 import { createKit, dice as numbers, sunlight, upright } from './large/kit.js';
-import { front, house, ruin, ruinZ } from './sand/buildings.js';
+import { house, houseFront, ruin, ruinZ } from './sand/buildings.js';
 import { cart } from './sand/cart.js';
 import { THICK, wall } from './sand/clay.js';
 import { createMaterials } from './sand/materials.js';
@@ -72,7 +72,7 @@ export async function layout(kit, rest = () => {}) {
   let hung = 1;
   for (const { turn, at, list } of FRONTS) for (const [x0, x1, high, mat, { cloth, rug, ...o }] of list) {
     kit.within([0, 0, 0], turn, () => {
-      front(kit, dice, mat, x0, x1, -at, high, o);
+      houseFront(kit, dice, mat, x0, x1, -at, high, o);
       if (cloth) kit.within([o.door, 0, -at], 0, () => awning(kit, dice, { w: cloth.w ?? 2, deep: 1.25, high: 2.95, low: 2.45, cloth: cloth.of }));
       if (rug !== undefined) kit.within([rug, 0, -at], 0, () => hungRug(kit, dice, { kind: hung++ % 3 }));
     });
