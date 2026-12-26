@@ -20,6 +20,7 @@ import { createWon } from '../menu/won.js';
 import { createDebug } from './debug.js';
 import { isHorde } from './find.js';
 import { find } from './finding.js';
+import { createLost } from './lost.js';
 import { music } from './music.js';
 import { playtime } from './playtime.js';
 import { asking, telemetry } from './telemetry.js';
@@ -33,6 +34,7 @@ export function createGameView(root) {
   playtime.begin();
   let places = null, now = 'range', screen = 'menu', visit = '', seen = false, ready = null, waits = false;
   const cover = createLoading(root);   // over everything while a mode is made
+  createLost(root, () => seen ? places?.[now]?.stage : null);
   const won = createWon(root);   // the note about a new achievement
   const debug = createDebug(root, { train() { places.range.stage.show('menu-modes'); settings.set('players', '2'); opens.free(); }, zombies() { places.range.stage.show('menu-modes'); opens.arena(); }, asks() { asking.now('zombies'); places.range.stage.show('menu'); } });   // gifts, not in the page for players
   const failed = name => e => { console.error(e); note.textContent = tr('This did not load: {0}', e.message); root.append(note); };
@@ -41,11 +43,12 @@ export function createGameView(root) {
     const { stage } = places[now = name];
     screen = open;
     if (name !== 'range') places.range.stage.flyover?.leave();   // the graphics card has the room for the mode
-    return stage.start(open).then(() => {
+    return stage.start(open, { patient: name !== 'range' || open === 'range' }).then(() => {
       if (!seen || now !== name) return;
       for (const [id, p] of Object.entries(places)) p.el.style.visibility = id === name ? '' : 'hidden';
       note.remove();
       stage.sound(true);
+      if (name !== 'range' && !visit) places.range.stage.empty();   // it comes back in small steps behind the menu
       if (name === 'arena') debug.show(true, stage);
       return stage;
     });
@@ -54,8 +57,17 @@ export function createGameView(root) {
   const covered = (mode, fn, map) => async (...a) => {
     if (!cover || waits) return fn(...a);
     cover.open(mode, map);
-    try { return await fn(...a); } finally { cover.close(); }
+    clears(mode);
+    try { return await fn(...a); } finally { cover.close(); stays(); }
   };
+  // The graphics card holds the place that is played, the menu and the last mode, never more: the flight behind the menu leaves it before a mode is made, and so do other modes. Some computers lose the whole picture when there is no room left
+  function clears(mode) {
+    const name = mode === 'free' || mode === 'teams' ? 'duel' : mode;
+    if (now !== 'range') return;
+    places.range.stage.flyover?.leave();
+    for (const [id, { stage }] of Object.entries(places)) if (id !== 'range' && id !== name) stage.empty();
+  }
+  const stays = () => { if (now === 'range') places.range.stage.flyover?.stay(); };
   function leave() { const { stage } = places[now]; debug.show(false); stage.sound(false); stage.stop(); }
   const menu = (open = 'menu') => { leave(); telemetry.left(); run('range', open).catch(failed('range')); };
   // The range is behind the menu, only its weapons may still be on their way
@@ -151,8 +163,9 @@ export function createGameView(root) {
   const modeOf = game => isHorde(game) ? 'arena' : game === 'teams' ? 'teams' : 'free';
   // room = null: it did not open, found says why. game = who is there is unknown and this is what was looked for
   async function to(room, found = room, game = null) {
-    if (room) cover.open(modeOf(game ?? room.data?.game), room.data?.map);
-    try { await enter(room, found, game); } finally { cover.close(); }
+    const mode = modeOf(game ?? room?.data?.game);
+    if (room) { cover.open(mode, room.data?.map); clears(mode); }
+    try { await enter(room, found, game); } finally { cover.close(); stays(); }
   }
   async function enter(room, found, game) {
     const name = (game ? isHorde(game) : room?.data?.game === ZOMBIES) ? 'arena' : 'duel', from = now, same = name === from;

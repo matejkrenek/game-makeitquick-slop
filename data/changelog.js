@@ -1,6 +1,11 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.149.4', date: '2026-12-26', changes: [
+    ['The game needs less room on the graphics card: only the mode you play is kept there, so the browser should fail less often and leave a white screen', 'Hra potřebuje míň místa na grafické kartě: drží na ní jen mód, který hraješ, takže by prohlížeč měl míň často selhat a nechat bílou obrazovku'],
+    ['When the browser loses the graphics card, the picture comes back by itself, and if it cannot, the game says what to do', 'Když prohlížeč přijde o grafickou kartu, obraz se sám vrátí, a když to nejde, hra řekne, co s tím'],
+    ['The menu says when the browser draws without your graphics card and how to repair it', 'Menu řekne, když prohlížeč kreslí bez tvojí grafické karty, a jak to spravit']
+  ] },
   { version: '0.149.3', date: '2026-12-26', changes: [
     ['Skyscraper runs faster: things far away are drawn simpler one by one and those out of the picture are left out, it looks the same', 'Mrakodrap běží rychleji: vzdálené věci se kreslí jednodušeji, každá zvlášť, a co není vidět, se vynechá. Vypadá stejně']
   ] },

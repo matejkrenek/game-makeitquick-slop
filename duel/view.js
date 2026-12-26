@@ -653,7 +653,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, other: els
     for (let id; (id = chosen()) !== place.id;) {
       const next = await prepare(wanted = id);
       if (chosen() !== id) continue;
-      const { old } = place, surroundings = { ...next, old };
+      const before = place, { old } = place, surroundings = { ...next, old };
       const there = stage.visit(next);
       stage.person.climbs = { within: next.area };
       place = stage.map = next; stage.air = next.air; ground = stage.ground = next.land;
@@ -661,6 +661,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, other: els
       stage.data.place = MAPS[id].name; showing = false;
       show(0);
       await Promise.all([there, lobby.calm()]);
+      if (before !== place) stage.forget(before);   // one map at a time is on the graphics card
     }
   }
   // Free for all with as many players as the settings say. In a room the host changes it until the match begins, but nobody who is here is sent away
