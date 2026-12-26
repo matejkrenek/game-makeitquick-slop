@@ -7,17 +7,17 @@ import { pace } from 'engine';
 import { NOISE, canvasTexture, createKit, dice } from '../../../duel/maps/large/kit.js';
 import { mark } from '../hospital-surfaces.js';
 import { STOREY } from './hoist.js';
-import { board } from './signs.js';
+import { poster } from './posters.js';
 import { cyl, shade } from './site.js';
 
 const { PI, sin, cos, abs, max, min, floor, round, hypot } = Math, TIMES = 10, SLAB = 0.28, HIGH = STOREY - SLAB, FAR = 200;
 export const LOOP = TIMES * STOREY;
 const FINE = [-1, 0, 1], PLAIN = [-3, -2, 2, 3];
 // at, size [x, z], floors = its ten storeys from below: o = open and dark, l = open with lamps, t = scaffolding behind tarpaulins, g = glass, b = glass where somebody left the light on, f = something burns.
-// front = where the player mostly looks at it from, side = the other wall he sees. The two walls behind are never seen, only their edges
+// front = where the player mostly looks at it from, side = the other wall he sees, signs = posters on the front. The two walls behind are never seen, only their edges
 const TOWERS = [
-  { at: [-53, 3], size: [19, 26], floors: 'ltofgboltt', seed: 5, front: PI / 2, side: PI, sign: 'days', frame: '#3d4447', fins: null, paint: '#b3861c' },
-  { at: [-12, -52], size: [30, 17], floors: 'gbtlogfttl', seed: 9, front: 0, side: PI / 2, sign: 'luxury', frame: '#2c2a27', fins: '#8f6f3c', paint: '#a83c20' }
+  { at: [-53, 3], size: [19, 26], floors: 'ltofgboltt', seed: 5, front: PI / 2, side: PI, signs: ['fashion', 'mayor'], frame: '#3d4447', fins: null, paint: '#b3861c' },
+  { at: [-12, -52], size: [30, 17], floors: 'gbtlogfttl', seed: 9, front: 0, side: PI / 2, signs: ['hugs', 'flip'], frame: '#2c2a27', fins: '#8f6f3c', paint: '#a83c20' }
 ];
 const STEEL = '#8d9598', YELLOW = '#c9a227', WOOD = '#a58c62', GLOWS = new Set(['lit', 'flood', 'flame', 'smoke', 'pane', 'warn']);
 
@@ -100,7 +100,7 @@ const flood = (k, [x, y, z], turn) => k.within([x, y, z], turn, () => { for (let
 
 // ---- Walls of a storey ----
 // All of them: x along the wall, z = out of the house, 0 = the edge of the floor
-function openWall(k, rnd, { long, fine, burnt, seen, paint }) {
+function openWall(k, rnd, { long, fine, burnt, seen, paint, clear }) {
   const n = round(long / 2.4), step = long / n, tint = burnt ? '#6a5a30' : YELLOW, broken = seen ? floor(rnd() * n) : -1;
   for (let i = 0; i <= n; i++) k.box('painted', 0.05, 1.15, 0.05, [-long / 2 + min(max(i * step, 0.06), long - 0.06), 0, -0.1], { tint });
   for (let i = 0; i < n; i++) {
@@ -121,7 +121,7 @@ function openWall(k, rnd, { long, fine, burnt, seen, paint }) {
   for (let i = 0; i < 5; i++) { const x = rnd.of(-0.45, 0.45) * long, y = rnd.of(0.5, 1.8); rod(k, 'rubber', [x, HIGH, -0.4], [x + 0.1, HIGH - y, -0.36], 0.018, { tint: '#17191b' }); }
   // A platform for loads sticks out
   const x = rnd.pick([-0.22, 0.2]) * long;
-  if (rnd() < 0.8) k.within([x, 0, 0], 0, () => { k.box('iron', 3, 0.14, 2.6, [0, -0.15, 1.2], { tint: '#6d7578' }); for (const s of [-1, 1]) { rod(k, 'painted', [s * 1.45, 0, 2.4], [s * 1.45, HIGH, -0.2], 0.03, { tint: paint }); for (const y of [0.5, 1.05]) rod(k, 'painted', [s * 1.46, y, 0], [s * 1.46, y, 2.45], 0.025, { tint: paint }); for (const z of [0.1, 1.3, 2.45]) rod(k, 'painted', [s * 1.46, 0, z], [s * 1.46, 1.08, z], 0.025, { tint: paint }); } for (const y of [0.5, 1.05]) rod(k, 'painted', [-1.46, y, 2.45], [1.46, y, 2.45], 0.025, { tint: paint }); k.within([0, 0, 1.2], 0.1, () => LEFT[rnd.pick(['blocks', 'bags', 'boards'])](k, rnd)); });
+  if (rnd() < 0.8 && !clear) k.within([x, 0, 0], 0, () => { k.box('iron', 3, 0.14, 2.6, [0, -0.15, 1.2], { tint: '#6d7578' }); for (const s of [-1, 1]) { rod(k, 'painted', [s * 1.45, 0, 2.4], [s * 1.45, HIGH, -0.2], 0.03, { tint: paint }); for (const y of [0.5, 1.05]) rod(k, 'painted', [s * 1.46, y, 0], [s * 1.46, y, 2.45], 0.025, { tint: paint }); for (const z of [0.1, 1.3, 2.45]) rod(k, 'painted', [s * 1.46, 0, z], [s * 1.46, 1.08, z], 0.025, { tint: paint }); } for (const y of [0.5, 1.05]) rod(k, 'painted', [-1.46, y, 2.45], [1.46, y, 2.45], 0.025, { tint: paint }); k.within([0, 0, 1.2], 0.1, () => LEFT[rnd.pick(['blocks', 'bags', 'boards'])](k, rnd)); });
 }
 // Scaffolding with its floors, ladders and braces, and what hangs before it
 function scaffold(k, rnd, { long, fine, seen, up, calm }) {
@@ -134,7 +134,7 @@ function scaffold(k, rnd, { long, fine, seen, up, calm }) {
   const at = (floor(rnd() * n) - n / 2 + 0.5) * step; for (const s of [-1, 1]) rod(k, 'iron', [at + s * 0.2, 0.1, 0.5], [at + s * 0.2, 2.6, 0.95], 0.025, { tint: YELLOW }); for (let i = 1; i < 9; i++) rod(k, 'iron', [at - 0.2, 0.1 + i * 0.28, 0.5 + i * 0.05], [at + 0.2, 0.1 + i * 0.28, 0.5 + i * 0.05], 0.016, { tint: YELLOW });
   // The tarpaulins: one for every bay, some torn off, one is loose and shows what is behind it
   const gone = 1 + floor(rnd() * (n - 2)), loose = (gone + 2 + floor(rnd() * (n - 4))) % n;
-  for (let i = 0; i < n; i++) { const x = (i - n / 2 + 0.5) * step, still = calm && abs(x) < 6.5; if (i === gone && !still) { for (const s of [-1, 1]) k.put('tarp', hanging(0.4, rnd.of(1.2, 2.6), rnd, { nx: 4, fold: 0.1 }), [x + s * (step / 2 - 0.2), STOREY - 0.8, off + 0.1], { tint: '#8b979b' }); continue; } k.put('tarp', hanging(step + 0.08, STOREY, rnd, { loose: still ? 0 : i === loose ? 1.6 : rnd() < 0.25 ? 0.35 : 0, fold: 0.045, blow: still ? 0.05 : rnd.of(0.06, 0.2) }), [x, STOREY / 2, off + 0.09 + (i % 2) * 0.02], { tint: shade(rnd, '#a3afb3', 0.1) }); }
+  for (let i = 0; i < n; i++) { const x = (i - n / 2 + 0.5) * step, still = calm && abs(x) < calm; if (i === gone && !still) { for (const s of [-1, 1]) k.put('tarp', hanging(0.4, rnd.of(1.2, 2.6), rnd, { nx: 4, fold: 0.1 }), [x + s * (step / 2 - 0.2), STOREY - 0.8, off + 0.1], { tint: '#8b979b' }); continue; } k.put('tarp', hanging(step + 0.08, STOREY, rnd, { loose: still ? 0 : i === loose ? 1.6 : rnd() < 0.25 ? 0.35 : 0, fold: 0.045, blow: still ? 0.05 : rnd.of(0.06, 0.2) }), [x, STOREY / 2, off + 0.09 + (i % 2) * 0.02], { tint: shade(rnd, '#a3afb3', 0.1) }); }
   for (const s of [-1, 1]) k.put('tarp', hanging(off - 0.2, STOREY, rnd, { nx: 6 }), [s * long / 2, STOREY / 2, off / 2 + 0.12], { turn: s * PI / 2, tint: '#93a0a4' });
 }
 // Glass from floor to ceiling in a frame. on = share of rooms with the light on
@@ -268,7 +268,7 @@ async function loop(m, person, o, fine, rest) {
           if (fine && open) for (const v of walls) if (v.seen) k.within([sin(v.turn) * v.out * 0.36, 0, cos(v.turn) * v.out * 0.36], v.turn, () => { for (const u of [-1.7, 0.2, 1.8]) { k.box('dark', 1.05, 2.15, 0.02, [u, 0, 0.015]); k.box('iron', 1.25, 0.1, 0.1, [u, 2.15, 0.03], { tint: '#6d7477' }); for (const s of [-1, 1]) k.box('iron', 0.1, 2.15, 0.1, [u + s * 0.57, 0, 0.03], { tint: '#6d7477' }); } k.box('stripes', 1.2, 0.14, 0.03, [0.2, 0.95, 0.06]); });
         });
         for (const v of walls) on(v, y, () => {
-          const p = { long: v.long, seen: v.seen, fine, frame, fins, paint, up: i, calm: v.front };
+          const p = { long: v.long, seen: v.seen, fine, frame, fins, paint, up: i, calm: !v.front ? 0 : floors.startsWith('tt', i) || floors.startsWith('tt', i - 1) ? 9.5 : 6.5, clear: v.front && floors.startsWith('tt', (i + TIMES - 2) % TIMES) };
           if (open) openWall(k, rnd, { ...p, burnt: what === 'f' && v.front }); else if (what === 't') scaffold(k, rnd, p); else glassWall(k, rnd, { ...p, on: what === 'b' ? 0.8 : 0.3 });
           if (!v.seen) return;
           if (what === 'l') { for (const u of [-0.32, 0.02, 0.34]) if (fine) flood(k, [u * v.long, 0, -2.4], rnd.of(-0.6, 0.6) + PI * floor(rnd() * 2)); else k.box('flood', 0.8, 0.26, 0.05, [u * v.long, 2, -2.4], { uv: 'own' });
@@ -276,11 +276,15 @@ async function loop(m, person, o, fine, rest) {
             if (fine) for (let u = -v.long / 2 + 1; u < v.long / 2 - 2; u += 2.2) { const y = q => HIGH - 0.42 - 0.22 * sin(PI * q); for (let j = 0; j < 4; j++) rod(k, 'rubber', [u + j * 0.55, y(j / 4), -0.9], [u + (j + 1) * 0.55, y((j + 1) / 4), -0.9], 0.013, { tint: '#17191b', seg: 3 }); k.put('flood', new THREE.SphereGeometry(0.055, 7, 5), [u + 1.1, HIGH - 0.72, -0.9], { uv: 'own' }); } }
           if (!v.front) return;
           if (what === 'f') { blaze(k, rnd, blazing, fine); if (fine) k.put('grime', mark(new THREE.PlaneGeometry(7, 3.6), 'dirt'), [blazing, STOREY + 0.9, 0.12], { uv: 'own', tint: '#1a1512' }); }
-          // The sign hangs before two storeys of tarpaulins and has its own lamps
-          if (i === floors.indexOf('tt') + 1) { const z = 1.62, shine = [-2.6, 2.6].map(u => k.lamp([u, 5.2, z + 1.8], '#ffe0b0', 9)); k.inside(shine, 0.8, () => { k.box('iron', 8.4, 8.4, 0.1, [0, -3.9, z - 0.07], { tint: '#2a2e30' }); k.put('boards', board(8, 8, o.sign), [0, 0.3, z], { uv: 'own', tint: '#b5b5ae' }); for (const s of [-1, 1]) { k.box('iron', 0.12, 8.6, 0.16, [s * 4.2, -4, z], { tint: '#5a5f61' }); k.box('iron', 8.5, 0.12, 0.16, [0, s * 4.2 + 0.24, z], { tint: '#5a5f61' }); } }); for (const u of [-2.6, 2.6]) { rod(k, 'iron', [u, 4.5, z], [u, 5, z + 1.1], 0.03, { tint: '#3a3d3f' }); k.box('painted', 0.8, 0.12, 0.22, [u, 4.96, z + 1.1], { tint: '#23272a' }); k.box('flood', 0.7, 0.02, 0.16, [u, 4.935, z + 1.1], { uv: 'own' }); } }
+          // Two posters hang before two storeys of tarpaulins and have their own lamps
+          if (i === floors.indexOf('tt') + 1) o.signs.forEach((name, j) => k.within([(j - (o.signs.length - 1) / 2) * 8.6, 0, 0], 0, () => {
+            const z = 1.62;
+            k.inside([-1.9, 1.9].map(u => k.lamp([u, 5.6, z + 1.9], '#ffe0b0', 11)), 0.8, () => { k.box('iron', 7, 9.2, 0.1, [0, -4.3, z - 0.07], { tint: '#2a2e30' }); k.put('pasted', poster(name, 6.7), [0, 0.3, z], { uv: 'own' }); for (const s of [-1, 1]) { k.box('iron', 0.12, 9.3, 0.16, [s * 3.47, -4.35, z], { tint: '#5a5f61' }); k.box('iron', 7.05, 0.12, 0.16, [0, s * 4.58 + 0.24, z], { tint: '#5a5f61' }); } });
+            for (const u of [-1.9, 1.9]) { rod(k, 'iron', [u, 4.9, z], [u, 5.4, z + 1.1], 0.03, { tint: '#3a3d3f' }); k.box('painted', 0.8, 0.12, 0.22, [u, 5.36, z + 1.1], { tint: '#23272a' }); k.box('flood', 0.7, 0.02, 0.16, [u, 5.335, z + 1.1], { uv: 'own' }); }
+          }));
           if (!fine) return;
           if (i === floors.lastIndexOf('o')) { k.put('cloth', banner(4.6, 1.15, 'help'), [-v.long * 0.12, 0.55, 0.06], { uv: 'own' }); catcher(k, { long: v.long - 7 }); }
-          if (i === floors.lastIndexOf('l')) k.put('cloth', banner(3.8, 0.95, 'alive'), [-v.long * 0.3, 0.6, 0.06], { uv: 'own' });
+          if (i === floors.lastIndexOf('l')) k.put('cloth', banner(3.8, 0.95, 'alive'), [-v.long * 0.36, 0.6, 0.06], { uv: 'own' });
           if (i === floors.indexOf('g')) cradle(k, rnd, { x: v.long * 0.24, y: 0.7, top: 2 * STOREY });
           if (i === floors.indexOf('t')) k.put('cloth', banner(9, 2.25, fins ? 'sold' : 'ratos'), [v.long * 0.08, 2, 1.62], { uv: 'own' });
         });
