@@ -402,7 +402,7 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
       if (fight.length && !fight.includes(spectate.who)) spectate.follow(fight[0]);
       if (spectate.who) { spectate.pick(s.input, s.ui.screen === 'arena' ? fight : []); spectate.turn(s.input.down('shove')); spectate.frame(real); }
       const m = mates.list.find(m => m.foe === spectate.who), of = m && party.of(m.seat);
-      data.watching = !!spectate.who; data.watched = of ? { name: nameOf(m.seat), mask: maskOf(m.seat), hp: m.down ? 0 : of.hp, max_hp: of.max } : null;
+      data.watching = !!spectate.who; data.watched = of ? { name: nameOf(m.seat), mask: maskOf(m.seat), hp: m.down ? 0 : of.hp, max_hp: of.max, ...spectate.about(false) } : null;
     }
     up = Math.max(0, Math.min(1, up + (mates.helps(s.person.position) ? real : -real) / RISES.takes));
     data.message = tr('You are down'); data.hint = up > 0 ? tr('Somebody gets you up, {0} %', Math.round(up * 100)) : tr('Somebody has to come and get you up');
@@ -702,7 +702,7 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
         onShake(force) { stage.senses.feel({ shake: [0.35, 0.9, 0.18], punch: 0.5 }, force); },
         onBurst(one, kills, mine) { tell('burst', { kills, mine }); }
       });
-      film = createFilm(s, { shooter, body, blood, enemies, mates, sight: () => place.walls, panes: () => place.panes, waveOf: () => s.data.wave, hush: yes => music.hush?.(yes), nameOf: who => who === 'me' ? names.now.me || tr('You') : nameOf(who) });
+      film = createFilm(s, { shooter, body, blood, enemies, mates, sight: () => place.walls, panes: () => place.panes, waveOf: () => s.data.wave, hush: yes => music.hush?.(yes), maskOf: who => who === 'me' ? settings.now.mask : maskOf(who), nameOf: who => who === 'me' ? names.now.me || tr('You') : nameOf(who) });
       journey.begin(place); enemies.enter(place.map, place.made?.rooms);
       boxes = createBoxes(s, { say, onTake: take, onPut(i, x, z) { party.say('box', { i, x, z }); }, onTook(i) { party.say('took', { i, part: upgrades.gift }); } }); boxes.enter(place.map);
       shooter.melee = { others: () => enemies.live, onHit: enemies.strike, crowd: true, grip: () => enemies.held ?? enemies.grip?.one ?? null };
@@ -768,7 +768,7 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
       if (film?.on) { film.paint(g, w, h); return; }
       slowed(g, w, h, focus.deep);
       if (!over && !down && !shooter.asked) boxes.paint(g, w, h);
-      if (spectate.who) spectate.paint(g, w, h); else wounds.paint(g, w, h, down ? 0 : s.data.hp);
+      if (!spectate.who) wounds.paint(g, w, h, down ? 0 : s.data.hp);
       for (const { foe, seat, down: fell } of mates.list) {
         const { x, y, z } = foe.person.position, camera = s.eyes ?? s.person.camera;
         if (foe === spectate.who) continue;

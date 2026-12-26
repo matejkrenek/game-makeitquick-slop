@@ -389,7 +389,7 @@ The menu is HTML over the picture of the game, in `menu/`. A screen of the stage
 
 `menu/index.js` has what all pages share: the logo, the title, tabs, Back, keys, the song (`song.js`) and brass. Any stage can have it: `createMenu(host, { act, join })` before `createStage3d` (its keys have to come first), `menu.join(stage)` after it, `menu.show(id)` in `onScreen` and `menu.frame()` in `paint`. All modes are connected so.
 
-`pause.js` is the pause of every mode: what a mode has more is a line in `OWN` (words on the left) or `SMALL` (buttons beside the player in the corner), `GOES` says how the game goes, and `controls.js` lists `data.keys` of the mode.
+`pause.js` is the pause of every mode: what a mode has more is a line in `OWN` (words on the left) or `SMALL` (buttons beside the player in the corner, where Controls always are), `GOES` says how the game goes, and `controls.js` lists `data.keys` of the mode.
 
 `over.js` is what comes after a game: `over` for the end of every mode (a line in `MODES` for a new one: what it shows and what can be done next) and `films` for the replays of a match. The table in it is `data.table`, the same as `duel/board.js` draws. The largest texts of the film before it are written by `cast()` of `ui/cast.js`.
 
@@ -475,6 +475,7 @@ Holes, blood, broken walls and glass, cases, magazines and weapons of those who 
 
 ### The replay after a round
 1.5 s after somebody fell the end of the round is shown once more as a film, whoever won: the winner from the outside, then through their eyes up to the shot, then the fall in slow motion. It begins 0.5 s before the combo of the kill did, or 2.4 s before a kill without one, at most 6 s. Space or the trigger skips it.
+- What is written over a replay, over the picture at the end of a match and over the film of the zombies is drawn by `ui/footage.js`. Whom a player who fell watches is `hud-watched` of `ui/play.js`, `spectate.about()` tells it which keys work
 - `duel/cut.js` says which views follow one another and how fast time runs, `duel/film.js` puts it on the screen. Recording and the camera are `3d/replay.js` and `3d/cameraman.js` of the engine
 - A new sound or effect of a fighter that should be heard or seen in it too goes through `replay.tap()` there. Those of a weapon, of `shooter.sfx` and blood already do, `QUIET` are the sounds that belong to the game and not to the fight
 - Whoever fell is a limp body like the opponent, hidden from their own eyes, so that the replay can show it

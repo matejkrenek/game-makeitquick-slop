@@ -1,9 +1,17 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
-  { version: '0.99.1', date: '2026-12-26', changes: [
+  { version: '0.100.2', date: '2026-12-26', changes: [
     ['The main button of every screen of the menu is red', 'Hlavní tlačítko je v každé obrazovce menu červené'],
     ['The choice of a pistol in Assembly has the look of the new menu', 'Výběr pistole ve Skládání má vzhled nového menu']
+  ] },
+  { version: '0.100.1', date: '2026-12-26', changes: [
+    ['Controls in the pause are a small button at the top beside your name', 'Ovládání je v pauze malé tlačítko nahoře vedle tvého jména']
+  ] },
+  { version: '0.100.0', date: '2026-12-26', changes: [
+    ['Replays have the look of the new HUD: pictures and health of everybody, who scored and for how much, and how much of it is left', 'Záznamy mají vzhled nového HUDu: obrázky a životy všech, kdo a za kolik bodů skóroval a kolik záznamu zbývá'],
+    ['Whom you watch after you fall is on a small black card in the middle, with the buttons that go to the others', 'Koho sleduješ po smrti, je na malé černé kartě uprostřed i s tlačítky na další hráče'],
+    ['The end of a match shows points of everybody in one line', 'Konec zápasu ukazuje body všech v jednom řádku']
   ] },
   { version: '0.99.0', date: '2026-12-26', changes: [
     ['A new look of the combo: a large multiplier, the last trick on a plate and what the points of a kill were for', 'Nový vzhled komba: velký násobič, poslední trik na štítku a za co byly body za zabití'],

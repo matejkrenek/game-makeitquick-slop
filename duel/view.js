@@ -443,8 +443,8 @@ export function createDuelStage(host, { menu, loadout, crates, music, other: els
   }
   function films(s) {
     film?.dispose();
-    film = createFilm(s, { shooter, foes: every(), among: fighters, body, blood, friend, nameOf, lifeOf, sight: () => place.walls, panes: () => place.panes });
-    finale = createFinale(s, { film, foes: fighters, sideOf, body, shooter, rise, friend, music, nameOf, teamOf, place: () => place });
+    film = createFilm(s, { shooter, foes: every(), among: fighters, body, blood, friend, nameOf, maskOf, lifeOf, sight: () => place.walls, panes: () => place.panes });
+    finale = createFinale(s, { film, foes: fighters, sideOf, body, shooter, rise, friend, music, nameOf, maskOf, teamOf, place: () => place });
   }
   // Whoever comes is not ready to be drawn at once, so the picture of the map is over everything first. Where there is none it goes on without it
   async function covered() { for (const from = performance.now(); stage.loop.running && lobbied(stage.ui.screen) && !stage.data.begun && !stage.still && performance.now() - from < COVER;) await breath(); }
@@ -532,7 +532,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, other: els
     spectate.turn(s.input.down('shove'));   // a key that whoever lies there does not need
     spectate.frame(dt);
     const { who } = spectate;
-    if (who) { const { hp, whole } = lifeOf(who.id); s.data.watched = { name: nameOf(who.id), mask: maskOf(who.id), hp, max_hp: whole }; }
+    if (who) { const { hp, whole } = lifeOf(who.id); s.data.watched = { name: nameOf(who.id), mask: maskOf(who.id), hp, max_hp: whole, ...spectate.about(!friend.on) }; }
   }
   // In the menu before a duel. The game stands, so this moves both of them
   function show(dt) {
@@ -765,9 +765,9 @@ export function createDuelStage(host, { menu, loadout, crates, music, other: els
       veil.paint(g, w, h, dt, chosen(), !starts);
       if (starts) return;   // the match begins as soon as its map is there
       if (finale?.on) { finale.paint(g, w, h); return; }
-      if (film?.on) { film.paint(g, w, h); if (outcome) write(g, outcome, w / 2, h * 0.045, { font: 'text', align: 0.5, shadow: false }); showBoard(g, w, h, s); return; }
+      if (film?.on) { film.paint(g, w, h); if (outcome) write(g, outcome, w / 2, h * 0.045, { font: 'hud-name', align: 0.5, shadow: false, raw: true }); showBoard(g, w, h, s); return; }
       slowed(g, w, h, focus.deep);
-      if (spectate.who) spectate.paint(g, w, h, !friend.on); else wounds.paint(g, w, h, down ? 0 : s.data.hp);
+      if (!spectate.who) wounds.paint(g, w, h, down ? 0 : s.data.hp);
       if (!down) watch.paint(g, w, h, s);
       impacts.paint(g, w, h);
       if (teams && !spectate.who) badge(g, w, h, s.person.camera);
