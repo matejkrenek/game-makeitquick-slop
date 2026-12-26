@@ -7,18 +7,16 @@ import { createCameraman, createReplay } from 'engine';
 import { LatheGeometry, Mesh, MeshStandardMaterial, PerspectiveCamera, Quaternion, Vector2 } from 'three';
 import { createInside } from '../duel/outside.js';
 import { free, sees, smooth } from '../engine/3d/cameraman.js';
-import { tr } from '../lang/index.js';
 import { PALE, capWidth, keycap, measure, write } from '../ui/draw.js';
 import { cast } from '../ui/cast.js';
 import { keys } from '../ui/keys.js';
-import { NEW_MENU } from '../menu/switch.js';
-import { BEFORE, DIES, FELL, cutsOf, lengthOf, paceAt } from './cuts.js';
+import { BEFORE, FELL, cutsOf, lengthOf, paceAt } from './cuts.js';
 import { AFTER, MOST, createMoments, scenesOf } from './moments.js';
 
 const { min, max, abs, hypot, atan2, sin, cos, PI } = Math, soft = x => { const k = max(0, min(1, x)); return k * k * (3 - 2 * k); };
 const QUIET = /^(player-hurt|brass|focus|combo|menu|crate|level|upgrade|wave|box)/;   // sounds that belong to the game and not to what happened
 const STEP = 1 / 30, FADE = 0.3, BAR = 0.11, SECONDS = 7, NEAR = 7;   // SECONDS = that are always remembered, NEAR = m to others who may stand in the way of the camera
-const RED = '#e8382c', FAST = 0.3, FLIGHT = 3;   // how much roll of the eyes in rad is still nice to look at, m to a zombie from which a bullet is followed
+const FAST = 0.3, FLIGHT = 3;   // how much roll of the eyes in rad is still nice to look at, m to a zombie from which a bullet is followed
 const PARTS = { chest: [0, 0.12, 0], head: [0, 0.12, -0.03], eyes: [0, 0.1, -0.24] };   // where that is, in m from the joint. Eyes are a bit before the face, so that nothing of it is seen
 const GREY = 0.12, HEART = 0.92;                              // how much colour is left at the end of the last fall, s between two beats of the heart
 const toward = (a, b, far) => { const d = hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) || 1; return a.map((v, i) => v + (b[i] - v) / d * far); }, mixed = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), away = (a, b) => hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
@@ -302,7 +300,7 @@ export function createFilm(stage, { shooter, body, blood, enemies, mates, sight,
       const y = h - h * BAR / 2, named = min(soft(real / 0.4), soft((2.4 - real) / 0.5)), title = falls && ends ? soft((real - long + 2.1) / 0.7) * soft((long - real) / 0.5) : 0;
       g.save();
       if (named > 0) { g.globalAlpha = named; write(g, nameOf(scene.who), w / 2, y, { font: 'text', shadow: false, align: 0.5, raw: true }); }
-      if (title > 0) { g.globalAlpha = title; if (NEW_MENU) cast(g, scene.why || 'Down|fell', w / 2, h * 0.76, { size: 1.67, hot: true }); else write(g, scene.why || 'Down|fell', w / 2, h * 0.76, { font: 'menu-name', align: 0.5, color: RED }); }
+      if (title > 0) { g.globalAlpha = title; cast(g, scene.why || 'Down|fell', w / 2, h * 0.76, { size: 1.67, hot: true }); }
       const key = keys.name('jump');
       g.globalAlpha = 0.55;
       write(g, 'Skip', w - 14, y, { align: 1, color: PALE, shadow: false }); keycap(g, key, w - 18 - measure('Skip', 'small') - capWidth(key), y);

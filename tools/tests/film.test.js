@@ -3,7 +3,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { bestOf, cutOf, lengthOf, livesAt, paceOf } from '../../duel/cut.js';
 import { pairOf } from '../../duel/pair.js';
-import { gridOf } from '../../ui/grid.js';
 import { createCameraman, free, sees, smooth } from '../../engine/3d/cameraman.js';
 
 const box = (x, y, z, X, Y, Z) => ({ min: { x, y, z }, max: { x: X, y: Y, z: Z } }), STEP = 1 / 30;
@@ -101,14 +100,4 @@ test('with two teams everybody has a place in the picture, the teammate behind o
   const order = [mine, left, right, theirs].map(([x]) => x);
   for (let i = 1; i < 4; i++) assert.ok(order[i] - order[i - 1] > 0.5, order.join());
   for (const [, z] of [theirs, mine]) assert.ok(eye[2] - z > eye[2] - left[1] + 0.4);
-});
-test('the pictures of a long match fit beside the menu, few of them are large', () => {
-  const b = { x: 200, y: 40, w: 390, h: 280 };
-  let was = Infinity;
-  for (let n = 1; n <= 24; n++) {
-    const { box } = gridOf(b, n), all = Array.from({ length: n }, (_, i) => box(i));
-    for (const { x, y, w, h } of all) assert.ok(x >= b.x && y >= b.y && x + w <= b.x + b.w + 0.01 && y + h <= b.y + b.h + 0.01);
-    assert.ok(all[0].w <= was && all[0].w > 60); was = all[0].w;
-  }
-  assert.ok(gridOf(b, 4).box(0).w > 120);
 });

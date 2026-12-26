@@ -12,7 +12,6 @@ import { tr } from '../lang/index.js';
 import { LIME, PALE, capWidth, keycap, measure, write } from '../ui/draw.js';
 import { cast } from '../ui/cast.js';
 import { keys } from '../ui/keys.js';
-import { NEW_MENU } from '../menu/switch.js';
 import { settings } from '../ui/settings.js';
 import { OTHERS } from './match.js';
 import { pairOf } from './pair.js';
@@ -203,7 +202,7 @@ export function createFinale(stage, { film, foes, body, shooter, rise, place, fr
     if (v) {
       making = true;
       v.stop().then(blob => {
-        if (turn === mine) videos.set(scene, { blob, busy: false, name: `${NEW_MENU ? 'deadstunt' : 'make-it-quick'}-${scene ? `round-${scene.round}` : scoreOf(result).join('-')}.${v.ext}` });
+        if (turn === mine) videos.set(scene, { blob, busy: false, name: `deadstunt-${scene ? `round-${scene.round}` : scoreOf(result).join('-')}.${v.ext}` });
         return note;
       }, e => { console.error(e); if (turn === mine && hidden) jobs = jobs.filter(j => j !== scene); return hidden ? NOTE.failed : note; }).then(said => { making = false; if (turn === mine) tell(said); });
     }
@@ -222,7 +221,7 @@ export function createFinale(stage, { film, foes, body, shooter, rise, place, fr
     g.fillStyle = '#000'; g.fillRect(0, 0, w, bar); g.fillRect(0, h - bar, w, bar);
     g.save(); g.globalAlpha = k;
     write(g, 'Deadstunt', w / 2, bar / 2, { font: 'text', align: 0.5, shadow: false });
-    if (!each && NEW_MENU) cast(g, scoreOf(result).join(' : '), w / 2, y - 6, { raw: true }); else if (!each) write(g, scoreOf(result).join(' : '), w / 2, y - 4, { font: 'num', align: 0.5 });
+    if (!each) cast(g, scoreOf(result).join(' : '), w / 2, y - 6, { raw: true });
     // Names under those who stand there, as wide as the camera sees them
     const far = Math.hypot(spots.eye[0] - spots.look[0], spots.eye[2] - spots.look[2]), wide = Math.tan(spots.fov * Math.PI / 360), teams = names.length > 1 && Object.keys(result.points).length < 3, broadly = max(names[1] ? 104 : 86, 0.5 / far / wide * h / 2 * 1.1);
     const how = (wins, side) => tr(wins ? 'Winner' : 'Lost') + (each ? `   ${result.points[side]}` : '');

@@ -1,4 +1,4 @@
-// The screen Credits of the main menu, drawn by ui/credits.js: groups from the top down, each { name, rows: [{ what, who, note, page }] }.
+// The screen Credits of the main menu, shown by menu/credits.js: groups from the top down, each { name, rows: [{ what, who, note, page }] }.
 // what = on the left, note = the licence on the right, page = a click opens it, raw = names, the same in every language. Neither the studio nor the engine is named here, that is on purpose.
 // Songs come from sound/songs.js by themselves. Any other thing made by somebody else needs a row here, and one under CC BY must never lose it (tools/tests/credits.test.js)
 import { SONGS } from '../sound/songs.js';

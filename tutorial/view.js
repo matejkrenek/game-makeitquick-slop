@@ -5,9 +5,8 @@ import { createOwnBody } from '../game/body.js';
 import { createHeat } from '../game/tension.js';
 import { KEYS, createShooter } from '../range/shooter.js';
 import { tr } from '../lang/index.js';
-import { bare, createMenu } from '../menu/index.js';
-import { NEW_MENU } from '../menu/switch.js';
-import { behind, controlsScreen, graphicsScreen, keysScreen, overScreen, pauseScreen, QUIET, screen, settingsScreen } from '../ui/menu.js';
+import { createMenu } from '../menu/index.js';
+import { behind, pages, QUIET, screen } from '../ui/menu.js';
 import { known } from './first.js';
 import { LESSONS, createCourse } from './lessons.js';
 import { buildYard } from './place.js';
@@ -15,20 +14,15 @@ import { START, Z } from './plan.js';
 
 const FAST = 3.4, END = 1.6, OFF = 0.35, NOTES = [0, 2, 4, 7, 9];   // m/s that count as a sprint, s after the last lesson, s after a run along a wall when a vault still belongs to it, notes of the lessons
 
-export const screens = () => bare([
+export const screens = () => [
   screen('tutorial', 'Tutorial', [
     ['text', { name: 'Speed', a: 'lt', x: 10, y: 6, w: 60, h: 12, text: '{fps} fps', font: 'small', color: '#9aa097', edge: 'none' }],
     ['tutorial-lesson', { a: 'ct', x: 0, y: 14, w: 320, h: 84 }],
     ['hud-rounds', { a: 'cb', x: 0, y: -10, w: 92, h: 30 }],
     ['hud-hints', { a: 'cb', x: 0, y: -52, w: 400, h: 14 }]
   ]),
-  pauseScreen('tutorial-away', 'Tutorial', [['Skip this lesson', 'do:next'], ['Start again', 'do:again']], [], 'Paused', [], '', false),
-  settingsScreen('tutorial-settings', 'Tutorial, settings'),
-  graphicsScreen('tutorial-graphics', 'Tutorial, graphics'),
-  keysScreen('tutorial-keys', 'Tutorial, keys'),
-  controlsScreen('tutorial-controls', 'Tutorial, controls', KEYS),
-  overScreen('tutorial-over', 'Tutorial, over', 'You are ready', [['Lessons', 'learned'], ['Time', 'took']], [['Choose a mode', 'do:modes']])
-]);
+  ...pages('tutorial', ['away', 'settings', 'graphics', 'keys', 'controls', 'over'])
+];
 
 // menu() = back to the main menu, or to the screen of it that is given, see game/view.js
 export function createTutorialStage(host, { menu, music }) {
@@ -93,7 +87,7 @@ export function createTutorialStage(host, { menu, music }) {
     follow();
   }
   let use = null;   // what an action of a screen does, for the pages of the menu too
-  const page = NEW_MENU ? createMenu(host, { act: id => use({ snd: QUIET }, 'do', id, stage) }) : null;
+  const page = createMenu(host, { act: id => use({ snd: QUIET }, 'do', id, stage) });
   const stage = createStage3d(host, {
     look: LOOK,
     live: ['tutorial'], guard: true, away: 'tutorial-away', light: [START[0], 1.6, Z - 5], person: { x: START[0], z: START[1] },
@@ -126,9 +120,9 @@ export function createTutorialStage(host, { menu, music }) {
       Object.assign(data, { over: true, learned: tr('{0} of {1}', all - skipped, all), took: `${Math.floor(took / 60)}:${String(Math.floor(took % 60)).padStart(2, '0')}` });
       s.show('tutorial-over');
     },
-    paint() { page?.frame(); },
+    paint() { page.frame(); },
     onScreen(id, s) {
-      page?.show(id);
+      page.show(id);
       music.menu(id !== 'tutorial', s.data.begun); behind(s, id !== 'tutorial');
       if (id === 'tutorial') { s.data.begun = true; known(); } else shooter.letGo();
     },
@@ -147,7 +141,7 @@ export function createTutorialStage(host, { menu, music }) {
       return false;
     }
   });
-  page?.join(stage);
+  page.join(stage);
   const home = () => stage.data.over ? 'tutorial-over' : 'tutorial-away';
   return Object.assign(stage, {
     sound: shooter.sound, home, equip: () => shooter.equip(),

@@ -55,7 +55,7 @@ test('a key is written as on the keyboard of the player', () => {
   assert.deepEqual([one.name('lie'), one.name('weapon0'), one.names('dodge')], ['Y', '1', ['Caps Lock', 'Mouse 4', 'Mouse 5']]);
 });
 test('every action that can be changed is on the page of keys, and only once', async () => {
-  const text = await readFile(new URL('../../ui/menu.js', import.meta.url), 'utf8'), page = text.slice(text.indexOf('export const BINDS'), text.indexOf('export const keysScreen')), found = [...page.matchAll(/\['[^']+', '(\w+)'\]/g)].map(m => m[1]);
+  const text = await readFile(new URL('../../ui/menu.js', import.meta.url), 'utf8'), page = text.slice(text.indexOf('export const BINDS'), text.indexOf('export function packs')), found = [...page.matchAll(/\['[^']+', '(\w+)'\]/g)].map(m => m[1]);
   assert.deepEqual([...found, 'weapon0', 'weapon1'].sort(), Object.keys(FIRST).sort());
 });
 test('an action that is switched begins with one press and ends with another', () => {

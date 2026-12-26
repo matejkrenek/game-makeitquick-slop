@@ -2,7 +2,6 @@
 import { createBlood, createStage3d, warmFinish, warmPiece } from 'engine';
 import { LOOK } from '../game/look.js';
 import { buildRange } from './build.js';
-import { bestScore } from '../arena/best.js';
 import { isShown } from '../data/shown.js';
 import { FITS, loadout } from './loadout.js';
 import { KEYS, createShooter } from './shooter.js';
@@ -15,11 +14,9 @@ import { FIGHTERS } from './fighters.js';
 import { WEAPONS, harmOf } from '../arena/waves.js';
 import { createOwnBody, shootsSelf } from '../game/body.js';
 import { tr } from '../lang/index.js';
-import { bare, createMenu } from '../menu/index.js';
-import { NEW_MENU } from '../menu/switch.js';
+import { createMenu } from '../menu/index.js';
 import { createWounds } from '../ui/wounds.js';
 import { createHeat } from '../game/tension.js';
-import { PLAY, createSheet } from '../duel/sheet.js';
 import { closet } from '../duel/closet.js';
 import { collection } from '../collection/own.js';
 import { inUse, use } from '../collection/use.js';
@@ -29,7 +26,7 @@ import { createShowcase } from '../game/showcase.js';
 import { telemetry } from '../game/telemetry.js';
 import { FIRST } from '../ui/keys.js';
 import { achieve, claim, claimAll } from '../achievements/own.js';
-import { achievementsScreen, at, behind, changesScreen, characterScreen, consentScreen, controlsScreen, cratesScreen, creditsScreen, graphicsScreen, keysScreen, loadoutScreen, mainScreen, modesScreen, packs, pauseScreen, QUIET, screen, settingsScreen, welcomeScreen } from '../ui/menu.js';
+import { behind, packs, pages, QUIET, screen } from '../ui/menu.js';
 
 // What the loadout has ready besides clothes, only what the player owns
 function stock() {
@@ -45,27 +42,8 @@ function stock() {
 // Filling magazines (F) and taking the weapon apart (N) at the table are hidden from the player, they were not fun. true brings both back with their keys and hints
 const TABLE_WORK = false;
 const CONTROLS = [[...KEYS[0], [['@paper'], 'New paper, in the range'], [['@slow', 'Wheel'], 'Slow motion and how slow, in the range']], [...KEYS[1], ...TABLE_WORK ? [[['U'], 'Table: magazine'], [['N'], 'Table: take apart']] : []]];
-const oldScreens = () => [
-  mainScreen('menu', 'Main menu', 'Deadstunt'),
-  consentScreen('menu-consent', 'Before the main menu, question'),
-  welcomeScreen('menu-welcome', 'Main menu, first time'),
-  modesScreen('menu-modes', 'Main menu, modes'),
-  loadoutScreen('menu-loadout', 'Main menu, loadout'),
-  characterScreen('menu-character', 'Main menu, character'),
-  cratesScreen('menu-crates', 'Main menu, crates'),
-  achievementsScreen('menu-achievements', 'Main menu, achievements'),
-  changesScreen('menu-changes', 'Main menu, changes'),
-  settingsScreen('menu-settings', 'Main menu, settings'),
-  graphicsScreen('menu-graphics', 'Main menu, graphics'),
-  keysScreen('menu-keys', 'Main menu, keys'),
-  controlsScreen('menu-controls', 'Main menu, controls', CONTROLS),
-  creditsScreen('menu-credits', 'Main menu, credits')
-];
-// The new menu is HTML over the picture (menu/), of its screens only what turns the weapon and the man by the mouse is drawn here
-const OWN = ['', 'consent', 'welcome', 'modes', 'loadout', 'character', 'crates', 'achievements', 'changes', 'settings', 'graphics', 'keys', 'credits'], TURNS = { loadout: ['loadout-turn', at(334, 60, 286, 240)], character: ['look-turn', at(390, 20, 210, 330)] };
 export const screens = () => [
-  ...NEW_MENU ? OWN.map(id => screen(id ? 'menu-' + id : 'menu', id || 'menu', TURNS[id] ? [TURNS[id]] : [])) : oldScreens(),
-  ...bare([
+  ...pages('menu', ['', 'consent', 'welcome', 'modes', 'loadout', 'character', 'crates', 'achievements', 'changes', 'settings', 'graphics', 'keys', 'credits'], true),
   screen('range', 'Range', [
     ['text', { name: 'Speed', a: 'lt', x: 10, y: 6, w: 60, h: 12, text: '{fps} fps', font: 'small', color: '#9aa097', edge: 'none' }],
     ['hud-plate', { a: 'ct', x: 0, y: 7, w: 66, h: 40, over: 'Paper', value: 'holes', under: 'holes' }],
@@ -74,12 +52,7 @@ export const screens = () => [
     ['text', { name: 'Slow motion', a: 'lb', x: 11, y: -10, w: 200, h: 14, text: '{slow}', font: 'small' }],
     ['hud-hints', { a: 'cb', x: 0, y: -52, w: 400, h: 14 }]
   ]),
-  pauseScreen('range-away', 'Range', [['New paper', 'do:paper']]),
-  settingsScreen('range-settings', 'Range, settings'),
-  graphicsScreen('range-graphics', 'Range, graphics'),
-  keysScreen('range-keys', 'Range, keys'),
-  controlsScreen('range-controls', 'Range, controls', CONTROLS)
-  ])
+  ...pages('range', ['away', 'settings', 'graphics', 'keys', 'controls'])
 ];
 
 // Speed of the picture on the player's computer, for README: after 5 s of walking at one quality it is saved to the database as `trial/range-<quality>`
@@ -118,12 +91,11 @@ export function createRangeStage(host, { menu, arena, free, teams, join, assembl
     blood = createBlood(stage.scene); blood.follow(body);
     shootsSelf(shooter, body, ({ part, id, share, way, place }) => { body.hit(part, way, WEAPONS[id].push, place); wounds.hurt(stage, stage.person.position, harmOf(id, part, share)); });
   }
-  const sheet = NEW_MENU ? null : createSheet(host, code => join(code), PLAY);
   // Pages say do:<id> as the screens drawn on the canvas do, their sounds are their own
-  const page = NEW_MENU ? createMenu(host, { join, act: id => onUse({ snd: QUIET }, 'do', id, stage) }) : null;
+  const page = createMenu(host, { join, act: id => onUse({ snd: QUIET }, 'do', id, stage) });
   const stage = createStage3d(host, {
     look: LOOK,
-    live: ['range'], guard: true, away: 'range-away', light: [0, 1.5, 0.1], data: { keys: CONTROLS, fps: 0, holes: 0, slow: '', hints: [], begun: false, loading: false, free_loading: false, teams_loading: false, code_said: 'Code of a friend', range_loading: false, assembly_loading: false, tutorial_loading: false, joining: false, packing: false, visiting: false, arena_best: '', crate: '', won: null, used: false, shooter }, person: { x: 0, z: 0.05 },
+    live: ['range'], guard: true, away: 'range-away', light: [0, 1.5, 0.1], data: { keys: CONTROLS, fps: 0, holes: 0, slow: '', hints: [], begun: false, loading: false, free_loading: false, teams_loading: false, code_said: 'Code of a friend', range_loading: false, assembly_loading: false, tutorial_loading: false, joining: false, packing: false, visiting: false, crate: '', won: null, used: false, shooter }, person: { x: 0, z: 0.05 },
     actions: { ...shooter.actions, paper: [...FIRST.paper, 'Pad3'] },
     async build(s) {
       shooter.join(s);
@@ -156,10 +128,10 @@ export function createRangeStage(host, { menu, arena, free, teams, join, assembl
       s.data.fps = s.loop.fps;
     },
     paint(g, w, h, s, real) {
-      page?.frame();
+      page.frame();
       if (s.ui.screen === 'range') return wounds.paint(g, w, h, 100);
       if (!out) return;
-      if (FLOWN.includes(s.ui.screen)) return flyover.paint(g, w, h, real, page || s.ui.screen !== 'menu' ? 0 : undefined);
+      if (FLOWN.includes(s.ui.screen)) return flyover.paint(g, w, h, real);
       const t = performance.now(); (showcase.on ? showcase : portrait.on ? portrait : crate.on ? crate : table)?.look(Math.min(0.1, (t - seen) / 1000)); seen = t;
     },
     onScreen(id, s) {
@@ -168,12 +140,11 @@ export function createRangeStage(host, { menu, arena, free, teams, join, assembl
       out = id.startsWith('menu');
       onMenu(out);
       flyover.show(FLOWN.includes(id));
-      sheet?.show(id === 'menu-modes');
-      page?.show(id);
+      page.show(id);
       if (id === 'range') flyover.leave();
       body?.show(!out);   // nobody stands at the table behind the menu
       music.menu(id !== 'range', !out);
-      behind(s, !(page && out) && !['range', 'menu', 'menu-loadout', 'menu-character', 'menu-crates'].includes(id));
+      behind(s, !out && id !== 'range');
       // What goes away first gives back the lamps
       if (showcase.on && !hangs) showcase.show(false);
       if (portrait.on && !stands) portrait.show(false);
@@ -183,7 +154,7 @@ export function createRangeStage(host, { menu, arena, free, teams, join, assembl
       if (stands && !portrait.on) portrait.show(true);
       if (hangs || stands) { stock(); closet.open(hangs ? 'weapons' : 'character'); portrait.prepare(); } else closet.rest();   // see duel/closet.js
       if (packing && !hangs && !stands && !opens) packed();
-      if (out && !was) { table?.show(true); const best = bestScore(); s.data.arena_best = best ? tr('Best {0}', best) : ''; }
+      if (out && !was) table?.show(true);
       if (id === 'range') { s.data.begun = true; if (was) { table.look(0); table.leave(); } } else { shooter.letGo(); if (was && !out) table?.show(false); }
     },
     onUse
@@ -235,6 +206,6 @@ export function createRangeStage(host, { menu, arena, free, teams, join, assembl
     crate.open(item);
     return true;
   }
-  page?.join(stage);
+  page.join(stage);
   return Object.assign(stage, { sound: shooter.sound, arm, equip: () => arm().then(() => shooter.equip()) });
 }

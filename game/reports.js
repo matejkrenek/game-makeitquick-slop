@@ -6,7 +6,7 @@
 //   zombies_finished { map, wave, score, friends }                   also when the player left before the end
 //   weapon_built { weapon, helped, seconds }
 //   achievement_finished { achievement }
-// Whatever else is sent has to be in the text of the question too (consentScreen in ui/menu.js). Names of events and ids are what graphs are made of, so they do not change
+// Whatever else is sent has to be in the text of the question too (menu/ask.js). Names of events and ids are what graphs are made of, so they do not change
 const KEY = 'player-number';
 
 // able() = it can be used here at all, send(body) = a promise, about() = what is added to every event, now() = ms
