@@ -1,9 +1,15 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
-  { version: '0.79.0', date: '2026-12-26', changes: [
+  { version: '0.80.0', date: '2026-12-26', changes: [
     ['A serious line of hats in the crates: fedoras, tweed flat caps, peaked caps of officers, combat helmets with a headset and a helmet with night vision goggles', 'Seriózní řada čepic v bednách: fedory, tvídové bekovky, důstojnické čepice, bojové helmy se sluchátky a helma s brýlemi pro noční vidění'],
     ['New masks: an agent with sunglasses and an earpiece, gas masks and two army camouflages', 'Nové masky: agent se slunečními brýlemi a sluchátkem v uchu, plynové masky a dvoje armádní maskáče']
+  ] },
+  { version: '0.79.0', date: '2026-12-26', changes: [
+    ['Twenty new gloves in the crates', 'Dvacet nových rukavic v bednách'],
+    ['For agents and soldiers: black driving gloves with a silver snap, thin leather of an assassin, white ones for a tailcoat, four camouflages and black for the night', 'Pro agenty a vojáky: černé řidičské se stříbrným cvočkem, tenká kůže nájemného vraha, bílé k fraku, čtyři maskáče a černé na noc'],
+    ['For a show: a television show, gloves of banknotes with golden knuckles, a mirror ball and bones as on an X-ray', 'Na parádu: televizní show, rukavice z bankovek se zlatými klouby, diskokoule a kosti jako na rentgenu'],
+    ['For fun: cat paws with claws, hands from a cartoon, yellow ones for washing up, a monster with googly eyes, hot dogs with mustard, a watermelon, a cow and a stitched zombie', 'Pro legraci: kočičí tlapky s drápky, ruce z kresleného filmu, žluté na nádobí, příšerka s vykulenýma očima, párky s hořčicí, meloun, kráva a sešitý zombík']
   ] },
   { version: '0.78.0', date: '2026-12-26', changes: [
     ['All posters and papers on the walls of the hospital are new: seven advertisements that are not quite serious, an eye chart, a calendar with notes and metal signs with rust. They are folded, stained, torn and held by tape', 'Všechny plakáty a papíry na zdech nemocnice jsou nové: sedm ne úplně vážných reklam, oční tabule, kalendář s poznámkami a plechové cedule s rzí. Jsou přeložené, zašlé, potrhané a drží na lepicí pásce'],

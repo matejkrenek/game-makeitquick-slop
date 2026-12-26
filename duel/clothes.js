@@ -24,7 +24,7 @@ async function gloves() {
   root.add(arms.root);
   [[arms.right, 1], [arms.left, -1]].forEach(([arm, side]) => arm.set({ at: new Vector3(0.085 * side, 0.036, 0.09), turn: new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), -0.12 * side), fingers: LYING }));
   lie();
-  return still(root, [0.36, 0.08, 0.3], [{ name: 'Gloves', options: skins, get: () => now.id, pick(id) { now = skins.find(s => s.id === id); arms.wear(now.model).then(lie); } }]);
+  return still(root, [0.36, 0.08, 0.3], [{ name: 'Gloves', options: skins, get: () => now.id, pick(id) { now = skins.find(s => s.id === id); arms.wear(now.model && now).then(lie); } }]);
 }
 
 // A pair of boots side by side, not as far apart as the feet of somebody who stands

@@ -1,7 +1,7 @@
 // Grips as data: every one is complete and holds a part that the model has, reloading uses only grips that exist
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { hands as glock, skins } from '../../weapons/glock-19/grips.js';
 import { hands as ak } from '../../weapons/ak-47/grips.js';
 import { hands as colt } from '../../weapons/colt-1911/grips.js';
@@ -63,12 +63,13 @@ test('the arm has all bones', () => {
   const bones = nodes(model('arm'));
   for (const b of ['upper', 'fore', 'twist', 'hand', ...FINGERS.flatMap(f => [1, 2, 3].map(k => f + k))]) assert.ok(bones.has(b), b);
 });
-const BARE = ['viper', 'cognac', 'tartan', 'street', 'wave'];   // the hand is seen in the holes of the glove, arms.paint('skin') colours it
+const BARE = ['viper', 'cognac', 'agent', 'tartan', 'street', 'wave'];   // the hand is seen in the holes of the glove, arms.paint('skin') colours it
 test('every skin of the hands is a glove on the same bones', () => {
   const place = file => Object.fromEntries(file.nodes.filter(n => !('mesh' in n)).map(n => [n.name, [...n.translation ?? [0, 0, 0], ...n.rotation ?? [0, 0, 0, 1]]])), own = place(model('arm'));
   for (const s of skins.filter(s => s.model)) {
     const file = model(s.model.match(/([^/]+)\.gltf\.json$/)[1]), bones = place(file);
-    assert.deepEqual(file.nodes.filter(n => 'mesh' in n).map(n => n.name).sort(), BARE.includes(s.id) ? ['glove', 'skin'] : ['glove'], s.id);
+    assert.deepEqual(file.nodes.filter(n => 'mesh' in n).map(n => n.name).sort(), BARE.includes(s.id) ? ['glove', 'skin'] : s.model.endsWith('/arm.gltf.json') ? ['glove', 'sleeve'] : ['glove'], s.id);   // the sleeve of the first model is left out by arms.wear
+    if (s.map) assert.ok(existsSync(new URL(s.map)), s.map);
     assert.deepEqual(Object.keys(bones).sort(), Object.keys(own).sort(), s.id);
     for (const b in own) own[b].forEach((v, i) => assert.ok(Math.abs(v - bones[b][i]) < 1e-4, `${s.id}: ${b}`));
   }

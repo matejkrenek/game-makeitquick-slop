@@ -34,8 +34,8 @@ async function clothes(kind, id, colour) {
   return new THREE.Group().add(mesh);
 }
 async function glove(id) {
-  const { root } = await loadModel(skins.find(s => s.id === id).model ?? hands.model), group = new THREE.Group().add(root);
-  root.traverse(o => { if (o.isSkinnedMesh) o.frustumCulled = false; if (o.name === 'sleeve') o.visible = false; });
+  const { model, map } = skins.find(s => s.id === id), { root } = await loadModel(model ?? hands.model), group = new THREE.Group().add(root), colours = map && await loadPicture(map);
+  root.traverse(o => { if (o.isSkinnedMesh) o.frustumCulled = false; if (o.name === 'sleeve') o.visible = false; if (colours && o.name === 'glove') o.material = Object.assign(o.material.clone(), { map: colours }); });
   root.rotation.x = 1.25;   // its back to the eyes, fingers up
   return group;
 }
