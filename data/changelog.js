@@ -1,6 +1,9 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.127.1', date: '2026-12-26', changes: [
+    ['The M249 takes no attachments any more, only skins', 'Na M249 už nejdou žádné doplňky, jen skiny']
+  ] },
   { version: '0.127.0', date: '2026-12-26', changes: [
     ['The Mall looks new: marble, real seats, shelves full of clothes, shoes, books and toys, and small sale signs', 'Mall vypadá nově: mramor, pořádné sedačky, regály plné oblečení, bot, knih a hraček a malé cedule slev'],
     ['The Mall has new posters and shops with jokes, look at the books and into the windows upstairs', 'Mall má nové plakáty a obchody s vtípky, prohlédni si knihy i výlohy nahoře'],
