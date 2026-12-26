@@ -31,7 +31,7 @@ import { carried } from '../range/weapons.js';
 import { overHead, showWay, slowed } from '../ui/hud.js';
 import { bare, createMenu } from '../menu/index.js';
 import { NEW_HUD, NEW_MENU } from '../menu/switch.js';
-import { CRATES, also, at, behind, controlsScreen, deadScreen, graphicsScreen, keysScreen, overScreen, partyScreen, pauseScreen, QUIET, screen, settingsScreen, shopScreen } from '../ui/menu.js';
+import { CRATES, also, at, behind, characterScreen, controlsScreen, deadScreen, graphicsScreen, keysScreen, loadoutScreen, overScreen, packs, partyScreen, pauseScreen, QUIET, screen, settingsScreen, shopScreen } from '../ui/menu.js';
 import { keys } from '../ui/keys.js';
 import { LISTS, settings } from '../ui/settings.js';
 import { READY } from '../ui/levels.js';
@@ -92,6 +92,8 @@ export const screens = () => bare([
   partyScreen('arena-friend', 'Zombies with friends', 'Zombies'),
   also(pauseScreen('arena-away', 'Zombies', [['Start again', 'do:again', { show: 'net_host' }], ...others()], [['Gloves', 'gloves']], '{standing}', [], '{invite}', false), ['upgrades-taken', at(50, 252, 190, 90)]),
   shopScreen('arena-shop', 'Zombies, merchant'),
+  loadoutScreen('arena-loadout', 'Zombies with friends, loadout', 'The game goes on'),
+  characterScreen('arena-character', 'Zombies with friends, character', 'The game goes on'),
   settingsScreen('arena-settings', 'Zombies, settings'),
   graphicsScreen('arena-graphics', 'Zombies, graphics'),
   keysScreen('arena-keys', 'Zombies, keys'),
@@ -107,15 +109,15 @@ const lobbied = screen => screen === 'arena-ready' || screen === 'arena-friend';
 const TELLS = 0.2, SAYS_OVER = 0.5;   // s between two messages how the game stands, s all of them lie there before it is over
 const LOBBY = ['walker', 'runner', 'brute', 'bloater'];   // who stands beside the first screen
 
-// menu() = back to the main menu, or to the screen of it that is given, crates() = opens them and comes back, other(room) = the code was of a duel, see game/view.js
-export function createArenaStage(host, { menu, crates, music, other = () => {} }) {
+// menu() = back to the main menu, or to the screen of it that is given, loadout() and crates() = open them and come back, other(room) = the code was of a duel, see game/view.js
+export function createArenaStage(host, { menu, loadout: dress, crates, music, other = () => {} }) {
   const testing = createTesting();   // only for developers
   const supply = createSupply(), need = createNeed();   // rounds beside the weapons, and when more of them come
   const heat = createHeat(), pack = createPack(), shooter = createShooter({ room: 'arena', fighter: 'player', pack }), from = new Vector3(), wounds = createWounds(shooter), veil = createVeil(maps), places = new Map(), camera = new PerspectiveCamera(40, 1, 0.05, 250);
   shooter.supply = supply;
   const upgrades = createUpgrades({ health: () => PLAYER.health, wounded: () => stage.data.hp < stage.data.max_hp * 0.9, friends: () => online(), poor: () => shooter.list.some(kind => supply.room(kind) > supply.left(kind)) });
   const wears = () => shooter.equip().catch(console.error), shop = createShop({ pack, all: carried, own: loadout, upgrades, say: sayEffect, fits: wears });   // cash of this game and what the merchant sells for it
-  let powers = null, place = null, merchant = null, visited = false, near = false, enemies = null, body = null, blood = null, wave = null, waiting = 2.5, gap = 0, over = false, changing = null, soon = 0, lobby = false, last = 0, polled = 0, burnt = 0, burning = 0, harmed = 0, rested = 0, mending = 0, before = 0, boxes = null, wanted = [], again = 0, told = 0, fought = 0, climb = false, flash = 0, mates = null, spectate = null, film = null, ending = 0;   // ending = s until the film of the end begins, 0 = there is nothing to wait for, before = the best score when this game began, wanted = boxes that wait for a place, s to the next look for one, s for which it is said what was in one, fought = the wave after which a boss is already dead, climb = the lift comes as soon as the upgrades are chosen, flash = s a message stays
+  let powers = null, place = null, merchant = null, visited = false, near = false, enemies = null, body = null, blood = null, wave = null, waiting = 2.5, gap = 0, over = false, changing = null, soon = 0, lobby = false, last = 0, polled = 0, burnt = 0, burning = 0, harmed = 0, rested = 0, mending = 0, before = 0, boxes = null, wanted = [], again = 0, told = 0, fought = 0, climb = false, flash = 0, mates = null, spectate = null, film = null, ending = 0, opened = '';   // opened = the last screen, ending = s until the film of the end begins, 0 = there is nothing to wait for, before = the best score when this game began, wanted = boxes that wait for a place, s to the next look for one, s for which it is said what was in one, fought = the wave after which a boss is already dead, climb = the lift comes as soon as the upgrades are chosen, flash = s a message stays
   // With others, see "Together" below
   let down = false, up = 0, cause = '', joined = false, since = 0, together = false, said = null, began = '', slow = 0, lag = 0, lying = 0, tells = 0, slower = -1, spoke = false, held = null, mess = 0, vy = 0, high = 0, stood = 0, crewed = null;   // crewed = everybody() of the last picture with others, down = the player fell and others still stand, up = how far somebody got them up, joined = this guest is in the game of the host, since = waves that were over before, said = how the game of the host stands, began = the wave a guest is in, slow and lag = s the next wave waits for those who choose or who are still on the way here, lying = s for which nobody stands, slower = seat of who slows the time, held = what was said while a floor is made, mess = s until the map is clean again after a wave
   const known = new WeakMap(), cardsOf = have => { if (!known.has(have)) known.set(have, upgrades.cards(have)); return known.get(have); };   // upgrades of the others as cards, made once for every change
@@ -797,6 +799,8 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
     onScreen(id, s) {
       page?.show(id);
       if (ended && id === 'arena-away') { queueMicrotask(() => ended?.()); return; }   // Esc in the film leads to the results
+      if (['arena-loadout', 'arena-character'].includes(opened) && id !== opened) wears();
+      opened = id;
       music.menu(id !== 'arena', s.data.begun && !over, id === 'arena' || s.data.begun && !lobbied(id));
       facing(id === 'arena-shop');
       behind(s, id !== 'arena' && !lobbied(id), id === 'arena-shop');
@@ -808,6 +812,7 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
     onUse: use = (el, kind, id, s) => {
       if (kind !== 'do') return;
       s.uiSounds.use(el);
+      if (packs(id, s.ui.screen)) return false;
       if (id === 'continue') s.enter('arena');
       else if (id === 'deal') counter.deal();
       else if (id === 'again') play(true);
@@ -817,6 +822,8 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
       else if (id === 'alone') { alone(); s.show('arena-ready'); }
       else if (id === 'copy') navigator.clipboard.writeText(party.code).then(() => 'Copied. Send it to your friend and wait here', () => 'It cannot be copied here, tell it to your friend').then(said => { if (party.code) s.data.friend = said; });
       else if (id === 'settings' || id === 'controls') s.show('arena-' + id);
+      else if (id === 'loadout') { if (party.on) s.show('arena-loadout'); else dress(); }
+      else if (id.startsWith('slot-')) { const to = id === 'slot-character' ? 'arena-character' : 'arena-loadout'; if (s.ui.screen !== to) s.show(to); }
       else if (id === 'crates') crates();
       else if (id === 'music') music.toggle();
       else if (id === 'play') { if (!s.data.loading) play(false); }

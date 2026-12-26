@@ -108,7 +108,7 @@ const ASKED = 0.7;   // s before the question or the tutorial can be answered, s
 const FLOWN = ['menu', 'menu-consent', 'menu-welcome', 'menu-modes', 'menu-achievements', 'menu-changes', 'menu-settings', 'menu-graphics', 'menu-keys', 'menu-controls', 'menu-credits'];
 
 // The range is also what is seen behind the loadout and the crates, and it has the main menu. menu(), menu.first() = its first screen, after the question, arena(), free(), teams(), join(code), assembly(), tutorial(), untaught() = nobody wants it, range() and loadout() are what the game does when they are asked for, back() = from a screen of the menu, packed() = the loadout was left, onMenu(yes) = the main menu is seen or not, see game/view.js.
-// data.visiting = the loadout is open from the pause of some place
+// data.visiting = the loadout is open from the pause of some place, data.looks = from the zombies, where only skins and clothes of it count
 export function createRangeStage(host, { menu, arena, free, teams, join, assembly, tutorial, untaught, range: play, loadout, back, packed, music, onMenu = () => {} }) {
   const meter = createMeter(), heat = createHeat(12), shooter = createShooter({ room: 'range', table: TABLE_WORK, clumsy: FIGHTERS.player.clumsy }), wounds = createWounds(shooter);
   let range = null, table = null, flyover = null, showcase = null, portrait = null, crate = null, before = '', since = 0, body = null, blood = null, seen = 0, out = false, arming = null;   // out = in the main menu

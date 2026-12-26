@@ -1,0 +1,14 @@
+/* The map, or the mode where there is no other */
+.ds-menu .place{position:relative;height:7cqw;margin:.4cqw 0 0;background:#0a100a center 45%/cover}
+.ds-menu .place::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#080c08e0,#080c0800 70%)}
+.ds-menu .place figcaption{position:absolute;z-index:1;inset:auto 1cqw .6cqw;display:flex;justify-content:space-between;align-items:baseline;gap:1cqw;line-height:1.15;font-weight:800;font-style:italic;text-shadow:0 .05em .2em #000a}
+.ds-menu .place figcaption b{font-size:1.7cqw}
+.ds-menu .place figcaption span{font-size:1.2cqw}
+/* Numbers of the game, each with its sign and colour */
+.ds-menu .signs{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:.4cqw;margin:0}
+.ds-menu .signs>div{position:relative;padding:.55cqw .7cqw .7cqw;background:#10120fd9}
+.ds-menu .signs dd{display:flex;align-items:center;gap:.45cqw;margin:0;font-size:1.75cqw;line-height:1.15;font-weight:800;font-style:italic;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ds-menu .signs svg{flex:none;width:1.5cqw;height:1.5cqw;fill:var(--tint)}
+.ds-menu .signs dt{font-size:max(8.5px,.9cqw);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.8}
+.ds-menu .signs .done{position:absolute;inset:auto 0 0;height:.28cqw;background:color-mix(in srgb,var(--tint) 25%,transparent)}
+.ds-menu .signs .done i{display:block;height:100%;background:var(--tint)}

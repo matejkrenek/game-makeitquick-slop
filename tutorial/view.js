@@ -31,8 +31,8 @@ export const screens = () => bare([
   overScreen('tutorial-over', 'Tutorial, over', 'You are ready', [['Lessons', 'learned'], ['Time', 'took']], [['Choose a mode', 'do:modes']])
 ]);
 
-// menu() = back to the main menu, or to the screen of it that is given, see game/view.js
-export function createTutorialStage(host, { menu, music }) {
+// menu() = back to the main menu, or to the screen of it that is given, loadout() = open it and come back, see game/view.js
+export function createTutorialStage(host, { menu, loadout, music }) {
   // Nothing goes wrong while somebody learns it
   const shooter = createShooter({ room: 'field', fighter: 'player', clumsy: null }), heat = createHeat(12), lesson = { now: null, was: null, at: 0, count: LESSONS.length, got: 0, share: 0, since: 0 };
   let yard = null, body = null, took = 0, skipped = 0, ends = 0, yaw = 0, pitch = 0, ran = 9, over = null, x = 0, z = 0;
@@ -139,6 +139,7 @@ export function createTutorialStage(host, { menu, music }) {
       if (id === 'continue') s.enter('tutorial');
       else if (id === 'again') { reset(); s.enter('tutorial'); }
       else if (id === 'next') { next(); s.enter('tutorial'); }
+      else if (id === 'loadout') loadout();
       else if (id === 'settings' || id === 'controls') s.show('tutorial-' + id);
       else if (id === 'music') music.toggle();
       else if (id === 'menu') menu();

@@ -138,7 +138,7 @@ export default {
 
   'Push it off': 'Odstrč ho',
   // Zombies together
-  'down': 'padl', 'The host has left, the game is over': 'Hostitel odešel, hra končí', 'Tell this code to your friends, they may come at any time': 'Řekni tenhle kód kamarádům, můžou přijít kdykoli', 'The others have left, the game goes on': 'Ostatní odešli, hra jede dál', 'Player {0}': 'Hráč {0}', 'The game goes on': 'Hra běží dál',
+  'down': 'padl', 'The host has left, the game is over': 'Hostitel odešel, hra končí', 'Tell this code to your friends, they may come at any time': 'Řekni tenhle kód kamarádům, můžou přijít kdykoli', 'The others have left, the game goes on': 'Ostatní odešli, hra jede dál', 'Player {0}': 'Hráč {0}', 'The game goes on': 'Hra běží dál', 'Only skins count in this game': 'V téhle hře platí jen skiny',
   'You are down': 'Jsi na zemi', 'Somebody gets you up, {0} %': 'Někdo tě zvedá, {0} %', 'Somebody has to come and get you up': 'Někdo pro tebe musí přijít a zvednout tě',
   // Upgrades against zombies
   'Hollow points': 'Expanzní náboje', '+10 % weapon damage': '+10 % poškození zbraní', 'Quick hands': 'Rychlé ruce', 'Reload 10 % faster': 'Přebíjíš o 10 % rychleji', 'Extended magazine': 'Delší zásobník', '+20 % rounds in magazines': '+20 % nábojů v zásobníku', 'Steady grip': 'Pevný stisk', '15 % less recoil': 'O 15 % menší zpětný ráz', 'Piercing rounds': 'Průrazné náboje', 'Bullets go through zombies': 'Kulky prolétávají zombíky',
