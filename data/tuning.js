@@ -143,6 +143,7 @@ const waves = tuned({
   fields: [
     range('health', 'Health (%)', 'health', 0, 50, 0.5, { times: 100, hint: 'Without an end' }),
     range('harm', 'Damage (%)', 'harm', 0, 50, 0.5, { times: 100 }), range('mostHarm', 'Damage at most, times wave 1', 'mostHarm', 1, 5, 0.05),
+    range('haste', 'Speed (%)', 'haste', 0, 50, 0.5, { times: 100, hint: 'Slow kinds take all of it, runners a quarter' }), range('mostHaste', 'Speed at most, times wave 1', 'mostHaste', 1, 5, 0.05),
     range('eager', 'Strikes again sooner (%)', 'eager', 0, 50, 0.5, { times: 100 }), range('mostEager', 'Strikes sooner at most, times wave 1', 'mostEager', 1, 5, 0.05)
   ]
 });
