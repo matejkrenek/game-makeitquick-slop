@@ -43,7 +43,7 @@ export const screens = () => [
 ];
 
 // menu() = back to the main menu, or to the screen of it that is given, loadout() = open it and come back, see game/view.js
-export function createAssemblyStage(host, { menu, loadout: pack, music }) {
+export function createAssemblyStage(host, { menu, loadout: pack, crates, music }) {
   const list = carried.filter(({ id }) => ROUTINES[id] && isShown('weapons', id)), heat = createHeat(12), works = new Map();
   const shooter = createShooter({ room: 'range', weapons: list, work: async (s, gun, kind) => {
     const work = await createHandwork(s, gun, { round: kind.data.round, rounds: ROUNDS, spring: ROUTINES[kind.id].spring, holds: ROUTINES[kind.id].holds, sound: (id, values) => shooter.sfx.play(id, values), onCue: what => { if (what === 'ready') rise = RISE; } });
@@ -131,6 +131,7 @@ export function createAssemblyStage(host, { menu, loadout: pack, music }) {
       else if (id === 'settings' || id === 'controls') s.show('assembly-' + id);
       else if (id === 'loadout') pack();
       else if (id === 'music') music.toggle();
+      else if (id === 'crates') crates();
       else if (id === 'menu') menu();
       else if (id === 'modes') menu('menu-modes');
       else if (id === 'back') s.show(home());

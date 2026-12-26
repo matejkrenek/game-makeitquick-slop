@@ -391,7 +391,7 @@ The menu is HTML over the picture of the game, in `menu/`. A screen of the stage
 
 `pause.js` is the pause of every mode: what a mode has more is a line in `OWN` (words on the left) or `SMALL` (buttons beside the player in the corner, where Controls always are), `GOES` says how the game goes, and `controls.js` lists `data.keys` of the mode.
 
-`over.js` is what comes after a game: `over` for the end of every mode (a line in `MODES` for a new one: what it shows and what can be done next) and `films` for the replays of a match. The table in it is `data.table`, the same as `duel/board.js` draws. The largest texts of the film before it are written by `cast()` of `ui/cast.js`.
+`over.js` is what comes after a game, laid out as the pause and with its numbers (`signs()`): `over` for the end of every mode (a line in `MODES` for a new one: what it shows and what can be done next) and `films` for the replays of a match. The table in it is `data.table`, the same as `duel/board.js` draws. The largest texts of the film before it are written by `cast()` of `ui/cast.js`.
 
 A page is a file `menu/<page>.js`, its styles `menu/<page>.css` with a link in `index.html`, and a line in `menu/pages.js`. The end of the name of a screen finds it, so `menu-settings` and `range-settings` open `settings` and every `-away` opens `pause`. A page of one screen alone has its whole name there (`'duel-over'`).
 
