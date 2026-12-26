@@ -14,6 +14,9 @@ export const STATS = {
   compensator: { side: 0.6 },
   brake: { side: 0.8 },
   weight: {},
+  // On a shotgun: the pellets of one shot stay together, or go to the sides, that one is `wide` and `flat` of its device
+  choke: { spread: 0.5 },
+  duckbill: {},
   // Grips under the handguard, only against recoil: a little of everything, mostly aside, mostly up
   'grip-stubby': { rise: 0.9, side: 0.9, shove: 0.95 },
   'grip-angled': { rise: 0.88, side: 0.6 },
@@ -30,5 +33,5 @@ export function effectOf(option, { shooting, mechanics }) {
 // The same as words for the loadout, '' = only looks: 'recoil -57 %, spread -25 %'. What keeps a weapon mostly from jumping aside says that too
 export function sayEffect(option, data) {
   const e = effectOf(option, data), part = (name, share) => Math.abs(share - 1) < 0.005 ? null : `${name} ${share < 1 ? '-' : '+'}${Math.round(Math.abs(share - 1) * 100)} %`;
-  return [part(tr('recoil'), e.rise) ?? part(tr('push'), e.shove), !option.device && e.side < e.rise - 0.05 && part(tr('aside'), e.side), part(tr('spread'), e.spread), part(tr('from the hip'), e.hip)].filter(Boolean).join(', ');
+  return [part(tr('recoil'), e.rise) ?? part(tr('push'), e.shove), !option.device && e.side < e.rise - 0.05 && part(tr('aside'), e.side), part(tr('spread'), e.spread), part(tr('from the hip'), e.hip), option.device?.wide > 1 && tr('pellets to the sides')].filter(Boolean).join(', ');
 }
