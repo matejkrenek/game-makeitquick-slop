@@ -1,6 +1,11 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.54.0', date: '2026-12-26', changes: [
+    ['Cars outside the hospital windows have real shapes: round bodies, wheels, glass, lights and plates, ambulances too', 'Auta za okny nemocnice mají skutečné tvary: oblé karoserie, kola, skla, světla i značky, sanitky taky'],
+    ['The zombies walking down there have real bodies and a real dragging walk, and cast shadows', 'Zombíci, co tam dole chodí, mají skutečná těla, opravdovou šouravou chůzi a vrhají stíny'],
+    ['Houses across the street have balconies, fire escapes, cornices, shops and windows set deep in the walls, with rooms behind those that are lit', 'Domy naproti mají balkony, požární schodiště, římsy, obchody a okna hluboko ve zdi, za rozsvícenými jsou vidět pokoje']
+  ] },
   { version: '0.53.0', date: '2026-12-26', changes: [
     ['With friends against zombies, rounds and first aid that one of you finds are for all of you', 'Když hraješ s kamarády proti zombíkům, náboje a lékárničky, které jeden najde, dostanou všichni'],
     ['You see the level of each friend in the corner', 'V rohu vidíš i level každého kamaráda']
