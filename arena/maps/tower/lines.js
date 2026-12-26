@@ -33,7 +33,7 @@ export function lineMaterials() {
   const rings = f => over(canvasTexture(64, 8, (g, w, h = 8) => { for (let x = 0; x < w; x++) { const v = f(0.5 + 0.5 * cos(x / w * 8 * PI)); g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(x, 0, 1, h); } }));
   return {
     tube: plain({ map: skin, roughness: 0.46, metalness: 0.45 }), jacket: plain({ map: jacket, roughness: 0.7 }),
-    ribbed: plain({ map: rings(k => 90 + 165 * k), bumpMap: rings(k => 255 * k), bumpScale: 2, roughness: 0.6 }), labels: plain({ map: labelSheet(), roughness: 0.55 })
+    ribbed: plain({ map: rings(k => 90 + 165 * k), bumpMap: rings(k => 255 * k), bumpScale: 2, roughness: 0.6 }), bands: plain({ map: labelSheet(), roughness: 0.55 })
   };
 }
 // Bands around pipes and stickers, 2 x 4 of them. What goes around a pipe is written twice, so that one of them is always seen
@@ -107,7 +107,7 @@ function valve(kit, at, way, up, r, { tint = '#34454f', wheel = RED } = {}) {
   const hub = to(r * 3.8), turn = new THREE.Quaternion().setFromUnitVectors(V(0, 0, 1), u), place = g => g.applyQuaternion(turn);
   kit.put('painted', place(new THREE.TorusGeometry(size, 0.008 + r * 0.06, 7, 22)), hub.toArray(), { tint: wheel }); for (let i = 0; i < 3; i++) kit.put('painted', place(new THREE.BoxGeometry(size * 2, 0.014, 0.008).rotateZ(i * PI / 3)), hub.toArray(), { tint: wheel });
 }
-const band = (kit, at, way, r, name, long = 0.42) => { const t = vec(way).clone().normalize().multiplyScalar(long / 2), p = vec(at); kit.put('labels', onSheet(sweep([p.clone().sub(t), p.clone().add(t)], r + 0.0015, { seg: 14, metres: long }), name), [0, 0, 0], { uv: 'own' }); };
+const band = (kit, at, way, r, name, long = 0.42) => { const t = vec(way).clone().normalize().multiplyScalar(long / 2), p = vec(at); kit.put('bands', onSheet(sweep([p.clone().sub(t), p.clone().add(t)], r + 0.0015, { seg: 14, metres: long }), name), [0, 0, 0], { uv: 'own' }); };
 // A clamp around a horizontal pipe on a threaded rod from the ceiling
 function hanger(kit, [x, y, z], along, r, top) {
   kit.put('iron', new THREE.CylinderGeometry(r + 0.004, r + 0.004, 0.028, 14, 1, true).rotateX(along === 'z' ? PI / 2 : 0).rotateZ(along === 'x' ? PI / 2 : 0), [x, y, z], { tint: ZINC }); kit.box('iron', 0.03, 0.026, 0.03, [x, y + r, z], { tint: ZINC, edge: 0.004 });
@@ -252,7 +252,7 @@ function ramp(kit, x, z, turn) { const form = new THREE.Shape([[-0.2, 0], [0.2, 
 // Sockets in a grey box on a column, one plug is in
 function sockets(kit, x, z, rnd) {
   kit.within([x, 1.14, z], 0, () => {
-    kit.box('plastic', 0.26, 0.32, 0.1, [0, 0, 0.05], { tint: '#3d4447', edge: 0.014 }); kit.box('plastic', 0.24, 0.09, 0.012, [0, 0.215, 0.104], { tint: '#7f9aa3', edge: 0.004 }); for (let i = 0; i < 4; i++) kit.box('plastic', 0.026, 0.045, 0.012, [(i - 1.5) * 0.045, 0.235, 0.108], { tint: i ? '#d9dbd6' : '#20262a', edge: 0.002 }); kit.put('labels', label(0.1, 0.05, 'tag'), [-0.05, 0.185, 0.1015], { uv: 'own' });
+    kit.box('plastic', 0.26, 0.32, 0.1, [0, 0, 0.05], { tint: '#3d4447', edge: 0.014 }); kit.box('plastic', 0.24, 0.09, 0.012, [0, 0.215, 0.104], { tint: '#7f9aa3', edge: 0.004 }); for (let i = 0; i < 4; i++) kit.box('plastic', 0.026, 0.045, 0.012, [(i - 1.5) * 0.045, 0.235, 0.108], { tint: i ? '#d9dbd6' : '#20262a', edge: 0.002 }); kit.put('bands', label(0.1, 0.05, 'tag'), [-0.05, 0.185, 0.1015], { uv: 'own' });
     for (const [i, u] of [-0.06, 0.06].entries()) { const tint = i ? RED : BLUE, way = [0, -0.35, 1]; lathe(kit, 'plastic', [[0.036, 0], [0.036, 0.03], [0.03, 0.034], [0.028, 0.012], [0, 0.012]], [u, 0.1, 0.098], way, { seg: 14, tint }); if (!i) kit.box('plastic', 0.075, 0.075, 0.008, [u, 0.105, 0.142], { tint, edge: 0.004, turn: [-0.35, 0, 0] }); else cable(kit, [[u, 0.045, 0.27], [u + 0.005, -0.05, 0.31], [u + 0.01, -0.3, 0.2], [u + 0.01, -0.59, 0.05]], 0.0125, { tint: rnd.pick([ORANGE, BLACK]), start: null, n: 12 }); if (i) lathe(kit, 'plastic', [[0.014, -0.02], [0.02, -0.01], [0.028, 0.07], [0.034, 0.072], [0.034, 0.09]], [u, 0.055, 0.225], [0, 0.4, -1], { seg: 14, tint }); }
   });
 }
@@ -262,7 +262,7 @@ function cabinet(kit, z, rnd) {
     kit.box('painted', 0.5, 0.7, 0.03, [0, 0, 0.016], { tint: '#c9b23a', edge: 0.004 }); for (const s of [-1, 1]) { kit.box('painted', 0.02, 0.7, 0.16, [s * 0.24, 0, 0.09], { tint: '#c9b23a', edge: 0.004 }); kit.box('painted', 0.5, 0.02, 0.16, [0, s > 0 ? 0.68 : 0, 0.09], { tint: '#c9b23a', edge: 0.004 }); }
     for (const [j, y] of [0.46, 0.26].entries()) { kit.box('iron', 0.42, 0.034, 0.012, [0, y + 0.02, 0.034], { tint: ZINC, edge: 0 }); for (let i = 0; i < 9 - j * 2; i++) { kit.box('plastic', 0.036, 0.088, 0.058, [-0.17 + i * 0.041, y - 0.006, 0.066], { tint: '#d9dbd6', edge: 0 }); kit.box('plastic', 0.016, 0.022, 0.018, [-0.17 + i * 0.041, y + (rnd() < 0.7 ? 0.036 : 0.016), 0.102], { tint: j || i ? '#20262a' : RED, edge: 0 }); } }
     for (let i = 0; i < 7; i++) { const u = -0.17 + i * 0.054; kit.put('jacket', sweep(curve([[u, 0.45, 0.06], [u + 0.01, 0.4, 0.09], [u - 0.01, 0.34, 0.08]], 6), 0.0035, { seg: 4 }), [0, 0, 0], { uv: 'own', tint: ['#6b4a2a', BLUE, '#6d8a2a', BLACK][i % 4] }); }
-    kit.within([-0.25, 0.01, 0.17], -1.15, () => { kit.box('painted', 0.48, 0.67, 0.018, [0.24, 0, 0], { tint: '#d3bc42', edge: 0.005 }); kit.put('labels', label(0.32, 0.16, 'power'), [0.24, 0.46, 0.0095], { uv: 'own' }); kit.put('labels', label(0.14, 0.07, 'tag'), [0.35, 0.24, 0.0095], { uv: 'own' }); kit.box('plastic', 0.03, 0.09, 0.02, [0.44, 0.3, 0.012], { tint: BLACK, edge: 0.004 }); });
+    kit.within([-0.25, 0.01, 0.17], -1.15, () => { kit.box('painted', 0.48, 0.67, 0.018, [0.24, 0, 0], { tint: '#d3bc42', edge: 0.005 }); kit.put('bands', label(0.32, 0.16, 'power'), [0.24, 0.46, 0.0095], { uv: 'own' }); kit.put('bands', label(0.14, 0.07, 'tag'), [0.35, 0.24, 0.0095], { uv: 'own' }); kit.box('plastic', 0.03, 0.09, 0.02, [0.44, 0.3, 0.012], { tint: BLACK, edge: 0.004 }); });
     for (const [i, u] of [-0.16, -0.05, 0.06, 0.17].entries()) { lathe(kit, 'plastic', [[0.012, -0.03], [0.02, -0.024], [0.02, 0]], [u, 0, 0.09], [0, 1, 0], { seg: 8, tint: BLACK }); if (i === 3) continue; const far = rnd.of(0.25, 0.7), s = i - 1; cable(kit, [[u, 0, 0.09], [u + 0.01, -0.35, 0.1], [u + s * 0.04, -0.7, 0.13], [u + s * 0.16, -0.767, 0.3], [u + s * 0.4, -0.767, 0.3 + far], [u + s * 0.75 + 0.1, -0.767, 0.45 + far]], 0.0125, { tint: [BLACK, ORANGE, '#23406a'][i], n: 24, end: i === 1 ? RED : BLUE }); }
     cable(kit, [[0.17, 0, 0.09], [0.17, -0.12, 0.09], [0.17, -0.24, 0.07]], 0.0125, { n: 6 });
   });
@@ -292,7 +292,7 @@ function bundle(kit, rnd, tall, first) {
   // Conduits into a box whose lid is gone
   const y = 1.45; for (let i = 0; i < 4; i++) { const x = 0.24 + i * 0.075; cable(kit, i < 3 ? [[x, tall, 0.055], [x + 0.004, (tall + y) / 2 + 0.3, 0.056], [x, y + 0.24, 0.055]] : [[x, tall, 0.055], [x, 2.6, 0.055], [x + 0.03, 2.2, 0.1], [x + 0.09, 1.95, 0.14]], 0.0125, { name: i % 2 ? 'ribbed' : 'jacket', tint: ['#8f9698', ORANGE, '#8f9698', '#3a4a5a'][i], n: 9 }); if (i === 3) bare(kit, rnd, [x + 0.09, 1.95, 0.14], 0.012); }
   kit.within([0.315, y, 0], 0, () => { kit.box('plastic', 0.26, 0.24, 0.012, [0, 0, 0.048], { tint: '#7f8482', edge: 0 }); for (const s of [-1, 1]) { kit.box('plastic', 0.008, 0.24, 0.07, [s * 0.126, 0, 0.08], { tint: '#8f9492', edge: 0 }); kit.box('plastic', 0.26, 0.008, 0.07, [0, s > 0 ? 0.232 : 0, 0.08], { tint: '#8f9492', edge: 0 }); } for (let i = 0; i < 6; i++) kit.put('jacket', sweep(curve([[(i - 2.5) * 0.034, 0.23, 0.07], [(i - 2.5) * 0.03, 0.17, 0.1], [(2 - i) * 0.02, 0.1, 0.1 + i * 0.004], [(i - 2.5) * 0.03, 0.05, 0.08]], 8), 0.0032, { seg: 4 }), [0, 0, 0], { uv: 'own', tint: ['#6b4a2a', BLUE, '#6d8a2a', BLACK, '#7a2a1e', '#c9c4b4'][i] }); for (let i = 0; i < 3; i++) kit.box('plastic', 0.03, 0.018, 0.014, [(i - 1) * 0.05, 0.05, 0.075], { tint: '#c8781c', edge: 0.002 }); });
-  if (rnd() < 0.8) kit.put('labels', label(0.24, 0.12, 'power'), [0.315, y - 0.12, 0.004], { uv: 'own' });
+  if (rnd() < 0.8) kit.put('bands', label(0.24, 0.12, 'power'), [0.315, y - 0.12, 0.004], { uv: 'own' });
 }
 
 // ---- On the stands: about 4 m long, over y 1.2, within 0.44 m to both sides ----
@@ -322,7 +322,7 @@ export function load(kit, rnd) {
   }
   for (const x of [-0.95, 0.95]) strap(kit, x, circles);
   // The paper of the delivery, tied to a pipe at the front
-  const [z, y, r] = circles.reduce((a, b) => b[0] + b[2] > a[0] + a[2] ? b : a); kit.put('labels', label(0.18, 0.09, 'tag'), [0.42, y, z + r + 0.004], { uv: 'own', turn: [0.06, 0, 0.12] });
+  const [z, y, r] = circles.reduce((a, b) => b[0] + b[2] > a[0] + a[2] ? b : a); kit.put('bands', label(0.18, 0.09, 'tag'), [0.42, y, z + r + 0.004], { uv: 'own', turn: [0.06, 0, 0.12] });
 }
 
 // ---- The drum ----
@@ -334,7 +334,7 @@ export function spool(kit, rnd, [w, h, d]) {
     lathe(kit, 'iron', [[r - 0.002, -0.026], [r + 0.0005, -0.026], [r + 0.0005, 0.016], [r - 0.002, 0.016]], [0, 0, 0], [0, 0, 1], { seg: 36, tint: '#5a5f61' });
     lathe(kit, 'iron', [[0.045, 0.03], [0.045, 0.034], [0.12, 0.034], [0.125, 0.026]].reverse(), [0, 0, 0], [0, 0, 1], { seg: 20, tint: ZINC }); lathe(kit, 'dark', [[0, 0.0305], [0.046, 0.0305]].reverse(), [0, 0, 0], [0, 0, 1], { seg: 16 });
     for (let i = 0; i < 6; i++) { const a = i / 6 * 2 * PI + 0.3; lathe(kit, 'iron', [[0, 0.043], [0.013, 0.043], [0.013, 0.032], [0.024, 0.031], [0.024, 0.026]].reverse(), [cos(a) * r * 0.42, sin(a) * r * 0.42, 0], [0, 0, 1], { seg: 6, tint: '#9aa1a3' }); }
-    kit.put('labels', label(0.46, 0.23, 'drum'), [0, r * 0.66, 0.0275], { uv: 'own' });
+    kit.put('bands', label(0.46, 0.23, 'drum'), [0, r * 0.66, 0.0275], { uv: 'own' });
   });
   lathe(kit, 'rubber', [[r * 0.66, -inner / 2], [r * 0.66, inner / 2]], [0, r, 0], [0, 0, 1], { seg: 26, tint: '#1a1b1c' });
   // Two layers really wound, the upper one ends half way and its end comes down to the ground
