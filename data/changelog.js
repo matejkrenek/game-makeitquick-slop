@@ -1,6 +1,9 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.137.0', date: '2026-12-26', changes: [
+    ['Skyscraper: six large funny posters with zombies and your character instead of the signs for luxury apartments and safety, on the walls, containers and the towers around', 'Mrakodrap: šest velkých vtipných plakátů se zombíky a tvou postavou místo cedulí o luxusních bytech a bezpečnosti, na zdech, kontejnerech i okolních věžích']
+  ] },
   { version: '0.136.5', date: '2026-12-26', changes: [
     ['Skyscraper: the racks of glass are built anew, steel frames on wheels with bare panes, double glazing or finished windows, belts and labels', 'Mrakodrap: stojany na sklo jsou postavené znovu, ocelové rámy na kolečkách s tabulemi, dvojskly nebo hotovými okny, s popruhy a štítky'],
     ['The glass on them is real: a bullet cracks it, the next one or a kick breaks it, and you can shoot through', 'Sklo na nich je opravdové: kulka ho nakřápne, další nebo kop ho rozbije a dá se střílet skrz']

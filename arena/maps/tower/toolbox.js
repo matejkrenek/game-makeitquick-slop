@@ -109,7 +109,7 @@ function steel(kit, rnd, { w = 0.5, d = 0.21, tint = rnd.pick(PAINTS), locked = 
   });
   for (const s of [-1, 1]) plate(kit, 'steel', 0.026, 0.024, 0.005, [s * 0.085, y + 0.09, 0], { r: 0.005, tint: DULL, turn: PI / 2 }); grip(kit, 0.17, 0.034, [0, y + 0.092, 0], [0.35, 0, 0]);
   // Stickers, a strip with a name, years of dirt
-  const on = (x, fn) => kit.within([x, y + 0.057, d / 2 - 0.0185], [-(PI / 2 - slope), 0, 0], fn); on(w * 0.4, () => kit.put('boards', board(0.05, 0.05, rnd.pick(['hats', 'edge', 'days'])), [0, 0, 0.0005], { uv: 'own', turn: [0, 0, rnd.of(-0.2, 0.2)] })); if (w > 0.45) on(-w * 0.4, () => kit.put('boards', board(0.042, 0.042, rnd.pick(['gap', 'luxury'])), [0, 0, 0.0005], { uv: 'own', turn: [0, 0, rnd.of(-0.2, 0.2)] }));
+  const on = (x, fn) => kit.within([x, y + 0.057, d / 2 - 0.0185], [-(PI / 2 - slope), 0, 0], fn); on(w * 0.4, () => kit.put('boards', board(0.05, 0.05, rnd.pick(['hats', 'edge', 'crew'])), [0, 0, 0.0005], { uv: 'own', turn: [0, 0, rnd.of(-0.2, 0.2)] })); if (w > 0.45) on(-w * 0.4, () => kit.put('boards', board(0.042, 0.042, rnd.pick(['gap', 'hats'])), [0, 0, 0.0005], { uv: 'own', turn: [0, 0, rnd.of(-0.2, 0.2)] }));
   plate(kit, 'paper', 0.09, 0.022, 0.0008, [-w * 0.13, 0.066, d / 2 + 0.0006], { r: 0.001, cut: 0.0002, n: 1, tint: '#d8d2ba', turn: [0, 0, 0.03] }); for (let i = 0; i < 5; i++) kit.box('dark', rnd.of(0.006, 0.014), 0.0018, 0.0004, [-w * 0.13 - 0.032 + i * 0.016, 0.065 + rnd.of(-0.001, 0.001), d / 2 + 0.0012], { edge: 0 });
   dirty(kit, rnd, w * 0.9, 0.13, [0, 0.07, d / 2 + 0.0024], 0, 'run'); dirty(kit, rnd, w * 0.7, 0.11, [0.02, y + 0.083, 0], [-PI / 2, 0, 0], 'dirt2');
 }

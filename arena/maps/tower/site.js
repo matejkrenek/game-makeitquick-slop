@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { bar, pipe } from '../things.js';
 import { glass } from './glass.js';
 import { board } from './signs.js';
+import { POSTERS, poster } from './posters.js';
 import { PIECES } from './plan.js';
 import { steelBox, toolbox } from './toolbox.js';
 
@@ -54,7 +55,7 @@ export const DRAWN = {
     kit.box('iron', 0.86, 0.1, 0.24, [0.12, 0, d / 2 + 0.12], { tint: '#6d7578' });
     kit.box('trim', 0.72, 0.5, 0.26, [w / 2 + 0.1, 1.62, 0.3], { tint: '#d9dbd6', edge: 0.02, turn: PI / 2 }); for (let i = 0; i < 7; i++) kit.box('dark', 0.004, 0.014, 0.56, [w / 2 + 0.232, 1.7 + i * 0.05, 0.3], { edge: 0 });
     for (const s of [-1, 1]) for (const x of [-1.5, 1.5]) kit.box('iron', 0.1, 0.06, 0.12, [x, h - 0.03, s * (d / 2 - 0.2)], { tint: GREY });
-    kit.put('boards', board(0.5, 0.5, 'crew'), [-0.55, 1.55, d / 2 - 0.028], { uv: 'own' }); kit.put('boards', board(0.5, 0.5, 'days'), [w / 2 - 0.028, 1.5, -0.65], { uv: 'own', turn: PI / 2 });
+    kit.put('boards', board(0.5, 0.5, 'crew'), [-0.55, 1.55, d / 2 - 0.028], { uv: 'own' }); kit.put('pasted', poster(rnd.pick(POSTERS), 0.84), [w / 2 - 0.034, 1.42, -0.6], { uv: 'own', turn: PI / 2 });
     kit.put('rubber', pipe([[-w / 2 + 0.2, 0.5, d / 2 - 0.03], [-w / 2 + 0.1, 0.1, d / 2 + 0.05], [-w / 2 - 0.3, 0.02, d / 2 + 0.2], [-w / 2 - 0.9, 0.02, d / 2 + 0.05]], 0.016, 6, 16), [0, 0, 0], { tint: '#c0561b' });
   },
   // An open box of steel full of rubble
@@ -93,7 +94,7 @@ export const DRAWN = {
     kit.box('painted', 0.012, h - 0.5, d - 0.3, [-w / 2 + 0.02, 0.24, 0], o); kit.box('dark', 0.02, 0.3, 0.42, [-w / 2 + 0.012, 1.0, 0], { edge: 0 }); kit.box('lit', 0.022, 0.06, 0.16, [-w / 2 + 0.01, 1.16, 0.02], { edge: 0, tint: '#79ff9a' });
     for (const s of [-1, 1]) { const x = s * w / 4; cyl(kit, 'iron', 0.47, 0.05, [x, h - 0.01, 0], { seg: 28, tint: '#5d6467' }); cyl(kit, 'dark', 0.43, 0.004, [x, h + 0.017, 0], { seg: 28 }); for (let i = 0; i < 5; i++) kit.box('iron', 0.36, 0.008, 0.15, [x + cos(i * 1.2566) * 0.21, h + 0.012, -sin(i * 1.2566) * 0.21], { tint: GREY, edge: 0, turn: [0, i * 1.2566, 0] }); for (const r of [0.14, 0.24, 0.34, 0.44]) kit.put('iron', new THREE.TorusGeometry(r, 0.005, 4, 26).rotateX(PI / 2), [x, h + 0.03, 0], { tint: '#2a2e30' }); }
     for (const z of [-0.3, -0.1]) { kit.put('iron', pipe([[w / 2 - 0.05, 0.4, z], [w / 2 + 0.2, 0.42, z], [w / 2 + 0.24, 0.3, z], [w / 2 + 0.24, 0.02, z]], 0.035, 8, 14), [0, 0, 0], { tint: z < -0.2 ? '#a5603a' : '#23282a' }); }
-    kit.put('boards', board(0.36, 0.36, 'luxury'), [0.6, 1.35, d / 2 + 0.006], { uv: 'own' });
+    kit.put('boards', board(0.36, 0.36, 'gap'), [0.6, 1.35, d / 2 + 0.006], { uv: 'own' });
   },
   // A forklift, its forks on the ground
   forklift(kit, rnd) {

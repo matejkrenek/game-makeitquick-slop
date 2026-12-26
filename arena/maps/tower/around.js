@@ -4,15 +4,15 @@
 import * as THREE from 'three';
 import { createKit, dice } from '../../../duel/maps/large/kit.js';
 import { pipe } from '../things.js';
-import { board } from './signs.js';
+import { poster } from './posters.js';
 import { cyl, shade } from './site.js';
 import { STOREY } from './hoist.js';
 
 const { PI, sin, cos, abs } = Math, TIMES = 10, FROM = -24, TO = 40, LOOP = TIMES * STOREY;
-// at, how large [x, z], what its ten storeys are: o = open and dark, l = open with lamps, t = behind a tarpaulin, g = glass, b = glass where somebody left the light on, f = something burns
+// at, how large [x, z], what its ten storeys are: o = open and dark, l = open with lamps, t = behind a tarpaulin, g = glass, b = glass where somebody left the light on, f = something burns, sign = the side with posters and which ones
 const TOWERS = [
-  { at: [-44, 3], size: [19, 26], floors: 'ltofgboltt', seed: 5, sign: [PI / 2, 'days'] },
-  { at: [-12, -43], size: [30, 17], floors: 'gbtlogfttl', seed: 9, sign: [0, 'luxury'] }
+  { at: [-44, 3], size: [19, 26], floors: 'ltofgboltt', seed: 5, sign: [PI / 2, 'fashion', 'mayor'] },
+  { at: [-12, -43], size: [30, 17], floors: 'gbtlogfttl', seed: 9, sign: [0, 'hugs', 'flip'] }
 ];
 function tower(kit, { at: [x, z], size: [w, d], floors, seed, sign }) {
   const o = { far: true, edge: 0 }, sides = [[0, w, d / 2], [PI, w, d / 2], [PI / 2, d, w / 2], [-PI / 2, d, w / 2]];
@@ -31,8 +31,8 @@ function tower(kit, { at: [x, z], size: [w, d], floors, seed, sign }) {
         if (what === 'l') { for (const u of [-0.3, 0.32]) { kit.box('flood', 0.9, 0.12, 0.1, [u * long, STOREY - 0.6, out - 2.2], { ...o, uv: 'own' }); kit.box('lit', long * 0.34, 0.01, 4, [u * long, STOREY - 0.316, out - 2.8], { ...o, tint: '#4a3a24' }); } kit.box('lit', long - 7, STOREY - 0.4, 0.02, [0, 0, out - 5], { ...o, tint: '#3a2c1a' }); }
         if (what === 'f' && t === (sign[0] ? PI / 2 : 0)) { kit.box('lit', 7, STOREY - 0.4, 0.02, [long * 0.2, 0, out - 4.5], { ...o, tint: '#7a2c0c' }); for (let j = 0; j < 9; j++) kit.put('lit', new THREE.ConeGeometry(rnd.of(0.2, 0.45), rnd.of(0.7, 1.9), 6), [long * 0.2 + rnd.of(-2, 2), 0.5, out - 2.4 + rnd.of(-0.6, 0.6)], { far: true, tint: rnd.pick(['#ff8a24', '#ffb84a', '#e0480e']) }); }
       });
-      // A sign over two storeys behind the tarpaulin, once in ten
-      if (k === floors.indexOf('tt') + 1) kit.within([0, y, 0], sign[0], () => { kit.box('iron', 8.4, 8.4, 0.12, [0, -3.9, (sign[0] ? w : d) / 2 + 0.42], { ...o, tint: '#2a2e30' }); kit.put('boards', board(8, 8, sign[1]), [0, 0.3, (sign[0] ? w : d) / 2 + 0.5], { uv: 'own', far: true, tint: '#a9a9a2' }); for (const u of [-2.6, 2.6]) kit.box('flood', 0.7, 0.14, 0.1, [u, 4.7, (sign[0] ? w : d) / 2 + 1.1], { ...o, uv: 'own' }); });
+      // Two posters over two storeys before the tarpaulin, once in ten
+      if (k === floors.indexOf('tt') + 1) { const [turn, ...names] = sign, out = (turn ? w : d) / 2; kit.within([0, y, 0], turn, () => names.forEach((name, i) => { const u = (i - (names.length - 1) / 2) * 8.6; kit.box('iron', 7, 9.2, 0.12, [u, -4.3, out + 0.42], { ...o, tint: '#2a2e30' }); kit.put('pasted', poster(name, 6.6), [u, 0.3, out + 0.5], { uv: 'own', far: true }); for (const v of [-1.9, 1.9]) kit.box('flood', 0.7, 0.14, 0.1, [u + v, 5.1, out + 1.1], { ...o, uv: 'own' }); })); }
     }
     // A hoist and a chute for rubble on the side that one sees
     kit.within([0, 0, 0], sign[0], () => { const out = (sign[0] ? w : d) / 2, u = (sign[0] ? d : w) / 2 - 2; for (const s of [-1, 1]) kit.box('painted', 0.1, (TO - FROM) * STOREY, 0.1, [-u + s * 0.5, FROM * STOREY, out + 1], { ...o, tint: '#b3861c' }); for (let y = FROM * STOREY; y < TO * STOREY; y += 1.2) { kit.box('painted', 1, 0.07, 0.07, [-u, y, out + 1], { ...o, tint: '#b3861c' }); cyl(kit, 'plastic', 0.28, 1.15, [u, y, out + 0.7], { r2: 0.4, seg: 9, far: true, tint: '#c08a1c' }); } });

@@ -1,4 +1,4 @@
-// node tools/posters/draw.mjs <folder>   draws every paper of posters.html and more.html into <folder>/<name>.png, tools/posters/age.py makes the picture of the game from them. Needs Playwright and, the first time, the internet for the fonts
+// node tools/posters/draw.mjs <folder>   draws every paper of posters.html, more.html and big.html into <folder>/<name>.png, tools/posters/age.py makes the picture of the game from them. Needs Playwright and, the first time, the internet for the fonts
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -12,7 +12,7 @@ if (!existsSync(join(to, 'fonts.css'))) writeFileSync(join(to, 'fonts.css'), FON
 const browser = await chromium.launch({ args: ['--allow-file-access-from-files'] }), page = await browser.newPage({ viewport: { width: 2800, height: 1400 }, deviceScaleFactor: 2 });
 page.on('pageerror', e => console.log(e.message));
 await page.route('**/fonts.css', r => r.fulfill({ contentType: 'text/css', body: readFileSync(join(to, 'fonts.css')) }));
-for (const file of ['posters.html', 'more.html']) {
+for (const file of ['posters.html', 'more.html', 'big.html']) {
   await page.goto('file://' + join(here, file)); await page.evaluate(() => { document.body.style.background = 'none'; return document.fonts.ready; });
   for (const id of await page.evaluate(() => [...document.querySelectorAll('section')].map(s => s.id))) if (!only || only.includes(id)) await page.locator('#' + id).screenshot({ path: join(to, id + '.png'), omitBackground: true });
 }
