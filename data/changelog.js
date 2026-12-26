@@ -1,6 +1,11 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.137.0', date: '2026-12-26', changes: [
+    ['Skyscraper: the stairs behind the gates lead up to a floor above, with a ceiling, rails and a door nailed shut, and its hole is half covered with boards', 'Mrakodrap: schody za branami vedou do patra nad nimi, se stropem, zábradlím a zatlučenými dveřmi, a jeho otvor je napůl zakrytý prkny'],
+    ['The stairs themselves are detailed: every step has its own edge, screws, chips and dirt, the rails are screwed to them', 'Samotné schody jsou propracované: každý má svou hranu, šrouby, otlučená místa a špínu, zábradlí je k nim přišroubované'],
+    ['New models of bags of cement, a wheelbarrow, hollow blocks, planks, crates and scaffold tubes on the stairs. The wheelbarrow, blocks and planks on the floors are new too', 'Nové modely pytlů s cementem, kolečka, tvárnic, prken, beden a lešenářských trubek na schodech. Nová jsou i kolečka, tvárnice a prkna po patrech']
+  ] },
   { version: '0.136.4', date: '2026-12-26', changes: [
     ['Skyscraper: six kinds of toolboxes instead of a plain one, from an old steel one to a stack on wheels. Most are open and full of tools, more tools lie around them', 'Mrakodrap: místo jednoduché bedýnky na nářadí je tu šest druhů, od staré plechové po sestavu na kolečkách. Většina je otevřená a plná nářadí, další se válí kolem']
   ] },

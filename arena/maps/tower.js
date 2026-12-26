@@ -15,7 +15,8 @@ import { cage, createHoist, STOREY } from './tower/hoist.js';
 import { towerMaterials } from './tower/materials.js';
 import { sign } from './tower/signs.js';
 import { AREA, BOX, CORE, DOOR, KINDS, LAMPS, LENT, POSTS, RAIL, planTower, shellOf } from './tower/plan.js';
-import { UPWARD, coreStairs, stairMaterials } from './tower/stairs.js';
+import { UPWARD, coreStairs } from './tower/stairs.js';
+import { supplyMaterials } from './tower/supplies.js';
 import { createAround } from './tower/around.js';
 import { LITTER, cyl, ladder, shade } from './tower/site.js';
 import { DRAW, stop } from './tower/things.js';
@@ -33,7 +34,7 @@ export default (seed = 7, storey = 1) => {
     room: 'field', ground: 'concrete',
     floors: [rect([-LIFT.wide / 2, SOUTH - T / 2, LIFT.wide / 2, SOUTH + T / 2 + LIFT.deep], 'metal'), ...plan.shop ? [] : doors.map(roomOf).map(r => rect(r, 'concrete'))],
     look: { exposure: 1.25, bloom: 0.16, aoReach: [0.6, 0.02], air: { beams: 0.2, lamps: 0.5, thick: 0.004, reach: 40, tint: '#c9d8ee' } },
-    surfaces: () => ({ ...createMaterials(), ...outsideMaterials(), ...windowMaterials(), ...liftMaterials(), ...towerMaterials(), ...stairMaterials() }), build: (stage, base, m) => build(stage, base, m, plan, gates, storey)
+    surfaces: () => ({ ...createMaterials(), ...outsideMaterials(), ...windowMaterials(), ...liftMaterials(), ...towerMaterials(), ...supplyMaterials() }), build: (stage, base, m) => build(stage, base, m, plan, gates, storey)
   };
 };
 
