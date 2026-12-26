@@ -1,6 +1,9 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.136.1', date: '2026-12-26', changes: [
+    ['Skyscraper: the cement mixer is modelled anew, with a ring of teeth, blades and wet cement inside, a motor, a wheel that tips it, a bucket and a shovel. Bullets fly between its legs', 'Mrakodrap: míchačka má úplně nový model s ozubeným věncem, lopatkami a mokrým betonem uvnitř, motorem, kolem na překlápění, kýblem a lopatou. Střely proletí mezi jejíma nohama']
+  ] },
   { version: '0.136.0', date: '2026-12-26', changes: [
     ['Zombies: stairs in the hospital and the skyscraper no longer end at a wall, they go on up and are shut with beds, lockers, boards, cement and scaffolding', 'Zombíci: schody v nemocnici a mrakodrapu už nekončí ve zdi, vedou dál nahoru a jsou zatarasené postelemi, skříňkami, prkny, cementem a lešením']
   ] },
