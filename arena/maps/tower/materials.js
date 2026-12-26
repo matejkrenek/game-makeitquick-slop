@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { photo } from '../../../duel/maps/surfaces/photo.js';
 import { canvasTexture, dice, spotted } from '../../../duel/maps/large/kit.js';
+import { drumSheet } from './barrels.js';
 import { gensetSheet } from './generator.js';
 import { STOREY } from './hoist.js';
 import { lineMaterials } from './lines.js';
@@ -50,6 +51,7 @@ void main() {
 }` });
   return made = {
     ...lineMaterials(),
+    drums: plain({ map: drumSheet(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1, roughness: 0.6 }),
     mixer: plain({ map: mixerSheet(), alphaTest: 0.5, roughness: 0.55 }),
     slab: spotted(photo('floor', { tone: [0.4, 0.39, 0.365], metres: 3 }), { spots: 0.35, size: 7 }), concrete: photo('concrete', { vertexColors: true, tone: [0.66, 0.65, 0.62] }), ply: photo('planks', { vertexColors: true, tone: [0.82, 0.72, 0.55], close: 0.4, along: [0.12, 1] }),
     iron: plain({ roughness: 0.5, metalness: 0.55 }), painted: plain({ roughness: 0.5, metalness: 0.1 }), rust: photo('rough', { vertexColors: true, tone: [0.45, 0.27, 0.17], metalness: 0.2 }),

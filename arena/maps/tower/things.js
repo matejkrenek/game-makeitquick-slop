@@ -1,6 +1,7 @@
 // What stands on a floor of the skyscraper that is being built. DRAW[id](kit, rnd, { high, walls, theme }) draws a thing around its middle, what stops people and bullets is taken from PIECES in plan.js, so the plan can be tried without it
 import * as THREE from 'three';
 import { bar, pipe } from '../things.js';
+import { barrels } from './barrels.js';
 import { load, spool } from './lines.js';
 import { mixer } from './mixer.js';
 import { board } from './signs.js';
@@ -80,6 +81,7 @@ export const DRAW = {
   },
   spool: (kit, rnd) => spool(kit, rnd, PIECES.spool[0]),
   mixer,
+  drums: barrels
 };
 function pallet(kit, rnd, w, d) { for (const z of [-d / 2 + 0.07, 0, d / 2 - 0.07]) kit.box('ply', w, 0.09, 0.09, [0, 0, z], { tint: '#8f7a5a', edge: 0.004, uv: 'grain' }); for (let i = 0; i < 7; i++) kit.box('ply', 0.13, 0.022, d, [(i - 3) * (w - 0.13) / 6, 0.09, 0], { tint: shade(rnd, '#a18a66'), edge: 0, uv: 'grain' }); }
 // A wall of blocks that somebody has begun
@@ -107,6 +109,7 @@ function partition(kit, rnd, [w, , d], { high, walls }) {
 // Bullets meet these as they are drawn, their parts carry `hit`
 const EXACT = ['mixer', 'glass'];
 export function stop(kit, id, { high, walls }) {
+  if (id === 'drums') return;   // each barrel has its own box, see barrels.js
   if (EXACT.includes(id)) { for (const [w, h, d, x, y, z] of PIECES[id]) kit.solid(w, h, d, [x, y, z], SURFACE[id], { shot: false, cases: true }); return; }
   for (const [w, h, d, x, y, z] of PIECES[id]) kit.solid(w, h || (high > 6 ? high : high + 0.05), d, [x, y, z], SURFACE[id] ?? (walls === 'board' ? 'cardboard' : 'concrete'), !SURFACE[id] && walls === 'board' ? { hollow: 0.015 } : ['container', 'open', 'cabin', 'ducts'].includes(id) ? { hollow: 0.004 } : id === 'pipes' ? y ? { hollow: 0.01 } : { shot: false, cases: true } : id === 'generator' ? { shot: false, cases: true } : {}); }
 export { cyl, shade };

@@ -28,7 +28,7 @@ export const PIECES = {
   forklift: [[1.8, 1.1, 1.1, -0.32, 0, 0], [0.3, 2.15, 0.8, 0.8, 0, 0], [1.2, 0.1, 0.95, -0.23, 2.0, 0]], lifter: [[1.9, 1.2, 0.95, 0, 0, 0]], glass: [[2.4, 0.12, 0.9, 0, 0, 0], [2.4, 1.8, 0.44, 0, 0, 0]], rolls: [[1.85, 1.2, 1.2, 0, 0, 0]], drywall: [[2.4, 1, 1.2, 0, 0, 0]],
   bench: [[2, 0.95, 0.9, 0, 0, 0]], gas: [[1.2, 1.7, 0.8, 0, 0, 0]], compressor: [[2, 1.15, 1.1, 0, 0, 0]], tank: [[1.2, 1.2, 1, 0, 0, 0]], deck: [[4.2, 1, 2.8, 0, 0, 0]], shaft: [[2.6, 0, 2.6, 0, 0, 0]]
 };
-export const LENT = ['drums', 'pallet', 'boxes'];   // drawn by the hospital
+export const LENT = ['pallet', 'boxes'];   // drawn by the hospital
 // Groups: [what, x, z, turned by 90 degrees], they fit into a cell between columns. hole = a hole in the ground there, covered with a torn net
 const GROUPS = {
   yard: [['container', 0, -1.7], ['crates', -2.2, 0.24], ['pipes', 0.9, 2.4]],
