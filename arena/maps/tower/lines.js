@@ -301,7 +301,7 @@ export function load(kit, rnd) {
   // One sees through a pipe: an outer and an inner side and the edge between them
   const tube = (y, z, r, long, tint, { wall = 0.012, name = 'tube', x = rnd.of(-0.04, 0.04), inner = '#5b4a3c', seg = 20, turn = rnd() * 6 } = {}) => {
     const h = long / 2, line = [[x - h, y, z], [x + h, y, z]], spin = g => g.translate(0, -y, -z).rotateX(turn).translate(0, y, z);
-    kit.put(name, spin(sweep(line, r, { seg })), [0, 0, 0], { uv: 'own', tint }); kit.put(name, sweep(line, r - wall, { seg, inside: true }), [0, 0, 0], { uv: 'own', tint: inner });
+    kit.put(name, spin(sweep(line, r, { seg })), [0, 0, 0], { uv: 'own', tint }); kit.put('rubber', sweep(line, r - wall, { seg, inside: true }), [0, 0, 0], { tint: inner });
     for (const s of [-1, 1]) lathe(kit, 'iron', [[r - wall, 0], [r, 0]].reverse(), [x + s * h, y, z], [s, 0, 0], { seg, tint: name === 'tube' ? '#b9bfc0' : tint });
     circles.push([z, y, r]); return x;
   };
