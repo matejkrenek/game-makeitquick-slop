@@ -180,7 +180,7 @@ function desk(kit, rnd) {
 function reception(kit, rnd) {
   const part = (w, d, x, z) => { kit.box('wood', w, 1.05, d, [x, 0, z], { uv: 'grain', tint: '#8a7a62', hit: 'wood', edge: 0.015 }); kit.box('white2', w + 0.1, 0.05, d + 0.1, [x, 1.05, z], { tint: '#c9cec6', hit: 'wood' }); kit.box('steel', w + 0.02, 0.1, d + 0.02, [x, 0, z], { tint: '#39413f' }); stands(kit, w + 0.1, 1.1, d + 0.1, [x, 0, z], 'wood'); };
   part(4.4, 0.55, 0, 0.72); part(0.55, 1.5, -1.92, -0.3); part(0.55, 1.5, 1.92, -0.3);
-  monitor(kit, rnd, ['records', 'cameras', 'radar'], -0.8, 1.1, 0.66, PI); kit.box('paper', 0.3, 0.05, 0.22, [0.9, 1.1, 0.72], { edge: 0, turn: 0.3 });
+  monitor(kit, rnd, ['snake', 'crash'], -0.8, 1.1, 0.66, PI); kit.box('paper', 0.3, 0.05, 0.22, [0.9, 1.1, 0.72], { edge: 0, turn: 0.3 });
 }
 // A bed on its side, somebody hid behind it
 function thrown(kit) {
@@ -208,7 +208,7 @@ export const DRAW = {
     for (const u of [-1.45, 1.45]) kit.box('steel', 0.04, 0.7, 0.2, [u, 0.89, 0], { tint: STEEL, hit: 'metal' }); for (const y of [1.22, 1.56]) kit.box('steel', 2.94, 0.025, 0.24, [0, y, 0], { tint: STEEL, hit: 'metal' });
     for (const y of [0.89, 1.245, 1.585]) for (let i = 0; i < 11; i++) if (rnd() < 0.62) bottle(kit, rnd, [-1.3 + i * 0.26, y, rnd.of(-0.06, 0.06)]);
   },
-  bench: (kit, rnd) => { cupboard(kit, 1.8); if (rnd() < 0.6) monitor(kit, rnd, ['culture', 'culture', 'log'], rnd.of(-0.5, 0.5), 0.89, -0.1); for (let i = 0; i < 3; i++) bottle(kit, rnd, [rnd.of(-0.8, 0.8), 0.89, rnd.of(-0.2, 0.2)]); },
+  bench: (kit, rnd) => { cupboard(kit, 1.8); if (rnd() < 0.6) monitor(kit, rnd, ['culture', 'culture', 'crash'], rnd.of(-0.5, 0.5), 0.89, -0.1); for (let i = 0; i < 3; i++) bottle(kit, rnd, [rnd.of(-0.8, 0.8), 0.89, rnd.of(-0.2, 0.2)]); },
   counter: kit => { kit.block('steel', 1.8, 0.85, 0.55, [0, 0, 0], 'metal', { tint: '#92a59e' }); kit.box('white2', 1.86, 0.05, 0.6, [0, 0.85, 0]); },
   operating,
   trolley: (kit, rnd) => { legs(kit, 0.6, 0.4, 0.85, 0.014); wheels(kit, 0.6, 0.4); for (const y of [0.25, 0.84]) kit.box('steel', 0.68, 0.025, 0.46, [0, y, 0], { tint: STEEL, hit: 'metal' }); for (let i = 0; i < 7; i++) kit.box('steel', 0.012, 0.006, 0.16, [-0.24 + i * 0.075, 0.866, rnd.of(-0.06, 0.06)], { edge: 0, turn: rnd.of(-0.2, 0.2), tint: '#eef2f0' }); stands(kit, 0.68, 0.87, 0.46, [0, 0, 0], 'metal'); },

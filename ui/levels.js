@@ -2,7 +2,7 @@
 import { tr } from '../lang/index.js';
 import { LIME, PALE, WARM, capWidth, fitText, keycap, measure, wrap, write } from './draw.js';
 import { keys } from './keys.js';
-import { pictureOf, upgradeIcon } from './upgrade-icons.js';
+import { upgradeIcon } from './upgrade-icons.js';
 
 const { max, min } = Math, DARK = 'rgba(0,0,0,.45)', PLATE = 'rgba(12,15,13,.86)', SOFT = 'rgba(233,239,230,.75)';
 const RARITY = { common: [PALE, 'Common'], rare: ['#6fc3ff', 'Rare'], epic: ['#d48bff', 'Epic'] }, rarityOf = one => RARITY[one.rarity] ?? RARITY.common;
@@ -16,8 +16,7 @@ function card(g, one, key, x, y, lit) {
   g.fillStyle = color; g.fillRect(x, y, WIDE, 2);
   g.save(); g.globalAlpha *= lit; keycap(g, key, x + 8, y + 15); g.restore();
   write(g, rarity, x + WIDE - 8, y + 15, { align: 1, color, shadow: false });
-  const gun = one.id.startsWith('weapon:');
-  upgradeIcon(g, one, x + 8, gun ? y + 23 : y + 14, WIDE - 16, gun ? 40 : 38);
+  upgradeIcon(g, one, x + 8, y + 14, WIDE - 16, 38);
   write(g, fitText(tr(one.name), 'big', WIDE - 16), x + 8, y + 68, { font: 'big', shadow: false, raw: true });
   wrap(one.text, 'text', WIDE - 16).slice(0, 3).forEach((line, i) => write(g, line, x + 8, y + 82 + i * 10.5, { font: 'text', color: SOFT, shadow: false, raw: true }));
   // One mark for every time it can be taken, those of this one shine
@@ -26,22 +25,21 @@ function card(g, one, key, x, y, lit) {
 function marks(g, one, x, y) { const [color] = rarityOf(one), { most = 1, level } = one; if (most > 1 && most <= 10) for (let i = 0; i < most; i++) { g.fillStyle = i < level ? color : DARK; g.fillRect(x + i * 9, y, 7, 2); } }
 
 // Icons of what the player has, and under the pointer what it is. at = [x, y] of the pointer or null, the edge of the box is where the text stops
-const TILE = 19, STEP = 21, TIP = 156, wideOf = one => one.id.startsWith('weapon:') ? TILE + STEP : TILE;   // a picture of a weapon takes two of them
-// Where each of them is: [x, y, width]
+const TILE = 19, STEP = 21, TIP = 156;
+// Where each of them is
 function placesOf(b, taken) {
-  let x = 0, y = 0;
-  return taken.map(one => { const w = wideOf(one); if (x && x + w > b.w) { x = 0; y += STEP; } const at = [b.x + x, b.y + y, w]; x += w + STEP - TILE; return at; });
+  const row = max(1, Math.floor((b.w + STEP - TILE) / STEP));
+  return taken.map((_, i) => [b.x + i % row * STEP, b.y + Math.floor(i / row) * STEP]);
 }
 function icons(g, b, taken, at) {
   let over = null;
   const places = placesOf(b, taken);
   taken.forEach((one, i) => {
-    const [x, y, w] = places[i], [color] = rarityOf(one), pic = pictureOf(one.id), on = !!at && at[0] >= x && at[0] < x + w + STEP - TILE && at[1] >= y && at[1] < y + STEP;
+    const [x, y] = places[i], [color] = rarityOf(one), on = !!at && at[0] >= x && at[0] < x + STEP && at[1] >= y && at[1] < y + STEP;
     if (on) over = { one, x, y };
-    g.fillStyle = pic ? `rgba(150,158,150,${on ? 0.95 : 0.7})` : on ? 'rgba(52,60,54,.95)' : 'rgba(12,15,13,.6)'; g.fillRect(x, y, w, TILE);   // pictures of dark things need a lighter ground
-    g.fillStyle = color; g.fillRect(x, y + TILE - 1, w, 1);
-    const edge = pic ? 1 : 2.5;
-    upgradeIcon(g, one, x + edge, y + edge - 0.5, w - 2 * edge, TILE - 2 * edge);
+    g.fillStyle = on ? 'rgba(52,60,54,.95)' : 'rgba(12,15,13,.6)'; g.fillRect(x, y, TILE, TILE);
+    g.fillStyle = color; g.fillRect(x, y + TILE - 1, TILE, 1);
+    upgradeIcon(g, one, x + 2.5, y + 2, TILE - 5, TILE - 5);
     if (one.level > 1) write(g, String(one.level), x + TILE - 1, y + TILE - 5, { font: 'digits', align: 1, raw: true });
   });
   if (!over) return;
@@ -60,8 +58,8 @@ export function smallIcons(g, taken, x, y, w) {
   const size = 11, step = 12.4, row = Math.floor((w + step - size) / step), most = row * 2, shown = taken.length > most ? taken.slice(0, most - 1) : taken;
   const at = i => [x + i % row * step, y + Math.floor(i / row) * (step + 0.6)];
   shown.forEach((one, i) => {
-    const [a, b] = at(i), pic = pictureOf(one.id), edge = pic ? 0.5 : 1.2;
-    g.fillStyle = pic ? 'rgba(150,158,150,.7)' : 'rgba(12,15,13,.6)'; g.fillRect(a, b, size, size);
+    const [a, b] = at(i), edge = 1.2;
+    g.fillStyle = 'rgba(12,15,13,.6)'; g.fillRect(a, b, size, size);
     g.fillStyle = rarityOf(one)[0]; g.fillRect(a, b + size - 0.7, size, 0.7);
     upgradeIcon(g, one, a + edge, b + edge - 0.3, size - 2 * edge, size - 2 * edge);
   });
