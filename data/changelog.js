@@ -1,6 +1,9 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.85.0', date: '2026-12-26', changes: [
+    ['The game asks once whether it may send how far you got, so that it can be made better. Without your yes it sends nothing, and Settings, Share my progress changes it at any time', 'Hra se jednou zeptá, jestli smí posílat, kam ses dostal, aby se dala zlepšovat. Bez tvého souhlasu neposílá nic a kdykoli to změníš v Nastavení, Posílat můj postup']
+  ] },
   { version: '0.84.0', date: '2026-12-26', changes: [
     ['The game looks like an old film, with green shadows and coarse grain. It can be switched off in Settings, Graphics', 'Hra vypadá jako starý film, se zelenými stíny a hrubým zrnem. Vypnout to jde v Nastavení, Grafika']
   ] },

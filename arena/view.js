@@ -4,6 +4,7 @@ import { PerspectiveCamera, Vector3 } from 'three';
 import { createBlood, createRoom, createStage3d, createTrail, findRoom, joinRoom } from 'engine';
 import { tr } from '../lang/index.js';
 import { achieve } from '../achievements/own.js';
+import { telemetry } from '../game/telemetry.js';
 import { createWitness } from '../achievements/witness.js';
 import { collection } from '../collection/own.js';
 import { loadout } from '../range/loadout.js';
@@ -185,6 +186,7 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
   function settle() {
     const { data } = stage, record = testing.counts && !together && data.score > before;
     keep();
+    telemetry.tell('zombies_finished', { map: place.id, wave: data.wave, score: data.score, friends: together });
     pay(forArena({ waves: Math.max(0, (wave && !wave.boss ? data.wave - 1 : data.wave) - since), record }));
     return record;
   }
