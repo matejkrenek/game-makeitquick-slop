@@ -562,7 +562,7 @@ export function createArenaStage(host, { menu, loadout: dress, crates, music, ot
   }
   // From where: one of the nearest gates the player does not stand in front of, so that nobody walks for a minute
   function gateFor(kind) {
-    const all = people(), { x, z } = (all[Math.floor(Math.random() * all.length)] ?? stage.person).position, off = (g, p) => Math.hypot(g.at[0] - p.x, g.at[1] - p.z), far = place.map.gates.filter(g => g.kind !== 'window' || kind !== 'crawler' && !BOSSES[kind]).filter(g => all.every(o => off(g, o.position) > FAR)).map(g => ({ g, d: off(g, { x, z }) })).sort((a, b) => a.d - b.d).slice(0, FEW);
+    const all = people(), { x, z } = (all[Math.floor(Math.random() * all.length)] ?? stage.person).position, off = (g, p) => Math.hypot(g.at[0] - p.x, g.at[1] - p.z), far = place.map.gates.filter(g => g.kind !== 'window' || kind !== 'crawler' && !KINDS[kind]?.beast && !BOSSES[kind]).filter(g => all.every(o => off(g, o.position) > FAR)).map(g => ({ g, d: off(g, { x, z }) })).sort((a, b) => a.d - b.d).slice(0, FEW);
     return far[Math.floor(Math.random() * far.length)]?.g;
   }
   // A curse calls more of the same ones
