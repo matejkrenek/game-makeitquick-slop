@@ -3,8 +3,8 @@
 export default [
   { version: '0.98.0', date: '2026-12-26', changes: [
     ['The pause has the logo, a picture of the map and weapons without frames', 'V pauze je logo, obrázek mapy a zbraně bez rámečků'],
-    ['The table of players in the pause has their pictures and shows how close each one is to the win', 'Tabulka hráčů v pauze má jejich obrázky a ukazuje, jak blízko je kdo k výhře'],
-    ['Each number of the game in the pause has its own sign and colour, new is how many of your shots hit', 'Každé číslo ze hry má v pauze svoji ikonku a barvu, nově vidíš i podíl zásahů'],
+    ['The table of players is not in the pause any more, it is always on Tab', 'Tabulka hráčů už v pauze není, je vždycky na Tab'],
+    ['The pause has only a few numbers of the game, each with its own sign and colour, new is how many of your shots hit', 'V pauze je jen pár čísel ze hry, každé má svoji ikonku a barvu, nově vidíš i podíl zásahů'],
     ['New match, Team names and the code for a friend are at the top beside your name', 'Nový zápas, Názvy týmů a kód pro kamaráda jsou nahoře vedle tvého jména']
   ] },
   { version: '0.97.3', date: '2026-12-26', changes: [
