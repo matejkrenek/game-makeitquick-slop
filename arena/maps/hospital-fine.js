@@ -5,7 +5,7 @@ import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { soft, upright } from '../../duel/maps/large/kit.js';
 import { lettering } from './hospital-signs.js';
 import { mark } from './hospital-surfaces.js';
-import { corners, mould, ring, rod, sweep, tub, tyre } from './shapes.js';
+import { corners, form, mould, ring, rod, sweep, tub, tyre } from './shapes.js';
 import { arc, bar, stands } from './things.js';
 
 const { PI, sin, cos, abs, max, min, floor, hypot } = Math, STEEL = '#c3cac7', DARK = '#23282b', LINEN = ['#d3d6cb', '#c9ccc0', '#c3cbc4', '#9db4a8', '#a9b7c4'];
@@ -13,14 +13,6 @@ const M = (tint = STEEL, o) => ({ tint, hit: 'metal', ...o }), wooden = (tint, o
 const cyl = (kit, name, r, long, at, { seg = 12, lie, top = r, ...o } = {}) => { const g = new THREE.CylinderGeometry(top, r, long, seg); kit.put(name, lie === 'x' ? g.rotateZ(PI / 2) : lie === 'z' ? g.rotateX(PI / 2) : g, at, o); };   // `at` = its middle
 // A value between points [[at, value], ...]
 const between = list => v => { let i = 0; while (i < list.length - 2 && v > list[i + 1][0]) i++; const [a, p] = list[i], [b, q] = list[i + 1]; return p + (q - p) * soft(a, b, v); };
-// A grid bent into any form: at(u, v) = [x, y, z] for u and v of 0 to 1, shade(u, v) = how bright it is there. Its front is where u goes to the right and v up. round = u of 0 and of 1 is the same place
-function form(at, nu, nv, { shade, round = false } = {}) {
-  const pos = [], uv = [], col = [], index = [], m = round ? nu : nu + 1;
-  for (let j = 0; j <= nv; j++) for (let i = 0; i < m; i++) { const u = i / nu, v = j / nv, k = shade?.(u, v) ?? 1; pos.push(...at(u, v)); uv.push(u, v); col.push(k, k, k); }
-  for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = j * m + i, b = j * m + (i + 1) % m; index.push(a, b, b + m, a, b + m, a + m); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(index); g.computeVertexNormals();
-  return g;
-}
 // An outline [[x, y], ...] cut out of a sheet `deep` thick, its front on +z, `e` is taken off its edges. holes = more outlines
 function cut(outline, deep, { e = min(0.002, deep * 0.3), holes = [] } = {}) {
   const s = new THREE.Shape(outline.map(p => new THREE.Vector2(...p))); for (const h of holes) s.holes.push(new THREE.Path(h.map(p => new THREE.Vector2(...p))));
