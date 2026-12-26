@@ -98,7 +98,7 @@ On a page, not in the app, Settings of the main menu have Saved game: the whole 
 - A new kind of attachment is offered by itself and gets its row in the Database view from `LISTS` in `collection/items.js`. Its object for the Objects view needs `row: { table: 'attachments', id: 'kind-id' }` to have the eye
 - Nobody loses anything: who has a hidden weapon or attachment or had chosen it, or a hidden map, has it again once it is back. Meanwhile there is another one instead. A friend with an older version of the game may still bring it
 - The first pistol cannot be hidden, everybody has it from the start
-- **Only for the zombie mode:** what is hidden and named in `FOR_ZOMBIES` of the same file is sold by the merchant and offered nowhere else. The zombie mode asks `offeredDead(kind, id)`, that is what `arena/pack.js` does. A thing that is not finished for the rest of the game goes into both lists
+- **Only for the zombie mode:** what is hidden and named in `FOR_ZOMBIES` of the same file is sold by the merchant and offered nowhere else. The zombie mode asks `offeredDead(kind, id)`, that is what `arena/pack.js` does. A thing that is not finished for the rest of the game goes into both lists. `kind-id@weapon` in them is a thing on that weapon only: `sight-micro@mac-10` is sold to the zombie mode, the micro sight on pistols is offered everywhere
 - Songs are hidden there too, in `songs`, only in the file: they do not play and are not in the player, but their files and credits stay
 
 ## Shortcuts of the browser
@@ -236,7 +236,7 @@ Three foregrips for the rifles, the AK-47, the Dragunov and the SSG 10: `stubby`
 ### The sights
 `python tools/blender/sights.py` makes `sight-*`: a rail, three iron sights (`peep`, `notch`, `drum`) and three holographic ones (`window`, `wide`, `micro`), about 80 s each on 4 cores. `sights.py 256 window` is a draft of one in a few seconds.
 - They are our own designs without names of makers. Shapes are in `sights_parts.py`, zero is the middle of the top of the rail
-- `weapons/sights/sights.js` says what they are, how high the line of sight is and what mark shines in the glass. `onRail({ parent, at, zero, hide, relief })` makes options for any weapon with a rail, `rail` names the model of a rail for one without, such as `ak-rail`, the saddle for the dust cover of the AK-47 (`akSights`). `glockSights` is what the slide of the Glock, the CZ and the Walther can carry, chosen in the loadout
+- `weapons/sights/sights.js` says what they are, how high the line of sight is and what mark shines in the glass. `onRail({ parent, at, zero, hide, relief })` makes options for any weapon with a rail, `rail` names the model of a rail for one without, such as `ak-rail`, the saddle for the dust cover of the AK-47 (`akSights`). `glockSights` is what the slide of the Glock, the CZ and the Walther can carry, chosen in the loadout. Weapons with a bare top carry the micro one on a mount of their own, drawn in code (`microOn`, `mount`): `pumpSights`, `macSights`, `r8Sights`
 - Sights only for pistols (`pistolSights`): iron `fibre`, `night` (looks over a suppressor, shines in the dark) and `ring`, holographic `box`, `round` and `slim`. Shapes are in `pistol_sights_parts.py`, all six are one model `sight-pistol` with one set of pictures, because the page is near its limit of files. `sights.py 512 pistol` is a draft in 10 seconds, the whole one takes 2 minutes
 - The iron ones hide `front_sight` and `rear_sight` of the pistol and need its two dovetails (`seats` in `glock19_parts.py`)
 

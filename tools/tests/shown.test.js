@@ -6,6 +6,7 @@ import { registerHooks } from 'node:module';
 import { LIST, BUILT, PISTOLS } from '../../achievements/list.js';
 import { WEAPONS } from '../../arena/waves.js';
 import { createCollection } from '../../collection/collection.js';
+import { itemsOf } from '../../collection/items.js';
 import { SONGS } from '../../sound/songs.js';
 import { ZOMBIES } from '../../sound/zombies.js';
 import { isShown, offered, offeredDead, onShown, shownOf, stateOf } from '../../data/shown.js';
@@ -32,6 +33,13 @@ test('the zombie mode has what is shown and a few hidden things more, which noth
   for (const id of weapons) { assert.ok(WEAPONS[id], id); assert.ok(offeredDead('weapon', id), id); assert.equal(offered('weapon', id), false, id); }
   for (const id of things) { const [kind, ...rest] = id.split('-'), value = rest.join('-'); assert.ok(offeredDead(kind, value), id); assert.equal(offered(kind, value), false, id); }
   assert.ok(offeredDead('weapon', 'glock-19')); assert.equal(offeredDead('weapon', 'cz-p10c'), false); assert.equal(offeredDead('sight', 'peep'), false);
+});
+test('a thing can be hidden on one weapon only', () => {
+  const o = id => ({ id, name: id }), all = ['glock-19', 'mac-10'].map(id => ({ id, slot: id === 'mac-10' ? 'long' : 'pistol', sights: [o('micro'), o('wide')], finishes: [] }));
+  const of = shown => { const l = createLoadout(all, storage('{"fits":{"mac-10":{"sight":"micro"}}}'), () => true, shown); return [l.options('glock-19', 'sight').map(i => i.id), l.options('mac-10', 'sight').map(i => i.id), l.fitted('mac-10', 'sight')]; };
+  assert.deepEqual(of(offered), [['micro'], [], null]); assert.deepEqual(of(offeredDead), [['micro', 'wide'], ['micro', 'wide'], 'micro']);
+  const items = itemsOf({ weapons: all, look: {}, start: {}, gloves: [], on: (kind, id, weapon) => isShown('attachments', `${kind}-${id}@${weapon}`) });
+  assert.deepEqual(items.find(i => i.id === 'sight:micro').takes, ['glock-19']); assert.deepEqual(items.find(i => i.id === 'sight:wide').takes, ['glock-19', 'mac-10']);
 });
 test('the menu and chance offer only what is shown', () => {
   assert.deepEqual(Object.keys(LISTS.map).slice(1), Object.keys(MAPS).filter(id => isShown('maps', id)));
