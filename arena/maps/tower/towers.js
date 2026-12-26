@@ -3,7 +3,7 @@
 // A tower is LOOP metres made once and drawn over and over. The loops the player can come near are FINE, the others the same without small things.
 // Its light costs nothing in the game: what lamps, fire and the dark inside do is written into the colours of the vertices when it is made, see lighter()
 import * as THREE from 'three';
-import { pace } from 'engine';
+import { createAfar, pace } from 'engine';
 import { NOISE, canvasTexture, createKit, dice } from '../../../duel/maps/large/kit.js';
 import { mark } from '../hospital-surfaces.js';
 import { STOREY } from './hoist.js';
@@ -246,7 +246,7 @@ function blaze(k, rnd, x, fine) {
 
 // ---- A tower ----
 async function loop(m, person, o, fine, rest) {
-  const scene = new THREE.Group(), kit = createKit({ scene, person }, m, null, { cell: FAR }), k = lighter(kit, o.size), [w, d] = o.size, { floors, seed, front, side, frame, fins, paint } = o;
+  const scene = new THREE.Group(), kit = createKit({ scene, person }, m, null, { cell: FAR, afar: createAfar() }), k = lighter(kit, o.size), [w, d] = o.size, { floors, seed, front, side, frame, fins, paint } = o;
   const walls = [[0, w, d], [PI, w, d], [PI / 2, d, w], [-PI / 2, d, w]].map(([turn, long, deep]) => ({ turn, long, out: deep / 2, seen: turn === front || turn === side, front: turn === front }));
   const [main] = walls.filter(v => v.front), on = ({ turn, out }, y, fn) => k.within([sin(turn) * out, y, cos(turn) * out], turn, fn), seg = fine ? 2 : 4;
   for (let i = 0; i < TIMES; i++) {
@@ -300,7 +300,7 @@ async function loop(m, person, o, fine, rest) {
 let made = null;   // the shapes are the same on every floor, so they are made once for the page
 // Drawn in this order, all before what is see-through near the player
 const LATER = { pane: -5, sheet: -4, net: -4, wire: -4, blood: -3, grime: -3, smoke: -2, flame: -1 };
-export async function createTowers(scene, m, person) {
+export async function createTowers(scene, m, person, afar) {
   const rest = pace();
   if (!made) { const all = []; for (const o of TOWERS) for (const [fine, where] of [[true, FINE], [false, PLAIN]]) { all.push({ o, where, parts: await loop(m, person, o, fine, rest) }); await rest(); } made = all; }
   for (const { o, where, parts } of made) {
@@ -308,6 +308,7 @@ export async function createTowers(scene, m, person) {
       const mesh = new THREE.Mesh(geometry, m[name]);
       mesh.name = name; mesh.position.set(o.at[0] - FAR, i * LOOP, o.at[1] - FAR); mesh.updateMatrix(); mesh.matrixAutoUpdate = false; mesh.renderOrder = LATER[name] ?? 0;
       scene.add(mesh);
+      for (const _ of afar.add(mesh)) await rest();
     }
   }
   return { update(dt) { const { clock } = m.flame.userData; clock.value = (clock.value + dt) % 600; } };

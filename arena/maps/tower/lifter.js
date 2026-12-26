@@ -86,17 +86,21 @@ function arms(kit, outer) {
   for (const x of outer ? [-LONG / 2, 0, 0.3, LONG / 2] : [-0.42, 0.52]) cyl(kit, 'iron', outer ? 0.022 : 0.018, 2 * z, [x, 0, 0], { lie: 'z', seg: 10, tint: GREY });
 }
 
+const UNSEEN = new THREE.MeshBasicMaterial({ visible: false });
 export async function createLifter({ scene, person }, m, kit, { at, turn }, { top, rnd }) {
   const tint = rnd.pick(['#2f6a9a', '#c4581a', '#3f7a52']), root = new THREE.Group(), upper = new THREE.Group();
   root.position.set(at[0], 0, at[1]); root.rotation.y = turn; root.add(upper); scene.add(root);
   const here = fn => kit.within([at[0], 0, at[1]], turn, fn);
   here(() => chassis(kit, tint));
-  const make = async (parent, draw) => { const own = createKit({ scene: parent, person }, m, null, { cell: 60, quiet: ['stripes', 'boards', 'lit'] }); draw(own); await own.finish(); };
+  const make = async (parent, draw) => { const own = createKit({ scene: parent, person }, m, null, { cell: Infinity, quiet: ['stripes', 'boards', 'lit'] }); draw(own); await own.finish(); };
   await make(upper, own => deck(own, tint));
   // One pair of arms of each kind is made, the others have the same shapes
   const pairs = [], first = [new THREE.Group(), new THREE.Group()];
   await make(first[0], own => arms(own, true)); await make(first[1], own => arms(own, false));
   for (let i = 0; i < STAGES; i++) for (const k of [0, 1]) { const o = i ? first[k].clone() : first[k]; root.add(o); pairs.push({ o, i, way: k ? -1 : 1 }); }
+  // Drawn as one, each arm stays there for the bullets
+  const many = first.flatMap((group, k) => group.children.map(({ geometry, material, name, castShadow, receiveShadow }) => { const all = Object.assign(new THREE.InstancedMesh(geometry, material, STAGES), { name, castShadow, receiveShadow, raycast() {} }); root.add(all); return { all, k }; }));
+  for (const { o } of pairs) for (const child of o.children) child.material = UNSEEN;
   const piston = [new THREE.Group(), new THREE.Group()];
   await make(piston[0], own => { cyl(own, 'painted', 0.042, 0.64, [0.32, 0, 0], { lie: 'x', seg: 20, tint: BLACK }); cyl(own, 'iron', 0.048, 0.05, [0.62, 0, 0], { lie: 'x', seg: 20, tint: GREY }); own.put('rubber', pipe([[0.08, 0.04, 0.02], [0.14, 0.075, 0.03], [0.4, 0.06, 0.03], [0.56, 0.04, 0.02]], 0.008, 6, 14), [0, 0, 0], { tint: '#17181a' }); });
   await make(piston[1], own => { cyl(own, 'iron', 0.026, 0.66, [-0.33, 0, 0], { lie: 'x', seg: 18, tint: '#d9dee0' }); cyl(own, 'iron', 0.036, 0.08, [0, 0, 0], { lie: 'z', seg: 16, tint: GREY }); });
@@ -118,7 +122,8 @@ export async function createLifter({ scene, person }, m, kit, { at, turn }, { to
     if (seen === high) return;
     seen = high; upper.position.y = high;
     const step = (high - UNDER - BASE) / STAGES, a = asin(min(0.95, step / LONG)), x = PIN + LONG / 2 * cos(a);
-    for (const { o, i, way } of pairs) { o.position.set(x, BASE + 0.02 + step * (i + 0.5), 0); o.rotation.z = way * a; }
+    for (const { o, i, way } of pairs) { o.position.set(x, BASE + 0.02 + step * (i + 0.5), 0); o.rotation.z = way * a; o.updateMatrix(); for (const { all, k } of many) if (k === (way < 0 ? 1 : 0)) all.setMatrixAt(i, o.matrix); }
+    for (const { all } of many) { all.instanceMatrix.needsUpdate = true; all.computeBoundingSphere(); }
     const from = [-0.4, BASE + 0.03], to = [PIN + cos(a) * (LONG / 2 + 0.3), BASE + 0.02 + step + sin(a) * (LONG / 2 + 0.3)], lean = atan2(to[1] - from[1], to[0] - from[0]);
     piston[0].position.set(...from, 0); piston[1].position.set(...to, 0); for (const o of piston) o.rotation.z = lean;
     root.updateMatrixWorld(true);

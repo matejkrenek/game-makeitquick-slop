@@ -36,7 +36,7 @@ export function chamfer(w, h, d, e = 0.01) {
 }
 
 // Shapes of one material in the order of the places where they are, and which corners belong to which, as afar.add() of the engine wants them: { list, parts }. Large faces are apart, they hide what is behind them
-const PLACE = 4, WIDE = 6, BULKY = 0.01;   // m, side of a place, m from which a thing is one by itself, m² of a triangle, on average
+const PLACE = 4, WIDE = 6, BULKY = 0.01, HIDES = 1;   // m, side of a place, m from which a thing is one by itself, m² of a triangle of what hides others, on average, and of all such things in one place
 function piecesOf(list) {
   const places = new Map(), a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
   for (const [i, g] of list.entries()) {
@@ -44,9 +44,11 @@ function piecesOf(list) {
     let area = 0;
     for (let k = 0; k < position.count; k += 3) { c.fromBufferAttribute(position, k); area += a.fromBufferAttribute(position, k + 1).sub(c).cross(b.fromBufferAttribute(position, k + 2).sub(c)).length() / 2; }
     const bulky = area / triangles > BULKY, key = (bulky ? 'a' : 'b') + (max(to.x - from.x, to.z - from.z) > WIDE ? i : [floor((from.x + to.x) / 2 / PLACE), floor((from.z + to.z) / 2 / PLACE)]);
-    if (!places.has(key)) places.set(key, { bulky, list: [] });
-    places.get(key).list.push(g);
+    if (!places.has(key)) places.set(key, { bulky, list: [], area: 0 });
+    const place = places.get(key);
+    place.list.push(g); place.area += area;
   }
+  for (const o of places.values()) o.bulky &&= o.area > HIDES;
   const all = [...places.values()].sort((a, b) => b.bulky - a.bulky);
   let from = 0;
   return { list: all.flatMap(o => o.list), parts: all.map(({ bulky, list }) => { const count = list.reduce((n, g) => n + g.attributes.position.count, 0); from += count; return { from: from - count, count, bulky }; }) };
@@ -170,13 +172,15 @@ export function createKit(stage, materials, base = null, { cell = 24, quiet = []
         piles.delete(key);
         for (const g of list) { const at = g.boundingBox.getCenter(p), all = [name, far, floor(at.x / cell), floor(at.z / cell)].join(); if (!piles.has(all)) piles.set(all, { name, far, room: -1, list: [] }); piles.get(all).list.push(g); }
       }
-      // From a distance every place of a few metres is simpler by itself, or not drawn at all when it is out of the picture. What may break changes its corners, so it stays in one piece
+      // From a distance every place of a few metres is simpler by itself, or not drawn at all when it is out of the picture, so all of a material may be one mesh, whatever its size. What may break changes its corners, so it stays in its square
       if (afar) for (const [key, pile] of [...piles]) {
-        const firm = pile.list.filter(({ userData: d }) => !d.breaks && !d.pane && !d.glued);
-        if (!firm.length) continue;
+        const { name, far, room } = pile, firm = pile.list.filter(({ userData: d }) => !d.breaks && !d.pane && !d.glued), all = room < 0 ? [name, far, 'all'].join() : key;
+        piles.delete(key);
         if (firm.length < pile.list.length) piles.set(key + ' breaks', { ...pile, list: pile.list.filter(g => !firm.includes(g)) });
-        Object.assign(pile, { list: firm, ...piecesOf(firm) });
+        if (!firm.length) continue;
+        if (piles.has(all)) piles.get(all).list.push(...firm); else piles.set(all, { name, far, room, firm: true, list: firm });
       }
+      for (const pile of piles.values()) if (pile.firm) Object.assign(pile, piecesOf(pile.list));
       for (const { name, far, room, list, parts = null } of piles.values()) {
         await rest();
         const o = new THREE.Mesh(mergeGeometries(list), materials[name]);
