@@ -5,6 +5,8 @@ const FREE = 'The Free Firearm Sound Library by Ben Jaszczak, CC0', KENNEY = 'Ke
 const set = (id, name, source) => { const file = new URL(`./takes/${id}.mp4`, import.meta.url).href; return [id, { name, source, files: cuts[id].length > 1 ? cuts[id].map(span => file + '#t=' + span) : [file] }]; };
 
 export const takes = Object.fromEntries([
+  set('rain', 'Rain outdoors', 'presidentevil4zombie, CC0'),
+  set('rain-roof', 'Rain on a roof of tin', 'Cheeseness, CC0'),
   set('shot', '9 mm pistol', FREE),
   set('shot-body', '.45 pistol', FREE),
   set('shot-low', 'Shotgun, for its weight', FREE),
@@ -94,6 +96,10 @@ export const takes = Object.fromEntries([
   set('snarl', 'Zombie, short snarls', OCULUS),
   set('howl', 'Zombie that saw somebody', OCULUS),
   set('last-breath', 'Zombie, its last breath', OCULUS),
+  set('joint', 'A knuckle pops', 'bajko, kemcdonald11, adegenerate and AnusProductions on freesound, CC0'),
+  set('bone', 'Bones that crack', 'LamaMakesMusic, kleanthism and cinevid on freesound, CC0'),
+  set('slap', 'Bare hand on a wall', 'newagesoup on freesound, CC0'),
+  set('nails', 'Nails on something hard', 'AnnaFalzzzz on freesound, CC0'),
   set('hound-growl', 'Guard dog, long growls', 'locontrario23 and akiuee on freesound, CC0'),
   set('hound-snarl', 'Guard dog, snaps and snarls', 'klangfabrik, strongbot and larebl on freesound, CC0'),
   set('hound-bark', 'Guard dog, single barks', 'ivolipa and 14FPanskaZummer_Jakub on freesound, CC0'),

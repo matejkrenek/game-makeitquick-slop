@@ -4,8 +4,8 @@ Needs numpy, scipy, pillow, rectpack, meshoptimizer, and bpy for the occlusion. 
 Bodies, clothes, hair and skins are the graphical assets of MakeHuman (CC0, see hand_base.py).
 
 Every body is stretched to the joints of the dummy, limb by limb, so 3d/puppet.js moves it and it falls exactly like the dummy. It stands straight with its arms down and looks to -Z, metres.
-Attributes of the only mesh: skinIndex are numbers of parts in the order of PARTS of puppet.js, 15 is the jaw; _mark = [cloth that can be dyed, glow of the eyes, hair, 1].
-`extras` of the mesh: jaw = its joint, eyes = middle of the left and of the right eyeball, face = what the face can do, see FACE and write(), lod = indices of a coarse shape on the same points, for shadows and far away, hair = { long, middle, round }: hair that hangs down however the head is turned: _mark.z is how far below its roots a point is, 1 = `long` m, and the skull is an egg with this middle and these radii, soft = { triangles of each part, first and count } of the index, which is sorted by the parts.
+Attributes of the only mesh: skinIndex are numbers of parts in the order of PARTS of puppet.js, 15 is the jaw; _mark = [cloth that can be dyed, glow of the eyes, hair, 1]. After the jaw skinIndex goes on with the pieces of the chains.
+`extras` of the mesh: jaw = its joint, eyes = middle of the left and of the right eyeball, face = what the face can do, see FACE and write(), lod = indices of a coarse shape on the same points, for shadows and far away, hangs = the chains that long hair and the skirt of a gown hang on, see chains() and hangs.js of the engine, soft = { triangles of each part, first and count } of the index, which is sorted by the parts.
 """
 import base64
 import ctypes
@@ -76,11 +76,11 @@ CAST = {
     'brute': {'seed': 7, 'body': {**build('caucasian', 'male', 'young', 2.0, 1.55), 'torso/torso-vshape-incr': 0.9, 'torso/torso-muscle-dorsi-incr': 0.8, 'torso/torso-muscle-pectoral-incr': 0.6, 'neck/neck-scale-horiz-incr': 1.0, 'neck/neck-scale-depth-incr': 0.6, 'head/head-scale-horiz-decr': 0.5, 'head/head-square': 0.8, **both('eyes/{}-eye-push1-in', 1),
                                    'expression/units/caucasian/eyebrows-left-down': 1, 'expression/units/caucasian/eyebrows-right-down': 1}, 'skin': 'middleage_lightskinned_male_diffuse', 'tone': (0.50, 0.44, 0.42), 'wear': ['male_casualsuit04', 'shoes04'], 'hair': None, 'gore': 1.2, 'dark': 0.45,
               'wounds': [('head', (50, 140, -50), 50), ('chest', (90, 150, -150), 85), ('arm_R', (30, -110, -50), 75), ('fore_L', (0, -130, -40), 60), ('chest', (-40, 40, -150), 60), ('thigh_R', (0, -200, -100), 70)]},
-    # gown = the colour of the gown it lies in a hospital with, made of the shirt of the suit. hangs = its hair hangs down whichever way the head is turned, see write()
-    'broken': {'seed': 11, 'body': {**build('caucasian', 'female', 'young', 0.5, 0.0), **GAUNT, 'expression/units/caucasian/mouth-retraction': 0.5}, 'skin': 'young_lightskinned_female_diffuse', 'tone': (0.50, 0.53, 0.52), 'wear': ['male_casualsuit06', None], 'gown': (0.60, 0.66, 0.64), 'hair': 'long01', 'hangs': 1.4, 'gore': 0.9,
+    # gown = the colour of the gown it lies in a hospital with, made of the shirt of the suit, its skirt is loose cloth. hangs = mm of long hair under its roots, loose too, only with the hair 'long01'. A gown needs hangs as well. Both are moved by hangs.js of the engine, any body may have them
+    'broken': {'seed': 11, 'body': {**build('caucasian', 'female', 'young', 0.5, 0.0), **GAUNT, 'expression/units/caucasian/mouth-retraction': 0.5}, 'skin': 'young_lightskinned_female_diffuse', 'tone': (0.50, 0.53, 0.52), 'wear': ['male_casualsuit06', None], 'gown': (0.60, 0.66, 0.64), 'hair': 'long01', 'hangs': 760, 'gore': 0.9,
                'wounds': [('head', (-50, 60, -72), 26), ('chest', (40, 130, -110), 55), ('arm_L', (0, -190, -35), 40), ('fore_R', (0, -120, -30), 48), ('shin_L', (0, -260, -45), 45), ('chest', (0, -40, 90), 60)]},
     # The siren screams and drives the others mad. bare = how high its legs are without trousers, dry = hanging hair that is not black and wet, throat = mm it swells in the shape `puff`, in place of the cheeks
-    'siren': {'seed': 21, 'body': {**build('caucasian', 'female', 'old', 0.35, 0.0), **GAUNT, **SCREAM, 'neck/neck-scale-vert-incr': 1.0}, 'skin': 'old_lightskinned_female_diffuse', 'tone': (0.60, 0.60, 0.56), 'wear': ['male_casualsuit06', None], 'gown': (0.78, 0.84, 0.80), 'bare': 690, 'hair': 'long01', 'hangs': 1.0, 'dry': True, 'throat': 42, 'gore': 1.5,
+    'siren': {'seed': 21, 'body': {**build('caucasian', 'female', 'old', 0.35, 0.0), **GAUNT, **SCREAM, 'neck/neck-scale-vert-incr': 1.0}, 'skin': 'old_lightskinned_female_diffuse', 'tone': (0.60, 0.60, 0.56), 'wear': ['male_casualsuit06', None], 'gown': (0.78, 0.84, 0.80), 'bare': 690, 'hair': 'long01', 'hangs': 620, 'dry': True, 'throat': 42, 'gore': 1.5,
               'wounds': [('head', (56, 42, -62), 30), ('head', (-56, 42, -62), 30), ('fore_L', (0, -120, -25), 40), ('shin_R', (10, -170, -45), 45), ('arm_R', (0, -120, -30), 36)]},
     # Bosses of the hospital. coat = the colour their clothes are painted with, mask = what a surgeon wears over the face and the head
     'surgeon': {'seed': 8, 'body': {**build('caucasian', 'male', 'old', 1.7, 1.2), **GAUNT, 'torso/torso-vshape-incr': 0.5, 'neck/neck-scale-horiz-incr': 0.6}, 'skin': 'old_lightskinned_male_diffuse', 'tone': (0.52, 0.52, 0.45), 'wear': ['male_elegantsuit01', 'shoes03'], 'hair': None, 'gore': 1.7, 'coat': (0.66, 0.72, 0.68), 'mask': (0.34, 0.50, 0.46),
@@ -104,7 +104,7 @@ FACE = [
 # How many triangles each piece keeps, and how dense its texture is
 HEAD = 2900
 KEEP = {'body': 4500, 'cloth': 2900, 'shoes': 500, 'hair': 750, 'eyes': 120, 'teeth': 460}
-DENSE = {'body': 1.0, 'cloth': 0.72, 'shoes': 0.6, 'hair': 0.8, 'eyes': 2.0, 'teeth': 1.5}
+DENSE = {'body': 1.0, 'cloth': 0.72, 'shoes': 0.6, 'hair': 0.8, 'strands': 0.26, 'eyes': 2.0, 'teeth': 1.5}
 
 base, targets = np.load(path('3dobjs', 'base.npz')), np.load(TARGETS)
 rig = json.load(open(path('rigs', 'default.mhskel')))
@@ -341,19 +341,57 @@ def piece(name, kind, p, g, quads, uvs, texco, colour, bumps=None, keep=1000, se
     P, G, N, T = p[pairs[:, 0]], g[pairs[:, 0]], n[pairs[:, 0]], texco[pairs[:, 1]]
     index = back.reshape(-1).astype(np.uint32)
     if len(index) // 3 > keep:
-        extra = np.concatenate([N * 0.6, T * 2.0, G * 0.35], 1) * 0.12
+        extra = np.concatenate([N * 0.6, T * 2.0, G[:, :len(PARTS)] * 0.35], 1) * 0.12   # the library takes 32 numbers at most
         if moves is not None:   # lids and lips keep the points they need to move
             extra = np.concatenate([extra, np.linalg.norm(moves, axis=2).T[pairs[:, 0]] * [0.09 if n.startswith('shut') else 0.03 for n, *_ in FACE]], 1)
         index = simpler(index, P / np.ptp(P, 0).max(), extra, keep, 0.2, sew is not None)
     used, index = np.unique(index, return_inverse=True)
     face = None if moves is None else np.stack([np.stack([m, normals(p + m, whole) - n], 1)[pairs[used, 0]] for m in moves], 1)   # points, shapes, [way, change of the normal]
-    return {'name': name, 'kind': kind, 'face': face, 'p': P[used], 'g': G[used], 'n': N[used], 't': T[used], 'f': index.reshape(-1, 3), 'colour': colour, 'bumps': bumps, 'folds': folds}
+    G = G[used]
+    return {'name': name, 'kind': kind, 'face': face, 'p': P[used], 'g': G[:, :len(PARTS)], 'hangs': G[:, len(PARTS):] if G.shape[1] > len(PARTS) else None, 'n': N[used], 't': T[used], 'f': index.reshape(-1, 3), 'colour': colour, 'bumps': bumps, 'folds': folds}
+
+
+# What hangs and is moved by hangs.js of the engine: chains of PIECES pieces that go straight down on the one who stands
+PIECES, LOCKS, FOLDS = 6, 9, 12              # pieces of a chain, chains of the hair from one temple around the back to the other, chains around the gown
+SPREAD = 2.05                                # rad from the back of the head to the first and the last chain
+
+
+def hung(p, along, first, count, closed, top, long):
+    """Which pieces of which chains each point hangs on. along = 0 to count - 1 (or count when they go all around) which chain it is at, top = where they begin, long = mm"""
+    out = np.zeros((len(p), (LOCKS + FOLDS) * PIECES))
+    s = np.clip((top - p[:, 1]) / long * PIECES, 0, PIECES - 1e-3)
+    k = np.floor(s).astype(int)
+    f, i = s - k, np.floor(along).astype(int)
+    if not closed:
+        i = np.clip(i, 0, count - 2)
+    side = along - i
+    beside = np.where(f < 0.5, np.maximum(k - 1, 0), np.minimum(k + 1, PIECES - 1))
+    row = np.arange(len(p))
+    for chain, share in ((i % count, 1 - side), ((i + 1) % count, side)):
+        np.add.at(out, (row, (first + chain) * PIECES + k), share * (1 - np.abs(f - 0.5)))
+        np.add.at(out, (row, (first + chain) * PIECES + beside), share * np.abs(f - 0.5))
+    return out
+
+
+def chains(one):
+    """For the engine, m"""
+    egg = lambda a, y: [np.sin(a) * EGG[0], y, EGG[1] + np.cos(a) * EGG[2]]
+    m = lambda x: (np.array(x) / 1000).round(4).tolist()
+    top, out = REST['head'][1] + ROOTS, []
+    for i in range(LOCKS):
+        a = -SPREAD + 2 * SPREAD * i / (LOCKS - 1)
+        out.append({'part': 'head', 'from': m(egg(a, top)), 'to': m(egg(a, top - one['hangs'])), 'stiff': 0.004, 'around': ['skull', 'neck', 'trunk', 'shoulders', 'arm_L', 'arm_R']})
+        if i < LOCKS - 1:
+            out[-1].update(next=i + 1, wide=2.6)
+    for i, (high, low) in enumerate(one.get('skirt', [])):
+        out.append({'part': 'pelvis', 'from': m(high), 'to': m(low), 'next': LOCKS + (i + 1) % FOLDS, 'wide': 1.12, 'stiff': 0.002, 'around': ['waist', 'trunk', 'thigh_L', 'thigh_R', 'shin_L', 'shin_R']})
+    return {'pieces': PIECES, 'chains': out}
 
 
 SHORT, HEM = 215, 585                        # how high trousers under a gown end, and the gown
 
 
-def loose(p, g, q, out):
+def loose(p, g, q, out, one):
     """The shirt of male_casualsuit06 made wide, and under it the rest of a gown down to the knees: rings that go on from its hem. They come as pieces of their own, outside and inside"""
     e = np.sort(np.concatenate([q[:, [a, (a + 1) % 4]] for a in range(4)]), 1)
     e, count = np.unique(e[e[:, 0] != e[:, 1]], axis=0, return_counts=True)
@@ -386,28 +424,30 @@ def loose(p, g, q, out):
     P, G, T = [], [], []
     out_ = way[ring]
     end = HEM + (noise(top * [1, 0, 1], 70, 3, 81) - 0.5) * 130
-    legs = [PARTS.index('thigh_L'), PARTS.index('thigh_R')]
     long = np.append(0, np.cumsum(np.linalg.norm(np.roll(top, -1, 0) - top, axis=1)))
     for r in range(rows):
         k = r / (rows - 1)
         x = top + out_ * (k * 34 + 13 * k * fold(top[:, 0], top[:, 1] - 300 * k, top[:, 2]))[:, None]
         x[:, 1] = top[:, 1] + (end - top[:, 1]) * k
-        w = np.zeros_like(turns)
-        right = ease(-70, 70, x[:, 0])
-        w[:, PARTS.index('pelvis')] = 1
-        w[:, legs[0]], w[:, legs[1]] = 1 - right, right
-        share = 0.86 * ease(0, 0.75, k)
-        w[:, PARTS.index('pelvis')] = 1 - share
-        w[:, legs] *= share
-        w = turns + (w - turns) * ease(0, 0.4, k)
-        P.append(x); G.append(w); T.append(np.stack([long / long[-1], np.full(n + 1, 0.6 + 0.3 * (1 - k))], 1))
+        P.append(x); G.append(turns); T.append(np.stack([long / long[-1], np.full(n + 1, 0.6 + 0.3 * (1 - k))], 1))
     P, G, T = np.concatenate(P), np.concatenate(G), np.concatenate(T)
+    # The chains go down from the hem of the shirt, evenly around it
+    a = lambda x: np.arctan2(x[:, 0], x[:, 2] + 12)
+    high, low = P[:n], P[-n:]
+    at = -np.pi + 2 * np.pi * np.arange(FOLDS) / FOLDS
+    ringed = lambda x: np.stack([np.interp(at, a(x)[np.argsort(a(x))], x[np.argsort(a(x)), k], period=2 * np.pi) for k in range(3)], 1)
+    high, low = ringed(high), ringed(low)
+    high[:, 1], low[:, 1] = high[:, 1].mean(), HEM
+    one['skirt'] = list(zip(high, low))
+    s_ = hung(P, ((a(P) + np.pi) / (2 * np.pi) * FOLDS) % FOLDS, LOCKS, FOLDS, True, high[0, 1], high[0, 1] - HEM)
+    free = np.repeat(ease(0, 0.16, np.arange(rows) / (rows - 1)), n)[:, None]
+    G = np.concatenate([G * (1 - free), s_ * free], 1)
     i, r = (a.ravel() for a in np.meshgrid(np.arange(n), np.arange(rows - 1)))
     j = (i + 1) % n
     Q, U = np.stack([r * n + i, r * n + j, (r + 1) * n + j, (r + 1) * n + i], 1), np.stack([r * (n + 1) + i, r * (n + 1) + i + 1, (r + 1) * (n + 1) + i + 1, (r + 1) * (n + 1) + i], 1)
     plain = np.full((4, 4, 4), 0.6, np.float32)
-    out.append(piece('cloth', CLOTH, P, G, Q, U, T, plain, keep=620))
-    out.append(piece('cloth', CLOTH, P - np.tile(out_, (rows, 1)) * 2, G, Q[:, ::-1], U[:, ::-1], T, plain, keep=420))
+    out.append(piece('cloth', CLOTH, P, G, Q, U, T, plain, keep=760))
+    out.append(piece('cloth', CLOTH, P - np.tile(out_, (rows, 1)) * 2, G, Q[:, ::-1], U[:, ::-1], T, plain, keep=520))
     return p, g
 
 
@@ -415,16 +455,72 @@ THROAT = 42                                  # mm over the joint of the head: th
 ROOTS = 118                                  # mm over the joint of the head: from here down long hair hangs free
 
 
-def hanging(p, g, more):
-    """Long hair that goes with the head alone and is `more` times as long"""
-    p, g = p.copy(), np.zeros_like(g)
-    g[:, PARTS.index('head')] = 1
-    y = REST['head'][1] + ROOTS
-    low = np.minimum(p[:, 1] - y, 0)
-    ends = 1 + 0.16 * (noise(p * [1, 0, 1], 26, 2, 82) - 0.5)
-    p[:, 2] -= low * 0.22 * ease(20, 90, p[:, 2])     # off the shoulders and the back
-    p[:, 1] += low * (more * ends - 1)
-    return p, g
+EGG = [94, -65, 113]                         # mm the roots go around the head: half as wide, its middle, half as deep
+
+
+def hanging(p, g, out, length):
+    """Long hair on the head alone: the short one of MakeHuman is a cap, under it locks grow that are flat bands with ragged ends, each hangs on the chains it is between"""
+    top = REST['head'][1] + ROOTS
+    lock = lambda p: (np.clip(np.arctan2(p[:, 0] / EGG[0], (p[:, 2] - EGG[1]) / EGG[2]), -SPREAD, SPREAD) + SPREAD) / (2 * SPREAD) * (LOCKS - 1)
+    def bones(p, g, soft):
+        free = ease(0, soft, top - p[:, 1])[:, None]
+        g = np.zeros((len(p), len(PARTS)))
+        g[:, PARTS.index('head')] = 1
+        return np.concatenate([g * (1 - free), hung(p, lock(p), 0, LOCKS, False, top, length) * free], 1)
+    p = p.copy()
+    # The cap falls straight, it does not lie on the shoulders before it hangs
+    way = np.stack([p[:, 0] / EGG[0], (p[:, 2] - EGG[1]) / EGG[2]], 1)
+    far = np.linalg.norm(way, axis=1)
+    low = ease(0, 90, top - p[:, 1])
+    k = 1 + (np.clip(far, 1.02, 1.12) / np.maximum(far, 1e-3) - 1) * low
+    p[:, 0] *= k
+    p[:, 2] = EGG[1] + (p[:, 2] - EGG[1]) * k
+    rnd = np.random.default_rng(83)
+    P, Q, U, T, start = [], [], [], [], 0
+    rows, across, many = 10, 3, 46
+    for i in range(many):
+        a = (-1 + 2 * (i + 0.5) / many + (rnd.random() - 0.5) * 0.05) * SPREAD
+        wide, long, deep = 15 + 10 * rnd.random(), length * (0.62 + 0.36 * rnd.random() ** 0.7) * (0.86 if abs(a) > 1.6 else 1), 0.99 + 0.07 * (i % 3) / 2
+        tile, curl = i % 4, rnd.random() * 6
+        root = ease(1.2, 1.6, abs(a)) * 0.9   # at the temples the cap ends, there a lock comes out of the skin in a point
+        for side in (1, -1):
+            for r_ in range(rows):
+                v = r_ / (rows - 1)
+                grown = min(1, r_ / 2)
+                for c in range(across):
+                    u = c / (across - 1) * 2 - 1
+                    b = a + (u * wide * (1 - 0.45 * v) * (1 - root * (1 - grown)) + 7 * np.sin(v * 7 + curl) * v) / 105
+                    d = deep + (0.03 * (1 - u * u) - (0.012 if side < 0 else 0)) + 0.03 * np.sin(v * 5 + curl * 2) * v - 0.16 * root * (1 - grown)
+                    P.append([np.sin(b) * EGG[0] * d, top + 6 - long * v, EGG[1] + np.cos(b) * EGG[2] * d])
+                    T.append([(tile + 0.03 + 0.94 * (u + 1) / 2) / 4, 0.995 - 0.99 * v])
+            for r_ in range(rows - 1):
+                for c in range(across - 1):
+                    f = [start + r_ * across + c, start + (r_ + 1) * across + c, start + (r_ + 1) * across + c + 1, start + r_ * across + c + 1]
+                    Q.append(f if side > 0 else f[::-1])
+            start += rows * across
+    P, Q, T = np.array(P, float), np.array(Q), np.array(T, float)
+    out.append(piece('strands', HAIR, P, bones(P, None, 40), Q, Q, T, strands(), keep=1 << 20))
+    return p, bones(p, g, 60)
+
+
+def strands():
+    """Four locks beside each other as a picture: single hairs that stick together at the top and part to the ends"""
+    H, W, rnd = 1024, 512, np.random.default_rng(84)
+    y, x = np.mgrid[0:H, 0:W]
+    v, u = y / H, (x % (W // 4)) / (W // 4)
+    alpha, lum = np.zeros((H, W), np.float32), np.zeros((H, W), np.float32)
+    for tile in range(4):
+        mine = x // (W // 4) == tile
+        for _ in range(17):
+            at, ends, thick, wave, light = 0.08 + 0.84 * rnd.random(), 0.45 + 0.55 * rnd.random() ** 0.6, 0.055 + 0.05 * rnd.random(), rnd.random() * 6, 0.45 + 0.75 * rnd.random()
+            middle = at + 0.05 * np.sin(v * 6 + wave) * v + 0.02 * np.sin(v * 19 + wave * 3) * v
+            half = thick * np.clip((ends - v) / 0.5, 0, 1) ** 0.6
+            k = np.clip(1.25 - np.abs(u - middle) / np.maximum(half, 1e-4), 0, 1) * mine * (v < ends)
+            alpha = np.maximum(alpha, k)
+            lum = np.where(k > 0.25, light * (0.6 + 0.4 * k), lum)
+    out = np.repeat(np.maximum(lum, 0.25)[..., None] * 0.35, 4, 2)
+    out[..., 3] = alpha
+    return out.astype(np.float32)
 
 
 def pieces(one):
@@ -447,7 +543,7 @@ def pieces(one):
         return gone
     topless, gown, short = one.get('topless'), one.get('gown'), one.get('bare', SHORT)
     # One without a shirt: only the trousers of the suit, the lower half of its picture
-    gone = wear('clothes', one['wear'][0], 'cloth', CLOTH, KEEP['cloth'] // (2 if topless else 1), (lambda c, t: c[:, 1] < 1075) if topless else (lambda c, t: (t[:, 1] > 0.55) | (c[:, 1] > short)) if gown else None, change=(lambda p, g, q: loose(p, g, q, out)) if gown else None)
+    gone = wear('clothes', one['wear'][0], 'cloth', CLOTH, KEEP['cloth'] // (2 if topless else 1), (lambda c, t: c[:, 1] < 1075) if topless else (lambda c, t: (t[:, 1] > 0.55) | (c[:, 1] > short)) if gown else None, change=(lambda p, g, q: loose(p, g, q, out, one)) if gown else None)
     if topless:
         low = body.pose(body.v[:BODY], W[:BODY])[0]
         hidden.update(i for i in gone if i < BODY and low[i, 1] < 1010)
@@ -457,7 +553,7 @@ def pieces(one):
     if one['wear'][1]:
         wear('clothes', one['wear'][1], 'shoes', SHOE, KEEP['shoes'])
     if one['hair']:
-        wear('hair', one['hair'], 'hair', HAIR, KEEP['hair'] * (2 if one['hair'] == 'long01' else 1), change=(lambda p, g, q: hanging(p, g, one['hangs'])) if one.get('hangs') else None)
+        wear('hair', one['hair'], 'hair', HAIR, KEEP['hair'] * (2 if one['hair'] == 'long01' else 1), change=(lambda p, g, q: hanging(p, g, out, one['hangs'])) if one.get('hangs') else None)
     wear('eyes', 'low-poly', 'eyes', EYE, KEEP['eyes'], image=path('eyes', 'materials', 'ice_eye.png'))
     wear('teeth', 'teeth_shape03', 'teeth', TEETH, KEEP['teeth'], image=path('teeth', 'materials', 'teeth.png'))
     p, g = body.pose(body.v, W)
@@ -745,7 +841,10 @@ def paint(one, list_, maps, body):
         colour[hair] = (colour[hair] * 0.28 + np.median(lum[hair]) * np.float32([0.26, 0.24, 0.20])) * (strand ** 1.5 * (0.45 + 1.0 * grease))[:, None]
         height[hair] += (strand - 1) * 1.6 + grease * 3
         rough[hair] = 0.80 - 0.22 * grease
-        if one.get('hangs') and not one.get('dry'):   # black and wet
+        if one.get('dry'):   # brown and dull, the cap as well as the locks under it
+            colour[hair] = np.float32([0.105, 0.070, 0.046]) * (np.clip(strand, 0.5, 1.6) * (0.45 + 0.9 * grease))[:, None]
+            rough[hair] = 0.72 - 0.16 * grease
+        elif one.get('hangs'):   # black and wet
             colour[hair] = colour[hair] * 0.22 + 0.006
             rough[hair] = 0.50 - 0.16 * grease
     # Eyes gone white, bloodshot around
@@ -888,7 +987,7 @@ def paint(one, list_, maps, body):
     b = np.stack([b[..., 0] - dx * 1.0, b[..., 1] - dy * 1.0, np.maximum(b[..., 2], 0.25)], -1)
     b = unit(b * [1, -1, 1])                 # glTF: green looks up the picture, maps of MakeHuman and rows go the other way
     al = fill(alpha)
-    al = np.where(label == next((i for i, o in enumerate(list_) if o['kind'] == HAIR), -1), al, 1)
+    al = np.where(np.isin(label, [i for i, o in enumerate(list_) if o['kind'] == HAIR]), al, 1)
     return np.concatenate([np.clip(fill(colour), 0, 1), al[..., None]], -1), b * 0.5 + 0.5, np.stack([fill(ao), np.clip(fill(rough), 0.08, 1), np.zeros_like(al)], -1)
 
 
@@ -940,13 +1039,12 @@ def write(name, list_, body, images):
     f = np.concatenate(f).astype(np.uint32)
     # Only cloth of the upper half takes dye well
     colour = np.stack([kind == CLOTH, kind == EYE, kind == HAIR, np.ones(len(kind), bool)], 1).astype(np.uint8) * 255
-    hair = None
-    if CAST[name[7:]].get('hangs'):
-        roots, skull = (REST['head'][1] + ROOTS) / 1000, p[(kind == SKIN) & (g[:, PARTS.index('head')] > 0.9) & (p[:, 1] > body.jaw[1] / 1000)]
-        long = np.where(kind == HAIR, np.maximum(roots - p[:, 1], 0), 0)
-        colour[:, 2] = np.round(long / long.max() * 255)
-        lo, hi = skull.min(0), skull.max(0)
-        hair = {'long': round(float(long.max()), 4), 'middle': ((lo + hi) / 2).round(4).tolist(), 'round': ((hi - lo) / 2 + 0.006).round(4).tolist()}
+    main = g.argmax(1)
+    hangs = [o.get('hangs') for o in list_]
+    if any(h is not None for h in hangs):   # pieces of the chains are more bones after the jaw
+        g = np.concatenate([g, np.concatenate([np.zeros((len(o['p']), (LOCKS + FOLDS) * PIECES)) if h is None else h for o, h in zip(list_, hangs)])], 1)
+        loose_ = g[:, len(PARTS):].sum(1) > 0.5
+        main = np.where(loose_, 99, main)   # nobody is shot there, it hangs elsewhere by then
     order = np.argsort(-g, 1)[:, :4]
     w = np.take_along_axis(g, order, 1)
     w = w / w.sum(1, keepdims=True)
@@ -954,10 +1052,8 @@ def write(name, list_, body, images):
     q[:, 0] += 255 - q.sum(1)
     order = np.where(q > 0, order, 0)
     # Sorted by the part, so that a part can be drawn or shot at alone
-    main = np.where(g.argmax(1) == 15, 2, g.argmax(1))[f]
+    main = np.where(main == 15, 2, main)[f]
     main = np.where(main[:, 0] == main[:, 1], main[:, 0], main[:, 2])
-    if hair:   # nobody is shot in the hair, it hangs elsewhere by then
-        main = np.where(kind[f[:, 0]] == HAIR, 99, main)
     by = np.argsort(main, kind='stable')
     f, main = f[by], main[by]
     soft = {PARTS[i]: [int(np.searchsorted(main, i) * 3), int((main == i).sum() * 3)] for i in range(15)}
@@ -997,7 +1093,7 @@ def write(name, list_, body, images):
     eye = p[kind == EYE]
     eyes = [((eye[eye[:, 0] * s > 0].min(0) + eye[eye[:, 0] * s > 0].max(0)) / 2).round(5).tolist() for s in (-1, 1)]
     gltf = {'asset': {'version': '2.0', 'generator': 'zombies.py'}, 'extensionsUsed': ['KHR_mesh_quantization', 'EXT_texture_webp'], 'extensionsRequired': ['KHR_mesh_quantization', 'EXT_texture_webp'], 'scene': 0, 'scenes': [{'nodes': [0]}], 'nodes': [{'name': name, 'mesh': 0}],
-            'meshes': [{'name': name, 'primitives': [{'attributes': attributes, 'indices': index, 'material': 0}], 'extras': {'jaw': (body.jaw / 1000).round(4).tolist(), 'eyes': eyes, 'face': face, 'soft': soft, 'lod': lod, **({'hair': hair} if hair else {})}}],
+            'meshes': [{'name': name, 'primitives': [{'attributes': attributes, 'indices': index, 'material': 0}], 'extras': {'jaw': (body.jaw / 1000).round(4).tolist(), 'eyes': eyes, 'face': face, 'soft': soft, 'lod': lod, **({'hangs': chains(CAST[name[7:]])} if CAST[name[7:]].get('hangs') else {})}}],
             'materials': [{'name': name, 'alphaMode': 'MASK', 'alphaCutoff': 0.45, 'doubleSided': False, 'normalTexture': {'index': 1}, 'occlusionTexture': {'index': 2}, 'pbrMetallicRoughness': {'baseColorTexture': {'index': 0}, 'metallicRoughnessTexture': {'index': 2}, 'metallicFactor': 0}}],
             'textures': [{'extensions': {'EXT_texture_webp': {'source': i}}, 'sampler': 0} for i in range(3)], 'images': [{'mimeType': 'image/webp', 'uri': x} for x in files], 'samplers': [{'magFilter': 9729, 'minFilter': 9987}],
             'accessors': accessors, 'bufferViews': views, 'buffers': [{'byteLength': len(data), 'uri': 'data:application/octet-stream;base64,' + base64.b64encode(data).decode()}]}

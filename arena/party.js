@@ -26,7 +26,7 @@ const GAITS = ['shamble', 'run', 'crawl', 'spider', 'hound'], SHAPE = ['limp', '
 export function lookOf(d) {
   if (!d || !whole(d.net) || !(KINDS[d.id] || BOSSES[d.id]) || ![d.x, d.y, d.z, d.yaw, d.voice].every(good) || !share(d.scale, 3) || !share(d.pace, 10) || !word(d.body) || !whole(d.dye, 20) || !whole(d.tone, 20) || !share(d.health, 1e7) || !FROM.includes(d.from)) return null;
   if (!d.manner || !GAITS.includes(d.manner.gait) || !SHAPE.every(k => d.manner[k] === undefined || share(Math.abs(d.manner[k]), 4)) || !d.grown || !['haste', 'health', 'harm', 'eager'].every(k => share(d.grown[k], 1e4)) || !Array.isArray(d.gone) || d.gone.length > 15 || !d.gone.every(isPart)) return null;
-  return { ...few(d, ['net', 'id', 'x', 'y', 'z', 'yaw', 'voice', 'scale', 'pace', 'body', 'dye', 'tone', 'health', 'from']), manner: few(d.manner, ['gait', ...SHAPE]), grown: few(d.grown, ['haste', 'health', 'harm', 'eager']), gone: d.gone, crawls: d.crawls === true, into: share(d.into, 9) ? d.into : 0 };
+  return { ...few(d, ['net', 'id', 'x', 'y', 'z', 'yaw', 'voice', 'scale', 'pace', 'body', 'dye', 'tone', 'health', 'from']), broken: d.broken === true, manner: few(d.manner, ['gait', ...SHAPE]), grown: few(d.grown, ['haste', 'health', 'harm', 'eager']), gone: d.gone, crawls: d.crawls === true, into: share(d.into, 9) ? d.into : 0 };
 }
 const boxOf = d => d && whole(d.i, 20) && good(d.x) && good(d.z) ? few(d, ['i', 'x', 'z']) : null;
 // Upgrades a player has: { id: how many }. Names this game does not know are left out later, by arena/upgrades.js
@@ -37,7 +37,7 @@ export const PHASES = ['wait', 'choose', 'lift', 'ride', 'boss-wait', 'fight', '
 const nowOf = d => d && PHASES.includes(d.phase) && whole(d.n, 1e5) && share(d.wait, 999) && whole(d.left, 999) && whole(d.floor, 1e4) && whole(d.bosses, 1e4) ? { ...few(d, ['phase', 'n', 'wait', 'left', 'floor', 'bosses']), alarm: d.alarm === true, boss: BOSSES[d.boss?.id] && share(d.boss.hp, 1e7) && share(d.boss.whole, 1e7) ? few(d.boss, ['id', 'hp', 'whole']) : null } : null;
 const harmFrom = d => {
   if (!d || !whole(d.net) || !isPart(d.part) || !share(d.harm, 1e7) || !share(d.raw, 1e5) || !share(d.power, 50) || d.at && !point(d.at)) return null;
-  return { ...few(d, ['net', 'part', 'harm', 'raw', 'power']), push: share(d.push, 50) ? d.push : 0, fall: share(d.fall, 80) ? d.fall : 1, way: wayOf(d.way), at: d.at ?? null, tears: isPart(d.tears) ? d.tears : null, throws: share(d.throws, 60) ? d.throws : 0, stun: share(d.stun, 5) ? d.stun : 0, with: WEAPONS[d.with] || STRIKES[d.with] ? d.with : null, ...Object.fromEntries(['floors', 'blown', 'dead', 'crushed'].map(k => [k, d[k] === true])), seat: whole(d.seat, PLAYERS) ? d.seat : null };
+  return { ...few(d, ['net', 'part', 'harm', 'raw', 'power']), push: share(d.push, 50) ? d.push : 0, fall: share(d.fall, 80) ? d.fall : 1, way: wayOf(d.way), at: d.at ?? null, tears: isPart(d.tears) ? d.tears : null, throws: share(d.throws, 60) ? d.throws : 0, stun: share(d.stun, 5) ? d.stun : 0, with: WEAPONS[d.with] || STRIKES[d.with] ? d.with : null, ...Object.fromEntries(['floors', 'blown', 'dead', 'crushed', 'tossed'].map(k => [k, d[k] === true])), seat: whole(d.seat, PLAYERS) ? d.seat : null };
 };
 const list = (v, most, of) => { if (!Array.isArray(v) || v.length > most) return null; const all = v.map(of); return all.every(Boolean) ? all : null; };
 // type: [who says it: 'host', 'guest' or 'all', what it has to be, how it goes]. 'all' = the host passes it on to the rest
@@ -51,6 +51,7 @@ export const WORDS = {
   grip: ['all', d => whole(d?.net) ? { net: d.net, on: d.on === true, seat: whole(d.seat, PLAYERS) ? d.seat : null } : null, URGENT],   // it caught whoever says it, or they are free again
   spit: ['host', d => whole(d?.net) && share(d.harm, 1e4) && list(d.balls, 5, b => Array.isArray(b) && b.length === 2 && b.every(point) ? b : null) ? { net: d.net, harm: d.harm, balls: d.balls } : null, URGENT],
   burst: ['host', d => whole(d?.net) ? { net: d.net } : null, URGENT],
+  short: ['all', d => whole(d?.net) ? { net: d.net } : null, URGENT],   // whoever says it shot the machine of a Defibrillator
   rage: ['host', d => { const all = list(d?.all, 48, n => whole(n) ? [n] : null); return all && { all: all.flat() }; }, URGENT],   // a siren screamed, numbers of those who heard it
   clear: ['host', d => ({ boss: d?.boss === true })],
   call: ['host', () => ({})],

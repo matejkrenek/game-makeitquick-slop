@@ -36,7 +36,7 @@ export const CREDITS = [
     row('Things that burst', 'OwlishMedia', FREE, 'https://opengameart.org/content/sound-effects-pack'),
     row('Glass', 'Pixel-boy, Sparklin Labs', FREE),
     { ...freesound('InspectorJ', 'CC BY 3.0'), what: 'From freesound.org', raw: false }, freesound('n_audioman', 'CC BY 3.0'),
-    ...['14FPanskaZummer_Jakub', 'Adam_N', 'akiuee', 'aust_paul', 'barryshamir', 'CeebFrack', 'esperri', 'GiocoSound', 'gobbe57', 'ivolipa', 'JonasTisell', 'klangfabrik', 'KoimeMatsuchiya', 'larebl', 'LilMati', 'locontrario23', 'markbolden', 'modusmogulus', 'qubodup', 'ragamuffin', 'SpliceSound', 'strongbot', 'trinitrotoluenedev', 'TylerAM', 'xFromarge1', 'Ñado'].map(name => freesound(name))
+    ...['14FPanskaZummer_Jakub', 'Adam_N', 'adegenerate', 'akiuee', 'AnnaFalzzzz', 'AnusProductions', 'aust_paul', 'bajko', 'barryshamir', 'CeebFrack', 'Cheeseness', 'cinevid', 'esperri', 'GiocoSound', 'gobbe57', 'ivolipa', 'JonasTisell', 'kemcdonald11', 'klangfabrik', 'kleanthism', 'KoimeMatsuchiya', 'LamaMakesMusic', 'larebl', 'LilMati', 'locontrario23', 'markbolden', 'modusmogulus', 'newagesoup', 'otherthings', 'pikachu09', 'presidentevil4zombie', 'pushkin', 'qubodup', 'ragamuffin', 'Reitanna', 'RutgerMuller', 'SpliceSound', 'strongbot', 'Tonsofpaperbrokenpen', 'trinitrotoluenedev', 'TylerAM', 'u3190', 'Vampirella17', 'Voices_Of_Marz', 'xFromarge1', 'Ñado'].map(name => freesound(name))
   ] },
   { name: 'Pictures and tools', rows: [
     row('Photographed surfaces', 'Poly Haven', FREE, 'https://polyhaven.com'),
