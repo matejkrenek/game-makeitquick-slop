@@ -8,7 +8,7 @@ export const needOf = level => LEVELS.first + LEVELS.more * (level - 1);
 
 // onUp(level), onOffer(offer, other) = there is something to choose from, other = instead of what was there, onTake(one)
 export function createLevels({ upgrades, onUp = () => {}, onOffer = () => {}, onTake = () => {} }) {
-  let level = 1, from = 0, score = 0, small = 0, big = 0, size = 'small', offer = null, age = 0, up = Infinity;   // from = points with which this level began, age = s the offer is seen, up = s since the last level
+  let level = 1, from = 0, score = 0, small = 0, big = 0, size = 'small', offer = null, age = 0, up = Infinity, done = null;   // from = points with which this level began, age = s the offer is seen, up = s since the last level, done = what was taken last
   const show = (list, other = false) => { offer = list?.length ? list : null; age = 0; if (offer) onOffer(offer, other); else small = big = 0; };   // the player has everything
   const levels = {
     get level() { return level; },
@@ -18,6 +18,7 @@ export function createLevels({ upgrades, onUp = () => {}, onOffer = () => {}, on
     get size() { return size; },         // of that offer, 'small' or 'big'
     get swaps() { return upgrades.rerolls ?? 0; },
     get taken() { return upgrades.taken ?? []; },
+    get done() { return done; },         // { one, i, of } = the upgrade taken last, which card of how many it was
     get age() { return age; }, get up() { return up; },
     // The whole score of this run, dt = s since the last time
     update(points, dt = 0) {
@@ -35,7 +36,7 @@ export function createLevels({ upgrades, onUp = () => {}, onOffer = () => {}, on
     pick(i) {
       const one = offer?.[i];
       if (!one) return false;
-      offer = null;
+      done = { one, i, of: offer.length }; offer = null;
       if (size === 'big') big--; else small--;
       upgrades.take(one.id); onTake(one);
       return true;
@@ -47,7 +48,7 @@ export function createLevels({ upgrades, onUp = () => {}, onOffer = () => {}, on
       show(other, true);
       return true;
     },
-    reset() { level = 1; from = score = small = big = age = 0; offer = null; up = Infinity; }
+    reset() { level = 1; from = score = small = big = age = 0; offer = done = null; up = Infinity; }
   };
   return levels;
 }

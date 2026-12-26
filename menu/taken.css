@@ -1,0 +1,10 @@
+/* Upgrades of the player, see taken.js. --up is the size of one */
+.ups{--up:3.2cqw;display:flex;flex-wrap:wrap;gap:.35cqw;margin:0;padding:0;list-style:none}
+.ups li{position:relative;width:var(--up);height:var(--up);background:color-mix(in srgb,var(--tier) 42%,#c9c8be);color:#1a1a17;outline:none;pointer-events:auto}
+.ups li:is(:hover,:focus-visible){background:color-mix(in srgb,var(--tier) 34%,#fff);z-index:4}
+.ups li:focus-visible{box-shadow:0 0 0 .16cqw var(--loud_)}
+.up-pic{position:absolute;inset:6%;background:url(../ui/pictures/upgrades.webp) no-repeat}
+.ups b{position:absolute;right:0;bottom:0;min-width:1.15cqw;padding:.05cqw .25cqw .1cqw;background:#0b0e09;color:#e6e4d8;font-size:max(8px,.82cqw);line-height:1.2;text-align:center;font-weight:800;font-style:italic}
+.ups .about{display:none;position:absolute;left:0;bottom:calc(100% + .4cqw);width:max-content;max-width:20cqw;padding:.55cqw .8cqw .65cqw;background:#0b0e09f2;color:#e6e4d8;font-size:max(9px,.98cqw);line-height:1.3;font-style:normal;font-weight:500;text-align:left;text-shadow:none;pointer-events:none}
+.ups .about strong{display:block;font-weight:800;font-style:italic;font-size:1.15em}
+.ups li:is(:hover,:focus-visible) .about{display:block}
