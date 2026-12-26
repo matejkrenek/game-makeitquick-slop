@@ -3,7 +3,8 @@
 import * as THREE from 'three';
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { soft, upright } from '../../duel/maps/large/kit.js';
-import { WORDS, board, mark } from './hospital-surfaces.js';
+import { lettering } from './hospital-signs.js';
+import { mark } from './hospital-surfaces.js';
 import { corners, mould, ring, rod, sweep, tub, tyre } from './shapes.js';
 import { arc, bar, stands } from './things.js';
 
@@ -20,8 +21,6 @@ function form(at, nu, nv, { shade, round = false } = {}) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(index); g.computeVertexNormals();
   return g;
 }
-// The word `text` of the signs on a form
-function print(g, text) { const from = board(WORDS.indexOf(text), 1, 1).attributes.uv, uv = g.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, from.getX(0) + (from.getX(1) - from.getX(0)) * uv.getX(k), from.getY(2) + (from.getY(0) - from.getY(2)) * uv.getY(k)); return g; }
 // An outline [[x, y], ...] cut out of a sheet `deep` thick, its front on +z, `e` is taken off its edges. holes = more outlines
 function cut(outline, deep, { e = min(0.002, deep * 0.3), holes = [] } = {}) {
   const s = new THREE.Shape(outline.map(p => new THREE.Vector2(...p))); for (const h of holes) s.holes.push(new THREE.Path(h.map(p => new THREE.Vector2(...p))));
@@ -75,7 +74,8 @@ export function basket(kit, rnd) {
   const hem = around(W, D, 0.08), way = [[-0.03, -0.12], [-0.02, 0.0], [-0.014, 0.012], [0, 0.0175], [0.014, 0.012], [0.02, -0.005], [0.022, -0.04], [0.024, -0.075]];
   kit.put('cloth', form((u, v) => { const [x, z, a, b] = hem(-u), [out, up] = way[Math.round((1 - v) * 7)], low = max(0, 0.6 - v) * 1.6, f = out + 0.006 * low * sin(2 * PI * TIES * u + k) + 0.004 * low; return [x + a * f, TOP + up - 0.012 * low * (1 + sin(8 * PI * u + k)), z + b * f]; }, 56, 7, { round: true, shade: (u, v) => v > 0.85 ? 0.5 : 1 - 0.1 * max(0, 0.6 - v) * (1 + sin(2 * PI * TIES * u + k)) }), [0, 0, 0], { tint });
   for (let i = 0; i < 8; i++) { const [x, z, a, b] = hem((i + 0.5) / 8), at = (out, y) => [x + a * out, TOP + y, z + b * out]; kit.put('steel', new THREE.TorusGeometry(0.009, 0.003, 4, 9), at(0.031, -0.048), { turn: [0, Math.atan2(a, b), 0], tint: '#b9a468' }); }
-  kit.put('sign', print(form((u, v) => skin(walk.front((u - 0.5) * 0.44), 0.52 - v * 0.17, 0.004), 14, 4), 'LAUNDRY'), [0, 0, 0], { uv: 'own', tint: '#26333c' });
+  // Its name, printed: the letters of the signs on the cloth
+  { const { parameters: { width }, attributes: { uv: from } } = lettering('LAUNDRY', 0.105), g = form((u, v) => skin(walk.front((u - 0.5) * width), 0.52 - v * 0.17, 0.004), 14, 4), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, from.getX(0) + (from.getX(1) - from.getX(0)) * uv.getX(i), from.getY(2) + (from.getY(0) - from.getY(2)) * uv.getY(i)); kit.put('sign', g, [0, 0, 0], { uv: 'own', tint: '#26333c' }); }
   kit.put('grime', mark(form((u, v) => skin(walk.front((u - 0.5) * 0.6 + rnd.of(-0.002, 0.002)), 0.95 - v * 0.4, 0.003), 12, 6), 'dirt'), [0, 0, 0], { uv: 'own' });
   // What is in it, and what hangs out
   for (let i = 0; i < 5; i++) crumpled(kit, rnd, [(i % 3 - 1) * 0.22 + rnd.of(-0.03, 0.03), TOP - 0.035 + (i > 2 ? 0.05 : 0), (i % 2 ? 1 : -1) * 0.1], [rnd.of(0.15, 0.2), rnd.of(0.08, 0.12), rnd.of(0.12, 0.15)], i === 1 ? '#6f2b26' : rnd.pick(LINEN));
@@ -104,7 +104,7 @@ export function cart(kit, rnd) {
   for (const s of [-1, 1]) {
     rod(kit, [[s * (W / 2 - 0.03), TOP - 0.13, -0.24], [s * (W / 2 + 0.05), TOP - 0.1, -0.24], [s * (W / 2 + 0.05), TOP - 0.1, 0.24], [s * (W / 2 - 0.03), TOP - 0.13, 0.24]], 0.013, { r: 0.04, seg: 8, ...M() });
     for (const v of [-0.24, 0.24]) { kit.put('steel', mould(0.05, 0.07, 0.008, { r: 0.012, soft: 0.002, n: 2 }), [s * (W / 2 - 0.024), TOP - 0.13, v], { turn: [0, PI / 2, -s * lean], tint: '#8b9390' }); }
-    kit.within([0, 0, 0], s > 0 ? 0 : PI, () => { const g = new THREE.PlaneGeometry(0.62, 0.62 * 0.19); kit.put('sign', print(g, 'LAUNDRY'), [0, y + 0.03, D / 2 - 0.0425], { turn: [lean, 0, 0], uv: 'own', tint: '#dfe4dc' }); kit.put('grime', mark(new THREE.PlaneGeometry(0.8, 0.34), 'dirt2'), [rnd.of(-0.3, 0.3), y - 0.05, D / 2 - 0.049], { turn: [lean, 0, 0], uv: 'own' }); });
+    kit.within([0, 0, 0], s > 0 ? 0 : PI, () => { kit.put('sign', lettering('LAUNDRY', 0.13), [0, y + 0.03, D / 2 - 0.0425], { turn: [lean, 0, 0], uv: 'own', tint: '#dfe4dc' }); kit.put('grime', mark(new THREE.PlaneGeometry(0.8, 0.34), 'dirt2'), [rnd.of(-0.3, 0.3), y - 0.05, D / 2 - 0.049], { turn: [lean, 0, 0], uv: 'own' }); });
   }
   if (rnd() < 0.5) kit.put('dried', mark(new THREE.PlaneGeometry(0.3, 0.42), 'run'), [rnd.of(-0.3, 0.3), y, D / 2 - 0.046], { turn: [lean, 0, 0], uv: 'own' });
   // Sheets, two tied sacks and something that hangs out
