@@ -10,14 +10,14 @@ import { bar, pipe } from '../things.js';
 import { BOX } from './plan.js';
 import { board, sign } from './signs.js';
 
-const AWAY = -60, { PI, abs, exp, sin, cos } = Math, IN = SOUTH + T / 2, FRONT = SOUTH - T / 2, H = 2.55;
+const AWAY = -60, { PI, abs, exp, max, sin, cos } = Math, IN = SOUTH + T / 2, FRONT = SOUTH - T / 2, H = 2.55;
 export const STOREY = 3.6;   // m, the same as SHAFT in ../lift.js
-const FIRST = 34, BENDS = 44, MOST = 78;   // m over the city on the first floor, from where on it sinks slower and slower, how high it looks at most: from higher up one would see where the city ends
+const FIRST = 7.2, BENDS = 44, MOST = 78;   // m over the street on the first floor (two storeys, so floors of the towers next door meet the ground), from where on it sinks slower and slower, how high it looks at most: from higher up one would see where the city ends
 // Round parts, [radius, height] from the middle of the top down to the rim
 const upright = (profile, seg) => turned(profile.map(([r, y]) => [y, r]).reverse(), seg, 0.0008);
 const seen = h => h < BENDS ? h : BENDS + (MOST - BENDS) * (1 - exp((BENDS - h) / (MOST - BENDS)));
 // How high all of it is, one for the page: the next floor goes on where the ride has ended
-const level = { at: FIRST, now: FIRST, rides: false };
+const level = { at: FIRST, now: FIRST, rides: false }, RIDES = 6 * STOREY;   // m of rides between two floors, one of them to the merchant
 export const heightNow = () => seen(level.now);
 
 // ---- What never moves ----
@@ -218,13 +218,14 @@ export async function createHoist({ scene, person }, m, kit, city, storey, aroun
   const leaves = [-1, 1].map(s => leafOf(m, s)), moving = await facade(scene, m, person);
   scene.add(...leaves);
   light.position.set(0, 2.1, IN + LIFT.deep / 2 + 0.3); scene.add(light);
-  if (!level.rides) level.at = level.now = FIRST + (storey - 1) * 4 * STOREY;   // whoever comes into the middle of a game
+  if (!level.rides) level.at = level.now = FIRST + (storey - 1) * RIDES;   // whoever comes into the middle of a game
   const sign = [-0.36, 0.36].map(x => mesh(new THREE.CircleGeometry(0.05, 18).rotateY(PI), m.lampRed, x, LIFT.high + 0.31, FRONT - 0.068));
   mesh(new THREE.PlaneGeometry(0.38, 0.22).rotateY(PI), m.number, 0, LIFT.high + 0.31, FRONT - 0.068); mesh(new THREE.PlaneGeometry(0.3, 0.17), m.number, 0, LIFT.high + 0.16, IN + 0.08);
   const { y: low } = wall.min, { y: high } = wall.max;
   let open = 1;
   const hoist = {
     wall, leaves, light, dim: 6,
+    get high() { return max(level.at, level.now) > FIRST; },   // a new game does not begin up here
     get open() { return open; },
     set open(k) {
       open = k;
@@ -233,9 +234,9 @@ export async function createHoist({ scene, person }, m, kit, city, storey, aroun
       hoist.shine(1);
     },
     call(go) { for (const o of sign) o.material = go ? m.lampGreen : m.lampRed; },
-    // It went so many metres up, null = it stands at a floor
-    ride(gone) {
-      if (gone === null) { if (level.rides) level.at = level.now; level.rides = false; } else { level.rides = true; level.now = level.at + gone; }
+    // It went so many metres up, null = it stands at a floor. first = a new game: from the street to the first floor, which is always as high, however long the ride takes. to = how many metres it will be when it stops, once that is known
+    ride(gone, first = false, to = 0) {
+      if (gone === null) { if (level.rides) level.at = level.now = level.first ? FIRST : level.now; level.rides = false; } else { level.rides = true; level.first = first; if (!to) level.from = null; else level.from ??= [gone, level.now]; const [g, h] = level.from ?? []; level.now = !first ? level.at + gone : to ? h + (FIRST - h) * (gone - g) / (to - g) : FIRST * (1 - exp(-gone / 8)); }
       moving.position.y = -((gone ?? 0) % STOREY); moving.updateMatrixWorld();
       hoist.update();
     },
