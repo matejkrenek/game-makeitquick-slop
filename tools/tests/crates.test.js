@@ -9,6 +9,8 @@ import { LEVELS, forArena, forDuel, forWave } from '../../collection/rewards.js'
 import { AGAIN, CRATE, RARE, SURE, TIERS } from '../../collection/tiers.js';
 import { LEVELS as BRAINS } from '../../duel/brain.js';
 import { LOOK, START, THINGS } from '../../duel/wardrobe.js';
+import { CELLS as COLOURS } from '../../ui/pictures/colours.js';
+import { CELLS as GEAR } from '../../ui/pictures/gear.js';
 import { finishes } from '../../weapons/finishes.js';
 import { BEAMS } from '../../weapons/rail/beams.js';
 
@@ -26,6 +28,9 @@ test('everything has its tier, and tiers name only what is there', () => {
   const known = new Set(items.map(i => i.id));
   for (const [kind, tiers] of Object.entries(RARE)) for (const [tier, list] of Object.entries(tiers)) { assert.ok(tierOf(tier) >= 0, tier); for (const id of list.split(' ')) assert.ok(known.has(`${kind}:${id}`), `${kind} ${id}`); }
   assert.equal(TIERS.reduce((sum, t) => sum + t.odds, 0), 100);
+});
+test('everything has its picture for the list under the crate, made by tools/ui/gear.mjs', () => {
+  for (const { id, kind, value } of items) { const cell = kind === 'weapon' ? value : `${{ gloves: 'glove', shoes: 'boots' }[kind] ?? kind}-${value}`; assert.ok(COLOURS[cell] ?? GEAR[cell], id); }
 });
 test('colours of clothes are the most common, the snake gloves are alone at the top', () => {
   assert.ok(items.filter(i => i.value.startsWith('#')).every(i => i.tier === 0));
