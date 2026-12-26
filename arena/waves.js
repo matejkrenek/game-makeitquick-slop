@@ -12,6 +12,7 @@ export const KINDS = {
   runner: { name: 'Runner', health: 75, speed: 4.4, harm: 10, scale: 0.98, points: 20, stagger: 0.6, haste: 0.25, voice: 4, bodies: ['runner'] },
   spitter: { name: 'Spitter', health: 90, speed: 1.5, harm: 16, scale: 1, points: 25, stagger: 0.8, haste: 0.6, voice: 2, far: 13, bodies: ['spitter'] },
   bloater: { name: 'Bloater', health: 230, speed: 1, harm: 45, scale: 1.06, points: 30, stagger: 0.35, haste: 0.7, voice: -4, bodies: ['bloater'] },   // harm = of its burst, right beside it
+  shocker: { name: 'Defibrillator', health: 110, speed: 1.05, harm: 14, scale: 1, points: 35, stagger: 0.8, haste: 0.6, voice: -2, sees: 9, bodies: ['patient'] },
   brute: { name: 'Brute', health: 620, speed: 2.1, harm: 34, scale: 1.24, points: 60, stagger: 0.15, haste: 0.4, voice: -7, bodies: ['brute'] }
 };
 // Share of the harm of a bullet by the part it hits
@@ -38,6 +39,9 @@ export const LEGLESS = 0.3;   // the shot that takes a leg off leaves at least t
 export const SPIT = { speed: 11, wide: 0.95, stays: 4.5, burns: 11 };
 // The bloater: m its burst reaches, harm for the other zombies right beside it
 export const BURST = { reach: 3.6, harm: 170 };
+// The Defibrillator, see defib.js: s its machine charges, m from which the shock jumps into metal, m from that metal and from it itself at which a player is hurt, how many times its harm, s between two of them, from and to, m a player may be from the metal when it begins, s between those of two of them,
+// and when a bullet hits the machine: m around it, s all others there are stunned, and a boss
+export const JOLT = { charges: 1.5, reach: 4, near: 0.6, own: 1.3, harm: 1.9, every: [4.5, 6.5], tempts: 1.6, apart: 0.8, stuns: 4.5, lasts: 3, boss: 1.2 };
 // A `grab` that reaches a player who stands holds them: s until they are pulled down on the back, s to the first bite and between two, share of its harm a bite and the fall take, share of what others do meanwhile and to who lies there,
 // near = m between both, far = m at which it has lost them, high = m one may be over the other, drags = m/s they are pulled about, after = s before it strikes again, stun = s it does nothing when it was thrown off, rest = s before anybody may catch or throw over the same player again, late = s after which it lets go in any case, throws = m/s into the fall.
 // slams = m/s with which a slam of a brute or a boss throws over whoever stands there
@@ -58,7 +62,7 @@ const BRUTES = 0.2;   // at most this part of a wave
 
 // Wave n from 1: { list: kinds in the order they come, alive: the most at once, gap: s between two of them, haste, health, harm, eager: how many times quicker, tougher, stronger and more eager they are than in wave 1 }
 // Each kind has the wave where it is met first, one alone, and then its share
-const COMES = { crawler: [1, 0.08, 0.01, 0.14], runner: [2, 0.1, 0.025, 0.34], spitter: [3, 0.05, 0.012, 0.15], bloater: [4, 0.04, 0.01, 0.12] };
+const COMES = { crawler: [1, 0.08, 0.01, 0.14], runner: [2, 0.1, 0.025, 0.34], spitter: [3, 0.05, 0.012, 0.15], bloater: [4, 0.04, 0.01, 0.12], shocker: [6, 0.03, 0.006, 0.08] };
 export function waveOf(n, random = Math.random) {
   const count = min(90, 16 + 4 * n), brutes = n < 5 ? 0 : min(floor(count * BRUTES), max(n % 5 ? 0 : 1, floor((n - 3) / 3))), list = [];
   for (let i = 0; i < count - brutes; i++) {
@@ -89,7 +93,7 @@ export const isBossAfter = n => n > 0 && n % STAGE === 0;
 // The round after wave n: the boss first. helpers = how many others are there with it at once, they come again and again until it falls
 export function bossRound(n, random = Math.random) {
   const k = round(n / STAGE), ids = Object.keys(BOSSES), boss = ids[(k - 1) % ids.length], w = waveOf(n, random);
-  return { ...w, boss, list: [boss], others: w.list.filter(id => id !== 'brute' && id !== 'bloater'), helpers: min(12, 3 + 2 * k), alive: min(28, 6 + 2 * k), gap: 2.4 };
+  return { ...w, boss, list: [boss], others: w.list.filter(id => !['brute', 'bloater', 'shocker'].includes(id)), helpers: min(12, 3 + 2 * k), alive: min(28, 6 + 2 * k), gap: 2.4 };
 }
 
 // ---- More players in one game, see party.js. Each of them after the first adds so much: zombies in a wave, those who are there at once, how much sooner the next one comes, health of a boss

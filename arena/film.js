@@ -37,7 +37,7 @@ export function createFilm(stage, { shooter, body, blood, enemies, mates, sight,
   bullet.frustumCulled = false;
   const loud = shooter.sfx.play.bind(shooter.sfx);   // sounds of the film itself, the recording does not let others through
   const roots = () => [person.hand, body.body.root, ...body.targets, ...mates.list.flatMap(({ foe }) => [foe.person.hand, foe.figure.body.root, ...foe.figure.targets])];
-  const replay = createReplay({ fighters: { me: { person, figure: body } }, roots: () => moving ?? roots(), loose: () => [...shooters].flatMap(s => s.dropped), seconds: SECONDS, extras: [enemies.crowd.tape, enemies.acid.tape, men] });
+  const replay = createReplay({ fighters: { me: { person, figure: body } }, roots: () => moving ?? roots(), loose: () => [...shooters].flatMap(s => s.dropped), seconds: SECONDS, extras: [enemies.crowd.tape, enemies.acid.tape, men, enemies.defib.tape] });
   let moving = null;   // the same for one picture
   const strewn = () => [blood, panes(), ...[...guns].map(gun => gun.bodies)].filter(Boolean);
 

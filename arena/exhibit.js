@@ -15,9 +15,9 @@ const LIES = 7, AHEAD = 7, WITHIN = 0.9, HOLDS = 0.42, FAR = 2.5, GLOCK = 'glock
 const CLICK = 'Click it to shoot', RULES = { game: 'As in the game', never: 'Never', first: 'The first one' };
 const PLACES = { pelvis: 'Hips', chest: 'Chest', head: 'Head', arm: 'Upper arm', fore: 'Forearm', hand: 'Hand', thigh: 'Thigh', shin: 'Shin', foot: 'Foot' };
 const LOOKS = { man: 'Man', clerk: 'Clerk', woman: 'Woman' };
-const NAMES = { swipe: 'Swipe', grab: 'Grab', quick: 'Quick swipe', slam: 'Slam', low: 'From the ground', spit: 'Spit acid', swell: 'Swell and burst', charge: 'Howl, run and ram', crash: 'Run into a wall', volley: 'Spit three at once', quake: 'Strike the ground', call: 'Call others' };
-const BLOWS_OF = { walker: ['swipe', 'grab'], crawler: ['low'], runner: ['quick'], spitter: ['spit', 'swipe', 'grab'], bloater: ['swell', 'swipe', 'grab'], brute: ['slam', 'swipe'], surgeon: ['charge', 'crash', 'slam', 'swipe'], patient: ['quake', 'call', 'slam', 'swipe'], matron: ['volley', 'slam', 'swipe'] };
-const STILL = ['spit', 'swell', 'volley', 'quake', 'call', 'charge', 'crash'], TIMES = { swell: 5, charge: 5, crash: 5.5 };   // those for which it does not stretch its arms out, s until they are done again
+const NAMES = { swipe: 'Swipe', grab: 'Grab', quick: 'Quick swipe', slam: 'Slam', low: 'From the ground', spit: 'Spit acid', swell: 'Swell and burst', shock: 'Charge and shock metal', charge: 'Howl, run and ram', crash: 'Run into a wall', volley: 'Spit three at once', quake: 'Strike the ground', call: 'Call others' };
+const BLOWS_OF = { walker: ['swipe', 'grab'], crawler: ['low'], runner: ['quick'], spitter: ['spit', 'swipe', 'grab'], bloater: ['swell', 'swipe', 'grab'], shocker: ['shock', 'swipe', 'grab'], brute: ['slam', 'swipe'], surgeon: ['charge', 'crash', 'slam', 'swipe'], patient: ['quake', 'call', 'slam', 'swipe'], matron: ['volley', 'slam', 'swipe'] };
+const STILL = ['spit', 'swell', 'shock', 'volley', 'quake', 'call', 'charge', 'crash'], TIMES = { swell: 5, shock: 4, charge: 5, crash: 5.5 };   // those for which it does not stretch its arms out, s until they are done again
 const FRONT = [0, 0, 1], words = p => PLACES[p.split('_')[0]];
 
 // What it does: go(t) = share of its speed, turn(t) = rad/s, reach: arms out for the player, blow: one of BLOWS at 0.5 s, hold(t) = how much it holds the player, strikes: [[s, what of moves/undead.js]], on(one) at 0.7 s = something happens to it, gate and wall = how it comes, box: a thing in the way to climb, time: s after which it is done again, none = it goes on and on, fresh: with another body then
@@ -30,7 +30,7 @@ function movesOf(id) {
   if (!crawls) add('On the way', 'near', 'Close to the player', { go, reach: true });
   add('On the way', 'stop', 'Stop and go', { time: 6, go: t => t % 3 < 1.8 ? 1 : 0 });
   add('On the way', 'turn', 'Turn on the spot', { time: 6, turn: t => [0, 1.4, 0, -2.4, 0, 1][Math.floor(t)] ?? 0 });
-  for (const b of BLOWS_OF[id] ?? ['swipe', 'grab']) add('Strikes', b, NAMES[b] ?? b, { blow: b === 'crash' ? 'charge' : b, reach: !crawls && !STILL.includes(b), time: TIMES[b] ?? BLOWS[b].time + 1.1, fresh: b in TIMES, ...b === 'crash' && { wall: [6, 0.3, 2.4] } });
+  for (const b of BLOWS_OF[id] ?? ['swipe', 'grab']) add('Strikes', b, NAMES[b] ?? b, { blow: b === 'crash' ? 'charge' : b, reach: !crawls && !STILL.includes(b), time: TIMES[b] ?? BLOWS[b].time + 1.1, fresh: b in TIMES, ...b === 'crash' && { wall: [6, 0.3, 2.4] }, ...b === 'shock' && { wall: [1.6, 0.5, 0.9] } });
   if (!crawls && !kind.boss) add('Strikes', 'hold', 'Hold, bite and pull down', { reach: true, time: 4.6, hold: t => Math.max(0, Math.min(1, (t - 0.5) * 4, (3.9 - t) * 4)), strikes: [[1.2, { name: 'bite', time: 0.8, lands: 0.4 }], [2.1, { name: 'bite', time: 0.8, lands: 0.4 }], [3, { name: 'pull', time: 0.7, lands: 0.35 }]] });
   add('How it comes', 'ground', 'Out of the ground', { gate: { kind: 'ground' }, go, time: 5, fresh: true });
   add('How it comes', 'window', 'Through a window', { gate: { kind: 'window', into: 1.3 }, wall: [0.55, 0.3, SILL], go, time: 4, fresh: true });
@@ -38,6 +38,7 @@ function movesOf(id) {
   for (const [part, name] of [['head', 'Head'], ['chest', 'Chest'], ['arm_R', 'Shoulder'], ['thigh_L', 'Leg']].slice(0, crawls ? 3 : 4)) add('When it is hit', 'hit-' + part.split('_')[0], name, { on: shot(part, GLOCK), time: 2.4, fresh: true });
   add('When it is hit', 'hit-back', 'From behind', { on: shot('chest', GLOCK, [0, 0, -1]), time: 2.4, fresh: true });
   add('When it is hit', 'kicked', 'Kicked away', { on: kick('kick-front'), time: 2.6, fresh: true });
+  if (id === 'shocker') add('When it is hit', 'shorted', 'Its machine is shot', { on: ({ one, enemies }) => enemies.short(one), time: 5, fresh: true });
   if (crawls) add('When it is hit', 'stomped', 'Head stomped on', { on(all) { all.one.data.health = 1; kick('kick-stomp', [0, -1, 0], 'head')(all); }, time: 4, fresh: true });
   if (!crawls && kind.stagger > 0.2) { add('When it is hit', 'floored', 'Knocked over', { on: kick('kick-drop'), time: 4.2, fresh: true }); add('When it is hit', 'floored-behind', 'Knocked over from behind', { on: kick('kick-drop', [0, 0, -1]), time: 4.2, fresh: true }); }
   if (!kind.boss) { add('Without limbs', 'no-arm', 'Without an arm', { go, on: off('arm_L') }); add('Without limbs', 'no-arms', 'Without both arms', { go, on: off('fore_L', 'arm_R') }); }   // a boss keeps them until it falls
@@ -52,7 +53,7 @@ function movesOf(id) {
 
 // [group, id of cues.js, name of its recordings, values, only for these kinds]
 const SOUNDS = [
-  ['Voice', 'zombie-groan', 'Groan'], ['Voice', 'zombie-snarl', 'Snarl'], ['Voice', 'zombie-howl', 'Howl'], ['Voice', 'zombie-die', 'Last breath'], ['Voice', 'zombie-spit', 'Spit', {}, ['spitter', 'matron']], ['Voice', 'bloater-swell', 'Swell', {}, ['bloater']],
+  ['Voice', 'zombie-groan', 'Groan'], ['Voice', 'zombie-snarl', 'Snarl'], ['Voice', 'zombie-howl', 'Howl'], ['Voice', 'zombie-die', 'Last breath'], ['Voice', 'zombie-spit', 'Spit', {}, ['spitter', 'matron']], ['Voice', 'bloater-swell', 'Swell', {}, ['bloater']], ['Machine', 'defib-hit', 'Bullet into it', {}, ['shocker']],
   ['Moves', 'zombie-step', 'Step', { way: 'walk', force: 0.7 }], ['Moves', 'zombie-step', 'Drag', { way: 'crawl', force: 0.7 }], ['Moves', 'zombie-swing', 'Swing'], ['Moves', 'dig', 'Dig'],
   ['Hits', 'body-hit', 'Bullet', { force: 0.6, place: 'body' }], ['Hits', 'gore', 'Tear', { size: 1 }], ['Hits', 'gore', 'Limb lands', { size: 0, force: 0.6 }], ['Hits', 'body-fall', 'Fall', { force: 0.9 }],
   ['Hits', 'quake', 'Ground', {}, ['surgeon', 'patient']], ['Hits', 'burst', 'Burst', {}, ['bloater']], ['Hits', 'acid-land', 'Acid', {}, ['spitter', 'bloater', 'matron']]
@@ -105,6 +106,7 @@ export async function createExhibit(id) {
       wall.scale.set(1.8, high, deep); wall.position.set(0, high / 2, -near - (move.box ? deep / 2 : 0));
       person.walls.push({ min: new Vector3(-0.9, 0, wall.position.z - deep / 2), max: new Vector3(0.9, high, wall.position.z + deep / 2) });
     }
+    if (enemies.defib) enemies.defib.metal = person.walls;
     one = enemies.add(id, { at: [0, 0], way: [0, -1], wide: 0, ...gate }, looks);
     one.data.pace = 1;
     enemies.update(1e-3, true, none);
@@ -141,10 +143,11 @@ export async function createExhibit(id) {
     const { id: by, name, data: { mechanics, shooting: { pellets } } } = weapon, { data: d } = one, right = new Vector3(0, 1, 0).cross(way).normalize().negate(), up = right.clone().cross(way), parts = new Set(), whole = one.gone.size, was = one.limp, before = d.health;
     wake(); play(mechanics.sounds?.fire ?? 'fire', {});
     if (!was) d.health = rule === 'never' ? Infinity : rule === 'first' ? 0.001 : d.health;
-    let harm = 0;
+    let harm = 0, shorted = false;
     for (const [x, y] of pellets ? scatter(pellets.count, pellets.spread) : [[0, 0]]) {
       ray.set(from, way.clone().addScaledVector(right, x).addScaledVector(up, y).normalize());
-      const [found] = ray.intersectObjects(one.targets, false);
+      const [found] = ray.intersectObjects(one.targets, false), [machine] = enemies.defib ? ray.intersectObjects(enemies.defib.targets.map(o => o.mesh), false) : [];
+      if (machine && !(found?.distance < machine.distance)) { const o = enemies.defib.targets.find(o => o.mesh === machine.object); parts.add(o.what === 'machine' ? 'its machine' : 'its cart'); if (enemies.defib.struck(o, { point: machine.point, normal: machine.face.normal.clone().transformDirection(machine.object.matrixWorld) })) { enemies.short(one); shorted = true; } continue; }
       if (!found) continue;
       const { part } = found.object.userData, normal = found.face.normal.clone().transformDirection(found.object.matrixWorld), bullet = { point: found.point.clone(), normal, way: ray.ray.direction.clone(), speed: mechanics.bullet.speed / 1000 };
       dust.hit({ ...bullet, surface: 'foam' });
@@ -153,7 +156,7 @@ export async function createExhibit(id) {
     }
     if (rule === 'never' && !was) d.health = before;
     if (one.limp) { shot = shot || !was; lies = 0; }
-    note = !parts.size ? `${name}: missed` : `${name}: ${[...parts].join(', ')}${was ? '' : `, harm ${Math.round(harm)}${rule === 'game' ? `, health ${Math.max(0, Math.round(d.health))}` : ''}`}${one.gone.size > whole ? ', it came off' : ''}`;
+    note = !parts.size ? `${name}: missed` : `${name}: ${[...parts].join(', ')}${was ? '' : `, harm ${Math.round(harm)}${rule === 'game' ? `, health ${Math.max(0, Math.round(d.health))}` : ''}`}${one.gone.size > whole ? ', it came off' : ''}${shorted ? ', it is shorted' : ''}`;
   }
   const several = kind.bodies.length > 1, groups = [...new Set(recordings.map(r => r.group))];
   begin();
