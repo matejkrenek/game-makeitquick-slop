@@ -8,7 +8,7 @@ export const KINDS = {
   long: { 'ak-47': 'AK-47', 'pump-shotgun': 'Remington 870', 'ssg10': 'SSG 10', 'svd': 'Dragunov SVD', 'mac-10': 'MAC-10' }
 };
 const ALL = { ...KINDS.pistol, ...KINDS.long };
-export const ARMS = { own: 'Own loadout', pistol: 'Pistols only', long: 'Rifles only', ...ALL };
+export const ARMS = { own: 'Own loadout', pistol: 'Random pistol', long: 'Random rifle', ...ALL };
 // Those the menu offers now, without what is hidden, see data/shown.js
 export const offeredArms = () => Object.fromEntries(Object.entries(ARMS).filter(([id]) => KINDS[id] ? Object.keys(KINDS[id]).some(w => isShown('weapons', w)) : id === 'own' || isShown('weapons', id)));
 export const OWN = { rule: 'own', weapon: null };
