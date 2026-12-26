@@ -4,6 +4,10 @@ export default [
   { version: '0.67.0', date: '2026-12-26', changes: [
     ['Alarm in the hospital: during one wave on every floor the power goes out, red lights flash and a siren howls until the wave is over', 'Poplach v nemocnici: při jedné vlně na každém patře vypadne proud, blikají červená světla a houká siréna, dokud vlna neskončí']
   ] },
+  { version: '0.66.1', date: '2026-12-26', changes: [
+    ['Basins in the hospital are real ones now: a bowl with a drain, chromed taps, a mirror that may be cracked, a toothbrush somebody left. In some there is still water, or blood', 'Umyvadla v nemocnici jsou teď opravdová: mísa s odtokem, chromované baterie, zrcadlo, občas prasklé, zapomenutý kartáček. V některých zůstala voda, nebo krev'],
+    ['Washing machines in the laundry have a drum you can see into, a glass door, buttons and a display. Some are still running, from others linen hangs out', 'Pračky v prádelně mají buben, do kterého je vidět, skleněná dvířka, tlačítka a displej. Některé ještě běží, z jiných visí prádlo']
+  ] },
   { version: '0.66.0', date: '2026-12-26', changes: [
     ['Computers and machines in the hospital show something at last, and it moves: patient records, a night log, security cameras, Snake, motion sensors, a running pulse, a brain scan and more', 'Počítače a přístroje v nemocnici konečně něco ukazují a hýbe se to: karta pacienta, noční deník, bezpečnostní kamery, Snake, čidla pohybu, běžící tep, sken mozku a další']
   ] },
