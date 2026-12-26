@@ -38,6 +38,14 @@ test('a chosen resolution stays with any quality and never goes over the screen'
   store.kept.lines3d = 'many';
   assert.equal(createGraphics(store).lines, 0);
 });
+test('the film is on until the player says otherwise, which is remembered', () => {
+  const store = box(), one = createGraphics(store);
+  assert.equal(one.film, true);
+  one.filmed(false);
+  assert.equal(createGraphics(store).film, false);
+  createGraphics(store).filmed(true);
+  assert.equal(createGraphics(store).film, true);
+});
 test('damaged values are left out', () => {
   const store = box();
   Object.assign(store.kept, { quality3d: 'toString', fps3d: 'fast', details3d: '{"glow":"none"}' });

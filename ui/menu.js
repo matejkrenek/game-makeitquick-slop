@@ -168,7 +168,7 @@ export const CHOICES = [['Sight', 'sight'], ['Muzzle', 'muzzle'], ['Laser & ligh
 // Rows of the settings. A slider is a number from settings.js, the others are in `choices` of range/shooter.js
 export const SETTINGS = [['Volume', 'volume'], ['Music', 'music'], ['Mouse sensitivity', 'sense'], ['Aim', 'aiming'], ['Sprint', 'sprint'], ['Screen shake', 'effects'], ['First person', 'eyes'], ['View in rolls and flips', 'around'], ['Language', 'language'], ['Share my progress', 'telemetry', { show: 'measured' }]];
 // The page Graphics of the settings, all in `choices` of range/shooter.js. [text, name, true] is only read
-export const GRAPHICS = [['Fullscreen', 'fullscreen'], ['FPS limit', 'fps'], ['Now', 'drawn', true], null, ['Quality', 'quality'], ['Resolution', 'resolution'], ['Smooth edges', 'edges'], ['Shadows', 'shadows'], ['Shaded corners', 'corners'], ['Glow', 'glow']];
+export const GRAPHICS = [['Fullscreen', 'fullscreen'], ['FPS limit', 'fps'], ['Now', 'drawn', true], null, ['Quality', 'quality'], ['Resolution', 'resolution'], ['Smooth edges', 'edges'], ['Shadows', 'shadows'], ['Shaded corners', 'corners'], ['Glow', 'glow'], ['Film grain and colours', 'film']];
 const PACK = ['Loadout', 'do:loadout'], CRATES = ['Crates', 'do:crates', { count: 'crates' }], FEATS = ['Achievements', 'do:achievements', { count: 'prizes' }], MORE = [['Settings', 'do:settings'], ['Controls', 'do:controls']], LEAVE = [['Main menu', 'do:menu']];
 // Before a mode there is only Play, what can be set about it, and the way back to the other modes. The loadout, settings and controls are in the main menu and in a pause
 const backTo = (action, y, more) => items([['Back', action, { key: 'Esc', ...more }]], y), play = (y, action, more) => ['menu-play', { name: 'Play', ...at(50, y, 130, 34), text: 'Play', action, ...more }];
@@ -270,7 +270,7 @@ export const keysScreen = (id, name) => screen(id, name, [
 export const graphicsScreen = (id, name) => screen(id, name, [
   ['menu-back', {}], ['menu-title', { ...at(50, 48, 300, 30), text: 'Graphics' }], ...items([['Back', 'do:settings', { key: 'Esc' }]]),
   ...GRAPHICS.flatMap((row, i) => row ? [['menu-row', { name: row[0], ...at(254, 62 + i * 22 - (i > 3 ? 10 : 6), 336, 21), text: row[0], [row[2] ? 'value' : 'of']: row[1] }]] : []),
-  ['menu-note', { ...at(254, 288, 336, 12), text: desktop?.free ? 'Unlimited draws more pictures than your monitor shows' : 'Never faster than your monitor refreshes, a limit only slows it down' }]
+  ['menu-note', { ...at(254, 300, 336, 12), text: desktop?.free ? 'Unlimited draws more pictures than your monitor shows' : 'Never faster than your monitor refreshes, a limit only slows it down' }]
 ]);
 // Before the zombies: which map, `best` = the best score there
 export const deadScreen = (id, name, title) => screen(id, name + ', before it begins', [

@@ -28,7 +28,8 @@ export function graphicsChoices(stageOf) {
       get edges() { return worth('edges', level('edges')) + ' ×'; },
       get shadows() { return NAMES[level('shadows')]; },
       get corners() { return worth('corners', level('corners')) ? NAMES[level('corners')] : 'Off'; },
-      get glow() { return NAMES[level('glow')]; }
+      get glow() { return NAMES[level('glow')]; },
+      get film() { return graphics.film ? 'On' : 'Off'; }
     },
     turn(what, by) {
       if (what === 'fullscreen') fullscreen.toggle();
@@ -38,6 +39,7 @@ export function graphicsChoices(stageOf) {
         free?.set(to === FREE); graphics.limit(max(0, to));
       }
       else if (what === 'quality') graphics.choose(next(PICTURES, stageOf().quality, by));
+      else if (what === 'film') graphics.filmed(!graphics.film);
       else if (what === 'resolution') { const { full } = stageOf().picture; graphics.resolve(next(rowsOf(full), rowsNow(graphics.lines, full), by)); }
       else if (Object.hasOwn(DETAILS, what)) {
         const steps = stepsOf(what), now = worth(what, level(what));
