@@ -5,6 +5,12 @@ export default [
     ['Skyscraper: every floor is twice as large, with more to climb, vault and slide under, more lamps and more places where zombies climb over the edge', 'Mrakodrap: každé patro je dvakrát větší, je na něm víc věcí na výlezy, přeskoky a skluzy, víc lamp a víc míst, kudy zombíci lezou přes okraj'],
     ['Skyscraper: the biggest zombies no longer get stuck in the stairs', 'Mrakodrap: největší zombíci se už nezasekávají na schodech']
   ] },
+  { version: '0.136.4', date: '2026-12-26', changes: [
+    ['Skyscraper: six kinds of toolboxes instead of a plain one, from an old steel one to a stack on wheels. Most are open and full of tools, more tools lie around them', 'Mrakodrap: místo jednoduché bedýnky na nářadí je tu šest druhů, od staré plechové po sestavu na kolečkách. Většina je otevřená a plná nářadí, další se válí kolem']
+  ] },
+  { version: '0.136.3', date: '2026-12-26', changes: [
+    ['Skyscraper: the cement mixer is modelled anew, with a ring of teeth, blades and wet cement inside, a motor, a wheel that tips it, a bucket and a shovel. Bullets fly between its legs', 'Mrakodrap: míchačka má úplně nový model s ozubeným věncem, lopatkami a mokrým betonem uvnitř, motorem, kolem na překlápění, kýblem a lopatou. Střely proletí mezi jejíma nohama']
+  ] },
   { version: '0.136.2', date: '2026-12-26', changes: [
     ['Skyscraper: the stands that hold pipes are detailed and come in three kinds, welded steel, scaffold tubes and timber, and bullets fly between their legs', 'Mrakodrap: stojany s trubkami jsou propracované a jsou tří druhů, ze svařené oceli, z lešenářských trubek a ze dřeva, a kulky mezi jejich nohama proletí']
   ] },
