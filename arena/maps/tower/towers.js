@@ -182,7 +182,7 @@ function room(k, rnd, { a, b }) {
     }
     // Shelves along the side, curtains at the glass
     k.within([side, 0, -D / 2 - 0.4], -s * PI / 2, () => { k.box('ply', 1.5, 2.1, 0.03, [0, 0, -0.14], { tint: '#5c4128' }); for (const u of [-0.75, 0.75]) k.box('ply', 0.04, 2.1, 0.3, [u, 0, 0], { tint: '#6b4a2c' }); for (let i = 0; i < 5; i++) { k.box('ply', 1.5, 0.035, 0.3, [0, 0.05 + i * 0.5, 0], { tint: '#6b4a2c' }); let u = -0.68; while (i < 4 && u < 0.6) { const q = rnd.of(0.05, 0.16); if (rnd() < 0.7) k.box('paper', q - 0.01, rnd.of(0.22, 0.4), 0.2, [u + q / 2, 0.085 + i * 0.5, 0], { tint: rnd.pick([...CLOTH, '#c9c2ae', '#22262a']), turn: [0, 0, rnd() < 0.2 ? 0.14 : 0] }); u += q; } } });
-    if (!office) { const c = rnd.pick(CLOTH); for (const q of [-1, 1]) k.put('paper', hanging(rnd.of(0.5, 1), HIGH - 0.35, rnd, { nx: 16, ny: 2, fold: 0.07, blow: 0 }), [q * (w / 2 - 0.42), HIGH / 2, -0.28], { tint: c }); k.put('paper', new THREE.PlaneGeometry(w - 0.2, 0.3), [0, HIGH - 0.32, -0.2], { tint: c }); }
+    if (!office) k.inside([], 0.85, () => { const c = rnd.pick(CLOTH); for (const q of [-1, 1]) k.put('paper', hanging(rnd.of(0.5, 1), HIGH - 0.35, rnd, { nx: 16, ny: 2, fold: 0.07, blow: 0 }), [q * (w / 2 - 0.42), HIGH / 2, -0.28], { tint: c }); k.put('paper', new THREE.PlaneGeometry(w - 0.2, 0.3), [0, HIGH - 0.32, -0.2], { tint: c }); });   // light comes through curtains
   }));
 }
 
@@ -269,7 +269,7 @@ async function loop(m, person, o, fine, rest) {
         });
         for (const v of walls) on(v, y, () => {
           const p = { long: v.long, seen: v.seen, fine, frame, fins, paint, up: i, calm: v.front };
-          if (open) openWall(k, rnd, { ...p, burnt: what === 'f' && v.front }); else if (what === 't') scaffold(k, rnd, p); else glassWall(k, rnd, { ...p, on: what === 'b' ? 0.72 : 0.12 });
+          if (open) openWall(k, rnd, { ...p, burnt: what === 'f' && v.front }); else if (what === 't') scaffold(k, rnd, p); else glassWall(k, rnd, { ...p, on: what === 'b' ? 0.8 : 0.3 });
           if (!v.seen) return;
           if (what === 'l') { for (const u of [-0.32, 0.02, 0.34]) if (fine) flood(k, [u * v.long, 0, -2.4], rnd.of(-0.6, 0.6) + PI * floor(rnd() * 2)); else k.box('flood', 0.8, 0.26, 0.05, [u * v.long, 2, -2.4], { uv: 'own' });
             // Bulbs on a cable that sags from beam to beam
@@ -293,18 +293,18 @@ async function loop(m, person, o, fine, rest) {
   await kit.finish();
   return scene.children.slice();
 }
+let made = null;   // the shapes are the same on every floor, so they are made once for the page
 // Drawn in this order, all before what is see-through near the player
 const LATER = { pane: -5, sheet: -4, net: -4, wire: -4, blood: -3, grime: -3, smoke: -2, flame: -1 };
 export async function createTowers(scene, m, person) {
   const rest = pace();
-  for (const o of TOWERS) for (const [fine, where] of [[true, FINE], [false, PLAIN]]) {
-    const parts = await loop(m, person, o, fine, rest);
-    for (const { geometry, material, name } of parts) for (const i of where) {
-      const mesh = new THREE.Mesh(geometry, material);
+  if (!made) { const all = []; for (const o of TOWERS) for (const [fine, where] of [[true, FINE], [false, PLAIN]]) { all.push({ o, where, parts: await loop(m, person, o, fine, rest) }); await rest(); } made = all; }
+  for (const { o, where, parts } of made) {
+    for (const { geometry, name } of parts) for (const i of where) {
+      const mesh = new THREE.Mesh(geometry, m[name]);
       mesh.name = name; mesh.position.set(o.at[0] - FAR, i * LOOP, o.at[1] - FAR); mesh.updateMatrix(); mesh.matrixAutoUpdate = false; mesh.renderOrder = LATER[name] ?? 0;
       scene.add(mesh);
     }
-    await rest();
   }
   return { update(dt) { const { clock } = m.flame.userData; clock.value = (clock.value + dt) % 600; } };
 }
