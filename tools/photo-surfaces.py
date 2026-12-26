@@ -13,6 +13,8 @@ PHOTOS = {
     'sand': ['gravelly_sand', 2.48, False, 1024], 'grass': ['leafy_grass', 2, False, 1024], 'leaves': ['forest_leaves_02', 3, False, 1024],
     'mud': ['brown_mud_03', 1.3, False, 1024], 'asphalt': ['asphalt_02', 3, False, 1024], 'timber': ['rough_wood', 0.5, True, 1024],
     'planks': ['raw_plank_wall', 1.87, False, 1024], 'bark': ['pine_bark', 2, False, 1024], 'parquet': ['herringbone_parquet', 3.4, False, 1024], 'rosewood': ['rosewood_veneer1', 2.43, True, 1024], 'leather': ['leather_red_02', 0.6, False, 512],
+    'litter': ['leaves_forest_ground', 2, False, 1024], 'trail': ['rocky_trail', 2, False, 1024], 'mossy': ['mossy_rock', 2, False, 1024], 'iron': ['worn_corrugated_iron', 1.6, False, 1024],
+    'chips': ['wood_chips', 1.5, False, 1024], 'pine': ['coated_pine', 1.4, False, 1024], 'falu': ['wood_peeling_paint_weathered', 1.2, False, 1024],
 }
 AMBIENT = {
     'glazed': ['Tiles133C', 1.8, False, 1024], 'terrazzo': ['Tiles040', 2.4, False, 1024], 'checker': ['Tiles012', 1.6, False, 1024], 'speckled': ['Terrazzo001', 1.2, False, 1024],
@@ -23,12 +25,15 @@ AMBIENT = {
 SLABS = {'marble', 'blackmarble'}               # cut into 2 x 2 slabs, each one a different part of the stone, with thin joints
 GREY = {'linen', 'knit', 'hide', 'pile', 'wallpaint'}   # only light and dark, their colour is the tint of the thing
 CALM = {'enamel': 0.42, 'speckled': 0.5, 'veneer': 0.6}   # these are shown with only a part of their contrast, on things of every colour it would be too much
+WOOD = {'pine': [0.80, 0.63, 0.43], 'chips': [0.78, 0.61, 0.40]}   # fresh wood without varnish: only light and dark are taken, and what is dark is redder
+PAINT = {'falu': [0.40, 0.105, 0.075]}   # its paint gets this colour, the bare wood under it stays
 here = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'duel', 'maps', 'surfaces')
 source, total, lines = sys.argv[1], 0, []
 light = lambda v: np.where(v <= 0.04045, v / 12.92, ((v + 0.055) / 1.055) ** 2.4)
 
 def read(id, kind, size, turned):
     file = os.path.join(source, f'{id}.{kind}.jpg')
+    if not os.path.exists(file): file = os.path.join(source, f'{id}_{({"Diffuse": "diff"}).get(kind, kind)}_1k.jpg')   # the 1K files have other names
     if id in [a[0] for a in AMBIENT.values()]:
         other = lambda k: os.path.join(source, f'{id}_{k}.jpg')
         if kind == 'arm':   # put together from two pictures
@@ -127,6 +132,10 @@ for name, (id, metres, turned, size) in {**PHOTOS, **AMBIENT}.items():
         d = np.abs((np.arange(size) + 0.5) % half - half / 2) - half / 2 + size / 1024 * 1.6; joint = np.clip(np.maximum(d[None, :], d[:, None]) * 1024 / size, 0, 1)[..., None]
         color = color * (1 - joint) + np.array([0.42, 0.39, 0.35]) * joint * color.mean() ** 0.5
         arm[..., 1] = np.clip(arm[..., 1], 0.12, 1)
+    if name in WOOD and color is not None: k = color.mean(-1, keepdims=True); k = k / k.mean(); color = np.array(WOOD[name]) * k ** (np.array([0.8, 1.05, 1.35]) * (0.75 if name == 'pine' else 0.5))
+    if name in PAINT and color is not None:
+        bare = np.clip(((color[..., 0] - color[..., 2]) - 0.03) / 0.12, 0, 1)[..., None]; grey = color.mean(-1, keepdims=True)
+        color = np.array(PAINT[name]) * (0.35 + 0.65 * grey / grey.mean()) * (1 - bare) + (grey + (color - grey) * 0.45) * 0.9 * bare
     if name in GREY and color is not None: grey = color.mean(-1, keepdims=True); color = np.clip(np.repeat((1 + (grey / grey.mean() - 1) * (0.4 if name == 'pile' else 1)) * 0.72, 3, -1), 0, 1)
     mean, sheet = None, np.full((size * 5 // 2, size, 3), 0.5, np.float32)
     if color is not None:
