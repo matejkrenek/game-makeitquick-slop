@@ -54,12 +54,12 @@ const SHOTS = {
     s.input.press('Space');
     while (s.work.t < t + 2) step(1);
   },
-  // Before the block one gets onto from the yellow wall
+  // Before the high block one climbs onto
   async tutorial({ step, look, open }) {
     const s = await open('/tutorial/view.js', 'createTutorialStage', 'tutorial');
     s.shooter.use('weapon-1');
-    while (s.course.now.id !== 'wallvault') s.next();
-    step(60); s.person.position.set(5.2, 0, -2.2); look(7.1, 1.35, 6); step(40);
+    while (s.course.now.id !== 'climb') s.next();
+    step(60); s.person.position.set(-7.6, 0, -18.6); look(-5.9, 1.35, -10); step(40);
   }
 };
 

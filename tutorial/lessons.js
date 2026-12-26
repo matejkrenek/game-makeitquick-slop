@@ -2,7 +2,7 @@
 //   const course = createCourse({ onDone(lesson, last) {} }); course.tell('slide'); course.tell('walk', 0.04); course.now.id
 // A lesson: name and text = what the player reads, keys = what to press, @action is its key by ui/keys.js, by = what counts, need = how much of it,
 //   tip = what it is good for, in the second line, times: true = it is counted one by one and shown as dots, at = [x, z, yaw] where somebody who skipped the last one goes on. The gates that open after them are in plan.js
-// What counts: `turn` rad the eyes went, `walk`, `run`, `crouch` and `crawl` m, `hit` a paper, `load`, `wall-vault` = up over an edge straight from a run along a wall, `fly-kick` = a kick in the air that hits, and moves by their ids in arena/style.js, see view.js
+// What counts: `turn` rad the eyes went, `walk`, `run`, `crouch` and `crawl` m, `hit` a paper, `load`, `fly-kick` = a kick in the air that hits, and moves by their ids in arena/style.js, see view.js
 export const LESSONS = [
   { id: 'look', name: 'Look around', text: 'Move the mouse', tip: 'Every move goes the way you look', keys: ['Mouse'], by: ['turn'], need: 2.2, at: [-12.8, 18.4, 0] },
   { id: 'walk', name: 'Walk', text: 'Come closer to the gate', tip: 'A gate opens when you know its move', keys: ['@up', '@left', '@down', '@right'], by: ['walk'], need: 3.5, at: [-12.8, 18.4, 0] },
@@ -18,7 +18,6 @@ export const LESSONS = [
   { id: 'flip', name: 'Flip', text: 'Jump twice, quickly', tip: 'Ahead, aside or back, the way you go', keys: ['@jump', '@jump'], by: ['frontflip', 'sideflip', 'backflip'], need: 1, at: [0, 2.8, 0] },
   { id: 'walljump', name: 'Wall jump', text: 'Run at the yellow wall, jump, and jump again at it', tip: 'The second jump pushes you off the wall', keys: ['@jump', '@jump'], by: ['wall-jump', 'wall-flip'], need: 1, at: [0, -4.2, 0] },
   { id: 'wallrun', name: 'Wall run', text: 'Sprint along the yellow wall and jump', tip: 'Keep going along it, you run by yourself', keys: ['@run', '@jump'], by: ['wallrun'], need: 1, at: [6.4, -17.4, Math.PI] },
-  { id: 'wallvault', name: 'Wall run into a vault', text: 'Run along the wall, at the block jump again', tip: 'From the wall you get straight over the edge', keys: ['@run', '@jump', '@jump'], by: ['wall-vault'], need: 1, at: [6.4, -3, Math.PI] },
   { id: 'kick', name: 'Kick', text: 'Hit the bag', tip: 'Look up or down for another kick', keys: ['@kick'], by: ['kick'], need: 3, times: true, at: [12.8, 14, 0] },
   { id: 'flykick', name: 'Flying kick', text: 'Sprint at the bag, jump and kick', tip: 'At full speed maybe with both feet', keys: ['@run', '@jump', '@kick'], by: ['fly-kick'], need: 1, at: [12.8, 14, 0] },
   { id: 'push', name: 'Push and strike', text: 'Hit the bag from near', tip: 'Palm, elbow or the pistol, each time another one', keys: ['@shove'], by: ['push'], need: 3, times: true, at: [12.8, 3.8, 0] },

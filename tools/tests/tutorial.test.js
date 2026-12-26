@@ -78,7 +78,7 @@ test('A gate stops everybody, also in a sprint with a jump, and lets them go onc
   assert.ok(p.position.z < 3.4);
 });
 test('No gate is got over from the walls or from what stands before it', () => {
-  for (const id of ['flip', 'walljump', 'wallrun', 'wallvault', 'climb']) for (const turn of [-1.2, -0.5, 0, 0.5, 1.2]) for (const every of [9, 23, 40]) {
+  for (const id of ['flip', 'walljump', 'wallrun', 'climb']) for (const turn of [-1.2, -0.5, 0, 0.5, 1.2]) for (const every of [9, 23, 40]) {
     const { p, go } = player(id), gate = GATES.find(g => g.after === id), way = gate.lane % 2 ? 1 : -1;
     let n = 0, high = 0;
     go(9, { till: () => { n++; if (n % every === 0 && !p.wallJump()) p.jump(); p.yaw = lesson(id).at[2] + turn * Math.sin(n / 50); high = Math.max(high, p.position.y); return false; } });
@@ -129,18 +129,12 @@ test('The yellow wall in the way gives a jump off it, and leaves room to go arou
   free('walljump'); q.position.x = LANES[2] + 2.1; on(4, { till: () => q.position.z < -14 });
   assert.ok(q.position.z < -14, `${q.position.z}`);
 });
-test('A run along the yellow walls begins at once, on both sides, and in the second part it goes over the block', () => {
-  for (const id of ['wallrun', 'wallvault']) for (const side of [-1, 1]) {
-    const { p, done, go } = player(id);
+test('A run along the yellow walls begins at once, on both sides', () => {
+  for (const side of [-1, 1]) {
+    const { p, done, go } = player('wallrun');
     p.position.x = LANES[3] + side * 2.1;
-    go(2, { till: () => p.position.z > (id === 'wallrun' ? -14 : 0) }); p.yaw = Math.PI + side * 0.35; go(0.12); p.jump();
-    go(0.4); p.yaw = Math.PI + side * 0.05;
-    assert.ok(done.includes('wallrun'), `${id} ${side}: ${done} ${p.position.x} ${p.position.z}`);
-    if (id === 'wallrun') continue;
-    go(1, { till: () => p.position.z > 5.05 });
-    const ran = !!p.wallrun; p.jump();
-    assert.ok(ran && p.vault, `${side}: ${done} ${p.position.y} ${p.position.z}`);
-    go(1.5); assert.ok(p.position.z > 7, `${p.position.z}`);
+    go(2, { till: () => p.position.z > -14 }); p.yaw = Math.PI + side * 0.35; go(0.12); p.jump(); go(0.4);
+    assert.ok(done.includes('wallrun'), `${side}: ${done} ${p.position.x} ${p.position.z}`);
   }
 });
 test('From the start of their lessons one comes to the bags, and they can be struck', () => {
