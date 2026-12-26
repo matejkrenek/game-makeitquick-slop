@@ -3,11 +3,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { CREDITS } from '../../data/credits.js';
-import { SONGS, ZOMBIES } from '../../sound/songs.js';
+import { SONGS } from '../../sound/songs.js';
+import { ZOMBIES } from '../../sound/zombies.js';
 
 const rows = CREDITS.flatMap(group => group.rows), text = rows.map(r => `${r.what} ${r.who}`).join('\n');
 test('every song is in the credits with its author, licence and page', () => {
-  for (const { title, by, licence, page } of [...SONGS, ...ZOMBIES].filter(s => s.page)) {
+  for (const { title, by, licence, page } of [...SONGS, ...ZOMBIES]) {
     assert.ok(rows.some(r => r.who === title && r.note === licence && r.page === page), title);
     assert.ok(text.includes(by), by);
   }
