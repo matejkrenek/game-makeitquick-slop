@@ -1,5 +1,6 @@
 // Everything that stands in the hospital, drawn around its middle with the back to -z. PIECES in plan.js says how large each is, DRAW has the same names. Everything goes into a kit of duel/maps/large/kit.js
 import * as THREE from 'three';
+import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { soft, upright } from '../../duel/maps/large/kit.js';
 import { GOODS, fitting, lining, ware } from './hospital-pictures.js';
 import { COMPUTER, display } from './hospital-screens.js';
@@ -12,6 +13,40 @@ export const STEEL = '#c3cac7', FRAME = '#d8ddd6';
 export const tube = (kit, points, r = 0.017, tint = STEEL, hit = 'metal') => kit.put('steel', pipe(points, r, 6), [0, 0, 0], { tint, hit });
 export const legs = (kit, w, d, h, r = 0.02, tint = STEEL) => { for (const a of [-1, 1]) for (const b of [-1, 1]) kit.put('steel', new THREE.CylinderGeometry(r, r, h, 8), [a * w / 2, h / 2, b * d / 2], { tint, hit: 'metal' }); };
 export const wheels = (kit, w, d) => { for (const a of [-1, 1]) for (const b of [-1, 1]) kit.put('rubber', new THREE.CylinderGeometry(0.06, 0.06, 0.03, 12).rotateZ(PI / 2), [a * w / 2, 0.06, b * d / 2], { tint: '#1c1e1f' }); };
+// ---- Finer shapes, for things one stands right in front of
+// A line [[x, y, z], ...] with round corners, r = how far from a corner it begins to turn
+export function bend(points, r = 0.04, n = 4) {
+  const p = points.map(q => new THREE.Vector3(...q)), out = [p[0]];
+  for (let i = 1; i < p.length - 1; i++) { const a = p[i - 1].clone().sub(p[i]), b = p[i + 1].clone().sub(p[i]), d = Math.min(r, a.length() * 0.48, b.length() * 0.48), from = a.setLength(d).add(p[i]), to = b.setLength(d).add(p[i]); for (let k = 0; k <= n; k++) { const t = k / n; out.push(from.clone().multiplyScalar((1 - t) ** 2).addScaledVector(p[i], 2 * t * (1 - t)).addScaledVector(to, t * t)); } }
+  return [...out, p.at(-1)];
+}
+export const ring = (r, seg = 10) => Array.from({ length: seg }, (_, i) => [r * cos(i * 2 * PI / seg), r * sin(i * 2 * PI / seg)]);
+// Corners of a rectangle w x h, cut round by r
+export const corners = (w, h, r, n = 3) => [[1, 1], [-1, 1], [-1, -1], [1, -1]].flatMap(([a, b], q) => Array.from({ length: n + 1 }, (_, i) => { const t = (q + i / n) * PI / 2; return [a * (w / 2 - r) + r * cos(t), b * (h / 2 - r) + r * sin(t)]; }));
+// A closed shape: `section` [[across, up], ...] drawn along `points` (vectors). size(i, n) = how large it is there
+export function sweep(points, section, { up = [0, 1, 0], size = () => 1 } = {}) {
+  const n = points.length, m = section.length, pos = [], index = [], N = new THREE.Vector3(...up), dir = i => points[Math.min(n - 1, i + 1)].clone().sub(points[Math.max(0, i - 1)]).normalize();
+  if (abs(N.dot(dir(0))) > 0.95) N.set(0, 0, 1);
+  points.forEach((p, i) => { const t = dir(i), k = size(i, n); N.addScaledVector(t, -N.dot(t)).normalize(); const B = t.clone().cross(N); for (const [u, v] of section) pos.push(...p.clone().addScaledVector(B, u * k).addScaledVector(N, v * k).toArray()); });
+  for (let i = 0; i < n - 1; i++) for (let j = 0; j < m; j++) { const a = i * m + j, b = i * m + (j + 1) % m; index.push(a, a + m, b, b, a + m, b + m); }
+  // Ends have corners of their own, so they stay flat
+  for (const [i, turn] of [[0, 0], [n - 1, 1]]) { const c = pos.length / 3; pos.push(...points[i].toArray(), ...pos.slice(i * m * 3, (i + 1) * m * 3)); for (let j = 0; j < m; j++) { const a = c + 1 + j, b = c + 1 + (j + 1) % m; index.push(c, turn ? b : a, turn ? a : b); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(index); g.computeVertexNormals(); return g;
+}
+export const rod = (kit, points, r = 0.012, { r: turn = 0.045, seg = 10, name = 'steel', n = 4, ...o } = {}) => kit.put(name, sweep(bend(points, turn, n), ring(r, seg)), [0, 0, 0], { tint: STEEL, ...o });
+// A moulded sheet w x h, d thick, with round corners r and holes [x, y, w, h], around its middle and facing z. Made once for the page
+const moulds = new Map();
+export function mould(w, h, d, { r = 0.04, holes = [], soft: cut = 0.006, n = 5 } = {}) {
+  const key = JSON.stringify([w, h, d, r, holes, cut, n]);
+  if (!moulds.has(key)) {
+    const e = cut * 0.999, line = (what, a, b, c, q, x = 0, y = 0) => { what.setFromPoints(corners(a, b, q, n).map(([u, v]) => new THREE.Vector2(u + x, v + y))); what.closePath(); return what; };
+    const shape = line(new THREE.Shape(), w - 2 * e, h - 2 * e, 0, Math.max(0.002, r - e)); for (const [x, y, a, b] of holes) shape.holes.push(line(new THREE.Path(), a + 2 * e, b + 2 * e, 0, Math.min(a, b) * 0.49 + e, x, y));
+    moulds.set(key, toCreasedNormals(new THREE.ExtrudeGeometry(shape, { depth: d - 2 * cut, bevelEnabled: true, bevelSize: cut, bevelThickness: cut, bevelSegments: n > 3 ? 2 : 1, curveSegments: n }).translate(0, 0, cut - d / 2), 0.7));
+  }
+  return moulds.get(key);
+}
+// A wheel around x, r large and w wide, with a round tread
+export const tyre = (r, w, seg = 18) => new THREE.LatheGeometry([[r * 0.55, -w / 2], [r * 0.9, -w / 2], [r, -w * 0.22], [r, w * 0.22], [r * 0.9, w / 2], [r * 0.55, w / 2]].map(([a, b]) => new THREE.Vector2(a, b)), seg).rotateZ(-PI / 2);
 // The head of the bed looks to -z
 export function bed(kit, rnd, { sheet = true } = {}) {
   const o = { tint: FRAME, hit: 'metal' };
@@ -41,19 +76,56 @@ export function locker(kit, w, h, d, tint = '#8fa09a', doors = 2) {
   kit.block('steel', w, h, d, [0, 0, 0], 'metal', { tint, edge: 0.012 });
   for (let i = 0; i < doors; i++) { const u = -w / 2 + (i + 0.5) * w / doors; kit.box('steel', w / doors - 0.03, h - 0.1, 0.012, [u, 0.05, d / 2 + 0.004], { tint, edge: 0.004 }); kit.box('steel', 0.02, 0.12, 0.02, [u + w / doors * 0.35, h * 0.52, d / 2 + 0.02], { tint: '#e0e4e0', edge: 0 }); }
 }
-function wheelchair(kit) {
-  const dark = '#23282b';
-  for (const s of [-1, 1]) { kit.put('rubber', new THREE.TorusGeometry(0.29, 0.02, 7, 28).rotateY(PI / 2), [s * 0.28, 0.31, 0.12], { tint: '#17191a', hit: 'rubber' }); for (let i = 0; i < 4; i++) kit.put('steel', new THREE.BoxGeometry(0.008, 0.56, 0.008), [s * 0.28, 0.31, 0.12], { turn: [i * PI / 4, 0, 0], tint: STEEL }); tube(kit, [[s * 0.24, 0.12, -0.34], [s * 0.24, 0.46, -0.28], [s * 0.24, 0.48, 0.2], [s * 0.24, 0.92, 0.27], [s * 0.24, 0.94, 0.38]], 0.013); tube(kit, [[s * 0.24, 0.48, -0.24], [s * 0.24, 0.7, -0.22], [s * 0.24, 0.7, 0.2]], 0.013); }
-  kit.box('leather', 0.46, 0.04, 0.44, [0, 0.46, -0.02], { tint: dark, hit: 'cloth' }); kit.put('leather', new THREE.BoxGeometry(0.46, 0.42, 0.03), [0, 0.72, 0.23], { turn: [0.15, 0, 0], tint: dark, hit: 'cloth' });
-  stands(kit, 0.6, 0.7, 0.72, [0, 0, 0.02], 'metal');
+// It folds: two slings between two frames of tubes and a cross under the seat. Whoever sits in it looks to +z
+function wheelchair(kit, rnd) {
+  const skin = rnd.pick(['#20262a', '#1f2d40', '#46201f']), frame = { tint: rnd.pick(['#c3cac7', '#c3cac7', '#5f7686']), hit: 'metal' }, chrome = { tint: '#e4e9e6' }, black = { tint: '#17191a', hit: 'rubber' }, dark = { tint: '#2a2f31' }, X = 0.225, HUB = 0.305, up = rnd() < 0.4 ? rnd.pick([-1, 1]) : 0;
+  const disc = (name, r, w, at, o, seg = 14) => kit.put(name, new THREE.CylinderGeometry(r, r, w, seg).rotateZ(PI / 2), at, o), across = (y, z, bulge, n = 7) => Array.from({ length: n }, (_, i) => { const u = i / (n - 1) * 2 - 1, k = 1 - u * u; return new THREE.Vector3(u * (X - 0.006), y + (bulge[0] ?? 0) * k, z + (bulge[1] ?? 0) * k); });
+  kit.within([0, 0, -0.035], 0, () => {
+    for (const s of [-1, 1]) {
+      const x = s * X, w = s * 0.274, z = -0.12;
+      // The large wheel: a tyre, a rim, crossed spokes, a hub and a ring for the hands
+      kit.put('rubber', new THREE.TorusGeometry(0.288, 0.017, 7, 36).rotateY(PI / 2), [w, HUB, z], black);
+      kit.put('steel', new THREE.TorusGeometry(0.269, 0.009, 5, 36).rotateY(PI / 2), [w, HUB, z], { ...chrome, hit: 'metal' });
+      kit.put('steel', new THREE.TorusGeometry(0.247, 0.0075, 5, 32).rotateY(PI / 2), [w + s * 0.036, HUB, z], chrome);
+      const at = (a, r, u) => [w + u, HUB + r * sin(a), z + r * cos(a)], turn = rnd() * 2;
+      for (let i = 0; i < 20; i++) { const a = turn + i * PI / 10, side = i % 2 ? 0.02 : -0.02; bar(kit, 'steel', at(a + (i % 4 < 2 ? 0.9 : -0.9), 0.024, side), at(a, 0.266, 0), 0.0016, { ...chrome, seg: 3 }); }
+      for (let i = 0; i < 6; i++) { const a = turn + i * PI / 3; bar(kit, 'steel', at(a, 0.266, 0), at(a, 0.248, s * 0.036), 0.004, { ...chrome, seg: 5 }); }
+      disc('steel', 0.027, 0.006, [w - 0.02, HUB, z], chrome); disc('steel', 0.027, 0.006, [w + 0.02, HUB, z], chrome); disc('steel', 0.015, 0.075, [w - s * 0.008, HUB, z], { tint: '#8b9390' }); disc('plastic', 0.018, 0.012, [w + s * 0.032, HUB, z], dark);
+      // The frame: the post with a handle, the rail of the seat that goes down to the feet, the lower rail, the arm
+      rod(kit, [[x, 0.14, -0.2], [x, 0.9, -0.265], [x, 0.915, -0.39]], 0.0125, { ...frame, r: 0.05, n: 5 });
+      kit.put('rubber', sweep(Array.from({ length: 10 }, (_, i) => new THREE.Vector3(x, 0.9025 + i * 0.0012, -0.3 - i * 0.0105)), ring(0.018, 10), { size: i => i === 9 ? 0.8 : i % 2 ? 0.9 : 1 }), [0, 0, 0], black);
+      rod(kit, [[x, 0.465, -0.225], [x, 0.465, 0.24], [x, 0.13, 0.375]], 0.0125, { ...frame, r: 0.07, n: 6 });
+      rod(kit, [[x, 0.2, -0.2], [x, 0.2, 0.18], [x, 0.462, 0.18]], 0.0115, { ...frame, r: 0.05 });
+      rod(kit, [[x, 0.66, -0.245], [x, 0.685, -0.2], [x, 0.685, 0.1], [x, 0.47, 0.13]], 0.011, { ...frame, r: 0.05 });
+      kit.put('leather', sweep([-0.19, -0.18, 0.06, 0.07].map(v => new THREE.Vector3(x, 0.71, v)), corners(0.052, 0.034, 0.014), { size: i => i % 3 ? 1 : 0.78 }), [0, 0, 0], { tint: skin, hit: 'cloth' });
+      kit.put('plastic', mould(0.29, 0.17, 0.007, { r: 0.03, soft: 0.002, n: 4 }), [x + s * 0.006, 0.582, -0.05], { turn: [0, PI / 2, 0], ...dark });
+      for (const [y, v] of [[0.465, -0.222], [0.2, -0.205], [0.465, 0.18], [0.2, 0.17], [0.68, -0.246]]) disc('steel', 0.017, 0.031, [x, y, v], { tint: '#7d8886' }, 10);   // where tubes are joined
+      kit.put('steel', mould(0.075, 0.15, 0.012, { r: 0.02, soft: 0.002, n: 3 }), [x + s * 0.014, 0.29, -0.155], { turn: [0, PI / 2, 0], tint: '#7d8886' });
+      // The brake: a clamp, a lever and its grip
+      kit.put('steel', mould(0.05, 0.04, 0.014, { r: 0.01, soft: 0.002, n: 2 }), [x + s * 0.02, 0.45, 0.14], { turn: [0, PI / 2, 0], tint: '#7d8886' }); rod(kit, [[x + s * 0.026, 0.44, 0.14], [x + s * 0.03, 0.52, 0.17], [x + s * 0.03, 0.585, 0.165]], 0.006, { ...chrome, seg: 7 }); rod(kit, [[x + s * 0.03, 0.56, 0.166], [x + s * 0.03, 0.605, 0.164]], 0.011, { ...black, name: 'rubber', seg: 8 }); rod(kit, [[x + s * 0.02, 0.44, 0.135], [x + s * 0.062, 0.435, 0.128]], 0.007, { ...chrome, seg: 6 });
+      // The small wheel in its fork turns where it wants
+      kit.within([x, 0, 0.185], rnd.of(-0.7, 0.7), () => { kit.put('steel', new THREE.CylinderGeometry(0.015, 0.015, 0.07, 10), [0, 0.2, 0], { tint: '#7d8886' }); kit.put('steel', mould(0.05, 0.045, 0.014, { r: 0.012, soft: 0.003, n: 3 }), [0, 0.163, -0.012], { turn: [PI / 2, 0, 0], ...frame }); for (const q of [-1, 1]) kit.put('steel', mould(0.026, 0.11, 0.005, { r: 0.012, soft: 0.001, n: 3 }), [q * 0.02, 0.118, -0.024], { turn: [0, PI / 2, 0.22], ...frame }); kit.put('rubber', tyre(0.074, 0.026, 18), [0, 0.074, -0.036], black); disc('plastic', 0.043, 0.02, [0, 0.074, -0.036], { tint: '#8b9390' }); disc('steel', 0.008, 0.05, [0, 0.074, -0.036], chrome, 8); });
+      // A plate for the foot, somebody may have folded one up, and a strap behind the heel
+      kit.within([x, 0.118, 0.378], 0, () => { const folded = up === s; kit.put('plastic', mould(0.15, 0.17, 0.014, { r: 0.022, soft: 0.004, n: 4 }), folded ? [-s * 0.03, 0.085, 0.01] : [-s * 0.085, 0, 0.015], { turn: folded ? [0, PI / 2 - s * 0.1, 0] : [PI / 2 - 0.14, 0, 0], ...dark, hit: 'metal' }); if (!folded) for (let i = 0; i < 4; i++) kit.put('rubber', new THREE.BoxGeometry(0.11, 0.004, 0.008), [-s * 0.085, 0.0105 - (i - 1.5) * 0.004, 0.015 + (i - 1.5) * 0.034], { turn: [0.14, 0, 0], tint: '#17191a' }); rod(kit, [[0, -0.004, -0.07], [0, -0.004, 0.08]], 0.009, { ...frame, seg: 8 }); if (!folded) kit.put('leather', sweep(bend([[-s * 0.015, 0.03, -0.055], [-s * 0.05, 0.04, -0.085], [-s * 0.12, 0.04, -0.085], [-s * 0.155, 0.01, -0.04]], 0.04, 3), corners(0.003, 0.028, 0.0014, 1)), [0, 0, 0], { tint: skin }); });
+      // Its cross under the seat
+      for (const v of [-0.1, 0.1]) bar(kit, 'steel', [-x, 0.215, v + s * 0.012], [x, 0.445, v + s * 0.012], 0.0095, { ...frame, seg: 8 });
+    }
+    for (const v of [-0.1, 0.1]) kit.put('steel', new THREE.CylinderGeometry(0.014, 0.014, 0.046, 10).rotateX(PI / 2), [0, 0.33, v], { tint: '#7d8886' });
+    // The slings give way in the middle
+    kit.put('leather', sweep(across(0.482, 0, [-0.028]), corners(0.42, 0.026, 0.011)), [0, 0, 0], { tint: skin, hit: 'cloth' }); for (const v of [-0.19, 0.19]) kit.put('leather', sweep(across(0.4955, v, [-0.028]), ring(0.0045, 5)), [0, 0, 0], { tint: skin });
+    kit.within([0, 0.68, -0.243], 0, () => { const turn = [-0.086, 0, 0]; kit.put('leather', sweep(across(0, 0, [0, -0.035]), corners(0.024, 0.41, 0.01)), [0, 0, 0], { turn, tint: skin, hit: 'cloth' }); for (const y of [-0.19, -0.065, 0.065, 0.19]) kit.put('leather', sweep(across(y, 0.0125, [0, -0.035]), ring(0.0035, 5)), [0, 0, 0], { turn, tint: skin }); kit.put('leather', mould(0.3, 0.2, 0.012, { r: 0.02, n: 3 }), [0, -0.06, -0.046], { turn, tint: skin }); });
+    for (const s of [-1, 1]) for (let i = 0; i < 4; i++) kit.put('steel', new THREE.CylinderGeometry(0.007, 0.007, 0.005, 8), [s * (X - 0.01), 0.4965, -0.15 + i * 0.1], chrome);
+  });
+  stands(kit, 0.62, 0.72, 0.9, [0, 0, 0], 'metal');
 }
 function table(kit, w, d, h = 0.76, tint = '#cfd3ca') { kit.box('plastic', w, 0.035, d, [0, h - 0.035, 0], { tint, hit: 'wood' }); legs(kit, w - 0.12, d - 0.12, h - 0.035, 0.018); stands(kit, w, h, d, [0, 0, 0], 'wood'); }
 export function stool(kit) { kit.box('plastic', 0.4, 0.03, 0.4, [0, 0.44, 0], { tint: '#b3693c', edge: 0.012 }); kit.put('plastic', new THREE.BoxGeometry(0.4, 0.34, 0.025), [0, 0.68, 0.2], { turn: [0.12, 0, 0], tint: '#b3693c' }); legs(kit, 0.34, 0.34, 0.44, 0.012); }
 // A row of chairs that are joined, their backs to -z
 function chairs(kit, n) { const w = n * 0.56; kit.box('steel', w, 0.05, 0.06, [0, 0.36, 0], { tint: '#5a6361', hit: 'metal' }); for (const s of [-1, 1]) { kit.box('steel', 0.05, 0.36, 0.06, [s * (w / 2 - 0.3), 0, 0], { tint: '#5a6361', hit: 'metal' }); kit.box('steel', 0.05, 0.04, 0.5, [s * (w / 2 - 0.3), 0, 0], { tint: '#5a6361' }); } for (let i = 0; i < n; i++) { const x = -w / 2 + (i + 0.5) * 0.56; kit.box('plastic', 0.48, 0.05, 0.44, [x, 0.41, 0.04], { tint: '#3f6e7c', edge: 0.02, hit: 'wood' }); kit.put('plastic', new THREE.BoxGeometry(0.48, 0.42, 0.035), [x, 0.68, -0.2], { turn: [-0.14, 0, 0], tint: '#3f6e7c', hit: 'wood' }); } stands(kit, w, 0.46, 0.5, [0, 0, 0.02], 'wood'); stands(kit, w, 0.42, 0.14, [0, 0.46, -0.2], 'wood'); }
 function plant(kit) { kit.put('plastic', upright([[0, 0], [0, 0.2], [0.5, 0.28], [0.5, 0.24], [0.44, 0]], 20), [0, 0, 0], { tint: '#77847d', hit: 'tile' }); stands(kit, 0.5, 0.5, 0.5, [0, 0, 0], 'tile'); for (let i = 0; i < 9; i++) { const a = i * 2.4; kit.put('bark', pipe([[0, 0.4, 0], [cos(a) * 0.12, 0.9, sin(a) * 0.12], [cos(a) * 0.4, 1.1 + (i % 4) * 0.13, sin(a) * 0.4]], 0.009, 5), [0, 0, 0], { uv: 'own' }); } }
-// Somebody under a sheet, along z
-export function body(kit, [x, y, z]) { const g = new THREE.PlaneGeometry(0.74, 1.86, 18, 36).rotateX(-PI / 2), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const u = p.getX(i) / 0.3, v = p.getZ(i), w = v < -0.62 ? 0.42 : v < -0.45 ? 0.6 : v < 0.1 ? 0.95 : 0.7, high = v < -0.62 ? 0.21 * Math.sqrt(max(0, 1 - ((v + 0.75) / 0.17) ** 2)) : v > 0.72 ? 0.2 : 0.22 - 0.08 * soft(-0.1, 0.6, v); p.setY(i, max(0.012, high * Math.sqrt(max(0, 1 - (u / w) ** 2)) * Math.sqrt(max(0, 1 - (v / 0.93) ** 10))) + 0.006 * sin(v * 23 + u * 5)); } g.computeVertexNormals(); kit.put('cloth', g, [x, y, z], { tint: '#c4c8bd' }); kit.shape(new THREE.BoxGeometry(0.42, 0.17, 1.6), [x, y + 0.085, z], 'cloth'); }
+// Somebody under a sheet, along z. under() = how high the sheet lies x to the side and v from the middle, the head at -0.75
+export const under = (x, v) => { const u = x / 0.3, w = v < -0.62 ? 0.42 : v < -0.45 ? 0.6 : v < 0.1 ? 0.95 : 0.7, high = v < -0.62 ? 0.21 * Math.sqrt(max(0, 1 - ((v + 0.75) / 0.17) ** 2)) : v > 0.72 ? 0.2 : 0.22 - 0.08 * soft(-0.1, 0.6, v); return max(0.012, high * Math.sqrt(max(0, 1 - (u / w) ** 2)) * Math.sqrt(max(0, 1 - (v / 0.93) ** 10))) + 0.006 * sin(v * 23 + u * 5); };
+export function body(kit, [x, y, z]) { const g = new THREE.PlaneGeometry(0.74, 1.86, 18, 36).rotateX(-PI / 2), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, under(p.getX(i), p.getZ(i))); g.computeVertexNormals(); kit.put('cloth', g, [x, y, z], { tint: '#c4c8bd' }); kit.shape(new THREE.BoxGeometry(0.42, 0.17, 1.6), [x, y + 0.085, z], 'cloth'); }
 // A bag with somebody in it. k = any number, no two lie the same
 export function bag(kit, k, tint = '#2b3431') {
   const g = new THREE.PlaneGeometry(0.8, 2.04, 22, 44).rotateX(-PI / 2), p = g.attributes.position;

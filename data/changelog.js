@@ -4,6 +4,10 @@ export default [
   { version: '0.67.0', date: '2026-12-26', changes: [
     ['Alarm in the hospital: during one wave on every floor the power goes out, red lights flash and a siren howls until the wave is over', 'Poplach v nemocnici: při jedné vlně na každém patře vypadne proud, blikají červená světla a houká siréna, dokud vlna neskončí']
   ] },
+  { version: '0.66.3', date: '2026-12-26', changes: [
+    ['The bed of the intensive care in the hospital is drawn in detail: moulded rails, a bent mattress, folds of the blanket, wheels with brakes and a chart at the feet', 'Lůžko na JIP v nemocnici je propracované: tvarované bočnice, ohnutá matrace, záhyby deky, kolečka s brzdami a karta pacienta v nohách'],
+    ['So is the wheelchair: wheels with spokes, a sagging seat, brakes, footrests and handles', 'Stejně tak invalidní vozík: kola s dráty, prověšený sedák, brzdy, stupačky a madla']
+  ] },
   { version: '0.66.2', date: '2026-12-26', changes: [
     ['X-rays in the hospital are real ones: a chest, a skull, a hand and a scan of a head', 'Rentgenové snímky v nemocnici jsou skutečné: hrudník, lebka, ruka a CT hlavy']
   ] },
