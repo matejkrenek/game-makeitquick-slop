@@ -5,6 +5,7 @@ import { SMALL, cable } from './lines.js';
 import { glass } from './glass.js';
 import { board } from './signs.js';
 import { PIECES } from './plan.js';
+import { bucket, pail } from './buckets.js';
 import { steelBox, toolbox } from './toolbox.js';
 
 const { PI, sin, cos } = Math, YELLOW = '#d39a16', ORANGE = '#c4581a', BLACK = '#1d2022', GREY = '#7f878a', PALE = '#c4c8c5';
@@ -133,7 +134,7 @@ export const DRAWN = {
     const [[w, h, d]] = PIECES.drywall; pallet(kit, rnd, w, d);
     for (let i = 0; i < 24; i++) kit.box('plaster', w - 0.03, 0.033, d - 0.03, [rnd.of(-0.015, 0.015), 0.14 + i * 0.0355, rnd.of(-0.015, 0.015)], { tint: shade(rnd, i % 2 ? '#c9cabd' : '#a3b0a2', 0.05), edge: 0 });
     for (const x of [-0.7, 0.7]) { kit.box('rubber', 0.025, 0.006, d, [x, h - 0.005, 0], { tint: BLACK, edge: 0 }); for (const s of [-1, 1]) kit.box('rubber', 0.025, h - 0.14, 0.006, [x, 0.14, s * d / 2], { tint: BLACK, edge: 0 }); }
-    cyl(kit, 'plastic', 0.14, 0.26, [0.6, h + 0.13, 0.2], { r2: 0.16, seg: 18, tint: '#c9cbc6' }); kit.box('ply', 0.5, 0.02, 0.12, [-0.4, h, -0.1], { turn: 0.5, tint: '#a58c62', edge: 0, uv: 'grain' });
+    kit.within([0.6, h, 0.2], 0.3, () => pail(kit, rnd)); kit.box('ply', 0.5, 0.02, 0.12, [-0.4, h, -0.1], { turn: 0.5, tint: '#a58c62', edge: 0, uv: 'grain' });
   },
   // A bench with a saw, what the joiner left
   bench(kit, rnd) {
@@ -192,7 +193,7 @@ export const DRAWN = {
 // ---- Small things on the ground ----
 export const LITTER = {
   cone(kit, rnd) { const lies = rnd() < 0.35; kit.within([0, lies ? 0.14 : 0, 0], lies ? [0, 0, PI / 2 - 0.25] : 0, () => { kit.box('rubber', 0.36, 0.03, 0.36, [0, 0, 0], { tint: BLACK, edge: 0.01 }); cyl(kit, 'plastic', 0.13, 0.46, [0, 0.26, 0], { r2: 0.025, seg: 18, tint: '#c8451a' }); cyl(kit, 'plastic', 0.096, 0.1, [0, 0.27, 0], { r2: 0.073, seg: 18, tint: '#d9dbd6' }); }); },
-  bucket(kit, rnd) { const tint = rnd.pick(['#1f2224', '#c9cbc6', '#b8761c']); cyl(kit, 'plastic', 0.13, 0.28, [0, 0.14, 0], { r2: 0.16, seg: 20, tint }); cyl(kit, 'concrete', 0.148, 0.004, [0, 0.283, 0], { seg: 20, tint: '#8d8b84' }); kit.put('iron', new THREE.TorusGeometry(0.155, 0.005, 5, 18, PI), [0, 0.26, 0], { tint: PALE, turn: [0.9, 0, 0] }); if (rnd() < 0.6) bar(kit, 'ply', [0.03, 0.2, 0], [0.12, 0.62, 0.05], 0.012, { tint: '#a58c62' }); },
+  bucket,
   cans(kit, rnd) { for (let i = 0; i < 4; i++) { const x = (i % 2) * 0.24 + rnd.of(-0.03, 0.03), z = (i > 1) * 0.23; cyl(kit, 'iron', 0.1, 0.22, [x, 0.11, z], { seg: 18, tint: '#a9b0b2' }); cyl(kit, 'painted', 0.101, 0.13, [x, 0.11, z], { seg: 18, tint: rnd.pick(['#7d3a26', '#d7dad8', '#2f6a86', '#b98a1e']) }); } },
   tools: toolbox,
   shovel(kit, rnd) { bar(kit, 'ply', [-0.5, 0.03, 0], [0.45, 0.05, 0], 0.016, { tint: '#a58c62' }); kit.box('iron', 0.3, 0.008, 0.23, [0.62, 0.02, 0], { tint: '#8d9598', edge: 0, turn: [0, 0, 0.06] }); kit.box('ply', 0.03, 0.03, 0.14, [-0.51, 0.015, 0], { tint: '#8a7350' }); },
