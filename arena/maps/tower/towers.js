@@ -295,6 +295,7 @@ async function loop(m, person, o, fine, rest) {
   kit.within([FAR, 0, FAR], 0, () => on(main, 0, () => { const rnd = dice(seed), u = main.long / 2 - 2; hoist(k, rnd, { x: -u - 0.6, out: 0.8, fine, paint, floors }); chute(k, rnd, { x: u, out: 1, fine }); }));
   await rest();
   await kit.finish();
+  for (const { geometry } of scene.children) geometry.runs.bulky = 0;   // so far away that finding out first what hides what costs more than it saves
   return scene.children.slice();
 }
 let made = null;   // the shapes are the same on every floor, so they are made once for the page
