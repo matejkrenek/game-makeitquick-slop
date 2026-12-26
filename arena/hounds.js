@@ -51,7 +51,7 @@ export function createHounds({ clear, voice, blow, random = Math.random }) {
       const d = one.data.pack, p = pack(one), at = one.position, goal = to.position, { drags, lost } = legsOf(one), plan = { goal: null, speed: 1, hunch: 0, stares: false, strike: null };
       if (!p) return plan;
       d.t += dt; d.waits -= dt;
-      const nose = abs(turnTo(one.yaw, atan2(-dx, -dz))), level = abs(high) < 1, snaps = far < HOUND.snaps && level && nose < 0.7;
+      const nose = abs(turnTo(one.yaw, atan2(-dx, -dz))), level = abs(high) < 1, reaches = level || abs(high) < 1.75 && far < 1.3, snaps = far < HOUND.snaps && reaches && nose < 0.7;
       if (busy) return { ...plan, speed: one.striking ? 1 : 0 };   // it finishes what it does
       if (drags) { plan.speed = 0.14; plan.strike = snaps ? 'snap' : null; return plan; }
       if (lost) plan.speed = 0.6;
@@ -104,7 +104,7 @@ export function createHounds({ clear, voice, blow, random = Math.random }) {
       if (!lost && seen && level && p.next <= 0 && far > HOUND.from && far < HOUND.to && nose < 0.35 && clear(at.x, at.z, goal.x, goal.z)) { plan.strike = 'leap'; p.next = HOUND.between; }
       else if (snaps && p.next <= 0) { plan.strike = 'snap'; p.next = HOUND.between; if (!lost || random() < 0.4) { d.mode = 'circle'; d.t = -0.6; d.lasts = some(...HOUND.rests) / 2; } }
       else if (!lost && seen && far > HOUND.from && far < HOUND.to && p.next > 0) { plan.speed = 0; plan.hunch = 0.8; }   // it is another one's turn
-      if (far < 1) plan.speed = 0;
+      if (far < 1 && reaches) plan.speed = 0;   // over or under somebody it goes on, up to them or off the edge
       plan.stares = far < HOUND.to;
       return plan;
     },

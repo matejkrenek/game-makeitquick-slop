@@ -1,6 +1,11 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.135.0', date: '2026-12-26', changes: [
+    ['Zombies climb for real: they put both hands on the edge and pull themselves up, get over narrow things and come down again. The Broken runs up the front, dogs jump up', 'Zombíci opravdu lezou: chytí se rukama hrany, vytáhnou se nahoru, úzké věci přelezou a zase seskočí. Zlomená vyběhne nahoru po čele, psi vyskočí'],
+    ['Zombies no longer float beside desks, slide over them or fall off and climb up again', 'Zombíci už se nevznášejí vedle stolů, nekloužou po nich a nepadají z nich pořád dokola'],
+    ['Crawlers and dogs reach you even on high things, and dogs no longer turn away before they bite', 'Plazivci a psi na tebe dosáhnou i na vysokých věcech a psi se už před kousnutím neotáčejí pryč']
+  ] },
   { version: '0.134.3', date: '2026-12-26', changes: [
     ['Logos of companies on the containers of Night port are much smaller and there are only a few of them', 'Loga firem na kontejnerech v Nočním přístavu jsou o hodně menší a je jich jen pár']
   ] },
