@@ -1,11 +1,12 @@
 // Everything that stands in the hospital, drawn around its middle with the back to -z. PIECES in plan.js says how large each is, DRAW has the same names. Everything goes into a kit of duel/maps/large/kit.js
 import * as THREE from 'three';
 import { soft, upright } from '../../duel/maps/large/kit.js';
+import { GOODS, fitting, lining, ware } from './hospital-pictures.js';
 import { mark } from './hospital-surfaces.js';
 import { HIGH, LIFT, SOUTH, T } from './plan.js';
 import { bar, pipe, stands } from './things.js';
 
-const { PI, sin, cos, abs, max } = Math;
+const { PI, sin, cos, abs, max, min, floor } = Math;
 export const STEEL = '#c3cac7', FRAME = '#d8ddd6';
 export const tube = (kit, points, r = 0.017, tint = STEEL, hit = 'metal') => kit.put('steel', pipe(points, r, 6), [0, 0, 0], { tint, hit });
 export const legs = (kit, w, d, h, r = 0.02, tint = STEEL) => { for (const a of [-1, 1]) for (const b of [-1, 1]) kit.put('steel', new THREE.CylinderGeometry(r, r, h, 8), [a * w / 2, h / 2, b * d / 2], { tint, hit: 'metal' }); };
@@ -74,6 +75,42 @@ function shelf(kit, rnd, w, small) {
   }
   stands(kit, w, 2.1, 0.57, [0, 0, 0], 'metal');
 }
+// Goods behind glass, each kind in a wire that turns it out. Somebody has bought most of it already
+function vending(kit, rnd) {
+  const tint = rnd.pick(['#8f2a22', '#27566e']), X = -0.1, W = 0.6, Y0 = 0.5, H = 1.18, FRONT = 0.388, BACK = 0.07, D = FRONT - BACK, put = (g, at, o) => kit.put('goods', g, at, { uv: 'own', ...o });
+  const front = new THREE.Shape(), hole = (x0, y0, x1, y1) => { const p = new THREE.Path(); p.moveTo(x0, y0); p.lineTo(x0, y1); p.lineTo(x1, y1); p.lineTo(x1, y0); p.closePath(); front.holes.push(p); };
+  front.moveTo(-0.43, 0.01); front.lineTo(0.43, 0.01); front.lineTo(0.43, 1.84); front.lineTo(-0.43, 1.84); front.closePath(); hole(X - W / 2 - 0.016, Y0 - 0.016, X + W / 2 + 0.016, Y0 + H + 0.016); hole(X - 0.23, 0.17, X + 0.23, 0.37);
+  kit.box('steel', 0.88, 1.85, 0.46, [0, 0, -0.16], { tint, edge: 0.01 }); kit.put('steel', new THREE.ExtrudeGeometry(front, { depth: D - 0.01, bevelThickness: 0.01, bevelSize: 0.01, bevelSegments: 2 }), [0, 0, BACK], { tint });
+  kit.solid(0.88, 1.85, 0.78, [0, 0, 0], 'metal');
+  // Inside: white walls, a lamp behind the upper edge
+  put(lining(new THREE.PlaneGeometry(W, H), 0.62), [X, Y0 + H / 2, BACK + 0.003], { tint: '#aab0ac' });
+  for (const s of [-1, 1]) put(lining(new THREE.PlaneGeometry(D, H).rotateY(-s * PI / 2), 1.3), [X + s * W / 2, Y0 + H / 2, BACK + D / 2], { tint: '#aab0ac' });
+  put(lining(new THREE.PlaneGeometry(W, D).rotateX(-PI / 2), 0.6), [X, Y0, BACK + D / 2], { tint: '#6a706c' }); kit.box('glow', W - 0.04, 0.018, 0.02, [X, Y0 + H - 0.02, FRONT - 0.03], { edge: 0, uv: 'own' });
+  // From the top: [height of the shelf over the window's bottom, its kinds, how many in a row]
+  for (const [y, kinds, n] of [[0.94, [0, 1, 2, 3], 4], [0.71, [3, 2, 0, 1], 4], [0.525, [4, 5, 6], 8], [0.35, [7, 8, 9], 6], [0.09, [10, 11, 12, 13, 14], 7]]) {
+    const step = W / n, drinks = n === 7, deep = drinks ? 0.075 : n === 4 ? 0.09 : 0.07;
+    put(lining(new THREE.BoxGeometry(W, 0.008, D - 0.05), 0.8), [X, Y0 + y - 0.004, BACK + (D - 0.05) / 2], { tint: '#b9c0bc' });
+    put(fitting('strip', W, 0.026), [X, Y0 + y - 0.006, FRONT - 0.047]);
+    let kind = 0;
+    for (let i = 0; i < n; i++) {
+      // Two wires next to each other often have the same
+      if (!i || rnd() < 0.72) kind = kinds[floor(rnd() * kinds.length)];
+      const x = X - W / 2 + (i + 0.5) * step, left = rnd() < 0.18 ? 0 : 1 + floor(rnd() * 3), first = FRONT - 0.085, { w, h } = GOODS[kind];
+      put(fitting('price' + kind % 4, 0.043, 0.025), [x, Y0 + y - 0.006, FRONT - 0.046]);
+      for (let k = 0; k < left; k++) put(ware(kind, 1 - k * 0.26, rnd() * 9), [x + rnd.of(-0.003, 0.003), Y0 + y + 0.002, first - k * deep], { turn: [n === 4 ? rnd.of(-0.09, 0.02) : 0, rnd.of(-0.1, 0.1), rnd.of(-0.03, 0.03)] });
+      if (drinks) { put(lining(new THREE.BoxGeometry(0.003, 0.05, D - 0.06), 0.8), [x + step / 2, Y0 + y + 0.025, BACK + (D - 0.05) / 2], { tint: '#8d9592' }); continue; }
+      const r = min(step * 0.42, 0.045), turns = D / 0.07, from = first + 0.03;
+      put(lining(pipe(Array.from({ length: 34 }, (_, q) => { const a = q / 33 * turns * 2 * PI - PI / 2; return [x + r * cos(a), Y0 + y + r + 0.006 + r * sin(a), from - q / 33 * (from - BACK - 0.01)]; }), 0.0026, 3, 40), 1.1), [0, 0, 0], { tint: '#9fa6a3' });
+    }
+  }
+  // One bag did not fall all the way, it leans on the glass
+  if (rnd() < 0.5) put(ware(floor(rnd() * 4), 0.9, 3), [X + rnd.of(-0.16, 0.16), Y0 + 0.36, FRONT - 0.045], { turn: [0.12, 0, rnd.of(0.5, 1) * rnd.pick([-1, 1])] });
+  kit.box('pane', W + 0.02, H + 0.02, 0.004, [X, Y0 - 0.01, FRONT - 0.012], { edge: 0 });
+  put(fitting('name', 0.5, 0.117), [X, 1.762, 0.3985], { tint: '#9a9a9a' }); put(fitting('keys', 0.13, 0.264), [0.32, 1.3, 0.3985], { tint: '#a8a8a8' }); put(fitting('coin', 0.13, 0.3), [0.32, 0.98, 0.3985], { tint: '#8a8a8a' });
+  // Where it falls out: a flap that is pushed in, sometimes there is something behind it
+  kit.box('dark', 0.47, 0.21, 0.004, [X, 0.165, BACK + 0.004], { edge: 0 }); kit.box('dark', 0.47, 0.004, D - 0.012, [X, 0.179, BACK + D / 2 - 0.006], { edge: 0 }); kit.put('steel', new THREE.BoxGeometry(0.455, 0.1, 0.006), [X, 0.318, FRONT - 0.025], { turn: [0.25, 0, 0], tint: '#3a4042' });
+  if (rnd() < 0.4) put(ware(rnd.pick([4, 5, 9, 12]), 0.55, 1), [X + rnd.of(0, 0.12), 0.19, FRONT - 0.06], { turn: [-0.9, 0, 1.4] });
+}
 // Drawers for the dead, out = one of them is pulled out
 function drawers(kit, rnd, out) {
   const n = 4, w = n * 0.82, z = out ? -0.83 : 0, open = out ? rnd.pick([1, 2]) : -1;
@@ -135,15 +172,13 @@ export const DRAW = {
   counter: kit => { kit.block('steel', 1.8, 0.85, 0.55, [0, 0, 0], 'metal', { tint: '#92a59e' }); kit.box('white2', 1.86, 0.05, 0.6, [0, 0.85, 0]); },
   operating,
   trolley: (kit, rnd) => { legs(kit, 0.6, 0.4, 0.85, 0.014); wheels(kit, 0.6, 0.4); for (const y of [0.25, 0.84]) kit.box('steel', 0.68, 0.025, 0.46, [0, y, 0], { tint: STEEL, hit: 'metal' }); for (let i = 0; i < 7; i++) kit.box('steel', 0.012, 0.006, 0.16, [-0.24 + i * 0.075, 0.866, rnd.of(-0.06, 0.06)], { edge: 0, turn: rnd.of(-0.2, 0.2), tint: '#eef2f0' }); stands(kit, 0.68, 0.87, 0.46, [0, 0, 0], 'metal'); },
-  monitor: kit => { kit.block('steel', 0.62, 1.25, 0.56, [0, 0.08, 0], 'metal', { tint: '#aeb9b4', edge: 0.03 }); kit.box('screen', 0.42, 0.28, 0.01, [0, 0.95, 0.285], { edge: 0, uv: 'own' }); kit.box('steel', 0.03, 0.6, 0.03, [0, 1.33, 0], { tint: STEEL }); kit.put('plastic', new THREE.CylinderGeometry(0.08, 0.08, 0.22, 14), [0.18, 1.45, 0], { tint: '#40504c' }); },
   shelf: (kit, rnd, room) => shelf(kit, rnd, 2.8, room === 'pharmacy'), long: (kit, rnd, room) => shelf(kit, rnd, 3.8, room === 'pharmacy'),
   washer: kit => { kit.block('white2', 0.85, 1.0, 0.75, [0, 0, 0], 'metal', { edge: 0.03, tint: '#b9c0ba' }); kit.put('steel', new THREE.TorusGeometry(0.22, 0.04, 8, 26), [0, 0.52, 0.38], { tint: '#80898a' }); kit.put('dark', new THREE.CircleGeometry(0.2, 22), [0, 0.52, 0.381], { uv: 'own' }); },
   cart: (kit, rnd) => { kit.block('steel', 1.8, 0.5, 1.0, [0, 0.12, 0], 'metal', { tint: '#6d7d86', edge: 0.02 }); legs(kit, 1.6, 0.8, 0.12, 0.03); for (let i = 0; i < 6; i++) kit.box('cloth', rnd.of(0.4, 0.7), rnd.of(0.1, 0.2), rnd.of(0.3, 0.5), [rnd.of(-0.5, 0.5), 0.58, rnd.of(-0.2, 0.2)], { turn: rnd() * 3, tint: rnd.pick(['#b9beb0', '#8fae9f', '#7a2a26']), edge: 0.05 }); },
   table: (kit, rnd) => { table(kit, 1.5, 0.8); for (const [u, v, q] of [[-0.4, 0.68, 0.1], [0.45, -0.68, PI - 0.2]]) if (rnd() < 0.8) kit.within([u, 0, v], q, () => stool(kit)); if (rnd() < 0.7) kit.box('plastic', 0.42, 0.015, 0.3, [0.2, 0.76, 0.1], { tint: '#8a5a3c', edge: 0.005, turn: 0.2 }); },
-  vending: (kit, rnd) => { kit.block('steel', 0.88, 1.85, 0.78, [0, 0, 0], 'metal', { tint: rnd.pick(['#8f2a22', '#27566e']), edge: 0.03 }); kit.box('dark', 0.58, 1.17, 0.006, [-0.1, 0.51, 0.39], { edge: 0 }); kit.box('glow', 0.56, 0.025, 0.012, [-0.1, 1.64, 0.392], { edge: 0, uv: 'own' }); for (let j = 0; j < 5; j++) { kit.box('steel', 0.56, 0.012, 0.02, [-0.1, 0.55 + j * 0.215, 0.397], { edge: 0, tint: STEEL }); for (let i = 0; i < 6; i++) if (rnd() < 0.6) kit.box('plastic', 0.066, 0.13, 0.012, [-0.33 + i * 0.092, 0.562 + j * 0.215, 0.398], { edge: 0, tint: rnd.pick(['#b8322a', '#d8a82c', '#3f8a6a', '#d6d5cb', '#2f6b9a']) }); } kit.box('steel', 0.12, 0.3, 0.012, [0.32, 1.0, 0.392], { edge: 0, tint: '#1c1e1f' }); kit.box('lampGreen', 0.07, 0.03, 0.006, [0.32, 1.22, 0.4], { edge: 0, uv: 'own' }); kit.box('dark', 0.5, 0.16, 0.01, [-0.1, 0.22, 0.392], { edge: 0 }); },
   drawers: (kit, rnd) => drawers(kit, rnd, false), tray: (kit, rnd) => drawers(kit, rnd, true),
   autopsy: (kit, rnd) => kit.within([0, 0, 0], PI / 2, () => { kit.box('steel', 0.5, 0.8, 0.5, [0, 0, 0], { tint: '#8d9896', hit: 'metal' }); kit.box('steel', 0.82, 0.08, 2.1, [0, 0.8, 0], { tint: STEEL, hit: 'metal', edge: 0.02 }); for (const s of [-1, 1]) kit.box('steel', 0.03, 0.06, 2.1, [s * 0.39, 0.86, 0], { tint: STEEL }); stands(kit, 0.82, 0.9, 2.1, [0, 0, 0], 'metal'); if (rnd() < 0.6) body(kit, [0, 0.88, 0]); }),
-  desk, scanner, reception, thrown, chairs: kit => chairs(kit, 3), chairs4: kit => chairs(kit, 4), plant,
+  desk, vending, scanner, reception, thrown, chairs: kit => chairs(kit, 3), chairs4: kit => chairs(kit, 4), plant,
   // Glass with lead in it, people stood behind while the pictures were taken
   screen: kit => { kit.block('steel', 1.8, 0.95, 0.1, [0, 0, 0], 'metal', { tint: '#8f9c96' }); for (const s of [-1, 0, 1]) kit.box('steel', 0.05, 1, 0.1, [s * 0.875, 0.95, 0], { tint: '#8f9c96', hit: 'metal' }); kit.box('steel', 1.8, 0.05, 0.1, [0, 1.95, 0], { tint: '#8f9c96', hit: 'metal' }); kit.solid(1.8, 1.05, 0.1, [0, 0.95, 0], 'metal', { shot: false }); },
   pillar: kit => kit.block('tiles', 0.6, HIGH, 0.6, [0, 0, 0], 'tile', { edge: 0.015, tint: '#8fb0a4' })

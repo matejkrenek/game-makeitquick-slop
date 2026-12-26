@@ -1,9 +1,21 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
-  { version: '0.64.0', date: '2026-12-26', changes: [
+  { version: '0.65.0', date: '2026-12-26', changes: [
     ['A game against zombies ends with a short film: the best moment of every player and how each of you fell, in slow motion. Space or a shot skips it', 'Hra proti zombíkům končí krátkým filmem: nejlepší moment každého hráče a jak kdo padl, zpomaleně. Mezerník nebo výstřel ho přeskočí'],
     ['Who falls alone now sees the fall to the ground, the results come after it', 'Když padneš sám, uvidíš pád na zem a výsledky přijdou až po něm']
+  ] },
+  { version: '0.64.3', date: '2026-12-26', changes: [
+    ['The machine with a screen in the hospital is a real anaesthetic machine: drawers, gas bottles, dials, bellows, hoses with a mask and a screen on an arm', 'Přístroj s obrazovkou v nemocnici je opravdový anesteziologický přístroj: zásuvky, lahve s plynem, budíky, měch, hadice s maskou a obrazovka na rameni']
+  ] },
+  { version: '0.64.2', date: '2026-12-26', changes: [
+    ['Vending machines in the hospital are full of real goods behind glass: crisps, chocolate bars, biscuits, cans and bottles, each machine sells something else', 'Automaty v nemocnici mají za sklem skutečné zboží: chipsy, tyčinky, sušenky, plechovky a lahve, v každém je něco jiného']
+  ] },
+  { version: '0.64.1', date: '2026-12-26', changes: [
+    ['Televisions in the hospital really have no signal: the old ones are full of moving snow, on the flat ones the words float over a blue screen', 'Televize v nemocnici opravdu nemají signál: na starých se hýbe zrnění, na plochých pluje nápis po modré obrazovce']
+  ] },
+  { version: '0.64.0', date: '2026-12-26', changes: [
+    ['The end of a zombie game shows the scoreboard: kills, headshots, score and, with friends, falls and how many you killed together', 'Na konci hry se zombíky je tabulka hráčů: zabití, zásahy do hlavy, skóre a s kamarády i pády a kolik jste jich zabili dohromady']
   ] },
   { version: '0.63.0', date: '2026-12-26', changes: [
     ['Getting a friend up in the zombie mode has an animation: you go down on a knee, put a hand on them and they rise from the ground', 'Oživení kamaráda v zombie módu má animaci: klekneš si, položíš na něj ruku a on se zvedne ze země'],
