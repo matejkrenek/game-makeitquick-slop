@@ -86,10 +86,12 @@ const DOWN = [by('force', 'vol', [0.4, 0.4], [0.7, 0.75], [1, 1]), by('force', '
 const DROP = [by('force', 'vol', [0, 0.25], [0.5, 0.65], [1, 1]), by('force', 'lp', [0, 1500], [0.6, 5000], [1, 12000])];
 const FALL = [by('force', 'vol', [0, 0.05], [0.3, 0.45], [1, 1]), by('force', 'pitch', [0, 1.5], [1, 0]), FAR];
 const SHOT_AT = [FAR, by('distance', 'lp', [0, 14000], [10, 9000], [25, 3500])];
+const BLAST_AT = [by('distance', 'vol', [0, 1.1], [6, 1], [20, 0.7], [50, 0.35]), by('distance', 'lp', [0, 20000], [12, 9000], [40, 2200])];   // an explosion is heard everywhere, from afar without its edge
 const BODY_AT = [by('distance', 'vol', [0, 1], [8, 0.8], [20, 0.5], [40, 0.25])], SOFT_AT = [...SOFT, ...BODY_AT];   // it tells the player that he hit, so it carries further than the rest
 // A zombie: twice as far is about half as loud, so that one can tell which is near. The echo stays longer than the voice, the treble goes first. DULL = without that, for what is dull already
 const DULL = [by('distance', 'vol', [0, 1.1], [1.5, 1], [3, 0.72], [6, 0.45], [12, 0.24], [25, 0.1], [40, 0.05]), by('distance', 'room', [0, 0.5], [3, 0.8], [12, 1.7], [30, 2.6])], AWAY = [...DULL, by('distance', 'lp', [0, 20000], [6, 13000], [15, 6500], [30, 3200])];
 const BY_SIZE = by('force', 'vol', [0, 0.4], [0.5, 0.7], [1, 1]);
+const CARRIES = [by('distance', 'vol', [0, 1.1], [3, 1], [8, 0.8], [16, 0.5], [30, 0.25], [50, 0.1]), by('distance', 'room', [0, 0.6], [6, 1], [20, 1.9]), by('distance', 'lp', [0, 20000], [12, 13000], [30, 5000])];   // a scream
 const VOICE = by('voice', 'pitch', [-10, -10], [10, 10]);
 export const cue = (id, name, test, ...layers) => ({ id, name, test, layers });
 const lasting = (id, name, test, ...layers) => ({ ...cue(id, name, test, ...layers), loop: true });
@@ -200,8 +202,9 @@ export const adaptive = {
     quiet('cz-quiet-fire', 'CZ through the suppressor', 3, 'crisp-close', take('crisp-close', 0.12, { name: 'Light steel', pitch: 4, room: 0.3 })),
     quiet('pdp-quiet-fire', 'Walther through the suppressor', -4, 'slide-catch', take('shot-low', 0.12, { name: 'Weight of the slide', lp: 380, pitch: -6, room: 0.3, loud: 1 })),
     quiet('colt-quiet-fire', 'Colt through the suppressor', -6, 'slide-catch', take('steel', 0.12, { name: 'Steel frame', pitch: -3, room: 0.3, loud: 1 }), take('shot-low', 0.16, { name: 'Weight of the bullet', lp: 320, pitch: -7, room: 0.3, loud: 1 })),
+    quiet('mp5-quiet-fire', 'MP5 through the suppressor', 1, 'carrier-front', take('carrier-front', 0.24, { name: 'Bolt', pitch: 3, at: 0.03, room: 0.25, vary: 0.8, loud: 1 })),
     quiet('mac-quiet-fire', 'MAC-10 through the suppressor', -5, 'heavy-close', take('heavy-close', 0.26, { name: 'Bolt slams shut', pitch: -3, room: 0.25, vary: 0.8, loud: 1 }), take('mag-knock', 0.14, { name: 'Sheet steel', pitch: -5, lp: 2600, room: 0.2 })),
-    ...devices('', 'Glock', GLOCK), ...devices('cz-', 'CZ', CZ), ...devices('pdp-', 'Walther', WALTHER), ...devices('colt-', 'Colt', COLT), ...devices('mac-', 'MAC-10', MAC),
+    ...devices('', 'Glock', GLOCK), ...devices('cz-', 'CZ', CZ), ...devices('pdp-', 'Walther', WALTHER), ...devices('colt-', 'Colt', COLT), ...devices('mac-', 'MAC-10', MAC), ...devices('mp5-', 'MP5', MP5),
     // Tight and hard, all of it at once
     shot('shotgun-choke-fire', 'Shotgun through the choke', { to: 0.15, hold: 0.07, back: 0.3 }, ...other(PUMP, { pitch: 3, vol: 0.75, low: 0.6, hp: 260, room: 0.7 }),
       take('crisp', 0.6, { name: 'Edge', hp: 1800, pitch: -1, room: 0.4, vary: 0.4, loud: 0.8 }), take('magnum', 0.4, { name: 'Punch', pitch: 2, room: 0.4, vary: 0.4, loud: 1 })),
@@ -451,6 +454,34 @@ export const adaptive = {
     ), bus: 'shot', duck: { to: 0.25, hold: 0.06, back: 0.35 } },
     cue('marksman-rear', 'Dragunov carrier at the back', { force: 0.8 },
       take('slide-rear', 0.6, { name: 'Steel', pitch: -5, by: HIT }), take('steel', 0.2, { name: 'Long barrel rings', pitch: -4, by: SOFT }))
+  ],
+  // The M79: little powder behind a heavy thing makes a hollow thump, a cork out of a big bottle. Then thick steel on a hinge, an aluminium case and the explosion somewhere else
+  'Grenade launcher': [
+    { ...cue('grenade-fire', 'Grenade launcher shot', { last: false },
+      take('fall-weight', 1.1, { name: 'Thump', pitch: 5, lp: 2600, room: 0.4, vary: 0.4, loud: 0.8 }),
+      take('boom', 0.7, { name: 'Push', pitch: 3, lp: 420, room: 0.3, vary: 0.4, loud: 0.8 }),
+      made('burst-air', 0.5, { name: 'Hollow barrel', pitch: 7, room: 0.5, vary: 0.4, loud: 0.8 }),
+      take('blast', 0.42, { name: 'Gas', pitch: 4, lp: 5200, room: 0.5, vary: 0.5, loud: 0.8 }),
+      take('shotgun-open', 0.26, { name: 'Roll after the shot', at: 0.05, lp: 2600, pitch: -2, room: 0.25, vary: 0.5, loud: 0.8, by: [by('open', 'vol', [0, 0.25], [1, 1])] })
+    ), bus: 'shot', duck: { to: 0.35, hold: 0.05, back: 0.25 } },
+    { ...cue('grenade-blast', 'A grenade goes off', { force: 1, distance: 8 },
+      take('blast', 1.35, { name: 'Edge', pitch: -5, room: 0.8, vary: 0.4, loud: 0.8, by: BLAST_AT }),
+      take('magnum-body', 1.2, { name: 'Boom', pitch: -9, lp: 1500, room: 0.7, vary: 0.4, loud: 0.8, by: BLAST_AT }),
+      made('burst-air', 1.2, { name: 'Push of air', pitch: -4, room: 0.9, vary: 0.4, loud: 0.8, by: BLAST_AT }),
+      take('fall-weight', 0.9, { name: 'Ground', pitch: -7, lp: 900, room: 0.4, by: BLAST_AT }),
+      take('magnum-open', 0.75, { name: 'Roll', at: 0.05, pitch: -8, lp: 3000, room: 0.4, vary: 0.4, by: BLAST_AT }),
+      take('debris', 0.5, { name: 'Clods', at: 0.2, pitch: 0, room: 0.8, vary: 0.8, by: BLAST_AT })
+    ), bus: 'shot', duck: { to: 0.12, hold: 0.16, back: 0.8 } },
+    cue('grenade-latch', 'Latch pushed aside', { force: 0.4 }, take('mag-click', 0.46, { name: 'Latch', pitch: -4, by: SOFT }), take('glove', 0.08, { name: 'Glove' })),
+    cue('grenade-unlock', 'Barrel leaves the frame', { force: 0.4 }, take('mag-release', 0.36, { name: 'Lug slides out', pitch: -4, by: SOFT })),
+    cue('grenade-open', 'Barrel falls open', { force: 0.6 }, take('slide-catch', 0.46, { name: 'Hinge at its end', pitch: -5, by: HIT }), take('steel', 0.22, { name: 'Barrel rings', pitch: -6, by: SOFT })),
+    cue('grenade-shut', 'Barrel locks', { force: 0.7, load: 1 },
+      take('heavy-close', 0.6, { name: 'Steel', pitch: -1, by: HIT }), take('mag-seat', 0.4, { name: 'Latch', pitch: -3, by: HIT }), take('mag-knock', 0.22, { name: 'Weight of the grenade', pitch: -8, lp: 2000, by: [...SOFT, by('load', 'vol', [0, 0.3], [1, 1])] })),
+    cue('grenade-case-out', 'Case leaves the barrel', { force: 0.8, count: 1, live: false }, take('brass', 0.32, { name: 'Aluminium', pitch: -7, by: SOFT }), take('heavy-out', 0.3, { name: 'Slides out', pitch: -2, by: SOFT }), take('mag-knock', 0.24, { name: 'Weight of a whole grenade', pitch: -6, when: { live: true } })),
+    cue('grenade-start', 'Grenade finds the barrel', { force: 0.5 }, take('mag-knock', 0.26, { name: 'Nose on steel', pitch: -4, by: SOFT }), take('steel', 0.1, { name: 'Barrel', pitch: -3, by: SOFT })),
+    cue('grenade-seat', 'Grenade is in', { force: 0.6 }, take('heavy-seat', 0.5, { name: 'Pushed home', pitch: -2, by: HIT }), take('brass', 0.12, { name: 'Rim', pitch: -8, by: SOFT })),
+    cue('grenade-drop', 'Grenade falls', { force: 0.4 }, take('mag-knock', 0.3, { name: 'Weight', pitch: -7, by: SOFT })),
+    cue('grenade-case-hit', 'Case of a grenade on the ground', { force: 0.5, speed: 2000, surface: 'concrete', distance: 1.5, n: 1 }, take('brass', 0.4, { name: 'Hollow aluminium', pitch: -10, room: 0.4, vary: 0.8, by: SOFT_AT }), take('mag-knock', 0.14, { name: 'Body', pitch: 1, by: SOFT_AT }))
   ],
   // The Saiga-12: the shells of the pump shotgun, but a shorter and harder blast, because the next one may come in a fifth of a second, and the steel of its carrier right after it. Hulls and pellets are those of the pump shotgun
   'Saiga': [
@@ -801,12 +832,21 @@ export const adaptive = {
     { ...cue('zombie-snarl', 'It strikes or is hurt', { voice: 0, force: 0.8, distance: 2 }, take('snarl', 0.75, { name: 'Voice', room: 0.5, vary: 1.5, loud: 2, by: [VOICE, ...SOFT, ...AWAY] })), bus: 'dummies' },
     { ...cue('zombie-howl', 'It saw somebody', { voice: 0, force: 1, distance: 12 }, take('howl', 0.62, { name: 'Voice', room: 1.1, vary: 1.5, loud: 2, by: [VOICE, ...AWAY] })), bus: 'dummies' },
     { ...cue('zombie-die', 'Its last breath', { voice: 0, force: 0.8, distance: 4 }, take('last-breath', 0.62, { name: 'Voice', room: 0.6, vary: 1.5, loud: 2, by: [VOICE, ...SOFT, ...AWAY] })), bus: 'dummies' },
-    { ...cue('zombie-step', 'Step of a zombie', { force: 0.5, distance: 3, weight: 0, way: ['walk', 'crawl', 'claw'] },
+    // A siren: she breathes in for 1.5 s, then all of it comes out, heard further than anything else of the dead. Two of the recordings at once, one of them too low for a throat
+    { ...cue('shriek-breath', 'A siren breathes in', { force: 1, distance: 6 }, take('gasp', 0.95, { name: 'Breath', pitch: -8, room: 0.9, vary: 1, loud: 1, by: CARRIES }), take('groan', 0.32, { name: 'Rattle in the throat', pitch: 5, at: 0.1, room: 0.8, vary: 1, loud: 2, by: CARRIES })), bus: 'dummies' },
+    { ...cue('shriek', 'A siren screams', { voice: 0, force: 1, distance: 6 }, take('shriek', 1.05, { name: 'Voice', room: 1.3, vary: 0.6, loud: 1, by: [VOICE, ...CARRIES] }), take('shriek', 0.5, { name: 'Under it', pitch: -7, at: 0.03, room: 1.2, vary: 0.8, loud: 1, by: [VOICE, ...CARRIES] })), bus: 'dummies' },
+    { ...cue('shriek-choke', 'A siren chokes', { force: 1, distance: 5 }, take('choke', 0.9, { name: 'Throat', pitch: -1, room: 0.6, vary: 1, loud: 1, by: AWAY }), take('splat', 0.4, { name: 'Blood in it', pitch: 2, at: 0.12, room: 0.4, vary: 2, by: AWAY })), bus: 'dummies' },
+    { ...cue('zombie-step', 'Step of a zombie', { force: 0.5, distance: 3, weight: 0, way: ['walk', 'crawl', 'claw', 'plaster'] },
       take('step-floor', 0.36, { name: 'Sole', pitch: -3, room: 0.7, vary: 2, loud: 3, when: { way: 'walk' }, by: [...SOFT, ...AWAY] }),
       take('cloth-rub', 0.3, { name: 'It drags itself', pitch: -4, lp: 4000, room: 0.5, vary: 2, loud: 3, when: { way: 'crawl' }, by: [...SOFT, ...DULL] }),
       take('slap', 0.3, { name: 'Bare hand', pitch: 1, room: 0.9, vary: 2.5, loud: 3, when: { way: 'claw' }, by: [...SOFT, ...AWAY] }),
       take('nails', 0.26, { name: 'Nails', at: 0.012, pitch: -3, room: 0.8, vary: 3, loud: 4, when: { way: 'claw' }, by: [...SOFT, ...AWAY] }),
       take('nails', 0.16, { name: 'Nails after it', at: 0.045, pitch: 1, room: 0.8, vary: 4, loud: 5, when: { way: 'claw' }, by: [...SOFT, ...AWAY] }),
+      // Hollow and hard, with a creak where it bends and grit under it
+      take('on-tile', 0.42, { name: 'Plaster sole', pitch: -8, room: 0.8, vary: 2, loud: 3, when: { way: 'plaster' }, by: [...SOFT, ...AWAY] }),
+      take('mat', 0.5, { name: 'Weight in it', pitch: -6, lp: 1400, room: 0.7, vary: 1.5, loud: 2, when: { way: 'plaster' }, by: [...SOFT, ...AWAY] }),
+      take('on-gravel', 0.16, { name: 'Grit', at: 0.02, pitch: 4, room: 0.5, vary: 3, loud: 4, when: { way: 'plaster' }, by: [...SOFT, ...AWAY] }),
+      take('rub-mag', 0.3, { name: 'It creaks in the knee', at: 0.16, pitch: -10, room: 0.7, vary: 4, loud: 5, when: { way: 'plaster' }, by: [...SOFT, ...AWAY] }),
       take('fall-weight', 0.55, { name: 'Of a brute', pitch: -3, lp: 900, room: 0.8, vary: 1, by: [by('weight', 'vol', [0, 0], [1, 1]), ...DULL] })), bus: 'dummies' },
     { ...cue('hound-growl', 'A guard dog growls', { voice: 0, force: 0.9, distance: 5 }, take('hound-growl', 0.85, { name: 'Voice', pitch: -2, room: 0.6, vary: 1, loud: 2, by: [VOICE, ...SOFT, ...AWAY] })), bus: 'dummies' },
     { ...cue('hound-snarl', 'It leaps or bites', { voice: 0, force: 0.9, distance: 2 }, take('hound-snarl', 0.85, { name: 'Voice', pitch: -2, room: 0.5, vary: 1, loud: 2, by: [VOICE, ...SOFT, ...AWAY] })), bus: 'dummies' },
@@ -822,6 +862,15 @@ export const adaptive = {
     { ...cue('gore', 'Something tears off', { force: 1, size: 1, distance: 4 },
       take('splat', 0.8, { name: 'Wet', pitch: -2, room: 0.4, vary: 2, loud: 2, by: [...SOFT, ...BODY_AT] }),
       take('knee', 0.7, { name: 'Bone', pitch: 5, at: 0.01, room: 0.3, vary: 1.5, by: [by('size', 'vol', [0, 0], [1, 1]), ...BODY_AT] })), bus: 'shot' },
+    // The crust of the plaster patient: a bullet stays in it, a plate comes off, a plate falls to the ground
+    { ...cue('plaster-hit', 'A bullet in plaster', { force: 0.7, distance: 4 },
+      take('on-tile', 0.8, { name: 'Hard and hollow', pitch: 2, room: 0.3, vary: 2, loud: 2, by: [...SOFT, ...BODY_AT] }), take('mat', 0.7, { name: 'Body under it', pitch: 1, room: 0.2, vary: 1.5, by: [...SOFT, ...BODY_AT] }),
+      take('on-gravel', 0.45, { name: 'Crumbs', at: 0.02, pitch: 5, room: 0.3, vary: 3, loud: 3, by: [...SOFT, ...BODY_AT] })), bus: 'shot' },
+    { ...cue('plaster-break', 'Plaster breaks off', { force: 0.9, distance: 4 },
+      take('on-tile', 1, { name: 'Crack', pitch: -4, room: 0.4, vary: 2, loud: 2, by: [...SOFT, ...BODY_AT] }), take('polymer', 0.8, { name: 'Snap', pitch: 6, at: 0.012, room: 0.3, vary: 2, by: [...SOFT, ...BODY_AT] }),
+      take('debris', 0.55, { name: 'Bits that fall', at: 0.05, pitch: 2, room: 0.5, vary: 2, loud: 2, by: [...SOFT, ...BODY_AT] }), take('on-gravel', 0.6, { name: 'It crumbles', at: 0.03, pitch: -3, room: 0.4, vary: 3, by: [...SOFT, ...BODY_AT] })), bus: 'shot' },
+    { ...cue('plaster-land', 'A piece of plaster lands', { force: 0.6, distance: 4 },
+      take('on-tile', 0.55, { name: 'Clack', pitch: 4, room: 0.6, vary: 4, loud: 4, by: [...SOFT, ...AWAY] }), take('on-gravel', 0.3, { name: 'Crumbs', at: 0.02, pitch: 3, room: 0.5, vary: 3, loud: 3, by: [...SOFT, ...AWAY] })), bus: 'shot' },
     { ...cue('burst', 'A bloater bursts', { force: 1, distance: 4 },
       made('burst-air', 0.9, { name: 'Push of air', vary: 0.8, loud: 1, room: 1, by: BODY_AT }), take('splat', 1, { name: 'Wet', pitch: -7, room: 0.7, vary: 1, by: BODY_AT }), take('splat', 0.8, { name: 'More of it', pitch: -3, at: 0.09, room: 0.7, vary: 2, by: BODY_AT }),
       take('fall-weight', 0.9, { name: 'Weight', pitch: -4, room: 0.8, by: BODY_AT })), bus: 'shot' },

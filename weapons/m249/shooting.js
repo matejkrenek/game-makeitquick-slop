@@ -5,7 +5,7 @@ export const shooting = {
   pose: {
     butt: [0, -0.045, 0.47], blade: 0.6,
     sight: [0, 0.058, 0.192], relief: 0.115, length: 0.42, hip: [0.15, -0.165, -0.6], turn: [0.035, 0.09, -0.05], wrist: [0, -0.04, 0.42], heavy: 1.75, steady: 0.9,
-    run: { at: [-0.11, -0.01, 0.05], turn: [-0.2, 0.52, 0.3] }, work: { at: [-0.075, -0.06, -0.09], turn: [0.06, 0.16, 0.02] }
+    run: { at: [-0.11, -0.01, 0.05], turn: [-0.2, 0.52, 0.3] }, work: { at: [-0.075, -0.06, -0.19], turn: [0.06, 0.16, 0.02] }
   },
   muzzle: 'socket_muzzle', port: 'socket_eject',
   zero: 10, spread: 0.0016, loose: 0.018, bloom: 0.018, drag: 0.0013,

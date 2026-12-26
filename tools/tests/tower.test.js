@@ -13,6 +13,11 @@ test('every floor is in order, and no two are the same', () => {
   assert.deepEqual(new Set(plans.map(p => p.kind)), new Set(Object.keys(KINDS)));
   assert.deepEqual(planTower(5), planTower(5));   // a guest builds the same one as the host
 });
+test('every kind of work and every piece comes up', () => {
+  assert.equal(new Set(plans.map(p => p.trade)).size, 5);
+  const seen = new Set(plans.flatMap(p => p.items.map(it => it.id)));
+  assert.deepEqual(Object.keys(PIECES).filter(id => !seen.has(id)), []);
+});
 test('every floor has as many lamps as all others', () => { for (const { lit } of plans) assert.ok(lit.length > 3 && lit.length <= LAMPS); });
 test('they come from all around and things stand on the slab', () => {
   for (const p of plans) {
@@ -25,7 +30,7 @@ test('who stands on something never has the head in the ceiling', () => {
   for (const [id, boxes] of Object.entries(PIECES)) for (const [, h, , , y = 0] of boxes) assert.ok(y + h <= low, id);
 });
 test('every piece can be drawn', async () => {
-  const things = await readFile(new URL('../../arena/maps/tower/things.js', import.meta.url), 'utf8'), drawn = things.slice(things.indexOf('export const DRAW'));
+  const [things, site] = await Promise.all(['things', 'site'].map(f => readFile(new URL(`../../arena/maps/tower/${f}.js`, import.meta.url), 'utf8'))), drawn = things.slice(things.indexOf('export const DRAW')) + site.slice(site.indexOf('export const DRAWN'), site.indexOf('export const LITTER'));
   for (const id in PIECES) if (!LENT.includes(id)) assert.match(drawn, new RegExp(`(^|[ ,{])${id}(,|:|\\(| \\})`, 'm'), id);
 });
 test('the merchant has a floor of his own in the skyscraper too', () => {

@@ -1,6 +1,40 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.133.0', date: '2026-12-26', changes: [
+    ['Zombies: whoever wants nothing from the merchant can stay in the lift, it goes on by itself after a while', 'Zombíci: kdo od obchodníka nic nechce, zůstane ve výtahu a ten za chvíli jede dál sám'],
+    ['Skyscraper: a forklift, skips, an office of the site, a container to run through, a lift shaft and many more new things to vault, climb and slide under, small things lie all over the floor', 'Mrakodrap: vysokozdvižný vozík, kontejnery na suť, stavební buňka, kontejner k proběhnutí, výtahová šachta a spousta dalších věcí na přeskoky, výlezy a skluzy, drobnosti leží po celém patře'],
+    ['Skyscraper: floors differ more, each one is in another stage of the work', 'Mrakodrap: patra se víc liší, na každém se zrovna dělá něco jiného'],
+    ['Skyscraper: a better hoist with a control panel and a new gate, and more to see on the way up', 'Mrakodrap: hezčí výtah s ovládacím panelem a novou bránou a po cestě nahoru je víc na co koukat'],
+    ['Skyscraper: two more unfinished towers stand next door and a helicopter looks for survivors', 'Mrakodrap: vedle stojí další dva nedostavěné mrakodrapy a vrtulník hledá přeživší']
+  ] },
+  { version: '0.132.2', date: '2026-12-26', changes: [
+    ['The left arm no longer bends in an unnatural way when the MP5 is cocked and reloaded', 'Levá ruka se při natahování a přebíjení MP5 už neohýbá nepřirozeně'],
+    ['The same on the M249: the hand opens the cover and lays the belt in with a straight wrist', 'Totéž u M249: ruka zvedá víko a vkládá pás s rovným zápěstím']
+  ] },
+  { version: '0.132.1', date: '2026-12-26', changes: [
+    ['Zombies: the map is chosen by its picture, as in the other modes', 'Zombíci: mapa se vybírá podle obrázku jako v ostatních módech']
+  ] },
+  { version: '0.132.0', date: '2026-12-26', changes: [
+    ['Zombies: the plaster patient, from wave 4. He is in plaster from head to feet, limps stiffly with one arm in a splint, and bullets only break pieces off him', 'Zombíci: sádrový pacient, od 4. vlny. Je v sádře od hlavy k patě, ztuhle kulhá s jednou rukou v dlaze a střely z něj jen lámou kusy'],
+    ['When enough of the plaster is gone, he tears himself out and runs. Aim where it is missing or into his mouth, a shotgun and kicks break it the fastest', 'Když mu dost sádry odpadne, vytrhne se z ní a rozběhne se. Miř tam, kde chybí, nebo do pusy, nejrychleji ji láme brokovnice a kopy'],
+    ['A zombie whose whole arm was shot off no longer has a thin one hanging there', 'Zombíkovi po ustřelení celé ruky už nevisí z ramene tenký zbytek']
+  ] },
+  { version: '0.131.0', date: '2026-12-26', changes: [
+    ['New weapon: the M79 grenade launcher. One grenade blows up a whole crowd, then it needs a reload', 'Nová zbraň: granátomet M79. Jeden granát smete celý dav, pak se musí nabít'],
+    ['The explosion hurts you too when you stand close, throws bodies, breaks glass and leaves a black mark', 'Výbuch zblízka zraní i tebe, odhazuje těla, rozbíjí sklo a nechá černou skvrnu'],
+    ['It is in crates, the loadout and all duels, and the merchant sells it for $3000', 'Je v bednách, ve výbavě i ve všech soubojích a obchodník ho prodává za $3000']
+  ] },
+  { version: '0.130.0', date: '2026-12-26', changes: [
+    ['The MP5 takes a suppressor, a compensator and a muzzle brake', 'Na MP5 jde nasadit tlumič, kompenzátor a úsťová brzda']
+  ] },
+  { version: '0.129.0', date: '2026-12-26', changes: [
+    ['Zombies: the Siren, a new zombie from wave 5. She stays behind, breathes in and screams, and whoever hears her runs mad for a while: faster, with burning eyes, bullets do not slow them', 'Zombíci: Siréna, nový zombík od 5. vlny. Drží se vzadu, nadechne se a zaječí, a kdo ji slyší, na chvíli se rozběsní: je rychlejší, hoří mu oči a střely ho nezpomalí'],
+    ['Zombies: a shot into her throat or a kick stops the scream', 'Zombíci: střela do krku nebo kopnutí její jek utne']
+  ] },
+  { version: '0.128.1', date: '2026-12-26', changes: [
+    ['Zombies: a hitch at the start of the game is gone', 'Zombíci: zmizelo zaseknutí na začátku hry']
+  ] },
   { version: '0.128.0', date: '2026-12-26', changes: [
     ['New weapon: the M4, an automatic rifle. It shoots quicker than the AK-47, kicks less and is more accurate, but its hits are weaker', 'Nová zbraň: automatická puška M4. Střílí rychleji než AK-47, méně kope a je přesnější, ale má slabší zásah'],
     ['It comes from crates, can be chosen for a duel and the merchant sells it for $2200', 'Padá z beden, jde vybrat pro 1v1 a obchodník ji prodává za $2200'],

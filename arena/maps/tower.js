@@ -10,11 +10,13 @@ import { ledges } from './hospital.js';
 import { liftMaterials } from './lift.js';
 import { MOON, createOutside, outsideMaterials } from './outside.js';
 import { LIFT, SOUTH, T } from './plan.js';
-import { doorGate, flicker, pipe, roomOf, signals, windowGate } from './things.js';
+import { bar, doorGate, flicker, pipe, roomOf, signals, windowGate } from './things.js';
 import { cage, createHoist, STOREY } from './tower/hoist.js';
 import { board, towerMaterials } from './tower/materials.js';
 import { AREA, BOX, CORE, DOOR, KINDS, LAMPS, LENT, POSTS, RAIL, planTower, shellOf } from './tower/plan.js';
-import { DRAW, cyl, shade, stop } from './tower/things.js';
+import { createAround } from './tower/around.js';
+import { LITTER, cyl, ladder, shade } from './tower/site.js';
+import { DRAW, stop } from './tower/things.js';
 import { windowMaterials } from './windows.js';
 
 const LENDS = { ...BASE, ...MORE }, { PI, sin, cos, abs, max, min } = Math, [X0, Z0, X1, Z1] = BOX, LIP = 0.3, MIDDLE = (Z0 + Z1) / 2;   // m the floor goes on behind the railing
@@ -35,7 +37,7 @@ export default (seed = 7, storey = 1) => {
 
 async function build(stage, base, m, plan, gates, storey) {
   const rest = pace(), { scene, person } = stage, how = { ...KINDS[plan.kind], theme: plan.theme }, afar = createAfar(), rnd = dice(plan.seed % 99991 + 17);
-  const kit = createKit({ scene, person }, m, base, { quiet: ['slab', 'blood', 'dried', 'wet', 'grime', 'wire', 'net', 'flood', 'floodBad', 'cagelight', 'pit', 'boards', 'glow', 'gloom', 'tarp', 'shown', 'films', 'goods', 'telly', 'screens', 'wares'], afar });
+  const kit = createKit({ scene, person }, m, base, { quiet: ['slab', 'blood', 'dried', 'wet', 'grime', 'wire', 'net', 'flood', 'floodBad', 'cagelight', 'pit', 'boards', 'glow', 'gloom', 'tarp', 'sheet', 'lit', 'shown', 'films', 'goods', 'telly', 'screens', 'wares'], afar });
   shell(kit, plan, how);
   floor(kit, plan, how, rnd);
   await rest();
@@ -46,6 +48,8 @@ async function build(stage, base, m, plan, gates, storey) {
     await rest();
     for (const it of plan.items) { kit.within([it.at[0], 0, it.at[1]], it.turn, () => { if (LENT.includes(it.id)) LENDS[it.id](kit, rnd, 'storage'); else { DRAW[it.id](kit, rnd, how); stop(kit, it.id, how); } }); await rest(); }
     for (const o of plan.holes) hole(kit, o, rnd);
+    litter(kit, plan, how, rnd);
+    await rest();
   }
   railing(kit, plan.shop ? [] : plan.edges, rnd);
   await rest();
@@ -53,7 +57,9 @@ async function build(stage, base, m, plan, gates, storey) {
   cage(kit);
   const city = await createOutside(scene, plan, m, rest, storey, null, afar, { own: false });
   await rest();
-  const hoist = await createHoist(stage, m, kit, city, storey);
+  const around = await createAround(scene, m, person);
+  await rest();
+  const hoist = await createHoist(stage, m, kit, city, storey, around);
   await rest();
   await kit.finish();
   await rest();
@@ -73,7 +79,7 @@ async function build(stage, base, m, plan, gates, storey) {
     surround(gun) { kit.surround(gun); hoist.surround(gun); }, lift: hoist, number: m.number, beacons: plan.lit.map(o => new THREE.Vector3(o.at[0], 3, o.at[1])),
     // An alarm, see arena/alarm.js: the lamps go out and burn red. The moon stays
     mood(now, seen = scene) { lamps.mood(now, seen); },
-    update(dt) { motes.update(dt); warn.update(dt); lamps.update(dt); city.update(dt); hoist.update(); }
+    update(dt) { motes.update(dt); warn.update(dt); lamps.update(dt); city.update(dt); around.update(dt); hoist.update(); }
   };
 }
 
@@ -219,6 +225,25 @@ function railing(kit, edges, rnd) {
     for (const u of [-1.72, 1.72]) for (const v of [-0.25, -1.22]) cyl(kit, 'iron', 0.03, 22, [u, -10, v], o);
     for (let i = 1; i < 6; i++) { kit.box('ply', 3.4, 0.05, 1, [0, -i * STOREY / 2, -0.72], { tint: '#8a7a5c', far: true, edge: 0 }); cyl(kit, 'iron', 0.026, 3.44, [0, 1 - i * STOREY / 2, -1.22], { ...o, lie: 'x' }); }
   });
+}
+// Small things lie about where nobody runs: at the feet of columns, walls and whatever stands there. And what hangs at the edge or stands outside of it
+function litter(kit, plan, { high }, rnd) {
+  const { core, edges, holes, items } = plan, r = POSTS.wide / 2, off = ([a, b, c, d], x, z, gap) => x < a - gap || x > c + gap || z < b - gap || z > d + gap, spots = [], names = Object.keys(LITTER);
+  const free = (x, z) => x > X0 + 0.7 && x < X1 - 0.7 && z > Z0 + 0.7 && z < SOUTH - 0.9 && !(abs(x) < 2.4 && z > 11) && off(core.rect, x, z, 0.25) && items.every(it => off(it.rect, x, z, 0.22)) && holes.every(({ at: [a, b], size: s }) => off([a - s / 2, b - s / 2, a + s / 2, b + s / 2], x, z, 0.5)) && [...edges, ...plan.doors].every(({ at }) => Math.hypot(at[0] - x, at[1] - z) > 2) && spots.every(o => Math.hypot(o[0] - x, o[1] - z) > 1.7);
+  const by = ([a, b, c, d], out) => { for (const [x, z, turn] of [[a + (c - a) * rnd.of(0.15, 0.85), b - out, PI], [a + (c - a) * rnd.of(0.15, 0.85), d + out, 0], [a - out, b + (d - b) * rnd.of(0.15, 0.85), -PI / 2], [c + out, b + (d - b) * rnd.of(0.15, 0.85), PI / 2]]) if (rnd() < 0.55 && free(x, z)) spots.push([x, z, turn]); };
+  for (const x of POSTS.x) for (const z of POSTS.z) by([x - r, z - r, x + r, z + r], 0.42);
+  for (const it of items) by(it.rect, 0.42);
+  for (let i = 0; i < 8; i++) { const s = rnd() < 0.5 ? -1 : 1, z = rnd.of(Z0 + 1, SOUTH - 1.5); if (free(s * 16.1, z)) spots.push([s * 16.1, z, -s * PI / 2]); const x = rnd.of(X0 + 1, X1 - 1); if (free(x, Z0 + 0.9)) spots.push([x, Z0 + 0.9, 0]); }
+  let bag = [];
+  for (const [x, z, turn] of spots.slice(0, 44)) { if (!bag.length) bag = names.map(n => [rnd(), n]).sort((a, b) => a[0] - b[0]).map(q => q[1]); kit.within([x, 0, z], turn + rnd.of(-0.35, 0.35), () => LITTER[bag.pop()](kit, rnd)); }
+  // Ladders lean on what is high enough
+  for (const it of items.filter(it => ['container', 'cabin', 'shaft'].includes(it.id))) { const [a, b, c, d] = it.rect; for (const [x, z, turn] of [[(a + c) / 2 + 1, d, 0], [(a + c) / 2 - 1, b, PI], [c, (b + d) / 2, PI / 2], [a, (b + d) / 2, -PI / 2]]) if (free(x + 0.62 * sin(turn), z + 0.62 * cos(turn))) { kit.within([x, 0, z], turn, () => ladder(kit, 2.7)); break; } }
+  // Foil against the wind on one or two bays, a platform for loads and a chute for rubble outside
+  const sides = [[0, Z0, [-8.5, 0, 8.5]], [PI / 2, X0, [-2.2, 6.2, 13]], [-PI / 2, X1, [-2.2, 6.2, 13]]], bays = sides.flatMap(([turn, line, along]) => along.map(u => ({ turn, line, u }))).filter(o => edges.every(e => e.turn !== o.turn || abs((o.turn ? e.at[1] : e.at[0]) - o.u) > 3.4)).map(o => [rnd(), o]).sort((a, b) => a[0] - b[0]).map(q => q[1]), at = ({ turn, line, u }, fn) => kit.within(turn ? [line, 0, u] : [u, 0, line], turn, fn);
+  const put = [o => { kit.box('iron', 3.6, 0.14, 2.3, [0, -0.15, -1.55], { tint: '#6d7578', far: true }); for (const s of [-1, 1]) { bar(kit, 'painted', [s * 1.7, 0, -2.65], [s * 1.7, 3.4, -0.35], 0.025, { tint: '#c9a227', far: true }); for (const y of [0.5, 1]) kit.box('painted', 0.04, 0.05, 2.2, [s * 1.76, y, -1.55], { tint: '#c9a227', far: true, edge: 0 }); } for (const y of [0.5, 1]) kit.box('painted', 3.56, 0.05, 0.04, [0, y, -2.66], { tint: '#c9a227', far: true, edge: 0 }); kit.within([-0.7, 0, -1.6], 0.1, () => DRAW.bags(kit, rnd, {})); kit.within([0.95, 0, -1.5], 0.3, () => LITTER.barrow(kit, rnd)); },
+    o => { for (let i = 0; i < 22; i++) cyl(kit, 'plastic', 0.24, 1.1, [0, 0.5 - i, -0.75], { r2: 0.34, seg: 14, tint: i % 2 ? '#c08a1c' : '#cf9a26', far: true }); kit.box('painted', 0.9, 0.5, 0.05, [0, 0.95, -0.45], { tint: '#c08a1c', turn: [-0.6, 0, 0], far: true }); for (const s of [-1, 1]) bar(kit, 'iron', [s * 0.45, 0, -0.2], [s * 0.3, 1.1, -0.75], 0.02, { tint: '#8d9598', far: true }); }];
+  for (const fn of put) { const o = bays.shift(); if (o) at(o, () => fn(o)); }
+  if (high < 6) for (const o of bays.slice(0, 2)) at(o, () => { const top = min(high - 0.44, 4.2); for (let i = 0; i < 3; i++) { const w = 2.35, low = i === 1 ? 1.3 : 0.05; kit.put('sheet', new THREE.PlaneGeometry(w, top - low), [(i - 1) * 2.25, (top + low) / 2, 0.14 + i * 0.02], { turn: [0, 0, i === 1 ? 0.03 : 0] }); } kit.box('ply', 6.9, 0.06, 0.05, [0, top - 0.02, 0.17], { tint: '#a58c62', edge: 0, uv: 'grain' }); });
 }
 // The floors below, seen by who looks down over the edge
 function below(kit) {
