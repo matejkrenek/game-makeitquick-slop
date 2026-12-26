@@ -2,6 +2,7 @@
 // The id of a sound is the name of an event, so no code connects them. `force` and `speed` say how hard and fast it was, `load` how full the magazine is
 import { soundParts } from 'engine';
 import { GROUNDS, groundLayers } from './grounds.js';
+import { menu } from './menu.js';
 import { NOTES } from './street.js';
 const { notes, ring, s, thump, tone, hiss } = soundParts;
 
@@ -68,6 +69,9 @@ const by = (value, to, ...curve) => ({ value, to, curve });
 const take = (id, vol, more) => ({ take: id, vol, ...more });
 // A sound of a reward, already with its own short echo and tuned, so nothing about it is random but its loudness
 const street = (id, vol, more) => take('street-' + id, vol, { vary: 0, loud: 0.3, room: 0.12, ...more });
+// A sound of the menu, see menu/sounds.js. It has three versions, `kit` says which one is heard
+const KITS = { tap: 'Tap', rim: 'Rim of a drum', bell: 'Cowbell' };
+const ofMenu = (id, name) => cue('menu-' + id, name, { kit: Object.keys(KITS), ...id === 'step' && { value: 0.5 } }, ...Object.entries(KITS).map(([kit, name]) => take(`menu-${kit}-${id}`, 1, { name, vary: menu[kit][id].length > 1 ? 0.25 : 0, loud: 0.4, room: 0, when: { kit }, ...id === 'step' && { by: [by('value', 'pitch', [0, -3.5], [1, 3.5])] } })));
 const made = (id, vol, more) => ({ sound: id, vol, ...more });
 // Louder and brighter with force. A hand reaches about 0.16 of a shot, it must still be heard well
 const HIT = [by('force', 'vol', [0, 0.12], [0.04, 0.32], [0.16, 0.55], [0.5, 0.75], [1, 1]), by('force', 'lp', [0, 2200], [0.2, 7000], [0.7, 20000])];
@@ -721,5 +725,12 @@ export const adaptive = {
     { ...cue('second-chance', 'The player gets up again', {}, made('focus-down', 0.6, { name: 'Down', vary: 0, loud: 0.3, room: 0.8 }), made('omen', 0.5, { name: 'Bell', at: 0.15, pitch: 5, vary: 0, loud: 0.5, room: 1 })), bus: 'dummies' },
     { ...cue('rebound', 'A jump off a wall loads the weapons', {}, take('mag-click', 0.6, { name: 'Magazine', room: 0.3 }), take('hammer', 0.4, { name: 'Steel', at: 0.08, pitch: 2, room: 0.3 })), bus: 'body' },
     cue('wave-start', 'A wave begins', { force: 1 }, made('omen', 0.75, { name: 'Bell', vary: 0, loud: 0.5, room: 1.4 }), take('howl', 0.42, { name: 'Far away', pitch: -5, at: 0.5, lp: 1800, room: 1.6, vary: 1.5 }))
+  ],
+  // What the new menu does, menu/sounds.js. The first sound of a word is its touch, the last one its letter that has turned over
+  'Menu': [
+    ofMenu('hover', 'A word is chosen'), ofMenu('card', 'A picture is chosen'), ofMenu('touch', 'A button is touched'),
+    ofMenu('press', 'Press'), ofMenu('play', 'Play'), ofMenu('back', 'Back'), ofMenu('open', 'A window opens'), ofMenu('close', 'A window closes'),
+    ofMenu('tab', 'Another tab'), ofMenu('on', 'Switched on'), ofMenu('off', 'Switched off'), ofMenu('step', 'A slider moves'), ofMenu('key', 'A letter is written'), ofMenu('deny', 'It cannot be done'),
+    ofMenu('search', 'Players are searched for'), ofMenu('found', 'A game is found'), ofMenu('equip', 'Something is put on'), ofMenu('paint', 'A skin is put on'), ofMenu('buy', 'Something is bought'), ofMenu('unlock', 'Something new is earned')
   ]
 };
