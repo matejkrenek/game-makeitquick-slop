@@ -26,24 +26,50 @@ export function lumber(kit, rnd, [long, wide, thick], at = [0, 0, 0], { turn = 0
 }
 // A bag of cement, 0.42 long along z, sewn at both ends. It lies on y 0
 export const BAG = { long: 0.42, wide: 0.32, high: 0.12 };
-export function bag(kit, rnd, { dirty = 0.1 } = {}) {
-  const g = new THREE.SphereGeometry(1, 18, 10), { position: p, uv } = g.attributes, soft = (v, k) => way(v) * abs(v) ** k, a = rnd() * 9;
+export function bag(kit, rnd, { dirty = 0.1, long = BAG.long, wide = BAG.wide, high = BAG.high, fine = 18 } = {}) {
+  const g = new THREE.SphereGeometry(1, fine, ceil(fine * 0.55)), { position: p, uv } = g.attributes, soft = (v, k) => way(v) * abs(v) ** k, a = rnd() * 9;
   for (let i = 0; i < p.count; i++) {
     const x = soft(p.getX(i), 0.38), y = soft(p.getY(i), 0.6), z = soft(p.getZ(i), 0.38), flat = 1 - 0.93 * abs(z) ** 5, dent = 1 + 0.09 * sin(z * 5 + a) + 0.07 * sin(x * 4 + z * 3 + a * 2);
-    p.setXYZ(i, x * BAG.wide / 2 * (1 - 0.05 * abs(z) ** 5), BAG.high * (0.5 + 0.54 * y * flat * dent), z * BAG.long / 2); uv.setXY(i, 0.5 + 0.485 * z, 0.5 + 0.48 * x);
+    p.setXYZ(i, x * wide / 2 * (1 - 0.05 * abs(z) ** 5), high * (0.5 + 0.54 * y * flat * dent), z * long / 2); uv.setXY(i, 0.5 + 0.485 * z, 0.5 + 0.48 * x);
   }
   g.computeVertexNormals();
   const tint = shade(rnd, '#cfc9ba', dirty);
   kit.put('cement', g, [0, 0, 0], { tint, uv: 'own', hit: 'sand' });
-  for (const s of [-1, 1]) { kit.box('card', BAG.wide * 0.87, 0.006, 0.024, [0, BAG.high * 0.48, s * (BAG.long / 2 + 0.004)], { tint: dim(tint, 0.72), edge: 0 }); kit.box('card', BAG.wide * 0.86, 0.008, 0.003, [0, BAG.high * 0.48 - 0.001, s * (BAG.long / 2 + 0.006)], { tint: '#8d4a34', edge: 0 }); }
+  for (const s of [-1, 1]) { kit.box('card', wide * 0.87, 0.006, 0.024, [0, high * 0.48, s * (long / 2 + 0.004)], { tint: dim(tint, 0.72), edge: 0 }); kit.box('card', wide * 0.86, 0.008, 0.003, [0, high * 0.48 - 0.001, s * (long / 2 + 0.006)], { tint: '#8d4a34', edge: 0 }); }
+}
+// Cement that ran out of a torn bag, around 0, 0
+export function powder(kit, rnd, size = 1) {
+  const g = new THREE.SphereGeometry(0.3 * size, 20, 8, 0, 2 * PI, 0, PI / 2).scale(1, 0.22, 1.25), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) * (1 + 0.25 * sin(p.getX(i) * 23 + p.getZ(i) * 17))); g.computeVertexNormals();
+  kit.put('concrete', g, [0, 0, 0], { tint: '#b5b1a5' }); for (let i = 0; i < 8; i++) kit.put('concrete', new THREE.DodecahedronGeometry(rnd.of(0.008, 0.022), 0), [rnd.of(-0.34, 0.34) * size, 0.008, rnd.of(-0.42, 0.42) * size], { tint: '#aaa699' });
+}
+// A pallet of them, w x h x d: three across and two along, the next layer the other way round. One on top is torn
+export function bags(kit, rnd, [w, h, d]) {
+  for (const z of [-d / 2 + 0.06, 0, d / 2 - 0.06]) { lumber(kit, rnd, [w - 0.02, 0.1, 0.022], [0, 0.011, z], { turn: [-PI / 2, 0, 0], tint: '#8f7a5a', nails: 0 }); for (const x of [-w / 2 + 0.08, 0, w / 2 - 0.08]) kit.box('ply', 0.14, 0.075, 0.1, [x, 0.022, z], { tint: shade(rnd, '#8f7a5a'), edge: 0.004, uv: 'grain' }); }
+  for (let i = 0; i < 7; i++) lumber(kit, rnd, [d - 0.02, 0.12, 0.02], [(i - 3) * (w - 0.14) / 6, 0.107, 0], { turn: [-PI / 2, 0, PI / 2], tint: '#a18a66' });
+  const layers = 7, high = (h - 0.118) / layers, long = 0.6, wide = 0.415, one = (x, z, turn, j, lean = 0) => kit.within([x + rnd.of(-0.012, 0.012), 0.118 + j * high, z + rnd.of(-0.012, 0.012)], [lean, turn + (rnd() < 0.5 ? PI : 0) + rnd.of(-0.03, 0.03), 0], () => bag(kit, rnd, { long, wide, high: high * 1.06, fine: 14, dirty: 0.13 }));
+  for (let j = 0; j < layers; j++) { const s = j % 2 ? 1 : -1, last = j === layers - 1; for (const x of [-0.31, 0.31]) one(x, s * 0.31, PI / 2, j); for (const x of [-0.425, 0, 0.425]) if (!last || x > -0.4) one(x, -s * 0.21, 0, j); }
+  kit.within([-0.36, 0.118 + (layers - 1) * high - 0.005, 0.2], 0.4, () => powder(kit, rnd, 0.6)); kit.within([-0.45, 0.004, d / 2 + 0.02], PI / 2, () => powder(kit, rnd, 0.55));
 }
 // A block of concrete with two holes through it, it stands on y 0 with the holes up, 0.39 x 0.19 x 0.19
 const BLOCK = [0.39, 0.19, 0.19];
-export function hollow(kit, rnd, at, turn = 0, { broken = false } = {}) {
-  const [w, h, d] = BLOCK, e = 0.006, chip = () => rnd() < 0.3 ? rnd.of(0.012, 0.035) : e, x0 = -w / 2, x1 = broken ? w * rnd.of(0.02, 0.2) : w / 2, c = [chip(), chip(), chip(), chip()];
+export function hollow(kit, rnd, at, turn = 0, { broken = false, size = BLOCK, open = true } = {}) {
+  const [w, h, d] = size, e = 0.006, chip = () => rnd() < 0.3 ? rnd.of(0.012, 0.035) : e, x0 = -w / 2, x1 = broken ? w * rnd.of(0.02, 0.2) : w / 2, c = [chip(), chip(), chip(), chip()];
   const s = new THREE.Shape([[x0 + c[0], -d / 2], [x1 - c[1], -d / 2], ...broken ? [[x1 + 0.03, -d * 0.2], [x1 - 0.02, d * 0.1], [x1 + 0.02, d * 0.3]] : [[x1, -d / 2 + c[1]], [x1, d / 2 - c[2]]], [x1 - c[2], d / 2], [x0 + c[3], d / 2], [x0, d / 2 - c[3]], [x0, -d / 2 + c[0]]].map(q => new THREE.Vector2(...q)));
-  for (const [a, b] of broken ? [[x0 + 0.032, -0.02]] : [[x0 + 0.032, -0.016], [0.016, x1 - 0.032]]) { const v = d / 2 - 0.032, r = 0.018; s.holes.push(new THREE.Path([[a + r, -v], [a, -v + r], [a, v - r], [a + r, v], [b - r, v], [b, v - r], [b, -v + r], [b - r, -v]].map(q => new THREE.Vector2(...q)))); }
+  if (open) for (const [a, b] of broken ? [[x0 + 0.032, -0.02]] : [[x0 + 0.032, -0.016], [0.016, x1 - 0.032]]) { const v = d / 2 - 0.032, r = 0.018; s.holes.push(new THREE.Path([[a + r, -v], [a, -v + r], [a, v - r], [a + r, v], [b - r, v], [b, v - r], [b, -v + r], [b - r, -v]].map(q => new THREE.Vector2(...q)))); }
   kit.put('concrete', new THREE.ExtrudeGeometry(s, { depth: h, bevelEnabled: false }).rotateX(-PI / 2), at, { turn, tint: shade(rnd, '#a9a69c', 0.12), hit: 'concrete' });
+}
+// A wall of them that somebody has begun, w x h x d: mortar that ran out of the joints, holes in the last course, what fell at its foot
+export function masonry(kit, rnd, [w, h, d]) {
+  const n = 5, high = h / n, long = w / floor(w / 0.46), size = high - 0.012, mortar = { tint: '#c0bcb0' };
+  for (let j = 0; j < n; j++) {
+    for (let u = -w / 2 - (j % 2) * long / 2; u < w / 2 - 0.03; u += long) { const a = max(u, -w / 2), b = min(u + long, w / 2); hollow(kit, rnd, [(a + b) / 2, j * high + 0.01, rnd.of(-0.004, 0.004)], rnd.of(-0.006, 0.006), { size: [b - a - 0.013, size, d - 0.012], open: j === n - 1 && b - a > 0.3 }); if (b < w / 2 - 0.03) for (const s of [-1, 1]) kit.box('concrete', 0.016, size, 0.05, [b, j * high + 0.01, s * (d / 2 - 0.036)], { ...mortar, edge: 0 }); }
+    if (j) kit.box('concrete', w - 0.02, 0.014, d - 0.024, [0, j * high - 0.003, 0], { ...mortar, edge: 0 });
+    if (j) for (let i = 0; i < w * 5; i++) { const s = rnd.pick([-1, 1]); kit.put('concrete', new THREE.SphereGeometry(1, 6, 4).scale(rnd.of(0.02, 0.09), rnd.of(0.006, 0.016), 0.009), [rnd.of(-0.47, 0.47) * w, j * high + rnd.of(-0.008, 0.002), s * (d / 2 - 0.008)], mortar); }
+  }
+  for (const s of [-1, 1]) for (let i = 0; i < w * 4; i++) kit.put('concrete', rnd() < 0.4 ? new THREE.DodecahedronGeometry(rnd.of(0.01, 0.03), 0) : new THREE.CircleGeometry(1, 9).rotateX(-PI / 2).scale(rnd.of(0.02, 0.07), 1, rnd.of(0.02, 0.05)), [rnd.of(-0.5, 0.5) * w, 0.007, s * (d / 2 + rnd.of(0.02, 0.2))], { tint: rnd.pick(['#a9a59a', '#c0bcb0']) });
+  // A trowel in the mortar on top, and the string they lay the blocks along
+  const x = rnd.of(-0.3, 0.3) * w; kit.within([x, h - 0.004, 0.02], rnd() * 3, () => { kit.put('concrete', new THREE.SphereGeometry(1, 9, 5).scale(0.1, 0.018, 0.07), [0, 0, 0], mortar); kit.put('iron', new THREE.CylinderGeometry(0.085, 0.085, 0.003, 3).scale(0.75, 1, 1.25), [0, 0.02, 0], { tint: '#aab1b3' }); kit.put('iron', pipe([[0, 0.02, -0.05], [0, 0.045, -0.09], [0, 0.045, -0.12]], 0.005, 6), [0, 0, 0], { tint: '#aab1b3' }); cyl(kit, 'ply', 0.014, 0.11, [0, 0.045, -0.17], { lie: 'z', seg: 9, tint: '#8a5a30' }); });
+  kit.put('plastic', pipe([[-w / 2, h - high - 0.004, d / 2 + 0.006], [0, h - high - 0.007, d / 2 + 0.006], [w / 2, h - high - 0.004, d / 2 + 0.006]], 0.0016, 4), [0, 0, 0], { tint: '#d8431f' });
 }
 // A crate out of boards with gaps between them, w x h x w, on y 0
 export function crate(kit, rnd, w, h) {
@@ -81,7 +107,7 @@ export function barrow(kit, rnd, tint = rnd.pick(['#2f6a45', '#b8411f', '#2f5f86
     for (const [x, y] of [[0.2, 0.3], [-0.2, 0.312]]) cyl(kit, 'iron', 0.011, 0.01, [x, y + 0.014, s * 0.14], { seg: 6, tint: '#c4c8c5' });
     line([[0.6, 0.22, s * 0.08], [0.5, 0.44, s * 0.14]], 0.011);
   }
-  line([[-0.33, 0.13, -0.243], [-0.33, 0.13, 0.243]], 0.011); line([[0.1, 0.29, -0.2], [0.1, 0.29, 0.2]], 0.012);
+  line([[-0.225, 0.13, -0.231], [-0.225, 0.13, 0.231]], 0.011); line([[0.1, 0.29, -0.2], [0.1, 0.29, 0.2]], 0.012);
   // The wheel
   kit.within([0.66, 0.19, 0], 0, () => {
     kit.put('rubber', new THREE.TorusGeometry(0.142, 0.047, 12, 34), [0, 0, 0], { tint: '#17191a', hit: 'rubber' });

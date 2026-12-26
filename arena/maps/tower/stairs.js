@@ -7,9 +7,9 @@ import { coat } from '../stairwell.js';
 import { bar, pipe } from '../things.js';
 import { sign } from './signs.js';
 import { cyl, shade } from './site.js';
-import { BAG, bag, barrow, crate, dim, hollow, lumber, tube } from './supplies.js';
+import { BAG, bag, barrow, crate, dim, hollow, lumber, powder, tube } from './supplies.js';
 
-const { PI, atan2, hypot, abs, max, ceil, floor, sin } = Math, HALF = ROOM.wide / 2, UP = 0.2, RUN = 0.23, FIRST = 7, SECOND = 14, THICK = 0.22;   // m: a step; how many of them to the landing and from there to the next floor
+const { PI, atan2, hypot, abs, max, ceil, floor } = Math, HALF = ROOM.wide / 2, UP = 0.2, RUN = 0.23, FIRST = 7, SECOND = 14, THICK = 0.22;   // m: a step; how many of them to the landing and from there to the next floor
 const TURN = STEPS.from + (FIRST - 1) * RUN, LAND = FIRST * UP, END = TURN - (SECOND - 1) * RUN, TOP = LAND + SECOND * UP, SLOPE = atan2(UP, RUN);   // x where the first landing begins and its height, the same of the next floor, how steep
 export const UPWARD = 6.7;   // m, the ceiling of the next floor
 const GREY = '#8b8880', IRON = '#8d9598', YELLOW = '#b98f1e';
@@ -104,7 +104,7 @@ export const BLOCKS = {
       const y = j * high, free = ceil((y + 0.02) / UP) * RUN, from = -0.02 + y * 0.62;
       for (let x = free - BAG.wide / 2 - 0.005; x > from + 0.08; x -= BAG.wide + 0.01) for (const s of [-1, 1]) if (j < layers - 2 || rnd() < 0.6) on.foot(x + rnd.of(-0.02, 0.015), -0.51 + s * 0.213 + (j % 2 ? 0.012 : -0.012), rnd.of(-0.07, 0.07), () => kit.within([0, y, 0], [0, rnd() < 0.5 ? PI : 0, 0], () => bag(kit, rnd)));
     }
-    on.foot(-0.2, -0.75, [0, 0.5, 0], () => bag(kit, rnd)); heap(kit, rnd, on, -0.12, -0.3);
+    on.foot(-0.2, -0.75, [0, 0.5, 0], () => bag(kit, rnd)); on.foot(-0.12, -0.3, 0, () => powder(kit, rnd));
     on.slope(0.62, 0.62, -0.04, [PI, o > 0 ? 0.1 : PI - 0.1, 0.1], () => kit.within([0, -0.35, 0], 0, () => barrow(kit, rnd)));
     for (let i = 0; i < 3; i++) on.foot(-0.1 - i * 0.045, -0.45 + i * 0.04, [0, o * -PI / 2, 0], () => kit.within([0, 0, 0], [-0.24 - i * 0.02, rnd.of(-0.04, 0.04), 0], () => { const h = 1.05 - i * 0.2; lumber(kit, rnd, [h, 0.8, 0.02], [0, h / 2, 0], { turn: [0, 0, PI / 2], nails: 0, tint: '#c0a171', much: 0.08 }); kit.box('dark', 0.802, h - 0.006, 0.004, [0, 0.003, 0], { edge: 0, tint: '#5b4630' }); }));
     courses(kit, rnd, on, 8);
@@ -120,7 +120,7 @@ export const BLOCKS = {
     for (let i = 0; i < 6; i++) on.slope(0.68, 0.42 + (i % 3) * 0.062, -0.26 + i * 0.1, 0, () => tube(kit, rnd, rnd.of(1.3, 1.75), [0, 0, 0], [0, rnd.of(-0.1, 0.1), rnd.of(-0.05, 0.05)]));
     for (let i = 0; i < 7; i++) on.slope(0.55, 0.09 + (i > 3 ? 0.05 : 0) + (i > 5 ? 0.05 : 0), -0.3 + (i % 4) * 0.2, 0, () => lumber(kit, rnd, [rnd.of(1.2, 1.6), 0.19, 0.045], [0, 0, 0], { turn: [-PI / 2, 0, rnd.of(-0.07, 0.07)], nails: 0 }));
     for (const [i, z, q, broken] of [[0, 0.06, 0.2], [0, -0.3, -0.5, true], [1, -0.2, 0.1]]) on.step(i, z, 0, () => hollow(kit, rnd, [0, 0, 0], q, { broken }));
-    on.foot(-0.3, -0.62, 0, () => hollow(kit, rnd, [0, 0, 0], 0.7)); on.foot(-0.26, -0.18, 0, () => hollow(kit, rnd, [0, 0.095, 0.095], [PI / 2, 0, 0.0], { broken: true })); heap(kit, rnd, on, -0.2, -0.4, 0.6);
+    on.foot(-0.3, -0.62, 0, () => hollow(kit, rnd, [0, 0, 0], 0.7)); on.foot(-0.26, -0.18, 0, () => hollow(kit, rnd, [0, 0.095, 0.095], [PI / 2, 0, 0.0], { broken: true })); on.foot(-0.2, -0.4, 0, () => powder(kit, rnd, 0.6));
     on.land(0.5, 0.45, 0.08, () => crate(kit, rnd, 0.78, 0.62)); on.land(0.5, 0.45, -0.12, () => kit.within([0, 0.66, 0], 0, () => crate(kit, rnd, 0.64, 0.52)));
     for (let j = 0; j < 5; j++) for (let i = 0; i < (j < 4 ? 4 : 2); i++) on.land(0.3 + (i % 2) * 0.2, -0.24 - floor(i / 2) * 0.4 + (j % 2) * 0.03, 0, () => hollow(kit, rnd, [0, j * 0.193, 0], PI / 2 + rnd.of(-0.05, 0.05)));
   }
@@ -132,9 +132,4 @@ function courses(kit, rnd, on, n) {
     on.land(0.16, 0, 0, () => { hollow(kit, rnd, [rnd.of(-0.008, 0.008), j * 0.204, z - 0.2 + 0.03], PI / 2 + rnd.of(-0.03, 0.03)); if (j < n - 1) kit.box('concrete', 0.17, 0.018, 0.39, [0, j * 0.204 + 0.188, z - 0.17], { tint: '#c2beb2', edge: 0.006 }); for (let q = 0; q < 3; q++) kit.put('concrete', new THREE.SphereGeometry(1, 6, 5).scale(0.014, rnd.of(0.012, 0.03), rnd.of(0.02, 0.05)), [rnd.pick([-1, 1]) * 0.094, j * 0.204 + 0.19, z - 0.17 + rnd.of(-0.17, 0.17)], { tint: '#c2beb2' }); });
   }
   on.land(0.17, 0.25, 0, () => hollow(kit, rnd, [0, n * 0.204 - 0.2, 0], 0.5));
-}
-// Cement that ran out of a torn bag
-function heap(kit, rnd, on, x, z, size = 1) {
-  const g = new THREE.SphereGeometry(0.3 * size, 20, 8, 0, 2 * PI, 0, PI / 2).scale(1, 0.22, 1.25), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) * (1 + 0.25 * sin(p.getX(i) * 23 + p.getZ(i) * 17))); g.computeVertexNormals();
-  on.foot(x, z, 0, () => { kit.put('concrete', g, [0, 0, 0], { tint: '#b5b1a5' }); for (let i = 0; i < 8; i++) kit.put('concrete', new THREE.DodecahedronGeometry(rnd.of(0.008, 0.022), 0), [rnd.of(-0.34, 0.34) * size, 0.008, rnd.of(-0.42, 0.42) * size], { tint: '#aaa699' }); });
 }

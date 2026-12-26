@@ -4,7 +4,7 @@ export default [
   { version: '0.138.0', date: '2026-12-26', changes: [
     ['Skyscraper: the stairs behind the gates lead up to a floor above, with a ceiling, rails and a door nailed shut, and its hole is half covered with boards', 'Mrakodrap: schody za branami vedou do patra nad nimi, se stropem, zábradlím a zatlučenými dveřmi, a jeho otvor je napůl zakrytý prkny'],
     ['The stairs themselves are detailed: every step has its own edge, screws, chips and dirt, the rails are screwed to them', 'Samotné schody jsou propracované: každý má svou hranu, šrouby, otlučená místa a špínu, zábradlí je k nim přišroubované'],
-    ['New models of bags of cement, a wheelbarrow, hollow blocks, planks, crates and scaffold tubes on the stairs. The wheelbarrow, blocks and planks on the floors are new too', 'Nové modely pytlů s cementem, kolečka, tvárnic, prken, beden a lešenářských trubek na schodech. Nová jsou i kolečka, tvárnice a prkna po patrech']
+    ['New models of the wheelbarrow, hollow blocks, walls laid of them, bags of cement, pallets of bags, planks and crates, on the stairs and on every floor', 'Nové modely kolečka, tvárnic, zdí z nich, pytlů s cementem, palet s pytli, prken a beden, na schodech i po všech patrech']
   ] },
   { version: '0.137.1', date: '2026-12-26', changes: [
     ['Skyscraper: bands on pipes and signs on boards say what they should again', 'Mrakodrap: pruhy na trubkách a cedulky na rozvaděčích zase ukazují to, co mají']
