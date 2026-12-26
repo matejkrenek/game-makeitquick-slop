@@ -5,6 +5,9 @@ export default [
     ['Skyscraper: every floor is twice as large, with more to climb, vault and slide under, more lamps and more places where zombies climb over the edge', 'Mrakodrap: každé patro je dvakrát větší, je na něm víc věcí na výlezy, přeskoky a skluzy, víc lamp a víc míst, kudy zombíci lezou přes okraj'],
     ['Skyscraper: the biggest zombies no longer get stuck in the stairs', 'Mrakodrap: největší zombíci se už nezasekávají na schodech']
   ] },
+  { version: '0.139.1', date: '2026-12-26', changes: [
+    ['Skyscraper: nobody sits in the helicopter any more, its windows are dark and its doors are shut', 'Mrakodrap: ve vrtulníku už nikdo nesedí, má tmavá okna a zavřené dveře']
+  ] },
   { version: '0.139.0', date: '2026-12-26', changes: [
     ['Skyscraper: cement floors, walls, columns and ceilings look like real ones, with joints and holes of the formwork, chipped corners, rusty iron showing through, cracks, patches, damp, puddles and tracks of wheels', 'Mrakodrap: betonové podlahy, stěny, sloupy a stropy vypadají jako skutečné, se spárami a dírami po bednění, otlučenými rohy, rezavou výztuží, prasklinami, záplatami, vlhkem, loužemi a stopami kol']
   ] },
