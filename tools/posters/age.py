@@ -1,5 +1,5 @@
-# python tools/posters/age.py <folder of draw.mjs>   makes duel/maps/surfaces/posters.webp and posters2.webp: every paper gets creases, stains, torn corners and tape, every sign of metal chips, rust and screws.
-# The picture is as photoSurface() wants it: colours, bumps, roughness, one under another. Papers are 4 in a row, three rows, under them drawings of children, 5 in a row, two rows. In the second picture are 30 papers, 6 in a row. All squeezed into a square, see sheet() in arena/maps/hospital-pictures.js
+# python tools/posters/age.py <folder of draw.mjs>   makes duel/maps/surfaces/posters.webp, posters2.webp and posters3.webp: every paper gets creases, stains, torn corners and tape, every sign of metal chips, rust and screws.
+# The picture is as photoSurface() wants it: colours, bumps, roughness, one under another. Papers are 4 in a row, three rows, under them drawings of children, 5 in a row, two rows. In the second picture are 30 papers, 6 in a row, in the third one 6 large ones pasted on walls, 3 in a row, see arena/maps/tower/posters.js. All squeezed into a square, see sheet() in arena/maps/hospital-pictures.js
 import os, sys
 import numpy as np
 from PIL import Image, ImageFilter
@@ -8,10 +8,11 @@ SIZE, MORE = 2560, 3000
 BIG = ['eyes', 'smoking', 'calendar', 'voltage', 'danger', 'pills', 'scale', 'grass', 'stare', 'straftat', 'mac', 'gold']
 SMALL = ['house', 'family', 'monster', 'dino', 'bed', 'rainbow', 'cat', 'needle', 'robot']
 SECOND = ['skill', 'mewing', 'wifi', 'milk', 'energy', 'jab', 'aura', 'delulu', 'rizz', 'rot', 'legday', 'hydrate', 'kidney', 'bitr', 'reviews', 'wanted', 'film', 'basement', 'band', 'ai', 'shrimp', 'paylater', 'diploma', 'employee', 'menu', 'slivovice', 'bite', 'parking', 'fire', 'feed']
+THIRD = ['mayor', 'hugs', 'puppy', 'perfume', 'flip', 'fashion']      # pasted on: no tape, seams between the sheets they came in
 PLATES = {'smoking', 'voltage', 'danger', 'bite', 'parking', 'fire', 'feed'}
 DULL = {'eyes', 'calendar', 'wifi', 'aura', 'wanted', 'diploma', 'menu'}      # paper that does not shine
 FOLDED = {'eyes': (1, 1), 'pills': (1, 2), 'grass': (1, 1), 'mac': (1, 2), 'stare': (0, 1), 'straftat': (1, 1), 'house': (1, 0), 'dino': (0, 1), 'needle': (1, 1), 'monster': (1, 1),
-    'skill': (0, 1), 'mewing': (1, 1), 'wifi': (1, 1), 'milk': (0, 2), 'jab': (1, 2), 'aura': (0, 2), 'rizz': (1, 0), 'rot': (1, 1), 'legday': (1, 1), 'kidney': (0, 1), 'reviews': (1, 1), 'wanted': (1, 1), 'film': (1, 2), 'band': (1, 1), 'shrimp': (0, 1), 'employee': (1, 0), 'slivovice': (1, 1)}
+    'skill': (0, 1), 'mewing': (1, 1), 'wifi': (1, 1), 'milk': (0, 2), 'jab': (1, 2), 'aura': (0, 2), 'rizz': (1, 0), 'rot': (1, 1), 'legday': (1, 1), 'kidney': (0, 1), 'reviews': (1, 1), 'wanted': (1, 1), 'film': (1, 2), 'band': (1, 1), 'shrimp': (0, 1), 'employee': (1, 0), 'slivovice': (1, 1), **{n: (1, 2) for n in THIRD}}
 source, here = sys.argv[1], os.path.dirname(os.path.abspath(__file__))
 to = os.path.join(here, '..', '..', 'duel', 'maps', 'surfaces')
 
@@ -30,8 +31,8 @@ over = lambda under, colour, a: under * (1 - a[..., None]) + np.asarray(colour, 
 def aged(name, seed):
     im = Image.open(os.path.join(source, name + '.png')).convert('RGBA'); small = name in SMALL
     W, H = (480, 640) if small else (900, 1200)
-    rnd, plate = np.random.default_rng(seed), name in PLATES
-    rim = 0 if plate else round(W * 0.03)      # room around for the tape
+    rnd, plate, glued = np.random.default_rng(seed), name in PLATES, name in THIRD
+    rim = 0 if plate or glued else round(W * 0.03)      # room around for the tape
     art = np.asarray(im.resize((W - 2 * rim, H - 2 * rim), Image.LANCZOS), np.float32) / 255
     c = np.ones((H, W, 3), np.float32) * art[4:30, 4:30, :3].mean((0, 1)); c[rim:H - rim, rim:W - rim] = art[..., :3]
     a = np.zeros((H, W), np.float32); a[rim:H - rim, rim:W - rim] = art[..., 3]
@@ -83,7 +84,7 @@ def aged(name, seed):
         a[gone] = 0
         # Tape over the corners that are left, pins for drawings
         for k in range(4):
-            if k in torn: continue
+            if k in torn or glued: continue
             p, q = (rim if k % 2 == 0 else W - rim), (rim if k < 2 else H - rim); t = (0.785 if k in (1, 2) else -0.785) + rnd.uniform(-0.25, 0.25); d, e = (x - p) * -np.sin(t) + (y - q) * np.cos(t), (x - p) * np.cos(t) + (y - q) * np.sin(t); wide, long = (0.036 * W, 0.105 * W)
             tape = (np.abs(d) < wide) & (np.abs(e) < long + 3 * np.sign(np.sin(d * 1.1))); film = [0.80, 0.70, 0.45] if (seed + k) % 3 else [0.86, 0.84, 0.76]
             k1 = 0.62 + 0.25 * fine; c = np.where((tape & (a > 0.5))[..., None], c * (1 - k1[..., None]) + np.asarray(film) * k1[..., None], np.where(tape[..., None], np.asarray(film) * (0.72 + 0.35 * fine[..., None]), c)); a[tape] = 1; rough[tape] = 0.35; height += tape * 1.6 + tape * 1.2 * np.sin(e * 0.5 + 6 * fine)
@@ -103,6 +104,7 @@ def picture(file, SIZE, places, seed):      # places = [name, x, y, w, h] in pix
     whole[:SIZE], whole[SIZE:2 * SIZE, :, :3], whole[2 * SIZE:, :half, :3] = sheet, normal, np.asarray(Image.fromarray(rough).resize((half, half), Image.BILINEAR))[..., None]
     file = os.path.join(to, file); Image.fromarray(whole).save(file, quality=82, method=6, exact=True, alpha_quality=90); print(file, os.path.getsize(file) // 1000, 'KB')
 
-only = sys.argv[2:]      # python age.py <folder> second   makes only that picture
+only = sys.argv[2:]      # python age.py <folder> second   makes only that picture, first, second or third
 if not only or 'first' in only: q = SIZE // 4; picture('posters.webp', SIZE, [(n, i % 4 * q, i // 4 * q, q, q) for i, n in enumerate(BIG)] + [(n, i % 5 * SIZE // 5, SIZE * 3 // 4 + i // 5 * SIZE // 8, SIZE // 5, SIZE // 8) for i, n in enumerate(SMALL)], 100)
 if not only or 'second' in only: w, t = MORE // 6, MORE // 5; picture('posters2.webp', MORE, [(n, i % 6 * w, i // 6 * t, w, t) for i, n in enumerate(SECOND)], 200)
+if not only or 'third' in only: picture('posters3.webp', SIZE, [(n, round(i % 3 * SIZE / 3), i // 3 * SIZE // 2, SIZE // 3, SIZE // 2) for i, n in enumerate(THIRD)], 300)
