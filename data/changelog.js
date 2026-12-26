@@ -1,6 +1,9 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.48.0', date: '2026-12-26', changes: [
+    ['With friends against zombies you see in the corner the weapon, the rounds and the upgrades of each of them', 'Když hraješ s kamarády proti zombíkům, vidíš v rohu u každého jeho zbraň, náboje a vylepšení']
+  ] },
   { version: '0.47.0', date: '2026-12-26', changes: [
     ['Ten new upgrades for rounds against zombies. Small ones: a reload that keeps rounds, fuller boxes that come sooner, rounds from the dead, rounds back for head shots, or all of them back once', 'Deset nových vylepšení na náboje proti zombíkům. Malá: přebití, které náboje nezahodí, plnější a častější balíčky, náboje od mrtvých, náboj zpátky za hlavu nebo jednou všechny zpátky'],
     ['Big ones: shots that cost no round, a last round that hurts three times more, magazines after every wave and rounds for killing by hand or foot', 'Velká: výstřely, které nestojí náboj, poslední náboj s trojnásobnou ranou, zásobníky po každé vlně a náboje za zabití zblízka']
