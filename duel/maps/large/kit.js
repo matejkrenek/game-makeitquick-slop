@@ -76,8 +76,8 @@ export function createKit(stage, materials, base = null, { cell = 24, quiet = []
   }
   const kit = {
     materials, rnd,
-    // Everything made in fn is moved and turned
-    within(at, turn, fn) { const old = frame; frame = old.clone().multiply(matrix(at, turn)); spotter ? spotter.within(fn) : fn(); frame = old; },
+    // Everything made in fn is moved and turned. name = what the Objects view calls it, for things over 9 m
+    within(at, turn, fn, name) { const old = frame; frame = old.clone().multiply(matrix(at, turn)); spotter ? spotter.within(fn, name) : fn(); frame = old; },
     // The same here and turned half around the middle, so that no side is better to start on. fn(side): 0 or 1
     twice(fn) { for (let i = 0; i < 2; i++) kit.within([0, 0, 0], i * PI, () => fn(i)); },
     place: (x, y, z) => new THREE.Vector3(x, y, z).applyMatrix4(frame),
