@@ -58,7 +58,6 @@ void main() {
 }` });
   return made = {
     ...helicopterMaterials(),
-    ...lineMaterials(),
     drums: plain({ map: drumSheet(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1, roughness: 0.6 }),
     ...lineMaterials(), ...neighbourMaterials(),
     pails: plain({ map: pailSheet(), roughness: 0.5 }),
