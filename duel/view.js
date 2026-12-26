@@ -15,6 +15,7 @@ import { FOCUS, createFocusing } from '../range/focus.js';
 import { KEYS, createShooter } from '../range/shooter.js';
 import { carried } from '../range/weapons.js';
 import { tr } from '../lang/index.js';
+import { NEW_MENU } from '../menu/switch.js';
 import { write } from '../ui/draw.js';
 import { LONG, TEAMS, names } from '../ui/names.js';
 import { overHead, slowed } from '../ui/hud.js';
@@ -65,7 +66,7 @@ export const screens = () => bare([
     ['text', { name: 'Search', a: 'lt', x: 10, y: 18, w: 160, h: 12, text: '{search}', font: 'small', color: '#9aa097', edge: 'none' }],
     ['hud-plate', { a: 'ct', x: 0, y: 7, w: 96, h: 40, over: 'Round {round}', value: 'tally', under: 'first to {goal}', show: 'rounds' }],
     ['hud-standings', { a: 'ct', x: 0, y: 7, w: 204, h: 42, over: 'Round {round}', under: 'first to {goal}', show: 'many' }],
-    ['text', { name: 'Message', a: 'ct', x: 0, y: 66, w: 420, h: 24, text: '{message}', font: 'num', align: 0.5 }],
+    [NEW_MENU ? 'hud-message' : 'text', { name: 'Message', a: 'ct', x: 0, y: 66, w: 420, h: 24, text: '{message}', font: 'num', align: 0.5 }],
     ['text', { name: 'Detail', a: 'ct', x: 0, y: 90, w: 420, h: 14, text: '{detail}', font: 'text', align: 0.5 }],
     ['hud-brass', { a: 'lb', x: 11, y: -26, w: 90, h: 14 }],
     ['hud-health', { a: 'cb', x: -76, y: -10, w: 92, h: 30, show: 'stands' }],
@@ -605,7 +606,8 @@ export function createDuelStage(host, { menu, loadout, crates, music, other: els
     return { sides: list, teams };
   }
   function showBoard(g, w, h, s) {
-    if (!s.input.down('board') || !s.data.begun || s.data.dummy || ['idle', 'done'].includes(match.phase)) return;
+    s.data.board = s.input.down('board') && s.data.begun && !s.data.dummy && !['idle', 'done'].includes(match.phase);
+    if (!s.data.board) return;
     const { sides: list } = tableOf();
     paintBoard(g, w, h, { title: tr('Round {0}', match.round) + '   ·   ' + tr('first to {0}', match.to), sides: list, teams, code: friend.invite, full: friend.full, note: friend.asked ? 'You go to the other team with the next round' : '' });
   }
