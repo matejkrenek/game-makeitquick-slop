@@ -33,8 +33,8 @@ function rooms() {
   };
 }
 function player(net, name = '') {
-  const one = { words: [], maps: [], left: null, gone: [], slow: [], other: null };
-  one.party = createParty({ net, names: () => ({ me: name }), kit: () => ({ held: 'glock-19', gloves: 'black', look: {}, weapons: [{ id: 'glock-19' }] }), on: { word: (type, d, seat) => one.words.push([type, d, seat]), map: (id, seed) => one.maps.push([id, seed]), left(why) { one.left = why; }, gone: n => one.gone.push(n), focus: d => one.slow.push(d), other(room) { one.other = room; } } });
+  const one = { has: {}, words: [], maps: [], left: null, gone: [], slow: [], other: null };
+  one.party = createParty({ net, names: () => ({ me: name }), taken: () => one.has, kit: () => ({ held: 'glock-19', gloves: 'black', look: {}, weapons: [{ id: 'glock-19' }] }), on: { word: (type, d, seat) => one.words.push([type, d, seat]), map: (id, seed) => one.maps.push([id, seed]), left(why) { one.left = why; }, gone: n => one.gone.push(n), focus: d => one.slow.push(d), other(room) { one.other = room; } } });
   one.said = type => one.words.filter(w => w[0] === type);
   return one;
 }
@@ -68,6 +68,18 @@ test('where a guest is reaches the host and the other guest', async () => {
   const { world, all: [a, b, c] } = await group(3);
   for (let i = 0; i < 20; i++) { world.pass(0.03); b.party.tell(0.03, { ...STATE, x: 1 + i * 0.1, hp: 80, max: 110, seed: 7, present: true, down: i > 10 }); }
   for (const one of [a, c]) { const s = one.party.of(1); assert.ok(s.hp === 80 && s.max === 110 && s.seed === 7 && s.present && s.down && !s.busy); assert.ok(one.party.at(1).x > 1.5); }
+});
+test('rounds and upgrades of everybody are known to all, also to who comes later', async () => {
+  const world = await group(2), [host, a] = world.all;
+  a.has = { 'fire': 2, 'weapon:ak-47': 1, 'Not good <b>': 1, 'medic': -3 };
+  const kit = host.party.kitOf(1);
+  a.party.tell(1, { ...STATE, rounds: 12, spare: 45 });
+  assert.deepEqual(host.party.takenOf(1), { 'fire': 2, 'weapon:ak-47': 1 });
+  assert.equal(host.party.kitOf(1), kit, 'an upgrade does not dress them again');
+  assert.deepEqual([host.party.of(1).rounds, host.party.of(1).spare], [12, 45]);
+  const late = player(world.world.net, 'Late');
+  await late.party.join('abc234'); await tick();
+  assert.deepEqual(late.party.takenOf(1), { 'fire': 2, 'weapon:ak-47': 1 });
 });
 test('harm goes to all with the seat of who did it, and only the host speaks of zombies', async () => {
   const { all: [a, b, c] } = await group(3), harm = { net: 3, part: 'head', harm: 128, raw: 32, power: 1, push: 1, fall: 1.5, way: [0, 0, -1], at: [1, 1.6, 2], tears: null, throws: 0, stun: 0, with: 'glock-19', dead: true };

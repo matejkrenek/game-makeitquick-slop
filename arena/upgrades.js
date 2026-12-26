@@ -12,6 +12,16 @@ export const UPGRADES = {
   'extended-magazine': { group: 'weapon', rarity: 'common', most: 5, name: 'Extended magazine', text: '+20 % rounds in magazines', gives: { rounds: 0.2 } },
   'steady-grip': { group: 'weapon', rarity: 'common', most: 5, name: 'Steady grip', text: '15 % less recoil', gives: { steady: 1 } },
   'deep-pockets': { group: 'weapon', rarity: 'common', most: 4, name: 'Deep pockets', text: 'Carry 25 % more rounds', gives: { carry: 0.25 } },
+  'thrifty-hands': { group: 'weapon', rarity: 'common', most: 2, name: 'Thrifty hands', text: 'Reloading keeps half of the rounds left', gives: { thrift: 0.5 } },
+  'full-crates': { group: 'weapon', rarity: 'common', most: 4, name: 'Full crates', text: 'Boxes have 25 % more rounds', gives: { box: 0.25 } },
+  'supply-line': { group: 'weapon', rarity: 'common', most: 4, name: 'Supply line', text: 'Boxes of rounds come 20 % sooner', gives: { sooner: 0.2 } },
+  'scrounger': { group: 'weapon', rarity: 'common', most: 5, name: 'Scrounger', text: '6 % of zombies you kill have rounds', gives: { loot: 0.06 } },
+  'headhunter': { group: 'weapon', rarity: 'common', most: 3, name: 'Headhunter', text: 'Killing by a head shot saves a round', gives: { heads: 1 } },
+  'resupply': { group: 'weapon', rarity: 'common', most: 20, odds: 2, once: true, name: 'Resupply', text: 'All your rounds back, once', gives: { stock: 1 }, needs: up => up.poor },
+  'lucky-chamber': { group: 'weapon', rarity: 'rare', most: 3, name: 'Lucky chamber', text: '10 % of shots cost no round', gives: { free: 0.1 } },
+  'last-word': { group: 'weapon', rarity: 'rare', most: 1, name: 'Last word', text: 'The last round in a weapon hurts 3× more', gives: { last: 2 } },
+  'air-drop': { group: 'weapon', rarity: 'rare', most: 2, name: 'Air drop', text: 'Two magazines after every wave', gives: { drop: 2 } },
+  'looter': { group: 'weapon', rarity: 'rare', most: 2, name: 'Looter', text: 'Killing by hand or foot gives rounds', gives: { looting: 0.3 } },
   'piercing': { group: 'weapon', rarity: 'rare', most: 3, name: 'Piercing rounds', text: 'Bullets go through zombies', gives: { pierce: 1 } },
 
   'fire': { group: 'ammo', rarity: 'rare', most: 3, name: 'Incendiary rounds', text: 'Shots set zombies on fire', gives: { fire: 1 } },
@@ -49,8 +59,8 @@ export const SIZES = { small: ['common'], big: ['rare', 'epic'] };
 export const FINDS = 0.08;   // chance for each piece of luck that a card of a small offer is one of a big one
 export const REROLLS = 1;   // how many times the offer can be changed without any luck
 
-// health = of the player without any of it, wounded() = there is something to heal now
-export function createUpgrades({ random = Math.random, health = () => 100, wounded = () => true, table = UPGRADES } = {}) {
+// health = of the player without any of it, wounded() = there is something to heal now, poor() = few rounds are left
+export function createUpgrades({ random = Math.random, health = () => 100, wounded = () => true, poor = () => true, table = UPGRADES } = {}) {
   const has = new Map();
   let used = 0, last = [];   // rerolls that are gone, ids of the offer that is shown
   const sum = what => { let all = 0; for (const [id, n] of has) all += (table[id].gives?.[what] ?? 0) * n; return all; };
@@ -87,6 +97,8 @@ export function createUpgrades({ random = Math.random, health = () => 100, wound
     has: levelOf, sum,
     // What the player has as cards, level = how many of it. Without what is used up at once and a weapon that was changed for another one
     get taken() { return [...has].filter(([id]) => !table[id].once && (table[id].there?.() ?? true)).map(([id, level]) => ({ ...card(id), level })); },
+    // The same of somebody else in this game, have = { id: how many }
+    cards: have => Object.entries(have).filter(([id]) => Object.hasOwn(table, id)).map(([id, level]) => ({ ...card(id), level })),
     reset() { has.clear(); used = 0; last = []; upgrades.onTake?.('', 0); },
     // What it makes together
     get points() { return 1 + sum('points'); },                          // times the points of a kill
@@ -95,9 +107,12 @@ export function createUpgrades({ random = Math.random, health = () => 100, wound
     get hurts() { return 1 - sum('armour'); },                           // share of the harm the player gets
     get reload() { return 1 + sum('reload'); },
     get rounds() { return 1 + sum('rounds'); },
-    get wounded() { return wounded(); },
+    get wounded() { return wounded(); }, get poor() { return poor(); },
     get mends() { return sum('mends'); },                                // part of the whole health that comes back after a wave
     get carry() { return 1 + sum('carry'); },                            // times as many rounds beside the weapons
+    get box() { return 1 + sum('box'); },                                // times what is in a box of rounds
+    get sooner() { return 1 + sum('sooner'); },                          // times as often boxes of rounds come
+    get thrift() { return sum('thrift'); },                              // share of the rounds left in a magazine that a reload keeps
     get aid() { return 1 + sum('aid'); },                                // times what first aid heals
     get steady() { return 0.85 ** sum('steady'); },                      // share of the recoil that is left
     get speed() { return 1 + sum('speed'); },
