@@ -5,6 +5,7 @@ import { load, spool } from './lines.js';
 import { cast, worn } from './cement.js';
 import { mixer } from './mixer.js';
 import { board } from './signs.js';
+import { mixed, poster } from './posters.js';
 import { generator } from './generator.js';
 import { PIECES } from './plan.js';
 import { stands } from './racks.js';
@@ -27,7 +28,7 @@ export const DRAW = {
     for (let i = 0; i < 18; i++) kit.box('painted', 0.12, 0.02, d - 0.24, [(i - 8.5) * 0.32, h - 0.03, 0], { tint: dim, edge: 0 });
     for (const s of [-1, 1]) { kit.box('painted', 0.04, h - 0.34, d / 2 - 0.12, [w / 2 - 0.045, 0.17, s * (d / 4 - 0.03)], { tint: shade(rnd, tint), edge: 0.01 }); for (const u of [0.28, 0.78]) { cyl(kit, 'iron', 0.018, h - 0.3, [w / 2 - 0.012, h / 2, s * u], { seg: 8, tint: '#9aa0a2' }); kit.box('iron', 0.03, 0.04, 0.3, [w / 2 - 0.006, 1.05, s * u - 0.12], { tint: '#9aa0a2', edge: 0.004 }); } }
     for (let i = 0; i < 4; i++) kit.box('rust', rnd.of(0.2, 0.8), 0.05, 0.004, [rnd.of(-2.4, 2.4), rnd.of(0.13, 0.18), rnd.pick([-1, 1]) * (d / 2 + 0.0005)], { edge: 0 });
-    kit.put('boards', board(0.62, 0.62, rnd.pick(['crew', 'luxury', 'days', 'hats'])), [rnd.of(-1.6, 1.6), 1.5, d / 2 - 0.035], { uv: 'own' });
+    const [front, back] = mixed(rnd); for (const [s, name] of [[1, front], [-1, back]]) kit.put('pasted', poster(name, 1.35), [rnd.of(-1.9, 1.9), 1.26, s * (d / 2 - 0.037)], { uv: 'own', turn: [0, s > 0 ? 0 : PI, rnd.of(-0.03, 0.03)] });
   },
   crates(kit, rnd) {
     const [[w, h, d]] = PIECES.crates, t = '#a88a5c', b = 0.1;
@@ -101,7 +102,7 @@ function partition(kit, rnd, [w, , d], { high, walls }) {
 }
 // What stops people and bullets of a thing
 // Bullets meet these as they are drawn, their parts carry `hit`
-const EXACT = ['mixer', 'glass'];
+const EXACT = ['mixer', 'glass', 'compressor'];
 export function stop(kit, id, { high, walls }) {
   if (EXACT.includes(id)) { for (const [w, h, d, x, y, z] of PIECES[id]) kit.solid(w, h, d, [x, y, z], SURFACE[id], { shot: false, cases: true }); return; }
   for (const [w, h, d, x, y, z] of PIECES[id]) kit.solid(w, h || (high > 6 ? high : high + 0.05), d, [x, y, z], SURFACE[id] ?? (walls === 'board' ? 'cardboard' : 'concrete'), !SURFACE[id] && walls === 'board' ? { hollow: 0.015 } : ['container', 'open', 'cabin', 'ducts'].includes(id) ? { hollow: 0.004 } : id === 'pipes' ? y ? { hollow: 0.01 } : { shot: false, cases: true } : id === 'generator' ? { shot: false, cases: true } : {}); }

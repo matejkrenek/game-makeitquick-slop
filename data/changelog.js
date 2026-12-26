@@ -1,9 +1,16 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
-  { version: '0.142.0', date: '2026-12-26', changes: [
+  { version: '0.143.0', date: '2026-12-26', changes: [
     ['Skyscraper: the lifting platform works, F raises and lowers it with you on it, in co-op too. Zombies climb up after you', 'Mrakodrap: zvedací plošina funguje, F ji zvedne i spustí i s tebou, taky v co-opu. Zombíci za tebou vylezou'],
     ['Skyscraper: the lifting platform is far more detailed and stands on nearly every floor', 'Mrakodrap: zvedací plošina je mnohem podrobnější a stojí skoro na každém patře']
+  ] },
+  { version: '0.142.1', date: '2026-12-26', changes: [
+    ['Skyscraper: the compressor on wheels is modelled anew, with an engine behind its open door, a panel with gauges, taps, hoses, a tow bar and a pneumatic drill', 'Mrakodrap: kompresor na kolečkách má úplně nový model, s motorem za otevřenými dvířky, panelem s budíky, kohouty, hadicemi, ojí a sbíječkou'],
+    ['Skyscraper: the electrical cabinets have breakers, a meter, sockets with plugs, a wiring plan and a nail instead of a fuse', 'Mrakodrap: elektrické rozvaděče mají jističe, elektroměr, zásuvky se zástrčkami, plán zapojení a hřebík místo pojistky']
+  ] },
+  { version: '0.142.0', date: '2026-12-26', changes: [
+    ['Skyscraper: six large funny posters with zombies and your character instead of the signs for luxury apartments and safety, on the walls, containers and the towers around', 'Mrakodrap: šest velkých vtipných plakátů se zombíky a tvou postavou místo cedulí o luxusních bytech a bezpečnosti, na zdech, kontejnerech i okolních věžích']
   ] },
   { version: '0.141.3', date: '2026-12-26', changes: [
     ['Skyscraper: the tarpaulin beside the hoist is real cloth now, with folds, eyelets and ropes, tears you can see through, patches and bags of sand on its end. Bullets hit it where you see it', 'Mrakodrap: plachta vedle výtahu je teď opravdová látka se záhyby, oky a provazy, trhlinami, kterými je vidět ven, záplatami a pytli s pískem na konci. Kulky ji trefí tam, kde ji vidíš'],

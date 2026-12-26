@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { canvasTexture, dice } from '../../../duel/maps/large/kit.js';
 import { turned2 } from '../gate.js';
+import { cabinet } from './cabinet.js';
 import { BOX, CORE, POSTS } from './plan.js';
 
 const { PI, abs, sin, cos, min, max, floor, round, ceil, hypot } = Math, V = (x, y, z) => new THREE.Vector3(x, y, z), vec = p => p.isVector3 ? p : V(...p), UP = V(0, 1, 0);
@@ -254,17 +255,6 @@ function sockets(kit, x, z, rnd) {
   kit.within([x, 1.14, z], 0, () => {
     kit.box('plastic', 0.26, 0.32, 0.1, [0, 0, 0.05], { tint: '#3d4447', edge: 0.014 }); kit.box('plastic', 0.24, 0.09, 0.012, [0, 0.215, 0.104], { tint: '#7f9aa3', edge: 0.004 }); for (let i = 0; i < 4; i++) kit.box('plastic', 0.026, 0.045, 0.012, [(i - 1.5) * 0.045, 0.235, 0.108], { tint: i ? '#d9dbd6' : '#20262a', edge: 0.002 }); kit.put('bands', label(0.1, 0.05, 'tag'), [-0.05, 0.185, 0.1015], { uv: 'own' });
     for (const [i, u] of [-0.06, 0.06].entries()) { const tint = i ? RED : BLUE, way = [0, -0.35, 1]; lathe(kit, 'plastic', [[0.036, 0], [0.036, 0.03], [0.03, 0.034], [0.028, 0.012], [0, 0.012]], [u, 0.1, 0.098], way, { seg: 14, tint }); if (!i) kit.box('plastic', 0.075, 0.075, 0.008, [u, 0.105, 0.142], { tint, edge: 0.004, turn: [-0.35, 0, 0] }); else cable(kit, [[u, 0.045, 0.27], [u + 0.005, -0.05, 0.31], [u + 0.01, -0.3, 0.2], [u + 0.01, -0.59, 0.05]], 0.0125, { tint: rnd.pick([ORANGE, BLACK]), start: null, n: 12 }); if (i) lathe(kit, 'plastic', [[0.014, -0.02], [0.02, -0.01], [0.028, 0.07], [0.034, 0.072], [0.034, 0.09]], [u, 0.055, 0.225], [0, 0.4, -1], { seg: 14, tint }); }
-  });
-}
-// The board of the site: a door that does not shut any more, breakers behind it, cables out of its bottom
-function cabinet(kit, z, rnd) {
-  kit.within([0, 0.78, z], 0, () => {
-    kit.box('painted', 0.5, 0.7, 0.03, [0, 0, 0.016], { tint: '#c9b23a', edge: 0.004 }); for (const s of [-1, 1]) { kit.box('painted', 0.02, 0.7, 0.16, [s * 0.24, 0, 0.09], { tint: '#c9b23a', edge: 0.004 }); kit.box('painted', 0.5, 0.02, 0.16, [0, s > 0 ? 0.68 : 0, 0.09], { tint: '#c9b23a', edge: 0.004 }); }
-    for (const [j, y] of [0.46, 0.26].entries()) { kit.box('iron', 0.42, 0.034, 0.012, [0, y + 0.02, 0.034], { tint: ZINC, edge: 0 }); for (let i = 0; i < 9 - j * 2; i++) { kit.box('plastic', 0.036, 0.088, 0.058, [-0.17 + i * 0.041, y - 0.006, 0.066], { tint: '#d9dbd6', edge: 0 }); kit.box('plastic', 0.016, 0.022, 0.018, [-0.17 + i * 0.041, y + (rnd() < 0.7 ? 0.036 : 0.016), 0.102], { tint: j || i ? '#20262a' : RED, edge: 0 }); } }
-    for (let i = 0; i < 7; i++) { const u = -0.17 + i * 0.054; kit.put('jacket', sweep(curve([[u, 0.45, 0.06], [u + 0.01, 0.4, 0.09], [u - 0.01, 0.34, 0.08]], 6), 0.0035, { seg: 4 }), [0, 0, 0], { uv: 'own', tint: ['#6b4a2a', BLUE, '#6d8a2a', BLACK][i % 4] }); }
-    kit.within([-0.25, 0.01, 0.17], -1.15, () => { kit.box('painted', 0.48, 0.67, 0.018, [0.24, 0, 0], { tint: '#d3bc42', edge: 0.005 }); kit.put('bands', label(0.32, 0.16, 'power'), [0.24, 0.46, 0.0095], { uv: 'own' }); kit.put('bands', label(0.14, 0.07, 'tag'), [0.35, 0.24, 0.0095], { uv: 'own' }); kit.box('plastic', 0.03, 0.09, 0.02, [0.44, 0.3, 0.012], { tint: BLACK, edge: 0.004 }); });
-    for (const [i, u] of [-0.16, -0.05, 0.06, 0.17].entries()) { lathe(kit, 'plastic', [[0.012, -0.03], [0.02, -0.024], [0.02, 0]], [u, 0, 0.09], [0, 1, 0], { seg: 8, tint: BLACK }); if (i === 3) continue; const far = rnd.of(0.25, 0.7), s = i - 1; cable(kit, [[u, 0, 0.09], [u + 0.01, -0.35, 0.1], [u + s * 0.04, -0.7, 0.13], [u + s * 0.16, -0.767, 0.3], [u + s * 0.4, -0.767, 0.3 + far], [u + s * 0.75 + 0.1, -0.767, 0.45 + far]], 0.0125, { tint: [BLACK, ORANGE, '#23406a'][i], n: 24, end: i === 1 ? RED : BLUE }); }
-    cable(kit, [[0.17, 0, 0.09], [0.17, -0.12, 0.09], [0.17, -0.24, 0.07]], 0.0125, { n: 6 });
   });
 }
 // Water for the firemen, with a valve and a plug on a chain
