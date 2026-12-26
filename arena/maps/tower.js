@@ -78,7 +78,7 @@ async function build(stage, base, m, plan, gates, storey, lifters = []) {
   cage(kit);
   const city = await createOutside(scene, plan, m, rest, storey, null, afar, { own: false });
   await rest();
-  const around = await createAround(scene, m, person);
+  const around = await createAround(scene, m, person, afar);
   await rest();
   const hoist = await createHoist(stage, m, kit, city, storey, around);
   await rest();
