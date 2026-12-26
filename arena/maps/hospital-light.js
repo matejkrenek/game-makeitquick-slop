@@ -6,7 +6,7 @@ import { DARK, HIGH, LIFT, SOUTH, T, placeOf, rectOf } from './plan.js';
 
 const CELL = 0.25, AROUND = 4, { min, max, floor, ceil, hypot } = Math;   // m: a square, how much of the dark outside is in the picture too
 const SPREAD = 0.012, TURNS = 260, BACK = 0.62;      // how soon the light is lost on its way, steps it goes, share of it that walls and floors give back
-const MOON = [0.5, 0.68, 1], LEAST = [0.034, 0.04, 0.042], CABIN = [0.62, 0.58, 0.48], WRECK = [1.5, 0.95, 0.7], STAIRS = [0.62, 0.74, 0.62];   // as light: from the moon, where no lamp reaches, in the lift, in the lifts at the ends of corridors, on the service stairs
+const MOON = [0.5, 0.68, 1], LEAST = [0.034, 0.04, 0.042], CABIN = [0.62, 0.58, 0.48], WRECK = [1.5, 0.95, 0.7], STAIRS = [1.25, 1.45, 1.2];   // as light: from the moon, where no lamp reaches, in the lift, in the lifts at the ends of corridors, on the service stairs
 export async function lightOf({ box, zones, edges, items, gates = [] }, lamps, rest = async () => {}) {
   const x0 = box[0] - AROUND, z0 = box[1] - AROUND, w = ceil((box[2] - box[0] + 2 * AROUND) / CELL), h = ceil((box[3] - box[1] + 2 * AROUND) / CELL), n = w * h;
   const zone = new Int16Array(n).fill(-1), from = new Float32Array(n * 3), free = new Float32Array(n).fill(1), X = i => x0 + (i + 0.5) * CELL, Z = j => z0 + (j + 0.5) * CELL;
@@ -59,10 +59,10 @@ export async function lightOf({ box, zones, edges, items, gates = [] }, lamps, r
   const data = new Uint16Array(n * 4), half = THREE.DataUtils.toHalfFloat;
   for (let i = 0; i < n; i++) { for (let c = 0; c < 3; c++) data[i * 4 + c] = half(zone[i] < 0 ? 0 : now[i * 3 + c] * BACK + LEAST[c]); data[i * 4 + 3] = half(free[i]); }
   squares([-LIFT.wide / 2 - T, SOUTH, LIFT.wide / 2 + T, SOUTH + T + LIFT.deep], i => CABIN.forEach((v, c) => { data[i * 4 + c] = half(v); }));
-  // Behind the gates: less of it towards their sides, where the zombies wait
-  for (const { at, turn, hall } of gates) {
+  // Behind the gates: less of it towards their sides, where the zombies wait. The stairs are on the other side
+  for (const { at, turn, hall, side: open } of gates) {
     const s = Math.round(Math.sin(turn)), c = Math.round(Math.cos(turn)), a = [at[0] - c * DARK.wide / 2 - s * T / 2, at[1] + s * DARK.wide / 2 - c * T / 2], b = [at[0] + c * DARK.wide / 2 - s * (DARK.deep + T), at[1] - s * DARK.wide / 2 - c * (DARK.deep + T)];
-    squares([min(a[0], b[0]), min(a[1], b[1]), max(a[0], b[0]), max(a[1], b[1])], (i, x, z) => { if (zone[i] >= 0) return; const side = Math.abs((x - at[0]) * c - (z - at[1]) * s), k = 1 - 0.8 * min(1, max(0, side - 0.9) / 0.9); (hall ? WRECK : STAIRS).forEach((v, q) => { data[i * 4 + q] = half(v * k); }); });
+    squares([min(a[0], b[0]), min(a[1], b[1]), max(a[0], b[0]), max(a[1], b[1])], (i, x, z) => { if (zone[i] >= 0) return; const side = Math.abs((x - at[0]) * c - (z - at[1]) * s), k = !hall && ((x - at[0]) * c - (z - at[1]) * s) * open > 0 ? 1 : 1 - 0.85 * min(1, max(0, side - 0.9) / 0.9); (hall ? WRECK : STAIRS).forEach((v, q) => { data[i * 4 + q] = half(v * k); }); });
   }
   const map = new THREE.DataTexture(data, w, h, THREE.RGBAFormat, THREE.HalfFloatType);
   map.minFilter = map.magFilter = THREE.LinearFilter; map.needsUpdate = true;
