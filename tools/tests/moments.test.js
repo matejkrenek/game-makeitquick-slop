@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
 import { createReplay } from '../../engine/3d/replay.js';
-import { BEFORE, DIES, FELL, cutsOf, lengthOf, paceAt } from '../../arena/cuts.js';
+import { BEFORE, DIES, FELL, cutsOf, lengthOf } from '../../arena/cuts.js';
 import { MOST, createMoments, scenesOf } from '../../arena/moments.js';
 
 const play = kills => { const kept = new Set(), m = createMoments({ keep: it => kept.add(it), free: it => kept.delete(it) }); for (const [t, points] of kills) { m.update(t); m.add({ t, points }); } m.end(); return { m, kept }; };
@@ -30,16 +30,20 @@ test('the film goes in the order of time, alone it has two moments and the fall,
   // Everybody has a moment, also who did less than the best of others
   assert.deepEqual(scenesOf([...best, { who: 1, t: 30, from: 29, score: 2 }], [fall('me', 60), fall(1, 55)], true).map(s => [s.who, s.t]), [['me', 20], [1, 30], [1, 55], ['me', 60]]);
 });
-test('views follow one another without a gap, a kill is seen through the eyes and with the bullet, a fall from the ground', () => {
-  const best = { kind: 'best', t: 20, from: 18.5, kills: [18.5, 19.2, 20], bullet: true }, fall = { kind: 'fall', t: 20 };
-  const views = (scene, since = 10) => { const cuts = cutsOf(scene, since, 20 + (scene.kind === 'fall' ? FELL : DIES)); cuts.forEach((c, i) => { assert.ok(c.to > c.from); if (i) assert.ok(Math.abs(c.from - cuts[i - 1].to) < 1e-9); for (let t = c.from; t < c.to; t += 0.002) assert.ok(paceAt(c, t) > 0.02 && paceAt(c, t) <= 1); }); return cuts.map(c => c.view).join(); };
-  assert.equal(views(best), 'low,eyes,bullet,fall'); assert.equal(views({ ...best, short: true }), 'eyes,bullet,fall');
-  assert.equal(views({ ...best, eyes: false, bullet: false }), 'low,fall');
-  assert.equal(views(fall), 'eyes,them,eyes,down,above'); assert.equal(views({ ...fall, short: true }), 'eyes,them,eyes,down');
-  assert.equal(views(fall, 19.9), 'eyes,down,above');   // somebody fell as soon as the game began
-  const s = (scene, until) => lengthOf(cutsOf(scene, 10, until));
-  assert.ok(s(best, 20 + DIES) < 11 && s({ ...best, short: true }, 20 + DIES) < 9 && s(fall, 20 + FELL) < 10.5 && s({ ...fall, short: true }, 20 + FELL) < 5.5, [s(best, 20 + DIES), s({ ...best, short: true }, 20 + DIES), s(fall, 20 + FELL), s({ ...fall, short: true }, 20 + FELL)].join());
-  const eyes = cutsOf(best, 10, 21)[1]; assert.ok(paceAt(eyes, 19.2) < 0.35 && paceAt(eyes, 18.9) > 0.55);   // time is slow at every kill
+test('views follow one another without a gap, a kill is seen through the eyes, a fall from the ground, none is only a flash', () => {
+  const best = { kind: 'best', t: 20, from: 18.5 }, fall = { kind: 'fall', t: 20 };
+  const views = (scene, since = 10) => { const cuts = cutsOf(scene, since, 20 + (scene.kind === 'fall' ? FELL : DIES)); cuts.forEach((c, i) => { assert.ok(c.to - c.from >= 0.4); if (i) assert.ok(Math.abs(c.from - cuts[i - 1].to) < 1e-9); }); return cuts.map(c => c.view).join(); };
+  assert.equal(views(best), 'low,eyes,fall'); assert.equal(views({ ...best, short: true }), 'eyes,fall');
+  assert.equal(views({ ...best, eyes: false }), 'low,fall');
+  assert.equal(views(fall), 'eyes,them,down,above'); assert.equal(views({ ...fall, short: true }), 'eyes,them,down');
+  assert.equal(views(fall, 19.9), 'down,above');   // somebody fell as soon as the game began
+  assert.equal(views({ kind: 'best', t: 20, from: 20 }), 'low,eyes,fall');
+});
+test('a film lasts as long as what it shows took in the game', () => {
+  const s = (scene, until) => { const cuts = cutsOf(scene, 10, until); return [lengthOf(cuts), cuts.at(-1).to - cuts[0].from]; };
+  for (const eyes of [true, false]) { const [long, took] = s({ kind: 'best', t: 20, from: 18.5, eyes }, 20 + DIES); assert.equal(long, took); assert.ok(long > 3 && long < 6); }
+  assert.ok(s({ kind: 'fall', t: 20 }, 20 + FELL)[0] < 6);
+  assert.equal(lengthOf([]), 0);
 });
 
 function world(options) {
