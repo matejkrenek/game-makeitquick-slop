@@ -6,6 +6,9 @@ export default [
     ['The stairs themselves are detailed: every step has its own edge, screws, chips and dirt, the rails are screwed to them', 'Samotné schody jsou propracované: každý má svou hranu, šrouby, otlučená místa a špínu, zábradlí je k nim přišroubované'],
     ['New models of the wheelbarrow, hollow blocks, walls laid of them, bags of cement, pallets of bags, planks and crates, on the stairs and on every floor', 'Nové modely kolečka, tvárnic, zdí z nich, pytlů s cementem, palet s pytli, prken a beden, na schodech i po všech patrech']
   ] },
+  { version: '0.144.1', date: '2026-12-26', changes: [
+    ['Skyscraper: detailed barrels. Oil with a pump, fuel, water, scrap, embers or one on its side with a tap, each with its own dents, rust and labels', 'Mrakodrap: detailní sudy. Olej s pumpou, nafta, voda, odpad, žhavé uhlíky nebo ležící sud s kohoutkem, každý s vlastními promáčklinami, rzí a štítky']
+  ] },
   { version: '0.144.0', date: '2026-12-26', changes: [
     ['Skyscraper: the two towers next door are built anew. Floors with everything the builders left there, scaffolding behind torn tarpaulins, flats and offices behind the glass, a mast with its cage, nets and signs for help', 'Mrakodrap: dva sousední mrakodrapy jsou postavené znovu. Patra se vším, co tam po stavbařích zůstalo, lešení za potrhanými plachtami, byty a kanceláře za sklem, stavební výtah s klecí, záchytné sítě a nápisy s prosbou o pomoc'],
     ['Skyscraper: the fire on their floors really burns, with smoke, and lamps light up what is around them', 'Mrakodrap: oheň v jejich patrech opravdu hoří a kouří a lampy osvětlují, co je kolem nich']

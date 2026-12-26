@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { photo } from '../../../duel/maps/surfaces/photo.js';
 import { canvasTexture, dice } from '../../../duel/maps/large/kit.js';
+import { drumSheet } from './barrels.js';
 import { cementMaterials } from './cement.js';
 import { energySheet } from './energy.js';
 import { gensetSheet } from './generator.js';
@@ -57,6 +58,8 @@ void main() {
 }` });
   return made = {
     ...helicopterMaterials(),
+    ...lineMaterials(),
+    drums: plain({ map: drumSheet(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1, roughness: 0.6 }),
     ...lineMaterials(), ...neighbourMaterials(),
     pails: plain({ map: pailSheet(), roughness: 0.5 }),
     mixer: plain({ map: mixerSheet(), alphaTest: 0.5, roughness: 0.55 }),
