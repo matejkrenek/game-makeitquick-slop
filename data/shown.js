@@ -8,7 +8,7 @@
 const HIDDEN = {
   maps: ['hall', 'sand', 'christmas', 'garage', 'hotel', 'park', 'cemetery', 'station'],   // of the duel and of the zombies
   weapons: ['cz-p10c', 'walther-pdp', 'colt-1911'],   // never the first pistol: everybody has it from the start and the opponent fights with it
-  attachments: ['sight-peep', 'sight-notch', 'sight-drum', 'sight-window', 'sight-wide', 'sight-box', 'sight-slim', 'muzzle-brake', 'muzzle-weight'],   // kind-id, the kind as in FITS of range/loadout.js
+  attachments: ['sight-peep', 'sight-notch', 'sight-drum', 'sight-window', 'sight-wide', 'sight-box', 'sight-slim', 'muzzle-weight'],   // kind-id, the kind as in FITS of range/loadout.js
   songs: ['phxntxm', 'no-chance', 'moonlit', 'shots-fired', 'accelerated-mind', 'special-forces', 'overpower', 'heartless', 'dont-go', 'new-mercedes', 'all-of-me', 'seeing-you-out', 'motor-on', 'northern-lights', 'zombie-incident', 'zombie-zim']   // of sound/songs.js and sound/zombies.js. Their files and credits stay
 };
 // Of what is hidden above, what the merchant of the zombie mode sells all the same. Nothing else in the game offers it: neither the loadout, crates nor a duel

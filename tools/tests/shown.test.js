@@ -68,7 +68,7 @@ test('a hidden weapon in the loadout gives way to another one and comes back', (
 test('of the attachments only the chosen ones are offered, and new kinds are', () => {
   const read = (file, of) => [...readFileSync(new URL('../../' + file, import.meta.url), 'utf8').matchAll(of)].map(m => m[1]), still = (kind, ids) => ids.filter(id => offered(kind, id)).sort();
   assert.deepEqual(still('sight', read('weapons/sights/sights.js', /^  { id: '([^']+)', name/gm)), ['fibre', 'micro', 'night', 'ring', 'round']);
-  assert.deepEqual(still('muzzle', read('weapons/muzzle/muzzles.js', /screwed\({ id: '([^']+)'/g)), ['compensator', 'suppressor']);
+  assert.deepEqual(still('muzzle', read('weapons/muzzle/muzzles.js', /screwed\({ id: '([^']+)'/g)), ['brake', 'brake', 'choke', 'compensator', 'duckbill', 'suppressor']);
   assert.ok(offered('something', 'new')); assert.ok(offered('finish', 'sand'));
 });
 test('a hidden attachment comes off, is not offered and comes back', () => {

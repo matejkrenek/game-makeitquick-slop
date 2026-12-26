@@ -36,7 +36,8 @@ export const grips = [
     id: 'pouch', name: 'At the belt', hand: 'left', part: '', show: [],
     at: [-0.2, -0.52, -0.12], turn: [-55, -20, 10],
     fingers: { thumb: [5, 10, 10, 0, 0], index: [15, 25, 12, 0, 0], middle: [20, 30, 15, 0, 0], ring: [25, 32, 16, 0, 0], little: [28, 35, 18, 0, 0] }
-  }
+  },
+  glock.grips.find(g => g.id === 'muzzle-short')
 ];
 
 // The same arms and gloves as with the pistol. The eyes are over the sights, as far as `relief` in shooting.js
