@@ -1,4 +1,4 @@
-// The endless flight of the man behind the menu, made from moves of the fighter by tools/menu/flight.md. Not to be changed by hand.
+// The endless flight of the man behind the menu, made from moves of the fighter (kicks and flips of exhibit.js, only their parts in the air, slowed down and mixed into each other, 24 s round). Not to be changed by hand.
 // parts = [bone, does it turn, does it move], '' = body, 'R ' and 'L ' = arms with the gloves, from the hand of the body, 'gun ' = what is in the right hand, 'hip' = the whole of him: how he is turned and where his hip is, both as the camera sees it
 // rest = the turn and the place of those that do not, in the same order. frames = numbers of the others, 16 bits, 1 = 16384
 export const FPS = 15, FRAMES = 360, WIDE = 177;

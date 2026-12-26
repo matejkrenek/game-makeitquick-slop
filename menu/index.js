@@ -30,7 +30,7 @@ export function createMenu(host, { act, join }) {
     act, join, redraw,
     focus(name) { const el = root.querySelector(`[data-f="${name}"]`); el?.focus({ preventScroll: true, focusVisible: false }); el?.select?.(); },
     tabs(list, now, pick) {
-      const box = $('tabs');
+      const box = $('heads');
       box.innerHTML = list.map(([id, name, count]) => `<button role="tab" data-f="tab-${esc(id)}" aria-selected="${id === now}">${esc(name)}${count ? `<sup>${count}</sup>` : ''}</button>`).join('');
       [...box.children].forEach((b, i) => { b.onclick = () => { pick(list[i][0]); redraw(true); }; });
     },
@@ -72,7 +72,7 @@ export function createMenu(host, { act, join }) {
     const name = id ? pageOf(id) : null, next = name === null ? null : PAGES[name];
     root.hidden = !next;
     clearTimeout(leaps); leaps = 0;
-    if (def && def !== next) { def.leave?.(page); page.hold = false; $('tabs').innerHTML = $('words').innerHTML = $('quick').innerHTML = $('over').innerHTML = page.box.innerHTML = ''; }
+    if (def && def !== next) { def.leave?.(page); page.hold = false; $('heads').innerHTML = $('words').innerHTML = $('quick').innerHTML = $('over').innerHTML = page.box.innerHTML = ''; }
     const fresh = def !== next;
     def = next;
     if (!next) return false;
