@@ -1,8 +1,12 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
-  { version: '0.71.1', date: '2026-12-26', changes: [
+  { version: '0.72.1', date: '2026-12-26', changes: [
     ['First aid and ammunition in the zombie mode have new detailed models: an open case with bandages, bottles and a syringe, and an army can full of rounds. A light stick beside them shows where they lie in the dark', 'Lékárničky a náboje v zombie módu mají nové detailní modely: otevřený kufřík s obvazy, lahvičkami a stříkačkou a armádní bedýnku plnou nábojů. Ve tmě je prozradí svítící tyčinka vedle nich']
+  ] },
+  { version: '0.72.0', date: '2026-12-26', changes: [
+    ['14 new tops in crates: a game show jersey, a printed tuxedo, a printed body of a bodybuilder, a holiday shirt, a shark, a pizza, a hoodie of banknotes, a cat with laser eyes, rubber ducks and a high visibility shirt', '14 nových vršků v bednách: dres ze soutěže, natištěný smoking, natištěné tělo kulturisty, havajská košile, žralok, pizza, mikina z bankovek, kočka s laserovýma očima, gumové kačenky a reflexní triko'],
+    ['Puffer jackets: one in any colour or camouflage, a bumblebee, a retro ski one and a golden one', 'Péřovky: jedna v libovolné barvě i maskáčích, čmelák, retro lyžařská a zlatá']
   ] },
   { version: '0.71.0', date: '2026-12-26', changes: [
     ['Seventeen new hats in the crates. Some of them are not quite serious: a rubber duck, a traffic cone, a frog, a cap with a propeller and a fried egg', 'Sedmnáct nových čepic v bednách. Některé nejsou úplně vážné: gumová kachnička, dopravní kužel, žába, kšiltovka s vrtulí a volské oko'],
