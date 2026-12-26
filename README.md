@@ -538,10 +538,11 @@ Both fighters side by side with the score, the winner stands and the loser kneel
 - The music in it is always the main theme (`game/theme.js`), which belongs to the game. Songs of the player or of others may not be in a video somebody shares. The other music is silent meanwhile, `music.hush()`
 
 ### Training with a dummy, seen from the outside
-For tuning of moves: the button Train with a dummy in the debug menu, or the keys in any Free for all of two without a friend. Only with the editors, `duel/watch.players.js` stands in for it in the page for players.
+For tuning of moves: the buttons Train with a dummy and Test combos on a dummy in the debug menu, or the keys in any Free for all of two without a friend. Only with the editors, `duel/watch.players.js` stands in for it in the page for players.
 - The player sees out of the own body (`person.truth` of the engine), Settings > First person: in the body, in the body with steadier eyes, or the classic view with hands of their own. `range/shooter.js` applies it
 - P changes the view: own eyes, from behind, from the front, from the side, a standing camera. The wheel = how far it is. The player aims and moves as always
 - O turns the dummy on and off, J puts it in front of the player. It takes every shot, kick and push, says how much it hurt and how far it was thrown, gets up after 2.5 s and is healthy again after 4 s. No rounds and no brass
+- M turns combos on and off, Test combos on a dummy begins with them: moves multiply the points as in a match, a kill of the dummy shows what it would have brought, and the panel adds them up with the best combo. T stays free slow motion, there is no Focus
 - U shows the chain: how much each move of the body (`3d/moves/` of the engine) changes the posture in the last 6 s, so it is seen how they go over into each other, shots (white) and hits (red) in it, and what was done with its time. T slows the time down, the chain counts the time of the game
 - `duel/watch.js`: who is seen is a second fighter led by the player as a friend is over the internet, so it looks as a friend sees it. Chances of the hands are thrown again, so a reload may be another one than in first person. `duel/chain.js` is the chain, `stage.eyes` and `body.trace` are in the engine
 

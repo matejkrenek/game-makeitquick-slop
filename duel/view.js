@@ -7,7 +7,7 @@ import { calls } from '../game/find.js';
 import { find } from '../game/finding.js';
 import { asking, telemetry } from '../game/telemetry.js';
 import { createWitness } from '../achievements/witness.js';
-import { FINISH, finishOf } from '../arena/combo.js';
+import { FINISH, finishOf, pointsOf } from '../arena/combo.js';
 import { STRIKES, toss } from '../arena/strikes.js';
 import { BLASTS, WEAPONS, blastId, blastOf, harmOf, pushOf } from '../arena/waves.js';
 import { createOwnBody, shootsSelf } from '../game/body.js';
@@ -223,7 +223,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, other: els
   find.hear(() => { if (stage?.data) seeks(); });
   // With a friend the host says when it begins and both count it on the clock of the room, so time is the same for both
   const focus = shooter.focus = createFocusing(shooter, { may: () => match.phase === 'fight' && !down, ask: () => friend.on && (friend.slow(), true), clock: () => friend.on ? friend.now : null, free: () => !friend.on && watch.tunes });
-  const combo = shooter.combo = createComboing(shooter, { may: () => !down && (match.phase === 'fight' || !!stage.data.dummy) });
+  const combo = shooter.combo = createComboing(shooter, { may: () => !down && (match.phase === 'fight' || watch.combos) });
   // For achievements: kills of the player in this round, by how much somebody was ahead of them in this match
   const tell = achieve(shooter.sfx), witness = createWitness(shooter, { tell });
   let kills = 0, trailed = 0;
@@ -355,8 +355,9 @@ export function createDuelStage(host, { menu, loadout, crates, music, other: els
     match.phase = 'idle';
     tidy();
     begins();
+    combo.reset();
     Object.assign(stage.data, { begun: true, dummy: true });
-    watch.dummy();
+    watch.dummy(true);
   }
   function hurt(part, hit, by) {
     if (down || match.phase !== 'fight' || by.side === 'me' || friend.on && !friend.mine(by.id)) return;   // a friend says it, the bullets seen here are only a picture
@@ -463,6 +464,8 @@ export function createDuelStage(host, { menu, loadout, crates, music, other: els
       if (counted.shot !== data.shots) { counted.shot = data.shots; counted.head = false; hits++; }
       if (part === 'head' && !counted.head) { counted.head = true; data.heads++; }
     }
+    // The dummy: no round is won, only what it would have brought is shown
+    if (dead && data.dummy && watch.combos) { const { times } = combo.play(), by = finishOf(strike ?? shooter.kind.id, part), points = pointsOf(times, { by }); combo.pays(points, { times, by }); watch.paid(points, times, by); }
     if (dead && falls(whom.id, 'me', combo.play(), finishOf(strike ?? shooter.kind.id, part))) wrote(whom.id, strike ?? shooter.kind.id, part);
   }
   // Whom he kicks and pushes: everybody of another side
