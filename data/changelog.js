@@ -1,9 +1,12 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
-  { version: '0.104.1', date: '2026-12-26', changes: [
+  { version: '0.104.2', date: '2026-12-26', changes: [
     ['After Assembly the weapon is on the right as in the pause, and the card with the time is short', 'Po Skládání je zbraň vpravo jako v pauze a karta s časem je krátká'],
     ['After a game the brass and the best score are cards as the other numbers, the table has no borders and how it ended is larger', 'Po hře jsou mosaz a nejlepší skóre stejné karty jako ostatní čísla, tabulka je bez okrajů a jak hra dopadla je větší']
+  ] },
+  { version: '0.104.1', date: '2026-12-26', changes: [
+    ['The note about a new achievement has no frame', 'Oznámení o novém achievementu nemá rámeček']
   ] },
   { version: '0.104.0', date: '2026-12-26', changes: [
     ['The pause has the same words in every mode: Continue, Loadout, Settings, Start again and Main menu', 'Pauza má ve všech módech stejná slova: Pokračovat, Výbava, Nastavení, Začít znovu a Hlavní menu'],
