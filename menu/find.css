@@ -20,7 +20,7 @@
 .wants .shut{width:2.4cqw;height:2.4cqw;margin:-.4cqw -.6cqw -.4cqw 0;text-align:center;font-size:2cqw;line-height:2.1cqw;font-style:normal;font-weight:500}
 .wants .shut:hover{background:#e6e4d81f}
 .wants .picks{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:.6cqw}
-.wants .picks button{position:relative;background:#e6e4d814;box-shadow:inset 0 0 0 1px #e6e4d833;transition:background .12s}
+.wants .picks button{position:relative;background:#e6e4d814;transition:background .12s}
 .wants .picks button:hover{background:#e6e4d826}
 .wants .picks button[aria-pressed=true]{background:#e6e4d808;box-shadow:inset 0 0 0 .16cqw var(--hot)}
 .wants .picks button[aria-pressed=true]:hover{background:#23271f}
@@ -36,5 +36,5 @@
 .wants .no{animation:ds-no .3s}
 .wants footer{display:flex;align-items:center;gap:.6cqw;margin-top:1.8cqw}
 .wants footer p{flex:1;margin:0;font-weight:500;font-style:normal;font-size:max(9px,.98cqw)}
-.ds-menu .wants .push.faint{background:#e6e4d814;color:var(--ink);box-shadow:inset 0 0 0 .13cqw var(--ink)}
+.ds-menu .wants .push.faint{background:#e6e4d81f;color:var(--ink)}
 .ds-menu .wants .push.faint:hover{background:#e6e4d833}

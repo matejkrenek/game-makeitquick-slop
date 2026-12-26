@@ -1,6 +1,6 @@
 /* The page Feedback and the window with questions after a game, which is made as the one in find.css */
-.ds-menu .writes{all:unset;box-sizing:border-box;display:block;width:100%;padding:.6cqw .8cqw;background:#e6e4d814;box-shadow:inset 0 0 0 1px #e6e4d840;color:var(--ink);font:500 max(11px,1.25cqw)/1.35 Jost,sans-serif;user-select:text;cursor:text;white-space:pre-wrap;overflow-wrap:anywhere;overflow-y:auto;scrollbar-width:thin}
-.ds-menu .writes:focus{box-shadow:inset 0 0 0 .13cqw var(--ink)}
+.ds-menu .writes{all:unset;box-sizing:border-box;display:block;width:100%;padding:.6cqw .8cqw;background:#e6e4d81f;color:var(--ink);font:500 max(11px,1.25cqw)/1.35 Jost,sans-serif;user-select:text;cursor:text;white-space:pre-wrap;overflow-wrap:anywhere;overflow-y:auto;scrollbar-width:thin}
+.ds-menu .writes:focus{background:#e6e4d833}
 .ds-menu .writes::placeholder{color:var(--ink);opacity:.55}
 .ds-menu textarea{pointer-events:auto}
 .thanks{height:100%;display:grid;place-content:center;justify-items:center;gap:1cqw;text-align:center}
