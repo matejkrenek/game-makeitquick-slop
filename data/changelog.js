@@ -1,6 +1,21 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.114.0', date: '2026-12-26', changes: [
+    ['Zombies: the merchant has the micro holo sight for the shotgun, the MAC-10 and the revolver too', 'Zombíci: obchodník má mikro holo i na brokovnici, MAC-10 a revolver'],
+    ['Zombies: a new wide holo sight for the AK-47 and the Desert Eagle, with a green arrow and a large window', 'Zombíci: nové široké holo na AK-47 a Desert Eagle, se zelenou šipkou a velkým oknem']
+  ] },
+  { version: '0.113.0', date: '2026-12-26', changes: [
+    ['Zombies: the merchant sells the Colt 1911, a pistol with harder shots than the Glock but only seven of them', 'Zombíci: obchodník prodává Colt 1911, pistoli s tvrdšími ranami než Glock, ale jen se sedmi náboji']
+  ] },
+  { version: '0.112.0', date: '2026-12-26', changes: [
+    ['The sign over the Rooftop map says DEADSTUNT now, in large metal letters', 'Nad mapou Rooftop je teď nápis DEADSTUNT z velkých plechových písmen'],
+    ['Rooftop is covered in graffiti, bullets tear it off with the wall', 'Rooftop je posprejovaný graffiti, kulky ho odlupují i se zdí'],
+    ['Rooftop looks older and more real: new bricks, peeling plaster, rust, rain stains, patched roof and wired glass', 'Rooftop vypadá starší a opravdovější: nové cihly, oprýskaná omítka, rez, stopy deště, záplatovaná střecha a sklo s drátem']
+  ] },
+  { version: '0.111.0', date: '2026-12-26', changes: [
+    ['Under your name in the corner of the menu you see how long you have played. It counts from this version on, only while the game is in sight', 'Pod svým jménem v rohu menu vidíš, jak dlouho hraješ. Počítá se od této verze a jen když je hra vidět']
+  ] },
   { version: '0.110.1', date: '2026-12-26', changes: [
     ['Find a game no longer stops when the server that connects players fails for a moment', 'Hledání hry už neskončí, když server, který spojuje hráče, na chvíli vypadne']
   ] },
