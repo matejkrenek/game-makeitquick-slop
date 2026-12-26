@@ -1,6 +1,6 @@
 # Makes the photographed surfaces of the maps small: python tools/photo-surfaces.py <folder with the 2K JPG of Poly Haven>
 # The folder has <id>.Diffuse.jpg, <id>.nor_gl.jpg and <id>.arm.jpg (arm = shade of corners, roughness, metal). Writes duel/maps/surfaces/<name>.webp (colours, bumps and at half the size roughness, one under another) and photos.js with the average colour of each.
-# The hospital has surfaces of ambientCG (CC0 too): <id>_Color.jpg, _NormalGL.jpg, _Roughness.jpg and _AmbientOcclusion.jpg of its 1K JPG files, marks() also some _Opacity.jpg. What is not in the folder stays as it was.
+# The hospital has surfaces of ambientCG (CC0 too): <id>_Color.jpg, _NormalGL.jpg, _Roughness.jpg and _AmbientOcclusion.jpg of its 1K JPG files, marks() also some _Opacity.jpg, films() X-rays. What is not in the folder stays as it was.
 # All together has to stay around 10 MB, an artifact holds 256 MB with the whole game. Needs numpy and Pillow
 import io, os, sys
 import numpy as np
@@ -74,6 +74,37 @@ def marks():
     sheet[:n * 3], sheet[n * 3:n * 6] = whole[..., None] ** (1 / 2.2), np.stack([u / l, v / l, 1 / l], -1) / 2 + 0.5
     return sheet
 
+# X-rays on a lamp in the hospital, 2 x 2: chest, skull, hand and a sheet with twelve slices of a head. All CC0 from Wikimedia Commons: "Normal posteroanterior (PA) chest radiograph (X-ray)" as xray-chest.jpg,
+# "Chevallet fracture - x-ray lateral view of skull and neck" as xray-skull.jpg, "X-ray of normal hand by dorsoplantar projection" as xray-hand.jpg and "CT of a normal brain, axial 30, 28 ... 8" as ct-00.png to ct-11.png. Only the colours are used
+def films():
+    n, wide = 768, 0.42 / 0.52   # a film is 42 x 52 cm, squeezed into a square here
+    if not os.path.exists(os.path.join(source, 'xray-chest.jpg')): return None
+    grey = lambda f, box=None: np.asarray(Image.open(os.path.join(source, f)).convert('L').crop(box) if box else Image.open(os.path.join(source, f)).convert('L'), np.float32) / 255
+    fit = lambda a: np.clip(np.asarray(Image.fromarray(a).resize((n, n), Image.BICUBIC)), 0, 1)
+    soften = lambda a, r: np.asarray(Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(r)), np.float32) / 255
+    level = lambda a, lo, hi, bend=1: np.clip((a - lo) / (hi - lo), 0, 1) ** bend
+    chest = grey('xray-chest.jpg'); side = int((chest.shape[1] - chest.shape[0] * wide) / 2)
+    skull = grey('xray-skull.jpg', (12, 10, 494, 552)); yy, xx = np.mgrid[0:542, 0:482]; skull[xx > 477 - yy * 0.03] = 0.1;   # a frame was around it
+    skull = np.pad(skull, ((int((skull.shape[1] + 12) / wide) - skull.shape[0], 0), (0, 12)), constant_values=0.1)
+    skull = soften(fit(skull), 1.6)   # it was taken from a screen, its lines go away
+    hand = grey('xray-hand.jpg')[:1330]; more = int(hand.shape[0] * wide - hand.shape[1]) // 2; hand = np.pad(hand, ((0, 0), (more, more)), mode='edge')
+    heads = np.zeros((1300, 1050), np.float32)
+    for i in range(12):
+        head = Image.fromarray(grey(f'ct-{i:02}.png', (6, 22, 326, 424))).resize((239, 300), Image.LANCZOS)
+        heads[20 + i // 3 * 320:, 65 + i % 3 * 340:][:300, :239] = np.asarray(head)
+    rnd, y, x = np.random.default_rng(3), *np.mgrid[0:n, 0:n] / n
+    cells = []
+    for a in [level(chest[:, side:-side], 0.12, 0.96, 1.25), level(skull, 0.1, 0.97, 1.15), level(hand, 0.13, 0.92, 1.1), level(heads, 0, 1)]:
+        a = fit(a.astype(np.float32)) + soften(rnd.normal(0.5, 0.05, (n, n)), 0.7) - 0.5
+        a = 0.045 + 0.9 * np.clip(a, 0, 1)                                    # even black film lets some light through
+        a = a * (1 - 0.22 * ((x - 0.5) ** 2 + (y - 0.45) ** 2) / 0.5)         # the tubes behind it shine the most in the middle
+        edge = np.minimum(np.minimum(x, 1 - x) * wide, np.minimum(y, 1 - y))  # an unexposed rim
+        a = np.where(edge < 0.012, 0.05, a)
+        cells.append(np.stack([a ** 1.12 * 0.93, a ** 1.02 * 0.985, a ** 0.92], -1))   # films have a blue base
+    sheet = np.full((n * 5, n * 2, 3), 0.5, np.float32)
+    sheet[:n * 2] = np.vstack([np.hstack(cells[:2]), np.hstack(cells[2:])])
+    return sheet
+
 known = {l.split(':')[0].strip(): l.rstrip().rstrip(',') for l in open(os.path.join(here, 'photos.js'), encoding='utf-8') if l.startswith('  ')}
 for name, (id, metres, turned, size) in {**PHOTOS, **AMBIENT}.items():
     if read(id, 'nor_gl', 8, False) is None:
@@ -95,5 +126,8 @@ for name, (id, metres, turned, size) in {**PHOTOS, **AMBIENT}.items():
 sheet = marks()
 if sheet is not None: print('marks', write('marks', sheet, 80), 'KB')
 if sheet is not None or 'marks' in known: lines.append('  marks: { metres: 1, mean: [1, 1, 1] }')
+sheet = films()
+if sheet is not None: print('films', write('films', sheet, 80), 'KB')
+if sheet is not None or 'films' in known: lines.append('  films: { metres: 1, mean: [1, 1, 1] }')
 open(os.path.join(here, 'photos.js'), 'w', encoding='utf-8', newline='\n').write('// Written by tools/photo-surfaces.py. metres = size of the picture, mean = its average colour as light\nexport const PHOTOS = {\n' + ',\n'.join(lines) + '\n};\n')
 print(round(total / 1e6, 2), 'MB')
