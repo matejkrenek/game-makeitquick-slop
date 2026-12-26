@@ -1,6 +1,7 @@
 // Everything that stands in the hospital, drawn around its middle with the back to -z. PIECES in plan.js says how large each is, DRAW has the same names. Everything goes into a kit of duel/maps/large/kit.js
 import * as THREE from 'three';
 import { soft, upright } from '../../duel/maps/large/kit.js';
+import { cart } from './hospital-fine.js';
 import { GOODS, fitting, lining, ware } from './hospital-pictures.js';
 import { COMPUTER, display } from './hospital-screens.js';
 import { mark } from './hospital-surfaces.js';
@@ -212,7 +213,7 @@ export const DRAW = {
   operating,
   trolley: (kit, rnd) => { legs(kit, 0.6, 0.4, 0.85, 0.014); wheels(kit, 0.6, 0.4); for (const y of [0.25, 0.84]) kit.box('steel', 0.68, 0.025, 0.46, [0, y, 0], { tint: STEEL, hit: 'metal' }); for (let i = 0; i < 7; i++) kit.box('steel', 0.012, 0.006, 0.16, [-0.24 + i * 0.075, 0.866, rnd.of(-0.06, 0.06)], { edge: 0, turn: rnd.of(-0.2, 0.2), tint: '#eef2f0' }); stands(kit, 0.68, 0.87, 0.46, [0, 0, 0], 'metal'); },
   shelf: (kit, rnd, room) => shelf(kit, rnd, 2.8, room === 'pharmacy'), long: (kit, rnd, room) => shelf(kit, rnd, 3.8, room === 'pharmacy'),
-  cart: (kit, rnd) => { kit.block('steel', 1.8, 0.5, 1.0, [0, 0.12, 0], 'metal', { tint: '#6d7d86', edge: 0.02 }); legs(kit, 1.6, 0.8, 0.12, 0.03); for (let i = 0; i < 6; i++) kit.box('cloth', rnd.of(0.4, 0.7), rnd.of(0.1, 0.2), rnd.of(0.3, 0.5), [rnd.of(-0.5, 0.5), 0.58, rnd.of(-0.2, 0.2)], { turn: rnd() * 3, tint: rnd.pick(['#b9beb0', '#8fae9f', '#7a2a26']), edge: 0.05 }); },
+  cart,
   table: (kit, rnd) => { table(kit, 1.5, 0.8); for (const [u, v, q] of [[-0.4, 0.68, 0.1], [0.45, -0.68, PI - 0.2]]) if (rnd() < 0.8) kit.within([u, 0, v], q, () => stool(kit)); if (rnd() < 0.7) kit.box('plastic', 0.42, 0.015, 0.3, [0.2, 0.76, 0.1], { tint: '#8a5a3c', edge: 0.005, turn: 0.2 }); },
   drawers: (kit, rnd) => drawers(kit, rnd, false), tray: (kit, rnd) => drawers(kit, rnd, true),
   autopsy: (kit, rnd) => kit.within([0, 0, 0], PI / 2, () => { kit.box('steel', 0.5, 0.8, 0.5, [0, 0, 0], { tint: '#8d9896', hit: 'metal' }); kit.box('steel', 0.82, 0.08, 2.1, [0, 0.8, 0], { tint: STEEL, hit: 'metal', edge: 0.02 }); for (const s of [-1, 1]) kit.box('steel', 0.03, 0.06, 2.1, [s * 0.39, 0.86, 0], { tint: STEEL }); stands(kit, 0.82, 0.9, 2.1, [0, 0, 0], 'metal'); if (rnd() < 0.6) body(kit, [0, 0.88, 0]); }),
