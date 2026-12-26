@@ -26,6 +26,7 @@ import { FIGHTERS } from '../range/fighters.js';
 import { FOCUS, createFocusing } from '../range/focus.js';
 import { KEYS, createShooter } from '../range/shooter.js';
 import { carried } from '../range/weapons.js';
+import { faceOf } from '../ui/avatars.js';
 import { overHead, showWay, slowed } from '../ui/hud.js';
 import { createMenu } from '../menu/index.js';
 import { NEW_HUD } from '../menu/switch.js';
@@ -428,10 +429,10 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
     lying = down && !mates.people().length ? lying + real : 0;
     if (lying > SAYS_OVER) { party.say('over'); finish(cause); }
   }
-  const maskOf = seat => party.kitOf(seat)?.look?.mask;   // for the picture of a player
+  const maskOf = seat => faceOf(party.kitOf(seat)?.look);   // for the picture of a player
   // What everybody did in this game, for the scoreboard: while its key is held and at the end
   function everybody() {
-    const { data } = stage, many = online(), me = { name: names.now.me || tr('You'), mask: settings.now.mask, me: true, down, kills: data.kills, heads: data.heads, score: data.score, falls: data.falls, combo: shield() || '0 %', ping: party.hosting ? 'host' : `${Math.round(party.ping * 1000)} ms` };
+    const { data } = stage, many = online(), me = { name: names.now.me || tr('You'), mask: faceOf(settings.now), me: true, down, kills: data.kills, heads: data.heads, score: data.score, falls: data.falls, combo: shield() || '0 %', ping: party.hosting ? 'host' : `${Math.round(party.ping * 1000)} ms` };
     return [me, ...!many ? [] : party.others.map(seat => { const o = party.of(seat), here = !!o?.present; return { name: nameOf(seat), mask: maskOf(seat), down: !here || o.down, kills: o?.kills ?? 0, heads: o?.heads ?? 0, score: o?.score ?? 0, falls: o?.falls ?? 0, ping: !here ? 'in the menu' : seat === 0 ? 'host' : `${o.ping} ms` }; })].sort((a, b) => b.kills - a.kills || b.score - a.score);
   }
   const tableOf = (men, columns) => { const { data } = stage; return { title: [tr('Floor {0}', data.floor), data.wave ? tr('Wave {0}', data.wave) : ''].filter(Boolean).join('   ·   '), columns: men.length > 1 ? columns : ALONE, sides: [{ men }], men: men.length, note: men.length > 1 ? tr('Killed together: {0}', men.reduce((n, m) => n + m.kills, 0)) : '' }; };
@@ -702,7 +703,7 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
         onShake(force) { stage.senses.feel({ shake: [0.35, 0.9, 0.18], punch: 0.5 }, force); },
         onBurst(one, kills, mine) { tell('burst', { kills, mine }); }
       });
-      film = createFilm(s, { shooter, body, blood, enemies, mates, sight: () => place.walls, panes: () => place.panes, waveOf: () => s.data.wave, hush: yes => music.hush?.(yes), maskOf: who => who === 'me' ? settings.now.mask : maskOf(who), nameOf: who => who === 'me' ? names.now.me || tr('You') : nameOf(who) });
+      film = createFilm(s, { shooter, body, blood, enemies, mates, sight: () => place.walls, panes: () => place.panes, waveOf: () => s.data.wave, hush: yes => music.hush?.(yes), maskOf: who => who === 'me' ? faceOf(settings.now) : maskOf(who), nameOf: who => who === 'me' ? names.now.me || tr('You') : nameOf(who) });
       journey.begin(place); enemies.enter(place.map, place.made?.rooms);
       boxes = createBoxes(s, { say, onTake: take, onPut(i, x, z) { party.say('box', { i, x, z }); }, onTook(i) { party.say('took', { i, part: upgrades.gift }); } }); boxes.enter(place.map);
       shooter.melee = { others: () => enemies.live, onHit: enemies.strike, crowd: true, grip: () => enemies.held ?? enemies.grip?.one ?? null };

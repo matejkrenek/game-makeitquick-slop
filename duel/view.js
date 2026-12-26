@@ -17,6 +17,7 @@ import { FOCUS, createFocusing } from '../range/focus.js';
 import { KEYS, createShooter } from '../range/shooter.js';
 import { carried } from '../range/weapons.js';
 import { tr } from '../lang/index.js';
+import { faceOf } from '../ui/avatars.js';
 import { write } from '../ui/draw.js';
 import { TEAMS, names } from '../ui/names.js';
 import { overHead, slowed } from '../ui/hud.js';
@@ -118,7 +119,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, other: els
   });
   const sides = () => [...new Set(['me', ...fighters().map(f => sideOf(f.id))])], points = of => sides().map(side => of[side]);
   const titled = title => TEAMS.includes(title) ? tr(title) : title;   // those that nobody has named
-  const maskOf = who => who === 'me' ? settings.now.mask : fighters().find(f => f.id === who)?.worn?.look?.mask;   // for the picture of a player
+  const maskOf = who => who === 'me' ? faceOf(settings.now) : faceOf(fighters().find(f => f.id === who)?.worn?.look);   // for the picture of a player
   const teamOf = side => !teams ? nameOf(side) : titled(friend.on ? friend.teamOf(side) : side === 'me' ? names.now.mine : names.now.theirs);
   let ending = null;   // what still comes after the montage
   function over() { stage.show(finale.back); ending?.(); ending = null; }
