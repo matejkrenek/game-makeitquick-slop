@@ -1,6 +1,10 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.80.0', date: '2026-12-26', changes: [
+    ['A serious line of hats in the crates: fedoras, tweed flat caps, peaked caps of officers, combat helmets with a headset and a helmet with night vision goggles', 'Seriózní řada čepic v bednách: fedory, tvídové bekovky, důstojnické čepice, bojové helmy se sluchátky a helma s brýlemi pro noční vidění'],
+    ['New masks: an agent with sunglasses and an earpiece, gas masks and two army camouflages', 'Nové masky: agent se slunečními brýlemi a sluchátkem v uchu, plynové masky a dvoje armádní maskáče']
+  ] },
   { version: '0.79.0', date: '2026-12-26', changes: [
     ['Twenty new gloves in the crates', 'Dvacet nových rukavic v bednách'],
     ['For agents and soldiers: black driving gloves with a silver snap, thin leather of an assassin, white ones for a tailcoat, four camouflages and black for the night', 'Pro agenty a vojáky: černé řidičské se stříbrným cvočkem, tenká kůže nájemného vraha, bílé k fraku, čtyři maskáče a černé na noc'],
