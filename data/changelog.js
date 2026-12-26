@@ -1,6 +1,11 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.69.0', date: '2026-12-26', changes: [
+    ['Halls of the hospital end with old lifts: zombies slide their doors apart and come out of a wrecked cabin', 'Chodby nemocnice končí starými výtahy: zombíci rozrazí dveře a vylezou z rozbité kabiny'],
+    ['The lift to the next floor has a new model: a steel portal, doors with rivets and stickers and a cabin with more in it', 'Výtah do dalšího patra má nový model: ocelový portál, dveře s nýty a nálepkami a propracovanější kabinu'],
+    ['Zombies come into rooms from service stairs, not from an empty black hole', 'Do pokojů chodí zombíci ze služebního schodiště, ne z prázdné černé díry']
+  ] },
   { version: '0.68.0', date: '2026-12-26', changes: [
     ['Twelve new pairs of boots in the crates. Seven are not quite serious: duck slippers, bunny slippers, clown shoes, watermelon, cow, pizza and boots out of a cartoon', 'Dvanáct nových párů bot v bednách. Sedm z nich není úplně vážných: kachní a králičí bačkory, klaunské boty, meloun, kráva, pizza a boty jako z kresleného filmu'],
     ['Sneakers of a game show in three looks: Contestant, Cashout in gold and Glitch. And boots with a leopard pattern and with hazard stripes', 'Tenisky jako z televizní soutěže ve třech podobách: Soutěžící, zlatá Výplata a Glitch. A k tomu boty s levhartím vzorem a s výstražnými pruhy']

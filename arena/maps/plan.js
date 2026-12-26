@@ -149,7 +149,7 @@ function openings(edges, zones, rnd) {
   }
   const broken = [], rooms = new Set();
   for (const again of [false, true]) for (const p of rnd.mix(panes)) if (broken.length < 4 && gates.length + broken.length < 11 && !p.hole.broken && (again || !rooms.has(whose(p.e))) && broken.every(o => o.e !== p.e || abs(o.hole.at - p.hole.at) > 5)) { p.hole.broken = true; rooms.add(whose(p.e)); broken.push(p); }
-  return { gates: gates.map(({ e, at, side }) => ({ at: placeOf(e, at), turn: outward(e), side })), broken: broken.map(({ e, hole }) => ({ at: placeOf(e, hole.at), turn: outward(e) })) };
+  return { gates: gates.map(({ e, at, side }) => ({ at: placeOf(e, at), turn: outward(e), side, hall: zones[whose(e)].kind === 'corridor' })), broken: broken.map(({ e, hole }) => ({ at: placeOf(e, hole.at), turn: outward(e) })) };
 }
 
 function types(zones, rnd) {
