@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { access, readFile } from 'node:fs/promises';
 import { createHeights } from '../../arena/heights.js';
 import { bestScore, bestWave, keepBest, keepWave } from '../../arena/best.js';
-import { BURST, GROWS, KINDS, LIMBS, PLACES, PLAYER, REST, SPIT, WEAPONS, harmOf, mended, waveOf } from '../../arena/waves.js';
+import { BOSSES, BURST, CHARGE, GROWS, KINDS, LIMBS, PLACES, PLAYER, QUAKE, REST, SPIT, STAGE, WEAPONS, bossRound, harmOf, isBossAfter, mended, waveOf } from '../../arena/waves.js';
 import { createFlow } from '../../engine/3d/flow.js';
 
 const box = (min, max) => ({ min: { x: min[0], y: min[1], z: min[2] }, max: { x: max[0], y: max[1], z: max[2] } });
@@ -99,4 +99,20 @@ test('zombies find the way onto a thing and see over a low one', () => {
   assert.ok(h.sight(-2, 2.5, 0, 0, 2.7, 0) && !h.sight(-2, 1.5, 0, 2, 1.5, 0));
   const [x, z] = h.feet(0, 0, 2.05, (x, z) => !h.blocked(x, z, 0, 0.34)).next().value;
   assert.ok(x < 3 && Math.max(Math.abs(x) - 1, Math.abs(z) - 2) > 0.3);
+});
+test('a boss comes after every five waves, they take turns and none kills a healthy player at once', async () => {
+  const ids = Object.keys(BOSSES), met = [];
+  for (let n = 1; n <= 60; n++) {
+    assert.equal(isBossAfter(n), n % STAGE === 0);
+    if (!isBossAfter(n)) continue;
+    const { boss, list, others, helpers, alive, health, harm } = bossRound(n), k = BOSSES[boss];
+    met.push(boss);
+    assert.ok(list.length === 1 && list[0] === boss && others.length && others.every(id => KINDS[id]) && helpers < alive && alive <= 28, 'after wave ' + n);
+    assert.ok(k.harm * harm * Math.max(1, CHARGE.harm, QUAKE.harm) < PLAYER.health && health === waveOf(n).health);
+  }
+  assert.deepEqual(met.slice(0, 6), [...ids, ...ids]);
+  for (const [id, k] of Object.entries(BOSSES)) {
+    assert.ok(!KINDS[id] && k.health > 2 * KINDS.brute.health && k.scale < 1.35, id);   // it has to fit through a door
+    for (const name of k.bodies) await access(new URL(`../../models/zombie-${name}.gltf.json`, import.meta.url));
+  }
 });

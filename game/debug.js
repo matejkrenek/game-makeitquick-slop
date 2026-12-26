@@ -4,8 +4,7 @@
 // Create it before the stages, so that it gets its keys first
 import { dev } from 'engine';
 import { achievements } from '../achievements/own.js';
-import { tests } from '../arena/testing.js';
-import { KINDS } from '../arena/waves.js';
+import { CALLS, tests } from '../arena/testing.js';
 import { collection, undress } from '../collection/own.js';
 import { CRATE, TIERS, shareOf } from '../collection/tiers.js';
 import { showing } from '../duel/impacts.js';
@@ -14,7 +13,7 @@ import { tr } from '../lang/index.js';
 
 const REAL = 'collection-real';   // what the player had before the first gift, in this browser
 const GIFTS = [1, 5, 20];         // crates by one click
-const CALLED = [1, 5, 10], WAVES = [1, 5, 10, 20, 30];   // zombies by one click, waves to choose from
+const CALLED = [1, 5, 10], WAVES = [1, 5, 10, 15, 20, 30];   // zombies by one click, waves to choose from
 const STYLE = `
 .debug{position:absolute;right:10px;bottom:10px;z-index:3;display:grid;justify-items:end;gap:6px;color:#f1efe9;font:500 14px 'Barlow Condensed',system-ui,sans-serif}
 .debug[hidden],.debug [hidden]{display:none}
@@ -93,9 +92,9 @@ export function createDebug(root, { train, zombies }) {
     el('p', {}, 'The others work only while Testing is on. A game in which anything here was used gives no brass, records or achievements. The key under Esc opens this in the middle of a game and goes on with it'),
     el('h2', {}, 'Call a zombie', queue),
     gifts(...counts.map(([, b]) => b)), el('p', {}, 'They appear in front of you once the game goes on. N in the game calls the last kind again'),
-    gifts(...Object.entries(KINDS).map(([id, { name }]) => does(name, t => t.call(id, many))), does('Remove all', t => t.clear())),
+    gifts(...Object.entries(CALLS).map(([id, { name }]) => does(name, t => t.call(id, many))), does('Remove all', t => t.clear())),
     el('h2', {}, 'Wave'), gifts(...waves.map(([, b]) => b)), el('p', {}, 'Zombies you call are as tough as in this wave'),
-    gifts(gives('Start this wave', t => t.start(tests.wave))),
+    gifts(gives('Start this wave', t => t.start(tests.wave)), gives('Start the boss after it', t => t.boss(tests.wave)), gives('Lift to the next floor', t => t.climb())),
     el('h2', {}, 'Gifts'),
     gifts(gives('+1 level', t => t.level(1)), gives('+5 levels', t => t.level(5)), gives('Big reward', t => t.prize(), 'As for a boss'), gives('Heal me', t => t.heal())),
     el('p', {}, 'Upgrades: a click gives one, the right button takes it back'), taken);
