@@ -1,5 +1,5 @@
 // The game: the main menu over a flight through the maps (flyover.js), and its modes. Every place is made once, only one of them runs.
-// The menu needs only a still picture of a map: weapons of the range, the first map to fly through and then other maps are made while the player is in it, so that they open at once. The zombies, the duel and the assembly are made when they are first wanted,
+// The menu needs only a still picture of a map: weapons of the range, the first map to fly through and then other maps are made while the player is in it, so that they open at once. The zombies, the duel, the assembly and the tutorial are made when they are first wanted,
 // their maps change inside of them. The first time the logo of the studio (engine/studio/) covers it, over that is the loading page (index.html) until the menu is ready
 import { createStudioLogo, joinRoom, loading } from 'engine';
 import { createArenaStage } from '../arena/view.js';
@@ -9,6 +9,8 @@ import { RELAY } from '../duel/relay.js';
 import { createDuelStage } from '../duel/view.js';
 import { createRangeStage } from '../range/view.js';
 import { undress } from '../collection/own.js';
+import { createTutorialStage } from '../tutorial/view.js';
+import { isNew, known } from '../tutorial/first.js';
 import { tr } from '../lang/index.js';
 import { loadModes } from '../ui/modes.js';
 import { settings } from '../ui/settings.js';
@@ -21,6 +23,7 @@ export function createGameView(root) {
   const note = document.createElement('p');   // says what did not load
   note.style.cssText = 'position:absolute;inset:0;display:grid;place-items:center;color:var(--dim)';
   let wants = new URLSearchParams(location.search).has('friend');   // somebody came to play with a friend
+  let offers = !wants && isNew();   // the tutorial is offered in the place of the menu, asked before anything is saved
   let places = null, now = 'range', screen = 'menu', visit = '', seen = false, ready = null, waits = false, logo = null;
   const debug = createDebug(root, { train() { places.range.stage.show('menu-modes'); settings.set('players', '2'); duel(); }, zombies() { places.range.stage.show('menu-modes'); arena(); } });   // gifts, not in the page for players
   const failed = name => e => { console.error(e); note.textContent = tr('This did not load: {0}', e.message); root.append(note); };
@@ -165,10 +168,37 @@ export function createGameView(root) {
       places.assembly = { el, stage };
     } catch (e) { el.remove(); throw e; }
   }
+  // Made when it is first wanted, like the duel. It begins at once: the button was the click the mouse needs, unless it took too long
+  async function tutorial() {
+    const { data } = places.range.stage;
+    if (waits) return;
+    waits = data.tutorial_loading = true;
+    try { await yard(); await places.tutorial.stage.equip(); } catch (e) { return failed('tutorial')(e); } finally { data.tutorial_loading = waits = false; }
+    if (!seen || now !== 'range') return;
+    offers = false;
+    leave();
+    telemetry.opened('tutorial');
+    places.tutorial.stage.fresh();
+    await run('tutorial', places.tutorial.stage.home());
+    if (now === 'tutorial' && navigator.userActivation?.isActive !== false) places.tutorial.stage.enter('tutorial');
+  }
+  async function yard() {
+    if (places.tutorial) return;
+    const el = host();
+    try {
+      const stage = createTutorialStage(el, { menu, music }), made = stage.start('tutorial-away');
+      stage.stop();
+      await made;
+      places.tutorial = { el, stage };
+    } catch (e) { el.remove(); throw e; }
+  }
+  function untaught() { offers = false; known(); places.range.stage.show('menu'); }
+  const first = () => offers ? 'menu-welcome' : 'menu';
+  menu.first = () => places.range.stage.show(first());
   function open() {
     left();
     telemetry.begin();
-    return run(now, now === 'range' && screen === 'menu' ? (telemetry.asks && !wants ? 'menu-consent' : 'menu') : places[now].stage.home?.() ?? now + '-away').then(() => {
+    return run(now, now === 'range' && screen === 'menu' ? (telemetry.asks && !wants ? 'menu-consent' : first()) : places[now].stage.home?.() ?? now + '-away').then(() => {
       loadModes();
       if (ready || !seen) return;
       // Who comes to a friend gets the duel first
@@ -193,7 +223,7 @@ export function createGameView(root) {
       undress();
       if (!places) {
         const a = host();
-        places = { range: { el: a, stage: createRangeStage(a, { menu, arena, free: () => duel(), teams, join: code => join(code).catch(failed('duel')), assembly, range, loadout, back, packed, music, onMenu: debug.show }) } };
+        places = { range: { el: a, stage: createRangeStage(a, { menu, arena, free: () => duel(), teams, join: code => join(code).catch(failed('duel')), assembly, tutorial: () => tutorial().catch(failed('tutorial')), untaught, range, loadout, back, packed, music, onMenu: debug.show }) } };
         greet();
         return;
       }

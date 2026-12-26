@@ -5,6 +5,8 @@ import { screens as arenaScreens } from './arena/view.js';
 import { BOSSES, KINDS } from './arena/waves.js';
 import { screens as duelScreens } from './duel/view.js';
 import { screens as assemblyScreens } from './assembly/view.js';
+import { screens as tutorialScreens } from './tutorial/view.js';
+import { elements as lessons } from './tutorial/hud.js';
 import { pieces } from './duel/pieces.js';
 import { fonts } from './ui/draw.js';
 import { elements as hud } from './ui/hud.js';
@@ -104,7 +106,7 @@ extend({
     ...hospitalObjects(),
     ...inFolder('Other', { id: 'target', name: 'Paper target', side: 'Back', build: createTarget })
   ],
-  fonts, elements: { ...hud, ...levels, ...menu }, conditions: {
+  fonts, elements: { ...hud, ...levels, ...lessons, ...menu }, conditions: {
     ...looks, ...skins, ...measured,
     alone: ['The game has begun, without a friend', d => d.begun && !d.net], net_full: ['The friend is here and nobody else may come', d => d.net === 'here' && !d.code], net_open: ['The game may begin, there are places for more friends', d => d.many && !!d.code], net_teams: ['The players may change the teams', d => d.trades], net_trades: ['The match goes on and the players may change the teams', d => d.begun && d.trades], teams: ['Two teams play', d => d.teams], names_free: ['The player may name the other team', d => d.teams && d.titles], names_set: ['Somebody in the other team names it', d => d.teams && !d.titles], free: ['Everybody against everybody', d => !d.teams], net_sizes: ['The player may choose how many play against each other', d => !d.teams && !d.guest && !d.unknown], net_sized: ['Somebody else chose how many play against each other', d => !d.teams && (d.guest || d.unknown)], net_code: ['There is a code for a friend', d => !!d.code], net_coded: ['There is a code for a friend and the game may begin', d => !!d.code && ['waiting', 'here'].includes(d.net)], net_failed: ['It did not connect', d => d.net === 'failed'], net_left: ['Nobody unknown is there any more', d => d.net === 'left'], net_alone: ['Nobody is connected and it may be', d => ['making', 'waiting', 'failed'].includes(d.net)], net_host: ['This player is the host', d => !d.guest], net_guest: ['The friend is the host', d => d.guest],
     pair: ['The duel has two fighters', d => !d.many], many: ['The duel has more than two fighters', d => d.many],
@@ -114,6 +116,6 @@ extend({
     crate_shut: ['Crates: it waits', d => d.crate === ''], crate_opening: ['Crates: it opens', d => d.crate === 'opening'], crate_won: ['Crates: something came out', d => d.crate === 'won'],
     crate_new: ['Crates: what came out can be used', d => d.crate === 'won' && !d.used], crate_used: ['Crates: what came out is used', d => d.crate === 'won' && d.used]
   }, sounds: { hover: ['menu-item', 'menu-films', 'menu-play', 'menu-mode', 'assembly-weapon', 'feats', 'menu-weapon', 'menu-row', 'menu-slider', 'menu-music', 'crate-open'] },
-  screens: () => [...rangeScreens(), ...arenaScreens(), ...duelScreens(), ...assemblyScreens()]
+  screens: () => [...rangeScreens(), ...arenaScreens(), ...duelScreens(), ...assemblyScreens(), ...tutorialScreens()]
 });
 start({ first: 'game', play: 'game' });

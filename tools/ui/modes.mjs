@@ -54,6 +54,13 @@ const SHOTS = {
     const s = await open('/assembly/view.js', 'createAssemblyStage', 'assembly'), { t } = s.work.score.chapters.find(c => !c.name);
     s.input.press('Space');
     while (s.work.t < t + 2) step(1);
+  },
+  // Before the wall that is run along, the papers are behind the last gate
+  async tutorial({ step, look, open }) {
+    const s = await open('/tutorial/view.js', 'createTutorialStage', 'tutorial');
+    s.shooter.use('weapon-1');
+    while (s.course.now.id !== 'vault') s.next();
+    step(60); s.person.position.set(-7.4, 0, -2.6); look(-5.9, 1.05, -8); step(40);
   }
 };
 
@@ -68,7 +75,7 @@ await Promise.all((named.length ? named : Object.keys(SHOTS)).map(async id => {
   await page.route('**/only-project.js', async r => r.fulfill({ contentType: 'text/javascript', body: (await (await fetch(HOME + 'project.js')).text()).replace(/^start\(.*$/m, '') }));
   // Time goes only by tick()
   await page.addInitScript(() => {
-    localStorage.setItem('quality3d', 'high'); localStorage.setItem('settings', JSON.stringify({ map: 'sand', players: '3' })); localStorage.setItem('collection', JSON.stringify({ own: ['weapon:pump-shotgun'] }));
+    localStorage.setItem('quality3d', 'high'); localStorage.setItem('film3d', 'off'); localStorage.setItem('settings', JSON.stringify({ map: 'sand', players: '3' })); localStorage.setItem('collection', JSON.stringify({ own: ['weapon:pump-shotgun'] }));
     let asked = [], now = 1000;
     window.requestAnimationFrame = f => asked.push(f);
     window.cancelAnimationFrame = () => {};

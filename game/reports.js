@@ -1,7 +1,7 @@
 // How far players get, so that it can be seen where they stop. Only those who allowed it send anything: the screen menu-consent asks once before the main menu, `telemetry` in the settings changes it at any time. The game never waits for it and does not mind when it fails. Runs in Node, game/telemetry.js puts it together for the game.
 // Every event has: the name of the game and its version, a random number made for this browser (forgotten when the player turns it off), the mode, minutes with the game in sight, the language and the website. No name, no text of the player, nothing about the computer.
 //   visit_started, visit_ended
-//   mode_opened { friends }                                          the mode is in every event: range, zombies, free, teams, assembly, or menu
+//   mode_opened { friends }                                          the mode is in every event: range, zombies, free, teams, assembly, tutorial, or menu
 //   match_finished { won, map, level, players, points, friends }     a match to its end
 //   zombies_finished { map, wave, score, friends }                   also when the player left before the end
 //   weapon_built { weapon, helped, seconds }

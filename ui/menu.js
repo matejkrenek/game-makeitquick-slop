@@ -185,6 +185,12 @@ export const consentScreen = (id, name) => screen(id, name, [
   ...['When the game tells me how far you got, I see where players get stuck.', '', 'It sends what you play (mode, map, difficulty, players,', 'weapon), how it ends, achievements, time played,', 'language, version and the website you play on.', 'A random number tells players apart, no name and no e-mail.', 'The data is kept by PostHog in the EU.'].flatMap((text, i) => text ? [['menu-text', { ...at(50, 92 + i * 16, 420, 14), text }]] : []),
   ...items([["Don't allow", 'do:refuse', { key: 'Esc' }], ['Allow', 'do:allow']], 218), ['menu-note', { ...at(50, 276, 400, 12), text: 'You can change it at any time in Settings' }]
 ]);
+// In the place of the first screen for who plays for the first time, see tutorial/first.js. The language is here too, the rest of the settings can wait
+export const welcomeScreen = (id, name) => screen(id, name, [
+  ['menu-back', {}], ['menu-shade', {}], ['menu-title', { ...at(50, 44, 300, 38), text: 'First time here?', font: 'menu-name' }], ['menu-text', { ...at(50, 82, 300, 14), text: 'Learn the moves in about three minutes' }],
+  play(110, 'do:tutorial', { text: 'Start the tutorial', loads: 'tutorial_loading' }), ...items([['Skip it', 'do:untaught', { key: 'Esc' }]], 154), ...rows([['Language', 'language']], 196),
+  ['menu-note', { ...at(50, 222, 300, 12), text: 'You find it later under Play' }]
+]);
 // Play: what can be played, see modes.js
 export const modesScreen = (id, name) => screen(id, name, [
   ['menu-back', {}], ['menu-title', { ...at(50, 44, 300, 30), text: 'Play' }], ['menu-text', { ...at(400, 53, 74, 14), text: '{code_said}' }],   // a real field for the code is beside it, see duel/sheet.js
