@@ -8,7 +8,7 @@ export const FIRE = { share: 0.3, least: 7, time: 3, tick: 0.25 };             /
 export const SHOCK = { share: 0.45, far: 4.5, rest: 0.09 };                    // m to the next one, a level = one jump, s before another shot jumps
 export const BLAST = { chance: 0.14, share: 1.6, least: 40, reach: 2.3, push: 5, rest: 0.18 };   // chance for each level
 export const WAVE = { reach: 2.2, more: 0.9, harm: 12, push: 6.5 };            // more = m for the second level
-export const WALL = { longer: 0.4, light: 1.2 };                               // share of the time for each level, how much less such a run falls
+export const WALL = { longer: 0.2, light: 1.2 };                               // share of the time for each level, how much less such a run falls
 export const SWEEP = { reach: 1.15, turn: 1.2 };                               // m, rad to each side of the way
 export const UP = { health: 0.5, reach: 5, harm: 30, push: 9, safe: 1.6 };     // getting up: share of the health, what it does around, s without harm
 
@@ -37,20 +37,21 @@ export function createPowers({ stage, shooter, upgrades, particles, say }) {
   }
   // A crooked line of light between two places
   function bolt(from, to) {
-    const n = 14, way = b.subVectors(to, from).clone();
+    const n = 22, way = b.subVectors(to, from).clone();
     for (let i = 0; i <= n; i++) {
       const k = i / n, off = 0.16 * sin(Math.PI * k);
       a.copy(from).addScaledVector(way, k).add(new Vector3((random() - 0.5) * off * 2, (random() - 0.5) * off * 2, (random() - 0.5) * off * 2));
-      dot(a, new Vector3((random() - 0.5) * 0.6, (random() - 0.5) * 0.6, (random() - 0.5) * 0.6), { life: 0.1 + random() * 0.12, size: [0.05, 0.02], color: [3, 7, 16], fade: 0.7 });
+      dot(a, new Vector3((random() - 0.5) * 0.6, (random() - 0.5) * 0.6, (random() - 0.5) * 0.6), { life: 0.12 + random() * 0.14, size: [0.075, 0.03], color: [4, 9, 20], fade: 0.7 });
     }
   }
   function flames(one, dt, o) {
     if ((o.smoke -= dt) > 0) return;
-    o.smoke = 0.05 + random() * 0.04;
+    o.smoke = (0.016 + random() * 0.016) * max(1, burning.size / 4);   // there is only so much room for particles, blood needs some too
     const names = ['chest', 'pelvis', 'head', 'arm_L', 'arm_R', 'thigh_L', 'thigh_R'].filter(p => !one.gone.has(p)), at = new Vector3().setFromMatrixPosition(one.frames[names[Math.floor(random() * names.length)]]);
-    at.x += (random() - 0.5) * 0.22; at.z += (random() - 0.5) * 0.22;
-    particles.emit({ at, speed: new Vector3(0, 0.7 + random() * 0.8, 0), life: 0.28 + random() * 0.25, size: [0.13, 0.05], color: [5, 1.9, 0.4], opacity: 0, shape: 'flame', rise: 0.15, fade: 1.1, drag: 1 });
-    if (random() < 0.2) particles.emit({ at: at.clone(), speed: new Vector3(0, 0.8, 0), life: 1, size: [0.08, 0.45], color: [0.1, 0.09, 0.08], opacity: 0.22, rise: 0.2, fade: 1.2, drag: 1, lit: true });
+    a.copy(person.camera.position).sub(at).setY(0).normalize();   // on the side that is seen, inside of the body nobody would see it
+    at.x += a.x * 0.17 + (random() - 0.5) * 0.24; at.z += a.z * 0.17 + (random() - 0.5) * 0.24; at.y -= 0.08 + random() * 0.12;
+    particles.emit({ at, speed: new Vector3((random() - 0.5) * 0.2, 0.5 + random() * 0.7, (random() - 0.5) * 0.2), life: 0.22 + random() * 0.26, size: [0.11, 0.05], color: [6, 2, 0.32], opacity: 0, shape: 'flame', stretch: 0.2, rise: 0.15, fade: 1, drag: 0.5 });
+    if (random() < 0.08) particles.emit({ at: at.clone(), speed: new Vector3(0, 0.8, 0), life: 1, size: [0.08, 0.45], color: [0.1, 0.09, 0.08], opacity: 0.22, rise: 0.2, fade: 1.2, drag: 1, lit: true });
   }
 
   const powers = {
