@@ -151,7 +151,6 @@ function container(kit, long, owner, y = 0, { open = false } = {}) {
     for (const u of [0.24, 0.78]) { kit.put('steel', new THREE.CylinderGeometry(0.018, 0.018, H - 0.2, 8), [L + 0.0, y + H / 2, z * u], { tint: '#a9acae' }); kit.box('steel', 0.03, 0.03, 0.3, [L + 0.02, y + 1.05, z * u - 0.1], { edge: 0, tint: '#a9acae' }); for (const v of [0.35, H - 0.45]) kit.box('steel', 0.03, 0.05, 0.1, [L + 0.0, y + v, z * u], { edge: 0, tint: '#777' }); }
   }
   sign(kit, 'weights', 0.78, [L - 0.022, y + 1.42, -0.5], PI / 2, ink); sign(kit, number, 0.86, [L - 0.022, y + 2.12, 0.51], PI / 2, ink);
-  if (owner === 'mrkvicka') sign(kit, 'danger', 0.4, [L - 0.021, y + 1.55, 0.51], PI / 2);
   kit.solid(long, H, WIDE, [0, y, 0], 'metal');
 }
 // ---- Signs: a part of signs.webp, `at` = its middle, wide = m
@@ -201,16 +200,12 @@ function ground(kit, side) {
   // Cables that somebody left there
   for (const [x, z, long, seed] of [[-16.4, -7.2, 5, 1], [14, -6.4, 4, 4], [-2.4, -13, 4.4, 7]]) { let old = null; for (let i = 0; i <= 16; i++) { const p = [x + long * i / 16, 0.014, z + 0.34 * sin(i * 0.7 + seed) + 0.16 * sin(i * 1.9 + seed)]; if (old) rod(kit, 'rubber', old, p, 0.014, '#1a1c1f', 5); old = p; } }
 }
-// Paper and boards on the warehouse and on containers
+// Paper and boards on the warehouse
 const BAR = [-15.8, 4.75], CARGO = [0, 4.9];
 function posters(kit, side) {
   const wall = -Z + 0.062, board = (name, x, y = 1.62, wide = 0.84, tilt = 0) => { const h = highOf(name, wide); kit.box('fresh', wide + 0.06, h + 0.06, 0.014, [x, y - h / 2 - 0.03, wall], { edge: 0.004, tint: '#6b6257' }); kit.put('signs', cut(new THREE.PlaneGeometry(wide, h), name), [x, y, wall + 0.0095], { uv: 'own', turn: [0, 0, tilt] }); };
-  const lists = [[['rules', -20.6], ['days', -19.4, 1.7, 1], ['wanted', -12.2], ['missing', -11.2, 1.55, 0.74, 0.03], ['fly', -4.4, 1.7, 0.95], ['month', 3.6], ['safety', 4.7, 1.62, 0.9], ['school', 19.6], ['missing', 28.2, 1.5, 0.74, -0.04]],
-    [['safety', -20.4, 1.65, 0.95], ['school', -11.8, 1.65, 0.95], ['rules', -4.3], ['month', -3.2], ['fly', 3.8, 1.7, 1], ['wanted', 11.8], ['missing', 12.8, 1.5, 0.74, 0.05], ['days', 19.8, 1.7, 1], ['fly', 28.4, 1.65, 0.84]]];
+  const lists = [[['days', -19.4, 1.7, 1], ['missing', 19.6, 1.55, 0.74, 0.03]], [['month', -4.3], ['fly', 19.8, 1.7, 0.95]]];   // few on purpose
   for (const o of lists[side]) board(...o);
-  // Glued on containers, over the ribs: x, z and turn of the wall as in BOXES, its length, then place on it
-  const stuck = (i, face, name, x, y, wide = 0.62) => { const { at: [u, v], turn, long } = BOXES[i]; kit.within([u, 0.15, v], turn, () => kit.within([0, 0, face * (WIDE / 2 - 0.06)], face > 0 ? 0 : PI, () => painted(kit, long - 0.3, name, wide, x, y))); };
-  for (const o of side ? [[0, 1, 'wanted', -4.6, 0.95], [0, 1, 'missing', -3.85, 0.9, 0.55], [5, 1, 'safety', -4.9, 0.95], [7, -1, 'days', 4.6, 0.9, 0.7]] : [[0, 1, 'missing', -4.8, 0.95], [0, 1, 'school', 3.9, 0.9, 0.7], [5, 1, 'rules', 4.4, 0.95], [7, -1, 'wanted', -4.6, 0.95, 0.7]]) stuck(...o);
   // One lit sign on each warehouse
   const [x, y] = side ? CARGO : BAR, name = side ? 'cargo' : 'bar', wide = side ? 4.4 : 4.6, high = highOf(name, wide);
   kit.box('steel', wide + 0.12, high + 0.12, 0.16, [x, y - high / 2 - 0.06, wall + 0.02], { tint: '#15181c' }); sign(kit, name, wide, [x, y, wall + 0.106], 0, null, side ? 'lit' : 'neon');
@@ -254,7 +249,7 @@ function crates(kit, n, side, seed) {
   });
   for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * 1.24; for (const z of [-0.4, 0, 0.4]) kit.box('fresh', 1.15, 0.12, 0.1, [x, 0, z], { edge: 0, uv: 'grain', tint: '#8d775c' }); one(x, 0.12, 0, 1.1, 1.0, 0, i ? '#d3b48a' : '#c0a27c'); }
   const words = ['fragile', 'notbomb', 'tails', 'upside'], pick = i => words[(abs(Math.round(seed)) + i + 2 * side) % 4];
-  for (let i = 0; i < n; i++) for (const s of [-1, 1]) sign(kit, pick(i + (s > 0 ? 1 : 0)), 0.78, [(i - (n - 1) / 2) * 1.24, 0.62, s * 0.5525], s > 0 ? 0 : PI);
+  for (const s of [-1, 1]) sign(kit, pick(s > 0 ? 1 : 0), 0.78, [s * (n - 1) / 2 * 1.24, 0.62, s * 0.5525], s > 0 ? 0 : PI);   // one stamp on each side of the stack
   if (n > 1) { one(-0.6 + 0.1 * side, 1.12, 0, 0.8, 0.72, 0.12, '#cbb08a'); kit.solid(0.86, 0.74, 0.86, [-0.6, 1.12, 0], 'wood'); }
   kit.solid(n * 1.24 - 0.1, 1.12, 1.14, [0, 0, 0], 'wood');
 }
