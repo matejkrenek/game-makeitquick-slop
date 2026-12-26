@@ -366,6 +366,24 @@ export const adaptive = {
     cue('marksman-rear', 'Dragunov carrier at the back', { force: 0.8 },
       take('slide-rear', 0.6, { name: 'Steel', pitch: -5, by: HIT }), take('steel', 0.2, { name: 'Long barrel rings', pitch: -4, by: SOFT }))
   ],
+  // The Saiga-12: the shells of the pump shotgun, but a shorter and harder blast, because the next one may come in a fifth of a second, and the steel of its carrier right after it. Hulls and pellets are those of the pump shotgun
+  'Saiga': [
+    { ...cue('saiga-fire', 'Saiga shot', { last: false },
+      take('blast', 1.05, { name: 'Blast', pitch: -1, room: 0.45, vary: 0.4, loud: 0.6 }),
+      take('boom', 0.6, { name: 'Push', lp: 300, pitch: 1, room: 0.3, vary: 0.5, loud: 0.8 }),
+      take('shotgun', 0.75, { name: 'Edge', pitch: -2, lp: 10000, room: 0.4, vary: 0.35, loud: 0.6 }),
+      take('rifle-body', 0.45, { name: 'Gas in the tube', lp: 1500, pitch: -6, room: 0.35, vary: 0.4, loud: 0.8 }),
+      take('shotgun-open', 0.5, { name: 'Roll after the shot', at: 0.05, lp: 4400, pitch: -4, room: 0.25, vary: 0.5, loud: 0.8, by: [by('open', 'vol', [0, 0.25], [1, 1])] })
+    ), bus: 'shot', duck: { to: 0.25, hold: 0.04, back: 0.25 } },
+    cue('saiga-rear', 'Saiga carrier at the back', { force: 0.8 },
+      take('slide-rear', 0.66, { name: 'Steel', pitch: -5, by: HIT }), take('mag-knock', 0.24, { name: 'Weight', pitch: -8, lp: 2200, by: SOFT }), take('steel', 0.14, { name: 'Receiver rings', pitch: -4, by: SOFT })),
+    cue('saiga-front', 'Saiga carrier closes', { force: 0.9 },
+      take('carrier-front', 0.7, { name: 'Steel', pitch: -3, by: HIT }), take('mag-knock', 0.24, { name: 'Weight', pitch: -7, lp: 2400, by: SOFT }), take('steel', 0.12, { name: 'Dust cover', pitch: 1, hp: 900, by: SOFT })),
+    cue('saiga-magazine-seat', 'Box of shells clicks in', { force: 0.6, load: 1 },
+      take('heavy-seat', 0.7, { name: 'Pushed home', pitch: -4, by: HIT }), take('polymer', 0.22, { name: 'Plastic box', pitch: -5, at: 0.015, by: SOFT }), take('mag-knock', 0.26, { name: 'Weight of shells', pitch: -8, lp: 2200, at: 0.03, by: SOFT })),
+    cue('saiga-magazine-release', 'Box of shells swings out', { force: 0.4, load: 0.5 },
+      take('mag-release', 0.5, { name: 'Lever', pitch: -4 }), take('polymer', 0.18, { name: 'Plastic box', pitch: -5 }))
+  ],
   // The pump shotgun, used by weapons/pump-shotgun: a thick low blast instead of a crack, then the two strokes of the pump. Its forend is the slide of the engine
   'Shotgun': [
     { ...cue('shotgun-fire', 'Shotgun shot', { last: false },
