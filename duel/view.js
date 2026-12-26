@@ -826,7 +826,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, other: els
       else if (id === 'again') { s.data.begun = false; s.enter('duel'); }
       else if (id === 'setup') { film.reset(); finale.forget(); friend.ready(null); fresh(); s.show(stage.home()); }
       else if (id === 'friend') { stage.invite(); s.show('duel-friend'); }
-      else if (id === 'search') { if (find.on) find.stop(); else { if (friend.on) alone(); find.start([kind()]); s.show('duel-ready'); } }
+      else if (id === 'search') { if (find.on) find.stop(); else { if (friend.on) alone(); find.start([stage.playing()]); s.show('duel-ready'); } }
       else if (id === 'trade') friend.trade();
       else if (id === 'names') s.show('duel-names');
       else if (id.startsWith('name-')) rename(id.slice(5));
