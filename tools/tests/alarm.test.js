@@ -24,4 +24,5 @@ test('lamps go out, red ones flash slowly with the siren, and all of it ends', (
   alarm.set(false); const n = howls.length; go(alarm, ALARM.back + 0.2);
   assert.deepEqual([alarm.mood, howls.length], [{ power: 1, red: 0 }, n]);
   alarm.set(true); go(alarm, 3); alarm.reset(); assert.deepEqual(alarm.mood, { power: 1, red: 0 });
+  alarm.jump(true); assert.deepEqual([alarm.mood, fell], [{ power: 0, red: 0 }, 2]); alarm.jump(false); go(alarm, 0.1); assert.deepEqual(alarm.mood, { power: 1, red: 0 });
 });
