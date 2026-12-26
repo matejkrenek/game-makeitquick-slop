@@ -51,9 +51,9 @@ export const harmOf = (weapon, part, slowed = 1) => STRIKES[weapon] ? STRIKES[we
 
 export const pushOf = (weapon, deadly = false) => { const it = STRIKES[weapon] ?? WEAPONS[weapon]; return deadly && it?.fells || it?.push; };
 
-// Zombies grow with the waves. Each number is what one more wave adds, 0.07 = 7 % of wave 1. Health has no end, so a player who only has better weapons is caught up with sooner or later. Harm has one, so that nothing kills a healthy player at once.
-// eager = how much sooner they strike and spit again, the strike itself takes as long as ever and can be seen coming
-export const GROWS = { health: 0.07, harm: 0.03, eager: 0.05, mostHarm: 1.8, mostEager: 2.2 };
+// Zombies grow with the waves. Each number is what one more wave adds, 0.025 = 2.5 % of wave 1. Only a little: waves are also larger and have worse kinds, and all of it multiplies. Health has no end, but it takes 40 waves to double. Harm has one, so that nothing kills a healthy player at once.
+// haste = how much quicker they walk, eager = how much sooner they strike and spit again, the strike itself takes as long as ever and can be seen coming
+export const GROWS = { health: 0.025, harm: 0.015, haste: 0.035, eager: 0.02, mostHarm: 1.4, mostHaste: 1.5, mostEager: 1.5 };
 const BRUTES = 0.2;   // at most this part of a wave
 
 // Wave n from 1: { list: kinds in the order they come, alive: the most at once, gap: s between two of them, haste, health, harm, eager: how many times quicker, tougher, stronger and more eager they are than in wave 1 }
@@ -68,7 +68,7 @@ export function waveOf(n, random = Math.random) {
   }
   for (const [id, [first]] of Object.entries(COMES)) if (n === first) list[floor(list.length / 2)] = id;
   for (let i = 0; i < brutes; i++) list.splice(round(list.length * (i + 1) / (brutes + 1)), 0, 'brute');
-  return { list, alive: min(28, 10 + 2 * n), gap: max(0.35, 1.1 - 0.08 * n), haste: min(1.9, 1 + 0.07 * (n - 1)), health: 1 + GROWS.health * (n - 1), harm: min(GROWS.mostHarm, 1 + GROWS.harm * (n - 1)), eager: min(GROWS.mostEager, 1 + GROWS.eager * (n - 1)) };
+  return { list, alive: min(28, 10 + 2 * n), gap: max(0.35, 1.1 - 0.08 * n), haste: min(GROWS.mostHaste, 1 + GROWS.haste * (n - 1)), health: 1 + GROWS.health * (n - 1), harm: min(GROWS.mostHarm, 1 + GROWS.harm * (n - 1)), eager: min(GROWS.mostEager, 1 + GROWS.eager * (n - 1)) };
 }
 
 // ---- Bosses. After every STAGE waves one of them comes, alone but for a few who help it, and whoever kills it goes on to the next floor. They take turns, each has its own `trick`, see enemies.js. They grow with the waves as everybody else.
