@@ -44,7 +44,7 @@ async function build(stage, base, m) {
   await rest();
   for (const o of THINGS) {
     const [w, h, d] = o.max.map((v, i) => v - o.min[i]), at = [(o.min[0] + o.max[0]) / 2, o.min[1], (o.min[2] + o.max[2]) / 2];
-    DRAW[o.kind](kit, { ...o, w, h, d, at });
+    kit.within([0, 0, 0], 0, () => DRAW[o.kind](kit, { ...o, w, h, d, at }));   // within: each is a thing of its own in the Objects view
     await rest();
   }
   for (const { min: a, max: b } of EDGES) kit.solid(b[0] - a[0], b[1], b[2] - a[2], [(a[0] + b[0]) / 2, 0, (a[2] + b[2]) / 2], SURFACES.edge, { shot: false });

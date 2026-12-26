@@ -10,12 +10,13 @@ const HIDDEN = new THREE.MeshBasicMaterial({ visible: false }), WHITE = new THRE
 // crumble = what breaks where it is shot, of the kit of the arena
 export function createKit(stage, materials, crumble) {
   const { scene, person } = stage, piles = new Map(), blocks = [], solids = [], color = new THREE.Color();
+  const { spotter } = scene.userData;   // as in large/kit.js
   let frame = new THREE.Matrix4();
   const matrix = ([x, y, z], [rx, ry, rz] = [0, 0, 0], scale = 1) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, 'YXZ')), new THREE.Vector3().setScalar(scale));
   const kit = {
     materials,
     // Everything made in fn is moved and turned
-    within(at, turn, fn, scale = 1) { const old = frame; frame = old.clone().multiply(matrix(at, [0, turn, 0], scale)); fn(); frame = old; },
+    within(at, turn, fn, scale = 1) { const old = frame; frame = old.clone().multiply(matrix(at, [0, turn, 0], scale)); spotter ? spotter.within(fn) : fn(); frame = old; },
     // The same thing on all four sides of the square, or on two opposite ones, so that no side is better to start on
     four(fn) { for (let i = 0; i < 4; i++) kit.within([0, 0, 0], i * Math.PI / 2, () => fn(i)); },
     two(fn) { for (let i = 0; i < 2; i++) kit.within([0, 0, 0], i * Math.PI, () => fn(i)); },
@@ -36,6 +37,7 @@ export function createKit(stage, materials, crumble) {
       g.applyMatrix4(place);
       if (!piles.has(name)) piles.set(name, []);
       piles.get(name).push(g);
+      spotter?.put(g, name, frame);
     },
     box(name, w, h, d, at, { edge = 0.01, ...o } = {}) { kit.put(name, box(w, h, d, edge, 1), at, o); },
     // Stops people and bullets. at = the middle of its bottom, surface = what bullets know it as. walk = false: only bullets, shot = false: only people, hollow = m, thickness of its walls when bullets may go through

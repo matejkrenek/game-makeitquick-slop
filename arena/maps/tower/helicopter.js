@@ -224,6 +224,7 @@ function lamp(kit) {
 }
 export async function createHelicopter(m, person) {
   const all = new THREE.Group(), OFF = 50;
+  all.name = 'helicopter';   // so it is in the Objects view
   // Everything stands aside in one square of the kit, so each material is one mesh
   const part = async (at, ...draw) => { const o = new THREE.Group(), inner = new THREE.Group(), kit = createKit({ scene: inner, person }, m, null, { cell: 60 }); inner.position.set(-OFF, 0, -OFF); o.position.set(...at); kit.within([OFF, 0, OFF], 0, () => { for (const fn of draw) fn(kit); }); await kit.finish(); o.add(inner); all.add(o); return o; };
   const LAMP = [-0.3, -1.3, 1.75];

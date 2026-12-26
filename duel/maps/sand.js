@@ -124,7 +124,7 @@ function carpet() {
 
 // ---- Building ----
 // Everything of one material in one quarter of the map becomes one mesh. `base` turns whole parts of the map around, `far` = nobody gets there: no shadow, no bullets
-function createBuilder(m, crumble) {
+function createBuilder(m, crumble, spotter) {   // spotter = as in large/kit.js
   const shapes = [], groups = new Map(), solids = [], p = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), n = new THREE.Vector3();
   const builder = {
     solids, base: new THREE.Matrix4(), far: false,
@@ -146,6 +146,7 @@ function createBuilder(m, crumble) {
       const key = [name, builder.far ? 'far' : p.x < 0 ? 0 : 1, builder.far ? '' : p.z < 0 ? 0 : 1, !!g.userData.breaks].join();
       if (!groups.has(key)) groups.set(key, { name, far: builder.far, breaks: !!g.userData.breaks, list: [] });
       groups.get(key).list.push(g);
+      if (!builder.far) spotter?.put(g, name, builder.base);
     },
     // Does the same with everything turned around the middle
     twice(fn) { const old = builder.base; fn(1); builder.base = new THREE.Matrix4().makeRotationY(PI).multiply(old); fn(-1); builder.base = old; },
@@ -527,7 +528,7 @@ export default {
   show: { at: [2.6, 7.2], yaw: 1.3, eye: [4.4, 1.35, 10], look: [1.75, 1, 7.72], fov: 38 },
   surfaces: createMaterials,
   async build({ scene, person }, { crumble }, surfaces) {   // stops for a breath now and then, the menu runs meanwhile
-    const q = createBuilder(surfaces, crumble);
+    const q = createBuilder(surfaces, crumble, scene.userData.spotter);
     await layout(q);
     const { things, shapes } = await q.finish(scene);
     scene.add(sky());
