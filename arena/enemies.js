@@ -678,6 +678,12 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
       if (rooms) { const { x, z } = person.camera.position; eyes.x = x; eyes.z = z; rooms.look(x, z); sees = one => rooms.sees(one.position.x, one.position.z, 1.4 * one.scale); }
       puppets.update(dt, sees); dogs?.update(dt, sees); defib?.update(dt, live, sees); crowd.update(dt, { watch: eyesOf, sees }); flesh.update(dt);
     },
+    // What they stand on has moved `by` m up: who climbs there climbs further, who lies there goes away. Who stands there follows by itself, see fall()
+    lifted({ min: a, max: b }, by) {
+      const on = (x, z) => x > a.x - 0.1 && x < b.x + 0.1 && z > a.z - 0.1 && z < b.z + 0.1;
+      for (const { position: p, mount: m, data: { up: c } } of live) if (m && c && !c.window) { const q = m.edge + 0.25 - c.gone; if (m.high < 0 ? on(p.x - c.x * c.gone, p.z - c.z * c.gone) : on(p.x + c.x * q, p.z + c.z * q)) { if (m.high < 0) { c.from += by; m.high -= by; } else m.high = max(0.05, m.high + by); } }
+      for (const one of dead) if (one.position.y > 0.5 && on(one.position.x, one.position.z)) one.sunk ||= 0.001;
+    },
     // Everybody who lies there goes away
     sweep() { for (const one of dead) one.sunk ||= 0.001; for (const p of crowd.pieces) p.age = Infinity; },
     // What is left after that: limbs, acid and sparks
