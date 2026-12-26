@@ -66,8 +66,8 @@ test('four are all', async () => {
 });
 test('where a guest is reaches the host and the other guest', async () => {
   const { world, all: [a, b, c] } = await group(3);
-  for (let i = 0; i < 20; i++) { world.pass(0.03); b.party.tell(0.03, { ...STATE, x: 1 + i * 0.1, hp: 80, max: 110, seed: 7, present: true, down: i > 10 }); }
-  for (const one of [a, c]) { const s = one.party.of(1); assert.ok(s.hp === 80 && s.max === 110 && s.seed === 7 && s.present && s.down && !s.busy); assert.ok(one.party.at(1).x > 1.5); }
+  for (let i = 0; i < 20; i++) { world.pass(0.03); b.party.tell(0.03, { ...STATE, x: 1 + i * 0.1, hp: 80, max: 110, seed: 7, present: true, down: i > 10, kills: i, heads: 3, falls: 1, score: 250, ping: 42 }); }
+  for (const one of [a, c]) { const s = one.party.of(1); assert.ok(s.hp === 80 && s.max === 110 && s.seed === 7 && s.present && s.down && !s.busy); assert.deepEqual([s.kills > 15, s.heads, s.falls, s.score, s.ping], [true, 3, 1, 250, 42]); assert.ok(one.party.at(1).x > 1.5); }
 });
 test('rounds and upgrades of everybody are known to all, also to who comes later', async () => {
   const world = await group(2), [host, a] = world.all;
