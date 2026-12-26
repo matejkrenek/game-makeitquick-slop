@@ -1,0 +1,48 @@
+// Upgrades of a game with zombies: what is offered, taken and what it makes
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { RARITY, REROLLS, UPGRADES, createUpgrades } from '../../arena/upgrades.js';
+
+const GROUPS = ['weapon', 'ammo', 'body', 'move', 'style', 'luck', 'curse'];
+test('every upgrade has all it needs', () => {
+  for (const [id, u] of Object.entries(UPGRADES)) {
+    assert.ok(GROUPS.includes(u.group) && RARITY[u.rarity] && u.most >= 1 && u.name && Object.keys(u.gives).length, id);
+    assert.ok(u.text.length <= 45, `${id}: too long for its card`);
+  }
+});
+test('an offer has different ones, and nothing that is full', () => {
+  const up = createUpgrades();
+  for (let i = 0; i < 300; i++) {
+    const list = up.offer(3);
+    assert.equal(new Set(list.map(o => o.id)).size, list.length);
+    for (const o of list) assert.ok(o.level === up.has(o.id) + 1 && o.level <= o.most);
+    if (!list.length) break;
+    assert.ok(up.take(list[0].id));
+  }
+  assert.deepEqual(up.offer(3), []);   // everything is taken
+  for (const [id, { most }] of Object.entries(UPGRADES)) assert.ok(up.has(id) === most && !up.take(id), id);
+  up.reset();
+  assert.ok(up.offer(3).length === 3 && !up.taken.length && up.harm === 1 && up.health === 100 && up.points === 1);
+});
+test('the offer can be changed only so many times, and then something else comes', () => {
+  const up = createUpgrades(), first = up.offer(3).map(o => o.id), next = up.reroll(3).map(o => o.id);
+  assert.ok(next.every(id => !first.includes(id)));
+  assert.equal(up.rerolls, REROLLS - 1);
+  assert.equal(up.reroll(3), null);
+  up.take('second-look');
+  assert.equal(up.rerolls, 2);
+});
+test('luck brings rare ones more often', () => {
+  const share = luck => { const up = createUpgrades(); for (let i = 0; i < luck; i++) up.take('lucky-charm'); let rare = 0; for (let i = 0; i < 3000; i++) rare += up.offer(1)[0].rarity !== 'common'; return rare / 3000; };
+  const [none, all] = [share(0), share(3)];
+  assert.ok(Math.abs(none - 0.4) < 0.05 && all > none + 0.15, `${none} ${all}`);
+});
+test('what they make adds up, a curse halves the health', () => {
+  const up = createUpgrades();
+  let told = null; up.onTake = (...how) => { told = how; };
+  up.take('thick-skin'); up.take('thick-skin'); up.take('hollow-points');
+  assert.ok(up.health === 140 && Math.abs(up.harm - 1.2) < 1e-9);
+  assert.deepEqual(told, ['hollow-points', 1]);
+  up.take('glass-cannon'); up.take('dinner-bell');
+  assert.ok(up.health === 70 && Math.abs(up.harm - 2.4) < 1e-9 && up.points === 1.5 && up.crowd === 1.4);
+});
