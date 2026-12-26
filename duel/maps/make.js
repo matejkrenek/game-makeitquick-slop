@@ -9,7 +9,7 @@ export async function makeMap(id, { calm = null, load = loadMap, spotter = null 
   const map = await load(id), surfaces = map.surfaces && await gradually(map.surfaces, calm ? { calm, spend: 3 } : { spend: 12 });   // more at once for somebody who waits, hardly anything while the picture has to be smooth
   let kit = null;
   await (calm ?? breath)();
-  const place = await createPlace({ room: 'arena', ground: 'concrete', ...map, build: s => { if (spotter) s.scene.userData.spotter = spotter; return map.build(s, kit = createKit(s), surfaces); } });
+  const place = await createPlace({ room: 'arena', ground: 'concrete', ...map, build: s => { if (spotter) { s.scene.userData.spotter = spotter; spotter.watch(s.scene); } return map.build(s, kit = createKit(s), surfaces); } });
   kit.crumble.join();
   return { map, place, kit, surfaces };
 }
