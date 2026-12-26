@@ -5,6 +5,10 @@ export default [
     ['Skyscraper: the lifting platform works, F raises and lowers it with you on it, in co-op too. Zombies climb up after you', 'Mrakodrap: zvedací plošina funguje, F ji zvedne i spustí i s tebou, taky v co-opu. Zombíci za tebou vylezou'],
     ['Skyscraper: the lifting platform is far more detailed and stands on nearly every floor', 'Mrakodrap: zvedací plošina je mnohem podrobnější a stojí skoro na každém patře']
   ] },
+  { version: '0.141.3', date: '2026-12-26', changes: [
+    ['Skyscraper: the tarpaulin beside the hoist is real cloth now, with folds, eyelets and ropes, tears you can see through, patches and bags of sand on its end. Bullets hit it where you see it', 'Mrakodrap: plachta vedle výtahu je teď opravdová látka se záhyby, oky a provazy, trhlinami, kterými je vidět ven, záplatami a pytli s pískem na konci. Kulky ji trefí tam, kde ji vidíš'],
+    ['Skyscraper: the foil at the edge of the floor is folded, torn and taped, it shines and moves in the wind', 'Mrakodrap: fólie u kraje patra je zvrásněná, potrhaná a slepená páskou, leskne se a hýbe se ve větru']
+  ] },
   { version: '0.141.2', date: '2026-12-26', changes: [
     ['Skyscraper: seven kinds of buckets instead of a plain one: with mortar and a trowel, open paint, an old zinc one full of nails, a stack of empty ones, a tub of rubble, water for tilers and shut pails', 'Mrakodrap: místo jednoduchého kýble je tu sedm druhů: s maltou a zednickou lžící, otevřená barva, starý pozinkovaný plný hřebíků, stoh prázdných, vana se sutí, voda pro obkladače a zavřené kbelíky']
   ] },
