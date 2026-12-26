@@ -117,11 +117,12 @@ export function createGameView(root) {
     telemetry.opened('zombies');
     await run('arena', places.arena.stage.home());
   }
-  async function horde() {
+  // room = { map, seed } of the friend it is made for, if anybody
+  async function horde(room = null) {
     if (places.arena) return;
     const el = host();
     try {
-      const stage = createArenaStage(el, { menu, loadout, crates, music, other: moved }), made = stage.start('arena-ready');
+      const stage = createArenaStage(el, { menu, loadout, crates, music, other: moved, room }), made = stage.start('arena-ready');
       stage.stop();
       await made;
       places.arena = { el, stage };
@@ -171,7 +172,7 @@ export function createGameView(root) {
     const name = (game ? isHorde(game) : room?.data?.game === ZOMBIES) ? 'arena' : 'duel', from = now, same = name === from;
     room?.hold();   // what the others say while the place is made
     if (same) leave();
-    try { await (name === 'arena' ? horde() : fresh()); await places[name].stage.equip(); } catch (e) { room?.leave(); if (same) menu(); return failed(name)(e); }
+    try { await (name === 'arena' ? horde(room?.data) : fresh()); await places[name].stage.equip(); } catch (e) { room?.leave(); if (same) menu(); return failed(name)(e); }
     if (!seen || now !== from) { room?.leave(); return; }
     if (!same) leave();
     telemetry.opened(name === 'arena' ? 'zombies' : (game ?? room?.data?.game) === 'teams' ? 'teams' : 'free', true);
