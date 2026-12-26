@@ -29,6 +29,7 @@ import { KEYS, createShooter } from '../range/shooter.js';
 import { carried } from '../range/weapons.js';
 import { overHead, showWay, slowed } from '../ui/hud.js';
 import { bare, createMenu } from '../menu/index.js';
+import { NEW_MENU } from '../menu/switch.js';
 import { CRATES, also, at, behind, controlsScreen, deadScreen, graphicsScreen, keysScreen, overScreen, partyScreen, pauseScreen, QUIET, screen, settingsScreen, shopScreen } from '../ui/menu.js';
 import { keys } from '../ui/keys.js';
 import { LISTS, settings } from '../ui/settings.js';
