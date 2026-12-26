@@ -1,6 +1,9 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.94.0', date: '2026-12-26', changes: [
+    ['In the menu you fly again: flips and kicks one after another without ever landing, now with your own weapon and its skin', 'V menu zase lítáš: salta a kopy jedno za druhým a nikdy nedopadneš, teď už s vlastní zbraní a jejím skinem']
+  ] },
   { version: '0.93.0', date: '2026-12-26', changes: [
     ['Before a match weapons are chosen by pictures like maps: your own, a random pistol, a random rifle or one weapon', 'Před zápasem vybíráš zbraně podle obrázků jako mapy: vlastní, náhodná pistole, náhodná puška nebo jedna zbraň'],
     ['Before a match Play is red and each team has a head in its own colour', 'Před zápasem je Hrát červené a každý tým má hlavičku ve své barvě']
