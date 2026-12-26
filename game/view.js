@@ -1,7 +1,7 @@
 // The game: the main menu over a flight through the maps (flyover.js), and its modes. Every place is made once, only one of them runs.
 // The menu needs only a still picture of a map: weapons of the range, the first map to fly through and then other maps are made while the player is in it, so that they open at once. The zombies, the duel, the assembly and the tutorial are made when they are first wanted,
-// their maps change inside of them. The first time the logo of the studio (engine/studio/) covers it, over that is the loading page (index.html) until the menu is ready
-import { createStudioLogo, joinRoom, loading } from 'engine';
+// their maps change inside of them. The first time the loading page (index.html) covers it until the menu is ready
+import { joinRoom, loading } from 'engine';
 import { createArenaStage } from '../arena/view.js';
 import { createAssemblyStage } from '../assembly/view.js';
 import { GAME, ZOMBIES } from '../duel/friend.js';
@@ -28,7 +28,7 @@ export function createGameView(root) {
   note.style.cssText = 'position:absolute;inset:0;display:grid;place-items:center;color:var(--dim)';
   let wants = new URLSearchParams(location.search).has('friend');   // somebody came to play with a friend
   let offers = !wants && isNew();   // the tutorial is offered in the place of the menu, asked before anything is saved
-  let places = null, now = 'range', screen = 'menu', visit = '', seen = false, ready = null, waits = false, logo = null;
+  let places = null, now = 'range', screen = 'menu', visit = '', seen = false, ready = null, waits = false;
   const cover = createLoading(root);   // over everything while a mode is made
   const won = createWon(root);   // the note about a new achievement
   const debug = createDebug(root, { train() { places.range.stage.show('menu-modes'); settings.set('players', '2'); opens.free(); }, zombies() { places.range.stage.show('menu-modes'); opens.arena(); } });   // gifts, not in the page for players
@@ -190,7 +190,7 @@ export function createGameView(root) {
     if (places.assembly) return;
     const el = host();
     try {
-      const stage = createAssemblyStage(el, { menu, loadout, music }), made = stage.start('assembly-pick');
+      const stage = createAssemblyStage(el, { menu, loadout, crates, music }), made = stage.start('assembly-pick');
       stage.stop();
       await made;
       places.assembly = { el, stage };
@@ -214,7 +214,7 @@ export function createGameView(root) {
     if (places.tutorial) return;
     const el = host();
     try {
-      const stage = createTutorialStage(el, { menu, music }), made = stage.start('tutorial-away');
+      const stage = createTutorialStage(el, { menu, crates, music }), made = stage.start('tutorial-away');
       stage.stop();
       await made;
       places.tutorial = { el, stage };
@@ -236,16 +236,6 @@ export function createGameView(root) {
       ready.then(() => { ready.done = true; }, console.error).then(() => places.range.stage.flyover.rest()).catch(console.error);
     }).catch(failed('game'));
   }
-  // Nothing else is made or drawn while the logo plays, so that it is smooth
-  async function greet() {
-    const { stage } = places.range, mine = logo = createStudioLogo(root, { sfx: stage.uiSounds, loading: '', font: "600 20px 'Barlow Condensed', sans-serif" }), made = stage.start();
-    stage.stop();
-    loading.until(made);
-    await mine.play(made);
-    if (logo !== mine) return;   // another view was opened meanwhile
-    await open();
-    if (logo === mine) { mine.leave(); logo = null; }
-  }
   return {
     show() {
       seen = true;
@@ -253,11 +243,11 @@ export function createGameView(root) {
       if (!places) {
         const a = host();
         places = { range: { el: a, stage: createRangeStage(a, { menu, ...opens, join: code => join(code).catch(failed('duel')), tutorial: () => opens.tutorial().catch(failed('tutorial')), untaught, loadout, back, packed, music, onMenu: debug.show }) } };
-        greet();
+        loading.until(open());
         return;
       }
       open();
     },
-    hide() { seen = false; if (logo) { logo.leave(); logo = null; } else if (now === 'range') screen = places.range.stage.ui.screen.startsWith('menu') ? 'menu' : 'range-away'; leave(); music.stop(); }
+    hide() { seen = false; if (now === 'range') screen = places.range.stage.ui.screen.startsWith('menu') ? 'menu' : 'range-away'; leave(); music.stop(); }
   };
 }

@@ -26,7 +26,7 @@ export const screens = () => [
 ];
 
 // menu() = back to the main menu, or to the screen of it that is given, see game/view.js
-export function createTutorialStage(host, { menu, music }) {
+export function createTutorialStage(host, { menu, crates, music }) {
   // Nothing goes wrong while somebody learns it
   const shooter = createShooter({ room: 'field', fighter: 'player', clumsy: null }), heat = createHeat(12), lesson = { now: null, was: null, at: 0, count: LESSONS.length, got: 0, share: 0, since: 0 };
   let yard = null, body = null, took = 0, skipped = 0, ends = 0, yaw = 0, pitch = 0, ran = 9, over = null, x = 0, z = 0;
@@ -135,6 +135,7 @@ export function createTutorialStage(host, { menu, music }) {
       else if (id === 'next') { next(); s.enter('tutorial'); }
       else if (id === 'settings' || id === 'controls') s.show('tutorial-' + id);
       else if (id === 'music') music.toggle();
+      else if (id === 'crates') crates();
       else if (id === 'menu') menu();
       else if (id === 'modes') menu('menu-modes');
       else if (id === 'back') s.show(home());
