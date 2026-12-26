@@ -2,8 +2,9 @@
 import { write } from './draw.js';
 import { picture } from './cards.js';
 import { carried } from '../range/weapons.js';
+import { NEW_MENU } from '../menu/switch.js';
 
-const INK = '#f1efe9', { max, min } = Math;
+const INK = '#f1efe9', FONT = NEW_MENU ? 'big' : 'menu-on', { max, min } = Math;
 
 export const elements = {
   // of = which one of data.picks
@@ -15,7 +16,7 @@ export const elements = {
       g.fillStyle = `rgba(241,239,233,${0.07 + 0.08 * k})`; g.fillRect(b.x, b.y, b.w, b.h);
       g.save(); g.globalAlpha *= 0.85 + 0.15 * k; picture(g, one.id, b.x + 14 - 3 * k, b.y + 8 - 2 * k, b.w - 28 + 6 * k, b.h - 42 + 4 * k); g.restore();
       g.fillStyle = INK; g.globalAlpha = 0.25 + 0.75 * k; g.fillRect(b.x, under, b.w, 0.6 + 0.9 * k); g.globalAlpha = 1;
-      write(g, one.name, b.x + 9, under + 13, { font: 'menu-on', color: INK });
+      write(g, one.name, b.x + 9, under + 13, { font: FONT, color: INK });
     }
   },
   // data: chapter, steps = when each chapter begins, at and length in s
@@ -37,7 +38,7 @@ export const elements = {
         x += w + 3;
       });
       g.globalAlpha = alpha * m.seen;
-      if (m.name) write(g, m.name, b.x + b.w / 2, b.y + 15, { font: 'menu-on', color: INK, align: 0.5 });
+      if (m.name) write(g, m.name, b.x + b.w / 2, b.y + 15, { font: FONT, color: INK, align: 0.5 });
       g.restore();
     }
   },
@@ -64,7 +65,7 @@ export const elements = {
         if (k > 0) { g.beginPath(); g.moveTo(ax, ay); g.lineTo(ax + (ex - ax) * k, ay + (ey - ay) * k); g.stroke(); }
         g.beginPath(); g.moveTo(ex - i * 4 - j * 4, ey - j * 4 - i * 4); g.lineTo(ex, ey); g.lineTo(ex - i * 4 + j * 4, ey - j * 4 + i * 4); g.stroke();
       }
-      write(g, text, x, b.y + 37, { font: 'menu-on', color: INK, align: 0.5 });
+      write(g, text, x, b.y + 37, { font: FONT, color: INK, align: 0.5 });
       g.restore();
     }
   }
