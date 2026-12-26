@@ -18,7 +18,7 @@ let copied = '', clock = 0, timer = null;
 // ---- Who is here
 const field = (which, value, label, empty = '') => `<input data-f="name-${which}" data-name="${which}" value="${esc(value)}" placeholder="${esc(empty)}" maxlength="${LONG}" autocomplete="off" spellcheck="false" aria-label="${esc(label)}" title="${esc(t('Click a name to change it'))}">`;
 function man(p) {
-  if (p.free) return `<li class="vacant"><span>${esc(t(p.waits ?? 'Free place'))}</span></li>`;
+  if (p.free) return `<li class="vacant"><span>${esc(t('Free place'))}</span></li>`;
   const sign = p.host ? t('host') : p.bot ? t('bot') : '', state = p.ready ? t('Ready') : p.playing ? t('Playing') : '';
   return `<li class="${p.me ? 'own' : ''} ${p.bot ? 'bot' : ''}">${p.me ? field('me', p.name, t('Your name'), t('You')) : `<span>${esc(p.name)}</span>`}${sign ? `<small>${esc(sign)}</small>` : ''}${state ? `<em>${esc(state)}</em>` : ''}${p.ping ? `<small class="ping" data-ping="${esc(p.id)}">${p.ping} ms</small>` : ''}</li>`;
 }
@@ -27,7 +27,7 @@ function crew(d, place) {
     const side = (own, name) => `<section class="slab"><h3>${own || d.titles ? field(own ? 'mine' : 'theirs', name, t(own ? 'Your team' : 'Other team')) : esc(name)}</h3><ul>${d.people.filter(p => (p.side === 'me') === own).map(man).join('')}</ul></section>`;
     return `<div class="crew two">${side(true, d.name_mine)}${side(false, d.name_theirs)}</div>`;
   }
-  const more = place === 'arena' && ['waiting', 'here'].includes(d.net) ? Array.from({ length: Math.max(0, HORDE - d.people.length) }, () => ({ free: true })) : [];
+  const more = place === 'arena' && !d.unknown && ['waiting', 'here'].includes(d.net) ? Array.from({ length: Math.max(0, HORDE - d.people.length) }, () => ({ free: true })) : [];
   return `<div class="crew"><section class="slab"><ul>${[...d.people, ...more].map(man).join('')}</ul></section></div>`;
 }
 
