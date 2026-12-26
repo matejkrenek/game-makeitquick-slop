@@ -1,9 +1,15 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
-  { version: '0.65.0', date: '2026-12-26', changes: [
+  { version: '0.64.4', date: '2026-12-26', changes: [
     ['Basins in the hospital are real ones now: a bowl with a drain, chromed taps, a mirror that may be cracked, a toothbrush somebody left. In some there is still water, or blood', 'Umyvadla v nemocnici jsou teď opravdová: mísa s odtokem, chromované baterie, zrcadlo, občas prasklé, zapomenutý kartáček. V některých zůstala voda, nebo krev'],
     ['Washing machines in the laundry have a drum you can see into, a glass door, buttons and a display. Some are still running, from others linen hangs out', 'Pračky v prádelně mají buben, do kterého je vidět, skleněná dvířka, tlačítka a displej. Některé ještě běží, z jiných visí prádlo']
+  ] },
+  { version: '0.64.3', date: '2026-12-26', changes: [
+    ['The machine with a screen in the hospital is a real anaesthetic machine: drawers, gas bottles, dials, bellows, hoses with a mask and a screen on an arm', 'Přístroj s obrazovkou v nemocnici je opravdový anesteziologický přístroj: zásuvky, lahve s plynem, budíky, měch, hadice s maskou a obrazovka na rameni']
+  ] },
+  { version: '0.64.2', date: '2026-12-26', changes: [
+    ['Vending machines in the hospital are full of real goods behind glass: crisps, chocolate bars, biscuits, cans and bottles, each machine sells something else', 'Automaty v nemocnici mají za sklem skutečné zboží: chipsy, tyčinky, sušenky, plechovky a lahve, v každém je něco jiného']
   ] },
   { version: '0.64.1', date: '2026-12-26', changes: [
     ['Televisions in the hospital really have no signal: the old ones are full of moving snow, on the flat ones the words float over a blue screen', 'Televize v nemocnici opravdu nemají signál: na starých se hýbe zrnění, na plochých pluje nápis po modré obrazovce']
