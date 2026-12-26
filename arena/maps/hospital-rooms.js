@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { soft, upright } from '../../duel/maps/large/kit.js';
-import { FRAME, STEEL, bed, bend, body, bottle, cupboard, curtain, drip, gurney, legs, locker, monitor, mould, ring, rod, rounded, stool, sweep, tube, tyre, under, wheels } from './hospital-things.js';
+import { FRAME, STEEL, bed, bend, body, bottle, cupboard, curtain, drip, gurney, legs, locker, monitor, mould, ring, rod, corners, stool, sweep, tube, tyre, under, wheels } from './hospital-things.js';
 import { lit, sheet, telly } from './hospital-pictures.js';
 import { mark } from './hospital-surfaces.js';
 import { HIGH } from './plan.js';
@@ -124,13 +124,13 @@ function careBed(kit, rnd) {
   kit.put('plastic', mould(0.78, 1.72, 0.09, { r: 0.12, soft: 0.02, n: 6 }), [0, 0.205, 0], { turn: [PI / 2, 0, 0], ...M(pale) }); kit.put('plastic', mould(0.56, 1.42, 0.05, { r: 0.09, soft: 0.014 }), [0, 0.265, 0], { turn: [PI / 2, 0, 0], ...M(grey) });
   for (const z of [-0.48, 0.48]) { kit.put('plastic', mould(0.3, 0.24, 0.1, { r: 0.05, soft: 0.012 }), [0, 0.32, z], { turn: [PI / 2, 0, 0], ...M('#59646a') }); kit.box('steel', 0.2, 0.16, 0.14, [0, 0.33, z], M()); }
   // The frame: two rails, bars across, plates that bend where the mattress does and the arm that pushes the back up
-  for (const s of [-1, 1]) kit.put('steel', sweep([-0.99, 0.99].map(z => new THREE.Vector3(s * 0.395, deck, z)), rounded(0.045, 0.07, 0.012)), [0, 0, 0], M(pale));
-  for (const z of [-0.95, -0.48, 0, 0.48, 0.95]) kit.put('steel', sweep([-0.39, 0.39].map(x => new THREE.Vector3(x, deck, z)), rounded(0.04, 0.045, 0.008, 2)), [0, 0, 0], M(grey));
-  kit.put('steel', sweep(along(0, -0.137, 0.02, 1.9, 22), rounded(0.84, 0.014, 0.006, 1)), [0, 0, 0], M(grey));
+  for (const s of [-1, 1]) kit.put('steel', sweep([-0.99, 0.99].map(z => new THREE.Vector3(s * 0.395, deck, z)), corners(0.045, 0.07, 0.012)), [0, 0, 0], M(pale));
+  for (const z of [-0.95, -0.48, 0, 0.48, 0.95]) kit.put('steel', sweep([-0.39, 0.39].map(x => new THREE.Vector3(x, deck, z)), corners(0.04, 0.045, 0.008, 2)), [0, 0, 0], M(grey));
+  kit.put('steel', sweep(along(0, -0.137, 0.02, 1.9, 22), corners(0.84, 0.014, 0.006, 1)), [0, 0, 0], M(grey));
   for (const s of [-1, 1]) { const top = onBed(s * 0.25, -0.15, 1.6); bar(kit, 'steel', [s * 0.25, deck, -0.1], top.toArray(), 0.016, M()); bar(kit, 'steel', [s * 0.25, deck, -0.1], top.clone().lerp(new THREE.Vector3(s * 0.25, deck, -0.1), 0.5).toArray(), 0.024, M('#59646a')); }
   const someone = rnd() < 0.35;
   // The mattress with piping along its edges, and a pillow with a dent
-  kit.put('leather', sweep(along(0, -0.065, 0, LONG, 34), rounded(0.87, 0.13, 0.035, 4), { size: (i, n) => i === 0 || i === n - 1 ? 0.955 : 1 }), [0, 0, 0], { tint: skin, hit: 'cloth' });
+  kit.put('leather', sweep(along(0, -0.065, 0, LONG, 34), corners(0.87, 0.13, 0.035, 4), { size: (i, n) => i === 0 || i === n - 1 ? 0.955 : 1 }), [0, 0, 0], { tint: skin, hit: 'cloth' });
   for (const s of [-1, 1]) for (const h of [-0.012, -0.118]) kit.put('leather', sweep(along(s * 0.426, h, 0.02, LONG - 0.02, 26), ring(0.0055, 5)), [0, 0, 0], { tint: '#54707f' });
   const pillow = new THREE.SphereGeometry(1, 26, 14), p = pillow.attributes.position, flat = (v, k) => Math.sign(v) * abs(v) ** k;
   for (let i = 0; i < p.count; i++) { const [x, y, z] = [p.getX(i), p.getY(i), p.getZ(i)], a = flat(x, 0.5), c = flat(z, 0.5), pinch = 1 - 0.1 * (1 - a * a) , thick = 0.07 * (1 - 0.75 * (a * a * c * c)) - (y > 0 && !someone ? 0.028 * Math.exp(-((x / 0.4) ** 2 + (z / 0.5) ** 2)) : 0); p.setXYZ(i, a * 0.29 * (1 - 0.08 * (1 - c * c)), y * thick + 0.003 * sin(a * 11 + c * 7), c * 0.185 * pinch); }
