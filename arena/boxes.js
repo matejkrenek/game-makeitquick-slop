@@ -37,8 +37,8 @@ function halo() {
   return new THREE.CanvasTexture(c);
 }
 
-// say(id, values, at) plays a sound at a place, onTake(what) = the player stands at it, true = it is taken
-export function createBoxes({ scene, person }, { say, onTake }) {
+// say(id, values, at) plays a sound at a place, onTake(what) = the player stands at it, true = it is taken. For others in the same game: onPut(i, x, z) = the box number i came, onTook(i) = this player has it
+export function createBoxes({ scene, person }, { say, onTake, onPut = () => {}, onTook = () => {} }) {
   const all = [], v = new THREE.Vector3(), glow = halo(), painted = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.25 });
   let map = null, time = 0;
   for (const [what, n] of Object.entries(EACH)) {
@@ -58,18 +58,27 @@ export function createBoxes({ scene, person }, { say, onTake }) {
     clear() { for (const p of all) p.on = p.root.visible = false; },
     // Another map, or another floor of it
     enter(next) { boxes.clear(); map = next; },
-    // One more box somewhere the player can get to. false = there is no place or none is left, ask again
-    put(what, flow, near = false) {
+    // One more box somewhere the player can get to, who = another person whom it should be near to. false = there is no place or none is left, ask again
+    put(what, flow, near = false, who = person) {
       const p = all.find(p => p.what === what && !p.on);
       if (!p || !flow || !map) return false;
-      flow.aim(person.position.x, person.position.z);
+      flow.aim(who.position.x, who.position.z);
       const at = placeFor(flow, { area: map.area, gates: map.gates, others: lying().map(({ root: { position: { x, z } } }) => [x, z]), near });
       if (!at) return false;
-      p.root.position.set(at[0], 0, at[1]); p.root.rotation.y = Math.random() * 2 * PI;
-      p.on = p.root.visible = true; p.age = 0;
-      say('box-comes', { force: 0.7 }, p.root.position);
+      boxes.place(all.indexOf(p), ...at);
+      onPut(all.indexOf(p), ...at);
       return true;
     },
+    // The box number i is there, or somebody else took it
+    place(i, x, z) {
+      const p = all[i];
+      if (!p) return;
+      p.root.position.set(x, 0, z); p.root.rotation.y = Math.random() * 2 * PI;
+      p.on = p.root.visible = true; p.age = 0;
+      say('box-comes', { force: 0.7 }, p.root.position);
+    },
+    drop(i) { const p = all[i]; if (p) p.on = p.root.visible = false; },
+    get lying() { return all.flatMap((p, i) => p.on ? [{ i, x: p.root.position.x, z: p.root.position.z }] : []); },
     update(dt) {
       time += dt;
       for (const p of all) {
@@ -78,7 +87,7 @@ export function createBoxes({ scene, person }, { say, onTake }) {
         const k = min(1, p.age / RISE);
         p.root.scale.setScalar(k * (2 - k));
         p.ring.material.opacity = 0.34 + 0.12 * sin(time * 3);
-        if (k === 1 && far(p) < TAKES && abs(person.position.y - p.root.position.y) < HIGH && onTake(p.what)) p.on = p.root.visible = false;
+        if (k === 1 && far(p) < TAKES && abs(person.position.y - p.root.position.y) < HIGH && onTake(p.what)) { p.on = p.root.visible = false; onTook(all.indexOf(p)); }
       }
     },
     // Marks over them, at the edge of the picture when they are out of sight
