@@ -9,10 +9,11 @@ import { WORDS, board, createMaterials, mark } from './hospital-surfaces.js';
 import { MORE } from './hospital-rooms.js';
 import { dress } from './hospital-walls.js';
 import { DRAW, bag } from './hospital-things.js';
+import { createGateDoors, hallLift, stairs } from './gates.js';
 import { cabin, createDoors, liftMaterials } from './lift.js';
 import { HIGH, LAMPS, LIFT, ROOMS, SOUTH, T, areaOf, middle, placeOf, planFloor } from './plan.js';
 import { MOON, createOutside, outsideMaterials } from './outside.js';
-import { darkRoom, doorGate, flicker, pipe, pulse, roomOf, signals, windowGate } from './things.js';
+import { doorGate, flicker, pipe, pulse, roomOf, signals, windowGate } from './things.js';
 import { brokenWindow, wholeWindow, windowMaterials } from './windows.js';
 
 const THINGS = { ...DRAW, ...MORE };
@@ -54,7 +55,8 @@ async function build(stage, base, shared, plan, gates, storey) {
   walls(kit, plan, theme, rnd);
   await rest();
   ceiling(kit, plan, rnd);
-  for (const d of plan.gates) { darkRoom(kit, d, 'gloom', { thick: T, tint: '#fff' }); kit.within([d.at[0], 0, d.at[1]], d.turn, () => gateFront(kit)); }
+  let letter = 0;
+  for (const d of plan.gates) { kit.within([d.at[0], 0, d.at[1]], d.turn, () => d.hall ? hallLift(kit, d, rnd, 'BCD'[letter++ % 3]) : stairs(kit, d)); await rest(); }
   await rest();
   for (const it of items) { kit.within([it.at[0], 0, it.at[1]], it.turn, () => THINGS[it.id](kit, rnd, zones[it.zone].type)); await rest(); }
   cabin(kit);
@@ -67,18 +69,19 @@ async function build(stage, base, shared, plan, gates, storey) {
   await rest();
   await kit.finish();
   await rest();
-  const doors = createDoors(scene, m, kit), night = new THREE.HemisphereLight(theme.sky, '#74786e', 0.88), light = lights(scene, plan, bulbs, m, lamps, night);
+  const doors = createDoors(scene, m, kit), halls = createGateDoors(scene, m, plan.gates), night = new THREE.HemisphereLight(theme.sky, '#74786e', 0.88), light = lights(scene, plan, bulbs, m, lamps, night);
   const moon = sunlight(scene, '#b4cdff', 7, MOON, [23, 20], { high: HIGH });
   scene.add(night);
   scene.environmentIntensity = AROUND;
   scene.fog = new THREE.FogExp2('#0f1716', 0.014);
-  const warn = signals(scene, plan.gates.map((d, i) => ({ at: [d.at[0] + (T / 2 + 0.06) * sin(d.turn), 2.72, d.at[1] + (T / 2 + 0.06) * cos(d.turn)], turn: d.turn, shape: new THREE.SphereGeometry(0.085, 14, 8, 0, 2 * PI, 0, PI / 2).rotateX(PI / 2), gate: gates[i] })));
+  const warn = signals(scene, plan.gates.map((d, i) => ({ at: [d.at[0] + (T / 2 + 0.06) * sin(d.turn), d.hall ? 2.95 : 2.72, d.at[1] + (T / 2 + 0.06) * cos(d.turn)], turn: d.turn, shape: new THREE.SphereGeometry(0.085, 14, 8, 0, 2 * PI, 0, PI / 2).rotateX(PI / 2), gate: gates[i] })));
   const motes = createMotes(scene, { sun: moon, lamps: [light.middle], count: 700, box: [13, 3, 13], size: 0.0055, color: [0.8, 0.9, 1], dim: 0.05, drift: [0.015, -0.008, 0.01] });
   return {
-    surround(gun) { kit.surround(gun); doors.surround(gun); }, lift: doors, number: m.number, beacons: plan.lit.map(o => new THREE.Vector3(...beaconAt(o))),
+    surround(gun) { kit.surround(gun); doors.surround(gun); for (const o of halls.leaves) gun.target(o, 'metal', { still: false }); }, lift: doors, halls, number: m.number, beacons: plan.lit.map(o => new THREE.Vector3(...beaconAt(o))),
     // An alarm, see arena/alarm.js. seen = the scene this floor is shown in, which has the light from everywhere for itself
     mood(now, seen = scene) { light.mood(now, seen); },
-    update(dt) { motes.update(dt); warn.update(dt); light.update(dt); world.update(dt); }
+    // who = where all are who walk there, the doors at the ends of corridors open for them
+    update(dt, stage, who, say) { motes.update(dt); warn.update(dt); light.update(dt); world.update(dt); halls.update(dt, who, say); }
   };
 }
 
@@ -204,13 +207,6 @@ function ceiling(kit, { box: [x0, z0, x1, z1], edges, zones, lit, off }, rnd) {
   for (const o of zones) if (o.kind === 'corridor' && o.rect[2] - o.rect[0] > o.rect[3] - o.rect[1]) for (const [i, tint] of ['#9aa39c', '#8a4a36'].entries()) kit.put('steel', new THREE.CylinderGeometry(0.05, 0.05, o.rect[2] - o.rect[0] - 0.3, 10).rotateZ(PI / 2), [middle(o.rect)[0], HIGH - 0.14 - i * 0.13, o.rect[1] + 0.25], { tint, hit: 'metal' });
 }
 // Doors that stay open, dark behind them, and over them the way out that leads nowhere
-export function gateFront(kit) {
-  const z = T / 2 + 0.03;
-  for (const s of [-1, 1]) { kit.box('steel', 0.24, 2.4, 0.06, [s * 1.08, 0, z], { tint: '#9aa3a1', hit: 'metal' }); kit.box('steel', 0.1, 2.28, 0.05, [s * 0.9, 0, 0], { tint: '#b9c0be', hit: 'metal' }); }
-  kit.box('steel', 2.4, 0.2, 0.06, [0, 2.3, z], { tint: '#9aa3a1', hit: 'metal' }); kit.box('stripes', 1.9, 0.006, 0.16, [0, 0, z + 0.06], { edge: 0 });
-  kit.box('exit', 0.52, 0.2, 0.05, [0.98, 2.76, z], { edge: 0.008 }); kit.put('sign', board(WORDS.indexOf('EXIT'), 0.9, 0.14), [0.98, 2.86, z + 0.03], { uv: 'own' });
-}
-
 // ---- What the last people here left behind. All of it is only seen
 const PAGES = ['#c9c7b8', '#b8b5a2', '#d6d5cb'];
 export const page = (kit, at, turn = 0, tint = PAGES[0]) => kit.put('paper', new THREE.PlaneGeometry(0.21, 0.297).rotateX(-PI / 2), at, { uv: 'own', turn, tint });

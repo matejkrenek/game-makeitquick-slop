@@ -4,7 +4,8 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createKit, dice } from '../../duel/maps/large/kit.js';
 import { COLOR, SHAPES } from '../boxes.js';
-import { clock, gateFront, hangingPanel, hangingWire, ledges, page, plate, radiator, tubes } from './hospital.js';
+import { createGateDoors, hallLift, stairs } from './gates.js';
+import { clock, hangingPanel, hangingWire, ledges, page, plate, radiator, tubes } from './hospital.js';
 import { FILMS, LIT, SHEETS, film, lit, sheet } from './hospital-pictures.js';
 import { display } from './hospital-screens.js';
 import { MORE } from './hospital-rooms.js';
@@ -33,7 +34,7 @@ const PARTS = {
   marks: { flat: true, kinds: MARKS.map(title), draw(kit, rnd, kind) { const what = kind.toLowerCase(), i = MARKS.indexOf(what); lay(kit, i < 5 ? 'grime' : 'blood', ...what === 'hand' ? [0.23, 0.23] : [1.2, 1.2], what); } },
   puddle: { flat: true, draw: kit => lay(kit, 'wet', 2.8, 1.8) }, ammo: { draw: found('ammo') }, firstaid: { draw: found('aid') },
   door: { kinds: ['Blue', 'Brown', 'Green', 'Children', 'Boiler room', 'Chapel', 'Isolation'], draw: (kit, rnd, kind) => leaf(kit, 0.78, { Blue: '#6f8f94', Brown: '#8a7f62', Green: '#7f9a86', Children: '#b98a3a', 'Boiler room': '#5f6664', Chapel: '#5f4530', Isolation: '#8a8f8a' }[kind]) },
-  gate: { draw: gateFront }, window: { more: windowMaterials, draw: (kit, rnd) => kit.within([0, HOLE.y0, 0], 0, () => wholeWindow(kit, HOLE, rnd)) }, broken: { more: windowMaterials, draw: (kit, rnd) => kit.within([0, HOLE.y0, 0], 0, () => brokenWindow(kit, HOLE, rnd)) },
+  gate: { more: liftMaterials, draw: kit => stairs(kit, { side: 1 }) }, halllift: { more: liftMaterials, kinds: ['Open', 'Shut'], draw: (kit, rnd) => hallLift(kit, { side: 1 }, rnd, 'B'), late(kit, kind, scene, m) { createGateDoors(scene, m, [{ at: [0, 0], turn: 0, hall: true }]).open = kind === 'Open' ? 1 : 0; } }, window: { more: windowMaterials, draw: (kit, rnd) => kit.within([0, HOLE.y0, 0], 0, () => wholeWindow(kit, HOLE, rnd)) }, broken: { more: windowMaterials, draw: (kit, rnd) => kit.within([0, HOLE.y0, 0], 0, () => brokenWindow(kit, HOLE, rnd)) },
   ledge: { back: true, draw: kit => ledges(kit, { broken: [{ at: [0, 0], turn: 0 }] }) },
   lift: { back: true, more: liftMaterials, kinds: ['Open', 'Shut'], draw: kit => cabin(kit), late(kit, kind, scene, m) { const doors = createDoors(scene, m, kit); doors.open = kind === 'Open' ? 1 : 0; doors.call(kind === 'Open'); } },
   lamp: { kinds: ['On', 'Off'], draw: (kit, rnd, kind) => tubes(kit, kind === 'On' ? 'tube' : 'off') }, fan: { draw: fan }, duct: { draw: kit => duct(kit, 5, 0) }, hot: { draw: kit => hotPipes(kit, 4, 0) }, tray: { draw: (kit, rnd) => cableTray(kit, -3, 3, 0, rnd) }, panel: { draw: kit => hangingPanel(kit, 0, 0) }, wire: { draw: kit => hangingWire(kit, 0, 0) },

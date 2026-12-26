@@ -1,6 +1,19 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.72.0', date: '2026-12-26', changes: [
+    ['14 new tops in crates: a game show jersey, a printed tuxedo, a printed body of a bodybuilder, a holiday shirt, a shark, a pizza, a hoodie of banknotes, a cat with laser eyes, rubber ducks and a high visibility shirt', '14 nových vršků v bednách: dres ze soutěže, natištěný smoking, natištěné tělo kulturisty, havajská košile, žralok, pizza, mikina z bankovek, kočka s laserovýma očima, gumové kačenky a reflexní triko'],
+    ['Puffer jackets: one in any colour or camouflage, a bumblebee, a retro ski one and a golden one', 'Péřovky: jedna v libovolné barvě i maskáčích, čmelák, retro lyžařská a zlatá']
+  ] },
+  { version: '0.71.0', date: '2026-12-26', changes: [
+    ['Seventeen new hats in the crates. Some of them are not quite serious: a rubber duck, a traffic cone, a frog, a cap with a propeller and a fried egg', 'Sedmnáct nových čepic v bednách. Některé nejsou úplně vážné: gumová kachnička, dopravní kužel, žába, kšiltovka s vrtulí a volské oko'],
+    ['A bucket hat and a cowboy hat come in any colour, and there is a royal crown for the lucky ones', 'Rybářský a kovbojský klobouk jdou obarvit a na šťastlivce čeká královská koruna']
+  ] },
+  { version: '0.70.0', date: '2026-12-26', changes: [
+    ['Halls of the hospital end with old lifts: zombies slide their doors apart and come out of a wrecked cabin', 'Chodby nemocnice končí starými výtahy: zombíci rozrazí dveře a vylezou z rozbité kabiny'],
+    ['The lift to the next floor has a new model: a steel portal, doors with rivets and stickers and a cabin with more in it', 'Výtah do dalšího patra má nový model: ocelový portál, dveře s nýty a nálepkami a propracovanější kabinu'],
+    ['Zombies come into rooms from service stairs, not from an empty black hole', 'Do pokojů chodí zombíci ze služebního schodiště, ne z prázdné černé díry']
+  ] },
   { version: '0.69.0', date: '2026-12-26', changes: [
     ['13 new trousers in crates: Contestant, Grand Prix, Hologram, Disco ball, Cash, Pizza, Rubber ducks, Banana, Cow, Arcade carpet, Cardboard box, Do not cross and No trousers', '13 nových kalhot v bednách: Soutěžící, Velká cena, Hologram, Diskokoule, Prachy, Pizza, Gumové kachničky, Banán, Kráva, Koberec z herny, Krabice, Zákaz vstupu a Bez kalhot']
   ] },

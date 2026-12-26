@@ -1,8 +1,10 @@
 """Makes the hats of the fighter, models/hat-cut-<cut>.gltf.json, and hat-<skin>-colour.webp, a picture of colours for every skin. Normals and occlusion + roughness + metal are pictures of the cut, shared by all its skins.
 python tools/blender/hats.py <folder data of makehuman-data 1.1.1 from Ubuntu> <targets.npz of the package makehuman 1.3.2 from PyPI> [skins] [texture size]     no skin = all of them, about half a minute each; `768` a quick draft
+`paint` among them = only the pictures of colours, on the models that are already there. So a new skin of an old cut leaves the cut and its other skins alone: another version of Blender lays the pictures out differently
 Every model is one mesh `cap` on the bone Head of fighter.gltf.json, figure.wear('cap', model) of the engine puts it on instead of the one of the fighter. They are worn over every ski mask of masks.py, at the end it says when one would look out.
-Shapes and patterns are in hat_skins.py, the way from them to a mesh and pictures is the one of masks.py. A hat has no inside: its lower edge is folded in and the rest is hidden by the mask.
+Shapes and patterns are in hat_skins.py and hat_show.py, the way from them to a mesh and pictures is the one of masks.py. A hat has no inside: its lower edge is folded in and the rest is hidden by the mask.
 """
+import base64
 import glob
 import json
 import os
@@ -13,9 +15,11 @@ import numpy as np
 from scipy import ndimage
 
 import masks
-from hat_skins import SKINS, Place
+from hat_show import SKINS
+from hat_skins import Place
 from masks import EYES, MODELS, Box, Shape, body, say
 
+PAINT = 'paint' in sys.argv[3:]
 skull = body[body[:, 1] > EYES[1] + 45]
 FRONT, BACK = skull[:, 2].min() - 11, skull[:, 2].max() + 10
 SIZES = dict(middle=(FRONT + BACK) / 2, long=(BACK - FRONT) / 2, wide=np.abs(skull[:, 0]).max() + 10, tall=body[:, 1].max() + 17 - EYES[1])
@@ -55,6 +59,8 @@ class Hat(Shape):
         d = np.minimum.reduce(list(cut.parts(q).values()))
         inner = box.skin(5) + 3.0
         d = np.maximum(d, -inner)
+        if PAINT:
+            return box, d, mesh_of(cut.name)
         return box, d, masks.simple(box, d, cut.count, lambda p: box.sample(inner, p) > 2.0)
 
     def where(self, p, n):
@@ -86,13 +92,25 @@ class Hat(Shape):
                 say(f'  {os.path.basename(file)[:-10]} looks out at {bad.sum()} points, by up to {self.box.sample(self.solid, out)[bad].max():.1f} mm, at', np.round(p[bad].mean(0) - EYES))
 
 
-def places(file):
-    import base64
+def read(file, *names):
+    """Numbers of the only mesh of a model, `indices` or attributes by their names"""
     gltf = json.load(open(file))
-    a = gltf['accessors'][gltf['meshes'][0]['primitives'][0]['attributes']['POSITION']]
-    v = gltf['bufferViews'][a['bufferView']]
-    data = base64.b64decode(gltf['buffers'][0]['uri'].split(',')[1])
-    return np.frombuffer(data, np.float32, a['count'] * 3, v['byteOffset'] + a.get('byteOffset', 0)).reshape(-1, 3) * 1000.0
+    mesh, data = gltf['meshes'][0]['primitives'][0], base64.b64decode(gltf['buffers'][0]['uri'].split(',')[1])
+    for name in names:
+        a = gltf['accessors'][mesh['indices'] if name == 'indices' else mesh['attributes'][name]]
+        wide = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3}[a['type']]
+        yield np.frombuffer(data, {5123: np.uint16, 5125: np.uint32, 5126: np.float32}[a['componentType']], a['count'] * wide, gltf['bufferViews'][a['bufferView']]['byteOffset'] + a.get('byteOffset', 0)).reshape(-1, wide)
+
+
+def places(file):
+    return next(read(file, 'POSITION')) * 1000.0
+
+
+def mesh_of(cut):
+    """The model of a cut as simple() of masks.py gives it"""
+    p, uv, index = read(os.path.join(MODELS, f'hat-cut-{cut}.gltf.json'), 'POSITION', 'TEXCOORD_0', 'indices')
+    index = index.reshape(-1).astype(int)
+    return p * 1000.0, index.reshape(-1, 3), uv[index].reshape(-1, 3, 2).astype(float)
 
 
 if __name__ == '__main__':
@@ -100,8 +118,11 @@ if __name__ == '__main__':
     for cut in dict.fromkeys(SKINS[k].cut for k in wanted):
         made = Hat(cut)
         made.solid = np.minimum.reduce(list(cut.parts(Place(np.stack([made.box.x, made.box.y, made.box.z], -1), EYES, SIZES, made.box.skin)).values()))
-        made.check()
-        made.weave()
+        if PAINT:
+            made.h = cut.height(made.at)
+        else:
+            made.check()
+            made.weave()
         for k in wanted:
             if SKINS[k].cut is cut:
                 made.bake(k, SKINS[k])
