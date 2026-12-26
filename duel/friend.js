@@ -23,18 +23,20 @@ import { goodLook } from './wardrobe.js';
 import { RELAY } from './relay.js';
 import { AREAS } from '../weapons/finishes.js';
 
-export const GAME = { game: 'makeitquick', version: 40 };   // raise the version whenever messages change, only the same ones meet
+export const GAME = { game: 'makeitquick', version: 41 };   // raise the version whenever messages change, only the same ones meet
+export const ZOMBIES = 'zombies';   // `game` in the data of a room of arena/party.js, a code says by it what is played there
 export const CODE = 6;   // letters of the code that brings a friend
 export const PAGE = 'https://matejkrenek.github.io/game-makeitquick-slop/';   // where the game may connect players, an artifact may not
-const FAR = 500, PATIENCE = 15, STRANGER = 45;   // m, s the host of more than two waits for friends who are here but not ready, s a player who wants to begin waits for somebody unknown
+const FAR = 500, PATIENCE = 15;   // m, s the host of more than two waits for friends who are here but not ready
+export const STRANGER = 45;       // s a player who wants to begin waits for somebody unknown
 export const FREE = { 2: 'duel', 3: 'trio', 4: 'four', 5: 'five' };   // everybody against everybody by the number of players
 export const PEOPLE = { duel: 2, trio: 3, four: 4, five: 5, teams: 4 }, EVERY = { duel: 1 / 120, trio: 1 / 60, four: 1 / 50, five: 1 / 40, teams: 1 / 60 };   // seats, least s between two states: the host sends those of everybody to everybody
 const FIRST = { duel: [1], trio: [1, 2], four: [1, 2, 3], five: [1, 2, 3, 4], teams: [2, 1, 3] };   // who comes gets the first free one. In teams 0 and 2 are together, so the first friend plays with the host
 const IDS = { ...Object.fromEntries(Object.entries(FREE).map(([n, game]) => [game, SIDES.slice(0, n)])), teams: ['me', 'foe', 'rival', 'mate'] };   // the order in which places are given, as in fighters() of view.js
-const ACTS = ['fire', 'reload', 'unload', 'inspect', ...Object.keys(STRIKES), ...Object.keys(STUNTS), ...Object.keys(WALLRUNS)], NUMBERS = ['x', 'y', 'z', 'yaw', 'pitch', 'vx', 'vy', 'vz', 'leaning', 'axis', 'spin'], FLAGS = ['crouching', 'sliding', 'dodging', 'air', 'aim', 'beam', 'run', 'ready', 'vaulting', 'walling', 'thrown', 'falls', 'onBack', 'lying'];
-const spoken = code => { const c = code.toUpperCase(); return `${c.slice(0, CODE / 2)} ${c.slice(CODE / 2)}`; };
+export const ACTS = ['fire', 'reload', 'unload', 'inspect', ...Object.keys(STRIKES), ...Object.keys(STUNTS), ...Object.keys(WALLRUNS)], NUMBERS = ['x', 'y', 'z', 'yaw', 'pitch', 'vx', 'vy', 'vz', 'leaning', 'axis', 'spin'], FLAGS = ['crouching', 'sliding', 'dodging', 'air', 'aim', 'beam', 'run', 'ready', 'vaulting', 'walling', 'thrown', 'falls', 'onBack', 'lying'];
+export const spoken = code => { const c = code.toUpperCase(); return `${c.slice(0, CODE / 2)} ${c.slice(CODE / 2)}`; };
 const round = v => Math.round(v * 1e4) / 1e4;   // short numbers are quicker on the way
-const SAID = {
+export const SAID = {   // by the codes of the room of the engine
   missing: 'No game has this code. Check it or ask for a new one', full: 'Somebody else already plays there', version: 'One of you has an older game. Both reload the page',
   blocked: 'Your networks do not let you connect. Try another one', server: 'The server that connects players does not answer', page: 'This page may not connect players. The game can here:',
   closed: 'Your friend has left', lost: 'The connection is lost', absent: 'Your opponent did not come'
@@ -42,7 +44,7 @@ const SAID = {
 const GONE = { closed: 'The others have left', absent: 'The others did not come' };   // more than two who do not know each other
 
 // What comes from another browser may be anything, null = it is not what it should be
-const good = v => Number.isFinite(v) && Math.abs(v) < FAR, name = v => typeof v === 'string' && v.length < 40;
+export const good = v => Number.isFinite(v) && Math.abs(v) < FAR, name = v => typeof v === 'string' && v.length < 40;
 export function stateOf(d) {
   if (!d || !NUMBERS.every(k => good(d[k]))) return null;
   const s = {};
@@ -51,6 +53,15 @@ export function stateOf(d) {
   s.zoom = Number.isInteger(d.zoom) && d.zoom > 0 && d.zoom < 10 ? d.zoom : 0;   // which magnification of a scope
   s.climb = typeof d.climb === 'string' && /^\d{1,5}$/.test(d.climb) ? d.climb : '';   // which way up onto something high, see 3d/climb.js of the engine
   return s;
+}
+// The same on its way there: t = when it was so, n = in which round
+export function packState(state, t, n = 0) {
+  const d = { t: round(t), n };
+  for (const k of NUMBERS) d[k] = round(state[k]);
+  for (const k of FLAGS) if (state[k]) d[k] = true;
+  if (state.zoom) d.zoom = state.zoom;
+  if (state.climb) d.climb = state.climb;
+  return d;
 }
 export function biteOf(d) {
   if (!d || ![d.p, d.n].every(l => Array.isArray(l) && l.length === 3 && l.every(good)) || ![d.r, d.k].every(v => good(v) && v >= 0) || d.r > 0.3 || d.k > 3 || !Number.isInteger(d.s) || !name(d.on)) return null;
@@ -67,7 +78,7 @@ export function kitOf(d) {
   return new Set(weapons.map(w => w.id)).size === weapons.length && weapons.length ? { held: d.held, gloves: d.gloves, look: goodLook(d.look), weapons } : null;
 }
 const goal = v => Number.isInteger(v) && v > 0 && v < 1e5 ? v : FIRST_TO;
-const wayOf = d => Array.isArray(d) && d.length === 3 && d.every(good) ? d : [0, 0, -1];
+export const wayOf = d => Array.isArray(d) && d.length === 3 && d.every(good) ? d : [0, 0, -1];
 
 // The same text about somebody the player does not know, one = there is only one of them
 export const strangers = (text, one) => one ? text.replace(/friend/g, 'opponent') : text.replace(/your friends?/g, 'the others').replace(/Your friends?/g, 'The others').replace(/friend/g, 'player');
@@ -190,7 +201,7 @@ export function createFriend({ net, match, harm, kit, on, lasts = 1.5, names = (
     trade() { if (!friend.trades) return; if (room.hosting) trade(0); else { if (goes) { asked = !asked; on.change(); } room.send('trade', goes ? match.round : 0); } },
     mine: id => id === 'me' || !!room?.hosting && !men[seatOf(id)],   // whether this game moves them and says what they hit
     host(id, points = FIRST_TO, kind = 'duel', weapons = OWN) { map = id; to = points; arms = weapons; return open('making', 'Getting a code…', () => net.createRoom({ ...GAME, relay: RELAY, max: kind === 'teams' ? PEOPLE.teams : PEOPLE.five, letters: CODE, data: { map: id, to, arms, game: kind } }), kind); },
-    join(code) { return open('joining', 'Joining your friend…', () => net.joinRoom(code, { ...GAME, relay: RELAY })); },
+    join(code) { return open('joining', 'Joining your friend…', () => typeof code === 'string' ? net.joinRoom(code, { ...GAME, relay: RELAY }) : code); },   // or a room, or a promise of one
     meet(found, kind = 'duel') { return open('joining', 'Joining your friend…', () => found, kind, true); },
     leave() { turn++; const r = room; room = null; map = null; if (r) r.leave(); fresh(); status = text = ''; unknown = false; on.change(); },
     // Everybody against everybody with another number of players: how many are here already may play, and nobody does yet. The code stays
@@ -279,13 +290,7 @@ export function createFriend({ net, match, harm, kit, on, lasts = 1.5, names = (
     // A bullet of this player hit this player
     own(part, weapon, share, way) { friend.claim(part, weapon, share, way, PLAIN, { who: 'me' }); }
   };
-  function packed(state) {
-    const d = { t: round(room.time()), n: match.round };
-    for (const k of NUMBERS) d[k] = round(state[k]);
-    for (const k of FLAGS) if (state[k]) d[k] = true;
-    if (state.zoom) d.zoom = state.zoom;
-    return d;
-  }
+  const packed = state => packState(state, room.time(), match.round);
 
   async function open(as, words, make, kind = null, stranger = false) {
     const now = ++turn, old = room;
@@ -304,6 +309,8 @@ export function createFriend({ net, match, harm, kit, on, lasts = 1.5, names = (
       return set(code === 'page' ? 'page' : unknown ? 'left' : 'failed', reason(code));
     }
     if (now !== turn) return made.leave();
+    if (made.closed) { map = null; return set(unknown ? 'left' : 'failed', reason('closed')); }
+    if (made.data?.game === ZOMBIES) { friend.leave(); on.other?.(made); return; }
     room = made;
     // Somebody unknown is already there, a friend comes later
     if (room.hosting && unknown) { listen(room); ({ map, to } = room.data); arms = armsOf(room.data.arms); for (const p of room.players.values()) if (p !== room.me) came(p); if (!guests.size) over('closed'); return; }

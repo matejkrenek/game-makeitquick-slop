@@ -2,7 +2,7 @@
 // A click shoots it where it is clicked, with the weapon and by the rule chosen at the side. Every recording it is heard with has a name and a number, so that one can say which of them is wrong.
 // A new kind or boss in waves.js is here by itself, only its own blows need a line in BLOWS_OF
 import { createBlood, createGunfire, createSampler, scatter } from 'engine';
-import { BoxGeometry, Color, Group, Mesh, MeshStandardMaterial, Raycaster, Vector3 } from 'three';
+import { BoxGeometry, Group, Mesh, MeshStandardMaterial, Raycaster, Vector3 } from 'three';
 import { carried } from '../range/weapons.js';
 import { adaptive } from '../sound/cues.js';
 import { takes } from '../sound/takes.js';
@@ -91,7 +91,7 @@ export async function createExhibit(id) {
     kinds: [id], most: 1, say: (cue, values) => play(cue, values), ear: () => ({ distance: FAR, pan: 0 }), onHurt: none, onHit: none, onKill: none, onBurst: none,
     powers: { harm: 1, strikes: 1, boot: false, through: x => x, hit: none }
   });
-  const wall = new Mesh(new BoxGeometry(1, 1, 1), new MeshStandardMaterial({ color: '#77736a', roughness: 0.9 })), looks = { name: kind.bodies[0], dye: new Color(1.7, 1.7, 1.7), tone: new Color('#d9ead6').multiplyScalar(1.9) };
+  const wall = new Mesh(new BoxGeometry(1, 1, 1), new MeshStandardMaterial({ color: '#77736a', roughness: 0.9 })), looks = { name: kind.bodies[0], dye: 0, tone: 1 };
   wall.castShadow = wall.receiveShadow = true; wall.visible = false; root.add(wall);
   let move = moves[0], one = null, t = 0, done = false, shot = false, lies = 0, note = CLICK, weapon = carried[0], rule = 'game';   // shot = it fell because of a click
 
