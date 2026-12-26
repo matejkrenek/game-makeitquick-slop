@@ -2,6 +2,7 @@
 import { start, extend, studioSounds } from 'engine';
 import { screens as rangeScreens } from './range/view.js';
 import { screens as arenaScreens } from './arena/view.js';
+import { KINDS } from './arena/waves.js';
 import { screens as duelScreens } from './duel/view.js';
 import { screens as assemblyScreens } from './assembly/view.js';
 import { pieces } from './duel/pieces.js';
@@ -97,6 +98,7 @@ extend({
     ...inFolder('Lasers and lights', ...railObjects),
     ...inFolder('Character', { id: 'fighter', name: 'Fighter of the duel', live: () => import('./duel/exhibit.js').then(m => m.createExhibit()) },
       ...pieces.map(({ id, name }) => ({ id: 'fighter-' + id, name, live: () => import('./duel/clothes.js').then(m => m.createPiece(id)) }))),
+    ...inFolder('Zombies', ...Object.entries(KINDS).map(([id, { name }]) => ({ id: 'zombie-' + id, name, live: () => import('./arena/exhibit.js').then(m => m.createExhibit(id)) }))),
     ...inFolder('Other', { id: 'target', name: 'Paper target', side: 'Back', build: createTarget })
   ],
   fonts, elements: { ...hud, ...levels, ...menu }, conditions: {
