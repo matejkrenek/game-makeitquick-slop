@@ -4,7 +4,7 @@ import { strangers } from '../duel/friend.js';
 
 const root = new URL('../', import.meta.url), read = path => readFileSync(new URL(path, root), 'utf8');
 // Where texts for the player are. A new folder or file with some goes here
-const PLACES = ['menu/', 'ui/', 'achievements/', 'collection/', 'arena/', 'assembly/', 'tutorial/', 'range/', 'game/', 'data/credits.js', 'sound/theme.js', 'weapons/finishes.js', 'weapons/stats.js', 'weapons/glock-19/grips.js', 'weapons/sights/sights.js', 'weapons/muzzle/muzzles.js', 'weapons/foregrips/foregrips.js', 'weapons/rail/beams.js', 'duel/', 'duel/maps/list.js', 'arena/maps/list.js'];
+const PLACES = ['menu/', 'ui/', 'achievements/', 'collection/', 'arena/', 'assembly/', 'tutorial/', 'range/', 'game/', 'data/credits.js', 'data/feedback.js', 'sound/theme.js', 'weapons/finishes.js', 'weapons/stats.js', 'weapons/glock-19/grips.js', 'weapons/sights/sights.js', 'weapons/muzzle/muzzles.js', 'weapons/foregrips/foregrips.js', 'weapons/rail/beams.js', 'duel/', 'duel/maps/list.js', 'arena/maps/list.js'];
 // Only for editors and for trying things out, printed on things in the world like the signs of a map, or without any texts
 const SKIPS = /^(ui\/(draw|upgrade-icons)\.js|assembly\/(grips|hands)\.js|arena\/(exhibit|testing|box-models)\.js|duel\/(watch|impacts|chain|ground|exhibit|clothes|pieces)\.js|game\/(acrobat|debug|theme|tags|telemetry)\.js|range\/(workbench|stripping|bench|filling|performance|target)\.js|range\/(moves|reloads|inspects|idle|ways|pump|bolt|openbolt|revolver|surfaces)\.js)/;
 // The same in every language: names of things, keys and signs

@@ -1,6 +1,6 @@
 // The debug menu. Over the main menu: training with a dummy where the player sees themselves (duel/watch.js), marks where bullets hit (duel/impacts.js), gifts of brass, crates and every single thing, how good the next crates are, and the way back to what the player really had. In the zombie mode: testing of it (arena/testing.js), any kind of zombie, waves, levels and upgrades.
 // Players never get it, debug.players.js is in their page instead of this file. It is there only with the editors (developer mode of the engine) and only over screens of the main menu, because places take weapons when they are entered from there, and of the zombie mode, where the key under Esc also stops the game and goes on with it.
-//   const debug = createDebug(root, { train() { opens the duel }, zombies() { opens the zombie mode } }); debug.show(true); debug.show(true, stage of the zombie mode)   // the button Debug in the right bottom corner, or the key under Esc
+//   const debug = createDebug(root, { train() { opens the duel }, zombies() { opens the zombie mode }, asks() { the questions after a game } }); debug.show(true); debug.show(true, stage of the zombie mode)   // the button Debug in the right bottom corner, or the key under Esc
 // Create it before the stages, so that it gets its keys first
 import { dev } from 'engine';
 import { achievements } from '../achievements/own.js';
@@ -33,7 +33,7 @@ const STYLE = `
 .debug button[aria-pressed=true]{border-color:var(--tier,#ffd46e);background:color-mix(in srgb,var(--tier,#ffd46e) 26%,#1c1c1a);opacity:1}
 .debug i{display:inline-block;width:11px;height:11px;margin-right:5px;border-radius:2px;vertical-align:-1px;box-shadow:0 0 0 1px #f1efe955}`;
 
-export function createDebug(root, { train, zombies }) {
+export function createDebug(root, { train, zombies, asks }) {
   const el = (tag, more, ...inside) => { const e = Object.assign(document.createElement(tag), more); e.append(...inside); return e; };
   const button = (text, click, more) => { const b = el('button', { type: 'button', ...more }, text); b.addEventListener('click', click); return b; };
   let arena = null, stopped = false, many = 1;   // the stage of the zombie mode when it is open, it was stopped by the key, zombies by one click
@@ -119,6 +119,7 @@ export function createDebug(root, { train, zombies }) {
     el('p', {}, 'Keys in every Free for all of two: P view, O dummy, J dummy in front of me, U chain of moves, T slow motion'),
     el('h2', {}, 'Hitboxes'), el('div', { className: 'gifts' }, impacts),
     el('p', {}, 'Where bullets hit in a match without friends, N turns it on and off there. Green: exact, yellow: up to 8 cm from what is seen, red: nothing seen there, pink: seen, but no hitbox'),
+    el('h2', {}, 'Questions'), el('div', { className: 'gifts' }, button('Ask how the game was', () => { unfold(false); asks(); })),
     el('h2', {}, 'Crates', brass),
     el('div', { className: 'gifts' }, ...GIFTS.map(n => button(n === 1 ? '+1 crate' : `+${n} crates`, () => crates(n))), button('No brass', () => put({ brass: 0 }))),
     el('h2', {}, 'What the next crates give'), el('div', { className: 'gifts' }, ...chances.map(([, b]) => b)),
