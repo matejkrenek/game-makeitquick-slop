@@ -1,6 +1,10 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.38.0', date: '2026-12-26', changes: [
+    ['Every upgrade against zombies has its icon, a weapon or a thing on it its own picture', 'Každé vylepšení proti zombíkům má svou ikonu, zbraň nebo doplněk svůj obrázek'],
+    ['Icons of all you have are on the screen while you play. Hold Tab and go over them with the mouse to see what they do, in a pause the mouse is enough', 'Ikony všeho, co máš, jsou při hře na obrazovce. Podrž Tab a najeď na ně myší, ukáže se, co umí, v pauze stačí myš']
+  ] },
   { version: '0.37.0', date: '2026-12-26', changes: [
     ['The hospital is another one in every game: its rooms, corridors and things are put together anew', 'Nemocnice je v každé hře jiná: pokoje, chodby i vybavení se skládají znovu'],
     ['After every five waves a boss comes. There are three, and each fights in its own way', 'Po každých pěti vlnách přijde boss. Jsou tři a každý bojuje jinak'],
