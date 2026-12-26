@@ -1,6 +1,9 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.52.1', date: '2026-12-26', changes: [
+    ['The range opens again', 'Střelnice se zase otevře']
+  ] },
   { version: '0.52.0', date: '2026-12-26', changes: [
     ['Zombies and bosses look much more real from near: dead skin with veins, torn and muddy clothes, wounds down to the flesh and blood that ran down', 'Zombíci i bossové vypadají zblízka mnohem skutečněji: mrtvá kůže s žilami, roztrhané a zablácené oblečení, rány až na maso a stékající krev'],
     ['They are easier to see in the dark, and so are the wounds you make', 'Ve tmě jsou líp vidět oni i rány, které jim uděláš'],
