@@ -2,7 +2,7 @@
 //   const shop = createShop({ pack, all: carried, own: loadout, upgrades });   shop.earns(kind, { how: 'head' });   shop.after();   shop.reset();
 //   shop.goods('weapon')   // [{ id, name, price, mine, on, text }] of this shelf for the chosen weapon;   shop.deal('weapon', 'ak-47')   // 'bought', 'on', 'off', or '' = not enough cash
 // What was bought stays until the end of the game: another weapon or thing in its place costs nothing to change back. Skins are those the player owns in the collection, they cost nothing and stay on after the game too.
-// What data/shown.js hides is not sold. A new weapon or thing is there by itself, its price by how rare it is (collection/tiers.js), a line in GUNS says another one and what it is good for
+// What data/shown.js hides is not sold, but for what it names in FOR_ZOMBIES. A new weapon or thing is there by itself, its price by how rare it is (collection/tiers.js), a line in GUNS says another one and what it is good for
 import { tierOf } from '../collection/items.js';
 import { FITS, SLOTS, slotOf } from '../range/loadout.js';
 import { BASE } from './pack.js';
@@ -11,6 +11,7 @@ export const GUNS = {
   [BASE]: { price: 0, text: 'The one you came with' },
   'pump-shotgun': { price: 1200, text: 'Nine pellets at once, best up close' },
   'mac-10': { price: 1400, text: 'Thirty rounds in no time' },
+  'colt-1911': { price: 800, text: 'Seven shots, each harder than of a Glock' },
   'desert-eagle': { price: 1300, text: 'A much stronger pistol instead of yours' },
   'r8-revolver': { price: 1200, text: 'A strong revolver instead of your pistol' },
   'ssg10': { price: 1600, text: 'One hard shot goes through more of them' },
