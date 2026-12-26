@@ -27,10 +27,10 @@
 /* How others come */
 .doors{display:flex;flex-wrap:wrap;align-items:center;gap:.6cqw}
 .doors .tells{flex:1 1 14cqw}
-.ds-menu #panel .doors .push{background:var(--light);color:var(--bone);height:2.8cqw}
+.ds-menu #panel .doors .push{background:var(--light);color:var(--key);height:2.8cqw}
 .ds-menu #panel .doors .push:hover{background:#fff}
 .ds-menu #panel .doors .push.busy{background:var(--hot);color:var(--onhot)}
-.ds-menu #panel .doors .code{display:flex;flex-direction:column;justify-content:center;height:4.4cqw;padding:0 1.2cqw;background:var(--light);color:var(--bone);line-height:1.1}
+.ds-menu #panel .doors .code{display:flex;flex-direction:column;justify-content:center;height:4.4cqw;padding:0 1.2cqw;background:var(--light);color:var(--key);line-height:1.1}
 .ds-menu #panel .doors .code:hover{background:#fff}
 .doors .code small{font-size:max(8px,.88cqw)}
 .doors .code b{font-size:2.3cqw;letter-spacing:.12em;line-height:1.05}
@@ -48,7 +48,7 @@
 .chips>*{height:2.2cqw;padding:0 1cqw;display:grid;place-items:center;line-height:1;white-space:nowrap}
 .chips button{font-weight:800;font-style:italic;transition:background .12s}
 .chips button:hover{background:#e6e4d82b}
-.ds-menu #panel .chips button[aria-checked=true]{background:var(--light);color:var(--bone);text-shadow:none}
+.ds-menu #panel .chips button[aria-checked=true]{background:var(--light);color:var(--key);text-shadow:none}
 .chips.turns span{min-width:12cqw;font-weight:800;font-style:italic}
 .chips.turns button{font-size:1.6cqw;padding-bottom:.25cqw}
 .ds-menu #panel .push.play{color:var(--key);align-self:flex-start;height:4cqw;margin-top:.5cqw;padding:0 3.4cqw;font-size:2.2cqw;text-transform:uppercase;box-shadow:inset 0 0 0 .13cqw #e6e4d880}
