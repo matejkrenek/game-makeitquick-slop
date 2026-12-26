@@ -4,13 +4,14 @@ import { consent, welcome } from './ask.js';
 import { controls } from './controls.js';
 import { crates } from './crates.js';
 import { home } from './home.js';
+import { loadout } from './loadout.js';
 import { merchant } from './merchant.js';
 import { modes } from './modes.js';
 import { films, over } from './over.js';
 import { pause } from './pause.js';
 
 export const PAGES = {
-  '': home, achievements, consent, welcome, modes, crates, pause, controls, over, films,
+  '': home, achievements, consent, welcome, modes, crates, loadout, pause, controls, over, films,
   shop: merchant,
   empty: { title: '', draw() {} }
 };
