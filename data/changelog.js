@@ -1,6 +1,11 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.131.0', date: '2026-12-26', changes: [
+    ['New weapon: the M79 grenade launcher. One grenade blows up a whole crowd, then it needs a reload', 'Nová zbraň: granátomet M79. Jeden granát smete celý dav, pak se musí nabít'],
+    ['The explosion hurts you too when you stand close, throws bodies, breaks glass and leaves a black mark', 'Výbuch zblízka zraní i tebe, odhazuje těla, rozbíjí sklo a nechá černou skvrnu'],
+    ['It is in crates, the loadout and all duels, and the merchant sells it for $3000', 'Je v bednách, ve výbavě i ve všech soubojích a obchodník ho prodává za $3000']
+  ] },
   { version: '0.130.0', date: '2026-12-26', changes: [
     ['The MP5 takes a suppressor, a compensator and a muzzle brake', 'Na MP5 jde nasadit tlumič, kompenzátor a úsťová brzda']
   ] },

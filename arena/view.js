@@ -24,6 +24,7 @@ import { createHeat, tensionOf } from '../game/tension.js';
 import { createComboing } from '../range/combo.js';
 import { FIGHTERS } from '../range/fighters.js';
 import { FOCUS, createFocusing } from '../range/focus.js';
+import { away, boom, breaks, caught, heart, bodyOf, scorches } from '../range/blast.js';
 import { KEYS, createShooter } from '../range/shooter.js';
 import { carried } from '../range/weapons.js';
 import { faceOf } from '../ui/avatars.js';
@@ -61,7 +62,8 @@ import { createPack } from './pack.js';
 import { createPowers } from './powers.js';
 import { createTesting } from './testing.js';
 import { UPGRADES, createUpgrades } from './upgrades.js';
-import { BOSSES, KINDS, PLAYER, REST, RISES, WEAPONS, bossRound, forPlayers, harmOf, isBossAfter, longer, mended, waveOf } from './waves.js';
+import { toss } from './strikes.js';
+import { BLASTS, BOSSES, KINDS, PLAYER, REST, RISES, WEAPONS, bossRound, forPlayers, harmOf, isBossAfter, longer, mended, waveOf } from './waves.js';
 
 export const screens = () => [
   screen('arena', 'Zombies', hudOf([
@@ -188,7 +190,7 @@ export function createArenaStage(host, { menu, loadout: dress, crates, music, ot
     return record;
   }
   // Everything a fight left in the map: blood, holes, cases, magazines, broken walls and glass. Boxes stay
-  function tidy() { mess = 0; blood.clear(); place.crumble.clear(); place.panes.clear(); shooter.tidy(); mates.tidy(); enemies.tidy(); }
+  function tidy() { mess = 0; blood.clear(); place.crumble.clear(); place.panes.clear(); shooter.tidy(); scorches(stage.scene).clear(); mates.tidy(); enemies.tidy(); }
   function reset() {
     unstand(); calm();
     if (stage.data.begun && !over && stage.data.wave) settle();
@@ -362,6 +364,7 @@ export function createArenaStage(host, { menu, loadout: dress, crates, music, ot
     ride({ floor, seed }) { if (down) rises(RISES.cleared, false); cabin(); journey.go(floor, seed); },
     over() { finish(cause || 'They got you'); },
     box: ({ i, x, z }) => boxes.place(i, x, z), took({ i, part }, seat) { const p = boxes.list[i]; if (!p?.on) return; boxes.drop(i); const text = part && gets(p.what, part); if (text) shows(p.what, `${nameOf(seat)}: ${text}`); },
+    blast({ at, normal, id }, seat) { const blast = { at: new Vector3(...at), normal: new Vector3(...normal), id }; mates.of(seat)?.foe?.shooter.blow(blast); boom(stage, shooter.sfx, blast.at); },
     chip: bite => place.crumble.apply(bite), glass: bite => place.panes.apply(bite)
   };
   // The waves of a guest: whatever the host says
@@ -589,6 +592,23 @@ export function createArenaStage(host, { menu, loadout: dress, crates, music, ot
     else { keep(); pay(forWave(data.wave)); if (!together) tell('wave', { n: data.wave, shots: witness.shots, used: witness.used, harm: harmed }); data.message = tr('Clear'); }
     enemies.sweep(); mess = SINKS;
   }
+  // ---- Grenades: whoever shot one takes its harm from the zombies and only from themselves, the others get the place and see it
+  function goesOff(blast, gun) {
+    breaks(place, blast, gun);
+    if (runs()) party.say('blast', { at: blast.at.toArray(), normal: blast.normal.toArray(), id: blast.id });
+    if (over || !stage.data.begun) return;
+    const it = BLASTS[blast.id], solids = [...place.walls], at = heart(blast, solids);
+    let met = 0, dead = false;
+    for (const one of [...enemies.live]) {
+      const share = caught(at, one.climb < 1 ? bodyOf(one).slice(1) : bodyOf(one), solids, it);
+      if (!share) continue;
+      met++;
+      dead = enemies.wound(one, it.zombies * share * powers.harm, { way: away(at, one.position), power: 1 + 1.6 * share, throws: 2 + 8 * share, floors: share > 0.3 }) || dead;
+    }
+    if (met) wounds.mark(dead);
+    const mine = down ? 0 : caught(at, bodyOf(stage.person), solids, it);
+    if (mine) { toss(stage.person, away(at, stage.person.position), { throws: it.throws * mine, stun: it.stun * mine }); hurt(it.own * mine); }
+  }
   // ---- The merchant: beside his counter a key opens the page menu/merchant.js, and the eyes go to him meanwhile
   const shopping = () => near ? '' : tr(visited && journey.open ? 'The lift is waiting' : 'Buy what you need, then take the lift');
   function trades() {
@@ -678,6 +698,7 @@ export function createArenaStage(host, { menu, loadout: dress, crates, music, ot
       body = await createOwnBody(s);
       witness.join(s.person);
       shooter.each(gun => gun.weapon.on(e => { if (e.name === 'fire') { heat.add(); party.did('fire', shooter.kind.id); if (Math.random() < upgrades.sum('free')) shooter.gain(0); } }));
+      shooter.onBlast = goesOff;
       shooter.onStrike = shooter.onStunt = (id, seed) => party.did(id, shooter.kind.id, seed);
       shooter.onBegin = what => party.did(what, shooter.kind.id);
       spectate = createSpectate(s, { body, walls: () => place.walls });

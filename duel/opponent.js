@@ -5,7 +5,7 @@ import { STUNTS, WALLRUNS, createDouble, createFigure } from 'engine';
 import { Vector3 } from 'three';
 import { createCombo, moving } from '../arena/combo.js';
 import { STRIKES, toss } from '../arena/strikes.js';
-import { WEAPONS, harmOf } from '../arena/waves.js';
+import { BLASTS, WEAPONS, blastId, blastOf, harmOf } from '../arena/waves.js';
 import { FIGHTERS } from '../range/fighters.js';
 import { createShooter } from '../range/shooter.js';
 import { carried } from '../range/weapons.js';
@@ -26,6 +26,7 @@ export const FIGHTER = {
   tint: { shirt: '#2f3032', trousers: ['#5d5743', '#3c4430', '#3c3127', '#191917'], boots: '#201e1c', cap: '#3a3c2c', face: '#9b6e59' },
   lift: { face: 0.12, eyes: 0.25 }   // the eyes are seen under the cap in every hall
 };
+const SAFE = 3.4;     // m to who it shoots at with something that explodes
 const PRESS = 0.09;   // s the finger stays on the trigger
 const BUSY = 0.3, GIVE_UP = 0.9, REST = 0.04, STILL = { x: 0, y: 0 }, AHEAD = { x: 0, y: -1 };   // s the hands may finish what they do before a shot of the friend, s after which it is let be, s the finger is off between two
 
@@ -89,6 +90,20 @@ export async function createOpponent(stage, { player, surround, ground, room, un
     onHit(part, dead, id, was, by);
   }
 
+  // An explosion near him, blast = the id of its weapon, share = how much of it he gets. by = who shot it, he himself too
+  function caughtBy(blast, share, way, by) {
+    const id = blastId(blast), { push, fells } = BLASTS[blast], part = 'chest';
+    if (!foe.mortal || figure.limp || by !== foe && by.side === foe.side) return;
+    const was = health;
+    if (friend) { if (!friend.counts(by)) return; figure.hit(part, way, push * share); if (by !== foe) onHit(part, false, null, was, by); friend.claim(part, id, share, way.toArray(), by === foe ? undefined : by.combo?.play(), by); return; }
+    health -= harmOf(id, part, share);
+    const dead = health <= 0;
+    if (dead) foe.die(part, way, fells);
+    else { figure.hit(part, way, push * share); shaken(way, id, share); const p = by.person.position; brain.hear(p.x, p.z); }
+    onHit(part, dead, null, was, by);
+  }
+  function shaken(way, id, share = 1) { const { throws, stun } = blastOf(id); toss(person, way, { throws: throws * share, stun: stun * share }); }
+
   // Everything the friend or a bot of the host does comes as it was done: where they are, then shots and work of the hands in their order
   function live(dt) {
     const s = friend.at();
@@ -111,18 +126,18 @@ export async function createOpponent(stage, { player, surround, ground, room, un
   }
 
   const foe = {
-    actor, person, shooter, figure, brain, strike, meets, combo,
+    actor, person, shooter, figure, brain, strike, caught: caughtBy, first, meets, combo,
     mortal: false,   // whether he can be hurt now
     side: 'foe',     // nobody of the same side hurts him, the player is 'me'
     holds: () => false,   // whether he must not shoot now, because a friend stands in the way
     get health() { return health; },
     heal() { health = whole(); }, get whole() { return whole(); },
     // A friend instead of the brain, null = the brain again
-    follow(one) { const was = led; friend = one; led = !!one?.led; if (one && was === led) return; shooter.prompt = led; person.led = null; todo = []; waited = 0; settled = false; input.clear(); if (!led) { person.magnified = 0; brain.reset(); } },
+    follow(one) { const was = led; friend = one; led = shooter.dud = !!one?.led; if (one && was === led) return; shooter.prompt = led; person.led = null; todo = []; waited = 0; settled = false; input.clear(); if (!led) { person.magnified = 0; brain.reset(); } },
     get led() { return led; }, get human() { return !!friend?.human; },
     get worn() { return worn; },
     // It was hit, as friend.js says it
-    startle(way, id, by) { if (led || figure.limp) return; if (STRIKES[id]) toss(person, way, STRIKES[id]); else person.look((Math.random() - 0.5) * 60, 20 + 30 * Math.random()); brain.hear(by.x, by.z); },
+    startle(way, id, by) { if (led || figure.limp) return; if (STRIKES[id]) toss(person, way, STRIKES[id]); else if (blastOf(id)) shaken(way, id, 0.6); else person.look((Math.random() - 0.5) * 60, 20 + 30 * Math.random()); brain.hear(by.x, by.z); },
     // What he wears: the kit of a friend, or disguise.js. Until the first one he looks as this player. Ends when all of it is on him
     dress(kit) { worn = kit; return Promise.all([look(), shooter.wear(kit).catch(console.error)]); },
     // place = { at, normal } where the bullet came in, none = only the part is known
@@ -180,7 +195,8 @@ export async function createOpponent(stage, { player, surround, ground, room, un
         if (wish.roll && person.dodge(over(wish.roll))) person.roll(over(wish.roll));
         if (wish.kick) shooter.strike(wish.kick);
         person.leaning = wish.lean;
-        press = wish.fire && !foe.holds() ? PRESS : press - dt;
+        const risky = shooter.kind.blast && Math.hypot(other.x - p.x, other.z - p.z) < SAFE;   // its own grenade would get it too
+        press = wish.fire && !risky && !foe.holds() ? PRESS : press - dt;
         input.press('fire', press > 0); input.press('aim', aim); input.press('run', run); input.press('load', wish.load);
       }
       person.update(dt, move, aim, run);

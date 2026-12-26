@@ -86,6 +86,7 @@ const DOWN = [by('force', 'vol', [0.4, 0.4], [0.7, 0.75], [1, 1]), by('force', '
 const DROP = [by('force', 'vol', [0, 0.25], [0.5, 0.65], [1, 1]), by('force', 'lp', [0, 1500], [0.6, 5000], [1, 12000])];
 const FALL = [by('force', 'vol', [0, 0.05], [0.3, 0.45], [1, 1]), by('force', 'pitch', [0, 1.5], [1, 0]), FAR];
 const SHOT_AT = [FAR, by('distance', 'lp', [0, 14000], [10, 9000], [25, 3500])];
+const BLAST_AT = [by('distance', 'vol', [0, 1.1], [6, 1], [20, 0.7], [50, 0.35]), by('distance', 'lp', [0, 20000], [12, 9000], [40, 2200])];   // an explosion is heard everywhere, from afar without its edge
 const BODY_AT = [by('distance', 'vol', [0, 1], [8, 0.8], [20, 0.5], [40, 0.25])], SOFT_AT = [...SOFT, ...BODY_AT];   // it tells the player that he hit, so it carries further than the rest
 // A zombie: twice as far is about half as loud, so that one can tell which is near. The echo stays longer than the voice, the treble goes first. DULL = without that, for what is dull already
 const DULL = [by('distance', 'vol', [0, 1.1], [1.5, 1], [3, 0.72], [6, 0.45], [12, 0.24], [25, 0.1], [40, 0.05]), by('distance', 'room', [0, 0.5], [3, 0.8], [12, 1.7], [30, 2.6])], AWAY = [...DULL, by('distance', 'lp', [0, 20000], [6, 13000], [15, 6500], [30, 3200])];
@@ -453,6 +454,34 @@ export const adaptive = {
     ), bus: 'shot', duck: { to: 0.25, hold: 0.06, back: 0.35 } },
     cue('marksman-rear', 'Dragunov carrier at the back', { force: 0.8 },
       take('slide-rear', 0.6, { name: 'Steel', pitch: -5, by: HIT }), take('steel', 0.2, { name: 'Long barrel rings', pitch: -4, by: SOFT }))
+  ],
+  // The M79: little powder behind a heavy thing makes a hollow thump, a cork out of a big bottle. Then thick steel on a hinge, an aluminium case and the explosion somewhere else
+  'Grenade launcher': [
+    { ...cue('grenade-fire', 'Grenade launcher shot', { last: false },
+      take('fall-weight', 1.1, { name: 'Thump', pitch: 5, lp: 2600, room: 0.4, vary: 0.4, loud: 0.8 }),
+      take('boom', 0.7, { name: 'Push', pitch: 3, lp: 420, room: 0.3, vary: 0.4, loud: 0.8 }),
+      made('burst-air', 0.5, { name: 'Hollow barrel', pitch: 7, room: 0.5, vary: 0.4, loud: 0.8 }),
+      take('blast', 0.42, { name: 'Gas', pitch: 4, lp: 5200, room: 0.5, vary: 0.5, loud: 0.8 }),
+      take('shotgun-open', 0.26, { name: 'Roll after the shot', at: 0.05, lp: 2600, pitch: -2, room: 0.25, vary: 0.5, loud: 0.8, by: [by('open', 'vol', [0, 0.25], [1, 1])] })
+    ), bus: 'shot', duck: { to: 0.35, hold: 0.05, back: 0.25 } },
+    { ...cue('grenade-blast', 'A grenade goes off', { force: 1, distance: 8 },
+      take('blast', 1.35, { name: 'Edge', pitch: -5, room: 0.8, vary: 0.4, loud: 0.8, by: BLAST_AT }),
+      take('magnum-body', 1.2, { name: 'Boom', pitch: -9, lp: 1500, room: 0.7, vary: 0.4, loud: 0.8, by: BLAST_AT }),
+      made('burst-air', 1.2, { name: 'Push of air', pitch: -4, room: 0.9, vary: 0.4, loud: 0.8, by: BLAST_AT }),
+      take('fall-weight', 0.9, { name: 'Ground', pitch: -7, lp: 900, room: 0.4, by: BLAST_AT }),
+      take('magnum-open', 0.75, { name: 'Roll', at: 0.05, pitch: -8, lp: 3000, room: 0.4, vary: 0.4, by: BLAST_AT }),
+      take('debris', 0.5, { name: 'Clods', at: 0.2, pitch: 0, room: 0.8, vary: 0.8, by: BLAST_AT })
+    ), bus: 'shot', duck: { to: 0.12, hold: 0.16, back: 0.8 } },
+    cue('grenade-latch', 'Latch pushed aside', { force: 0.4 }, take('mag-click', 0.46, { name: 'Latch', pitch: -4, by: SOFT }), take('glove', 0.08, { name: 'Glove' })),
+    cue('grenade-unlock', 'Barrel leaves the frame', { force: 0.4 }, take('mag-release', 0.36, { name: 'Lug slides out', pitch: -4, by: SOFT })),
+    cue('grenade-open', 'Barrel falls open', { force: 0.6 }, take('slide-catch', 0.46, { name: 'Hinge at its end', pitch: -5, by: HIT }), take('steel', 0.22, { name: 'Barrel rings', pitch: -6, by: SOFT })),
+    cue('grenade-shut', 'Barrel locks', { force: 0.7, load: 1 },
+      take('heavy-close', 0.6, { name: 'Steel', pitch: -1, by: HIT }), take('mag-seat', 0.4, { name: 'Latch', pitch: -3, by: HIT }), take('mag-knock', 0.22, { name: 'Weight of the grenade', pitch: -8, lp: 2000, by: [...SOFT, by('load', 'vol', [0, 0.3], [1, 1])] })),
+    cue('grenade-case-out', 'Case leaves the barrel', { force: 0.8, count: 1, live: false }, take('brass', 0.32, { name: 'Aluminium', pitch: -7, by: SOFT }), take('heavy-out', 0.3, { name: 'Slides out', pitch: -2, by: SOFT }), take('mag-knock', 0.24, { name: 'Weight of a whole grenade', pitch: -6, when: { live: true } })),
+    cue('grenade-start', 'Grenade finds the barrel', { force: 0.5 }, take('mag-knock', 0.26, { name: 'Nose on steel', pitch: -4, by: SOFT }), take('steel', 0.1, { name: 'Barrel', pitch: -3, by: SOFT })),
+    cue('grenade-seat', 'Grenade is in', { force: 0.6 }, take('heavy-seat', 0.5, { name: 'Pushed home', pitch: -2, by: HIT }), take('brass', 0.12, { name: 'Rim', pitch: -8, by: SOFT })),
+    cue('grenade-drop', 'Grenade falls', { force: 0.4 }, take('mag-knock', 0.3, { name: 'Weight', pitch: -7, by: SOFT })),
+    cue('grenade-case-hit', 'Case of a grenade on the ground', { force: 0.5, speed: 2000, surface: 'concrete', distance: 1.5, n: 1 }, take('brass', 0.4, { name: 'Hollow aluminium', pitch: -10, room: 0.4, vary: 0.8, by: SOFT_AT }), take('mag-knock', 0.14, { name: 'Body', pitch: 1, by: SOFT_AT }))
   ],
   // The Saiga-12: the shells of the pump shotgun, but a shorter and harder blast, because the next one may come in a fifth of a second, and the steel of its carrier right after it. Hulls and pellets are those of the pump shotgun
   'Saiga': [
