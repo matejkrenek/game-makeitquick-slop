@@ -1,10 +1,17 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
-  { version: '0.123.0', date: '2026-12-26', changes: [
+  { version: '0.124.0', date: '2026-12-26', changes: [
     ['Zombies: the Broken one crawls in a new way, on hands and feet that hold on, with hips and a back that wind after them', 'Zombíci: Zlomená leze úplně jinak, ruce a nohy se drží a boky a záda se za nimi kroutí'],
     ['Her long hair falls, flies behind her and lies on the ground like real hair, and so does her gown', 'Její dlouhé vlasy padají, vlají a leží na zemi jako skutečné, a košile taky'],
     ['New sounds of her: real bones that crack, bare hands and nails', 'Má nové zvuky: opravdové praskání kostí, dlaně a nehty']
+  ] },
+  { version: '0.123.0', date: '2026-12-26', changes: [
+    ['Zombies: a new map, a skyscraper under construction. An open floor high over the night city, another one every time: offices, bare concrete or steel under the sky', 'Zombíci: nová mapa, mrakodrap ve stavbě. Otevřené patro vysoko nad nočním městem, pokaždé jiné: kanceláře, holý beton nebo ocel pod nebem'],
+    ['A hoist on the facade takes you to the next floor and you see the city drop away', 'Do dalšího patra tě vyveze stavební klec na fasádě a vidíš, jak pod tebou mizí město'],
+    ['Kick a zombie at the railing over the edge and down into the city', 'Zombíka u zábradlí můžeš vykopnout přes okraj dolů do města'],
+    ['In the skyscraper you climb onto containers and scaffolding. Zombies climb after you', 'V mrakodrapu vylezeš na kontejnery a lešení. Zombíci lezou za tebou'],
+    ['Choose the map of the zombies in the menu again', 'V menu zase vybíráš mapu pro zombíky']
   ] },
   { version: '0.122.0', date: '2026-12-26', changes: [
     ['A new submachine gun: the MP5, slower than the MAC-10, but calm and accurate, with a stock and good sights', 'Nový samopal MP5: pomalejší než MAC-10, zato klidný a přesný, s pažbou a dobrými mířidly'],
