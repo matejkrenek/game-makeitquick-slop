@@ -155,7 +155,7 @@ const DRAWN = {
     b.fill('#0a1a24', 0, 242, W, 34); o.fill('#d98a12', 0, 242, W, 34); b.text('OXYGEN SUPPLY EMPTY', 200, 266, 22, '#d98a12', { align: 'center' }); o.text('OXYGEN SUPPLY EMPTY', 200, 266, 22, '#1c1206', { align: 'center' }); t.blink(0, 1, 0, 242, W, 34);
   },
   run(b, o, t) {
-    const round = (k, r) => [138 + (74 + r) * cos(k), 142 + (52 + r) * sin(k)], ring = r => Array.from({ length: 65 }, (_, i) => round(i / 64 * 2 * PI, r)), n = 22;
+    const round = (k, r) => [138 + (74 + r) * cos(k), 142 + (52 + r) * sin(k)], ring = r => Array.from({ length: 65 }, (_, i) => round(i / 64 * 2 * PI, r)), n = 18;
     for (const p of [b, o]) { p.fill('#0c0d10'); p.line(ring(14), 50, '#2a2f36'); p.line(ring(14), 1.5, '#5a636e'); p.text('KEEP RUNNING', 138, 24, 22, '#ffb03a', { align: 'center' }); [['SPEED', '6.4'], ['TIME', '02:43'], ['PULSE', '172']].forEach(([a, v], i) => { p.text(a, 392, 34 + i * 74, 18, '#8d9aa6', { align: 'right' }); p.text(v, 392, 80 + i * 74, 50, '#e8f4ff', { align: 'right', most: 112 }); }); }
     // Somebody runs on the outer lane, and is a little faster
     for (let i = 0; i < n; i++) { const [x, y] = round(i / n * 2 * PI, 1), [u, v] = round(i / n * 2 * PI - 0.9 + 0.7 * i / n, 32); o.blob(x, y, 6.5, '#4dffb0'); o.blob(u, v, 7, '#ff3a20'); t.when(i / n, (i + 1) / n, x - 7, y - 7, 14, 14); t.when(i / n, (i + 1) / n, u - 7.5, v - 7.5, 15, 15); }

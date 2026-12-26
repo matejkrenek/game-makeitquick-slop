@@ -4,6 +4,9 @@ export default [
   { version: '0.65.0', date: '2026-12-26', changes: [
     ['Computers and machines in the hospital show something at last, and it moves: patient records, a night log, security cameras, Snake, motion sensors, a running pulse, a brain scan and more', 'Počítače a přístroje v nemocnici konečně něco ukazují a hýbe se to: karta pacienta, noční deník, bezpečnostní kamery, Snake, čidla pohybu, běžící tep, sken mozku a další']
   ] },
+  { version: '0.64.4', date: '2026-12-26', changes: [
+    ['Dentist chairs in the hospital are far more detailed: stitched cushions, a water unit with a bowl, a jointed lamp, drills on hoses and a tray with tools and teeth', 'Zubařská křesla v nemocnici jsou mnohem detailnější: prošívané polstrování, plivátko, kloubová lampa, vrtačky na hadicích a tácek s nástroji a zuby']
+  ] },
   { version: '0.64.3', date: '2026-12-26', changes: [
     ['The machine with a screen in the hospital is a real anaesthetic machine: drawers, gas bottles, dials, bellows, hoses with a mask and a screen on an arm', 'Přístroj s obrazovkou v nemocnici je opravdový anesteziologický přístroj: zásuvky, lahve s plynem, budíky, měch, hadice s maskou a obrazovka na rameni']
   ] },
