@@ -4,6 +4,12 @@ export default [
   { version: '0.65.0', date: '2026-12-26', changes: [
     ['Computers and machines in the hospital show something at last, and it moves: patient records, a night log, security cameras, Snake, motion sensors, a running pulse, a brain scan and more', 'Počítače a přístroje v nemocnici konečně něco ukazují a hýbe se to: karta pacienta, noční deník, bezpečnostní kamery, Snake, čidla pohybu, běžící tep, sken mozku a další']
   ] },
+  { version: '0.64.3', date: '2026-12-26', changes: [
+    ['The machine with a screen in the hospital is a real anaesthetic machine: drawers, gas bottles, dials, bellows, hoses with a mask and a screen on an arm', 'Přístroj s obrazovkou v nemocnici je opravdový anesteziologický přístroj: zásuvky, lahve s plynem, budíky, měch, hadice s maskou a obrazovka na rameni']
+  ] },
+  { version: '0.64.2', date: '2026-12-26', changes: [
+    ['Vending machines in the hospital are full of real goods behind glass: crisps, chocolate bars, biscuits, cans and bottles, each machine sells something else', 'Automaty v nemocnici mají za sklem skutečné zboží: chipsy, tyčinky, sušenky, plechovky a lahve, v každém je něco jiného']
+  ] },
   { version: '0.64.1', date: '2026-12-26', changes: [
     ['Televisions in the hospital really have no signal: the old ones are full of moving snow, on the flat ones the words float over a blue screen', 'Televize v nemocnici opravdu nemají signál: na starých se hýbe zrnění, na plochých pluje nápis po modré obrazovce']
   ] },
