@@ -4,13 +4,14 @@
 // It is an open place made for moves: things stand in groups of three or four that chain them (PIECES: a wall to vault 0.9 to 1.1 m, pipes to slide under 1.2 m over the ground, crates of 1.2 m as a step onto a container, partitions to run along), about 2.5 m from each other. problemsOf() throws away a floor where somebody could hide or get stuck
 import { createFlow } from '../../../engine/3d/flow.js';
 import { LIFT, SOUTH, T, chance, isShop, planShop } from '../plan.js';
-import { ROOM, stepsOf, turned2 } from '../gate.js';
+import { ROOM, doorGate, stepsOf, turned2 } from '../gate.js';
 
 const { PI, abs, min, max, hypot } = Math;
-export const BOX = [-17, -10, 17, SOUTH];   // [x0, z0, x1, z1]: the railings, and in the south the tarpaulin
-export const POSTS = { x: [-12.75, -4.25, 4.25, 12.75], z: [-6.5, 2, 10.5], wide: 0.56 };
+export const BOX = [-25.5, -18.5, 25.5, SOUTH];   // [x0, z0, x1, z1]: the railings, and in the south the tarpaulin
+export const POSTS = { x: [-21.25, -12.75, -4.25, 4.25, 12.75, 21.25], z: [-15, -6.5, 2, 10.5], wide: 0.56 };
+export const BAYS = { x: [-17, -8.5, 0, 8.5, 17], z: [-10.75, -2.25, 6.25, 13.7] };   // middles between columns
 export const CORE = { thick: 0.3, x: ROOM.wide / 2 + 0.3, z: 0.15 + ROOM.deep + 0.15 };   // walls of the core and half of it: to its sides and to the middle of the walls with doors. Two dark rooms stand back to back in it
-export const RAIL = 0.95, LAMPS = 7;   // m, lamps besides the one of the hoist: always the same number, or every material would need another program
+export const RAIL = 0.95, LAMPS = 11;   // m, lamps besides the one of the hoist: always the same number, or every material would need another program
 // high = m to the ceiling, or to where nobody gets higher under the open sky. walls = what one runs along
 export const KINDS = { offices: { high: 4.2, walls: 'board' }, bare: { high: 4.8, walls: 'concrete' }, steel: { high: 6.6, walls: 'concrete', open: true } };
 
@@ -56,7 +57,7 @@ const TRADES = {
   plant: { have: ['plant', 'run', 'yard', 'hole'], more: ['shaft', 'traffic', 'glazing', 'slides', 'deck'] },
   clearing: { have: ['rubble', 'deck', 'hole', 'run'], more: ['depot', 'office', 'stacks', 'scaffold', 'traffic'] }
 };
-const HOLE = 2.6, CELLS = [[-8.5, -2.25], [0, -2.25], [8.5, -2.25], [-8.5, 6.25], [0, 6.25], [8.5, 6.25], [-9.2, 13.7], [9.2, 13.7]], CORES = [0, 1, 2, 3, 5];   // which of them the core may stand in: not right before the hoist
+const HOLE = 2.6, CELLS = [...BAYS.z.slice(0, 3).flatMap(z => BAYS.x.map(x => [x, z])), ...[-17.7, -9.2, 9.2, 17.7].map(x => [x, BAYS.z[3]])], CORES = CELLS.filter(([x, z]) => z < 0 || x && z < 10);   // where the core may stand: not right before the hoist
 const LOW = ['hole', 'stacks', 'slides', 'scaffold', 'deck', 'rubble', 'traffic'];   // of these one stands right before the hoist, the rest is seen over it
 const WAY = 1, FREE = [-2.6, 10.9, 2.6, SOUTH];   // m between two things of different groups, what stays free before the hoist
 
@@ -70,14 +71,14 @@ const meets = (a, b, gap = 0) => a[0] < b[2] + gap && a[2] > b[0] - gap && a[1] 
 const posts = () => POSTS.x.flatMap(x => POSTS.z.map(z => [x, z]));
 
 function draw(seed) {
-  const rnd = chance(seed), kind = rnd.pick(Object.keys(KINDS)), cells = [...CELLS], [cx, cz] = cells.splice(rnd.pick(CORES), 1)[0], items = [], holes = [], across = rnd() < 0.5;
+  const rnd = chance(seed), kind = rnd.pick(Object.keys(KINDS)), [cx, cz] = rnd.pick(CORES), cells = CELLS.filter(([x, z]) => x !== cx || z !== cz), items = [], holes = [], across = rnd() < 0.5;
   const core = { at: [cx, cz], turn: across ? PI / 2 : 0, rect: around(cx, cz, ...across ? [2 * CORE.z + CORE.thick, 2 * CORE.x] : [2 * CORE.x, 2 * CORE.z + CORE.thick]) };
   const doors = [0, PI].map(t => { const turn = core.turn + t, [x, z] = turned2([0, CORE.z], turn); return { at: [cx + x, cz + z], turn: turn > PI ? turn - 2 * PI : turn, side: rnd.pick([-1, 1]) }; });
-  // Over the edge: two from the north, east and west, one more somewhere
+  // Over the edge: three from the north, two from the east and the west
   const edges = [];
-  for (const [turn, line, along] of [[0, BOX[1], [-10.5, 0, 9.5]], [PI / 2, BOX[0], [-6, 4.5, 13]], [-PI / 2, BOX[2], [-6, 4.5, 13]]]) for (const u of rnd.mix(along).slice(0, 2)) { const v = u + rnd.of(-1.5, 1.5); edges.push({ at: turn ? [line, v] : [v, line], turn }); }
+  for (const [turn, line, along] of [[0, BOX[1], [-19, -9.5, 0, 9.5, 19]], [PI / 2, BOX[0], [-14, -5, 4, 13]], [-PI / 2, BOX[2], [-14, -5, 4, 13]]]) for (const u of rnd.mix(along).slice(0, turn ? 2 : 3)) { const v = u + rnd.of(-1.5, 1.5); edges.push({ at: turn ? [line, v] : [v, line], turn }); }
   const taken = [...posts().map(([x, z]) => around(x, z, POSTS.wide)), core.rect], kept = [FREE, ...edges.map(({ at, turn }) => { const [x, z] = turned2([0, 1.3], turn); return around(at[0] + x, at[1] + z, 2.4); }), ...doors.map(({ at, turn }) => { const [x, z] = turned2([0, 1.1], turn); return around(at[0] + x, at[1] + z, 2.2); })];
-  const trade = rnd.pick(Object.keys(TRADES)), { have, more } = TRADES[trade], list = [...rnd.mix(have), ...rnd.mix(more)];
+  const trade = rnd.pick(Object.keys(TRADES)), { have, more } = TRADES[trade], other = Object.keys(GROUPS).filter(id => !have.includes(id) && !more.includes(id)), list = [have, more, have, other].flatMap(rnd.mix);   // what belongs to the trade comes twice, the rest fills what is left
   for (const [x, z] of [cells.find(([x, z]) => !x && z > 0), ...rnd.mix(cells.filter(([x, z]) => x || z < 0))]) {
     let done = false;
     const first = !x && z > 0;   // what is right before the hoist does not hide the rest
@@ -95,15 +96,15 @@ function draw(seed) {
     }
   }
   // Along the edges and beside the hoist stands what is needed to build, its back to the railing
-  const small = rnd.mix(['generator', 'drums', 'pallet', 'boxes', 'toilet', 'spool', 'mixer', 'bags', 'drums', 'spool', 'compressor', 'gas', 'tank', 'rolls', 'bench', 'drywall', 'glass', 'lifter', 'toilet']);
-  for (const [turn, line, from, to] of rnd.mix([[0, BOX[1], -15, 15], [PI / 2, BOX[0], -8, 15.5], [-PI / 2, BOX[2], -8, 15.5], [PI, SOUTH - 0.1, -15, 15]])) for (let u = from + rnd() * 2, n = 0; u < to && n < 3 && small.length; u += rnd.of(3.4, 6)) {
+  const small = rnd.mix(['generator', 'drums', 'pallet', 'boxes', 'toilet', 'spool', 'mixer', 'bags', 'drums', 'spool', 'compressor', 'gas', 'tank', 'rolls', 'bench', 'drywall', 'glass', 'lifter', 'toilet', 'pallet', 'boxes', 'generator', 'bags']);
+  for (const [turn, line, from, to] of rnd.mix([[0, BOX[1], -23.5, 23.5], [PI / 2, BOX[0], -16.5, 15.5], [-PI / 2, BOX[2], -16.5, 15.5], [PI, SOUTH - 0.1, -23.5, 23.5]])) for (let u = from + rnd() * 2, n = 0; u < to && n < 6 && small.length; u += rnd.of(4, 8)) {
     const id = small[0], [w, , d] = PIECES[id][0], [a, b] = turned2([0, d / 2 + 0.14], turn), it = { id, at: turn === 0 || turn === PI ? [u, line + b] : [line + a, u], turn, group: 'edge' }, r = rectOf(it);
     if (w && (taken.some(q => meets(r, q, WAY)) || kept.some(q => meets(r, q)))) continue;
     small.shift(); n++; items.push({ ...it, rect: r }); taken.push(r);
   }
   // Lamps on columns: spread, always as many
   const lit = [];
-  for (const [x, z] of rnd.mix(posts())) if (lit.length < LAMPS && lit.every(o => hypot(o.post[0] - x, o.post[1] - z) > 8)) lit.push({ post: [x, z] });
+  for (const [x, z] of rnd.mix(posts())) if (lit.length < LAMPS && lit.every(o => hypot(o.post[0] - x, o.post[1] - z) > 9)) lit.push({ post: [x, z] });
   for (const [x, z] of rnd.mix(posts())) if (lit.length < LAMPS && !lit.some(o => o.post[0] === x && o.post[1] === z)) lit.push({ post: [x, z] });
   for (const o of lit) { const [x, z] = o.post, a = Math.atan2((cx - x) + rnd.of(-3, 3), (cz - z) + rnd.of(-3, 3)), side = Math.round(a / (PI / 2)) * PI / 2; o.turn = side; o.at = [x + 0.75 * Math.sin(side), z + 0.75 * Math.cos(side)]; o.warm = rnd() < 0.6; }
   return { seed, kind, trade, box: BOX, core, doors, edges, items, holes, lit, theme: rnd.int(0, 2), start: [0, SOUTH + T / 2 + LIFT.deep / 2 + 0.1] };
@@ -127,7 +128,7 @@ export function shellOf(plan) {
 }
 // Everything that stops somebody
 export const boxesOf = plan => [...shellOf(plan), ...plan.shop ? [] : plan.items.flatMap(it => solidsOf(it, high(plan) + 0.05))];
-export const DOOR = 1.5;   // m, how wide the doors of the stairs are
+export const DOOR = 1.6;   // m, how wide the doors of the stairs are
 export const AREA = { min: [BOX[0], BOX[1]], max: [BOX[2], SOUTH + T / 2 + LIFT.deep + 0.2] };
 // What is wrong with a floor, [] = nothing
 export function problemsOf(plan) {
@@ -135,6 +136,7 @@ export function problemsOf(plan) {
   if (ways.length < 7 || ways.length > 12) wrong.push(`${ways.length} gates`);
   if (!holes.length || !items.some(it => ['container', 'open', 'cabin'].includes(it.id)) || !items.some(it => it.id === 'long') || new Set(items.map(it => it.group)).size < 5) wrong.push('too little to do');
   for (const { at, turn } of [...doors, ...edges]) { const [x, z] = turned2([0, 1.3], turn); if (!(broad.distance(at[0] + x, at[1] + z) < 80)) wrong.push(`gate at ${at}: no wide way`); }
+  for (const door of doors) if (!(broad.distance(...doorGate(door).at) < 80)) wrong.push(`stairs at ${door.at}: the big ones do not get out`);
   for (const { at } of holes) if (!(broad.distance(...at) < 80)) wrong.push(`hole at ${at}: no wide way`);
   const inCore = (x, z) => { const [a, b, c, d] = plan.core.rect; return x > a && x < c && z > b && z < d; };
   for (let x = BOX[0] + 0.3; x < BOX[2]; x += 0.35) for (let z = BOX[1] + 0.3; z < SOUTH; z += 0.35) if (slim.free(x, z) && slim.distance(x, z) === Infinity) { wrong.push(`closed at ${x.toFixed(1)} ${z.toFixed(1)}`); return wrong; }
