@@ -29,6 +29,7 @@ export const COATS = {
   machine: { bare: new RegExp(`^(${INSIDE}|barrel|mag_body)$`), areas: { barrel: /^upper_receiver$/ }, called: { barrel: 'Upper part' } },   // the MAC-10, nearly all of its barrel is inside
   open: { bare: new RegExp(`^(${INSIDE}|mag_body)$`), areas: { barrel: /^barrel$/ } },
   long: { bare: new RegExp(`^(${INSIDE})$`), scale: 1.5, areas: { barrel: /^(barrel|gas_tube|mag_tube|mag_cap)$/, body: /^handguard_(lower|upper)$/ } },
+  belted: { bare: new RegExp(`^(${INSIDE}|charging_handle|flash_hider|gas_regulator|feed_tray)$`), scale: 1.5, areas: { barrel: /^(barrel|heat_shield)$/, body: /^(handguard|feed_cover|gas_tube)$/ } },   // the M249, its box takes the paint too
   scoped: { bare: new RegExp(`^(${INSIDE}|scope_glass|scope_cup)$`), scale: 1.5, areas: { barrel: /^barrel$/, body: /^rear_block$/, things: /^scope$/ } },   // a long weapon with a scope of its own
   revolver: { bare: new RegExp(`^(${INSIDE}|trigger|hammer|loader_.*|sight_insert)$`), areas: { barrel: /^barrel$/ } },   // steel in the hand of the lockwork, and the loader is not a part of it
   bolted: { bare: new RegExp(`^(${INSIDE}|bolt_.*|trigger|scope_glass)$`), scale: 1.5, areas: { barrel: /^barrel$/, things: /^scope$/ } }   // a bolt action: the whole bolt stays as it is

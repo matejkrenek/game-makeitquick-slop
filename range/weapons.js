@@ -3,11 +3,12 @@
 //   slot = 'long' for a long weapon, otherwise it is a pistol: the player takes one of each, see loadout.js
 //   small = it takes the place of a long weapon but hands hold it as a pistol: it has no stock and nobody is pushed away with it across the body
 //   slim = m a long weapon stays further from somebody it is pushed against than an AK does, others see it, see shove.js
-//   from, under = where a new magazine comes from and what it goes through, metres from the place where it goes in. fills = its magazines can be filled at the table, modes = it has a selector for automatic fire,
+//   from, under = where a new magazine comes from and what it goes through, metres from the place where it goes in. fills = its magazines can be filled at the table, modes = it has a selector for automatic fire, auto = it knows nothing else than automatic fire,
 //   pump = what hands do after every shot (pump.js, bolt.js), finish = how loading ends, also when the trigger breaks it off between two shells, see pump.js
 //   pull = s that a click of the trigger lasts at least, for a long pull that has to end with a shot, cocks = how a thumb cocks the hammer and lets it down, mend = what puts it together when looking at it was broken off, see revolver.js
 //   like = its hands are those of another weapon, so changes of grips saved for that one hold for it too. How they move is in ways.js
 //   paces = how many times quicker hands load it, work its pump or bolt and change it for another one, for tuning, see tempo.js
+//   supply = magazines it has against zombies when they are not those of SUPPLY in arena/supply.js, for one that holds a hundred rounds
 //   coat = how it takes the paint of finishes.js, every weapon can have all of them
 //   stripping = where its units are taken and how they lie on the mat, for taking it apart at the table, see workbench.js
 import { glock19 } from '../weapons/glock-19/parts.js';
@@ -36,6 +37,10 @@ import { hands as macHands } from '../weapons/mac-10/grips.js';
 import { mechanics as macMechanics } from '../weapons/mac-10/mechanics.js';
 import { mac10 } from '../weapons/mac-10/parts.js';
 import { shooting as macShooting } from '../weapons/mac-10/shooting.js';
+import { hands as sawHands } from '../weapons/m249/grips.js';
+import { mechanics as sawMechanics } from '../weapons/m249/mechanics.js';
+import { m249 } from '../weapons/m249/parts.js';
+import { shooting as sawShooting } from '../weapons/m249/shooting.js';
 import { hands as r8Hands } from '../weapons/r8-revolver/grips.js';
 import { mechanics as r8Mechanics } from '../weapons/r8-revolver/mechanics.js';
 import { r8Revolver } from '../weapons/r8-revolver/parts.js';
@@ -50,10 +55,11 @@ import { svd } from '../weapons/svd/parts.js';
 import { shooting as svdShooting } from '../weapons/svd/shooting.js';
 import { COATS, finishes } from '../weapons/finishes.js';
 import { inside } from '../weapons/inside.js';
-import { akSights, coltSights, deagleSights, glockSights, macSights, pumpSights, r8Sights } from '../weapons/sights/sights.js';
+import { akSights, coltSights, deagleSights, glockSights, sawSights, macSights, pumpSights, r8Sights } from '../weapons/sights/sights.js';
 import { RAILS } from '../weapons/rail/rails.js';
 import { coltMuzzles, macMuzzles, pistolMuzzles } from '../weapons/muzzle/muzzles.js';
 import { akGrips, ssgGrips, svdGrips } from '../weapons/foregrips/foregrips.js';
+import { beltFed } from './belt.js';
 import { bolting, inspectingBolt, reloadingBolt, unloadingBolt } from './bolt.js';
 import { idlePistol, idleRifle } from './idle.js';
 import { inspecting, inspectingRifle } from './inspects.js';
@@ -63,8 +69,8 @@ import { openBolt } from './openbolt.js';
 import { reloading, reloadingMarksman, reloadingRifle, unloading, unloadingRifle } from './moves.js';
 import { wheelgun } from './revolver.js';
 
-const coatOf = { 'ak-47': COATS.long, 'pump-shotgun': COATS.long, 'desert-eagle': COATS.open, 'ssg10': COATS.bolted, 'svd': COATS.scoped, 'r8-revolver': COATS.revolver, 'mac-10': COATS.machine };
-const IN_GAME = ['glock-19', 'cz-p10c', 'walther-pdp', 'pump-shotgun', 'desert-eagle', 'ak-47', 'colt-1911', 'r8-revolver', 'ssg10', 'svd', 'mac-10'];
+const coatOf = { 'ak-47': COATS.long, 'pump-shotgun': COATS.long, 'desert-eagle': COATS.open, 'ssg10': COATS.bolted, 'svd': COATS.scoped, 'r8-revolver': COATS.revolver, 'mac-10': COATS.machine, 'm249': COATS.belted };
+const IN_GAME = ['glock-19', 'cz-p10c', 'walther-pdp', 'pump-shotgun', 'desert-eagle', 'ak-47', 'colt-1911', 'r8-revolver', 'ssg10', 'svd', 'mac-10', 'm249'];
 export const arsenal = [
   {
     id: 'glock-19', name: 'Glock 19', data: { ...glock19, mechanics: glockMechanics, shooting: glockShooting, hands: glockHands },
@@ -122,6 +128,10 @@ export const arsenal = [
   {
     id: 'mac-10', slot: 'long', name: 'MAC-10', small: true, data: { ...mac10, mechanics: macMechanics, shooting: macShooting, hands: macHands }, ...openBolt,
     full: 30, sights: macSights, muzzles: macMuzzles, from: [-0.16, -0.38, 0.14], under: [0, -0.2, 0.04], modes: true
+  },
+  {
+    id: 'm249', slot: 'long', name: 'M249', data: { ...m249, mechanics: sawMechanics, shooting: sawShooting, hands: sawHands }, ...beltFed,
+    full: 100, auto: true, sights: sawSights, from: [-0.18, -0.32, 0.2], under: [-0.02, -0.14, 0], slim: -0.04, supply: { start: 1, box: 0.75, most: 2 }
   }
 ].map(kind => ({ ...kind, paces: { reload: 1, work: 1, draw: 1 }, rails: RAILS[kind.id] ?? [], finishes, data: { ...kind.data, coat: coatOf[kind.id] ?? COATS.pistol } }));
 for (const { id, data } of arsenal) data.inside = inside[id];   // what is inside of it and nobody sees is not drawn

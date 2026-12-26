@@ -14,6 +14,7 @@ import { mechanics as pump } from '../../weapons/pump-shotgun/mechanics.js';
 import { mechanics as sniper } from '../../weapons/ssg10/mechanics.js';
 import { mechanics as marksman } from '../../weapons/svd/mechanics.js';
 import { mechanics as mac } from '../../weapons/mac-10/mechanics.js';
+import { mechanics as saw } from '../../weapons/m249/mechanics.js';
 import { mechanics as rifle } from '../../weapons/ak-47/mechanics.js';
 import { mechanics as eagle } from '../../weapons/desert-eagle/mechanics.js';
 import { mechanics as revolver } from '../../weapons/r8-revolver/mechanics.js';
@@ -46,7 +47,7 @@ test('every event of the weapon has its sound', () => {
   for (const name of LASTING.filter(n => n !== 'spring-move')) assert.ok(cue(name).loop, name);
   for (const d of mechanics.demos) for (const e of demo(d.id)) if (!silent.includes(e.name)) assert.ok(plan(cue(e.name), { ...ROOMS.range, ...soundValues(e, mechanics) }).length, `${d.id}: ${e.name}`);
 });
-for (const [name, own] of [['the rifle', rifle], ['the Desert Eagle', eagle], ['the Colt', colt], ['the shotgun', pump], ['the sniper rifle', sniper], ['the Dragunov', marksman], ['the revolver', revolver], ['the MAC-10', mac]]) test(name + ' has its own sounds and every event is heard', () => {
+for (const [name, own] of [['the rifle', rifle], ['the Desert Eagle', eagle], ['the Colt', colt], ['the shotgun', pump], ['the sniper rifle', sniper], ['the Dragunov', marksman], ['the revolver', revolver], ['the MAC-10', mac], ['the M249', saw]]) test(name + ' has its own sounds and every event is heard', () => {
   for (const [event, id] of Object.entries(own.sounds)) { assert.ok(EVENTS[event] || LASTING.includes(event) || /^(quiet|compensator|brake|weight)-fire$/.test(event), event); assert.ok(cue(id), id); }
   for (const d of own.demos) for (const e of record(own, d).events) if (!['bullet-exit', 'barrel-lock', 'function-check'].includes(e.name)) assert.ok(plan(cue(soundName(own, e.name)), { ...ROOMS.range, ...soundValues(e, own) }).length, `${d.id}: ${e.name}`);
 });

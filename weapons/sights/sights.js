@@ -141,6 +141,9 @@ export const coltSights = [{
 // The AK-47 has a rail over its dust cover, 9.5 mm above the place for sights. Its own sights stay, all lines of sight go over them
 export const akSights = onRail({ parent: 'dust_cover', at: [0, 0.0433, 0.0773], relief: 0.24, rail: 'ak-rail' });
 
+// The M249 has a rail on its feed cover, so the sight goes up with it. Its own sights stay, all lines of sight go over them
+export const sawSights = onRail({ parent: 'feed_cover', at: [0, 0.0494, -0.118], relief: 0.24 });
+
 // The Desert Eagle has a rail on its barrel. Held in stretched arms, so the eye is far from the glass
 export const deagleSights = onRail({ parent: 'barrel', at: [0, 0.0133, -0.071], relief: 0.52 });
 

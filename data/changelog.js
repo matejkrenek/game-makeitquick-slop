@@ -1,6 +1,10 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.118.0', date: '2026-12-26', changes: [
+    ['A new weapon, the M249 machine gun: a hundred rounds in one belt, automatic fire only. It is in crates, the loadout, duels and at the merchant of the zombies', 'Nová zbraň, kulomet M249: sto nábojů v jednom pásu, střílí jen dávkou. Je v bednách, ve výbavě, v 1v1 a u obchodníka v zombie módu'],
+    ['It is heavy and slow to aim, and a new belt takes time: the cover goes up, a new box in, the belt into the weapon and the cover slams shut', 'Je těžký, pomalu míří a nový pás chvíli trvá: zvednout víko, nasadit bednu, vložit pás a víko zaklapnout']
+  ] },
   { version: '0.117.0', date: '2026-12-26', changes: [
     ['The Colt 1911 is back in the whole game: in crates, the loadout, duels and Assembly', 'Colt 1911 je zpátky v celé hře: v bednách, ve výbavě, v soubojích i v rozborce']
   ] },
