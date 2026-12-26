@@ -2,6 +2,7 @@
 //   const cover = createLoading(root); cover.open('arena'); … cover.close();   id of ui/modes.js, a map it is played on may be the second one
 //   waiting(text) = HTML of a text that waits, for a button or a line anywhere in the menu. It needs createLoading() for its style
 // How long a mode takes nobody knows, so there is no bar that would only pretend. Everything that moves is a transform, so it goes on smoothly while the code is busy with the map
+import { hurry } from 'engine';
 import { tr } from '../lang/index.js';
 import { MAPS, pictureOf } from '../duel/maps/list.js';
 import { MAPS as DEAD, pictureOf as deadOf } from '../arena/maps/list.js';
@@ -53,7 +54,7 @@ export function createLoading(root) {
   const style = document.createElement('style');
   style.textContent = CSS;
   document.head.append(style);
-  let el = null, timer = 0;
+  let el = null, timer = 0, on = false;
   function show(mode, map) {
     const place = placeOf(mode, map), own = el = document.createElement('div'), { small, sharp } = pairOf(mode, place);
     el.className = 'ds-load';
@@ -72,9 +73,10 @@ export function createLoading(root) {
     root.append(el);
   }
   return {
-    open(mode, map) { this.close(); fetchBoth(mode, map); timer = setTimeout(show, PATIENCE, mode, map); },
+    open(mode, map) { this.close(); hurry(on = true); fetchBoth(mode, map); timer = setTimeout(show, PATIENCE, mode, map); },
     close() {
       clearTimeout(timer);
+      if (on) hurry(on = false);   // nothing moves under the cover, so the map may take all of the time
       const old = el;
       el = null;
       if (!old) return;

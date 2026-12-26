@@ -1,7 +1,7 @@
 // The zombie mode: waves of them come out of the gates of a map, the player shoots them with the weapons of the range, is hurt, heals by boxes and upgrades and starts again after falling.
 // It begins on a screen where the map is chosen, some of them stand there already
 import { PerspectiveCamera, Vector3 } from 'three';
-import { createBlood, createRoom, createStage3d, createTrail, joinRoom } from 'engine';
+import { createBlood, createRoom, createStage3d, createTrail, hurry, joinRoom } from 'engine';
 import { tr } from '../lang/index.js';
 import { achieve } from '../achievements/own.js';
 import { asking, telemetry } from '../game/telemetry.js';
@@ -103,7 +103,8 @@ const TELLS = 0.2, SAYS_OVER = 0.5;   // s between two messages how the game sta
 const LOBBY = ['walker', 'runner', 'brute', 'bloater'];   // who stands beside the first screen
 
 // menu() = back to the main menu, or to the screen of it that is given, loadout() and crates() = open them and come back, other(room) = the code was of a duel, see game/view.js
-export function createArenaStage(host, { menu, loadout: dress, crates, music, other = () => {} }) {
+// room = { map, seed } of a friend this player comes to: the stage is made with that floor right away, not with one of its own first
+export function createArenaStage(host, { menu, loadout: dress, crates, music, other = () => {}, room = null }) {
   const testing = createTesting();   // only for developers
   const supply = createSupply(), need = createNeed();   // rounds beside the weapons, and when more of them come
   const heat = createHeat(), pack = createPack(), shooter = createShooter({ room: 'arena', fighter: 'player', pack }), from = new Vector3(), wounds = createWounds(shooter), veil = createVeil(maps), places = new Map(), camera = new PerspectiveCamera(40, 1, 0.05, 250);
@@ -165,7 +166,8 @@ export function createArenaStage(host, { menu, loadout: dress, crates, music, ot
   let dark = Infinity;   // since when in the time of the film: a boss is the last on its floor, so all that comes later was in the alarm
   const shines = (dt, heard = false) => { alarm.update(dt, heard); place.made?.mood?.(alarm.mood, stage.scene); place.made?.update?.(dt, stage, [...enemies.live, ...people()].map(o => o.position), say); };
   const calm = () => { alarm.reset(); dark = Infinity; shines(0); };
-  const chosen = () => party.map ?? settings.now.undead, seedOf = at => at?.map.plan?.seed ?? 0, inShop = () => isShop(seedOf(place));   // the host says which map and which floor of it
+  let awaited = Object.hasOwn(maps.MAPS, room?.map ?? '') ? { map: room.map, seed: Number.isInteger(room.seed) && room.seed > 0 ? room.seed : 0 } : null;   // where this player is about to come, until they are there
+  const chosen = () => party.map ?? awaited?.map ?? settings.now.undead, seedOf = at => at?.map.plan?.seed ?? 0, inShop = () => isShop(seedOf(place));   // the host says which map and which floor of it
   const ear = at => { const p = from.copy(at).applyMatrix4(stage.person.camera.matrixWorldInverse), distance = p.length(); return { distance, pan: distance ? 0.8 * p.x / distance : 0 }; };
   // From a place, or from a zombie: then it goes with its mouth, or with its feet for what they do, as long as it sounds
   const LOW = /step|dig|quake|fall/;
@@ -253,7 +255,8 @@ export function createArenaStage(host, { menu, loadout: dress, crates, music, ot
   }
   // Another map or, for a guest, the same one as the host has
   const wrong = () => chosen() !== place.id || party.guest && party.seed > 0 && party.seed !== seedOf(place);
-  async function change() {
+  async function change() { hurry(true); try { await changes(); } finally { hurry(false); } }   // only a picture of the map is seen meanwhile, see duel/veil.js
+  async function changes() {
     while (wrong()) {
       const id = chosen(), seed = party.seed, next = await prepare(id, seed);
       if (chosen() !== id || party.seed !== seed) continue;
@@ -703,7 +706,7 @@ export function createArenaStage(host, { menu, loadout: dress, crates, music, ot
     async build(s) {
       const { person } = s, turn = person.look;
       person.look = (dx, dy) => { const at = s.data.peek, k = 360 / (globalThis.innerHeight || 720); if (at) { at[0] += dx * k; at[1] += dy * k; } else turn(dx, dy); };
-      place = s.map = await prepare(chosen());
+      place = s.map = await prepare(chosen(), awaited?.seed);
       await s.visit(place);
       s.air = place.air;
       const [x, z] = place.start;
@@ -883,11 +886,11 @@ export function createArenaStage(host, { menu, loadout: dress, crates, music, ot
   page.join(stage);
   return Object.assign(stage, {
     // The room of a friend by its code, or a promise of one that is already open
-    join(code) { find.stop(); quit(); return party.join(code); },
+    async join(code) { find.stop(); quit(); try { await party.join(code); } finally { awaited = null; follow(); } },
     // Somebody unknown who was found, a room or a promise of one
     async meet(found) {
       quit();
-      await party.meet(found, { map: place.id, seed: seedOf(place) });
+      try { await party.meet(found, { map: place.id, seed: seedOf(place) }); } finally { awaited = null; follow(); }
       if (party.live) calls(tr('Players found'));
     },
     sound(on) { shooter.sound(on); mates?.sound(on); },
