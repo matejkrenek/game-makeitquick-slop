@@ -3,7 +3,7 @@
 export default [
   { version: '0.31.0', date: '2026-12-26', changes: [
     ['Levels in the zombie mode: points fill them, the more style the faster', 'Levely v zombie módu: plní je body, čím víc stylu, tím rychleji'],
-    ['Every level brings one of three upgrades after the wave, chosen by 1, 2 and 3, and it lasts until you fall', 'Za každý level si po vlně vybereš jedno ze tří vylepšení klávesami 1, 2 a 3 a platí, dokud nepadneš'],
+    ['Every level brings one of three small upgrades after the wave, chosen by 1, 2 and 3, and it lasts until you fall', 'Za každý level si po vlně vybereš jedno ze tří malých vylepšení klávesami 1, 2 a 3 a platí, dokud nepadneš'],
     ['A pause and the end of the game show what you have', 'Pauza i konec hry ukážou, co všechno máš']
   ] },
   { version: '0.30.0', date: '2026-12-26', changes: [

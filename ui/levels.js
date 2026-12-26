@@ -40,7 +40,7 @@ export const elements = {
     name: 'Upgrades', size: [WIDE * 3 + GAP * 2, 130], make: {}, props: [],
     draw(g, b, el, { data: { levels } }) {
       if (!levels) return;
-      const { offer, age, up, level, waiting, swaps } = levels, mid = b.x + b.w / 2;
+      const { offer, age, up, level, waiting, swaps, size } = levels, mid = b.x + b.w / 2;
       if (!offer) {
         if (up > NEWS || !waiting) return;
         g.save(); g.globalAlpha *= min(1, up / 0.12, (NEWS - up) / 0.5);
@@ -51,7 +51,7 @@ export const elements = {
       }
       const wide = offer.length * (WIDE + GAP) - GAP, lit = age > READY ? 1 : 0.35;
       g.save(); g.globalAlpha *= min(1, age / 0.15);
-      write(g, 'Choose an upgrade', mid, b.y + 8, { font: 'big', align: 0.5 });
+      write(g, size === 'big' ? 'Boss down, choose a big upgrade' : 'Choose an upgrade', mid, b.y + 8, { font: 'big', align: 0.5, color: size === 'big' ? WARM : PALE });
       if (waiting > 1) write(g, tr('{0} more after this one', waiting - 1), mid, b.y + 22, { align: 0.5, color: WARM });
       offer.forEach((one, i) => {
         const late = max(0, 1 - max(0, age - i * 0.06) / 0.18);   // they come one after another

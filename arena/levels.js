@@ -1,6 +1,6 @@
-// Levels of one run in the zombie mode: points fill them, each one brings a choice of one of three upgrades after the wave. Only data and arithmetic, runs in Node.
-//   const levels = createLevels({ upgrades }); levels.update(score); levels.open(); levels.pick(0); levels.swap(); levels.reset();
-// What is offered and what it does is up to `upgrades` (arena/upgrades.js): offer(n) = [{ id, name, text, rarity, level, most }, ...], take(id), reroll(n) = another offer or null, rerolls = how many are left
+// Levels of one run in the zombie mode: points fill them, each one brings a choice of one of three small upgrades after the wave, a boss one of three big ones. Only data and arithmetic, runs in Node.
+//   const levels = createLevels({ upgrades }); levels.update(score); levels.prize(); levels.open(); levels.pick(0); levels.swap(); levels.reset();
+// What is offered and what it does is up to `upgrades` (arena/upgrades.js): offer(n, size: 'small' or 'big') = [{ id, name, text, rarity, level, most }, ...], take(id), reroll(n, size) = another offer or null, rerolls = how many are left
 
 // Points from level 1 to 2, and how many more each next one wants. The first wave brings one level even without a combo or a shot into the head, the later ones one or two
 export const LEVELS = { first: 150, more: 55, offers: 3 };
@@ -8,38 +8,42 @@ export const needOf = level => LEVELS.first + LEVELS.more * (level - 1);
 
 // onUp(level), onOffer(offer) = there is something to choose from, onTake(one)
 export function createLevels({ upgrades, onUp = () => {}, onOffer = () => {}, onTake = () => {} }) {
-  let level = 1, from = 0, score = 0, waiting = 0, offer = null, age = 0, up = Infinity;   // from = points with which this level began, age = s the offer is seen, up = s since the last level
-  const show = list => { offer = list?.length ? list : null; age = 0; if (offer) onOffer(offer); else waiting = 0; };   // the player has everything
+  let level = 1, from = 0, score = 0, small = 0, big = 0, size = 'small', offer = null, age = 0, up = Infinity;   // from = points with which this level began, age = s the offer is seen, up = s since the last level
+  const show = list => { offer = list?.length ? list : null; age = 0; if (offer) onOffer(offer); else small = big = 0; };   // the player has everything
   const levels = {
     get level() { return level; },
     get share() { return Math.min(1, (score - from) / needOf(level)); },   // 0 to 1, how much of this level is done
-    get waiting() { return waiting; },   // how many upgrades are to be chosen
+    get waiting() { return small + big; },   // how many upgrades are to be chosen
     get offer() { return offer; },       // null, or what can be chosen now
+    get size() { return size; },         // of that offer, 'small' or 'big'
     get swaps() { return upgrades.rerolls ?? 0; },
     get taken() { return upgrades.taken ?? []; },
     get age() { return age; }, get up() { return up; },
     // The whole score of this run, dt = s since the last time
     update(points, dt = 0) {
       score = points; age += dt; up += dt;
-      while (score - from >= needOf(level)) { from += needOf(level); level++; waiting++; up = 0; onUp(level); }
+      while (score - from >= needOf(level)) { from += needOf(level); level++; small++; up = 0; onUp(level); }
     },
+    // A boss is down: one big upgrade more, it is chosen before the small ones
+    prize() { big++; },
     // The fight is over for a while: asks for what was earned. true = something can be chosen
-    open() { if (!offer && waiting) show(upgrades.offer(LEVELS.offers)); return !!offer; },
+    open() { if (!offer && small + big) { size = big ? 'big' : 'small'; show(upgrades.offer(LEVELS.offers, size)); } return !!offer; },
     pick(i) {
       const one = offer?.[i];
       if (!one) return false;
-      offer = null; waiting--;
+      offer = null;
+      if (size === 'big') big--; else small--;
       upgrades.take(one.id); onTake(one);
       return true;
     },
     // Others instead of these, false = none are left
     swap() {
-      const other = offer && levels.swaps > 0 ? upgrades.reroll(LEVELS.offers) : null;
+      const other = offer && levels.swaps > 0 ? upgrades.reroll(LEVELS.offers, size) : null;
       if (!other?.length) return false;
       show(other);
       return true;
     },
-    reset() { level = 1; from = score = waiting = age = 0; offer = null; up = Infinity; }
+    reset() { level = 1; from = score = small = big = age = 0; offer = null; up = Infinity; }
   };
   return levels;
 }

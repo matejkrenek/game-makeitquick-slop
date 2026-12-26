@@ -5,9 +5,9 @@ import { createLevels, needOf } from '../../arena/levels.js';
 import { KINDS, waveOf } from '../../arena/waves.js';
 
 function run({ offers = 9, rerolls = 1 } = {}) {
-  const said = [], taken = [], offer = n => Array.from({ length: Math.min(n, offers) }, (_, i) => ({ id: 'u' + i, name: 'U' + i, text: '', level: 1, most: 1 }));
-  const upgrades = { offer, take(id) { taken.push(id); offers--; }, get rerolls() { return rerolls; }, reroll(n) { rerolls--; return offer(n); }, taken };
-  return { said, taken, levels: createLevels({ upgrades, onUp: n => said.push(n), onOffer: () => said.push('offer'), onTake: one => said.push(one.id) }) };
+  const said = [], taken = [], sizes = [], offer = (n, size) => sizes.push(size) && Array.from({ length: Math.min(n, offers) }, (_, i) => ({ id: 'u' + i, name: 'U' + i, text: '', level: 1, most: 1 }));
+  const upgrades = { offer, take(id) { taken.push(id); offers--; }, get rerolls() { return rerolls; }, reroll(n, size) { rerolls--; return offer(n, size); }, taken };
+  return { said, taken, sizes, levels: createLevels({ upgrades, onUp: n => said.push(n), onOffer: () => said.push('offer'), onTake: one => said.push(one.id) }) };
 }
 test('points bring levels, more of them at once too, and each one a choice', () => {
   const { levels, said, taken } = run(), both = needOf(1) + needOf(2);
@@ -37,4 +37,12 @@ test('the first wave brings a level without any skill, and later ones never more
     before = levels.level;
   }
   assert.ok(before > 20 && before < 60);
+});
+test('a boss brings a big upgrade, chosen before the small ones', () => {
+  const { levels, sizes } = run({ rerolls: 1 });
+  levels.update(needOf(1)); levels.prize();
+  assert.ok(levels.waiting === 2 && levels.open() && levels.size === 'big' && levels.swap() && levels.pick(0));
+  assert.ok(levels.open() && levels.size === 'small' && levels.pick(0) && !levels.open());
+  assert.deepEqual(sizes, ['big', 'big', 'small']);
+  levels.prize(); levels.reset(); assert.equal(levels.waiting, 0);
 });
