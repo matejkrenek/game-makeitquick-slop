@@ -13,9 +13,10 @@ import { PAGES, pageOf } from './pages.js';
 import { createSong } from './song.js';
 import { menuSounds } from './sounds.js';
 import { NEW_MENU } from './switch.js';
+import { wonLow } from './won.js';
 
-// Screens of a place whose pages are written draw nothing on the canvas any more, only the note about an achievement. Clicks beside the page still do nothing there
-export const bare = screens => NEW_MENU ? screens.map(one => pageOf(one.id) === null ? one : { ...one, els: one.els.filter(({ type }) => type === 'menu-back' || type === 'achieved').map(el => el.type === 'achieved' && one.id.endsWith('-over') ? { ...el, y: 226 } : el) }) : screens;
+// Screens of a place whose pages are written draw nothing on the canvas any more. Clicks beside the page still do nothing there
+export const bare = screens => NEW_MENU ? screens.map(one => pageOf(one.id) === null ? one : { ...one, els: one.els.filter(({ type }) => type === 'menu-back') }) : screens;
 
 const WAYS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], KeyA: [-1, 0], KeyD: [1, 0], KeyW: [0, -1], KeyS: [0, 1] };
 const LEAP = 170;   // ms a chosen word jumps before anything happens
@@ -56,7 +57,7 @@ export function createMenu(host, { act, join }) {
     page.menu.replaceChildren();
     $('foot').innerHTML = `<button data-f="changes" data-do="changes">${esc(VERSION)}</button><button data-f="credits" data-do="credits">${esc(t('Credits'))}</button>`;
     def.draw(page);
-    if (def.back === 'back') page.menu.insertAdjacentHTML('beforeend', `<button class="item leave" data-f="back" data-do="back" data-press="back">${word(t(stage.data.packing ? 'Loading…' : 'Back'))}</button>`);
+    if (def.back === 'back') page.menu.insertAdjacentHTML('beforeend', `<button class="item leave" data-f="back" data-do="back">${word(t(stage.data.packing ? 'Loading…' : 'Back'))}</button>`);
     if (anew !== true) [...page.box.querySelectorAll('[data-roll]')].forEach((el, i) => { el.scrollTop = rolls[i] ?? 0; });
     pick(on);
     if (name) root.querySelector(`[data-f="${CSS.escape(name)}"]`)?.focus({ preventScroll: true, focusVisible: !!shown });
@@ -75,6 +76,7 @@ export function createMenu(host, { act, join }) {
   function show(id) {
     const name = id ? pageOf(id) : null, next = name === null ? null : PAGES[name];
     root.hidden = !next;
+    wonLow(name === 'over');
     clearTimeout(leaps); leaps = 0;
     if (def && def !== next) { def.leave?.(page); page.hold = false; $('heads').innerHTML = $('words').innerHTML = $('quick').innerHTML = $('over').innerHTML = page.box.innerHTML = ''; }
     const fresh = def !== next;

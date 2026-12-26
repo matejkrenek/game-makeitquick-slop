@@ -20,8 +20,8 @@ const CSS = `
 .ds-load .shade{inset:0;background:linear-gradient(0deg,#0a120bf0,#0a120b00 46%),radial-gradient(120% 110% at 60% 40%,#0a100a00 45%,#0a100ab8)}
 .ds-load .grain{inset:0;background:${GRAIN};mix-blend-mode:overlay;opacity:.4}
 .ds-load .what{left:calc(.0375*var(--w));bottom:calc(.05*var(--w))}
-.ds-load .map{display:table;position:relative;isolation:isolate;margin:0 0 calc(.016*var(--w)) .3em;padding:.42em .8em;font-size:max(12px,calc(.0165*var(--w)));color:#1a1a17}
-.ds-load .map::before{content:"";position:absolute;inset:0;z-index:-1;background:#c9c8be;transform:skewX(-9deg)}
+.ds-load .map{display:table;position:relative;isolation:isolate;margin:0 0 calc(.016*var(--w)) .3em;padding:.42em .8em;font-size:max(12px,calc(.0165*var(--w)));color:#e6e4d8}
+.ds-load .map::before{content:"";position:absolute;inset:0;z-index:-1;background:#10120fe6;transform:skewX(-9deg)}
 .ds-load .mode{font-size:max(44px,calc(.1*var(--w)));text-transform:uppercase;letter-spacing:.005em;white-space:nowrap;text-shadow:.006em .004em #1f241c,.012em .007em #474d40,.02em .011em #474d40,.028em .015em #474d40,.036em .019em #474d40,.044em .023em #474d40,.052em .027em #474d40,.06em .031em #474d40,.066em .034em #1f241c,.08em .07em .09em #060a06a0}
 .ds-load .state{right:calc(.0375*var(--w));bottom:calc(.062*var(--w));font-size:max(15px,calc(.0235*var(--w)));color:#e5523f;text-shadow:.03em .05em .1em #060a06cc}
 @container(max-aspect-ratio:1/1){.ds-load .mode{font-size:13cqw}.ds-load .what{bottom:14cqh}.ds-load .state{right:auto;left:3.75cqw;bottom:6cqh;font-size:5cqw}}

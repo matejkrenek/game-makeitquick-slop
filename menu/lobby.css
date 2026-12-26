@@ -11,15 +11,22 @@
 /* Who is here */
 .crew.sides{display:grid;grid-template-columns:1fr 1fr;gap:.7cqw}
 .crew ul{margin:0;padding:.3cqw 0;list-style:none}
-.crew h3{margin:0;padding:.55cqw .9cqw .5cqw;font:italic 800 1.35cqw/1.2 Jost,sans-serif}
+/* The head of a team is a band of its colour with a mark, so that it is not one more line of the list */
+.crew .ours{--team:#ffc83d}
+.crew .others{--team:#5fa8d3}
+.crew h3{display:flex;align-items:center;gap:.7cqw;margin:0;padding:.6cqw .9cqw;font:italic 800 1.6cqw/1.2 Jost,sans-serif;text-transform:uppercase;background:linear-gradient(90deg,color-mix(in srgb,var(--team) 30%,transparent),transparent)}
+.crew h3::before{content:"";flex:none;width:.85cqw;height:.85cqw;border-radius:50%;background:var(--team)}
+.crew h3 input{text-transform:uppercase}
+/* Without teams two beside each other */
+.crew:not(.sides) ul{display:grid;grid-template-columns:1fr 1fr;gap:0 .7cqw}
 .crew li{display:flex;align-items:center;gap:.7cqw;height:2.15cqw;padding:0 .9cqw;font-size:1.15cqw;line-height:1}
 .crew li>span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.4;font-weight:800;font-style:italic}
-.crew li.own{box-shadow:inset .25cqw 0 0 var(--hot)}
+.crew li.own{background:color-mix(in srgb,var(--ink) 12%,transparent)}
 .crew li:is(.bot,.vacant)>span{font-weight:500;font-style:normal;opacity:.7}
 .crew li small{font-size:max(8px,.88cqw);opacity:.75}
 .crew li em{padding:.22cqw .5cqw .28cqw;background:var(--bone);color:var(--key);font-size:max(8px,.85cqw);font-weight:800}
 .crew .ping{min-width:4.2em;text-align:right;font-variant-numeric:tabular-nums}
-:is(.crew,.names) input{all:unset;box-sizing:border-box;flex:1;width:100%;font-weight:800;font-style:italic;line-height:1.4;cursor:text;user-select:text;border-bottom:1px dashed color-mix(in srgb,var(--ink) 45%,transparent)}
+:is(.crew,.names) input{all:unset;box-sizing:border-box;flex:1;width:100%;font-weight:800;font-style:italic;line-height:1.4;cursor:text;user-select:text;border-bottom:1px solid transparent}
 .crew input::placeholder{color:inherit;opacity:.75}
 :is(.crew,.names) input:hover{border-bottom-color:var(--ink)}
 :is(.crew,.names) input:focus{border-bottom:1px solid var(--hot);outline:none}
@@ -27,31 +34,40 @@
 /* How others come */
 .doors{display:flex;flex-wrap:wrap;align-items:center;gap:.6cqw}
 .doors .tells{flex:1 1 14cqw}
-.ds-menu #panel .doors .push{background:var(--light);color:var(--bone);height:2.8cqw}
+.ds-menu #panel .doors .push{background:var(--light);color:var(--key);height:2.8cqw}
 .ds-menu #panel .doors .push:hover{background:#fff}
 .ds-menu #panel .doors .push.busy{background:var(--hot);color:var(--onhot)}
-.ds-menu #panel .doors .code{display:flex;flex-direction:column;justify-content:center;height:4.4cqw;padding:0 1.2cqw;background:var(--light);color:var(--bone);line-height:1.1}
+.ds-menu #panel .doors .code{display:flex;flex-direction:column;justify-content:center;height:4.4cqw;padding:0 1.2cqw;background:var(--light);color:var(--key);line-height:1.1}
 .ds-menu #panel .doors .code:hover{background:#fff}
 .doors .code small{font-size:max(8px,.88cqw)}
 .doors .code b{font-size:2.3cqw;letter-spacing:.12em;line-height:1.05}
 
 /* What is played */
 .rules{display:grid;gap:.45cqw;color:var(--light);text-shadow:var(--shadow)}
-.maps{display:grid;grid-template-columns:repeat(6,1fr);gap:.4cqw;margin-bottom:.4cqw}
-.ds-menu #panel .maps button{position:relative;height:4.4cqw;padding:0 .4cqw .3cqw;display:flex;align-items:flex-end;background:#0a100ab8 center/cover;font-size:max(8px,.85cqw);line-height:1.1;text-shadow:0 0 .3em #000,0 0 .3em #000}
-.ds-menu #panel .maps button::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 1px #e6e4d83d;transition:box-shadow .12s}
-.ds-menu #panel .maps button:hover::after{box-shadow:inset 0 0 0 .13cqw var(--light)}
-.ds-menu #panel .maps button[aria-checked=true]::after{box-shadow:inset 0 0 0 .22cqw var(--hot)}
+:is(.maps,.arsenal){display:grid;grid-template-columns:repeat(6,1fr);gap:.4cqw;margin-bottom:.4cqw}
+.ds-menu #panel :is(.maps,.arsenal) button{position:relative;height:4.4cqw;padding:0 .4cqw .3cqw;display:flex;align-items:flex-end;background:#0a100ab8 center/cover;font-size:max(8px,.85cqw);line-height:1.1;text-shadow:0 0 .3em #000,0 0 .3em #000}
+.ds-menu #panel :is(.maps,.arsenal) button::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 1px #e6e4d83d;transition:box-shadow .12s}
+.ds-menu #panel :is(.maps,.arsenal) button:hover::after{box-shadow:inset 0 0 0 .13cqw var(--light)}
+.ds-menu #panel :is(.maps,.arsenal) button[aria-checked=true]::after{box-shadow:inset 0 0 0 .22cqw var(--hot)}
+.ds-menu #panel .arsenal button{height:4cqw;background:linear-gradient(0deg,#0a100ad9 10%,#b4b5a9cc 70%)}
+.arsenal .pic{position:absolute;left:50%;top:37%;translate:-50% -50%}
+.arsenal b{position:relative;white-space:nowrap}
+/* Several weapons over each other: a pistol by chance, a rifle by chance, and the two of the player */
+.heap .pic:nth-child(1):not(:only-child){translate:-74% -72%}
+.heap .pic:nth-child(2){translate:-50% -50%}
+.heap .pic:nth-child(2):last-child{translate:-30% -20%}
+.heap .pic:nth-child(3){translate:-26% -24%}
+.arsenal .heap+b{font-size:max(8px,.77cqw)}
+.heap .pic:nth-child(n+2){filter:drop-shadow(0 0 .12cqw #000) drop-shadow(0 0 .12cqw #000)}
 .maps svg{position:absolute;left:50%;top:38%;width:2cqw;height:2cqw;translate:-50% -50%;fill:currentColor}
 .rules .rule{display:grid;grid-template-columns:13cqw 1fr;align-items:center;min-height:2.2cqw}
 .chips{display:flex;width:max-content;box-shadow:inset 0 0 0 1px #e6e4d83d;background:#0a100a8c}
 .chips>*{height:2.2cqw;padding:0 1cqw;display:grid;place-items:center;line-height:1;white-space:nowrap}
 .chips button{font-weight:800;font-style:italic;transition:background .12s}
 .chips button:hover{background:#e6e4d82b}
-.ds-menu #panel .chips button[aria-checked=true]{background:var(--light);color:var(--bone);text-shadow:none}
-.chips.turns span{min-width:12cqw;font-weight:800;font-style:italic}
-.chips.turns button{font-size:1.6cqw;padding-bottom:.25cqw}
-.ds-menu #panel .push.play{color:var(--key);align-self:flex-start;height:4cqw;margin-top:.5cqw;padding:0 3.4cqw;font-size:2.2cqw;text-transform:uppercase;box-shadow:inset 0 0 0 .13cqw #e6e4d880}
+.ds-menu #panel .chips button[aria-checked=true]{background:var(--light);color:var(--key);text-shadow:none}
+.ds-menu #panel .push.play{background:var(--hot);color:var(--onhot);align-self:flex-start;height:4cqw;margin-top:.5cqw;padding:0 3.4cqw;font-size:2.2cqw;text-transform:uppercase}
+.ds-menu #panel .push.play:hover{background:color-mix(in srgb,var(--hot) 86%,#fff)}
 
 /* Names in the pause */
 .names{padding:1cqw 1.4cqw;pointer-events:auto}

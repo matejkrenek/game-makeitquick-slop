@@ -1,8 +1,33 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
-  { version: '0.91.1', date: '2026-12-26', changes: [
+  { version: '0.93.1', date: '2026-12-26', changes: [
     ['Sharper pictures of the first loading and of the loading of every map and mode', 'Ostřejší obrázky úvodního načítání i načítání všech map a módů']
+  ] },
+  { version: '0.93.0', date: '2026-12-26', changes: [
+    ['Before a match weapons are chosen by pictures like maps: your own, a random pistol, a random rifle or one weapon', 'Před zápasem vybíráš zbraně podle obrázků jako mapy: vlastní, náhodná pistole, náhodná puška nebo jedna zbraň'],
+    ['Before a match Play is red and each team has a head in its own colour', 'Před zápasem je Hrát červené a každý tým má hlavičku ve své barvě']
+  ] },
+  { version: '0.92.0', date: '2026-12-26', changes: [
+    ['In the menu you do not fall any more, you are alive: you walk about, look around, look your weapon over, and now and then comes a flip, a roll, a slide or a few kicks. Not every flip goes well', 'V menu už nepadáš, ale žiješ: chodíš, rozhlížíš se, prohlížíš si zbraň a občas hodíš salto, kotoul, skluz nebo pár kopů. Některé salto ale nevyjde']
+  ] },
+  { version: '0.91.6', date: '2026-12-26', changes: [
+    ['The flights through maps behind the menu look more like a film: deeper contrast, cold shadows and warm light', 'Průlety mapami za menu vypadají víc jako film: větší kontrast, studené stíny a teplé světlo']
+  ] },
+  { version: '0.91.5', date: '2026-12-26', changes: [
+    ['Cards and panels are black instead of white on every screen of the menu, in upgrades and at the merchant', 'Karty a panely jsou místo bílých černé, ve všech obrazovkách menu, u vylepšení i u obchodníka']
+  ] },
+  { version: '0.91.4', date: '2026-12-26', changes: [
+    ['The note about a new achievement looks like its card in the menu: the picture flips in, its rarity is behind it and the brass it pays is under it', 'Oznámení o novém achievementu vypadá jako jeho karta v menu: obrázek přiletí saltem, za ním je barva vzácnosti a pod ním mosaz, kterou dostaneš']
+  ] },
+  { version: '0.91.3', date: '2026-12-26', changes: [
+    ['The original sounds are back: combos, points for a kill, a new level, upgrades and the menu', 'Zpátky jsou původní zvuky: komba, body za zabití, nový level, vylepšení i menu']
+  ] },
+  { version: '0.91.2', date: '2026-12-26', changes: [
+    ['In the menu you face the other way and fall all the time without ever landing', 'V menu jsi otočený na druhou stranu a pořád padáš, ale nikdy nedopadneš']
+  ] },
+  { version: '0.91.1', date: '2026-12-26', changes: [
+    ['The note about a new achievement shows the same picture as the menu', 'Oznámení o novém achievementu ukazuje stejný obrázek jako menu']
   ] },
   { version: '0.91.0', date: '2026-12-26', changes: [
     ['The game is called Deadstunt now, with a new logo and icon. Everything you have saved stays', 'Hra se teď jmenuje Deadstunt a má nové logo a ikonu. Vše, co máš uložené, zůstává'],

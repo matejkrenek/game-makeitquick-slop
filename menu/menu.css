@@ -1,8 +1,8 @@
 /* The main menu over the picture of the game, see menu/index.js. #frame is 16 : 9 and everything in it is measured by it: cqw and cqh are hundredths of its width and height */
 .ds-menu,.ds-menu *{box-sizing:border-box;min-width:0}
 .ds-menu{position:absolute;inset:0;z-index:2;display:grid;place-items:center;container-type:size;overflow:hidden;user-select:none;pointer-events:none;
-  --hot:#b23a2c;--loud_:#e5523f;--deep:#6d1f15;--deeper:#250704;--onhot:#fbeee8;--base:#c9c8be;--thick:95%;--ink:#1a1a17;--line:#dde0cc;--bone:#1a1a17;--key:#e8e6dc;--pale:#3b3b36;--bright:#000;--gold:#ffc83d;--light:#e6e4d8;
-  --dull:grayscale(1) contrast(1.15);--lit:grayscale(.7) contrast(1.1);--side:#474d40;--edge:#1f241c;--shadow:0 .05em .12em #060a06b0;
+  --hot:#b23a2c;--loud_:#e5523f;--deep:#6d1f15;--deeper:#250704;--onhot:#fbeee8;--base:#10120f;--thick:90%;--ink:#e6e4d8;--line:#e6e4d8;--bone:#e6e4d8;--key:#1a1a17;--pale:#c4c2b6;--bright:#fff;--gold:#ffc83d;--light:#e6e4d8;
+  --dull:grayscale(1) brightness(1.25);--lit:grayscale(.7) contrast(1.1);--side:#474d40;--edge:#1f241c;--shadow:0 .05em .12em #060a06b0;
   color:var(--light);font:italic 800 16px/1.4 Jost,sans-serif}
 .ds-menu[hidden]{display:none}
 /* As weak as it can be, so that a class of a page is enough. The page around paints every button under the mouse: one with a background needs its own :hover */
@@ -73,7 +73,7 @@
 #panel b{font-weight:800;font-style:italic}
 :where(#panel) button{color:inherit}
 
-/* What pages are made of: a plate, a button (dark, never red but for Open of the crates), a price, a list that rolls, a picture of kit.js */
+/* What pages are made of, black with light letters: a plate, a button (light, never red but for Open of the crates), a price, a list that rolls, a picture of kit.js */
 .slab{position:relative;background:color-mix(in srgb,var(--base) var(--thick),transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--line) 20%,transparent)}
 .ds-menu .push{display:inline-flex;align-items:center;justify-content:center;gap:.5cqw;height:2.6cqw;padding:0 1.2cqw;background:var(--bone);color:var(--key);font-weight:800;font-style:italic;font-size:1.15cqw;line-height:1;white-space:nowrap}
 .ds-menu .push:hover{background:var(--bright)}
