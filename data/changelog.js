@@ -1,6 +1,9 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.148.0', date: '2026-12-26', changes: [
+    ['Zombies: the film at the end and its replays play the main theme, and it ends when you fall. Saved videos sound the same', 'Zombíci: ve filmu na konci hry i v jeho záznamech hraje hlavní téma a skončí, když padneš. Stažená videa zní stejně']
+  ] },
   { version: '0.147.0', date: '2026-12-26', changes: [
     ['Combos: every move adds less and the highest combo is ×4 instead of ×5, so it takes a long and varied line to get there', 'Komba: každý trik přidá míň a nejvyšší kombo je ×4 místo ×5, takže je na něj potřeba dlouhá a pestrá série'],
     ['Combos: wall jumps and wall runs can follow each other from wall to wall as long as you want, repeating them no longer ends the combo. Three of anything else in a row still do', 'Komba: odrazy od zdi a běhy po zdi na sebe můžou navazovat ze zdi na zeď, jak dlouho chceš, jejich opakování už kombo neukončí. Třikrát cokoli jiného za sebou ho ukončí dál'],
