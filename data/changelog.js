@@ -1,6 +1,9 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.96.3', date: '2026-12-26', changes: [
+    ['How much brass you have is beside your name before a match, in the pause and on its pages too', 'Kolik máš mosazi, vidíš vedle svého jména i před zápasem, v pauze a na jejích stránkách']
+  ] },
   { version: '0.96.2', date: '2026-12-26', changes: [
     ['The note about a new achievement is lower and has a smaller picture', 'Oznámení o novém achievementu je nižší a má menší obrázek']
   ] },

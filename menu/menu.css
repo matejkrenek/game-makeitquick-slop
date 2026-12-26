@@ -20,7 +20,8 @@
 
 /* A page over a game that stands: neither the shade nor the logo of the main menu */
 .on-game #shade{background:none}
-.on-game :is(#name,#brass,#foot),.on-game:not(.p-lobby,.p-pause,.p-over) #me{display:none}
+/* The merchant takes cash of the game, brass beside it would only confuse */
+.on-game :is(#name,#foot),.p-shop #corner{display:none}
 
 /* The logo, brass, the version and credits */
 #name{background:none;padding:0;left:3.75cqw;top:4.6cqh;z-index:3;margin:0}

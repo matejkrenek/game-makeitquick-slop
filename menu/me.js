@@ -1,5 +1,5 @@
 // The player in the corner of the menu, right of the brass: a picture and the name. A click on it writes another name, and this is the only place where it can be changed.
-// It is seen in the main menu, before a match, in the pause and after a game, which pages have it is in menu.css. Whoever has to know of a new name listens to names.on() of ui/names.js
+// It is seen with the brass on every page but the merchant and questions, menu.css says so. Whoever has to know of a new name listens to names.on() of ui/names.js
 import { language } from '../lang/index.js';
 import { LONG, names } from '../ui/names.js';
 import { PARTS, wornNow } from '../ui/wardrobe.js';
