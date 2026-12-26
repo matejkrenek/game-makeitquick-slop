@@ -16,8 +16,9 @@ export const PARTS = [
   { id: 'mask', name: 'Mask', style: 'mask', colour: 'hood', picture: 'mask-' }, { id: 'hat', name: 'Hat', style: 'hat', colour: 'cap', picture: 'hat-' }, { id: 'top', name: 'Top', style: 'top', colour: 'shirt', picture: 'top-' },
   { id: 'trousers', name: 'Trousers', style: 'legs', colour: 'trousers', picture: 'legs-' }, { id: 'boots', name: 'Boots', style: 'shoes', colour: 'boots', picture: 'boots-' }, { id: 'gloves', name: 'Gloves', style: 'gloves', picture: 'glove-' }, { id: 'skin', name: 'Skin|body', colour: 'skin' }
 ];
-const listOf = of => of === 'gloves' ? skins.map(({ id, name }) => [id, name]) : Object.entries(LISTS[of]), now = of => of === 'gloves' ? gloves.now.id : settings.now[of];
-function choose(of, id) { if (!collection.owns(of, id)) return; if (of === 'gloves') gloves.pick(id); else settings.set(of, id); }
+export const listOf = of => of === 'gloves' ? skins.map(({ id, name }) => [id, name]) : Object.entries(LISTS[of]);
+export const wornNow = of => of === 'gloves' ? gloves.now.id : settings.now[of];
+export function choose(of, id) { if (!collection.owns(of, id)) return; if (of === 'gloves') gloves.pick(id); else settings.set(of, id); }
 
 // The mirror: which part is looked at, '' = all of him, how the player turned him, radians. back() = false: all of him is seen already
 export const mirror = { piece: '', turn: 0, open(piece) { mirror.piece = piece; mirror.turn = 0; }, back() { if (!mirror.piece) return false; mirror.open(''); return true; } };
@@ -52,23 +53,23 @@ export const elements = {
     name: 'Grid of the parts', size: [270, 200], lock, shape: () => ({ columns: 2, high: 43 }), chosen: () => null, choose: (el, id) => mirror.open(id), head: () => ['Choose a part'],
     cards: () => PARTS.map(p => ({
       id: p.id, name: '', mine: true, paint(g, x, y, w, h) {
-        const of = p.style ?? p.colour, id = now(of);
+        const of = p.style ?? p.colour, id = wornNow(of);
         if (p.style) style(g, p, id, x, y, 46, h); else swatch(g, id, { x: x + 9, y: y + 6, w: 28, h: h - 12 });
         small(g, p.name, x + 52, y + 10, { color: 'rgba(241,239,233,.65)' });
         small(g, listOf(of).find(([one]) => one === id)?.[1] ?? '', x + 52, y + 21, { color: INK, wide: w - 54 });
-        if (p.style && p.colour && shows(settings.now, p.colour)) swatch(g, now(p.colour), { x: x + 52, y: y + 28, w: 14, h: 6 });
+        if (p.style && p.colour && shows(settings.now, p.colour)) swatch(g, wornNow(p.colour), { x: x + 52, y: y + 28, w: 14, h: 6 });
       }
     }))
   }),
   'look-styles': cardGrid({
     name: 'Grid of styles', size: [270, 155], lock, page: () => mirror.piece, cards: styles, shape: () => part()?.style ? { columns: 5, high: 44 } : { columns: 3, high: 44 },
-    chosen: () => now(part().style ?? part().colour), choose: (el, id) => choose(part().style ?? part().colour, id),
+    chosen: () => wornNow(part().style ?? part().colour), choose: (el, id) => choose(part().style ?? part().colour, id),
     head: (el, card) => headOf(part().style ? 'Style' : 'Colour', styles(), card), near(el, id) { if (part()?.style) closet.want(id ? part().style : '', id); }   // it is ready before the click
   }),
   'look-colours': cardGrid({
     name: 'Grid of colours', size: [270, 48], lock, page: () => mirror.piece, cards: colours, shape: () => ({ columns: 10, high: 15, bare: true }),
-    chosen: () => now(part().colour), choose: (el, id) => choose(part().colour, id),
-    head: (el, card) => { const p = part(); return !p.style || !p.colour ? [''] : colours().length ? headOf('Colour', colours(), card) : now(p.style) === 'none' ? [''] : ['This one has colours of its own']; }
+    chosen: () => wornNow(part().colour), choose: (el, id) => choose(part().colour, id),
+    head: (el, card) => { const p = part(); return !p.style || !p.colour ? [''] : colours().length ? headOf('Colour', colours(), card) : wornNow(p.style) === 'none' ? [''] : ['This one has colours of its own']; }
   }),
   // Over the fighter: the mouse turns him
   'look-turn': {
