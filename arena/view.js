@@ -3,6 +3,7 @@
 import { PerspectiveCamera, Vector3 } from 'three';
 import { createBlood, createRoom, createStage3d, createTrail, findRoom, joinRoom } from 'engine';
 import { tr } from '../lang/index.js';
+import { NEW_MENU } from '../menu/switch.js';
 import { achieve } from '../achievements/own.js';
 import { telemetry } from '../game/telemetry.js';
 import { createWitness } from '../achievements/witness.js';
@@ -68,7 +69,7 @@ export const screens = () => [
     ['hud-mates', { a: 'rt', x: -11, y: 4, w: 104, h: 150 }],
     ['hud-plate', { a: 'ct', x: 0, y: 7, w: 66, h: 40, over: '{round}', value: 'left', under: 'left', show: 'fighting' }],
     ['hud-boss', { a: 'ct', x: 0, y: 51, w: 220, h: 14 }],
-    ['text', { name: 'Message', a: 'ct', x: 0, y: 66, w: 420, h: 24, text: '{message}', font: 'num', align: 0.5 }],
+    [NEW_MENU ? 'hud-message' : 'text', { name: 'Message', a: 'ct', x: 0, y: 66, w: 420, h: 24, text: '{message}', font: 'num', align: 0.5 }],
     ['text', { name: 'Next wave', a: 'ct', x: 0, y: 90, w: 420, h: 14, text: '{hint}', font: 'text', align: 0.5 }],
     ['hud-score', { a: 'lb', x: 11, y: -8, w: 120, h: 16 }],
     ['hud-level', { a: 'lb', x: 11, y: -36, w: 92, h: 14 }],

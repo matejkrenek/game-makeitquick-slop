@@ -1,0 +1,46 @@
+// What the new look is made of on the canvas, the same as menu/menu.css has for pages: flat slabs with a thin line, light badges, keys, thick bars. Measures are game pixels, the screen is 360 high
+//   slab(g, x, y, w, h, { light, color })   badge(g, text, x, y, { align, color, ink, raw })   key(g, name, x, y)   bar(g, x, y, w, h, share, { color, lost, right })   head(g, text, x, y, { size, color, align })
+// The font is Jost: 'small', 'text' and 'num' of ui/draw.js, 'name' = 9 leaned and heavy, 'head' = 24 leaned and heavy
+import { TIERS } from '../collection/tiers.js';
+import { tr } from '../lang/index.js';
+import { flat, lift, measure, write } from './draw.js';
+
+export const BONE = '#e6e4d8', INK = '#1a1a17', HOT = '#e5523f', PAINT = '#b23a2c', GOLD = '#ffc83d', BASE = '#c9c8be', SOFT = 'rgba(230,228,216,.88)', DARK = 'rgba(16,20,14,.74)', EMPTY = 'rgba(16,20,14,.6)';
+const { max, min } = Math;
+
+// Dark over the running game, light where the player only reads
+export function slab(g, x, y, w, h, { light = false, color = light ? BASE : DARK } = {}) {
+  g.fillStyle = color; g.fillRect(x, y, w, h);
+  g.strokeStyle = light ? 'rgba(26,26,23,.2)' : 'rgba(230,228,216,.2)'; g.lineWidth = 0.5; g.strokeRect(x + 0.25, y + 0.25, w - 0.5, h - 0.5);
+}
+export const badgeWide = text => measure(text, 'name') + 9;
+// A short word on a light plate, y = its middle. Returns how wide it is
+export function badge(g, text, x, y, { align = 0, color = BONE, ink = INK, raw = false } = {}) {
+  const w = badgeWide(text), left = x - w * align;
+  g.fillStyle = color; g.fillRect(left, y - 6, w, 12);
+  write(g, text, left + w / 2, y, { font: 'name', align: 0.5, color: ink, shadow: false, raw });
+  return w;
+}
+// share = 0 to 1, lost = what was there a moment ago, right = it is full at the right end
+export function bar(g, x, y, w, h, share, { color = BONE, lost = 0, right = false } = {}) {
+  const part = (k, c) => { k = max(0, min(1, k)); g.fillStyle = c; g.fillRect(right ? x + w - w * k : x, y, w * k, h); };
+  g.fillStyle = EMPTY; g.fillRect(x - 0.5, y - 0.5, w + 1, h + 1);
+  if (lost > share) part(lost, HOT);
+  part(share, color);
+}
+// Capitals as in the logo, `size` times the font. Dark ones are on a light slab and have no shadow
+export function head(g, text, x, y, { size = 1, color = BONE, align = 0, font = 'head', raw = false } = {}) {
+  g.save(); g.translate(x, y); g.scale(size, size); write(g, (raw ? String(text) : tr(text)).toUpperCase(), 0, 0, { font, color, align, raw: true }); g.restore();
+}
+// Anything with a soft shadow under it
+export function lifted(g, draw) { lift(g); draw(); flat(g); }
+// Paint of a tile by how rare the thing is: common, rare, epic...
+const paints = new Map();
+export function paintOf(rarity = 'common', dark = false) {
+  const id = rarity + dark;
+  if (!paints.has(id)) {
+    const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), a = rgb((TIERS.find(t => t.id === rarity) ?? TIERS[0]).tint), b = rgb(dark ? '#1b2019' : BASE), k = dark ? 0.62 : 0.42;
+    paints.set(id, `rgb(${a.map((v, i) => Math.round(v * k + b[i] * (1 - k)))})`);
+  }
+  return paints.get(id);
+}
