@@ -606,6 +606,7 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
         const bx = d.fx - at.x, bz = d.fz - at.z, back = hypot(bx, bz);
         const mount = d.hunts && on && at.y < up - STEP ? hypot(on.x - at.x, on.z - at.z) : 0;   // up the thing first, who stands on its rim is beside it
         let [wx, wz] = mount > 0.05 ? [(on.x - at.x) / mount, (on.z - at.z) / mount] : d.hunts ? [dx / far, dz / far] : off && back > 0.1 && chase ? [bx / back, bz / back] : flow.way(at.x, at.z);
+        if (off && !wx && !wz && chase) { wx = dx / far; wz = dz / far; }   // shut in behind something, where no way leads: straight on, over it
         if (plan?.goal) { const gx = plan.goal[0] - at.x, gz = plan.goal[1] - at.z, g = max(0.3, hypot(gx, gz)); wx = gx / g; wz = gz / g; }
         const tx = wx, tz = wz;
         // Not quite straight, and not through each other

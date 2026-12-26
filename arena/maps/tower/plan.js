@@ -59,6 +59,7 @@ const TRADES = {
 };
 const HOLE = 2.6, CELLS = [...BAYS.z.slice(0, 3).flatMap(z => BAYS.x.map(x => [x, z])), ...[-17.7, -9.2, 9.2, 17.7].map(x => [x, BAYS.z[3]])], CORES = CELLS.filter(([x, z]) => z < 0 || x && z < 10);   // where the core may stand: not right before the hoist
 const LOW = ['hole', 'stacks', 'slides', 'scaffold', 'deck', 'rubble', 'traffic'];   // of these one stands right before the hoist, the rest is seen over it
+const MOST = { groups: 8, edge: 10, side: 3 };   // how much stands on a floor, the rest of it stays free to run: groups in cells, things along the edges, of them on one side
 const WAY = 1, FREE = [-2.6, 10.9, 2.6, SOUTH];   // m between two things of different groups, what stays free before the hoist
 
 export const high = plan => KINDS[plan.kind].high;
@@ -90,6 +91,7 @@ function draw(seed, kind) {
   const taken = [...posts().map(([x, z]) => around(x, z, POSTS.wide)), core.rect], kept = [FREE, ...edges.map(({ at, turn }) => { const [x, z] = turned2([0, 1.3], turn); return around(at[0] + x, at[1] + z, 2.4); }), ...doors.map(({ at, turn }) => { const [x, z] = turned2([0, 1.1], turn); return around(at[0] + x, at[1] + z, 2.2); })];
   const trade = rnd.pick(Object.keys(TRADES)), { have, more } = TRADES[trade], other = Object.keys(GROUPS).filter(id => !have.includes(id) && !more.includes(id)), list = [have, more, have, other].flatMap(rnd.mix);   // what belongs to the trade comes twice, the rest fills what is left
   for (const [x, z] of [cells.find(([x, z]) => !x && z > 0), ...rnd.mix(cells.filter(([x, z]) => x || z < 0))]) {
+    if (new Set(items.map(it => it.group)).size === MOST.groups) break;
     let done = false;
     const first = !x && z > 0;   // what is right before the hoist does not hide the rest
     for (const name of first ? rnd.mix(LOW) : [...list]) {
@@ -106,8 +108,8 @@ function draw(seed, kind) {
     }
   }
   // Along the edges and beside the hoist stands what is needed to build, its back to the railing
-  const small = ['lifter', ...rnd.mix(['generator', 'drums', 'pallet', 'boxes', 'toilet', 'spool', 'mixer', 'bags', 'drums', 'spool', 'compressor', 'gas', 'tank', 'rolls', 'bench', 'drywall', 'glass', 'toilet', 'pallet', 'boxes', 'generator', 'bags'])];   // the platform goes first, so that hardly any floor is without one
-  for (const [turn, line, from, to] of rnd.mix([[0, BOX[1], -23.5, 23.5], [PI / 2, BOX[0], -16.5, 15.5], [-PI / 2, BOX[2], -16.5, 15.5], [PI, SOUTH - 0.1, -23.5, 23.5]])) for (let u = from + rnd() * 2, n = 0; u < to && n < 6 && small.length; u += rnd.of(4, 8)) {
+  const small = ['lifter', ...rnd.mix(['generator', 'drums', 'pallet', 'boxes', 'toilet', 'spool', 'mixer', 'bags', 'compressor', 'gas', 'tank', 'rolls', 'bench', 'drywall', 'glass'])].slice(0, MOST.edge);   // the platform goes first, so that hardly any floor is without one
+  for (const [turn, line, from, to] of rnd.mix([[0, BOX[1], -23.5, 23.5], [PI / 2, BOX[0], -16.5, 15.5], [-PI / 2, BOX[2], -16.5, 15.5], [PI, SOUTH - 0.1, -23.5, 23.5]])) for (let u = from + rnd() * 2, n = 0; u < to && n < MOST.side && small.length; u += rnd.of(4, 8)) {
     const id = small[0], [w, , d] = PIECES[id][0], [a, b] = turned2([0, d / 2 + 0.14], turn), it = { id, at: turn === 0 || turn === PI ? [u, line + b] : [line + a, u], turn, group: 'edge' }, r = rectOf(it);
     if (w && (taken.some(q => meets(r, q, WAY)) || kept.some(q => meets(r, q)))) continue;
     small.shift(); n++; items.push({ ...it, rect: r }); taken.push(r);
