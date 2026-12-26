@@ -4,6 +4,7 @@ import { bar, pipe } from '../things.js';
 import { SMALL, cable } from './lines.js';
 import { board } from './signs.js';
 import { PIECES } from './plan.js';
+import { steelBox, toolbox } from './toolbox.js';
 
 const { PI, sin, cos } = Math, YELLOW = '#d39a16', ORANGE = '#c4581a', BLACK = '#1d2022', GREY = '#7f878a', PALE = '#c4c8c5';
 export const PAINT = [['#8f3b26', '#2e5a78', '#5d6a3c'], ['#a8842c', '#37505c', '#7a2f2a'], ['#3f6b5a', '#8a8f92', '#99501f']];
@@ -146,7 +147,7 @@ export const DRAWN = {
     for (const x of [-w / 2 + 0.22, w / 2 - 0.22]) { for (const s of [-1, 1]) bar(kit, 'ply', [x, 0, s * (d / 2 - 0.05)], [x, h - 0.06, s * 0.12], 0.035, { tint: '#8a7350', seg: 4 }); kit.box('ply', 0.07, 0.09, d - 0.1, [x, h - 0.15, 0], { tint: '#97794e', edge: 0.004, uv: 'grain' }); }
     for (let i = 0; i < 4; i++) kit.box('ply', w, 0.04, d / 4 - 0.008, [0, h - 0.06, (i - 1.5) * d / 4], { tint: shade(rnd, '#b39a6c'), edge: 0.004, uv: 'grain' });
     kit.box('painted', 0.5, 0.06, 0.4, [0.45, h - 0.02, 0], { tint: ORANGE, edge: 0.015 }); cyl(kit, 'iron', 0.15, 0.006, [0.45, h + 0.1, 0.02], { lie: 'z', seg: 30, tint: PALE }); kit.box('painted', 0.24, 0.13, 0.05, [0.4, h + 0.12, 0.02], { tint: BLACK, edge: 0.02 }); cyl(kit, 'painted', 0.06, 0.2, [0.42, h + 0.09, -0.13], { lie: 'z', tint: ORANGE });
-    kit.box('painted', 0.42, 0.2, 0.22, [-0.6, h - 0.02, -0.15], { tint: '#8f1f16', edge: 0.015 }); kit.box('iron', 0.2, 0.03, 0.03, [-0.6, h + 0.2, -0.15], { tint: BLACK }); bar(kit, 'ply', [-0.75, h, 0.2], [-0.45, h, 0.28], 0.014, { tint: '#a58c62' }); kit.box('iron', 0.12, 0.035, 0.035, [-0.45, h - 0.018, 0.28], { tint: GREY, turn: 1.3 });
+    kit.within([-0.6, h - 0.02, -0.13], 0.12, () => steelBox(kit, rnd, { w: 0.4, d: 0.19, locked: false })); bar(kit, 'ply', [-0.75, h, 0.2], [-0.45, h, 0.28], 0.014, { tint: '#a58c62' }); kit.box('iron', 0.12, 0.035, 0.035, [-0.45, h - 0.018, 0.28], { tint: GREY, turn: 1.3 });
     cyl(kit, 'plastic', 0.035, 0.1, [-0.1, h + 0.03, 0.2], { r2: 0.042, tint: '#d7dad8', seg: 12 }); for (const [x, z, r] of [[0.45, 0.1, 0.42], [0.1, 0.35, 0.2], [0.75, 0.3, 0.16]]) kit.put('concrete', new THREE.SphereGeometry(r, 14, 5, 0, 2 * PI, 0, PI / 2).scale(1, 0.12, 0.8), [x, 0, z], { tint: '#c9ae78' });
     for (let i = 0; i < 5; i++) kit.box('ply', rnd.of(0.8, 1.7), 0.03, 0.1, [rnd.of(-0.1, 0.1), 0.02 + i * 0.03, rnd.of(-0.15, 0.15)], { tint: shade(rnd, '#b39a6c'), edge: 0, turn: rnd.of(-0.1, 0.1), uv: 'grain' });
   },
@@ -199,7 +200,7 @@ export const LITTER = {
   cone(kit, rnd) { const lies = rnd() < 0.35; kit.within([0, lies ? 0.14 : 0, 0], lies ? [0, 0, PI / 2 - 0.25] : 0, () => { kit.box('rubber', 0.36, 0.03, 0.36, [0, 0, 0], { tint: BLACK, edge: 0.01 }); cyl(kit, 'plastic', 0.13, 0.46, [0, 0.26, 0], { r2: 0.025, seg: 18, tint: '#c8451a' }); cyl(kit, 'plastic', 0.096, 0.1, [0, 0.27, 0], { r2: 0.073, seg: 18, tint: '#d9dbd6' }); }); },
   bucket(kit, rnd) { const tint = rnd.pick(['#1f2224', '#c9cbc6', '#b8761c']); cyl(kit, 'plastic', 0.13, 0.28, [0, 0.14, 0], { r2: 0.16, seg: 20, tint }); cyl(kit, 'concrete', 0.148, 0.004, [0, 0.283, 0], { seg: 20, tint: '#8d8b84' }); kit.put('iron', new THREE.TorusGeometry(0.155, 0.005, 5, 18, PI), [0, 0.26, 0], { tint: PALE, turn: [0.9, 0, 0] }); if (rnd() < 0.6) bar(kit, 'ply', [0.03, 0.2, 0], [0.12, 0.62, 0.05], 0.012, { tint: '#a58c62' }); },
   cans(kit, rnd) { for (let i = 0; i < 4; i++) { const x = (i % 2) * 0.24 + rnd.of(-0.03, 0.03), z = (i > 1) * 0.23; cyl(kit, 'iron', 0.1, 0.22, [x, 0.11, z], { seg: 18, tint: '#a9b0b2' }); cyl(kit, 'painted', 0.101, 0.13, [x, 0.11, z], { seg: 18, tint: rnd.pick(['#7d3a26', '#d7dad8', '#2f6a86', '#b98a1e']) }); } },
-  tools(kit, rnd) { const tint = rnd.pick(['#8f1f16', '#b98a1e', '#2f4f74']); kit.box('painted', 0.5, 0.2, 0.24, [0, 0, 0], { tint, edge: 0.015 }); kit.box('painted', 0.5, 0.05, 0.24, [0, 0.21, 0], { tint: BLACK, edge: 0.012 }); kit.box('iron', 0.22, 0.03, 0.03, [0, 0.28, 0], { tint: PALE }); for (const x of [-0.15, 0.15]) kit.box('iron', 0.04, 0.05, 0.012, [x, 0.17, 0.122], { tint: PALE, edge: 0 }); bar(kit, 'iron', [0.35, 0.02, 0.1], [0.62, 0.02, 0.24], 0.012, { tint: GREY }); },
+  tools: toolbox,
   shovel(kit, rnd) { bar(kit, 'ply', [-0.5, 0.03, 0], [0.45, 0.05, 0], 0.016, { tint: '#a58c62' }); kit.box('iron', 0.3, 0.008, 0.23, [0.62, 0.02, 0], { tint: '#8d9598', edge: 0, turn: [0, 0, 0.06] }); kit.box('ply', 0.03, 0.03, 0.14, [-0.51, 0.015, 0], { tint: '#8a7350' }); },
   ...SMALL,
   heap(kit, rnd) { const g = new THREE.SphereGeometry(0.75, 18, 8, 0, 2 * PI, 0, PI / 2).scale(1, 0.26, 0.85), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const k = 1 + 0.12 * sin(p.getX(i) * 13 + p.getZ(i) * 9); p.setY(i, p.getY(i) * k); } g.computeVertexNormals(); kit.put('concrete', g, [0, 0, 0], { tint: rnd.pick(['#a39373', '#8d8b84']) }); },
