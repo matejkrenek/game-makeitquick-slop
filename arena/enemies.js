@@ -30,12 +30,16 @@ export const BLOWS = {
   charge: { name: 'scream', time: 1.15, lands: 0.95, far: 0, turn: 0 }, ram: { name: 'slam', time: 1.1, lands: 0.3, far: 2.3, turn: 1.2, harm: CHARGE.harm }, volley: { name: 'spit', time: 1.6, lands: 0.95, far: 0, turn: 0 }, quake: { name: 'slam', time: 1.9, lands: 1.05, far: 0, turn: 0 }, call: { name: 'scream', time: 1.8, lands: 0.5, far: 0, turn: 0 }
 };
 const LEG = /^(thigh|shin|foot)/;
+const whole = part => part.replace(/^(thigh|shin|foot)/, 'leg').replace(/^(fore|hand)/, 'arm');   // the arm or leg it belongs to
 const ALL = { ...KINDS, ...BOSSES };
 
-// say(id, values, at) plays a sound at a place, ear(point) = { distance, pan }, onHurt(harm, one) = the player is struck, onHit(one, part, dead, strike), onKill(one, part, strike: id of the one from near, how: what it was doing, null = the burst of another one did it), onBurst(one, kills, mine: the player killed it before), onLost(id, health) = one that could not get to the player is gone, it should come again, onCall(n) = a boss calls others, onShake(force) = the ground shook, powers = what upgrades of the player do, see powers.js, kinds = only these will come, their models are loaded, most = how many there are at once
-export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, onHit, onKill, onBurst, onLost = () => {}, onCall = () => {}, onShake = () => {}, powers, kinds = Object.keys(ALL), most = MOST }) {
+// say(id, values, at) plays a sound at a place, ear(point) = { distance, pan }, onHurt(harm, one) = the player is struck, onHit(one, part, dead, strike), onKill(one, part, strike: id of the one from near, how: what it was doing, null = the burst of another one did it), onBurst(one, kills, mine: the player killed it before), onLost(id, health) = one that could not get to the player is gone, it should come again, onCall(n) = a boss calls others, onShake(force) = the ground shook, powers = what upgrades of the player do, see powers.js, kinds = only these will come, their models are loaded, most = how many there are at once.
+// More players (party.js): shared = { led: the zombies of another game are only shown here, preys() = persons whom they may go after, say(type, data) = the others should know, zombies() = where they are in the game that leads them, onStrange() = there are some this game knows nothing of }.
+// `by` in onHit and onKill = null: this player did it, or the seat of another one. Every game decides about the harm to its own player: a blow lands on whom it reaches there
+export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, onHit, onKill, onBurst, onLost = () => {}, onCall = () => {}, onShake = () => {}, powers, shared = {}, kinds = Object.keys(ALL), most = MOST }) {
   const { scene, person } = stage, live = [], dead = [], v = new THREE.Vector3(), w = new THREE.Vector3(), DOWN = new THREE.Vector3(0, -1, 0);
-  let flow = null, hush = 0, wave = { haste: 1, health: 1, harm: 1, eager: 1 }, last = false, stood = null;   // stood = where the player was when they last looked for the way there
+  const { say: tell = () => {}, preys: whom = () => [person], zombies = () => new Map(), onStrange = () => {} } = shared, late = [];   // late = those the host has and there was no room for yet
+  let flow = null, hush = 0, count = 0, strange = 0, wave = { haste: 1, health: 1, harm: 1, eager: 1 }, last = false, aims = new Map();   // aims = by persons where they were when they last looked for the way there, see aim(). count = the number of the last one that came
   const url = name => new URL(`../models/${name}.gltf.json`, import.meta.url), names = Object.keys(BODIES).filter(name => kinds.some(id => ALL[id].bodies.includes(name))), [bones, ...shapes] = await Promise.all([loadModel(url('dummy')), ...names.map(n => loadModel(url('zombie-' + n)))]);
   const puppets = createPuppets(scene, bones, {
     draw: false, most, solids: person.walls,
@@ -66,63 +70,70 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
     one.manner = { gait: 'crawl', wild: one.manner.wild };
   }
   function mark(one, part, point, power) { one.data.body.wound(part, point, 0.017 + 0.012 * min(2.4, power)); }
-  function die(one, part, how, strike, { way, power, at, tears = null, blown = false }) {
+  function die(one, part, how, strike, { way, power, at, tears = null, blown = false }, by = null) {
     const d = one.data, doing = blown ? null : { legless: d.crawls && d.kind !== KINDS.crawler, window: !!d.up?.window, spits: !!one.striking && d.blow === BLOWS.spit };
-    live.splice(live.indexOf(one), 1); dead.push(one);
+    live.splice(live.indexOf(one), 1); dead.push(one); d.by = by;
     one.sunk = one.climb < 1 ? one.sunk : 0;
     if (tears) tear(one, tears, way, power);
     one.fall({ part, way, power: how, at });
     if (d.body.off.has('head')) say('gore', { force: 0.8, size: 1 }, one.position); else say('zombie-die', { voice: d.voice, force: 0.8 }, one.position);
-    if (d.kind === KINDS.bloater && !d.burst) d.fuse = 0.06;
-    onHit(one, part, true, strike);
-    onKill(one, part, strike, doing);
+    if (d.kind === KINDS.bloater && !d.burst && !shared.led) d.fuse = 0.06;
+    onHit(one, part, true, strike, by);
+    onKill(one, part, strike, doing, by);
+  }
+  // Harm from anywhere, and all it does to its body. h = { part, harm, raw: before it is counted by the part, power: of the shot, for blood and wounds, push: how it moves who survives, fall: how it throws who does not, way, at: or null, tears: a part that comes off, throws: m/s it flies away, stun: s it does nothing, floors: off its feet,
+  // with: id of the weapon or of the strike, blown: it was neither, dead: it is dead for whoever did it }. by = who did it, see above. true = it died of it
+  function take(one, h, by = null) {
+    const d = one.data, { part, way, at, power } = h, shot = !!WEAPONS[h.with], strike = STRIKES[h.with] ? h.with : null, e = { part, at, normal: h.normal ?? w.copy(way).negate().clone(), way, power, deadly: false, limp: one.limp };
+    d.lost[whole(part)] = (d.lost[whole(part)] ?? 0) + h.raw;
+    if (shot && at && !one.gone.has(part)) mark(one, part, at, power);
+    if (one.limp) { if (shot && at) { one.hit(part, way, power, at); one.onHit(e); if (h.tears) tear(one, h.tears, way, power); } return false; }
+    d.health -= h.harm; d.awake = true;
+    e.deadly = d.health <= 0 || !!h.dead;
+    if (shot && at) one.onHit(e);
+    if (e.deadly) { d.health = min(0, d.health); die(one, part, h.fall, strike, { way, power, at, tears: h.tears, blown: h.blown }, by); return true; }
+    if (h.push) one.hit(part, way, h.push, at);
+    if (shot) d.slow = min(0.85, d.slow + 0.45 * power * d.kind.stagger * (LEG.test(part) ? 1.5 : 1));
+    if (h.throws) { one.vx = way.x * h.throws; one.vz = way.z * h.throws; d.thrown = h.stun; if (h.floors) one.knock(one.vx, one.vz, [0, 0, 0].map(() => some(-1, 1))); }
+    if (h.tears && !d.kind.boss) tear(one, h.tears, way, power);
+    if (shot && random() < (d.kind.boss ? 0.06 : 0.25)) voice(one, 'zombie-snarl', 0.6);
+    if (!h.blown) onHit(one, part, false, strike, by);
+    return false;
+  }
+  // The same, done by this player or, with `by`, by somebody else in this game: the others hear of it. Those who lie there are everybody's own
+  function harm(one, h, by = null) {
+    const limp = one.limp, died = take(one, h, by), { normal, ...rest } = h;
+    if (!limp) tell('harm', { ...rest, net: one.data.net, dead: died, way: h.way.toArray(), at: h.at?.toArray() ?? null, ...by !== null && { seat: by } });
+    return died;
   }
   function struck(one, part, hit, weapon, slowed) {
-    const d = one.data, { push, off } = WEAPONS[weapon], power = push * slowed, limb = part.split('_')[0], raw = WEAPONS[weapon].harm * slowed * powers.harm, all = part.replace(/^(thigh|shin|foot)/, 'leg').replace(/^(fore|hand)/, 'arm');
+    const d = one.data, { push, off } = WEAPONS[weapon], power = push * slowed, limb = part.split('_')[0], raw = WEAPONS[weapon].harm * slowed * powers.harm;
     if (one.gone.has(part)) return;   // another pellet of the same shot took it already
-    d.lost[all] = (d.lost[all] ?? 0) + raw;
-    const torn = LIMBS[limb] && d.lost[all] >= holds(limb, d.kind) && (one.limp || !d.kind.boss), spared = d.health - d.kind.health * d.grown.health * LEGLESS;
-    let harm = harmOf(weapon, part, slowed) * powers.harm;
-    if (torn && !one.limp && !d.crawls && LEG.test(part)) harm = min(harm, max(spared, 0) || harm);
-    mark(one, part, hit.point, power);
-    const e = { part, at: hit.point, normal: hit.normal, way: hit.way, power, deadly: false, limp: one.limp };
-    if (one.limp) { one.hit(part, hit.way, power, hit.point); one.onHit(e); if (torn || part === 'head' && d.lost[all] > 130) tear(one, part, hit.way, power); return; }
-    d.health -= harm; d.awake = true;
-    e.deadly = d.health <= 0;
-    one.onHit(e);
-    if (e.deadly) { die(one, part, power * 1.5, null, { way: v.copy(hit.way).clone(), power, at: hit.point, tears: torn || (part === 'head' || LIMBS[limb]) && random() < off ? part : null }); powers.hit(one, hit, harm); return; }
-    one.hit(part, hit.way, power * d.kind.stagger, hit.point);
-    d.slow = min(0.85, d.slow + 0.45 * power * d.kind.stagger * (LEG.test(part) ? 1.5 : 1));
-    if (torn) tear(one, part, hit.way, power);
-    if (random() < (d.kind.boss ? 0.06 : 0.25)) voice(one, 'zombie-snarl', 0.6);
-    onHit(one, part, false);
-    powers.hit(one, hit, harm);
+    const lost = (d.lost[whole(part)] ?? 0) + raw, limp = one.limp;
+    const torn = LIMBS[limb] && lost >= holds(limb, d.kind) && (limp || !d.kind.boss), spared = d.health - d.kind.health * d.grown.health * LEGLESS;
+    let much = harmOf(weapon, part, slowed) * powers.harm;
+    if (torn && !limp && !d.crawls && LEG.test(part)) much = min(much, max(spared, 0) || much);
+    const comes = torn || (limp ? part === 'head' && lost > 130 : d.health <= much && (part === 'head' || LIMBS[limb]) && random() < off);
+    harm(one, { part, harm: much, raw, power, push: power * d.kind.stagger, fall: power * 1.5, way: v.copy(hit.way).clone(), at: hit.point, normal: hit.normal, tears: comes ? part : null, with: weapon });
+    if (!limp) powers.hit(one, hit, much);
   }
   // Harm by something else than a bullet or a blow: fire, a flash, a push of air. throws = m/s it is thrown away, floors = off its feet. true = it died of it
-  function wound(one, harm, { way, power = 1, throws = 0, floors = false }) {
-    const d = one.data, heavy = max(0.3, d.kind.stagger) / one.scale;
+  function wound(one, much, { way, power = 1, throws = 0, floors = false }) {
+    const d = one.data, heavy = max(0.3, d.kind.stagger) / one.scale, flies = throws && one.climb >= 1 && !d.up;
     if (!live.includes(one)) return false;
-    d.health -= harm; d.awake = true;
-    if (d.health <= 0) { die(one, 'chest', power * 1.5, null, { way, power, at: null, blown: true, tears: power > 1.5 && random() < 0.5 ? pick(['arm_L', 'arm_R', 'shin_L', 'shin_R']) : null }); return true; }
-    if (power) one.hit('chest', way, power * d.kind.stagger);
-    if (throws && one.climb >= 1 && !d.up) { one.vx = way.x * throws * heavy; one.vz = way.z * throws * heavy; d.thrown = 0.45; if (floors && !d.crawls && d.kind.stagger > 0.2) one.knock(one.vx, one.vz, [0, 0, 0].map(() => some(-1, 1))); }
-    return false;
+    return harm(one, { part: 'chest', harm: much, raw: 0, power, push: power * d.kind.stagger, fall: power * 1.5, way, at: null, blown: true, tears: d.health <= much && power > 1.5 && random() < 0.5 ? pick(['arm_L', 'arm_R', 'shin_L', 'shin_R']) : null, throws: flies ? throws * heavy : 0, stun: 0.45, floors: floors && !d.crawls && d.kind.stagger > 0.2 });
   }
   // A strike of the player from near, hit = as whomStrikes() of the engine gives it. Heavy ones are thrown less
   function strike({ one, part, at, way: { x, y, z } }, id) {
-    const d = one.data, { push, fells, throws, stun, floors } = STRIKES[id], heavy = max(0.3, d.kind.stagger) / one.scale, place = new THREE.Vector3(...at), way = new THREE.Vector3(x, y, z).normalize();
-    d.health -= powers.boot && id.startsWith('kick') && d.kind.health <= 100 ? Infinity : harmOf(id, part) * powers.strikes; d.awake = true;
-    if (d.health <= 0) { die(one, part, fells * 1.3, id, { way, power: 1, at: place, tears: part === 'head' && STRIKES[id].harm >= 35 && random() < 0.5 ? 'head' : null }); return; }
-    one.hit(part, way, push * heavy, place); one.vx = x * throws * heavy; one.vz = z * throws * heavy; d.thrown = stun;
-    if (floors && !d.crawls && one.climb >= 1 && d.kind.stagger > 0.2) one.knock(one.vx, one.vz, [0, 0, 0].map(() => some(-1, 1)));
-    onHit(one, part, false, id);
+    const d = one.data, { push, fells, throws, stun, floors } = STRIKES[id], heavy = max(0.3, d.kind.stagger) / one.scale, much = powers.boot && id.startsWith('kick') && d.kind.health <= 100 ? 1e6 : harmOf(id, part) * powers.strikes;
+    harm(one, { part, harm: much, raw: 0, power: 1, push: push * heavy, fall: fells * 1.3, way: new THREE.Vector3(x, y, z).normalize(), at: new THREE.Vector3(...at), tears: d.health <= much && part === 'head' && STRIKES[id].harm >= 35 && random() < 0.5 ? 'head' : null, throws: throws * heavy * hypot(x, y, z), stun, floors: floors && !d.crawls && one.climb >= 1 && d.kind.stagger > 0.2, with: id });
   }
   // A bloater goes off: whoever is near gets its share
   function burst(one) {
     const d = one.data, { chest } = one.frames, at = new THREE.Vector3().setFromMatrixPosition(chest);
     if (d.burst) return;
-    const mine = one.limp;
-    d.burst = true;
+    const mine = one.limp && d.by === null;
+    d.burst = true; tell('burst', { net: d.net });
     if (!one.limp) { d.health = 0; live.splice(live.indexOf(one), 1); dead.push(one); one.fall({ part: 'chest', way: DOWN, power: 1 }); }
     for (const part of ['head', 'arm_L', 'arm_R']) if (!one.gone.has(part)) d.body.sever(part, v.set(some(-1, 1), 0.7, some(-1, 1)).normalize(), 2.4, { onLand: drop });
     for (let i = 0; i < 4; i++) d.body.wound(i < 3 ? 'chest' : 'pelvis', v.set((i - 1) * 0.09, 0.1 + 0.1 * (i % 2), -0.16).applyMatrix4(one.frames[i < 3 ? 'chest' : 'pelvis']), 0.15);
@@ -131,46 +142,43 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
     say('burst', { force: 1 }, at);
     const far = o => hypot(o.x - at.x, o.z - at.z), p = person.position, near = far(p);
     if (near < BURST.reach && abs(p.y - one.position.y) < 2.6) onHurt(d.kind.harm * d.grown.harm * min(1, 1.25 * (1 - near / BURST.reach)), one);
+    if (shared.led) return;   // the host says what it did to others
     const before = dead.length;
     for (const o of [...live]) {
-      const k = 1 - far(o.position) / BURST.reach;
+      const k = 1 - far(o.position) / BURST.reach, much = BURST.harm * d.grown.health * k;
       if (k <= 0) continue;
       const way = v.subVectors(o.position, one.position).setY(0.5).normalize().clone();
-      o.data.health -= BURST.harm * d.grown.health * k;
-      if (o.data.health <= 0) die(o, 'chest', 2.5 * k + 1, null, { way, power: 2, at: null, blown: true, tears: random() < k ? pick(['arm_L', 'arm_R', 'shin_L', 'shin_R']) : null }); else { o.hit('chest', way, 2 * k * o.data.kind.stagger); o.vx += way.x * 5 * k; o.vz += way.z * 5 * k; o.data.thrown = 0.4; }
+      harm(o, { part: 'chest', harm: much, raw: 0, power: 2, push: 2 * k * o.data.kind.stagger, fall: 2.5 * k + 1, way, at: null, blown: true, tears: o.data.health <= much && random() < k ? pick(['arm_L', 'arm_R', 'shin_L', 'shin_R']) : null, throws: 5 * k, stun: 0.4 }, d.by ?? null);
     }
     onBurst(one, dead.length - before, mine);
   }
   function voice(one, id, force = 0.8) { if (hush > 0 && id !== 'zombie-howl') return; hush = 0.28; one.data.talks = some(3.5, 10); say(id, { voice: one.data.voice, force }, one.position); }
 
-  // A blow is where it goes
+  // A blow is where it goes. What flies, runs or bursts after it is up to the game that leads them
   function land(one) {
     const d = one.data, b = d.blow, p = person.position, dx = p.x - one.position.x, dz = p.z - one.position.z;
-    if (b === BLOWS.swell) { burst(one); return; }
+    if (b === BLOWS.swell) { if (!shared.led) burst(one); return; }
     if (d.thrown > 0 || !b || d.calm) return;
-    if (b === BLOWS.spit) {
-      v.set(0, 0.06, -0.14).applyMatrix4(one.frames.head);
-      const late = hypot(dx, dz) / SPIT.speed * 0.55, { vx, vz } = person.gait;   // it guesses where the player will be, not quite well
-      acid.throw(one, v, w.set(p.x + vx * late + some(-0.25, 0.25), p.y + person.height * 0.72, p.z + vz * late + some(-0.25, 0.25)), d.kind.harm * d.grown.harm);
-      return;
-    }
-    if (b === BLOWS.charge) { d.charge = { t: 0, x: dx, z: dz }; return; }
-    if (b === BLOWS.call) { onCall(QUAKE.calls); return; }
-    if (b === BLOWS.volley) {
-      const far = hypot(dx, dz) || 1, late = far / SPIT.speed * 0.5, { vx, vz } = person.gait;
-      for (let i = 0; i < VOLLEY.balls; i++) {
-        const side = (i - (VOLLEY.balls - 1) / 2) * VOLLEY.apart;
-        v.set(0, 0.06, -0.14).applyMatrix4(one.frames.head);
-        acid.throw(one, v, w.set(p.x + vx * late - dz / far * side, p.y + person.height * 0.6, p.z + vz * late + dx / far * side), d.kind.harm * VOLLEY.harm * d.grown.harm);
-      }
-      return;
-    }
+    if (!b.far && b !== BLOWS.quake) { if (!shared.led) act(one, b); return; }
     if (b === BLOWS.quake) { quake(one, hypot(dx, dz)); return; }
     if (b === BLOWS.slam || b === BLOWS.ram) say('body-fall', { force: 1 }, one.position);
     if (hypot(dx, dz) > b.far * one.scale + (p.y > one.position.y + 0.4 ? 0.2 : 0) || p.y - one.position.y > HIGH || one.position.y - p.y > 1.6 || abs(turnTo(one.yaw, atan2(-dx, -dz))) > b.turn) return;
     const arms = ['L', 'R'].filter(s => !one.gone.has('fore_' + s)).length;
     onHurt((d.kind === KINDS.bloater || d.kind === KINDS.spitter ? 10 : d.kind.harm * (b.harm ?? 1) * (arms ? 1 : 0.6)) * d.grown.harm, one);
   }
+  function act(one, b) {
+    const d = one.data, to = d.prey ?? person, p = to.position, dx = p.x - one.position.x, dz = p.z - one.position.z;
+    if (b === BLOWS.charge) { d.charge = { t: 0, x: dx, z: dz }; return; }
+    if (b === BLOWS.call) { onCall(QUAKE.calls); return; }
+    const many = b === BLOWS.volley, far = hypot(dx, dz) || 1, late = far / SPIT.speed * (many ? 0.5 : 0.55), { vx, vz } = to.gait, much = d.kind.harm * d.grown.harm * (many ? VOLLEY.harm : 1);   // it guesses where the player will be, not quite well
+    const balls = Array.from({ length: many ? VOLLEY.balls : 1 }, (_, i) => {
+      const side = many ? (i - (VOLLEY.balls - 1) / 2) * VOLLEY.apart : 0, off = many ? 0 : 0.25;
+      return [v.set(0, 0.06, -0.14).applyMatrix4(one.frames.head).toArray(), [p.x + vx * late - dz / far * side + some(-off, off), p.y + to.height * (many ? 0.6 : 0.72), p.z + vz * late + dx / far * side + some(-off, off)]];
+    });
+    spit(one, balls, much);
+    tell('spit', { net: d.net, balls, harm: much });
+  }
+  function spit(one, balls, much) { for (const [from, to] of balls) acid.throw(one, v.set(...from), w.set(...to), much); }
   // The ground jumps: whoever stands on it near is hurt, whoever is in the air is not
   function quake(one, far) {
     const p = person.position, { x, y, z } = one.position, near = 1 - far / QUAKE.reach;
@@ -184,7 +192,7 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
   }
   // What only a boss does. Returns whether it began
   function trick(one, far) {
-    const d = one.data, { trick, every, sees } = d.kind, at = one.position, p = person.position, again = some(...every) / d.grown.eager;
+    const d = one.data, { trick, every, sees } = d.kind, at = one.position, p = d.prey.position, again = some(...every) / d.grown.eager;
     if (!d.seen || far > sees) return false;
     if (trick === 'charge') { if (far < CHARGE.near || !heights.over(at.x, at.z, p.x, p.z, STEP + 0.05)) return false; blow(one, BLOWS.charge, 0); }
     else if (trick === 'volley') { if (far < VOLLEY.near) return false; blow(one, BLOWS.volley, 0); }
@@ -204,8 +212,10 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
   }
   function blow(one, b, again) {
     const d = one.data;
+    const id = Object.keys(BLOWS).find(k => BLOWS[k] === b);
     d.blow = b; d.wait = b.time + again / d.grown.eager;
-    one.strike({ name: b.name ?? Object.keys(BLOWS).find(k => BLOWS[k] === b), time: b.time, lands: b.lands });
+    if (!shared.led) tell('blow', { net: d.net, blow: id });
+    one.strike({ name: b.name ?? id, time: b.time, lands: b.lands });
     if (b === BLOWS.charge || b === BLOWS.call) voice(one, 'zombie-howl', 1); else if (b === BLOWS.spit || b === BLOWS.volley) say('zombie-spit', { force: 1 }, one.position); else if (b === BLOWS.swell) say('bloater-swell', { force: 1 }, one.position); else { say('zombie-swing', { force: min(1, d.kind.harm / 28) }, one.position); if (random() < 0.6) voice(one, 'zombie-snarl'); }
   }
   // Earth that is thrown up where one digs itself out
@@ -218,28 +228,94 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
   }
   // Whether it has been on one place for so long that it will hardly ever get to the player. A wave would wait for it for ever
   function isLost(one, dt, far) {
-    const d = one.data, { x, y, z } = one.position, p = person.position;
+    const d = one.data, { x, y, z } = one.position, to = d.prey, p = to.position;
     if (!d.stays || d.seen || hypot(x - d.stays.x, z - d.stays.z) > 0.6) { d.stays = { x, z, time: 0 }; return false; }
     if ((d.stays.time += dt) < LOST || far < 3) return false;
-    return d.stays.time > TOO_LONG || !heights.sight(x, y + 1.5, z, p.x, p.y + person.height, p.z);
+    return d.stays.time > TOO_LONG || !heights.sight(x, y + 1.5, z, p.x, p.y + to.height, p.z);
   }
   function clean(one) { one.data.body?.remove(); puppets.remove(one); }
-  function bodyOf(kind, one, { name: only = null, dye = kind.boss ? DYES[0] : pick(DYES), tone = pick(TONES) }) {
-    const names = only ? [only] : [...kind.bodies].sort(() => random() - 0.5);
-    for (const name of names) { const body = crowd.add(name, one, { dye, tone, glow: (kind.boss ? 1.5 : kind === KINDS.runner ? 0.9 : 0.4) * min(2.5, wave.health) }); if (body) return body; }
-    return null;
+  // What it wears, each number is a place in DYES and TONES
+  function bodyOf(name, one, kind, tough, dye, tone) { return crowd.add(name, one, { dye: DYES[dye] ?? DYES[0], tone: TONES[tone] ?? TONES[0], glow: (kind.boss ? 1.5 : kind === KINDS.runner ? 0.9 : 0.4) * min(2.5, tough) }); }
+  const any = list => Math.floor(random() * list.length);
+  function dataOf(id, kind, body, more) { return { id, kind, body, prey: person, by: null, tired: some(2, 4), dazed: 0, charge: null, slow: 0, thrown: 0, wait: some(0, 0.6), wander: random() * 6, talks: some(0.5, 5), lost: {}, burst: false, fuse: 0, digs: 0, fall: createFall(say), ...more }; }
+  // It is there: what is heard and seen of it
+  function comes(one, from) {
+    const { id, kind } = one.data;
+    if (from === 'ground') { one.climb = 0.02; one.sunk = 1.85 * one.scale; one.data.digs = 0.01; say('dig', { force: 1 }, one.position); dirt(one, 24); }
+    if (from === 'window') voice(one, 'zombie-groan', 1);
+    live.push(one);
+    if (from !== 'here' && (id === 'runner' || kind.boss || id === 'brute')) voice(one, 'zombie-howl', 1);
   }
-  // Where they go. Somebody on a thing or in a gap too narrow for them is reached from the nearest place on the ground from which it goes straight there
-  function aim(p) {
-    const up = heights.top(p.x, p.z, p.y + 0.1, 0.2), hidden = up > STEP || !flow.free(p.x, p.z), limit = up > STEP ? max(CLIMBS, up + 0.05) : CLIMBS;
-    if (!hidden) { flow.aim(p.x, p.z); stood = null; return limit; }
-    if (stood && stood.up === up && hypot(stood.x - p.x, stood.z - p.z) < 0.3) return limit;
-    stood = { x: p.x, z: p.z, up };
+  // All that another game needs to have the same one, see lookOf() in party.js
+  function describe(one, from = 'here') {
+    const { id, net, body, dye, tone, health, grown: { haste, health: tough, harm, eager }, crawls, pace, voice } = one.data, { x, y, z } = one.position;
+    return { net, id, x, y, z, yaw: one.yaw, scale: one.scale, body: body.name, dye, tone, health: max(0, health), grown: { haste, health: tough, harm, eager }, crawls, pace, voice, manner: one.manner, gone: [...one.gone].filter(part => body.off.has(part)), from: from === 'here' && one.data.digs ? 'ground' : from };
+  }
+  // One that the host has. false = there is no room for it now
+  function spawn(look) {
+    const kind = KINDS[look.id] ?? BOSSES[look.id];
+    if (find(look.net)) return true;
+    const room = of => { const old = dead.find(o => !(o.data.fuse > 0) && (!of || o.data.body.name === of)); if (!old) return false; dead.splice(dead.indexOf(old), 1); clean(old); return true; };
+    if (live.length + dead.length >= most && !room()) return false;
+    const one = puppets.add({ x: look.x, z: look.z, yaw: look.yaw, scale: look.scale });
+    if (!one) return false;
+    let body = null;
+    do body = BODIES[look.body] && bodyOf(look.body, one, kind, look.grown.health, look.dye, look.tone); while (!body && BODIES[look.body] && room(look.body));
+    if (!body) { puppets.remove(one); return !BODIES[look.body]; }
+    one.position.y = look.y; one.manner = { ...look.manner };
+    one.data = dataOf(look.id, kind, body, { net: look.net, dye: look.dye, tone: look.tone, health: look.health, grown: look.grown, crawls: look.crawls, pace: look.pace, voice: look.voice, missing: 0 });
+    for (const part of look.gone) if (!one.gone.has(part)) body.sever(part, null, 1, { flies: false });
+    comes(one, look.from);
+    return true;
+  }
+  const find = net => live.find(o => o.data.net === net) ?? dead.find(o => o.data.net === net);
+  function lose(one) { live.splice(live.indexOf(one), 1); clean(one); }
+  // Where they go. Somebody on a thing or in a gap too narrow for them is reached from the nearest place on the ground from which it goes straight there.
+  // Everybody they go after has an own aim: { x, z: where the way along the ground ends, limit: m they climb, stood: null or where they were when it was found }
+  function aim({ position: p }, to) {
+    const up = heights.top(p.x, p.z, p.y + 0.1, 0.2), hidden = up > STEP || !flow.free(p.x, p.z), limit = to.limit = up > STEP ? max(CLIMBS, up + 0.05) : CLIMBS, { stood } = to, ends = (x, z) => { to.x = x; to.z = z; flow.aim(x, z); };
+    if (!hidden) { ends(p.x, p.z); to.stood = null; return; }
+    if (stood && stood.up === up && hypot(stood.x - p.x, stood.z - p.z) < 0.3) return;
+    to.stood = { x: p.x, z: p.z, up };
     const from = live.find(o => flow.free(o.position.x, o.position.z))?.position;
     let tries = 0;
-    for (const [x, z] of heights.feet(p.x, p.z, limit, flow.free)) { flow.aim(x, z); if (!from || flow.distance(from.x, from.z) < Infinity || ++tries > 5) return limit; }
-    if (!tries) flow.aim(p.x, p.z);
-    return limit;
+    for (const [x, z] of heights.feet(p.x, p.z, limit, flow.free)) { ends(x, z); if (!from || flow.distance(from.x, from.z) < Infinity || ++tries > 5) return; }
+    if (!tries) ends(p.x, p.z);
+  }
+  // Whom it goes after: the nearest by the way it has to walk, but it does not change its mind at once
+  function preyOf(one, dt, all) {
+    const d = one.data, { x, z } = one.position;
+    if (all.length < 2) return d.prey = all[0] ?? person;
+    if (all.includes(d.prey) && ((d.picks = (d.picks ?? 0) - dt) > 0 || d.charge || one.striking)) return d.prey;
+    d.picks = some(0.4, 0.9);
+    let best = Infinity, now = all[0];
+    for (const who of all) { const { x: a, z: b } = aims.get(who), p = who.position, straight = hypot(p.x - x, p.z - z); flow.aim(a, b); const way = flow.distance(x, z), far = (way < Infinity ? max(way, straight) : straight + 60) * (who === d.prey ? 0.7 : 1); if (far < best) { best = far; now = who; } }
+    return d.prey = now;
+  }
+  // The zombies of the host: they are where it says
+  function follow(dt) {
+    const all = zombies(), preys = whom();
+    for (let i = late.length - 1; i >= 0; i--) if (spawn(late[i])) late.splice(i, 1);
+    let unknown = false;
+    for (const net of all.keys()) if (!find(net) && !late.some(l => l.net === net)) unknown = true;
+    strange = unknown ? strange + dt : 0;
+    if (strange > 2) { strange = -2; onStrange(); }
+    for (const one of [...live]) {
+      const d = one.data, s = all.get(d.net), at = one.position;
+      d.thrown -= dt; d.slow *= exp(-dt * 1.8); d.calm = !preys.length;
+      if (!s) { one.move(0, 0, dt); if ((d.missing += dt) > 2.5) lose(one); continue; }   // nobody told that it is gone, but it is
+      d.missing = 0;
+      one.move(s.vx, s.vz, dt); at.set(s.x, s.y, s.z);
+      if (!one.down) one.yaw = s.yaw;
+      one.climb = s.climb;
+      if (d.digs) { one.sunk = 1.85 * one.scale * (1 - min(1, s.climb * 1.1)); if (random() < dt * 14 * (1 - s.climb)) dirt(one, 5); if (s.climb >= 1) d.digs = one.sunk = 0; }
+      if (!d.crawls) { one.manner.hunch = s.hunch; if (d.kind.boss) one.manner.gait = s.runs ? 'run' : 'shamble'; }
+      let p = null, far = Infinity;
+      for (const who of preys) { const off = hypot(who.position.x - at.x, who.position.z - at.z); if (off < far) { far = off; p = who; } }
+      one.reach = far < 3 && !d.crawls ? 1 : 0;
+      one.look = p ? atan2(p.position.y - at.y + p.height - (d.crawls ? 0.35 : 1.62 * one.scale), far) * 0.6 : 0;
+      if (p && (d.talks -= dt) < 0) voice(one, far < 5 && random() < 0.5 ? 'zombie-snarl' : 'zombie-groan', 0.75);
+    }
   }
   // Up onto a thing: it reaches for the edge, pulls itself up beside it and leans over it. A blow throws it down again
   function rise(one, dt) {
@@ -274,13 +350,15 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
     set wave(w) { wave = w; },   // how they have grown, see waveOf() in waves.js. Whoever is already there stays as it came
     set last(yes) { last = yes; },   // nobody else comes in this wave: spitters stop keeping their distance, so that nobody has to look for them
     blow, begin, fall, tear, stopCharge,   // for steer() in update()
-    // looks = { name of the body, dye, tone }, what is not said comes by chance
+    // looks = { name of the body, dye and tone: places in DYES and TONES }, what is not said comes by chance
     add(id, { at: [x, z], way: [dx, dz], wide = 0.5, kind: from = 'door', into = 0 }, looks = {}) {
       const kind = ALL[id], side = some(-wide, wide);
       if (live.length + dead.length >= most) return null;
       const one = puppets.add({ x: x - dz * side, z: z + dx * side, yaw: atan2(-dx, -dz), scale: kind.scale * some(0.96, 1.04) });
       if (!one) return null;
-      const body = bodyOf(kind, one, looks);
+      const { name: only = null, dye = kind.boss ? 0 : any(DYES), tone = any(TONES) } = looks;
+      let body = null;
+      for (const name of only ? [only] : [...kind.bodies].sort(() => random() - 0.5)) if (body = bodyOf(name, one, kind, wave.health, dye, tone)) break;
       if (!body) {   // too many of that model: those of it who lie there make room
         puppets.remove(one);
         const old = dead.find(o => !o.sunk && !(o.data.fuse > 0) && kind.bodies.includes(o.data.body.name));
@@ -289,29 +367,39 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
       }
       const shape = BODIES[body.name], crawls = id === 'crawler';
       one.manner = crawls ? { gait: 'crawl', wild: 0.4 } : { ...shape, limp: (shape.limp ?? 0) * some(0.7, 1.25) * (random() < 0.5 ? -1 : 1), hunch: shape.hunch + some(-0.08, 0.1), reach: shape.reach * some(0.6, 1.2) };
-      one.data = { id, kind, body, tired: some(2, 4), dazed: 0, charge: null, health: kind.health * wave.health, grown: wave, crawls, slow: 0, thrown: 0, wait: some(0, 0.6), pace: some(0.88, 1.14) * (1 + (wave.haste - 1) * kind.haste), wander: random() * 6, voice: kind.voice + some(-1.5, 1.5) + (body.name === 'woman' ? 4 : 0), talks: some(0.5, 5), lost: {}, burst: false, fuse: 0, digs: 0, fall: createFall(say) };
+      one.data = dataOf(id, kind, body, { net: ++count, dye, tone, health: kind.health * wave.health * (kind.boss ? wave.tough ?? 1 : 1), grown: wave, crawls, pace: some(0.88, 1.14) * (1 + (wave.haste - 1) * kind.haste), voice: kind.voice + some(-1.5, 1.5) + (body.name === 'woman' ? 4 : 0) });
       if (crawls) for (const part of pick([['thigh_L', 'shin_R'], ['shin_L', 'thigh_R'], ['shin_L', 'shin_R']])) body.sever(part, null, 1, { flies: false });
-      if (from === 'ground') { one.climb = 0.02; one.sunk = 1.85 * one.scale; one.data.digs = 0.01; say('dig', { force: 1 }, one.position); dirt(one, 24); }
       if (from === 'window') {   // over the sill and down on the other side
         const at = one.position;
         one.data.up = { x: dx, z: dz, from: 0, to: 0.7, t: 0, gone: 0, far: into, time: kind === KINDS.runner ? 1.3 : 2.1, window: true, hunch: one.manner.hunch ?? 0 };
         one.data.fx = at.x + dx * into; one.data.fz = at.z + dz * into;
-        voice(one, 'zombie-groan', 1);
       }
-      live.push(one);
-      if (id === 'runner' || kind.boss || id === 'brute') voice(one, 'zombie-howl', 1);
+      comes(one, from);
+      tell('add', describe(one, from));
       return one;
     },
-    clear() { stood = null; for (const one of [...live, ...dead]) clean(one); live.length = dead.length = 0; crowd.clear(); acid.clear(); },
+    // ---- What the host says to the others, and what others did, h = as WORDS.harm of party.js let it in. by = null: it counts as done by this player
+    describe: () => live.map(one => describe(one)),
+    come(look) { if (!spawn(look)) late.push(look); },
+    gone(net) { const one = live.find(o => o.data.net === net), i = late.findIndex(l => l.net === net); if (one) lose(one); if (i >= 0) late.splice(i, 1); },
+    blown(net, id) { const one = live.find(o => o.data.net === net); if (one && BLOWS[id]) blow(one, BLOWS[id], 0); },
+    spits(net, balls, much) { const one = find(net); if (one) spit(one, balls, much); },
+    bursts(net) { const one = find(net); if (one) burst(one); },
+    harmed(h, by) { const one = find(h.net); if (one) take(one, { ...h, way: new THREE.Vector3(...h.way), at: h.at && new THREE.Vector3(...h.at) }, by); },
+    // For pack() of herd.js
+    where: () => live.map(o => ({ net: o.data.net, x: o.position.x, y: o.position.y, z: o.position.z, yaw: o.yaw, climb: o.climb, hunch: o.manner.hunch, runs: o.manner.gait === 'run' })),
+    clear() { aims = new Map(); late.length = 0; strange = 0; for (const one of [...live, ...dead]) clean(one); live.length = dead.length = 0; crowd.clear(); acid.clear(); },
     // chase = false: the player is dead or not there yet, they only stand. steer(one, dt) = somebody else says where each of them goes and what it does, see exhibit.js
     update(dt, chase = true, steer = null) {
-      const p = person.position;
       hush -= dt;
-      const limit = flow && chase && !steer ? aim(p) : 0;
-      for (const one of [...live]) {
-        const d = one.data, at = one.position, K = d.kind, dx = p.x - at.x, dz = p.z - at.z, far = hypot(dx, dz) || 1e-6;
+      const preys = whom();
+      chase &&= (!!flow || !!steer) && preys.length > 0;
+      if (shared.led) follow(dt);
+      else if (chase && !steer) { for (const who of aims.keys()) if (!preys.includes(who)) aims.delete(who); for (const who of preys) { if (!aims.has(who)) aims.set(who, { stood: null }); aim(who, aims.get(who)); } }
+      if (!shared.led) for (const one of [...live]) {
+        const d = one.data, at = one.position, K = d.kind, to = preyOf(one, dt, preys), p = to.position, { x: goalX, z: goalZ, limit = 0, stood = null } = aims.get(to) ?? {}, dx = p.x - at.x, dz = p.z - at.z, far = hypot(dx, dz) || 1e-6;
         if (!live.includes(one)) continue;   // a burst took it in this very frame
-        if (chase && !steer && !d.digs && !d.up && isLost(one, dt, far)) { live.splice(live.indexOf(one), 1); clean(one); onLost(d.id, d.health); continue; }
+        if (chase && !steer && !d.digs && !d.up && isLost(one, dt, far)) { lose(one); tell('gone', { net: d.net }); onLost(d.id, d.health); continue; }
         d.slow *= exp(-dt * 1.8); d.wait -= dt; d.wander += dt; d.calm = !chase || enemies.tame; d.tired -= dt; d.dazed -= dt; if (d.called) d.called -= dt;
         if (d.digs) {
           d.digs += dt; one.climb = min(1, d.digs / DIGS); one.sunk = 1.85 * one.scale * (1 - min(1, one.climb * 1.1));
@@ -325,7 +413,8 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
         // Straight to the player where that goes over things, else along the ground. Who is off the way the others walk goes back to where it left it
         const open = flow.free(at.x, at.z), low = at.y < 0.05, off = !open || !low;
         if (!off) { d.fx = at.x; d.fz = at.z; }
-        if (!chase) d.hunts = false; else if ((d.looks = (d.looks ?? random() * AGAIN) - dt) < 0) { d.looks = AGAIN; d.hunts = (off || !!stood) && far < 7 && heights.over(at.x, at.z, p.x, p.z, max(limit, at.y + 0.05)); d.seen = far < max(3, K.far ?? K.sees ?? 0) && heights.sight(at.x, at.y + (d.crawls ? 0.6 : 1.5 * one.scale), at.z, p.x, p.y + person.height * 0.45, p.z); }
+        if (!chase) d.hunts = false; else if ((d.looks = (d.looks ?? random() * AGAIN) - dt) < 0) { d.looks = AGAIN; d.hunts = (off || !!stood) && far < 7 && heights.over(at.x, at.z, p.x, p.z, max(limit, at.y + 0.05)); d.seen = far < max(3, K.far ?? K.sees ?? 0) && heights.sight(at.x, at.y + (d.crawls ? 0.6 : 1.5 * one.scale), at.z, p.x, p.y + to.height * 0.45, p.z); }
+        if (chase) flow.aim(goalX, goalZ);
         const bx = d.fx - at.x, bz = d.fz - at.z, back = hypot(bx, bz);
         let [wx, wz] = d.hunts ? [dx / far, dz / far] : off && back > 0.1 && chase ? [bx / back, bz / back] : flow.way(at.x, at.z);
         const tx = wx, tz = wz;
@@ -365,7 +454,7 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
         const face = d.charge ? atan2(-d.charge.x, -d.charge.z) : chase && (sees && far < 3.5 || spits || speed === 0) ? atan2(-dx, -dz) : chase && hypot(vx, vz) > 0.1 ? atan2(-vx, -vz) : one.yaw;
         if (!one.down) one.yaw += turnTo(one.yaw, face) * (1 - exp(-dt * (K === KINDS.runner ? 8 : 4.5)));
         one.reach = chase && far < 3 && !d.crawls ? 1 : 0;
-        one.look = atan2(high + person.height - (d.crawls ? 0.35 : 1.62 * one.scale), far) * 0.6;
+        one.look = atan2(high + to.height - (d.crawls ? 0.35 : 1.62 * one.scale), far) * 0.6;
         if (d.calm || one.down || d.thrown > 0 || d.wait > 0 || d.dazed > 0 || d.charge || one.striking) continue;
         if (K.boss && d.tired <= 0 && trick(one, far)) continue;
         if (K === KINDS.bloater && far < 1.9 && high < HIGH) blow(one, BLOWS.swell, 9);
