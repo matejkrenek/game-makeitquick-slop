@@ -1,9 +1,13 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
-  { version: '0.140.1', date: '2026-12-26', changes: [
+  { version: '0.141.1', date: '2026-12-26', changes: [
     ['Skyscraper: the tarpaulin beside the hoist is real cloth now, with folds, eyelets and ropes, tears you can see through, patches and bags of sand on its end. Bullets hit it where you see it', 'Mrakodrap: plachta vedle výtahu je teď opravdová látka se záhyby, oky a provazy, trhlinami, kterými je vidět ven, záplatami a pytli s pískem na konci. Kulky ji trefí tam, kde ji vidíš'],
     ['Skyscraper: the foil at the edge of the floor is folded, torn and taped, it shines and moves in the wind', 'Mrakodrap: fólie u kraje patra je zvrásněná, potrhaná a slepená páskou, leskne se a hýbe se ve větru']
+  ] },
+  { version: '0.141.0', date: '2026-12-26', changes: [
+    ['Skyscraper: every floor is twice as large, with more to climb, vault and slide under, more lamps and more places where zombies climb over the edge', 'Mrakodrap: každé patro je dvakrát větší, je na něm víc věcí na výlezy, přeskoky a skluzy, víc lamp a víc míst, kudy zombíci lezou přes okraj'],
+    ['Skyscraper: the biggest zombies no longer get stuck in the stairs', 'Mrakodrap: největší zombíci se už nezasekávají na schodech']
   ] },
   { version: '0.140.0', date: '2026-12-26', changes: [
     ['Skyscraper: the portable toilets are modelled anew, inside too, and you can open them, walk in and shut the door behind you (F). Friends see the door move as well', 'Mrakodrap: toitoiky mají úplně nový model i zevnitř a dají se otevřít, můžeš vejít a zavřít za sebou (F). Kamarádi dveře vidí taky'],
