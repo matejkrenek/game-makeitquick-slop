@@ -179,6 +179,12 @@ export const mainScreen = (id, name, title) => screen(id, name, [
   play(102, 'do:modes'), ...items([PACK, CRATES, FEATS, ...MORE, ['Credits', 'do:credits']], 146), ['brass', { ...at(500, 24, 90, 16), right: true }], PLAYER,
   ['menu-version', at(50, 332, 60, 16)]
 ]);
+// In the place of the first screen for who plays for the first time, see tutorial/first.js. The language is here too, the rest of the settings can wait
+export const welcomeScreen = (id, name) => screen(id, name, [
+  ['menu-back', {}], ['menu-shade', {}], ['menu-title', { ...at(50, 44, 300, 38), text: 'First time here?', font: 'menu-name' }], ['menu-text', { ...at(50, 82, 300, 14), text: 'Learn the moves in about three minutes' }],
+  play(110, 'do:tutorial', { text: 'Start the tutorial', loads: 'tutorial_loading' }), ...items([['Skip it', 'do:untaught', { key: 'Esc' }]], 154), ...rows([['Language', 'language']], 196),
+  ['menu-note', { ...at(50, 222, 300, 12), text: 'You find it later under Play' }]
+]);
 // Play: what can be played, see modes.js
 export const modesScreen = (id, name) => screen(id, name, [
   ['menu-back', {}], ['menu-title', { ...at(50, 44, 300, 30), text: 'Play' }], ['menu-text', { ...at(400, 53, 74, 14), text: '{code_said}' }],   // a real field for the code is beside it, see duel/sheet.js

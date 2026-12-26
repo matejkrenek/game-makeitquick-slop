@@ -54,6 +54,12 @@ const SHOTS = {
     const s = await open('/assembly/view.js', 'createAssemblyStage', 'assembly'), { t } = s.work.score.chapters.find(c => !c.name);
     s.input.press('Space');
     while (s.work.t < t + 2) step(1);
+  },
+  // Before the wall that is run along, the papers are behind the last gate
+  async tutorial({ step, look, open }) {
+    const s = await open('/tutorial/view.js', 'createTutorialStage', 'tutorial');
+    while (s.course.now.id !== 'vault') s.next();
+    step(60); s.person.position.set(-7.4, 0, -2.6); look(-5.9, 1.05, -8); step(40);
   }
 };
 
