@@ -6,6 +6,8 @@ import { registerHooks } from 'node:module';
 import { LIST, BUILT, PISTOLS } from '../../achievements/list.js';
 import { WEAPONS } from '../../arena/waves.js';
 import { createCollection } from '../../collection/collection.js';
+import { SONGS } from '../../sound/songs.js';
+import { ZOMBIES } from '../../sound/zombies.js';
 import { isShown, offered, onShown, shownOf, stateOf } from '../../data/shown.js';
 import { KINDS, armsOf, draw, offeredArms } from '../../duel/arms.js';
 import { MAPS } from '../../duel/maps/list.js';
@@ -90,4 +92,10 @@ test('a change is told once', () => {
   onShown(() => n++);
   stateOf('maps', 'test').shown = false; stateOf('maps', 'test').shown = false; stateOf('maps', 'test').shown = true;
   assert.equal(n, 2);
+});
+test('hidden songs are real ones, and the zombies keep more than one for waves and for bosses', () => {
+  const text = readFileSync(new URL('../../data/shown.js', import.meta.url), 'utf8'), hidden = [...text.match(/songs: \[(.+?)\]/)[1].matchAll(/'([^']+)'/g)].map(m => m[1]), all = [...SONGS, ...ZOMBIES].map(s => s.id);
+  for (const id of hidden) { assert.ok(all.includes(id), id); assert.equal(isShown('songs', id), false); }
+  assert.ok(SONGS.some(s => isShown('songs', s.id)));
+  for (const boss of [true, false]) assert.ok(ZOMBIES.filter(s => s.boss === boss && isShown('songs', s.id)).length > 1);
 });

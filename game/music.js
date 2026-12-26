@@ -5,6 +5,7 @@
 // Songs change by themselves (game/shuffle.js says when and which): the new one is heard before the old one fades. music.shuffle = false plays the list in its order and leaves the main theme on
 // Nothing is downloaded before the first menu is seen, and then only the song that plays
 import { onSound, sharedAudio } from 'engine';
+import { isShown, shownOf } from '../data/shown.js';
 import { SONGS } from '../sound/songs.js';
 import { THEME, THEMES } from '../sound/theme.js';
 import { ZOMBIES } from '../sound/zombies.js';
@@ -31,7 +32,7 @@ export function createGameMusic() {
   let plays = !!new Audio().canPlayType('audio/mp4; codecs="opus"');   // whether they can be heard here
   const ahead = {};   // the next song for waves and for bosses
   let ctx = null, out = null, tone = null, off = () => {}, theme = null, drops = null, voices = [], decks = [], live = null, next = null, slow = FAST;   // voices = the main theme, the zombies and two decks for songs, live = the one that is heard, next = the one that comes as soon as it sounds
-  const list = () => [THEME, ...THEMES, ...own, ...SONGS], find = id => [...list(), ...ZOMBIES].find(s => s.id === id), current = () => at ?? THEME, adapts = () => current() === THEME;
+  const list = () => [THEME, ...THEMES, ...own, ...SONGS.filter(s => isShown('songs', s.id))], find = id => [...list(), ...ZOMBIES].find(s => s.id === id), current = () => at ?? THEME, adapts = () => current() === THEME;
   const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({ song: (current().bpm ? usual ?? THEME : current()).id, paused: !wanted, shuffle, heard: past })); } catch {} };
   const say = (text, seconds = 6) => { note = text; until = performance.now() + seconds * 1000; };
   const ready = shelf.all().then(songs => { own = songs.map(seen); at ??= find(kept.song) ?? list()[0]; });
@@ -133,7 +134,7 @@ export function createGameMusic() {
   // Songs of the zombies: another one with every wave, bosses have theirs
   function look(big) {
     if (ahead[big]) return ahead[big];
-    const ids = ZOMBIES.filter(s => s.boss === big).map(s => s.id), [id, heard] = pick(ids, dread, current().id);
+    const ids = shownOf('songs', ZOMBIES.filter(s => s.boss === big).map(s => s.id)), [id, heard] = pick(ids, dread, current().id);
     dread = [...dread.filter(id => !ids.includes(id)), ...heard];
     return ahead[big] = find(id);
   }
