@@ -1,6 +1,11 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.45.0', date: '2026-12-26', changes: [
+    ['Zombies move like the dead: they drag a leg behind them, their heads and arms hang and twitch, and each body walks in its own way', 'Zombíci se hýbou jako mrtví: táhnou za sebou nohu, hlava a ruce jim visí a škubou sebou a každé tělo chodí po svém'],
+    ['Those without legs haul themselves over the ground hand over hand and reach for your ankles', 'Ti bez nohou se po zemi přitahují rukama a sahají ti po kotnících'],
+    ['Up close their hands really go for you, and whoever catches you has you by the shoulders, face to face', 'Zblízka po tobě ruce opravdu jdou, a kdo tě chytí, drží tě za ramena, tváří v tvář']
+  ] },
   { version: '0.44.0', date: '2026-12-26', changes: [
     ['Zombies have living faces: their eyes watch you, they blink, bare their teeth when they are near and scream when they strike', 'Zombíci mají živé obličeje: sledují tě očima, mrkají, zblízka cení zuby a při útoku řvou'],
     ['You see it in their faces when you hit them, and their eyes roll up when they die', 'Zásah je jim vidět ve tváři a po smrti obrátí oči v sloup']
