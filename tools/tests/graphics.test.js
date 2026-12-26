@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createLoop } from '../../engine/2d/loop.js';
-import { DETAILS, QUALITY, createGraphics, createWatch, mix } from '../../engine/3d/quality.js';
+import { DETAILS, FULL, QUALITY, createGraphics, createWatch, mix, sharpness } from '../../engine/3d/quality.js';
 
 const box = () => { const kept = {}; return { kept, getItem: k => kept[k] ?? null, setItem(k, v) { kept[k] = v; } }; };
 
@@ -22,6 +22,21 @@ test('one detail apart from the others makes a mixture, which is remembered', ()
   assert.equal(again.quality, 'high');
   again.choose('nonsense'); again.set('shadows', 'nonsense');
   assert.equal(again.quality, 'high');
+});
+test('a chosen resolution stays with any quality and never goes over the screen', () => {
+  const store = box(), one = createGraphics(store);
+  assert.equal(one.lines, 0);
+  one.resolve(1080); one.choose('low');
+  assert.equal(createGraphics(store).lines, 1080);
+  for (const q of Object.values(QUALITY)) {
+    assert.equal(Math.round(sharpness(q, 1080, 1440, 1) * 1440), 1080);
+    assert.equal(Math.round(sharpness(q, 1080, 960, 1.5) * 960), 1080);
+    assert.equal(sharpness(q, 2160, 1440, 1), 1);
+    assert.equal(sharpness(q, FULL, 800, 3), 3);
+  }
+  assert.equal(sharpness(QUALITY.low, 0, 1440, 1), 0.75);
+  store.kept.lines3d = 'many';
+  assert.equal(createGraphics(store).lines, 0);
 });
 test('damaged values are left out', () => {
   const store = box();
