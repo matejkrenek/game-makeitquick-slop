@@ -101,7 +101,7 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
   const supply = createSupply(), need = createNeed();   // rounds beside the weapons, and when more of them come
   const heat = createHeat(), pack = createPack(), shooter = createShooter({ room: 'arena', fighter: 'player', pack }), from = new Vector3(), wounds = createWounds(shooter), veil = createVeil(maps), places = new Map(), camera = new PerspectiveCamera(40, 1, 0.05, 250);
   shooter.supply = supply;
-  const upgrades = createUpgrades({ health: () => PLAYER.health, wounded: () => stage.data.hp < stage.data.max_hp * 0.9, poor: () => shooter.list.some(kind => supply.room(kind) > supply.left(kind)), table: { ...UPGRADES, ...gearOf(pack, carried, { ready: kind => shooter.fetch([kind]).catch(console.error), say: sayEffect }) } });
+  const upgrades = createUpgrades({ health: () => PLAYER.health, wounded: () => stage.data.hp < stage.data.max_hp * 0.9, friends: () => online(), poor: () => shooter.list.some(kind => supply.room(kind) > supply.left(kind)), table: { ...UPGRADES, ...gearOf(pack, carried, { ready: kind => shooter.fetch([kind]).catch(console.error), say: sayEffect }) } });
   let powers = null, place = null, enemies = null, body = null, blood = null, wave = null, waiting = 2.5, gap = 0, over = false, changing = null, soon = 0, lobby = false, last = 0, burnt = 0, burning = 0, harmed = 0, rested = 0, mending = 0, before = 0, boxes = null, wanted = [], again = 0, told = 0, fought = 0, climb = false, flash = 0, mates = null, spectate = null, film = null, ending = 0;   // ending = s until the film of the end begins, 0 = there is nothing to wait for, before = the best score when this game began, wanted = boxes that wait for a place, s to the next look for one, s for which it is said what was in one, fought = the wave after which a boss is already dead, climb = the lift comes as soon as the upgrades are chosen, flash = s a message stays
   // With others, see "Together" below
   let down = false, up = 0, cause = '', joined = false, since = 0, together = false, said = null, began = '', slow = 0, lag = 0, lying = 0, tells = 0, slower = -1, spoke = false, held = null, mess = 0, vy = 0, high = 0, stood = 0;   // down = the player fell and others still stand, up = how far somebody got them up, joined = this guest is in the game of the host, since = waves that were over before, said = how the game of the host stands, began = the wave a guest is in, slow and lag = s the next wave waits for those who choose or who are still on the way here, lying = s for which nobody stands, slower = seat of who slows the time, held = what was said while a floor is made, mess = s until the map is clean again after a wave
@@ -348,7 +348,7 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
     call() { journey.call(); },
     ride({ floor, seed }) { if (down) rises(RISES.cleared); cabin(); journey.go(floor, seed); },
     over() { finish(cause || 'They got you'); },
-    box: ({ i, x, z }) => boxes.place(i, x, z), took({ i }, seat) { const p = boxes.list[i]; if (!p?.on) return; boxes.drop(i); const text = gets(p.what); if (text) shows(p.what, `${nameOf(seat)}: ${text}`); },
+    box: ({ i, x, z }) => boxes.place(i, x, z), took({ i, part }, seat) { const p = boxes.list[i]; if (!p?.on) return; boxes.drop(i); const text = part && gets(p.what, part); if (text) shows(p.what, `${nameOf(seat)}: ${text}`); },
     chip: bite => place.crumble.apply(bite), glass: bite => place.panes.apply(bite)
   };
   // The waves of a guest: whatever the host says
@@ -504,26 +504,26 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
     try { on = film.start(); } catch (e) { console.error(e); film.stop(); }
     if (!on) ended();
   }
-  // What is in a box for this player, '' = there is no room for it. Who lies there is got up by a friend, not by first aid
+  // What is in a box for this player, or a part of it, '' = there is no room for it. Who lies there is got up by a friend, not by first aid
   const carries = () => shooter.list.some(kind => supply.room(kind) > 0);
-  function gets(what) {
+  function gets(what, part = 1) {
     const { data } = stage;
     if (over) return '';
     if (what === 'aid') {
-      const heal = down ? 0 : Math.min(data.max_hp - data.hp, data.max_hp * SUPPLY.heals * upgrades.aid);
+      const heal = down ? 0 : Math.min(data.max_hp - data.hp, data.max_hp * SUPPLY.heals * upgrades.aid * part);
       if (heal < 1) return '';
       data.hp += heal;
       return tr('+{0} health', Math.round(heal));
     }
-    const n = shooter.restock();
+    const n = shooter.restock(part);
     return n === null ? '' : n ? tr('+{0} rounds', n) : tr('Rounds for the other weapon');
   }
   function shows(what, text) { stage.data.hints = [['', text]]; told = 1.6; shooter.sfx.play(what === 'aid' ? 'box-aid' : 'box-ammo', { force: 1 }); }
-  // A box is taken when anybody has room for what is in it, all of them get it: the others hear of it as 'took'
+  // A box belongs to who takes it. With an upgrade the others get a part of it too, then it can be taken for them alone: they hear of it as 'took'
   function take(what) {
     if (over) return false;
     const text = gets(what), wanted = m => { const s = party.of(m.seat); return what === 'aid' ? !m.down && s.max - s.hp >= 1 : s.light; };
-    if (!text && !mates.list.some(wanted)) return false;
+    if (!text && !(upgrades.gift && mates.list.some(wanted))) return false;
     shows(what, text || tr('For your friends'));
     return true;
   }
@@ -662,7 +662,7 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
       });
       film = createFilm(s, { shooter, body, blood, enemies, mates, sight: () => place.walls, panes: () => place.panes, waveOf: () => s.data.wave, nameOf: who => who === 'me' ? names.now.me || tr('You') : nameOf(who) });
       journey.begin(place); enemies.enter(place.map);
-      boxes = createBoxes(s, { say, onTake: take, onPut(i, x, z) { party.say('box', { i, x, z }); }, onTook(i) { party.say('took', { i }); } }); boxes.enter(place.map);
+      boxes = createBoxes(s, { say, onTake: take, onPut(i, x, z) { party.say('box', { i, x, z }); }, onTook(i) { party.say('took', { i, part: upgrades.gift }); } }); boxes.enter(place.map);
       shooter.melee = { others: () => enemies.live, onHit: enemies.strike, crowd: true, grip: () => enemies.held ?? enemies.grip?.one ?? null };
       Object.assign(stage, { film, party, mates, search, hurt, boxes, enemies, body, blood, shooter, pack, upgrades, powers, levels, testing, reset, journey, send: n => { stage.data.wave = fought = n - 1; wave = null; waiting = rested = 0; }, boss: n => { stage.data.wave = n; fought = 0; wave = null; waiting = rested = 0; } });   // for tests
       testing.join({ stage, enemies, upgrades, powers, levels, shooter, journey });

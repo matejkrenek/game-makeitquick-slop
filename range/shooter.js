@@ -508,11 +508,11 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     get out() { return !!shooter.supply && shooter.supply.left(kind) <= 0; },   // nothing is left to load
     // Rounds of all weapons the player has with them, in magazines
     get magazines() { return set.reduce((n, o) => n + (roundsOf(o.gun) + (shooter.supply?.left(o.kind) ?? Infinity)) / o.kind.full, 0); },
-    // A box of rounds for all of them, most for the one in the hand. Returns how many that one got, null = there is no room for any
-    restock() {
+    // A box of rounds for all of them, most for the one in the hand, part = how much of the box. Returns how many that one got, null = there is no room for any
+    restock(part = 1) {
       const { supply } = shooter, kinds = [kind, ...set.map(o => o.kind).filter(k => k !== kind)];
       if (!kinds.some(k => supply.room(k) > 0)) return null;
-      const [n] = supply.add(kinds);
+      const [n] = supply.add(kinds, part);
       if (owned) owned.n += n;
       return n;
     },
