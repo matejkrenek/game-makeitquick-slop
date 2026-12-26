@@ -3,10 +3,12 @@
 import * as THREE from 'three';
 import { upright } from '../../duel/maps/large/kit.js';
 import { COLUMN, column, hooks, padded, padding, tools, wallBars } from './hospital-fine.js';
-import { cube, cyl, drape, teddy } from './hospital-rooms.js';
+import { cyl } from './hospital-rooms.js';
+import { duct, fan } from './hospital-fittings.js';
+import { LIE } from './hospital-floor.js';
 import { LIT, SHEETS as S, film, lit, sheet, telly } from './hospital-pictures.js';
 import { signBoard } from './hospital-signs.js';
-import { FRAME, STEEL, bottle, tube } from './hospital-things.js';
+import { FRAME, STEEL, bottle } from './hospital-things.js';
 import { HIGH, SOUTH, T, middle, placeOf } from './plan.js';
 import { bar, pipe } from './things.js';
 
@@ -157,25 +159,7 @@ function doors(kit, { edges, zones }, sides, rnd) {
   }
 }
 
-// ---- Small things on the floor. What lies in each kind of room
-const chunk = (kit, rnd, x, z, tint = '#b3b5a6') => kit.put('plaster', new THREE.DodecahedronGeometry(rnd.of(0.02, 0.07), 0), [x, 0.02, z], { turn: [rnd() * 3, rnd() * 3, 0], tint, scale: [1, 0.6, 1] });
-export const LIE = {
-  rubble: (kit, rnd) => { for (let i = 0; i < 12; i++) { const a = rnd() * 6.3, d = rnd() ** 0.6 * 0.55; chunk(kit, rnd, cos(a) * d, sin(a) * d); } kit.put('panels', new THREE.BoxGeometry(0.4, 0.02, 0.32), [0.05, 0.05, 0], { turn: [0.12, rnd() * 3, 0.08], tint: '#b9bbae' }); },
-  shards: (kit, rnd) => { for (let i = 0; i < 14; i++) { const a = rnd() * 6.3, d = rnd() ** 0.7 * 0.45, g = new THREE.CircleGeometry(rnd.of(0.015, 0.05), 3).rotateX(-PI / 2); kit.put('glass', g, [cos(a) * d, 0.009, sin(a) * d], { uv: 'own', turn: rnd() * 6, tint: '#a9c3c4' }); } },
-  bottles: (kit, rnd) => { for (let i = 0; i < 4; i++) { const h = rnd.of(0.12, 0.22), r = rnd.of(0.025, 0.04), g = upright([[0, 0], [0, r], [h * 0.65, r], [h * 0.8, r * 0.4], [h, r * 0.4], [h, 0]], 10).rotateZ(PI / 2); kit.put('glass', g, [rnd.of(-0.35, 0.35), r, rnd.of(-0.35, 0.35)], { turn: rnd() * 6, tint: rnd.pick(['#4a2a12', '#7c8f86', '#2f6b52']) }); } },
-  pills: (kit, rnd) => { const h = 0.1, g = new THREE.CylinderGeometry(0.03, 0.03, h, 10).rotateZ(PI / 2); kit.put('plastic', g, [0, 0.03, 0], { tint: '#b8642a' }); kit.put('white2', new THREE.CylinderGeometry(0.032, 0.032, 0.02, 10), [0.13, 0.01, 0.07], { tint: '#dcdcd2' }); for (let i = 0; i < 12; i++) kit.put('white2', new THREE.CylinderGeometry(0.009, 0.009, 0.006, 6), [0.08 + rnd() * 0.25, 0.005, rnd.of(-0.12, 0.12)], { tint: rnd.pick(['#dcdcd2', '#dcdcd2', '#a3483a']) }); },
-  linen: (kit, rnd) => { const g = new THREE.PlaneGeometry(0.9, 0.7, 12, 10).rotateX(-PI / 2), p = g.attributes.position, k = rnd() * 9; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), e = max(0, 1 - (x / 0.45) ** 2) * max(0, 1 - (z / 0.35) ** 2); p.setY(i, 0.008 + e * (0.07 + 0.05 * sin(x * 21 + k) * cos(z * 17 + k))); } g.computeVertexNormals(); kit.put('cloth', g, [0, 0, 0], { tint: rnd.pick(['#c9ccc0', '#b9beb0', '#8fae9f', '#7a3a34']) }); },
-  files: (kit, rnd) => { for (let i = 0; i < 9; i++) kit.put('paper', new THREE.PlaneGeometry(0.21, 0.297).rotateX(-PI / 2), [rnd.of(-0.45, 0.45), 0.01 + i * 0.0015, rnd.of(-0.4, 0.4)], { uv: 'own', turn: rnd() * 6, tint: rnd.pick(['#c9c7b8', '#d6d5cb', '#c9b98f']) }); for (let i = 0; i < 3; i++) kit.box('card', 0.24, 0.02, 0.31, [rnd.of(-0.3, 0.3), 0.006, rnd.of(-0.3, 0.3)], some(rnd.pick(['#a8854a', '#54616b', '#6d3a30']), { turn: rnd() * 6 })); },
-  toys: (kit, rnd) => { for (let i = 0; i < 7; i++) cube(kit, rnd, [rnd.of(-0.45, 0.45), 0, rnd.of(-0.45, 0.45)]); teddy(kit, [rnd.of(-0.2, 0.2), 0, rnd.of(-0.2, 0.2)], rnd() * 6, rnd.pick(['#8a5f38', '#b39a86', '#6b6f78'])); },
-  ball: (kit, rnd) => { kit.put('rubber', new THREE.SphereGeometry(0.11, 16, 10), [0, 0.11, 0], { tint: rnd.pick(['#8f3a2e', '#2f5f7a', '#a8842c']) }); kit.put('posters', sheet(rnd.pick([S.house, S.family, S.monster]), 0.24, 0.32).rotateX(-PI / 2), [0.35, 0.01, 0.1], { uv: 'own', turn: rnd() * 6 }); },
-  shoes: (kit, rnd) => { for (const s of [0, 1]) kit.within([s * 0.13 + rnd.of(-0.05, 0.05), 0, rnd.of(-0.1, 0.1)], rnd.of(-0.8, 0.8), () => { const tint = '#c9c7b8'; kit.box('rubber', 0.085, 0.022, 0.26, [0, 0, 0], { tint: '#3a3f40', edge: 0.008 }); kit.box('leather', 0.08, 0.05, 0.13, [0, 0.02, 0.06], { tint, edge: 0.02 }); }); },
-  crutches: (kit, rnd) => { for (const s of [0, 1]) kit.within([s * 0.25, 0.02, s * 0.1], rnd.of(-0.4, 0.4), () => { tube(kit, [[-0.03, 0, -0.6], [-0.03, 0, 0.2], [0, 0, 0.6]], 0.011); tube(kit, [[0.09, 0, -0.6], [0.09, 0, 0.2], [0.03, 0, 0.6]], 0.011); kit.box('rubber', 0.18, 0.04, 0.05, [0.03, -0.01, -0.61], { tint: DARK }); }); },
-  fallen: kit => { kit.put('steel', new THREE.CylinderGeometry(0.012, 0.012, 1.8, 7).rotateX(PI / 2), [0, 0.1, 0], { tint: STEEL }); for (let i = 0; i < 5; i++) { const a = i * 1.2566; bar(kit, 'steel', [0, 0.14, 0.9], [cos(a) * 0.24, 0.24 + sin(a) * 0.22, 0.96], 0.011, { tint: STEEL }); } kit.box('plastic', 0.13, 0.03, 0.2, [0.12, 0, -0.85], { tint: '#cfd8d2', edge: 0.012 }); kit.put('wet', new THREE.PlaneGeometry(0.9, 0.7).rotateX(-PI / 2), [0.2, 0.005, -0.8], { uv: 'own' }); },
-  cable: (kit, rnd) => { const p = Array.from({ length: 7 }, (_, i) => [-0.9 + i * 0.3, 0.014, rnd.of(-0.28, 0.28)]); kit.put('rubber', pipe(p, 0.012, 5, 30), [0, 0, 0], { tint: rnd.pick(['#17191a', '#8f2a20', '#b08a1c']) }); },
-  cans: (kit, rnd) => { for (let i = 0; i < 5; i++) { const up = rnd() < 0.4, r = 0.035; cyl(kit, 'steel', r, 0.11, [rnd.of(-0.35, 0.35), up ? 0 : r, rnd.of(-0.35, 0.35)], { ...up ? {} : { lie: rnd.pick(['x', 'z']) }, tint: rnd.pick(['#a3261a', '#2f5f7a', '#9aa3a3', '#7a8a3a']), seg: 10 }); } kit.box('plastic', 0.42, 0.015, 0.3, [0.1, 0, 0.05], { tint: '#8a5a3c', edge: 0.005, turn: rnd() * 3 }); },
-  bucket: (kit, rnd) => { kit.put('plastic', upright([[0, 0], [0, 0.11], [0.26, 0.145], [0.26, 0.135], [0.02, 0.1], [0.02, 0]], 16).rotateZ(PI / 2), [0.1, 0.13, 0], { tint: '#2f5f7a' }); kit.put('wet', new THREE.PlaneGeometry(1.4, 1).rotateX(-PI / 2), [-0.5, 0.005, 0], { uv: 'own' }); },
-  bones: (kit, rnd) => { for (let i = 0; i < 6; i++) kit.box('steel', 0.012, 0.006, rnd.of(0.12, 0.2), [rnd.of(-0.3, 0.3), 0.006, rnd.of(-0.3, 0.3)], some('#d3d9d6', { turn: rnd() * 6 })); kit.put('steel', upright([[0, 0], [0, 0.1], [0.05, 0.16], [0.055, 0.16], [0.01, 0.09], [0.01, 0]], 16), [0.1, 0, 0.1], { tint: STEEL }); kit.box('cloth', 0.24, 0.012, 0.16, [-0.1, 0, 0.12], { tint: '#6a1712', edge: 0.005, turn: rnd() * 3 }); }
-};
+// ---- Small things on the floor, drawn in hospital-floor.js. What lies in each kind of room
 export const FLOOR = {
   shop: ['cans', 'files', 'cable', 'cans'],
   corridor: ['rubble', 'files', 'linen', 'shards', 'fallen', 'shoes', 'crutches', 'cable', 'bottles'], foyer: ['files', 'files', 'rubble', 'cans', 'shoes', 'crutches'], ward: ['linen', 'pills', 'fallen', 'shoes', 'linen', 'crutches', 'bones'], laboratory: ['shards', 'bottles', 'files', 'shards'], surgery: ['bones', 'bones', 'linen', 'shards', 'fallen'], storage: ['rubble', 'files', 'cans', 'cable', 'linen'],
@@ -195,8 +179,6 @@ function scatter(kit, { items, edges }, { rect: [x0, z0, x1, z1], type }, i, rnd
 }
 
 // ---- Under the ceiling: fans, ducts, cables
-export function fan(kit, rnd) { cyl(kit, 'steel', 0.015, 0.36, [0, HIGH - 0.36, 0], { tint: '#6b5138', seg: 7 }); cyl(kit, 'steel', 0.09, 0.1, [0, HIGH - 0.45, 0], { tint: '#6b5138', seg: 16 }); for (let i = 0; i < 4; i++) if (rnd() < 0.9) kit.within([0, HIGH - 0.41, 0], i * PI / 2, () => kit.put('trim', new THREE.BoxGeometry(0.55, 0.012, 0.13), [0.38, 0, 0], { turn: [0.2, 0, rnd() < 0.15 ? -0.4 : 0], tint: '#7d6a50' })); }
-export function duct(kit, long, z) { cyl(kit, 'steel', 0.19, long, [0, HIGH - 0.27, z], { lie: 'x', tint: '#9aa39f', seg: 16 }); for (let u = -long / 2 + 0.6; u < long / 2; u += 1.5) cyl(kit, 'steel', 0.205, 0.05, [u, HIGH - 0.27, z], { lie: 'x', tint: '#7d8785', seg: 16 }); }
 export function hotPipes(kit, long, z) { for (const [i, tint] of ['#8a4a36', '#5f7a6a', '#8a4a36', '#b08a1c'].entries()) cyl(kit, 'steel', [0.07, 0.05, 0.045, 0.03][i], long, [0, HIGH - 0.14 - (i % 2) * 0.1, z + i * 0.24], { lie: 'x', tint, seg: 10 }); }
 // Cables hang out of it in three places between x0 and x1
 export function cableTray(kit, x0, x1, z, rnd) { kit.box('steel', x1 - x0 - 0.3, 0.05, 0.22, [(x0 + x1) / 2, HIGH - 0.13, z], some('#6f7c86')); for (let i = 0; i < 3; i++) { const u = rnd.of(x0 + 2, x1 - 2), l = rnd.of(0.5, 1); kit.put('rubber', pipe([[u - l, HIGH - 0.1, z], [u - l * 0.4, HIGH - 0.34, z - 0.04], [u + l * 0.4, HIGH - 0.38, z], [u + l, HIGH - 0.1, z]], 0.013, 5, 16), [0, 0, 0], { tint: '#17191a' }); } }
