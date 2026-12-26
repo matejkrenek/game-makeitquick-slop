@@ -25,8 +25,8 @@ export const screens = () => [
   ...pages('tutorial', ['away', 'settings', 'graphics', 'keys', 'controls', 'over'])
 ];
 
-// menu() = back to the main menu, or to the screen of it that is given, see game/view.js
-export function createTutorialStage(host, { menu, crates, music }) {
+// menu() = back to the main menu, or to the screen of it that is given, loadout() and crates() = open them and come back, see game/view.js
+export function createTutorialStage(host, { menu, loadout, crates, music }) {
   // Nothing goes wrong while somebody learns it
   const shooter = createShooter({ room: 'field', fighter: 'player', clumsy: null }), heat = createHeat(12), lesson = { now: null, was: null, at: 0, count: LESSONS.length, got: 0, share: 0, since: 0 };
   let yard = null, body = null, took = 0, skipped = 0, ends = 0, yaw = 0, pitch = 0, ran = 9, over = null, x = 0, z = 0;
@@ -133,6 +133,7 @@ export function createTutorialStage(host, { menu, crates, music }) {
       if (id === 'continue') s.enter('tutorial');
       else if (id === 'again') { reset(); s.enter('tutorial'); }
       else if (id === 'next') { next(); s.enter('tutorial'); }
+      else if (id === 'loadout') loadout();
       else if (id === 'settings' || id === 'controls') s.show('tutorial-' + id);
       else if (id === 'music') music.toggle();
       else if (id === 'crates') crates();
