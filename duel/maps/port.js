@@ -59,20 +59,27 @@ async function build(stage, base, m) {
   await rest();
   // The stack in the middle that nobody sees over
   kit.within([0, 0, 0], PI / 2, () => { container(kit, LONG, 'red', 0); container(kit, LONG, 'grey', TALL); });
-  kit.twice(side => {
-    for (const [i, { at: [x, z], turn, long, hues, open }] of BOXES.entries()) kit.within([x, 0, z], turn, () => hues.forEach((hue, j) => container(kit, long, side ? { red: 'teal', blue: 'orange', green: 'red', orange: 'green', grey: 'white', white: 'grey', teal: 'wine', wine: 'blue' }[hue] : hue, j * TALL, { open: open && !j, seed: i * 3 + j + side })));
-    for (const [x, z, w, d] of PLATES) plate(kit, w, d, x, z);
-    for (const [x, z, turn] of [[-7.3, -2.9, 0], [3.6, -4.2, PI / 2], [18.9, -1.9, PI / 2], [-24.6, -1.6, 0], [28.2, -4.8, 0]]) kit.within([x, 0, z], turn, () => barrier(kit));
-    for (const [x, z, n, turn] of [[-17.6, -8.6, 2, 0.04], [0.8, -17.2, 2, -0.05], [11.4, -2.9, 1, 0.06], [20.4, -16.6, 2, 0], [-9.8, -17.4, 2, 0.03], [-28.6, -10.8, 1, -0.03]]) kit.within([x, 0, z], turn, () => crates(kit, n, side));
-    for (const [x, z] of [[-9.9, -7.0], [14.2, -12.2], [-19.4, -17.6]]) kit.within([x, 0, z], x, () => spool(kit));
-    for (const [x, z] of [[-6.4, -14.6], [-5.75, -14.9], [-6.2, -15.3], [21.7, -7.6], [22.3, -7.9], [-25.6, -7.4]]) kit.within([x, 0, z], z, () => drum(kit));
-    kit.within([-24.8, 0, -17.2], 0.2, () => coils(kit)); kit.within([2.6, 0, -2.3], 0, () => coils(kit));
-    kit.within([-12.2, 0, -10.6], 0.35, () => forklift(kit));
-    for (const [x, z] of [[-26, -17.9], [-1.2, -18.6]]) kit.within([x, 0, z], 0, () => bollard(kit));
-    crane(kit);
-    edge(kit, side);
-  });
-  await rest();
+  // The same on both halves, with a rest between the containers: all of them at once is a quarter of a second
+  for (const side of [0, 1]) {
+    const half = fn => kit.within([0, 0, 0], side * PI, fn);
+    for (const [i, { at: [x, z], turn, long, hues, open }] of BOXES.entries()) {
+      half(() => kit.within([x, 0, z], turn, () => hues.forEach((hue, j) => container(kit, long, side ? { red: 'teal', blue: 'orange', green: 'red', orange: 'green', grey: 'white', white: 'grey', teal: 'wine', wine: 'blue' }[hue] : hue, j * TALL, { open: open && !j, seed: i * 3 + j + side }))));
+      await rest();
+    }
+    half(() => {
+      for (const [x, z, w, d] of PLATES) plate(kit, w, d, x, z);
+      for (const [x, z, turn] of [[-7.3, -2.9, 0], [3.6, -4.2, PI / 2], [18.9, -1.9, PI / 2], [-24.6, -1.6, 0], [28.2, -4.8, 0]]) kit.within([x, 0, z], turn, () => barrier(kit));
+      for (const [x, z, n, turn] of [[-17.6, -8.6, 2, 0.04], [0.8, -17.2, 2, -0.05], [11.4, -2.9, 1, 0.06], [20.4, -16.6, 2, 0], [-9.8, -17.4, 2, 0.03], [-28.6, -10.8, 1, -0.03]]) kit.within([x, 0, z], turn, () => crates(kit, n, side));
+      for (const [x, z] of [[-9.9, -7.0], [14.2, -12.2], [-19.4, -17.6]]) kit.within([x, 0, z], x, () => spool(kit));
+      for (const [x, z] of [[-6.4, -14.6], [-5.75, -14.9], [-6.2, -15.3], [21.7, -7.6], [22.3, -7.9], [-25.6, -7.4]]) kit.within([x, 0, z], z, () => drum(kit));
+      kit.within([-24.8, 0, -17.2], 0.2, () => coils(kit)); kit.within([2.6, 0, -2.3], 0, () => coils(kit));
+      kit.within([-12.2, 0, -10.6], 0.35, () => forklift(kit));
+      for (const [x, z] of [[-26, -17.9], [-1.2, -18.6]]) kit.within([x, 0, z], 0, () => bollard(kit));
+      crane(kit);
+      edge(kit, side);
+    });
+    await rest();
+  }
   await kit.finish();
 
   // ---- Light: cold floodlights from the crane, warm lamps between the containers

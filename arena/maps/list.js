@@ -7,4 +7,5 @@ export const MAPS = {
 };
 // What the menu shows of a map
 export const pictureOf = id => new URL(`./pictures/${id}.jpg`, import.meta.url).href;
-export const loadMap = async id => ({ id, ...(await MAPS[id].load()).default });
+// Some maps are different every time: their `default` makes one from a number. The same number is the same map
+export async function loadMap(id, seed) { const it = (await MAPS[id].load()).default; return { id, ...typeof it === 'function' ? it(seed) : it }; }

@@ -56,27 +56,26 @@ async function build(stage, base, m) {
   shed(kit);
   await rest();
   // ---- Everything around it, the north half and the same turned around
-  const at = (x, z, turn, fn) => kit.within([x, 0, z], turn, fn);
-  kit.twice(side => {
-    at(...CABIN.at, 0, () => cabin(kit, side));
+  for (const side of [0, 1]) {
+    const at = async (x, z, turn, fn) => { kit.within([0, 0, 0], side * PI, () => kit.within([x, 0, z], turn, fn)); await rest(); };
+    await at(...CABIN.at, 0, () => cabin(kit, side));
     // Logs as they came from the wood
-    at(-15.4, -7.6, PI / 2, () => logs(kit, { long: 6.4, rows: 5, wide: 6, seed: 3 + side }));
-    at(3.4, -12.6, 0, () => logs(kit, { long: 7.6, rows: 5, wide: 6, seed: 5 + side }));
-    at(24.4, -4.9, 0, () => logs(kit, { long: 4.6, rows: 3, wide: 5, seed: 8 + side }));
+    await at(-15.4, -7.6, PI / 2, () => logs(kit, { long: 6.4, rows: 5, wide: 6, seed: 3 + side }));
+    await at(3.4, -12.6, 0, () => logs(kit, { long: 7.6, rows: 5, wide: 6, seed: 5 + side }));
+    await at(24.4, -4.9, 0, () => logs(kit, { long: 4.6, rows: 3, wide: 5, seed: 8 + side }));
     // Sawn timber, stacked to dry: some to stand behind, some to jump over
-    for (const [x, z, turn, w, high, seed] of [[-9.6, -11.6, 0, 3.6, 1.1, 1], [-9.4, -14.6, 0, 3.6, 2.2, 2], [11.4, -8.4, PI / 2, 4, 2.2, 3], [12.2, -3.2, 0, 3, 1.1, 4], [-25.4, -8.6, 0, 3, 1.1, 5], [-20.8, -5.6, PI / 2, 3, 1.1, 6], [0, -7.6, 0, 3.2, 1.1, 7]]) at(x, z, turn, () => timber(kit, w, 1.15, high, seed + side));
-    rack(kit, side);
-    at(18.4, -4.2, 0, () => wagon(kit));
-    at(-3.6, -16.6, 0, () => heap(kit, 2.5, 1.5));
-    at(8.2, -16.2, 0.5, () => rock(kit, 1.25, 1.5, 4)); at(26.6, -14.9, 0.3, () => rock(kit, 1.5, 1.7, 9)); at(-18.2, -18.8, 1.1, () => rock(kit, 1, 1.05, 12)); at(-26.6, -4.6, 0.2, () => rock(kit, 1.1, 1.2, 17));
-    for (const [x, z] of [[-9.2, -6.0], [9.7, -5.9], [9.75, -6.6], [-18.2, -13.1]]) at(x, z, x, () => barrel(kit));
-    at(-12.2, -5.2, 0.1, () => pallet(kit)); at(6.4, -6.6, -0.08, () => pallet(kit, 5));
+    for (const [x, z, turn, w, high, seed] of [[-9.6, -11.6, 0, 3.6, 1.1, 1], [-9.4, -14.6, 0, 3.6, 2.2, 2], [11.4, -8.4, PI / 2, 4, 2.2, 3], [12.2, -3.2, 0, 3, 1.1, 4], [-25.4, -8.6, 0, 3, 1.1, 5], [-20.8, -5.6, PI / 2, 3, 1.1, 6], [0, -7.6, 0, 3.2, 1.1, 7]]) await at(x, z, turn, () => timber(kit, w, 1.15, high, seed + side));
+    await at(0, 0, 0, () => rack(kit, side));
+    await at(18.4, -4.2, 0, () => wagon(kit));
+    await at(-3.6, -16.6, 0, () => heap(kit, 2.5, 1.5));
+    await at(8.2, -16.2, 0.5, () => rock(kit, 1.25, 1.5, 4)); await at(26.6, -14.9, 0.3, () => rock(kit, 1.5, 1.7, 9)); await at(-18.2, -18.8, 1.1, () => rock(kit, 1, 1.05, 12)); await at(-26.6, -4.6, 0.2, () => rock(kit, 1.1, 1.2, 17));
+    for (const [x, z] of [[-9.2, -6.0], [9.7, -5.9], [9.75, -6.6], [-18.2, -13.1]]) await at(x, z, x, () => barrel(kit));
+    await at(-12.2, -5.2, 0.1, () => pallet(kit)); await at(6.4, -6.6, -0.08, () => pallet(kit, 5));
     // Stumps
-    for (const [x, z, r] of [[-24.6, -18.6, 0.4], [18.2, -12.3, 0.34], [-6.6, -18.2, 0.36], [27.4, -7.6, 0.42]]) at(x, z, x, () => stump(kit, r));
+    for (const [x, z, r] of [[-24.6, -18.6, 0.4], [18.2, -12.3, 0.34], [-6.6, -18.2, 0.36], [27.4, -7.6, 0.42]]) await at(x, z, x, () => stump(kit, r));
     // Lamp posts with a wire to the shed
-    at(-12.6, -8.8, 0, () => post(kit));
-  });
-  await rest();
+    await at(-12.6, -8.8, 0, () => post(kit));
+  }
   // ---- Trees: a few inside, a wood behind the fence
   const TINTS = [['#d9a52a', '#e3b93c', '#c98a1c'], ['#c4571b', '#d97a25', '#a83c14'], ['#b9a531', '#d0b63a', '#8f8f2c']], PINE = ['#54744a', '#5f8250', '#476a42'];
   for (const [i, [x, z, hue]] of strays.map(([x, z], i) => [i, [x, z, STRAY[floor(i / 2)][2]]])) {
