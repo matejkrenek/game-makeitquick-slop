@@ -75,7 +75,7 @@ await Promise.all((named.length ? named : Object.keys(SHOTS)).map(async id => {
   await page.route('**/only-project.js', async r => r.fulfill({ contentType: 'text/javascript', body: (await (await fetch(HOME + 'project.js')).text()).replace(/^start\(.*$/m, '') }));
   // Time goes only by tick()
   await page.addInitScript(() => {
-    localStorage.setItem('quality3d', 'high'); localStorage.setItem('film3d', 'off'); localStorage.setItem('settings', JSON.stringify({ grain: 0, map: 'sand', players: '3' })); localStorage.setItem('collection', JSON.stringify({ own: ['weapon:pump-shotgun'] }));
+    localStorage.setItem('quality3d', 'high'); localStorage.setItem('film3d', 'off'); localStorage.setItem('settings', JSON.stringify({ map: 'sand', players: '3' })); localStorage.setItem('collection', JSON.stringify({ own: ['weapon:pump-shotgun'] }));
     let asked = [], now = 1000;
     window.requestAnimationFrame = f => asked.push(f);
     window.cancelAnimationFrame = () => {};
@@ -102,7 +102,7 @@ await Promise.all((named.length ? named : Object.keys(SHOTS)).map(async id => {
       return window.stage = stage;
     };
     await (0, eval)(`({ ${shot} })`)[/^async (\w+)/.exec(shot)[1]]({ step, look, open });
-    stage.picture.look.grain = 0;
+    stage.picture.look.grain = stage.picture.look.film = 0;
     for (let i = 0; i < 2; i++) render.call(stage.picture, stage.scene, stage.person.camera, stage.person.heldCamera);
     return stage.canvas.toDataURL('image/webp', 0.84);
   }, SHOTS[id].toString());
