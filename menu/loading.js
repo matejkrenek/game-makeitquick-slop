@@ -18,7 +18,7 @@ const CSS = `
 .ds-load .shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s}
 .ds-load .shot img.here{opacity:1}
 .ds-load .shade{inset:0;background:linear-gradient(0deg,#0a120bf0,#0a120b00 46%),radial-gradient(120% 110% at 60% 40%,#0a100a00 45%,#0a100ab8)}
-.ds-load .grain{inset:0;background:${GRAIN};mix-blend-mode:overlay;opacity:.4}
+.ds-load .grain{inset:0;background:${GRAIN};mix-blend-mode:overlay;opacity:.15}
 .ds-load .what{left:calc(.0375*var(--w));bottom:calc(.05*var(--w))}
 .ds-load .map{display:table;position:relative;isolation:isolate;margin:0 0 calc(.012*var(--w)) .5em;padding:.36em .75em;font-size:max(11px,calc(.0105*var(--w)));color:#e6e4d8}
 .ds-load .map::before{content:"";position:absolute;inset:0;z-index:-1;background:#10120fe6;transform:skewX(-9deg)}

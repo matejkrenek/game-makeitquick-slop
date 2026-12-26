@@ -1,12 +1,12 @@
 # The pictures of the loading page: the hospital corridor and the logo, whose U is apart so that it can go over. Small ones are written right into index.html, as the variables --hall, --name and --u, and big ones that take their place a moment later are menu/pictures/loading/*.webp. Never published.
 #   python3 tools/ui/loading.py <folder> [--look=<folder>]      needs Pillow. --look only leaves the pictures in a folder
-# <folder> has corridor.png (16 : 9), rest.png and u.png (the logo in two pictures of the same size, clear around it). Every kB here is a kB before the first picture, so keep index.html under 70 kB
+# <folder> has corridor.png (16 : 9, by corridor.mjs), rest.png and u.png (the logo in two pictures of the same size, clear around it). Every kB here is a kB before the first picture, so keep index.html under 70 kB
 import base64, io, re, sys
 from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
-HALL, NAME, HALL_Q, NAME_Q = (1280, 720), 1000, 42, 72
-BIG_HALL, BIG_NAME, BIG_HALL_Q, BIG_NAME_Q = (2560, 1440), 2400, 74, 86
+HALL, NAME, HALL_Q, NAME_Q = (1280, 720), 1000, 30, 72
+BIG_HALL, BIG_NAME, BIG_HALL_Q, BIG_NAME_Q = (3840, 2160), 2560, 74, 86
 folder, look = Path(sys.argv[1]), next((a[7:] for a in sys.argv[2:] if a.startswith('--look=')), None)
 page = Path(__file__).resolve().parents[2] / 'index.html'
 

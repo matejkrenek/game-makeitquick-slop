@@ -3,15 +3,15 @@
 //   node tools/ui/maps.mjs [id ...] [--three=<folder>]          needs Playwright. --three = an unpacked npm package three, where its CDN cannot be reached
 import { createRequire } from 'node:module';
 import { MAPS } from '../../duel/maps/list.js';
-import { sizes, write } from './sizes.mjs';
+import { SCREEN, sizes, write } from './sizes.mjs';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const args = process.argv.slice(2), three = args.find(a => a.startsWith('--three='))?.slice(8), named = args.filter(a => !a.startsWith('--')), ids = named.length ? named : Object.keys(MAPS);
-const HOME = 'http://localhost:8080/', SIZE = { width: 2560, height: 1440 }, SMALL = [1280, 720];
+const HOME = 'http://localhost:8080/', SMALL = [1280, 720];
 
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const take = async id => {
-  const page = await browser.newPage({ viewport: SIZE });
+  const page = await browser.newPage(SCREEN);
   if (three) await page.route('https://cdn.jsdelivr.net/npm/three@*/**', r => r.fulfill({ path: `${three}/${r.request().url().split(/three@[^/]+\//)[1]}`, contentType: 'text/javascript' }));
   await page.route('**/maps.html', async r => {
     const html = await (await fetch(HOME)).text();
@@ -38,5 +38,5 @@ const take = async id => {
   await page.close();
   console.log(id);
 };
-await Promise.all(ids.map(take));
+for (const id of ids) await take(id);
 await browser.close();
