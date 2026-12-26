@@ -1,5 +1,5 @@
 # Puts the game for players on GitHub Pages after every change of main: only the game without editors, made by engine/tools/site.mjs.
-# After a change it waits until Pages are turned on in Settings, Pages, Source: GitHub Actions. Started by hand it always runs. While the engine is a private repository, the secret ENGINE_TOKEN has to hold a token that can read it.
+# After a change it waits until Pages are turned on in Settings, Pages, Source: GitHub Actions. Started by hand it always runs. A private repository has Pages only on a paid plan and a limit of minutes, so there it runs only by hand. While the engine is a private repository, the secret ENGINE_TOKEN has to hold a token that can read it.
 name: Pages
 
 on:
@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   build:
-    if: github.event_name == 'workflow_dispatch' || github.event.repository.has_pages
+    if: github.event_name == 'workflow_dispatch' || github.event.repository.has_pages && !github.event.repository.private
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
