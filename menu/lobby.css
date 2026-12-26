@@ -47,10 +47,14 @@
 .rules{display:grid;gap:.45cqw;color:var(--light);text-shadow:var(--shadow)}
 :is(.maps,.arsenal){display:grid;grid-template-columns:repeat(6,1fr);gap:.4cqw;margin-bottom:.4cqw}
 .ds-menu #panel :is(.maps,.arsenal) button{position:relative;height:4.4cqw;padding:0 .4cqw .3cqw;display:flex;align-items:flex-end;background:#0a100ab8 center/cover;font-size:max(8px,.85cqw);line-height:1.1;text-shadow:0 0 .3em #000,0 0 .3em #000}
-.ds-menu #panel :is(.maps,.arsenal) button::after{content:"";position:absolute;inset:0}
-.ds-menu #panel :is(.maps,.arsenal) button:hover{filter:brightness(1.3)}
-.ds-menu #panel :is(.maps,.arsenal) button[aria-checked=true]::after{box-shadow:inset 0 0 0 .22cqw var(--hot)}
+.ds-menu #panel :is(.maps,.arsenal) button:is(:hover,:focus-visible){filter:brightness(1.3);outline:none}
 .ds-menu #panel .arsenal button{height:4cqw;background:radial-gradient(70% 75% at 50% 38%,#4a4d45,#1b1e19 75%,#121410)}
+/* What is chosen is red, never framed. On a picture of a map it is the ground under the name */
+.ds-menu #panel :is(.maps,.arsenal) button[aria-checked=true]{background-color:var(--hot);color:var(--onhot)}
+.ds-menu #panel .arsenal button[aria-checked=true]{background:radial-gradient(70% 75% at 50% 38%,#d2604f,var(--hot) 80%)}
+.maps b{position:relative}
+.maps button[aria-checked=true]::before{content:"";position:absolute;inset:auto 0 0;height:1.55cqw;background:var(--hot)}
+.ds-menu #panel :is(.maps,.arsenal) button[aria-checked=true] b{text-shadow:none}
 .arsenal .pic{position:absolute;left:50%;top:37%;translate:-50% -50%}
 .arsenal .pic{filter:brightness(1.7) contrast(1.05)}
 .arsenal b{position:relative;white-space:nowrap}
