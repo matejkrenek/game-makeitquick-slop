@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { upright } from '../../duel/maps/large/kit.js';
 import { cube, cyl, drape, teddy } from './hospital-rooms.js';
-import { LIT, SHEETS as S, lit, sheet } from './hospital-pictures.js';
+import { LIT, SHEETS as S, lit, sheet, telly } from './hospital-pictures.js';
 import { WORDS, board } from './hospital-surfaces.js';
 import { FRAME, STEEL, bottle, tube } from './hospital-things.js';
 import { HIGH, SOUTH, T, middle, placeOf } from './plan.js';
@@ -46,7 +46,7 @@ export const HANG = {
   fuses: [0.7, 0.9, HIGH, (kit, rnd) => { kit.box('steel', 0.5, 0.66, 0.13, [0, 1.12, 0.065], { tint: '#7d8b83', edge: 0.01, hit: 'metal' }); kit.put('posters', sheet(S.voltage, 0.17, 0.22), [0, 1.5, 0.132], { uv: 'own' }); for (const u of [-0.14, 0.02, 0.12]) cyl(kit, 'steel', 0.016, HIGH - 1.78, [u, 1.78, 0.05], { tint: '#8d99a1', seg: 7 }); kit.box(rnd() < 0.5 ? 'lampRed' : 'lampGreen', 0.025, 0.025, 0.008, [0.16, 1.7, 0.133], { edge: 0, uv: 'own' }); }],
   pipes: [0.7, 0, HIGH, (kit, rnd) => { for (const [i, tint] of ['#8a4a36', '#9aa39c', '#5f7a6a'].entries()) { const u = -0.2 + i * 0.18, r = [0.05, 0.035, 0.06][i]; cyl(kit, 'steel', r, HIGH, [u, 0, 0.09], { tint, seg: 10, hit: 'metal' }); for (const y of [0.4, 1.9]) cyl(kit, 'steel', r + 0.016, 0.05, [u, y, 0.09], { tint: '#4a4f50', seg: 10 }); } kit.put('steel', new THREE.TorusGeometry(0.07, 0.01, 5, 14), [-0.2, 1.2, 0.17], { tint: '#a3261a' }); }],
   vent: [0.8, 2.3, 2.95, kit => { kit.box('steel', 0.66, 0.42, 0.03, [0, 2.44, 0.015], { tint: '#9aa39c', edge: 0.005 }); for (let i = 0; i < 7; i++) kit.put('dark', new THREE.BoxGeometry(0.58, 0.022, 0.006), [0, 2.5 + i * 0.05, 0.031]); }],
-  tv: [0.9, 1.7, 2.6, (kit, rnd) => { bar(kit, 'steel', [0, 2.45, 0.02], [0, 2.3, 0.2], 0.02, { tint: DARK }); kit.put('plastic', new THREE.BoxGeometry(0.72, 0.46, 0.06), [0, 2.2, 0.22], { turn: [0.16, 0, 0], tint: '#1d2122', hit: 'metal' }); kit.put('shown', lit(LIT.noise, 0.66, 0.39), [0, 2.195, 0.252], { uv: 'own', turn: [0.16, 0, 0] }); }],
+  tv: [0.9, 1.7, 2.6, (kit, rnd) => { bar(kit, 'steel', [0, 2.45, 0.02], [0, 2.3, 0.2], 0.02, { tint: DARK }); kit.put('plastic', new THREE.BoxGeometry(0.72, 0.46, 0.06), [0, 2.2, 0.22], { turn: [0.16, 0, 0], tint: '#1d2122', hit: 'metal' }); kit.put('telly', telly('flat', 0.66, 0.39), [0, 2.195, 0.252], { uv: 'own', turn: [0.16, 0, 0] }); }],
   cross: [0.5, 1.6, 2.4, kit => { kit.box('trim', 0.05, 0.5, 0.03, [0, 1.75, 0.02], { tint: '#4a3322' }); kit.box('trim', 0.28, 0.05, 0.03, [0, 2.06, 0.02], { tint: '#4a3322' }); }],
   glass: [1.1, 0.9, 2.6, kit => { kit.box('trim', 0.98, 1.6, 0.06, [0, 0.98, 0.03], { tint: '#4a3f36', edge: 0.01 }); kit.put('shown', lit(LIT.window, 0.86, 1.48), [0, 1.78, 0.062], { uv: 'own' }); }],
   // Walls nobody can hurt themselves on
@@ -67,7 +67,7 @@ export const ON = {
   staff: ['hooks', 'notices', 'picture', 'calendar', 'cupboard', 'hooks', 'poster', 'picture', 'plan'], isolation: ['padding', 'padding', 'padding', 'padding', 'padding', 'padding', 'padding', 'padding', 'cross', 'padding', 'padding', 'padding', 'body']
 };
 // Things that hide the wall behind them up to this height, others about 1.1 m
-const TALL = { locker: 2, wide: 2, files: 1.95, shelf: 2.1, long: 2.1, vending: 1.9, drawers: 2.3, tray: 2.3, curtain: 2.1, monitor: 1.7, fume: 3.1, stove: 3.1, xray: 2.6, bay: 2.1, care: 2, oxygen: 1.5, switchboard: 3.1, tank: 3.1, pump: 1.7, washers: 3.1, cubicles: 2.1, sinks: 2.05, urinals: 1.5, bookcase: 2.05, stacks: 2.1, stafflockers: 2, fridge: 2.05, buffet: 1.55, tv: 1.5, bunk: 1.8, kiosk: 1.7, altar: 3, boxes: 1.65, pallet: 1.15, heap: 1.5, balls: 1.5, ventilator: 1.5, dental: 2.1, pillar: 3.1, strapped: 1.7, dollhouse: 1.5, bench: 1.35, treadmill: 1.4, sofa: 0.95, cleaning: 1.5, bedside: 1.2, bed: 1.15, restraint: 1.15 };
+const TALL = { locker: 2, wide: 2, files: 1.95, shelf: 2.1, long: 2.1, vending: 1.9, drawers: 2.3, tray: 2.3, curtain: 2.1, monitor: 1.95, fume: 3.1, stove: 3.1, xray: 2.6, bay: 2.1, care: 2, oxygen: 1.5, switchboard: 3.1, tank: 3.1, pump: 1.7, washers: 3.1, cubicles: 2.1, sinks: 2.05, urinals: 1.5, bookcase: 2.05, stacks: 2.1, stafflockers: 2, fridge: 2.05, buffet: 1.55, tv: 1.5, bunk: 1.8, kiosk: 1.7, altar: 3, boxes: 1.65, pallet: 1.15, heap: 1.5, balls: 1.5, ventilator: 1.5, dental: 2.1, pillar: 3.1, strapped: 1.7, dollhouse: 1.5, bench: 1.35, treadmill: 1.4, sofa: 0.95, cleaning: 1.5, bedside: 1.2, bed: 1.15, restraint: 1.15 };
 
 // Both sides of every wall, with what is on them already: from, to, low and high
 function sidesOf({ edges, zones, items, gates }, written) {

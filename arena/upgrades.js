@@ -48,6 +48,7 @@ export const UPGRADES = {
 
   'lucky-charm': { group: 'luck', rarity: 'common', most: 3, name: 'Lucky charm', text: 'Rare upgrades come more often', gives: { luck: 1 } },
   'second-look': { group: 'luck', rarity: 'common', most: 3, name: 'Second look', text: 'Change the offer one more time', gives: { rerolls: 1 } },
+  'team-player': { group: 'luck', rarity: 'common', most: 4, name: 'Team player', text: 'Friends get 25 % of the boxes you take', gives: { gift: 0.25 }, needs: up => up.friends },
   'scavenger': { group: 'luck', rarity: 'common', most: 4, name: 'Scavenger', text: '+10 % brass', gives: { brass: 0.1 } },
 
   'glass-cannon': { group: 'curse', rarity: 'epic', most: 1, name: 'Glass cannon', text: 'Double damage, half the health', gives: { glass: 1 } },
@@ -59,8 +60,8 @@ export const SIZES = { small: ['common'], big: ['rare', 'epic'] };
 export const FINDS = 0.08;   // chance for each piece of luck that a card of a small offer is one of a big one
 export const REROLLS = 1;   // how many times the offer can be changed without any luck
 
-// health = of the player without any of it, wounded() = there is something to heal now, poor() = few rounds are left
-export function createUpgrades({ random = Math.random, health = () => 100, wounded = () => true, poor = () => true, table = UPGRADES } = {}) {
+// health = of the player without any of it, wounded() = there is something to heal now, poor() = few rounds are left, friends() = somebody else is in the game
+export function createUpgrades({ random = Math.random, health = () => 100, wounded = () => true, poor = () => true, friends = () => true, table = UPGRADES } = {}) {
   const has = new Map();
   let used = 0, last = [];   // rerolls that are gone, ids of the offer that is shown
   const sum = what => { let all = 0; for (const [id, n] of has) all += (table[id].gives?.[what] ?? 0) * n; return all; };
@@ -107,12 +108,14 @@ export function createUpgrades({ random = Math.random, health = () => 100, wound
     get hurts() { return 1 - sum('armour'); },                           // share of the harm the player gets
     get reload() { return 1 + sum('reload'); },
     get rounds() { return 1 + sum('rounds'); },
-    get wounded() { return wounded(); }, get poor() { return poor(); },
+    get wounded() { return wounded(); },
+    get friends() { return friends(); }, get poor() { return poor(); },
     get mends() { return sum('mends'); },                                // part of the whole health that comes back after a wave
     get carry() { return 1 + sum('carry'); },                            // times as many rounds beside the weapons
     get box() { return 1 + sum('box'); },                                // times what is in a box of rounds
     get sooner() { return 1 + sum('sooner'); },                          // times as often boxes of rounds come
     get thrift() { return sum('thrift'); },                              // share of the rounds left in a magazine that a reload keeps
+    get gift() { return Math.min(1, sum('gift')); },                     // part of a box that the others get too
     get aid() { return 1 + sum('aid'); },                                // times what first aid heals
     get steady() { return 0.85 ** sum('steady'); },                      // share of the recoil that is left
     get speed() { return 1 + sum('speed'); },
