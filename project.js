@@ -59,7 +59,8 @@ import { mechanics as svdMechanics } from './weapons/svd/mechanics.js';
 import { shooting as svdShooting } from './weapons/svd/shooting.js';
 import { hands as svdHands } from './weapons/svd/grips.js';
 import { deagle, deagleMagazine, firedCase50, round50 } from './weapons/desert-eagle/parts.js';
-import { adaptive, rooms, soundFolders } from './sound/cues.js';
+import { adaptive, rooms, soundFolders, touches } from './sound/cues.js';
+import { NEW_MENU } from './menu/switch.js';
 import { takes } from './sound/takes.js';
 import { akGrips, foregripObjects, ssgGrips, svdGrips } from './weapons/foregrips/foregrips.js';
 import { tables } from './data/tuning.js';
@@ -73,7 +74,7 @@ const sight = options => [{ id: 'sight', name: 'Sight', options }], grip = optio
 extend({
   project: { repo: 'matejkrenek/game-makeitquick-slop', hide: ['model', 'story', 'ui', 'world', 'cutscenes'], empty: true, ui: 'smooth' },   // the hidden views of the engine are for pixel art or not needed yet
   tables,   // numbers of weapons, characters and crates for the Database view
-  takes, adaptive, rooms, soundFolders: { ...soundFolders, 'Studio': studioSounds },
+  takes, adaptive, rooms, soundFolders: { ...soundFolders, ...NEW_MENU && touches, 'Studio': studioSounds },
   views: [
     { id: 'game', name: 'Game', icon: 'play', root: 'game', load: () => import('./game/view.js').then(m => m.createGameView) },
     { id: 'handling', name: 'Handling', icon: 'sound', root: 'handling', load: () => import('./handling/view.js').then(m => m.createHandlingView) },
