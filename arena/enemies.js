@@ -378,7 +378,7 @@ export async function createEnemies(stage, shooter, blood, { say, ear, onHurt, o
       for (let i = dead.length - 1; i >= 0; i--) if (dead[i].sunk > 0.5) clean(dead.splice(i, 1)[0]);
       for (const list of [live, dead]) for (const one of list) one.data.fall.update(dt);
       acid.update(dt, person, harm => onHurt(harm * wave.harm, null, 'acid'));
-      puppets.update(dt); crowd.update(dt); flesh.update(dt);
+      puppets.update(dt); crowd.update(dt, { watch: v.copy(p).setY(p.y + person.height) }); flesh.update(dt);
     },
     // Everybody who lies there goes away
     sweep() { for (const one of dead) one.sunk ||= 0.001; }
