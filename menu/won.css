@@ -1,12 +1,12 @@
 /* The note about a new achievement, see won.js. The card is .feat of achievements.css, only larger and always finished */
 .ds-won{z-index:5;display:block;pointer-events:none}
 .ds-menu.ds-won *{pointer-events:none}
-/* Dark, a light card disturbs in a fight */
-.ds-won{--u:min(1cqw,1.77778cqh);--base:#10140e;--thick:92%;--ink:#e6e4d8;--line:#e6e4d8;--hot:#e5523f}
+/* A brighter red, it is over the running game */
+.ds-won{--u:min(1cqw,1.77778cqh);--hot:#e5523f}
 .ds-won .feat{position:absolute;right:calc(1.6*var(--u));top:calc(6.9*var(--u));width:calc(24*var(--u));padding:calc(.6*var(--u)) calc(.7*var(--u));color:var(--ink);font-style:normal;font-weight:500;animation:won-in .42s cubic-bezier(.2,1.25,.4,1) both}
 .ds-won.low .feat{top:auto;bottom:calc(11*var(--u))}
-.ds-won .feat .what{grid-template-columns:calc(5.2*var(--u)) minmax(0,1fr);gap:calc(.8*var(--u))}
-.ds-won .feat .art{position:relative;overflow:hidden;width:calc(5.2*var(--u));height:calc(5.2*var(--u))}
+.ds-won .feat .what{grid-template-columns:calc(3.6*var(--u)) minmax(0,1fr);gap:calc(.8*var(--u))}
+.ds-won .feat .art{position:relative;overflow:hidden;width:calc(3.6*var(--u));height:calc(3.6*var(--u))}
 .ds-won .feat .art i{width:90%;height:90%;animation:won-flip .62s .14s cubic-bezier(.3,.7,.3,1) both}
 /* Light runs once over the picture */
 .ds-won .feat .art::after{content:"";position:absolute;inset:-20% 30%;background:linear-gradient(90deg,#fff0,#ffffffa6,#fff0);transform:translateX(-260%) skewX(-18deg);animation:won-light .6s .74s ease-in-out both}
