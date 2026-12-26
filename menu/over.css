@@ -16,7 +16,7 @@
 .men{width:100%;border-spacing:0;padding:.5cqw 1cqw .6cqw;table-layout:fixed}
 .men :is(th,td){padding:.3cqw 0;text-align:right;font-weight:inherit;font-variant-numeric:tabular-nums;white-space:nowrap}
 .men th:first-child{width:44%;text-align:left;overflow:hidden;text-overflow:ellipsis}
-#frame .men .face{display:inline-grid;width:2.1cqw;height:2.1cqw;margin-right:.7cqw;vertical-align:middle}
+.men .face{width:2.1cqw;height:2.1cqw;margin-right:.7cqw;vertical-align:middle}
 .men thead{font-size:max(8.5px,.82cqw);font-weight:500}.men tbody tr>*{border-top:1px solid color-mix(in srgb,var(--ink) 16%,transparent)}
 .men .side{font-size:1.35cqw;font-weight:800;font-style:italic}.men .first :is(td:nth-child(2)){color:var(--loud_)}
 .men tbody+tbody .side>*{border-top-width:.16cqw}

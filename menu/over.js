@@ -1,7 +1,8 @@
 // The pages after a game. `over`: how it ended, who did what and what it brought, for a duel, 2 v 2, free for all (duel-over), zombies (arena-over), assembly and the tutorial. `films`: the replays of a match as pictures (duel-films), a click plays one and the arrow in its corner saves it.
 // What they show is in the data of the stage: data.table as duel/board.js wants it, data.films as duel/finale.js makes them
 import { tr } from '../lang/index.js';
-import { BRASS, esc, number, pic, t } from './kit.js';
+import { avatar } from '../ui/avatars.js';
+import { BRASS, esc, number, t } from './kit.js';
 import { sign, signs } from './pause.js';
 import { taken } from './taken.js';
 
@@ -10,7 +11,7 @@ const said = value => esc(typeof value === 'number' ? number(value) : value);
 
 // ---- Who did what
 const DUEL = [['Points', 'points'], ['Kills', 'kills'], ['Deaths', 'deaths']], CROWD = [['Score', 'score'], ['Kills', 'kills'], ['Headshots', 'heads'], ['Falls', 'falls']];
-const row = (one, columns, first) => `<tr class="${one.me ? 'me' : ''} ${first ? 'first' : ''}"><th scope="row"><span class="face">${pic('mask-' + (one.mask ?? 'knit'), 2.1, 2.1)}</span>${esc(one.name)}</th>${columns.map(([, what]) => `<td>${said(one[what] ?? 0)}</td>`).join('')}</tr>`;
+const row = (one, columns, first) => `<tr class="${one.me ? 'me' : ''} ${first ? 'first' : ''}"><th scope="row"><canvas class="face" width="96" height="96" data-mask="${esc(one.mask ?? '')}"></canvas>${esc(one.name)}</th>${columns.map(([, what]) => `<td>${said(one[what] ?? 0)}</td>`).join('')}</tr>`;
 const head = (columns, name = '') => `<tr><th scope="col">${esc(name)}</th>${columns.map(([title]) => `<th scope="col">${t(title)}</th>`).join('')}</tr>`;
 function table({ sides, teams }, columns) {
   const most = Math.max(...sides.map(s => s.points ?? 0));
@@ -44,6 +45,9 @@ const MODES = {
   'tutorial-over': [tutorial, data => [AGAIN, crates(data), ['Choose a mode', 'modes'], LEAVE]]
 };
 
+// Pictures of players, once more a moment later while their sheet is on its way
+function faces(box) { const all = [...box.querySelectorAll('.face')].filter(c => !avatar(c.getContext('2d'), c.dataset.mask || undefined, 0, 0, 96)); if (all.length && box.isConnected) setTimeout(faces, 200, box); }
+
 let counted = null, clock = 0;   // the game whose brass was already counted up
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 function countUp(page) {
@@ -61,6 +65,7 @@ export const over = {
   draw(page) {
     const [draw, next] = MODES[page.id], { data } = page;
     page.box.innerHTML = draw(data);
+    faces(page.box);
     page.words(next(data).map(([name, ...rest]) => [t(name), ...rest]));
     countUp(page);
   }

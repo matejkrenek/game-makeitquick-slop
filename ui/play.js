@@ -2,7 +2,7 @@
 import { FINISH, trickOf } from '../arena/combo.js';
 import { GUARD, guardOf } from '../arena/guard.js';
 import { tr } from '../lang/index.js';
-import { avatar } from './avatars.js';
+import { avatar, faceOf } from './avatars.js';
 import { LIME as BLUE, WARM, capWidth, fitText, flat, keycap, lift, measure, wrap, write } from './draw.js';
 import { keys } from './keys.js';
 import { names } from './names.js';
@@ -139,7 +139,7 @@ export const elements = {
   },
   'hud-health': {
     name: 'Player', size: [105, 24], make: {}, props: [],
-    draw(g, b, el, { data, memory, dt }) { card(g, b, { name: names.now.me || tr('You'), mask: settings.now.mask, hp: data.hp, whole: data.max_hp, shields: data.shields, focus: data.shooter.focus }, memory, dt); }
+    draw(g, b, el, { data, memory, dt }) { card(g, b, { name: names.now.me || tr('You'), mask: faceOf(settings.now), hp: data.hp, whole: data.max_hp, shields: data.shields, focus: data.shooter.focus }, memory, dt); }
   },
   // Whom a player who fell watches, with the buttons that go to the others beside it. How they are watched is in the corner. data.watched = { name, mask, hp, max_hp, ...spectate.about }
   'hud-watched': {
