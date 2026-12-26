@@ -30,19 +30,19 @@ test('the offer can be changed only so many times, and then something else comes
   assert.equal(up.rerolls, REROLLS - 1);
   assert.equal(up.reroll(3), null);
   up.take('second-look');
-  assert.equal(up.rerolls, 2);
+  assert.equal(up.rerolls, 1);
 });
 test('luck brings rare ones more often', () => {
-  const share = luck => { const up = createUpgrades(); for (let i = 0; i < luck; i++) up.take('lucky-charm'); let rare = 0; for (let i = 0; i < 3000; i++) rare += up.offer(1)[0].rarity !== 'common'; return rare / 3000; };
-  const [none, all] = [share(0), share(3)];
-  assert.ok(Math.abs(none - 0.4) < 0.05 && all > none + 0.15, `${none} ${all}`);
+  const share = (luck, size, of) => { const up = createUpgrades(); for (let i = 0; i < luck; i++) up.take('lucky-charm'); let rare = 0; for (let i = 0; i < 3000; i++) rare += up.offer(1, size)[0].rarity === of; return rare / 3000; };
+  assert.ok(share(0, 'small', 'common') === 1 && share(0, 'big', 'common') === 0);
+  assert.ok(share(3, 'small', 'common') < 0.85 && share(3, 'big', 'epic') > share(0, 'big', 'epic') + 0.05);
 });
 test('what they make adds up, a curse halves the health', () => {
   const up = createUpgrades();
   let told = null; up.onTake = (...how) => { told = how; };
   up.take('thick-skin'); up.take('thick-skin'); up.take('hollow-points');
-  assert.ok(up.health === 140 && Math.abs(up.harm - 1.2) < 1e-9);
+  assert.ok(up.health === 120 && Math.abs(up.harm - 1.1) < 1e-9);
   assert.deepEqual(told, ['hollow-points', 1]);
   up.take('glass-cannon'); up.take('dinner-bell');
-  assert.ok(up.health === 70 && Math.abs(up.harm - 2.4) < 1e-9 && up.points === 1.5 && up.crowd === 1.4);
+  assert.ok(up.health === 60 && Math.abs(up.harm - 2.2) < 1e-9 && up.points === 1.5 && up.crowd === 1.4);
 });
