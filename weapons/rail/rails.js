@@ -44,7 +44,8 @@ export const RAILS = {
   'ak-47': railsOf({ parent: 'barrel', at: [-0.018, 0, -0.234], roll: LEFT, barrel: { high: 0.018, r: 0.0074 } }),
   'pump-shotgun': railsOf({ parent: 'magazine', at: [-0.018, 0, -0.33], roll: LEFT, barrel: { high: 0.018, r: 0.0123 } }),
   'ssg10': railsOf({ parent: 'barrel', at: [-0.021, 0, -0.225], roll: LEFT, barrel: { high: 0.021, r: 0.0155 } }),
-  'svd': railsOf({ parent: 'barrel', at: [-0.018, 0, -0.4], roll: LEFT, barrel: { high: 0.018, r: 0.0068 } })
+  'svd': railsOf({ parent: 'barrel', at: [-0.018, 0, -0.4], roll: LEFT, barrel: { high: 0.018, r: 0.0068 } }),
+  'm79': railsOf({ parent: 'barrel', at: [-0.0275, 0, -0.262], roll: LEFT, barrel: { high: 0.0275, r: 0.0238 } })
 };
 
 // The Objects view

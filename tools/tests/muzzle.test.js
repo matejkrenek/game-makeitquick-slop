@@ -5,10 +5,17 @@ import { readFileSync } from 'node:fs';
 import { createMuzzleDevice, soundSpeed } from '../../engine/3d/muzzle-device.js';
 import { createRecoil } from '../../engine/3d/recoil.js';
 import { hands } from '../../weapons/glock-19/grips.js';
+import { hands as rifleHands } from '../../weapons/ak-47/grips.js';
+import { mechanics as rifle } from '../../weapons/ak-47/mechanics.js';
+import { shooting as rifleShooting } from '../../weapons/ak-47/shooting.js';
+import { hands as pumpHands } from '../../weapons/pump-shotgun/grips.js';
+import { mechanics as pump } from '../../weapons/pump-shotgun/mechanics.js';
+import { shooting as pumpShooting } from '../../weapons/pump-shotgun/shooting.js';
+import { STATS } from '../../weapons/stats.js';
 import { mechanics } from '../../weapons/glock-19/mechanics.js';
 import { shooting } from '../../weapons/glock-19/shooting.js';
 import { fitting, fittingAt, lengthOf } from '../../range/fitting.js';
-import { DEVICES } from '../../weapons/muzzle/devices.js';
+import { DEVICES, LONG } from '../../weapons/muzzle/devices.js';
 import { createBrain } from '../../duel/brain.js';
 
 const source = name => readFileSync(new URL('../../' + name, import.meta.url), 'utf8');
@@ -92,18 +99,30 @@ test('every pistol has its own shot through every thing', () => {
   for (const what of ['quiet', 'compensator', 'brake', 'weight']) assert.ok(source('weapons/mac-10/mechanics.js').includes(`'${what}-fire': 'mac-${what}-fire'`), 'mac-' + what);
   for (const pre of ['', 'cz-', 'pdp-', 'colt-', 'mac-']) assert.ok(cues.includes(`...devices('${pre}'`), pre);
 });
+test('on the shotgun the choke keeps pellets together, the duckbill sends them to the sides, on a rifle the brake takes the kick', () => {
+  const on = (id, { mechanics, shooting }) => createMuzzleDevice(LONG[id], { body: shooting.body, speed: mechanics.bullet.speed / 1000 }), shotgun = { mechanics: pump, shooting: pumpShooting }, bill = on('duckbill', shotgun), choke = on('choke', shotgun), brake = on('brake', { mechanics: rifle, shooting: rifleShooting });
+  assert.ok(STATS.choke.spread <= 0.6 && choke.wide === 1 && choke.flat === 1);
+  assert.ok(bill.wide > 2 && bill.flat < 0.5 && !STATS.duckbill.spread);
+  assert.ok(brake.shove > 0.3 && brake.shove < 0.6 && brake.rise > 0.5 && brake.rise < 0.8, `${brake.shove} ${brake.rise}`);
+  for (const d of [bill, choke]) assert.ok(d.rise > 0.7 && d.rise <= 1 && d.heavy < 1.1, `${d.rise}`);
+  for (const [own, id] of [[pump, 'choke'], [pump, 'duckbill'], [rifle, 'brake']]) assert.ok(source('sound/cues.js').includes(`shot('${own.sounds[id + '-fire']}'`), id);
+  for (const { grips } of [rifleHands, pumpHands]) assert.ok(grips.some(g => g.id === 'muzzle-short'));
+  const names = JSON.parse(source('models/muzzle-long.gltf.json')).nodes.map(n => n.name);
+  for (const id in LONG) for (const n of [id, id + '_front', id + '_body']) assert.ok(names.includes(n), n);
+  for (const n of ['thread_shotgun', 'thread_rifle']) assert.ok(names.includes(n), n);
+});
 test('the model has every thing, its parts and the end where the bullet comes out', () => {
   const names = JSON.parse(source('models/muzzle.gltf.json')).nodes.map(n => n.name), text = source('weapons/muzzle/muzzles.js');
   for (const id in DEVICES) for (const n of [id, id + '_front']) assert.ok(names.includes(n), n);
-  for (const [, id] of text.matchAll(/part\('(\w+)', '/g)) assert.ok(names.includes(id), id);
+  for (const [, id] of text.matchAll(/part\('(\w+)', '/g)) assert.ok(names.includes(id) || JSON.parse(source('models/muzzle-long.gltf.json')).nodes.some(n => n.name === id), id);
   assert.ok(names.includes('muzzle_thread'));
   for (const [, id] of text.matchAll(/writing\('(\w+)'\)/g)) assert.ok(names.includes('markings_' + id), id);
 });
 test('it goes from the belt onto the barrel without a jump, and the same way back', () => {
-  for (const way of ['on', 'off']) {
-    let last = fittingAt(way, 0);
+  for (const way of ['on', 'off']) for (const belt of [undefined, [-0.12, -0.3, 0.5]]) {
+    let last = fittingAt(way, 0, undefined, belt);
     for (let t = 0.002; t <= lengthOf(); t += 0.002) {
-      const now = fittingAt(way, t);
+      const now = fittingAt(way, t, undefined, belt);
       assert.ok(Math.hypot(...now.at.map((x, i) => x - last.at[i])) < 0.006, `${way} ${t}`);
       assert.ok(Math.abs(now.turn[2] - last.turn[2]) < 0.05 && Math.abs(now.hand - last.hand) < 0.05, `${way} ${t}`);
       last = now;

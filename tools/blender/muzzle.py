@@ -7,14 +7,13 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from shapes import *
-from save import save
-from surface import make, plain, bake, final, unwrap
+from pack import look, pack
+from surface import make, plain
 
 args = sys.argv[1:]
 SIZE = int(args.pop(0)) if args and args[0].isdigit() else 2048
 start = time.time()
 reset()
-D = bpy.data.objects
 
 LONG, R = 138.0, 14.5       # the whole length, radius: just under the line over the sights of the Glock
 BACK, MOUNT, CAP = 2.6, 21.0, 119.0   # where it begins in front of the muzzle, where the mount and the tube end
@@ -23,13 +22,6 @@ FLAT = 13.75                # sides with the writing
 
 def around(n, r, start=0.0):
     return [(r * math.cos(start + 2 * math.pi * i / n), r * math.sin(start + 2 * math.pi * i / n)) for i in range(n)]
-
-
-def ring(outline, n=96, name='part'):
-    """As lathe(), but the (radius, y) outline is closed, so the middle stays open."""
-    k = len(outline)
-    verts = [(r * math.cos(2 * math.pi * i / n), y, r * math.sin(2 * math.pi * i / n)) for r, y in outline for i in range(n)]
-    return add(name, verts, [(a * n + i, a * n + (i + 1) % n, b * n + (i + 1) % n, b * n + i) for a in range(k) for b in ((a + 1) % k,) for i in range(n)])
 
 
 def tube():
@@ -159,61 +151,7 @@ GROUPS = {   # what belongs together and where the bullet comes out, mm
 
 for f in (tube, mount, cap, inside, thread, writing, compensator, brake, weight, bands, more_writing):
     f()
-objects = [D[n] for n in baked]
-for o in objects:
-    o.data.materials.clear()
-    o.data.materials.append(baked[o.name])
-unwrap(objects, 6 / SIZE)
-done = final('muzzle', bake('muzzle', objects, SIZE))
-for o in objects:
-    o.data.materials.clear()
-    o.data.materials.append(done)
-root = D.new('muzzle', None)
-bpy.context.scene.collection.objects.link(root)
-parts = [D['muzzle_thread']]
-parts[0].parent = root
-for name, (names, end) in GROUPS.items():
-    group, front = D.new(name, None), D.new(name + '_front', None)
-    for o in (group, front):
-        bpy.context.scene.collection.objects.link(o)
-    group.parent, front.location = root, (0, end, 0)
-    for o in (*(D[n] for n in names), front):
-        o.parent = group
-        parts.append(o)
-        if o.name.startswith('markings'):
-            o.data.materials.clear()
-            o.data.materials.append(white)
-for o in parts:
-    o.location *= 0.001
-    if o.data:
-        o.data.transform(Matrix.Scale(0.001, 4))
-bpy.ops.object.select_all(action='DESELECT')
-for o in (root, *(D[n] for n in GROUPS), *parts):
-    o.select_set(True)
-save('muzzle', use_selection=True, export_image_format='WEBP', export_image_quality=94)
-print(f'[{time.time() - start:5.1f} s]', sum(len(o.data.polygons) for o in parts if o.data), 'faces', flush=True)
+pack('muzzle', baked, ['muzzle_thread'], GROUPS, white, SIZE)
+print(f'[{time.time() - start:5.1f} s]', flush=True)
 if 'look' in args:
-    scene, cam = bpy.context.scene, bpy.data.objects.new('cam', bpy.data.cameras.new('cam'))
-    lamp = bpy.data.objects.new('lamp', bpy.data.lights.new('lamp', 'AREA'))
-    for o in (cam, lamp):
-        scene.collection.objects.link(o)
-    lamp.data.energy, lamp.data.size = 1.6, 0.4
-    lamp.location = (-0.2, 0.0, 0.35)
-    lamp.rotation_euler = (Vector((0, 0.07, 0)) - lamp.location).to_track_quat('-Z', 'Y').to_euler()
-    scene.world = bpy.data.worlds.new('w')
-    scene.world.use_nodes = True
-    scene.world.node_tree.nodes['Background'].inputs[0].default_value = (0.75, 0.77, 0.8, 1)
-    cam.data.clip_start, cam.data.lens = 0.001, 60
-    scene.camera = cam
-    scene.render.resolution_x, scene.render.resolution_y = 1000, 560
-    scene.cycles.samples = 24
-    for name in GROUPS:
-        far = 1.0 if name == 'suppressor' else 0.62
-        for n in GROUPS:
-            for o in D[n].children:
-                o.hide_render = n != name
-        middle = Vector((0, GROUPS[name][1] / 2000, 0))
-        cam.location = middle + Vector((-0.17, 0.13, 0.11)) * far
-        cam.rotation_euler = (middle - cam.location).to_track_quat('-Z', 'Y').to_euler()
-        scene.render.filepath = f'/tmp/muzzle-{name}.png'
-        bpy.ops.render.render(write_still=True)
+    look(GROUPS, 'muzzle')
