@@ -1,6 +1,11 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.57.0', date: '2026-12-26', changes: [
+    ['Against zombies, flips and other moves now protect you: the more different ones you link, the less zombies hurt you, up to 60 % less', 'Proti zombíkům tě teď salta a další triky chrání: čím víc různých navážeš, tím míň tě zombíci zraní, až o 60 %'],
+    ['During a flip and a second after it you take much less damage still, so you can get out of a crowd. Rolls, slides, dodges and vaults do it a little too', 'Při saltu a vteřinu po něm dostaneš ještě mnohem menší zranění, abys mohl z davu utéct. Trochu to umí i kotoul, skluz, úhyb a přeskok'],
+    ['Points in the zombie mode are only for killing zombies, moves do not multiply them any more. Best scores start again', 'Body jsou v zombie módu jen za zabití zombíků, triky je už nenásobí. Nejlepší skóre se počítá znovu od začátku']
+  ] },
   { version: '0.56.0', date: '2026-12-26', changes: [
     ['Zombies have their own music, seven new songs: eerie and quiet between waves, hard when they are close, and one for bosses', 'Zombíci mají vlastní hudbu, sedm nových skladeb: tichá a tísnivá mezi vlnami, tvrdá, když jsou blízko, a jedna pro bosse'],
     ['A song you pick yourself still plays to its end, and with shuffle off the new ones stay silent', 'Písnička, kterou si vybereš sám, dohraje do konce, a s vypnutým mícháním se nové nepouští']

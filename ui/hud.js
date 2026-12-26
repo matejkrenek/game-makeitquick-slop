@@ -1,6 +1,7 @@
 // Kinds of elements over the running game: health and rounds at the bottom, the wave at the top, weapons.
 // They read data.shooter (range/shooter.js) and plain values of the place: hp, max_hp, wave, left, score, plate
 import { FINISH, trickOf } from '../arena/combo.js';
+import { GUARD, guardOf } from '../arena/guard.js';
 import { tr } from '../lang/index.js';
 import { LIME, PALE, RED, WARM, capWidth, fitText, keycap, lift, flat, measure, silhouette, write } from './draw.js';
 import { keys } from './keys.js';
@@ -100,13 +101,13 @@ export const elements = {
       });
     }
   },
-  // The combo beside the sights: what the next kill is multiplied by, how long it still counts, the last moves. After a kill the points
+  // The combo beside the sights: what the next kill is multiplied by, or against zombies how much less harm the player gets, how long it still counts, the last moves. After a kill the points
   'hud-combo': {
     name: 'Combo', size: [120, 72], make: {}, props: [],
     draw(g, b, el, { data }) {
       const { combo, asked } = data.shooter;
       if (!combo || asked || data.board) return;   // cards of upgrades or the scoreboard are in its place
-      const { paid, lost, on, times, left, moves, beat, risk } = combo, pop = t => 1 + 0.35 * max(0, 1 - t / 0.16) ** 2;
+      const { paid, lost, on, times, left, moves, beat, risk, guards, harm } = combo, less = share => `−${Math.round(100 * share)} %`, worth = t => guards ? less(guardOf(t)) : `×${t.toFixed(1)}`, pop = t => 1 + 0.35 * max(0, 1 - t / 0.16) ** 2;
       if (paid) {
         const { age, points, kills } = paid;
         g.save(); g.globalAlpha *= min(1, (1 - age) / 0.25);
@@ -116,17 +117,18 @@ export const elements = {
         g.restore();
         if (!data.wave && !data.goes) return;   // nothing else goes on after the last kill of a round
       }
-      const y = b.y + (paid ? 46 : 0);
+      const y = b.y + (paid ? guards ? 55 : 46 : 0);
       if (!on) {
         if (lost?.repeated && !paid) {
-          g.save(); g.globalAlpha *= min(1, (1.1 - lost.age) / 0.3); large(g, `×${lost.times.toFixed(1)}`, b.x, y + 12, 1.3, RED);
+          g.save(); g.globalAlpha *= min(1, (1.1 - lost.age) / 0.3); large(g, worth(lost.times), b.x, y + 12, 1.3, RED);
           g.fillStyle = RED; g.fillRect(b.x - 3, y + 11.5, 50 * min(1, lost.age / 0.12), 2);
           write(g, 'Repeated', b.x, y + 32, { font: 'text', color: RED }); g.restore();
-        } else if (lost && !paid) { g.save(); g.globalAlpha *= max(0, 1 - lost.age / 0.5) * 0.6; large(g, `×${lost.times.toFixed(1)}`, b.x, y + 12 + 14 * lost.age, 1.2, PALE); g.restore(); }
+        } else if (lost && !paid) { g.save(); g.globalAlpha *= max(0, 1 - lost.age / 0.5) * 0.6; large(g, worth(lost.times), b.x, y + 12 + 14 * lost.age, 1.2, PALE); g.restore(); }
         return;
       }
       const color = times >= 3 ? WARM : times >= 2 ? LIME : PALE;
-      large(g, `×${times.toFixed(1)}`, b.x, y + 12, (1.35 + 0.12 * min(4, times - 1)) * pop(beat), color);
+      if (guards) write(g, 'Less damage', b.x, y - 5, { font: 'text' });
+      large(g, guards ? less(1 - harm) : worth(times), b.x, y + 12, (1.35 + 0.12 * min(4, times - 1)) * pop(beat), color);
       g.fillStyle = DARK; g.fillRect(b.x, y + 27, 64, 2.4);
       g.fillStyle = color; g.fillRect(b.x, y + 27, 64 * left, 2.4);
       if (risk) { const x = b.x + 70; write(g, tr('{0} again ends it', tr(risk)), x, y + 28, { font: 'text', color: RED }); }
@@ -134,7 +136,7 @@ export const elements = {
         g.save(); g.globalAlpha *= [1, 0.6, 0.35][i];
         const name = trickOf(id);
         write(g, name, b.x, y + 38 + i * 10.5, { font: 'text' });
-        if (more > 0) write(g, `+${more.toFixed(1)}`, b.x + measure(name, 'text') + 5, y + 38 + i * 10.5, { color });
+        if (more > 0) write(g, guards ? less(GUARD.each * more) : `+${more.toFixed(1)}`, b.x + measure(name, 'text') + 5, y + 38 + i * 10.5, { color });
         g.restore();
       });
     }

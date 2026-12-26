@@ -1,5 +1,5 @@
 // The best score on each map of the zombie mode, remembered in this browser. Without a map the best of all of them
-const KEY = 'zombies-best';
+const KEY = 'zombies-points';   // not zombies-best, those were multiplied by combos and nobody could beat them now
 const all = () => { try { return JSON.parse(localStorage.getItem(KEY)) ?? {}; } catch { return {}; } };
 export function bestScore(map = null) { const known = all(); return (map ? +known[map] : Math.max(0, ...Object.values(known).map(Number))) || 0; }
 // The furthest wave somebody got to on that map

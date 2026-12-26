@@ -38,6 +38,7 @@ import { bestScore, bestWave, keepBest, keepWave } from './best.js';
 import { finishOf, pointsOf } from './combo.js';
 import { createEnemies } from './enemies.js';
 import { gearOf } from './gear.js';
+import { guardOf } from './guard.js';
 import { AT, createJourney } from './journey.js';
 import { createLevels } from './levels.js';
 import * as maps from './maps/list.js';
@@ -81,13 +82,13 @@ export const screens = () => [
   graphicsScreen('arena-graphics', 'Zombies, graphics'),
   keysScreen('arena-keys', 'Zombies, keys'),
   controlsScreen('arena-controls', 'Zombies, controls', KEYS),
-  also(overScreen('arena-over', 'Zombies, over', '{result}', [['Wave', 'wave'], ['Bosses down', 'bosses'], ['Level', 'level'], ['Zombies down', 'kills'], ['Score', 'score'], ['Best score here', 'best'], ['Furthest wave here', 'furthest'], ['Best combo', 'combo'], ['Brass', 'earned']], [CRATES, ...others()]), ['upgrades-taken', at(254, 298, 336, 56)])
+  also(overScreen('arena-over', 'Zombies, over', '{result}', [['Wave', 'wave'], ['Bosses down', 'bosses'], ['Level', 'level'], ['Zombies down', 'kills'], ['Score', 'score'], ['Best score here', 'best'], ['Furthest wave here', 'furthest'], ['Best protection', 'combo'], ['Brass', 'earned']], [CRATES, ...others()]), ['upgrades-taken', at(254, 298, 336, 56)])
 ];
 const PICKS = { pick0: ['Digit1', 'Numpad1', 'Pad14'], pick1: ['Digit2', 'Numpad2', 'Pad12'], pick2: ['Digit3', 'Numpad3', 'Pad15'], swap: ['Digit4', 'Numpad4', 'Pad13'] };   // one of the upgrades, or others instead, as ui/levels.js says
 const LOOT = 0.4;   // of a magazine a zombie has on it, for Scrounger
 const BREATH = 1.1, AFTER = 4;   // s from the last zombie to the upgrades, s at least from the choice to the next wave
 const REST_OF_CHOICE = 250, FAR = 9, FEW = 5, BURNS = 0.4;   // ms a choice of a map has to stay before it is loaded, m from the player to a gate that is used, how many of the nearest ones are, s between two burns by acid
-const ALONE = [['Kills', 176, 'kills'], ['Headshots', 118, 'heads'], ['Score', 72, 'score'], ['Best combo', 10, 'combo']], TOGETHER = [['Kills', 174, 'kills'], ['Headshots', 118, 'heads'], ['Score', 76, 'score'], ['Falls', 46, 'falls'], ['Ping', 10, 'ping']];   // columns of the scoreboard, as duel/board.js wants them
+const ALONE = [['Kills', 176, 'kills'], ['Headshots', 118, 'heads'], ['Score', 72, 'score'], ['Best protection', 10, 'combo']], TOGETHER = [['Kills', 174, 'kills'], ['Headshots', 118, 'heads'], ['Score', 76, 'score'], ['Falls', 46, 'falls'], ['Ping', 10, 'ping']];   // columns of the scoreboard, as duel/board.js wants them
 const lobbied = screen => screen === 'arena-ready' || screen === 'arena-friend';
 const TELLS = 0.2, SAYS_OVER = 0.5;   // s between two messages how the game stands, s all of them lie there before it is over
 const LOBBY = ['walker', 'runner', 'brute', 'bloater'];   // who stands beside the first screen
@@ -121,7 +122,7 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
   } });
   const online = () => party.live && party.others.length > 0, runs = () => stage.data.begun && !lobby && !over && (!party.guest || joined);
   const focus = shooter.focus = createFocusing(shooter, { may: () => !over && !down, pays: () => 0.35 * upgrades.focus, ask: () => online() && (party.slow(), true), clock: () => online() ? party.now : null });   // there is always somebody to hit
-  const combo = shooter.combo = createComboing(shooter, { may: () => !over && !down, longer: () => upgrades.sum('combo') });
+  const combo = shooter.combo = createComboing(shooter, { may: () => !over && !down, longer: () => upgrades.sum('combo'), guards: true }), shield = () => combo.best > 1 ? `−${Math.round(100 * guardOf(combo.best))} %` : '';   // the best one of this game
   const achieved = achieve(shooter.sfx), tell = (...what) => { if (testing.counts) achieved(...what); }, witness = createWitness(shooter, { tell });   // for achievements
   // Points of this run bring levels, and each of them one of the upgrades after the wave
   const levels = createLevels({
@@ -403,7 +404,7 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
   // What everybody did in this game, while its key is held
   function showBoard(g, w, h, { data }) {
     if (!data.board || over) return;
-    const many = online(), me = { name: names.now.me || tr('You'), me: true, down, kills: data.kills, heads: data.heads, score: data.score, falls: data.falls, combo: combo.best > 1 ? `×${combo.best.toFixed(1)}` : '×1', ping: party.hosting ? 'host' : `${Math.round(party.ping * 1000)} ms` };
+    const many = online(), me = { name: names.now.me || tr('You'), me: true, down, kills: data.kills, heads: data.heads, score: data.score, falls: data.falls, combo: shield() || '0 %', ping: party.hosting ? 'host' : `${Math.round(party.ping * 1000)} ms` };
     const men = [me, ...!many ? [] : party.others.map(seat => { const o = party.of(seat), here = !!o?.present; return { name: nameOf(seat), down: !here || o.down, kills: o?.kills ?? 0, heads: o?.heads ?? 0, score: o?.score ?? 0, falls: o?.falls ?? 0, ping: !here ? 'in the menu' : seat === 0 ? 'host' : `${o.ping} ms` }; })].sort((a, b) => b.kills - a.kills || b.score - a.score);
     const title = [tr('Floor {0}', data.floor), data.wave ? tr('Wave {0}', data.wave) : ''].filter(Boolean).join('   ·   ');
     paintBoard(g, w, h, { title, columns: many ? TOGETHER : ALONE, sides: [{ men }], code: party.code, note: many ? tr('Killed together: {0}', men.reduce((n, m) => n + m.kills, 0)) : '', wide: 300 });
@@ -434,7 +435,7 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
   // one = who did it, null = the player or `acid` on the ground
   function hurt(harm, one = null, by = '') {
     if (over || down || testing.peace && !party.guest && (one || by)) return;
-    if (one || by) { if (powers.saves(by !== 'acid')) return; harm *= upgrades.hurts; }
+    if (one || by) { if (powers.saves(by !== 'acid')) return; harm *= upgrades.hurts * combo.harm; }
     harmed += harm;
     if (by === 'acid') { burnt += harm; if (burning > 0) return; harm = burnt; burnt = 0; burning = BURNS; }
     const { data, person } = stage;
@@ -450,7 +451,7 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
     over = true;
     const { data } = stage, record = settle();
     data.result = why;
-    data.combo = combo.best > 1 ? `×${combo.best.toFixed(1)}` : tr('none');
+    data.combo = shield() || tr('none');
     data.best = record ? tr('{0}, a new one', data.score) : before;
     data.furthest = bestWave(place.id);
     shooter.letGo();
@@ -594,9 +595,9 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
             need.killed(one.data.kind.health * one.data.grown.health); s.data.score += Math.round(one.data.kind.points * upgrades.points / 2);
             return;
           }
-          const play = combo.play(), how = finishOf(strike ?? shooter.kind.id, part), points = Math.round(pointsOf(play.times, { by: how, base: one.data.kind.points }) * upgrades.points);
+          const play = combo.play(), how = finishOf(strike ?? shooter.kind.id, part), points = Math.round(pointsOf(1, { by: how, base: one.data.kind.points }) * upgrades.points);
           need.killed(one.data.kind.health * one.data.grown.health);
-          s.data.kills++; if (how === 'head') s.data.heads++; s.data.score += points; combo.pays(points, { ...play, by: how });
+          s.data.kills++; if (how === 'head') s.data.heads++; s.data.score += points; combo.pays(points, { times: 1, by: how });
           if (part === 'head' && !strike) for (let i = upgrades.sum('heads'); i > 0; i--) shooter.gain(0);
           if (strike && upgrades.sum('looting')) gains(upgrades.sum('looting')); else if (Math.random() < upgrades.sum('loot')) gains(LOOT);
           if (doing) witness.kill({ ...doing, headless: one.gone.has('head'), strike, part, play, far: one.position.distanceTo(s.person.position), hp: s.data.hp / s.data.max_hp, foe: Object.keys(KINDS).find(id => KINDS[id] === one.data.kind) });

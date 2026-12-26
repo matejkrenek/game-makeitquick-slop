@@ -42,7 +42,7 @@ export const UPGRADES = {
   'rebound': { group: 'move', rarity: 'rare', most: 1, name: 'Rebound', text: 'Jumping off a wall loads your weapons', gives: { rebound: 1 } },
   'shockwave': { group: 'move', rarity: 'rare', most: 2, name: 'Shockwave', text: 'Landing a flip throws zombies away', gives: { wave: 1 } },
 
-  'showman': { group: 'style', rarity: 'common', most: 4, name: 'Showman', text: 'Half a second more to continue a combo', gives: { combo: 0.5 } },
+  'showman': { group: 'style', rarity: 'common', most: 4, name: 'Showman', text: 'Moves protect you half a second longer', gives: { combo: 0.5 } },
   'flow': { group: 'style', rarity: 'common', most: 5, name: 'Flow', text: 'Focus fills 15 % faster', gives: { focus: 0.15 } },
   'steel-toe': { group: 'style', rarity: 'rare', most: 1, name: 'Steel toe', text: 'One kick kills weaker zombies', gives: { boot: 1 } },
 
