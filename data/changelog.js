@@ -1,6 +1,11 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.30.0', date: '2026-12-26', changes: [
+    ['Levels in the zombie mode: points fill them, the more style the faster', 'Levely v zombie módu: plní je body, čím víc stylu, tím rychleji'],
+    ['Every level brings one of three upgrades after the wave, chosen by 1, 2 and 3, and it lasts until you fall', 'Za každý level si po vlně vybereš jedno ze tří vylepšení klávesami 1, 2 a 3 a platí, dokud nepadneš'],
+    ['A pause and the end of the game show what you have', 'Pauza i konec hry ukážou, co všechno máš']
+  ] },
   { version: '0.29.0', date: '2026-12-26', changes: [
     ['Zombies get tougher with every wave: more health, stronger blows and less rest between them', 'Zombíci jsou s každou vlnou tužší: víc životů, silnější rány a mezi nimi míň oddechu'],
     ['The tougher they are, the more their eyes glow', 'Čím jsou tužší, tím víc jim svítí oči']
