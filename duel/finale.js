@@ -12,7 +12,6 @@ import { tr } from '../lang/index.js';
 import { write } from '../ui/draw.js';
 import { result as scores, skip } from '../ui/footage.js';
 import { keys } from '../ui/keys.js';
-import { NEW_MENU } from '../menu/switch.js';
 import { settings } from '../ui/settings.js';
 import { OTHERS } from './match.js';
 import { pairOf } from './pair.js';
@@ -208,7 +207,7 @@ export function createFinale(stage, { film, foes, body, shooter, rise, place, fr
     if (v) {
       making = true;
       v.stop().then(blob => {
-        if (turn === mine) videos.set(scene, { blob, busy: false, name: `${NEW_MENU ? 'deadstunt' : 'make-it-quick'}-${scene ? `round-${scene.round}` : scoreOf(result).join('-')}.${v.ext}` });
+        if (turn === mine) videos.set(scene, { blob, busy: false, name: `deadstunt-${scene ? `round-${scene.round}` : scoreOf(result).join('-')}.${v.ext}` });
         return note;
       }, e => { console.error(e); if (turn === mine && hidden) jobs = jobs.filter(j => j !== scene); return hidden ? NOTE.failed : note; }).then(said => { making = false; if (turn === mine) tell(said); });
     }

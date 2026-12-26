@@ -1,0 +1,9 @@
+/* The weapons that can be taken apart, up to three in a row */
+.p-pick #panel{display:flex;flex-wrap:wrap;gap:.7cqw;align-content:start}
+.p-pick #panel .arm{position:relative;flex:none;display:flex;flex-direction:column;width:22cqw;height:12.6cqw;padding:.9cqw 1.2cqw 1cqw;text-align:left;color:var(--ink);line-height:1.15;background-image:radial-gradient(70% 75% at 50% 42%,#ffffff2b,#fff0);transition:background-color .12s,box-shadow .12s}
+.p-pick .arm .pic{margin:auto;transition:transform .16s}
+.p-pick .arm b{font-size:1.7cqw;font-weight:800;font-style:italic}
+.p-pick #panel .arm:is(:hover,:focus-visible){background-color:#23271f;box-shadow:inset 0 0 0 .2cqw var(--hot)}
+.p-pick .arm:is(:hover,:focus-visible) .pic{transform:scale(1.07)}
+/* The table under it is bright */
+.p-pick #shade{display:block;background:linear-gradient(90deg,#0a120bd9,#0a120b80 60%,#0a120b40)}

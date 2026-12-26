@@ -1,4 +1,4 @@
-// Music of the whole game: one player for all places, so that a song goes on from the menu to a fight and back. What plays is chosen by the player in ui/player.js, songs are in sound/songs.js and the player adds own ones
+// Music of the whole game: one player for all places, so that a song goes on from the menu to a fight and back. What plays is chosen by the player in menu/song.js, songs are in sound/songs.js and the player adds own ones
 //   music.menu(true) = a menu is open and the song is heard whole, music.menu(true, true) = only a pause, in the game it follows how tense it is: every frame music.feel(tensionOf(...), rest), music.update(dt)
 //   music.menu(yes, pause, true) = zombies: they have phonk of their own (sound/zombies.js) with phases that follow what happens (game/drops.js), unless the player picked a song or turned shuffle off. Then music.feel(tension, rest, health of the boss from 1 to 0 or null)
 //   rest = between two rounds or waves, music.end(won) = the game ended. Only the main theme (game/theme.js) knows these two: it changes its phases, other songs only their loudness

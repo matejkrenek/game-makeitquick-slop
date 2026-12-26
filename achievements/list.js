@@ -1,5 +1,5 @@
 // What the player can achieve. Only data and arithmetic, runs in Node. How `on`, `when`, `each`, `best` and `goal` work is in lib/achievements.js of the engine.
-// A new one = a line here: its id is saved and must never change, rank = the colour of its medal and what it pays (PRIZES in collection/rewards.js), icon = one of ui/medals.js, with = what goes into {0} of the note.
+// A new one = a line here: its id is saved and must never change, rank = the colour of its medal and what it pays (PRIZES in collection/rewards.js), icon = a picture in ui/pictures/achievements.js, with = what goes into {0} of the note.
 // What has happened: 'kill' is made by witness.js, 'own', 'round', 'match', 'wave', 'burst', 'crash', 'crate' and 'build' where they happen, see README
 import { FINISH, kindOf } from '../arena/combo.js';
 import { STRIKES } from '../arena/strikes.js';

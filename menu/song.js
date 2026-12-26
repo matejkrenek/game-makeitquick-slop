@@ -1,4 +1,4 @@
-// The song in the corner of the menu: its picture, name and author. What it can do comes over it with the mouse or a focus. The player of the pauses (ui/player.js) does the same
+// The song in the corner of the menu: its picture, name and author. What it can do comes over it with the mouse or a focus.
 import { music } from '../game/music.js';
 import { coverOf } from '../ui/cover.js';
 import { DOES } from '../ui/player.js';

@@ -1,5 +1,5 @@
 // The playlist of the game: songs that may be shared (drum and bass, industrial, phonk, pop and rap), whole songs in songs/<id>.mp4 made by tools/sound/songs.py.
-// The author, the licence and the page of the song must be seen wherever it is played (CC BY), ui/player.js shows them. A new song = a line in SONGS there and a line here
+// The author, the licence and the page of the song must be seen wherever it is played (CC BY), menu/song.js shows them. A new song = a line in SONGS there and a line here
 const DIR = new URL('./songs/', import.meta.url).href, HOME = 'https://freemusicarchive.org/music/', FREE = 'CC0 1.0';
 export const STOCK = 'https://www.free-stock-music.com/', BY = 'CC BY 4.0', BY3 = 'CC BY 3.0';
 export const song = (id, title, by, licence, page) => ({ id, title, by, licence, page: new URL(page, HOME).href, url: `${DIR}${id}.mp4` });

@@ -1,4 +1,4 @@
-// The crate that is opened on the screen Crates (ui/crates.js): it stands in the lane of the range. When it is opened it shakes, becomes better and better in its colour, and what is in it rises over it. Times are in collection/opening.js.
+// The crate that is opened on the page Crates (menu/crates.js): it stands in the lane of the range. When it is opened it shakes, becomes better and better in its colour, and what is in it rises over it. Times are in collection/opening.js.
 //   const crate = createCrate(stage, { play, fade, onShown }); crate.show(true); crate.look(dt) every picture of that screen; crate.open(item); crate.knock(); crate.skip(); crate.close()
 import * as THREE from 'three';
 import { box } from 'engine';
