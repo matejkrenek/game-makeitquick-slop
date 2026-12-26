@@ -42,11 +42,14 @@ export const CREDITS = [
     row('Photographed surfaces', 'Poly Haven', FREE, 'https://polyhaven.com'),
     row('', 'ambientCG', FREE, 'https://ambientcg.com'),
     row('X-rays', 'Mikael Häggström, Sbks medicos', FREE, 'https://commons.wikimedia.org'),
+    row('Logo on a poster in the hospital', 'STRAFTAT, Sirius and Léonard Lemaitre', '', 'https://store.steampowered.com/app/2386720/STRAFTAT'),
     row('Base of the body and hands', 'MakeHuman', FREE, 'http://www.makehumancommunity.org'),
     row('Photos weapons were drawn after', 'Rama, Land68, Fdik, Shistorybuff and others', 'Wikimedia', 'https://commons.wikimedia.org'),
     row('Fonts', 'Barlow, Jeremy Tribby', OFL, 'https://github.com/jpt/barlow'),
     row('', 'Saira, Omnibus-Type', OFL, 'https://github.com/Omnibus-Type/Saira'),
     row('', 'Inter, Rasmus Andersson', OFL, 'https://rsms.me/inter/'),
+    row('', 'Fonts of the posters: Anton, Archivo, Shrikhand, Roboto Slab, Playfair Display, Reenie Beanie', OFL, 'https://fonts.google.com'),
+    row('', 'Permanent Marker, Font Diner', 'Apache 2.0', 'https://fonts.google.com/specimen/Permanent+Marker'),
     row('3D graphics', 'three.js', 'MIT', 'https://threejs.org')
   ] },
   { name: 'Licences', rows: [

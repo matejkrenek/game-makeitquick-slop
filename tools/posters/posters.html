@@ -1,0 +1,160 @@
+<!doctype html><meta charset="utf-8"><title>Papers of the hospital</title>
+<!-- One <section> is one paper of 672 x 896, its id is its name in SHEETS of arena/maps/hospital-pictures.js. See README of the game, Hospital -->
+<link rel="stylesheet" href="fonts.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#555;display:flex;flex-wrap:wrap;gap:20px;width:2800px}
+section{position:relative;width:672px;height:896px;overflow:hidden;font-family:Archivo;color:#1b1b1b;flex:none}
+section.plate{background:none}
+section>*{position:absolute}
+.c{left:0;right:0;text-align:center}
+b,h1,h2{font-weight:inherit}
+svg{overflow:visible}
+</style>
+
+<section id="eyes" style="background:#f3f1e8;font-family:'Roboto Slab';font-weight:700">
+  <div class="c" style="top:26px;font:600 15px Archivo;letter-spacing:.32em">VISUAL ACUITY TEST &nbsp;·&nbsp; READ AT 6 METRES</div>
+  <div id="rows"></div>
+  <div style="left:60px;right:60px;top:494px;height:8px;background:#2d8a4c"></div><div style="left:60px;right:60px;top:690px;height:8px;background:#c1272d"></div>
+  <div class="c" style="bottom:22px;font:600 13px Archivo;letter-spacing:.14em;color:#555">COVER ONE EYE. KEEP THE OTHER ONE ON THE DOOR.</div>
+</section>
+
+<section id="smoking" class="plate">
+  <div style="inset:0;background:#f4f2ea;border-radius:34px;border:14px solid #c3161c;box-shadow:inset 0 0 0 5px #f4f2ea"></div>
+  <svg style="left:86px;top:70px" width="500" height="500" viewBox="-250 -250 500 500">
+    <g><rect x="-172" y="4" width="238" height="46" fill="#1c1c1c"/><rect x="74" y="4" width="22" height="46" fill="#1c1c1c"/><rect x="104" y="4" width="22" height="46" fill="#1c1c1c"/>
+    <path d="M85 -8c0-34-46-26-46-58 0-20 18-26 14-46M116 -8c2-52-40-46-40-74 0-22 16-24 14-44" fill="none" stroke="#1c1c1c" stroke-width="15" stroke-linecap="round"/></g>
+    <circle r="205" fill="none" stroke="#c3161c" stroke-width="46"/><path d="M-145 -145L145 145" stroke="#c3161c" stroke-width="46"/></svg>
+  <div class="c" style="top:590px;font:400 122px/1 Anton;letter-spacing:.01em">NO SMOKING</div>
+  <div class="c" style="top:735px;font:700 30px/1.25 'Barlow Condensed';letter-spacing:.05em">OXYGEN IN USE ON THIS FLOOR<br>FINE UP TO 500 € &nbsp;·&nbsp; OR ONE EYEBROW</div>
+</section>
+
+<section id="calendar" style="background:#faf8f1">
+  <img src="pictures/autumn.webp" style="left:0;top:0;width:672px;height:392px;object-fit:cover">
+  <div style="left:0;right:0;top:0;height:34px;background:repeating-linear-gradient(90deg,transparent 0 14px,#2a2a2a 14px 19px,transparent 19px 28px);-webkit-mask:linear-gradient(#000 60%,transparent 60%)"></div>
+  <div style="left:28px;top:404px;font:italic 600 66px/1 'Playfair Display';color:#9c2a1c">October</div><div style="right:30px;top:424px;font:600 17px Archivo;letter-spacing:.12em;color:#777;text-align:right">KRENEK SAWMILL<br>WE CUT ANYTHING</div>
+  <div id="days"></div>
+</section>
+
+<section id="voltage" class="plate">
+  <div style="inset:0;background:#f4c20d;border-radius:30px;border:16px solid #111;box-shadow:inset 0 0 0 6px #f4c20d"></div>
+  <svg style="left:76px;top:50px" width="520" height="470" viewBox="0 0 520 470"><path d="M260 26L494 440H26Z" fill="none" stroke="#111" stroke-width="38" stroke-linejoin="round"/><path d="M296 124L196 288H256L226 366L212 356L222 412L268 380L252 374L330 246H270L322 128Z" fill="#111"/></svg>
+  <div style="left:16px;right:16px;top:540px;height:176px;background:#111"></div>
+  <div class="c" style="top:566px;font:400 112px/1.12 Anton;color:#f4c20d;white-space:nowrap">HIGH VOLTAGE</div>
+  <div class="c" style="top:738px;font:700 62px/1 'Barlow Condensed';letter-spacing:.03em">DANGER OF DEATH</div>
+  <div class="c" style="top:804px;font:700 29px/1 'Barlow Condensed';letter-spacing:.05em">22 000 V &nbsp;·&nbsp; IT WILL HURT THE WHOLE TIME</div>
+</section>
+
+<section id="danger" class="plate">
+  <div style="inset:0;background:#ef8a12;border-radius:30px;border:16px solid #111;box-shadow:inset 0 0 0 6px #ef8a12"></div>
+  <svg style="left:96px;top:58px" width="480" height="470" viewBox="-240 -240 480 470"><defs><mask id="bio"><rect x="-300" y="-300" width="600" height="600" fill="#fff"/><g id="cuts"></g></mask></defs>
+    <g mask="url(#bio)" fill="#111" id="rings"></g><g id="over"></g></svg>
+  <div style="left:16px;right:16px;top:540px;height:176px;background:#111"></div>
+  <div class="c" style="top:556px;font:400 134px/1.06 Anton;color:#ef8a12;letter-spacing:.03em">BIOHAZARD</div>
+  <div class="c" style="top:738px;font:700 58px/1 'Barlow Condensed';letter-spacing:.03em">AUTHORISED STAFF ONLY</div>
+  <div class="c" style="top:804px;font:700 29px/1 'Barlow Condensed';letter-spacing:.05em">IF THE SAMPLE KNOCKS, DO NOT ANSWER</div>
+</section>
+
+<section id="pills" style="background:#f6d9cf">
+  <div style="inset:0;background:radial-gradient(circle at 50% 44%,#fff3e8 0 150px,transparent 151px),repeating-conic-gradient(from 0deg at 50% 44%,#f6b8ad 0 7.5deg,#f9d8ca 0 15deg)"></div>
+  <div class="c" style="top:30px;font:400 100px/.94 Shrikhand;color:#b3243b;text-shadow:4px 4px 0 #fff3e8">Sleep in.<br>For ever.</div>
+  <div style="left:74px;top:250px;width:500px;height:286px;transform:rotate(-7deg)" id="pack">
+    <div style="position:absolute;left:0;top:26px;width:360px;height:210px;background:linear-gradient(115deg,#fff,#e9eef3);border-radius:5px;box-shadow:14px 20px 26px rgba(90,20,20,.35)"></div>
+    <div style="position:absolute;left:360px;top:26px;width:34px;height:210px;background:#c9d2da;transform:skewY(-36deg);transform-origin:0 0"></div><div style="position:absolute;left:0;top:1px;width:360px;height:25px;background:#f5f8fa;transform:skewX(-54deg);transform-origin:0 100%"></div>
+    <div style="position:absolute;left:0;top:26px;width:360px;height:62px;background:#1d3f8f"></div><div style="position:absolute;left:18px;top:32px;font:400 52px/1 'Archivo Black';color:#fff;letter-spacing:-.03em">NOKIDZ<sup style="font-size:20px;vertical-align:22px">®</sup></div>
+    <div style="position:absolute;left:18px;top:102px;font:800 25px/1.2 Archivo;color:#1d3f8f">Silentium 500 mg</div><div style="position:absolute;left:18px;top:138px;font:600 17px/1.35 Archivo;color:#444">28 film-coated tablets<br>For owners of a white sofa</div>
+    <div style="position:absolute;left:300px;top:-22px;width:104px;height:104px;border-radius:50%;background:#e23b4e;color:#fff;font:800 17px/1.05 Archivo;text-align:center;padding-top:33px;transform:rotate(12deg)">99.9 %<br>QUIET</div>
+    <div id="blister" style="position:absolute;left:236px;top:196px;width:300px;height:122px;border-radius:12px;background:linear-gradient(130deg,#dfe4e8,#a9b2b9 45%,#eef1f3 60%,#b4bcc3);transform:rotate(9deg);box-shadow:8px 12px 18px rgba(90,20,20,.35)"></div>
+  </div>
+  <div style="left:36px;right:36px;top:592px;height:178px;background:#fff8f0;border:4px solid #b3243b;border-radius:14px"></div>
+  <div style="left:58px;top:604px;font:800 25px Archivo;color:#b3243b">SIDE EFFECTS MAY INCLUDE</div>
+  <div style="left:58px;top:640px;width:560px;columns:2;column-gap:24px;font:600 20px/1.5 Archivo">• savings<br>• hobbies<br>• hot coffee<br>• a second holiday<br>• 8 hours of sleep<br>• a call from your mother<br>• naming a plant<br>• getting a dog</div>
+  <div class="c" style="top:784px;font:italic 700 34px/1 'Playfair Display';color:#7c1626">Ask the couple with twins next door.</div>
+  <div class="c" style="top:836px;font:600 13px/1.4 Archivo;color:#7c1626">Not a real medicine. Read the leaflet, nobody will interrupt you.<br>Do not take with a nephew.</div>
+</section>
+
+<section id="scale" style="background:#fdfdf8">
+  <div style="left:0;right:0;top:0;height:150px;background:#0f7c8a"></div>
+  <div style="left:32px;top:22px;font:800 58px/1 Archivo;color:#fff;letter-spacing:-.02em">Pain scale</div><div style="left:34px;top:90px;font:600 25px/1 Archivo;color:#c8f0ee">Gen Z edition. Show the nurse how bad it is</div>
+  <div style="right:34px;top:30px;width:88px;height:88px;background:#fff;border-radius:18px"><svg width="88" height="88"><path d="M34 14h20v20h20v20H54v20H34V54H14V34h20z" fill="#0f7c8a"/></svg></div>
+  <div id="faces"></div>
+  <div style="left:0;right:0;bottom:0;height:70px;background:#eef3f1"></div><div class="c" style="bottom:20px;font:600 20px/1.3 Archivo;color:#35565a">“I’m fine” is not on the scale. We checked. You are at 8.</div>
+</section>
+
+<section id="grass" style="background:#eef4e4">
+  <div class="c" style="top:30px;font:400 124px/.9 'Archivo Black';letter-spacing:-.05em;color:#1c4a22">Touch<br>grass<span style="font:800 34px Archivo;letter-spacing:0;vertical-align:58px">®</span></div>
+  <div class="c" style="top:264px;font:600 25px Archivo;color:#3c6b3a">Fast relief from 11 hours of screen time</div>
+  <div style="left:116px;top:318px;width:440px;height:330px;border-radius:30px;background:linear-gradient(135deg,#f7f9fa,#c5ccd0 40%,#fff 55%,#b9c1c6);box-shadow:0 20px 34px rgba(20,60,20,.35)" id="lawn"></div>
+  <div style="left:44px;top:676px;font:800 23px/1.42 Archivo;color:#1c4a22">HOW TO USE<div style="font-weight:600">1. Put the phone down. No, down.<br>2. Apply both hands to the grass.<br>3. Hold for 10 minutes. Do not film it.</div></div>
+  <div style="right:36px;top:668px;width:132px;height:132px;border-radius:50%;background:#e9502f;color:#fff;font:800 23px/1.08 Archivo;text-align:center;padding-top:30px;transform:rotate(10deg)">WITH<br>REAL<br>AIR</div>
+  <div style="left:0;right:0;bottom:0;height:66px;background:#1c4a22"></div><div class="c" style="bottom:20px;font:600 18px/1.4 Archivo;color:#cfe6c4">May cause sunlight, neighbours and vitamin D. Keep away from Wi-Fi.</div>
+</section>
+
+<section id="stare" style="background:#fff">
+  <div style="left:0;right:0;top:0;height:182px;background:#ffd500"></div>
+  <div class="c" style="top:16px;font:400 78px/1.0 'Archivo Black';letter-spacing:-.04em">Gen Z stare<br>or infected?</div>
+  <div style="left:34px;top:204px;width:292px;height:330px;background:linear-gradient(#b8d4e8,#dfeaf0);overflow:hidden"><img src="pictures/stare.webp" style="position:absolute;left:-72px;top:-58px;width:420px;filter:saturate(.75) brightness(1.18)"></div>
+  <div style="right:34px;top:204px;width:292px;height:330px;background:linear-gradient(#4a5a48,#232b22);overflow:hidden"><img src="pictures/stare.webp" style="position:absolute;left:-72px;top:-58px;width:420px;filter:saturate(1.1)"></div>
+  <div style="left:34px;top:500px;width:292px;font:800 26px/44px Archivo;background:#111;color:#fff;text-align:center">GEN Z, 21</div><div style="right:34px;top:500px;width:292px;font:800 26px/44px Archivo;background:#b3161c;color:#fff;text-align:center">INFECTED</div>
+  <div style="left:34px;right:34px;top:560px;font:600 20px/1.32 Archivo" id="compare"></div>
+  <div style="left:0;right:0;bottom:0;height:104px;background:#111"></div><div class="c" style="bottom:20px;font:800 25px/1.25 Archivo;color:#ffd500">NOT SURE? SAY “GOOD MORNING”.<br><span style="color:#fff;font-weight:600;font-size:21px">If it answers, it is neither. That is a millennial.</span></div>
+</section>
+
+<section id="straftat" style="background:#20282b">
+  <img src="pictures/roof.webp" style="left:-140px;top:0;width:1000px;height:700px;object-fit:cover;filter:saturate(.25) contrast(1.15) brightness(.8)">
+  <div style="inset:0;background:linear-gradient(rgba(150,190,190,.25),rgba(70,110,112,.2) 45%,#11181a 80%)"></div>
+  <div class="c" style="top:26px;font:italic 400 128px/.92 Anton;color:#fff;text-shadow:0 5px 0 #1b2a2c">1v1 YOUR<br>SURGEON</div>
+  <img src="pictures/right.webp" style="left:6px;top:292px;height:400px"><img src="pictures/left.webp" style="right:6px;top:296px;height:400px;filter:sepia(.5) hue-rotate(130deg) saturate(1.5)">
+  <svg style="left:250px;top:318px" width="172" height="60"><path d="M4 28H168" stroke="#fff6c8" stroke-width="3" stroke-dasharray="26 12"/></svg>
+  <img src="pictures/straftat.webp" style="left:61px;top:672px;width:550px">
+  <div class="c" style="top:796px;font:700 33px/1.12 'Barlow Condensed';color:#d9ecec;letter-spacing:.02em">AVERAGE WAIT FOR A DOCTOR: 4 HOURS<br>AVERAGE ROUND: 9 SECONDS</div>
+  <div class="c" style="top:873px;font:600 13px Archivo;color:#7d9a9b">The surgeon is good. He slides.</div>
+  <div style="right:14px;top:250px;width:112px;height:112px;border-radius:50%;background:#e33a2c;color:#fff;font:400 34px/1 Anton;text-align:center;padding-top:22px;transform:rotate(12deg)">FREE<br><span style="font-size:23px">TO PLAY</span></div>
+</section>
+
+<section id="mac" style="background:#12131a">
+  <div style="inset:0;background:radial-gradient(circle at 50% 46%,#5a2410 0,#241419 42%,#101118 72%)"></div>
+  <div class="c" style="top:28px;font:600 21px Archivo;letter-spacing:.22em;color:#ffb45a">HAVE YOU EVER SOLD TOO EARLY?</div>
+  <div class="c" style="top:68px;font:400 88px/1.15 Anton;color:#fff;white-space:nowrap">SELLER’S REMORSE</div>
+  <svg style="left:86px;top:196px" width="500" height="490" viewBox="0 0 1000 981"><image href="pictures/mac.webp" width="1000" height="981"/><g id="foils"></g></svg>
+  <div style="left:44px;top:520px;transform:rotate(-6deg)"><div style="font:600 21px/1 Archivo;color:#a9a9b4">sold for</div><div style="font:400 74px/1 Anton;color:#fff">$3,000</div></div>
+  <div style="right:26px;top:520px;transform:rotate(5deg);text-align:right"><div style="font:600 21px/1 Archivo;color:#a9a9b4">worth today</div><div style="font:400 62px/1.1 Anton;color:#ff7a1f">$50,000</div></div>
+  <div style="left:0;right:0;top:708px;height:188px;background:#ff7a1f"></div>
+  <div class="c" style="top:722px;font:400 45px/1.2 Anton;color:#12131a;white-space:nowrap">THE MAC-10 INCIDENT SUPPORT GROUP</div>
+  <div class="c" style="top:786px;font:600 23px/1.34 Archivo;color:#12131a">Tuesdays, 19:00, chapel. Bring tissues, not screenshots.<br>Four stickers, one mistake. We do not say the price out loud.</div>
+  <div class="c" style="top:860px;font:800 17px Archivo;color:#12131a">Chat is not invited. Chat will be there anyway.</div>
+</section>
+
+<section id="gold" style="background:#0c0a06">
+  <div style="inset:0;background:radial-gradient(circle at 50% 50%,#fff2b0 0,#f7b91c 16%,#8a5406 42%,#120c04 72%)"></div>
+  <div style="inset:0;background:repeating-conic-gradient(from 3deg at 50% 50%,rgba(255,226,120,.32) 0 5deg,transparent 0 12deg);-webkit-mask:radial-gradient(circle at 50% 50%,#000 10%,transparent 74%)"></div>
+  <div class="c" id="shout"></div>
+  <img src="pictures/eagle.webp" style="left:24px;top:276px;width:624px;transform:rotate(-9deg);filter:drop-shadow(0 26px 22px rgba(40,18,0,.75)) brightness(1.12) contrast(1.08)">
+  <div id="reel"></div>
+  <div class="c" style="top:812px;font:800 25px/1.25 Archivo;color:#ffe07a">0.26 % OF PATIENTS FEEL LIKE THIS.</div><div class="c" style="top:846px;font:600 18px/1.25 Archivo;color:#d9c48a">The other 99.74 % opened one more. Talk to somebody about it.</div>
+</section>
+
+<script>
+const $ = id => document.getElementById(id), put = (id, html) => { $(id).innerHTML = html; };
+// Eye chart, the last line is for those who can read it
+{ let y = 60; put('rows', [['E', 158, '60'], ['F P', 104, '36'], ['T O Z', 78, '24'], ['L P E D', 58, '18'], ['P E C F D', 45, '12'], ['E D F C Z P', 35, '9'], ['F E L O P Z D', 27, '6'], ['L O O K B E H I N D Y O U', 17, '4']].map(([t, s, m], i) => { if (i === 4) y = 518; if (i === 7) y = 712; const h = `<div style="position:absolute;width:672px;top:${y}px;text-align:center;font-size:${s}px;line-height:1.06;word-spacing:.16em">${t}</div><div style="position:absolute;left:30px;top:${y + s * .5 - 6}px;font:600 14px Archivo;color:#666;white-space:nowrap">${m} m</div><div style="position:absolute;right:30px;top:${y + s * .5 - 6}px;font:600 14px Archivo;color:#666">${i + 1}</div>`; y += s * 1.06 + (i < 4 ? 5 : 15); return h; }).join('') + `<svg style="position:absolute;left:186px;top:752px" width="300" height="110">${[0, 1, 2, 3, 4].map(k => `<path d="M0 0H30V6H10V12H30V18H10V24H30V30H0Z" transform="translate(${k * 62 + 8} 26) rotate(${[0, 90, 180, 270, 0][k]} 15 15)" fill="#1b1b1b"/>`).join('')}</svg>`); }
+// Calendar, 1 October is a Friday
+{ const pen = "'Reenie Beanie'", notes = { 4: 'dentist', 7: 'night shift', 8: 'night shift', 9: 'night shift', 13: 'mum bday', 14: 'who ate<br>my lunch', 16: 'he bit<br>me', 17: 'fever', 20: 'payday', 25: 'day off!!', 31: 'party' };
+  put('days', ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'].map((d, i) => `<div style="position:absolute;left:${28 + i * 88}px;top:486px;width:88px;font:800 16px Archivo;color:${i > 4 ? '#b5281c' : '#555'};text-align:center">${d}</div>`).join('') + Array.from({ length: 31 }, (_, i) => { const n = i + 1, c = (i + 4) % 7, r = Math.floor((i + 4) / 7), x = 28 + c * 88, y = 512 + r * 74; return `<div style="position:absolute;left:${x}px;top:${y}px;width:88px;height:74px;border:1px solid #cfc9b8;font:800 25px/30px Archivo;padding-left:7px;color:${c > 4 ? '#b5281c' : '#222'}">${n}<div style="position:absolute;left:4px;right:0;top:30px;font:400 25px/.78 ${pen};color:#1c3f9a;text-align:center;transform:rotate(${(n * 37 % 9) - 5}deg)">${notes[n] ?? ''}</div>${n < 18 ? `<svg style="position:absolute;left:0;top:0" width="88" height="74"><path d="M${12 + n * 7 % 9} ${58 + n * 5 % 8}Q${40 + n % 7} ${36 + n % 9} ${74 + n * 3 % 8} ${10 + n * 11 % 9}M${14 + n * 3 % 8} ${12 + n * 5 % 7}Q${46 - n % 9} ${34 + n % 8} ${72 + n * 5 % 9} ${60 + n * 3 % 7}" fill="none" stroke="#c0261c" stroke-width="3.4" stroke-linecap="round" opacity=".8"/></svg>` : ''}</div>`; }).join('') + '<div style="position:absolute;left:196px;top:752px;font:400 43px/1 \'Permanent Marker\';color:#c0261c;transform:rotate(-4deg);white-space:nowrap">DO NOT GO TO WORK</div>'); }
+// Sign of biohazard: three crescents, a ring around them and gaps between
+{ const at = k => `rotate(${k * 120})`; put('rings', [0, 1, 2].map(k => `<circle cy="-88" r="112" transform="${at(k)}"/>`).join('')); put('cuts', [0, 1, 2].map(k => `<g transform="${at(k)}"><circle cy="-112" r="86" fill="#000"/><rect x="-14" y="-260" width="28" height="86" fill="#000"/><rect x="-5" y="-38" width="10" height="60" transform="rotate(60)" fill="#000" y="-60"/></g>`).join('') + '<circle r="25" fill="#000"/>'); put('over', [0, 1, 2].map(k => { const a = (k * 120 + 90 - 38) * Math.PI / 180, b = (k * 120 + 90 + 38) * Math.PI / 180, c = [0, 0], r = 104, p = t => `${(Math.cos(t) * r).toFixed(1)} ${(Math.sin(t) * r).toFixed(1)}`; return `<path d="M${p(a - Math.PI)}A${r} ${r} 0 0 1 ${p(b - Math.PI)}" fill="none" stroke="#111" stroke-width="25"/>`; }).join('')); }
+// A blister of pills, two of them are gone
+put('blister', Array.from({ length: 10 }, (_, i) => { const x = 18 + i % 5 * 55, y = 14 + Math.floor(i / 5) * 54, out = i === 0 || i === 6; return `<div style="position:absolute;left:${x}px;top:${y}px;width:44px;height:44px;border-radius:50%;background:${out ? 'radial-gradient(circle at 60% 60%,#8b949b,#5d666d)' : 'radial-gradient(circle at 35% 30%,#fff,#ffc9d3 45%,#e7788c 80%,#c14a62)'};box-shadow:0 0 0 3px rgba(255,255,255,.55),2px 4px 5px rgba(0,0,0,.3)">${out ? '<svg width="44" height="44"><path d="M8 20l10 -8 6 10 10 -6 -4 14 -12 4z" fill="#e4e8ea"/></svg>' : ''}</div>`; }).join(''));
+// Faces of the pain scale
+{ const rows = [['0', '#38b26a', 'it’s giving healthy', 'why are you here'], ['2', '#9ac83c', 'lowkey hurts', 'sit down, drink water'], ['4', '#e8d024', 'kinda mid', 'take a number'], ['6 7', '#f2a01c', 'siiix sevennn', 'stop doing the hands'], ['8', '#ea6420', 'I can’t even', 'a doctor will see you'], ['10', '#cf2424', 'I’m literally dead', 'morgue, second door left']];
+  const eye = { 0: '<path d="M26 40q6-10 12 0M58 40q6-10 12 0"/>', 1: '<circle cx="32" cy="38" r="4" fill="#111"/><circle cx="64" cy="38" r="4" fill="#111"/>', 2: '<path d="M25 38h14M57 38h14"/>', 3: '<circle cx="32" cy="38" r="8"/><circle cx="64" cy="38" r="8"/><circle cx="34" cy="38" r="2" fill="#111"/><circle cx="62" cy="38" r="2" fill="#111"/>', 4: '<path d="M24 32l16 8M72 32l-16 8M34 48v16M62 48v16" /><path d="M34 50v18M62 50v18" stroke="#4aa8ea" stroke-width="7"/>', 5: '<path d="M25 30l14 14M39 30l-14 14M57 30l14 14M71 30l-14 14"/>' }, mouth = ['M26 58q22 24 44 0', 'M30 64q18 8 36 0', 'M30 66h36', 'M34 68q14-10 28 0', 'M28 74q20-20 40 0', 'M38 66a10 10 0 1 0 20 0a10 10 0 1 0-20 0'];
+  put('faces', rows.map(([n, c, say, does], i) => { const y = 162 + i * 109; return `<div style="position:absolute;left:28px;top:${y}px;width:616px;height:101px;border-radius:14px;background:${c}26"></div><div style="position:absolute;left:28px;top:${y}px;width:118px;height:101px;border-radius:14px 0 0 14px;background:${c};font:400 ${n.length > 2 ? 52 : 62}px/101px 'Archivo Black';color:#fff;text-align:center">${n}</div><svg style="position:absolute;left:160px;top:${y + 2}px" width="96" height="96"><circle cx="48" cy="48" r="41" fill="${c}" stroke="#111" stroke-width="4"/><g fill="none" stroke="#111" stroke-width="5" stroke-linecap="round">${eye[i]}<path d="${mouth[i]}"/></g></svg><div style="position:absolute;left:274px;top:${y + 15}px;font:800 34px/1 Archivo;white-space:nowrap">“${say}”</div><div style="position:absolute;left:276px;top:${y + 58}px;font:600 21px/1 Archivo;color:#555;white-space:nowrap">${does}</div>`; }).join('')); }
+// Grass in a blister pack
+put('lawn', Array.from({ length: 6 }, (_, i) => `<div style="position:absolute;left:${28 + i % 3 * 132}px;top:${26 + Math.floor(i / 3) * 146}px;width:120px;height:132px;border-radius:26px;background:url(pictures/grass.webp) ${-i * 130}px ${-i * 90}px/620px;box-shadow:inset 0 0 0 4px rgba(255,255,255,.55),inset 14px 16px 22px rgba(255,255,255,.5),inset -12px -16px 24px rgba(0,30,0,.6),0 0 0 3px #aab3b8"></div>`).join(''));
+put('compare', [['Does not answer', '✔', '✔'], ['Looks through you', '✔', '✔'], ['Groans when asked to work', '✔', '✔'], ['Wants your brain', '—', '✔'], ['Wants an iced matcha', '✔', '—']].map(([t, a, b], i) => `<div style="position:absolute;top:${i * 43}px;left:0;right:0;height:40px;background:${i % 2 ? '#fff' : '#f1efe4'};line-height:40px;text-align:center"><span style="position:absolute;left:30px;font:800 27px/40px 'DejaVu Sans';color:${a === '—' ? '#aaa' : '#1c7a3a'}">${a}</span>${t}<span style="position:absolute;right:30px;font:800 27px/40px 'DejaVu Sans';color:${b === '—' ? '#aaa' : '#b3161c'}">${b}</span></div>`).join(''));
+// Foil stickers of our own on the hot gun: R as in regret
+put('foils', [[300, 88, -3], [520, 88, 2], [740, 84, 5], [585, 420, -4]].map(([x, y, t], i) => `<g transform="translate(${x} ${y}) rotate(${t})"><defs><linearGradient id="f${i}" x2="1" y2="1"><stop stop-color="#ffe45a"/><stop offset=".35" stop-color="#ff9a1f"/><stop offset=".55" stop-color="#fff3b0"/><stop offset=".75" stop-color="#ff7a1a"/><stop offset="1" stop-color="#ffd23a"/></linearGradient></defs><path d="M10 0H118L128 12V118L116 130H0V14Z" fill="url(#f${i})" stroke="#fff" stroke-width="3"/><text x="62" y="92" font-family="Archivo Black" font-size="98" text-anchor="middle" fill="#fff" stroke="#8a2f06" stroke-width="5" paint-order="stroke">R</text><text x="64" y="120" font-family="Archivo" font-weight="800" font-size="23" text-anchor="middle" fill="#5a1c04">REGRET</text></g>`).join(''));
+put('shout', [112, 142, 0].map((s, i) => i < 2 ? `<div style="position:absolute;width:672px;top:${[14, 118][i]}px;font:italic 400 ${s}px/1 Anton;color:#ffd34a;text-shadow:0 4px 0 #6a3a02,0 0 30px rgba(255,190,40,.8);letter-spacing:.02em">${['GOLD! GOLD!', 'GOOOOLD!'][i]}</div>` : '').join(''));
+put('reel', ['#4b69ff', '#8847ff', '#4b69ff', '#ffcc22', '#4b69ff', '#d32ce6', '#4b69ff'].map((c, i) => `<div style="position:absolute;left:${-30 + i * 105}px;top:688px;width:100px;height:104px;background:linear-gradient(#3b3b40,#6a6a70);border-bottom:9px solid ${c};${i === 3 ? 'box-shadow:0 0 34px #ffcc22;background:linear-gradient(#8a6410,#ffd95a);' : 'filter:brightness(.72);'}">${i === 3 ? '<div style="font:400 82px/92px \'DejaVu Sans\';color:#fff6c8;text-align:center">★</div>' : `<div style="margin:22px auto;width:62px;height:16px;background:#1c1c1f;box-shadow:-8px 20px 0 -4px #1c1c1f"></div>`}</div>`).join('') + '<div style="position:absolute;left:333px;top:676px;width:5px;height:128px;background:#ffe07a"></div>');
+</script>
+<script src="drawings.js"></script>

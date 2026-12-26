@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { upright } from '../../duel/maps/large/kit.js';
 import { cube, cyl, drape, teddy } from './hospital-rooms.js';
-import { LIT, SHEETS as S, film, lit, sheet, telly } from './hospital-pictures.js';
+import { ADS, DRAWINGS, LIT, SHEETS as S, film, lit, sheet, telly } from './hospital-pictures.js';
 import { WORDS, board } from './hospital-surfaces.js';
 import { FRAME, STEEL, bottle, tube } from './hospital-things.js';
 import { HIGH, SOUTH, T, middle, placeOf } from './plan.js';
@@ -11,26 +11,22 @@ import { bar, pipe } from './things.js';
 
 const { PI, sin, cos, abs, max, min, floor } = Math, DARK = '#23282b';
 const some = (tint, o) => ({ tint, edge: 0, ...o }), OFF = 0.026;   // m before the wall, over the dirt on it
-const paper = (kit, i, w, h, u, y, turn = 0) => kit.put('posters', sheet(i, w, h), [u, y, OFF], { uv: 'own', turn: [0, 0, turn] });
-const framed = (kit, i, w, h, y, tint) => { kit.box('trim', w + 0.07, h + 0.07, 0.035, [0, y - h / 2 - 0.035, 0.018], { tint, edge: 0.006 }); kit.put('posters', sheet(i, w, h), [0, y, 0.037], { uv: 'own' }); };
+const paper = (kit, i, w, h, u, y, turn = 0, bend = 0.012) => kit.put('posters', sheet(i, w, h, bend), [u, y, OFF], { uv: 'own', turn: [0, 0, turn] });
 const hung = (kit, rnd, tint) => { const h = rnd.of(0.8, 1.05); drape(kit, 0.42, h, [0, 1.62, 0.07], { over: 0.1, overD: 0.02, fall: 1, tint }); };
 const jar = (kit, rnd, u, y) => kit.put('glass', upright([[0, 0], [0, 0.05], [0.16, 0.05], [0.19, 0.04], [0.19, 0]], 12), [u, y, 0.13], { tint: rnd.pick(['#6b7a3a', '#8a5a2a', '#5a7f7a']) });
 
 // ---- What hangs there: [m to the sides, from, to (m over the floor), drawing]. In a drawing x goes along the wall and z out of it
 export const HANG = {
-  poster: [0.5, 1.3, 2.05, (kit, rnd, use) => paper(kit, use(S.body, S.hands, S.heart, S.smoking, S.missing), 0.45, 0.6, 0, 1.7, rnd() < 0.3 ? rnd.of(-0.16, 0.16) : 0)],
-  eyes: [0.5, 1.2, 2.1, kit => framed(kit, S.eyes, 0.45, 0.62, 1.68, '#5a6461')],
-  body: [0.6, 1.1, 2.2, kit => framed(kit, S.body, 0.6, 0.85, 1.68, '#5c4530')],
-  plan: [0.5, 1.3, 2.05, kit => framed(kit, S.escape, 0.42, 0.56, 1.66, '#2f7a4f')],
-  drawings: [1.5, 1.05, 1.95, (kit, rnd) => { for (let i = 0; i < 5; i++) paper(kit, rnd.pick([S.house, S.family, S.monster]), 0.24, 0.32, -0.56 + i * 0.28, rnd.of(1.3, 1.7), rnd.of(-0.2, 0.2)); }],
-  picture: [0.9, 1.35, 2.15, kit => framed(kit, S.lake, 0.42, 0.56, 1.75, '#6b4d33')],
-  saint: [0.7, 1.2, 2.3, kit => framed(kit, S.saint, 0.52, 0.7, 1.78, '#8a6a2c')],
-  danger: [0.45, 1.3, 1.95, (kit, rnd) => paper(kit, rnd.pick([S.danger, S.danger, S.voltage]), 0.36, 0.48, 0, 1.65)],
-  voltage: [0.4, 1.3, 1.9, kit => paper(kit, S.voltage, 0.3, 0.4, 0, 1.65)],
-  calendar: [0.4, 1.35, 1.95, kit => paper(kit, S.calendar, 0.32, 0.43, 0, 1.68)],
+  poster: [0.56, 1.32, 2.06, (kit, rnd, use) => paper(kit, use(...ADS), 0.5, 0.667, 0, 1.69, rnd() < 0.3 ? rnd.of(-0.12, 0.12) : rnd.of(-0.02, 0.02))],
+  smoking: [0.45, 1.3, 2.05, kit => paper(kit, S.smoking, 0.36, 0.48, 0, 1.72, 0, 0)],
+  eyes: [0.56, 1.3, 2.1, kit => paper(kit, S.eyes, 0.5, 0.667, 0, 1.69)],
+  drawings: [1.5, 1.05, 1.95, (kit, rnd, use) => { for (let i = 0; i < 5; i++) paper(kit, use(...DRAWINGS), 0.27, 0.36, -0.58 + i * 0.29, rnd.of(1.32, 1.68), rnd.of(-0.14, 0.14)); }],
+  danger: [0.45, 1.3, 1.95, kit => paper(kit, S.danger, 0.36, 0.48, 0, 1.65, 0, 0)],
+  voltage: [0.4, 1.3, 1.9, kit => paper(kit, S.voltage, 0.33, 0.44, 0, 1.65, 0, 0)],
+  calendar: [0.4, 1.35, 1.95, kit => paper(kit, S.calendar, 0.33, 0.44, 0, 1.68)],
   // Cork with papers pinned to it
-  notices: [1.3, 1.1, 2.05, (kit, rnd) => { kit.box('trim', 1.22, 0.84, 0.025, [0, 1.17, 0.013], { tint: '#6b4d33', edge: 0.005 }); kit.box('card', 1.14, 0.76, 0.01, [0, 1.21, 0.024], some('#9a7a4e')); for (let i = 0; i < 7; i++) { const u = -0.44 + (i % 4) * 0.28 + rnd.of(-0.03, 0.03), y = (i < 4 ? 1.77 : 1.4) + rnd.of(-0.03, 0.03); if (rnd() < 0.85) { kit.put('posters', sheet(rnd.pick([S.note, S.note, S.calendar, S.missing, S.escape, S.family]), 0.2, 0.27), [u, y, 0.032 + i * 0.0006], { uv: 'own', turn: [0, 0, rnd.of(-0.12, 0.12)] }); kit.box('plastic', 0.014, 0.014, 0.01, [u, y + 0.115, 0.036], some(rnd.pick(['#a3261a', '#2f5f7a', '#c9a24a']))); } } }],
-  whiteboard: [1.7, 1.0, 2.1, (kit, rnd) => { kit.box('steel', 1.6, 0.98, 0.025, [0, 1.08, 0.013], { tint: STEEL, edge: 0.004 }); kit.box('white2', 1.53, 0.91, 0.006, [0, 1.115, 0.026], some('#d6dad4')); kit.box('steel', 0.8, 0.02, 0.07, [0, 1.05, 0.05], some(STEEL)); for (let j = 0; j < 6; j++) { let u = -0.68; for (let i = 0, n = 2 + floor(rnd() * 5); i < n; i++) { const w = rnd.of(0.05, 0.2); kit.box('dark', w, 0.012, 0.002, [u + w / 2, 1.88 - j * 0.12, 0.03], { edge: 0, tint: '#fff' }); u += w + 0.035; } } paper(kit, S.note, 0.2, 0.27, 0.55, 1.5, 0.08); }],
+  notices: [1.3, 1.1, 2.05, (kit, rnd, use) => { kit.box('trim', 1.22, 0.84, 0.025, [0, 1.17, 0.013], { tint: '#6b4d33', edge: 0.005 }); kit.box('card', 1.14, 0.76, 0.01, [0, 1.21, 0.024], some('#9a7a4e')); for (let i = 0; i < 7; i++) { const u = -0.44 + (i % 4) * 0.28 + rnd.of(-0.03, 0.03), y = (i < 4 ? 1.77 : 1.42) + rnd.of(-0.03, 0.03); if (rnd() < 0.85) { kit.put('posters', sheet(use(...ADS, S.calendar), 0.25, 0.333, 0.008), [u, y, 0.032 + i * 0.0006], { uv: 'own', turn: [0, 0, rnd.of(-0.12, 0.12)] }); kit.box('plastic', 0.014, 0.014, 0.01, [u, y + 0.145, 0.04], some(rnd.pick(['#a3261a', '#2f5f7a', '#c9a24a']))); } } }],
+  whiteboard: [1.7, 1.0, 2.1, (kit, rnd) => { kit.box('steel', 1.6, 0.98, 0.025, [0, 1.08, 0.013], { tint: STEEL, edge: 0.004 }); kit.box('white2', 1.53, 0.91, 0.006, [0, 1.115, 0.026], some('#d6dad4')); kit.box('steel', 0.8, 0.02, 0.07, [0, 1.05, 0.05], some(STEEL)); for (let j = 0; j < 6; j++) { let u = -0.68; for (let i = 0, n = 2 + floor(rnd() * 5); i < n; i++) { const w = rnd.of(0.05, 0.2); kit.box('dark', w, 0.012, 0.002, [u + w / 2, 1.88 - j * 0.12, 0.03], { edge: 0, tint: '#fff' }); u += w + 0.035; } } }],
   // X-rays on a lamp
   lightbox: [1.5, 1.2, 1.95, (kit, rnd) => { kit.box('steel', 1.4, 0.62, 0.07, [0, 1.28, 0.035], { tint: '#c3cbc8', edge: 0.012 }); for (let i = 0, first = floor(rnd() * 4); i < 3; i++) if (rnd() < 0.85) kit.put('films', film((i + first) % 4, 0.42, 0.52), [-0.45 + i * 0.45, 1.59, 0.0715], { uv: 'own' }); else kit.box('off', 0.42, 0.52, 0.002, [-0.45 + i * 0.45, 1.33, 0.0705], { edge: 0, uv: 'own' }); }],
   extinguisher: [0.4, 0.5, 1.6, kit => { kit.put('steel', upright([[0, 0], [0, 0.075], [0.4, 0.075], [0.48, 0.03], [0.52, 0.03], [0.52, 0]], 14), [0, 0.7, 0.1], { tint: '#a3261a', hit: 'metal' }); kit.box('steel', 0.13, 0.03, 0.03, [0.02, 1.23, 0.1], some(DARK)); kit.put('rubber', pipe([[0.03, 1.2, 0.1], [0.12, 1.12, 0.12], [0.1, 0.85, 0.17]], 0.011, 5, 10), [0, 0, 0], { tint: DARK }); kit.box('plastic', 0.09, 0.12, 0.003, [0, 0.85, 0.175], some('#d6d0ba')); kit.box('trim', 0.22, 0.22, 0.006, [0, 1.36, 0.028], some('#a3261a')); kit.box('white2', 0.06, 0.12, 0.003, [0, 1.41, 0.034], some('#e4e4dc')); }],
@@ -57,17 +53,17 @@ export const HANG = {
 };
 // What is where, the more often it is named the more of it. A corridor takes `often` for each 10 m, a room for all of its walls
 export const ON = {
-  corridor: ['poster', 'notices', 'extinguisher', 'phone', 'hose', 'poster', 'aid', 'plan', 'soap', 'vent', 'picture', 'fuses', 'arrow', 'poster', 'danger', 'whiteboard', 'pipes', 'hooks'],
-  foyer: ['notices', 'plan', 'poster', 'picture', 'tv', 'extinguisher', 'aid', 'phone', 'poster', 'soap'],
-  ward: ['gases', 'gases', 'picture', 'calendar', 'cross', 'tv', 'poster', 'soap', 'gases', 'hooks', 'poster'], laboratory: ['cupboard', 'shelf', 'danger', 'whiteboard', 'poster', 'cupboard', 'shelf', 'aid', 'vent', 'danger'], surgery: ['lightbox', 'gases', 'cupboard', 'soap', 'whiteboard', 'body', 'vent', 'danger', 'hooks', 'gases'],
-  storage: ['fuses', 'pipes', 'shelf', 'tools', 'extinguisher', 'vent', 'shelf', 'danger', 'pipes'], canteen: ['tv', 'picture', 'notices', 'poster', 'calendar', 'picture', 'poster', 'extinguisher', 'vent'], morgue: ['pipes', 'danger', 'whiteboard', 'body', 'vent', 'shelf', 'hooks', 'soap', 'pipes'], office: ['picture', 'whiteboard', 'notices', 'calendar', 'hooks', 'picture', 'cupboard', 'picture', 'poster'],
-  radiology: ['lightbox', 'lightbox', 'danger', 'body', 'whiteboard', 'danger', 'lightbox', 'vent', 'hooks'], pharmacy: ['cupboard', 'shelf', 'cupboard', 'poster', 'calendar', 'shelf', 'notices', 'aid', 'danger'], care: ['gases', 'gases', 'lightbox', 'gases', 'soap', 'whiteboard', 'aid', 'gases', 'vent', 'poster'], emergency: ['gases', 'lightbox', 'aid', 'gases', 'poster', 'phone', 'whiteboard', 'soap', 'gases', 'plan'],
-  children: ['drawings', 'drawings', 'picture', 'drawings', 'eyes', 'drawings', 'hooks', 'drawings', 'poster', 'drawings'], chapel: ['glass', 'glass', 'saint', 'glass', 'saint', 'cross', 'glass', 'saint', 'notices', 'glass'], laundry: ['pipes', 'hooks', 'shelf', 'pipes', 'fuses', 'vent', 'poster', 'hooks', 'vent', 'shelf'], boiler: ['pipes', 'tools', 'voltage', 'pipes', 'fuses', 'extinguisher', 'pipes', 'vent', 'tools', 'voltage', 'pipes'],
-  dentist: ['lightbox', 'poster', 'cupboard', 'eyes', 'soap', 'picture', 'cupboard', 'calendar', 'poster'], washroom: ['pipes', 'soap', 'poster', 'soap', 'vent', 'pipes', 'hooks', 'vent'], therapy: ['ladder', 'ladder', 'body', 'poster', 'ladder', 'hooks', 'whiteboard', 'poster', 'tv'], archive: ['notices', 'fuses', 'picture', 'vent', 'calendar', 'pipes', 'extinguisher'], kitchen: ['cupboard', 'shelf', 'cupboard', 'poster', 'extinguisher', 'vent', 'shelf', 'calendar', 'hooks'],
-  staff: ['hooks', 'notices', 'picture', 'calendar', 'cupboard', 'hooks', 'poster', 'picture', 'plan'], isolation: ['padding', 'padding', 'padding', 'padding', 'padding', 'padding', 'padding', 'padding', 'cross', 'padding', 'padding', 'padding', 'body']
+  corridor: ['poster', 'notices', 'extinguisher', 'phone', 'hose', 'poster', 'aid', 'smoking', 'soap', 'vent', 'poster', 'fuses', 'arrow', 'poster', 'danger', 'whiteboard', 'pipes', 'hooks'],
+  foyer: ['notices', 'smoking', 'poster', 'poster', 'tv', 'extinguisher', 'aid', 'phone', 'poster', 'soap'],
+  ward: ['gases', 'gases', 'eyes', 'calendar', 'cross', 'tv', 'poster', 'soap', 'gases', 'hooks', 'poster'], laboratory: ['cupboard', 'shelf', 'danger', 'whiteboard', 'poster', 'cupboard', 'shelf', 'aid', 'vent', 'danger'], surgery: ['lightbox', 'gases', 'cupboard', 'soap', 'whiteboard', 'aid', 'vent', 'danger', 'hooks', 'gases'],
+  storage: ['fuses', 'pipes', 'shelf', 'tools', 'extinguisher', 'vent', 'shelf', 'danger', 'pipes'], canteen: ['tv', 'poster', 'notices', 'poster', 'calendar', 'smoking', 'poster', 'extinguisher', 'vent'], morgue: ['pipes', 'danger', 'whiteboard', 'smoking', 'vent', 'shelf', 'hooks', 'soap', 'pipes'], office: ['poster', 'whiteboard', 'notices', 'calendar', 'hooks', 'smoking', 'cupboard', 'poster', 'poster'],
+  radiology: ['lightbox', 'lightbox', 'danger', 'smoking', 'whiteboard', 'danger', 'lightbox', 'vent', 'hooks'], pharmacy: ['cupboard', 'shelf', 'cupboard', 'poster', 'calendar', 'shelf', 'notices', 'aid', 'danger'], care: ['gases', 'gases', 'lightbox', 'gases', 'soap', 'whiteboard', 'aid', 'gases', 'vent', 'poster'], emergency: ['gases', 'lightbox', 'aid', 'gases', 'poster', 'phone', 'whiteboard', 'soap', 'gases', 'smoking'],
+  children: ['drawings', 'drawings', 'drawings', 'drawings', 'eyes', 'drawings', 'hooks', 'drawings', 'drawings', 'drawings'], chapel: ['glass', 'glass', 'cross', 'glass', 'cross', 'cross', 'glass', 'cross', 'notices', 'glass'], laundry: ['pipes', 'hooks', 'shelf', 'pipes', 'fuses', 'vent', 'poster', 'hooks', 'vent', 'shelf'], boiler: ['pipes', 'tools', 'voltage', 'pipes', 'fuses', 'extinguisher', 'pipes', 'vent', 'tools', 'voltage', 'pipes'],
+  dentist: ['lightbox', 'poster', 'cupboard', 'eyes', 'soap', 'poster', 'cupboard', 'calendar', 'poster'], washroom: ['pipes', 'soap', 'poster', 'soap', 'vent', 'pipes', 'hooks', 'vent'], therapy: ['ladder', 'ladder', 'eyes', 'poster', 'ladder', 'hooks', 'whiteboard', 'poster', 'tv'], archive: ['notices', 'fuses', 'poster', 'vent', 'calendar', 'pipes', 'extinguisher'], kitchen: ['cupboard', 'shelf', 'cupboard', 'poster', 'extinguisher', 'vent', 'shelf', 'calendar', 'hooks'],
+  staff: ['hooks', 'notices', 'poster', 'calendar', 'cupboard', 'hooks', 'poster', 'smoking', 'extinguisher'], isolation: ['padding', 'padding', 'padding', 'padding', 'padding', 'padding', 'padding', 'padding', 'cross', 'padding', 'padding', 'padding', 'padding']
 };
 // Things that hide the wall behind them up to this height, others about 1.1 m
-const TALL = { locker: 2, wide: 2, files: 1.95, shelf: 2.1, long: 2.1, vending: 1.9, drawers: 2.3, tray: 2.3, curtain: 2.1, monitor: 1.95, fume: 3.1, stove: 3.1, xray: 2.6, bay: 2.1, care: 2, oxygen: 1.5, switchboard: 3.1, tank: 3.1, pump: 1.7, washers: 3.1, cubicles: 2.1, sinks: 2.05, urinals: 1.5, bookcase: 2.05, stacks: 2.1, stafflockers: 2, fridge: 2.05, buffet: 1.55, tv: 1.5, bunk: 1.8, kiosk: 1.7, altar: 3, boxes: 1.65, pallet: 1.15, heap: 1.5, balls: 1.5, ventilator: 1.5, dental: 2.1, pillar: 3.1, strapped: 1.7, dollhouse: 1.5, bench: 1.35, treadmill: 1.4, sofa: 0.95, cleaning: 1.5, bedside: 1.2, bed: 1.15, restraint: 1.15 };
+const TALL = { basin: 2.1, locker: 2, wide: 2, files: 1.95, shelf: 2.1, long: 2.1, vending: 1.9, drawers: 2.3, tray: 2.3, curtain: 2.1, monitor: 1.95, fume: 3.1, stove: 3.1, xray: 2.6, bay: 2.1, care: 2, oxygen: 1.5, switchboard: 3.1, tank: 3.1, pump: 1.7, washers: 3.1, cubicles: 2.1, sinks: 2.05, urinals: 1.5, bookcase: 2.05, stacks: 2.1, stafflockers: 2, fridge: 2.05, buffet: 1.55, tv: 1.5, bunk: 1.8, kiosk: 1.7, altar: 3, boxes: 1.65, pallet: 1.15, heap: 1.5, balls: 1.5, ventilator: 1.5, dental: 2.1, pillar: 3.1, strapped: 1.7, dollhouse: 1.5, bench: 1.35, treadmill: 1.4, sofa: 0.95, cleaning: 1.5, bedside: 1.2, bed: 1.15, restraint: 1.15 };
 
 // Both sides of every wall, with what is on them already: from, to, low and high
 function sidesOf({ edges, zones, items, gates }, written) {
