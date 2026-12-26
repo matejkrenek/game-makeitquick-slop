@@ -1,6 +1,9 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.116.0', date: '2026-12-26', changes: [
+    ['The Colt 1911 is back in the whole game: in crates, the loadout, duels and Assembly', 'Colt 1911 je zpátky v celé hře: v bednách, ve výbavě, v soubojích i v rozborce']
+  ] },
   { version: '0.115.0', date: '2026-12-26', changes: [
     ['Zombies: the Broken one, from wave 3. She crawls along the ceiling, hangs down over you and lets herself fall on you', 'Zombíci: Zlomená, od 3. vlny. Leze po stropě, svěsí se nad tebou a pustí se na tebe'],
     ['Cracking joints and scratching overhead give her away. Step aside in time, or shoot or kick her down and finish her on the ground', 'Prozradí ji praskání kloubů a škrábání nad hlavou. Včas uhni, nebo ji sestřel či skopni a dodělej na zemi']
