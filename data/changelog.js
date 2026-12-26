@@ -1,8 +1,12 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
-  { version: '0.104.3', date: '2026-12-26', changes: [
+  { version: '0.104.4', date: '2026-12-26', changes: [
     ['No thin borders on the cards of modes, in the lobby, the pause and windows, nor on badges and keys in the game', 'Bez tenkých rámečků jsou i karty módů, lobby, pauza a okna, a ve hře štítky a klávesy']
+  ] },
+  { version: '0.104.3', date: '2026-12-26', changes: [
+    ['After Assembly the weapon is on the right as in the pause, and the card with the time is short', 'Po Skládání je zbraň vpravo jako v pauze a karta s časem je krátká'],
+    ['After a game the brass and the best score are cards as the other numbers, the table has no borders and how it ended is larger', 'Po hře jsou mosaz a nejlepší skóre stejné karty jako ostatní čísla, tabulka je bez okrajů a jak hra dopadla je větší']
   ] },
   { version: '0.104.2', date: '2026-12-26', changes: [
     ['No thin borders around tabs, panels and colours in the menu, the loadout and at the merchant', 'Bez tenkých rámečků kolem záložek, panelů a barev v menu, ve výbavě i u obchodníka']

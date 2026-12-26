@@ -2,8 +2,8 @@
 // What they show is in the data of the stage: data.table as duel/board.js wants it, data.films as duel/finale.js makes them
 import { tr } from '../lang/index.js';
 import { avatar } from '../ui/avatars.js';
-import { BRASS, esc, number, t } from './kit.js';
-import { sign, signs } from './pause.js';
+import { esc, number, t } from './kit.js';
+import { gun, signs } from './pause.js';
 import { taken } from './taken.js';
 
 const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500 20 12 7 19.500z"/></svg>', SAVE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m-5-4.500 5 5 5-5M4.500 20.500h15" fill="none" stroke="currentColor" stroke-width="2.600"/></svg>';
@@ -15,25 +15,26 @@ const row = (one, columns, first) => `<tr class="${one.me ? 'me' : ''} ${first ?
 const head = (columns, name = '') => `<tr><th scope="col">${esc(name)}</th>${columns.map(([title]) => `<th scope="col">${t(title)}</th>`).join('')}</tr>`;
 function table({ sides, teams }, columns) {
   const most = Math.max(...sides.map(s => s.points ?? 0));
-  if (!teams) return `<table class="slab men"><thead>${head(columns)}</thead><tbody>${sides[0].men.map((m, i) => row(m, columns, !i)).join('')}</tbody></table>`;
-  return `<table class="slab men"><thead>${head(columns)}</thead>${sides.map(s => `<tbody><tr class="side ${s.points === most ? 'first' : ''}"><th scope="rowgroup">${esc(s.name)}</th><td>${number(s.points)}</td><td></td><td></td></tr>${s.men.map(m => row(m, columns)).join('')}</tbody>`).join('')}</table>`;
+  if (!teams) return `<table class="men"><thead>${head(columns)}</thead><tbody>${sides[0].men.map((m, i) => row(m, columns, !i)).join('')}</tbody></table>`;
+  return `<table class="men"><thead>${head(columns)}</thead>${sides.map(s => `<tbody><tr class="side ${s.points === most ? 'first' : ''}"><th scope="rowgroup">${esc(s.name)}</th><td>${number(s.points)}</td><td></td><td></td></tr>${s.men.map(m => row(m, columns)).join('')}</tbody>`).join('')}</table>`;
 }
-const line = (what, id, text, value) => `<div class="slab line ${what}"><span>${id ? sign(id) : ''}${esc(t(text))}</span>${value}</div>`;
-const earned = ({ earned }) => line('earned', '', 'Brass from this game', `<b class="pay"><span data-count="${earned}">+${number(earned)}</span>${BRASS}</b>`);
-const page = (title, note, right, lost = false) => `<header class="fate ${lost ? 'lost' : ''}"><h2>${esc(title)}</h2>${note ? `<p>${esc(t(note))}</p>` : ''}</header><section class="sums">${right}</section>`;
+const brass = ({ earned }) => ['brass', 'Brass from this game', `+${number(earned)}`];
+const page = (title, note, right, lost = false) => `<header class="fate ${lost ? 'lost' : ''} ${title.length > 18 ? 'long' : ''}"><h2>${esc(title)}</h2>${note ? `<p>${esc(t(note))}</p>` : ''}</header><section class="sums">${right}</section>`;
 const none = value => value === 'none' ? '–' : t(value);
 
 // The number of Hits is a text such as '42 %'
 function duel(data) {
   const share = parseFloat(data.accuracy);
-  return page(t(data.result), data.again, `${data.table ? table(data.table, DUEL) : ''}${signs([['heads', 'Headshots', data.heads], ['aim', 'Hits', none(data.accuracy), (share || 0) / 100], ['combo', 'Best combo', none(data.combo)]])}${earned(data)}`, !data.won);
+  return page(t(data.result), data.again, `${data.table ? table(data.table, DUEL) : ''}${signs([['heads', 'Headshots', data.heads], ['aim', 'Hits', none(data.accuracy), (share || 0) / 100], ['combo', 'Best combo', none(data.combo)], brass(data)], 2)}`, !data.won);
 }
 // The best score belongs to who plays alone
 function arena(data) {
-  const men = data.table?.sides[0].men ?? [], best = men.length > 1 ? '' : data.fresh ? line('fresh', 'best', 'New best score', `<b>${number(data.score)}</b>`) : line('', 'best', 'Best score here', `<b>${said(data.best)}</b>`);
-  return page(tr('Wave {0}', data.wave), data.result, `${data.table ? table(data.table, CROWD) : ''}${best}${signs([['boss', 'Bosses down', data.bosses], ['level', 'Level', data.level], ['round', 'Furthest wave here', data.furthest]])}${earned(data)}${taken(data.levels)}`, true);
+  const men = data.table?.sides[0].men ?? [], rest = [['boss', 'Bosses down', data.bosses], ['level', 'Level', data.level], ['round', 'Furthest wave here', data.furthest]];
+  const numbers = men.length > 1 ? signs([brass(data), ...rest], 2) : signs([data.fresh ? ['best', 'New best score', data.score] : ['best', 'Best score here', data.best], brass(data)]) + signs(rest);
+  return page(t(data.result), tr('Wave {0}', data.wave), `${data.table ? table(data.table, CROWD) : ''}${numbers}${taken(data.levels)}`, true);
 }
-const assembly = data => page(t('It works'), data.weapon, signs([['time', 'Time at the table', data.took], ['best', 'Best time', none(data.best)], ['aim', 'Holes in the paper', data.hits]]));
+// The weapon that was put together looks as in the pause
+const assembly = ({ shooter, ...data }) => page(t('It works'), '', `<div class="guns">${gun(shooter.carries[shooter.shown], 0, { held: 0 })}</div>` + signs([['time', 'Time', data.took], ['best', 'Best time', none(data.best)], ['aim', 'Holes in the paper', data.hits]]));
 const tutorial = data => page(t('You are ready'), '', signs([['time', 'Time', data.took], ['steps', 'Lessons', data.learned]]));
 
 // How each mode draws it and what can be done next. The click on `again` takes the mouse at once
@@ -51,7 +52,7 @@ function faces(box) { const all = [...box.querySelectorAll('.face')].filter(c =>
 let counted = null, clock = 0;   // the game whose brass was already counted up
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 function countUp(page) {
-  const { data } = page, it = page.box.querySelector('[data-count]');
+  const { data } = page, it = page.box.querySelector('.signs img+span');
   if (!it || counted === data.table || calm()) return;
   counted = data.table;
   const from = performance.now(), whole = data.earned;
