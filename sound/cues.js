@@ -306,6 +306,36 @@ export const adaptive = {
     cue('mac-magazine-release', 'Heel catch, long magazine slides', { force: 0.4, load: 0.5 },
       take('mag-click', 0.42, { name: 'Catch', pitch: -4 }), take('heavy-out', 0.44, { name: 'Magazine slides out', pitch: -3 }))
   ],
+  // The M249: a rifle shot that is cut short by the next one, over a heavy bolt that never stops. The cover, the box and the belt of brass are half of its voice
+  'M249': [
+    { ...cue('saw-fire', 'M249 shot', { last: false },
+      take('crisp', 0.85, { name: 'Crack', pitch: -2, hp: 300, room: 0.55, vary: 0.45, loud: 0.8 }),
+      take('rifle', 0.6, { name: 'Bark', pitch: 1, lp: 7500, room: 0.5, vary: 0.4, loud: 0.8 }),
+      take('shot-low', 0.8, { name: 'Weight', lp: 480, pitch: -5, room: 0.4, vary: 0.5, loud: 1 }),
+      take('heavy-close', 0.34, { name: 'Bolt slams shut', pitch: -5, room: 0.2, vary: 0.8, loud: 1 }),
+      take('rifle-open', 0.45, { name: 'Echo of the land', at: 0.05, pitch: 1, room: 0, vary: 0.5, loud: 1, by: [by('open', 'vol', [0, 0.1], [1, 1])] })
+    ), bus: 'shot', duck: { to: 0.2, hold: 0.05, back: 0.35 } },
+    cue('saw-sear-break', 'Sear lets the heavy bolt go', { force: 0.4 }, take('hammer', 0.24, { name: 'Sear', pitch: 0, by: SOFT })),
+    cue('saw-sear-catch', 'Heavy bolt caught at the back', { force: 0.5, byHand: false },
+      take('slide-catch', 0.6, { name: 'Sear', pitch: -5, by: HIT }), take('steel', 0.2, { name: 'Receiver rings', pitch: -6, lp: 5000, by: SOFT }), take('mag-knock', 0.2, { name: 'Weight', pitch: -8, lp: 1900, by: SOFT })),
+    cue('saw-bolt-rear', 'Heavy bolt hits the back', { force: 0.7 },
+      take('pump-rear', 0.42, { name: 'Steel', pitch: -1, by: HIT }), take('mag-knock', 0.26, { name: 'Weight', pitch: -9, lp: 1900, by: SOFT })),
+    cue('saw-bolt-front', 'Heavy bolt slams shut', { force: 0.9, byHand: false },
+      take('heavy-close', 0.7, { name: 'Steel', pitch: -5, by: HIT }), take('carrier-front', 0.3, { name: 'Lugs', pitch: -4, by: HIT }), take('steel', 0.14, { name: 'Receiver rings', pitch: -4, by: SOFT })),
+    cue('saw-handle-grab', 'Fingers hook the handle', { force: 0.4 }, take('glove', 0.2, { name: 'Glove', by: SOFT }), take('click', 0.16, { name: 'Handle', pitch: -6 })),
+    cue('saw-dry-fire', 'Heavy bolt slams on nothing', { force: 0.7, on: ['empty', 'case'] },
+      take('heavy-close', 0.66, { name: 'Bolt', pitch: -6 }), take('steel', 0.26, { name: 'Empty chamber rings', pitch: -3, hp: 600 }), take('mag-knock', 0.26, { name: 'Weight', pitch: -9, lp: 1900 })),
+    cue('saw-trigger-dead', 'Heavy trigger with the bolt closed', { on: ['open', 'uncocked'] }, take('hammer', 0.36, { name: 'Trigger bar', pitch: 1 }), take('mag-knock', 0.1, { name: 'Receiver', pitch: -2 })),
+    cue('saw-box-seat', 'Box hangs under the weapon', { force: 0.6, load: 1 },
+      take('heavy-seat', 0.56, { name: 'Pushed home', pitch: -5, by: HIT }), take('polymer', 0.4, { name: 'Plastic box', pitch: -5, at: 0.008, by: SOFT }), take('mag-click', 0.44, { name: 'Catch', pitch: -5, at: 0.03, by: SOFT }),
+      take('brass', 0.2, { name: 'Belt moves in it', at: 0.03, pitch: -4, by: [by('load', 'vol', [0, 0.1], [1, 1])] })),
+    cue('saw-box-release', 'Box let go', { force: 0.4, load: 0.5 }, take('mag-click', 0.44, { name: 'Catch', pitch: -6 }), take('heavy-out', 0.4, { name: 'Hooks slide out', pitch: -5 })),
+    cue('saw-box-out', 'Box is off', { force: 0.4, load: 0.5 }, take('polymer', 0.36, { name: 'Plastic box', pitch: -4 })),
+    cue('lid-open', 'Feed cover goes up', { force: 0.5 }, take('mag-click', 0.42, { name: 'Latches', pitch: -3 }), take('steel', 0.24, { name: 'Cover on its hinge', pitch: -5, lp: 6000, at: 0.02, by: SOFT }), take('pump-rear', 0.26, { name: 'Stops', pitch: -2, at: 0.05, by: SOFT })),
+    cue('lid-shut', 'Feed cover slammed shut', { force: 0.8 },
+      take('heavy-close', 0.62, { name: 'Cover', pitch: -7, by: HIT }), take('steel', 0.24, { name: 'Sheet steel', pitch: -4, by: SOFT }), take('mag-click', 0.4, { name: 'Latches', pitch: -2, at: 0.012 })),
+    cue('belt-laid', 'Belt lies in the tray', { force: 0.4 }, take('brass', 0.34, { name: 'Brass on steel', pitch: -3 }), take('mag-click', 0.24, { name: 'Pawl', pitch: 2, at: 0.03 }))
+  ],
   // The MP5: a light bolt with rollers. The handle clicks into its notch and the slap that lets it go is the loudest thing of the reload
   'MP5': [
     { ...cue('mp5-fire', 'MP5 shot', { last: false }, ...MP5), bus: 'shot', duck: { to: 0.28, hold: 0.04, back: 0.26 } },
