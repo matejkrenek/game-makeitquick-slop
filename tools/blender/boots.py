@@ -1,7 +1,7 @@
 """Makes the boots of the fighter, models/boots-cut-<cut>.gltf.json, and boots-<skin>-colour.webp, a picture of colours for every skin. Normals and occlusion + roughness + metal are pictures of the cut, shared by all its skins.
-python tools/blender/boots.py [skins] [texture size]     no skin = all of them, about a minute for every cut; `768` a quick draft. Needs bpy, numpy, scipy, scikit-image and pillow, nothing else
+python tools/blender/boots.py [skins] [texture size]     no skin = all of them, about a minute for every cut; `768` a quick draft. `colours` = only the pictures of colours for models that are there, for a new skin of an old cut. Needs bpy, numpy, scipy, scikit-image and pillow, nothing else
 Every model is one mesh `boots`, the right boot and its mirror with the same places in the pictures, on the bones Leg, Foot and ToeBase of fighter.gltf.json. figure.wear('boots', model) of the engine puts it on.
-Shapes and patterns are in boot_skins.py: a cut (a distance field, the height of its seams and leather in mm, what is what) and a paint. As in masks.py every point of a picture is found on the fine shape and asked for its height and colour, nothing is rendered.
+Shapes and patterns are in boot_skins.py and boot_goofy.py: a cut (a distance field, the height of its seams and leather in mm, what is what) and a paint. As in masks.py every point of a picture is found on the fine shape and asked for its height and colour, nothing is rendered.
 Millimetres, right, up, back, as in fighter.py. The trousers end 186 mm over the skin of the foot and lie around the shaft in an ellipse of 51 x 60 mm, so from 180 mm up every boot stays in one of 47 x 56 mm and is at least 222 mm high.
 """
 import base64
@@ -19,10 +19,12 @@ from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 from skimage.measure import marching_cubes
 
-from boot_skins import FINE, SKINS, SPOTS, ease, unit
+from boot_goofy import SKINS
+from boot_skins import FINE, SPOTS, ease, unit
 from save import MODELS
 
 SIZE = next((int(a) for a in sys.argv[1:] if a.isdigit()), 1536)
+COLOURS = 'colours' in sys.argv
 WANTED = [a for a in sys.argv[1:] if a in SKINS] or list(SKINS)
 TRIANGLES = 4200                             # of one boot in the game
 ANKLE, BALL = np.array([198.3, 73.1, -19.1]), np.array([204.3, 26, -155.2])        # joints as in fighter.py
@@ -62,6 +64,17 @@ def simple(box, d):
     return p.reshape(-1, 3), f.reshape(-1, 3), np.stack([uv[:, 0], 1 - uv[:, 1]], 1).reshape(-1, 3, 2)
 
 
+def kept(name):
+    """The same from the model there is, its right boot."""
+    with open(os.path.join(MODELS, f'boots-{name}.gltf.json')) as f:
+        gltf = json.load(f)
+    data = base64.b64decode(gltf['buffers'][0]['uri'].split(',')[1])
+    read = lambda i, kind, wide: np.frombuffer(data, kind, gltf['accessors'][i]['count'] * wide, gltf['bufferViews'][i]['byteOffset']).reshape(-1, wide)
+    points, uv, faces = read(0, np.float32, 3), read(2, np.float32, 2), read(5, np.uint16, 1).reshape(-1, 3).astype(int)
+    faces = faces[:len(faces) // 2]
+    return points[:len(points) // 2] * 1000.0, faces, uv[faces].astype(float)
+
+
 def drawn(uv, size):
     """For every point of the pictures that belongs to a triangle: its row and column, the triangle and the share of its corners."""
     owner, shares = np.full((size, size), -1), np.zeros((size, size, 3), np.float32)
@@ -91,7 +104,7 @@ class Shape:
         say(cut.name, 'field')
         self.cut = cut
         whole = box.smooth(d)
-        self.points, self.faces, self.uv = simple(box, d)
+        self.points, self.faces, self.uv = kept('cut-' + cut.name) if COLOURS else simple(box, d)
         self.normals = box.slope(whole, self.points, 2.0)
         say(len(self.faces), 'triangles')
         rows, columns, owner, shares = drawn(self.uv, SIZE)
@@ -137,7 +150,7 @@ class Shape:
         e = 0.15                             # mm
         first = unit(np.cross(self.n, np.where(np.abs(self.n[:, 1:2]) < 0.8, [[0, 1.0, 0]], [[1.0, 0, 0]])))
         second = np.cross(self.n, first)
-        h = self.h = self.cut.height(self.at)
+        h = self.h
         n = unit(self.n - sum(way * np.clip((self.cut.height(self.cut.where(self.p + way * e, self.n)) - h) / e, -2.2, 2.2)[:, None] for way in (first, second)))
         right, up, flat = self.axes
         local = unit(np.stack([(n * right).sum(1), (n * up).sum(1), np.maximum((n * flat).sum(1), 0.15)], 1))
@@ -162,7 +175,7 @@ def write(name, shape_, pictures):
     _, first, index = np.unique(corners, axis=0, return_index=True, return_inverse=True)
     who, uv = shape_.faces.reshape(-1)[first], shape_.uv.reshape(-1, 2)[first]
     p, n, index = shape_.points[who], shape_.normals[who], index.reshape(-1, 3)
-    up = ease(ANKLE[1] + 5, ANKLE[1] + 75, p[:, 1])
+    up = ease(ANKLE[1] + 5, ANKLE[1] + 75, p[:, 1]) * (ease(*shape_.cut.LEG, p[:, 2]) if shape_.cut.LEG else 1)
     toes = ease(BALL[2] + 16, BALL[2] - 16, p[:, 2]) * (1 - up)
     w = np.stack([up, (1 - up) * (1 - toes), toes, np.zeros(len(p))], 1)
     joints = np.tile(np.array([0, 1, 2, 0]), (len(p), 1))
@@ -199,7 +212,9 @@ def write(name, shape_, pictures):
 
 for cut in dict.fromkeys(SKINS[k].cut for k in WANTED):
     made = Shape(cut)
-    made.weave()
+    made.h = made.cut.height(made.at)
+    if not COLOURS:
+        made.weave()
     for k in WANTED:
         if SKINS[k].cut is cut:
             made.bake(k, SKINS[k])
