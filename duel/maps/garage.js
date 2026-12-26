@@ -35,6 +35,7 @@ async function buildGarage(stage, { m, crumble }, own) {
     const list = buckets.get(mat) ?? buckets.set(mat, { shade, list: [] }).get(mat), g = (geo.index ? geo.toNonIndexed() : geo.clone()).applyMatrix4(matrix);
     for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k);
     list.list.push(g);
+    scene.userData.spotter?.put(g, mat);
     breaks = breaksOf(breaks && { ...breaks }, geo, matrix);
     g.userData = { breaks };   // a clone shares it with the first one
     if (!hit) return null;
@@ -126,12 +127,12 @@ async function buildGarage(stage, { m, crumble }, own) {
   await rest();
   // --- Bays, their lines, stops for the wheels and the cars
   const dark = blob();
-  const park = (put, side, car, paint, x, z, turn) => {
+  const car = (put, side, shape, paint, x, z, turn) => {
     const at = new THREE.Matrix4().makeRotationY(turn).setPosition(x, 0, z), world = side ? HALFTURN.clone().multiply(at) : at;
-    put(car.body, paint, 0, 0, 0, { at });
-    for (const [geo, mat, u, v, w, t = 0] of car.parts) put(geo, mats[mat], u, v, w, { at, turn: t, hit: mat === 'tyre' || mat === 'under' });
-    put(flat(car.wide + 0.9, car.long + 0.9), dark, 0, 0.004, 0, { at, hit: false, shade: false });
-    for (const s of car.solids) block(new THREE.Box3(s.min.clone(), s.max.clone()).applyMatrix4(world), 'metal');
+    put(shape.body, paint, 0, 0, 0, { at });
+    for (const [geo, mat, u, v, w, t = 0] of shape.parts) put(geo, mats[mat], u, v, w, { at, turn: t, hit: mat === 'tyre' || mat === 'under' });
+    put(flat(shape.wide + 0.9, shape.long + 0.9), dark, 0, 0.004, 0, { at, hit: false, shade: false });
+    for (const s of shape.solids) block(new THREE.Box3(s.min.clone(), s.max.clone()).applyMatrix4(world), 'metal');
   };
   for (const kind of ['sedan', 'van', 'hatch']) { carShape(kind); await rest(); }   // the longest part, they are kept
   const paints = [['sedan', '#5c0d14', 0.3], ['sedan', '#0d1a33', 0.45], ['van', '#dfe0dc', 0], ['van', '#20343a', 0.2], ['hatch', '#8f969c', 0.5]].map(([k, c, metallic]) => { const p = carPaint(carShape(k), c, { metallic }); names.set(p, 'metal'); return p; });
@@ -145,11 +146,11 @@ async function buildGarage(stage, { m, crumble }, own) {
       put(sheet.plane(0.62, 0.42, (g, w, h) => { g.fillStyle = 'rgba(226,226,218,0.8)'; type(g, String(101 + i + side * 100), w / 2, h / 2, h * 0.85); }), sheet.paper, x, 0.004, -Z + DEEP - 0.45, { tip: -PI / 2, hit: false });
     });
     await rest();
-    park(put, side, carShape('sedan'), paints[side], -9, -Z + 3.0, side ? PI : 0);
+    car(put, side, carShape('sedan'), paints[side], -9, -Z + 3.0, side ? PI : 0);
     await rest();
-    park(put, side, carShape('van'), paints[2 + side], -3.8, -Z + 3.12, PI);
+    car(put, side, carShape('van'), paints[2 + side], -3.8, -Z + 3.12, PI);
     await rest();
-    if (side) park(put, side, coveredCar('hatch'), own.cloth, 1.45, -Z + 2.75, 0); else park(put, side, carShape('hatch'), paints[4], 1.45, -Z + 2.75, PI);
+    if (side) car(put, side, coveredCar('hatch'), own.cloth, 1.45, -Z + 2.75, 0); else car(put, side, carShape('hatch'), paints[4], 1.45, -Z + 2.75, PI);
     await rest();
     // Charger on the wall at an empty bay
     put(box(0.3, 0.46, 0.14, 0.03, 3), mats.white, 4, 1.3, -Z + 0.08); put(box(0.2, 0.012, 0.01, 0), own.glow, 4, 1.44, -Z + 0.152, { hit: false }); put(box(0.1, 0.14, 0.09, 0.02), mats.trim, 4, 1.2, -Z + 0.17);

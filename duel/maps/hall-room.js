@@ -17,6 +17,7 @@ export function buildArena(stage, kit) {
   // Each side of the hall is the same one turned: a wall with a gate and a tunnel behind it
   const gates = [0, 1, 2, 3].map(i => {
     const side = new THREE.Group();
+    side.name = 'gate';   // so it is in the Objects view
     side.rotation.y = i * Math.PI / 2;
     scene.add(side);
     const put = (geo, mat, x, y, z, o) => add(geo, mat, x, y, z, { ...o, parent: side }), wing = HALF - GATE;

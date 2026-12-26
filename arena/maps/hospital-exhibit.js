@@ -1,5 +1,5 @@
 // Everything in the hospital one by one, for the Objects view: what stands in rooms, hangs on walls, lies on the floor, every paper and sign, and what the building is made of. Drawn by the same code as in the game.
-// HOSPITAL is only names, so it costs nothing until somebody opens one. Whatever is new in PIECES, HANG, LIE or SHEETS needs its name here, a test looks after it
+// HOSPITAL is only names, so it costs nothing until somebody opens one. Whatever is new in PIECES, HANG or LIE is in the folder "Map: Hospital" by itself (duel/maps/found.js) until it gets a nicer name here. SHEETS need a name, a test looks after it
 //   weapons: [...hospitalObjects()]
 export const HOSPITAL = {
   'Hospital beds': { piece: {

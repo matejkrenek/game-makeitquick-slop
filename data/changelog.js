@@ -1,6 +1,29 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.145.1', date: '2026-12-26', changes: [
+    ['Replays: shots through your own eyes show your whole arms again, not only the gloves, also in the film after you die', 'Záznamy: v záběrech tvýma očima jsou zase vidět celé ruce, ne jen rukavice, i ve filmu po tvé smrti']
+  ] },
+  { version: '0.145.0', date: '2026-12-26', changes: [
+    ['Skyscraper: the stairs behind the gates lead up to a floor above, with a ceiling, rails and a door nailed shut, and its hole is half covered with boards', 'Mrakodrap: schody za branami vedou do patra nad nimi, se stropem, zábradlím a zatlučenými dveřmi, a jeho otvor je napůl zakrytý prkny'],
+    ['The stairs themselves are detailed: every step has its own edge, screws, chips and dirt, the rails are screwed to them', 'Samotné schody jsou propracované: každý má svou hranu, šrouby, otlučená místa a špínu, zábradlí je k nim přišroubované'],
+    ['New models of the wheelbarrow, hollow blocks, walls laid of them, bags of cement, pallets of bags, planks and crates, on the stairs and on every floor', 'Nové modely kolečka, tvárnic, zdí z nich, pytlů s cementem, palet s pytli, prken a beden, na schodech i po všech patrech']
+  ] },
+  { version: '0.144.1', date: '2026-12-26', changes: [
+    ['Skyscraper: detailed barrels. Oil with a pump, fuel, water, scrap, embers or one on its side with a tap, each with its own dents, rust and labels', 'Mrakodrap: detailní sudy. Olej s pumpou, nafta, voda, odpad, žhavé uhlíky nebo ležící sud s kohoutkem, každý s vlastními promáčklinami, rzí a štítky']
+  ] },
+  { version: '0.144.0', date: '2026-12-26', changes: [
+    ['Skyscraper: the two towers next door are built anew. Floors with everything the builders left there, scaffolding behind torn tarpaulins, flats and offices behind the glass, a mast with its cage, nets and signs for help', 'Mrakodrap: dva sousední mrakodrapy jsou postavené znovu. Patra se vším, co tam po stavbařích zůstalo, lešení za potrhanými plachtami, byty a kanceláře za sklem, stavební výtah s klecí, záchytné sítě a nápisy s prosbou o pomoc'],
+    ['Skyscraper: the fire on their floors really burns, with smoke, and lamps light up what is around them', 'Mrakodrap: oheň v jejich patrech opravdu hoří a kouří a lampy osvětlují, co je kolem nich']
+  ] },
+  { version: '0.143.0', date: '2026-12-26', changes: [
+    ['Skyscraper: the lifting platform works, F raises and lowers it with you on it, in co-op too. Zombies climb up after you', 'Mrakodrap: zvedací plošina funguje, F ji zvedne i spustí i s tebou, taky v co-opu. Zombíci za tebou vylezou'],
+    ['Skyscraper: the lifting platform is far more detailed and stands on nearly every floor', 'Mrakodrap: zvedací plošina je mnohem podrobnější a stojí skoro na každém patře']
+  ] },
+  { version: '0.142.1', date: '2026-12-26', changes: [
+    ['Skyscraper: the compressor on wheels is modelled anew, with an engine behind its open door, a panel with gauges, taps, hoses, a tow bar and a pneumatic drill', 'Mrakodrap: kompresor na kolečkách má úplně nový model, s motorem za otevřenými dvířky, panelem s budíky, kohouty, hadicemi, ojí a sbíječkou'],
+    ['Skyscraper: the electrical cabinets have breakers, a meter, sockets with plugs, a wiring plan and a nail instead of a fuse', 'Mrakodrap: elektrické rozvaděče mají jističe, elektroměr, zásuvky se zástrčkami, plán zapojení a hřebík místo pojistky']
+  ] },
   { version: '0.142.0', date: '2026-12-26', changes: [
     ['Skyscraper: six large funny posters with zombies and your character instead of the signs for luxury apartments and safety, on the walls, containers and the towers around', 'Mrakodrap: šest velkých vtipných plakátů se zombíky a tvou postavou místo cedulí o luxusních bytech a bezpečnosti, na zdech, kontejnerech i okolních věžích']
   ] },

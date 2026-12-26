@@ -212,6 +212,7 @@ export function createArenaStage(host, { menu, loadout: dress, crates, music, ot
     const { map, place: made, kit } = await makeMap(id, { calm, load: id => maps.loadMap(id, seed, storey) });
     kit.panes.onBurst = ({ point, area }) => say('glass-break', { force: Math.min(1, 0.5 + area / 8) }, point);
     const { old, surround } = surroundOf(made.made?.surround ?? kit.surround);
+    for (const o of made.made?.moving ?? []) o.onMove = (box, by) => enemies.lifted(box, by);   // platforms, see maps/tower/lifter.js
     // What somebody else breaks comes as a message
     for (const [of, type] of [[kit.crumble, 'chip'], [kit.panes, 'glass']]) { of.counts = who => !mates?.owns(who); of.onBreak = bite => { if (runs()) party.say(type, bite); }; }
     return Object.assign(made, { map, old, surround, crumble: kit.crumble, panes: kit.panes, floors: [...made.floors ?? [], ...made.made?.floors ?? []] });
@@ -752,7 +753,7 @@ export function createArenaStage(host, { menu, loadout: dress, crates, music, ot
         onBurst(one, kills, mine) { tell('burst', { kills, mine }); }
       });
       const called = who => who === 'me' ? names.now.me || tr('You') : nameOf(who);
-      film = createFilm(s, { shooter, body, blood, enemies, mates, sight: () => place.walls, panes: () => place.panes, waveOf: () => s.data.wave, hush: yes => music.hush?.(yes), maskOf: who => who === 'me' ? faceOf(settings.now) : maskOf(who), nameOf: called });
+      film = createFilm(s, { shooter, body, blood, enemies, mates, sight: () => place.walls, panes: () => place.panes, moves: () => place.made?.moving?.map(o => o.root) ?? [], waveOf: () => s.data.wave, hush: yes => music.hush?.(yes), maskOf: who => who === 'me' ? faceOf(settings.now) : maskOf(who), nameOf: called });
       reels = createReels(s, { film, nameOf: called, mood: (scene, dt = 0) => { alarm.jump((scene?.t ?? film.time) >= dark); shines(dt); } });
       climbs(); journey.begin(place); enemies.enter(place.map, place.made?.rooms, place.made?.metal);
       boxes = createBoxes(s, { say, onTake: take, onPut(i, x, z) { party.say('box', { i, x, z }); }, onTook(i) { party.say('took', { i, part: upgrades.gift }); } }); boxes.enter(place.map);
