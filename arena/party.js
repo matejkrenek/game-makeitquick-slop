@@ -1,6 +1,6 @@
 // Zombies together over the internet, up to PLAYERS of them: the room, who is in it, and what the games say to each other. No three.js here, `net` = { createRoom, joinRoom, createTrail } of the engine, so it runs in Node too.
 //   const party = createParty({ net, names, kit, on });  party.host({ map, seed });  party.join(code or a room that is already open);  party.meet(promise of a room found by a search);  party.leave();
-//   in every picture: party.tell(dt, state);  party.at(seat) = where somebody is now;  party.due(seat) = what they did meanwhile;  party.of(seat) = what else is known of them, see EXTRA
+//   in every picture: party.tell(dt, state);  party.at(seat) = where somebody is now;  party.due(seat) = what they did meanwhile;  party.of(seat) = what else is known of them, see EXTRA;  party.takenOf(seat) = { upgrade: how many of it }
 //   party.say('box', { i, x, z }) = something happened, the others hear it as on.word(type, data, seat). Only what WORDS knows is let in, after it was looked at
 // Everybody has a seat, 0 is the host. Guests are connected to the host only, who passes on what the others should see.
 // The host alone moves the zombies and says when a wave, a box, a boss or a floor comes. Everybody says whom the own bullets hit, all count the same harm, and everybody alone knows the own health
@@ -15,8 +15,8 @@ import { BOSSES, KINDS, WEAPONS } from './waves.js';
 
 export const PLAYERS = 4;
 const EVERY = 1 / 40, HERD = 1 / 20;             // s between two messages where a player is, and where the zombies are
-// More about a player than how they stand: health, whether they lie there and how far somebody has got them up (0 to 1), they are in the game and not in the menu before it, they still choose an upgrade, the number their floor is made from, and what the host needs for boxes and waves
-const EXTRA = { hp: 100, max: 100, up: 0, seed: 0, crowd: 1, mags: 9, level: 1, sooner: 1 }, YES = ['down', 'busy', 'present'];
+// More about a player than how they stand: health, whether they lie there and how far somebody has got them up (0 to 1), they are in the game and not in the menu before it, they still choose an upgrade, the number their floor is made from, and what the host needs for boxes and waves, and rounds in the weapon in the hand and beside it
+const EXTRA = { hp: 100, max: 100, up: 0, seed: 0, crowd: 1, mags: 9, level: 1, sooner: 1, rounds: 0, spare: 0 }, YES = ['down', 'busy', 'present'];
 
 // ---- What may come from another browser, each of them returns it cleaned or null
 const whole = (v, most = 1e6) => Number.isInteger(v) && v >= 0 && v <= most, word = v => typeof v === 'string' && v.length < 40, point = l => Array.isArray(l) && l.length === 3 && l.every(good), share = (v, most) => Number.isFinite(v) && v >= 0 && v <= most;
@@ -29,6 +29,8 @@ export function lookOf(d) {
   return { ...few(d, ['net', 'id', 'x', 'y', 'z', 'yaw', 'voice', 'scale', 'pace', 'body', 'dye', 'tone', 'health', 'from']), manner: few(d.manner, ['gait', ...SHAPE]), grown: few(d.grown, ['haste', 'health', 'harm', 'eager']), gone: d.gone, crawls: d.crawls === true, into: share(d.into, 9) ? d.into : 0 };
 }
 const boxOf = d => d && whole(d.i, 20) && good(d.x) && good(d.z) ? few(d, ['i', 'x', 'z']) : null;
+// Upgrades a player has: { id: how many }. Names this game does not know are left out later, by arena/upgrades.js
+const takenFrom = d => Object.fromEntries(Object.entries(d && typeof d === 'object' && !Array.isArray(d) ? d : {}).slice(0, 80).filter(([id, n]) => /^[a-z][\w:-]{0,59}$/.test(id) && whole(n, 99) && n));
 const seedOf = v => whole(v, 2e9) ? v : 0;
 // How the game stands, a few times a second: phase = what the next thing is (KINDS below), n = the wave, wait = s until it comes, left = zombies that are left
 export const PHASES = ['wait', 'choose', 'lift', 'ride', 'boss-wait', 'fight', 'boss'];
@@ -61,12 +63,12 @@ export const WORDS = {
   sync: ['guest', () => ({})]
 };
 
-export function createParty({ net, names = () => ({ me: '' }), kit = () => null, on = {}, lasts = 1.5 }) {
+export function createParty({ net, names = () => ({ me: '' }), kit = () => null, taken = () => ({}), on = {}, lasts = 1.5 }) {
   let room = null, turn = 0, status = '', text = '', about = { map: null, seed: 0 }, unknown = false, seat = 0, wait = 0, herdWait = 0, look = 0, slowed = -Infinity, patience = null, worn = '';
   let crew = [];                  // by seats: null or { name, greeted, trail, acts, last: the newest state, kit, id: of the room, ping }
   const herd = createHerd(net.createTrail);
   const fire = (what, ...v) => on[what]?.(...v), words = t => unknown ? strangers(t, false) : t, set = (s, t) => { status = s; text = words(t); fire('change'); };
-  const member = (id = null) => ({ id, name: '', greeted: false, kit: null, trail: net.createTrail({ angles: ['yaw', 'axis', 'spin'] }), acts: [], last: null, ping: 0 });
+  const member = (id = null) => ({ id, name: '', greeted: false, kit: null, taken: {}, trail: net.createTrail({ angles: ['yaw', 'axis', 'spin'] }), acts: [], last: null, ping: 0 });
   const seatOf = id => crew.findIndex(m => m?.id === id), guests = () => crew.map((m, n) => [m, n]).filter(([m, n]) => m && n !== seat && n !== 0);
   const cast = (type, data, how = {}, but = null) => { for (const [m, n] of guests()) if (m.greeted && n !== but) room.send(type, data, { ...how, to: m.id }); };
   const tellCrew = () => { for (const [m, n] of guests()) room.send('crew', { you: n, men: crew.map(o => o && { name: o.name, ping: Math.round(o.ping * 1000) / 1000 }) }, { to: m.id }); };
@@ -87,7 +89,7 @@ export function createParty({ net, names = () => ({ me: '' }), kit = () => null,
     get others() { return crew.map((m, n) => n).filter(n => crew[n] && n !== seat); },   // seats of all but this player
     get count() { return Math.max(1, crew.filter(Boolean).length); },
     get now() { return room ? room.time() : null; }, get ping() { return room?.hosting ? Math.max(0, ...guests().map(([m]) => room.players.get(m.id)?.ping ?? 0)) : room?.players.get('host')?.ping ?? 0; },
-    nameOf: n => crew[n]?.name ?? '', kitOf: n => crew[n]?.kit ?? null,
+    nameOf: n => crew[n]?.name ?? '', kitOf: n => crew[n]?.kit ?? null, takenOf: n => crew[n]?.taken ?? {},
     of: n => crew[n]?.last ?? null, at: n => crew[n]?.trail.at(room.time()) ?? null,
     due(n) { const m = crew[n]; if (!m) return []; const t = room.time() - m.trail.delay, now = m.acts.filter(a => a.t <= t); if (now.length) m.acts = m.acts.filter(a => a.t > t); return now; },
     host(what) { about = { ...what }; return open('making', 'Getting a code…', () => net.createRoom({ ...GAME, relay: RELAY, max: PLAYERS, letters: CODE, data: { game: ZOMBIES, ...about } })); },
@@ -125,14 +127,16 @@ export function createParty({ net, names = () => ({ me: '' }), kit = () => null,
     // Focus slows the time of all, the host says from when
     slow() { if (!room) return; if (room.hosting) focus(0); else room.send('slow', null, URGENT); }
   };
-  // Clothes and weapons of this player, when they are other than before
+  // Clothes, weapons and upgrades of this player, when they are other than before
   function dress() {
-    const now = kit(), me = { name: cleaned(names().me) }, s = JSON.stringify([now, me]);
+    const now = kit(), me = { name: cleaned(names().me), taken: taken() }, s = JSON.stringify([now, me]);
     if (!now || s === worn) return;
     worn = s;
     const d = { seat, ...now, ...me };
     if (room.hosting) cast('kit', d); else room.send('kit', d);
   }
+  // What came of it from another one. The same clothes stay the same object, so nobody is dressed again for an upgrade
+  function wears(m, k, d) { if (JSON.stringify(k) !== JSON.stringify(m.kit)) m.kit = k; m.taken = takenFrom(d.taken); }
   function focus(who) {
     const from = room.time();
     if (from < slowed) return;
@@ -216,12 +220,12 @@ export function createParty({ net, names = () => ({ me: '' }), kit = () => null,
       hear('kit', (d, n, p) => {
         const m = crew[n], k = kitOf(d);
         // Now the guest surely listens, what was said at the door may be lost
-        if (!m.greeted) { m.greeted = true; m.name = cleaned(d?.name); room.send('map', about, { to: p.id }); tellCrew(); for (const [o, i] of crew.map((o, i) => [o, i])) if (o?.kit && i !== n) room.send('kit', { seat: i, ...o.kit, name: o.name }, { to: p.id }); worn = ''; fire('change'); fire('came', n); }
+        if (!m.greeted) { m.greeted = true; m.name = cleaned(d?.name); room.send('map', about, { to: p.id }); tellCrew(); for (const [o, i] of crew.map((o, i) => [o, i])) if (o?.kit && i !== n) room.send('kit', { seat: i, ...o.kit, name: o.name, taken: o.taken }, { to: p.id }); worn = ''; fire('change'); fire('came', n); }
         if (m.name !== cleaned(d?.name)) { m.name = cleaned(d.name); fire('change'); }
         tellCrew();
         if (!k) return;
-        m.kit = k;
-        cast('kit', { seat: n, ...k, name: m.name }, {}, n);
+        wears(m, k, d);
+        cast('kit', { seat: n, ...k, name: m.name, taken: m.taken }, {}, n);
         fire('kit', k, n);
       });
       room.on('join', p => { if (live()) came(p); });
@@ -237,7 +241,7 @@ export function createParty({ net, names = () => ({ me: '' }), kit = () => null,
       hear('act', d => { if (whole(d?.seat, PLAYERS - 1)) acts(d.seat, d); });
       hear('herd', d => { if (d && Number.isFinite(d.t)) herd.add(d.t, unpack(d.all), room.time()); });
       hear('map', d => { if (!word(d?.map)) return; about = { map: d.map, seed: seedOf(d.seed) }; fire('map', about.map, about.seed); });
-      hear('kit', d => { const k = kitOf(d), n = d?.seat; if (!k || !whole(n, PLAYERS - 1) || n === seat || !crew[n]) return; crew[n].kit = k; crew[n].name = cleaned(d.name); fire('kit', k, n); });
+      hear('kit', d => { const k = kitOf(d), n = d?.seat; if (!k || !whole(n, PLAYERS - 1) || n === seat || !crew[n]) return; wears(crew[n], k, d); crew[n].name = cleaned(d.name); fire('kit', k, n); });
       hear('crew', d => {
         if (!d || !whole(d.you, PLAYERS - 1) || !d.you || !Array.isArray(d.men) || d.men.length > PLAYERS) return;
         clearTimeout(patience);

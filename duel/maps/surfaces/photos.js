@@ -15,5 +15,13 @@ export const PHOTOS = {
   bark: { metres: 2, mean: [0.1191, 0.0763, 0.0467] },
   parquet: { metres: 3.4, mean: [0.2855, 0.1585, 0.0729] },
   rosewood: { metres: 2.43, mean: [0.1547, 0.0332, 0.0053] },
-  leather: { metres: 0.6, mean: null }
+  leather: { metres: 0.6, mean: null },
+  glazed: { metres: 1.8, mean: [0.5166, 0.5548, 0.5448] },
+  terrazzo: { metres: 2.4, mean: [0.7238, 0.7106, 0.7217] },
+  checker: { metres: 1.6, mean: [0.3737, 0.3639, 0.3434] },
+  speckled: { metres: 1.2, mean: [0.5243, 0.5038, 0.5175] },
+  peeling: { metres: 2.6, mean: [0.2983, 0.2975, 0.2754] },
+  panels: { metres: 3.6, mean: [0.8254, 0.8254, 0.8254] },
+  enamel: { metres: 1.8, mean: [0.61, 0.6001, 0.5939] },
+  marks: { metres: 1, mean: [1, 1, 1] }
 };
