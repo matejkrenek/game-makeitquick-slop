@@ -1,6 +1,11 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.132.0', date: '2026-12-26', changes: [
+    ['Zombies: the plaster patient, from wave 4. He is in plaster from head to feet, limps stiffly with one arm in a splint, and bullets only break pieces off him', 'Zombíci: sádrový pacient, od 4. vlny. Je v sádře od hlavy k patě, ztuhle kulhá s jednou rukou v dlaze a střely z něj jen lámou kusy'],
+    ['When enough of the plaster is gone, he tears himself out and runs. Aim where it is missing or into his mouth, a shotgun and kicks break it the fastest', 'Když mu dost sádry odpadne, vytrhne se z ní a rozběhne se. Miř tam, kde chybí, nebo do pusy, nejrychleji ji láme brokovnice a kopy'],
+    ['A zombie whose whole arm was shot off no longer has a thin one hanging there', 'Zombíkovi po ustřelení celé ruky už nevisí z ramene tenký zbytek']
+  ] },
   { version: '0.131.0', date: '2026-12-26', changes: [
     ['New weapon: the M79 grenade launcher. One grenade blows up a whole crowd, then it needs a reload', 'Nová zbraň: granátomet M79. Jeden granát smete celý dav, pak se musí nabít'],
     ['The explosion hurts you too when you stand close, throws bodies, breaks glass and leaves a black mark', 'Výbuch zblízka zraní i tebe, odhazuje těla, rozbíjí sklo a nechá černou skvrnu'],
