@@ -3,7 +3,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createTrail } from '../../engine/net/trail.js';
 import { createFriend, kitOf, stateOf } from '../../duel/friend.js';
-import { createSearch } from '../../duel/search.js';
 import { FINISH, KILL, pointsOf } from '../../arena/combo.js';
 import { AFTER, FIRST_TO, READY, createMatch } from '../../duel/match.js';
 
@@ -200,18 +199,6 @@ test('nobody waits forever for an unknown opponent who does not come', async t =
   a.friend.ready('hall'); t.mock.timers.tick(44e3); assert.equal(a.friend.status, 'here');
   t.mock.timers.tick(2e3);
   assert.deepEqual([a.friend.status, a.friend.text, b.friend.status], ['left', 'Your opponent did not come', 'left']);
-});
-test('a search can be called off, changes what it offers and gives what it found once', async () => {
-  let found, asked, left = 0;
-  const done = [], search = createSearch({ find(o) { asked = o; return new Promise((yes, no) => { found = yes; o.signal.onabort = () => no(new Error('closed')); }); }, change() {}, done(room) { done.push(room); } });
-  search.start({ map: 'hall' }); search.offer({ map: 'park' });
-  assert.deepEqual([search.on, asked.data.map], [true, 'park']);
-  search.stop(); await tick();
-  assert.ok(!search.on && asked.signal.aborted && !done.length);
-  search.start({ map: 'hall' }); found({ leave() { left++; } }); search.stop(); await tick();
-  assert.deepEqual([left, done.length], [1, 0]);
-  search.start({ map: 'hall' }); const room = { leave() { left++; } }; found(room); await tick();
-  assert.deepEqual([left, done.length, await done[0], search.on], [1, 1, room, false]);
 });
 test('no room is said in words', async () => {
   const one = player(rooms().net);

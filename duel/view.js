@@ -1,8 +1,10 @@
 // Duel view: one against one on a map from maps/, alone or with a friend over the internet (friend.js). stage.among('free') = everybody against everybody, as many as the settings say: there are up to three more opponents, `rival`, `third` and `fourth`, and a round goes on until one is left. stage.among('teams') = the player and `mate` against `foe` and `rival`, a round goes on until one side lies there. The opponent looks like the player and can do the same, see opponent.js. Before the first round both stand beside the menu, see lobby.js
-import { breath, createBlood, createRoom, createStage3d, createTrail, findRoom, joinRoom } from 'engine';
+import { breath, createBlood, createRoom, createStage3d, createTrail, joinRoom } from 'engine';
 import { LOOK } from '../game/look.js';
 import { Box3, Frustum, Matrix4, Sphere, Vector3 } from 'three';
 import { achieve } from '../achievements/own.js';
+import { calls } from '../game/find.js';
+import { find } from '../game/finding.js';
 import { telemetry } from '../game/telemetry.js';
 import { createWitness } from '../achievements/witness.js';
 import { FINISH, finishOf } from '../arena/combo.js';
@@ -34,7 +36,7 @@ import { clear } from './brain.js';
 import { disguise } from './disguise.js';
 import { createFilm } from './film.js';
 import { createFinale } from './finale.js';
-import { FREE, GAME, PAGE, PEOPLE, createFriend } from './friend.js';
+import { FREE, PAGE, PEOPLE, createFriend } from './friend.js';
 import { createGround } from './ground.js';
 import { createLobby } from './lobby.js';
 import { shownOf } from '../data/shown.js';
@@ -43,8 +45,6 @@ import { makeMap, surroundOf } from './maps/make.js';
 import { OTHERS, READY, createMatch } from './match.js';
 import { FIGHTERS } from '../range/fighters.js';
 import { BODY, createOpponent } from './opponent.js';
-import { RELAY } from './relay.js';
-import { createSearch } from './search.js';
 import { createSheet } from './sheet.js';
 import { seenAs as stateOf } from './seen.js';
 import { createSpectate } from './spectate.js';
@@ -93,7 +93,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, other: els
   let met = 0;   // s for which the music still remembers that the player saw him
   const shooter = createShooter({ room: 'arena', fighter: 'player' }), wounds = createWounds(shooter), veil = createVeil(), places = new Map();
   let film = null, finale = null, lobby = null, gone = false;   // the end of a round once more, the end of the match, the friend left after it
-  let place = null, foe = null, blood = null, flesh = null, ground = null, changing = null, wanted = null, soon = 0, hits = 0, down = false, last = 0, showing = false;
+  let place = null, foe = null, blood = null, flesh = null, ground = null, changing = null, wanted = null, soon = 0, hits = 0, down = false, last = 0, polled = 0, showing = false;
   const counted = { shot: 0, head: false };   // the last shot that hit
   const step = { y: 0, vy: 0 };   // how quickly the player rises, for the friend
   let before = '', next = null;   // the screen before this one, weapons picked while a duel with a friend went on: they are loaded and wait for the next round
@@ -211,27 +211,9 @@ export function createDuelStage(host, { menu, loadout, crates, music, other: els
       }
     }
   });
-  function seeks() { Object.assign(stage.data, { search: !search.on ? '' : tr(many ? 'Searching for players' : 'Searching for an opponent'), seek: search.on ? 'Stop searching' : many ? 'Search for players' : 'Search for an opponent' }); }
-  // Somebody unknown over the internet. The player may fight the computer meanwhile, which then ends
-  const search = createSearch({
-    // Each game has its own places where players meet
-    find: ({ data, signal }) => findRoom({ ...GAME, ...data.game !== 'duel' && { game: GAME.game + data.game }, relay: RELAY, max: PEOPLE[data.game], data, signal }),
-    change: seeks,
-    async done(found) {
-      await friend.meet(found, kind());
-      if (friend.status === 'here') { shooter.sfx.play('brass-earned', { much: 1 }); calls(many ? 'Players found' : 'Opponent found'); }
-      film?.reset(); finale?.forget(); fresh();
-      if (stage.loop.running) stage.show('duel-friend');
-    }
-  });
-  const seek = () => search.start({ map: own(), to: +settings.now.points, arms: drawn, game: kind() });
-  // The title of a page nobody looks at
-  function calls(text) {
-    if (!document.hidden) return;
-    const was = document.title;
-    document.title = tr(text);
-    document.addEventListener('visibilitychange', () => { document.title = was; }, { once: true });
-  }
+  function seeks() { Object.assign(stage.data, { search: !find.on ? '' : tr(many ? 'Searching for players' : 'Searching for an opponent'), seek: find.on ? 'Stop searching' : many ? 'Search for players' : 'Search for an opponent' }); }
+  // Somebody unknown over the internet, see game/finding.js. The player may fight the computer meanwhile, which then ends
+  find.hear(() => { if (stage?.data) seeks(); });
   // With a friend the host says when it begins and both count it on the clock of the room, so time is the same for both
   const focus = shooter.focus = createFocusing(shooter, { may: () => match.phase === 'fight' && !down, ask: () => friend.on && (friend.slow(), true), clock: () => friend.on ? friend.now : null, free: () => !friend.on && watch.tunes });
   const combo = shooter.combo = createComboing(shooter, { may: () => !down && (match.phase === 'fight' || !!stage.data.dummy) });
@@ -244,7 +226,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, other: els
     witness.kill({ strike: STRIKES[weapon] ? weapon : null, part, far: f.person.position.distanceTo(stage.person.position), hp: stage.data.hp / stage.data.max_hp, play: match.last, human: friend.on && friend.human(whom) });
     if (!teams) tell('round', { foes, kills });
   }
-  function sheets() { const here = stage.ui.screen === 'duel-friend'; sheet.show(here && ['making', 'waiting', 'failed'].includes(friend.status), here && friend.status === 'page' ? { href: friend.unknown ? PAGE : PAGE + '?friend', text: PAGE.replace(/^https:\/\/|\/$/g, '') } : null); }
+  function sheets() { if (NEW_MENU) return; const here = stage.ui.screen === 'duel-friend'; sheet.show(here && ['making', 'waiting', 'failed'].includes(friend.status), here && friend.status === 'page' ? { href: friend.unknown ? PAGE : PAGE + '?friend', text: PAGE.replace(/^https:\/\/|\/$/g, '') } : null); }
   const blank = () => ({ hp: FIGHTERS.player.health, max_hp: FIGHTERS.player.health, round: 0, tally: '0 : 0', message: '', detail: '', dummy: false, shots: 0, heads: 0, earned: 0, begun: false, films: [], filmnote: '', score: null, table: null, won: false, names: [], again: '', goes: false, watching: false, watched: null, standings: [] });
   const level = () => friend.on ? 'normal' : settings.now.level;
   const pay = n => { stage.data.earned += collection.earn(n); shooter.sfx.play('brass-earned', { much: Math.min(1, n / 60) }); };
@@ -584,18 +566,24 @@ export function createDuelStage(host, { menu, loadout, crates, music, other: els
   // Names as the menu shows them, and as they are over the fight
   function called() {
     const { data } = stage;
-    Object.assign(data, { name_me: names.now.me, name_mine: teams ? teamOf('me') : '', name_theirs: teams ? teamOf('foe') : '', titles: !friend.on || friend.titles('foe') });
+    Object.assign(data, { name_me: names.now.me, name_mine: teams ? teamOf('me') : '', name_theirs: teams ? teamOf('foe') : '', titles: !friend.on || friend.titles('foe'), people: foe ? people() : [] });
     if (many && data.begun && match.phase !== 'idle' && match.phase !== 'done') standings();
   }
+  // Who is here for the menu before a match, bots too: { id, name, side, me, bot, host, ready, ping in ms or null }. Of two players an empty place waits for the other one
+  const people = () => ['me', ...fighters().map(f => f.id)].map(id => {
+    const me = id === 'me', real = me || friend.on && friend.human(id), ping = friend.status === 'here' && real && !me ? friend.pingOf(id) || friend.ping : null;   // the host's own is 0, to them it takes as long as from them
+    return { id, side: sideOf(id), me, bot: !real, free: !real && friend.on && !many, name: me ? names.now.me : nameOf(id), host: friend.status === 'here' && friend.pingOf(id) === 0, ready: !me && real && friend.readyOf(id), ping: ping ? Math.round(ping * 1000) : null };
+  });
   // The player writes one of them. Teams of a room are named by the room, those of the own one are remembered
   function rename(which) {
-    sheet.write({ y: NAMED[which], label: { me: 'Your name', mine: 'Your team', theirs: 'Other team' }[which], value: stage.data['name_' + which], long: LONG }, text => {
-      if (text === stage.data['name_' + which]) return;   // it may be the first name in the language of the player
-      if (which !== 'me' && friend.on) friend.title(which === 'mine' ? 'me' : 'foe', text);
-      if (which === 'me' || !friend.guest) names.set(which, text);
-      if (which === 'me') friend.renamed();
-      called();
-    });
+    sheet.write({ y: NAMED[which], label: { me: 'Your name', mine: 'Your team', theirs: 'Other team' }[which], value: stage.data['name_' + which], long: LONG }, text => named(which, text));
+  }
+  function named(which, text) {
+    if (text === stage.data['name_' + which]) return;   // it may be the first name in the language of the player
+    if (which !== 'me' && friend.on) friend.title(which === 'mine' ? 'me' : 'foe', text);
+    if (which === 'me' || !friend.guest) names.set(which, text);
+    if (which === 'me') friend.renamed();
+    called();
   }
   // What everybody did in this match, for the scoreboard and for the page after it
   function tableOf() {
@@ -662,7 +650,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, other: els
     if (chance && !random) rolled = another(place.id);
     random = chance;
     if (match.phase === 'done' && stage.data.begun) return;   // the results still show the old map
-    friend.pick(own(), +settings.now.points); if (match.phase === 'idle') arm(); search.offer({ map: own(), to: +settings.now.points, arms: drawn });
+    friend.pick(own(), +settings.now.points); if (match.phase === 'idle') arm(); find.offer(game => Object.hasOwn(PEOPLE, game), { map: own(), to: +settings.now.points, arms: drawn });
     stage.data.arms = ARMS[arms().rule];
     stage.data.loading = !!changing || !!joining || !!arming || chosen() !== place.id;
     if (!stage.data.loading) { if (friend.on && stage.data.begun && match.phase === 'idle') friend.ready(place.id); go(); return; }
@@ -685,7 +673,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, other: els
   const stage = createStage3d(host, {
     look: LOOK,
     live: ['duel'], guard: true, away: 'duel-away', person: BODY,
-    data: { keys: KEYS, fps: 0, ping: '', ...blank(), result: '', accuracy: '', against: '', place: '', loading: false, packing: false, net: '', friend: '', whom: '', trades: false, swap: 'Switch team', invite: '', calls: '', teams: false, titles: true, name_me: '', name_mine: '', name_theirs: '', search: '', seek: 'Search for an opponent', code: '', goal: goal(), arms: '', guest: false, unknown: false, standing: 'Paused', title: 'Free for all', size: 2, many: false, shooter },
+    data: { keys: KEYS, fps: 0, ping: '', ...blank(), result: '', accuracy: '', against: '', place: '', loading: false, packing: false, net: '', friend: '', whom: '', people: [], trades: false, swap: 'Switch team', invite: '', calls: '', teams: false, titles: true, name_me: '', name_mine: '', name_theirs: '', search: '', seek: 'Search for an opponent', code: '', goal: goal(), arms: '', guest: false, unknown: false, standing: 'Paused', title: 'Free for all', size: 2, many: false, shooter },
     actions: { ...shooter.actions, ...watch.actions, ...impacts.actions, board: ['Tab'] },
     async build(s) {
       random = settings.now.map === 'random';
@@ -782,6 +770,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, other: els
       page?.frame();
       const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000), { screen } = s.ui;
       last = now;
+      if (!s.data.begun && foe && lobbied(screen) && (polled -= dt) <= 0) { polled = 0.5; s.data.people = people(); }   // pings
       if (!s.data.begun && foe && lobbied(screen)) {
         if (!s.arriving && !s.still) show(dt);
         lobby.paint(g, w, h, fighters().map(f => f.id === 'mate' && friend.on && !friend.human('mate') ? tr('Teammate, a bot') : nameOf(f.id)), nameOf('me'));
@@ -837,7 +826,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, other: els
       else if (id === 'again') { s.data.begun = false; s.enter('duel'); }
       else if (id === 'setup') { film.reset(); finale.forget(); friend.ready(null); fresh(); s.show(stage.home()); }
       else if (id === 'friend') { stage.invite(); s.show('duel-friend'); }
-      else if (id === 'search') { if (search.on) search.stop(); else { if (friend.on) alone(); seek(); s.show('duel-ready'); } }
+      else if (id === 'search') { if (find.on) find.stop(); else { if (friend.on) alone(); find.start([stage.playing()]); s.show('duel-ready'); } }
       else if (id === 'trade') friend.trade();
       else if (id === 'names') s.show('duel-names');
       else if (id.startsWith('name-')) rename(id.slice(5));
@@ -847,8 +836,8 @@ export function createDuelStage(host, { menu, loadout, crates, music, other: els
       else if (id === 'loadout') { if (friend.on) s.show('duel-loadout'); else loadout(); }
       else if (id.startsWith('slot-')) { const to = id === 'slot-character' ? 'duel-character' : 'duel-loadout'; if (s.ui.screen !== to) s.show(to); }
       else if (id === 'settings' || id === 'controls') s.show('duel-' + id);
-      else if (id === 'menu') { search.stop(); if (friend.on || match.phase === 'done') { film.reset(); finale.forget(); alone(); } menu(); }
-      else if (id === 'modes') { search.stop(); menu('menu-modes'); }
+      else if (id === 'menu') { if (!NEW_MENU) find.stop(); if (friend.on || match.phase === 'done') { film.reset(); finale.forget(); alone(); } menu(); }
+      else if (id === 'modes') { if (!NEW_MENU) find.stop(); menu('menu-modes'); }
       else if (id === 'back') s.show(stage.home());
       else if (id === 'crates') { finale.drop(); crates(); }
       else shooter.use(id);
@@ -857,7 +846,6 @@ export function createDuelStage(host, { menu, loadout, crates, music, other: els
   });
   page?.join(stage);
   function alone() {
-    search.stop();
     friend.leave();
     fresh();
     // `friend` in the address is used up
@@ -868,8 +856,16 @@ export function createDuelStage(host, { menu, loadout, crates, music, other: els
   }
   return Object.assign(stage, {
     // The room of a friend by its code, whatever is played there. What went on before is over
-    join(code) { film.reset(); finale.forget(); spectate.leave(); alone(); opened = true; return friend.join(code); },
-    invite() { search.stop(); friend.host(own(), +settings.now.points, kind(), drawn); },   // a room at once, for who came to play with friends
+    join(code) { find.stop(); film.reset(); finale.forget(); spectate.leave(); alone(); opened = true; return friend.join(code); },
+    // Somebody unknown who was found, a room or a promise of one, game = a key of PEOPLE
+    async meet(found, game) {
+      film.reset(); finale.forget(); spectate.leave(); alone(); opened = true;
+      const met = friend.meet(found, game);
+      if (game !== kind()) stage.among(game, true).catch(console.error);
+      await met;
+      if (friend.status === 'here') { if (!NEW_MENU) shooter.sfx.play('brass-earned', { much: 1 }); calls(tr(game === 'duel' ? 'Opponent found' : 'Players found')); }
+    },
+    invite() { find.stop(); friend.host(own(), +settings.now.points, kind(), drawn); },   // a room at once, for who came to play with friends
     // 'free' = everybody against everybody with as many as the settings say, or a key of PEOPLE in friend.js. What went on before is over, `stays` = but not the room of a friend, who plays this
     async among(game, stays = false) {
       if (game === 'free') game = FREE[settings.now.players];
@@ -879,7 +875,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, other: els
       try { await mine; } catch (e) { if (!teams && !friend.guest) settings.set('players', String(size)); throw e; } finally { if (joining === mine) { joining = null; follow(); } }
       async function change() {
         if (game === kind()) return;
-        search.stop();
+        if (!NEW_MENU) find.stop();   // there the menu says that it goes on
         stage.data.loading = true;
         for (const id of game === 'teams' ? ['rival', 'mate'] : OTHERS.slice(1, PEOPLE[game] - 1)) if (!more[id]) { await covered(); await join(id); }
         unshow(); spectate.leave(); film.reset(); finale.forget();
@@ -892,6 +888,8 @@ export function createDuelStage(host, { menu, loadout, crates, music, other: els
         lead();
       }
     },
+    playing: kind,
+    named,   // the player calls 'me', 'mine' or 'theirs' something else
     // The screen it opens on
     home: () => !stage.data.begun ? friend.on ? 'duel-friend' : 'duel-ready' : match.phase === 'done' ? 'duel-over' : 'duel-away',
     equip() { finale?.drop(); unshow(); return shooter.equip(only(armed)); },

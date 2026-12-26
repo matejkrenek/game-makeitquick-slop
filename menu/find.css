@@ -1,0 +1,40 @@
+/* Finding players over the modes and its window Edit, menu/quick.js and wants.js */
+#quick #choose{margin-left:-.6cqw;padding:0 .8cqw;background:var(--pale)}
+#quick #choose:hover{background:var(--bright)}
+#quick .busy,#quick .busy:hover{background:var(--hot);color:var(--onhot)}
+#quick .busy svg{animation:ds-seek 1.6s ease-in-out infinite}
+#quick time,.push time{font-variant-numeric:tabular-nums;min-width:2.6em;opacity:.85}
+@keyframes ds-seek{0%,100%{translate:-.1cqw 0}50%{translate:.15cqw -.1cqw}}
+#quick #unfound{height:auto;align-self:center;padding:0;background:none;color:var(--light);font-size:max(9px,1cqw);font-weight:500;font-style:normal;text-shadow:var(--shadow)}
+#quick #unfound a{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:.2em}
+.wants{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:#060a06b8;color:var(--ink);font-size:1.05cqw;line-height:1.3;animation:ds-come .16s ease-out}
+/* Over the whole window, #frame is only 16 : 9 of it */
+.ds-menu #over:has(.wants){inset:0;z-index:5}
+.wants::before{content:"";position:absolute;inset:-100cqh -100cqw;z-index:-1;background:#060a06b8;clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,33.333% 33.333%,66.667% 33.333%,66.667% 66.667%,33.333% 66.667%,33.333% 33.333%)}
+.ds-menu .wants section{background:var(--base);width:42cqw;padding:1.8cqw 2cqw 2cqw;box-shadow:0 1.5cqw 4cqw #060a06c0;animation:ds-rise .2s cubic-bezier(.2,1.1,.4,1)}
+@keyframes ds-come{from{opacity:0}}
+@keyframes ds-rise{from{translate:0 1.2cqw}}
+.wants header{display:flex;justify-content:space-between;align-items:center}
+.wants h2{margin:0;font:inherit;font-size:2cqw;line-height:1.1;text-transform:uppercase}
+.wants h3{margin:1.5cqw 0 .6cqw;font:inherit;line-height:1.2}
+.wants .shut{width:2.4cqw;height:2.4cqw;margin:-.4cqw -.6cqw -.4cqw 0;text-align:center;font-size:2cqw;line-height:2.1cqw;font-style:normal;font-weight:500}
+.wants .shut:hover{background:#1a1a171f}
+.wants .picks{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:.6cqw}
+.wants .picks button{position:relative;background:#1a1a1714;box-shadow:inset 0 0 0 1px #1a1a1733;transition:background .12s}
+.wants .picks button:hover{background:#1a1a1726}
+.wants .picks button[aria-pressed=true]{background:#1a1a1708;box-shadow:inset 0 0 0 .16cqw var(--hot)}
+.wants .picks button[aria-pressed=true]:hover{background:#e6e4da}
+.wants .picks button[aria-pressed=true]::after{content:"";position:absolute;left:0;top:0;width:1.4cqw;height:1.4cqw;background:var(--hot) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.500 6.200 5 8.600 9.500 3.600' fill='none' stroke='%23f3f0e4' stroke-width='1.800'/%3E%3C/svg%3E") center/contain}
+.wants .kind{height:8.6cqw;overflow:hidden;padding:.8cqw .9cqw;display:flex;flex-direction:column;justify-content:flex-end;isolation:isolate}
+.wants .kind::before{content:"";position:absolute;inset:.16cqw;z-index:-1;background:linear-gradient(0deg,color-mix(in srgb,var(--base) 92%,transparent) 14%,transparent 64%)}
+.wants .kind b{font-size:1.4cqw;line-height:1.1;text-transform:uppercase}
+.wants .kind small{font-size:max(9px,.88cqw);font-weight:500;font-style:normal}
+.wants .kind img{position:absolute;right:.4cqw;top:.7cqw;height:118%;z-index:-2;filter:var(--dull);opacity:.45}
+.wants .kind[aria-pressed=true] img{filter:none;opacity:1}
+.wants .kind.unfit :is(b,img){opacity:.35}
+.wants .men{height:3.2cqw;display:grid;place-items:center;font-size:1.5cqw;line-height:1}
+.wants .no{animation:ds-no .3s}
+.wants footer{display:flex;align-items:center;gap:.6cqw;margin-top:1.8cqw}
+.wants footer p{flex:1;margin:0;font-weight:500;font-style:normal;font-size:max(9px,.98cqw)}
+.ds-menu .push.faint{background:#1a1a1714;color:var(--ink);box-shadow:inset 0 0 0 .13cqw var(--ink)}
+.ds-menu .push.faint:hover{background:#1a1a1733}
