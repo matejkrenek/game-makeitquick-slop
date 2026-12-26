@@ -1,5 +1,5 @@
 // What strikes from near do to somebody. Only data, runs in Node. When they hit and how the body does them is in 3d/strikes.js of the engine
-// harm out of 100, reach = { far: m between the middles of both, high: m over the ground, wide: rad to each side, many: everybody there }, throws m/s, stun s without control over the steps, push = how the body gives way, like `push` of a weapon, fells = the same when it was the last blow: a dead body is heavy, floors = it knocks somebody off the feet, they get up alone (3d/falls.js of the engine)
+// harm out of 100, reach = { far: m between the middles of both, high: m over the ground, wide: rad to each side, many: everybody there }, throws m/s, stun s without control over the steps, push = how the body gives way, like `push` of a weapon, fells = the same when it was the last blow: a dead body is heavy, floors = it knocks somebody off the feet, they get up alone (3d/falls.js of the engine), crushes = the head under it is gone and so is its owner, all but a boss, who takes `harm`
 export const STRIKES = {
   'kick-front': { name: 'Front kick', harm: 15, reach: { far: 1.45, high: 1.05, wide: 0.6 }, throws: 6.8, stun: 0.5, push: 1.5, fells: 3.5 },
   'kick-low': { name: 'Low kick', harm: 12, reach: { far: 1.3, high: 0.55, wide: 0.9, many: true }, throws: 1.8, stun: 0.4, push: 1.3, fells: 2.3 },
@@ -10,6 +10,7 @@ export const STRIKES = {
   'kick-axe': { name: 'Axe kick', harm: 45, reach: { far: 1.25, high: 1.5, wide: 0.5 }, throws: 1.2, stun: 0.75, push: 1.8, fells: 2.6 },
   'kick-sweep': { name: 'Leg sweep', harm: 8, reach: { far: 1.4, high: 0.3, wide: 0.9, many: true }, throws: 1.6, stun: 0.4, push: 1, fells: 2.3, floors: true },
   'kick-drop': { name: 'Dropkick', harm: 45, reach: { far: 1.75, high: 0.95, wide: 0.6 }, throws: 6.5, stun: 0.6, push: 2, fells: 5, floors: true },
+  'kick-stomp': { name: 'Head stomp', harm: 90, reach: { far: 2, high: 0.62, wide: 0.7, low: true }, throws: 0, stun: 0.5, push: 1.6, fells: 1.2, crushes: true },   // only for zombies on the ground
   'shove-palm': { name: 'Push', harm: 5, reach: { far: 1.35, high: 1.3, wide: 0.6 }, throws: 6, stun: 0.5, push: 1.1, fells: 3.2 },
   'shove-elbow': { name: 'Elbow', harm: 20, reach: { far: 1.1, high: 1.4, wide: 0.8 }, throws: 4.2, stun: 0.55, push: 1.5, fells: 3 },
   'shove-bar': { name: 'Gun push', harm: 10, reach: { far: 1.35, high: 1.3, wide: 0.7 }, throws: 7, stun: 0.55, push: 1.4, fells: 3.8 },
@@ -61,15 +62,21 @@ export function shoveOf(person, others, { long = false, again = false, last = ''
 // Kicks for a height, and how often each comes. Never the same one twice while there is another
 const KICKS = { high: [['kick-high', 0.65], ['kick-axe', 0.35]], middle: [['kick-front', 0.55], ['kick-side', 0.45]], near: [['kick-knee', 0.75], ['kick-front', 0.25]], low: [['kick-low', 0.7], ['kick-sweep', 0.3]], fly: [['kick-front', 0.55], ['kick-side', 0.45]] };
 const SPRINT = 4.4, DROP = 0.2, KNEE = 0.9;   // m/s: a kick in a jump that goes so fast may be a dropkick, how often it is, m: nearer a knee is the best
+const DOWN = -0.45, UPRIGHT = 0.9;   // rad from which the player looks at the ground, m over it the head of somebody who stands is at least
+// How the body gets to a head `far` m away in the time until the foot lands: it stops where the leg reaches it best. m, m/s, and the share of that time in which it really goes so fast, see person.js
+export const STAND = 0.5;
+const QUICK = [-0.8, 5.6], RUNS = 0.75;
+export const stepTo = (far, lands) => Math.max(QUICK[0], Math.min(QUICK[1], (far - STAND) / (lands * RUNS)));
 function draw(all, last, random) {
   const some = all.filter(([id]) => id !== last), list = some.length ? some : all;
   let left = random() * list.reduce((sum, [, k]) => sum + k, 0);
   return (list.find(([, k]) => (left -= k) < 0) ?? list[0])[0];
 }
 // Which kick: where the player looks says how high, what comes there is chance. In a jump out of a sprint it is now and then a dropkick, never twice in a row, mostly a front one or one to the side. Otherwise on the run and in the air it is the one that pushes, and one right after another (`again`) turns around.
-// others = as in whomStrikes() of the engine, last = the kick before
-export function kickOf(person, others, { again = false, last = '', random = Math.random } = {}) {
+// others = as in whomStrikes() of the engine, last = the kick before, low = true: there is a head on the ground within reach. It is stamped on when the player looks down or nobody else stands there
+export function kickOf(person, others, { again = false, last = '', low = false, random = Math.random } = {}) {
   const { position: p, pitch, height, speed, airborne } = person, { one: near, far } = ahead(person, others) ?? {};
+  if (low && !airborne && (pitch < DOWN || !ahead(person, others.filter(one => one.parts.head.y - p.y > UPRIGHT)))) return 'kick-stomp';
   if (airborne && speed > SPRINT) return last !== 'kick-drop' && random() < DROP ? 'kick-drop' : draw(KICKS.fly, last, random);
   if (airborne || speed > 3.6) return 'kick-front';
   if (again) return 'kick-spin';

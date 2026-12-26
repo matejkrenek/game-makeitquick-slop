@@ -14,7 +14,7 @@ import { carried } from './weapons.js';
 import { createDrops } from './drops.js';
 import { FIGHTERS } from './fighters.js';
 import { at as tempo } from './tempo.js';
-import { STRIKES, kickOf, pushed, shoveOf } from '../arena/strikes.js';
+import { STRIKES, kickOf, pushed, shoveOf, STAND, stepTo } from '../arena/strikes.js';
 import { clear } from '../duel/brain.js';
 import { fitting, fittingAt } from './fitting.js';
 import { putBack } from './inspects.js';
@@ -34,7 +34,7 @@ const DIVE = 2.5;     // m/s from which lying down is a dive
 const AGAIN = 0.35;   // s after a strike when another press is still the second one
 const PATIENCE = 8000;   // ms, how long a place waits for its sounds before it opens without them
 export const KEYS = [   // two columns for the screen of controls, a text alone = the name of a group, @action = its key by ui/keys.js
-  ['Moving', [['Mouse'], 'Look around'], [['@up', '@left', '@down', '@right'], 'Walk'], [['@run'], 'Hurry'], [['@jump'], 'Jump, vault and climb onto things'], [['@run', '@jump'], 'Along a wall runs on it'], [['@crouch'], 'Crouch, in a hurry slide'], [['@lie'], 'Lie down, again to get up'], [['@dodge'], 'Dodge'], [['2× @dodge'], 'Roll the way you go'], [['@jump', '@jump'], 'Flip, back if you stand'], [['@jump', '@jump'], 'By a wall: push off it'], [['@leanLeft', '@leanRight'], 'Lean, again to straighten up'], [['@kick'], 'Kick where you look'], [['@kick', '@kick'], 'And a spinning back kick'], [['@run', '@jump', '@kick'], 'Kick in a jump, maybe both feet'], [['@shove'], 'Push away or strike with the pistol']],
+  ['Moving', [['Mouse'], 'Look around'], [['@up', '@left', '@down', '@right'], 'Walk'], [['@run'], 'Hurry'], [['@jump'], 'Jump, vault and climb onto things'], [['@run', '@jump'], 'Along a wall runs on it'], [['@crouch'], 'Crouch, in a hurry slide'], [['@lie'], 'Lie down, again to get up'], [['@dodge'], 'Dodge'], [['2× @dodge'], 'Roll the way you go'], [['@jump', '@jump'], 'Flip, back if you stand'], [['@jump', '@jump'], 'By a wall: push off it'], [['@leanLeft', '@leanRight'], 'Lean, again to straighten up'], [['@kick'], 'Kick where you look'], [['@kick', '@kick'], 'And a spinning back kick'], [['@kick'], 'Zombie on the ground: stomp on its head'], [['@run', '@jump', '@kick'], 'Kick in a jump, maybe both feet'], [['@shove'], 'Push away or strike with the pistol']],
   ['Weapon', [['@fire'], 'Shoot'], [['@aim'], 'Aim'], ...(carried.some(c => c.data.shooting.pose.scope) ? [[['Wheel'], 'Closer in a scope']] : []), ...Object.values(SLOTS).map((name, i) => [['@weapon' + i], name]), [['@load'], 'Load'], [['@unload'], 'Unload'], ...(carried.some(c => c.modes) ? [[['@mode'], carried.some(c => c.cocks) ? 'Single or automatic, cock a revolver' : 'Single or automatic']] : []), ...(carried.some(c => c.muzzles) ? [[['@muzzle'], 'Next thing on the muzzle']] : []), ...(carried.some(c => c.rails.length) ? [[['@beam'], 'Laser or light on, off']] : []), [['@inspect'], 'Look at the weapon'],
     'Game', [['Esc'], 'Menu and loadout'], [['@slow'], 'Focus: slow time, style fills it'], [['@gloves'], 'Next gloves'], [['@board'], 'Scoreboard, upgrades']]
 ];
@@ -436,14 +436,28 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     // Whoever is held gets free also with hands that load: then the leg does it
     if (asks === 'shove' && gripped() && !handy()) { shooter.strike('kick-knee'); asks = null; return; }
     const others = shooter.melee?.others() ?? [], again = since < AGAIN;
-    shooter.strike(asks === 'kick' ? kickOf(person, others, { again: again && lastStrike.startsWith('kick') && lastStrike !== 'kick-spin', last: lastKick }) : shoveOf(person, others, { long: !!long(), again: again && lastStrike.startsWith('shove'), last: lastPush }));
+    shooter.strike(asks === 'kick' ? kickOf(person, others, { low: !!shooter.melee?.crowd && heads().length > 0, again: again && lastStrike.startsWith('kick') && lastStrike !== 'kick-spin', last: lastKick }) : shoveOf(person, others, { long: !!long(), again: again && lastStrike.startsWith('shove'), last: lastPush }));
     asks = null;
   }
+  // Whose head the foot comes down on. It goes there until it lands, wherever that head moves meanwhile
+  const STOMP = 'kick-stomp', SOLE = 0.07, crown = new Vector3();   // m over the middle of the head where the sole meets it
+  let trodden = null;
+  const heads = (more = {}) => { const { person } = stage; return whomStrikes(person, { ...STRIKES[STOMP].reach, ...more }, shooter.melee?.others() ?? shooter.faces(), (a, b) => clear(a, b, person.walls)); };
+  const headOf = (one, to) => { crown.set(0, 0.1 * one.scale, -0.02).applyQuaternion(one.turns.head).add(one.parts.head); return Object.assign(to, { x: crown.x, y: Math.max(one.position.y + SOLE, crown.y + SOLE), z: crown.z }); };
+  function stomp(how) {
+    const { person } = stage, [hit] = heads();
+    trodden = hit?.one ?? null;
+    if (!trodden) return how;
+    const p = person.position, { x, y, z } = headOf(trodden, {}), dx = x - p.x, dz = z - p.z, far = Math.hypot(dx, dz) || 1, nod = Math.atan2(y - p.y - person.height, STAND) - person.pitch;
+    return { ...how, go: stepTo(far, how.lands), way: [dx / far, dz / far], view: [Math.max(-0.7, Math.min(how.view[0], nod)), ...how.view.slice(1)] };   // the eyes go down to it
+  }
+  // Who is under it when it lands: the one it went for, or whoever else is there by then
+  const trampled = () => { const all = heads({ wide: 1.2, many: true }), one = all.find(h => h.one === trodden) ?? all[0]; return one ? [one] : []; };
   const soundOf = id => id.startsWith('shove-') ? { kind: id.slice(6) } : null;
   function lands({ id }) {
     const { melee } = shooter, { person } = stage, { reach, push } = STRIKES[id];
     if (!melee) return;
-    const whom = reach => whomStrikes(person, reach, melee.others(), (a, b) => clear(a, b, person.walls)), all = melee.crowd ? pushed(id, whom, gripped(), person.position) : whom(reach).map(hit => ({ hit, id }));
+    const whom = reach => id === STOMP ? trampled() : whomStrikes(person, reach, melee.others(), (a, b) => clear(a, b, person.walls)), all = melee.crowd ? pushed(id, whom, gripped(), person.position) : whom(reach).map(hit => ({ hit, id }));
     if (all.length) shooter.combo?.did(soundOf(id) ? 'push' : 'kick');   // first, so that a kill by it counts it too
     for (const { hit, id } of all) melee.onHit(hit, id);
     if (!all.length) return false;
@@ -472,7 +486,8 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       const how = BLOWS[id], { person } = stage;
       // Hands that load or change the weapon have no time for it. One who is led did it already in the other game
       if (!how || how.hands && !person.led && !handy()) return false;
-      if (!person.strike({ ...how, ...varyOf(how, seed) })) return false;
+      if (!person.strike(id === STOMP ? stomp({ ...how, ...varyOf(how, seed) }) : { ...how, ...varyOf(how, seed) })) return false;
+      if (id === STOMP && trodden) person.striking.at = headOf(trodden, {});
       if (looking) stopLooking();
       lastStrike = id;
       if (how.hands) lastPush = id; else lastKick = id;
@@ -705,6 +720,8 @@ export function createShooter({ room = 'range', table = false, from = null, grou
       balance(balances(s.person)); lean(s.person);
       const { climbing } = s.person;
       if (!climbing) rungs = []; else while (rungs.length && climbing.t >= rungs[0][0]) rungs.shift()[1]();
+      const { striking } = s.person;
+      if (striking?.at && !striking.landed && trodden) headOf(trodden, striking.at);
       const kicks = pressed(s, 'kick'), shoves = pressed(s, 'shove');
       strikes(dt, !working() && (kicks ? 'kick' : shoves && (handy() || gripped()) ? 'shove' : null));
       if (balancing) {   // it shakes with the ground and rises as the slide slows down

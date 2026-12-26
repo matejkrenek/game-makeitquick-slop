@@ -34,3 +34,14 @@ test('whoever lies on the chest has the legs beside each other', () => {
 test('the first person does not get the arms of a fall', () => {
   for (const name in FALLS) { const own = fallen(name, true), seen = fallen(name, false); assert.equal(most(own, p => p.hands.x) + most(own, p => p.hands.y) + most(own, p => p.hands.z), 0, name); assert.ok(most(seen, p => p.hands.y) > 0.05, name); }
 });
+
+test('the foot of a stomp comes down on what it is aimed at, then to the ground', () => {
+  const { stomp } = KICKS, ankle = size.ankle;
+  for (const own of [false, true]) for (const x of [0.15, -0.2]) {
+    const aimed = { x, y: 0.28, z: -0.42 }, all = film(kick(), stomp.time, t => ({ aimed, strike: { n: 1, t, kind: { ...stomp, vary: [0, 0, 0] } } }), own), side = x < 0 ? 'L' : 'R';
+    const at = s => all.find(({ t }) => t >= s).p[side], hit = at(stomp.lands), after = at(stomp.lands + 0.1), top = Math.max(...all.map(({ p }) => p[side].y));
+    assert.ok(top > 0.4, `the knee comes up first, ${top}`);
+    assert.ok(Math.hypot(hit.x - aimed.x, hit.z - aimed.z) < 0.12 && Math.abs(hit.y - aimed.y) < 0.05, JSON.stringify([hit.x, hit.y, hit.z]));
+    assert.ok(after.y < 0.03 && after.y > -ankle, `${after.y}`);
+  }
+});

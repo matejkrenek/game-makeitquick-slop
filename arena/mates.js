@@ -1,5 +1,5 @@
 // The other players of a zombie game as this one sees them: figures with weapons that do what comes from party.js, who fell and whom somebody gets up again
-//   const mates = createMates(stage, { shooter, party, blood, walls: () => boxes });   mates.tend() after somebody came or left, mates.move(place, flow) on another map or floor
+//   const mates = createMates(stage, { shooter, party, blood, walls: () => boxes, zombies: () => those who are there });   mates.tend() after somebody came or left, mates.move(place, flow) on another map or floor
 //   in every picture: mates.see(on, seed); mates.apart(yes); mates.update(dt, me);   mates.list = those who are in the game here now: { seat, foe, down };  mates.people() = persons of those who stand
 import { Vector3 } from 'three';
 import { createOpponent } from '../duel/opponent.js';
@@ -8,7 +8,7 @@ import { RISES } from './waves.js';
 const { hypot, abs, random, PI } = Math, ROOM = 0.62;   // m between the middles of two players
 const NOWHERE = { free: () => true, aim() {}, way: () => [0, 0], distance: () => Infinity };
 
-export function createMates(stage, { shooter, party, blood, walls }) {
+export function createMates(stage, { shooter, party, blood, walls, zombies = () => [] }) {
   const all = new Map(), owners = new Set(), v = new Vector3();   // all: by seats { seat, foe: null until it is made, seen, down, hp, worn }
   let place = null, making = null, loud = true, on = false, floor = 0;
   // Nobody here thinks for them, so the map does not have to be known
@@ -16,7 +16,7 @@ export function createMates(stage, { shooter, party, blood, walls }) {
   const hide = m => { m.seen = m.down = false; m.foe?.leave(); };
   async function make(m) {
     const { surround, room, ground: under, floors } = place, foe = await createOpponent(stage, { player: shooter, surround, ground: ground(), room, under, floors });
-    foe.side = 'me';
+    foe.side = 'me'; foe.shooter.faces = zombies;   // whom a hand or a foot goes to
     foe.shooter.each(gun => owners.add(gun)); owners.add(foe.person);
     foe.follow({ led: true, human: true, at: () => party.at(m.seat), due: () => party.due(m.seat), counts: () => false, claim() {} });
     foe.leave(); blood.follow(foe.figure);

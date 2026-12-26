@@ -576,7 +576,7 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
       shooter.onBegin = what => party.did(what, shooter.kind.id);
       spectate = createSpectate(s, { body, walls: () => place.walls });
       blood = createBlood(s.scene); wet(); blood.follow(body);
-      mates = createMates(s, { shooter, party, blood, walls: () => place.walls });
+      mates = createMates(s, { shooter, party, blood, walls: () => place.walls, zombies: () => enemies?.live ?? [] });
       shootsSelf(shooter, body, ({ part, id, share, way, place }) => { if (over || down) return; body.hit(part, way, WEAPONS[id].push, place); hurt(harmOf(id, part, share)); });
       powers = createPowers({ stage: s, shooter, upgrades, particles: blood.particles, say });
       enemies = powers.enemies = await createEnemies(s, shooter, blood, {

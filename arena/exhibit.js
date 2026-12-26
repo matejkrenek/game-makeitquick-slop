@@ -24,7 +24,7 @@ const FRONT = [0, 0, 1], words = p => PLACES[p.split('_')[0]];
 function movesOf(id) {
   const kind = ALL[id], crawls = id === 'crawler', go = () => 1, list = [], add = (group, id, name, how) => list.push({ group, id, name, ...how });
   const shot = (part, weapon, way = FRONT, kills = false) => ({ one, hit }) => hit(one, part, weapon, way, kills), off = (...parts) => ({ one, enemies }) => parts.forEach(p => enemies.tear(one, p, new Vector3(0.4, 0, 1).normalize(), 1));
-  const kick = (id, way = FRONT) => ({ one, enemies }) => { const way3 = { x: way[0], y: way[1], z: way[2] }; enemies.strike({ one, part: 'chest', at: new Vector3().setFromMatrixPosition(one.frames.chest).toArray(), way: way3 }, id); };
+  const kick = (id, way = FRONT, part = 'chest') => ({ one, enemies }) => { const way3 = { x: way[0], y: way[1], z: way[2] }; enemies.strike({ one, part, at: new Vector3().setFromMatrixPosition(one.frames[part]).toArray(), way: way3 }, id); };
   add('On the way', 'stand', 'Stand', {});
   add('On the way', 'walk', crawls ? 'Crawl' : kind.speed > 3 ? 'Run' : 'Walk', { go });
   if (!crawls) add('On the way', 'near', 'Close to the player', { go, reach: true });
@@ -38,6 +38,7 @@ function movesOf(id) {
   for (const [part, name] of [['head', 'Head'], ['chest', 'Chest'], ['arm_R', 'Shoulder'], ['thigh_L', 'Leg']].slice(0, crawls ? 3 : 4)) add('When it is hit', 'hit-' + part.split('_')[0], name, { on: shot(part, GLOCK), time: 2.4, fresh: true });
   add('When it is hit', 'hit-back', 'From behind', { on: shot('chest', GLOCK, [0, 0, -1]), time: 2.4, fresh: true });
   add('When it is hit', 'kicked', 'Kicked away', { on: kick('kick-front'), time: 2.6, fresh: true });
+  if (crawls) add('When it is hit', 'stomped', 'Head stomped on', { on(all) { all.one.data.health = 1; kick('kick-stomp', [0, -1, 0], 'head')(all); }, time: 4, fresh: true });
   if (!crawls && kind.stagger > 0.2) { add('When it is hit', 'floored', 'Knocked over', { on: kick('kick-drop'), time: 4.2, fresh: true }); add('When it is hit', 'floored-behind', 'Knocked over from behind', { on: kick('kick-drop', [0, 0, -1]), time: 4.2, fresh: true }); }
   if (!kind.boss) { add('Without limbs', 'no-arm', 'Without an arm', { go, on: off('arm_L') }); add('Without limbs', 'no-arms', 'Without both arms', { go, on: off('fore_L', 'arm_R') }); }   // a boss keeps them until it falls
   if (!kind.boss && !crawls) { add('Without limbs', 'no-leg', 'Without a leg', { go, on: off('shin_R') }); add('Without limbs', 'no-legs', 'Without both legs', { go, on: off('thigh_L', 'shin_R') }); }

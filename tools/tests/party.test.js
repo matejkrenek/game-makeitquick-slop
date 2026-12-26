@@ -86,6 +86,8 @@ test('harm goes to all with the seat of who did it, and only the host speaks of 
   b.party.say('harm', harm);
   for (const one of [a, c]) { const [[, d, seat]] = one.said('harm'); assert.ok(seat === 1 && d.dead && d.push === 1 && d.fall === 1.5 && d.with === 'glock-19'); }
   assert.equal(b.said('harm').length, 0);
+  b.party.say('harm', { ...harm, tears: 'head', crushed: true, with: 'kick-stomp' });
+  for (const one of [a, c]) { const [d] = one.said('harm').at(-1).slice(1); assert.ok(d.crushed && d.with === 'kick-stomp'); }
   a.party.say('harm', { ...harm, seat: 1 });   // a bloater that b shot burst in the game of the host
   assert.equal(b.said('harm')[0][2], 1);
   a.party.say('harm', harm);
