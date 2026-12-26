@@ -1,6 +1,18 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.134.2', date: '2026-12-26', changes: [
+    ['Skyscraper: the hoist has better doors with windows, handles and a lock, a real control panel with a lever and a rail all around', 'Mrakodrap: výtah má hezčí dveře s okny, madly a zámkem, pořádný ovládací panel s pákou a zábradlí dokola'],
+    ['Skyscraper: all signs are drawn anew, with pictures, bolts and rust', 'Mrakodrap: všechny cedule jsou nakreslené znovu, mají obrázky, šrouby a rez']
+  ] },
+  { version: '0.134.1', date: '2026-12-26', changes: [
+    ['Night port is calmer: only a few posters are left and no stickers on the containers, just the companies', 'Noční přístav je klidnější: zůstalo jen pár plakátů a na kontejnerech žádné nálepky, jen firmy']
+  ] },
+  { version: '0.134.0', date: '2026-12-26', changes: [
+    ['The Sawmill looks new: a real autumn wood around it, hills behind and a road that leads out through the gates', 'Sawmill vypadá nově: kolem je opravdový podzimní les, za ním kopce a za vraty pokračuje cesta'],
+    ['The Sawmill has warmer light, lighter haze and lamps that light up the shed', 'Sawmill má teplejší světlo, lehčí opar a lampy, které rozsvítí halu'],
+    ['Logs, boards, sheet metal, machines and the ground of the Sawmill have new surfaces with rust, dirt and fallen leaves', 'Klády, prkna, plechy, stroje i zem na Sawmillu mají nové povrchy s rzí, špínou a spadaným listím']
+  ] },
   { version: '0.133.0', date: '2026-12-26', changes: [
     ['Zombies: whoever wants nothing from the merchant can stay in the lift, it goes on by itself after a while', 'Zombíci: kdo od obchodníka nic nechce, zůstane ve výtahu a ten za chvíli jede dál sám'],
     ['Skyscraper: a forklift, skips, an office of the site, a container to run through, a lift shaft and many more new things to vault, climb and slide under, small things lie all over the floor', 'Mrakodrap: vysokozdvižný vozík, kontejnery na suť, stavební buňka, kontejner k proběhnutí, výtahová šachta a spousta dalších věcí na přeskoky, výlezy a skluzy, drobnosti leží po celém patře'],

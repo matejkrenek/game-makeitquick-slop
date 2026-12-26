@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { createKit, dice } from '../../../duel/maps/large/kit.js';
 import { pipe } from '../things.js';
-import { board } from './materials.js';
+import { board } from './signs.js';
 import { cyl, shade } from './site.js';
 import { STOREY } from './hoist.js';
 

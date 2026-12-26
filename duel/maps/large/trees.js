@@ -32,8 +32,8 @@ export function twigs(kind) {
 }
 
 const card = new THREE.PlaneGeometry(1, 1, 1, 1).toNonIndexed();
-// names = materials { bark, leaves }. high = m, thick = radius at the ground, from = share of the height where the crown begins, wide = its radius, n = cards in it, tints = colours of leaves, kind 'broad' or 'pine', hit = what bullets know its trunk as, without it they fly through
-export function tree(kit, { names, high, thick = 0.16, from = 0.35, wide = 2, n = 120, size = 1.1, tints, seed = 1, kind = 'broad', boughs = 5, bark = '#fff', far = false, hit = null }) {
+// names = materials { bark, leaves }. high = m, thick = radius at the ground, from = share of the height where the crown begins, wide = its radius, n = cards in it, tints = colours of leaves, kind 'broad', 'pine' or 'spruce' (boughs that hang, for a picture of a whole bough), part = [u0, v0, u1, v1] of the picture of leaves that a card shows, hit = what bullets know its trunk as, without it they fly through
+export function tree(kit, { names, high, thick = 0.16, from = 0.35, wide = 2, n = 120, size = 1.1, tints, seed = 1, kind = 'broad', boughs = 5, bark = '#fff', far = false, hit = null, part = null }) {
   const rnd = dice(seed * 7919 + 3), lean = rnd() * 2 * PI, bend = high * rnd.of(0.01, 0.035), way = k => [cos(lean) * bend * sin(k * 3), high * k, sin(lean) * bend * sin(k * 3)];
   const tube = (points, r0, r1, seg) => {
     const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p))), 8, 1, seg), p = g.attributes.position, uv = g.attributes.uv, curve = g.parameters.path, c = new THREE.Vector3();
@@ -41,14 +41,30 @@ export function tree(kit, { names, high, thick = 0.16, from = 0.35, wide = 2, n 
     return g;
   };
   kit.put(names.bark, tube([[0, -0.1, 0], way(0.35), way(0.7), way(0.98)], thick, thick * 0.18, far ? 6 : 9), [0, 0, 0], { uv: 'own', tint: bark, far, hit });
+  const cut = g => { if (part) for (let i = 0, uv = g.attributes.uv; i < uv.count; i++) uv.setXY(i, part[0] + (part[2] - part[0]) * uv.getX(i), part[1] + (part[3] - part[1]) * uv.getY(i)); };
   const middle = (from + 1) / 2 * high, tall = (1 - from) / 2 * high, normal = new THREE.Vector3(), put = (x, y, z, s, turn, tint, out) => {
     const g = card.clone().translate(0, 0.42, 0), m = g.attributes.normal;
+    cut(g);
     g.scale(s, s, s).applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(...turn, 'YXZ')));
     normal.set(x, (y - middle) * wide / tall * 0.8 + wide * 0.45, z).normalize();
     for (let i = 0; i < m.count; i++) m.setXYZ(i, normal.x, normal.y, normal.z);
     const c = new THREE.Color(tint).multiplyScalar(0.5 + 0.6 * out);
     kit.put(names.leaves, g, [x, y, z], { uv: 'own', tint: c, far });
   };
+  if (kind === 'spruce') {
+    // A bough is a ridge with both sides hanging down, so it is seen from below, from above and from the side. It droops and its tip rises again
+    const rows = [[0, 0.02], [0.5, -0.1], [1, -0.06]], n3 = new THREE.Vector3(), color = new THREE.Color();
+    for (let i = 0; i < n; i++) {
+      const k = i / n, y = (from + (1 - from) * (1 - (1 - k) ** 1.08) * 0.975) * high, long = wide * (1 - k) ** 0.8 * rnd.of(0.72, 1.1) + 0.5, half = long * 0.46, a = i * 2.39996 + rnd.of(-0.3, 0.3), up = 0.62 * k ** 2 - 0.2 + rnd.of(-0.1, 0.1), hang = rnd.of(0.5, 1.15), pos = [], uv = [], nor = [], col = [], at = way(y / high), light = rnd.of(0.75, 1.05);
+      color.set(rnd.pick(tints));
+      const point = (r, s) => { const [d, drop] = rows[r]; return [d * long, drop * long + d * long * up - Math.abs(s) * half * hang, s * half, 0.5 + s * 0.5, d, 0.42 + 0.58 * d]; };
+      for (const s of [-1, 1]) for (let r = 0; r < 2; r++) { const q = [point(r, 0), point(r, s), point(r + 1, s), point(r + 1, 0)]; for (const c of s > 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]) { const [x, h, z, u, w, shade] = q[c]; pos.push(x, h, z); uv.push(u, w); n3.set(0.7 * x / long + 0.25, 0.75, z / half * 0.45).normalize(); nor.push(n3.x, n3.y, n3.z); col.push(color.r * light * shade, color.g * light * shade, color.b * light * shade); } }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+      cut(g); kit.put(names.leaves, g, at, { uv: 'own', turn: a, far });
+    }
+    return;
+  }
   if (kind === 'pine') {
     // Flat boughs around the trunk, shorter to the top
     for (let i = 0; i < n; i++) {
@@ -61,6 +77,6 @@ export function tree(kit, { names, high, thick = 0.16, from = 0.35, wide = 2, n 
   for (let i = 0; i < boughs; i++) { const a = i * 2.4 + rnd(), k = from + (0.75 - from) * i / boughs, at = way(k), l = wide * rnd.of(0.5, 0.8), end = [at[0] + cos(a) * l, at[1] + l * rnd.of(0.6, 1), at[2] + sin(a) * l]; ends.push(end); kit.put(names.bark, tube([at, [(at[0] + end[0]) / 2, (at[1] + end[1]) / 2 - 0.1, (at[2] + end[2]) / 2], end], thick * 0.4, thick * 0.1, 5), [0, 0, 0], { uv: 'own', tint: bark, far }); }
   for (let i = 0; i < n; i++) {
     const v = rnd.of(-1, 1), a = rnd() * 2 * PI, out = rnd() ** 0.45, q = sqrt(1 - v * v) * out, x = cos(a) * q * wide, z = sin(a) * q * wide, y = middle + v * out * tall;
-    put(x, y, z, size * rnd.of(0.7, 1.25), [rnd.of(-1.9, -0.3), Math.atan2(x, z) + rnd.of(-0.7, 0.7), rnd.of(-0.4, 0.4)], rnd.pick(tints), out);
+    put(x, y, z, size * rnd.of(0.7, 1.25), part ? [rnd.of(-2.2, 0.5), rnd() * 6.3, rnd.of(-0.9, 0.9)] : [rnd.of(-1.9, -0.3), Math.atan2(x, z) + rnd.of(-0.7, 0.7), rnd.of(-0.4, 0.4)], rnd.pick(tints), out);
   }
 }

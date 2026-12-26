@@ -1,7 +1,7 @@
 // What stands on a floor of the skyscraper that is being built. DRAW[id](kit, rnd, { high, walls, theme }) draws a thing around its middle, what stops people and bullets is taken from PIECES in plan.js, so the plan can be tried without it
 import * as THREE from 'three';
 import { bar, pipe } from '../things.js';
-import { board } from './materials.js';
+import { board } from './signs.js';
 import { PIECES } from './plan.js';
 import { DRAWN, PAINT, cyl, shade } from './site.js';
 
