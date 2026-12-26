@@ -43,7 +43,7 @@ export const screens = () => [
 ];
 
 // menu() = back to the main menu, or to the screen of it that is given, loadout() = open it and come back, see game/view.js
-export function createAssemblyStage(host, { menu, loadout: pack, music }) {
+export function createAssemblyStage(host, { menu, loadout: pack, crates, music }) {
   const list = carried.filter(({ id }) => ROUTINES[id] && isShown('weapons', id)), heat = createHeat(12), works = new Map();
   const shooter = createShooter({ room: 'range', weapons: list, work: async (s, gun, kind) => {
     const work = await createHandwork(s, gun, { round: kind.data.round, rounds: ROUNDS, spring: ROUTINES[kind.id].spring, holds: ROUTINES[kind.id].holds, sound: (id, values) => shooter.sfx.play(id, values), onCue: what => { if (what === 'ready') rise = RISE; } });
@@ -87,7 +87,7 @@ export function createAssemblyStage(host, { menu, loadout: pack, music }) {
   const stage = createStage3d(host, {
     look: LOOK,
     live: ['assembly'], guard: true, away: 'assembly-away', light: [0, 1.5, 0.1], person: { x: 0, z: -0.31 },
-    data: { keys: KEYS, fps: 0, slow: '', hints: [], chapter: '', at: 0, length: 1, steps: [], testing: false, working: true, act: null, best: '', begun: false, over: false, loading: false, packing: false, picks: list.map(w => w.id), weapon: '', took: '', hits: '', shooter },
+    data: { keys: KEYS, fps: 0, slow: '', hints: [], chapter: '', at: 0, length: 1, steps: [], testing: false, working: true, act: null, best: '', begun: false, over: false, loading: false, packing: false, picks: list.map(w => w.id), took: '', hits: '', shooter },
     actions: Object.fromEntries(Object.entries(shooter.actions).map(([id, keys]) => [id, KEPT.includes(id) ? keys : []])),
     async build(s) {
       shooter.join(s);
@@ -114,7 +114,7 @@ export function createAssemblyStage(host, { menu, loadout: pack, music }) {
       if (!data.testing || shooter.rounds) return;
       if ((empty += real) < STAY) return;
       const holes = range.holes().length, best = keepBest(shooter.kind.id, helped ? 0 : took);
-      Object.assign(data, { over: true, weapon: shooter.kind.name, took: helped ? tr('{0} s, with help', took.toFixed(1)) : `${took.toFixed(1)} s`, best: best ? `${best.toFixed(1)} s` : 'None yet', hits: tr('{0} of {1}', holes, ROUNDS) });
+      Object.assign(data, { over: true, took: `${took.toFixed(1)} s`, best: best ? `${best.toFixed(1)} s` : 'None yet', hits: tr('{0} of {1}', holes, ROUNDS) });
       achieve(shooter.sfx)('build', { weapon: shooter.kind.id, helped });
       telemetry.tell('weapon_built', { weapon: shooter.kind.id, helped, seconds: Math.round(took * 10) / 10 });
       s.show('assembly-over');
@@ -131,6 +131,7 @@ export function createAssemblyStage(host, { menu, loadout: pack, music }) {
       else if (id === 'settings' || id === 'controls') s.show('assembly-' + id);
       else if (id === 'loadout') pack();
       else if (id === 'music') music.toggle();
+      else if (id === 'crates') crates();
       else if (id === 'menu') menu();
       else if (id === 'modes') menu('menu-modes');
       else if (id === 'back') s.show(home());

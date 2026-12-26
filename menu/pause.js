@@ -3,34 +3,28 @@
 import { MAPS as DEAD, pictureOf as pictureOfDead } from '../arena/maps/list.js';
 import { MAPS, pictureOf } from '../duel/maps/list.js';
 import { BARE, NAMES } from '../ui/loadout.js';
-import { LISTS } from '../ui/settings.js';
 import { tr } from '../lang/index.js';
-import { esc, number, pic, t } from './kit.js';
+import { BRASS, esc, number, pic, t } from './kit.js';
 import { taken } from './taken.js';
 
 const alone = d => d.begun && !d.net;
-// Words of a place between Settings and Main menu: [text, what it does, when]. What is about the match is a button beside the player in the corner, and so are Controls in every mode
-const OWN = {
-  range: [['New paper', 'paper']],
-  arena: [['Start again', 'again', d => !d.guest]],
-  duel: [['Start again', 'again', alone]],
-  tutorial: [['Skip this lesson', 'next'], ['Start again', 'again']],
-  assembly: [['Start again', 'again']]
-};
+// The words are the same in every mode, only how a mode begins again differs: [what it does, when]. A game with others cannot be begun again by one of them
+const AGAIN = { range: ['paper'], arena: ['again', d => !d.guest], duel: ['again', alone], tutorial: ['again'], assembly: ['again'] };
+// Everything else is a button beside the player in the corner: [text, what it does, when]. Controls are there in every mode
 const SMALL = {
-  arena: [['Change map', 'setup', () => Object.keys(LISTS.undead).length > 1]],   // one map is no choice
-  duel: [['New match', 'setup', alone], ['Team names', 'names', d => d.teams]]
+  arena: [['New match', 'setup', alone]],
+  duel: [['New match', 'setup', alone], ['Team names', 'names', d => d.teams]],
+  tutorial: [['Skip this lesson', 'next']]
 };
-const PACKS = ['range', 'duel', 'assembly'];   // where the loadout may be changed
 export const placeOf = id => id.split('-')[0];
 export const wordsOf = (id, data) => {
-  const place = placeOf(id);
-  return [['Continue', 'continue'], ...PACKS.includes(place) ? [['Loadout', 'loadout']] : [], ['Settings', 'settings'], ...(OWN[place] ?? []).filter(([, , when]) => !when || when(data)), ['Main menu', 'menu']].map(([text, act]) => [text, act]);
+  const [again, when] = AGAIN[placeOf(id)];
+  return [['Continue', 'continue'], ['Loadout', 'loadout'], ['Settings', 'settings'], ...!when || when(data) ? [['Start again', again]] : [], ['Main menu', 'menu']];
 };
 
 const WAITS = ['loadout', 'settings', 'menu'];   // these do not go back to the game
 // tight = two beside each other with only what is on them, when the rest needs the place
-function gun({ id, name, on, skins }, i, { held, packs, tight }) {
+export function gun({ id, name, on, skins }, i, { held, packs, tight }) {
   const skin = skins.length > 1 ? tr('{0} skins', skins.length) : skins[0], parts = [...on, ...skin ? [['finish', skin]] : []];
   const rows = tight ? `<small>${esc(parts.filter(([, it]) => it).map(([, it]) => t(it)).join(' · '))}</small>` : parts.map(([what, it]) => `<small class="${it ? '' : 'bare'}"><i>${esc(t(NAMES[what]))}</i><em>${esc(t(it ?? BARE[what]))}</em></small>`).join('');
   const inside = `${pic(id, tight ? 12 : 11.5, tight ? 4.4 : 6)}<span><b>${esc(t(name))}</b>${rows}</span>`, now = i === held ? 'held' : '';
@@ -45,12 +39,16 @@ const SIGNS = {
   aim: ['#8fd36f', 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 3a7 7 0 1 1 0 14 7 7 0 0 1 0-14Zm0 3.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7Z'],
   kills: ['#e5523f', 'M4 2.500 12 10.500l8-8 1.500 1.500-8 8 8 8-1.500 1.500-8-8-8 8L2.500 20l8-8-8-8z'],
   level: ['#8fd36f', 'm12 2 9 9h-5v5H8v-5H3zM8 18h8v3H8z'],
-  steps: ['#8fd36f', 'M3 11.500 5.500 9l4.500 4.500L18.500 5 21 7.500l-11 11z']
+  steps: ['#8fd36f', 'M3 11.500 5.500 9l4.500 4.500L18.500 5 21 7.500l-11 11z'],
+  combo: ['#5fa8d3', 'M13.500 1.500 4 13.500h6L8.500 22.500 19 9.500h-6.500z'],
+  boss: ['#e5523f', 'M2.500 6 7 10l5-7 5 7 4.500-4-1.500 11H4zM4 19h16v2.500H4z'],
+  best: ['#5fa8d3', 'M7 3h10v2h4v3a5 5 0 0 1-4.600 5 5.500 5.500 0 0 1-2.900 2.300V18H17v3H7v-3h3.500v-2.700A5.500 5.500 0 0 1 7.600 13 5 5 0 0 1 3 8V5h4zM5 7v1a3 3 0 0 0 2 2.800V7zm14 0h-2v3.800A3 3 0 0 0 19 8z'],
+  time: ['#5fa8d3', 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1.300 4.500h2.600v5l3.700 3.700-1.800 1.800-4.500-4.500z']
 };
-const sign = id => `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="${SIGNS[id][1]}"/></svg>`;
-// list = [[sign, name, value, how full the bar is from 0 to 1]]
-const signs = list => `<dl class="signs" style="--n:${list.length}">${list.map(([id, name, value, share]) => `<div style="--tint:${SIGNS[id][0]}"><dd>${sign(id)}${esc(typeof value === 'number' ? number(value) : value)}</dd><dt>${esc(t(name))}</dt>${share === undefined ? '' : `<i class="done"><i style="width:${Math.max(0, Math.min(1, share)) * 100}%"></i></i>`}</div>`).join('')}</dl>`;
-const view = (url, name, note = '') => `<figure style="background-image:url('${url}')"><figcaption><b>${esc(t(name))}</b><span>${esc(note)}</span></figcaption></figure>`;
+const sign = id => id === 'brass' ? BRASS : `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="${SIGNS[id][1]}"/></svg>`;
+// list = [[sign, name, value, how full the bar is from 0 to 1]]. The sign 'brass' is the round that is the money
+export const signs = (list, across = list.length) => `<dl class="signs" style="--n:${across}">${list.map(([id, name, value, share]) => `<div style="--tint:${SIGNS[id]?.[0]}"><dd>${sign(id)}<span>${esc(typeof value === 'number' ? number(value) : value)}</span></dd><dt>${esc(t(name))}</dt>${share === undefined ? '' : `<i class="done"><i style="width:${Math.max(0, Math.min(1, share)) * 100}%"></i></i>`}</div>`).join('')}</dl>`;
+export const view = (url, name, note = '') => `<figure style="background-image:url('${url}')"><figcaption><b>${esc(t(name))}</b><span>${esc(note)}</span></figcaption></figure>`;
 const modeOf = id => new URL(`../ui/modes/${id}.webp`, import.meta.url).href;
 const GOES = {
   duel(d) {
@@ -75,14 +73,14 @@ export const pause = {
   draw(page) {
     // The mouse can be taken only by the click itself
     page.words(wordsOf(page.id, page.data).map(([text, act]) => [t(text), act, { now: !WAITS.includes(act) }]));
-    const { box, id, data: d } = page, place = placeOf(id), packs = PACKS.includes(place), ups = place === 'arena' ? taken(d.levels) : '', { carries, shown: held } = d.shooter;
+    const { box, id, data: d } = page, place = placeOf(id), packs = place !== 'arena' /* weapons are found there, not chosen */, ups = place === 'arena' ? taken(d.levels) : '', { carries, shown: held } = d.shooter;
     const tight = carries.length > 2 || d.levels?.taken?.length > 20;
     const small = [
       d.calls && `<button class="code" data-f="code" data-do="code" aria-label="${esc(`${t('Code for a friend')} ${d.calls}`)}"><span>${esc(copied ? t('Copied') : t('Code for a friend'))}</span><b>${esc(d.calls)}</b></button>`,
       place === 'duel' && d.trades && `<button data-f="trade" data-do="trade">${esc(t(d.swap))}</button>`,
       ...[...SMALL[place] ?? [], ['Controls', 'controls']].filter(([, , when]) => !when || when(d)).map(([text, act]) => `<button data-f="${act}" data-do="${act}">${esc(t(text))}</button>`)
     ].filter(Boolean).join('');
-    box.innerHTML = `${place === 'tutorial' ? '' : `<div class="guns ${tight ? 'tight' : ''}">${carries.map((one, i) => gun(one, i, { held, packs, tight })).join('')}</div>`}${GOES[place](d)}${ups ? `<h3>${esc(t('Upgrades'))}</h3>${ups}` : ''}`;
+    box.innerHTML = `<div class="guns ${tight ? 'tight' : ''}">${carries.map((one, i) => gun(one, i, { held, packs, tight })).join('')}</div>${GOES[place](d)}${ups ? `<h3>${esc(t('Upgrades'))}</h3>${ups}` : ''}`;
     // Beside the player in the corner, which is not a part of the page
     calls?.remove();
     calls = document.createElement('div'); calls.className = 'calls'; calls.innerHTML = small;

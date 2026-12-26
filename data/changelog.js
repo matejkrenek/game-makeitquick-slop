@@ -1,6 +1,44 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.104.3', date: '2026-12-26', changes: [
+    ['After Assembly the weapon is on the right as in the pause, and the card with the time is short', 'Po Skládání je zbraň vpravo jako v pauze a karta s časem je krátká'],
+    ['After a game the brass and the best score are cards as the other numbers, the table has no borders and how it ended is larger', 'Po hře jsou mosaz a nejlepší skóre stejné karty jako ostatní čísla, tabulka je bez okrajů a jak hra dopadla je větší']
+  ] },
+  { version: '0.104.2', date: '2026-12-26', changes: [
+    ['No thin borders around tabs, panels and colours in the menu, the loadout and at the merchant', 'Bez tenkých rámečků kolem záložek, panelů a barev v menu, ve výbavě i u obchodníka']
+  ] },
+  { version: '0.104.1', date: '2026-12-26', changes: [
+    ['The note about a new achievement has no frame', 'Oznámení o novém achievementu nemá rámeček']
+  ] },
+  { version: '0.104.0', date: '2026-12-26', changes: [
+    ['The pause has the same words in every mode: Continue, Loadout, Settings, Start again and Main menu', 'Pauza má ve všech módech stejná slova: Pokračovat, Výbava, Nastavení, Začít znovu a Hlavní menu'],
+    ['The loadout opens from the pause of the zombies and the tutorial too, among the zombies only skins and clothes of it count', 'Výbava jde otevřít i z pauzy zombíků a tutoriálu, u zombíků z ní platí jen skiny a oblečení'],
+    ['New match, Skip this lesson and Team names are small buttons at the top beside Controls', 'Nový zápas, Přeskočit lekci a Názvy týmů jsou malá tlačítka nahoře vedle Ovládání']
+  ] },
+  { version: '0.103.0', date: '2026-12-26', changes: [
+    ['The first time you open the game it offers fullscreen, later it is at the bottom of the main menu', 'Při prvním spuštění hra nabídne celou obrazovku, později je dole v hlavním menu']
+  ] },
+  { version: '0.102.1', date: '2026-12-26', changes: [
+    ['The fighter in the main menu faces you all the time and moves more naturally: a flying kick, a side flip and a dive, slowly one after another', 'Bojovník v hlavním menu je pořád čelem k tobě a hýbe se přirozeněji: kop ve skoku, salto stranou a skok po hlavě, pomalu jedno po druhém']
+  ] },
+  { version: '0.102.0', date: '2026-12-26', changes: [
+    ['Feedback in the main menu: rate the game, report a bug or write what you would change', 'Zpětná vazba v hlavním menu: ohodnoť hru, nahlas chybu nebo napiš, co bys změnil'],
+    ['After about every third game the menu asks how you liked it, only if you share your progress', 'Asi po každé třetí hře se menu zeptá, jak se ti líbila, jen když posíláš svůj postup'],
+    ['The questions at the first start have larger texts', 'Otázky při prvním spuštění mají větší texty']
+  ] },
+  { version: '0.101.2', date: '2026-12-26', changes: [
+    ['Songs of the game itself have its logo as their picture', 'Písničky přímo ke hře mají jako obrázek její logo'],
+    ['A sharper icon of the game on the tab of the browser', 'Ostřejší ikona hry na záložce prohlížeče']
+  ] },
+  { version: '0.101.1', date: '2026-12-26', changes: [
+    ['The game goes from loading straight to the menu, without the logo of the studio', 'Hra jde z načítání rovnou do menu, bez loga studia']
+  ] },
+  { version: '0.101.0', date: '2026-12-26', changes: [
+    ['After a game in any mode the menu is under each other on the left as in the pause, without the map and difficulty', 'Po hře ve všech módech je nabídka vlevo pod sebou jako v pauze, bez mapy a obtížnosti'],
+    ['On the right are all players with their pictures, a few numbers with signs, the brass earned and a new best score', 'Vpravo jsou všichni hráči s obrázky, pár čísel s ikonkami, získaná mosaz a nové nejlepší skóre'],
+    ['Crates open after Assembly and the tutorial too', 'Bedny jdou otevřít i po Skládání a tutoriálu']
+  ] },
   { version: '0.100.3', date: '2026-12-26', changes: [
     ['The main button of every screen of the menu is red', 'Hlavní tlačítko je v každé obrazovce menu červené'],
     ['The choice of a pistol in Assembly has the look of the new menu', 'Výběr pistole ve Skládání má vzhled nového menu']

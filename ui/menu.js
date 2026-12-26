@@ -10,7 +10,7 @@ import { mirror, turning as manTurning } from './wardrobe.js';
 export const QUIET = { press: '', hover: '' };
 export const screen = (id, name, els) => ({ id, name, under: '', pan: 0, music: '', v: VERSION, els: els.map(([type, el], i) => ({ id: `${id}-${i}`, ...E(type, el) })) });
 // Screens with a page of the menu: 'duel' and ['away'] make duel-away. The mouse turns the weapon and the man of the loadout, where they stand behind it in 3D (turns)
-const TURNS = { loadout: ['loadout-turn', at(334, 60, 286, 240)], character: ['look-turn', at(390, 20, 210, 330)] };
+const TURNS = { loadout: ['loadout-turn', at(334, 60, 286, 240)], character: ['look-turn', at(390, 20, 210, 290)] };
 export const pages = (place, list, turns = false) => list.map(name => [name, name ? `${place}-${name}` : place]).map(([name, id]) => screen(id, id, [['menu-back', {}], ...turns && TURNS[name] ? [TURNS[name]] : []]));
 // From the left top corner of a picture 640 x 360. It is kept in the middle of a wider or a narrower one
 function at(x, y, w, h) { return { a: 'cc', x: x + w / 2 - 320, y: y + h / 2 - 180, w, h }; }

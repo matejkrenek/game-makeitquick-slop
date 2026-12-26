@@ -97,7 +97,8 @@ export const loadout = {
     const you = isMan(page);
     if (you && mirror.piece) cloth = mirror.piece;
     page.tabs([['long', t('Long')], ['pistol', t('Pistol')], ['character', t('Character')]], you ? 'character' : desk.slot, id => { page.act('slot-' + id); });
-    const { slots, head, count: has, note = '', over = '', list, under = '', wide } = you ? man() : gun();
+    const looks = page.data.looks || page.id.startsWith('arena');   // the zombies
+    const { slots, head, count: has, note = looks && !you && desk.what === 'weapon' ? t('Only skins count in this game') : '', over = '', list, under = '', wide } = you ? man() : gun();
     page.box.innerHTML = `<div class="slots">${slots}</div><div class="choice ${under ? 'dyed' : ''} ${over ? 'parted' : ''}"><header><b>${esc(t(head))}</b>${note ? `<em>${esc(note)}</em>` : ''}<span>${has}</span></header>${over}<div class="tiles roll ${wide ? 'wide' : ''}" data-roll="${esc(you ? cloth : desk.slot + desk.what)}">${list}</div>${under}</div>`;
   },
   // From any part right to what is chosen of it, also when no tile is beside that part

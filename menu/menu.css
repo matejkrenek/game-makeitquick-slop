@@ -41,7 +41,8 @@
 #me b.none{opacity:.7}
 #me input{all:unset;box-sizing:border-box;width:11cqw;font-weight:800;font-style:italic;line-height:1.4;cursor:text;user-select:text;border-bottom:1px solid var(--hot)}
 #me input::placeholder{color:inherit;opacity:.6}
-#foot button{padding:.6cqw 0}
+#foot button{padding:.6cqw 0;display:flex;align-items:center;gap:.5cqw}
+#foot svg{width:1.15cqw;height:1.15cqw;min-width:10px;min-height:10px;fill:none;stroke:currentColor;stroke-width:3.4;filter:drop-shadow(.1cqw .12cqw .05cqw #060a06cc)}
 #foot button:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:.3em;text-decoration-thickness:.12em}
 
 /* Words of the first page and of Back: cast in bone, the chosen one is red, grows, and one letter of it turns over */
@@ -57,11 +58,11 @@
 .l2 .item.big{text-shadow:.006em .004em var(--edge),.012em .007em var(--side),.02em .011em var(--side),.028em .015em var(--side),.036em .019em var(--side),.044em .023em var(--side),.052em .027em var(--side),.06em .031em var(--side),.066em .034em var(--edge),.08em .07em .09em #060a06a0}
 .l2 .item.on{font-size:var(--grow)}
 .l2 .item.go{translate:0 -1.6cqh}
-/* On the first page and in a pause they stand under each other on the left */
-:is(.p-home,.p-pause) #words{right:auto;bottom:13.5cqh;height:auto;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:1.15cqw}
-:is(.p-home,.p-pause) .item{font-size:2.9cqw}
-:is(.p-home,.p-pause) .item.on{font-size:min(7.4cqw,calc(var(--grow)*1.4))}
-:is(.p-home,.p-pause) .item.go{translate:1.2cqw 0}
+/* On the first page, in a pause and after a game they stand under each other on the left */
+:is(.p-home,.p-pause,.p-over) #words{right:auto;bottom:13.5cqh;height:auto;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:1.15cqw}
+:is(.p-home,.p-pause,.p-over) .item{font-size:2.9cqw}
+:is(.p-home,.p-pause,.p-over) .item.on{font-size:min(7.4cqw,calc(var(--grow)*1.4))}
+:is(.p-home,.p-pause,.p-over) .item.go{translate:1.2cqw 0}
 .p-home #shade{background:linear-gradient(90deg,#0a120bd0,#0a120b80 26%,#0a120b00 52%),linear-gradient(0deg,#0a120ba6,#0a120b00 24%)}
 
 /* A page behind the first one: its name, tabs, what it is about and Back under it */
@@ -75,16 +76,16 @@
 #panel,#heads{display:none}
 .page #panel{display:block;left:15cqw;top:24cqh;z-index:3;width:70cqw;height:31cqw;color:var(--ink);font-size:max(9px,1.02cqw);line-height:1.3;font-style:normal;font-weight:500}
 .page #heads{display:flex;right:15cqw;top:15.5cqh;height:2.6cqw;gap:.35cqw;z-index:3;font-size:1.1cqw;line-height:1}
-#heads button{display:flex;align-items:center;gap:.5cqw;padding:0 1cqw;color:#e6e4d8;background:#0a100a66;box-shadow:inset 0 0 0 1px #e6e4d83d;transition:background .12s}
-#heads button:hover{background:#e6e4d82b}
-#heads button[aria-selected=true]{background:#e6e4d8;color:#1a1a17;box-shadow:none}
+#heads button{display:flex;align-items:center;gap:.5cqw;padding:0 1cqw;color:#e6e4d8;background:#23271fc7;transition:background .12s}
+#heads button:hover{background:#363b32e0}
+#heads button[aria-selected=true]{background:#e6e4d8;color:#1a1a17}
 #heads sup{font-size:.8em;line-height:1;vertical-align:0;background:#e6e4d8;color:#1a1a17;padding:.12em .4em .16em}
 #heads button[aria-selected=true] sup{background:#1a1a17;color:#e6e4d8}
 #panel b{font-weight:800;font-style:italic}
 :where(#panel) button{color:inherit}
 
 /* What pages are made of, black with light letters: a plate, a button (light, never red but for Open of the crates), a price, a list that rolls, a picture of kit.js */
-.slab{position:relative;background:color-mix(in srgb,var(--base) var(--thick),transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--line) 20%,transparent)}
+.slab{position:relative;background:color-mix(in srgb,var(--base) var(--thick),transparent)}
 .ds-menu .push{display:inline-flex;align-items:center;justify-content:center;gap:.5cqw;height:2.6cqw;padding:0 1.2cqw;background:var(--bone);color:var(--key);font-weight:800;font-style:italic;font-size:1.15cqw;line-height:1;white-space:nowrap}
 .ds-menu .push:hover{background:var(--bright)}
 /* What a page is there for, one on each: red. Other buttons are light */

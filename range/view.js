@@ -44,7 +44,7 @@ function stock() {
 const TABLE_WORK = false;
 const CONTROLS = [[...KEYS[0], [['@paper'], 'New paper, in the range'], [['@slow', 'Wheel'], 'Slow motion and how slow, in the range']], [...KEYS[1], ...TABLE_WORK ? [[['U'], 'Table: magazine'], [['N'], 'Table: take apart']] : []]];
 export const screens = () => [
-  ...pages('menu', ['', 'consent', 'welcome', 'modes', 'loadout', 'character', 'crates', 'achievements', 'changes', 'settings', 'graphics', 'keys', 'credits'], true),
+  ...pages('menu', ['', 'fullscreen', 'consent', 'welcome', 'modes', 'loadout', 'character', 'crates', 'achievements', 'changes', 'settings', 'graphics', 'keys', 'credits', 'feedback'], true),
   screen('range', 'Range', hudOf([
     ['text', { name: 'Speed', a: 'lt', x: 10, y: 6, w: 60, h: 12, text: '{fps} fps', font: 'small', color: '#9aa097', edge: 'none' }],
     ['hud-plate', { a: 'ct', x: 0, y: 7, w: 66, h: 40, over: 'Paper', value: 'holes', under: 'holes' }],
@@ -76,12 +76,12 @@ function createMeter() {
 const TAKE = [['Left button', 'Hold to take a round'], ['Space', 'Do it for me'], ['U', 'Stop']];
 const HINTS = { free: TAKE, reach: TAKE, carry: [['', 'Bring it over the magazine']], offer: [['', 'Down to press, then right to slide it in']] };
 
-const ASKED = 0.7;   // s before the question or the tutorial can be answered, so that a click that skips the logo does not do it
+const ASKED = 0.7;   // s before the question or the tutorial can be answered, so that a click made while the game was loading does not do it
 // Screens of the main menu with a flight through the maps behind them, the others show something on the table
-const FLOWN = ['menu', 'menu-consent', 'menu-welcome', 'menu-modes', 'menu-achievements', 'menu-changes', 'menu-settings', 'menu-graphics', 'menu-keys', 'menu-controls', 'menu-credits'];
+const FLOWN = ['menu', 'menu-fullscreen', 'menu-consent', 'menu-welcome', 'menu-modes', 'menu-achievements', 'menu-changes', 'menu-settings', 'menu-graphics', 'menu-keys', 'menu-controls', 'menu-credits', 'menu-feedback'];
 
 // The range is also what is seen behind the loadout and the crates, and it has the main menu. menu(), menu.first() = its first screen, after the question, arena(), free(), teams(), join(code), assembly(), tutorial(), untaught() = nobody wants it, range() and loadout() are what the game does when they are asked for, back() = from a screen of the menu, packed() = the loadout was left, onMenu(yes) = the main menu is seen or not, see game/view.js.
-// data.visiting = the loadout is open from the pause of some place
+// data.visiting = the loadout is open from the pause of some place, data.looks = from the zombies, where only skins and clothes of it count
 export function createRangeStage(host, { menu, arena, free, teams, join, assembly, tutorial, untaught, range: play, loadout, back, packed, music, onMenu = () => {} }) {
   const meter = createMeter(), heat = createHeat(12), shooter = createShooter({ room: 'range', table: TABLE_WORK, clumsy: FIGHTERS.player.clumsy }), wounds = createWounds(shooter);
   let range = null, table = null, flyover = null, showcase = null, portrait = null, crate = null, before = '', since = 0, body = null, blood = null, seen = 0, out = false, arming = null;   // out = in the main menu
@@ -169,6 +169,7 @@ export function createRangeStage(host, { menu, arena, free, teams, join, assembl
       return false;
     }
     if (id === 'knock') { crate.knock(); return false; }
+    if (id === 'sized') { s.uiSounds.use(el); menu.sized(); return false; }   // the question about fullscreen is answered
     if (id === 'allow' || id === 'refuse') { if (s.ui.time > ASKED) { s.uiSounds.use(el); telemetry.answer(id === 'allow'); menu.first(); } return false; }
     if (s.ui.screen === 'menu-welcome' && s.ui.time <= ASKED) return false;
     if (id === 'crate-open') { s.uiSounds.use(el, open(s.data)); return false; }
@@ -185,7 +186,7 @@ export function createRangeStage(host, { menu, arena, free, teams, join, assembl
     else if (id === 'menu') menu();
     else if (id === 'loadout') { if (out) s.show('menu-loadout'); else loadout(); }
     else if (id === 'settings' || id === 'controls' || id === 'modes' || id === 'achievements') s.show((out ? 'menu-' : 'range-') + id);
-    else if (id === 'credits' || id === 'changes') s.show('menu-' + id);
+    else if (id === 'credits' || id === 'changes' || id === 'feedback') s.show('menu-' + id);
     else if (id === 'crates') { before = s.ui.screen; s.show('menu-crates'); }
     else if (id === 'crate-use') { use(s.data.won); s.data.used = true; }
     else if (id === 'crate-skip') crate.skip();
