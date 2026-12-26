@@ -1,4 +1,4 @@
-// Two sizes of a picture of the game, for maps.mjs, zombie-maps.mjs and modes.mjs: <folder>/big/<id>.webp for the whole screen and a small one beside that folder, so that they never differ. Never published
+// Two sizes of a picture of the game, for maps.mjs, zombie-maps.mjs and modes.mjs: <folder>/big/<id>.webp for the whole screen and a small one beside that folder, so that they never differ, or only the small one. Never published
 import { mkdirSync, writeFileSync } from 'node:fs';
 
 // The picture is as large as a 4K screen. It is drawn in one and a half times as many pixels and made smaller, so that edges and surfaces are as sharp as they can be, for browser.newPage(SCREEN). One picture needs about 4 GB of memory, so take them one after another
@@ -24,7 +24,6 @@ export function sizes(canvas, small, type, bigType = 'image/webp') {
 }
 export function write(folder, id, { big, small }) {
   const at = new URL(`../../${folder}/`, import.meta.url), bytes = url => Buffer.from(url.split(',')[1], 'base64');
-  mkdirSync(new URL('big/', at), { recursive: true });
-  writeFileSync(new URL(`big/${id}.webp`, at), bytes(big));
+  if (big) { mkdirSync(new URL('big/', at), { recursive: true }); writeFileSync(new URL(`big/${id}.webp`, at), bytes(big)); }
   writeFileSync(new URL(`${id}.${small.startsWith('data:image/webp') ? 'webp' : 'jpg'}`, at), bytes(small));
 }

@@ -1,6 +1,9 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (menu/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.149.2', date: '2026-12-26', changes: [
+    ['Every map has a new picture for its loading, in 4K, as it looks now and with much more of the map in it', 'Každá mapa má nový obrázek při načítání, ve 4K, podle toho, jak teď vypadá, a je na něm z mapy mnohem víc']
+  ] },
   { version: '0.149.1', date: '2026-12-26', changes: [
     ['Skyscraper: about half as many things stand on a floor and far fewer small ones lie around, so there is more room to run', 'Mrakodrap: na patře stojí asi o polovinu míň věcí a povaluje se mnohem míň drobností, takže je víc místa na pohyb'],
     ['Zombies that end up shut in behind something climb out of there', 'Zombíci, kteří uvíznou zavření za nějakou věcí, z ní vylezou']

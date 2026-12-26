@@ -21,4 +21,6 @@ jobs:
   hosting:
     if: github.event_name != 'push' || !github.event.repository.private
     uses: matejkrenek/game-slopforge-engine/.github/workflows/hosting.yml@main
+    with:
+      certificate: ing.r4.websupport.sk   # Active24 runs on Websupport, whose servers have one certificate for *.r4.websupport.sk
     secrets: inherit
