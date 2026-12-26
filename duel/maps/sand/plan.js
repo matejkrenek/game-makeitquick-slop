@@ -34,7 +34,7 @@ export const CRATES = [[-0.9, -14.9, 0.2, 1.05], [-0.85, -14.9, -0.25, 0.7, 1.05
 export const BAGS = [[-18, -6.6, 0, 4, 5], [-6.4, -13.4, S, 4, 6], [17.2, -13.2, S, 4, 5], [16.6, -5.2, 0, 4, 5], [-12.6, 0.2, S, 3, 5]];   // ..., count, rows
 export const JARS = [[-15.8, -6.6, 'tall'], [-15.8, -7.3, 'tall', 0.85], [-9.35, -10.6, 'wide'], [1.9, -9.9, 'wide'], [-6.3, -10.2, 'tall'], [13.1, -10.8, 'wide'], [5.4, -6.4, 'tall']];   // x, z, kind, size
 export const PALMS = [[-19.6, -14.6, [6.4, 5.6]], [15.4, -14.7, [5.2, 6.1]], [-5.2, -7.2, [6.8, 6.3]]];   // x, z, height here and on the other side
-export const RUGS = [[-12.7, -8.2, 0.12], [11.8, -8.6, 1.45]];   // on the floor of houses
+export const RUGS = [[-12.7, -8.2, 0.12, [0, 1]], [11.8, -8.6, 1.45, [2, 0]]];   // on the floor of houses, pattern here and on the other side
 export const AWNINGS = [[-11.2, -5.6, 0, ['blue', 'saffron']], [12, -6, 0, ['green', 'blue']]];   // over doors of houses
 export const POLES = [[3.25, -3.68]];
 export const SAIL = [[-4.45, 3.3, -2.45], [3.1, 3.68, -3.5], [4.45, 3.3, 2.45], [-3.1, 3.68, 3.5]], ROPES = [[-9.75, 3.15, -5.65], [3.25, 3.72, -3.68], [9.75, 3.15, 5.65], [-3.25, 3.72, 3.68]];   // its corners and where each is tied: houses and poles

@@ -59,7 +59,7 @@ export async function layout(kit, rest = () => {}) {
     await all(BAGS, (count, rows) => sandbags(kit, dice, { count, rows }));
     await all(JARS.map(([x, z, ...o]) => [x, z, 0, ...o]), (kind, size) => jar(kit, dice, { kind, size }));
     await all(PALMS.map(([x, z, high]) => [x, z, 0, high]), high => palm(kit, dice, { high: high[side], solid: true }));
-    await all(RUGS, () => rug(kit, dice));
+    await all(RUGS, kind => rug(kit, dice, { kind: kind[side] }));
     await all(AWNINGS, cloth => awning(kit, dice, { cloth: cloth[side] }));
     await all(POLES.map(([x, z]) => [x, z, 0]), () => tentPole(kit, dice));
     half(() => { for (const [from, to] of PENNANTS) pennants(kit, dice, { from, to }); });
@@ -69,11 +69,12 @@ export async function layout(kit, rest = () => {}) {
   sail(kit, dice, { corners: SAIL, ropes: ROPES });
   await rest();
 
+  let hung = 1;
   for (const { turn, at, list } of FRONTS) for (const [x0, x1, high, mat, { cloth, rug, ...o }] of list) {
     kit.within([0, 0, 0], turn, () => {
       front(kit, dice, mat, x0, x1, -at, high, o);
       if (cloth) kit.within([o.door, 0, -at], 0, () => awning(kit, dice, { w: cloth.w ?? 2, deep: 1.25, high: 2.95, low: 2.45, cloth: cloth.of }));
-      if (rug !== undefined) kit.within([rug, 0, -at], 0, () => hungRug(kit, dice));
+      if (rug !== undefined) kit.within([rug, 0, -at], 0, () => hungRug(kit, dice, { kind: hung++ % 3 }));
     });
     await rest();
   }

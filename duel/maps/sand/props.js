@@ -1,4 +1,4 @@
-// Small things of the desert town: sandbags, sacks, jars, crates, rugs, shelves, flags and stones. Palms are in palm.js.
+// Small things of the desert town: sandbags, jars, crates, rugs and flags. Palms are in palm.js.
 // All are drawn with the kit of the large maps around [0, 0, 0] on the ground, whoever places them turns and moves them by kit.within(). What is shot at is what is seen, people meet plain boxes
 import * as THREE from 'three';
 import { makeSurface, rough, tiled } from 'engine';
@@ -17,7 +17,7 @@ function around(at, nu, nv, { shade } = {}) {
 }
 const CORD = Array.from({ length: 6 }, (_, i) => [cos(i * PI / 3), sin(i * PI / 3)]), cord = (kit, points, r, o = {}) => kit.put('rope', sweep(points, CORD.map(p => p.map(v => v * r))), [0, 0, 0], o);
 
-// Their materials: `sack`, `jar` and `prints`, wood, iron, rope, sand, clay, stone, dark, trunk, leaf and fruit are from the map. worn(material, { sand, spots }) = the dust of the map, see materials.js
+// Their materials: `sack`, `jar` and `prints`, wood, iron, rope, sand, dark, trunk, leaf, dry and fruit are from the map. worn(material, { sand, spots }) = the dust of the map, see materials.js
 export function propMaterials(worn) {
   const cloud = rough('prop-cloud', 3, 3, 4), grit = rough('prop-grit', 60, 60, 3), warp = tiled('prop-warp', 72, 4), weft = tiled('prop-weft', 4, 72);
   const m = {};
@@ -39,7 +39,7 @@ export function propMaterials(worn) {
   return m;
 }
 
-// ---- Sacks ----
+// ---- Sandbags ----
 // A pillow of jute along x, sewn flat at both ends, around its middle: at(u, v) goes around it and along it
 const ROWS = [-1.07, -1, -0.93, -0.76, -0.45, 0, 0.45, 0.76, 0.93, 1, 1.07];
 function pillow(rnd, long, high, wide, { sag = 0, fine = 16 } = {}) {
@@ -69,26 +69,6 @@ export function sandbags(kit, rnd, { count = 4, rows = 5 } = {}) {
   // Blown against them, higher where a bag is torn
   for (const s of [-1, 1]) kit.put('sand', form((u, v) => { const x = (u - 0.5) * 2 * (long + 0.12), up = (0.035 + 0.02 * sin(x * 7 + s) + (s > 0 ? 0.1 * Math.exp(-(((x - from) / 0.16) ** 2)) : 0)) * soft(0, 0.12, u) * soft(1, 0.88, u); return [s * x, up * (1 - v) ** 1.6 - 0.004 * v + 0.001, s * (0.1 + (0.13 + 2.2 * up) * v)]; }, 14, 3), [0, 0, 0]);
   kit.solid(count * w, rows * h + 0.02, 0.3, [0, 0, 0], 'sand', { shot: false, cases: true });
-}
-
-// A sack of goods: 'tied' stands with a string around its neck, 'open' stands and shows what is in it, 'lying' is full and lies along x. No stop of its own
-const GOODS = ['#c98f4e', '#d8b98a', '#8f3b1f', '#a9a06a'];
-export function grainSack(kit, rnd, { kind = rnd.pick(['tied', 'open', 'lying']), size = 1, stamp = rnd.pick(['dates', 'grain']) } = {}) {
-  const tint = shade(rnd, 1, 0.07).multiply(new THREE.Color(rnd.pick(JUTE.slice(0, 3)))), a = rnd() * 9, o = { uv: 'own', tint, hit: 'sand' };
-  const print = (at, u0, u1, v0, v1, id, nu = 6, nv = 6) => kit.put('prints', printed(form((u, v) => { const p = V(at(mix(u0, u1, u), mix(v0, v1, v))), q = V(at(mix(u0, u1, u) + 0.01, mix(v0, v1, v))).sub(p), r = V(at(mix(u0, u1, u), mix(v0, v1, v) + 0.01)).sub(p); return p.addScaledVector(q.cross(r).normalize(), 0.0025).toArray(); }, nu, nv), id), [0, 0, 0], { uv: 'own' });
-  if (kind === 'lying') {
-    const { at, geo } = pillow(rnd, 0.72 * size, 0.27 * size, 0.42 * size, { fine: 16 }), lift = p => [p[0], p[1] + 0.128 * size, p[2]];
-    kit.put('sack', metres(geo, 1.1 * size, 0.8 * size, a), [0, 0.128 * size, 0], o);
-    print((u, v) => lift(at(0.08 + 0.34 * (1 - v), u)), 0.26, 0.74, 0.05, 0.95, stamp);
-    return;
-  }
-  // Standing: heavy below, folds run up to where it is gathered
-  const open = kind === 'open', line = open ? [[0, 0], [0.16, 0], [0.215, 0.03], [0.235, 0.14], [0.225, 0.3], [0.2, 0.42], [0.21, 0.455], [0.226, 0.44], [0.228, 0.405], [0.212, 0.4], [0.196, 0.425], [0.186, 0.4], [0.18, 0.34]] : [[0, 0], [0.16, 0], [0.215, 0.03], [0.24, 0.15], [0.23, 0.32], [0.19, 0.45], [0.11, 0.53], [0.042, 0.565], [0.038, 0.585], [0.075, 0.625], [0.1, 0.665], [0.06, 0.64], [0, 0.6]];
-  const n = line.length - 1, at = (u, v) => { const k = v * n, i = min(n - 1, floor(k)), r = mix(line[i][0], line[i + 1][0], k - i), y = mix(line[i][1], line[i + 1][1], k - i), t = u * 2 * PI, f = 1 + (0.02 + (open ? 0.02 : 0.16) * soft(0.36, 0.56, y)) * sin(t * 9 + a) + 0.035 * sin(t * 2 + a) + 0.03 * sin(y * 11 + t); return [sin(t) * r * f * size * 1.06, y * size * (1 + 0.02 * sin(t * 3 + a)), cos(t) * r * f * size * 0.9]; };
-  kit.put('sack', metres(around(at, 24, n, { shade: (u, v) => { const [r, y] = line[round(v * n)]; return (0.72 + 0.28 * soft(0, 0.12, y)) * (open ? (v > 0.86 ? 0.6 : 1) : 1 - 0.4 * soft(0.07, 0.04, r) * soft(0.4, 0.5, y)) * (1 + 0.05 * sin(u * 18 * PI + a)); } }), 1.4 * size, 1.0 * size, a), [0, 0, 0], o);
-  print(at, -0.13, 0.13, 2.6 / n, 4.7 / n, stamp);
-  if (open) kit.put('prints', printed(form((u, v) => { const t = u * 2 * PI, r = 0.186 * (1 - v); return [sin(t) * r * size * 1.06, (0.365 + 0.055 * (1 - (1 - v) ** 2) + 0.006 * sin(t * 3 + a) * (1 - v)) * size, cos(t) * r * size * 0.9]; }, 14, 4), 'seeds'), [0, 0, 0], { uv: 'own', tint: rnd.pick(GOODS) });
-  else { cord(kit, Array.from({ length: 19 }, (_, i) => { const t = i / 9 * 2 * PI; return V([sin(t) * 0.05 * size, (0.568 + i * 0.0009) * size, cos(t) * 0.045 * size]); }), 0.0055 * size, { tint: '#d8c49a' }); cord(kit, bend([[0.04 * size, 0.575 * size, 0.03 * size], [0.1 * size, 0.55 * size, 0.07 * size], [0.13 * size, 0.46 * size, 0.1 * size]], 0.05, 3), 0.004 * size, { tint: '#d8c49a' }); }
 }
 
 // ---- Jars ----
@@ -146,14 +126,14 @@ export function crate(kit, rnd, { size: s = 0.8, solid = true, kind = rnd.pick([
 }
 
 // ---- Rugs ----
-// It lies along z, wavy, with one corner curled up. kind = 0, 1 or 2
+// It lies along z, on sand as well as on the earth in houses, which is a centimetre higher, wavy, with one corner curled up. kind = 0, 1 or 2
 export function rug(kit, rnd, { w = 1.7, d = 2.5, kind = floor(rnd() * 3) } = {}) {
   const a = rnd() * 9, sx = rnd() < 0.5 ? -1 : 1, sz = rnd() < 0.5 ? -1 : 1;
   const curl = (w + d) / 2 * Math.SQRT1_2 - rnd.of(0.2, 0.32);
   const at = (u, v) => {
     let x = (u - 0.5) * w, z = (0.5 - v) * d;
     const edge = soft(0, 0.08, min(u, 1 - u)) * soft(0, 0.06, min(v, 1 - v)), ridge = Math.exp(-(((z + 0.25 * x - 0.3 * sx * d * 0.5) / 0.09) ** 2));
-    let y = 0.006 + edge * (0.004 + 0.003 * sin(x * 5 + a) * sin(z * 4 + a) + 0.016 * ridge);
+    let y = 0.017 + edge * (0.004 + 0.003 * sin(x * 5 + a) * sin(z * 4 + a) + 0.016 * ridge);
     const over = max(0, (sx * x + sz * z) * Math.SQRT1_2 - curl);   // m behind the line from where the corner curls up
     x -= sx * over * over * 0.5; z -= sz * over * over * 0.5; y += over * over * 1.1;
     return [x, y, z];
@@ -169,13 +149,6 @@ export function hungRug(kit, rnd, { w = 1.3, d = 1.95, high = 2.74, kind = floor
   for (const s of [-1, 1]) { const x = s * (w / 2 + 0.09); kit.put('iron', sweep(bend([[x, high + 0.03, 0], [x, high - 0.028, 0.02], [x, high - 0.028, z0 + 0.02], [x, high + 0.025, z0 + 0.034]], 0.025, 2), CORD.map(p => p.map(v => v * 0.007))), [0, 0, 0]); kit.box('iron', 0.045, 0.1, 0.008, [x, high - 0.02, 0.004], { edge: 0.002 }); }
 }
 
-// A board on two iron brackets with three small jars, z = 0 is the wall and y = 0 the ground
-export function shelf(kit, rnd, { w = 1.3, high = 1.55 } = {}) {
-  kit.put('wood', chamfer(w, 0.036, 0.25, 0.005), [0, high, 0.13], { uv: 'grain', hit: 'wood' });
-  for (const s of [-1, 1]) { const x = s * w * 0.36; kit.box('iron', 0.03, 0.24, 0.007, [x, high - 0.26, 0.004], { edge: 0.002 }); kit.box('iron', 0.03, 0.007, 0.22, [x, high - 0.026, 0.11], { edge: 0.002 }); kit.put('iron', sweep(bend([[x, high - 0.22, 0.008], [x, high - 0.13, 0.05], [x, high - 0.026, 0.19]], 0.06, 3), CORD.map(p => p.map(v => v * 0.007))), [0, 0, 0]); }
-  [-0.35, -0.04, 0.29].forEach((x, i) => kit.within([x * w, high + 0.018, 0.13], 0, () => jar(kit, rnd, { kind: 'small', size: 0.7 + i % 2 * 0.15, solid: false })));
-}
-
 // ---- Flags on a string between two points [x, y, z] ----
 export function pennants(kit, rnd, { from, to, sag = 0.35, r = 0.007 }) {
   const at = k => from.map((v, i) => mix(v, to[i], k) - (i === 1 ? sag * 4 * k * (1 - k) : 0)), dx = to[0] - from[0], dz = to[2] - from[2], long = hypot(dx, dz), n = round(long / 0.42), turn = -Math.atan2(dz, dx), wind = rnd.of(0.25, 0.5);
@@ -188,20 +161,4 @@ export function pennants(kit, rnd, { from, to, sag = 0.35, r = 0.007 }) {
   }
 }
 
-// ---- Stones ----
-// A lump with flat faces: what is left of a ball when planes cut it. half = half of its size
-function stone(rnd, half, square = 0.5) {
-  const planes = [...[0, 1, 2].flatMap(i => [-1, 1].map(s => { const n = [rnd.of(-0.16, 0.16), rnd.of(-0.16, 0.16), rnd.of(-0.16, 0.16)]; n[i] = s; return [V(n).normalize(), rnd.of(0.66, 0.8)]; })), ...Array.from({ length: 7 }, () => [V([rnd.of(-1, 1), rnd.of(-1, 1), rnd.of(-1, 1)]).normalize(), rnd.of(0.82, 1.1) + square * 0.12])];
-  const g = new THREE.IcosahedronGeometry(1, half[0] > 0.1 ? 4 : 2), p = g.attributes.position, d = new THREE.Vector3();
-  for (let i = 0; i < p.count; i++) { d.fromBufferAttribute(p, i).normalize(); let r = 1.3; for (const [n, k] of planes) { const c = d.dot(n); if (c > 0.01) r = min(r, k / c); } p.setXYZ(i, d.x * r * half[0], d.y * r * half[1], d.z * r * half[2]); }
-  g.computeVertexNormals();
-  return g;
-}
-// Stones and pieces of clay at the foot of a broken wall, within r = [x, z] of the middle, largest near it. Nothing stops there
-export function rubble(kit, rnd, { r = [0.8, 0.75], count = 14, tint = '#ffffff' } = {}) {
-  for (let i = 0; i < count; i++) {
-    const s = 0.035 + 0.1 * (1 - i / count) ** 1.4 * rnd.of(0.7, 1.15), brick = rnd() < 0.3, far = rnd.of(0.15, 1) * (0.55 + 0.45 * i / count), a = rnd() * 2 * PI, half = brick ? [0.1, 0.045, 0.06].map(v => v * (0.6 + 4 * s)) : [s * 1.35, s * rnd.of(0.6, 0.85), s];
-    kit.put(rnd() < 0.62 ? 'clay' : 'stone', stone(rnd, half, brick ? 1 : 0), [cos(a) * r[0] * far, half[1] * 0.5, sin(a) * r[1] * far], { turn: [rnd.of(-0.25, 0.25), rnd() * 6, rnd.of(-0.25, 0.25)], tint: shade(rnd, brick ? 0.86 : 0.97, 0.1).multiply(new THREE.Color(tint)), hit: 'clay' });
-  }
-}
 export { palm } from './palm.js';

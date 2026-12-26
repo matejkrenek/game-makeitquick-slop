@@ -1,13 +1,13 @@
-// What is woven, stamped and painted on the small things of the desert town, all in one picture: rugs with their fringes, stamps on sacks and crates, bands on jars, cloth of the flags and grain.
+// What is woven, stamped and painted on the small things of the desert town, all in one picture: rugs with their fringes, stamps on crates, bands on jars and cloth of the flags.
 //   kit.put('prints', printed(geometry, 'rug0'), at, { uv: 'own' })      its own uv 0 to 1 becomes the place in the picture
 import * as THREE from 'three';
 import { canvasTexture, dice } from '../large/kit.js';
 
-const { abs, floor, max, min, PI, round, sin } = Math, SIZE = 2048;
+const { abs, floor, max, min, PI, round } = Math, SIZE = 2048;
 const PLACE = {   // [x, y, w, h] from the top
   rug0: [0, 0, 680, 1040], rug1: [684, 0, 680, 1040], rug2: [1368, 0, 680, 1040],
-  dates: [0, 1044, 512, 384], grain: [516, 1044, 512, 384], trade: [1032, 1044, 512, 256],
-  band0: [0, 1432, 1024, 128], band1: [0, 1564, 1024, 128], seeds: [1032, 1304, 256, 256],
+  trade: [1032, 1044, 512, 256],
+  band0: [0, 1432, 1024, 128], band1: [0, 1564, 1024, 128],
   flag0: [1300, 1310, 160, 200], flag1: [1470, 1310, 160, 200], flag2: [1640, 1310, 160, 200], flag3: [1810, 1310, 160, 200]
 };
 export function printed(g, id) {
@@ -83,10 +83,6 @@ function stamp(g, [x, y, w, h], draw, ink, rnd, bald = 0.07) {
   g.drawImage(c, x, y);
 }
 const face = (px, wide = 'Impact, "Arial Narrow", sans-serif') => `bold ${px}px ${wide}`;
-function palmTree(s, x, y, k) {
-  s.lineWidth = 7 * k; s.beginPath(); s.moveTo(x - 6 * k, y + 60 * k); s.quadraticCurveTo(x - 4 * k, y + 20 * k, x + 4 * k, y - 10 * k); s.stroke();
-  for (const a of [-2.9, -2.3, -1.6, -0.9, -0.25]) { s.beginPath(); s.moveTo(x + 4 * k, y - 10 * k); s.quadraticCurveTo(x + (4 + 34 * Math.cos(a)) * k, y + (-26 + 34 * sin(a)) * k, x + (4 + 56 * Math.cos(a)) * k, y + (4 + 30 * sin(a)) * k); s.lineWidth = 6 * k; s.stroke(); }
-}
 function band(g, [x, y, w, h], ink, rnd, rows) {
   stamp(g, [x, y, w, h], s => {
     s.lineWidth = 7; for (const v of [6, 20, h - 20, h - 6]) { s.beginPath(); for (let u = -10; u <= w + 10; u += 16) s.lineTo(u, v + rnd.of(-1.3, 1.3)); s.stroke(); }
@@ -97,12 +93,8 @@ function band(g, [x, y, w, h], ink, rnd, rows) {
 export const printSheet = () => canvasTexture(SIZE, SIZE, g => {
   const rnd = dice(90210);
   RUGS.forEach((paint, i) => rug(g, PLACE['rug' + i], paint, rnd));
-  stamp(g, PLACE.dates, (s, w, h) => { palmTree(s, w / 2, 92, 1.25); s.font = face(92); s.fillText('DATES', w / 2, 232, w - 40); s.font = face(46); s.fillText('SIDI RAMAL', w / 2, 306, w - 60); s.font = face(38); s.fillText('50 KG', w / 2, 356); }, '#2c3f63', rnd);
-  stamp(g, PLACE.grain, (s, w, h) => { s.lineWidth = 9; s.beginPath(); s.arc(w / 2, h / 2, 176, 0, 2 * PI); s.stroke(); s.lineWidth = 4; s.beginPath(); s.arc(w / 2, h / 2, 160, 0, 2 * PI); s.stroke(); s.font = face(84); s.fillText('GRAIN', w / 2, h / 2 - 14); s.font = face(38); s.fillText('No. 7', w / 2, h / 2 + 52); s.fillText('MILL', w / 2, h / 2 - 88); }, '#7c2a1e', rnd);
   stamp(g, PLACE.trade, (s, w, h) => { s.font = face(76); s.fillText('RAMAL & SONS', w / 2, 74, w - 30); s.font = face(52); s.fillText('KEEP DRY', w / 2 - 60, 172); s.lineWidth = 9; for (const x of [408, 456]) { s.beginPath(); s.moveTo(x, 214); s.lineTo(x, 146); s.moveTo(x - 17, 166); s.lineTo(x, 142); s.lineTo(x + 17, 166); s.stroke(); } }, '#1d1611', rnd, 0.09);
   band(g, PLACE.band0, '#3a1d14', rnd, true); band(g, PLACE.band1, '#e6d5b0', rnd, false);
-  // Seeds, light, the tint of the shape says of what
-  { const [x, y, w, h] = PLACE.seeds; g.fillStyle = '#6d655a'; g.fillRect(x, y, w, h); g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); for (let i = 0; i < 5200; i++) { const k = floor(rnd.of(150, 255)); g.fillStyle = `rgb(${k}, ${k}, ${k - 8})`; g.beginPath(); g.ellipse(x + rnd() * w, y + rnd() * h, 3.6, 2.4, rnd() * PI, 0, 2 * PI); g.fill(); } g.restore(); }
   // Cloth of the flags: bleached, darker where it is sewn, its lower end frayed
   ['#a5382b', '#d9c7a0', '#31557a', '#c08a35'].forEach((color, i) => {
     const [x, y, w, h] = PLACE['flag' + i]; g.fillStyle = color; g.fillRect(x, y, w, h);
