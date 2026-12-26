@@ -27,15 +27,15 @@ export const grips = [
     fingers: { thumb: { by: 'latch', poses: [[0, [-19.5, 2.3, 4.6, -11.7, -4.8]], [1, [-16.5, 11.3, 18.6, -11.7, -4.8]]] }, index: [40.6, 54.4, 29.2, 4.8, 0], middle: [57.5, 44.8, 26.3, -4.5, 0], ring: [49.9, 46.4, 25.8, -7.5, 0], little: [36.3, 37.6, 22.7, -4.5, 0] }
   },
   {
-    // From above and the left, the fingers hook the handle from the front
-    id: 'handle', name: 'Cocking handle', hand: 'left', part: 'cocking_handle', way: [-0.04, 0.03, 0],
-    at: [-0.0427, 0.0773, 0.0828], turn: [-13.6, -10.9, -32],
-    fingers: { thumb: [-24.4, -1.7, 24.8, -5.8, -2.6], index: [67.6, 53, 27.9, 6.1, 0], middle: [59.8, 52.1, 26.7, -1.4, 0], ring: [58.1, 61.9, 35.3, -2.4, 0], little: [54.7, 59.4, 33.3, -4.4, 0] }
+    // From the left with the thumb up, as the forearm comes from below: the fingers hook the knob from the front, the wrist stays straight
+    id: 'handle', name: 'Cocking handle', hand: 'left', part: 'cocking_handle', way: [-0.05, 0, 0],
+    at: [-0.0998, 0.0002, 0.0567], turn: [17.4, -23.2, 65.2],
+    fingers: { thumb: [19.8, 25.9, 19, -6, 1], index: [73.1, 19, 7.5, 5.4, 0], middle: [67.1, 50.9, 25.6, -5.3, 0], ring: [51.6, 46.2, 26, -5.6, 0], little: [38.4, 30.8, 17.4, -7.5, 0] }
   },
   {
-    // The open palm on the handle that hangs in its notch. It holds nothing, so the handle leaves it alone
+    // The open palm on the handle that hangs in its notch, the forearm comes from below. It holds nothing, so the handle leaves it alone
     id: 'handle-slap', name: 'Palm over the hung handle', hand: 'left', part: 'receiver', way: [-0.05, 0.05, 0], show: ['receiver'],
-    at: [-0.0663, 0.084, 0.0303], turn: [-0.1, -50, 0],
+    at: [-0.0511, 0.0398, 0.0379], turn: [30, -27, 35],
     fingers: { thumb: [-5, 2, 4, -6, 0], index: [-10, 2.2, 1.7, 0, 0], middle: [-11.6, 2.2, 1.7, 0, 0], ring: [-10, 2.2, 1.7, 0, 0], little: [-8.4, 2.2, 1.7, 0, 0] }
   },
   {

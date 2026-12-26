@@ -8,6 +8,10 @@ export default [
     ['Skyscraper: a better hoist with a control panel and a new gate, and more to see on the way up', 'Mrakodrap: hezčí výtah s ovládacím panelem a novou bránou a po cestě nahoru je víc na co koukat'],
     ['Skyscraper: two more unfinished towers stand next door and a helicopter looks for survivors', 'Mrakodrap: vedle stojí další dva nedostavěné mrakodrapy a vrtulník hledá přeživší']
   ] },
+  { version: '0.132.2', date: '2026-12-26', changes: [
+    ['The left arm no longer bends in an unnatural way when the MP5 is cocked and reloaded', 'Levá ruka se při natahování a přebíjení MP5 už neohýbá nepřirozeně'],
+    ['The same on the M249: the hand opens the cover and lays the belt in with a straight wrist', 'Totéž u M249: ruka zvedá víko a vkládá pás s rovným zápěstím']
+  ] },
   { version: '0.132.1', date: '2026-12-26', changes: [
     ['Zombies: the map is chosen by its picture, as in the other modes', 'Zombíci: mapa se vybírá podle obrázku jako v ostatních módech']
   ] },
