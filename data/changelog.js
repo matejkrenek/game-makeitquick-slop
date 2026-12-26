@@ -1,6 +1,10 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.63.0', date: '2026-12-26', changes: [
+    ['Getting a friend up in the zombie mode has an animation: you go down on a knee, put a hand on them and they rise from the ground', 'Oživení kamaráda v zombie módu má animaci: klekneš si, položíš na něj ruku a on se zvedne ze země'],
+    ['A step, a shot or aiming gets you off the knee at once and the getting up goes on. Zombies cannot hurt you while you rise', 'Krokem, výstřelem nebo zamířením hned vstaneš z kleku a zvedání běží dál. Než se zvedneš ze země, zombíci tě nezraní']
+  ] },
   { version: '0.62.0', date: '2026-12-26', changes: [
     ['With friends against zombies, rounds and first aid are again only for whoever takes them', 'Když hraješ s kamarády proti zombíkům, náboje a lékárničky má zase jen ten, kdo je sebere'],
     ['New upgrade Team player: friends get 25 % of the boxes you take, up to all of it', 'Nové vylepšení Týmový hráč: kamarádi dostanou 25 % z bedýnek, které sebereš, postupně až všechno']
