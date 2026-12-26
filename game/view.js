@@ -21,6 +21,7 @@ import { createDebug } from './debug.js';
 import { isHorde } from './find.js';
 import { find } from './finding.js';
 import { music } from './music.js';
+import { playtime } from './playtime.js';
 import { asking, telemetry } from './telemetry.js';
 
 export function createGameView(root) {
@@ -29,6 +30,7 @@ export function createGameView(root) {
   note.style.cssText = 'position:absolute;inset:0;display:grid;place-items:center;color:var(--dim)';
   let wants = new URLSearchParams(location.search).has('friend');   // somebody came to play with a friend
   let offers = !wants && isNew();   // the tutorial is offered in the place of the menu, asked before anything is saved
+  playtime.begin();
   let places = null, now = 'range', screen = 'menu', visit = '', seen = false, ready = null, waits = false;
   const cover = createLoading(root);   // over everything while a mode is made
   const won = createWon(root);   // the note about a new achievement

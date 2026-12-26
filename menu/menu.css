@@ -38,7 +38,9 @@
 #me .slab{display:flex;align-items:center;gap:.7cqw;height:3cqw;padding:0 .9cqw 0 .35cqw;font-size:max(10px,1.3cqw);line-height:1;color:var(--ink)}
 #me button:hover{background:#23271f}
 #me .face{flex:none;width:2.3cqw;height:2.3cqw}
-#me b{font-weight:800;white-space:nowrap;line-height:1.4}
+#me button span{display:grid;justify-items:start;white-space:nowrap}
+#me b{font-weight:800;line-height:1.15}
+#me small{font-size:max(8.5px,.82cqw);line-height:1.2;font-weight:500;font-style:normal;opacity:.75;font-variant-numeric:tabular-nums}
 #me b.none{opacity:.7}
 #me input{all:unset;box-sizing:border-box;width:11cqw;font-weight:800;font-style:italic;line-height:1.4;cursor:text;user-select:text;border-bottom:1px solid var(--hot)}
 #me input::placeholder{color:inherit;opacity:.6}
