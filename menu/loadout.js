@@ -6,14 +6,12 @@ import { closet } from '../duel/closet.js';
 import { coloursOf, shows } from '../duel/wardrobe.js';
 import { SLOTS, loadout as kept } from '../range/loadout.js';
 import { BARE, NAMES, areaName, areaNow, areasOf, desk, kindOf, partsOf, skinNow } from '../ui/loadout.js';
-import { CELLS } from '../ui/pictures/parts.js';
 import { settings } from '../ui/settings.js';
 import { PARTS, choose, listOf, mirror, wornNow } from '../ui/wardrobe.js';
 import { sayEffect } from '../weapons/stats.js';
 import { LOCK, esc, pic, t } from './kit.js';
+import { sign } from './signs.js';
 
-const COLUMNS = 8, ROWS = Math.ceil(Object.keys(CELLS).length / COLUMNS), SIZE = 224;   // of parts.webp, see tools/blender/upgrades/sheet.py
-const SIGN = { trousers: 'legs', boots: 'shoes' };   // parts of the man whose picture is called otherwise
 const NOTHING = '<i class="dash"></i>';
 let cloth = 'top';   // the part of the man whose things are listed, also while the camera sees all of him
 
@@ -22,10 +20,6 @@ const itemOf = (kind, id) => collection.item(kind, id), tierOf = (kind, id) => i
 const sorted = (kind, list) => list.map((one, i) => [one, i]).sort(([a, i], [b, j]) => collection.owns(kind, b.id) - collection.owns(kind, a.id) || tierOf(kind, a.id) - tierOf(kind, b.id) || i - j).map(([one]) => one);
 const count = (kind, list) => `${list.filter(o => collection.owns(kind, o.id)).length} / ${list.length}`;
 
-function sign(id) {
-  const [x, y] = CELLS['part-' + (SIGN[id] ?? id)];
-  return `<i class="sign" style="background-size:${COLUMNS * 100}% ${ROWS * 100}%;background-position:${x / SIZE / (COLUMNS - 1) * 100}% ${y / SIZE / (ROWS - 1) * 100}%"></i>`;
-}
 const slot = (id, picture, name, value, on) => `<button class="slot ${on ? 'on' : ''}" data-f="slot-${id}" data-do="part" data-id="${id}" aria-pressed="${!!on}">${sign(picture)}<b>${esc(t(name))}</b><small>${esc(t(value))}</small></button>`;
 // One thing to choose. id = null: nothing of it, mine = false: the player does not have it yet
 function tile({ kind, id, name, note = '', on, picture, press = 'equip' }) {
