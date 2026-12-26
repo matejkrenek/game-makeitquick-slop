@@ -685,6 +685,12 @@ export const adaptive = {
     { ...cue('brass-earned', 'Brass is added', { much: 0.5 }, take('brass', 0.3, { name: 'Case', pitch: 2, vary: 1, by: [by('much', 'vol', [0, 0.7], [1, 1.2])] }), take('case-metal', 0.24, { name: 'More of them', pitch: 3, at: 0.07, vary: 2, by: [by('much', 'vol', [0, 0.3], [1, 1.2])] })), bus: 'dummies' },
     { ...cue('achievement', 'A new achievement', {}, made('win-good', 0.42, { name: 'Notes', vary: 0, loud: 0.3, room: 0.6 }), made('focus-bell', 0.2, { name: 'Bell', at: 0.3, pitch: 5, vary: 0, loud: 0.3, room: 0.6 })), bus: 'dummies' }
   ],
+  'Weather': [
+    // Soft, steps have to be heard through it. roof = 1 under a roof of tin
+    lasting('rain', 'Rain', { roof: 0 },
+      take('rain', 0.075, { name: 'All around', by: [by('roof', 'vol', [0, 1], [1, 0.3]), by('roof', 'lp', [0, 14000], [1, 1500])] }),
+      take('rain-roof', 0.085, { name: 'On the roof', by: [by('roof', 'vol', [0, 0], [0.4, 0.35], [1, 1])] }))
+  ],
   'Focus': [
     { ...cue('focus-on', 'Time slows down', { mine: true }, made('focus-down', 0.6, { name: 'Down', vary: 0.2, loud: 0.3, room: 0.5, when: { mine: true } }), made('focus-down', 0.5, { name: 'Of the other one', pitch: -4, vary: 0.2, loud: 0.3, room: 0.8, when: { mine: false } })), bus: 'dummies' },
     { ...cue('focus-off', 'Time comes back', {}, made('focus-up', 0.4, { name: 'Up', vary: 0.2, loud: 0.3, room: 0.3 })), bus: 'dummies' },
@@ -742,6 +748,11 @@ export const adaptive = {
       take('on-wood', 0.34, { name: 'Hand on a ceiling', pitch: 4, room: 0.9, vary: 3, loud: 3, when: { way: 'claw' }, by: [...SOFT, ...AWAY] }),
       take('drag', 0.3, { name: 'Nails', at: 0.03, pitch: 9, room: 0.8, vary: 3, loud: 3, when: { way: 'claw' }, by: [...SOFT, ...AWAY] }),
       take('fall-weight', 0.55, { name: 'Of a brute', pitch: -3, lp: 900, room: 0.8, vary: 1, by: [by('weight', 'vol', [0, 0], [1, 1]), ...DULL] })), bus: 'dummies' },
+    { ...cue('hound-growl', 'A guard dog growls', { voice: 0, force: 0.9, distance: 5 }, take('hound-growl', 0.85, { name: 'Voice', pitch: -2, room: 0.6, vary: 1, loud: 2, by: [VOICE, ...SOFT, ...AWAY] })), bus: 'dummies' },
+    { ...cue('hound-snarl', 'It leaps or bites', { voice: 0, force: 0.9, distance: 2 }, take('hound-snarl', 0.85, { name: 'Voice', pitch: -2, room: 0.5, vary: 1, loud: 2, by: [VOICE, ...SOFT, ...AWAY] })), bus: 'dummies' },
+    { ...cue('hound-bark', 'It tells the others to attack', { voice: 0, force: 1, distance: 6 }, take('hound-bark', 0.85, { name: 'First', pitch: -1.5, room: 1, vary: 0.8, loud: 1, by: [VOICE, ...AWAY] }), take('hound-bark', 0.9, { name: 'Second', pitch: -2, at: 0.27, room: 1, vary: 0.8, loud: 1, by: [VOICE, ...AWAY] })), bus: 'dummies' },
+    { ...cue('hound-whine', 'It is hurt or lost', { voice: 0, force: 0.8, distance: 3 }, take('hound-whine', 0.6, { name: 'Voice', pitch: -2, room: 0.6, vary: 1, loud: 2, by: [VOICE, ...SOFT, ...AWAY] })), bus: 'dummies' },
+    { ...cue('hound-step', 'Paws', { force: 0.5, distance: 3 }, take('step-floor', 0.2, { name: 'Paw', pitch: 3, hp: 180, room: 0.5, vary: 2, loud: 3, by: [...SOFT, ...AWAY] }), take('polymer', 0.12, { name: 'Claws', pitch: 9, hp: 1500, room: 0.5, vary: 3, loud: 4, by: [...SOFT, ...AWAY] })), bus: 'dummies' },
     { ...cue('joints', 'Joints that bend the wrong way', { force: 0.8, distance: 4 },
       ...[0, 0.07, 0.11, 0.21, 0.26].map((at, i) => take(i % 2 ? 'polymer' : 'striker', i % 2 ? 0.5 : 0.42, { name: 'Crack ' + (i + 1), at, pitch: [-5, 7, -8, 4, -3][i], room: 0.7, vary: 4, loud: 4, by: [...SOFT, ...AWAY] })),
       take('knee', 0.4, { name: 'Bone', at: 0.12, pitch: 7, room: 0.6, vary: 3, loud: 2, by: [...SOFT, ...AWAY] })), bus: 'dummies' },
