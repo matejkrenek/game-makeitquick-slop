@@ -32,9 +32,9 @@ const boxOf = d => d && whole(d.i, 20) && good(d.x) && good(d.z) ? few(d, ['i', 
 // Upgrades a player has: { id: how many }. Names this game does not know are left out later, by arena/upgrades.js
 const takenFrom = d => Object.fromEntries(Object.entries(d && typeof d === 'object' && !Array.isArray(d) ? d : {}).slice(0, 80).filter(([id, n]) => /^[a-z][\w:-]{0,59}$/.test(id) && whole(n, 99) && n));
 const seedOf = v => whole(v, 2e9) ? v : 0;
-// How the game stands, a few times a second: phase = what the next thing is (KINDS below), n = the wave, wait = s until it comes, left = zombies that are left, alarm = it is on, see arena/alarm.js
+// How the game stands, a few times a second: phase = what the next thing is (KINDS below), n = the wave, wait = s until it comes, left = zombies that are left, alarm = it is on, see arena/alarm.js, uses = how things stand that players work with a key, see arena/uses.js
 export const PHASES = ['wait', 'choose', 'lift', 'ride', 'boss-wait', 'fight', 'boss', 'shop'];
-const nowOf = d => d && PHASES.includes(d.phase) && whole(d.n, 1e5) && share(d.wait, 999) && whole(d.left, 999) && whole(d.floor, 1e4) && whole(d.bosses, 1e4) ? { ...few(d, ['phase', 'n', 'wait', 'left', 'floor', 'bosses']), alarm: d.alarm === true, boss: BOSSES[d.boss?.id] && share(d.boss.hp, 1e7) && share(d.boss.whole, 1e7) ? few(d.boss, ['id', 'hp', 'whole']) : null } : null;
+const nowOf = d => d && PHASES.includes(d.phase) && whole(d.n, 1e5) && share(d.wait, 999) && whole(d.left, 999) && whole(d.floor, 1e4) && whole(d.bosses, 1e4) ? { ...few(d, ['phase', 'n', 'wait', 'left', 'floor', 'bosses']), alarm: d.alarm === true, uses: list(d.uses, 40, v => whole(v, 9) ? [v] : null)?.flat() ?? [], boss: BOSSES[d.boss?.id] && share(d.boss.hp, 1e7) && share(d.boss.whole, 1e7) ? few(d.boss, ['id', 'hp', 'whole']) : null } : null;
 const harmFrom = d => {
   if (!d || !whole(d.net) || !isPart(d.part) || !share(d.harm, 1e7) || !share(d.raw, 1e5) || !share(d.power, 50) || d.at && !point(d.at)) return null;
   return { ...few(d, ['net', 'part', 'harm', 'raw', 'power']), push: share(d.push, 50) ? d.push : 0, fall: share(d.fall, 80) ? d.fall : 1, way: wayOf(d.way), at: d.at ?? null, tears: isPart(d.tears) ? d.tears : null, throws: share(d.throws, 60) ? d.throws : 0, stun: share(d.stun, 5) ? d.stun : 0, with: WEAPONS[d.with] || STRIKES[d.with] ? d.with : null, ...Object.fromEntries(['floors', 'blown', 'dead', 'crushed', 'tossed', 'frees'].map(k => [k, d[k] === true])), seat: whole(d.seat, PLAYERS) ? d.seat : null, ...whole(d.breaks, 0xffffff) && { breaks: d.breaks }, ...whole(d.plate, 23) && share(d.chips, 1e7) && { plate: d.plate, chips: d.chips } };
@@ -63,6 +63,7 @@ export const WORDS = {
   blast: ['all', d => BLASTS[d?.id] && point(d.at) && point(d.normal) ? few(d, ['at', 'normal', 'id']) : null, URGENT],   // a grenade of whoever says it went off there
   chip: ['all', biteOf],
   glass: ['all', shardsOf, URGENT],
+  use: ['all', d => whole(d?.i, 39) && whole(d.to, 9) ? { i: d.i, to: d.to, seed: seedOf(d.seed) } : null],   // whoever says it worked the thing number i of the floor made from `seed`
   sync: ['guest', () => ({})]
 };
 
