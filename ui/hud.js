@@ -48,13 +48,13 @@ export const elements = {
       elements['hud-health'].draw(g, b, el, { data: watched, memory, dt });
     }
   },
-  // Rounds in the magazine as marks, the one in the chamber stands apart
+  // Rounds in the magazine as marks, the one in the chamber stands apart. After the line the rounds the player has beside it, or how many go into a magazine when they never run out
   'hud-rounds': {
     name: 'Rounds', size: [92, 30], make: {}, props: [],
     draw(g, b, el, { data }) {
-      const { count, chamber, full, magazine, drum } = data.shooter.load, all = count + chamber, low = all <= full / 4, color = !all ? RED : low ? WARM : PALE;
+      const { count, chamber, full, magazine, drum, spare } = data.shooter.load, all = count + chamber, low = all <= full / 4, color = !all ? RED : low ? WARM : PALE;
       write(g, all, b.x, b.y + 11, { font: 'num', color });
-      write(g, magazine ? `/ ${full}` : 'no magazine', b.x + (all > 9 ? 27 : 16), b.y + 13, { font: 'text', color: 'rgba(233,239,230,.75)' });
+      write(g, magazine ? `/ ${spare ?? full}` : 'no magazine', b.x + (all > 9 ? 27 : 16), b.y + 13, { font: 'text', color: spare === null || !magazine ? 'rgba(233,239,230,.75)' : !spare ? RED : spare < full ? WARM : 'rgba(233,239,230,.75)' });
       const gap = full > 20 ? 0.9 : 1.4, w = (b.w - 6 - gap * (full - 1)) / full;
       if (!drum) { g.fillStyle = chamber ? color : DARK; g.fillRect(b.x, b.y + 25, 3, 1.8); }
       for (let i = 0; i < full; i++) { g.fillStyle = i < count ? color : DARK; g.fillRect(b.x + 6 + i * (w + gap), b.y + 25, w, 1.8); }
@@ -190,7 +190,7 @@ export const elements = {
   'hud-hints': {
     name: 'Keys wanted', size: [300, 14], make: { load: true }, props: [],
     draw(g, b, el, { data }) {
-      const all = [...(el.load !== false && data.shooter.empty ? [[keys.name('load'), 'Load']] : []), ...(data.hints ?? [])].map(([key, text]) => [key, tr(text)]), widths = all.map(([key, text]) => (key ? capWidth(key) + 4 : 0) + text.length * 4.1);
+      const all = [...(el.load !== false && data.shooter.empty ? [data.shooter.out ? ['', 'Out of rounds'] : [keys.name('load'), 'Load']] : []), ...(data.hints ?? [])].map(([key, text]) => [key, tr(text)]), widths = all.map(([key, text]) => (key ? capWidth(key) + 4 : 0) + text.length * 4.1);
       let x = b.x + b.w / 2 - (widths.reduce((a, w) => a + w, 0) + 12 * (all.length - 1)) / 2;
       all.forEach(([key, text], i) => { const w = key ? keycap(g, key, x, b.y + 7) + 4 : 0; write(g, text, x + w, b.y + 7); x += widths[i] + 12; });
     }

@@ -678,6 +678,9 @@ export const adaptive = {
       ...[0, 0.55, 1.05, 1.6].map((at, i) => take('slip-dirt', 0.75, { name: 'Earth ' + (i + 1), at, pitch: -4 + i, room: 0.4, vary: 2, loud: 3, by: BODY_AT })), take('land-dirt', 0.6, { name: 'Lid of earth', pitch: -5, at: 0.02, room: 0.5, by: BODY_AT })), bus: 'dummies' },
     { ...cue('player-hurt', 'The player is hit', { force: 0.7 },
       take('mat', 0.9, { name: 'Blow', pitch: -5, by: SOFT }), take('polymer', 0.4, { name: 'Plastic', pitch: -5, lp: 4000, by: SOFT }), take('gear', 0.3, { name: 'Jacket', by: SOFT })), bus: 'body' },
+    { ...cue('pack-comes', 'A pack appears', { force: 0.7, distance: 8 }, take('polymer', 0.5, { name: 'Case', pitch: -5, room: 0.8, vary: 1, by: BODY_AT }), take('steel', 0.24, { name: 'Handle', at: 0.06, pitch: -4, room: 0.8, vary: 1, by: BODY_AT })), bus: 'dummies' },
+    { ...cue('pack-ammo', 'Rounds are taken', { force: 1 }, take('carrier-front', 0.36, { name: 'Latch', pitch: -3, room: 0.3 }), take('mag-knock', 0.42, { name: 'Magazines', at: 0.07, pitch: -2, vary: 1, room: 0.3 }), take('gear', 0.26, { name: 'Into the pouch', at: 0.16, vary: 1 }), made('combo-pluck', 0.2, { name: 'Note', at: 0.04, vary: 0, loud: 0.3, room: 0.4 })), bus: 'dummies' },
+    { ...cue('pack-aid', 'First aid is taken', { force: 1 }, take('polymer', 0.36, { name: 'Case', pitch: -2, room: 0.3, vary: 1 }), take('cloth-rub', 0.34, { name: 'Bandage', at: 0.08, vary: 1 }), made('win-small', 0.24, { name: 'Notes', at: 0.06, pitch: 3, vary: 0, loud: 0.3, room: 0.6 })), bus: 'dummies' },
     cue('wave-start', 'A wave begins', { force: 1 }, made('omen', 0.75, { name: 'Bell', vary: 0, loud: 0.5, room: 1.4 }), take('howl', 0.42, { name: 'Far away', pitch: -5, at: 0.5, lp: 1800, room: 1.6, vary: 1.5 }))
   ]
 };
