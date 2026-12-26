@@ -484,7 +484,7 @@ export function createShooter({ room = 'range', table = false, from = null, grou
     blow(blast, marks = true) {
       const o = made.get(blast.id) ?? [...made.values()][0];
       o?.gun.gunfire.burst(blast.at, blast.normal);
-      if (marks) scorches(stage.scene).add(blast, person.walls);
+      if (marks) scorches(stage.scene).add(blast, stage.person.walls);
       if (!stage.outside) boom(stage, sfx, blast.at);   // those of others are heard from the place, not from who shot
     },
     faces: () => [],   // others in the way of a push that this one only shows, without `melee`: whoever is a double of the player

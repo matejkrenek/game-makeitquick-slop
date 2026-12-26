@@ -594,7 +594,7 @@ export function createArenaStage(host, { menu, loadout: dress, crates, music, ot
     breaks(place, blast, gun);
     if (runs()) party.say('blast', { at: blast.at.toArray(), normal: blast.normal.toArray(), id: blast.id });
     if (over || !stage.data.begun) return;
-    const it = BLASTS[blast.id], at = heart(blast), solids = [...place.walls];
+    const it = BLASTS[blast.id], solids = [...place.walls], at = heart(blast, solids);
     let met = 0, dead = false;
     for (const one of [...enemies.live]) {
       const share = caught(at, one.climb < 1 ? bodyOf(one).slice(1) : bodyOf(one), solids, it);

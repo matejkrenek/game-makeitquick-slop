@@ -87,6 +87,11 @@ test('a wall that was hit hides nobody', () => {
   const h = heart({ at: new THREE.Vector3(1, 1, 0), normal: new THREE.Vector3(-1, 0, 0) });
   assert.ok(caught(h, who(0), [{ min: { x: 1, y: 0, z: -3 }, max: { x: 1.2, y: 3, z: 3 } }], it) > 0.8);
 });
+test('a log whose box is wider than what is seen of it hides nobody on that side', () => {
+  const log = [{ min: { x: 0.6, y: 0, z: -3 }, max: { x: 3, y: 3, z: 3 } }], h = heart({ at: new THREE.Vector3(1, 1, 0), normal: new THREE.Vector3(-1, 0, 0) }, log);
+  assert.ok(caught(h, who(0), log, it) > 0.8);
+  assert.equal(caught(h, who(3.5), log, it), 0, 'who stands behind it');
+});
 test('between players a near miss does not kill who is healthy, a direct hit does', () => {
   const { health } = FIGHTERS.player, blast = harmOf(blastId('m79'), 'head');
   assert.ok(blast < health && blast > health / 2);

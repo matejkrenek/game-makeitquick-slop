@@ -13,8 +13,12 @@ export function caught(at, points, solids, { near, reach }) {
   for (const p of points) { far = min(far, hypot(p.x - at.x, p.y - at.y, p.z - at.z)); if (clear(list(at), list(p), solids)) seen++; }
   return far >= reach ? 0 : (1 - 5 / 6 * max(0, far - near) / (reach - near)) * seen / points.length;
 }
-// Where it counts from: a little off the wall, so that the wall it hit hides nobody
-export const heart = ({ at, normal }) => at.clone().addScaledVector(normal, 0.15);
+// Where it counts from: a little off the wall, so that the wall it hit hides nobody. The box of a round or a leaning thing reaches further than what is seen of it, so out of that one too
+export function heart({ at, normal }, solids = []) {
+  const from = at.clone().addScaledVector(normal, 0.15), out = from.clone();
+  for (let i = 0; i < 12; i++) { if (clear(list(out), [out.x, out.y + 0.01, out.z], solids)) return out; out.addScaledVector(normal, 0.08); }
+  return from;
+}
 // Where a body is hit: feet, hips and head of a person, or of a figure of the engine
 export const bodyOf = ({ position: { x, y, z }, height = 1.6 }) => [0.12, height * 0.55, height].map(h => ({ x, y: y + h, z }));
 // From the explosion to somebody, a bit upwards. Somebody right in it goes up

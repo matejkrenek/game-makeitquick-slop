@@ -373,7 +373,7 @@ export function createDuelStage(host, { menu, loadout, crates, music, other: els
   }
   // A grenade of `by` went off, without `by` one of the player. Its game takes the harm from everybody who is near, also from who shot it, but never from their team
   function goesOff(blast, gun, by = null) {
-    const { person } = stage, it = BLASTS[blast.id], at = heart(blast), solids = [...place.walls], side = by?.side ?? 'me', id = blastId(blast.id);
+    const { person } = stage, it = BLASTS[blast.id], solids = [...place.walls], at = heart(blast, solids), side = by?.side ?? 'me', id = blastId(blast.id);
     if (by) boom(stage, shooter.sfx, blast.at);
     breaks(place, blast, gun);
     if (friend.on) friend.blast({ at: blast.at.toArray(), normal: blast.normal.toArray(), id: blast.id }, by?.id ?? 'me');
