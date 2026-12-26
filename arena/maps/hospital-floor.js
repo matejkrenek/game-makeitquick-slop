@@ -47,7 +47,7 @@ function clipboard(kit, rnd, [x, z]) {
 const pen = (kit, rnd, [x, z], tint) => kit.within([x, 0.0055, z], rnd() * 2 * PI, () => { kit.put('plastic', new THREE.CylinderGeometry(0.0045, 0.0045, 0.1, 7).rotateZ(PI / 2), [0, 0, 0], { tint: '#d8d6ca' }); kit.put('plastic', new THREE.CylinderGeometry(0.0055, 0.005, 0.045, 7).rotateZ(PI / 2), [0.045, 0, 0], { tint }); kit.put('chrome', new THREE.CylinderGeometry(0.004, 0.001, 0.014, 6).rotateZ(PI / 2), [-0.057, 0, 0], { tint: CHROME }); });
 
 // ---- Rubble and glass
-const stone = (kit, rnd, r, [x, z], tint, name = 'plaster') => kit.put(name, facets(shaken(r > 0.03 ? new THREE.IcosahedronGeometry(r, 1) : new THREE.OctahedronGeometry(r, 0), r * 0.17, rnd() * 9)), [x, r * 0.42, z], { turn: [rnd() * 0.5, rnd() * 6, 0], tint, scale: [1, rnd.of(0.55, 0.8), rnd.of(0.7, 1)] });
+export const stone = (kit, rnd, r, [x, z], tint, name = 'plaster') => kit.put(name, facets(shaken(r > 0.03 ? new THREE.IcosahedronGeometry(r, 1) : new THREE.OctahedronGeometry(r, 0), r * 0.17, rnd() * 9)), [x, r * 0.42, z], { turn: [rnd() * 0.5, rnd() * 6, 0], tint, scale: [1, rnd.of(0.55, 0.8), rnd.of(0.7, 1)] });
 // Half of a brick, one end is broken off
 const brick = (kit, rnd, [x, z], long, y = 0) => { const g = new THREE.BoxGeometry(long, 0.065, 0.105, 4, 2, 3), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const u = p.getX(i) / long + 0.5; if (u > 0.6) p.setX(i, p.getX(i) - long * 0.22 * (u - 0.6) * (1 + sin(p.getY(i) * 140 + p.getZ(i) * 90 + long * 99))); } kit.put('plaster', facets(shaken(g, 0.0018, long * 40)), [x, 0.034 + y, z], { turn: [0, rnd() * 6, y ? 0.35 : 0], tint: rnd.pick(['#8f4e38', '#7d4231']) }); };
 // A flat piece with a broken edge: `n` corners about r from the middle
