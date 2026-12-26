@@ -1,7 +1,7 @@
 /* Settings: rows of choices, keys and the picture */
 .p-settings #panel>.slab{height:100%;padding:1.2cqw 1.6cqw;display:grid;gap:0 3cqw;align-content:start}
 .sets{grid-template-columns:1fr 1fr;grid-auto-rows:5.2cqw}
-.set{display:grid;grid-template-columns:1fr 14cqw;align-items:center;gap:1cqw;border-bottom:1px solid color-mix(in srgb,var(--ink) 16%,transparent);font-size:1.1cqw;line-height:1.15}
+.set{display:grid;grid-template-columns:1fr 14cqw;align-items:center;gap:1cqw;font-size:1.1cqw;line-height:1.15}
 .set>span:first-child{font-weight:800;font-style:italic}
 .step{display:grid;grid-template-columns:2cqw 1fr 2cqw;align-items:center;height:2.2cqw;text-align:center;background:color-mix(in srgb,var(--ink) 9%,transparent)}
 .step button{height:100%;display:grid;place-items:center;background:var(--bone);color:var(--key)!important;font-weight:800;font-size:1.2cqw;line-height:1}.step button:hover{background:var(--bright)}
@@ -15,7 +15,7 @@
 .slide input::-webkit-slider-thumb{margin:0;transform:none;box-shadow:none;-webkit-appearance:none;width:.8cqw;height:1.7cqw;background:var(--bone);border:0;border-radius:0}
 .slide input::-moz-range-thumb{width:.8cqw;height:1.7cqw;background:var(--bone);border:0;border-radius:0}
 .binds{grid-template-columns:repeat(3,1fr);grid-auto-rows:2.72cqw;gap:0 2.2cqw!important}
-.bind{display:flex;align-items:center;justify-content:space-between;gap:.6cqw;border-bottom:1px solid color-mix(in srgb,var(--ink) 16%,transparent);line-height:1.1}
+.bind{display:flex;align-items:center;justify-content:space-between;gap:.6cqw;line-height:1.1}
 .bind button{min-width:4.6cqw;height:1.9cqw;padding:0 .6cqw;display:grid;place-items:center;text-align:center;background:var(--bone);color:var(--key)!important;font-weight:800;font-style:italic;font-size:.95cqw;line-height:1;white-space:nowrap}
 .bind button:hover{background:var(--bright)}.bind button.ask{background:var(--hot);color:var(--onhot)!important}
 .tip{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;align-self:end;gap:2cqw}
