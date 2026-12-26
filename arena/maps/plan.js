@@ -13,23 +13,48 @@ const WAY = 1, FRONT = 1.3;   // m between two things at least, m kept free befo
 // ---- Things: [w along the wall, d from it]. The builder draws every one around its middle, its back to -z
 export const PIECES = {
   bed: [1.62, 2.1], bedside: [1.62, 2.1], curtain: [2.1, 0.12], locker: [1.1, 0.42], wide: [1.5, 0.45], basin: [0.6, 0.46], wheelchair: [0.62, 0.74], gurney: [0.7, 2], along: [2, 0.7], island: [3.3, 0.86], bench: [1.86, 0.66], operating: [0.72, 2.04], trolley: [0.68, 0.46], monitor: [0.62, 0.56],
-  shelf: [2.8, 0.57], long: [3.8, 0.57], washer: [0.87, 0.77], cart: [1.8, 1], table: [1.5, 0.8], vending: [0.9, 0.8], drawers: [3.28, 0.8], tray: [3.28, 2.46], autopsy: [2.1, 0.82], counter: [1.86, 0.6], desk: [1.7, 0.8], files: [0.9, 0.42], scanner: [2.1, 3.3], screen: [1.8, 0.14], reception: [4.5, 2.1], chairs: [1.68, 0.52], chairs4: [2.24, 0.52], plant: [0.5, 0.5], thrown: [2.1, 0.96], pillar: [0.6, 0.6]
+  shelf: [2.8, 0.57], long: [3.8, 0.57], washer: [0.87, 0.77], cart: [1.8, 1], table: [1.5, 0.8], vending: [0.9, 0.8], drawers: [3.28, 0.8], tray: [3.28, 2.46], autopsy: [2.1, 0.82], counter: [1.86, 0.6], desk: [1.7, 0.8], files: [0.9, 0.42], scanner: [2.1, 3.3], screen: [1.8, 0.14], reception: [4.5, 2.1], chairs: [1.68, 0.52], chairs4: [2.24, 0.52], plant: [0.5, 0.5], thrown: [2.1, 0.96], pillar: [0.6, 0.6],
+  // Drawn in hospital-rooms.js
+  care: [2.2, 2.2], ventilator: [0.6, 0.56], bay: [2.3, 2.3], crash: [0.7, 0.5], oxygen: [1.2, 0.46], xray: [1.3, 2.2], fume: [1.6, 0.8], dental: [1.1, 2.1], restraint: [1, 2.1], strapped: [0.8, 0.92], shock: [0.66, 0.5],
+  crib: [0.76, 1.3], smallbed: [0.9, 1.7], toys: [1.2, 0.46], horse: [0.42, 0.96], playtable: [1.5, 1.5], dollhouse: [1, 0.6],
+  pew: [2.3, 0.62], altar: [2.2, 0.9], candles: [0.9, 0.4], lectern: [0.6, 0.5], coffin: [0.8, 2.1],
+  washers: [2.76, 0.86], sheets: [2.4, 0.3], basket: [0.92, 0.66], ironing: [1.5, 0.42], boiler: [1.5, 2.6], tank: [1.04, 1.04], pump: [1.3, 0.72], switchboard: [2.4, 0.46], generator: [2.3, 1.1], drums: [1.24, 1.24], pallet: [1.25, 0.85], boxes: [1.3, 0.9],
+  cubicles: [2.94, 1.5], sinks: [2.4, 0.56], bath: [0.86, 1.76], urinals: [2.2, 0.42], bars: [0.8, 2.8], treadmill: [0.84, 1.8], balls: [1.6, 0.66], bike: [0.56, 1.1],
+  stacks: [3.1, 0.62], reading: [1.4, 0.7], bookcase: [1.7, 0.4], meeting: [2.6, 1.3], copier: [0.9, 0.7], stove: [1.9, 0.86], steeltable: [2.2, 0.8], fridge: [1.5, 0.8], buffet: [2.8, 0.9],
+  sofa: [2, 0.86], stafflockers: [2.2, 0.5], tv: [1.3, 0.46], coffee: [1.1, 0.6], bunk: [1, 2.05], kiosk: [1.1, 0.66], bin: [0.5, 0.5], cleaning: [0.6, 1.16], heap: [2.2, 1]
 };
-// ---- Rooms. least = m it needs to both sides, often = how likely it is, windows = whether it has any, ground = what steps sound like, wall and mid = [what, how many at least, at most]
+// ---- Rooms. least = m it needs to both sides, often = how likely it is, most = how many on a floor, windows = whether it has any, ground = what steps sound like, wall and mid = [what, how many at least, at most]
+// rows = things one behind another over the whole room, front = what they face. line = things side by side along the two long walls
 export const ROOMS = {
-  foyer: { name: 'RECEPTION', ground: 'tile', look: 'check', windows: false, mid: [['reception', 1, 1], ['pillar', 0, 2], ['thrown', 0, 1], ['gurney', 0, 1]], wall: [['chairs4', 1, 2], ['plant', 1, 2], ['chairs', 0, 2], ['wheelchair', 0, 1]] },
-  ward: { name: 'WARD', least: [9, 6.5], often: 3, most: 3, ground: 'rubber', look: 'lino', windows: true, wall: [['bed', 2, 4], ['bedside', 1, 4], ['basin', 1, 1], ['locker', 1, 1]], mid: [['wheelchair', 0, 1], ['gurney', 0, 1], ['curtain', 0, 2]] },
-  laboratory: { name: 'LABORATORY', least: [8, 7], often: 1, most: 1, ground: 'tile', look: 'white', windows: false, mid: [['island', 1, 3]], wall: [['wide', 1, 2], ['bench', 2, 3], ['basin', 0, 1]] },
-  surgery: { name: 'SURGERY', least: [8.5, 7], often: 1.5, most: 2, ground: 'tile', look: 'white', windows: false, mid: [['operating', 1, 1], ['trolley', 1, 3], ['curtain', 0, 2], ['gurney', 0, 1]], wall: [['locker', 2, 3], ['basin', 1, 2], ['monitor', 1, 2]] },
-  storage: { name: 'STORAGE', least: [7.5, 6.5], often: 1, most: 2, ground: 'rubber', look: 'lino', windows: false, mid: [['shelf', 1, 3], ['cart', 0, 1]], wall: [['long', 1, 2], ['washer', 1, 2], ['shelf', 0, 1]] },
-  canteen: { name: 'CANTEEN', least: [9, 7], often: 1, most: 1, ground: 'rubber', look: 'lino', windows: true, mid: [['table', 3, 6], ['thrown', 0, 1]], wall: [['vending', 1, 2], ['counter', 0, 1], ['plant', 0, 1]] },
-  morgue: { name: 'MORGUE', least: [8, 7], often: 1, most: 1, ground: 'tile', look: 'white', windows: false, wall: [['tray', 1, 1], ['drawers', 1, 2], ['counter', 1, 1]], mid: [['autopsy', 1, 2]] },
-  office: { name: 'OFFICE', least: [7, 6], often: 1.2, most: 2, ground: 'rubber', look: 'lino', windows: true, mid: [['desk', 1, 3]], wall: [['files', 2, 3], ['plant', 0, 1], ['long', 0, 1]] },
-  radiology: { name: 'RADIOLOGY', least: [8.5, 7.5], often: 1.2, most: 1, ground: 'tile', look: 'white', windows: false, mid: [['scanner', 1, 1], ['screen', 0, 1], ['gurney', 0, 1]], wall: [['bench', 1, 2], ['locker', 1, 2], ['monitor', 0, 1]] },
-  pharmacy: { name: 'PHARMACY', least: [7, 6.5], often: 1, most: 1, ground: 'tile', look: 'white', windows: false, mid: [['shelf', 1, 3], ['counter', 0, 1]], wall: [['long', 1, 2], ['wide', 1, 2]] }
+  foyer: { name: 'RECEPTION', ground: 'tile', look: 'check', windows: false, mid: [['reception', 1, 1], ['pillar', 1, 2], ['thrown', 0, 1], ['gurney', 0, 1]], wall: [['chairs4', 1, 2], ['plant', 1, 2], ['chairs', 1, 2], ['wheelchair', 0, 1], ['kiosk', 0, 1], ['vending', 0, 1], ['sofa', 0, 1], ['bin', 1, 1]] },
+  ward: { name: 'WARD', least: [9, 6.5], often: 3, most: 3, ground: 'rubber', look: 'lino', windows: true, line: ['bed', 'bedside', 'care'], wall: [['bed', 1, 2], ['bedside', 1, 3], ['basin', 1, 1], ['locker', 1, 1], ['oxygen', 0, 1], ['ventilator', 0, 1]], mid: [['wheelchair', 0, 1], ['gurney', 0, 1], ['curtain', 0, 2], ['trolley', 0, 1]] },
+  laboratory: { name: 'LABORATORY', least: [8, 7], often: 1, most: 1, ground: 'tile', look: 'white', windows: false, mid: [['island', 1, 3], ['trolley', 0, 1]], wall: [['wide', 1, 2], ['bench', 2, 3], ['basin', 0, 1], ['fume', 1, 2], ['fridge', 1, 1], ['oxygen', 0, 1]] },
+  surgery: { name: 'SURGERY', least: [8.5, 7], often: 1.5, most: 2, ground: 'tile', look: 'white', windows: false, mid: [['operating', 1, 1], ['trolley', 1, 3], ['curtain', 0, 1], ['gurney', 0, 1], ['ventilator', 0, 1]], wall: [['locker', 1, 3], ['sinks', 1, 1], ['monitor', 1, 2], ['ventilator', 1, 1], ['crash', 1, 1], ['oxygen', 0, 1], ['bench', 0, 1]] },
+  storage: { name: 'STORAGE', least: [7.5, 6.5], often: 1, most: 2, ground: 'rubber', look: 'lino', windows: false, mid: [['shelf', 1, 3], ['cart', 0, 1], ['pallet', 1, 2], ['boxes', 0, 2]], wall: [['long', 1, 2], ['boxes', 1, 2], ['shelf', 0, 1], ['oxygen', 0, 1], ['heap', 0, 1], ['cleaning', 0, 1]] },
+  canteen: { name: 'CANTEEN', least: [9, 7], often: 1, most: 1, ground: 'rubber', look: 'lino', windows: true, rows: 'table', wall: [['buffet', 1, 2], ['vending', 1, 2], ['plant', 0, 1], ['bin', 1, 2]], mid: [['thrown', 0, 1]] },
+  morgue: { name: 'MORGUE', least: [8, 7], often: 1, most: 1, ground: 'tile', look: 'white', windows: false, wall: [['tray', 1, 1], ['drawers', 1, 2], ['counter', 1, 1], ['sinks', 0, 1], ['coffin', 0, 1], ['along', 1, 2]], mid: [['autopsy', 1, 2], ['trolley', 1, 1]] },
+  office: { name: 'OFFICE', least: [7, 6], often: 1.2, most: 2, ground: 'rubber', look: 'lino', windows: true, mid: [['desk', 1, 3], ['meeting', 0, 1]], wall: [['files', 1, 3], ['bookcase', 1, 2], ['plant', 0, 1], ['sofa', 0, 1], ['copier', 0, 1], ['bin', 0, 1], ['boxes', 0, 1]] },
+  radiology: { name: 'RADIOLOGY', least: [8.5, 7.5], often: 1.2, most: 1, ground: 'tile', look: 'white', windows: false, mid: [['scanner', 1, 1], ['screen', 0, 1], ['gurney', 0, 1]], wall: [['xray', 1, 1], ['bench', 1, 2], ['locker', 1, 1], ['monitor', 0, 1], ['switchboard', 0, 1]] },
+  pharmacy: { name: 'PHARMACY', least: [7, 6.5], often: 1, most: 1, ground: 'tile', look: 'white', windows: false, mid: [['shelf', 1, 3], ['counter', 0, 1]], wall: [['long', 1, 2], ['wide', 1, 2], ['fridge', 1, 1], ['boxes', 0, 1], ['kiosk', 0, 1]] },
+  care: { name: 'INTENSIVE CARE', least: [8.5, 7], often: 1.2, most: 1, ground: 'tile', look: 'white', windows: true, line: ['care'], wall: [['care', 1, 2], ['crash', 1, 2], ['ventilator', 1, 2], ['oxygen', 1, 1], ['basin', 0, 1]], mid: [['desk', 0, 1], ['trolley', 0, 1]] },
+  emergency: { name: 'EMERGENCY', least: [9, 7], often: 1.2, most: 1, ground: 'tile', look: 'check', windows: false, line: ['bay'], wall: [['bay', 1, 2], ['crash', 1, 2], ['chairs', 0, 1], ['sinks', 0, 1], ['wheelchair', 1, 1]], mid: [['gurney', 1, 3], ['trolley', 0, 2]] },
+  children: { name: 'CHILDREN', least: [7.5, 6.5], often: 1.2, most: 1, ground: 'rubber', look: 'lino', tiles: '#c7a24e', windows: true, mid: [['playtable', 1, 2], ['horse', 1, 2]], wall: [['crib', 2, 4], ['smallbed', 1, 3], ['toys', 1, 2], ['dollhouse', 1, 1], ['basin', 0, 1]] },
+  chapel: { name: 'CHAPEL', least: [8, 6.5], often: 1, most: 1, ground: 'rubber', look: 'lino', tiles: '#7b5d4a', windows: false, front: 'altar', rows: 'pew', wall: [['candles', 1, 3], ['lectern', 0, 1], ['bookcase', 0, 1]], mid: [['coffin', 0, 1]] },
+  laundry: { name: 'LAUNDRY', least: [7.5, 6.5], often: 1, most: 1, ground: 'tile', look: 'white', windows: false, wall: [['washers', 2, 3], ['basket', 1, 3], ['ironing', 1, 1], ['long', 0, 1]], mid: [['sheets', 1, 3], ['cart', 1, 2], ['basket', 0, 2]] },
+  boiler: { name: 'BOILER ROOM', least: [7.5, 7], often: 1, most: 1, ground: 'concrete', look: 'lino', tiles: '#6d6a62', windows: false, mid: [['boiler', 1, 2], ['generator', 0, 1], ['pallet', 0, 1]], wall: [['switchboard', 1, 2], ['tank', 1, 3], ['pump', 1, 2], ['drums', 1, 2]] },
+  dentist: { name: 'DENTIST', least: [7, 6], often: 0.8, most: 1, ground: 'tile', look: 'white', windows: true, mid: [['dental', 1, 2], ['trolley', 1, 1]], wall: [['bench', 1, 2], ['basin', 1, 1], ['wide', 0, 1], ['desk', 0, 1], ['chairs', 0, 1], ['oxygen', 0, 1]] },
+  washroom: { name: 'WASHROOM', least: [7, 6], often: 1, most: 1, ground: 'tile', look: 'check', windows: false, wall: [['cubicles', 1, 3], ['sinks', 1, 2], ['urinals', 1, 1], ['bath', 1, 2], ['bin', 0, 1]], mid: [['bath', 0, 2], ['cleaning', 0, 1]] },
+  therapy: { name: 'THERAPY', least: [8, 7], often: 1, most: 1, ground: 'rubber', look: 'lino', tiles: '#5f8a8a', windows: true, mid: [['bars', 1, 2], ['treadmill', 0, 2], ['bike', 1, 2]], wall: [['balls', 1, 2], ['treadmill', 0, 1], ['bike', 0, 1], ['wheelchair', 1, 2], ['chairs', 0, 1], ['locker', 0, 1]] },
+  archive: { name: 'ARCHIVE', least: [8, 6.5], often: 1, most: 1, ground: 'rubber', look: 'lino', windows: false, rows: 'stacks', wall: [['reading', 1, 2], ['files', 1, 2], ['boxes', 1, 3], ['copier', 0, 1]] },
+  kitchen: { name: 'KITCHEN', least: [7.5, 6.5], often: 1, most: 1, ground: 'tile', look: 'white', windows: false, mid: [['steeltable', 1, 3]], wall: [['stove', 1, 2], ['fridge', 1, 2], ['sinks', 1, 1], ['counter', 1, 2], ['pallet', 0, 1], ['bin', 1, 1]] },
+  staff: { name: 'STAFF ROOM', least: [7, 6], often: 1, most: 1, ground: 'rubber', look: 'lino', windows: true, mid: [['coffee', 1, 1], ['table', 1, 2]], wall: [['tv', 1, 1], ['sofa', 1, 2], ['stafflockers', 1, 2], ['bunk', 1, 2], ['counter', 0, 1], ['fridge', 0, 1], ['bin', 0, 1]] },
+  isolation: { name: 'ISOLATION', least: [7, 6], often: 1, most: 2, ground: 'rubber', look: 'lino', tiles: '#a39f8a', windows: false, mid: [['strapped', 1, 1], ['shock', 0, 1]], wall: [['restraint', 1, 3], ['smallbed', 0, 1], ['shock', 1, 1], ['locker', 0, 1], ['bath', 0, 1]] }
 };
-const HALLWAY = [['along', 0, 2], ['chairs', 0, 2], ['files', 0, 1], ['wheelchair', 0, 1]];   // for every 14 m of a corridor
+// Every floor belongs to somebody: rooms of its kind are there three times as often, so that one floor is not like another
+export const DEPARTMENTS = [['surgery', 'care', 'laboratory', 'radiology', 'morgue'], ['children', 'ward', 'therapy', 'staff', 'dentist'], ['isolation', 'chapel', 'washroom', 'archive', 'morgue'], ['boiler', 'laundry', 'kitchen', 'storage', 'canteen'], ['emergency', 'pharmacy', 'office', 'dentist', 'radiology', 'care']];
+const HALLWAY = [['along', 0, 2], ['chairs', 0, 2], ['files', 0, 1], ['wheelchair', 0, 1], ['crash', 0, 1], ['boxes', 0, 1], ['oxygen', 0, 1], ['cleaning', 0, 1], ['basket', 0, 1], ['bin', 0, 1], ['heap', 0, 1], ['vending', 0, 1], ['bench', 0, 1]], HALLWAY_MOST = 5;   // for every 14 m of a corridor
 
+const size = id => PIECES[id][0] > 2 ? 2 : PIECES[id][0] > 1.2 ? 1 : 0;
 export const wide = r => r[2] - r[0], deep = r => r[3] - r[1], middle = r => [(r[0] + r[2]) / 2, (r[1] + r[3]) / 2];
 const meets = (a, b, gap = 0) => a[0] < b[2] + gap && a[2] > b[0] - gap && a[1] < b[3] + gap && a[3] > b[1] - gap;
 const tidy = (v, k = 10) => round(v * k) / k;
@@ -128,14 +153,15 @@ function openings(edges, zones, rnd) {
 }
 
 function types(zones, rnd) {
-  const used = {};
+  const used = {}, department = rnd.int(0, DEPARTMENTS.length - 1), often = id => ROOMS[id].often * (DEPARTMENTS[department].includes(id) ? 3 : 1) / (1 + 3 * (used[id] ?? 0));
   for (const o of rnd.mix(zones.filter(o => o.kind === 'room')).sort((a, b) => wide(b.rect) * deep(b.rect) - wide(a.rect) * deep(a.rect))) {
     const w = max(wide(o.rect), deep(o.rect)), d = min(wide(o.rect), deep(o.rect)), may = Object.entries(ROOMS).filter(([id, r]) => r.least && w >= r.least[0] && d >= r.least[1] && (used[id] ?? 0) < r.most);
-    let left = rnd() * may.reduce((n, [id, r]) => n + r.often / (1 + 2 * (used[id] ?? 0)), 0);
-    o.type = (may.find(([id, r]) => (left -= r.often / (1 + 2 * (used[id] ?? 0))) <= 0) ?? may.at(-1) ?? ['office'])[0];
+    let left = rnd() * may.reduce((n, [id]) => n + often(id), 0);
+    o.type = (may.find(([id]) => (left -= often(id)) <= 0) ?? may.at(-1) ?? ['office'])[0];
     used[o.type] = (used[o.type] ?? 0) + 1;
   }
   for (const o of zones) if (o.kind !== 'room') o.type = o.kind;
+  return department;
 }
 
 // ---- What stands there ----
@@ -165,7 +191,7 @@ function furnish(zones, edges, rnd) {
     const BACK = new Map([[0, 1], [PI, 3], [PI / 2, 0], [-PI / 2, 2]]);
     const atWall = id => {
       const [w, d] = PIECES[id];
-      for (let k = 0; k < 26; k++) {
+      for (let k = 0; k < 80; k++) {
         const s = rnd.pick(corridor ? sides.filter(s => s.to - s.from > 6) : sides), corner = !corridor && rnd() < 0.3, u = corner ? rnd() < 0.5 ? s.from + w / 2 + 0.02 : s.to - w / 2 - 0.02 : rnd.of(s.from + w / 2, s.to - w / 2), in_ = d / 2 + 0.03, v = s.turn === 0 || s.turn === PI / 2 ? s.z + in_ : s.z - in_;
         if (put(id, abs(sin(s.turn)) > 0.5 ? [v, u] : [u, v], s.turn, BACK.get(s.turn))) return true;
       }
@@ -175,13 +201,26 @@ function furnish(zones, edges, rnd) {
       const [cx, cz] = middle([x0, z0, x1, z1]), long = x1 - x0 > z1 - z0 ? 0 : PI / 2;
       if (o.type === 'foyer' && id === 'reception') return put(id, [cx, cz - 0.2], 0) || put(id, [cx, cz - 0.9], 0);
       if (first) for (const turn of [long, long + PI / 2]) if (put(id, [cx, cz], turn)) return true;
-      for (let k = 0; k < 26; k++) if (put(id, [rnd.of(x0 + 1, x1 - 1), rnd.of(z0 + 1, z1 - 1)], ['shelf', 'island', 'table'].includes(id) ? long : rnd.int(0, 3) * PI / 2)) return true;
+      for (let k = 0; k < 80; k++) if (put(id, [rnd.of(x0 + 1, x1 - 1), rnd.of(z0 + 1, z1 - 1)], ['shelf', 'island', 'table', 'sheets', 'steeltable', 'meeting'].includes(id) ? long : rnd.int(0, 3) * PI / 2)) return true;
       return false;
     };
-    const many = (list, fn, times = 1) => { const all = []; for (const [id, least, most] of list) { const n = rnd.int(least, most) * times; for (let k = 0; k < n; k++) all.push([id, k]); } return all.forEach(([id, k]) => fn(id, k === 0 && id === list[0][0])); };
-    if (corridor) { many(HALLWAY, atWall, max(1, round(max(wide(o.rect), deep(o.rect)) / 14))); return; }
-    const { mid = [], wall = [] } = ROOMS[o.type];
-    many(mid.slice(0, 1), inside); many(rnd.mix(wall), atWall); many(mid.slice(1), inside);
+    const many = (list, fn, times = 1) => { const all = []; for (const [id, least, most] of list) { const n = round(rnd.int(least, most) * (most > 1 || corridor ? times : 1)); for (let k = 0; k < n; k++) all.push([id, k]); } return all.forEach(([id, k]) => fn(id, k === 0 && id === list[0][0])); };
+    if (corridor) { many(rnd.mix(HALLWAY).slice(0, HALLWAY_MOST), atWall, max(1, round(max(wide(o.rect), deep(o.rect)) / 14))); return; }
+    const { mid = [], wall = [], rows, front, line } = ROOMS[o.type], far = x1 - x0 > z1 - z0, L = far ? x1 - x0 : z1 - z0, A = far ? z1 - z0 : x1 - x0, at = (u, v) => far ? [x0 + u, z0 + v] : [x0 + v, z0 + u];
+    if (rows) {
+      // They face one end of the room. u runs along it, v across
+      const s = rnd.pick([-1, 1]), turn = far ? s * PI / 2 : s > 0 ? 0 : PI, [w, d] = PIECES[rows], free = front ? PIECES[front][1] + 0.9 : 0, along = L - 2 * way - free - 0.1, across = A - 2 * way - 0.1;
+      if (front) for (const v of [0.5, 0.3, 0.7]) if (put(front, at(s > 0 ? L - PIECES[front][1] / 2 - 0.03 : PIECES[front][1] / 2 + 0.03, A * v), turn > 0 ? turn - PI : turn < 0 ? PI / 2 : PI, BACK.get(turn > 0 ? turn - PI : turn < 0 ? PI / 2 : PI))) break;
+      const space = way + (rows === 'table' ? 0.75 : 0.06), n = max(1, floor((along + space) / (d + space))), m = max(1, floor((across + way + 0.04) / (w + way + 0.04))), pitch = n > 1 ? min(d + 1.9, (along - d) / (n - 1)) : 0;
+      const u0 = way + 0.05 + (s < 0 ? free : 0) + (along - d - pitch * (n - 1)) / 2 + d / 2, v0 = A / 2 - (m - 1) * (w + way + 0.04) / 2;
+      for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) if (rnd() > 0.1) put(rows, at(u0 + i * pitch, v0 + j * (w + way + 0.04)), turn);
+    }
+    if (line) {
+      const id = rnd.pick(line), [w, d] = PIECES[id], n = floor((L - way) / (w + way + 0.02)), gap = (L - n * w) / (n + 1), pair = far ? [0, PI] : [PI / 2, -PI / 2];
+      for (const [k, turn] of pair.entries()) if (k === 0 || rnd() < 0.7) for (let i = 0; i < n; i++) if (rnd() > 0.15) put(id, at(gap + w / 2 + i * (w + gap), k ? A - d / 2 - 0.03 : d / 2 + 0.03), turn, BACK.get(turn));
+    }
+    const more = min(2.4, max(1, L * A / 62));   // a large room has more of what it has more than one of
+    many(mid.slice(0, 1), inside, more); many(rnd.mix(wall).sort((a, b) => size(b[0]) - size(a[0])), atWall, more);   // what is large first, else it finds no place many(mid.slice(1), inside, more);
   });
   return items;
 }
@@ -192,7 +231,7 @@ function lampsOf(zones, rnd) {
   for (const [i, o] of zones.entries()) {
     const [cx, cz] = middle(o.rect), w = wide(o.rect), d = deep(o.rect), area = w * d;
     if (o.kind === 'corridor') { const long = max(w, d), n = max(1, round(long / 15)); for (let k = 0; k < n; k++) { const u = (k + 0.5) / n; list.push({ zone: i, at: w > d ? [o.rect[0] + w * u, cz] : [cx, o.rect[1] + d * u], along: w > d, need: 100 + long / n, power: 13, far: 9.5 }); } }
-    else list.push({ zone: i, at: [cx, cz], along: w > d, need: (o.type === 'foyer' ? 300 : ROOMS[o.type].windows ? 0.8 : 1) * area, power: { surgery: 24, foyer: 24, radiology: 18 }[o.type] ?? 14.5, far: min(12, 5.5 + area / 28) });
+    else list.push({ zone: i, at: [cx, cz], along: w > d, need: (o.type === 'foyer' ? 300 : ROOMS[o.type].windows ? 0.8 : 1) * area, power: { surgery: 24, foyer: 24, radiology: 18, care: 18, chapel: 11, isolation: 11, boiler: 12 }[o.type] ?? 14.5, far: min(12, 5.5 + area / 28) });
   }
   // Three are for the lift and the alarm at two ends of corridors, the rest goes where it is needed most
   const all = list.sort((a, b) => b.need - a.need), lit = all.slice(0, LAMPS - 3);
@@ -243,13 +282,13 @@ export function problemsOf(plan) {
 
 function draw(seed) {
   const rnd = chance(seed), { zones, box } = zonesOf(rnd), edges = edgesOf(zones, box);
-  types(zones, rnd);
+  const department = types(zones, rnd);
   doors(edges, zones, rnd);
   const { gates, broken } = openings(edges, zones, rnd), items = furnish(zones, edges, rnd), { lit, off } = lampsOf(zones, rnd);
   // Where they stand for the menu: in the middle of a corridor, away from things
   let show = null;
   for (const o of zones) if (o.kind === 'corridor' && wide(o.rect) > deep(o.rect)) for (let x = o.rect[0] + 6; x < o.rect[2] - 4; x += 0.5) { const z = middle(o.rect)[1], near = items.filter(it => meets(it.rect, [x - 3.6, z - 0.9, x + 0.9, z + 0.9])).length + (lit.some(l => Math.hypot(l.at[0] - x, l.at[1] - z) < 3) ? 0 : 0.5); if (!show || near < show.near) show = { near, at: [x, z] }; }
-  return { seed, zones, box, edges, gates, broken, items, lit, off, show: show.at, theme: rnd.int(0, 3), start: [0, SOUTH + T / 2 + LIFT.deep / 2 + 0.1] };
+  return { seed, department, zones, box, edges, gates, broken, items, lit, off, show: show.at, theme: rnd.int(0, 3), start: [0, SOUTH + T / 2 + LIFT.deep / 2 + 0.1] };
 }
 export function planFloor(seed) {
   let plan = null;

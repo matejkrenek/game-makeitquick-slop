@@ -4,12 +4,15 @@ import * as THREE from 'three';
 import { createMotes, pace } from 'engine';
 import { createKit, dice, lamp, layer, sky, sunlight } from '../../duel/maps/large/kit.js';
 import { frame, wall } from '../../duel/maps/large/build.js';
-import { WORDS, createMaterials } from './hospital-surfaces.js';
+import { WORDS, board, createMaterials } from './hospital-surfaces.js';
+import { MORE } from './hospital-rooms.js';
+import { dress } from './hospital-walls.js';
 import { DRAW, bag, cabin, quarter } from './hospital-things.js';
 import { createDoors } from './lift.js';
 import { HIGH, LAMPS, LIFT, ROOMS, SOUTH, T, areaOf, middle, placeOf, planFloor } from './plan.js';
 import { bareTree, darkRoom, doorGate, flicker, pipe, pulse, roomOf, signals, windowGate } from './things.js';
 
+const THINGS = { ...DRAW, ...MORE };
 const TILE = 1.35, { PI, sin, cos, abs, min, max, floor } = Math, MOON = [0.42, 0.62, -0.66], NEAR = T / 2 + 0.02;
 // What makes one floor different from another at the first sight: tiles in corridors, in rooms and in the foyer, light in corridors and in rooms, the dimmest light everywhere
 const THEMES = [
@@ -18,7 +21,7 @@ const THEMES = [
   { tiles: ['#b09a72', '#a9a48c', '#8f9a7a'], hall: '#ffdca4', rooms: ['#ffe6bd', '#ffcf96', '#e9ffdc', '#ffd9a0'], sky: '#bdb49a' },
   { tiles: ['#9a7f7a', '#a39a94', '#7f8a88'], hall: '#ffd2c0', rooms: ['#ff9a7a', '#ffe2d0', '#d9f4ff', '#ff7a55'], sky: '#b0a6a6' }
 ];
-const FLOORS = { rubber: { lino: ['#a9c2ae', '#a9b9c2', '#b9b3a2', '#c0ad92'] }, tile: { white: ['#ffffff', '#c3dbd3', '#cfd8e2'], check: ['#ffffff', '#e3ddd0'] } };
+const FLOORS = { concrete: { lino: ['#8f8d86', '#85807a'] }, rubber: { lino: ['#a9c2ae', '#a9b9c2', '#b9b3a2', '#c0ad92'] }, tile: { white: ['#ffffff', '#c3dbd3', '#cfd8e2'], check: ['#ffffff', '#e3ddd0'] } };
 
 // The number says which floor it is. The Maps view and tools look at the first one
 export default (seed = 7) => {
@@ -28,14 +31,14 @@ export default (seed = 7) => {
     area, start, yaw: 0, gates, air: 21, plan, light: [0, 1.7, middle(zones.find(o => o.kind === 'foyer').rect)[1] + 2.4],
     show: { at: [x, z], yaw: -PI / 2, eye: [x - 3.1, 1.35, z - 0.25], look: [x, 1.1, z], fov: 46 },
     room: 'hall', ground: 'tile',
-    floors: [...zones.filter(o => ROOMS[o.type]?.ground === 'rubber').map(o => rect(o.rect, 'rubber')), ...doors.map(roomOf).map(r => rect(r, 'concrete')), rect([-LIFT.wide / 2, SOUTH - T / 2, LIFT.wide / 2, SOUTH + T / 2 + LIFT.deep], 'metal')],
+    floors: [...zones.filter(o => ROOMS[o.type]?.ground === 'rubber').map(o => rect(o.rect, 'rubber')), ...zones.filter(o => ROOMS[o.type]?.ground === 'concrete').map(o => rect(o.rect, 'concrete')), ...doors.map(roomOf).map(r => rect(r, 'concrete')), rect([-LIFT.wide / 2, SOUTH - T / 2, LIFT.wide / 2, SOUTH + T / 2 + LIFT.deep], 'metal')],
     look: { exposure: 1.3, bloom: 0.12, aoReach: [0.55, 0.02], air: { beams: 0.16, lamps: 0.4, thick: 0.004, reach: 26, tint: '#dcf0ea' } },
     surfaces: createMaterials, build: (stage, base, m) => build(stage, base, m, plan, gates)
   };
 };
 
 async function build(stage, base, m, plan, gates) {
-  const rest = pace(), { scene } = stage, { zones, items } = plan, theme = THEMES[plan.theme], kit = createKit(stage, m, base, { quiet: ['lino', 'check', 'white', 'blood', 'wet', 'grime', 'glow', 'gloom'] }), rnd = dice(plan.seed % 99991 + 17);
+  const rest = pace(), { scene } = stage, { zones, items } = plan, theme = THEMES[plan.theme], kit = createKit(stage, m, base, { quiet: ['lino', 'check', 'white', 'blood', 'wet', 'grime', 'glow', 'gloom', 'posters', 'shown', 'flame'] }), rnd = dice(plan.seed % 99991 + 17);
   kit.ground(56, 56, 'tile');
   for (const o of zones) {
     const [x0, z0, x1, z1] = o.rect, look = ROOMS[o.type]?.look ?? 'check', { ground } = ROOMS[o.type] ?? { ground: 'tile' };
@@ -46,9 +49,11 @@ async function build(stage, base, m, plan, gates) {
   ceiling(kit, plan, rnd);
   for (const d of plan.gates) { darkRoom(kit, d, 'gloom', { thick: T, tint: '#fff' }); kit.within([d.at[0], 0, d.at[1]], d.turn, () => gateFront(kit)); }
   await rest();
-  for (const it of items) { kit.within([it.at[0], 0, it.at[1]], it.turn, () => DRAW[it.id](kit, rnd, zones[it.zone].type)); await rest(); }
+  for (const it of items) { kit.within([it.at[0], 0, it.at[1]], it.turn, () => THINGS[it.id](kit, rnd, zones[it.zone].type)); await rest(); }
   cabin(kit);
-  traces(kit, plan, rnd);
+  const written = traces(kit, plan, rnd);
+  await rest();
+  dress(kit, plan, dice(plan.seed % 9973 + 5), written);
   await rest();
   outside(scene, kit, plan, m);
   await rest();
@@ -79,7 +84,7 @@ function lights(scene, plan, theme, m) {
 
 // ---- Building ----
 function walls(kit, { edges, zones }, theme) {
-  const tintOf = i => i < 0 ? null : theme.tiles[zones[i].kind === 'corridor' ? 0 : zones[i].kind === 'foyer' ? 2 : 1], posts = new Map();
+  const tintOf = i => i < 0 ? null : ROOMS[zones[i].type]?.tiles ?? theme.tiles[zones[i].kind === 'corridor' ? 0 : zones[i].kind === 'foyer' ? 2 : 1], posts = new Map();
   for (const e of edges) {
     if (e.open) continue;
     const { turn, z } = e, faces = [tintOf(e.low), tintOf(e.high)], at = (u, y, off) => turn ? [z + off, y, u] : [u, y, z + off], size = (w, h, d) => turn ? [d, h, w] : [w, h, d];
@@ -118,7 +123,6 @@ function sign(kit, e, h, zones) {
   const { type } = zones[inCorridor ? e.low : e.high], word = type === 'foyer' ? 'LIFT' : ROOMS[type].name, s = inCorridor ? 1 : -1, [x, z] = placeOf(e, h.at), turn = e.turn ? s * PI / 2 : s > 0 ? 0 : PI;
   kit.within([x, h.y1 + 0.16, z], turn, () => { kit.box('steel', 1.2, 0.22, 0.03, [0, 0, T / 2 + 0.015], { tint: type === 'foyer' ? '#7a2a1c' : '#2f5a55', edge: 0.006 }); kit.put('sign', board(WORDS.indexOf(word), 1.1, 0.16), [0, 0.11, T / 2 + 0.034], { uv: 'own', tint: '#dff0e8' }); });
 }
-export function board(i, w, h) { const g = new THREE.PlaneGeometry(w, h), uv = g.attributes.uv; for (let k = 0; k < 4; k++) uv.setY(k, 1 - (i + 1 - uv.getY(k)) / WORDS.length); return g; }
 // What is left of a window they come through: bent bars, blood on the sill
 function brokenIn(kit, at, size, h, into) {
   const o = { tint: '#8f9893', hit: 'metal' }, bent = (u, y0, y1, out) => kit.put('steel', pipe([at(h.at + u, y0, 0), at(h.at + u * 0.8, (y0 * 2 + y1) / 3, into * out * 0.4), at(h.at + u * 0.5, y1, into * out)], 0.022, 6), [0, 0, 0], o);
@@ -158,8 +162,8 @@ function traces(kit, { edges, zones, items, seed }, rnd) {
   for (const o of spots(0.8)) if (rnd() < 0.62) { const s = rnd.of(1.5, 2.6); on('grime', o, rnd.of(1.35, 1.7), s, quarter(new THREE.PlaneGeometry(s, s), floor(rnd() * 4))); }
   for (const o of spots(0.8)) if (rnd() < 0.2) { const s = rnd.of(1.2, 1.7); on('blood', o, 1.3, s, quarter(new THREE.PlaneGeometry(s, s), floor(rnd() * 3)), 0.004); }
   // Written with fingers, one of each at most
-  const free = spots(1.45), said = ['THEY HEAR YOU', 'DO NOT SLEEP', 'NO WAY OUT', 'HE IS STILL OPERATING'];
-  for (const text of said) if (free.length && rnd() < 0.7) { const [o] = free.splice(floor(rnd() * free.length), 1), w = 2.6; on('sign', o, 1.95, w, board(WORDS.indexOf(text), w, w * 0.19), 0.006, '#6a0a06'); }
+  const free = spots(1.45), written = [], said = ['THEY HEAR YOU', 'DO NOT SLEEP', 'NO WAY OUT', 'HE IS STILL OPERATING'];
+  for (const text of said) if (free.length && rnd() < 0.7) { const [o] = free.splice(floor(rnd() * free.length), 1), w = 2.6; written.push(o); on('sign', o, 1.95, w, board(WORDS.indexOf(text), w, w * 0.19), 0.006, '#6a0a06'); }
   // Clocks that stopped at the same time
   for (const o of spots(0.5).filter((_, i) => i % 19 === 3).slice(0, 3)) kit.within([o.x, 0, o.z], o.turn, () => { kit.put('white2', new THREE.CylinderGeometry(0.17, 0.17, 0.04, 28).rotateX(PI / 2), [0, 2.35, 0.01], { tint: '#d8d6c8' }); for (const [l, a] of [[0.09, 1.1], [0.14, -2.2]]) kit.put('dark', new THREE.BoxGeometry(0.014, l, 0.006), [sin(a) * l / 2, 2.35 + cos(a) * l / 2, 0.036], { turn: [0, 0, -a] }); });
   for (const e of edges) for (const h of e.holes) if (h.kind === 'window' && !h.broken) {   // radiators
@@ -177,6 +181,7 @@ function traces(kit, { edges, zones, items, seed }, rnd) {
     for (let k = 0; k < size / 14; k++) { const [x, z] = inside(0.5); kit.put('paper', new THREE.PlaneGeometry(0.21, 0.297).rotateX(-PI / 2), [x, 0.008 + (k % 5) * 0.001, z], { uv: 'own', turn: rnd() * 6, tint: rnd.pick(['#c9c7b8', '#b8b5a2', '#d6d5cb']) }); }
     for (let k = 0, n = o.type === 'morgue' ? 3 : rnd() < 0.3 ? 1 : 0; k < n; k++) { const p = inside(1.6); if (open(p, 1.1)) kit.within([p[0], 0, p[1]], rnd() * 6, () => bag(kit, seed % 97 + i + k)); }
   });
+  return written;
 }
 // The night outside: a ledge under the windows somebody climbs along, tops of trees far below
 function outside(scene, kit, { box: [x0, z0, x1, z1], broken }, m) {

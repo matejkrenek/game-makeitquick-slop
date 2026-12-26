@@ -17,9 +17,15 @@ test('every floor is in order, and no two are the same', () => {
 test('there are never more lamps than every floor has', () => {
   for (const { lit, gates, broken } of plans) { assert.ok(lit.length > 3 && lit.length <= LAMPS - 3); assert.ok(gates.length + broken.length >= 6 && gates.length + broken.length <= 12); }
 });
-test('every piece can be drawn', async () => {
-  const code = await readFile(new URL('../../arena/maps/hospital-things.js', import.meta.url), 'utf8'), drawn = code.slice(code.indexOf('export const DRAW'), code.indexOf('export function cabin'));
+test('every piece can be drawn, and every kind of room has a name on its sign and things on its walls and floor', async () => {
+  const read = async name => await readFile(new URL(`../../arena/maps/${name}.js`, import.meta.url), 'utf8'), [things, rooms, walls, surfaces] = await Promise.all(['hospital-things', 'hospital-rooms', 'hospital-walls', 'hospital-surfaces'].map(read));
+  const drawn = things.slice(things.indexOf('export const DRAW'), things.indexOf('export function cabin')) + rooms.slice(rooms.indexOf('export const MORE'));
   for (const id in PIECES) assert.match(drawn, new RegExp(`(^|[ ,{])${id}(,|:|\\(| \\})`, 'm'), id);
+  for (const [id, { name, mid = [], wall = [], line = [], rows, front }] of Object.entries(ROOMS)) {
+    assert.ok(surfaces.includes(`'${name}'`), name);
+    for (const what of [...mid, ...wall].map(o => o[0]).concat(line, rows ?? [], front ?? [])) assert.ok(PIECES[what], `${id}: ${what}`);
+    for (const list of ['const ON =', 'const FLOOR =']) assert.match(walls.slice(walls.indexOf(list), walls.indexOf('\n};', walls.indexOf(list))), new RegExp(`[ {]${id}: \\[`), `${list} ${id}`);
+  }
 });
 
 // The lift without a picture: person walks, floors are made at once or later
