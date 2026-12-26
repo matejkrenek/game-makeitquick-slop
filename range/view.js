@@ -15,7 +15,7 @@ import { FIGHTERS } from './fighters.js';
 import { WEAPONS, harmOf } from '../arena/waves.js';
 import { createOwnBody, shootsSelf } from '../game/body.js';
 import { tr } from '../lang/index.js';
-import { createMenu } from '../menu/index.js';
+import { bare, createMenu } from '../menu/index.js';
 import { NEW_MENU } from '../menu/switch.js';
 import { createWounds } from '../ui/wounds.js';
 import { createHeat } from '../game/tension.js';
@@ -65,6 +65,7 @@ const oldScreens = () => [
 const OWN = ['', 'consent', 'welcome', 'modes', 'loadout', 'character', 'crates', 'achievements', 'changes', 'settings', 'graphics', 'keys', 'credits'], TURNS = { loadout: ['loadout-turn', at(334, 60, 286, 240)], character: ['look-turn', at(390, 20, 210, 330)] };
 export const screens = () => [
   ...NEW_MENU ? OWN.map(id => screen(id ? 'menu-' + id : 'menu', id || 'menu', TURNS[id] ? [TURNS[id]] : [])) : oldScreens(),
+  ...bare([
   screen('range', 'Range', [
     ['text', { name: 'Speed', a: 'lt', x: 10, y: 6, w: 60, h: 12, text: '{fps} fps', font: 'small', color: '#9aa097', edge: 'none' }],
     ['hud-plate', { a: 'ct', x: 0, y: 7, w: 66, h: 40, over: 'Paper', value: 'holes', under: 'holes' }],
@@ -78,6 +79,7 @@ export const screens = () => [
   graphicsScreen('range-graphics', 'Range, graphics'),
   keysScreen('range-keys', 'Range, keys'),
   controlsScreen('range-controls', 'Range, controls', CONTROLS)
+  ])
 ];
 
 // Speed of the picture on the player's computer, for README: after 5 s of walking at one quality it is saved to the database as `trial/range-<quality>`
@@ -121,7 +123,7 @@ export function createRangeStage(host, { menu, arena, free, teams, join, assembl
   const page = NEW_MENU ? createMenu(host, { join, act: id => onUse({ snd: QUIET }, 'do', id, stage) }) : null;
   const stage = createStage3d(host, {
     look: LOOK,
-    live: ['range'], guard: true, away: 'range-away', light: [0, 1.5, 0.1], data: { fps: 0, holes: 0, slow: '', hints: [], begun: false, loading: false, free_loading: false, teams_loading: false, code_said: 'Code of a friend', range_loading: false, assembly_loading: false, tutorial_loading: false, joining: false, packing: false, visiting: false, arena_best: '', crate: '', won: null, used: false, shooter }, person: { x: 0, z: 0.05 },
+    live: ['range'], guard: true, away: 'range-away', light: [0, 1.5, 0.1], data: { keys: CONTROLS, fps: 0, holes: 0, slow: '', hints: [], begun: false, loading: false, free_loading: false, teams_loading: false, code_said: 'Code of a friend', range_loading: false, assembly_loading: false, tutorial_loading: false, joining: false, packing: false, visiting: false, arena_best: '', crate: '', won: null, used: false, shooter }, person: { x: 0, z: 0.05 },
     actions: { ...shooter.actions, paper: [...FIRST.paper, 'Pad3'] },
     async build(s) {
       shooter.join(s);

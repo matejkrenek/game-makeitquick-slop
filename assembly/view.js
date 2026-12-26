@@ -13,7 +13,9 @@ import { achieve } from '../achievements/own.js';
 import { telemetry } from '../game/telemetry.js';
 import { tr } from '../lang/index.js';
 import { keys } from '../ui/keys.js';
-import { behind, controlsScreen, graphicsScreen, keysScreen, overScreen, pauseScreen, pickScreen, screen, settingsScreen } from '../ui/menu.js';
+import { bare, createMenu } from '../menu/index.js';
+import { NEW_MENU } from '../menu/switch.js';
+import { behind, controlsScreen, graphicsScreen, keysScreen, overScreen, pauseScreen, pickScreen, QUIET, screen, settingsScreen } from '../ui/menu.js';
 import { keepBest } from './best.js';
 import { createHandwork } from './hands.js';
 import { ROUNDS, START } from './desk.js';
@@ -27,7 +29,7 @@ const FAST = 2.4, STEP = 1 / 45, RISE = 0.5, STAY = 1.3;   // Space; the longest
 const KEYS = [[[['@fire'], 'Hold and move the mouse: do it'], [['Space'], 'Hold: the hands do it alone'], [['@slow'], 'Slow motion'], [['Wheel'], 'How slow'], [['Mouse'], 'Look around a little']], [[['@fire'], 'Test shot'], [['@aim'], 'Aim'], [['@up', '@left', '@down', '@right'], 'Walk'], [['Esc'], 'Pause']]];
 const KEPT = ['fire', 'slow', 'help'];   // controls of the shooter that mean something here
 
-export const screens = () => [
+export const screens = () => bare([
   pickScreen('assembly-pick', 'Assembly', 'Assembly', Object.keys(ROUTINES).length),
   screen('assembly', 'Assembly', [
     ['text', { name: 'Speed', a: 'lt', x: 10, y: 6, w: 60, h: 12, text: '{fps} fps', font: 'small', color: '#9aa097', edge: 'none' }],
@@ -44,7 +46,7 @@ export const screens = () => [
   keysScreen('assembly-keys', 'Assembly, keys'),
   controlsScreen('assembly-controls', 'Assembly, controls', KEYS),
   overScreen('assembly-over', 'Assembly, over', 'It works', [['Weapon', 'weapon'], ['Time at the table', 'took'], ['Best time', 'best'], ['Holes in the paper', 'hits']], [['Choose a weapon', 'do:pick']])
-];
+]);
 
 // menu() = back to the main menu, or to the screen of it that is given, loadout() = open it and come back, see game/view.js
 export function createAssemblyStage(host, { menu, loadout: pack, music }) {
@@ -86,10 +88,12 @@ export function createAssemblyStage(host, { menu, loadout: pack, music }) {
     one.letLay(rise / RISE);
     if (!rise) { one.leave(); data.testing = true; data.working = false; body.show(true); }
   }
+  let use = null;   // what an action of a screen does, for the pages of the menu too
+  const page = NEW_MENU ? createMenu(host, { act: id => use({ snd: QUIET }, 'do', id, stage) }) : null;
   const stage = createStage3d(host, {
     look: LOOK,
     live: ['assembly'], guard: true, away: 'assembly-away', light: [0, 1.5, 0.1], person: { x: 0, z: -0.31 },
-    data: { fps: 0, slow: '', hints: [], chapter: '', at: 0, length: 1, steps: [], testing: false, working: true, act: null, best: '', begun: false, over: false, loading: false, packing: false, picks: list.map(w => w.id), weapon: '', took: '', hits: '', shooter },
+    data: { keys: KEYS, fps: 0, slow: '', hints: [], chapter: '', at: 0, length: 1, steps: [], testing: false, working: true, act: null, best: '', begun: false, over: false, loading: false, packing: false, picks: list.map(w => w.id), weapon: '', took: '', hits: '', shooter },
     actions: Object.fromEntries(Object.entries(shooter.actions).map(([id, keys]) => [id, KEPT.includes(id) ? keys : []])),
     async build(s) {
       shooter.join(s);
@@ -121,8 +125,9 @@ export function createAssemblyStage(host, { menu, loadout: pack, music }) {
       telemetry.tell('weapon_built', { weapon: shooter.kind.id, helped, seconds: Math.round(took * 10) / 10 });
       s.show('assembly-over');
     },
-    onScreen(id, s) { music.menu(id !== 'assembly', s.data.begun); behind(s, !['assembly', 'assembly-pick'].includes(id)); if (id === 'assembly') s.data.begun = true; else shooter.letGo(); },
-    onUse(el, kind, id, s) {
+    paint() { page?.frame(); },
+    onScreen(id, s) { page?.show(id); music.menu(id !== 'assembly', s.data.begun); behind(s, !['assembly', 'assembly-pick'].includes(id)); if (id === 'assembly') s.data.begun = true; else shooter.letGo(); },
+    onUse: use = (el, kind, id, s) => {
       if (kind !== 'do') return;
       s.uiSounds.use(el);
       if (id === 'continue') s.enter('assembly');
@@ -139,6 +144,7 @@ export function createAssemblyStage(host, { menu, loadout: pack, music }) {
       return false;
     }
   });
+  page?.join(stage);
   function begin(id) {
     if (id !== shooter.kind.id) { if (work().on) work().leave(); shooter.settle(id); reset(); }
     stage.enter('assembly');
