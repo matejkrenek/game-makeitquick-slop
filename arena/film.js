@@ -128,6 +128,7 @@ export function createFilm(stage, { shooter, body, blood, enemies, mates, sight,
 
   const film = {
     skipped: false, get on() { return over; }, replay, camera, get best() { return best(); },
+    get time() { return replay.time; },   // the same as `t` of a scene
     get scene() { return scene; }, get cuts() { return cuts; }, get shots() { return shots; }, get queue() { return queue; },   // for tests
     record(dt, real) {
       if (over) return;

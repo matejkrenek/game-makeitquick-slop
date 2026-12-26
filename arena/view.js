@@ -149,14 +149,14 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
     onRide(floor, seed) { stage.data.hint = stage.data.message = ''; if (party.hosting && runs()) party.say('ride', { floor, seed }); },
     onFloor(n) { stage.data.floor = n; if (stage.data.wave) stage.data.round = tr('Floor {0}', n); if (stage.data.wave) waiting = REST; else waiting = 5; stage.data.message = tr('Floor {0}', n); flash = 2.6; }
   });
-  // One wave of every floor comes in the dark, the siren is heard from the nearest red light
+  // A boss comes in the dark, the siren is heard from the nearest red light
   const alarm = createAlarm({
     falls: () => shooter.sfx.play('power-off', {}),
     siren(force) { const p = stage.person.position, [at] = [...place.made?.beacons ?? []].sort((a, b) => a.distanceToSquared(p) - b.distanceToSquared(p)); if (at) say('siren', { force }, at); }
   });
-  const dark = new Set();   // waves that had it, for the film at the end
+  let dark = Infinity;   // since when in the time of the film: a boss is the last on its floor, so all that comes later was in the alarm
   const shines = (dt, heard = false) => { alarm.update(dt, heard); place.made?.mood?.(alarm.mood, stage.scene); place.made?.update?.(dt, stage); };
-  const calm = () => { alarm.reset(); shines(0); };
+  const calm = () => { alarm.reset(); dark = Infinity; shines(0); };
   const chosen = () => party.map ?? settings.now.undead, seedOf = at => at?.map.plan?.seed ?? 0;   // the host says which map and which floor of it
   const ear = at => { const p = from.copy(at).applyMatrix4(stage.person.camera.matrixWorldInverse), distance = p.length(); return { distance, pan: distance ? 0.8 * p.x / distance : 0 }; };
   // From a place, or from a zombie: then it goes with its mouth, or with its feet for what they do, as long as it sounds
@@ -184,7 +184,7 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
   // Everything a fight left in the map: blood, holes, cases, magazines, broken walls and glass. Boxes stay
   function tidy() { mess = 0; blood.clear(); place.crumble.clear(); place.panes.clear(); shooter.tidy(); mates.tidy(); enemies.tidy(); }
   function reset() {
-    unstand(); calm(); dark.clear();
+    unstand(); calm();
     if (stage.data.begun && !over && stage.data.wave) settle();
     ended = null; film.reset(); ending = 0; enemies.tame = false;
     if (down) rises(1, false); spectate.leave();
@@ -506,7 +506,7 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
     if (film.on) {
       film.hold(s.input.down('jump') || s.input.down('fire'));
       if (film.skipped || !film.frame(real)) ended();
-      else if (film.scene) { alarm.jump(dark.has(film.scene.wave)); shines(real); }
+      else if (film.scene) { alarm.jump(film.scene.t >= dark); shines(real); }
       return;
     }
     focus.update(real, mine, s.person); shines(dt); place.crumble.update(dt); place.panes.update(dt);
@@ -570,7 +570,7 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
     const { data } = stage, { boss } = wave;
     wave.shown = 2.4; enemies.wave = wave; powers.wave(); witness.fresh(); harmed = 0;
     data.round = boss ? tr('Boss') : tr('Wave {0}', data.wave); data.message = boss ? tr(BOSSES[boss].name) : data.round; data.hint = wave.alarm ? tr('The power is out') : '';
-    alarm.set(!!wave.alarm); if (wave.alarm) dark.add(data.wave);
+    alarm.set(!!wave.alarm); if (wave.alarm) dark = film.time;
     shooter.sfx.play('wave-start', { force: 1 });
   }
   function cleared(boss) {
@@ -602,7 +602,7 @@ export function createArenaStage(host, { menu, crates, music, other = () => {} }
       waiting -= dt;
       data.hint = soonIs(boss, waiting);
       if (waiting > 0) return;
-      wave = forPlayers(boss ? bossRound(data.wave) : waveOf(++data.wave), crowd()); gap = 0.8; if (!boss) { more(wave.list); wave.alarm = !!place.made?.mood && alarm.comes(data.wave); }
+      wave = forPlayers(boss ? bossRound(data.wave) : waveOf(++data.wave), crowd()); gap = 0.8; if (boss) wave.alarm = !!place.made?.mood; else more(wave.list);
       starts();
     }
     if ((wave.shown -= dt) < 0) data.message = data.hint = '';

@@ -2,16 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ALARM, createAlarm } from '../../arena/alarm.js';
-import { STAGE } from '../../arena/waves.js';
 
 const go = (alarm, s, seen = () => {}) => { for (let t = 0; t < s; t += 1 / 60) { alarm.update(1 / 60); seen(alarm.mood); } };
-test('one wave of every floor has it, never the first', () => {
-  for (const r of [0, 0.3, 0.6, 0.999]) {
-    const alarm = createAlarm({ random: () => r }), waves = Array.from({ length: 20 }, (_, i) => i + 1).filter(n => alarm.comes(n));
-    assert.deepEqual(waves.map(n => Math.ceil(n / STAGE)), [1, 2, 3, 4]);
-    assert.ok(waves.every(n => (n - 1) % STAGE > 0));
-  }
-});
 test('lamps go out, red ones flash slowly with the siren, and all of it ends', () => {
   let fell = 0; const howls = [], alarm = createAlarm({ siren: f => howls.push(f), falls: () => fell++ });
   go(alarm, 5); assert.deepEqual([alarm.mood, howls.length, fell], [{ power: 1, red: 0 }, 0, 0]);

@@ -1,6 +1,9 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.67.1', date: '2026-12-26', changes: [
+    ['The alarm in the hospital comes with every boss now, no longer in a random wave, and ends when the boss is dead', 'Poplach v nemocnici teď přichází s každým bossem, ne v náhodné vlně, a skončí jeho smrtí']
+  ] },
   { version: '0.67.0', date: '2026-12-26', changes: [
     ['Alarm in the hospital: during one wave on every floor the power goes out, red lights flash and a siren howls until the wave is over', 'Poplach v nemocnici: při jedné vlně na každém patře vypadne proud, blikají červená světla a houká siréna, dokud vlna neskončí']
   ] },
