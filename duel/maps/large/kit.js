@@ -127,11 +127,13 @@ export function createKit(stage, materials, base = null, { cell = 24, quiet = []
       const stop = kit.solid(w, h, d, at, surface, o);
       if (breaks) { Object.assign(breaks, stop); kit.breaking(stop.target); }
     },
-    // A pane of glass of the material `name`, which has to be transparent: a bullet, a kick or whoever runs into it breaks all of it, see 3d/panes.js of the engine
-    pane(name, w, h, d, at, o = {}) {
+    // A pane of glass of the material `name`, which has to be transparent: a kick or whoever runs into it breaks all of it, and so does a bullet after `holds` others that only crack it, see 3d/panes.js of the engine.
+    // teeth = edges where pieces stay in a frame: 'all', 'bottom', 'none'. on(add) = things that lie on the glass and go with it: add(name, geo, at, o) as in put()
+    pane(name, w, h, d, at, { holds = 1, teeth = 'all', on = null, ...o } = {}) {
       const { walls: [wall] } = kit.solid(w, h, d, at, 'tile', { shot: false }), target = kit.shape(new THREE.BoxGeometry(w, h, max(d, 0.02)), [at[0], at[1] + h / 2, at[2]], 'glass', 0, { through: 0.97, mark: base.panes.hit });
       wall.clear = target.userData.pane = true;
-      kit.box(name, w, h, d, at, { edge: 0, ...o, pane: { target, wall } });
+      kit.box(name, w, h, d, at, { edge: 0, ...o, pane: { target, wall, holds, teeth } });
+      on?.((name, geo, at, o) => { kit.put(name, geo, at, o).userData.glued = target; });
     },
     // Bullets break it: a shape from shape() that is the `target` of something with `breaks`
     breaking(o) { shapes.find(s => s[0] === o)[2].mark = base.crumble.hit; },
@@ -158,7 +160,7 @@ export function createKit(stage, materials, base = null, { cell = 24, quiet = []
         if (room >= 0) rooms.add(o, room);
         if (base) breakMerged(base.crumble, o, list);
         let from = 0;
-        for (const g of list) { const { count } = g.attributes.position, { pane } = g.userData; if (pane) base.panes.add({ ...pane, mesh: o, from, count }); from += count; }
+        for (const g of list) { const { count } = g.attributes.position, { pane, glued } = g.userData; if (pane) base.panes.add({ ...pane, mesh: o, from, count }); else if (glued) base.panes.join(glued, { mesh: o, from, count }); from += count; }
         for (const g of list) g.dispose();
         if (afar) for (const _ of afar.add(o)) await rest();
       }

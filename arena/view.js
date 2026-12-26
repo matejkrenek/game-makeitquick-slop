@@ -219,12 +219,15 @@ export function createArenaStage(host, { menu, loadout: dress, crates, music, ot
     return places.get(id);
   }
   const wet = () => blood.surround({ things: [...place.old.filter(o => !o.userData.pane), ...place.made?.seen ?? []], walls: place.walls });
+  // Up onto what is not too high, on maps that are made for it, but never out of them
+  function climbs() { stage.person.climbs = place.map.climbs ? { within: place.map.area } : null; }
   function into(next) {
     calm();
     const { old } = place, there = stage.visit(next);
     place = stage.map = next; stage.air = next.air;
     journey.begin(place);
-    shooter.move({ ...next, old }); journey.opened(() => enemies.enter(place.map, place.made?.rooms)); boxes.enter(place.map); wet(); mates.move({ ...place, old });
+    climbs();
+    shooter.move({ ...next, old }); journey.opened(() => enemies.enter(place.map, place.made?.rooms, place.made?.metal)); boxes.enter(place.map); wet(); mates.move({ ...place, old });
     shares();
     merchant.enter(place.map.plan); visited = false;
     return there;
@@ -351,7 +354,7 @@ export function createArenaStage(host, { menu, loadout: dress, crates, music, ot
   // What the others say, see WORDS of party.js
   const hears = {
     now(d) { said = d; },
-    add: look => enemies.come(look), gone: ({ net }) => enemies.gone(net), blow: ({ net, blow }) => enemies.blown(net, blow), spit: ({ net, balls, harm }) => enemies.spits(net, balls, harm), burst: ({ net }) => enemies.bursts(net),
+    add: look => enemies.come(look), gone: ({ net }) => enemies.gone(net), blow: ({ net, blow }) => enemies.blown(net, blow), spit: ({ net, balls, harm }) => enemies.spits(net, balls, harm), burst: ({ net }) => enemies.bursts(net), short: ({ net }) => enemies.shorted(net),
     grip: ({ net, on }, seat) => { if (seat !== party.seat) enemies.grips(net, on ? mates.of(seat)?.foe?.person ?? null : null); },
     harm: (h, seat) => enemies.harmed(h, seat === party.seat ? null : seat),
     clear: ({ boss }) => cleared(boss),
@@ -562,7 +565,7 @@ export function createArenaStage(host, { menu, loadout: dress, crates, music, ot
   }
   // From where: one of the nearest gates the player does not stand in front of, so that nobody walks for a minute
   function gateFor(kind) {
-    const all = people(), { x, z } = (all[Math.floor(Math.random() * all.length)] ?? stage.person).position, off = (g, p) => Math.hypot(g.at[0] - p.x, g.at[1] - p.z), far = place.map.gates.filter(g => g.kind !== 'window' || kind !== 'crawler' && !BOSSES[kind]).filter(g => all.every(o => off(g, o.position) > FAR)).map(g => ({ g, d: off(g, { x, z }) })).sort((a, b) => a.d - b.d).slice(0, FEW);
+    const all = people(), { x, z } = (all[Math.floor(Math.random() * all.length)] ?? stage.person).position, off = (g, p) => Math.hypot(g.at[0] - p.x, g.at[1] - p.z), far = place.map.gates.filter(g => g.kind !== 'window' || kind !== 'crawler' && !KINDS[kind]?.beast && !BOSSES[kind]).filter(g => all.every(o => off(g, o.position) > FAR)).map(g => ({ g, d: off(g, { x, z }) })).sort((a, b) => a.d - b.d).slice(0, FEW);
     return far[Math.floor(Math.random() * far.length)]?.g;
   }
   // A curse calls more of the same ones
@@ -713,7 +716,7 @@ export function createArenaStage(host, { menu, loadout: dress, crates, music, ot
         onBurst(one, kills, mine) { tell('burst', { kills, mine }); }
       });
       film = createFilm(s, { shooter, body, blood, enemies, mates, sight: () => place.walls, panes: () => place.panes, waveOf: () => s.data.wave, hush: yes => music.hush?.(yes), maskOf: who => who === 'me' ? faceOf(settings.now) : maskOf(who), nameOf: who => who === 'me' ? names.now.me || tr('You') : nameOf(who) });
-      journey.begin(place); enemies.enter(place.map, place.made?.rooms);
+      climbs(); journey.begin(place); enemies.enter(place.map, place.made?.rooms, place.made?.metal);
       boxes = createBoxes(s, { say, onTake: take, onPut(i, x, z) { party.say('box', { i, x, z }); }, onTook(i) { party.say('took', { i, part: upgrades.gift }); } }); boxes.enter(place.map);
       shooter.melee = { others: () => enemies.live, onHit: enemies.strike, crowd: true, grip: () => enemies.held ?? enemies.grip?.one ?? null };
       Object.assign(stage, { alarm, film, party, mates, hurt, boxes, enemies, body, blood, shooter, pack, shop, merchant, upgrades, powers, levels, testing, reset, journey, send: n => { stage.data.wave = fought = n - 1; wave = null; waiting = rested = 0; }, boss: n => { stage.data.wave = n; fought = 0; wave = null; waiting = rested = 0; } });   // for tests

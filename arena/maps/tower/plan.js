@@ -1,0 +1,124 @@
+// A floor of a skyscraper that is still being built, thought out from a number: its core with stairs, columns, what stands there, where they climb over the edge, lamps. The same number is always the same floor. Only arithmetic, runs in Node. ../tower.js builds it
+//   const plan = planTower(seed);   boxesOf(plan) = everything that stops somebody
+// The hoist stands where the lift of the hospital does, see ../plan.js, so whoever rides in it stands still while the floor is changed.
+// It is an open place made for moves: things stand in groups of three or four that chain them (PIECES: a wall to vault 0.9 to 1.1 m, pipes to slide under 1.2 m over the ground, crates of 1.2 m as a step onto a container, partitions to run along), about 2.5 m from each other. problemsOf() throws away a floor where somebody could hide or get stuck
+import { createFlow } from '../../../engine/3d/flow.js';
+import { LIFT, SOUTH, T, chance, isShop, planShop } from '../plan.js';
+import { ROOM, turned2 } from '../gate.js';
+
+const { PI, abs, min, max, hypot } = Math;
+export const BOX = [-17, -10, 17, SOUTH];   // [x0, z0, x1, z1]: the railings, and in the south the tarpaulin
+export const POSTS = { x: [-12.75, -4.25, 4.25, 12.75], z: [-6.5, 2, 10.5], wide: 0.56 };
+export const CORE = { thick: 0.3, x: ROOM.wide / 2 + 0.3, z: 0.15 + ROOM.deep + 0.15 };   // walls of the core and half of it: to its sides and to the middle of the walls with doors. Two dark rooms stand back to back in it
+export const RAIL = 0.95, LAMPS = 7;   // m, lamps besides the one of the hoist: always the same number, or every material would need another program
+// high = m to the ceiling, or to where nobody gets higher under the open sky. walls = what one runs along
+export const KINDS = { offices: { high: 4.2, walls: 'board' }, bare: { high: 4.8, walls: 'concrete' }, steel: { high: 6.6, walls: 'concrete', open: true } };
+
+// ---- Things: boxes [w, h, d, x, y, z] around their middle, y = their bottom. What only stands around comes from the hospital, its size is there
+export const PIECES = {
+  container: [[6.06, 2.5, 2.44, 0, 0, 0]], crates: [[1.4, 1.2, 1.4, 0, 0, 0]], bricks: [[3, 1, 0.34, 0, 0, 0]], brick: [[1.7, 1, 0.34, 0, 0, 0]], bags: [[1.3, 1.05, 1.05, 0, 0, 0]], sheets: [[2.5, 0.9, 1.25, 0, 0, 0]], rebar: [[5, 0.72, 0.8, 0, 0, 0]],
+  pipes: [[4, 0.62, 0.9, 0, 1.2, 0], ...[-1.75, 1.75].map(x => [0.14, 1.2, 0.9, x, 0, 0])],
+  scaffold: [[4.4, 0.1, 1.5, 0, 1.9, 0], ...[-2.15, 0, 2.15].flatMap(x => [-0.7, 0.7].map(z => [0.08, 1.9, 0.08, x, 0, z]))],
+  rail: [[3, 1, 0.08, 0, 0, 0]], long: [[4.6, 0, 0.18, 0, 0, 0]], short: [[3.6, 0, 0.18, 0, 0, 0]],   // a wall is as high as the kind of the floor says
+  toilet: [[1.1, 2.3, 1.1, 0, 0, 0]], spool: [[1.3, 1.25, 0.8, 0, 0, 0]], mixer: [[1.15, 1.3, 0.8, 0, 0, 0]],
+  generator: [[2.3, 1, 1.1, 0, 0, 0]], drums: [[1.24, 0.88, 1.24, 0, 0, 0]], pallet: [[1.25, 0.78, 0.85, 0, 0, 0]], boxes: [[1.3, 0.85, 0.9, 0, 0, 0]]
+};
+export const LENT = ['drums', 'pallet', 'boxes'];   // drawn by the hospital
+// Groups: [what, x, z, turned by 90 degrees], they fit into a cell between columns. hole = a hole in the ground there, covered with a torn net
+const GROUPS = {
+  yard: [['container', 0, -1.7], ['crates', -2.2, 0.24], ['pipes', 0.9, 2.4]],
+  run: [['long', -0.7, -2.1], ['short', 1.1, 1.9], ['brick', -2.3, 0, true], ['bags', 2.6, -0.7]],
+  scaffold: [['scaffold', 1, -1.9], ['crates', -1.98, -1.9], ['bricks', 0.6, 1.4], ['bags', -2.5, 1.4]],
+  stacks: [['sheets', -0.4, -2.7], ['rebar', 0.2, 0.1], ['bricks', -0.6, 2.8]],
+  hole: [['rail', 0, -2.4], ['rail', 2.2, -0.2, true], ['sheets', -1.4, 2.7], ['pipes', -2.9, 0.4, true]],
+  slides: [['pipes', -0.6, -2.4], ['bricks', 0.6, 0.2], ['crates', -2.5, 2.4], ['spool', 1.9, 2.6]]
+};
+const HOLE = 2.6, CELLS = [[-8.5, -2.25], [0, -2.25], [8.5, -2.25], [-8.5, 6.25], [0, 6.25], [8.5, 6.25], [-9.2, 13.7], [9.2, 13.7]], CORES = [0, 1, 2, 3, 5];   // which of them the core may stand in: not right before the hoist
+const WAY = 1, FREE = [-2.6, 10.9, 2.6, SOUTH];   // m between two things of different groups, what stays free before the hoist
+
+export const high = plan => KINDS[plan.kind].high;
+const solidsOf = ({ id, at, turn }, high) => PIECES[id].map(([w, h, d, x, y, z]) => {
+  const c = Math.round(Math.cos(turn)), s = Math.round(Math.sin(turn)), [u, v] = [at[0] + x * c + z * s, at[1] - x * s + z * c], a = (abs(c) * w + abs(s) * d) / 2, b = (abs(s) * w + abs(c) * d) / 2;
+  return { min: { x: u - a, y, z: v - b }, max: { x: u + a, y: y + (h || high), z: v + b } };
+});
+const rectOf = it => { const all = solidsOf(it, 3); return [min(...all.map(b => b.min.x)), min(...all.map(b => b.min.z)), max(...all.map(b => b.max.x)), max(...all.map(b => b.max.z))]; };
+const meets = (a, b, gap = 0) => a[0] < b[2] + gap && a[2] > b[0] - gap && a[1] < b[3] + gap && a[3] > b[1] - gap, around = (x, z, w, d = w) => [x - w / 2, z - d / 2, x + w / 2, z + d / 2];
+const posts = () => POSTS.x.flatMap(x => POSTS.z.map(z => [x, z]));
+
+function draw(seed) {
+  const rnd = chance(seed), kind = rnd.pick(Object.keys(KINDS)), cells = [...CELLS], [cx, cz] = cells.splice(rnd.pick(CORES), 1)[0], items = [], holes = [], across = rnd() < 0.5;
+  const core = { at: [cx, cz], turn: across ? PI / 2 : 0, rect: around(cx, cz, ...across ? [2 * CORE.z + CORE.thick, 2 * CORE.x] : [2 * CORE.x, 2 * CORE.z + CORE.thick]) };
+  const doors = [0, PI].map(t => { const turn = core.turn + t, [x, z] = turned2([0, CORE.z], turn); return { at: [cx + x, cz + z], turn: turn > PI ? turn - 2 * PI : turn, side: rnd.pick([-1, 1]) }; });
+  // Over the edge: two from the north, east and west, one more somewhere
+  const edges = [];
+  for (const [turn, line, along] of [[0, BOX[1], [-10.5, 0, 9.5]], [PI / 2, BOX[0], [-6, 4.5, 13]], [-PI / 2, BOX[2], [-6, 4.5, 13]]]) for (const u of rnd.mix(along).slice(0, 2)) { const v = u + rnd.of(-1.5, 1.5); edges.push({ at: turn ? [line, v] : [v, line], turn }); }
+  const taken = [...posts().map(([x, z]) => around(x, z, POSTS.wide)), core.rect], kept = [FREE, ...edges.map(({ at, turn }) => { const [x, z] = turned2([0, 1.3], turn); return around(at[0] + x, at[1] + z, 2.4); }), ...doors.map(({ at, turn }) => { const [x, z] = turned2([0, 1.1], turn); return around(at[0] + x, at[1] + z, 2.2); })];
+  // A yard, walls to run along and a hole are on every floor
+  const list = [...rnd.mix(['yard', 'run', 'hole', rnd.pick(['scaffold', 'yard'])]), ...rnd.mix(['scaffold', 'stacks', 'slides', 'run'])];
+  for (const [x, z] of [cells.find(([x, z]) => !x && z > 0), ...rnd.mix(cells.filter(([x, z]) => x || z < 0))]) {
+    let done = false;
+    const first = !x && z > 0;   // what is right before the hoist does not hide the rest
+    for (const name of first ? rnd.mix(['hole', 'stacks', 'slides', 'scaffold']) : [...list]) {
+      if (!list.includes(name)) continue;
+      for (const turn of rnd.mix([0, PI / 2, PI, -PI / 2])) for (const [dx, dz] of [[0, 0], [0.4, 0], [-0.4, 0], [0, 0.4], [0, -0.4]]) {
+        if (done) break;
+        const group = GROUPS[name].map(([id, u, v, more]) => { const [a, b] = turned2([u, v], turn); return { id, at: [x + dx + a, z + dz + b], turn: turn + (more ? PI / 2 : 0) }; }), rects = group.map(rectOf);
+        if (rects.some(r => r[0] < BOX[0] + 1.2 || r[2] > BOX[2] - 1.2 || r[1] < BOX[1] + 1.2 || r[3] > SOUTH - 0.9 || taken.some(q => meets(r, q, WAY)) || kept.some(q => meets(r, q)))) continue;
+        items.push(...group.map((it, i) => ({ ...it, rect: rects[i], group: name })));
+        if (name === 'hole') { const [a, b] = turned2([0, -0.4], turn), at = [x + dx + a, z + dz + b]; holes.push({ at, size: HOLE }); taken.push(around(...at, HOLE)); }
+        taken.push(...rects); done = true;
+      }
+      if (done) { list.splice(list.indexOf(name), 1); break; }
+    }
+  }
+  // Along the edges and beside the hoist stands what is needed to build, its back to the railing
+  const small = rnd.mix(['generator', 'drums', 'pallet', 'boxes', 'toilet', 'spool', 'mixer', 'bags', 'drums', 'pallet', 'boxes', 'spool']);
+  for (const [turn, line, from, to] of rnd.mix([[0, BOX[1], -15, 15], [PI / 2, BOX[0], -8, 15.5], [-PI / 2, BOX[2], -8, 15.5], [PI, SOUTH - 0.1, -15, 15]])) for (let u = from + rnd() * 2, n = 0; u < to && n < 3 && small.length; u += rnd.of(3.4, 6)) {
+    const id = small[0], [w, , d] = PIECES[id][0], [a, b] = turned2([0, d / 2 + 0.14], turn), it = { id, at: turn === 0 || turn === PI ? [u, line + b] : [line + a, u], turn, group: 'edge' }, r = rectOf(it);
+    if (w && (taken.some(q => meets(r, q, WAY)) || kept.some(q => meets(r, q)))) continue;
+    small.shift(); n++; items.push({ ...it, rect: r }); taken.push(r);
+  }
+  // Lamps on columns: spread, always as many
+  const lit = [];
+  for (const [x, z] of rnd.mix(posts())) if (lit.length < LAMPS && lit.every(o => hypot(o.post[0] - x, o.post[1] - z) > 8)) lit.push({ post: [x, z] });
+  for (const [x, z] of rnd.mix(posts())) if (lit.length < LAMPS && !lit.some(o => o.post[0] === x && o.post[1] === z)) lit.push({ post: [x, z] });
+  for (const o of lit) { const [x, z] = o.post, a = Math.atan2((cx - x) + rnd.of(-3, 3), (cz - z) + rnd.of(-3, 3)), side = Math.round(a / (PI / 2)) * PI / 2; o.turn = side; o.at = [x + 0.75 * Math.sin(side), z + 0.75 * Math.cos(side)]; o.warm = rnd() < 0.6; }
+  return { seed, kind, box: BOX, core, doors, edges, items, holes, lit, theme: rnd.int(0, 2), start: [0, SOUTH + T / 2 + LIFT.deep / 2 + 0.1] };
+}
+
+// What the house itself stops people with, as boxes { min, max, what }: 'edge' = nobody gets over the railing, 'south' = the scaffolding with its tarpaulin, 'cage', 'post', 'core'. Without the doors of the hoist
+export function shellOf(plan) {
+  const top = high(plan) + 1, boxes = [], add = (what, x0, z0, x1, z1, y0 = 0, y1 = top) => boxes.push({ what, min: { x: min(x0, x1), y: y0, z: min(z0, z1) }, max: { x: max(x0, x1), y: y1, z: max(z0, z1) } }), [x0, z0, x1, z1] = BOX, W = LIFT.wide / 2, back = SOUTH + T / 2 + LIFT.deep;
+  add('edge', x0 - 0.5, z0 - 0.5, x0, z1); add('edge', x1, z0 - 0.5, x1 + 0.5, z1); add('edge', x0, z0 - 0.5, x1, z0);
+  for (const s of [-1, 1]) add('south', s * LIFT.door / 2, SOUTH - T / 2, s * (x1 + 0.5), SOUTH + T / 2);
+  add('south', -LIFT.door / 2, SOUTH - T / 2, LIFT.door / 2, SOUTH + T / 2, LIFT.high);
+  for (const s of [-1, 1]) add('cage', s * W, SOUTH, s * (W + 0.2), back + 0.2);
+  add('cage', -W, back, W, back + 0.2);
+  if (plan.shop) return boxes;
+  for (const [x, z] of posts()) add('post', ...around(x, z, POSTS.wide));
+  const { at, turn } = plan.core, part = (x, z, w, d, y0) => { const [u, v] = turned2([x, z], turn), across = abs(Math.sin(turn)) > 0.5; add('core', ...around(at[0] + u, at[1] + v, across ? d : w, across ? w : d), y0); };
+  for (const s of [-1, 1]) { part(s * (CORE.x - 0.15), 0, 0.3, 2 * CORE.z - CORE.thick); for (const v of [-1, 1]) part(v * (DOOR / 2 + CORE.x) / 2, s * CORE.z, CORE.x - DOOR / 2, CORE.thick); part(0, s * CORE.z, DOOR, CORE.thick, ROOM.high - 0.4); }
+  part(0, 0, 2 * CORE.x - 0.6, 0.3); part(0, 0, 2 * CORE.x - 0.6, 2 * CORE.z - CORE.thick, ROOM.high);
+  return boxes;
+}
+// Everything that stops somebody
+export const boxesOf = plan => [...shellOf(plan), ...plan.shop ? [] : plan.items.flatMap(it => solidsOf(it, high(plan) + 0.05))];
+export const DOOR = 1.5;   // m, how wide the doors of the stairs are
+export const AREA = { min: [BOX[0], BOX[1]], max: [BOX[2], SOUTH + T / 2 + LIFT.deep + 0.2] };
+// What is wrong with a floor, [] = nothing
+export function problemsOf(plan) {
+  const { doors, edges, holes, start, items } = plan, wrong = [], solids = boxesOf(plan), flow = radius => { const f = createFlow({ ...AREA, solids, radius }); f.aim(...start); return f; }, slim = flow(0.34), broad = flow(0.6), ways = [...doors, ...edges, ...holes];
+  if (ways.length < 7 || ways.length > 12) wrong.push(`${ways.length} gates`);
+  if (!holes.length || !items.some(it => it.id === 'container') || !items.some(it => it.id === 'long') || new Set(items.map(it => it.group)).size < 5) wrong.push('too little to do');
+  for (const { at, turn } of [...doors, ...edges]) { const [x, z] = turned2([0, 1.3], turn); if (!(broad.distance(at[0] + x, at[1] + z) < 80)) wrong.push(`gate at ${at}: no wide way`); }
+  for (const { at } of holes) if (!(broad.distance(...at) < 80)) wrong.push(`hole at ${at}: no wide way`);
+  const inCore = (x, z) => { const [a, b, c, d] = plan.core.rect; return x > a && x < c && z > b && z < d; };
+  for (let x = BOX[0] + 0.3; x < BOX[2]; x += 0.35) for (let z = BOX[1] + 0.3; z < SOUTH; z += 0.35) if (slim.free(x, z) && slim.distance(x, z) === Infinity) { wrong.push(`closed at ${x.toFixed(1)} ${z.toFixed(1)}`); return wrong; }
+  for (let x = BOX[0] + 1; x < BOX[2]; x += 2) for (let z = BOX[1] + 1; z < SOUTH; z += 2) if (!inCore(x, z) && ways.filter(g => hypot(g.at[0] - x, g.at[1] - z) > 11).length < 3) { wrong.push(`${x} ${z}: fewer than three gates far from there`); return wrong; }
+  return wrong;
+}
+export function planTower(seed) {
+  if (isShop(seed)) return { ...planShop(seed), kind: 'offices' };
+  for (let i = 0; i < 80; i++) { const plan = draw(seed + i * 7919); if (!problemsOf(plan).length) return Object.assign(plan, { seed, tries: i + 1 }); }
+  throw new Error('No floor from ' + seed);
+}
