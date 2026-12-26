@@ -24,6 +24,7 @@ import { RELAY } from './relay.js';
 import { AREAS } from '../weapons/finishes.js';
 
 export const GAME = { game: 'makeitquick', version: 41 };   // raise the version whenever messages change, only the same ones meet
+export const ZOMBIES = 'zombies';   // `game` in the data of a room of arena/party.js, a code says by it what is played there
 export const CODE = 6;   // letters of the code that brings a friend
 export const PAGE = 'https://matejkrenek.github.io/game-makeitquick-slop/';   // where the game may connect players, an artifact may not
 const FAR = 500, PATIENCE = 15;   // m, s the host of more than two waits for friends who are here but not ready
@@ -200,7 +201,7 @@ export function createFriend({ net, match, harm, kit, on, lasts = 1.5, names = (
     trade() { if (!friend.trades) return; if (room.hosting) trade(0); else { if (goes) { asked = !asked; on.change(); } room.send('trade', goes ? match.round : 0); } },
     mine: id => id === 'me' || !!room?.hosting && !men[seatOf(id)],   // whether this game moves them and says what they hit
     host(id, points = FIRST_TO, kind = 'duel', weapons = OWN) { map = id; to = points; arms = weapons; return open('making', 'Getting a code…', () => net.createRoom({ ...GAME, relay: RELAY, max: kind === 'teams' ? PEOPLE.teams : PEOPLE.five, letters: CODE, data: { map: id, to, arms, game: kind } }), kind); },
-    join(code) { return open('joining', 'Joining your friend…', () => net.joinRoom(code, { ...GAME, relay: RELAY })); },
+    join(code) { return open('joining', 'Joining your friend…', () => typeof code === 'string' ? net.joinRoom(code, { ...GAME, relay: RELAY }) : code); },   // or a room, or a promise of one
     meet(found, kind = 'duel') { return open('joining', 'Joining your friend…', () => found, kind, true); },
     leave() { turn++; const r = room; room = null; map = null; if (r) r.leave(); fresh(); status = text = ''; unknown = false; on.change(); },
     // Everybody against everybody with another number of players: how many are here already may play, and nobody does yet. The code stays
@@ -308,6 +309,8 @@ export function createFriend({ net, match, harm, kit, on, lasts = 1.5, names = (
       return set(code === 'page' ? 'page' : unknown ? 'left' : 'failed', reason(code));
     }
     if (now !== turn) return made.leave();
+    if (made.closed) { map = null; return set(unknown ? 'left' : 'failed', reason('closed')); }
+    if (made.data?.game === ZOMBIES) { friend.leave(); on.other?.(made); return; }
     room = made;
     // Somebody unknown is already there, a friend comes later
     if (room.hosting && unknown) { listen(room); ({ map, to } = room.data); arms = armsOf(room.data.arms); for (const p of room.players.values()) if (p !== room.me) came(p); if (!guests.size) over('closed'); return; }

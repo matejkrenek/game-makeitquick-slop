@@ -85,3 +85,19 @@ export function bossRound(n, random = Math.random) {
   const k = round(n / STAGE), ids = Object.keys(BOSSES), boss = ids[(k - 1) % ids.length], w = waveOf(n, random);
   return { ...w, boss, list: [boss], others: w.list.filter(id => id !== 'brute' && id !== 'bloater'), helpers: min(12, 3 + 2 * k), alive: min(28, 6 + 2 * k), gap: 2.4 };
 }
+
+// ---- More players in one game, see party.js. Each of them after the first adds so much: zombies in a wave, those who are there at once, how much sooner the next one comes, health of a boss
+export const TOGETHER = { list: 0.5, alive: 0.25, gap: 0.4, tough: 0.6 };
+// More of the same ones at random places of the list. times = 1.5 is a half more
+export function longer(list, times, random = Math.random) {
+  for (let n = round(list.length * (times - 1)); n > 0; n--) list.splice(floor(random() * (list.length + 1)), 0, list[floor(random() * list.length)]);
+  return list;
+}
+export function forPlayers(wave, players, random = Math.random) {
+  const m = players - 1;
+  if (m < 1) return wave;
+  const more = { alive: min(28, round(wave.alive * (1 + TOGETHER.alive * m))), gap: wave.gap / (1 + TOGETHER.gap * m) };
+  return wave.boss ? { ...wave, ...more, tough: 1 + TOGETHER.tough * m, helpers: wave.helpers + m } : { ...wave, ...more, list: longer([...wave.list], 1 + TOGETHER.list * m, random) };
+}
+// Who falls while others stand lies there until one of them comes: m from the body, s it takes, share of the health they get up with, and after a cleared wave. A player who comes later or falls does not stop the others for longer than `waits` s
+export const RISES = { near: 1.4, takes: 3, health: 0.4, cleared: 0.5, waits: 30 };

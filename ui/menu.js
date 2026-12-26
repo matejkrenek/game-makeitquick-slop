@@ -259,8 +259,15 @@ export const graphicsScreen = (id, name) => screen(id, name, [
 ]);
 // Before the zombies: which map, `best` = the best score there
 export const deadScreen = (id, name, title) => screen(id, name + ', before it begins', [
-  ['menu-back', {}], ['menu-shade', {}], ['menu-title', { ...at(50, 44, 300, 38), text: title, font: 'menu-name' }], ['menu-text', { ...at(50, 78, 300, 14), text: '{record}' }], play(94, 'do:play', { loads: 'loading' }),
-  ...Object.keys(LISTS.undead).length > 1 ? [...rows([['Map', 'undead']], 152), ...backTo('do:modes', 190)] : backTo('do:modes', 152)   // one map is no choice
+  ['menu-back', {}], ['menu-shade', {}], ['menu-title', { ...at(50, 44, 300, 38), text: title, font: 'menu-name' }], ['menu-text', { ...at(50, 78, 300, 14), text: '{record}' }], play(94, 'do:play', { loads: 'loading' }), ...items([['{seek}', 'do:search'], ['Play with friends', 'do:friend']], 134),
+  ...Object.keys(LISTS.undead).length > 1 ? [...rows([['Map', 'undead']], 188), ...backTo('do:modes', 226)] : backTo('do:modes', 188)   // one map is no choice
+]);
+// Zombies with friends, see arena/party.js. The host tells the code, the others write it into a field over the screen, duel/sheet.js. Whoever is there may begin, the rest comes later
+export const partyScreen = (id, name, title) => screen(id, name, [
+  ['menu-back', {}], ['menu-shade', {}], ['menu-title', { ...at(50, 44, 300, 38), text: title, font: 'menu-name' }], ['menu-text', { ...at(50, 84, 300, 14), text: '{friend}' }],
+  ['menu-title', { name: 'Code', ...at(50, 104, 120, 34), text: '{code}', font: 'menu-name', show: 'net_code' }], play(104, 'do:play', { show: 'net_coded', loads: 'loading', ...at(176, 104, 100, 34) }), play(104, 'do:play', { show: 'net_full', loads: 'loading' }),
+  ...[['Copy the code', 'do:copy', { show: 'net_code' }], ['Get a new code', 'do:friend', { show: 'net_failed' }], ['Search again', 'do:search', { show: 'net_left' }]].flatMap(i => items([i], 140)),
+  ['menu-text', { ...at(50, 174, 300, 14), text: 'Or write the code of your friend', show: 'net_alone' }], ...backTo('do:alone', 242)
 ]);
 // Before a duel: the opponent stands on the right
 export const readyScreen = (id, name, title) => screen(id, name, [

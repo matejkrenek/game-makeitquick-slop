@@ -16,7 +16,7 @@ export function life(g, { name, hp, whole, lost = hp }, x, y, w) {
   const now = max(0, hp / whole), color = now <= 0.3 ? RED : PALE;
   g.save(); if (!now) g.globalAlpha *= 0.5;
   write(g, fitText(name, 'small', w - 20), x, y - 3, { shadow: false, raw: true });
-  write(g, Math.ceil(max(0, hp)), x + w, y - 3, { font: 'digits', align: 1, color, shadow: false });
+  if (hp > 0) write(g, Math.ceil(hp), x + w, y - 3, { font: 'digits', align: 1, color, shadow: false });
   g.fillStyle = 'rgba(233,239,230,.2)'; g.fillRect(x, y + 5, w, 1.8);
   g.fillStyle = RED; g.fillRect(x, y + 5, w * min(1, max(now, lost / whole)), 1.8);
   g.fillStyle = color; g.fillRect(x, y + 5, w * now, 1.8);
@@ -203,6 +203,19 @@ export const elements = {
     }
   },
   // Keys that are wanted right now: data.hints = [[key, what it does], ...], in the middle under the sights
+  // The others in a game of zombies: { name, hp, whole, down, up: how far somebody got them up }
+  'hud-mates': {
+    name: 'Friends', size: [104, 90], make: {}, props: [],
+    draw(g, b, el, { data }) {
+      (data.mates ?? []).forEach((m, i) => {
+        const y = b.y + 8 + i * 20;
+        life(g, m, b.x, y, b.w);
+        if (!m.down) return;
+        write(g, 'down', b.x + b.w, y - 3, { align: 1, color: RED, shadow: false });
+        g.fillStyle = LIME; g.fillRect(b.x, y + 5, b.w * min(1, m.up), 1.8);
+      });
+    }
+  },
   'hud-hints': {
     name: 'Keys wanted', size: [300, 14], make: { load: true }, props: [],
     draw(g, b, el, { data }) {
@@ -212,6 +225,17 @@ export const elements = {
     }
   }
 };
+// The name of a friend over the head, point = the middle of it. up = 0 to 1 while they are being got up, null = they stand
+export function overHead(g, w, h, camera, { x: a, y: b, z: c }, name, up = null) {
+  const e = camera.matrixWorldInverse.elements, p = camera.projectionMatrix.elements, at = b + (up === null ? 0.42 : 0.3), X = e[0] * a + e[4] * at + e[8] * c + e[12], Y = e[1] * a + e[5] * at + e[9] * c + e[13], Z = e[2] * a + e[6] * at + e[10] * c + e[14];
+  if (Z > -0.05) return;
+  const x = w / 2 + (X * p[0] + Z * p[8]) / -Z * w / 2, y = h / 2 - (Y * p[5] + Z * p[9]) / -Z * h / 2, color = up === null ? LIME : RED;
+  g.save(); g.globalAlpha = Math.hypot(X, Y, Z) < 1.5 && up === null ? 0.35 : 0.9; g.fillStyle = color;
+  g.beginPath(); g.moveTo(x - 3.5, y - 3); g.lineTo(x + 3.5, y - 3); g.lineTo(x, y + 1.5); g.fill();
+  write(g, name, x, y - 9, { align: 0.5, color, raw: true });
+  if (up > 0) { g.fillStyle = PLATE; g.fillRect(x - 20, y + 4, 40, 3); g.fillStyle = LIME; g.fillRect(x - 20, y + 4, 40 * min(1, up), 3); }
+  g.restore();
+}
 // Edges of the picture while the time runs slower, deep = 0 to 1
 export function slowed(g, w, h, deep) {
   if (deep < 0.01) return;
