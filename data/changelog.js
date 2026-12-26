@@ -1,6 +1,9 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.94.2', date: '2026-12-26', changes: [
+    ['Before a match pictures of weapons have a dark background and names of teams are not underlined', 'Před zápasem mají obrázky zbraní tmavé pozadí a jména týmů nejsou podtržená']
+  ] },
   { version: '0.94.1', date: '2026-12-26', changes: [
     ['Sharper pictures of the first loading and of the loading of every map and mode', 'Ostřejší obrázky úvodního načítání i načítání všech map a módů'],
     ['A smaller label of the map while a mode loads', 'Menší štítek s názvem mapy při načítání módu']
