@@ -64,7 +64,7 @@ const weapons = tuned({
     range('loose', 'More of it from the hip (cm)', 'shooting.loose', 0, 80, 0.5, { times: 1000, or: 0, hint: 'At 10 m, none of it while aiming. More on the run, less in a crouch or lying' }),
     range('bloom', 'More of it after quick shots (cm)', 'shooting.bloom', 0, 80, 0.5, { times: 1000, or: 0, hint: 'At 10 m after many shots, over the sights only a seventh of it' }),
     range('pattern', 'Pellets spread at 10 m (cm)', 'shooting.pellets.spread', 0, 150, 1, { times: 1000 }),
-    range('speed', 'Speed of the bullet (m/s)', 'mechanics.bullet.speed', 50, 1500, 5, { times: 0.001 }),
+    range('speed', 'Speed of the bullet (m/s)', 'mechanics.bullet.speed', 20, 1500, 5, { times: 0.001 }),
     range('drag', 'Slowed by the air in 10 m (%)', 'shooting.drag', 0, 30, 0.1, { times: 1000, hint: 'A slower bullet falls more and harms less' }),
     title('Fire and loading'),
     range('rate', 'Rate of automatic fire (a minute)', 'auto.pace', 200, 1500, 10, { or: 1, times: rate }),

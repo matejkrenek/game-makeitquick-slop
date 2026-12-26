@@ -29,6 +29,10 @@ import { czMagazine, czP10c } from './weapons/cz-p10c/pistol.js';
 import { waltherMagazine, waltherPdp } from './weapons/walther-pdp/pistol.js';
 import { hands as macHands } from './weapons/mac-10/grips.js';
 import { mechanics as macMechanics } from './weapons/mac-10/mechanics.js';
+import { hands as m79Hands } from './weapons/m79/grips.js';
+import { mechanics as m79Mechanics } from './weapons/m79/mechanics.js';
+import { firedCase40, m79, round40 } from './weapons/m79/parts.js';
+import { shooting as m79Shooting } from './weapons/m79/shooting.js';
 import { mac10, mac10Magazine } from './weapons/mac-10/parts.js';
 import { shooting as macShooting } from './weapons/mac-10/shooting.js';
 import { hands as mp5Hands } from './weapons/mp5/grips.js';
@@ -114,9 +118,10 @@ extend({
       { ...r8Revolver, mechanics: r8Mechanics, shooting: r8Shooting, hands: r8Hands, moves: movesOf('r8-revolver'), finishes, coat: COATS.revolver, attachments: [...sight(r8Sights), ...rails('r8-revolver')] },
       { ...m249, mechanics: sawMechanics, shooting: sawShooting, hands: sawHands, moves: movesOf('m249'), finishes, coat: COATS.belted },
       { ...mac10, mechanics: macMechanics, shooting: macShooting, hands: macHands, moves: movesOf('mac-10'), finishes, coat: COATS.machine, attachments: [...sight(macSights), { id: 'muzzle', name: 'Muzzle', options: macMuzzles }, ...rails('mac-10')] },
-      { ...mp5, mechanics: mp5Mechanics, shooting: mp5Shooting, hands: mp5Hands, moves: movesOf('mp5'), finishes, coat: COATS.roller, attachments: [...sight(mp5Sights), { id: 'muzzle', name: 'Muzzle', options: mp5Muzzles }, ...rails('mp5')] }),
+      { ...mp5, mechanics: mp5Mechanics, shooting: mp5Shooting, hands: mp5Hands, moves: movesOf('mp5'), finishes, coat: COATS.roller, attachments: [...sight(mp5Sights), { id: 'muzzle', name: 'Muzzle', options: mp5Muzzles }, ...rails('mp5')] },
+      { ...m79, mechanics: m79Mechanics, shooting: m79Shooting, hands: m79Hands, moves: movesOf('m79'), finishes, coat: COATS.breaking, attachments: [] }),
     ...inFolder('Magazines', magazine, czMagazine, waltherMagazine, ak47Magazine, m4Magazine, deagleMagazine, coltMagazine, mac10Magazine, m249Magazine, mp5Magazine, ssg10Magazine, svdMagazine, saigaMagazine, r8Loader),
-    ...inFolder('Ammunition', round, firedCase, round762, firedCase762, round556, firedCase556, round50, firedCase50, round45, firedCase45, shell12, firedShell12, round300, firedCase300, round762r, firedCase762r, round556Link, round357, firedCase357),
+    ...inFolder('Ammunition', round, firedCase, round762, firedCase762, round556, firedCase556, round50, firedCase50, round45, firedCase45, shell12, firedShell12, round300, firedCase300, round762r, firedCase762r, round556Link, round357, firedCase357, round40, firedCase40),
     ...inFolder('Sights', ...sightObjects, ...pistolSightObjects),
     ...inFolder('Muzzle', ...muzzleObjects),
     ...inFolder('Grips', ...foregripObjects),
