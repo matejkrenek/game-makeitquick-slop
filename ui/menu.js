@@ -1,6 +1,6 @@
 // The menu over the standing game, the same in every place: a list on the left, weapons and choices on the right.
 // Places give it a list of items, `screen` makes the screens and `behind` darkens the game under them
-import { createElement as E, VERSION } from 'engine';
+import { createElement as E, desktop, VERSION } from 'engine';
 import { elements as achievementElements } from './achievements.js';
 import { elements as assemblyElements } from './assembly.js';
 import { elements as changeElements } from './changes.js';
@@ -264,7 +264,7 @@ export const keysScreen = (id, name) => screen(id, name, [
 export const graphicsScreen = (id, name) => screen(id, name, [
   ['menu-back', {}], ['menu-title', { ...at(50, 48, 300, 30), text: 'Graphics' }], ...items([['Back', 'do:settings', { key: 'Esc' }]]),
   ...GRAPHICS.flatMap((row, i) => row ? [['menu-row', { name: row[0], ...at(254, 62 + i * 22 - (i > 3 ? 10 : 6), 336, 21), text: row[0], [row[2] ? 'value' : 'of']: row[1] }]] : []),
-  ['menu-note', { ...at(254, 288, 336, 12), text: 'Never faster than your monitor refreshes, a limit only slows it down' }]
+  ['menu-note', { ...at(254, 288, 336, 12), text: desktop?.free ? 'Unlimited draws more pictures than your monitor shows' : 'Never faster than your monitor refreshes, a limit only slows it down' }]
 ]);
 // Before the zombies: which map, `best` = the best score there
 export const deadScreen = (id, name, title) => screen(id, name + ', before it begins', [
