@@ -48,7 +48,7 @@ export const CREDITS = [
     row('Fonts', 'Barlow, Jeremy Tribby', OFL, 'https://github.com/jpt/barlow'),
     row('', 'Saira, Omnibus-Type', OFL, 'https://github.com/Omnibus-Type/Saira'),
     row('', 'Inter, Rasmus Andersson', OFL, 'https://rsms.me/inter/'),
-    row('', 'Fonts of the posters: Anton, Archivo, Shrikhand, Roboto Slab, Playfair Display, Reenie Beanie', OFL, 'https://fonts.google.com'),
+    row('', 'Fonts of the posters: Anton, Archivo, Shrikhand, Roboto Slab, Playfair Display, Reenie Beanie, Rye, Limelight, Metal Mania, Pirata One, Courier Prime', OFL, 'https://fonts.google.com'),
     row('', 'Permanent Marker, Font Diner', 'Apache 2.0', 'https://fonts.google.com/specimen/Permanent+Marker'),
     row('3D graphics', 'three.js', 'MIT', 'https://threejs.org')
   ] },

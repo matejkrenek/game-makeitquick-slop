@@ -6,7 +6,7 @@ import { COLUMN, column, hooks, padded, padding, tools, wallBars } from './hospi
 import { cyl } from './hospital-rooms.js';
 import { duct, fan } from './hospital-fittings.js';
 import { LIE } from './hospital-floor.js';
-import { ADS, DRAWINGS, LIT, SHEETS as S, film, lit, sheet, telly } from './hospital-pictures.js';
+import { ADS, DRAWINGS, LIT, PLATES, SHEETS as S, film, lit, sheet, sheetOf, telly } from './hospital-pictures.js';
 import { signBoard } from './hospital-signs.js';
 import { FRAME, STEEL, bottle } from './hospital-things.js';
 import { HIGH, SOUTH, T, middle, placeOf } from './plan.js';
@@ -14,12 +14,12 @@ import { bar, pipe } from './things.js';
 
 const { PI, sin, cos, abs, max, min, floor } = Math, DARK = '#23282b';
 const some = (tint, o) => ({ tint, edge: 0, ...o }), OFF = 0.026;   // m before the wall, over the dirt on it
-const paper = (kit, i, w, h, u, y, turn = 0, bend = 0.012) => kit.put('posters', sheet(i, w, h, bend), [u, y, OFF], { uv: 'own', turn: [0, 0, turn] });
+const paper = (kit, i, w, h, u, y, turn = 0, bend = 0.012) => kit.put(sheetOf(i), sheet(i, w, h, bend), [u, y, OFF], { uv: 'own', turn: [0, 0, turn] });
 const jar = (kit, rnd, u, y) => kit.put('glass', upright([[0, 0], [0, 0.05], [0.16, 0.05], [0.19, 0.04], [0.19, 0]], 12), [u, y, 0.13], { tint: rnd.pick(['#6b7a3a', '#8a5a2a', '#5a7f7a']) });
 
 // ---- What hangs there: [m to the sides, from, to (m over the floor), drawing]. In a drawing x goes along the wall and z out of it
 export const HANG = {
-  poster: [0.56, 1.32, 2.06, (kit, rnd, use) => paper(kit, use(...ADS), 0.5, 0.667, 0, 1.69, rnd() < 0.3 ? rnd.of(-0.12, 0.12) : rnd.of(-0.02, 0.02))],
+  poster: [0.56, 1.32, 2.06, (kit, rnd, use) => { const i = use(...ADS, ...PLATES), plate = PLATES.includes(i); paper(kit, i, 0.5, 0.667, 0, 1.69, rnd() < 0.3 && !plate ? rnd.of(-0.12, 0.12) : rnd.of(-0.02, 0.02), plate ? 0 : 0.012); }],
   smoking: [0.45, 1.3, 2.05, kit => paper(kit, S.smoking, 0.36, 0.48, 0, 1.72, 0, 0)],
   eyes: [0.56, 1.3, 2.1, kit => paper(kit, S.eyes, 0.5, 0.667, 0, 1.69)],
   drawings: [1.5, 1.05, 1.95, (kit, rnd, use) => { for (let i = 0; i < 5; i++) paper(kit, use(...DRAWINGS), 0.27, 0.36, -0.58 + i * 0.29, rnd.of(1.32, 1.68), rnd.of(-0.14, 0.14)); }],
@@ -27,7 +27,7 @@ export const HANG = {
   voltage: [0.4, 1.3, 1.9, kit => paper(kit, S.voltage, 0.33, 0.44, 0, 1.65, 0, 0)],
   calendar: [0.4, 1.35, 1.95, kit => paper(kit, S.calendar, 0.33, 0.44, 0, 1.68)],
   // Cork with papers pinned to it
-  notices: [1.3, 1.1, 2.05, (kit, rnd, use) => { kit.box('trim', 1.22, 0.84, 0.025, [0, 1.17, 0.013], { tint: '#6b4d33', edge: 0.005 }); kit.box('card', 1.14, 0.76, 0.01, [0, 1.21, 0.024], some('#9a7a4e')); for (let i = 0; i < 7; i++) { const u = -0.44 + (i % 4) * 0.28 + rnd.of(-0.03, 0.03), y = (i < 4 ? 1.77 : 1.42) + rnd.of(-0.03, 0.03); if (rnd() < 0.85) { kit.put('posters', sheet(use(...ADS, S.calendar), 0.25, 0.333, 0.008), [u, y, 0.032 + i * 0.0006], { uv: 'own', turn: [0, 0, rnd.of(-0.12, 0.12)] }); kit.box('plastic', 0.014, 0.014, 0.01, [u, y + 0.145, 0.04], some(rnd.pick(['#a3261a', '#2f5f7a', '#c9a24a']))); } } }],
+  notices: [1.3, 1.1, 2.05, (kit, rnd, use) => { kit.box('trim', 1.22, 0.84, 0.025, [0, 1.17, 0.013], { tint: '#6b4d33', edge: 0.005 }); kit.box('card', 1.14, 0.76, 0.01, [0, 1.21, 0.024], some('#9a7a4e')); for (let i = 0; i < 7; i++) { const u = -0.44 + (i % 4) * 0.28 + rnd.of(-0.03, 0.03), y = (i < 4 ? 1.77 : 1.42) + rnd.of(-0.03, 0.03); if (rnd() < 0.85) { const id = use(...ADS, S.calendar); kit.put(sheetOf(id), sheet(id, 0.25, 0.333, 0.008), [u, y, 0.032 + i * 0.0006], { uv: 'own', turn: [0, 0, rnd.of(-0.12, 0.12)] }); kit.box('plastic', 0.014, 0.014, 0.01, [u, y + 0.145, 0.04], some(rnd.pick(['#a3261a', '#2f5f7a', '#c9a24a']))); } } }],
   whiteboard: [1.7, 1.0, 2.1, (kit, rnd) => { kit.box('steel', 1.6, 0.98, 0.025, [0, 1.08, 0.013], { tint: STEEL, edge: 0.004 }); kit.box('white2', 1.53, 0.91, 0.006, [0, 1.115, 0.026], some('#d6dad4')); kit.box('steel', 0.8, 0.02, 0.07, [0, 1.05, 0.05], some(STEEL)); for (let j = 0; j < 6; j++) { let u = -0.68; for (let i = 0, n = 2 + floor(rnd() * 5); i < n; i++) { const w = rnd.of(0.05, 0.2); kit.box('dark', w, 0.012, 0.002, [u + w / 2, 1.88 - j * 0.12, 0.03], { edge: 0, tint: '#fff' }); u += w + 0.035; } } }],
   // X-rays on a lamp
   lightbox: [1.5, 1.2, 1.95, (kit, rnd) => { kit.box('steel', 1.4, 0.62, 0.07, [0, 1.28, 0.035], { tint: '#c3cbc8', edge: 0.012 }); for (let i = 0, first = floor(rnd() * 4); i < 3; i++) if (rnd() < 0.85) kit.put('films', film((i + first) % 4, 0.42, 0.52), [-0.45 + i * 0.45, 1.59, 0.0715], { uv: 'own' }); else kit.box('off', 0.42, 0.52, 0.002, [-0.45 + i * 0.45, 1.33, 0.0705], { edge: 0, uv: 'own' }); }],

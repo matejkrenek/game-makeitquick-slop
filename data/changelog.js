@@ -1,6 +1,9 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.82.0', date: '2026-12-26', changes: [
+    ['Thirty more posters and signs in the hospital: pills against a skill issue, a jawline clinic, an aura test, a dating application for zombies, reviews of patients, a horror film, a concert in the morgue and many more', 'Třicet dalších plakátů a cedulí v nemocnici: prášky na skill issue, klinika na čelist, test aury, seznamka pro zombíky, recenze pacientů, horor, koncert v márnici a spousta dalších']
+  ] },
   { version: '0.81.0', date: '2026-12-26', changes: [
     ['Suits in the crates, with real lapels, a shirt and a tie: Agent, Pinstripe, Tweed and a parade uniform with medals, and a black and an ivory dinner jacket with a bow tie', 'V bednách jsou obleky se skutečnými klopami, košilí a kravatou: Agent, Proužek, Tvíd a přehlídková uniforma s vyznamenáními, a k nim černý a bílý smoking s motýlkem'],
     ['Army tops: a field jacket with four pockets and a plate carrier with magazines, both in any colour or camouflage, and Field, Covert and Assault ones. They match the trousers, boots, hats and gloves of the same name', 'Armádní vršky: polní bunda se čtyřmi kapsami a nosič plátů se zásobníky, obojí v libovolné barvě i maskáčích, a k tomu Polní maskáče, Utajení a Útočné. Ladí s kalhotami, botami, čepicemi a rukavicemi stejného jména']
