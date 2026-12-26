@@ -1,11 +1,12 @@
 // Pipes and cables of the skyscraper that is being built, and what holds and joins them. Everything is made of sweep(), a tube through points whose uv are its own: x along it, y once around
 //   pipeRun(kit, corners, r, o) = a pipe with elbows, joints and hangers, cable(kit, points, r, o) = a cable with a plug at its end
-// ceiling() hangs them under the ceiling or between columns, ground() leads them along columns, the core and the floor. load() lies on the stands, SPOOL and SMALL are the drum and small things for site.js. Nothing here stops people, bullets meet the larger pipes
+// ceiling() hangs them under the ceiling or between columns, ground() leads them along columns, the core and the floor. load() lies on the stands, spool() and SMALL are the drum and small things for site.js. Nothing here stops people, bullets meet the larger pipes
 import * as THREE from 'three';
 import { canvasTexture, dice } from '../../../duel/maps/large/kit.js';
 import { turned2 } from '../gate.js';
 import { cabinet } from './cabinet.js';
 import { BOX, CORE, POSTS } from './plan.js';
+import { hollow } from './sheets.js';
 
 const { PI, abs, sin, cos, min, max, floor, round, ceil, hypot } = Math, V = (x, y, z) => new THREE.Vector3(x, y, z), vec = p => p.isVector3 ? p : V(...p), UP = V(0, 1, 0);
 const STEEL = '#a9b0b2', ZINC = '#8d9598', BLACK = '#1a1c1e', RED = '#a3261a', COPPER = '#c07a4c', BLUE = '#2b5f9a', ORANGE = '#c0561b', BRASS = '#b99a4a';
@@ -69,14 +70,14 @@ export function sweep(points, r, { seg = 8, metres = 2, inside = false, caps = f
   return g;
 }
 // Something turned, [[radius, how far along], ...], put at a point and along a way
-const lathe = (kit, name, profile, at, way, { seg = 12, ...o } = {}) => { const g = new THREE.LatheGeometry(profile.map(p => new THREE.Vector2(...p)), seg).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(UP, vec(way).clone().normalize())); kit.put(name, g, vec(at).toArray(), o); };
-const rod = (kit, name, r, a, b, o = {}) => { const p = vec(a), way = vec(b).clone().sub(p), long = way.length(); lathe(kit, name, o.seg < 6 ? [[r, 0], [r, long]] : [[0, 0], [r, 0], [r, long], [0, long]], p, way, { seg: 6, ...o }); };   // the ends of thin ones are left open
+export const lathe = (kit, name, profile, at, way, { seg = 12, ...o } = {}) => { const g = new THREE.LatheGeometry(profile.map(p => new THREE.Vector2(...p)), seg).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(UP, vec(way).clone().normalize())); kit.put(name, g, vec(at).toArray(), o); };
+export const rod = (kit, name, r, a, b, o = {}) => { const p = vec(a), way = vec(b).clone().sub(p), long = way.length(); lathe(kit, name, o.seg < 6 ? [[r, 0], [r, long]] : [[0, 0], [r, 0], [r, long], [0, long]], p, way, { seg: 6, ...o }); };   // the ends of thin ones are left open
 const ring = (r, thick, seg = 16) => new THREE.TorusGeometry(r, thick, 4, seg);
 // Points of a soft line through a few points, and of a cable that hangs between two
 export const curve = (points, n = points.length * 5) => new THREE.CatmullRomCurve3(points.map(vec), false, 'catmullrom', 0.4).getSpacedPoints(n);
 const hang = (a, b, sag, n = 14) => Array.from({ length: n + 1 }, (_, i) => { const k = i / n, p = vec(a).clone().lerp(vec(b), k); p.y -= 4 * sag * k * (1 - k); return p; });
 // The line around tubes that lie together, circles [x, y, r]: a strap that holds them
-function hull(circles, off = 0.003) {
+export function hull(circles, off = 0.003) {
   const all = circles.flatMap(([x, y, r]) => Array.from({ length: 20 }, (_, i) => [x + cos(i * PI / 10) * (r + off), y + sin(i * PI / 10) * (r + off)])).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
   const half = list => { const out = []; for (const p of list) { while (out.length > 1) { const [a, b] = out.slice(-2); if ((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]) > 0) break; out.pop(); } out.push(p); } return out.slice(0, -1); };
   return [...half(all), ...half(all.reverse())];
@@ -91,6 +92,19 @@ function strap(kit, x, circles, { wide = 0.032, tint = BLACK, name = 'iron' } = 
 
 // ---- Parts of pipes ----
 const joint = (kit, at, way, r, { long = 0.07, more = 0.009, ...o } = {}) => { const h = long / 2, b = more * 0.5; lathe(kit, 'tube', [[r, -h], [r + b, -h], [r + more, -h + b], [r + more, h - b], [r + b, h], [r, h]], at, way, o); };
+// What holds two steel pipes of the water against fire together: a housing in two halves over a ring of rubber, an ear on each side with a bolt through it
+function coupling(kit, at, way, r, { long = 0.07, tint = RED } = {}) {
+  const h = max(0.03, long / 2), e = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(UP, vec(way).clone().normalize()), 'YXZ'), out = r + 0.013;
+  kit.within(vec(at).toArray(), [e.x, e.y, e.z], () => {
+    lathe(kit, 'rubber', [[r, -h - 0.004], [r + 0.004, -h - 0.004], [r + 0.004, h + 0.004], [r, h + 0.004]], [0, 0, 0], UP, { seg: 16, tint: BLACK });
+    lathe(kit, 'tube', [[r + 0.003, -h], [out - 0.004, -h], [out, -h + 0.005], [out, -h + 0.014], [out - 0.004, -h + 0.018], [out - 0.004, h - 0.018], [out, h - 0.014], [out, h - 0.005], [out - 0.004, h], [r + 0.003, h]], [0, 0, 0], UP, { seg: 20, tint });
+    for (const s of [-1, 1]) {
+      for (const q of [-1, 1]) kit.box('tube', 0.036, h * 1.5, 0.017, [s * (out + 0.011), -h * 0.75, q * 0.0105], { tint, edge: 0.004 });
+      kit.box('dark', 0.03, h * 1.4, 0.004, [s * (out + 0.009), -h * 0.7, 0], { edge: 0 });
+      const x = s * (out + 0.013); rod(kit, 'iron', 0.0055, [x, 0, -0.034], [x, 0, 0.04], { tint: ZINC }); rod(kit, 'iron', 0.011, [x, 0, 0.019], [x, 0, 0.03], { tint: '#c3c9ca' }); lathe(kit, 'iron', [[0.011, 0], [0.0105, 0.006], [0.006, 0.01], [0, 0.011]], [x, 0, -0.019], [0, 0, -1], { seg: 10, tint: '#c3c9ca' });
+    }
+  });
+}
 // Two discs with a seal between them and bolts through both
 function flange(kit, at, way, r, o = {}) {
   const wide = r * 1.75 + 0.012, thick = 0.016, p = vec(at), t = vec(way).clone().normalize(), turn = new THREE.Quaternion().setFromUnitVectors(UP, t), n = r > 0.05 ? 8 : 6;
@@ -116,24 +130,35 @@ function hanger(kit, [x, y, z], along, r, top) {
 }
 // A pipe from corner to corner, always at a right angle or along a slope. top = the ceiling it hangs from, every = m between joints, ends = what is on its two ends: 'cap' = plastic, 'open', null = it goes into something
 export function pipeRun(kit, corners, r, { tint = STEEL, name = 'tube', bend = r * 2.2, every = 3, top = 0, ends = [null, null], cap = '#c9a227', seg = r > 0.04 ? 14 : 9, hit = r > 0.04 ? 'metal' : null, fat = 0.009, held = 2.1, text = null } = {}) {
-  const c = corners.map(vec), n = c.length, points = [c[0]], o = { tint, seg };
+  const c = corners.map(vec), n = c.length, points = [c[0]], o = { tint, seg }, join = r > 0.04 && name === 'tube' && tint === RED ? coupling : joint;
   for (let i = 1; i < n - 1; i++) {
     const a = c[i - 1].clone().sub(c[i]).normalize(), b = c[i + 1].clone().sub(c[i]).normalize();
     for (let k = 0; k <= 6; k++) { const q = k / 6 * PI / 2; points.push(c[i].clone().addScaledVector(a, bend * (1 - sin(q))).addScaledVector(b, bend * (1 - cos(q)))); }
-    for (const w of [a, b]) joint(kit, c[i].clone().addScaledVector(w, bend + 0.012), w, r, { ...o, more: fat, long: 0.05 });
+    for (const w of [a, b]) join(kit, c[i].clone().addScaledVector(w, bend + 0.012), w, r, { ...o, more: fat, long: 0.05 });
   }
   points.push(c[n - 1]);
   kit.put(name, sweep(points, r, { seg, caps: !!hit }), [0, 0, 0], { uv: 'own', tint, hit });
   for (let i = 0; i + 1 < n; i++) {
     const a = c[i], way = c[i + 1].clone().sub(a), long = way.length(), at = d => a.clone().addScaledVector(way, d / long), along = abs(way.x) > abs(way.z) ? 'x' : 'z', flat = abs(way.y) < 0.1 * long;
-    for (let d = every; d < long - 0.4; d += every) joint(kit, at(d), way, r, { ...o, more: fat });
+    for (let d = every; d < long - 0.4; d += every) join(kit, at(d), way, r, { ...o, more: fat });
     if (top && flat) for (let k = 0, m = max(1, ceil(long / held)); k < m; k++) hanger(kit, at((k + 0.4) * long / m).toArray(), along, r, top);
     if (text && long > 3) band(kit, at(min(long * 0.3 + 0.5, long - 0.6)), way, r, text);
   }
   for (const [i, kind] of ends.entries()) if (kind) { const p = i ? c[n - 1] : c[0], way = p.clone().sub(i ? c[n - 2] : c[1]).normalize(); if (kind === 'cap') lathe(kit, 'plastic', [[r + 0.005, -0.05], [r + 0.006, 0.004], [r * 0.8, 0.012], [0, 0.012]], p, way, { seg, tint: cap }); else lathe(kit, 'dark', [[0, 0.002], [r * 0.86, 0.002]].reverse(), p, way, { seg }); }
 }
-// A black sleeve against the cold on a part of a pipe, taped
-function sleeve(kit, a, b, r) { const p = vec(a), q = vec(b), way = q.clone().sub(p), long = way.length(), at = d => p.clone().addScaledVector(way, d / long); kit.put('rubber', sweep([p, q], r + 0.018, { seg: 12, caps: true }), [0, 0, 0], { tint: '#2a2c2e' }); for (let d = 0.02; d < long; d += 1.15) kit.put('plastic', sweep([at(d), at(min(long, d + 0.05))], r + 0.0195, { seg: 12 }), [0, 0, 0], { tint: '#9aa0a0' }); }
+// A black sleeve of foam against the cold on a part of a pipe: pieces of a metre that are slit, pushed over it and glued, tape where two meet
+function sleeve(kit, a, b, r) {
+  const p = vec(a), q = vec(b), way = q.clone().sub(p), long = way.length(), at = (d, y = 0) => { const v = p.clone().addScaledVector(way, d / long); v.y += y; return v; }, R = r + 0.018, n = max(1, round(long / 1.1)), step = long / n, own = dice(round(abs(p.x * 31 + p.z * 77) * 9) + 5), flat = abs(way.x) > abs(way.z) ? PI / 2 : 0;
+  for (let i = 0; i < n; i++) {
+    const from = i * step + 0.004, to = (i + 1) * step - 0.004, points = [], out = []; for (const [k, less] of [[0, 0.003], [0.012, 0], [0.24, own.of(-0.002, 0.0015)], [0.5, own.of(-0.002, 0.002)], [0.76, own.of(-0.002, 0.0015)], [0.988, 0], [1, 0.003]]) { points.push(at(from + (to - from) * k, -0.004 * sin(k * PI))); out.push(R - less); }
+    kit.put('rubber', hollow(points, out, { thick: 0.014, seg: 14, inner: 0.7 }), [0, 0, 0], { tint: own.pick(['#2a2c2e', '#2e3032', '#27292b']) });
+    const mid = at((from + to) / 2), side = flat ? [0, 0, 1] : [1, 0, 0]; kit.box('rubber', flat ? to - from - 0.03 : 0.004, 0.007, flat ? 0.004 : to - from - 0.03, [mid.x + side[0] * (R - 0.0015), mid.y - 0.006, mid.z + side[2] * (R - 0.0015)], { tint: '#151617', edge: 0 });   // where it was slit
+    if (own() < 0.7) { const u = own.of(0.3, 0.7) * step + i * step; kit.put('plastic', sweep([at(u - 0.0025, -0.003), at(u + 0.0025, -0.003)], R + 0.0012, { seg: 14 }), [0, 0, 0], { tint: '#1a1c1e' }); const e = at(u); kit.box('plastic', 0.007, 0.008, 0.008, [e.x + side[0] * R * 0.7, e.y - R * 0.72 - 0.008, e.z + side[2] * R * 0.7], { tint: '#1a1c1e', edge: 0 }); kit.put('plastic', sweep([[e.x + side[0] * R * 0.7, e.y - R * 0.75, e.z + side[2] * R * 0.7], [e.x + side[0] * R * 0.9, e.y - R - 0.03, e.z + side[2] * R * 0.9], [e.x + side[0] * R * 0.7, e.y - R - 0.07, e.z + side[2] * R * 0.7]], 0.0015, { seg: 4 }), [0, 0, 0], { tint: '#1a1c1e' }); }
+  }
+  // Tape: every piece of it is folded a little, and one end has come off
+  for (let i = 0; i <= n; i++) { const d = min(long - 0.05, max(0, i * step - 0.025)); kit.put('plastic', sweep([at(d), at(d + 0.012), at(d + 0.026), at(d + 0.05)], R + 0.0014, { seg: 14 }), [0, 0, 0], { tint: i % 2 ? '#8f9595' : '#a3a9a9' }); }
+  const e = at(own.pick([0.03, long - 0.03])); kit.put('plastic', new THREE.BoxGeometry(0.045, 0.13, 0.0008, 1, 6, 1).translate(0, -0.065, 0), [e.x + (flat ? 0 : R * 0.6), e.y - R * 0.75, e.z + (flat ? R * 0.6 : 0)], { tint: '#9aa0a0', turn: [0.16, flat ? 0 : PI / 2, 0.08] });
+}
 
 // ---- Cables ----
 // end, start = colour of a plug there. name 'ribbed' = a conduit
@@ -152,8 +177,6 @@ export function plug(kit, at, way, tint = BLUE, r = 0.012) {
 }
 // A cable that lies on the ground from a to b and never quite straight
 function lying(rnd, a, b, r, much = 0.35) { const d = hypot(b[0] - a[0], b[1] - a[1]), n = max(2, round(d / 1.1)), nx = (b[1] - a[1]) / d, nz = (a[0] - b[0]) / d, lean = rnd.of(-0.5, 0.5); return Array.from({ length: n + 1 }, (_, i) => { const k = i / n, off = i && i < n ? rnd.of(-much, much) + lean * sin(k * PI) : 0; return [a[0] + (b[0] - a[0]) * k + nx * off, r, a[1] + (b[1] - a[1]) * k + nz * off]; }); }
-// Coils of a cable on the ground, really wound
-function coiled(rnd, R, r, turns, tail = 0) { const out = [], n = 16, lean = rnd() * 6; for (let i = 0; i <= turns * n; i++) { const a = i / n * 2 * PI, k = floor(i / n), q = R + 0.05 * R * sin(k * 2.4 + 1) + 0.035 * R * sin(a * 0.31 + lean); out.push(V(cos(a) * q + 0.02 * sin(k * 1.7), r + (turns * r * 1.25) * (1 - i / (turns * n)) * (0.85 + 0.15 * sin(a * 2 + k)), sin(a) * q + 0.02 * cos(k * 2.1))); } if (tail) { const [p, q] = out.slice(-2), way = q.clone().sub(p).setY(0).normalize(), side = V(way.z, 0, -way.x); for (let i = 1; i < 9; i++) out.push(q.clone().addScaledVector(way, tail * i / 8).addScaledVector(side, 0.16 * tail * sin(i * 0.9)).setY(r)); } return out; }
 // A clip that holds cables on a wall behind them, z 0 is the wall
 const clip = (kit, x, y, wide) => { kit.box('iron', wide + 0.05, 0.018, 0.012, [x, y, 0.004], { tint: ZINC, edge: 0.002 }); for (const s of [-1, 1]) lathe(kit, 'iron', [[0.007, 0], [0.006, 0.006], [0, 0.007]], [x + s * (wide / 2 + 0.014), y + 0.009, 0.01], [0, 0, 1], { seg: 6, tint: '#c3c9ca' }); };
 // Two rails with rungs that hang on rods, cables lie on them. From a to b along z at x, y = its bottom
@@ -189,7 +212,7 @@ export function ceiling(kit, plan, { high, open }, rnd) {
   for (const [a, b] of outside(plan, 'z', main, Z0 + 0.7, SOUTH - 0.6)) pipeRun(kit, [[main, y, a], [main, y, b]], 0.045, { tint: RED, top: high, ends: [a === Z0 + 0.7 ? 'cap' : null, b === SOUTH - 0.6 ? 'cap' : null], text: 'fire' });
   for (let z = Z0 + 2.4; z < SOUTH - 1.5; z += 3.4) for (const s of [-1, 1]) {
     const to = middle + s * half, line = [main + s * 0.045, to]; if (inside(main, z) || outside(plan, 'x', z, min(...line), max(...line)).length !== 1 || (inside(to, z) || inside(middle, z))) continue;
-    joint(kit, [main, y, z], [0, 0, 1], 0.045, { long: 0.12, more: 0.012, tint: RED, seg: 14 }); pipeRun(kit, [[line[0], y, z], [to, y, z]], 0.017, { tint: RED, top: high, ends: [null, 'cap'], every: 2.4, held: 2.6, fat: 0.006 });
+    coupling(kit, [main, y, z], [0, 0, 1], 0.045, { long: 0.12 }); pipeRun(kit, [[line[0], y, z], [to, y, z]], 0.017, { tint: RED, top: high, ends: [null, 'cap'], every: 2.4, held: 2.6, fat: 0.006 });
     for (let u = main + s * 1.2; s * (to - u) > 0.2; u += s * 2.4) { joint(kit, [u, y, z], [1, 0, 0], 0.017, { long: 0.06, more: 0.007, tint: RED, seg: 9 }); rod(kit, 'tube', 0.012, [u, y, z], [u, y - 0.1, z], { tint: RED, seg: 7 }); lathe(kit, 'iron', [[0, -0.05], [0.02, -0.05], [0.021, -0.047], [0.005, -0.044], [0.004, -0.02], [0.011, -0.016], [0.013, 0]], [u, y - 0.1, z], [0, 1, 0], { seg: 9, tint: BRASS }); }
   }
   // Cold and hot water beside a beam: copper, black sleeves on what is finished
@@ -338,10 +361,8 @@ export function spool(kit, rnd, [w, h, d]) {
 }
 
 // ---- Small things on the ground ----
+// Coils and fittings are in coils.js
 export const SMALL = {
-  coil(kit, rnd) { const tint = rnd.pick([ORANGE, BLACK, '#2f4f74', '#b98a1e']), line = coiled(rnd, 0.24, 0.0125, 6, 0.9); cable(kit, line, 0.0125, { tint, soft: false, end: rnd.pick([BLUE, RED]) }); for (const a of [0.6, 2.7, 4.8]) kit.put('plastic', new THREE.TorusGeometry(0.05, 0.004, 4, 12).scale(0.9, 0.95, 1).rotateY(PI / 2 - a + PI / 2), [cos(a) * 0.24, 0.045, sin(a) * 0.24], { tint: '#d9dbd6' }); },
-  // A coil of conduit still in its film
-  conduit(kit, rnd) { const tint = rnd.pick([ORANGE, '#c9cbc6', '#3a4a5a']); for (let k = 0; k < 2; k++) kit.within([k * 0.02, k * 0.105, 0], k * 2, () => cable(kit, coiled(rnd, 0.33 - k * 0.02, 0.0165, 5, k ? 0 : 0.5), 0.0165, { name: 'ribbed', tint, soft: false, seg: 8 })); for (const a of [0.2, 2.3, 4.4]) kit.box('plastic', 0.12, 0.2, 0.04, [cos(a) * 0.33, 0, sin(a) * 0.33], { tint: '#d9dbd6', edge: 0.006, turn: -a }); },
   // A lead on a reel with its frame
   reel(kit, rnd) {
     const tint = rnd.pick([ORANGE, '#b7401f', '#23406a']);
@@ -352,14 +373,6 @@ export const SMALL = {
       for (let i = 0; i < 3; i++) { const a = i * 2.094 + 0.5; lathe(kit, 'plastic', [[0.027, 0], [0.027, 0.008], [0.022, 0.009], [0.021, 0.003], [0, 0.003]], [cos(a) * 0.075, sin(a) * 0.075, 0.083], [0, 0, 1], { seg: 12, tint: i ? '#4a5256' : BLUE }); } bar2(kit, [0.1, -0.06, 0.09]);
       cable(kit, [[0.03, -0.112, 0.04], [0.16, -0.16, 0.05], [0.3, -0.191, 0.08], [0.5, -0.191, -0.06], [0.8, -0.191, 0.05], [1.05, -0.191, -0.04]], 0.0085, { tint, n: 20, end: BLUE });
     });
-  },
-  // Offcuts and fittings of pipes that were left over
-  fittings(kit, rnd) {
-    const kinds = rnd.pick([[0.045, STEEL, 'tube'], [0.055, '#b5602c', 'plastic'], [0.045, '#8f9698', 'plastic']]), [r, tint, name] = kinds, o = { tint, name, ends: ['open', 'open'], bend: r * 2 };
-    pipeRun(kit, [[-0.45, r, 0.1], [0.28, r, -0.05]], r, { ...o, hit: null }); kit.within([0.5, r + 0.01, 0.16], rnd() * 6, () => pipeRun(kit, [[0.16, 0, 0], [0, 0, 0], [0, 0, 0.16]], r, { ...o, hit: null }));
-    kit.within([-0.1, r + 0.01, 0.32], rnd() * 6, () => { pipeRun(kit, [[-0.13, 0, 0], [0.13, 0, 0]], r, { ...o, hit: null }); joint(kit, [-0.12, 0, 0], [1, 0, 0], r, { tint }); joint(kit, [0.12, 0, 0], [1, 0, 0], r, { tint }); rod(kit, name, r * 0.98, [0, 0, 0], [0, 0, 0.12], { tint, seg: 14 }); lathe(kit, 'dark', [[r * 0.84, 0.001], [0, 0.001]], [0, 0, 0.12], [0, 0, 1], { seg: 14 }); });
-    kit.within([-0.42, 0.001, 0.36], 0, () => lathe(kit, 'tube', [[r, 0], [r * 1.9, 0], [r * 1.9, 0.016], [r * 1.15, 0.018], [r * 1.05, 0.05], [r, 0.05], [r, 0]].reverse(), [0, 0, 0], [0, 1, 0], { seg: 18, tint: ZINC }));
-    for (let i = 0; i < 4; i++) kit.put('iron', new THREE.TorusGeometry(0.018, 0.004, 4, 10).rotateX(PI / 2), [rnd.of(-0.2, 0.4), 0.004, rnd.of(0.2, 0.5)], { tint: BRASS });
   }
 };
 const bar2 = (kit, [x, y, z]) => { rod(kit, 'iron', 0.006, [x, y, z - 0.01], [x, y, z + 0.02], { tint: ZINC }); lathe(kit, 'plastic', [[0, 0], [0.012, 0], [0.014, 0.03], [0, 0.034]], [x, y, z + 0.02], [0, 0, 1], { seg: 8, tint: BLACK }); };

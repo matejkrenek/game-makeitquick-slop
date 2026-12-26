@@ -13,6 +13,7 @@ import { LIFT, SOUTH, T } from './plan.js';
 import { bar, doorGate, flicker, roomOf, signals, windowGate } from './things.js';
 import { cast, trodden, worn } from './tower/cement.js';
 import { cage, createHoist, STOREY } from './tower/hoist.js';
+import { overhead } from './tower/ducts.js';
 import { ceiling, ground } from './tower/lines.js';
 import { towerMaterials } from './tower/materials.js';
 import { mixed, poster } from './tower/posters.js';
@@ -55,7 +56,7 @@ function things(one, kit, rnd, round) {
 
 async function build(stage, base, m, plan, gates, storey, lifters = []) {
   const rest = pace(), { scene, person } = stage, how = { ...KINDS[plan.kind], theme: plan.theme }, afar = createAfar(), rnd = dice(plan.seed % 99991 + 17);
-  const kit = createKit({ scene, person }, m, base, { quiet: ['slab', 'blood', 'dried', 'wet', 'grime', 'wire', 'net', 'flood', 'floodBad', 'cagelight', 'pit', 'boards', 'pasted', 'bands', 'labels', 'drums', 'mixer', 'racks', 'glow', 'gloom', 'tarp', 'canvas', 'halvor', 'tape', 'sheet', 'lit', 'shown', 'films', 'goods', 'telly', 'screens', 'wares', 'loo', 'dome'], afar });
+  const kit = createKit({ scene, person }, m, base, { quiet: ['slab', 'blood', 'dried', 'wet', 'grime', 'wire', 'net', 'flood', 'floodBad', 'cagelight', 'pit', 'boards', 'pasted', 'bands', 'labels', 'drums', 'mixer', 'racks', 'bits', 'glow', 'gloom', 'tarp', 'canvas', 'halvor', 'tape', 'sheet', 'lit', 'shown', 'films', 'goods', 'telly', 'screens', 'wares', 'loo', 'dome'], afar });
   shell(kit, plan, how);
   floor(kit, plan, how, rnd);
   await rest();
@@ -170,8 +171,8 @@ function above(kit, plan, { high, open }, rnd) {
     for (const x of POSTS.x) kit.box('soffit', 0.5, 0.42, d, [x, high - 0.42, z], { tint: '#aaa79d', edge: 0.01 });
     trodden(kit, rnd, [X0, Z0, X1, SOUTH], (x, z, r) => (!!core && x > core.rect[0] - r && x < core.rect[2] + r && z > core.rect[1] - r && z < core.rect[3] + r) || POSTS.x.some(p => abs(p - x) < r + 0.25), { under: high });
     if (kind === 'offices') {
-      // The frame of a lower ceiling, most of its plates never came, a duct
-      for (const x of BAYS.x) if (x) { const a = z - (d - 3) / 2, b = z + (d - 3) / 2, cut = core && inCore(x, core.at[1]); for (const [p, q] of cut ? [[a, core.rect[1]], [core.rect[3], b]] : [[a, b]]) if (q - p > 0.1) kit.box('iron', 0.62, 0.4, q - p, [x, high - 0.48, (p + q) / 2], { tint: '#9aa2a5', edge: 0.02 }); for (let v = Z0 + 1.4; v < SOUTH - 2; v += 1.3) if (!inCore(x, v)) kit.box('iron', 0.66, 0.44, 0.05, [x, high - 0.5, v], { tint: '#838b8e', edge: 0.008 }); }
+      // The frame of a lower ceiling, most of its plates never came, a duct in each bay
+      for (const x of BAYS.x) if (x) { const a = z - (d - 3) / 2, b = z + (d - 3) / 2; for (const [p, q] of core && inCore(x, core.at[1]) ? [[a, core.rect[1]], [core.rect[3], b]] : [[a, b]]) if (q - p > 0.6) overhead(kit, rnd, x, high - 0.29, p, q, high); }
     } else {
       // Boards and props that still hold the fresh concrete along two edges
       for (const s of [-1, 1]) { kit.box('ply', 3, 0.03, d - 2, [s * (X1 - 2.1), high - 0.04, z], { tint: '#b3935f', edge: 0, uv: 'grain' }); for (let v = Z0 + 2; v < SOUTH - 1; v += 1.2) kit.box('ply', 3, 0.12, 0.09, [s * (X1 - 2.1), high - 0.16, v], { tint: '#9a7d50', edge: 0, uv: 'grain' }); }
@@ -271,8 +272,8 @@ function litter(kit, plan, { high }, rnd) {
   for (let i = 0; i < 14; i++) { const s = rnd() < 0.5 ? -1 : 1, z = rnd.of(Z0 + 1, SOUTH - 1.5), side = s * (X1 - 0.9); if (free(side, z)) spots.push([side, z, -s * PI / 2]); const x = rnd.of(X0 + 1, X1 - 1); if (free(x, Z0 + 0.9)) spots.push([x, Z0 + 0.9, 0]); }
   let bag = [];
   for (const [x, z, turn] of spots.slice(0, 84)) { if (!bag.length) bag = names.map(n => [rnd(), n]).sort((a, b) => a[0] - b[0]).map(q => q[1]); kit.within([x, 0, z], turn + rnd.of(-0.35, 0.35), () => LITTER[bag.pop()](kit, rnd)); }
-  // Ladders lean on what is high enough
-  for (const it of items.filter(it => ['container', 'cabin', 'shaft'].includes(it.id))) { const [a, b, c, d] = it.rect; for (const [x, z, turn] of [[(a + c) / 2 + 1, d, 0], [(a + c) / 2 - 1, b, PI], [c, (b + d) / 2, PI / 2], [a, (b + d) / 2, -PI / 2]]) if (free(x + 0.62 * sin(turn), z + 0.62 * cos(turn))) { kit.within([x, 0, z], turn, () => ladder(kit, 2.7)); break; } }
+  // Ladders lean on what is high enough, on the shaft only where it has no doors
+  for (const it of items.filter(it => ['container', 'cabin', 'shaft'].includes(it.id))) { const [a, b, c, d] = it.rect, across = it.id === 'shaft' ? abs(cos(it.turn)) > 0.5 : null; for (const [x, z, turn] of [[(a + c) / 2 + 1, d, 0], [(a + c) / 2 - 1, b, PI], [c, (b + d) / 2, PI / 2], [a, (b + d) / 2, -PI / 2]]) if ((across === null || across === abs(sin(turn)) > 0.5) && free(x + 0.62 * sin(turn), z + 0.62 * cos(turn))) { kit.within([x, 0, z], turn, () => ladder(kit, 2.7)); break; } }
   // Foil against the wind on one or two bays, a platform for loads and a chute for rubble outside
   const sides = [[0, Z0, BAYS.x], [PI / 2, X0, BAYS.z], [-PI / 2, X1, BAYS.z]], bays = sides.flatMap(([turn, line, along]) => along.map(u => ({ turn, line, u }))).filter(o => edges.every(e => e.turn !== o.turn || abs((o.turn ? e.at[1] : e.at[0]) - o.u) > 3.4)).map(o => [rnd(), o]).sort((a, b) => a[0] - b[0]).map(q => q[1]), at = ({ turn, line, u }, fn) => kit.within(turn ? [line, 0, u] : [u, 0, line], turn, fn);
   const put = [o => { kit.box('iron', 3.6, 0.14, 2.3, [0, -0.15, -1.55], { tint: '#6d7578', far: true }); for (const s of [-1, 1]) { bar(kit, 'painted', [s * 1.7, 0, -2.65], [s * 1.7, 3.4, -0.35], 0.025, { tint: '#c9a227', far: true }); for (const y of [0.5, 1]) kit.box('painted', 0.04, 0.05, 2.2, [s * 1.76, y, -1.55], { tint: '#c9a227', far: true, edge: 0 }); } for (const y of [0.5, 1]) kit.box('painted', 3.56, 0.05, 0.04, [0, y, -2.66], { tint: '#c9a227', far: true, edge: 0 }); kit.within([-0.7, 0, -1.6], 0.1, () => DRAW.bags(kit, rnd, {})); kit.within([0.95, 0, -1.5], 0.3, () => LITTER.barrow(kit, rnd)); },

@@ -9,6 +9,7 @@ import { canvasTexture, clamp, dice, soft } from '../../../duel/maps/large/kit.j
 import { mark } from '../hospital-surfaces.js';
 import { pipe } from '../things.js';
 import { cyl, shade } from './site.js';
+import { eyelet, weight } from './small.js';
 
 const { PI, abs, ceil, cos, floor, hypot, max, min, pow, round, sign, sin } = Math;
 const FIRST = 2.4, BAY = 2.6, RAILS = [1, 2.2, 3.4], POST = 0.05, RAIL = 0.09;   // m: posts of the scaffolding from the middle of the wall, its pipes along the wall, how far they stand in front of the cloth
@@ -83,7 +84,7 @@ export function tarpaulin(kit, rnd, { from, to, top, low = 0 }) {
     for (const y of grounded ? [hem - 0.03] : [hem - 0.03, low + 0.03]) patch('canvas', (a + b) / 2, y, long, 0.06, { tint: dark, step: 0.1 });
     for (const x of [a + 0.03, b - 0.03]) patch('canvas', x, (hem + max(low, 0.1)) / 2, 0.06, hem - max(low, 0.1), { tint: dark, step: 0.13 });
     // Eyelets, a rope from one to the next around the rail over it
-    const rope = [], ring = (x, y) => { const p = point(x, y, 0.006); kit.put('iron', new THREE.TorusGeometry(0.0125, 0.0045, 3, 8), p, { tint: '#c4b98e' }); kit.put('dark', new THREE.CircleGeometry(0.0095, 8), [p[0], p[1], p[2] - 0.001]); return p; }, count = round((long - 0.12) / 0.5), line = rnd.pick(['#c9b98f', '#c8602a', '#d3d6cf']);
+    const rope = [], ring = (x, y) => { const p = point(x, y, 0.006); eyelet(kit, rnd, p, edge); return p; }, count = round((long - 0.12) / 0.5), line = rnd.pick(['#c9b98f', '#c8602a', '#d3d6cf']);
     for (let i = 0; i <= count; i++) { const x = a + 0.06 + (long - 0.12) * i / count, [, y, z] = ring(x, hem - 0.035); rope.push([x - 0.02, y + 0.03, z + 0.012], [x, y - 0.002, z + 0.004], [x + 0.03, y + 0.05, z + 0.02], [x + 0.09, rail + 0.028, POST + 0.01], [x + 0.13, rail, POST - 0.03], [x + 0.2, rail - 0.05, POST - 0.02]); }
     kit.put('rubber', pipe(rope.slice(0, -3), 0.0055, 4, rope.length * 2), [0, 0, 0], { tint: line });
     // Ties around the posts, the ends hang
@@ -118,14 +119,6 @@ function clampOn(kit, [x, y]) {
   cyl(kit, 'iron', 0.034, 0.05, [x, y, POST], { seg: 12, ...o }); cyl(kit, 'iron', 0.032, 0.05, [x, y, RAIL + 0.012], { lie: 'x', seg: 12, ...o });
   for (const q of [-1, 1]) { kit.box('iron', 0.026, 0.022, 0.012, [x + q * 0.043, y - 0.011, POST], { ...o, edge: 0.002 }); cyl(kit, 'iron', 0.006, 0.05, [x + q * 0.047, y, POST + 0.006], { lie: 'z', seg: 6, tint: '#a9aea9' }); cyl(kit, 'iron', 0.011, 0.01, [x + q * 0.047, y, POST + 0.034], { lie: 'z', seg: 6, tint: '#a9aea9' }); }
 }
-// A bag of sand, two bricks or a piece of timber lies on the end of the cloth, x along it, z from it
-function weight(kit, rnd, x, z) {
-  const k = rnd(), turn = rnd.of(-0.2, 0.2);
-  if (k < 0.5) kit.within([x, 0.012, z + 0.02], turn, () => { for (let i = 0; i < (k < 0.18 ? 2 : 1); i++) kit.within([i * 0.05, i * 0.1, 0], i * 0.25, () => { const tint = shade(rnd, rnd.pick(['#a39272', '#b8b4a4', '#8c8f7c'])), g = new THREE.SphereGeometry(1, 14, 8), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const [a, b, c] = [p.getX(i), p.getY(i), p.getZ(i)], box = v => sign(v) * pow(abs(v), 0.55); p.setXYZ(i, box(a) * 0.24, max(-0.055, box(b) * 0.06 * (1 - 0.35 * a * a) + 0.006 * sin(a * 14) * c), box(c) * 0.125 + 0.008 * sin(a * 9)); } g.computeVertexNormals(); kit.put('concrete', g, [0, 0.055, 0], { tint }); kit.put('concrete', new THREE.CylinderGeometry(0.045, 0.02, 0.07, 8).rotateZ(-PI / 2).scale(1, 0.5, 1), [0.26, 0.05, 0], { tint }); cyl(kit, 'rubber', 0.021, 0.012, [0.235, 0.052, 0], { lie: 'x', seg: 8, tint: '#3b3a34' }); }); });
-  else if (k < 0.75) for (const q of [0, 1]) kit.box('concrete', 0.24, 0.09, 0.115, [x + q * 0.27, 0.014, z + 0.03 + q * 0.02], { tint: shade(rnd, '#8d4a35'), edge: 0.006, turn: turn + q * 0.3 });
-  else kit.box('ply', rnd.of(0.9, 1.3), 0.07, 0.1, [x, 0.014, z + 0.03], { tint: shade(rnd, '#a58c62'), edge: 0.005, turn: turn * 0.4, uv: 'grain' });
-}
-
 // ---- The foil ----
 // Its picture starts at the top, and whole TILES of it further down say where the wind blows it: 0 = +z, 1 = +x, 2 = -x of the world, 3 more = its lower end is loose
 const FAR = 100 * FOIL;
