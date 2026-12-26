@@ -8,7 +8,7 @@ export const HOSPITAL = {
   'Hospital medical': { piece: {
     operating: 'Operating table with its lamp', trolley: 'Trolley with tools', monitor: 'Machine with a screen', ventilator: 'Ventilator', crash: 'Crash cart', oxygen: 'Oxygen bottles', xray: 'X-ray table', scanner: 'Scanner', screen: 'Lead glass screen', dental: 'Dentist chair', shock: 'Shock machine', fume: 'Fume cupboard', island: 'Laboratory island', bench: 'Laboratory bench', autopsy: 'Autopsy table', drawers: 'Drawers for the dead', tray: 'Drawers, one pulled out', bars: 'Bars for walking', treadmill: 'Treadmill', bike: 'Exercise bike', balls: 'Rack with balls' } },
   'Hospital furniture': { piece: {
-    reception: 'Reception', desk: 'Desk', table: 'Table with chairs', meeting: 'Meeting table', reading: 'Reading table', coffee: 'Coffee table', chairs: 'Three chairs', chairs4: 'Four chairs', sofa: 'Sofa', tv: 'Television on a cabinet', locker: 'Locker', wide: 'Wide locker', stafflockers: 'Lockers of the staff', files: 'Filing cabinet', bookcase: 'Bookcase', stacks: 'Shelves of the archive', shelf: 'Shelf', long: 'Long shelf', counter: 'Counter', copier: 'Copier', plant: 'Plant', bin: 'Bin', vending: 'Vending machine', kiosk: 'Kiosk', pillar: 'Pillar', pew: 'Pew', altar: 'Altar', candles: 'Candles', lectern: 'Lectern', coffin: 'Coffin' } },
+    reception: 'Reception', stall: 'Counter of the merchant', armoury: 'Weapons of the merchant', desk: 'Desk', table: 'Table with chairs', meeting: 'Meeting table', reading: 'Reading table', coffee: 'Coffee table', chairs: 'Three chairs', chairs4: 'Four chairs', sofa: 'Sofa', tv: 'Television on a cabinet', locker: 'Locker', wide: 'Wide locker', stafflockers: 'Lockers of the staff', files: 'Filing cabinet', bookcase: 'Bookcase', stacks: 'Shelves of the archive', shelf: 'Shelf', long: 'Long shelf', counter: 'Counter', copier: 'Copier', plant: 'Plant', bin: 'Bin', vending: 'Vending machine', kiosk: 'Kiosk', pillar: 'Pillar', pew: 'Pew', altar: 'Altar', candles: 'Candles', lectern: 'Lectern', coffin: 'Coffin' } },
   'Hospital children': { piece: {
     toys: 'Shelf with toys', horse: 'Rocking horse', playtable: 'Play table', dollhouse: 'Doll house' } },
   'Hospital technical': { piece: {
@@ -20,7 +20,7 @@ export const HOSPITAL = {
     lit: { chest: 'X-ray: chest', skull: 'X-ray: skull', hand: 'X-ray: hand', brain: 'Scan: brain', window: 'Glass of the chapel' },
     part: { page: 'Loose paper', plate: 'Signs over doors', arrow: 'Sign to the lift', blood: 'Writing in blood', marks: 'Blood and dirt' } },
   'Hospital screens': { screen: {
-    records: 'Computer: patient records', log: 'Computer: night log', cameras: 'Computer: security cameras', snake: 'Computer: Snake', crash: 'Computer: crashed', radar: 'Computer: motion sensors', pulse: 'Machine: pulse', flat: 'Machine: no pulse', brain: 'Machine: brain scan', culture: 'Machine: sample under a microscope', breath: 'Machine: ventilator', run: 'Machine: treadmill' } },
+    snake: 'Computer: Snake', crash: 'Computer: crashed', pulse: 'Machine: pulse', flat: 'Machine: no pulse', brain: 'Brain scan', culture: 'Sample under a microscope' } },
   'Hospital floor': { floor: {
     files: 'Files and papers', rubble: 'Rubble', shards: 'Broken glass', bottles: 'Bottles', pills: 'Pills', linen: 'Linen', toys: 'Toys', ball: 'Ball and a drawing', shoes: 'Shoes', crutches: 'Crutches', fallen: 'Fallen drip', cable: 'Cable', cans: 'Cans and a tray', bucket: 'Bucket', bones: 'Tools of a surgeon' },
     part: { puddle: 'Puddle', ammo: 'Box of rounds', firstaid: 'First aid' } },

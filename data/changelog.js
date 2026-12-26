@@ -1,6 +1,31 @@
 // Versions of the game and what is new in each, for the player, the newest first. The first one is the version of the game: the main menu shows it and the screen Changes lists them all (ui/changes.js).
 // Every change that a player can notice belongs here, the rule is in AGENTS.md. Each one is written as [English, Czech]. After a change run `npm run changelog`
 export default [
+  { version: '0.76.0', date: '2026-12-26', changes: [
+    ['All posters and papers on the walls of the hospital are new: seven advertisements that are not quite serious, an eye chart, a calendar with notes and metal signs with rust. They are folded, stained, torn and held by tape', 'Všechny plakáty a papíry na zdech nemocnice jsou nové: sedm ne úplně vážných reklam, oční tabule, kalendář s poznámkami a plechové cedule s rzí. Jsou přeložené, zašlé, potrhané a drží na lepicí pásce'],
+    ['Nine drawings in crayon, in the handwriting of children, hang where children were', 'Tam, kde byly děti, visí devět kreseb voskovkami i s dětským písmem']
+  ] },
+  { version: '0.75.1', date: '2026-12-26', changes: [
+    ['Laundry carts and baskets, wall bars and boards with tools in the hospital have new detailed models, and on the hooks hang real coats, scarves, umbrellas and stethoscopes', 'Prádelní vozíky a koše, žebřiny a tabule s nářadím v nemocnici mají nové detailní modely a na věšácích visí opravdové kabáty, šály, deštníky a stetoskopy'],
+    ['The isolation room has quilted cushions along all of its walls, some of them torn or scratched', 'Izolace má po celých stěnách prošívané polstrování, místy roztržené nebo poškrábané']
+  ] },
+  { version: '0.75.0', date: '2026-12-26', changes: [
+    ['Serious trousers in the crates: suit trousers with pressed creases that fall over the shoe, in agent black, pinstripe, tweed, gala with a satin stripe, parade with a gold one, or in your own colour', 'Seriózní kalhoty v bednách: oblekové s puky, které padají přes botu, v agentské černé, s proužkem, tvídové, gala se saténovým lampasem, přehlídkové se zlatým, nebo ve tvé barvě'],
+    ['Army trousers in a new field camouflage and covert ones, black on black', 'Armádní kalhoty v nových polních maskáčích a utajené, černé na černé']
+  ] },
+  { version: '0.74.1', date: '2026-12-26', changes: [
+    ['Writing on the walls of the hospital is really smeared there in blood by hand: strokes of fingers that run dry, trickles down the wall, smudges and hand prints', 'Nápisy na zdech nemocnice jsou opravdu namazané krví rukou: tahy prstů, které zasychají, stékající kapky, šmouhy a otisky dlaní'],
+    ['Signs over doors and to the lift are metal boards with a frame, bolts and room numbers. Some are dented, rusty, shot through or hang on one side', 'Cedule nad dveřmi a k výtahu jsou plechové tabule s rámem, šrouby a číslem pokoje. Některé jsou promáčklé, rezavé, prostřelené nebo visí na jedné straně']
+  ] },
+  { version: '0.74.0', date: '2026-12-26', changes: [
+    ['After every boss of the zombie mode the lift stops at a merchant: he sells weapons, sights, muzzles, grips and lasers, and puts your skins on them for free', 'Po každém bossovi v zombie módu zastaví výtah u obchodníka: prodává zbraně, mířidla, nástavce, rukojeti a lasery a zadarmo ti nasadí tvoje skiny'],
+    ['Zombies pay cash: more for stronger ones and for bosses, a half for those your friends finish. It lasts until the end of the game', 'Za zombíky jsou peníze: za silnější a za bosse víc, za ty, které dorazí kamarádi, polovina. Platí do konce hry'],
+    ['Weapons and attachments are no longer among the upgrades for levels and bosses, only the merchant has them', 'Zbraně a doplňky už nejsou mezi vylepšeními za levely a bosse, má je jen obchodník'],
+    ['Seven new upgrades for better earnings: Bounty, Skull money, Payday, Haggler, Savings, Prize fighter and Trophy hunter', 'Sedm nových vylepšení na lepší výdělek: Odměna za hlavu, Hlavy se platí, Výplata, Smlouvání, Úspory, Rváč za peníze a Lovec trofejí']
+  ] },
+  { version: '0.73.2', date: '2026-12-26', changes: [
+    ['Screens in the hospital show only the best: Snake, a crashed computer, brain scans, a sample under a microscope, a pulse and no pulse', 'Obrazovky v nemocnici ukazují jen to nejlepší: hada, spadlý počítač, skeny mozku, vzorek pod mikroskopem, pulz a žádný pulz']
+  ] },
   { version: '0.73.1', date: '2026-12-26', changes: [
     ['First aid and ammunition in the zombie mode have new detailed models: an open case with bandages, bottles and a syringe, and an army can full of rounds. A light stick beside them shows where they lie in the dark', 'Lékárničky a náboje v zombie módu mají nové detailní modely: otevřený kufřík s obvazy, lahvičkami a stříkačkou a armádní bedýnku plnou nábojů. Ve tmě je prozradí svítící tyčinka vedle nich']
   ] },

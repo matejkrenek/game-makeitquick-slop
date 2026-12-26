@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { RARITY, REROLLS, UPGRADES, createUpgrades } from '../../arena/upgrades.js';
 
-const GROUPS = ['weapon', 'ammo', 'body', 'move', 'style', 'luck', 'curse'];
+const GROUPS = ['weapon', 'ammo', 'body', 'move', 'style', 'luck', 'cash', 'curse'];
 test('every upgrade has all it needs', () => {
   for (const [id, u] of Object.entries(UPGRADES)) {
     assert.ok(GROUPS.includes(u.group) && RARITY[u.rarity] && u.most >= 1 && u.name && Object.keys(u.gives).length, id);
